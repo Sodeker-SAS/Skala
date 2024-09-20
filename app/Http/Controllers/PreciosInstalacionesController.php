@@ -1,0 +1,229 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Auth;
+
+use App\Models\precios_instalaciones;
+use App\Models\precios_instalaciones_lines;
+use App\Models\precios_instalaciones_recargos;
+date_default_timezone_set('America/Bogota');
+
+class PreciosInstalacionesController extends Controller
+{
+    public function index()
+    {
+        return view('precios_instalaciones.index');
+    }
+    public function ListarDatosIniciales(){
+        $municipios = "";
+        $items_sap = "";
+        try {
+            $municipios = DB::table('municipios')->distinct()
+                ->leftJoin('departamentos', 'departamentos.id_departamento', '=', 'municipios.departamento_id')
+                ->selectRaw('municipios.*, departamentos.departamento')
+                ->get();
+            $items_sap = DB::table('precios_instalaciones_sap_items')
+                        ->leftJoin('precios_instalaciones_categorias', 'precios_instalaciones_sap_items.id_categoria', '=', 'precios_instalaciones_categorias.id')
+                        ->leftJoin('precios_instalaciones_unidades_medidas', 'precios_instalaciones_sap_items.id_unidad_medida', '=', 'precios_instalaciones_unidades_medidas.id')
+                        ->select(
+                            'precios_instalaciones_sap_items.*',
+                            'precios_instalaciones_categorias.descripcion as categoria',
+                            'precios_instalaciones_unidades_medidas.descripcion as unidad_medida'
+                        )
+                        ->orderBy('precios_instalaciones_sap_items.updated_at', 'desc')
+                        ->get();
+            $mensaje = ["Titulo" => "Éxito", "Respuesta" => "Se listo de manera correcta", "Tipo" => "success", "municipios" => $municipios,"items_sap" => $items_sap];
+        } catch (\Throwable $th) {
+            $mensaje = ["Titulo" => "Error", "Respuesta" => "Algo salio mal contacte con al administrador del sistema.", "Tipo" => "error", "municipios" => $municipios,"items_sap" => $items_sap];
+        }
+        return json_encode($mensaje);
+    }
+    public function CrearIdListadoPrecios(){
+        try {
+            $id_usuario = Auth::id();
+            $cotizacion = precios_instalaciones::create([
+                'id_usuario_crea' =>$id_usuario,
+                'id_usuario_modifica' =>$id_usuario,
+                'created_at' => date('Y-m-d H:i:s'),
+                'updated_at' => date('Y-m-d H:i:s'),
+            ]);
+            if ($cotizacion) {
+                $idCreacion = precios_instalaciones::all()->last()->id;
+            }
+            $mensaje = ["Titulo" => "Éxito", "Respuesta" => "Se listo de manera correcta", "Tipo" => "success", "idCreacion" => $idCreacion];
+        } catch (\Throwable $th) {
+            $mensaje = ["Titulo" => "Error", "Respuesta" => "Algo salio mal contacte con al administrador del sistema.", "Tipo" => "error", "idCreacion" => $idCreacion];
+        }
+        return json_encode($mensaje);
+    }
+    public function GuardarListaPrecios(){
+        $datos = json_decode($_POST['data']);
+        try {
+            $id_usuario = Auth::id();
+            if (!isset($datos->id) ) {
+                $precios_instalacion = precios_instalaciones::create([
+                    'nombre' =>$datos->nombre,
+                    'descripcion' =>$datos->descripcion,
+                    'ids_municipios' =>json_encode($datos->ids_municipios),
+                    'fecha_inicio' =>$datos->fecha_inicio,
+                    'fecha_fin' =>$datos->fecha_fin,
+                    'estado' =>$datos->estado,
+                    'id_usuario_crea' =>$id_usuario,
+                    'id_usuario_modifica'=>$id_usuario,
+                    'created_at' => date('Y-m-d H:i:s'),
+                    'updated_at' => date('Y-m-d H:i:s'),
+                ]);
+            }else{
+                $precios_instalacion = precios_instalaciones::find($datos->id);
+                $precios_instalacion->nombre = $datos->nombre;
+                $precios_instalacion->descripcion = $datos->descripcion;
+                $precios_instalacion->ids_municipios = json_encode($datos->ids_municipios);
+                $precios_instalacion->fecha_inicio = $datos->fecha_inicio;
+                $precios_instalacion->fecha_fin = $datos->fecha_fin;
+                $precios_instalacion->estado = $datos->estado;
+                $precios_instalacion->id_usuario_modifica = $id_usuario;
+                $precios_instalacion->updated_at = date('Y-m-d H:i:s');
+                $precios_instalacion->save();
+            }
+            $mensaje = ["Titulo" => "Éxito", "Respuesta" => "Se guardo de manera correcta", "Tipo" => "success"];
+        } catch (\Throwable $th) {
+            $mensaje = ["Titulo" => "Error", "Respuesta" => "Algo salio mal contacte con al administrador del sistema.", "Tipo" => "error"];
+        }
+        return json_encode($mensaje);
+    }
+    public function ListarListasPrecios(){
+        try {
+            $precios_instalaciones = DB::table('precios_instalaciones')
+                                    ->whereNotNull('nombre') // Esto es equivalente a where('nombre', '!=', null)
+                                    ->orderByDesc('updated_at')
+                                    ->get();
+            $mensaje = ["Titulo" => "Éxito", "Respuesta" => "Se listo de manera correcta", "Tipo" => "success", "precios_instalaciones" => $precios_instalaciones];
+        } catch (\Throwable $th) {
+            $mensaje = ["Titulo" => "Error", "Respuesta" => "Algo salio mal contacte con al administrador del sistema.", "Tipo" => "error", "precios_instalaciones" => $precios_instalaciones];
+        }
+        return json_encode($mensaje);
+    }
+    public function MostrarListaPrecios(){
+        $datos = json_decode($_POST['data']);
+        $precios_instalaciones = "";
+        try {
+            $precios_instalaciones = DB::table('precios_instalaciones')
+                ->where('id', $datos->id)
+                ->first();
+            $precios_instalaciones->ids_municipios = json_decode($precios_instalaciones->ids_municipios);
+            $mensaje = ["Titulo" => "Éxito", "Respuesta" => "Se listo de manera correcta", "Tipo" => "success", "precios_instalaciones" => $precios_instalaciones];
+        } catch (\Throwable $th) {
+            $mensaje = ["Titulo" => "Error", "Respuesta" => "Algo salio mal contacte con al administrador del sistema.", "Tipo" => "error", "precios_instalaciones" => $precios_instalaciones];
+        }
+        return json_encode($mensaje);
+    }
+    public function EliminarListaPrecios(){
+        $datos = json_decode($_POST['data']);
+        try {
+            $precios_instalacion = precios_instalaciones::find($datos->id);
+            $precios_instalacion->delete();
+            //necesito que busque en la tabla precios_instalaciones_lines y elimine los registros que tengan el id_precios_instalaciones = $datos->id
+            $precios_instalacion_lines = precios_instalaciones_lines::where('id_precios_instalaciones', $datos->id);
+            $precios_instalacion_lines->delete();
+            //necesito que busque en la tabla precios_instalaciones_recargos y elimine los registros que tengan el id_precios_instalaciones = $datos->id
+            $precios_instalacion_recargos = precios_instalaciones_recargos::where('id_precios_instalaciones', $datos->id);
+            $precios_instalacion_recargos->delete();
+            $mensaje = ["Titulo" => "Éxito", "Respuesta" => "Se elimino de manera correcta", "Tipo" => "success"];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = ["Titulo" => "Error", "Respuesta" => "Algo salio mal contacte con al administrador del sistema.", "Tipo" => "error"];
+        }
+        return json_encode($mensaje);
+    }
+    public function ListarRecargos(){
+        $datos = json_decode($_POST['data']);
+        $precios_instalaciones_recargos = "";
+        try {
+            $precios_instalaciones_recargos = DB::table('precios_instalaciones_recargos')
+                                        ->where('id_precios_instalaciones', $datos->id_precios_instalaciones)
+                                        ->orderByDesc('updated_at')
+                                        ->get();
+            $mensaje = ["Titulo" => "Éxito", "Respuesta" => "Se listo de manera correcta", "Tipo" => "success", "precios_instalaciones_recargos" => $precios_instalaciones_recargos];
+        } catch (\Throwable $th) {
+            $mensaje = ["Titulo" => "Error", "Respuesta" => "Algo salio mal contacte con al administrador del sistema.", "Tipo" => "error", "precios_instalaciones_recargos" => $precios_instalaciones_recargos];
+        }
+        return json_encode($mensaje);
+    }
+    public function GuardarRecargo(){
+        $datos = json_decode($_POST['data']);
+        try {
+            $id_usuario = Auth::id();
+            $precios_instalaciones_recargos = new precios_instalaciones_recargos();
+            $precios_instalaciones_recargos->id_precios_instalaciones = $datos->id_precios_instalaciones;
+            $precios_instalaciones_recargos->item = $datos->item;
+            $precios_instalaciones_recargos->codigo_sap = $datos->codigo_sap;
+            $precios_instalaciones_recargos->descripcion = $datos->descripcion;
+            $precios_instalaciones_recargos->porcentaje = $datos->porcentaje;
+            $precios_instalaciones_recargos->estado = $datos->estado;
+            $precios_instalaciones_recargos->id_usuario_crea = $id_usuario;
+            $precios_instalaciones_recargos->id_usuario_modifica = $id_usuario;
+            $precios_instalaciones_recargos->created_at = date('Y-m-d H:i:s');
+            $precios_instalaciones_recargos->updated_at = date('Y-m-d H:i:s');
+            $precios_instalaciones_recargos->save();
+            $mensaje = ["Titulo" => "Éxito", "Respuesta" => "Se guardo de manera correcta", "Tipo" => "success"];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = ["Titulo" => "Error", "Respuesta" => "Algo salio mal contacte con al administrador del sistema.", "Tipo" => "error"];
+        }
+        return json_encode($mensaje);
+    }
+    public function MostrarRecargo(){
+        $datos = json_decode($_POST['data']);
+        $precios_instalaciones_recargos = "";
+        try {
+            $precios_instalaciones_recargos = DB::table('precios_instalaciones_recargos')
+                                            ->where('id', $datos->id)
+                                            ->first();
+            $mensaje = ["Titulo" => "Éxito", "Respuesta" => "Se listo de manera correcta", "Tipo" => "success", "precios_instalaciones_recargos" => $precios_instalaciones_recargos];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = ["Titulo" => "Error", "Respuesta" => "Algo salio mal contacte con al administrador del sistema.", "Tipo" => "error", "precios_instalaciones_recargos" => $precios_instalaciones_recargos];
+        }
+        return json_encode($mensaje);
+    }
+    public function ActualizarRecargo(){
+        $datos = json_decode($_POST['data']);
+        try {
+            $id_usuario = Auth::id();
+            $precios_instalaciones_recargos = precios_instalaciones_recargos::find($datos->id);
+            $precios_instalaciones_recargos->item = $datos->item;
+            $precios_instalaciones_recargos->codigo_sap = $datos->codigo_sap;
+            $precios_instalaciones_recargos->descripcion = $datos->descripcion;
+            $precios_instalaciones_recargos->porcentaje = $datos->porcentaje;
+            $precios_instalaciones_recargos->estado = $datos->estado;
+            $precios_instalaciones_recargos->id_usuario_modifica = $id_usuario;
+            $precios_instalaciones_recargos->updated_at = date('Y-m-d H:i:s');
+            $precios_instalaciones_recargos->save();
+            $mensaje = ["Titulo" => "Éxito", "Respuesta" => "Se actualizo de manera correcta", "Tipo" => "success"];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = ["Titulo" => "Error", "Respuesta" => "Algo salio mal contacte con al administrador del sistema.", "Tipo" => "error"];
+        }
+        return json_encode($mensaje);
+    }
+    public  function EliminarRecargo(){
+        $datos = json_decode($_POST['data']);
+        try {
+            $precios_instalaciones_recargos = precios_instalaciones_recargos::find($datos->id);
+            $precios_instalaciones_recargos->delete();
+            $mensaje = ["Titulo" => "Éxito", "Respuesta" => "Se elimino de manera correcta", "Tipo" => "success"];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = ["Titulo" => "Error", "Respuesta" => "Algo salio mal contacte con al administrador del sistema.", "Tipo" => "error"];
+        }
+        return json_encode($mensaje);
+    }
+
+
+
+
+}

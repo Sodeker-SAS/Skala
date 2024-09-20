@@ -1,0 +1,49 @@
+# Laravel & PHP
+/vendor/
+/node_modules/
+.env
+/public/storage
+/storage/*.key
+/.idea
+/.vscode
+/.vagrant
+/_ide_helper.php
+/_ide_helper_models.php
+Homestead.yaml
+Homestead.json
+.phpunit.result.cache
+
+# Laravel 4 specific
+bootstrap/compiled.php
+app/storage/
+
+# Ignorar archivos de logs y caché
+/storage/logs/*.log
+/storage/framework/cache/data/*
+/storage/framework/sessions/*
+/storage/framework/testing/*
+/storage/framework/views/*.php
+/bootstrap/cache/*.php
+
+# Ignorar archivos generados por composer
+composer.lock
+npm-debug.log
+yarn-error.log
+.pnpm-debug.log
+
+# Ignorar archivos del frontend
+/public/hot
+/public/storage
+/public/mix-manifest.json
+/public/css/*.map
+/public/js/*.map
+
+# Laravel 5 & Lumen specific with changed public path
+public_html/storage
+public_html/hot
+
+# Ignorar todos los zip
+*.zip
+
+# Ignorar todos los sql
+*.sql

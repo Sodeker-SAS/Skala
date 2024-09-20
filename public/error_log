@@ -1,0 +1,478 @@
+[05-Aug-2022 21:18:02 UTC] PHP Fatal error:  Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.0.2". You are running 7.4.30. in /home/mecom0tq32ql/public_html/Fdigital.sodeker.com/vendor/composer/platform_check.php on line 24
+[05-Aug-2022 21:18:03 UTC] PHP Fatal error:  Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.0.2". You are running 7.4.30. in /home/mecom0tq32ql/public_html/Fdigital.sodeker.com/vendor/composer/platform_check.php on line 24
+[05-Aug-2022 21:19:07 UTC] PHP Fatal error:  Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.0.2". You are running 7.4.30. in /home/mecom0tq32ql/public_html/Fdigital.sodeker.com/vendor/composer/platform_check.php on line 24
+[27-Oct-2022 16:34:45 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 20480 bytes) in /home/mecom0tq32ql/public_html/Fdigital.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[03-Feb-2023 20:59:38 UTC] PHP Fatal error:  Cannot use GuzzleHttp\Client as Client because the name is already in use in /home/mecom0tq32ql/public_html/proups.sodeker.com/app/Http/Controllers/PruebasController.php on line 9
+[23-Feb-2023 20:30:25 UTC] got failure response: NO AUTHENTICATE failed.
+
+[23-Feb-2023 20:31:53 UTC] got failure response: NO AUTHENTICATE failed.
+
+[23-Feb-2023 20:53:29 UTC] got failure response: NO AUTHENTICATE failed.
+
+[23-Feb-2023 21:04:30 UTC] got failure response: NO AUTHENTICATE failed.
+
+[23-Feb-2023 21:06:35 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[23-Feb-2023 21:06:35 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[23-Feb-2023 21:31:15 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[23-Feb-2023 21:31:15 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[23-Feb-2023 21:32:59 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[23-Feb-2023 21:32:59 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[23-Feb-2023 21:34:00 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[23-Feb-2023 21:34:00 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[23-Feb-2023 21:39:24 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[23-Feb-2023 21:39:24 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[23-Feb-2023 21:40:00 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[23-Feb-2023 21:40:00 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[23-Feb-2023 21:40:41 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[23-Feb-2023 21:40:41 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[23-Feb-2023 21:41:48 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[23-Feb-2023 21:41:48 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[23-Feb-2023 21:42:25 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[23-Feb-2023 21:42:25 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[23-Feb-2023 21:43:41 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[23-Feb-2023 21:43:41 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[23-Feb-2023 21:44:49 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[23-Feb-2023 21:44:49 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[23-Feb-2023 21:48:27 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[23-Feb-2023 21:48:27 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[23-Feb-2023 21:48:37 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[23-Feb-2023 21:48:37 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[23-Feb-2023 21:48:53 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[23-Feb-2023 21:48:53 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[23-Feb-2023 21:49:47 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[23-Feb-2023 21:49:47 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[23-Feb-2023 21:51:31 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[23-Feb-2023 21:51:31 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[23-Feb-2023 21:51:52 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[23-Feb-2023 21:51:52 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[23-Feb-2023 21:52:22 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[23-Feb-2023 21:52:22 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[23-Feb-2023 21:54:36 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[23-Feb-2023 21:54:36 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[23-Feb-2023 21:57:06 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[23-Feb-2023 21:57:06 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[23-Feb-2023 21:57:59 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[23-Feb-2023 21:57:59 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[24-Feb-2023 12:46:39 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[24-Feb-2023 12:46:39 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[24-Feb-2023 13:01:34 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[24-Feb-2023 13:01:34 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[24-Feb-2023 13:01:47 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[24-Feb-2023 13:01:47 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[24-Feb-2023 13:11:24 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[24-Feb-2023 13:11:24 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[24-Feb-2023 13:14:01 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[24-Feb-2023 13:14:01 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[24-Feb-2023 13:14:34 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[24-Feb-2023 13:14:34 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[24-Feb-2023 13:22:56 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[24-Feb-2023 13:22:56 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[24-Feb-2023 13:23:00 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[24-Feb-2023 13:23:00 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[24-Feb-2023 13:24:28 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[24-Feb-2023 13:24:28 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[24-Feb-2023 13:24:31 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[24-Feb-2023 13:24:31 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[24-Feb-2023 13:24:40 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[24-Feb-2023 13:24:40 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[24-Feb-2023 13:25:34 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[24-Feb-2023 13:25:34 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[24-Feb-2023 13:31:58 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[24-Feb-2023 13:31:58 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[24-Feb-2023 15:13:41 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[24-Feb-2023 15:13:41 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[24-Feb-2023 15:16:26 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[24-Feb-2023 15:16:26 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[24-Feb-2023 15:25:37 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[24-Feb-2023 15:25:37 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[24-Feb-2023 15:25:41 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[24-Feb-2023 15:25:41 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[24-Feb-2023 15:25:50 UTC] got an extra server challenge: eyJzdGF0dXMiOiI0MDAiLCJzY2hlbWVzIjoiQmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==
+
+[24-Feb-2023 15:25:50 UTC] got failure response: NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)
+
+[14-Mar-2023 21:11:18 UTC] PHP Fatal error:  Cannot use Illuminate\Support\Facades\Http as Http because the name is already in use in /home/mecom0tq32ql/public_html/proups.sodeker.com/app/Http/Controllers/PruebasController.php on line 14
+[23-May-2023 21:39:32 UTC] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 876544 bytes) in /home/mecom0tq32ql/public_html/skala.sodeker.com/app/Imports/ProductosImport.php on line 93
+[09-Jun-2023 14:47:06 UTC] PHP Fatal error:  Cannot redeclare App\Models\User::roles() in /home/mecom0tq32ql/public_html/skala.sodeker.com/app/Models/User.php on line 92
+[14-Jun-2023 15:55:51 UTC] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 20971520 bytes) in /home/mecom0tq32ql/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Collection/Cells.php on line 395
+[16-Jun-2023 15:09:53 UTC] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 20971520 bytes) in /home/mecom0tq32ql/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Collection/Cells.php on line 395
+[22-Jun-2023 12:39:37 UTC] PHP Fatal error:  Class App\Imports\ArketiposImport contains 1 abstract method and must therefore be declared abstract or implement the remaining methods (Maatwebsite\Excel\Concerns\WithStartRow::startRow) in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Imports/ArketiposImport.php on line 7
+[04-Aug-2023 14:42:24 UTC] posicion
+[04-Aug-2023 14:44:32 UTC] posicion
+[04-Aug-2023 14:44:32 UTC] idCreacion
+[21-Sep-2023 15:59:43 UTC] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 135168 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/maatwebsite/excel/src/Row.php on line 103
+[21-Sep-2023 16:03:07 UTC] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Worksheet/Worksheet.php on line 1400
+[21-Sep-2023 16:27:12 UTC] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 20480 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[21-Sep-2023 16:29:23 UTC] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 20480 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[21-Sep-2023 16:30:30 UTC] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 20480 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[21-Sep-2023 17:34:06 UTC] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/maatwebsite/excel/src/Sheet.php on line 386
+[21-Sep-2023 17:36:48 UTC] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/maatwebsite/excel/src/Sheet.php on line 386
+[21-Sep-2023 18:40:50 UTC] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/maatwebsite/excel/src/Sheet.php on line 386
+[21-Sep-2023 19:11:25 UTC] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/maatwebsite/excel/src/Sheet.php on line 386
+[21-Sep-2023 19:42:25 UTC] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/maatwebsite/excel/src/Sheet.php on line 386
+[21-Sep-2023 19:48:04 UTC] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/maatwebsite/excel/src/Sheet.php on line 386
+[21-Sep-2023 20:13:54 UTC] PHP Fatal error:  Allowed memory size of 268435456 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Collection/Cells.php on line 361
+[30-Nov-2023 20:48:29 UTC] cURL error 7: Failed to connect to 190.0.27.6 port 5000 after 1202 ms: Couldn't connect to server (see https://curl.haxx.se/libcurl/c/libcurl-errors.html) for https://190.0.27.6:5000/webapi/auth.cgi?api=SYNO.API.Auth&version=3&method=login&account=skala&passwd=N0fEkYdw&session=FileStation&format=cookie
+[01-Dec-2023 15:56:20 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Collection/Cells.php on line 361
+[01-Dec-2023 15:57:05 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Cell/Coordinate.php on line 35
+[01-Dec-2023 16:04:26 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Worksheet/Worksheet.php on line 1400
+[08-Dec-2023 19:10:56 America/Bogota] PHP Fatal error:  Class App\Exports\AccesoriosRadicadosExport contains 1 abstract method and must therefore be declared abstract or implement the remaining methods (Maatwebsite\Excel\Concerns\WithCustomStartCell::startCell) in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Exports/AccesoriosRadicadosExport.php on line 11
+[08-Dec-2023 19:33:05 America/Bogota] PHP Fatal error:  Class App\Exports\AccesoriosRadicadosExport contains 1 abstract method and must therefore be declared abstract or implement the remaining methods (Maatwebsite\Excel\Concerns\FromCollection::collection) in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Exports/AccesoriosRadicadosExport.php on line 11
+[12-Dec-2023 20:10:12 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\radicacionController::GuardarSeguimientoRadicado() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/radicacionController.php on line 1225
+[12-Dec-2023 20:10:13 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\radicacionController::GuardarSeguimientoRadicado() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/radicacionController.php on line 1225
+[18-Dec-2023 00:38:25 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\radicacionController::ListarArchivosPerfilesRadicado() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/radicacionController.php on line 3004
+[26-Dec-2023 10:35:40 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Worksheet/Worksheet.php on line 1400
+[09-Jan-2024 14:07:09 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Worksheet/Worksheet.php on line 1400
+[09-Jan-2024 14:14:50 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Collection/Cells.php on line 361
+[09-Jan-2024 14:24:01 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Collection/Cells.php on line 361
+[09-Jan-2024 14:34:15 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Collection/Cells.php on line 361
+[09-Jan-2024 14:34:58 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Collection/Cells.php on line 361
+[09-Jan-2024 14:36:25 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Collection/Cells.php on line 361
+[09-Jan-2024 14:39:42 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Cell/Cell.php on line 125
+[09-Jan-2024 14:44:35 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Cell/Cell.php on line 125
+[09-Jan-2024 14:47:26 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Worksheet/Worksheet.php on line 1400
+[09-Jan-2024 14:50:55 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Worksheet/Worksheet.php on line 1400
+[09-Jan-2024 14:53:55 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Cell/Cell.php on line 125
+[09-Jan-2024 14:58:39 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Cell/Cell.php on line 125
+[09-Jan-2024 15:06:45 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Worksheet/Worksheet.php on line 1400
+[09-Jan-2024 15:08:15 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 12288 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/maatwebsite/excel/src/Row.php on line 108
+[09-Jan-2024 15:13:21 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Cell/Cell.php on line 125
+[09-Jan-2024 15:15:08 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Worksheet/Worksheet.php on line 1400
+[09-Jan-2024 15:18:35 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Cell/Cell.php on line 125
+[10-Jan-2024 10:24:34 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Cell/Cell.php on line 125
+[11-Jan-2024 07:44:22 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 8192 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/maatwebsite/excel/src/Row.php on line 108
+[11-Jan-2024 13:10:35 UTC] PHP Fatal error:  Cannot use try without catch or finally in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 3233
+[11-Jan-2024 13:10:35 UTC] PHP Fatal error:  Cannot use try without catch or finally in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 3233
+[19-Jan-2024 12:37:04 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Cell/Cell.php on line 125
+[09-Feb-2024 07:49:30 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 07:50:42 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 07:50:49 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 07:51:18 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 07:52:23 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 07:52:38 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 08:38:42 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 8192 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 08:38:43 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 8192 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 08:38:49 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 8192 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 08:40:05 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 8192 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 08:40:06 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 8192 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 08:40:10 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 8192 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 08:40:12 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 8192 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 08:40:14 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 08:40:15 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 08:40:17 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 08:40:19 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 08:40:21 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 08:40:23 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 08:40:24 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 08:40:26 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 08:40:33 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 8192 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 08:40:34 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 08:40:36 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 08:40:37 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 08:40:39 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 08:40:41 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 08:40:43 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 08:40:47 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 08:40:48 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 08:40:50 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 08:40:52 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 08:40:53 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 08:40:56 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 08:41:01 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 8192 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 08:41:01 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 8192 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 08:41:03 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 08:41:10 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 08:41:37 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 8192 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 08:50:17 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 8192 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 08:50:17 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 8192 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 08:50:17 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 8192 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:00:56 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:00:56 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 8192 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:01:01 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:01:02 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:01:06 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:01:07 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 8192 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:01:11 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:01:11 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 8192 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:01:14 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:01:15 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 8192 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:01:21 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:01:21 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 8192 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:01:23 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:01:24 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:01:28 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:01:29 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 8192 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:01:32 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:01:33 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:01:36 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:01:36 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:01:40 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:01:40 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 8192 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:01:43 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:01:43 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 8192 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:01:46 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:01:47 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 8192 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:01:50 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 8192 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:01:51 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 8192 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:01:55 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:01:55 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 8192 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:01:57 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:01:58 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 8192 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:02:04 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:02:04 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:02:12 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 8192 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:02:12 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:02:15 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:02:15 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:02:20 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:02:21 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:02:24 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:02:25 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:16:27 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 8192 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:16:27 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:16:27 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 8192 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:16:28 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 8192 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:16:28 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 8192 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:16:29 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 8192 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:16:29 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 8192 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:27:19 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:28:48 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:28:55 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:39:29 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:40:59 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 8192 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:43:40 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:47:05 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 8192 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:59:14 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 09:59:25 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 10:00:02 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 10:00:04 America/Bogota] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 28672 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Database/Connection.php on line 375
+[09-Feb-2024 10:26:16 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/maatwebsite/excel/src/Row.php on line 99
+[09-Feb-2024 10:34:34 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/maatwebsite/excel/src/Row.php on line 99
+[09-Feb-2024 10:39:17 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/maatwebsite/excel/src/Row.php on line 99
+[09-Feb-2024 10:42:51 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/maatwebsite/excel/src/Row.php on line 99
+[09-Feb-2024 10:56:06 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/maatwebsite/excel/src/Row.php on line 99
+[09-Feb-2024 11:02:05 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/maatwebsite/excel/src/Row.php on line 99
+[09-Feb-2024 11:26:00 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/maatwebsite/excel/src/Row.php on line 99
+[09-Feb-2024 11:29:11 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Cell/Coordinate.php on line 35
+[09-Feb-2024 11:29:37 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Cell/Coordinate.php on line 35
+[09-Feb-2024 11:33:24 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Cell/Cell.php on line 125
+[09-Feb-2024 11:43:17 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Cell/Cell.php on line 125
+[09-Feb-2024 11:44:15 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Cell/Coordinate.php on line 35
+[09-Feb-2024 11:48:26 America/Bogota] PHP Fatal error:  Allowed memory size of 1073741824 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Worksheet/Worksheet.php on line 1400
+[09-Feb-2024 11:51:41 America/Bogota] PHP Fatal error:  Allowed memory size of 2147483648 bytes exhausted (tried to allocate 528384 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/maatwebsite/excel/src/Row.php on line 108
+[09-Feb-2024 12:00:22 America/Bogota] PHP Fatal error:  Allowed memory size of 2147483648 bytes exhausted (tried to allocate 528384 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/maatwebsite/excel/src/Row.php on line 108
+[09-Feb-2024 12:06:20 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Collection/Cells.php on line 361
+[09-Feb-2024 12:09:19 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Container/Container.php on line 917
+[18-Mar-2024 09:29:06 America/Bogota] PHP Fatal error:  Allowed memory size of 4294967296 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Worksheet/Worksheet.php on line 1400
+[18-Mar-2024 09:32:47 America/Bogota] PHP Fatal error:  Allowed memory size of 4294967296 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Cell/Coordinate.php on line 35
+[18-Mar-2024 11:36:27 America/Bogota] PHP Fatal error:  Allowed memory size of 4294967296 bytes exhausted (tried to allocate 528384 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/maatwebsite/excel/src/Row.php on line 108
+[18-Mar-2024 11:38:12 America/Bogota] PHP Fatal error:  Allowed memory size of 4294967296 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Cell/Coordinate.php on line 35
+[18-Mar-2024 15:19:20 America/Bogota] PHP Fatal error:  Allowed memory size of 4294967296 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Cell/Coordinate.php on line 35
+[18-Mar-2024 15:31:36 America/Bogota] PHP Fatal error:  Allowed memory size of 4294967296 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Cell/Coordinate.php on line 35
+[18-Mar-2024 15:53:29 America/Bogota] PHP Fatal error:  Allowed memory size of 4294967296 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Container/Util.php on line 53
+[19-Mar-2024 08:21:54 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Container/Container.php on line 908
+[19-Mar-2024 08:22:41 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Container/Container.php on line 908
+[19-Mar-2024 08:24:22 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Container/Container.php on line 908
+[20-Mar-2024 10:00:09 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Container/Container.php on line 908
+[20-Mar-2024 11:16:16 America/Bogota] PHP Fatal error:  Allowed memory size of 536870912 bytes exhausted (tried to allocate 4096 bytes) in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/laravel/framework/src/Illuminate/Container/Container.php on line 908
+[16-May-2024 13:11:25 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:11:25 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:11:25 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:11:26 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:11:26 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:11:26 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:11:26 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:11:27 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:11:27 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:11:27 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:11:27 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:11:27 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:11:27 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:11:27 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:11:27 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:11:28 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:11:28 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:11:28 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:11:28 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:11:28 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:11:28 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:11:28 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:11:28 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:11:28 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:11:29 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:11:29 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:11:36 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:11:39 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:11:40 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:11:42 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:11:43 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:11:45 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:11:46 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:11:48 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:11:51 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:11:59 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:12:45 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:13:05 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:13:06 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:15:47 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:16:02 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:16:13 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:16:21 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:16:24 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:16:34 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:16:45 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:17:19 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:17:37 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[16-May-2024 13:17:42 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\ContratosController::EliminarMiembroContrato() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/ContratosController.php on line 1806
+[28-May-2024 20:48:15 UTC] PHP Fatal error:  Class App\Exports\ContratosPreliquidacion contains 1 abstract method and must therefore be declared abstract or implement the remaining methods (Maatwebsite\Excel\Concerns\FromCollection::collection) in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Exports/ContratosPreliquidacion.php on line 12
+[18-Jul-2024 11:55:31 America/Bogota] PHP Fatal error:  Namespace declaration statement has to be the very first statement or after any declare call in the script in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Models/precios_instalaciones_unidades_medidas.php on line 5
+[18-Jul-2024 11:58:29 America/Bogota] PHP Fatal error:  Namespace declaration statement has to be the very first statement or after any declare call in the script in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Models/precios_instalaciones_unidades_medidas.php on line 5
+[18-Jul-2024 11:58:50 America/Bogota] PHP Fatal error:  Namespace declaration statement has to be the very first statement or after any declare call in the script in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Models/precios_instalaciones_unidades_medidas.php on line 5
+[18-Jul-2024 12:01:30 America/Bogota] PHP Fatal error:  Namespace declaration statement has to be the very first statement or after any declare call in the script in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Models/precios_instalaciones_unidades_medidas.php on line 5
+[18-Jul-2024 12:02:29 America/Bogota] PHP Fatal error:  Namespace declaration statement has to be the very first statement or after any declare call in the script in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Models/precios_instalaciones_unidades_medidas.php on line 4
+[18-Jul-2024 13:27:50 America/Bogota] PHP Fatal error:  Namespace declaration statement has to be the very first statement or after any declare call in the script in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Models/precios_instalaciones_unidades_medidas.php on line 4
+[01-Aug-2024 12:17:45 UTC] PHP Warning:  require(/home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/../symfony/deprecation-contracts/function.php): Failed to open stream: No such file or directory in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/autoload_real.php on line 55
+[01-Aug-2024 12:17:45 UTC] PHP Warning:  require(/home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/../symfony/deprecation-contracts/function.php): Failed to open stream: No such file or directory in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/autoload_real.php on line 55
+[01-Aug-2024 12:17:45 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/../symfony/deprecation-contracts/function.php' (include_path='.:/opt/alt/php81/usr/share/pear:/opt/alt/php81/usr/share/php:/usr/share/pear:/usr/share/php') in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/autoload_real.php:55
+Stack trace:
+#0 /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/autoload_real.php(38): composerRequire799e5a55721b4d525e18907ea1687c69()
+#1 /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/autoload.php(25): ComposerAutoloaderInit799e5a55721b4d525e18907ea1687c69::getLoader()
+#2 /home/ench93xa2elb/public_html/skala.sodeker.com/public/index.php(34): require('/home/ench93xa2...')
+#3 {main}
+  thrown in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/autoload_real.php on line 55
+[01-Aug-2024 12:17:45 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/../symfony/deprecation-contracts/function.php' (include_path='.:/opt/alt/php81/usr/share/pear:/opt/alt/php81/usr/share/php:/usr/share/pear:/usr/share/php') in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/autoload_real.php:55
+Stack trace:
+#0 /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/autoload_real.php(38): composerRequire799e5a55721b4d525e18907ea1687c69()
+#1 /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/autoload.php(25): ComposerAutoloaderInit799e5a55721b4d525e18907ea1687c69::getLoader()
+#2 /home/ench93xa2elb/public_html/skala.sodeker.com/public/index.php(34): require('/home/ench93xa2...')
+#3 {main}
+  thrown in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/autoload_real.php on line 55
+[01-Aug-2024 12:17:45 UTC] PHP Warning:  require(/home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/../symfony/deprecation-contracts/function.php): Failed to open stream: No such file or directory in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/autoload_real.php on line 55
+[01-Aug-2024 12:17:45 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/../symfony/deprecation-contracts/function.php' (include_path='.:/opt/alt/php81/usr/share/pear:/opt/alt/php81/usr/share/php:/usr/share/pear:/usr/share/php') in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/autoload_real.php:55
+Stack trace:
+#0 /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/autoload_real.php(38): composerRequire799e5a55721b4d525e18907ea1687c69()
+#1 /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/autoload.php(25): ComposerAutoloaderInit799e5a55721b4d525e18907ea1687c69::getLoader()
+#2 /home/ench93xa2elb/public_html/skala.sodeker.com/public/index.php(34): require('/home/ench93xa2...')
+#3 {main}
+  thrown in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/autoload_real.php on line 55
+[01-Aug-2024 12:17:45 UTC] PHP Warning:  require(/home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/../symfony/deprecation-contracts/function.php): Failed to open stream: No such file or directory in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/autoload_real.php on line 55
+[01-Aug-2024 12:17:45 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/../symfony/deprecation-contracts/function.php' (include_path='.:/opt/alt/php81/usr/share/pear:/opt/alt/php81/usr/share/php:/usr/share/pear:/usr/share/php') in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/autoload_real.php:55
+Stack trace:
+#0 /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/autoload_real.php(38): composerRequire799e5a55721b4d525e18907ea1687c69()
+#1 /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/autoload.php(25): ComposerAutoloaderInit799e5a55721b4d525e18907ea1687c69::getLoader()
+#2 /home/ench93xa2elb/public_html/skala.sodeker.com/public/index.php(34): require('/home/ench93xa2...')
+#3 {main}
+  thrown in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/autoload_real.php on line 55
+[01-Aug-2024 12:17:48 UTC] PHP Warning:  require(/home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/../aws/aws-sdk-php/src/functions.php): Failed to open stream: No such file or directory in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/autoload_real.php on line 55
+[01-Aug-2024 12:17:48 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/../aws/aws-sdk-php/src/functions.php' (include_path='.:/opt/alt/php81/usr/share/pear:/opt/alt/php81/usr/share/php:/usr/share/pear:/usr/share/php') in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/autoload_real.php:55
+Stack trace:
+#0 /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/autoload_real.php(38): composerRequire799e5a55721b4d525e18907ea1687c69()
+#1 /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/autoload.php(25): ComposerAutoloaderInit799e5a55721b4d525e18907ea1687c69::getLoader()
+#2 /home/ench93xa2elb/public_html/skala.sodeker.com/public/index.php(34): require('/home/ench93xa2...')
+#3 {main}
+  thrown in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/autoload_real.php on line 55
+[01-Aug-2024 12:17:50 UTC] PHP Warning:  require(/home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/../phpseclib/phpseclib/phpseclib/bootstrap.php): Failed to open stream: No such file or directory in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/autoload_real.php on line 55
+[01-Aug-2024 12:17:50 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/../phpseclib/phpseclib/phpseclib/bootstrap.php' (include_path='.:/opt/alt/php81/usr/share/pear:/opt/alt/php81/usr/share/php:/usr/share/pear:/usr/share/php') in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/autoload_real.php:55
+Stack trace:
+#0 /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/autoload_real.php(38): composerRequire799e5a55721b4d525e18907ea1687c69()
+#1 /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/autoload.php(25): ComposerAutoloaderInit799e5a55721b4d525e18907ea1687c69::getLoader()
+#2 /home/ench93xa2elb/public_html/skala.sodeker.com/public/index.php(34): require('/home/ench93xa2...')
+#3 {main}
+  thrown in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/autoload_real.php on line 55
+[01-Aug-2024 12:17:51 UTC] PHP Warning:  require(/home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/../phpseclib/phpseclib/phpseclib/bootstrap.php): Failed to open stream: No such file or directory in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/autoload_real.php on line 55
+[01-Aug-2024 12:17:51 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/../phpseclib/phpseclib/phpseclib/bootstrap.php' (include_path='.:/opt/alt/php81/usr/share/pear:/opt/alt/php81/usr/share/php:/usr/share/pear:/usr/share/php') in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/autoload_real.php:55
+Stack trace:
+#0 /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/autoload_real.php(38): composerRequire799e5a55721b4d525e18907ea1687c69()
+#1 /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/autoload.php(25): ComposerAutoloaderInit799e5a55721b4d525e18907ea1687c69::getLoader()
+#2 /home/ench93xa2elb/public_html/skala.sodeker.com/public/index.php(34): require('/home/ench93xa2...')
+#3 {main}
+  thrown in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/autoload_real.php on line 55
+[01-Aug-2024 12:17:53 UTC] PHP Warning:  require(/home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/../phpseclib/phpseclib/phpseclib/bootstrap.php): Failed to open stream: No such file or directory in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/autoload_real.php on line 55
+[01-Aug-2024 12:17:53 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/../phpseclib/phpseclib/phpseclib/bootstrap.php' (include_path='.:/opt/alt/php81/usr/share/pear:/opt/alt/php81/usr/share/php:/usr/share/pear:/usr/share/php') in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/autoload_real.php:55
+Stack trace:
+#0 /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/autoload_real.php(38): composerRequire799e5a55721b4d525e18907ea1687c69()
+#1 /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/autoload.php(25): ComposerAutoloaderInit799e5a55721b4d525e18907ea1687c69::getLoader()
+#2 /home/ench93xa2elb/public_html/skala.sodeker.com/public/index.php(34): require('/home/ench93xa2...')
+#3 {main}
+  thrown in /home/ench93xa2elb/public_html/skala.sodeker.com/vendor/composer/autoload_real.php on line 55
+[03-Sep-2024 13:40:48 America/Bogota] PHP Fatal error:  Cannot redeclare App\Http\Controllers\BaseOrdenesProduccionController::GuardarRegistroTroquelado() in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/BaseOrdenesProduccionController.php on line 394
+[05-Sep-2024 16:11:58 America/Bogota] PHP Fatal error:  Namespace declaration statement has to be the very first statement or after any declare call in the script in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/BaseOrdenesProduccionController.php on line 3
+[05-Sep-2024 16:12:03 America/Bogota] PHP Fatal error:  Namespace declaration statement has to be the very first statement or after any declare call in the script in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/BaseOrdenesProduccionController.php on line 3
+[05-Sep-2024 16:12:39 America/Bogota] PHP Fatal error:  Namespace declaration statement has to be the very first statement or after any declare call in the script in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/BaseOrdenesProduccionController.php on line 3
+[05-Sep-2024 16:13:17 America/Bogota] PHP Fatal error:  Namespace declaration statement has to be the very first statement or after any declare call in the script in /home/ench93xa2elb/public_html/skala.sodeker.com/app/Http/Controllers/BaseOrdenesProduccionController.php on line 3

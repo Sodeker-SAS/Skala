@@ -1,0 +1,49 @@
+<?php
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+
+// use App\Http\Controllers\UsuariosController;
+use App\Http\Controllers\ReportesController;
+use App\Http\Controllers\ClientesController;
+
+use App\Http\Controllers\Api\LoginController;
+use App\Http\Controllers\Api\V1\ContratosController;
+use App\Http\Controllers\Api\V1\RadicadosController;
+use App\Http\Controllers\Api\V1\TercerosController;
+use App\Http\Controllers\Api\V1\UsuariosController;
+
+use Illuminate\Support\Facades\DB;
+use App\Models\reportes;
+use App\Models\clientes;
+
+/*
+|--------------------------------------------------------------------------
+| API Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register API routes for your application. These
+| routes are loaded by the RouteServiceProvider within a group which
+| is assigned the "api" middleware group. Enjoy building your API!
+|
+*/
+
+Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
+    return $request->user();
+});
+
+Route::post('/get-token', [LoginController::class,'login']);
+
+Route::get('v1/get-contratos/codigo/{codigo}', [ContratosController::class,'getContratosCodigo'])->middleware('auth:sanctum');
+Route::get('v1/get-contratos/fecha/{fecha}/{hora}', [ContratosController::class,'getContratosFecha'])->middleware('auth:sanctum');
+
+Route::post('v1/set-contratos-control/codigo/{codigo}', [ContratosController::class,'setContratoControl'])->middleware('auth:sanctum');
+
+Route::get('v1/get-radicados/codigo/{codigo}', [RadicadosController::class,'getRadicadosCodigo'])->middleware('auth:sanctum');
+Route::get('v1/get-radicados/contrato/{codigo}', [RadicadosController::class,'getRadicadosContrato'])->middleware('auth:sanctum');
+Route::get('v1/get-radicados/fecha/{fecha}/{hora}', [RadicadosController::class,'getRadicadosFecha'])->middleware('auth:sanctum');
+
+Route::get('v1/get-clientes/id/{codigo}', [TercerosController::class,'getTerceros'])->middleware('auth:sanctum');
+Route::get('v1/get-asesores/id/{codigo}', [UsuariosController::class,'getUsuarios'])->middleware('auth:sanctum');
+
+Route::get('/ListarContratosApiPrueba', [ContratosController::class, 'ListarContratosApiPrueba']);

@@ -1,0 +1,573 @@
+var vue_global = new Vue({
+    data: {
+        mensaje_carga: "",
+        ajax_estado: 2,
+    },
+    methods: {
+        /**
+         * Este metodo es para enviar peticiones ajax-axios al cualquier controlador de laravel
+         * @param {*} url ##Esta es la ruta o el nombre de la ruta en el web.php
+         * @param {*} datos ##Esta va a ser la informacion que voy a enviar desde javascript a el controlador
+         * @param {*} callback ##Esto es lo que voy a recibir, o lo que va a pasar despues de que ocurra el resultado de la peticion
+         */
+        ajax_peticion(url, datos = null, callback = []) {
+            this.mensaje_carga = "Cargando resultados por favor espere...";
+            this.ajax_estado = 1;
+            var formData = new FormData();
+            //Pregunto si se estan enviando datos para operaciones
+            if (datos != null) {
+                var str_datos = JSON.stringify(datos);
+                formData.append("data", str_datos);
+            }
+            axios
+                .post(url, formData, {
+                    headers: { "Content-type": "multipart/form-data" },
+                })
+                .then((respuesta) => {
+                    if (callback.length > 0) {
+                        this.mensaje_carga = "";
+                        this.ajax_estado = 0;
+                        callback.forEach((element) => {
+                            if (element != null) {
+                                element(respuesta.data);
+                                $("#customizerclose-btn").click();
+                            }
+                        });
+                    }
+                })
+                .catch((error) => {
+                    console.error("Error en la solicituddddd:", error);
+                });
+        },
+        ajax_archivo_peticion(
+            url,
+            Myselector = null,
+            registro = {},
+            callback = []
+        ) {
+            this.mensaje_carga = "Cargando resultados por favor espere...";
+            this.ajax_estado = 1;
+            var formData = new FormData();
+            var imagefileLogo = document.querySelector("#" + Myselector);
+            formData.append("fileDato", imagefileLogo.files[0]);
+            var str_datos = JSON.stringify(registro);
+            formData.append("data", str_datos);
+            axios
+                .post(url, formData, {
+                    headers: { "Content-type": "multipart/form-data" },
+                })
+                .then((respuesta) => {
+                    if (callback.length > 0) {
+                        this.mensaje_carga = "";
+                        this.ajax_estado = 0;
+                        callback.forEach((element) => {
+                            if (element != null) {
+                                element(respuesta.data);
+                            }
+                        });
+                    }
+                });
+        },
+        ajax_datatable_peticion(id, pageLength = 10) {
+            // Destruye la tabla si está inicializada anteriormente
+            if ($.fn.dataTable.isDataTable(`#${id}`)) {
+                const table = $(`#${id}`).DataTable();
+                table.destroy(); 
+            }
+            let order = [0, "desc"];
+            if (id == "table_ingenierias") {
+                order = [1, "asc"];
+            }
+            this.$nextTick(() => {
+                console.log(id);
+                $(`#${id}`).DataTable({
+                    order: [order],
+                    pageLength: pageLength,
+                    searching: false,
+                    destroy: true,
+                    bPaginate: true,
+                    bLengthChange: false,
+                    bInfo: true,
+                    bFilter: true,
+                    // order:[],
+                    language: {
+                        decimal: "",
+                        emptyTable: "No hay información",
+                        info: "Mostrando _START_ a _END_ de _TOTAL_ Entradas",
+                        infoEmpty: "Mostrando 0 to 0 of 0 Entradas",
+                        infoFiltered: "(Filtrado de _MAX_ total entradas)",
+                        infoPostFix: "",
+                        thousands: ",",
+                        lengthMenu: "Mostrar _MENU_ Entradas",
+                        loadingRecords: "Cargando...",
+                        processing: "Procesando...",
+                        search: "Buscar:",
+                        zeroRecords: "Sin resultados encontrados",
+                        paginate: {
+                            first: '<i class="fas fa-angle-double-left"></i>',
+                            last: '<i class="fas fa-angle-double-right"></i>',
+                            next: '<i class="fas fa-angle-right"></i>',
+                            previous: '<i class="fas fa-angle-left"></i>',
+                        },
+                    },
+                });
+            });
+        },
+        ajax_peticion_exportar(url, datos = null, callback = []) {
+            this.mensaje_carga = "Cargando resultados por favor espere...";
+            this.ajax_estado = 1;
+            var formData = new FormData();
+            // Pregunto si se estan enviando datos para operaciones
+            if (datos != null) {
+                var str_datos = JSON.stringify(datos);
+                formData.append("data", str_datos);
+            }
+            axios
+                .post(url, formData, {
+                    headers: { "Content-Type": "multipart/form-data" },
+                    responseType: 'blob', // Importante para manejar blobs
+                })
+                .then((respuesta) => {
+                    // Crear un enlace para descargar el archivo
+                    const url = window.URL.createObjectURL(new Blob([respuesta.data])); 
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.setAttribute('download', 'preliquidacion.xlsx');
+                    document.body.appendChild(link);
+                    link.click();
+                    link.parentNode.removeChild(link);
+                    if (callback.length > 0) {
+                        this.mensaje_carga = "";
+                        this.ajax_estado = 0;
+                        callback.forEach((element) => {
+                            if (element != null) {
+                                element(respuesta.data);
+                                $("#customizerclose-btn").click();
+                            }
+                        });
+                    }
+                })
+                .catch((error) => {
+                    console.error("Error en la solicitud:", error);
+                });
+        },
+        ajax_validarCorreoElectronico(correo) {
+            // Expresión regular para validar la estructura del correo electrónico
+            var expresionRegular =
+                /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+            // Validar la estructura del correo electrónico
+            if (expresionRegular.test(correo)) {
+                return true; // El correo electrónico es válido
+            } else {
+                return false; // El correo electrónico es inválido
+            }
+        },
+        ajax_get_peticion(ruta, datos = null) {
+            axios
+                .get(ruta, {
+                    params: datos,
+                })
+                .then((response) => {
+                    console.log(response.data.message);
+                    // Realizar acciones después de recibir la respuesta
+                })
+                .catch((error) => {
+                    console.error(error);
+                });
+        },
+        formatear_numeros_heyner(
+            n = 0,
+            decimals = 2,
+            decimalSeparator = ",",
+            thousandSeparator = "."
+        ) {
+            // console.log("formato");
+            if (isNaN(n) || n == null) {
+                n = 0;
+            }
+            // Asegurarse de que el número tiene los decimales deseados
+            n = parseFloat(n).toFixed(decimals);
+            // Separar la parte entera de la parte decimal
+            let parts = n.toString().split(".");
+            // Reemplazar la expresión regular para los separadores de miles
+            parts[0] = parts[0].replace(
+                /\B(?=(\d{3})+(?!\d))/g,
+                thousandSeparator
+            );
+            // Juntar la parte entera y la decimal con el separador decimal
+            return parts.join(decimalSeparator);
+        },
+        formatear_numeros(
+            n = 0,
+            decimals = 2,
+            decimalSeparator = ",",
+            thousandSeparator = "."
+        ) {
+            if (isNaN(n) || n == null) {
+                return "0" + decimalSeparator + "00".substring(0, decimals);
+            }
+            // Convertir a string
+            let numStr = n.toString();
+            // Separar la parte entera de la parte decimal
+            let parts = numStr.split(".");
+            // Formatear la parte entera con separadores de miles
+            parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, thousandSeparator);
+            // Asegurarse de que la parte decimal exista
+            if (parts.length > 1) {
+                // Si la parte decimal es más corta que el número deseado de decimales, agregar ceros
+                parts[1] = parts[1].length >= decimals ? parts[1].substring(0, decimals) : parts[1] + "0".repeat(decimals - parts[1].length);
+            } else if (decimals > 0) {
+                // Si no hay parte decimal y se desean decimales, agregarla
+                parts.push("0".repeat(decimals));
+            }
+            // Juntar la parte entera y la decimal con el separador decimal
+            return parts.join(decimalSeparator);
+        },
+        enviar_correo_estandar(destinatariosArray, asunto, CuerpoMensaje) {
+            console.log("Envío de Correo Estándar");
+            // Obtén el host actual
+            const currentHost = window.location.host;
+            // Define el nombre de la imagen (puedes cambiarlo según tus necesidades)
+            const imageName = "logoSkala.png";
+            // Construye la URL completa de la imagen utilizando el host y el nombre de la imagen
+            const imgSrc = `http://skala.sodeker.com/storage/imagenes/logoSkala.png`;
+            // Convierte el array de destinatarios a una cadena JSON
+            const destinatariosJSON = JSON.stringify(destinatariosArray);
+            // Crea el objeto de correo
+            const registroCorreo = {
+                destinatariosArray: destinatariosJSON,
+                asunto: asunto,
+                cuerpoHtml: `<!DOCTYPE html>
+                <html>
+                <head>
+                <title>${asunto}</title> 
+                    <style>                       
+                            .container {background-color: #ffff; padding: 30px; border-radius: 10px; max-width: 600px; margin: 0 auto;}
+                            .header {text-align: center; margin-bottom: 25px;}
+                    </style>
+                </head>
+                <body>
+                    <div style="width: 100%; font-family: 'Roboto', sans-serif; background-color: transparent; margin: 0; padding: 0;">
+                    <table style="width: 100%; background-color: transparent; margin: 0;">
+                        <tr>
+                        <td></td>
+                        <td style="display: block; max-width: 1200px; margin: 0 auto;">
+                            <div style="max-width:1200px; margin: 0 auto; padding: 0px;">
+                            <table style="width: 100%; border-radius: 3px; margin: 0; border: none;">
+                                <tr>
+                                <td style="color: #495057; padding: 10px; border-radius: 7px; background-color: #fff;">                                 
+                                    <div style="text-align: center; margin-bottom: 15px;">
+                                    <img src="${imgSrc}" alt="" height="50">
+                                    </div>
+                                    <p style="line-height: 1.5; font-size: 24px; text-align: center; font-weight: 500;">${asunto}</p> 
+                                    <p>${CuerpoMensaje}</p>                                 
+                                </td>
+                                </tr> 
+                            </table>
+                            <div style="text-align: center; margin: 0 auto;">
+                                <ul style="list-style: none; display: flex; justify-content: center; padding-top: 25px; margin-bottom: 20px; padding-left: 0;">
+                                <li style="margin-right: 15px;">
+                                    <a href="#" style="color: #495057;"></a>
+                                </li>
+                                <li style="margin-right: 15px;">
+                                    <a href="https://sodeker.com/source/" style="color: #495057; text-decoration: none;">Sodeker.com</a>
+                                </li>
+                                <li>
+                                    <a href="#" style="color: #495057; text-decoration: none;"></a>
+                                </li>
+                                </ul>
+                                <p style="font-size: 14px; color: #98a6ad; margin: 0;">  Skala. Diseñado &amp; Desarrollado por Sodeker SAS </p>
+                            </div>
+                            </div>
+                        </td>
+                        </tr>
+                    </table>
+                    </div>
+                </body>
+                </html>`,
+            };
+            // Realiza la petición AJAX para enviar el correo
+            this.ajax_peticion("enviarCorreoJuridica", registroCorreo, [
+                (respuesta) => {
+                    // Aquí puedes agregar lógica adicional después de enviar el correo
+                },
+            ]);
+        },
+        mostrar_archivo_frame(rutaUrl, extension) {
+            if (extension == "dwg" || extension == "DWG" || extension == "mc3" || extension == "MC3" || extension == "mp4" || extension == "zip") {
+                Swal.fire({
+                    icon: "info",
+                    title: "Información",
+                    text: "Por favor descargue el archivo para visualizarlo",
+                    timer: 1500,
+                });
+                return false;
+            }
+            if (
+                extension != "pdf" &&
+                extension != "png" &&
+                extension != "jpg" &&
+                extension != "PDF" &&
+                extension != "jpeg"
+            ) {
+                $viewer = "https://view.officeapps.live.com/op/view.aspx?src=";
+            } else {
+                $viewer = "";
+            }
+            $("#frame_vale").attr("src", $viewer + rutaUrl);
+            $("#iframeModal").modal("show");
+        },
+        mostrar_archivo_frame_v2(rutaUrl, extension, nombreModal = "iframeModal" ) { 
+            var MostrarModal = true;
+            console.log("nombre modal" + nombreModal);
+            if (extension == "dwg") {
+                Swal.fire({
+                    icon: "info",
+                    title: "Información",
+                    text: "Por favor descargue el archivo para visualizarlo",
+                    timer: 1500,
+                });
+                window.open(rutaUrl, "_blank");
+                return false;
+            }
+            switch (nombreModal) {
+                case "iframeModal_global":
+                    var iframe = document.getElementById("frame_vale_global");
+                    break;
+                case "iframeModalSeg":
+                    var iframe = document.getElementById("frame_vale_seg");
+                    break;
+                default:
+                    var iframe = document.getElementById("frame_vale");
+                    break;
+            }
+            // const iframe = document.getElementById(nombreModal);
+            if (this.isYouTube(rutaUrl)) {
+                // Extraer el ID del video de la URL de YouTube
+                const videoId = this.obtenerVideoIdDeURL(rutaUrl);
+                if (videoId) {
+                    iframe.src = `https://www.youtube.com/embed/${videoId}`;
+                    iframe.type = "text/html";
+                }
+            } else {
+                switch (extension.toLowerCase()) {
+                    case "pdf":
+                        iframe.src = rutaUrl;
+                        break;
+                    case "doc":
+                        iframe.src = `https://view.officeapps.live.com/op/view.aspx?src=${rutaUrl}`;
+                    case "docx":
+                        iframe.src = `https://view.officeapps.live.com/op/view.aspx?src=${rutaUrl}`;
+                        break;
+                    case "xls":
+                    case "xlsx":
+                    case "xlsm":
+                        iframe.src = `https://view.officeapps.live.com/op/view.aspx?src=${rutaUrl}`;
+                        break;
+                    case "ppt":
+                    case "pptx":
+                        iframe.src = `https://view.officeapps.live.com/op/view.aspx?src=${rutaUrl}`;
+                        break;
+                    case "mp4":
+                    case "avi":
+                    case "mkv":
+                    case "mov":
+                        iframe.src = rutaUrl;
+                        iframe.type = "video/mp4";
+                        break;
+                    case "jpg":
+                    case "jpeg":
+                    case "png":
+                    case "gif":
+                        iframe.src = rutaUrl;
+                        iframe.type = "image";
+                        break;
+                    // Puedes agregar más casos según los tipos de archivos que necesites manejar
+                    default:
+                        console.error(
+                            `Tipo de archivo no soportado: ${extension}`
+                        );
+                        window.open(rutaUrl, "_blank");
+                        MostrarModal = false;
+                        break;
+                }
+            }
+            if (MostrarModal) {
+                $("#" + nombreModal).modal("show");
+            }
+        },
+        obtenerVideoIdDeURL(url) {
+            const regex =
+                /(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?)\/|\S*?[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+            const match = url.match(regex);
+            return match ? match[1] : null;
+        },
+        isYouTube(url) {
+            const pattern =
+                /^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.?be)\/.+$/;
+            return pattern.test(url);
+        },
+        ajax_peticion_async(url, datos = null) {
+            return new Promise((resolve, reject) => {
+                this.mensaje_carga = "Cargando resultados, por favor espere...";
+                this.ajax_estado = 1;
+                var formData = new FormData();
+                // Pregunto si se están enviando datos para operaciones
+                if (datos != null) {
+                    var str_datos = JSON.stringify(datos);
+                    formData.append("data", str_datos);
+                }
+                axios
+                    .post(url, formData, {
+                        headers: { "Content-type": "multipart/form-data" },
+                    })
+                    .then((respuesta) => {
+                        this.mensaje_carga = "";
+                        this.ajax_estado = 0;
+                        resolve(respuesta.data);
+                        $("#customizerclose-btn").click();
+                    })
+                    .catch((error) => {
+                        reject(error);
+                    });
+            });
+        },
+        ajax_archivos_multiples_peticion(
+            url,
+            Myselector = null,
+            registro = {},
+            callback = []
+        ) {
+            this.mensaje_carga = "Cargando resultados por favor espere...";
+            this.ajax_estado = 1;
+            var formData = new FormData(); // Usar FormData para enviar archivos
+            // Pregunto si se están enviando datos para operaciones
+            if (Object.keys(registro).length > 0) {
+                var str_datos = JSON.stringify(registro);
+                formData.append("data", str_datos);
+            }
+            var imageFiles = document.querySelector("#" + Myselector).files;
+            for (var i = 0; i < imageFiles.length; i++) {
+                formData.append("files[]", imageFiles[i]); // Añadir cada archivo individualmente al array de formData
+            }
+            axios.post(url, formData).then((respuesta) => {
+                if (callback.length > 0) {
+                    this.mensaje_carga = "";
+                    this.ajax_estado = 0;
+                    callback.forEach((element) => {
+                        if (element != null) {
+                            element(respuesta.data);
+                        }
+                    });
+                }
+            });
+        },
+        mostrarMensajeDeCarga() {
+            Swal.fire({
+                title: "Cargando",
+                text: "Por favor, espere...",
+                onBeforeOpen: () => {
+                    Swal.showLoading();
+                },
+                imageUrl: "imagenes/circle_loading.gif",
+                imageHeight: 200,
+                showCancelButton: false, // Elimina el botón de "Cancelar"
+                showConfirmButton: false, // Elimina el botón de "Aceptar"
+            });
+        },
+        configurarFlatpickr() {
+            // ? Funcion inicializar la libreria flatpickr para los campos de fecha y configurar el idioma
+            const config_flatpickr = {
+                altInput: true,
+                altFormat: "F j, Y",
+                dateFormat: "Y-m-d",
+                locale: {
+                    firstDayOfWeek: 1,
+                    weekdays: {
+                        shorthand: ["Dom", "Lun", "Mar", "Mie", "Jue", "Vie", "Sab"],
+                        longhand: [
+                            "Domingo",
+                            "Lunes",
+                            "Martes",
+                            "Miércoles",
+                            "Jueves",
+                            "Viernes",
+                            "Sábado",
+                        ],
+                    },
+                    months: {
+                        shorthand: [
+                            "Ene",
+                            "Feb",
+                            "Mar",
+                            "Abr",
+                            "May",
+                            "Jun",
+                            "Jul",
+                            "Ago",
+                            "Sep",
+                            "Oct",
+                            "Nov",
+                            "Dic",
+                        ],
+                        longhand: [
+                            "Enero",
+                            "Febrero",
+                            "Marzo",
+                            "Abril",
+                            "Mayo",
+                            "Junio",
+                            "Julio",
+                            "Agosto",
+                            "Septiembre",
+                            "Octubre",
+                            "Noviembre",
+                            "Diciembre",
+                        ],
+                    },
+                },
+            };
+            return config_flatpickr;
+        },
+        CrearMensajeSmsGlobal(destinatarios, mensaje ) {
+
+            let url='crearMensajeSmsGlobal';
+            console.log("Envío de Correo Estándar");
+            
+            // Crear un objeto con los datos a enviar
+            let datos = {
+                destinatarios: destinatarios,
+                mensaje: mensaje
+            };
+            // Crear una instancia de FormData
+            let formData = new FormData();
+            // Si hay datos, convertirlos en una cadena JSON y añadirlos a formData
+            if (datos != null) {
+                var str_datos = JSON.stringify(datos);
+                formData.append("data", str_datos);
+            }
+            // Enviar la solicitud POST con axios
+            axios
+                .post(url, formData, {
+                    headers: { "Content-type": "multipart/form-data" },
+                })
+                .then((respuesta) => {
+                    // Si hay callbacks definidos, ejecutar cada uno con la respuesta
+                    // if (callback.length > 0) {
+                    //     this.mensaje_carga = "";
+                    //     this.ajax_estado = 0;
+                    //     callback.forEach((element) => {
+                    //         if (element != null) {
+                    //             element(respuesta.data);
+                    //             $("#customizerclose-btn").click();
+                    //         }
+                    //     });
+                    // }
+                })
+                .catch((error) => {
+                    console.error("Error en la solicitud:", error);
+                });
+        }
+    },
+   
+});
