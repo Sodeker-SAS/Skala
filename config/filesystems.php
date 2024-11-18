@@ -116,7 +116,7 @@ return [
         //     'certificate_authority' => public_path('certificado/AmazonRootCA1.pem'),
         // ],
 
-        's3' => [
+        's3' => [ 
             'driver' => 's3',
             'key' => 'AKIAXU5MOV4ZMOCFZSXP',
             'secret' => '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',

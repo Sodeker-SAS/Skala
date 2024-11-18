@@ -12,7 +12,7 @@ use App\Models\accesorios_radicaciones;
 use App\Models\perfiles_radicaciones;
 use App\Models\vidrios_paneles_radicaciones;
 use App\Models\seguimientos_radicados;
-use App\Models\respuestas_seguimientos_radicados; 
+use App\Models\respuestas_seguimientos_radicados;
 use App\Models\vidrios_radicados;
 use App\Models\respuestas_radicados_adjuntos;
 use App\Models\seguimientos_radicados_adjuntos;
@@ -101,14 +101,14 @@ class RadicacionComprasController extends Controller
             $Tipouser = Auth::user()->roles->first()->name;
             $idUsuario= Auth::user()->id;
             if (
-                $Tipouser == 'admin' || 
-                $Tipouser == 'compras' || 
-                $Tipouser == 'almacen' ||   
-                $Tipouser == 'comprasVidrioPaneles' || 
-                $Tipouser == 'comprasAccesoriosPerfiles' || 
-                $Tipouser == 'almacenAccesorios' || 
-                $Tipouser == 'almacenPerfiles' || 
-                $Tipouser == 'almacenVidrios' || 
+                $Tipouser == 'admin' ||
+                $Tipouser == 'compras' ||
+                $Tipouser == 'almacen' ||
+                $Tipouser == 'comprasVidrioPaneles' ||
+                $Tipouser == 'comprasAccesoriosPerfiles' ||
+                $Tipouser == 'almacenAccesorios' ||
+                $Tipouser == 'almacenPerfiles' ||
+                $Tipouser == 'almacenVidrios' ||
                 $Tipouser == 'almacenPaneles') {
 
                 if($Tipouser == 'almacen') {
@@ -137,7 +137,7 @@ class RadicacionComprasController extends Controller
                                 ->get();
                 }
 
-                $query = DB::table('radicaciones as R') 
+                $query = DB::table('radicaciones as R')
                         ->select([
                             'R.id','R.fechaCrea','R.consecutivo','R.idTipo','R.estado',
                             'R.valor_radicado_total as valorRadicado',
@@ -202,7 +202,7 @@ class RadicacionComprasController extends Controller
                     //         ->where('R.enviado', 1);
                     // });
                 }
-                
+
                 // if ($Tipouser == 'comprasAccesoriosPerfiles') {
                 //     $query->where('RC.has_accesorios', '>', '0')
                 //             ->orWhere('RC.has_perfiles', '>', '0');
@@ -217,7 +217,7 @@ class RadicacionComprasController extends Controller
                 if ($Tipouser == 'almacenAccesorios') {
                     $query->where('RC.has_accesorios', '>', '0');
                 }
-                
+
                 if ($Tipouser == 'almacenPerfiles') {
                     $query->where('RC.has_perfiles', '>', '0');
                 }
@@ -225,7 +225,7 @@ class RadicacionComprasController extends Controller
                 if ($Tipouser == 'almacenVidrios') {
                     $query->where('RC.has_vidrios', '>', '0');
                 }
-                
+
                 if ($Tipouser == 'almacenPaneles') {
                     $query->where('RC.has_paneles', '>', '0');
                 }
@@ -315,14 +315,14 @@ class RadicacionComprasController extends Controller
                     'updated_at'=>$fechaTime
                 ]
             );
-            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardó de manera correcta","Tipo"=>"success"]; 
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardó de manera correcta","Tipo"=>"success"];
         } catch (\Throwable $th) {
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salió mal contacte con al administrador del sistema.","Tipo"=>"error"];
             dd($th);
         }
         return json_encode($mensaje);
     }
-    public function EnviarAlmacen() { 
+    public function EnviarAlmacen() {
         $timezone='America/Bogota';
         date_default_timezone_set($timezone);
         $datos = json_decode($_POST['data']);
@@ -458,7 +458,7 @@ class RadicacionComprasController extends Controller
                                 break;
                             case 'vidrios':
                                 $radicado_compras->has_vidrios = 3;
-                                $radicado_compras->fhg_vidrios=$fechaTime; 
+                                $radicado_compras->fhg_vidrios=$fechaTime;
                                 break;
                             case 'paneles':
                                 $radicado_compras->has_paneles = 3;
@@ -510,7 +510,7 @@ class RadicacionComprasController extends Controller
             // dd($e);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contacte con al administrador del sistema.","Tipo"=>"error"];
         }
-        return json_encode($mensaje); 
+        return json_encode($mensaje);
     }
     public function quitarAcentos($texto) {
         $acentos = [
@@ -560,7 +560,7 @@ class RadicacionComprasController extends Controller
                 $paneles = ($radicado->existePaneles > 0 || $radicado->adjuntosPaneles > 0) ? 2 : 0;
                 //obtener correos de responsables
                 $correosResponsables=[];
-                array_push($correosResponsables,'hasbelcaro@yahoo.com');
+                // array_push($correosResponsables,'hasbelcaro@yahoo.com');
                 $registroResponsable = responsables_almacenes::first();
 
                 $usersCompras = User::whereHas('roles', function ($query) {
@@ -607,7 +607,7 @@ class RadicacionComprasController extends Controller
             // throw $th;
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contacte con al administrador del sistema.","Tipo"=>"error"];
         }
-        return json_encode($mensaje); 
+        return json_encode($mensaje);
     }
 
     public function ActualizarCompras() {
@@ -646,9 +646,9 @@ class RadicacionComprasController extends Controller
                     ->where('R.id', '=', $key)
                     ->get()
                     ->first();
-                
+
                 // dd($radicado);
-                
+
                 if($radicado) {
                     $accesorios = ($radicado->existeAccesorios > 0 || $radicado->adjuntosAccesorios > 0) ? 2 : 0;
                     $perfiles = ($radicado->existePerfiles > 0 || $radicado->adjuntosPerfiles > 0) ? 2 : 0;
@@ -673,7 +673,7 @@ class RadicacionComprasController extends Controller
             }
 
             // dd($radicados);
-            
+
         } catch (\Throwable $th) {
             //throw $th;
             dd($th);

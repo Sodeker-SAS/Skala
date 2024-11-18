@@ -92,6 +92,7 @@ var vm = new Vue({
     mounted() {
         this.Listar();
     },
-});
+}); 
+// Path: public/js/accesorios/accesorios.js
 
 //

@@ -7,7 +7,7 @@ Vue.component("comp-preliquidacion", {
         };
     },
     methods: {
-        ObtenerPreliquidacion(){
+        ObtenerPreliquidacion() {
             var registro = {
                 idContrato: vue_contratos.registro.id
             }
@@ -16,24 +16,25 @@ Vue.component("comp-preliquidacion", {
                 (respuesta) => {
                     if (respuesta.Tipo == "success") {
                         this.preliquidacion = respuesta.preliquidacion;
+                        vue_global.ajax_datatable_peticion("table_preliquidacion", 1000, true);
                     }
                 },
             ]);
         },
 
-        FormatoNumero(numero){
+        FormatoNumero(numero) {
             return vue_global.formatear_numeros(numero);
         },
 
-        ImprimirPreliquidacion(){
+        ImprimirPreliquidacion() {
             window.print();
         },
 
-        VolverMain(){
+        VolverMain() {
             vue_contratos.mostrarPreliquidacion = false;
             $("#pagina_principal").css("display", "");
         },
-        MostrarRadicadosXItems(idContratoLine){
+        MostrarRadicadosXItems(idContratoLine) {
             console.log(idContratoLine);
             let registro = {
                 "idContratoLine": idContratoLine
@@ -56,6 +57,25 @@ Vue.component("comp-preliquidacion", {
                 window.open("/radicacion", "_blank");
             });
         },
+
+        redondearADosDecimales(numero) {
+            return Math.round(numero * 100) / 100;
+        },
+        CambiarTipoRadicadoContrato(idContratoLine, tipo) {
+            let registro = {
+                "idContratoLine": idContratoLine,
+                "tipo": tipo
+            }
+            vue_global.ajax_peticion("CambiarTipoRadicadoContrato", registro, [
+                (respuesta) => {
+                    if (respuesta.Tipo == "success") {
+                        //busque eb el array de preliquidacion el item y cambie el tipo de radicado
+                        let item = this.preliquidacion.find(x => x.idContratoLine == idContratoLine);
+                        item.radicacion_metro_cuadrado = tipo;
+                    }
+                }
+            ]);
+        }
     },
     computed: {
     },
@@ -65,9 +85,7 @@ Vue.component("comp-preliquidacion", {
     mounted() {
         setTimeout(() => {
             this.ObtenerPreliquidacion();
-
             this.codigoObra = vue_contratos.registro.radicado;
-
         }, 1000);
     },
     template: /*vue-html*/`
@@ -92,49 +110,76 @@ Vue.component("comp-preliquidacion", {
                     </div>
                 </div>
                 <div class="card-body border-bottom-dashed border-bottom">
-                    <table class="table table-bordered table-nowrap table-sm table-hover">
-                        <thead>
-                            <tr>
-                                <th scope="col">Item</th>
-                                <th scope="col">Referencia</th>
-                                <th scope="col">Cantidad Contratada</th>
-                                <th scope="col">Área Contratada</th>
-                                <th scope="col">Cantidad Radicada</th>
-                                <th scope="col">Área Radicada</th>
-                                <th scope="col" v-show="tipoUser=='admin' || tipoUser=='asistentecomercial'">Área Real Radicada</th>
-                                <th scope="col">Valor Total</th>
-                                <th scope="col">Tipo Liq.</th>
-                                <th scope="col">Tipo rad.</th>
-                                <th scope="col">Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr v-for="item in preliquidacion">
-                                <td class="px-2" >
-                                    <strong :class="{
-                                        'text-info': item.estado == 1, 
-                                        'text-danger': item.estado == 0
-                                        }" v-text="item.item"></strong>
-                                </td>
-                                <td v-text="item.referenciaItem"></td>
-                                <td v-text="FormatoNumero(item.cantidadContratada)"></td>
-                                <td v-text="FormatoNumero(item.areaContratada)"></td>
-                                <td v-text="FormatoNumero(item.totalCantidadRadicada)"></td>
-                                <td v-text="FormatoNumero(item.totalAreaRadicada)"></td>
-                                <td v-text="FormatoNumero(item.areaRealRadicada)" v-show="tipoUser=='admin' || tipoUser=='asistentecomercial'"></td>
-                                <td v-text="FormatoNumero(item.valorTotal)"></td>
-                                <td v-if="item.tipoLiquidacion==1">$/m2 </td>
-                                <td v-else-if="item.tipoLiquidacion==2">$/Unit</td>
-                                <td v-else>N/A</td>
-                                <td v-if="item.radicacion_metro_cuadrado==1">M2</td>
-                                <td v-else>Cant.</td>
-                                <td style="text-align:center;">
-                                    <a title="Ver Radicados" class="link-primary" style="margin-inline: 5px; cursor: pointer;" @click="MostrarRadicadosXItems(item.idContratoLine)"><i class=" ri-file-transfer-line align-middle fs-16"></i></a>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
+                    <!-- Añadir un div con una altura fija para la tabla -->
+                    <div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
+                        <table id="table_preliquidacion" class="table table-striped table-nowrap table-sm table-hover datatable pt-3">
+                            <thead style="position: sticky; top: 0; z-index: 1; background-color: white;">
+                                <tr>
+                                    <th scope="col">Item</th>
+                                    <th scope="col">Ref</th>
+                                    <th scope="col">Cant. Contratada</th>
+                                    <th scope="col">Área Contratada</th>
+                                    <th scope="col">Cant. Radicada</th>
+                                    <th scope="col">Área Radicada</th>
+                                    <th scope="col" v-show="tipoUser=='admin' || tipoUser=='asistentecomercial'">Área Real Radicada</th>
+                                    <th scope="col">Valor Total</th>
+                                    <th scope="col">Tipo Liq.</th>
+                                    <th scope="col">Tipo rad.</th>
+                                    <th scope="col">Saldo M2.</th>
+                                    <th scope="col">Saldo Cant.</th>
+                                    <th scope="col">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="item in preliquidacion" :key="item.idContratoLine">
+                                    <td class="px-2">
+                                        <strong :class="{
+                                            'text-info': item.estado == 1,
+                                            'text-danger': item.estado == 0
+                                            }" v-text="item.item"></strong>
+                                    </td>
+                                    <td v-text="item.referenciaItem"></td>
+                                    <td v-text="(item.cantidadContratada)"></td>
+                                    <td v-text="redondearADosDecimales(item.areaContratada)"></td>
+                                    <td v-text="(item.totalCantidadRadicada)"></td>
+                                    <td v-text="redondearADosDecimales(item.totalAreaRadicada)"></td>
+                                    <td v-text="redondearADosDecimales(item.areaRealRadicada)" v-show="tipoUser=='admin' || tipoUser=='asistentecomercial'"></td>
+                                    <td v-text="FormatoNumero(item.valorTotal)"></td>
+                                    <td v-if="item.tipoLiquidacion==1">$/m2</td>
+                                    <td v-else-if="item.tipoLiquidacion==2">$/Unit</td>
+                                    <td v-else>N/A</td>
+                                    <td v-if="item.radicacion_metro_cuadrado==1">M2</td>
+                                    <td v-else>Cant.</td>
+                                    <td v-text="redondearADosDecimales(item.saldoM2)"></td>
+                                    <td v-text="(item.saldoCantidad)"></td>
+                                    <!--<td style="text-align:center;">
+                                        <a title="Ver Radicados" class="link-primary" style="margin-inline: 5px; cursor: pointer;" @click="MostrarRadicadosXItems(item.idContratoLine)">
+                                            <i class="ri-file-transfer-line align-middle fs-16"></i>
+                                        </a>
+                                    </td>-->
+                                    <td style="text-align:center;">
+                                        <div class="dropdown">
+                                            <a href="#" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" class="text-reset dropdown-btn">
+                                                <span class="text-muted">
+                                                    <i class="mdi mdi-dots-vertical align-middle fs-20"></i>
+                                                </span>
+                                            </a>
+                                            <div class="dropdown-menu dropdown-menu-end">
+                                                <a href="#" class="dropdown-item" @click="MostrarRadicadosXItems(item.idContratoLine)"><i class="ri-file-transfer-line align-middle"></i>&nbsp;Ver Radicados</a>
+                                                <a href="#" class="dropdown-item" v-if="item.radicacion_metro_cuadrado==1" @click="CambiarTipoRadicadoContrato(item.idContratoLine,0)"><i class="ri-pencil-line align-middle"></i>&nbsp;Cant.</a>
+                                                <a href="#" class="dropdown-item" v-else @click="CambiarTipoRadicadoContrato(item.idContratoLine,1)"><i class="ri-pencil-line align-middle"></i>&nbsp;M2</a>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- Fin del div con altura fija -->
                 </div>
+
+
+
             </div>
 
             <div class="modal fade" id="modal_ver_radicados" tabindex="-1" aria-labelledby="exampleModalgridLabel">

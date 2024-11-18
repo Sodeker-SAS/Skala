@@ -52,7 +52,7 @@ class ContratosController extends Controller
     }
 
     private function getContratosList(Request $request, $tipo, $condicion) {
-        date_default_timezone_set('America/Bogota'); 
+        date_default_timezone_set('America/Bogota');
 
         if ($tipo == 'codigo') {
             $campo = 'C.consecutivo';
@@ -78,7 +78,7 @@ class ContratosController extends Controller
                     'L.descripcion AS nombre_linea',
                     DB::raw('
                         CASE
-                            WHEN T.dv IS NOT NULL THEN CONCAT(T.identificacion, "-", T.dv)
+                            WHEN T.dv IS NOT NULL AND T.dv != "" THEN CONCAT(T.identificacion, "-", T.dv)
                             ELSE T.identificacion
                         END AS identificacion
                     '),
@@ -130,7 +130,7 @@ class ContratosController extends Controller
                     $key->porcentaje_iva = $totales_contrato->porcentaje_iva;
                     $key->valor_iva = $totales_contrato->iva;
                     $key->total_contrato = $totales_contrato->precio_total;
-                    
+
                 } else {
                     $key->tipo_iva = "";
                     $key->porcentaje_iva = 0;
@@ -153,7 +153,7 @@ class ContratosController extends Controller
                 if ($asesores_contrato) {
                     $key->asesor_identificacion = $asesores_contrato->identificacion;
                     $key->asesor_nombre = $asesores_contrato->name;
-                    
+
                 } else {
                     $key->asesor_identificacion = "";
                     $key->asesor_nombre = "";
@@ -208,12 +208,12 @@ class ContratosController extends Controller
         return response()->json($response);
     }
 
-    
+
     public function ListarContratosApiPrueba(Request $request){
 
         try {
             $contratos = contratos::all();
-    
+
             return response()->json($contratos);
         } catch (\Throwable $th) {
             dd($th);

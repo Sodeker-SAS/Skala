@@ -89,8 +89,8 @@ class SmsController extends Controller
             $destinatarios=$datos->destinatarios;
             $sms = substr($sms, 0, 120);
         
-            $this->crearMensajeSms('3138402321','M-SKALA: '.$sms);
-            $this->crearMensajeSms('3192807632','M-SKALA: '.$sms);
+            // $this->crearMensajeSms('3138402321','M-SKALA: '.$sms);
+            // $this->crearMensajeSms('3192807632','M-SKALA: '.$sms);
             foreach ($destinatarios as $destinatario) {
                 if ($destinatario!=null) {
                     $usuario=User::where('email','=',$destinatario)->first();

@@ -61,7 +61,9 @@
                         Auth::user()->hasRole('comprasAccesoriosPerfiles') ||
                         Auth::user()->hasRole('direccionCalidad') ||
                         Auth::user()->hasRole('directorobra') ||
-                        Auth::user()->hasRole('residente_obra'))
+                        Auth::user()->hasRole('residente_obra') ||
+                        Auth::user()->hasRole('api')
+                        )
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="contratos">
                                 <i class="ri-stack-line"></i> <span>Contratos</span>
@@ -105,7 +107,8 @@
                     @if(Auth::user()->hasRole('admin') ||
                         Auth::user()->hasRole('lideringenieria') ||
                         Auth::user()->hasRole('ingenieria') ||
-                        Auth::user()->hasRole('auxiliaringenieria')
+                        Auth::user()->hasRole('auxiliaringenieria') ||
+                        Auth::user()->hasRole('asistenteproduccion')
                         )
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="ingenierias">
@@ -118,7 +121,9 @@
                         Auth::user()->hasRole('liderproduccion') ||
                         Auth::user()->hasRole('asistenteproduccion') ||
                         Auth::user()->hasRole('auxiliarlogistico') ||
-                        Auth::user()->hasRole('direccionCalidad'))
+                        Auth::user()->hasRole('direccionCalidad')  ||
+                        Auth::user()->hasRole('troquelador') ||
+                        Auth::user()->hasRole('asistenteproduccion'))
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="#sidebarApps2" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarApps">
                                 <i class="mdi mdi-hammer-screwdriver"></i> <span>Producción</span>
@@ -139,6 +144,12 @@
                                             Radicados
                                         </a>
                                     </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link k" href="base-ordenes-produccion">
+                                            Base ordenes
+                                        </a>
+                                    </li>
+                                    
                                 </ul>
                             </div>
                         </li>

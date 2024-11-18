@@ -123,7 +123,7 @@
                                                     <li class="dropdown-divider"></li>
                                                     <li>
                                                         <a class="dropdown-item" v-show="accionMostrarAccesorio==true" @click="eliminarArchivoModuloRadicado(role.id, 'accesorios')">
-                                                            <i class="ri-eye-fill me-2 align-bottom text-muted"></i>Eliminar
+                                                            <i class="ri-eye-fill me-2 align-bottom text-muted"></i>Eliminar 
                                                         </a>
                                                     </li>
                                                 </ul>

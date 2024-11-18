@@ -1,5 +1,8 @@
 Vue.component("comp-registro-silicona", {
-    inject: ["cambiarEstadoOrden"],
+    inject: [
+        "cambiarEstadoOrden", 
+        "ListarBaseOrdenesProduccionDetallado"
+    ],
     data: function () {
         return {
             botonMostrar: 0,
@@ -8,30 +11,30 @@ Vue.component("comp-registro-silicona", {
             inputDisabled: false,
             registroActualizar:"",
             finalizar: "",
+            badgets: 0,
             mostrarContenedor: 'tabla',
             bandera: 0,
             registro: {
                 fechaInicio: "",
                 fechaFin: "",
                 cantidadDias: 0,
-                idsEnsambladores: [],
+                cantidad: 0,
+                tipo: "",
                 observaciones: ""
             },
             listaRegistros:[],
-            usuarios:[],
-            listasUsuarios:[],
             estadosActividadClass: {
                 pendiente: "alert-light alert-border-left",
                 en_proceso: "alert-warning alert-border-left",
                 finalizado: "alert-success alert-border-left",
             },
-
             informacionObtenida: false,
             estado: 0,
         };
     },
     methods: {
-        finalizarEstadoEnsamble(id){
+        FinalizarSilicona(id){
+            this.badgets = 1;
             const registro = { id: id };
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
@@ -40,8 +43,7 @@ Vue.component("comp-registro-silicona", {
                 },
                 buttonsStyling: false,
             });
-            swalWithBootstrapButtons
-            .fire({
+            swalWithBootstrapButtons.fire({
                 title: "¿Está seguro que deseas finalizar estos registros?",
                 text: "El sistema tomara los cambios",
                 icon: "warning",
@@ -50,34 +52,33 @@ Vue.component("comp-registro-silicona", {
                 confirmButtonText: "SI, finalizar!",
                 cancelButtonText: "No, cancelar!",
                 reverseButtons: true,
-            })
-            .then((result) => {
+            }).then((result) => {
                 if (result.isConfirmed) {              
-                    vue_global.ajax_peticion(
-                        "finalizarEstadoEnsamble",
-                        registro,
-                        [
-                            (respuesta) => {
-                                this.traerInformacionRegistroEnsamble();
+                    vue_global.ajax_peticion("FinalizarSilicona",registro,[
+                        (respuesta) => {
+                            if (respuesta.Tipo == 'success') {
+                                this.ListarDetallesSilicona();
                                 Swal.fire({
                                     icon: respuesta.Tipo,
                                     title: respuesta.Titulo,
                                     text: respuesta.Respuesta,
                                     timer: 1500
                                 })
-                            },
-                        ]
-                        
+                                // this.ListarBaseOrdenesProduccionDetallado();
+                                this.orden.estado_silicona = respuesta.ordenProduccion.estado_silicona
+                            }
+
+                        },
+                    ]
                     );
-                    
                 }
             });  
         },
 
         mostrarTabla() {
-            const fechaInicioPicker = flatpickr("#sel_fecha_inicio_ensamble" + this.orden.id, vue_global.configurarFlatpickr());
+            const fechaInicioPicker = flatpickr("#sel_fecha_inicio_silicona" + this.orden.id, vue_global.configurarFlatpickr());
             fechaInicioPicker.setDate(null); // Limpiar la fecha
-            const fechaFinPicker = flatpickr("#sel_fecha_fin_ensamble" + this.orden.id, vue_global.configurarFlatpickr());
+            const fechaFinPicker = flatpickr("#sel_fecha_fin_silicona" + this.orden.id, vue_global.configurarFlatpickr());
             fechaFinPicker.setDate(null); // Limpiar la fecha
             this.mostrarContenedor = 'tabla';
             this.mostrarContenedores = 0
@@ -86,10 +87,21 @@ Vue.component("comp-registro-silicona", {
             });
         },
 
-        mostrarFormulario() {
+        mostrarFormulario(tipo = 'mostrar') {
+            const fechaInicioPicker = flatpickr("#sel_fecha_inicio_silicona" + this.orden.id, vue_global.configurarFlatpickr());
+            fechaInicioPicker.setDate(null); // Limpiar la fecha
+            const fechaFinPicker = flatpickr("#sel_fecha_fin_silicona" + this.orden.id, vue_global.configurarFlatpickr());
+            fechaFinPicker.setDate(null); // Limpiar la fecha
             this.mostrarContenedor = 'formulario';
-            this.mostrarContenedores = 1
+            this.mostrarContenedores = 1;
+            if (tipo == 'nuevo') {
+                this.$nextTick(() => {
+                    this.Vaciar();
+                });
+                // this.inputDisabled = false;
+            }
         },
+
         configurarFlatpickr(){
             $('.flatpickr' + this.orden.id).flatpickr(vue_global.configurarFlatpickr());
         },
@@ -98,7 +110,7 @@ Vue.component("comp-registro-silicona", {
             // ? Si el acordeon no ha sido abierto, traer la información del registro de pintura
             // ? para mostrarla en el formulario, Solo permite traer la información una vez
             if (!this.informacionObtenida) {
-                this.traerInformacionRegistroEnsamble();
+                this.ListarDetallesSilicona();
                 // ? Cambiar el estado del acordeon, para no permitir traer la información más de una vez
                 this.informacionObtenida = true;
             }
@@ -112,69 +124,60 @@ Vue.component("comp-registro-silicona", {
             const [year, month, day] = dateString.split('-');
             return `${day} ${months[parseInt(month, 10) - 1]} ${year}`;
         },
+        
 
-        traerInformacionRegistroEnsamble(){
+        ListarDetallesSilicona(){
             const registro = {
                 idOrdenProduccion: this.orden.id
             };
-            vue_global.ajax_peticion("TraerInformacionRegistroEnsamble", registro, [
+            vue_global.ajax_peticion("ListarDetallesSilicona", registro, [
                 (respuesta) => {
-                    this.listaRegistros = respuesta.registroEnsamble;
-                    this.usuarios = respuesta.users;
-                    this.listasUsuarios=respuesta.ensambladores;
-
-
-                    console.log(this.listasUsuarios);
-                    console.log(this.usuarios);
-                    console.log(this.registro);
+                    this.listaRegistros = respuesta.listaRegistros;
                     if (this.listaRegistros.length ==0) {
                         this.bandera = 1
-                        console.log(this.bandera);
                         this.mostrarFormulario();
                     }
-                    this.finalizar = respuesta.registroEnsamble[0].estado;
-                    console.log(this.finalizar);
+                    // this.finalizar = respuesta.registroCorte[0].estado;
                     if (this.registro.fechaInicio != '0000-00-00') {
-                        const fechaInicioPicker = flatpickr("#sel_fecha_inicio_ensamble" + this.orden.id, vue_global.configurarFlatpickr());
+                        const fechaInicioPicker = flatpickr("#sel_fecha_inicio_silicona" + this.orden.id, vue_global.configurarFlatpickr());
                         fechaInicioPicker.setDate(this.registro.fechaInicio, true, "Y-m-d");
                     }
                     if (this.registro.fechaFin != '0000-00-00') {
-                        const fechaFinPicker = flatpickr("#sel_fecha_fin_ensamble" + this.orden.id, vue_global.configurarFlatpickr());
+                        const fechaFinPicker = flatpickr("#sel_fecha_fin_silicona" + this.orden.id, vue_global.configurarFlatpickr());
                         fechaFinPicker.setDate(this.registro.fechaFin, true, "Y-m-d");
                     }
                 }
             ]);
         },
 
-        ListarRegistroEnsamble(id, modo='listar'){
+        MostrarDetalleSilicona(id, modo='listar'){
             const registro = { id: id };  
             this.registroActualizar = id 
-            vue_global.ajax_peticion("ListarRegistroEnsamble", registro, [
+            vue_global.ajax_peticion("MostrarDetalleSilicona", registro, [
                 (respuesta) => {
-                    console.log(respuesta);
-                    this.registro.fechaInicio = respuesta.registroCorte.fecha_inicio;
-                    this.registro.fechaFin = respuesta.registroCorte.fecha_fin;
-                    this.registro.cantidadDias = respuesta.registroCorte.total_dias;
-                    this.registro.observaciones = respuesta.registroCorte.observaciones;
-                    this.registro.idsEnsambladores = respuesta.registroCorte.ids_ensambladores.split(",");
-                    if (modo === 'listar') {
+                    this.registro.fechaInicio = respuesta.registroSilicona.fecha_inicio;
+                    this.registro.fechaFin = respuesta.registroSilicona.fecha_fin;
+                    this.registro.cantidadDias = respuesta.registroSilicona.total_dias;
+                    this.registro.cantidad = respuesta.registroSilicona.cantidad;
+                    this.registro.tipo = respuesta.registroSilicona.tipo;
+                    this.registro.observaciones = respuesta.registroSilicona.observaciones;
+                    if (modo == 'listar') {
                         this.inputDisabled = true
                         this.botonMostrar = 1;
-                    } else if(modo === 'actualizar'){
-                        console.log("actualizar");
+                    } else if(modo == 'actualizar'){
                         this.inputDisabled = false
                         this.botonMostrar = 2;
                     }
+                    
                     this.mostrarFormulario();
                     // Usar Vue.nextTick para asegurarse de que el DOM se actualice antes de manipularlo
                     this.$nextTick(() => {
-                        $("#sel_ensamblador" + this.orden.id).val(this.registro.idsEnsambladores).trigger("change");
                         if (this.registro.fechaInicio != '0000-00-00') {
-                            const fechaInicioPicker = flatpickr("#sel_fecha_inicio_ensamble" + this.orden.id, vue_global.configurarFlatpickr());
+                            const fechaInicioPicker = flatpickr("#sel_fecha_inicio_silicona" + this.orden.id, vue_global.configurarFlatpickr());
                             fechaInicioPicker.setDate(this.registro.fechaInicio, true, "Y-m-d");
                         }
                         if (this.registro.fechaFin != '0000-00-00') {
-                            const fechaFinPicker = flatpickr("#sel_fecha_fin_ensamble" + this.orden.id, vue_global.configurarFlatpickr());
+                            const fechaFinPicker = flatpickr("#sel_fecha_fin_silicona" + this.orden.id, vue_global.configurarFlatpickr());
                             fechaFinPicker.setDate(this.registro.fechaFin, true, "Y-m-d");
                         }
                     });
@@ -182,7 +185,7 @@ Vue.component("comp-registro-silicona", {
             ]);
         },
 
-        EliminarEnsamble(id){
+        AnularDetalleSilicona(id){
             const registro = { id: id };
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
@@ -204,20 +207,19 @@ Vue.component("comp-registro-silicona", {
             })
             .then((result) => {
                 if (result.isConfirmed) {                
-                    vue_global.ajax_peticion(
-                        "EliminarEnsamble",
-                        registro,
-                        [
-                            (respuesta) => {
-                                console.log(respuesta);
-                                this.traerInformacionRegistroEnsamble();
+                    vue_global.ajax_peticion("AnularDetalleSilicona", registro, [
+                        (respuesta) => {
+                            if (respuesta.Tipo == 'success') {
+                                this.orden.estado_silicona = respuesta.ordenProduccion.estado_silicona
+                                this.ListarDetallesSilicona();
                                 Swal.fire({
                                     icon: "success",
                                     title: "Éxito",
                                     text: "Se ha eliminado el registro",
                                     timer: 1500
                                 });
-                            },
+                            }
+                        },
                         ]
                         
                     );
@@ -225,88 +227,79 @@ Vue.component("comp-registro-silicona", {
                 }
             });  
         },
-    
+        
         calcularCantidadDias() {
-
             setTimeout(() => {
                 let fechaInicio = new Date(this.registro.fechaInicio);
                 let fechaFin = new Date(this.registro.fechaFin);
-            
                 // Validar que ambas fechas sean válidas
                 if (isNaN(fechaInicio) || isNaN(fechaFin)) {
                     this.registro.cantidadDias = 0;
                     return;
                 }
-            
                 let diferencia = fechaFin.getTime() - fechaInicio.getTime();
                 let dias = Math.ceil(diferencia / (1000 * 3600 * 24));
-            
                 this.registro.cantidadDias = dias < 0 ? 0 : dias;
             }, 500);
         },
 
         Vaciar() {
             this.inputDisabled = false; // Activa el campo
-            this.registro.cantidadDias = "";
             this.registro.fechaInicio ="";
             this.registro.fechaFin ="";
-            this.registro.idsEnsambladores = [];
+            this.registro.cantidadDias = "";
+            this.registro.cantidad = "";
+            this.registro.tipo = "";
             this.registro.observaciones = "";
             this.botonMostrar = 0;
+
             // Limpiar el campo del select
             this.$nextTick(() => {
                 // Limpiar los selectores flatpickr si es necesario
                 if (this.registro.fechaInicio) {
-                    const fechaInicioPicker = flatpickr("#sel_fecha_inicio_ensamble" + this.orden.id, vue_global.configurarFlatpickr());
+                    const fechaInicioPicker = flatpickr("#sel_fecha_inicio_silicona" + this.orden.id, vue_global.configurarFlatpickr());
                     fechaInicioPicker.setDate(null); // Limpiar la fecha
                 }
                 if (this.registro.fechaFin) {
-                    const fechaFinPicker = flatpickr("#sel_fecha_fin_ensamble" + this.orden.id, vue_global.configurarFlatpickr());
+                    const fechaFinPicker = flatpickr("#sel_fecha_fin_silicona" + this.orden.id, vue_global.configurarFlatpickr());
                     fechaFinPicker.setDate(null); // Limpiar la fecha
-                }
-                // Limpiar el select
-                const selectElement = this.$el.querySelector(`#sel_ensamblador${this.orden.id}`);
-                if (selectElement) {
-                    selectElement.value = ''; // Limpia la selección
-                    $(selectElement).trigger('change'); // Notifica a select2 que el valor ha cambiado
                 }
             });
         },
 
-        guardarRegistroEnsamble(){
-            let s=$('#sel_ensamblador'+ this.orden.id).select2('val');
-            console.log(s);
-            let fechaInicio = this.registro.fechaInicio
-            let fechaFin = this.registro.fechaFin
-            let cantidadDias = this.registro.cantidadDias
-            let totalCortes = this.registro.totalCortes
-            let numeroPerfiles = this.registro.numeroPerfiles
-            let observaciones = this.registro.observaciones
+        GuardarDetalleSilicona(){
+            this.botonMostrar = 1;
+            let fechaInicio = this.registro.fechaInicio;
+            let fechaFin = this.registro.fechaFin;
+            let cantidadDias = this.registro.cantidadDias;
+            let cantidad = this.registro.cantidad;
+            let tipo = this.registro.tipo;
+            let observaciones = this.registro.observaciones;
             let idOrdenProduccion = this.orden.id
-            if (fechaInicio == "" || fechaInicio == undefined ||
-            fechaFin == "" || fechaFin == undefined ||
-            idOrdenProduccion == "" || idOrdenProduccion == undefined) {
+
+            if (fechaInicio == "" || fechaInicio == undefined) {
                 Swal.fire({
                     icon: "warning",
                     title: "Alerta",
-                    text: "Por favor, ingrese todos los campos",
+                    text: "Por favor, ingrese fecha inicio",
                 });
                 return false;
             }
+
             let registro = {
                 fechaInicio: fechaInicio ,
                 fechaFin: fechaFin ,
                 cantidadDias: cantidadDias ,
-                totalCortes: totalCortes,
-                numeroPerfiles:numeroPerfiles ,
-                idsCortadores: s,
+                cantidad: cantidad,
+                tipo: tipo,
                 observaciones:observaciones,
                 idOrdenProduccion: idOrdenProduccion
             };
-            vue_global.ajax_peticion("GuardarRegistroEnsamble", registro, [
+
+            vue_global.ajax_peticion("GuardarDetalleSilicona", registro, [
                 (respuesta) => {
-                    this.traerInformacionRegistroEnsamble();
                     if (respuesta.Tipo == 'success') {
+                        this.ListarDetallesSilicona();
                         Swal.fire({
                             icon: "success",
                             title: "Éxito",
@@ -316,51 +309,57 @@ Vue.component("comp-registro-silicona", {
                         this.Vaciar();
                         this.mostrarTabla();
                         this.bandera =0
-                        vue_base_ordenes_produccion.ordenesProduccion.forEach((orden) => {
-                            if (orden.id == this.orden.id) {
-                                orden.estado_corte = respuesta.estado;
-                            }
+                        // this.ListarBaseOrdenesProduccionDetallado();
+                        this.orden.estado_silicona = respuesta.ordenProduccion.estado_silicona
+
+                    }else {
+                        Swal.fire({
+                            icon: respuesta.Tipo,
+                            title: respuesta.titulo,
+                            text: respuesta.Respuesta,
+                            timer: 1500
                         });
-                        // this.cambiarEstadoOrden('corte', respuesta.estado, this.orden.id);
-                        // if (this.orden.estado_corte == 2) {
-                        //     $('#btn-corte' + this.orden.id).click();
-                        // }
+
+                        return false;
                     }
                 }
             ]);
         },
-        ActualizarEnsamble(){
-            let id = this.registroActualizar
-            let s=$('#sel_ensamblador'+ this.orden.id).select2('val');
-            let fechaInicio = this.registro.fechaInicio
-            let fechaFin = this.registro.fechaFin
-            let cantidadDias = this.registro.cantidadDias
+
+        ActualizarDetalleSilicona(){
+            let id = this.registroActualizar;
+            let fechaInicio = this.registro.fechaInicio;
+            let fechaFin = this.registro.fechaFin;
+            let cantidadDias = this.registro.cantidadDias;
+            let cantidad = this.registro.cantidad
+            let tipo = this.registro.tipo
             let observaciones = this.registro.observaciones
+
             let registro = {
                 id: id,
                 fechaInicio: fechaInicio ,
                 fechaFin: fechaFin ,
                 cantidadDias: cantidadDias ,
-                idsEnsambladores: s,
+                cantidad: cantidad,
+                tipo: tipo ,
                 observaciones:observaciones,
             };
-            vue_global.ajax_peticion("ActualizarEnsamble", registro, [
+            vue_global.ajax_peticion("ActualizarDetalleSilicona", registro, [
                 (respuesta) => {
-                    this.botonMostrar = 1;
-                    this.mostrarFormulario();
-                    this.traerInformacionRegistroEnsamble();
-                    this.$nextTick(() => {
-                        $("#sel_ensamblador" + this.orden.id).val(this.registro.idsEnsambladores).trigger("change");
-                        if (this.registro.fechaInicio != '0000-00-00') {
-                            const fechaInicioPicker = flatpickr("#sel_fecha_inicio_ensamble" + this.orden.id, vue_global.configurarFlatpickr());
-                            fechaInicioPicker.setDate(this.registro.fechaInicio, true, "Y-m-d");
-                        }
-                        if (this.registro.fechaFin != '0000-00-00') {
-                            const fechaFinPicker = flatpickr("#sel_fecha_fin_ensamble" + this.orden.id, vue_global.configurarFlatpickr());
-                            fechaFinPicker.setDate(this.registro.fechaFin, true, "Y-m-d");
-                        }
-                    });
                     if (respuesta.Tipo == 'success') {
+                        this.botonMostrar = 1;
+                        this.mostrarFormulario();
+                        this.ListarDetallesSilicona();
+                        this.$nextTick(() => {
+                            if (this.registro.fechaInicio != '0000-00-00') {
+                                const fechaInicioPicker = flatpickr("#sel_fecha_inicio_silicona" + this.orden.id, vue_global.configurarFlatpickr());
+                                fechaInicioPicker.setDate(this.registro.fechaInicio, true, "Y-m-d");
+                            }
+                            if (this.registro.fechaFin != '0000-00-00') {
+                                const fechaFinPicker = flatpickr("#sel_fecha_fin_silicona" + this.orden.id, vue_global.configurarFlatpickr());
+                                fechaFinPicker.setDate(this.registro.fechaFin, true, "Y-m-d");
+                            }
+                        });
                         Swal.fire({
                             icon: "success",
                             title: "Éxito",
@@ -369,134 +368,165 @@ Vue.component("comp-registro-silicona", {
                         });
                         this.Vaciar();
                         this.mostrarTabla();
+                    }else {
+                        Swal.fire({
+                            icon: respuesta.Tipo,
+                            title: respuesta.titulo,
+                            text: respuesta.Respuesta,
+                            timer: 1500
+                        });
+                        return false;
                     }
                 }
             ]);
-                                this.botonMostrar = 1;
-                    this.mostrarFormulario();
         },
 
+        CalcularCortesTerminados(){
+            let totalCortes = 0;
+            this.listaRegistros.forEach((element) => {
+                totalCortes += parseInt(element.cantidad_perfiles);
+            });
+            return totalCortes;
+        },
+
+        obtenerLetrasInicialesPalabras(palabra, cantidadLetras) {
+            return vue_global.obtenerLetrasInicialesPalabras(palabra, cantidadLetras);
+        }
     },
     computed: {
-        estadoEnsambleComp(){
-            return this.estadosActividadClass[!this.orden.estado_ensamble ? 'pendiente' : this.orden.estado_ensamble == 1 ? 'en_proceso' : 'finalizado']
+        estadoSiliconaComp(){
+            return this.estadosActividadClass[!this.orden.estado_silicona ? 'pendiente' : this.orden.estado_silicona == 1 ? 'en_proceso' : 'finalizado']
         }
     },
     props: [
-        "orden", //id
+        "orden",
+        "operarios"
     ],
     mounted() {
         this.configurarFlatpickr();
-        $('#sel_ensamblador' + this.orden.id).select2();
+        
     },
-
     template: /* vue-html */`
-    <div class="accordion custom-accordionwithicon seccion-silicona" :id="'accordionWithicon_silicona' + orden.id" style="display: none;">
-    <div class="accordion-item shadow" :class="estadoEnsambleComp"> 
-        <h2 class="accordion-header" :id="'accordionwithicon_silicona'+ orden.id">
-            <button :id="'btn-corte' + orden.id" class="accordion-button collapsed" type="button" data-bs-toggle="collapse" :data-bs-target="'#accor_icon_silicona'+ orden.id" aria-expanded="false" :aria-controls="'accor_icon_silicona'+ orden.id"  @click="cambiarEstadoAcordeon()">
-                <i class="ri-user-fill"></i>&nbsp;Silicona
-            </button>
-        </h2>
-        <div :id="'accor_icon_silicona'+ orden.id" class="accordion-collapse collapse" :aria-labelledby="'accordionwithicon_silicona'+ orden.id" :data-bs-parent="'#accordionWithicon_silicona'+ orden.id">
-            <div class=" px-0 accordion-body">
-                <div v-show="mostrarContenedor ==='tabla'">             
-                    <div class=" card-body">
-                        <div class="table-responsive ">
-                            <table class="table table-centered align-middle table-nowrap">
-                                <thead class="text-muted" style="background-color: white !important;">
-                                    <tr class="border-bottom mx-3">
-                                        <th scope="col">Fecha Inicio</th>
-                                        <th scope="col">Cantidad</th>
-                                        <th scope="col">Acciones</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr></tr>
-                                    <!--<tr v-for="item in listaRegistros" :key="item.id">
-                                        <td>
-                                            <span>{{ formatDate(item.fecha_fin) }}</span>
-                                        </td>
-                                        <td class="dropdown">
-                                            <div class="d-flex align-items-center dropdown-toggle" id="dropdownMenuButton2" data-bs-toggle="dropdown" aria-expanded="false">
-                                                    <span v-for="reg in listasUsuarios" v-if="item.id == reg.id" class="text-truncate " style="max-width: 100px;">
-                                                    {{ reg.nombres_ensambladores }}
-                                                    </span>
-                                                        <ul class="dropdown-menu dropdown-menu-dark dropdown" aria-labelledby="dropdownMenuButton2">
-                                                        <li><span v-for="reg in listasUsuarios" v-if="item.id == reg.id" class="dropdown-item active">{{ reg.nombres_ensambladores }}</span></li>
-                                                        </ul>
-                                            </div>
-                                        </td>
-
-                                        <td class="d-flex align-items-center">
-                                            <span class="me-3 ">
-                                                <i class="ri-eye-line text-success align-items-center" @click="ListarRegistroEnsamble(item.id, 'listar')"></i>
-                                            </span> 
-                                            <span v-if="item.estado !=2" class="me-3">
-                                            <i class=" ri-edit-line f-3 text-info" @click="ListarRegistroEnsamble(item.id,'actualizar')"></i>
-                                            </span>
-                                            <span v-if="item.estado !=2 " >
-                                            <i class=" ri-delete-bin-line f-3 text-danger" @click="EliminarEnsamble(item.id)"></i>
-                                            </span> 
-                                        </td>
-                                    </tr>-->
-                                </tbody> <!-- end tbody -->
-                            </table> <!-- end table -->
+    <div class="accordion custom-accordionwithicon" :id="'accordionWithicon_silicona' + orden.id">
+        <div class="accordion-item shadow" :class="estadoSiliconaComp"> 
+            <h2 class="accordion-header" :id="'accordionwithicon_silicona'+ orden.id">
+                <button :id="'btn-silicona' + orden.id" class="accordion-button collapsed" type="button" data-bs-toggle="collapse" :data-bs-target="'#accor_icon_silicona'+ orden.id" aria-expanded="false" :aria-controls="'accor_icon_silicona'+ orden.id"  @click="cambiarEstadoAcordeon()">
+                    <i class=" ri-drop-line"></i>&nbsp;Silicona  
+                </button> 
+                
+            </h2>
+            <div :id="'accor_icon_silicona'+ orden.id" class="accordion-collapse collapse" :aria-labelledby="'accordionwithicon_silicona'+ orden.id" :data-bs-parent="'#accordionWithicon_silicona'+ orden.id">
+                <div class=" px-0 pt-0 accordion-body">
+                    <div v-show="mostrarContenedor ==='tabla'">             
+                        <div class=" card-body">
+                            <div class="table-responsive ">
+                                <table class="table table-centered align-middle table-nowrap">
+                                    <thead class="text-muted" style="background-color: white !important;">
+                                        <tr class="border-bottom mx-3">
+                                            <th scope="col">Fecha Inicio</th>
+                                            <th scope="col">Cantidad</th>
+                                            <th scope="col">Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-if="listaRegistros.length === 0">
+                                            <td colspan="3" class="text-center">
+                                                No hay información
+                                            </td>
+                                        </tr> 
+                                        <tr v-for="item in listaRegistros" :key="item.id">
+                                            <td>
+                                                <span>{{ formatDate(item.fecha_inicio) }}</span>
+                                            </td>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="flex-shrink-0 ">
+                                                    </div>
+                                                    <div class="flex-grow-1 text-center">
+                                                        <span>{{ item.cantidad }}</span>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="">
+                                                <span class="me-3 ">
+                                                    <i class="ri-eye-line text-success align-items-center" @click="MostrarDetalleSilicona(item.id, 'listar')"></i>
+                                                </span> 
+                                                <span v-if="orden.estado_silicona != 2" class="me-3">
+                                                    <i class=" ri-edit-line f-3 text-info" @click="MostrarDetalleSilicona(item.id,'actualizar')"></i>
+                                                </span>
+                                                <span v-if="orden.estado_silicona != 2 " >
+                                                    <i class=" ri-delete-bin-line f-3 text-danger" @click="AnularDetalleSilicona(item.id)"></i>
+                                                </span> 
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
-                </div> <!-- end card-body -->
-                <div class="m-2" v-show="mostrarContenedor === 'formulario'">
-                    <div class="row">
-                        <div class="col-12 mb-3">
-                            <label for="" class="form-label">Fecha Inicio</label>
-                            <div class="input-group">
-                                <input type="text" :id="'sel_fecha_inicio_ensamble'+ orden.id" class="form-control flatpickr flatpickr-input active" :class="'flatpickr' + orden.id" placeholder="Seleccione Fecha Inicio" required="" v-model="registro.fechaInicio" @change="calcularCantidadDias()" :disabled="inputDisabled">
+                    <div class="m-2" v-show="mostrarContenedor === 'formulario'">
+                        <div class="row">
+                            <div class="col-12 mb-3">
+                                <label for="" class="form-label">Fecha Inicio</label>
+                                <div class="input-group">
+                                    <input type="text" :id="'sel_fecha_inicio_silicona'+ orden.id" class="form-control flatpickr flatpickr-input active" :class="'flatpickr' + orden.id" placeholder="Seleccione Fecha Inicio" required="" v-model="registro.fechaInicio" @change="calcularCantidadDias()" :disabled="inputDisabled">
+                                        <span class="input-group-text"><i class="ri-calendar-event-line"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12 mb-3">
+                                <label for="" class="form-label">Fecha Fin</label>
+                                <div class="input-group">
+                                    <input type="text" :id="'sel_fecha_fin_silicona'+ orden.id" class="form-control flatpickr flatpickr-input active" :class="'flatpickr' + orden.id" placeholder="Seleccione Fecha Fin" required="" v-model="registro.fechaFin" @change="calcularCantidadDias()" :disabled="inputDisabled">
                                     <span class="input-group-text"><i class="ri-calendar-event-line"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12 mb-3">
+                                <label for="" class="form-label">Días</label>
+                                <input type="number" :id="'txt_dias_silicona'+ orden.id" class="form-control" placeholder="Días" required="" disabled v-model="registro.cantidadDias" :disabled='true'>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-6 mb-3">
+                                <label for="" class="form-label">Cantidad</label>
+                                <input type="number" :id="'txt_cantidad_silicona'+ orden.id" class="form-control" placeholder="Cantidad" required="" v-model="registro.cantidad" :disabled="inputDisabled">
+                            </div>
+                            <div class="col-6 mb-3">
+                                <label for="" class="form-label">Tipo</label>
+                                <input type="text" :id="'txt_tipo_silicona'+ orden.id" class="form-control" placeholder="Tipo" required="" v-model="registro.tipo" :disabled="inputDisabled">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12 mb-3">
+                                <label for="" class="form-label">Observaciones</label>
+                                <textarea class="form-control" :id="'txt_observaciones_silicona'+ orden.id" rows="3" placeholder="Ingrese Observaciones" v-model="registro.observaciones" :disabled="inputDisabled"></textarea>
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div style="text-align: right;">
+                                <button v-show="(botonMostrar == 0 && bandera ==0) || (botonMostrar == 1 || botonMostrar ==2)" class="btn btn-sm btn-soft-danger" @click="mostrarTabla()">Cancelar</button>
+                                <!-- <button v-show="botonMostrar == 1 || botonMostrar ==2" class="btn btn-sm btn-soft-dark" @click="mostrarTabla">Cerrar</button> -->
+                                <button v-show="botonMostrar == 2" class="btn btn-sm btn-success" @click="ActualizarDetalleSilicona()">Actualizar</button>
+                                <button v-show="botonMostrar == 0" class="btn btn-sm btn-info" @click="GuardarDetalleSilicona()">Guardar</button>
                             </div>
                         </div>
                     </div>
-                    <div class="row">
-                        <div class="col-12 mb-3">
-                            <label for="" class="form-label">Fecha Fin</label>
-                            <div class="input-group">
-                                <input type="text" :id="'sel_fecha_fin_ensamble'+ orden.id" class="form-control flatpickr flatpickr-input active" :class="'flatpickr' + orden.id" placeholder="Seleccione Fecha Fin" required="" v-model="registro.fechaFin" @change="calcularCantidadDias()" :disabled="inputDisabled">
-                                <span class="input-group-text"><i class="ri-calendar-event-line"></i></span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-12 col-lg-6 mb-3">
-                            <label for="" class="form-label">Días</label>
-                            <input type="number" :id="'txt_dias_ensamble'+ orden.id" class="form-control" placeholder="Días" required="" disabled v-model="registro.cantidadDias" :disabled='true'>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-12 mb-3">
-                            <label for="" class="form-label">Observaciones</label>
-                            <textarea class="form-control" :id="'txt_observaciones_ensamble'+ orden.id" rows="3" placeholder="Ingrese Observaciones" v-model="registro.observaciones" :disabled="inputDisabled"></textarea>
-                        </div>
-                    </div>
-                    <div class="row mt-2">
-                        <div style="text-align: right;">
-                            <button v-if="this.botonMostrar == 0 && this.bandera ==0" class="btn btn-sm btn-warning" @click="mostrarTabla">Cancelar</button>
-                            <button v-if="this.botonMostrar == 1 || this.botonMostrar ==2" class="btn btn-sm btn-warning" @click="mostrarTabla">Cerrar</button>
-                            <button v-if="this.botonMostrar == 2" class="btn btn-sm btn-success" @click="ActualizarEnsamble()">Actualizar</button>
-                            <button v-if="this.botonMostrar == 0" class="btn btn-sm btn-info" @click="guardarRegistroEnsamble()">Guardar</button>
-                        </div>
-                    </div>
+                    <div>
                 </div>
-                <div>
-            </div>
-            <div v-if="this.finalizar !=2 " style="text-align: right;" class="me-2">
-
-                    <button v-if="this.mostrarContenedores == 0" class="btn btn-sm btn-info" @click="finalizarEstadoEnsamble(orden.id)">Finalizar</button>
-
-                <button v-if="this.mostrarContenedores == 0" class="btn btn-sm btn-success" @click="mostrarFormulario">+ Nuevo</button>
-
+                <div v-show="orden.estado_silicona != 2 " style="text-align: right;" class="me-2">
+                    <button v-show="mostrarContenedores == 0" class="btn btn-sm btn-info" @click="FinalizarSilicona(orden.id)">Finalizar</button>
+                    <button v-show="mostrarContenedores == 0" class="btn btn-sm btn-success" @click="mostrarFormulario('nuevo')">+ Nuevo</button>
+                </div>
             </div>
         </div>
         </div>
     </div>
-</div>
+
+    
 `,
-});
+}
+
+);

@@ -53,7 +53,7 @@ class CorreoController extends Controller {
         }
     }
     public function enviarCorreoAprobacion()
-    {
+    { 
         $datos = json_decode($_POST['data']);
         // $destinatario = $datos -> destinatariosArray;
         $asunto = $datos -> asunto;

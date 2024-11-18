@@ -1,0 +1,340 @@
+<?php
+
+namespace App\Console\Commands;
+
+use Illuminate\Console\Command;
+use Carbon\Carbon;
+use Carbon\Exceptions\InvalidFormatException;
+use Illuminate\Support\Facades\DB;
+
+class ImportarJsonOrdenesProduccion extends Command
+{
+    protected $signature = 'importar:json';
+    protected $description = 'Importar datos desde un archivo JSON y alimentar la base de datos';
+
+    public function __construct()
+    {
+        parent::__construct();
+    }
+
+    public function handle()
+    {
+        // Ruta al archivo JSON
+        $jsonFilePath = public_path('imports/baseOrdenesProduccion.json');
+
+        // Verificar si el archivo existe
+        if (!file_exists($jsonFilePath)) {
+            $this->error('El archivo JSON no existe en la ruta especificada.');
+            return;
+        }
+
+        // Leer y decodificar el archivo JSON
+        $jsonContent = file_get_contents($jsonFilePath);
+        $jsonArray = json_decode($jsonContent, true);
+
+        if ($jsonArray === null) {
+            $this->error('Error al decodificar el archivo JSON.');
+            return;
+        }
+
+        // Procesar el JSON
+        $this->info('Procesando los datos del archivo JSON...');
+
+        foreach (array_chunk($jsonArray, 500) as $batch) {
+            DB::transaction(function () use ($batch) {
+                foreach ($batch as $item) {
+                    // Buscar el radicado por consecutivo directamente sin relaciones
+                    $radicacion = DB::table('radicaciones')->where('consecutivo', 'like', "%{$item['RAD.']}%")->first();
+
+                    if ($radicacion) {
+                        // Procesar fechas usando la función parseDate
+                        // $createdAt = $this->parseDate($item['FECHADEELABORACIÓN']);
+                        $createdAt = $item['FECHADEELABORACIÓN'];
+                        $fechaInicioCorte = $item['FECHAINICIOCORTE'];
+                        $fechaFinalCorte = $item['FECHAFINALCORTE'];
+                        $fechaLiquidacion = $item['FECHALIQ.'];
+                        $fechaDespacho = $item['FECHADESPACHO'];
+                        $fechaRevisionBodega = $item['FECHAREVISIÓNBODEGA'];
+
+                        // Insertar en ordenes_produccion_radicados
+                        $ordenProduccionRadicadoId = DB::table('ordenes_produccion_radicados')->insertGetId([
+                            'id_radicado' => $radicacion->id,
+                            'id_contrato' => $radicacion->idContrato,
+                            'id_item_radicado' => 1878,
+                            'numero_estructura' => $item['No.ESTRUC.'],
+                            'orden_produccion' => $item['No.O.P.'],
+                            'created_at' => date("Y-m-d H:i:s"),
+                            'updated_at' => date("Y-m-d H:i:s"),
+                            'largo' => $item['ANCHO(mm)'],
+                            'alto' => $item['ALTO(mm)'],
+                            'area' => $item['AREA(m2)'],
+                            'cantidad_perfiles_unit'=> $this->determineCantidadPerfilesUnit($item['No.O.P.'], $item['NÚMERODEPERFILES'], $item['CANT.']),
+                            'cantidad_perfiles_total' => $item['NÚMERODEPERFILES'],
+                            'cantidad_estructuras' => $item['CANT.'],
+                            'descripcion' => $item['DESCRIPCION'],
+                            'id_sistema_produccion'=> $this->determineIdSistemaProduccion($item['SISTEMA']),
+                            'id_produccion_linea'=> $this->determineLinea($item['LINEA']),
+                            'color_aluminio' => $item['COLOR'],
+                            'estado' => $this->determineEstado($item['ACTIVIDAD']),
+                            'estado_despacho' => $this->determineEstadoDespacho($item['FECHADESPACHO'], $item['No.REMISIÓN']),
+                            'estado_ensamble' => $this->determineEstadoEnsamble($item['FECHAINICIALENSAMBLE'], $item['FECHAFINALENSAMBLE']),
+                            'estado_corte' => $this->determineEstadoCorte($item['FECHAINICIOCORTE'], $item['FECHAFINALCORTE']),
+                            'estado_troquelado' => $this->determineEstadoTroquelado($item['FECHAINICIALTROQUELADO'], $item['FECHAFINALTROQUELADO']),
+                            'estado_liquidacion_ensamble' => $this->determineEstadoLiquidacionEnsamble($item['FECHALIQ.']),
+                            'estado_silicona' => $this->determineEstadoSilicona($item['FECHAINICIOSILICONA'], $item['FECHAFINALSILICONA']),
+                            'estado_calidad' => $this->determineEstadoCalidad($item['REVISADOPORBODEGA']),
+                            'id_usuario_crea' => 2,
+                            'id_usuario_modifica' => 2,
+                            'import' => 1,
+                        ]);
+
+
+                        // Crear registros en ordenes_produccion_corte
+                        if (!empty($item['FECHAINICIOCORTE'])) {
+                            $cortador = DB::table('users')->where('name', 'like', "%{$item['CORTADOR']}%")->first();
+                            $cortadorId = $cortador ? $cortador->id : null;
+
+
+                            DB::table('ordenes_produccion_corte')->insert([
+                                'id_orden_produccion' => $ordenProduccionRadicadoId,
+                                'fecha_inicio' => $fechaInicioCorte,
+                                'fecha_fin' => $fechaFinalCorte,
+                                'total_dias' => $item['DIASENCORTE'],
+                                'total_cortes' => $item['CORTESTOTALES'],
+                                'cantidad_perfiles' => $item['NÚMERODEPERFILES'],
+                                'ids_cortadores' => $cortadorId,
+                                'estado' => 1,
+                                'id_usuario_crea' => 2,
+                                'id_usuario_modifica' => 2,
+                                'created_at' => now(),
+                                'updated_at' => now(),
+                            ]);
+
+                            // Actualizar en ordenes_produccion_radicados (liquidación corte)
+                            DB::table('ordenes_produccion_radicados')->where('id', $ordenProduccionRadicadoId)->update([
+                                'estado_corte' => 2,
+                            ]);
+                        }
+
+                        // Crear registros en ordenes_produccion_troquelado
+                        if (!empty($item['FECHAINICIALTROQUELADO'])) {
+                            DB::table('ordenes_produccion_troquelado')->insert([
+                                'id_orden_produccion' => $ordenProduccionRadicadoId,
+                                'fecha_inicio' => $this->parseDate($item['FECHAINICIALTROQUELADO']),
+                                'fecha_fin' => $this->parseDate($item['FECHAFINALTROQUELADO']),
+                                'total_dias' => $item['DIASENTROQUELADO'],
+                                'total_piezas' => $item['PIEZASTOCADASTROQUELADO'],
+                                'estado' => 1,
+                                'id_usuario_crea' => 2,
+                                'id_usuario_modifica' => 2,
+                                'created_at' => now(),
+                                'updated_at' => now(),
+                            ]);
+
+                            // Actualizar en ordenes_produccion_radicados (liquidación troquelado)
+                            DB::table('ordenes_produccion_radicados')->where('id', $ordenProduccionRadicadoId)->update([
+                                'estado_troquelado' => 2,
+                            ]);
+                        }
+
+                        // Crear registros en ordenes_produccion_ensamble
+                        if (!empty($item['FECHAINICIALENSAMBLE'])) {
+
+                            if (!$item['FECHAFINALENSAMBLE']) {
+                                // Actualizar en ordenes_produccion_radicados (estado ensamblaje)
+                                DB::table('ordenes_produccion_radicados')->where('id', $ordenProduccionRadicadoId)->update([
+                                    'estado_ensamble' => 1,
+                                ]);
+                            }else {
+                                DB::table('ordenes_produccion_radicados')->where('id', $ordenProduccionRadicadoId)->update([
+                                    'estado_ensamble' => 2,
+                                ]);
+                            }
+
+                            $ensambladores = [];
+                            for ($i = 1; $i <= 3; $i++) {
+                                $ensambladorKey = "ENSAMBLADOR{$i}";
+                                if (!empty($item[$ensambladorKey])) {
+                                    $ensamblador = DB::table('users')->where('name', 'like', "%{$item[$ensambladorKey]}%")->first();
+                                    if ($ensamblador) {
+                                        $ensambladores[] = $ensamblador->id;
+                                    }
+                                }
+                            }
+                            $ensambladoresIds = implode(',', $ensambladores);
+
+                            DB::table('ordenes_produccion_ensamble')->insert([
+                                'id_orden_produccion' => $ordenProduccionRadicadoId,
+                                'fecha_inicio' => $this->parseDate($item['FECHAINICIALENSAMBLE']),
+                                'fecha_fin' => $this->parseDate($item['FECHAFINALENSAMBLE']),
+                                'total_dias' => $item['DIASENENSAMBLE'],
+                                'ids_ensambladores' => $ensambladoresIds,
+                                'estado' => 1,
+                                'id_usuario_crea' => 2,
+                                'id_usuario_modifica' => 2,
+                                'created_at' => now(),
+                                'updated_at' => now(),
+                            ]);
+
+                            // Actualizar en ordenes_produccion_radicados (liquidación ensamblaje)
+                            DB::table('ordenes_produccion_radicados')->where('id', $ordenProduccionRadicadoId)->update([
+                                'valor_liquidacion_ensamble' => $item['VALORLIQUIDACIONENSAMBLE'],
+                                'fecha_liquidacion_ensamble' => $fechaLiquidacion,
+                            ]);
+
+                        }
+
+                        // Crear registros en ordenes_produccion_silicona
+                        if (!empty($item['FECHAINICIOSILICONA'])) {
+                            DB::table('ordenes_produccion_silicona')->insert([
+                                'id_orden_produccion' => $ordenProduccionRadicadoId,
+                                'fecha_inicio' => $this->parseDate($item['FECHAINICIOSILICONA']),
+                                'fecha_fin' => $this->parseDate($item['FECHAFINALSILICONA']),
+                                'cantidad' => $item['CANT.SILICONA'],
+                                'tipo' => $item['TIPOSILICONA'],
+                                'total_dias' => $item['DIASENSILICONA'] == 'SIN LIBERAR' ? 0 : $item['DIASENSILICONA'],
+                                'estado' => 1,
+                                'id_usuario_crea' => 2,
+                                'id_usuario_modifica' => 2,
+                                'created_at' => now(),
+                                'updated_at' => now(),
+                            ]);
+
+                            // Actualizar en ordenes_produccion_radicados (estado silicona)
+                            DB::table('ordenes_produccion_radicados')->where('id', $ordenProduccionRadicadoId)->update([
+                                'estado_silicona' => 2,
+                            ]);
+                        }
+
+                        // Crear registros en ordenes_produccion_despachos
+                        if (!empty($item['FECHADESPACHO'])) {
+                            DB::table('ordenes_produccion_despachos')->insert([
+                                'id_orden_produccion' => $ordenProduccionRadicadoId,
+                                'fecha' => $fechaDespacho,
+                                'numero_remision' => $item['No.REMISIÓN'],
+                                'estado' => 1,
+                                'id_usuario_crea' => 2,
+                                'id_usuario_modifica' => 2,
+                                'created_at' => now(),
+                                'updated_at' => now(),
+                            ]);
+
+                            // Actualizar en ordenes_produccion_radicados (estado despacho)
+                            DB::table('ordenes_produccion_radicados')->where('id', $ordenProduccionRadicadoId)->update([
+                                'estado_despacho' => 2,
+                            ]);
+                        }
+
+                        if (!empty($item['REVISADOPORBODEGA'])) {
+                            // Actualizar calidad en ordenes_produccion_radicados
+                            DB::table('ordenes_produccion_radicados')->where('id', $ordenProduccionRadicadoId)->update([
+                                'revisado_por_calidad' => $item['REVISADOPORBODEGA'],
+                                'fecha_revision_calidad' => $fechaRevisionBodega,
+                                'codigo_supervisor_calidad' => $item['CÓDIGODESUPERVISORBODEGA'],
+                                'marca_bodega_calidad' => $item['MARCABODEGA'] == 'X' ? 1 : 0,
+                                'ubicacion_calidad' => $item['UBICACIÓNBODEGA'],
+                            ]);
+
+                            // Actualizar en ordenes_produccion_radicados (estado calidad)
+                            DB::table('ordenes_produccion_radicados')->where('id', $ordenProduccionRadicadoId)->update([
+                                'estado_calidad' => 2,
+                            ]);
+                        }
+
+
+                    }
+                }
+            });
+
+            // Informar que el lote ha sido procesado
+            $this->info('Lote procesado correctamente.');
+        }
+
+        $this->info('Todos los lotes han sido procesados.');
+    }
+
+    // Función auxiliar para manejar múltiples formatos de fecha
+    private function parseDate($dateString)
+    {
+        $formats = ['d-M-y', 'd/m/y', 'd/m/Y', 'Y-m-d']; // Agregar los formatos que creas necesarios
+
+        foreach ($formats as $format) {
+            try {
+                return Carbon::createFromFormat($format, $dateString);
+            } catch (InvalidFormatException $e) {
+                // No hacer nada, probar el siguiente formato
+            }
+        }
+
+        // Si no se pudo parsear, retorna la fecha actual como fallback
+        return now();
+    }
+
+    // Funciones auxiliares para determinar los estados
+    private function determineEstado($actividad)
+    {
+        if ($actividad == 'DESPACHADO') return 3;
+        if (in_array($actividad, ['DESPACHO', 'ENSAMBLE', 'PINTURA', 'SILICONA', 'TROQUELADO', 'VIDRIO', 'CORTE'])) return 2;
+        if (in_array($actividad, ['INOX', 'LAMINA', 'LAMINAS', 'MATERIAL'])) return 3;
+        return null;
+    }
+
+    private function determineEstadoDespacho($fechaDespacho, $nroRemision)
+    {
+        return $fechaDespacho && $nroRemision ? 2 : null;
+    }
+
+    private function determineEstadoEnsamble($fechaInicioEnsamble, $fechaFinEnsamble, )
+    {
+        return $fechaInicioEnsamble && $fechaFinEnsamble ? 2 : null;
+    }
+
+    private function determineEstadoCorte($fechaInicioCorte, $fechaFinCorte)
+    {
+        return $fechaInicioCorte && $fechaFinCorte ? 2 : null;
+    }
+
+    private function determineEstadoTroquelado($fechaInicioTroquelado, $fechaFinTroquelado)
+    {
+        return $fechaInicioTroquelado && $fechaFinTroquelado ? 2 : null;
+    }
+
+    private function determineEstadoLiquidacionEnsamble($fechaLiquidacion)
+    {
+        return $fechaLiquidacion ? 2 : null;
+    }
+
+    private function determineEstadoSilicona($fechaInicioSilicona, $fechaFinSilicona)
+    {
+        return $fechaInicioSilicona && $fechaFinSilicona ? 2 : null;
+    }
+
+    private function determineEstadoCalidad($revisadoPorBodega)
+    {
+        return $revisadoPorBodega ? 2 : null;
+    }
+
+
+
+    private function determineCantidadPerfilesUnit($ordenProduccion, $cantidadPerfiles, $cantidadEstructuras)
+    {
+        // SI ordenproduccion tiene 6 caracteres multiplicar cantidad perfiles x cantidadEstructuras
+        if (strlen($ordenProduccion) == 6) {
+            return $cantidadPerfiles / $cantidadEstructuras;
+        }else {
+            return $cantidadPerfiles;
+        }
+    }
+
+    private function determineIdSistemaProduccion($sistema) {
+        // buscar en la tabla produccion_sistemas si $sistema esta dentro del campo descripcion, retornar id
+        $sistemaProduccion = DB::table('produccion_sistemas')->where('descripcion', 'like', "%$sistema%")->first();
+        return $sistemaProduccion ? $sistemaProduccion->id : null;
+    }
+
+    private function determineLinea($linea) {
+        // buscar en la tabla produccion_lineas si $linea esta dentro del campo descripcion, retornar id
+        $lineaProduccion = DB::table('produccion_lineas')->where('descripcion', 'like', "%$linea%")->first();
+        return $lineaProduccion ? $lineaProduccion->id : null;
+    }
+}

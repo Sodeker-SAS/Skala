@@ -7,7 +7,7 @@ Vue.component("comp-registro-pintura", {
             bandera: 0,
             inputDisabled: false,
             registroActualizar:"",
-            finalizar: "",
+            finalizar: "", 
             registro: {
                 id: "",
                 fechaInicio: "",
@@ -15,6 +15,10 @@ Vue.component("comp-registro-pintura", {
                 cantidadDias: "",
                 cantidad: "",
                 observaciones: ""
+            },
+
+            registroSaldoBarras: {
+                cantidad: "",
             },
 
             listaRegistros:[],
@@ -133,7 +137,6 @@ Vue.component("comp-registro-pintura", {
 
             if (fechaInicio == "" || fechaInicio == undefined ||
                 fechaFin == "" || fechaFin == undefined ||
-                cantidadDias == "" || cantidadDias == undefined || cantidadDias == 0 ||
                 cantidad == "" || cantidad == undefined || cantidad == 0
             ) {
                 Swal.fire({
@@ -365,6 +368,80 @@ Vue.component("comp-registro-pintura", {
             });  
         },
 
+        GuardarSaldoInicialBarras(){
+
+            if (this.registroSaldoBarras.cantidad == "" || this.registroSaldoBarras.cantidad == undefined || this.registroSaldoBarras.cantidad == 0) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Alerta",
+                    text: "Por favor, digite la cantidad de barras",
+                });
+                return false;
+            }
+
+            // alerta preguntando si esta seguro
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+            swalWithBootstrapButtons
+            .fire({
+                title: "¿Está seguro que desea guardar el saldo inicial de barras?",
+                text: "El sistema tomara los cambios",
+                icon: "warning",
+                showCancelButton: true,
+                showCloseButton: true,
+                confirmButtonText: "SI, Guardar!",
+                cancelButtonText: "No, cancelar!",
+                reverseButtons: true,
+            })
+            .then((result) => {
+                if (result.isConfirmed) {
+                    const registro = { 
+                        idRadicadoPintura: this.orden.id,
+                        cantidad: this.registroSaldoBarras.cantidad
+                    };
+                    vue_global.ajax_peticion("GuardarSaldoInicialBarras", registro, [
+                        (respuesta) => {
+                            if (respuesta.Tipo == 'success') {
+                                Swal.fire({
+                                    icon: "success",
+                                    title: "Éxito",
+                                    text: "Se ha guardado el saldo inicial de barras",
+                                    timer: 1500
+                                });
+                                this.orden.cantidad_barras = respuesta.radicadoPintura.cantidad_barras;
+                                this.orden.saldo = respuesta.radicadoPintura.saldo;
+                            }else {
+                                Swal.fire({
+                                    icon: respuesta.Tipo,
+                                    title: respuesta.Titulo,
+                                    text: respuesta.Respuesta,
+                                    timer: 1500
+                                });
+
+                                return false;
+                            }
+                        }
+                    ]);
+                }
+            });
+
+
+        },
+
+        CalcularCantidadTerminadas(){
+            let suma = 0;
+            this.listaRegistros.forEach(item => {
+                suma += parseInt(item.cantidad);
+            });
+
+            return suma;
+        }
+
     },
     computed: {
 
@@ -376,113 +453,137 @@ Vue.component("comp-registro-pintura", {
         this.configurarFlatpickr();
     }, 
     template: /* vue-html */`
-        <div class="accordion custom-accordionwithicon" id="accordionWithicon_pintura">
-            <div class="accordion-item shadow">
-                <h2 class="accordion-header" id="accordionwithicon_pintura">
-                    <button id="btn-pintura" class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#accor_icon_pintura" aria-expanded="false" aria-controls="accor_icon_pintura" @click="cambiarEstadoAcordeon()">
-                        <i class="bx bxs-color-fill"></i>&nbsp;Pintura
-                    </button>
-                </h2>
-                <div id="accor_icon_pintura" class="accordion-collapse collapse" aria-labelledby="accordionwithicon_pintura" data-bs-parent="#accordionWithicon_pintura">
-                    <div class="accordion-body py-0">
-                        <div v-show="mostrarContenedor =='tabla'">             
-                            <div class=" card-body">
-                                <div class="table-responsive ">
-                                    <table class="table table-centered align-middle table-nowrap">
-                                        <thead class="text-muted" style="background-color: white !important;">
-                                            <tr class="border-bottom mx-3">
-                                                <th scope="col">Fecha Inicio</th>
-                                                <th scope="col">Cantidad</th>
-                                                <th scope="col">Acciones</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr v-if="listaRegistros.length === 0">
-                                                <td colspan="3" class="text-center">
-                                                    No hay información
-                                                </td>
-                                            </tr>
-                                            <tr v-for="item in listaRegistros" :key="item.id">
-                                                <td>
-                                                    <span>{{ formatDate(item.fecha_fin) }}</span>
-                                                </td>
-                                                <td>
-                                                    <div class="d-flex align-items-center">
-                                                        <div class="flex-shrink-0 ">
+        <div>
+            <div class="mb-3" v-show="!orden.cantidad_barras">
+                <label for="basiInput" class="form-label">Saldo inicial barras</label>
+                <div class="input-group">
+                    <input type="number" class="form-control" v-model="registroSaldoBarras.cantidad">
+                    <button class="btn btn-soft-success" type="button" @click="GuardarSaldoInicialBarras()"><i class="ri  ri-check-line"></i></button>
+                </div>
+            </div> 
+            <div class="accordion custom-accordionwithicon" id="accordionWithicon_pintura" v-show="orden.cantidad_barras">
+                <div class="accordion-item shadow">
+                    <h2 class="accordion-header" id="accordionwithicon_pintura">
+                        <button id="btn-pintura" class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#accor_icon_pintura" aria-expanded="false" aria-controls="accor_icon_pintura" @click="cambiarEstadoAcordeon()">
+                            <i class="bx bxs-color-fill"></i>&nbsp;Pintura
+                        </button>
+                    </h2>
+                    <div id="accor_icon_pintura" class="accordion-collapse collapse" aria-labelledby="accordionwithicon_pintura" data-bs-parent="#accordionWithicon_pintura">
+                        <div class="accordion-body py-0 px-0">
+                            <div v-show="mostrarContenedor =='tabla'">             
+                                <div class=" card-body">
+                                    <div class="row g-0 text-center bg-light">
+                                        <div class="col-6">
+                                            <div class="p-2 border border-dashed border-start-0">
+                                                <h6 class="mb-1"><span class="counter-value" v-text="orden.cantidad_barras"></span></h6>
+                                                <p class="text-muted mb-0">Cant. Barras</p>
+                                            </div>
+                                        </div>
+                                        <!--end col-->
+                                        <div class="col-6">
+                                            <div class="p-2 border border-dashed border-start-0">
+                                                <h6 class="mb-1"><span class="counter-value" v-text="CalcularCantidadTerminadas()"></span></h6>
+                                                <p class="text-muted mb-0">Terminados</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive ">
+                                        <table class="table table-centered align-middle table-nowrap">
+                                            <thead class="text-muted" style="background-color: white !important;">
+                                                <tr class="border-bottom mx-3">
+                                                    <th scope="col">Fecha Inicio</th>
+                                                    <th scope="col">Cantidad</th>
+                                                    <th scope="col">Acciones</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr v-if="listaRegistros.length === 0">
+                                                    <td colspan="3" class="text-center">
+                                                        No hay información
+                                                    </td>
+                                                </tr>
+                                                <tr v-for="item in listaRegistros" :key="item.id">
+                                                    <td>
+                                                        <span>{{ formatDate(item.fecha_fin) }}</span>
+                                                    </td>
+                                                    <td>
+                                                        <div class="d-flex align-items-center">
+                                                            <div class="flex-shrink-0 ">
+                                                            </div>
+                                                            <div class="flex-grow-1 text-center">
+                                                                <span>{{ item.cantidad }}</span>
+                                                            </div>
                                                         </div>
-                                                        <div class="flex-grow-1 text-center">
-                                                            <span>{{ item.cantidad }}</span>
-                                                        </div>
-                                                    </div>
-                                                </td>
-                                                <td class="d-flex align-items-center">
-                                                    <span class="me-3 ">
-                                                        <i class="ri-eye-line text-success align-items-center" @click="MostrarDetallePintura(item.id, 'ver')"></i>
-                                                    </span> 
-                                                    <span v-if="orden.estado == 1" class="me-3">
-                                                        <i class=" ri-edit-line f-3 text-info" @click="MostrarDetallePintura(item.id,'editar')"></i>
-                                                    </span>
-                                                    <span v-if="orden.estado == 1 " >
-                                                        <i class=" ri-delete-bin-line f-3 text-danger" @click="AnularDetallePintura(item.id)"></i>
-                                                    </span> 
-                                                </td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-
-
-                        <div class="m-2" v-show="mostrarContenedor === 'formulario'">
-                            <div class="row">
-                                <div class="col-12 mb-3">
-                                    <label for="" class="form-label">Fecha Inicio</label>
-                                    <div class="input-group">
-                                        <input type="text" id="sel_fecha_inicio_pintura" class="form-control flatpickr flatpickr-input active" :class="'flatpickr' + orden.id" placeholder="Seleccione Fecha Inicio" required="" readonly="readonly" v-model="registro.fechaInicio" @change="calcularCantidadDias()" :disabled="inputDisabled">
-                                        <span class="input-group-text"><i class="ri-calendar-event-line"></i></span>
+                                                    </td>
+                                                    <td class="d-flex align-items-center">
+                                                        <span class="me-3 ">
+                                                            <i class="ri-eye-line text-success align-items-center" @click="MostrarDetallePintura(item.id, 'ver')"></i>
+                                                        </span> 
+                                                        <span v-if="orden.estado == 1" class="me-3">
+                                                            <i class=" ri-edit-line f-3 text-info" @click="MostrarDetallePintura(item.id,'editar')"></i>
+                                                        </span>
+                                                        <span v-if="orden.estado == 1 " >
+                                                            <i class=" ri-delete-bin-line f-3 text-danger" @click="AnularDetallePintura(item.id)"></i>
+                                                        </span> 
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
                                     </div>
                                 </div>
                             </div>
-                            <div class="row">
-                                <div class="col-12 mb-3">
-                                    <label for="" class="form-label">Fecha Fin</label>
-                                    <div class="input-group">
-                                        <input type="text" id="sel_fecha_fin_pintura" class="form-control flatpickr flatpickr-input active" :class="'flatpickr' + orden.id" placeholder="Seleccione Fecha Fin" required="" readonly="readonly" v-model="registro.fechaFin" @change="calcularCantidadDias()" :disabled="inputDisabled">
-                                        <span class="input-group-text"><i class="ri-calendar-event-line"></i></span>
+
+
+                            <div class="m-2" v-show="mostrarContenedor === 'formulario'">
+                                <div class="row">
+                                    <div class="col-12 mb-3">
+                                        <label for="" class="form-label">Fecha Inicio</label>
+                                        <div class="input-group">
+                                            <input type="text" id="sel_fecha_inicio_pintura" class="form-control flatpickr flatpickr-input active" :class="'flatpickr' + orden.id" placeholder="Seleccione Fecha Inicio" required="" readonly="readonly" v-model="registro.fechaInicio" @change="calcularCantidadDias()" :disabled="inputDisabled">
+                                            <span class="input-group-text"><i class="ri-calendar-event-line"></i></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-12 mb-3">
+                                        <label for="" class="form-label">Fecha Fin</label>
+                                        <div class="input-group">
+                                            <input type="text" id="sel_fecha_fin_pintura" class="form-control flatpickr flatpickr-input active" :class="'flatpickr' + orden.id" placeholder="Seleccione Fecha Fin" required="" readonly="readonly" v-model="registro.fechaFin" @change="calcularCantidadDias()" :disabled="inputDisabled">
+                                            <span class="input-group-text"><i class="ri-calendar-event-line"></i></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-12 col-lg-6 mb-3">
+                                        <label for="" class="form-label">Días</label>
+                                        <input type="number" :id="'txt_dias_pintura'+ orden.id" class="form-control" placeholder="Días" required="" disabled v-model="registro.cantidadDias" :disabled='true'>
+                                    </div>
+                                    <div class="col-12 col-lg-6 mb-3">
+                                        <label for="" class="form-label">Cantidad</label>
+                                        <input type="number" id="txt_cantidad_pintura" class="form-control" placeholder="Ingrese Cantidad" required="" v-model="registro.cantidad" :disabled="inputDisabled">
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-12 mb-3">
+                                        <label for="" class="form-label">Observaciones</label>
+                                        <textarea class="form-control" id="txt_observaciones_pintura" rows="3" placeholder="Ingrese Observaciones" v-model="registro.observaciones" :disabled="inputDisabled"></textarea>
+                                    </div>
+                                </div>
+
+                                <div class="row mt-2">
+                                    <div style="text-align: right;">
+                                        <button v-show="botonMostrar == 0 && bandera ==0" class="btn btn-sm btn-soft-danger" @click="mostrarTabla">Cancelar</button>
+                                        <button v-show="botonMostrar == 1 || botonMostrar ==2" class="btn btn-sm btn-soft-dark" @click="mostrarTabla">Cerrar</button>
+                                        <button v-show="botonMostrar == 2" class="btn btn-sm btn-success" @click="ActualizarDetallePintura()">Actualizar</button>
+                                        <button v-show="botonMostrar == 0" class="btn btn-sm btn-info" @click="GuardarDetallePintura()">Guardar</button>
                                     </div>
                                 </div>
                             </div>
-                            <div class="row">
-                                <div class="col-12 col-lg-6 mb-3">
-                                    <label for="" class="form-label">Días</label>
-                                    <input type="number" :id="'txt_dias_pintura'+ orden.id" class="form-control" placeholder="Días" required="" disabled v-model="registro.cantidadDias" :disabled='true'>
-                                </div>
-                                <div class="col-12 col-lg-6 mb-3">
-                                    <label for="" class="form-label">Cantidad</label>
-                                    <input type="number" id="txt_cantidad_pintura" class="form-control" placeholder="Ingrese Cantidad" required="" v-model="registro.cantidad" :disabled="inputDisabled">
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-12 mb-3">
-                                    <label for="" class="form-label">Observaciones</label>
-                                    <textarea class="form-control" id="txt_observaciones_pintura" rows="3" placeholder="Ingrese Observaciones" v-model="registro.observaciones" :disabled="inputDisabled"></textarea>
-                                </div>
-                            </div>
-
-                            <div class="row mt-2">
-                                <div style="text-align: right;">
-                                    <button v-show="botonMostrar == 0 && bandera ==0" class="btn btn-sm btn-soft-danger" @click="mostrarTabla">Cancelar</button>
-                                    <button v-show="botonMostrar == 1 || botonMostrar ==2" class="btn btn-sm btn-soft-dark" @click="mostrarTabla">Cerrar</button>
-                                    <button v-show="botonMostrar == 2" class="btn btn-sm btn-success" @click="ActualizarDetallePintura()">Actualizar</button>
-                                    <button v-show="botonMostrar == 0" class="btn btn-sm btn-info" @click="GuardarDetallePintura()">Guardar</button>
-                                </div>
-                            </div>
                         </div>
-                    </div>
-                    <div v-show="finalizar !=2 " style="text-align: right;" class="me-2 p-3">
-                        <button v-show="orden.estado == 1 && mostrarContenedor=='tabla'" class="btn btn-sm btn-info" @click="FinalizarPintura(orden.id)">Finalizar</button>
-                        <button v-show="orden.estado == 1 && mostrarContenedor=='tabla'" class="btn btn-sm btn-success" @click="mostrarFormulario">+ Nuevo</button>
+                        <div v-show="finalizar !=2 " style="text-align: right;" class="me-2 p-3">
+                            <button v-show="orden.estado == 1 && mostrarContenedor=='tabla'" class="btn btn-sm btn-info" @click="FinalizarPintura(orden.id)">Finalizar</button>
+                            <button v-show="orden.estado == 1 && mostrarContenedor=='tabla'" class="btn btn-sm btn-success" @click="mostrarFormulario">+ Nuevo</button>
+                        </div>
                     </div>
                 </div>
             </div>

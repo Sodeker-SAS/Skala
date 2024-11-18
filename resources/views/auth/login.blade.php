@@ -280,6 +280,13 @@
     </div> --}}
 </div>
 @endsection
+@section('css')
+    <style>
+        .shape {
+            z-index: 0;
+        }
+    </style>
+@endsection
 @section('js')
 <script src="{{ URL::asset('build/libs/particles.js/particles.js') }}"></script>
 <script src="{{ URL::asset('build/js/pages/particles.app.js') }}"></script>

@@ -117,7 +117,7 @@ class Hoja1Import implements ToCollection,WithCustomValueBinder
     {
         if ($cell != null) {
             if ($cell instanceof Cell) {
-                dd('ingrese por aca');
+                // dd('ingrese por aca');
                 if ($cell->isFormula() && !is_string($cell)) {
                     return $cell->getCalculatedValue();
                 } else {

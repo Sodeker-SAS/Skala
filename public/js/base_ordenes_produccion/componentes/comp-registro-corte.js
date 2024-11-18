@@ -1,5 +1,8 @@
 Vue.component("comp-registro-corte", {
-    inject: ["cambiarEstadoOrden", "ListarBaseOrdenesProduccionDetallado"],
+    inject: [
+        "cambiarEstadoOrden", 
+        "ListarBaseOrdenesProduccionDetallado"
+    ],
     data: function () {
         return {
             botonMostrar: 0,
@@ -27,11 +30,11 @@ Vue.component("comp-registro-corte", {
                 finalizado: "alert-success alert-border-left",
             },
             informacionObtenida: false,
-            estado: 0,
+            estado: 0, 
         };
     },
     methods: {
-        finalizarEstadoCorte(id){
+        FinalizarCorte(id){
             this.badgets = 1;
             const registro = { id: id };
             const swalWithBootstrapButtons = Swal.mixin({
@@ -52,16 +55,20 @@ Vue.component("comp-registro-corte", {
                 reverseButtons: true,
             }).then((result) => {
                 if (result.isConfirmed) {              
-                    vue_global.ajax_peticion("finalizarEstadoCorte",registro,[
+                    vue_global.ajax_peticion("FinalizarCorte",registro,[
                         (respuesta) => {
-                            this.traerInformacionRegistroCorte();
-                            Swal.fire({
-                                icon: respuesta.Tipo,
-                                title: respuesta.Titulo,
-                                text: respuesta.Respuesta,
-                                timer: 1500
-                            })
-                            this.ListarBaseOrdenesProduccionDetallado();
+                            if (respuesta.Tipo == 'success') {
+                                this.ListarDetallesCorte();
+                                Swal.fire({
+                                    icon: respuesta.Tipo,
+                                    title: respuesta.Titulo,
+                                    text: respuesta.Respuesta,
+                                    timer: 1500
+                                })
+                                // this.ListarBaseOrdenesProduccionDetallado();
+                                this.orden.estado_corte = respuesta.ordenProduccion.estado_corte;
+                            }
+
                         },
                     ]
                     );
@@ -80,9 +87,19 @@ Vue.component("comp-registro-corte", {
                 this.Vaciar();
             });
         },
-        mostrarFormulario() {
+        mostrarFormulario(tipo = 'mostrar') {
+            const fechaInicioPicker = flatpickr("#sel_fecha_inicio_corte" + this.orden.id, vue_global.configurarFlatpickr());
+            fechaInicioPicker.setDate(null); // Limpiar la fecha
+            const fechaFinPicker = flatpickr("#sel_fecha_fin_corte" + this.orden.id, vue_global.configurarFlatpickr());
+            fechaFinPicker.setDate(null); // Limpiar la fecha
             this.mostrarContenedor = 'formulario';
-            this.mostrarContenedores = 1
+            this.mostrarContenedores = 1;
+            if (tipo == 'nuevo') {
+                this.$nextTick(() => {
+                    this.Vaciar();
+                });
+                // this.inputDisabled = false;
+            }
         },
         configurarFlatpickr(){
             $('.flatpickr' + this.orden.id).flatpickr(vue_global.configurarFlatpickr());
@@ -92,7 +109,7 @@ Vue.component("comp-registro-corte", {
             // ? Si el acordeon no ha sido abierto, traer la información del registro de pintura
             // ? para mostrarla en el formulario, Solo permite traer la información una vez
             if (!this.informacionObtenida) {
-                this.traerInformacionRegistroCorte();
+                this.ListarDetallesCorte();
                 // ? Cambiar el estado del acordeon, para no permitir traer la información más de una vez
                 this.informacionObtenida = true;
             }
@@ -107,20 +124,18 @@ Vue.component("comp-registro-corte", {
         },
         
 
-        traerInformacionRegistroCorte(){
+        ListarDetallesCorte(){
             const registro = {
                 idOrdenProduccion: this.orden.id
             };
-            vue_global.ajax_peticion("TraerInformacionRegistroCorte", registro, [
+            vue_global.ajax_peticion("ListarDetallesCorte", registro, [
                 (respuesta) => {
-                    this.listaRegistros = respuesta.registroCorte;
+                    this.listaRegistros = respuesta.listaRegistros;
                     if (this.listaRegistros.length ==0) {
                         this.bandera = 1
-                        console.log(this.bandera);
                         this.mostrarFormulario();
                     }
-                    this.finalizar = respuesta.registroCorte[0].estado;
-                    console.log(this.finalizar);
+                    // this.finalizar = respuesta.registroCorte[0].estado;
                     if (this.registro.fechaInicio != '0000-00-00') {
                         const fechaInicioPicker = flatpickr("#sel_fecha_inicio_corte" + this.orden.id, vue_global.configurarFlatpickr());
                         fechaInicioPicker.setDate(this.registro.fechaInicio, true, "Y-m-d");
@@ -132,10 +147,10 @@ Vue.component("comp-registro-corte", {
                 }
             ]);
         },
-        ListarRegistroCorte(id, modo='listar'){
+        MostrarDetalleCorte(id, modo='listar'){
             const registro = { id: id };  
             this.registroActualizar = id 
-            vue_global.ajax_peticion("ListarRegistroCorte", registro, [
+            vue_global.ajax_peticion("MostrarDetalleCorte", registro, [
                 (respuesta) => {
                     this.registro.fechaInicio = respuesta.registroCorte.fecha_inicio;
                     this.registro.fechaFin = respuesta.registroCorte.fecha_fin;
@@ -144,10 +159,10 @@ Vue.component("comp-registro-corte", {
                     this.registro.numeroPerfiles = respuesta.registroCorte.cantidad_perfiles;
                     this.registro.observaciones = respuesta.registroCorte.observaciones;
                     this.registro.idsCortadores = respuesta.registroCorte.ids_cortadores.split(",");
-                    if (modo === 'listar') {
+                    if (modo == 'listar') {
                         this.inputDisabled = true
                         this.botonMostrar = 1;
-                    } else if(modo === 'actualizar'){
+                    } else if(modo == 'actualizar'){
                         this.inputDisabled = false
                         this.botonMostrar = 2;
                     }
@@ -168,14 +183,14 @@ Vue.component("comp-registro-corte", {
                 }
             ]);
         },
-        EliminarCorte(id){
+        AnularDetalleCorte(id){
             const registro = { id: id };
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
                     confirmButton: "btn btn-success",
                     cancelButton: "btn btn-danger",
                 },
-                buttonsStyling: false,
+                buttonsStyling: false, 
             });
             swalWithBootstrapButtons
             .fire({
@@ -191,18 +206,20 @@ Vue.component("comp-registro-corte", {
             .then((result) => {
                 if (result.isConfirmed) {                
                     vue_global.ajax_peticion(
-                        "EliminarCorte",
+                        "AnularDetalleCorte",
                         registro,
                         [
                             (respuesta) => {
-                                console.log(respuesta);
-                                this.traerInformacionRegistroCorte();
-                                Swal.fire({
-                                    icon: "success",
-                                    title: "Éxito",
-                                    text: "Se ha eliminado el registro",
-                                    timer: 1500
-                                });
+                                if (respuesta.Tipo == 'success') {
+                                    this.orden.estado_corte = respuesta.ordenProduccion.estado_corte;
+                                    this.ListarDetallesCorte();
+                                    Swal.fire({
+                                        icon: "success",
+                                        title: "Éxito",
+                                        text: "Se ha eliminado el registro",
+                                        timer: 1500
+                                    });
+                                }
                             },
                         ]
                         
@@ -255,28 +272,17 @@ Vue.component("comp-registro-corte", {
                 }
             });
         },
-        guardarRegistroCorte(){
+        GuardarDetalleCorte(){ 
+            this.botonMostrar = 1;
             let s=$('#sel_cortador'+ this.orden.id).select2('val');
             console.log(s);
             let fechaInicio = this.registro.fechaInicio
             let fechaFin = this.registro.fechaFin
             let cantidadDias = this.registro.cantidadDias
-            let totalCortes = this.registro.totalCortes
-            let numeroPerfiles = this.registro.numeroPerfiles
+            let totalCortes = this.registro.totalCortes || 0;
+            let numeroPerfiles = this.registro.numeroPerfiles || 0;
             let observaciones = this.registro.observaciones
-            let idOrdenProduccion = this.orden.id
-            if (fechaInicio == "" || fechaInicio == undefined ||
-                fechaFin == "" || fechaFin == undefined ||
-                totalCortes == "" || totalCortes == undefined ||
-                numeroPerfiles == "" || numeroPerfiles == undefined ||
-                idOrdenProduccion == "" || idOrdenProduccion == undefined) {
-                Swal.fire({
-                    icon: "warning",
-                    title: "Alerta",
-                    text: "Por favor, ingrese todos los campos",
-                });
-                return false;
-            }
+            let idOrdenProduccion = this.orden.id;
             let registro = {
                 fechaInicio: fechaInicio ,
                 fechaFin: fechaFin ,
@@ -287,9 +293,9 @@ Vue.component("comp-registro-corte", {
                 observaciones:observaciones,
                 idOrdenProduccion: idOrdenProduccion
             };
-            vue_global.ajax_peticion("GuardarRegistroCorte", registro, [
+            vue_global.ajax_peticion("GuardarDetalleCorte", registro, [
                 (respuesta) => {
-                    this.traerInformacionRegistroCorte();
+                    this.ListarDetallesCorte();
                     if (respuesta.Tipo == 'success') {
                         Swal.fire({
                             icon: "success",
@@ -299,8 +305,8 @@ Vue.component("comp-registro-corte", {
                         });
                         this.Vaciar();
                         this.mostrarTabla();
-                        this.bandera =0
-                        this.ListarBaseOrdenesProduccionDetallado();
+                        this.bandera =0;
+                        this.orden.estado_corte = respuesta.ordenProduccion.estado_corte;
                     }else {
                         Swal.fire({
                             icon: respuesta.Tipo,
@@ -315,7 +321,7 @@ Vue.component("comp-registro-corte", {
             ]);
         },
 
-        ActualizarCorte(){
+        ActualizarDetalleCorte(){
             let id = this.registroActualizar
             let s=$('#sel_cortador'+ this.orden.id).select2('val');
             let fechaInicio = this.registro.fechaInicio
@@ -335,12 +341,12 @@ Vue.component("comp-registro-corte", {
                 idsCortadores: s,
                 observaciones:observaciones,
             };
-            vue_global.ajax_peticion("ActualizarCorte", registro, [
+            vue_global.ajax_peticion("ActualizarDetalleCorte", registro, [
                 (respuesta) => {
                     if (respuesta.Tipo == 'success') {
                         this.botonMostrar = 1;
                         this.mostrarFormulario();
-                        this.traerInformacionRegistroCorte();
+                        this.ListarDetallesCorte();
                         this.$nextTick(() => {
                             $("#sel_cortador" + this.orden.id).val(this.registro.idsCortadores).trigger("change");
                             if (this.registro.fechaInicio != '0000-00-00') {
@@ -379,6 +385,10 @@ Vue.component("comp-registro-corte", {
                 totalCortes += parseInt(element.cantidad_perfiles);
             });
             return totalCortes;
+        },
+
+        obtenerLetrasInicialesPalabras(palabra, cantidadLetras) {
+            return vue_global.obtenerLetrasInicialesPalabras(palabra, cantidadLetras);
         }
     },
     computed: {
@@ -388,6 +398,7 @@ Vue.component("comp-registro-corte", {
     },
     props: [
         "orden",
+        "operarios"
     ],
     mounted() {
         this.configurarFlatpickr();
@@ -410,7 +421,7 @@ Vue.component("comp-registro-corte", {
                                 <div class="col-6">
                                     <div class="p-2 border border-dashed border-start-0">
                                         <h6 class="mb-1"><span class="counter-value" v-text="orden.cantidad_perfiles">-- cantidad perfiles orden produccion -- </span></h6>
-                                        <p class="text-muted mb-0">Cant. Orden</p>
+                                        <p class="text-muted mb-0">Cant. Perfiles</p>
                                     </div>
                                 </div>
                                 <!--end col-->
@@ -423,7 +434,7 @@ Vue.component("comp-registro-corte", {
                             </div>
                             <div class="table-responsive ">
                                 <table class="table table-centered align-middle table-nowrap">
-                                    <thead class="text-muted" style="background-color: white !important;">
+                                    <thead class="text-muted" style="background-color: white !important;"> 
                                         <tr class="border-bottom mx-3">
                                             <th scope="col">Fecha Inicio</th>
                                             <th scope="col">Cantidad</th>
@@ -439,7 +450,7 @@ Vue.component("comp-registro-corte", {
                                         </tr>
                                         <tr v-for="item in listaRegistros" :key="item.id">
                                             <td>
-                                                <span>{{ formatDate(item.fecha_fin) }}</span>
+                                                <span>{{ formatDate(item.fecha_inicio) }}</span>
                                             </td>
                                             <td>
                                                 <div class="d-flex align-items-center">
@@ -451,21 +462,15 @@ Vue.component("comp-registro-corte", {
                                                 </div>
                                             </td>
                                             <td>
-                                                <!--<div id="assignee-member" class="hstack avatar-group justify-content-center">
-                                                    <a v-for="(responsable, index) in item.responsables"  href="#" class="avatar-group-item mb-2 btn-avatar" style="margin-left: -25px" data-bs-toggle="tooltip" data-bs-placement="top" :title="ConvertirAMayuscula(responsable.name)" :data-bs-original-title="ConvertirAMayuscula(responsable.name)" v-if="index < 3">
-                                                        <div class="avatar-xs flex-shrink-0 me-3">
-                                                            <div class="avatar-title bg-soft-danger text-danger rounded-circle shadow text-uppercase"
-                                                                v-text="ObtenerInicialNombre(responsable.name)">
-                                                            </div>
-                                                        </div>
-                                                    </a>
-                                                </div>-->
-                                                <div class="avatar-group">
+                                                <div class="avatar-group" v-if="item.cortadores.length > 0">
                                                     <div class="avatar-group-item shadow">
                                                         <a href="javascript: void(0);">
                                                             <div class="avatar-xs">
-                                                                <span class="avatar-title rounded-circle text-primary bg-soft-primary">
-                                                                    AG
+                                                                <span class="avatar-title rounded-circle text-primary bg-soft-primary" v-show="item.cortadores.length <= 1">
+                                                                    {{obtenerLetrasInicialesPalabras(item.cortadores[0].name, 2)}}
+                                                                </span>
+                                                                <span class="avatar-title rounded-circle text-primary bg-soft-primary" v-show="item.cortadores.length > 1">
+                                                                    {{item.cortadores.length}}
                                                                 </span>
                                                             </div>
                                                         </a>
@@ -474,13 +479,14 @@ Vue.component("comp-registro-corte", {
                                             </td>
                                             <td class="">
                                                 <span class="me-3 ">
-                                                    <i class="ri-eye-line text-success align-items-center" @click="ListarRegistroCorte(item.id, 'listar')"></i>
+                                                    <i class="ri-eye-line text-success align-items-center" @click="MostrarDetalleCorte(item.id, 'listar')"></i>
                                                 </span> 
-                                                <span v-if="item.estado !=2" class="me-3">
-                                                <i class=" ri-edit-line f-3 text-info" @click="ListarRegistroCorte(item.id,'actualizar')"></i>
+                                                <!-- v-if="orden.estado_corte != 2" -->
+                                                <span class="me-3">
+                                                    <i class=" ri-edit-line f-3 text-info" @click="MostrarDetalleCorte(item.id,'actualizar')"></i>
                                                 </span>
-                                                <span v-if="item.estado !=2 " >
-                                                <i class=" ri-delete-bin-line f-3 text-danger" @click="EliminarCorte(item.id)"></i>
+                                                <span v-if="orden.estado_corte != 2 " >
+                                                    <i class=" ri-delete-bin-line f-3 text-danger" @click="AnularDetalleCorte(item.id)"></i>
                                                 </span> 
                                             </td>
                                         </tr>
@@ -490,6 +496,21 @@ Vue.component("comp-registro-corte", {
                         </div>
                     </div>
                     <div class="m-2" v-show="mostrarContenedor === 'formulario'">
+                        <div class="row g-0 mb-3 text-center bg-light">
+                            <div class="col-6">
+                                <div class="p-2 border border-dashed border-start-0">
+                                    <h6 class="mb-1"><span class="counter-value" v-text="orden.cantidad_perfiles">-- cantidad perfiles orden produccion -- </span></h6>
+                                    <p class="text-muted mb-0">Cant. Perfiles</p>
+                                </div>
+                            </div>
+                            <!--end col-->
+                            <div class="col-6">
+                                <div class="p-2 border border-dashed border-start-0">
+                                    <h6 class="mb-1"><span class="counter-value" v-text="CalcularCortesTerminados()">-- cantidad cortes terminados --</span></h6>
+                                    <p class="text-muted mb-0">Terminados</p>
+                                </div>
+                            </div>
+                        </div>
                         <div class="row">
                             <div class="col-12 mb-3">
                                 <label for="" class="form-label">Fecha Inicio</label>
@@ -530,9 +551,7 @@ Vue.component("comp-registro-corte", {
                                 <div class="input-group bootstrap-touchspin bootstrap-touchspin-injected">
                                     <select :id="'sel_cortador' + orden.id" class="select2edit form-control custom-select  " :class="'select2' + orden.id"  name="states[]" multiple="multiple" :disabled="inputDisabled">
                                         <option value="0">Seleccione...</option>
-                                        <option value="1">Keyner Julian Ortiz Chacon</option>
-                                        <option value="2">Alferth Eduardo Gonzales Trigos</option>
-                                        <option value="3">Jerson Camilo Florez Cabeza</option>
+                                        <option v-for="user in operarios" :value="user.id">{{user.name}}</option>
                                     </select>
                                 </div>
                             </div>
@@ -545,18 +564,18 @@ Vue.component("comp-registro-corte", {
                         </div>
                         <div class="row mt-2">
                             <div style="text-align: right;">
-                                <button v-show="botonMostrar == 0 && bandera ==0" class="btn btn-sm btn-soft-danger" @click="mostrarTabla">Cancelar</button>
-                                <button v-show="botonMostrar == 1 || botonMostrar ==2" class="btn btn-sm btn-soft-dark" @click="mostrarTabla">Cerrar</button>
-                                <button v-show="botonMostrar == 2" class="btn btn-sm btn-success" @click="ActualizarCorte()">Actualizar</button>
-                                <button v-show="botonMostrar == 0" class="btn btn-sm btn-info" @click="guardarRegistroCorte()">Guardar</button>
+                                <button v-show="(botonMostrar == 0 && bandera ==0) || (botonMostrar == 1 || botonMostrar ==2)" class="btn btn-sm btn-soft-danger" @click="mostrarTabla()">Cancelar</button>
+                                <!-- <button v-show="botonMostrar == 1 || botonMostrar ==2" class="btn btn-sm btn-soft-dark" @click="mostrarTabla">Cerrar</button> -->
+                                <button v-show="botonMostrar == 2" class="btn btn-sm btn-success" @click="ActualizarDetalleCorte()">Actualizar</button>
+                                <button v-show="botonMostrar == 0" class="btn btn-sm btn-info" @click="GuardarDetalleCorte()">Guardar</button>
                             </div>
                         </div>
                     </div>
                     <div>
                 </div>
-                <div v-show="finalizar !=2 " style="text-align: right;" class="me-2">
-                    <button v-show="mostrarContenedores == 0" class="btn btn-sm btn-info" @click="finalizarEstadoCorte(orden.id)">Finalizar</button>
-                    <button v-show="mostrarContenedores == 0" class="btn btn-sm btn-success" @click="mostrarFormulario">+ Nuevo</button>
+                <div v-show="orden.estado_corte != 2 " style="text-align: right;" class="me-2">
+                    <button v-show="mostrarContenedores == 0" class="btn btn-sm btn-info" @click="FinalizarCorte(orden.id)">Finalizar</button>
+                    <button v-show="mostrarContenedores == 0" class="btn btn-sm btn-success" @click="mostrarFormulario('nuevo')">+ Nuevo</button>
                 </div>
             </div>
         </div>

@@ -40,7 +40,7 @@ use App\Http\Controllers\ManoObraLiquidacionesController;
 use App\Http\Controllers\MaestrasReferenciasContratosVidriosController;
 use App\Http\Controllers\PreciosIntalacionesSapItemsController;
 use App\Http\Controllers\SmsController;
-
+use App\Http\Controllers\MailerController;
 
 use Illuminate\Support\Facades\Http;
 //
@@ -77,7 +77,7 @@ Route::post('MostrarCalendarioAgendas', [HomeController::class,'MostrarCalendari
 Route::post('mostrarEvento', [HomeController::class,'mostrarEvento'])->middleware('auth');
 Route::post('contadoresDashoard', [HomeController::class,'contadoresDashoard'])->middleware('auth');
 
-// rutas para usuarios
+// Rutas para usuarios
 Route::apiResource('usuarios', UsuariosController::class) ->middleware('auth');
 Route::post('ListarUsuarios', [UsuariosController::class,'Listar'])->middleware('auth');
 Route::post('EliminarUsuario', [UsuariosController::class,'Eliminar'])->middleware('auth');
@@ -89,7 +89,7 @@ Route::post('actualizarFechaVencimiento', [UsuariosController::class,'actualizar
 Route::post('enviarMailCreacionUsuario', [UsuariosController::class,'enviarMailCreacion'])->middleware('auth');
 Route::get('ReEnviarMailCreacion/{idUsuario}', [UsuariosController::class, 'ReEnviarMailCreacion']);
 
-// rutas roles
+// Rutas roles
 Route::resource('roles', rolesController::class)->middleware('auth');
 Route::post('ListarRoles', [rolesController::class,'Listar'])->middleware('auth');
 Route::post('EliminarRole', [rolesController::class,'Eliminar'])->middleware('auth');
@@ -97,7 +97,7 @@ Route::post('CrearRole', [rolesController::class,'Crear'])->middleware('auth');
 Route::post('MostrarRole', [rolesController::class,'Mostrar'])->middleware('auth');
 Route::post('ActualizarRole', [rolesController::class,'Actualizar'])->middleware('auth');
 
-// rutas basicos
+// Rutas basicos
 Route::get('basicos', [BasicosController::class, 'index'])->middleware('auth');
 Route::post('ListarBasicos', [BasicosController::class,'Listar'])->middleware('auth');
 Route::post('EliminarBasico', [BasicosController::class,'Eliminar'])->middleware('auth');
@@ -115,17 +115,17 @@ Route::get('accesorios', [AccesoriosController::class,'index'])->middleware('aut
 Route::get('accesorios/import-json', [AccesoriosController::class,'DataImportJson']);
 Route::post('ListarAccesorios', [AccesoriosController::class,'Listar'])->middleware('auth');
 
-// rutas perfiles
+// Rutas perfiles
 Route::get('perfiles', [PerfilesController::class,'index'])->middleware('auth');
 Route::get('perfiles/import-json', [PerfilesController::class,'DataImportJson']);
 Route::post('ListarPerfiles', [PerfilesController::class,'Listar'])->middleware('auth');
 
-// rutas cristales
+// Rutas cristales
 Route::get('vidrios-paneles', [VidriosPanelesController::class,'index'])->middleware('auth');
 Route::get('vidrios-paneles/import-json', [VidriosPanelesController::class,'DataImportJson']);
 Route::post('ListarVidriosPaneles', [VidriosPanelesController::class,'Listar'])->middleware('auth');
 
-// rutas terceros
+// Rutas terceros
 Route::get('terceros', [TercerosController::class,'index'])->middleware('auth');
 Route::post('ListarTerceros', [TercerosController::class,'Listar'])->middleware('auth');
 Route::post('EliminarTercero', [TercerosController::class,'Eliminar'])->middleware('auth');
@@ -145,7 +145,7 @@ Route::get('importarJsonContratosTercerosObras', [TercerosController::class,'imp
 Route::get('importarNewJsonTerceros', [TercerosController::class,'importarNewJsonTerceros'])->middleware('auth');
 Route::post('CambiarCheckSagrilaft', [TercerosController::class,'CambiarCheckSagrilaft'])->middleware('auth');
 
-// rutas contratos
+// Rutas contratos
 Route::get('contratos',[ContratosController::class,'index'])->middleware('auth');
 Route::post('ListarContratos', [ContratosController::class,'Listar'])->middleware('auth');
 Route::post('EliminarContrato', [ContratosController::class,'Eliminar'])->middleware('auth');
@@ -163,8 +163,10 @@ Route::get('PreliquidacionExport',[ContratosController::class,'PreliquidacionExp
 Route::get('ContratosLinesExport',[ContratosController::class,'ContratosLinesExport'])->middleware('auth');
 Route::post('ObtenerIdsExportarPreliquidacion',[ContratosController::class,'ObtenerIdsExportarPreliquidacion'])->middleware('auth');
 Route::post('ObtenerIdsExportarPreliquidacionPrueba',[ContratosController::class,'ObtenerIdsExportarPreliquidacionPrueba'])->middleware('auth');
+Route::post('CambiarTipoRadicadoContrato',[ContratosController::class,'CambiarTipoRadicadoContrato'])->middleware('auth');
 
-// archivos contratos
+
+// Archivos contratos
 Route::post('guardarArchivoContrato', [ContratosController::class,'guardarArchivoContrato'])->middleware('auth');
 Route::post('ListarArchivosContrato', [ContratosController::class,'ListarArchivosContrato'])->middleware('auth');
 Route::post('ActualizarArchivoContrato', [ContratosController::class,'ActualizarArchivoContrato'])->middleware('auth');
@@ -182,7 +184,7 @@ Route::post('CancelarContrato', [ContratosController::class,'CancelarContrato'])
 Route::post('LiquidarContrato', [ContratosController::class,'LiquidarContrato'])->middleware('auth');
 Route::post('GuardarCambioColor', [ContratosController::class,'GuardarCambioColor'])->middleware('auth');
 
-// seguimientos
+// Seguimientos
 Route::post('GuardarSeguimientoContrato', [ContratosController::class,'GuardarSeguimientoContrato'])->middleware('auth');
 Route::post('ListarSeguimientoContrato', [ContratosController::class,'ListarSeguimientoContrato'])->middleware('auth');
 Route::post('ActualizarSeguimientoContrato', [ContratosController::class,'ActualizarSeguimientoContrato'])->middleware('auth');
@@ -191,14 +193,14 @@ Route::post('MostrarSeguimientoContrato', [ContratosController::class,'MostrarSe
 Route::post('ListarComentariosCliente', [ContratosController::class,'ListarComentariosCliente'])->middleware('auth');
 Route::post('MarcarFinalizadoCompromisoContrato', [ContratosController::class, 'MarcarFinalizadoCompromisoContrato'])->middleware('auth');
 
-//adjuntos seguimientos
+// Adjuntos seguimientos
 Route::post('GuardarArchivoCompromiso', [ContratosController::class,'GuardarArchivoCompromiso'])->middleware('auth');
 Route::post('GuardarArchivoImportacion', [ContratosController::class,'GuardarArchivoImportacion'])->name('file.upload')->middleware('auth');
 Route::post('ListarProductosContratos', [ContratosController::class,'ListarProductosContratos'])->middleware('auth');
 Route::post('ListarRadicadosContratos', [ContratosController::class,'ListarRadicadosContratos'])->middleware('auth');
 Route::post('EliminarProductoContrato', [ContratosController::class,'EliminarProductoContrato'])->middleware('auth');
 
-// miembros de los contratos
+// Miembros de los contratos
 Route::post('GuardarMiembroContrato', [ContratosController::class,'GuardarMiembroContrato'])->middleware('auth');
 Route::post('ListarMiembroContrato', [ContratosController::class,'ListarMiembroContrato'])->middleware('auth');
 Route::post('MostrarMiembroContrato', [ContratosController::class,'MostrarMiembroContrato'])->middleware('auth');
@@ -216,23 +218,23 @@ Route::post('guardarAutomaticoModalidad', [ContratosController::class,'guardarAu
 Route::post('guardarAutomaticoValor', [ContratosController::class,'guardarAutomaticoValor'])->middleware('auth');
 Route::post('guardarAutomaticoForma', [ContratosController::class,'guardarAutomaticoForma'])->middleware('auth');
 Route::post('guardarAutomaticoPlazo', [ContratosController::class,'guardarAutomaticoPlazo'])->middleware('auth');
-Route::post('guardarAutomaticoMultas', [ContratosController::class,'guardarAutomaticoMultas'])->middleware('auth'); 
+Route::post('guardarAutomaticoMultas', [ContratosController::class,'guardarAutomaticoMultas'])->middleware('auth');
 Route::post('guardarAutomaticoClaPenal', [ContratosController::class,'guardarAutomaticoClaPenal'])->middleware('auth');
 Route::post('guardarAutomaticoGarantia', [ContratosController::class,'guardarAutomaticoGarantia'])->middleware('auth');
 
-//rutas resumenes
+// Rutas resumenes
 Route::post('ListarResumenesContratos', [ContratosController::class,'ListarResumenesContratos'])->middleware('auth');
 Route::post('EliminarResumenContrato', [ContratosController::class,'EliminarResumenContrato'])->middleware('auth');
 Route::post('GuardarResumenContrato', [ContratosController::class,'CrearResumenContrato'])->middleware('auth');
 Route::post('MostrarResumenContrato', [ContratosController::class,'MostrarResumenContrato'])->middleware('auth');
 Route::post('ActualizarResumenContrato', [ContratosController::class,'ActualizarResumenContrato'])->middleware('auth');
 
-//rutas respuestas seguimientos
+// Rutas respuestas seguimientos
 Route::post('ListarRespuestasSeguimientos', [ContratosController::class,'ListarRespuestasSeguimientos'])->middleware('auth');
 Route::post('GuardarRespuestaSeguimiento', [ContratosController::class,'GuardarRespuestaSeguimiento'])->middleware('auth');
 Route::post('buscarIdUsuarioCrea', [ContratosController::class,'buscarIdUsuarioCrea'])->middleware('auth');
 
-//Totales CONTRATO 
+// Totales CONTRATO
 Route::post('mostrarTotalesContrato', [ContratosController::class,'mostrarTotalesContrato'])->middleware('auth');
 Route::post('ActualizarValoresTotales', [ContratosController::class,'ActualizarValoresTotales'])->middleware('auth');
 
@@ -248,12 +250,12 @@ Route::post('ListarRespuestasAdjuntosSeguimientos', [ContratosController::class,
 Route::post('ListarAdjuntosSeguimientosContratos', [ContratosController::class,'ListarAdjuntosSeguimientosContratos'])->middleware('auth');
 Route::post('listarAdjuntosCliente', [ContratosController::class,'listarAdjuntosCliente'])->middleware('auth');
 Route::get('eliminarArchivosAntiguos', [ContratosController::class,'eliminarArchivosAntiguos']);
-Route::post('CrearPostVenta', [ContratosController::class,'CrearPostVenta'])->middleware('auth'); 
+Route::post('CrearPostVenta', [ContratosController::class,'CrearPostVenta'])->middleware('auth');
 Route::post('GuardarCambiosContratacion', [ContratosController::class, 'GuardarCambiosContratacion'])->middleware('auth');
 Route::post('CancelarCambiosItems', [ContratosController::class, 'CancelarCambiosItems'])->middleware('auth');
 Route::post('enviarCorreoAprobacion', [CorreoController::class, 'enviarCorreoAprobacion'])->middleware('auth');
 Route::get('/aprobarCambios', [ContratosController::class, 'aprobarCambios']);
-Route::post('ImportarProductosApu', [ContratosController::class, 'ImportarProductosApu'])->middleware('auth'); 
+Route::post('ImportarProductosApu', [ContratosController::class, 'ImportarProductosApu'])->middleware('auth');
 Route::post('getCorreosCompras', [ContratosController::class, 'getCorreosCompras'])->middleware('auth');
 Route::post('getInformacionContrato', [ContratosController::class, 'getInformacionContrato'])->middleware('auth');
 Route::post('ObtenerIdsExportarContratos', [ContratosController::class, 'ObtenerIdsExportarContratos'])->middleware('auth');
@@ -264,6 +266,7 @@ Route::post('MostrarRadicadosXItems', [ContratosController::class,'MostrarRadica
 
 // Envio correos CONTRATOS
 Route::post('enviarCorreoJuridica', [CorreoController::class, 'enviarCorreoPersonalizadoPost'])->middleware('auth');
+
 // rutas obras
 Route::post('ListarObras', [ObrasController::class,'Listar'])->middleware('auth');
 Route::post('EliminarObra', [ObrasController::class,'Eliminar'])->middleware('auth');
@@ -278,7 +281,7 @@ Route::post('CrearLinea', [lineasController::class,'Crear'])->middleware('auth')
 Route::post('MostrarLinea', [lineasController::class,'Mostrar'])->middleware('auth');
 Route::post('ActualizarLinea', [lineasController::class,'Actualizar'])->middleware('auth');
 
-//radicacion 
+//radicacion
 Route::post('GuardarAdjuntoRespuestaRadicado', [radicacionController::class,'GuardarAdjuntoRespuestaRadicado'])->middleware('auth');
 Route::post('ListarAdjuntosSeguimientosRadicado', [radicacionController::class,'ListarAdjuntosSeguimientosRadicado'])->middleware('auth');
 Route::post('ListarRespuestasAdjuntosSeguimientosRadicado', [radicacionController::class,'ListarRespuestasAdjuntosSeguimientosRadicado'])->middleware('auth');
@@ -302,29 +305,29 @@ Route::post('obtenerinformacionContratoRadicado', [radicacionController::class, 
 Route::post('guardarArchivoRadicacion', [radicacionController::class,'guardarArchivoRadicacion'])->middleware('auth');
 Route::post('ListarArchivosRadicaciones', [radicacionController::class,'ListarArchivosRadicaciones'])->middleware('auth');
 Route::post('obtenerItemsContratoRadicado', [radicacionController::class,'obtenerItemsContratoRadicado'])->middleware('auth');
-Route::post('GuardarSeleccionarItemsContratos', [radicacionController::class,'GuardarSeleccionarItemsContratos'])->middleware('auth'); 
-Route::post('ListarItemsRadicado', [radicacionController::class,'ListarItemsRadicado'])->middleware('auth'); 
-Route::post('ActualizarItemRadicado', [radicacionController::class,'ActualizarItemRadicado'])->middleware('auth'); 
+Route::post('GuardarSeleccionarItemsContratos', [radicacionController::class,'GuardarSeleccionarItemsContratos'])->middleware('auth');
+Route::post('ListarItemsRadicado', [radicacionController::class,'ListarItemsRadicado'])->middleware('auth');
+Route::post('ActualizarItemRadicado', [radicacionController::class,'ActualizarItemRadicado'])->middleware('auth');
 Route::post('ListarArchivosContratosCrear', [radicacionController::class,'ListarArchivosContratosCrear'])->middleware('auth');
 Route::post('EliminarItemRadicado', [radicacionController::class, 'EliminarItemRadicado'])->middleware('auth');
 Route::post('ListarAccesoriosRadicado', [radicacionController::class,'ListarAccesoriosRadicado'])->middleware('auth');
 Route::post('CrearAccesorioRadicado', [radicacionController::class,'CrearAccesorioRadicado'])->middleware('auth');
 Route::post('MostrarAccesorioRadicado', [radicacionController::class,'MostrarAccesorioRadicado'])->middleware('auth');
-Route::post('ActualizarAccesorioRadicado', [radicacionController::class,'ActualizarAccesorioRadicado'])->middleware('auth'); 
+Route::post('ActualizarAccesorioRadicado', [radicacionController::class,'ActualizarAccesorioRadicado'])->middleware('auth');
 Route::post('EliminarAccesorioRadicado', [radicacionController::class,'EliminarAccesorioRadicado'])->middleware('auth');
 Route::post('ListarPerfilesRadicado', [radicacionController::class,'ListarPerfilesRadicado'])->middleware('auth');
-Route::post('CrearPerfilRadicado', [radicacionController::class,'CrearPerfilRadicado'])->middleware('auth'); 
-Route::post('MostrarPerfilRadicado', [radicacionController::class,'MostrarPerfilRadicado'])->middleware('auth'); 
-Route::post('ActualizarPerfilRadicado', [radicacionController::class,'ActualizarPerfilRadicado'])->middleware('auth'); 
-Route::post('EliminarPerfilRadicado', [radicacionController::class,'EliminarPerfilRadicado'])->middleware('auth'); 
+Route::post('CrearPerfilRadicado', [radicacionController::class,'CrearPerfilRadicado'])->middleware('auth');
+Route::post('MostrarPerfilRadicado', [radicacionController::class,'MostrarPerfilRadicado'])->middleware('auth');
+Route::post('ActualizarPerfilRadicado', [radicacionController::class,'ActualizarPerfilRadicado'])->middleware('auth');
+Route::post('EliminarPerfilRadicado', [radicacionController::class,'EliminarPerfilRadicado'])->middleware('auth');
 Route::post('ListarReferenciasRadicacion', [radicacionController::class, 'ListarReferenciasRadicacion'])->middleware('auth');
-Route::post('ListarVidriosPanelesRadicado', [radicacionController::class,'ListarVidriosPanelesRadicado'])->middleware('auth'); 
-Route::post('CrearVidriosPaneleRadicado', [radicacionController::class,'CrearVidriosPaneleRadicado'])->middleware('auth'); 
+Route::post('ListarVidriosPanelesRadicado', [radicacionController::class,'ListarVidriosPanelesRadicado'])->middleware('auth');
+Route::post('CrearVidriosPaneleRadicado', [radicacionController::class,'CrearVidriosPaneleRadicado'])->middleware('auth');
 Route::post('MostrarVidriosPaneleRadicado', [radicacionController::class,'MostrarVidriosPaneleRadicado'])->middleware('auth');
-Route::post('ActualizarVidriosPaneleRadicado', [radicacionController::class,'ActualizarVidriosPaneleRadicado'])->middleware('auth'); 
-Route::post('EliminarVidriosPaneleRadicado', [radicacionController::class,'EliminarVidriosPaneleRadicado'])->middleware('auth'); 
-Route::post('ActualizarVidrios', [radicacionController::class,'ActualizarVidrios'])->middleware('auth'); 
-Route::post('ListarVidriosItems', [radicacionController::class,'ListarVidriosItems'])->middleware('auth'); 
+Route::post('ActualizarVidriosPaneleRadicado', [radicacionController::class,'ActualizarVidriosPaneleRadicado'])->middleware('auth');
+Route::post('EliminarVidriosPaneleRadicado', [radicacionController::class,'EliminarVidriosPaneleRadicado'])->middleware('auth');
+Route::post('ActualizarVidrios', [radicacionController::class,'ActualizarVidrios'])->middleware('auth');
+Route::post('ListarVidriosItems', [radicacionController::class,'ListarVidriosItems'])->middleware('auth');
 Route::post('MarcarFinalizadoCompromisoRadicado', [radicacionController::class, 'MarcarFinalizadoCompromisoRadicado'])->middleware('auth');
 Route::post('mostrarAreaItem', [radicacionController::class, 'mostrarAreaItem'])->middleware('auth');
 Route::post('ListarDetallesItem', [radicacionController::class, 'ListarDetallesItem'])->middleware('auth');
@@ -345,8 +348,7 @@ Route::post('EliminarItemsRadicados', [radicacionController::class, 'EliminarIte
 Route::post('ListarInformacionRadicado', [radicacionController::class, 'ListarInformacionRadicado'])->middleware('auth');
 Route::post('ObtenerDatosExportarRadicados', [radicacionController::class, 'ObtenerDatosExportarRadicados'])->middleware('auth');
 Route::get('RadicadosExport',[radicacionController::class,'RadicadosExport'])->middleware('auth');
-
-
+Route::post('EliminarArchivoModuloRadicadoRemision',[radicacionController::class,'EliminarArchivoModuloRadicadoRemision'])->middleware('auth');
 
 // Aprobar-Anular Radicados
 Route::post('GenerarOkComercial', [radicacionController::class,'GenerarOkComercial'])->middleware('auth');
@@ -354,13 +356,13 @@ Route::post('GenerarOkTecnico', [radicacionController::class,'GenerarOkTecnico']
 Route::post('AnularRadicado', [radicacionController::class,'AnularRadicado'])->middleware('auth');
 
 // Seguimientos Radicacion
-Route::post('ListarSeguimientos', [radicacionController::class,'ListarSeguimientos'])->middleware('auth'); 
+Route::post('ListarSeguimientos', [radicacionController::class,'ListarSeguimientos'])->middleware('auth');
 Route::post('GuardarSeguimientoRadicado', [radicacionController::class, 'GuardarSeguimientoRadicado'])->middleware('auth');
 Route::post('ListarRespuestasSeguimientosRadicado', [radicacionController::class,'ListarRespuestasSeguimientosRadicado'])->middleware('auth');
 Route::post('GuardarRespuestaSeguimientoRadicado', [radicacionController::class,'GuardarRespuestaSeguimientoRadicado'])->middleware('auth');
 
-//Orden de radicacion
-Route::post('GuardarOrdenRadicacion', [radicacionController::class, 'GuardarOrdenRadicacion'])->middleware('auth'); 
+// Orden de radicacion
+Route::post('GuardarOrdenRadicacion', [radicacionController::class, 'GuardarOrdenRadicacion'])->middleware('auth');
 Route::post('MostrarOrdenRadicacion', [radicacionController::class, 'MostrarOrdenRadicacion'])->middleware('auth');
 Route::post('ActualizarValoresRadicadoTotales', [radicacionController::class, 'ActualizarValoresRadicadoTotales'])->middleware('auth');
 Route::get('AccesoriosRadicadosExport/{idRadicado}', [radicacionController::class, 'AccesoriosRadicadosExport'])->middleware('auth');
@@ -377,10 +379,9 @@ Route::post('ListarArchivosVidriosPanlesRadicado', [radicacionController::class,
 Route::post('CrearAdjuntoOrdenCarpetaRadicado', [radicacionController::class, 'CrearAdjuntoOrdenCarpetaRadicado'])->middleware('auth');
 Route::post('CrearAdjuntoRemisionCarpetaRadicado', [radicacionController::class, 'CrearAdjuntoRemisionCarpetaRadicado'])->middleware('auth');
 Route::post('GenerarOkProduccion', [radicacionController::class, 'GenerarOkProduccion'])->middleware('auth');
-Route::post('CambiarValorRadicado', [radicacionController::class, 'CambiarValorRadicado'])->middleware('auth'); 
-// Route::get('calcularValorRadicadoCondescuentosMultiple', [radicacionController::class, 'calcularValorRadicadoCondescuentosMultiple'])->middleware('auth');
+Route::post('CambiarValorRadicado', [radicacionController::class, 'CambiarValorRadicado'])->middleware('auth');
 
-// Radicacion Compras 
+// Radicacion Compras
 Route::get('radicacion-compras',[RadicacionComprasController::class,'index'])->middleware('auth');
 Route::post('ListarRadicadosCompras', [RadicacionComprasController::class,'Listar'])->middleware('auth');
 Route::post('GenerarOkCompras', [RadicacionComprasController::class,'GenerarOkCompras'])->middleware('auth');
@@ -405,7 +406,7 @@ Route::post('MostrarProductoM', [ProductosArketiposController::class,'Mostrar'])
 Route::post('ActualizarProductoM', [ProductosArketiposController::class,'Actualizar'])->middleware('auth');
 Route::post('importProductos', [ProductosArketiposController::class,'importProductos'])->middleware('auth');
 
-// rutas ingenierias
+// Rutas ingenierias
 Route::get('/ingenierias', [IngenieriasController::class,'index'])->middleware('auth');
 Route::post('ListarRadicadosPendientes', [IngenieriasController::class,'ListarRadicadosPendientes'])->middleware('auth');
 Route::post('ProgramarRadicadosIngenieria', [IngenieriasController::class,'ProgramarRadicadosIngenieria'])->middleware('auth');
@@ -429,8 +430,6 @@ Route::post('GuardarArchivosIngenieria', [IngenieriasController::class,'GuardarA
 Route::post('EliminarAdjuntosNuevos', [IngenieriasController::class,'EliminarAdjuntosNuevos'])->middleware('auth');
 Route::post('EliminarAdjuntoNuevo', [IngenieriasController::class,'EliminarAdjuntoNuevo'])->middleware('auth');
 Route::post('TraerEmailsRolCompras', [IngenieriasController::class,'TraerEmailsRolCompras'])->middleware('auth');
-
-
 
 Route::post('ListarAdjuntosIngenieria', [IngenieriasController::class,'ListarAdjuntosIngenieria'])->middleware('auth');
 Route::post('ListarAdjuntosOrdenProduccionGeneral', [IngenieriasController::class,'ListarAdjuntosOrdenProduccionGeneral'])->middleware('auth');
@@ -456,6 +455,8 @@ Route::post('EliminarOrdenProduccion', [IngenieriasController::class, 'EliminarO
 Route::post('TraerSistemasProduccion', [IngenieriasController::class, 'TraerSistemasProduccion'])->middleware('auth');
 Route::post('GuardarOrdenProduccion', [IngenieriasController::class, 'GuardarOrdenProduccion'])->middleware('auth');
 Route::post('guardarRegistroPintura', [IngenieriasController::class, 'GuardarRegistroPintura'])->middleware('auth');
+Route::post('EliminarParticipanteIngenieria', [IngenieriasController::class, 'EliminarParticipanteIngenieria'])->middleware('auth');
+Route::post('AgregarParticipanteIngenieria', [IngenieriasController::class, 'AgregarParticipanteIngenieria'])->middleware('auth');
 
 // Produccion
 Route::get('/programacionProduccion', [produccion::class,'index'])->middleware('auth');
@@ -530,18 +531,14 @@ Route::post('MostrarRecargo', [PreciosInstalacionesController::class,'MostrarRec
 
 // Limpiezade cache
 Route::get('/clear-cache', function() {
-  Artisan::call('optimize');
-  Artisan::call('route:clear');
-  Artisan::call('config:clear');
-  Artisan::call('config:cache');
-  Artisan::call('cache:clear');
-  
+  // Artisan::call('optimize');
+  // Artisan::call('route:clear');
+  // Artisan::call('config:clear');
+  // Artisan::call('config:cache');
+  // Artisan::call('cache:clear');
+
   return redirect()->to('/home');
 });
-
-
-
-
 
 //pruebas
 Route::get('pruebasChats', [chatsController::class,'pruebasChats'])->middleware('auth');
@@ -570,10 +567,8 @@ Route::post('ListarRespuestasSeguimientosChatsVisualizar', [chatsController::cla
 Route::post('ListarAdjuntosSeguimientosChatsVisualizar', [chatsController::class, 'ListarAdjuntosSeguimientosChatsVisualizar'])->middleware('auth');
 Route::post('ListarRespuestasAdjuntosChatsVisualizar', [chatsController::class, 'ListarRespuestasAdjuntosChatsVisualizar'])->middleware('auth');
 
-
 Route::get('migracionChatsContratos',[chatsController::class,'migracionChatsContratos'])->middleware('auth');
 Route::get('migracionChatsRadicaciones',[chatsController::class,'migracionChatsRadicaciones'])->middleware('auth');
-
 
 Route::get('registro/{id}/{modulo}', [SynologyController::class,'showDetail'])->middleware('auth');
 Route::get('listarArchivosSy', [SynologyController::class,'listarArchivos'])->middleware('auth');
@@ -586,6 +581,8 @@ Route::get('descargarDocumentoNas/{id}', [SynologyController::class,'descargarDo
 Route::get('pruebaMapa/{array}', [rolesController::class,'pruebaMapa']);
 
 Route::get('test-mail', [CorreoController::class, 'testMail']);
+Route::get('test-brevo-mail', [MailerController::class,'sendMailTest'])->middleware('auth');
+Route::post('sendMail', [MailerController::class,'sendMail'])->middleware('auth');
 
 Route::post('ObtenerIdUsuario', [UsuariosController::class, 'ObtenerIdUsuario'])->middleware('auth');
 Route::get('accesorios/import-json', [AccesoriosController::class,'DataImportJson']);
@@ -610,7 +607,7 @@ Route::post('CrearPreciosCategoria', [PreciosInstalacionesCategoriasController::
 Route::post('MostrarPreciosCategoria', [PreciosInstalacionesCategoriasController::class,'Mostrar'])->middleware('auth');
 Route::post('ActualizarPreciosCategoria', [PreciosInstalacionesCategoriasController::class,'Actualizar'])->middleware('auth');
 
-//produccion sistemas
+// Produccion sistemas
 Route::resource('produccion-sistemas', ProduccionSistemasController::class)->middleware('auth');
 Route::post('ListarSistemas', [ProduccionSistemasController::class,'Listar'])->middleware('auth');
 Route::post('EliminarSistema', [ProduccionSistemasController::class,'Eliminar'])->middleware('auth');
@@ -618,7 +615,7 @@ Route::post('CrearSistema', [ProduccionSistemasController::class,'Crear'])->midd
 Route::post('MostrarSistema', [ProduccionSistemasController::class,'Mostrar'])->middleware('auth');
 Route::post('ActualizarSistema', [ProduccionSistemasController::class,'Actualizar'])->middleware('auth');
 
-//produccion lineas
+// Produccion lineas
 Route::resource('produccion-lineas', ProduccionLineasController::class)->middleware('auth');
 Route::post('ListarLineas', [ProduccionLineasController::class,'Listar'])->middleware('auth');
 Route::post('EliminarLinea', [ProduccionLineasController::class,'Eliminar'])->middleware('auth');
@@ -626,7 +623,7 @@ Route::post('CrearLinea', [ProduccionLineasController::class,'Crear'])->middlewa
 Route::post('MostrarLinea', [ProduccionLineasController::class,'Mostrar'])->middleware('auth');
 Route::post('ActualizarLinea', [ProduccionLineasController::class,'Actualizar'])->middleware('auth');
 
-//produccion familias
+// Produccion familias
 Route::resource('produccion-familias', ProduccionFamiliasController::class)->middleware('auth');
 Route::post('ListarFamilias', [ProduccionFamiliasController::class,'Listar'])->middleware('auth');
 Route::post('EliminarFamilia', [ProduccionFamiliasController::class,'Eliminar'])->middleware('auth');
@@ -634,29 +631,29 @@ Route::post('CrearFamilia', [ProduccionFamiliasController::class,'Crear'])->midd
 Route::post('MostrarFamilia', [ProduccionFamiliasController::class,'Mostrar'])->middleware('auth');
 Route::post('ActualizarFamilia', [ProduccionFamiliasController::class,'Actualizar'])->middleware('auth');
 
-//Base ordenes produccion
+// Base ordenes produccion
 Route::get('base-ordenes-produccion', [BaseOrdenesProduccionController::class,'index'])->middleware('auth');
 Route::post('ListarBaseOrdenesProduccion', [BaseOrdenesProduccionController::class,'ListarBaseOrdenesProduccion'])->middleware('auth');
-Route::post('GuardarRegistroPintura', [BaseOrdenesProduccionController::class,'GuardarRegistroPintura'])->middleware('auth');
+// Route::post('GuardarRegistroPintura', [BaseOrdenesProduccionController::class,'GuardarRegistroPintura'])->middleware('auth');
 Route::post('TraerInformacionRegistroPintura', [BaseOrdenesProduccionController::class,'TraerInformacionRegistroPintura'])->middleware('auth');
-Route::post('GuardarRegistroCorte', [BaseOrdenesProduccionController::class,'GuardarRegistroCorte'])->middleware('auth');
-Route::post('TraerInformacionRegistroCorte', [BaseOrdenesProduccionController::class,'TraerInformacionRegistroCorte'])->middleware('auth');
-Route::post('ListarRegistroCorte', [BaseOrdenesProduccionController::class,'ListarRegistroCorte'])->middleware('auth');
-Route::post('finalizarEstadoCorte', [BaseOrdenesProduccionController::class,'finalizarEstadoCorte'])->middleware('auth');
-Route::post('finalizarEstadoEnsamble', [BaseOrdenesProduccionController::class,'finalizarEstadoEnsamble'])->middleware('auth');
-Route::post('finalizarEstadoTroquelado', [BaseOrdenesProduccionController::class,'finalizarEstadoTroquelado'])->middleware('auth');
-Route::post('EliminarCorte', [BaseOrdenesProduccionController::class,'EliminarCorte'])->middleware('auth');
-Route::post('EliminarEnsamble', [BaseOrdenesProduccionController::class,'EliminarEnsamble'])->middleware('auth');
-Route::post('EliminarTroquelado', [BaseOrdenesProduccionController::class,'EliminarTroquelado'])->middleware('auth');
-Route::post('ActualizarCorte', [BaseOrdenesProduccionController::class,'ActualizarCorte'])->middleware('auth');
-Route::post('ActualizarEnsamble', [BaseOrdenesProduccionController::class,'ActualizarEnsamble'])->middleware('auth');
-Route::post('ActualizarTroquelado', [BaseOrdenesProduccionController::class,'ActualizarTroquelado'])->middleware('auth');
-Route::post('ListarRegistroTroquelado', [BaseOrdenesProduccionController::class,'ListarRegistroTroquelado'])->middleware('auth');
-Route::post('ListarRegistroEnsamble', [BaseOrdenesProduccionController::class,'ListarRegistroEnsamble'])->middleware('auth');
-Route::post('GuardarRegistroTroquelado', [BaseOrdenesProduccionController::class,'GuardarRegistroTroquelado'])->middleware('auth');
-Route::post('TraerInformacionRegistroTroquelado', [BaseOrdenesProduccionController::class,'TraerInformacionRegistroTroquelado'])->middleware('auth');
-Route::post('GuardarRegistroEnsamble', [BaseOrdenesProduccionController::class,'GuardarRegistroEnsamble'])->middleware('auth');
-Route::post('TraerInformacionRegistroEnsamble', [BaseOrdenesProduccionController::class,'TraerInformacionRegistroEnsamble'])->middleware('auth');
+Route::post('GuardarDetalleCorte', [BaseOrdenesProduccionController::class,'GuardarDetalleCorte'])->middleware('auth');
+Route::post('ListarDetallesCorte', [BaseOrdenesProduccionController::class,'ListarDetallesCorte'])->middleware('auth');
+Route::post('MostrarDetalleCorte', [BaseOrdenesProduccionController::class,'MostrarDetalleCorte'])->middleware('auth');
+Route::post('FinalizarCorte', [BaseOrdenesProduccionController::class,'FinalizarCorte'])->middleware('auth');
+Route::post('FinalizarEnsamble', [BaseOrdenesProduccionController::class,'FinalizarEnsamble'])->middleware('auth');
+Route::post('FinalizarTroquelado', [BaseOrdenesProduccionController::class,'FinalizarTroquelado'])->middleware('auth');
+Route::post('AnularDetalleCorte', [BaseOrdenesProduccionController::class,'AnularDetalleCorte'])->middleware('auth');
+Route::post('AnularDetalleEnsamble', [BaseOrdenesProduccionController::class,'AnularDetalleEnsamble'])->middleware('auth');
+Route::post('AnularDetalleTroquelado', [BaseOrdenesProduccionController::class,'AnularDetalleTroquelado'])->middleware('auth');
+Route::post('ActualizarDetalleCorte', [BaseOrdenesProduccionController::class,'ActualizarDetalleCorte'])->middleware('auth');
+Route::post('ActualizarDetalleEnsamble', [BaseOrdenesProduccionController::class,'ActualizarDetalleEnsamble'])->middleware('auth');
+Route::post('ActualizarDetalleTroquelado', [BaseOrdenesProduccionController::class,'ActualizarDetalleTroquelado'])->middleware('auth');
+Route::post('MostrarDetalleTroquelado', [BaseOrdenesProduccionController::class,'MostrarDetalleTroquelado'])->middleware('auth');
+Route::post('MostrarDetalleEnsamble', [BaseOrdenesProduccionController::class,'MostrarDetalleEnsamble'])->middleware('auth');
+Route::post('GuardarDetalleTroquelado', [BaseOrdenesProduccionController::class,'GuardarDetalleTroquelado'])->middleware('auth');
+Route::post('ListarDetallesTroquelado', [BaseOrdenesProduccionController::class,'ListarDetallesTroquelado'])->middleware('auth');
+Route::post('GuardarDetalleEnsamble', [BaseOrdenesProduccionController::class,'GuardarDetalleEnsamble'])->middleware('auth');
+Route::post('ListarDetallesEnsamble', [BaseOrdenesProduccionController::class,'ListarDetallesEnsamble'])->middleware('auth');
 Route::post('ListarAdjuntosIngenieriaOrdenProduccion', [BaseOrdenesProduccionController::class,'ListarAdjuntosIngenieriaOrdenProduccion'])->middleware('auth');
 Route::post('EnviarOrdenProduccionDespacho', [BaseOrdenesProduccionController::class,'EnviarOrdenProduccionDespacho'])->middleware('auth');
 Route::post('ListarBaseOrdenesProduccionAgrupado', [BaseOrdenesProduccionController::class,'ListarBaseOrdenesProduccionAgrupado'])->middleware('auth');
@@ -666,6 +663,24 @@ Route::post('MostrarDetallePintura', [BaseOrdenesProduccionController::class,'Mo
 Route::post('ActualizarDetallePintura', [BaseOrdenesProduccionController::class,'ActualizarDetallePintura'])->middleware('auth');
 Route::post('AnularDetallePintura', [BaseOrdenesProduccionController::class, 'AnularDetallePintura'])->middleware('auth');
 Route::post('FinalizarPintura', [BaseOrdenesProduccionController::class, 'FinalizarPintura'])->middleware('auth');
+Route::post('FinalizarSilicona', [BaseOrdenesProduccionController::class, 'FinalizarSilicona'])->middleware('auth');
+Route::post('ListarDetallesSilicona', [BaseOrdenesProduccionController::class, 'ListarDetallesSilicona'])->middleware('auth');
+Route::post('MostrarDetalleSilicona', [BaseOrdenesProduccionController::class, 'MostrarDetalleSilicona'])->middleware('auth');
+Route::post('AnularDetalleSilicona', [BaseOrdenesProduccionController::class, 'AnularDetalleSilicona'])->middleware('auth');
+Route::post('GuardarDetalleSilicona', [BaseOrdenesProduccionController::class, 'GuardarDetalleSilicona'])->middleware('auth');
+Route::post('ActualizarDetalleSilicona', [BaseOrdenesProduccionController::class, 'ActualizarDetalleSilicona'])->middleware('auth');
+Route::post('MostrarLiquidacionEnsamble', [BaseOrdenesProduccionController::class, 'MostrarLiquidacionEnsamble'])->middleware('auth');
+Route::post('GuardarLiquidacionEnsamble', [BaseOrdenesProduccionController::class, 'GuardarLiquidacionEnsamble'])->middleware('auth');
+Route::post('MostrarCalidad', [BaseOrdenesProduccionController::class, 'MostrarCalidad'])->middleware('auth');
+Route::post('GuardarCalidad', [BaseOrdenesProduccionController::class, 'GuardarCalidad'])->middleware('auth');
+Route::post('FinalizarDespacho', [BaseOrdenesProduccionController::class, 'FinalizarDespacho'])->middleware('auth');
+Route::post('ListarDetallesDespacho', [BaseOrdenesProduccionController::class, 'ListarDetallesDespacho'])->middleware('auth');
+Route::post('MostrarDetalleDespacho', [BaseOrdenesProduccionController::class, 'MostrarDetalleDespacho'])->middleware('auth');
+Route::post('AnularDetalleDespacho', [BaseOrdenesProduccionController::class, 'AnularDetalleDespacho'])->middleware('auth');
+Route::post('GuardarDetalleDespacho', [BaseOrdenesProduccionController::class, 'GuardarDetalleDespacho'])->middleware('auth');
+Route::post('GuardarSaldoInicialBarras', [BaseOrdenesProduccionController::class, 'GuardarSaldoInicialBarras'])->middleware('auth');
+Route::post('ObtenerRolUsuario', [BaseOrdenesProduccionController::class, 'ObtenerRolUsuario'])->middleware('auth');
+Route::post('FiltrarOrdenesProduccion', [BaseOrdenesProduccionController::class, 'FiltrarOrdenesProduccion'])->middleware('auth');
 
 //Liquidacion Mano Obra
 Route::get('liquidacion-mano-obra', [ManoObraLiquidacionesController::class,'index'])->middleware('auth')->name('liquidacion-mano-obra');
@@ -680,8 +695,7 @@ Route::post('ListarDatosInicialesItemsSap', [PreciosIntalacionesSapItemsControll
 Route::post('GuardarItemsSap', [PreciosIntalacionesSapItemsController::class,'GuardarItemsSap'])->middleware('auth');
 Route::post('ListarItemsSap', [PreciosIntalacionesSapItemsController::class,'ListarItemsSap'])->middleware('auth');
 Route::post('ActualizarItemSap', [PreciosIntalacionesSapItemsController::class,'ActualizarItemSap'])->middleware('auth');
-Route::post('AnularItemSap', [PreciosIntalacionesSapItemsController::class,'AnularItemSap'])->middleware('auth');
-
+Route::post('AnularItemSap', [PreciosIntalacionesSapItemsController::class,'AnularItemSap'])->middleware('auth'); 
 
 //maestras rerefencias vidrios contratos
 Route::get('obtenerReferenciaVidriosContratosLines', [MaestrasReferenciasContratosVidriosController::class,'obtenerReferenciaVidriosContratosLines']);

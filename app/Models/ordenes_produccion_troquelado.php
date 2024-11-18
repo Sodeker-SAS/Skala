@@ -12,6 +12,6 @@ class ordenes_produccion_troquelado extends Model
     protected $table = 'ordenes_produccion_troquelado';
 
     protected $fillable = [
-        'id_orden_produccion', 'fecha_inicio', 'fecha_fin', 'total_dias', 'total_piezas', 'observaciones', 'id_usuario_crea', 'created_at', 'id_usuario_modifica', 'updated_at'
+        'id_orden_produccion', 'fecha_inicio', 'fecha_fin', 'total_dias', 'total_piezas', 'ids_troqueladores', 'observaciones', 'id_usuario_crea', 'created_at', 'id_usuario_modifica', 'updated_at'
     ];
 }

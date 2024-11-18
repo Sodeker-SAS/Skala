@@ -68,6 +68,7 @@ class radicaciones extends Model
         'revision_observaciones',
         'created_at',
         'updated_at',
+        'id_usuario_modifica',
         'actualizo_valor_radicado',
         'bitacora_valor_radicado',
         'valor_radicado_total',

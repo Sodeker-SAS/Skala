@@ -60,7 +60,7 @@ var vue_contratos = new Vue({
             porc_beneficio: "",
         },
         registroCliente: {
-            nombres: "",
+            nombres: "", 
             apellidos: "",
             identificacion: "",
             tipoIdentificacion: "",
@@ -147,10 +147,14 @@ var vue_contratos = new Vue({
         totalesContrato: {},
         // se muestra el total de AuthenticatorAssertionResponse, facturado, total radicado
         totalesEjecucion: {
-            totalContrato: "",
+            totalCotizacionInicial: "",
+            totalAdicionales: "",
+            totalDescontratados: "",
             totalAnticipos: "",
             totalFacturado: "",
             totalRadicado: "",
+            porcentajeAdicionales: "",
+            porcentajeEjecucion: "",
         },
         registroPreciosTotal: {
             porcentaje_descuento: "",
@@ -209,6 +213,7 @@ var vue_contratos = new Vue({
         aplicaAIU: false,
         tipoIva: "",
         adjuntoTempNuevaCot: "",
+        superaCostoDirectoNuevaCotizacion: false,
         estadoBtnAprobacionCorreo: false,
         estadoBtnCambioColorTotal:false,
         estadoBtnCambioColorParcial:false,
@@ -443,7 +448,7 @@ var vue_contratos = new Vue({
             this.contratoInformacion.color = "";
             this.obras = [];
             $("#sel_asesores").css("display", "none");
-            if (this.Tipouser == "contratacion" || this.Tipouser == "admin") {
+            if (this.Tipouser != "asesor") {
                 $("#sel_asesores").css("display", "");
             }
         },
@@ -787,9 +792,7 @@ var vue_contratos = new Vue({
                         this.registro.idLinea = idLinea;
                         this.registro.nombreCliente = nombreCliente;
                         this.registro.idAsesor = asesor;
-                        vue_global.ajax_peticion(
-                            "CrearContrato",
-                            this.registro,
+                        vue_global.ajax_peticion("CrearContrato", this.registro,
                             [
                                 (respuesta) => {
                                     Swal.fire({
@@ -2551,8 +2554,12 @@ var vue_contratos = new Vue({
             vue_global.ajax_peticion("ListarRadicadosContratos", registro, [
                 (respuesta) => { 
                     this.radicados = respuesta.radicados;
-                    this.totalesEjecucion.totalRadicado = this.TotalRadicado();
-                    this.totalesEjecucion.totalContrato = this.formatear_numeros(respuesta.totalContrato);
+                    this.totalesEjecucion.totalRadicado = this.formatear_numeros(this.TotalRadicado());
+                    this.totalesEjecucion.totalCotizacionInicial = this.formatear_numeros(respuesta.totalCotizacionInicial);
+                    this.totalesEjecucion.totalAdicionales = this.formatear_numeros(respuesta.totalAdicionales);
+                    this.totalesEjecucion.totalDescontratados = this.formatear_numeros(respuesta.totalDescontratados);
+                    this.totalesEjecucion.porcentajeAdicionales = this.formatear_numeros((respuesta.totalAdicionales / respuesta.totalCotizacionInicial) * 100);
+                    this.totalesEjecucion.porcentajeEjecucion = this.formatear_numeros((this.TotalRadicado() / respuesta.totalCotizacionInicial) * 100);
                 },
             ]);
         },
@@ -2563,7 +2570,7 @@ var vue_contratos = new Vue({
                     totalRadicado += Number(rad.valor_radicado_total);
                 }
             });
-            return this.formatear_numeros(totalRadicado);
+            return totalRadicado;
         },
         MostrarRadicado(id, accion, estado) {
             // Llamar a tu función AJAX con el ID
@@ -3304,7 +3311,7 @@ var vue_contratos = new Vue({
                             timer: 1500,
                         });
                         var asunto =
-                            "Aprobación de contrato con codigó " +
+                            "Aprobación de contrato con código " +
                             this.codigoRadicacion.codigoObra;
                         var destinatariosArray =
                             respuesta.arrayCorreosContratos;
@@ -3716,7 +3723,7 @@ var vue_contratos = new Vue({
             vue_global.CrearMensajeSmsGlobal(destinatariosArray,descripcion);
         },
         EnvioCorreoAprobacionContrato(
-            destinatariosArray,
+            destinatariosArray, 
             asunto,
             nombreTercero,
             nombreObra
@@ -4053,6 +4060,13 @@ var vue_contratos = new Vue({
             this.nuevosProductos = [];
             this.antiguosProductos = [];
             this.adjuntoTempNuevaCot = "";
+            this.superaCostoDirectoNuevaCotizacion = false;
+            
+            // this.$nextTick(() => {
+            //     $("#sel_formato_cotizacion_adicional").select2({
+            //         dropdownParent: $("#modal_items_nueva_cotizacion"),
+            //     });
+            // });
         },
         BucarItemsSeleccionados() {
             for (let comp of this.$refs.compItemsContrato) {
@@ -4097,21 +4111,17 @@ var vue_contratos = new Vue({
                 id: id,
                 linea: linea,
             }; 
-            vue_global.ajax_archivo_peticion(
-                "GuardarNuevaCotizacion",
-                "file_nueva_cotizacion",
-                registro,
-                [
-                    (respuesta) => {
-                        if (respuesta.Tipo == "success") {
-                            $("#file_nueva_cotizacion").val("");
-                            this.nuevosProductos = respuesta.nuevosProductos;
-                            this.antiguosProductos = respuesta.antiguosProductos;
-                            this.antiguosProductosOld = respuesta.antiguosProductos;
-                            this.adjuntoTempNuevaCot = respuesta.idAdjunto;
-                        }
-                    },
-                ]
+            vue_global.ajax_archivo_peticion("GuardarNuevaCotizacion", "file_nueva_cotizacion", registro, [
+                (respuesta) => {
+                    if (respuesta.Tipo == "success") {
+                        $("#file_nueva_cotizacion").val("");
+                        this.nuevosProductos = respuesta.nuevosProductos;
+                        this.antiguosProductos = respuesta.antiguosProductos;
+                        this.antiguosProductosOld = respuesta.antiguosProductos;
+                        this.adjuntoTempNuevaCot = respuesta.idAdjunto;
+                        this.superaCostoDirectoNuevaCotizacion = respuesta.superaCostoDirecto;
+                    }
+                },]
             );
         },
         GuardarNuevaCotizacionApu() {
@@ -4134,6 +4144,7 @@ var vue_contratos = new Vue({
                             this.antiguosProductos = respuesta.antiguosProductos;
                             this.antiguosProductosOld = respuesta.antiguosProductos;
                             this.adjuntoTempNuevaCot = respuesta.idAdjunto;
+                            this.superaCostoDirectoNuevaCotizacion = respuesta.superaCostoDirecto;
                         }
                     },
                 ]
@@ -4267,6 +4278,7 @@ var vue_contratos = new Vue({
                         var descripcion=`Modificación Cotización, ${codigoObra},nombre obra: ${nombreObra}.`;
                         vue_global.CrearMensajeSmsGlobal(destinatariosArray,descripcion);
                         this.ListarProductosContratos(4);
+                        this.mostrarTotalesContrato();
                     }
                 },
             ]);
@@ -4774,6 +4786,7 @@ var vue_contratos = new Vue({
         $(".select2Miembro").select2({
             dropdownParent: $("#ModalMiembro"),
         });
+
         $("#sel_responsable").css("display", "none");
         $(".dropify").dropify({
             messages: {

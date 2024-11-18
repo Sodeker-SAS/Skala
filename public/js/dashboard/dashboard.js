@@ -83,19 +83,22 @@ var app = new Vue({
         },
 
         ObtenerFechaMounted() {
-            const now = new Date();
-
-            // Encuentra el primer día del mes actual
-            const firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-            // Encuentra el último día del mes actual
-            const lastDayOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-
-            // Formatea las fechas al formato deseado
-            const options = { day: '2-digit', month: 'short', year: 'numeric' };
-            const formattedFirstDay = firstDayOfMonth.toLocaleDateString('en-GB', options);
-            const formattedLastDay = lastDayOfMonth.toLocaleDateString('en-GB', options);
-
-            // Combina las fechas formateadas
+            let now = new Date();
+            // Obtener el primer y último día del mes actual
+            let firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+            let lastDayOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+            // Función personalizada para formatear la fecha
+            function formatDate(date) {
+                const day = date.getDate().toString().padStart(2, '0'); // Asegura que el día siempre sea de 2 dígitos
+                const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+                const month = monthNames[date.getMonth()]; // Obtiene el nombre del mes abreviado
+                const year = date.getFullYear();
+                return `${day} ${month} ${year}`;
+            }
+            // Formatear el primer y último día del mes usando la función personalizada
+            let formattedFirstDay = formatDate(firstDayOfMonth);
+            let formattedLastDay = formatDate(lastDayOfMonth);
+            // Devolver el rango de fechas
             return `${formattedFirstDay} to ${formattedLastDay}`;
         },
 

@@ -1,16 +1,9 @@
-document.addEventListener('DOMContentLoaded', function () {
-    flatpickr(".flatpickr-input", {
-        dateFormat: "d M Y",
-        altFormat: "F j, Y",
-        locale: {
-            months: {
-                shorthand: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
-                longhand: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
-            },
-            weekdays: {
-                shorthand: ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'],
-                longhand: ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado']
-            }
-        }
-    });
+$("#sel_sistema_filtro").change(function () {
+    var sistema = $("#sel_sistema_filtro").val();
+    vue_base_ordenes_produccion.registroFiltro.sistema = sistema;
+});
+
+$("#sel_actividad_filtro").change(function () {
+    var actividad = $("#sel_actividad_filtro").val();
+    vue_base_ordenes_produccion.registroFiltro.actividad = actividad;
 }); 

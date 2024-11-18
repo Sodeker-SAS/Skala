@@ -76,7 +76,7 @@ class IngenieriasController extends Controller
                             ->where('radicaciones.enviado', '=', 1)
                             ->whereNotIn('radicaciones.idLinea', [2, 6])
                             ->count();
-            if ($Tipouser == 'admin' || $Tipouser == 'lideringenieria' || $Tipouser == 'auxiliaringenieria') {
+            if ($Tipouser == 'admin' || $Tipouser == 'lideringenieria' || $Tipouser == 'auxiliaringenieria' || $Tipouser == 'asistenteproduccion') {
                     $query = DB::table('radicaciones')
                         ->select('radicaciones.id', 
                                 'radicaciones.consecutivo as codigo',
@@ -1495,11 +1495,23 @@ class IngenieriasController extends Controller
     public function BajarRadicadoPlanta() {
         $datos = json_decode($_POST['data']);
         $fechaCrea = date('Y-m-d');
+        $fechaHoraCrea = date('Y-m-d H:i:s');
         try {
             $radicado = radicaciones::find($datos -> idRadicado);
             $radicado -> estado = 9;
             $radicado -> fecha_bajar_planta = $fechaCrea;
             $radicado -> save();
+
+            $radicadoPintura = radicaciones_pintura::create([
+                'id_radicado' => $datos -> idRadicado,
+                'estado' => 1,
+                'id_usuario_crea' => Auth::user()->id,
+                'fecha_crea' => $fechaHoraCrea,
+                'updated_at' => $fechaHoraCrea,
+                'id_usuario_modifica' => Auth::user()->id,
+            ]);
+
+
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"La consulta se ha realizado con éxito","Tipo"=>"success"];
         } catch (\Throwable $th) {
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema","Tipo"=>"error"];
@@ -1919,6 +1931,88 @@ class IngenieriasController extends Controller
         } catch (\Throwable $th) {
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salió mal, contactese con el administrador del sistema","Tipo"=>"error"];
             dd($th); 
+        }
+
+        return json_encode($mensaje);
+    }
+
+    public function EliminarParticipanteIngenieria() {
+        $datos = json_decode($_POST['data']);
+        try {
+            $responsableIngenieria = ingenierias_responsables::find($datos -> id);
+
+            $idResponsable = $responsableIngenieria -> idResponsable;
+            $idRadicado = $responsableIngenieria -> idRadicado;
+
+            $responsableIngenieria -> delete();
+
+            $nombreResponsable = DB::table('users')
+                                ->where('id', $idResponsable)
+                                ->select('name')
+                                ->first();
+            
+            $radicado = radicaciones::find($idRadicado);
+            if (strpos($radicado->nombresResponsables, $nombreResponsable->name) !== false) {
+                $radicado->nombresResponsables = str_replace($nombreResponsable->name, '', $radicado->nombresResponsables);
+                $radicado->nombresResponsables = trim($radicado->nombresResponsables, ', ');
+            }
+            $radicado->save();
+
+            $ingenierias_responsables=DB::table('ingenierias_responsables')
+                                ->selectRaw('ingenierias_responsables.*,users.name')
+                                ->leftjoin('users', 'users.id', '=', 'ingenierias_responsables.idResponsable') 
+                                ->where('idRadicado','=',$idRadicado)
+                                ->get();
+
+            $mensaje = [
+                "Titulo"=>"Éxito",
+                "Respuesta"=>"El registro se ha eliminado con éxito",
+                "Tipo"=>"success",
+                "ingenierias_responsables" => $ingenierias_responsables
+            ];
+
+        } catch (\Throwable $th) {
+            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salió mal, contactese con el administrador del sistema","Tipo"=>"error"];
+            dd($th);
+        }
+
+        return json_encode($mensaje);
+    }
+
+    public function AgregarParticipanteIngenieria() {
+        $datos = json_decode($_POST['data']);
+        try {
+            $responsableIngenieria = ingenierias_responsables::create([
+                'idResponsable' => $datos -> idUsuario,
+                'idRadicado' => $datos -> idRadicado,
+                'idUsuarioCrea' => Auth::user()->id,
+                'fechaCrea' => date('Y-m-d')
+            ]);
+
+            $nombreResponsable = DB::table('users')
+                                ->where('id', $datos -> idUsuario)
+                                ->select('name')
+                                ->first();
+
+            $radicado = radicaciones::find($datos -> idRadicado);
+            $radicado->nombresResponsables = $radicado->nombresResponsables . ', ' . $nombreResponsable->name;
+            $radicado->save();
+
+            $ingenierias_responsables=DB::table('ingenierias_responsables')
+                                ->selectRaw('ingenierias_responsables.*,users.name')
+                                ->leftjoin('users', 'users.id', '=', 'ingenierias_responsables.idResponsable') 
+                                ->where('idRadicado','=',$datos->idRadicado)
+                                ->get();
+
+            $mensaje = ["Titulo"=>"Éxito",
+                "Respuesta"=>"Se guardó el registro con éxito",
+                "Tipo"=>"success", 
+                "responsableIngenieria" => $responsableIngenieria, 
+                "ingenierias_responsables" => $ingenierias_responsables
+            ];
+        } catch (\Throwable $th) {
+            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salió mal, contactese con el administrador del sistema","Tipo"=>"error"];
+            dd($th);
         }
 
         return json_encode($mensaje);

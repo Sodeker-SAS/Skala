@@ -172,6 +172,7 @@ class radicacionController extends Controller{
             $radicaciones -> area_radicado = $areaTotal;
             $radicaciones->updated_at=$fechaTime;
             $radicaciones -> estado_facturacion = $datos -> estadoFacturacion;
+            $radicaciones -> id_usuario_modifica = $IdUsuarioCrea;
             $radicaciones -> save();
             // correo 
             $registroContrato=contratos::find($datos -> idContrato);
@@ -2438,7 +2439,7 @@ $productoContrato->saldoM2 = (float) $productoContrato->areaOriginal - (float) $
                 //         ->get();
                 $adjuntosRadicaciones = DB::table('radicaciones_adjuntos')
                     ->where('idRadicacion', '=', $datos->idRadicado)
-                    ->where('tipoDocumento', '=', 1)
+                    ->where('tipoDocumento', '=', 1) 
                     ->get()
                     ->toArray();
                 $adjuntosContratos = DB::table('contratos_adjuntos')
@@ -3607,5 +3608,18 @@ function getInformacionRadicado() {
                 'Content-Disposition' => 'attachment; filename=skala_radicados_.xlsx',
             ]
         );
+    }
+
+    public function EliminarArchivoModuloRadicadoRemision() {
+        $datos = json_decode($_POST['data']);
+        try {
+            $registro = radicaciones_adjuntos::find($datos->id);
+            $registro->delete();
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se eliminó el archivo de manera correcta","Tipo"=>"success"];
+        } catch (\Throwable $th) {
+            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salió mal contacte con el administrador del sistema.","Tipo"=>"error"];
+            dd($th);
+        }
+        return json_encode($mensaje);
     }
 }

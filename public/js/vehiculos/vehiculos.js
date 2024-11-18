@@ -20,7 +20,7 @@ var vue_vehiculo = new Vue({
     //   this.registro.id = "";
     //   this.registro.descripcion = "";
     //   this.registro.marca = "";
-    //   this.registro.modelo = "";
+    //   this.registro.modelo = ""; 
     //   this.registro.id_tipo_vehiculo = "";
     //   $("#sel_tipo_vehiculo").val(0).trigger("change");
     //   $(".accion").prop("disabled", false);

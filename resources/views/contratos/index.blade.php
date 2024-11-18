@@ -474,7 +474,7 @@
                                     </div>
                                 </div>
 
-                                <div class="col  mb-3" id="sel_asesores">
+                                <div class="col  mb-3" id="sel_asesores"> 
                                     <label class="form-label" for="">Asesor</label>
                                     <div class="input-group bootstrap-touchspin bootstrap-touchspin-injected">
                                         <select id="sel_asesor" class="select2 form-control custom-select accion"
@@ -662,7 +662,10 @@
                                     <span v-text="item.campo20"></span>
                                 </div>
                             </div>
-                            <div class="row" style="margin: 0px; padding: 0px;">
+                            <div  class="row mt-2" style="margin: 0px; padding: 0px;">
+                                <a class="link-danger" @click="EliminarProductoContrato(item.id)" href="#!"
+                                style="margin-inline: 5px" v-if="Tipouser=='admin' || Tipouser == 'asesor' || Tipouser == 'contratacion' || Tipouser == 'asistentecomercial'"><i
+                                    class="ri-delete-bin-6-line align-middle "></i>&nbsp;<span>Eliminar</span></a>
                             </div>
                         </div>
                     </div>
@@ -1518,7 +1521,7 @@
                                     </div>
                                     <div class="team-list list-view-filter">
                                         <div class="card team-box"
-                                            :class="{'text-muted alert-danger alert-border-left': item.estado == 0, 'alert-success alert-border-left': item.adicional == 1, 'alert-secondary alert-border-left' : item.estado == 1 && item.adicional == 0}"
+                                            :class="{'text-muted alert-danger alert-border-left': item.estado == 0, 'alert-success alert-border-left': item.estado == 1 && item.is_cotizacion_inicial != 1, 'alert-secondary alert-border-left' : item.estado == 1 && item.is_cotizacion_inicial == 1}"
                                             v-for="item in productos"
                                         >
                                             {{-- Ventanería --}}
@@ -3216,7 +3219,20 @@
                                                 <h5 class="card-title mb-0 flex-grow-1 mb-1 mt-1">Totales</h5>
                                             </div>
                                         </div>
-                                        <div class="card-body">
+                                        <div class="card-body px-0">
+
+                                            <div class="d-flex align-items-center mb-3">
+                                                <div class="avatar-sm flex-shrink-0">
+                                                    <span class="avatar-title bg-light text-primary rounded-circle fs-3">
+                                                        <i class="ri-money-dollar-circle-fill align-middle"></i>
+                                                    </span>
+                                                </div>
+                                                <div class="flex-grow-1 ms-3">
+                                                    <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">Total base</p>
+                                                    <h4 class=" mb-0" v-text="totalesEjecucion.totalCotizacionInicial"></h4>
+                                                </div>
+                                            </div>
+
                                             <div class="d-flex align-items-center mb-3">
                                                 <div class="avatar-sm flex-shrink-0">
                                                     <span class="avatar-title bg-light text-success rounded-circle shadow fs-3">
@@ -3225,10 +3241,27 @@
                                                 </div>
                                                 <div class="flex-grow-1 ms-3">
                                                     <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
-                                                        Total Contrato</p>
-                                                    <h4 class=" mb-0 mx-2" v-text="totalesEjecucion.totalContrato">$<span>0</span></h4>
+                                                        Total Adicionales</p>
+                                                    <h4 class=" mb-0 mx-2" v-text="totalesEjecucion.totalAdicionales">$<span>0</span></h4> 
                                                 </div> 
+                                                <div class="flex-shrink-0 align-self-end mb-2">
+                                                    <span class="badge bg-soft-secondary text-secondary" v-text="totalesEjecucion.porcentajeAdicionales + ' % '">6.24<span>%</span></span>
+                                                </div>
                                             </div>
+
+                                            {{-- <div class="d-flex align-items-center mb-3">
+                                                <div class="avatar-sm flex-shrink-0">
+                                                    <span class="avatar-title bg-light text-danger rounded-circle shadow fs-3">
+                                                        <i class="ri-money-dollar-circle-fill align-middle" style="font-size: 25px"></i>
+                                                    </span>
+                                                </div>
+                                                <div class="flex-grow-1 ms-3">
+                                                    <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
+                                                        Total Descontratados</p>
+                                                    <h4 class=" mb-0 mx-2" v-text="totalesEjecucion.totalDescontratados">$<span>0</span></h4> 
+                                                </div> 
+                                            </div> --}}
+
                                             <div class="d-flex align-items-center mb-3">
                                                 <div class="avatar-sm flex-shrink-0">
                                                     <span class="avatar-title bg-light text-success rounded-circle shadow fs-3">
@@ -3238,7 +3271,7 @@
                                                 <div class="flex-grow-1 ms-3">
                                                     <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
                                                         Total Anticipos</p>
-                                                    <h4 class=" mb-0"><span class="counter-value">0</span></h4>
+                                                    <h4 class=" mb-0 mx-2"><span>0,00</span></h4>
                                                 </div>
                                             </div>
                                             <div class="d-flex align-items-center mb-3">
@@ -3250,12 +3283,12 @@
                                                 <div class="flex-grow-1 ms-3">
                                                     <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
                                                         Total Facturado</p>
-                                                    <h4 class=" mb-0 mx-2"><span>0</span></h4>
+                                                    <h4 class=" mb-0 mx-2"><span>0,00</span></h4>
                                                 </div> 
                                             </div>
                                             <div class="d-flex align-items-center mb-3">
                                                 <div class="avatar-sm flex-shrink-0">
-                                                    <span class="avatar-title bg-light text-success rounded-circle shadow fs-3">
+                                                    <span class="avatar-title bg-light text-primary rounded-circle shadow fs-3">
                                                         <i class="ri-money-dollar-circle-fill align-middle" style="font-size: 25px"></i>
                                                     </span>
                                                 </div>
@@ -3264,6 +3297,9 @@
                                                         Total Radicado</p>
                                                     <h4 class=" mb-0 mx-2" v-text="totalesEjecucion.totalRadicado">$<span>0</span></h4>
                                                 </div> 
+                                                <div class="flex-shrink-0 align-self-end mb-2">
+                                                    <span class="badge bg-soft-secondary text-secondary" v-text="totalesEjecucion.porcentajeEjecucion + ' % '">6.24<span>%</span></span>
+                                                </div>
                                             </div>
                                         </div><!-- end card body -->
                                         <div class="card-footer">
@@ -3791,13 +3827,17 @@
                     </div>
                     <div class="modal-body">
                         <div class="row">
+                            <div class="alert alert-warning alert-border-left alert-dismissible fade shadow show" role="alert" v-show="superaCostoDirectoNuevaCotizacion == true">
+                                <i class="ri-alert-line me-3 align-middle"></i> <strong>Alerta</strong> - La cotización ha superado el 10% del valor inicial del contrato..
+                                {{-- <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button> --}}
+                            </div>
                             <div class="container d-flex" v-if="nuevosProductos.length == 0"> 
                                 
-                                <div class="col-3" >
+                                <div class="col-3" > 
                             
                                     <label class="form-label" for="">Formato de Cotización:</label>
     
-                                    <select  class="form-control  select2" id="sel_formato_cotizacion_adicional" >
+                                    <select  class="form-control" id="sel_formato_cotizacion_adicional" >
                                         <option value="0">Seleccione...</option>
                                         <option value="1">FP-PRO</option>
                                         <option value="2">Arketipo</option>
@@ -3811,7 +3851,7 @@
                                             Adjunte el excel de la nueva cotización
                                         </p>
                                         <div class="input-group mb-4">
-                                            <input type="file" class="form-control" id="file_nueva_cotizacion" aria-describedby="inputGroupFileAddon04" aria-label="Upload" accept=".xlsx, .xls">
+                                            <input type="file" class="form-control" id="file_nueva_cotizacion" aria-describedby="inputGroupFileAddon04" aria-label="Upload" accept=".xlsx, .xls, .xlsm">
                                             <button class="btn btn-outline-success shadow-none" type="button" id="inputGroupFileAddon04" @click="GuardarNuevaCotizacion()">Subir</button>
                                         </div>
                                     </div>
@@ -3989,10 +4029,8 @@
     <!-- custom Css-->
     <link href="{{ URL::asset('build/css/custom.min.css')}}" rel="stylesheet" type="text/css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-    <!-- Agrega el CSS de Toastify -->
-    {{-- <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js@1.11.0/dist/toastify.min.css"> --}}
-    {{-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastify-js/1.6.1/toastify.css" integrity="sha512-VSD3lcSci0foeRFRHWdYX4FaLvec89irh5+QAGc00j5AOdow2r5MFPhoPEYBUQdyarXwbzyJEO7Iko7+PnPuBw==" crossorigin="anonymous" referrerpolicy="no-referrer" /> --}}
-    {{-- <link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css"> --}}
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.3.6/css/buttons.dataTables.min.css">
+
     <style>
         #icono_infoPendiente:hover{
             text-decoration: red;
@@ -4084,15 +4122,13 @@
     <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.21.1/axios.js" integrity="sha512-otOZr2EcknK9a5aa3BbMR9XOjYKtxxscwyRHN6zmdXuRfJ5uApkHB7cz1laWk2g8RKLzV9qv/fl3RPwfCuoxHQ==" crossorigin="anonymous"></script>
     <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.3.6/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.3.6/js/buttons.html5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Dropify/0.2.2/js/dropify.min.js" integrity="sha512-8QFTrG0oeOiyWo/VM9Y8kgxdlCryqhIxVeRpWSezdRRAvarxVtwLnGroJgnVW9/XBRduxO/z1GblzPrMQoeuew==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cleave.js/1.0.2/cleave.min.js" integrity="sha512-SvgzybymTn9KvnNGu0HxXiGoNeOi0TTK7viiG0EGn2Qbeu/NFi3JdWrJs2JHiGA1Lph+dxiDv5F9gDlcgBzjfA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <!-- Agrega el JavaScript de Toastify -->
-    {{-- <script src="https://cdnjs.cloudflare.com/ajax/libs/toastify-js/1.6.1/toastify.js" integrity="sha512-MnKz2SbnWiXJ/e0lSfSzjaz9JjJXQNb2iykcZkEY2WOzgJIWVqJBFIIPidlCjak0iTH2bt2u1fHQ4pvKvBYy6Q==" crossorigin="anonymous" referrerpolicy="no-referrer"></script> --}}
-    {{-- <script src="https://cdn.jsdelivr.net/npm/toastify-js@1.11.0/dist/toastify.min.js"></script> --}}
-    {{-- <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script> --}}
-    {{-- <script src="{{ URL::asset('build/js/pages/notifications.init.js')}}"></script> --}}
     <script src="https://js.pusher.com/8.2.0/pusher.min.js"></script>
     <script src="/js/global.js?v=<?php echo date('YmdHis'); ?>"></script>
     <script src="{{ URL::asset('build/libs/flatpickr/flatpickr.min.js') }}"></script>

@@ -1,6 +1,6 @@
 var vue_ingenierias = new Vue({
     el: "#app",
-    name: "app",
+    name: "app", 
     data: {
         arrayInputs: [],
         radicadosPendientes: [],
@@ -2123,7 +2123,7 @@ var vue_ingenierias = new Vue({
                 (respuesta) => {
                     this.radicadosIngenieria = respuesta.radicadosIngenieria;
                     this.radicadosIngenieriaOld = respuesta.radicadosIngenieria;
-                    this.usuarios = respuesta.usuarios;
+                    this.usuarios = respuesta.usuariosIngenieria;
                     this.idUser = respuesta.idUser;
                     this.Tipouser = respuesta.Tipouser;
                     this.contadorPendiente = respuesta.contadorPendiente;
@@ -2235,6 +2235,45 @@ var vue_ingenierias = new Vue({
                     }
                 }
             ]);
+        },
+
+        AbrirModalParticipantes(){
+            $("#modal-participantes").modal("show");
+        },
+
+        EliminarParticipante(id){
+            let registro = {
+                id: id
+            };
+
+            vue_global.ajax_peticion("EliminarParticipanteIngenieria", registro, [
+                (respuesta) => {
+                    if (respuesta.Tipo == "success") {
+                        $("#modal-participantes").modal("hide");
+                        this.arrayResponsables = [];
+                        this.arrayResponsables = respuesta.ingenierias_responsables;
+                    }
+                }
+            ]);
+        },
+
+        AgregarParticipanteIngenieria() {
+            const idUsuario = $("#usuario-ingenieria-participante").val();
+
+            const registro = {
+                idRadicado: this.registroRadicadoData.idRadicado,
+                idUsuario: idUsuario,
+            };
+
+            vue_global.ajax_peticion("AgregarParticipanteIngenieria", registro, [
+                (respuesta) => {
+                    if (respuesta.Tipo == "success") {
+                        $("#modal-participantes").modal("hide");
+                        this.arrayResponsables = [];
+                        this.arrayResponsables = respuesta.ingenierias_responsables;
+                    }
+                }
+            ]);
         }
     },
     created() {
@@ -2257,6 +2296,10 @@ var vue_ingenierias = new Vue({
         });
         $(".select2Revisa").select2({
             dropdownParent: $("#modal_revision"),
+        });
+
+        $(".select2Participantes").select2({
+            dropdownParent: $("#modal-participantes"),
         });
 
         $(".dropify").dropify({

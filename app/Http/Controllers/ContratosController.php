@@ -83,7 +83,8 @@ class ContratosController extends Controller
                 $Tipouser == 'contabilidad' ||
                 $Tipouser == 'direccionCalidad' || 
                 $Tipouser == 'comprasVidrioPaneles' ||
-                $Tipouser == 'comprasAccesoriosPerfiles'
+                $Tipouser == 'comprasAccesoriosPerfiles' ||
+                $Tipouser == 'api'
             ) {
                 $query = DB::table('contratos')
                     ->select(
@@ -119,7 +120,7 @@ class ContratosController extends Controller
                 if ($idActual != 2) {
                     $query->where('contratos.idCliente', '!=', '241');
                 }
-                if ($Tipouser == 'compras' || $Tipouser == 'contabilidad') {
+                if ($Tipouser == 'compras') {
                     $query->where('contratos.estado', '=', 'RADICADO');
                 }
                 $query->groupBy('contratos.id')
@@ -267,14 +268,21 @@ class ContratosController extends Controller
                 $contrato->estado ='RADICADO';
             }
             $Tipouser = Auth::user()->roles->first()->name;
-            if ($Tipouser == 'contratacion' || $Tipouser == 'admin') {
-                $contrato -> idAsesor = 1;
-                $contrato -> idUsuarioCrea = $datos -> idAsesor;
+            if ($Tipouser != 'asesor') {
+                $contrato -> idAsesor = $datos -> idAsesor;
+                $contrato -> idUsuarioCrea = Auth::user()->id;
                 $miembro = contratos_participantes::where('idContrato', $datos -> id)->first();
                 if ($miembro) {
                     $miembro -> idUsuario = $datos -> idAsesor;
                     $miembro->save();
                 }
+
+                $nuevoMiembro = contratos_participantes::create([
+                    'idContrato' => $datos -> id,
+                    'idUsuario' => Auth::user()->id,
+                    'idUsuarioCrea' => Auth::user()->id,
+                    'fechaCrea' => $fechaTime,
+                ]);
             }
             //obtener los correos para enviar
             $arrayCorreosContratos=[];
@@ -1241,7 +1249,7 @@ class ContratosController extends Controller
         return json_encode($mensaje);
     }
     public function GuardarArchivoImportacion(Request $request) {
-  
+
         ini_set('memory_limit', '4G');
         ini_set('max_execution_time', 300);
         $timezone='America/Bogota';
@@ -1571,7 +1579,10 @@ class ContratosController extends Controller
             DB::table('contratos_lines')
                 ->where('idContrato', $idContrato)
                 ->where('idAdjuntoCotizacion', $id_contratos_adjuntos)
-                ->update(['formato_cotizacion' => $formato_cotizacion]);
+                ->update([
+                    'formato_cotizacion' => $formato_cotizacion,
+                    'is_cotizacion_inicial' => 1
+                ]);
             
             $this->ActualizarValoresTotalesTiempoReal($idContrato);
         } catch (\Throwable $th) {
@@ -1615,6 +1626,8 @@ class ContratosController extends Controller
                 )
                 ->get();
                 // dd($productos);
+            $this->ActualizarValoresTotalesTiempoReal($idContrato);
+
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Serealizó la consulta correctamente","Tipo"=>"success","productos"=>$productos];
         } catch (\Throwable $th) {
             //  //dd($th);
@@ -1730,17 +1743,69 @@ class ContratosController extends Controller
                         ->leftJoin('tipos_radicados AS T', 'T.id', '=', 'R.idTipo')
                         ->where('R.idContrato', '=', $idContrato)
                         ->get();
-            $totalContrato = DB::table('contratos_totales') 
-                            ->select('sub_total_2')
+            
+
+            // Porcentajes contrato
+            $parametrosContractuales = DB::table('contratos_totales')
                             ->where('idContrato', '=', $idContrato)
                             ->first();
+            
+            $porcentajeDescuento = $parametrosContractuales->porcentaje_descuento;
+            $porcentajeAdministracion = $parametrosContractuales->porcentaje_administracion;
+            $porcentajeImprevistos = $parametrosContractuales->porcentaje_imprevistos;
+            $porcentajeUtilidad = $parametrosContractuales->porcentaje_utilidad;
+            $totalPorcentajeAIU = $porcentajeAdministracion + $porcentajeImprevistos + $porcentajeUtilidad;
 
-            $valorTotalContrato = $totalContrato->sub_total_2;
 
-            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Serealizó la consulta correctamente","Tipo"=>"success","radicados"=>$radicados, "totalContrato"=>$valorTotalContrato];
+            // total cotizacion inicial
+            $totalCotizacionInicial = DB::table('contratos_lines')
+                            ->select(DB::raw('SUM(campo20) as total'))
+                            ->where('idContrato', '=', $idContrato)
+                            ->where('estado', '=', 1)
+                            ->where('is_cotizacion_inicial', '=', 1)
+                            ->first();
+            
+            $totalCotizacionInicial = $totalCotizacionInicial->total + ($totalCotizacionInicial->total * $totalPorcentajeAIU / 100);
+            $totalCotizacionInicial = $totalCotizacionInicial - ($totalCotizacionInicial * $porcentajeDescuento / 100);
+            
+
+            // total items adicionales
+            $totalAdicionales = DB::table('contratos_lines')
+                            ->select(DB::raw('SUM(campo20) as total'))
+                            ->where('idContrato', '=', $idContrato)
+                            ->where('estado', '=', 1)
+                            ->where('is_cotizacion_inicial', '<>', 1)
+                            ->first();
+
+            $totalAdicionales = $totalAdicionales->total + ($totalAdicionales->total * $totalPorcentajeAIU / 100);
+            $totalAdicionales = $totalAdicionales - ($totalAdicionales * $porcentajeDescuento / 100);
+
+            // Calcular porcentaje de adicionales respecto al total de la cotización inicial
+            $porcentajeAdicionales = ($totalCotizacionInicial != 0) ? ($totalAdicionales / $totalCotizacionInicial) * 100 : 0;
+
+            // total items descontratados
+            $totalDescontratados = DB::table('contratos_lines')
+                            ->select(DB::raw('SUM(campo20) as total'))
+                            ->where('idContrato', '=', $idContrato)
+                            ->where('estado', '=', 0)
+                            ->first();
+            
+            $totalDescontratados = $totalDescontratados->total + ($totalDescontratados->total * $totalPorcentajeAIU / 100);
+            $totalDescontratados = $totalDescontratados - ($totalDescontratados * $porcentajeDescuento / 100);
+
+            $mensaje = [
+                "Titulo"=>"Éxito",
+                "Respuesta"=>"Serealizó la consulta correctamente",
+                "Tipo"=>"success",
+                "radicados"=>$radicados, 
+                "parametrosContractuales"=>$parametrosContractuales, 
+                "totalCotizacionInicial"=>$totalCotizacionInicial, 
+                "totalAdicionales"=>$totalAdicionales,
+                "totalDescontratados"=>$totalDescontratados
+            ];
         } catch (\Throwable $th) {
-            //  //dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema","Tipo"=>"error","radicados"=>$radicados];
+            dd($th);
         }
         return json_encode($mensaje);
     }
@@ -3767,16 +3832,16 @@ class ContratosController extends Controller
     public function GuardarNuevaCotizacion(Request $request) {
         $timezone='America/Bogota';
         date_default_timezone_set($timezone); 
-        $fechaTime = date("Y-m-d H:i:s");
+        $fechaTime = date("Y-m-d H:i:s"); 
         try {
             if ($request->hasFile('fileDato')) {
                 $string = $request->data;
                 $datos = json_decode($string);
                 $idContrato= $datos->id;
                 $antiguosProductos = contratos_lines::where('idContrato', $idContrato)->where('estado', 1)->get();
+
                 if (isset($datos->opcion)) {
                     $opcion = $datos->opcion;
-                    // //dd($opcion);
                     if ($opcion == 'reemplazar') {
                         DB::table('contratos_lines')->where('idContrato', $idContrato)->delete();
                         DB::table('contratos_adjuntos')->where('idContrato', $idContrato)->where('tipo_documento', '0')->delete();
@@ -3821,9 +3886,10 @@ class ContratosController extends Controller
                 //fin Guardar Excel
                 // if (property_exists($datos, 'opcion')) {
                 // }
-                if ($linea==2) {
-                        // //dd('llega x');
+                if ($linea==2 || $linea==6) {
+                        // dd('llega x');
                     $rutaCarpeta = public_path('ruta');
+                    // dd($rutaCarpeta);
                     if (!is_dir($rutaCarpeta)) {
                             // Definir la ruta de la carpeta
                                 $rutaCarpeta = public_path('ruta');
@@ -3840,17 +3906,8 @@ class ContratosController extends Controller
                     if (file_exists($rutaArchivo)) {
                         unlink($rutaArchivo);
                     }
-                    // Guardar el archivo Excel en la ruta especificada
-                    // $file->storeAs('ruta', 'archivo.xlsx');
-                    // $path = $request->file('fileDato')->getPathname();
-                    //             // Extract text from the PDF file
-                    // $text = Pdf::getText($path);
-                    // // Convert the text to JSON
-                    // $json = json_encode(['text' => $text]);
-                    // // Return the JSON response
-                    // $datos= response()->json($json);
-                    // //dd($datos);
-                    Excel::import(new ArketiposImport($idContrato,$opcion,$id_contratos_adjuntos),request()->file('fileDato'),'Cotización');
+
+                    Excel::import(new ArketiposImport($idContrato,$opcion,$id_contratos_adjuntos),request()->file('fileDato'));
                      //asignar valores originales
                     $registrosProductos=DB::table('contratos_lines')
                                         ->select('id')
@@ -4038,7 +4095,7 @@ class ContratosController extends Controller
                 $idContrato= $datos->id;
                 $linea= $datos->linea;
                 // //dd($idContrato);
-                if ($linea==2) {
+                if ($linea==2 || $linea==6) {
                     Excel::import(new ArketiposImport($idContrato),request()->file('file'));
                 }else {
                     Excel::import(new ProductosImport($idContrato,$linea),request()->file('file'));
@@ -4047,10 +4104,39 @@ class ContratosController extends Controller
             }
             $nuevosProductos = contratos_lines::where('idAdjuntoCotizacion', $id_contratos_adjuntos)->get();
             $this->ActualizarValoresTotalesTiempoReal($idContrato);
-            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se cargó el archivo de manera correcta","Tipo"=>"success", "idAdjunto" => $id_contratos_adjuntos, "nuevosProductos" => $nuevosProductos, "antiguosProductos" => $antiguosProductos];
+
+            $idAdjuntoCotizacionInicial = contratos_adjuntos::where('idContrato', $idContrato)->where('tipo_documento', 0)->first()->id;
+            $costoDirectoCotizacionInicial = contratos_lines::where('idAdjuntoCotizacion', $idAdjuntoCotizacionInicial)->where('estado', 1)->sum('campo20');
+
+            $idsAdjuntosCotizacionesNuevas = contratos_adjuntos::where('idContrato', $idContrato)->where('tipo_documento', 0)->where('origen', 1)->pluck('id');
+
+            $costoDirectoCotizacionesNuevas = contratos_lines::whereIn('idAdjuntoCotizacion', $idsAdjuntosCotizacionesNuevas)->where('estado', 1)->sum('campo20');
+
+            // Verificar que el costo directo de la nueva cotización no supere el 10% del costo directo de la cotización inicial
+            if ($costoDirectoCotizacionesNuevas > $costoDirectoCotizacionInicial * 0.1) {
+                $superaCostoDirecto = true;
+            }else {
+                $superaCostoDirecto = false;
+            }
+
+
+            $mensaje = [
+                "Titulo"=>"Éxito",
+                "Respuesta"=>"Se cargó el archivo de manera correcta",
+                "Tipo"=>"success", 
+                "idAdjunto" => $id_contratos_adjuntos, 
+                "nuevosProductos" => $nuevosProductos, 
+                "antiguosProductos" => $antiguosProductos,
+                "superaCostoDirecto" => $superaCostoDirecto
+            ];
         } catch (\Throwable $th) {
-            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema","Tipo"=>"error"];
-            // //dd($th);
+            $mensaje = [
+                "Titulo"=>"Error",
+                "Respuesta"=>"Algo salio mal contactese con el administrador del sistema",
+                "Tipo"=>"error"
+            ];
+
+            dd($th); 
         }
         return json_encode($mensaje);
     }
@@ -4100,7 +4186,8 @@ class ContratosController extends Controller
                     'tamanomb'=>round($tamañoEnMegas, 2),
                     'tipo_documento'=>0,
                     'idUsuarioCrea'=>$IdUsuarioCrea,
-                    'fechaCrea'=>$fecha
+                    'fechaCrea'=>$fecha,
+                    'origen' => 1
                 ]);
                 // dd($registroAdjuntoContrato);
                 $linea=$datos->idLinea;
@@ -4149,8 +4236,30 @@ class ContratosController extends Controller
 
                 $this->ActualizarValoresTotalesTiempoReal($idContrato);
 
+                $idAdjuntoCotizacionInicial = contratos_adjuntos::where('idContrato', $idContrato)->where('tipo_documento', 0)->first()->id;
+                $costoDirectoCotizacionInicial = contratos_lines::where('idAdjuntoCotizacion', $idAdjuntoCotizacionInicial)->where('estado', 1)->sum('campo20');
+
+                $idsAdjuntosCotizacionesNuevas = contratos_adjuntos::where('idContrato', $idContrato)->where('tipo_documento', 0)->where('origen', 1)->pluck('id');
+
+                $costoDirectoCotizacionesNuevas = contratos_lines::whereIn('idAdjuntoCotizacion', $idsAdjuntosCotizacionesNuevas)->where('estado', 1)->sum('campo20');
+
+                // Verificar que el costo directo de la nueva cotización no supere el 10% del costo directo de la cotización inicial
+                if ($costoDirectoCotizacionesNuevas > $costoDirectoCotizacionInicial * 0.1) {
+                    $superaCostoDirecto = true;
+                }else {
+                    $superaCostoDirecto = false;
+                }
+
                 // $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se genero la consulta con éxito","Tipo"=>"success"];
-                $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se cargó el archivo de manera correcta","Tipo"=>"success", "idAdjunto" => $id_contratos_adjuntos, "nuevosProductos" => $nuevosProductos, "antiguosProductos" => $antiguosProductos];
+                $mensaje = [
+                    "Titulo"=>"Éxito",
+                    "Respuesta"=>"Se cargó el archivo de manera correcta",
+                    "Tipo"=>"success", 
+                    "idAdjunto" => $id_contratos_adjuntos, 
+                    "nuevosProductos" => $nuevosProductos, 
+                    "antiguosProductos" => $antiguosProductos,
+                    "superaCostoDirecto" => $superaCostoDirecto
+                ];
             }else{
                 $mensaje = ["Titulo"=>"Alerta","Respuesta"=>"Seleccione archivo para continuar","Tipo"=>"info"];
             }
@@ -4164,7 +4273,7 @@ class ContratosController extends Controller
 
     public function FinalizarCambiosItems(){
         $datos = json_decode($_POST['data']);
-        $idContrato = $datos -> idContrato;
+        $idContrato = $datos->idContrato;
         $adicionales = $datos->adicionales;
         $cambios = $datos->cambios;
         $fechaTime = date("Y-m-d H:i:s");
@@ -4191,6 +4300,15 @@ class ContratosController extends Controller
                 $productoEliminado -> saldoCantidad = 0;
                 $productoEliminado->updated_at=$fechaTime;
                 $productoEliminado -> save();
+                
+
+                // si el producto cambiado (eliminado) es de la cotizacion inicial del contrato, reemplazar el nuevo como si fuera inicial tambien.
+                if ($productoEliminado -> is_cotizacion_inicial == 1) {
+                    $productoAgregado = contratos_lines::find($cambio -> itemEntrada);
+                    $productoAgregado -> is_cotizacion_inicial = 1;
+                    $productoAgregado->updated_at=$fechaTime;
+                    $productoAgregado -> save();
+                }
             }
 
             $registrosActualizar = DB::table('contratos_lines')->where('idContrato', $idContrato)->where('estado',1)->select('campo20')->get();
@@ -4367,8 +4485,11 @@ class ContratosController extends Controller
                 }
 
                 DB::table('contratos_lines')
-                ->where('idContrato', $idContrato)
-                ->update(['formato_cotizacion' => $formato_cotizacion]);
+                    ->where('idContrato', $idContrato)
+                    ->update([
+                        'formato_cotizacion' => $formato_cotizacion,
+                        'is_cotizacion_inicial' => 1
+                    ]);
 
 
                 $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se genero la consulta con éxito","Tipo"=>"success"];
@@ -4784,7 +4905,7 @@ class ContratosController extends Controller
             $contratosLines = DB::table('contratos_lines')
                 ->where('idContrato', $idContrato)
                 ->where('estado', 1)
-                ->get(['id','campo2', 'campo6', 'campo14', 'campo16', 'campo20', 'campo18', 'campo22', 'tipoLiquidacion', 'radicacion_metro_cuadrado', 'estado']);
+                ->get(['id','campo2', 'campo6', 'campo14', 'campo16', 'campo20', 'campo18', 'campo22', 'tipoLiquidacion', 'radicacion_metro_cuadrado','saldoM2', 'saldoCantidad', 'estado']);
 
             $idsContratosLines = $contratosLines->pluck('id');
 
@@ -4848,6 +4969,8 @@ class ContratosController extends Controller
                                     'tipoLiquidacion' => $linea->tipoLiquidacion,
                                     'radicacion_metro_cuadrado' => $linea->radicacion_metro_cuadrado,
                                     'areaRealRadicada' => $suma->totalArea,
+                                    'saldoM2' => $linea->saldoM2,
+                                    'saldoCantidad' => $linea->saldoCantidad,
                                     'estado' => $linea->estado,
                                 ];
                                 break;
@@ -4865,6 +4988,8 @@ class ContratosController extends Controller
                                     'tipoLiquidacion' => $linea->tipoLiquidacion,
                                     'radicacion_metro_cuadrado' => $linea->radicacion_metro_cuadrado,
                                     'areaRealRadicada' => $suma->totalArea,
+                                    'saldoM2' => $linea->saldoM2,
+                                    'saldoCantidad' => $linea->saldoCantidad,
                                     'estado' => $linea->estado,
                                 ];
                                 break;
@@ -4880,6 +5005,8 @@ class ContratosController extends Controller
                                     'totalCantidadRadicada' => 0,
                                     'tipoLiquidacion' => $linea->tipoLiquidacion,
                                     'radicacion_metro_cuadrado' => $linea->radicacion_metro_cuadrado,
+                                    'saldoM2' => $linea->saldoM2,
+                                    'saldoCantidad' => $linea->saldoCantidad,
                                     'estado' => $linea->estado,
                                 ];
                                 break;
@@ -4898,6 +5025,8 @@ class ContratosController extends Controller
                         'totalCantidadRadicada' => 0,
                         'tipoLiquidacion' => $linea->tipoLiquidacion,
                         'radicacion_metro_cuadrado' => $linea->radicacion_metro_cuadrado,
+                        'saldoM2' => $linea->saldoM2,
+                        'saldoCantidad' => $linea->saldoCantidad,
                         'estado' => $linea->estado,
                     ];
                 }
@@ -4915,7 +5044,7 @@ class ContratosController extends Controller
 
     public function ActualizarTotalesContratoMasivo() {
         try {
-            $contratos = [1687];
+            $contratos = [];
             $historialCambios = [];
 
             foreach ($contratos as $idContrato) {
@@ -4951,11 +5080,12 @@ class ContratosController extends Controller
 
     public function VerificarTotalesContratos() {
         try {
-            $contratosIds = contratos::all()->pluck('id');
+            // $contratosIds = contratos::all()->pluck('id');
+            $contratosIds = [1094];
 
             $resumen = [];
             $cantidadIvaPleno = 0;
-            $cantidadIvaSobreUtilidad = 0;
+            $cantidadIvaSobreUtilidad = 0; 
 
             foreach ($contratosIds as $idContrato) {
                 $totalContrato = contratos_lines::where('idContrato', $idContrato)->where('estado', 1)->sum('campo20');
@@ -5020,30 +5150,36 @@ class ContratosController extends Controller
 
                 $diferenciaReal = $totalContratoDB - $precio_total;
 
-                if ($precio_total != $totalContratoDB) {
-                    // $this->ActualizarValoresTotalesTiempoReal($idContrato);
-                    $resumen[] = [
-                        'idContrato' => $idContrato,
-                        // 'totalContratoItems' => $totalContrato,
-                        'totalContratoDB' => $totalContratoDB,
-                        'totalReal' => $precio_total,
-                        // 'diferenciaItems' => $totalContrato - $totalContratoDB,
-                        'diferenciaReal' => $totalContratoDB - $precio_total,
-                        'estadoContrato' => $estadoContrato,
-                        'cantidadItems' => $cantidadItems,
-                        'tipoIva' => $idTipoIva,
-                    ];
-                }
+                // if ($precio_total != $totalContratoDB) {
+                //     // $this->ActualizarValoresTotalesTiempoReal($idContrato);
+                //     $resumen[] = [
+                //         'idContrato' => $idContrato,
+                //         // 'totalContratoItems' => $totalContrato,
+                //         'totalContratoDB' => $totalContratoDB,
+                //         'totalReal' => $precio_total,
+                //         // 'diferenciaItems' => $totalContrato - $totalContratoDB,
+                //         'diferenciaReal' => $totalContratoDB - $precio_total,
+                //         'estadoContrato' => $estadoContrato,
+                //         'cantidadItems' => $cantidadItems,
+                //         'tipoIva' => $idTipoIva,
+                //     ];
+                // }
+
+                $resumen[] = [
+                    'idContrato' => $idContrato,
+                    // 'totalContratoItems' => $totalContrato,
+                    'totalContratoDB' => $totalContratoDB,
+                    'totalReal' => $precio_total,
+                    // 'diferenciaItems' => $totalContrato - $totalContratoDB,
+                    'diferenciaReal' => $totalContratoDB - $precio_total,
+                    'estadoContrato' => $estadoContrato,
+                    'cantidadItems' => $cantidadItems,
+                    'tipoIva' => $idTipoIva,
+                ];
             }
 
 
-
-
-            // echo '<pre>';
-            // print_r([$resumen, ['cantidadIvaPleno' => $cantidadIvaPleno, 'cantidadIvaSobreUtilidad' => $cantidadIvaSobreUtilidad]]);
-            // echo '</pre>';
-
-            dd([$resumen, ['cantidadIvaPleno' => $cantidadIvaPleno, 'cantidadIvaSobreUtilidad' => $cantidadIvaSobreUtilidad]]);
+            dd([$resumen]);
         } catch (\Throwable $th) {
             dd([$th], ['resumen' => $resumen]);
         } 
@@ -5094,6 +5230,22 @@ class ContratosController extends Controller
                 "Tipo" => "error",
                 "radicados" => $radicados
             ];
+        }
+        return json_encode($mensaje);
+    }
+
+    public function CambiarTipoRadicadoContrato(){
+        $datos = json_decode($_POST['data']);
+        try {
+
+            //busque en contratos_lines el idContratoLine y le actualice el radicacion_metro_cuadrado por tipo con query guilder
+            $contratoLine = contratos_lines::find($datos->idContratoLine);
+            // dd($contratoLine);
+            $contratoLine->radicacion_metro_cuadrado = $datos->tipo;
+            $contratoLine->save();
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se cambio el tipo del radicado con éxito","Tipo"=>"success"];
+        } catch (\Throwable $th) {
+            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema","Tipo"=>"error"];
         }
         return json_encode($mensaje);
     }

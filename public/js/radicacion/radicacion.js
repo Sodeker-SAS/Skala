@@ -13,7 +13,7 @@ var vue_radicacion = new Vue({
         contratos: [],
         clientes: [],
         contrato: [],
-        adjuntosClientesContrato: [],
+        adjuntosClientesContrato: [], 
         adjuntosContrato: [],
         adjuntos: [],
         adjuntosRadicado: [], 

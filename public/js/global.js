@@ -68,7 +68,7 @@ var vue_global = new Vue({
                     }
                 });
         },
-        ajax_datatable_peticion(id, pageLength = 10) {
+        ajax_datatable_peticion(id, pageLength = 10, btnExportar = false) {
             // Destruye la tabla si está inicializada anteriormente
             if ($.fn.dataTable.isDataTable(`#${id}`)) {
                 const table = $(`#${id}`).DataTable();
@@ -89,7 +89,21 @@ var vue_global = new Vue({
                     bLengthChange: false,
                     bInfo: true,
                     bFilter: true,
-                    // order:[],
+                    dom: btnExportar ? 'Bfrtip' : 'frtip', // Mostrar botones solo si btnExportar es true
+                    buttons: btnExportar ? [
+                        {
+                            extend: 'excelHtml5',
+                            text: '<i class="ri ri-file-excel-2-line"></i>&nbsp;Exportar',
+                            className: '', // Elimina las clases predeterminadas
+                            init: function(api, node, config) {
+                                $(node).removeClass('dt-button buttons-excel buttons-html5') // Elimina las clases originales
+                                       .addClass('btn btn-soft-success'); // Añade las clases deseadas
+                            },
+                            exportOptions: {
+                                columns: ':visible' // Exporta solo las columnas visibles
+                            }
+                        }
+                    ] : [],
                     language: {
                         decimal: "",
                         emptyTable: "No hay información",
@@ -232,9 +246,10 @@ var vue_global = new Vue({
             // Construye la URL completa de la imagen utilizando el host y el nombre de la imagen
             const imgSrc = `http://skala.sodeker.com/storage/imagenes/logoSkala.png`;
             // Convierte el array de destinatarios a una cadena JSON
-            const destinatariosJSON = JSON.stringify(destinatariosArray);
+            let destinatariosJSON = JSON.stringify(destinatariosArray);
+            // let destinatariosJSON = JSON.stringify(["desarrollo@sodeker.co", "hasbel.africano@sodeker.co", "daniel.rincon@sodeker.co", "desarrollo2@sodeker.co", "soporte@sodeker.co", "asesor@skala.com", "asistente@skala.com"]);
             // Crea el objeto de correo
-            const registroCorreo = {
+            let registroCorreo = {
                 destinatariosArray: destinatariosJSON,
                 asunto: asunto,
                 cuerpoHtml: `<!DOCTYPE html>
@@ -286,10 +301,16 @@ var vue_global = new Vue({
                 </body>
                 </html>`,
             };
-            // Realiza la petición AJAX para enviar el correo
-            this.ajax_peticion("enviarCorreoJuridica", registroCorreo, [
+            // // Realiza la petición AJAX para enviar el correo
+            // this.ajax_peticion("enviarCorreoJuridica", registroCorreo, [
+            //     (respuesta) => {
+                    
+            //     },
+            // ]);
+
+            this.ajax_peticion("sendMail", registroCorreo, [
                 (respuesta) => {
-                    // Aquí puedes agregar lógica adicional después de enviar el correo
+                    
                 },
             ]);
         },
@@ -475,9 +496,10 @@ var vue_global = new Vue({
                 showConfirmButton: false, // Elimina el botón de "Aceptar"
             });
         },
-        configurarFlatpickr() {
+        configurarFlatpickr(tipo = 'single') {
             // ? Funcion inicializar la libreria flatpickr para los campos de fecha y configurar el idioma
             const config_flatpickr = {
+                mode: tipo,
                 altInput: true,
                 altFormat: "F j, Y",
                 dateFormat: "Y-m-d",
@@ -527,6 +549,8 @@ var vue_global = new Vue({
                     },
                 },
             };
+            console.log(tipo);
+            
             return config_flatpickr;
         },
         CrearMensajeSmsGlobal(destinatarios, mensaje ) {
@@ -552,22 +576,55 @@ var vue_global = new Vue({
                     headers: { "Content-type": "multipart/form-data" },
                 })
                 .then((respuesta) => {
-                    // Si hay callbacks definidos, ejecutar cada uno con la respuesta
-                    // if (callback.length > 0) {
-                    //     this.mensaje_carga = "";
-                    //     this.ajax_estado = 0;
-                    //     callback.forEach((element) => {
-                    //         if (element != null) {
-                    //             element(respuesta.data);
-                    //             $("#customizerclose-btn").click();
-                    //         }
-                    //     });
-                    // }
                 })
                 .catch((error) => {
                     console.error("Error en la solicitud:", error);
                 });
+        },
+
+        obtenerLetrasInicialesPalabras(texto, cantidadPalabras = 2) {
+            if (!texto) return '';
+        
+            // Dividir el texto en palabras
+            const palabras = texto.split(' ');
+        
+            // Tomar las primeras dos palabras y extraer sus primeras letras
+            const iniciales = palabras.slice(0, cantidadPalabras).map(palabra => palabra.charAt(0).toUpperCase());
+        
+            // Unir las iniciales
+            return iniciales.join('');
+        },
+
+        formatearNumeroGlobal(context, keyPath) {
+            // Acceder dinámicamente a la propiedad usando la ruta proporcionada en el contexto del componente actual
+            let valor = this.obtenerValorPorRuta(context, keyPath);
+            
+            // Eliminar cualquier carácter no numérico excepto comas
+            valor = valor.replace(/[^0-9,]/g, '');
+            
+            // Eliminar cualquier punto existente
+            valor = valor.replace(/\./g, '');
+      
+            // Separar en parte entera y decimal
+            let partes = valor.split(',');
+      
+            // Formatear la parte entera con puntos
+            partes[0] = partes[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      
+            // Reunir las partes y actualizar el valor
+            this.establecerValorPorRuta(context, keyPath, partes.join(','));
+        },
+        // Método para acceder a valores anidados dinámicamente
+        obtenerValorPorRuta(obj, path) {
+            return path.split('.').reduce((o, i) => o[i], obj);
+        },
+        // Método para establecer valores anidados dinámicamente
+        establecerValorPorRuta(obj, path, value) {
+            let keys = path.split('.');
+            let lastKey = keys.pop();
+            let target = keys.reduce((o, i) => o[i], obj);
+            target[lastKey] = value;
         }
     },
-   
+
 });

@@ -34,7 +34,7 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 
 Route::post('/get-token', [LoginController::class,'login']);
 
-Route::get('v1/get-contratos/codigo/{codigo}', [ContratosController::class,'getContratosCodigo'])->middleware('auth:sanctum');
+Route::get('v1/get-contratos/codigo/{codigo}', [ContratosController::class,'getContratosCodigo']);//->middleware('auth:sanctum');
 Route::get('v1/get-contratos/fecha/{fecha}/{hora}', [ContratosController::class,'getContratosFecha'])->middleware('auth:sanctum');
 
 Route::post('v1/set-contratos-control/codigo/{codigo}', [ContratosController::class,'setContratoControl'])->middleware('auth:sanctum');

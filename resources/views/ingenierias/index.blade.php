@@ -24,7 +24,7 @@
                                         <option value="1">SI</option>
                                         <option value="2">NO</option>   
                                         <option value="3">N/A</option>
-                                    </select>
+                                    </select> 
                                 </div>
                             </div>
 
@@ -310,6 +310,53 @@
             </div>
         </div>
 
+        <div class="modal fade" id="modal-participantes" tabindex="-1" aria-labelledby="exampleModalgridLabel">
+            <div class="modal-dialog ">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold" id="exampleModalgridLabel">Participantes</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row mb-4" v-show="Tipouser=='admin' || Tipouser=='lideringenieria'">
+                            <label for="" class="form-label">Participante</label>
+                            <div class="input-group d-flex">
+                                <div class="col-10 pe-2">
+                                    <select class="form-select select2Participantes" id="usuario-ingenieria-participante" aria-label="Example select with button addon">
+                                        <option>Seleccione...</option>
+                                        <option v-for="item in usuariosIngenieria" :value="item.id">@{{ item.name }}</option>
+                                    </select>
+                                </div>
+                                <div class="col-2">
+                                    <button class="btn btn-success" type="button" @click="AgregarParticipanteIngenieria()">Agregar</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center mt-1" v-for="(item, index) in arrayResponsables">
+                            <div class="avatar-xs flex-shrink-0 me-3">
+                                <div
+                                    class="avatar-title bg-soft-danger text-danger rounded-circle shadow">
+                                    @{{ ObtenerPrimeraLetra(item.name)}}
+                                </div>
+                            </div> 
+                            <div class="flex-grow-1">
+                                <h5 class="fs-13 mb-0"><a href="#" class="text-body d-block">  @{{ item.name}}</a>
+                                </h5>
+                                <span class="badge bg-success-subtle text-success" v-text="item.role_description">----- ROL USER ----</span>
+                            </div>
+                            <div class="flex-shrink-0">
+                                <div class="d-flex align-items-end gap-1" v-show="Tipouser=='admin' || Tipouser=='lideringenieria'" >
+                                    <a title="Eliminar" class="link-danger" style="margin-inline: 5px; cursor: pointer; font-size: 5px;" @click="EliminarParticipante(item.id)">
+                                        <i class="ri-delete-bin-6-line align-middle fs-16"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div id="div_main">
             <div class="row">
                 <div class="col-xl-12" v-if="Tipouser != 'auxiliaringenieria'">
@@ -517,7 +564,7 @@
                                             <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
                                                 <a class="dropdown-item" @click="Mostrar(item.id,'editar')" v-show="item.estado=='2' &&  (Tipouser=='admin' || Tipouser=='lideringenieria') " >Editar</a>
                                                 <a class="dropdown-item" @click="ColocarEnProcesoIngenieria(item.id)"  v-if="item.estado=='2'">Iniciar Actividad</a>
-                                                <a class="dropdown-item" @click="obtenerPendienteRegistro(item.id)"  v-show="item.estado=='1'"  >Programar</a>
+                                                <a class="dropdown-item" @click="obtenerPendienteRegistro(item.id)"  v-show="item.estado=='1' || Tipouser=='admin'"  >Programar</a>
                                             </div>
                                         </div>
                                     </td>
@@ -612,9 +659,9 @@
                                                 <h4 class="card-title mb-0 flex-grow-1">Detalles</h4>
                                             </div> 
                                             <div class="col-xs-8 col-sm-8	col-md-8 col-lg-8" style="float: left;text-align:right;">
-                                                <button v-show="registroRadicado.estado=='2'" type="button" class="btn btn-soft-info btn-sm  waves-effect waves-light" @click="ColocarEnProcesoIngenieria(registroRadicado.id)" title="Iniciar">Iniciar Actividad</button>
+                                                <button v-show="registroRadicado.estado=='2' || Tipouser == 'admin'" type="button" class="btn btn-soft-info btn-sm  waves-effect waves-light" @click="ColocarEnProcesoIngenieria(registroRadicado.id)" title="Iniciar">Iniciar Actividad</button>
                                                 <button v-show="registroRadicado.estado==8 && registroRadicado.id_responsable_revisa_ingenieria!=null && (registroRadicado.id_responsable_revisa_ingenieria==idUsuarioDB || Tipouser == 'admin') " id="btn_no_aprobar" type="button" class="btn btn-soft-danger btn-sm waves-effect waves-light" @click="NoAprobar(registroRadicado.id)" title="Anular">No Aprobar</button>
-                                                <button v-show="registroRadicado.estado=='7' && Tipouser=='ingenieria' " type="button" class="btn btn-soft-warning btn-sm  waves-effect waves-light" @click="mostrarModalRevisa()" title="Finalizar">Finalizar</button>
+                                                <button v-show="(registroRadicado.estado=='7' && Tipouser=='ingenieria' ) || Tipouser == 'admin'" type="button" class="btn btn-soft-warning btn-sm  waves-effect waves-light" @click="mostrarModalRevisa()" title="Finalizar">Finalizar</button>
                                                 <button v-show="registroRadicado.estado=='8' && (registroRadicado.id_responsable_revisa_ingenieria==idUser || Tipouser == 'admin' || Tipouser == 'lideringenieria')" id="btn_ok_ingenieria" type="button" class="btn btn-soft-success btn-sm waves-effect waves-light" @click="ColocarOkingenieria(registroRadicado.id)" title="Ok Ingeniria">OK Ingenieria</button>
                                                 {{-- v-if="registroRadicado.estado == 8" --}}
                                                 <button type="button" class="btn btn-soft-success btn-sm  waves-effect waves-light" @click="AbrirModalRevision()" title="Ok Ingenieria" v-if="registroRadicado.estado == 4 || registroRadicado.estado == 8">Revisión</button>
@@ -744,7 +791,7 @@
                                             <h4 class="card-title mb-0 flex-grow-1">Participantes</h4>
                                         </div> 
                                         <div class="card-body" id="div_responsable">
-                                            <div class="d-flex align-items-center mt-1" v-for="(item, index) in arrayResponsables">
+                                            <div class="d-flex align-items-center mt-1" v-for="(item, index) in arrayResponsables" @click="AbrirModalParticipantes()">
                                                 <div class="avatar-xs flex-shrink-0 me-3">
                                                     <div
                                                         class="avatar-title bg-soft-danger text-danger rounded-circle shadow">

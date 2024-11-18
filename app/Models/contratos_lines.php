@@ -72,7 +72,8 @@ class contratos_lines extends Model
         'radicacion_metro_cuadrado',
         'created_at',
         'updated_at',
-        'is_referencia_vidrio'
+        'is_referencia_vidrio',
+        'is_cotizacion_inicial'
     ];
     // public $timestamps = false;
 }

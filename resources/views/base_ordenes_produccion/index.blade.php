@@ -8,7 +8,7 @@
     <div  id="app">
         <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasRight" aria-labelledby="offcanvasRightLabel">
             
-            <div class="offcanvas-header bg-light">
+            <div class="offcanvas-header bg-light"> 
                 <div class="d-flex w-100">
                     <h5 id="offcanvasRightLabel m-0">Control órden -</h5>&nbsp;
                     <h5 id="offcanvasRightLabel m-0" v-text="ordenProduccionSeleccionada.orden_produccion"></h5>
@@ -19,11 +19,17 @@
                 <comp-lista-ordenes-produccion
                     :key="ordenProduccionSeleccionada.id"
                     :orden="ordenProduccionSeleccionada"
+                    :ordenes-seleccionadas="multiplesOrdenesSeleccionadas"
                     :adjuntos-planos-produccion="adjuntosPlanosProduccion"
                     :adjuntos-consolidado-accesorios="adjuntosConsolidadoAccesorios"
                     :adjuntos-consolidado-aluminio="adjuntosConsolidadoAluminio"
                     :adjuntos-consolidado-cristal="adjuntosConsolidadoCristal"
-                ></comp-lista-ordenes-produccion>
+                    :operarios-corte="operariosCorte"
+                    :operarios-troquelado="operariosTroquelado"
+                    :operarios-ensamble="operariosEnsamble"
+                    :operarios-supervisores="operariosSupervisores"
+                    :tipo-user="tipoUser"
+                ></comp-lista-ordenes-produccion> 
             </div>
 
             <div class="offcanvas-foorter border-top p-3 text-center" v-show="ordenProduccionSeleccionada.estado != 3">
@@ -86,12 +92,12 @@
                 <div class="row" id="barraSuperior">
                     <div class="col-12">
                         <div class="page-title-box d-sm-flex align-items-center">
-                            <h4 class="mb-2 mt-2" style="margin-left: 15px">Base ordenes producción</h4>
+                            <h4 class="mb-2 mt-2" style="margin-left: 15px" v-text="tituloHeader"></h4>
                         </div>
                     </div>
                 </div>
 
-                <div class="card mb-1">
+                <div id="navegacion-base-ordenes-pc" class="card mb-1">
                     <div class="row">
                         <div class="col-6">
                             <ul class="nav nav-tabs nav-tabs-custom nav-success" role="tablist">
@@ -107,24 +113,146 @@
                                 </li>
                             </ul>
                         </div>
+                        <div class="col-6 text-end pt-2 px-4">
+                            <div class="btn-group shadow mx-2" v-show="!isReporte">
+                                <button type="button" class="btn btn-primary shadow-none" @click="AbrirFiltros()"><i class=" ri-filter-line me-1 align-bottom"></i></button>
+                                <button type="button" class="btn btn-primary shadow-none dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></button>
+                                <div class="dropdown-menu">
+                                    <a class="dropdown-item" href="#!" @click="filtrarOrdenes('todos')">Todos</a>
+                                    <a class="dropdown-item" href="#!" @click="filtrarOrdenes('pendientes')">Semanal</a>
+                                    {{-- <a class="dropdown-item" href="#">Another action</a>
+                                    <a class="dropdown-item" href="#">Something else here</a>
+                                    <div class="dropdown-divider"></div>
+                                    <a class="dropdown-item" href="#">Separated link</a> --}}
+                                </div>
+                            </div>
+                            {{-- <button type="button" class="btn btn-soft-primary" @click="VerTodo()">
+                                <i class="ri-apps-2-line me-1 align-bottom"></i>
+                            </button>
+                            <button type="button" class="btn btn-soft-primary mx-2" @click="AbrirFiltros();">
+                                <i class=" ri-filter-line me-1 align-bottom"></i>
+                            </button> --}}
+                            <button type="button" class="btn btn-secondary btn-label waves-effect right waves-light" @click="AbrirOffcanvas()" v-show="multiplesOrdenesSeleccionadas.length > 0"><span class="badge bg-danger me-2" v-text="multiplesOrdenesSeleccionadas.length"></span><i class="ri-arrow-right-s-line label-icon align-middle fs-16 ms-2"></i>Actividades</button>
+                        </div>
                     </div>
                 </div>
 
-                <div class="card" style="padding: 0px;" id="detallado">
+
+                <div id="navegacion-base-ordenes-mobile" class="card mb-1">
+                    <div class="row p-3">
+                        <div class="col">
+                            <label class="label-control">Cod radicado</label>
+                            <input type="number" id="txt_cod_rad_filtro_mobile" class="form-control" placeholder="Código radicado" v-model="registroFiltro.codigoRadicado" @keyup.enter="filtrarOrdenes()">
+                        </div>
+                        <div class="col" v-if="tipoUser != 'supervisor_pintura'">
+                            <label class="label-control">Nro orden</label>
+                            <input type="number" class="form-control" placeholder="Nro orden" v-model="registroFiltro.numeroOrden" @keyup.enter="filtrarOrdenes()">
+                        </div>
+                    </div>
+                    <div class="row px-3 pb-3 pt-0">
+                        <div class="col">
+                            <button class="btn btn-soft-primary w-100" @click="VerTodo()"><i class="ri-apps-2-line me-1 align-bottom"></i>Ver todo</button>
+                        </div>
+                        <div class="col">
+                            <button class="btn btn-primary w-100" @click="filtrarOrdenes()"><i class="ri-search-line me-1 align-bottom"></i>Buscar</button>
+                        </div>
+                    </div>
+                </div>
+
+
+
+
+                <div class="card mb-1 p-3" v-show="mostrarFiltros">
+                    <div class="row">
+                        <div class="col">
+                            <label class="label-control">Cod radicado</label>
+                            <input type="number" id="txt_cod_rad_filtro" class="form-control" placeholder="Código radicado" v-model="registroFiltro.codigoRadicado" @keyup.enter="filtrarOrdenes()">
+                        </div>
+                        <div class="col" v-show="tipoVista != 'agrupado'">
+                            <label for="" class="form-label">Fecha elaboración</label>
+                            <div class="input-group">
+                                <input type="text" id="fecha_filtro_ordenes" class="form-control flatpickr-input active" placeholder="Fecha elaboración" required="" v-model="registroFiltro.fecha" @keyup.enter="filtrarOrdenes()">
+                                <span class="input-group-text"><i class="ri-calendar-event-line"></i></span>
+                            </div>
+                        </div>
+                        <div class="col" v-show="tipoVista != 'agrupado'">
+                            <label class="label-control">Nro orden</label>
+                            <input type="text" class="form-control" placeholder="Nro orden" v-model="registroFiltro.numeroOrden" @keyup.enter="filtrarOrdenes()">
+                        </div>
+
+                        <div class="col" v-show="tipoVista != 'agrupado'">
+                            <label class="label-control">Actividad</label>
+                            <select id="sel_actividad_filtro" class="form-control select2" @keyup.enter="filtrarOrdenes()">
+                                <option class="text-dark" value="0">Todos</option>
+                                <option value="corte">Corte</option>
+                                <option value="troquelado">Troquelado</option>
+                                <option value="ensamble">Ensamble</option>
+                                <option value="calidad">Calidad</option>
+                                <option value="despacho">Despacho</option>
+                            </select>
+                        </div>
+
+                        <div class="col" v-show="tipoVista != 'agrupado'"> 
+                            <label class="label-control">Sistema</label>
+                            <div class="d-flex">
+                                <select id="sel_sistema_filtro" class="form-control select2" @keyup.enter="filtrarOrdenes()">
+                                    <option class="text-dark" value="0">Todos</option>
+                                    <option value="SVELTE50">SVELTE50</option>
+                                    <option value="INOX">INOX</option>
+                                    <option value="UNITIZAED">UNITIZAED</option>
+                                    <option value="AGP">AGP</option>
+                                    <option value="3831">3831</option>
+                                    <option value="NOVA MILANO">NOVA MILANO</option>
+                                    <option value="MAXIMA">MAXIMA</option>
+                                    <option value="TORINO">TORINO</option>
+                                    <option value="TOSCANA">TOSCANA</option>
+                                    <option value="PUERTAS">PUERTAS</option>
+                                    <option value="VERONA">VERONA</option>
+                                    <option value="PRACTIKA">PRACTIKA</option>
+                                    <option value="KONCEPT">KONCEPT</option>
+                                    <option value="SERIE 4446">SERIE 4446</option>
+                                    <option value="SERIE35">SERIE35</option>
+                                    <option value="8025">8025</option>
+                                    <option value="CW-50">CW-50</option>
+                                    <option value="DVB">DVB</option>
+                                    <option value="3890">3890</option>
+                                    <option value="VITRINA">VITRINA</option>
+                                    <option value="MILANO">MILANO</option>
+                                    <option value="PUERTAS">PUERTAS</option>
+                                    <option value="PASAMANOS">PASAMANOS</option>
+                                </select>
+                                <button type="button" class="btn btn-primary mx-3" @click="filtrarOrdenes()">
+                                    <i class=" ri-search-line me-1 align-bottom"></i>
+                                </button>
+                            </div>
+
+                        </div>
+
+
+                    </div>
+                </div>
+                
+
+                <div id="card-ordenes-produccion-pc" class="card" style="padding: 0px;" v-if="sinResultadosBusqueda == false">
 
                     <div class="table-responsive" style="overflow-x: auto;">
-                        <div class="row mb-3 mt-3" style="min-width: 2000px; white-space: nowrap;">
+                        <div id="tabla-ordenes-produccion" class="row mb-3 mt-3" style="min-width: 2000px; white-space: nowrap;">
                             <div class="row border-bottom mx-3 px-0">
                                 <div class="col-1 mt-2 pt-2 align-items-center sticky-column" style="left: 0">
-                                    <h6>Radicado</h6>
+                                    <div class="d-flex">
+                                        <div class="form-check form-check-secondary" v-show="!isReporte">
+                                            <input class="form-check-input " type="checkbox" id="check-box-seleccionar-todos" @input="seleccionarMultiplesOrdenesProduccion(null, 'todos')">
+                                        </div>
+                                        <h6>Radicado</h6>
+                                    </div>
                                 </div>
                                 <div class="col-1 mt-2 pb-2 pt-2 align-items-center">
                                     <div class="row">
+                                        <div class="col-4 px-1">
+                                            <h6>Est.</h6>
+                                        </div>
                                         <div class="col-8 px-1">
                                             <h6>N. OP</h6>
-                                        </div>
-                                        <div class="col-4 text-center">
-                                            <h6>Est.</h6>
                                         </div>
                                     </div>
                                 </div>
@@ -152,7 +280,14 @@
                                     <h6>Color</h6>
                                 </div>
                                 <div class="col-2 mt-2 pb-2 pt-2 align-items-center">
-                                    <h6>Descripción</h6>
+                                    <div class="row">
+                                        <div class="col-7">
+                                            <h6>Descripción</h6>
+                                        </div>
+                                        <div class="col-5">
+                                            <h6>Remisión</h6>
+                                        </div>
+                                    </div>
                                 </div>
                                 <div class="col-1 mt-2 pb-2 pt-2 align-items-center">
                                     <div class="row">
@@ -186,37 +321,40 @@
                             </div>
                             <div v-for="orden in ordenesProduccion[paginaActual]" 
                                     :key="orden.id" 
-                                    class="row border-bottom card-radicado mx-3 px-0" 
-                                    data-bs-toggle="offcanvas" 
-                                    data-bs-target="#offcanvasRight" 
-                                    aria-controls="offcanvasRight" 
-                                    style="cursor: pointer" 
-                                    @click="seleccionarOrdenProduccion(orden.id)">
-                                <div class="col-1 sticky-column py-2 px-2" :class="estadoGeneralOrden(orden.estado_pintura, orden.estado_corte, orden.estado_troquelado, orden.estado_ensamble, orden.estado)"  style="left: 0">
-                                    <div class="flex-grow-1 overflow-hidden">
-                                        <h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" v-text="orden.consecutivo_radicado">-- Cod orden produccion --</h5>
-                                        <p id="obra" class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="orden.nombre_obra"> -- nombre obra --</p>
+                                    class="row border-bottom card-radicado mx-3 px-0">
+                                <div class="col-1 sticky-column py-2 px-2" :class="estadoGeneralOrden(orden.estado_corte, orden.estado_troquelado, orden.estado_ensamble, orden.estado_liquidacion_ensamble, orden.estado_silicona, orden.estado_calidad, orden.estado_despacho,  orden.estado)"  style="left: 0">
+                                    <div class="d-flex flex-grow-1 overflow-hidden">  
+                                        <!-- Without labels Checkbox -->
+                                        <div class="form-check form-check-secondary mt-2 mx-0" v-show="!isReporte">
+                                            <input class="form-check-input" type="checkbox" id="inlineCheckbox1" @input="seleccionarMultiplesOrdenesProduccion(orden, 'individual')" :checked="multiplesOrdenesSeleccionadas.includes(orden)">
+                                        </div>
+                                        <div>
+                                            <h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" 
+                                                v-text="orden.consecutivo_radicado" @click="seleccionarOrdenProduccion(orden.id)" style="cursor: pointer">-- Cod radicado --</h5>
+                                            <p id="obra" class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="orden.nombre_obra"> -- nombre obra --</p>
+                                        </div>
                                     </div>
                                 </div>
                                 <div class="col-1 align-items-center py-2 px-1">
                                     <div class="row">
+                                        <div class="col-4">
+                                            <p class="text-muted text-truncate fs-12  mt-2 mb-0 text-uppercase px-0" v-text="completarConCeros(orden.numero_estructura)">-- Nro estructura --</p>
+                                        </div>
                                         <div class="col-8">
                                             <p class="text-muted text-truncate fs-12  mt-2 mb-0 text-uppercase px-0" v-text="orden.orden_produccion">-- cod radicado --</p>
                                         </div>
         
-                                        <div class="col-4">
-                                            <p class="text-muted text-truncate fs-12  mt-2 mb-0 text-uppercase px-0" v-text="completarConCeros(orden.numero_estructura)">-- Nro estructura --</p>
-                                        </div>
                                     </div>
                                 </div>
                                 <div class="col-1 align-items-center py-2">
                                     <div class="row">
                                         <div class="col-8">
-                                            <p class="text-muted text-truncate fs-12  mt-2 mb-0 text-uppercase" v-text="orden.updated_at">-- fecha creacion orden produccion --</p>
+                                            <p class="text-muted text-truncate fs-12  mt-2 mb-0 text-uppercase" v-text="orden.fecha_ok_ingenieria">-- fecha creacion orden produccion --</p>
                                         </div>
         
                                         <div class="col-4">
-                                            <p class="text-muted text-truncate fs-12  mt-2 mb-0 text-uppercase" v-text="calcularCantidadDias(orden.fecha_radicado)">-- Cantidad dias desde que se radico --</p>
+                                            <p class="text-muted text-truncate fs-12  mt-2 mb-0 text-uppercase" v-if="orden.fecha_despacho" v-text="calcularCantidadDias(orden.fecha_ok_ingenieria, orden.fecha_despacho)">-- Cantidad dias desde que se radico --</p>
+                                            <p class="text-muted text-truncate fs-12  mt-2 mb-0 text-uppercase" v-else v-text="calcularCantidadDias(orden.fecha_ok_ingenieria, null)">-- Cantidad dias desde que se radico --</p>
                                         </div>
         
                                     </div>
@@ -232,11 +370,20 @@
                                     </div>
                                 </div>
                                 <div class="col-1 py-2">
-                                    <p class="text-muted fs-12 mt-2 mb-0 text-uppercase " v-show="orden.color_aluminio" v-text="orden.color_aluminio">-- Color aluminio --</p>
-                                    <p class="text-muted fs-12 mt-2 mb-0 text-uppercase " v-show="!orden.color_aluminio">Sin definir</p>
+                                    <p class="text-muted fs-12 mt-2 mb-0 text-uppercase text-truncate" v-if="orden.color_aluminio" v-text="orden.color_aluminio">-- Color aluminio --</p>
+                                    <p class="text-muted fs-12 mt-2 mb-0 text-uppercase text-truncate" v-else-if="orden.color_aluminio_import" v-text="orden.color_aluminio_import">-- Color aluminio --</p>
+                                    <p class="text-muted fs-12 mt-2 mb-0 text-uppercase text-truncate" v-else="!orden.color_aluminio">Sin definir</p>
                                 </div>
                                 <div class="col-2 py-2">
-                                    <p class="text-muted fs-12 mt-2 mb-0 text-uppercase " v-text="orden.descripcion">-- Descripcion (Serie) Item --</p>
+                                    <div class="row">
+                                        <div class="col-7">
+                                            <p class="text-muted  text-truncate fs-12 mt-2 mb-0 text-uppercase " v-text="orden.descripcion">-- Descripcion (Serie) Item --</p>
+                                        </div>
+                                        <div class="col-5">
+                                            <p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase " v-if="orden.all_remisiones" v-text="orden.all_remisiones">-- Remisión --</p>
+                                            <p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase " v-else>Sin definir</p>
+                                        </div>
+                                    </div>
                                 </div>
                                 <div class="col-1 align-items-center py-2">
                                     <div class="row">
@@ -263,34 +410,128 @@
                                 <div class="col-1 align-items-center py-2">
                                     <div class="row">
                                         <div class="col-12">
-                                            <p class="text-muted text-truncate fs-12 mt-0 mb-0  text-uppercase">Alferth Eduardo Gonzalez Trigos</p>
-                                            <p class="text-muted text-truncate fs-12 mt-0 mb-0 text-uppercase">Alferth Eduardo Gonzalez Trigos</p>
+                                            {{-- <p class="text-muted text-truncate fs-12 mt-0 mb-0  text-uppercase" v-for="cortador in orden.cortadores.slice(0, 2)" v-text="cortador.name">-- Nombre cortador --</p> --}}
+                                            <p class="text-muted text-truncate fs-12 mt-0 mb-0 text-uppercase" 
+                                                v-for="cortador in orden.cortadores.slice(0, 2)" 
+                                                :key="cortador.id" 
+                                                v-text="cortador.name">
+                                            </p>
+                                            <p class="text-muted text-truncate fs-12 mt-0 mb-0 text-uppercase" 
+                                                v-if="orden.cortadores.length === 0">
+                                                Sin definir
+                                            </p>
+
                                         </div>
                                     </div> 
                                 </div>
                                 <div class="col-1 align-items-center py-2">
                                     <div class="row">
                                         <div class="col-12">
-                                            <p class="text-muted text-truncate fs-12 mt-0 mb-0  text-uppercase">Alferth Eduardo Gonzalez Trigos</p>
-                                            <p class="text-muted text-truncate fs-12 mt-0 mb-0 text-uppercase">Alferth Eduardo Gonzalez Trigos</p>
+                                            {{-- <p class="text-muted text-truncate fs-12 mt-0 mb-0  text-uppercase" v-for="ensamblador in orden.ensambladores.slice(0, 2)" v-text="ensamblador.name">-- Nombre ensamblador --</p> --}}
+
+                                            <p class="text-muted text-truncate fs-12 mt-0 mb-0 text-uppercase" 
+                                                v-for="ensamblador in orden.ensambladores.slice(0, 2)" 
+                                                :key="ensamblador.id" 
+                                                v-text="ensamblador.name">
+                                            </p>
+                                            <p class="text-muted text-truncate fs-12 mt-0 mb-0 text-uppercase" 
+                                                v-if="orden.ensambladores.length === 0">
+                                                Sin definir
+                                            </p>
+
                                         </div>
                                     </div>
                                 </div>
                                 <div class="col-1 align-items-center px-0 py-2">
-                                    <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_pintura ? 'pendiente' : orden.estado_pintura == 1 ? 'en_proceso' : 'finalizado']" title="Pintura">P</span>
+                                    {{-- <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_pintura ? 'pendiente' : orden.estado_pintura == 1 ? 'en_proceso' : 'finalizado']" title="Pintura">P</span> --}}
                                     <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_corte ? 'pendiente' : orden.estado_corte == 1 ? 'en_proceso' : 'finalizado']" title="Corte">C</span>
                                     <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_troquelado ? 'pendiente' : orden.estado_troquelado == 1 ? 'en_proceso' : 'finalizado']" title="Troquelado">T</span>
                                     <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_ensamble ? 'pendiente' : orden.estado_ensamble == 1 ? 'en_proceso' : 'finalizado']" title="Ensamble">E</span>
+                                    <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_calidad ? 'pendiente' : orden.estado_calidad == 1 ? 'en_proceso' : 'finalizado']" title="Calidad">CA</span>
+                                    <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_despacho ? 'pendiente' : orden.estado_despacho == 1 ? 'en_proceso' : 'finalizado']" title="Calidad">D</span>
+                                </div>
+                            </div>
+                            <div class=" bg-light">
+                                <div class="row">
+                                    <div class="col-1 mt-2 pt-2 align-items-center">
+                                        
+                                    </div>
+                                    <div class="col-1 mt-2 pb-2 pt-2 align-items-center">
+                                        <div class="row">
+                                            <div class="col-8 px-1">
+                                        
+                                            </div>
+                                            <div class="col-4 text-center">
+                                        
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-1 mt-2 pb-2 pt-2 align-items-center">
+                                        <div class="row">
+                                            <div class="col-8">
+                                        
+                                            </div>
+                                            <div class="col-4">
+                                        
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-1 mt-2 pb-2 pt-2 align-items-center">
+                                        <div class="row">
+                                            <div class="col-6">
+                                        
+                                            </div>
+                                            <div class="col-6 px-0">
+                                        
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-1 mt-2 pb-2 pt-2 align-items-center">
+                                        
+                                    </div>
+                                    <div class="col-2 mt-2 pb-2 pt-2 align-items-center">
+                                    </div>
+                                    <div class="col-1 mt-2 pb-2 pt-2 align-items-center">
+                                        <div class="row">
+                                            <div class="col-5 px-0">
+                                                <div class="row">
+                                                    <div class="col-12 px-0">
+                                                        <h6 v-text="'Total: ' + calcularCantidadTotal()"></h6>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-7">
+                                                
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-1 mt-2 pb-2 pt-2 align-items-center">
+                                        <div class="row">
+                                            <div class="col-12">
+                                                <h6 v-text="'Total: ' + calcularAreaTotal()"></h6>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-1 mt-2 pb-2 pt-2 align-items-center">
+                                        
+                                    </div>
+                                    <div class="col-1 mt-2 pb-2 pt-2 align-items-center">
+                                        
+                                    </div>
+                                    <div class="col-1 mt-2 pb-2 pt-2 align-items-center">
+                                        
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="card-footer">
                         <div class="align-items-center justify-content-between row text-center text-sm-start">
-                            <div class="col-sm">
+                            <div class="col-sm d-flex">
                                 <div class="text-muted">
                                     Mostrando <span class="fw-semibold">10</span> de <span class="fw-semibold" v-text="cantidarOrdenesProduccion">25</span> Resultados
                                 </div>
+                                {{-- <h6 class="mx-4" v-text="'Total M2: ' + ' ' + calcularAreaTotal()"></h6> --}}
                             </div>
                             <div class="col-sm-auto  mt-3 mt-sm-0">
                                 <ul class="pagination pagination-separated pagination-sm mb-0 justify-content-center mx-4">
@@ -315,6 +556,75 @@
                     </div>
                 </div>
 
+                <div id="card-ordenes-produccion-mobile" class="card" style="padding: 0px;" v-if="sinResultadosBusqueda == false && tipoUser != 'supervisor_pintura'">
+
+                    <div class="">
+                        <div id="tabla-ordenes-produccion" class="mb-3 mt-3">
+                            <div class="row border-bottom mx-3 px-0">
+                                <div class="col-7 mt-2 pt-2 align-items-center">
+                                    <h6>Radicado</h6>
+                                </div>
+                                <div class="col-5 mt-2 pb-2 pt-2 align-items-center" style="width: auto">
+                                    <h6>Actividad</h6>
+                                </div>
+                            </div>
+                            <div v-for="orden in ordenesProduccion[paginaActual]" 
+                                    @click="seleccionarOrdenProduccion(orden.id)"
+                                    :key="orden.id" 
+                                    class="row border-bottom card-radicado mx-3 px-0">
+                                <div class="col-7 py-2 px-2" :class="estadoGeneralOrden(orden.estado_corte, orden.estado_troquelado, orden.estado_ensamble, orden.estado_liquidacion_ensamble, orden.estado_silicona, orden.estado_calidad, orden.estado_despacho,  orden.estado)"  style="left: 0">
+                                    <h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" 
+                                        v-text="orden.consecutivo_radicado" style="cursor: pointer">-- Cod radicado --</h5>
+                                    <p id="obra" class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="orden.nombre_obra"> -- nombre obra --</p>
+                                    <p id="obra" class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="orden.orden_produccion"> -- nombre obra --</p>
+                                </div>
+                                <div class="col-5 align-items-center px-0 py-2" style="width: auto">
+                                    {{-- <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_pintura ? 'pendiente' : orden.estado_pintura == 1 ? 'en_proceso' : 'finalizado']" title="Pintura">P</span> --}}
+                                    <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_corte ? 'pendiente' : orden.estado_corte == 1 ? 'en_proceso' : 'finalizado']" title="Corte">C</span>
+                                    <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_troquelado ? 'pendiente' : orden.estado_troquelado == 1 ? 'en_proceso' : 'finalizado']" title="Troquelado">T</span>
+                                    <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_ensamble ? 'pendiente' : orden.estado_ensamble == 1 ? 'en_proceso' : 'finalizado']" title="Ensamble">E</span>
+                                    <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_calidad ? 'pendiente' : orden.estado_calidad == 1 ? 'en_proceso' : 'finalizado']" title="Calidad">CA</span>
+                                    <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!orden.estado_despacho ? 'pendiente' : orden.estado_despacho == 1 ? 'en_proceso' : 'finalizado']" title="Calidad">D</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <div class="align-items-center justify-content-between row text-center text-sm-start">
+                            {{-- <div class="col-sm d-flex">
+                                <div class="text-muted">
+                                    Mostrando <span class="fw-semibold">10</span> de <span class="fw-semibold" v-text="cantidarOrdenesProduccion">25</span> Resultados
+                                </div>
+                            </div> --}}
+                            <div class="col-sm-auto  mt-3 mt-sm-0">
+                                <ul class="pagination pagination-separated pagination-sm mb-0 justify-content-center mx-4">
+                                    <li class="page-item" v-show="paginaActual != 0">
+                                        <a href="#!" class="page-link" @click="cambiarPagina('primera')"><i class="bx bxs-chevrons-left"></i></a>
+                                    </li>
+                                    <li class="page-item" v-show="paginaActual != 0">
+                                        <a href="#!" class="page-link" @click="cambiarPagina('anterior')"><i class="bx bxs-chevron-left"></i></a>
+                                    </li>
+                                    <li class="page-item active">
+                                        <a href="#!" class="page-link" v-text="paginaActual + 1"></a>
+                                    </li>
+                                    <li class="page-item" v-show="paginaActual < totalPaginas - 1">
+                                        <a href="#!" class="page-link" @click="cambiarPagina('siguiente')"><i class=" bx bxs-chevron-right"></i></a>
+                                    </li>
+                                    <li class="page-item" v-show="paginaActual < totalPaginas - 1">
+                                        <a href="#!" class="page-link" @click="cambiarPagina('ultima')"><i class=" bx bxs-chevrons-right"></i></a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                
+                <div class="card d-flex justify-content-center align-items-center py-4" v-if="sinResultadosBusqueda == true">
+                    <lord-icon src="https://cdn.lordicon.com/msoeawqm.json" trigger="loop"colors="primary:#121331,secondary:#08a88a" style="width:80px;height:80px"></lord-icon>
+                    <h6 class="pb-2">No se encontraron resultados de búsqueda</h6>
+                </div>
+
                 <div class="card" style="padding: 0px; display: none" id="agrupado">
                     <div class="row border-bottom mx-3 px-0">
                         <div class="col-1 mt-2 pt-2 align-items-center">
@@ -331,9 +641,9 @@
                             <h6>Terminadas</h6>
                         </div>
 
-                        <div class="col-1 mt-2 pb-2 pt-2 align-items-center text-center">
+                        {{-- <div class="col-1 mt-2 pb-2 pt-2 align-items-center text-center">
                             <h6>Saldo</h6>
-                        </div>
+                        </div> --}}
                     </div>
                     <div v-for="reg in ordenesProduccionAgrupado[paginaActual]" 
                             :key="reg.id" 
@@ -358,9 +668,81 @@
                             <p class="text-muted text-truncate fs-12  mt-2 mb-0 text-uppercase text-center" v-text="reg.cantidad_terminada">-- cantidad barras --</p>
                         </div>
 
-                        <div class="col-1 align-items-center justify-content-center py-2">
+                        {{-- <div class="col-1 align-items-center justify-content-center py-2">
                             <p class="text-muted text-truncate fs-12  mt-2 mb-0 text-uppercase text-center" v-text="reg.saldo">-- cantidad barras --</p>
+                        </div> --}}
+                    </div>
+                    <div class="card-footer">
+                        <div class="align-items-center justify-content-between row text-center text-sm-start">
+                            <div class="col-sm">
+                                <div class="text-muted">
+                                    Mostrando <span class="fw-semibold">10</span> de <span class="fw-semibold" v-text="cantidadRegistrosAgrupados">25</span> Resultados
+                                </div>
+                            </div>
+                            <div class="col-sm-auto  mt-3 mt-sm-0">
+                                <ul class="pagination pagination-separated pagination-sm mb-0 justify-content-center mx-4">
+                                    <li class="page-item" v-show="paginaActual != 0">
+                                        <a href="#!" class="page-link" @click="cambiarPagina('primera')"><i class="bx bxs-chevrons-left"></i></a>
+                                    </li>
+                                    <li class="page-item" v-show="paginaActual != 0">
+                                        <a href="#!" class="page-link" @click="cambiarPagina('anterior')"><i class="bx bxs-chevron-left"></i></a>
+                                    </li>
+                                    <li class="page-item active">
+                                        <a href="#!" class="page-link" v-text="paginaActual + 1"></a>
+                                    </li>
+                                    <li class="page-item" v-show="paginaActual < totalPaginasAgrupado - 1">
+                                        <a href="#!" class="page-link" @click="cambiarPagina('siguiente')"><i class=" bx bxs-chevron-right"></i></a>
+                                    </li>
+                                    <li class="page-item" v-show="paginaActual < totalPaginasAgrupado - 1">
+                                        <a href="#!" class="page-link" @click="cambiarPagina('ultima')"><i class=" bx bxs-chevrons-right"></i></a>
+                                    </li>
+                                </ul>
+                            </div>
                         </div>
+                    </div>
+                </div>
+
+                <div class="card" style="padding: 0px;" id="agrupado-mobile" v-if="tipoUser == 'supervisor_pintura'">
+                    <div class="row border-bottom mx-3 px-0">
+                        <div class="col-5 mt-2 pt-2 align-items-center">
+                            <h6>Radicado</h6>
+                        </div>
+                        <div class="col-3 mt-2 pb-2 pt-2 align-items-center text-center">
+                            <h6>Barras</h6>
+                        </div>
+
+                        <div class="col-3 mt-2 pb-2 pt-2 align-items-center text-center">
+                            <h6>Termina..</h6>
+                        </div>
+
+                        {{-- <div class="col-1 mt-2 pb-2 pt-2 align-items-center text-center">
+                            <h6>Saldo</h6>
+                        </div> --}}
+                    </div>
+                    <div v-for="reg in ordenesProduccionAgrupado[paginaActual]" 
+                            :key="reg.id" 
+                            class="row border-bottom card-radicado mx-0 px-0" 
+                            :class="reg.estado == 2 ? 'alert-success alert-border-left' : 'alert-warning alert-border-left'"
+                            data-bs-toggle="offcanvas" 
+                            data-bs-target="#offcanvasRight2" 
+                            aria-controls="offcanvasRight2" 
+                            style="cursor: pointer" 
+                            @click="seleccionarRegistroPintura(reg.id)">
+                        <div class="col-5 align-items-center py-2">
+                            <h5 class="fs-13 text-truncate mt-2 mb-0 text-info consecutivo-radicado" v-text="reg.consecutivo">-- Cod radicado --</h5>
+                            <p class="text-muted mb-0" v-text="reg.nombre_obra"></p>
+                        </div>
+                        <div class="col-3 align-items-center justify-content-center py-2">
+                            <h6 class="text-muted text-truncate fs-12  mt-2 mb-0 text-uppercase text-center" v-text="reg.cantidad_barras">-- cantidad barras --</h6>
+                        </div>
+
+                        <div class="col-3 align-items-center justify-content-center py-2">
+                            <h6 class="text-muted text-truncate fs-12  mt-2 mb-0 text-uppercase text-center" v-text="reg.cantidad_terminada">-- cantidad barras --</h6>
+                        </div>
+
+                        {{-- <div class="col-1 align-items-center justify-content-center py-2">
+                            <p class="text-muted text-truncate fs-12  mt-2 mb-0 text-uppercase text-center" v-text="reg.saldo">-- cantidad barras --</p>
+                        </div> --}}
                     </div>
                     <div class="card-footer">
                         <div class="align-items-center justify-content-between row text-center text-sm-start">
@@ -416,6 +798,63 @@
             z-index: 10;
         }
 
+        /* Mostrar contenido móvil para pantallas con max-width de 500px */
+        /* @media (max-width: 1050px) {
+            .page-content{
+                padding: 0px !important;
+            }
+
+            .container-fluid {
+                padding: 20px 0px !important;
+            }
+
+        } */
+        @media (max-width: 415px) {
+            #card-ordenes-produccion-pc {
+                display: none;
+            }
+
+            #card-ordenes-produccion-mobile {
+                display: block;
+            }
+
+            #navegacion-base-ordenes-pc {
+                display: none;
+            }
+
+            #navegacion-base-ordenes-mobile {
+                display: block;
+            }
+
+            #agrupado-mobile {
+                display: block;
+            }
+
+            .page-content{
+                padding: 0px !important;
+                margin-left: 10px;
+            }
+
+            .container-fluid {
+                padding: 20px 0px !important;
+            }
+        }
+
+        
+        @media (min-width: 1051px) {
+            #card-ordenes-produccion-mobile {
+                display: none;
+            }
+
+            #agrupado-mobile {
+                display: none;
+            }
+
+            #navegacion-base-ordenes-mobile {
+                display: none;
+            }
+        }
+
     </style>
 
 @stop
@@ -447,6 +886,9 @@
     <script src="/js/base_ordenes_produccion/componentes/comp-lista-adjuntos.js"></script>
     <script src="/js/base_ordenes_produccion/componentes/comp-registro-ensamble.js"></script>
     <script src="/js/base_ordenes_produccion/componentes/comp-registro-silicona.js"></script>
+    <script src="/js/base_ordenes_produccion/componentes/comp-registro-liquidacion-ensamble.js"></script>
+    <script src="/js/base_ordenes_produccion/componentes/comp-registro-calidad.js"></script>
+    <script src="/js/base_ordenes_produccion/componentes/comp-registro-despacho.js"></script>
     <script src="/js/base_ordenes_produccion/base_ordenes_produccion.js"></script>
     <script src="/js/base_ordenes_produccion/tools.js"></script>
 @stop

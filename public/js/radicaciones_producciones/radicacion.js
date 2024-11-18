@@ -1789,6 +1789,20 @@ var vue_radicacion = new Vue({
                     }
                 });
         },
+
+        eliminarArchivoModuloRadicado(id, tipo){
+            let registro = {
+                id: id,
+            };
+
+            vue_global.ajax_peticion("EliminarArchivoModuloRadicadoRemision", registro, [
+                (respuesta) => {
+                    if (respuesta.Tipo == "success") {
+                        this.ListarArchivosContrato(9);
+                    }
+                }
+            ]);
+        },
         pruebax() {
             var myHeaders = new Headers();
             myHeaders.append(
