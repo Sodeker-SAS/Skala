@@ -3764,7 +3764,7 @@
             <div class="modal-dialog">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title" id="exampleModalgridLabel">Código de Obra</h5>
+                        <h5 class="modal-title" id="exampleModalgridLabel">Código de Obra 1</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
@@ -3774,7 +3774,7 @@
                         </div>
                         <div class="mb-3">
                             <label for="txt_direccion_obra" class="form-label">Código</label>
-                            <input type="text" class="form-control text-uppercase accion-cod" id="txt_direccion_obra" placeholder="Ingrese código de obra" v-model="codigoRadicacion.codigoObra">
+                            <input type="text" class="form-control text-uppercase" id="txt_direccion_obra" placeholder="Ingrese código de obra" v-model="codigoRadicacion.codigoObra" disabled>
                         </div>
                         <div class="mb-3">
                             <label for="" class="form-label">Fecha Inicio</label>

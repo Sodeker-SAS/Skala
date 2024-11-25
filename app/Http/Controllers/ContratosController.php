@@ -1982,6 +1982,9 @@ class ContratosController extends Controller
     public function ListarContratosApi(Request $request) {
         $IdUsuarioCrea = Auth::user()->id;
 
+        // $contratosParticipantes = contratos_participantes::where('idUsuario', $IdUsuarioCrea)->pluck('idContrato')->toArray();
+        // $contratos = Contratos::where('estado', 'RADICADO')->whereIn('id', $contratosParticipantes)->get();
+
         $contratos = Contratos::where('estado', 'RADICADO')->get();
 
         $idsObra = $contratos->pluck('idObra')->toArray();
