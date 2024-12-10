@@ -17,7 +17,7 @@ var vue_base_ordenes_produccion = new Vue({
         adjuntosPlanosProduccion: [], // Lista de adjuntos de planos de producción de la orden de producción seleccionada
         adjuntosConsolidadoAccesorios: [], // Lista de adjuntos de consolidado de accesorios de la orden de producción seleccionada
         adjuntosConsolidadoAluminio: [], // Lista de adjuntos de consolidado de aluminio de la orden de producción seleccionada
-        adjuntosConsolidadoCristal:[], // Lista de adjuntos de consolidado de cristal de la orden de producción seleccionada
+        adjuntosConsolidadoCristal: [], // Lista de adjuntos de consolidado de cristal de la orden de producción seleccionada
 
         ordenesProduccionAgrupado: [], // Lista de ordenes de producción agrupado
         ordenesProduccionAgrupadoSinPaginas: [], // Lista de ordenes de producción agrupado sin paginar
@@ -31,6 +31,8 @@ var vue_base_ordenes_produccion = new Vue({
         // ! Reportes
         registrosReporteSemanal: [],
         registrosReporteSemanalSinPaginas: [],
+        reporteSemanalOpe: [],
+        totalGeneral: 0,
 
         registroControlPintura: {
             fecha: '06 Sept, 2024',
@@ -58,7 +60,7 @@ var vue_base_ordenes_produccion = new Vue({
             en_proceso: "alert-warning alert-border-left",
             finalizado: "alert-success alert-border-left",
         },
-        cantidarOrdenesProduccion: 0, 
+        cantidarOrdenesProduccion: 0,
         pagina: 1,
         limit: 10, // Número de registros por página
         paginaActual: 0,
@@ -70,9 +72,20 @@ var vue_base_ordenes_produccion = new Vue({
         sinResultadosBusqueda: false,
         tipoVista: '',
         tipoUser: '',
+        idUsuario: 0,
 
         isReporte: false,
         tituloHeader: 'BASE ORDENES PRODUCCIÓN',
+
+        radicadosLineasProducion: [],
+        paginaActualRadicadosLineasProducion: 0,
+        totalPaginasRadicadosLineasProducion: 0,
+        cantidadRadicadosLineasProducion: 0,
+
+
+        // bandera para mostrar los componentes de reportes e informes
+        mostrarReporteContratos: false,
+        mostrarReporteSistemas: false,
 
     },
     methods: {
@@ -81,17 +94,18 @@ var vue_base_ordenes_produccion = new Vue({
             vue_global.ajax_peticion("ObtenerRolUsuario", null, [
                 (respuesta) => {
                     this.tipoUser = respuesta.tipoUser;
+                    this.idUsuario = respuesta.idUsuario;
                 }
             ])
-            
+
             setTimeout(() => {
                 if (this.tipoUser == "supervisor_pintura") {
                     console.log("supervisor_pintura");
-                    
+
                     this.tipoVista = 'agrupado';
-                }else {
+                } else {
                     console.log("otro");
-                    
+
                     this.tipoVista = 'detallado';
                 }
                 this.ListarBaseOrdenesProduccionDetallado();
@@ -103,10 +117,10 @@ var vue_base_ordenes_produccion = new Vue({
         AbrirOffcanvas() {
             // Selecciona el elemento del offcanvas
             const offcanvasElement = document.getElementById('offcanvasRight');
-            
+
             // Crea una instancia de Bootstrap Offcanvas
             const offcanvas = new bootstrap.Offcanvas(offcanvasElement);
-            
+
             // Abre el offcanvas
             offcanvas.show();
         },
@@ -126,10 +140,10 @@ var vue_base_ordenes_produccion = new Vue({
                     this.sinResultadosBusqueda = false;
                 }
             ])
-            
-        }, 
 
-        ListarBaseOrdenesProduccionAgrupado(){
+        },
+
+        ListarBaseOrdenesProduccionAgrupado() {
             vue_global.ajax_peticion("ListarBaseOrdenesProduccionAgrupado", null, [
                 (respuesta) => {
                     this.ordenesProduccionAgrupadoSinPaginas = respuesta.ordenes_pintura;
@@ -174,15 +188,15 @@ var vue_base_ordenes_produccion = new Vue({
             }
         },
 
-        seleccionarOrdenProduccion(idOrden){
+        seleccionarOrdenProduccion(idOrden) {
             if (this.multiplesOrdenesSeleccionadas.length > 0 || this.isReporte == true) {
                 return false;
             }
             this.ordenProduccionSeleccionada = this.ordenesProduccion[this.paginaActual].find(orden => orden.id == idOrden);
             this.listarAdjuntosIngenieria();
-            this.AbrirOffcanvas(); 
+            this.AbrirOffcanvas();
         },
-        
+
         seleccionarMultiplesOrdenesProduccion(orden, tipo) {
             if (tipo == 'todos') {
                 // Verificar si se seleccionaron todos los registros
@@ -192,17 +206,17 @@ var vue_base_ordenes_produccion = new Vue({
                     this.multiplesOrdenesSeleccionadas = [];
                     this.ordenesProduccion.forEach(pagina => {
                         pagina.forEach(orden => {
-                            this.multiplesOrdenesSeleccionadas.push(orden); 
+                            this.multiplesOrdenesSeleccionadas.push(orden);
                         });
                     });
                 } else {
                     this.multiplesOrdenesSeleccionadas = [];
                 }
-            } else if (tipo == 'individual'){
+            } else if (tipo == 'individual') {
                 const index = this.multiplesOrdenesSeleccionadas.indexOf(orden);
                 if (index > -1) {
                     this.multiplesOrdenesSeleccionadas.splice(index, 1);
-                }else{
+                } else {
                     this.multiplesOrdenesSeleccionadas.push(orden);
                 }
             }
@@ -211,10 +225,10 @@ var vue_base_ordenes_produccion = new Vue({
         estadoGeneralOrden(estado_corte, estado_troquelado, estado_ensamble, estado_liquidacion_ensamble, estado_silicona, estado_calidad, estado_despacho, estadoGeneral) {
             if ((!estado_corte && !estado_troquelado && !estado_ensamble && !estado_liquidacion_ensamble && !estado_silicona && !estado_calidad && !estado_despacho) && estadoGeneral != 3) {
                 estado = 'pendiente';
-            } else if (( estado_corte || estado_troquelado || estado_ensamble || estado_liquidacion_ensamble || estado_silicona || estado_calidad || estado_despacho) && estadoGeneral != 3) {
+            } else if ((estado_corte || estado_troquelado || estado_ensamble || estado_liquidacion_ensamble || estado_silicona || estado_calidad || estado_despacho) && estadoGeneral != 3) {
                 estado = 'en_proceso';
             }
-            
+
             if (estadoGeneral == 3) {
                 estado = 'finalizado';
             }
@@ -228,7 +242,7 @@ var vue_base_ordenes_produccion = new Vue({
             this.adjuntosConsolidadoAccesorios = [];
             this.adjuntosConsolidadoAluminio = [];
             this.adjuntosConsolidadoCristal = [];
-            
+
             if (this.adjuntosIngenieria.length > 0) {
                 return;
             }
@@ -252,7 +266,7 @@ var vue_base_ordenes_produccion = new Vue({
                                 case 2:
                                     this.adjuntosPlanosProduccion.push(adjunto);
                                     break;
-                            
+
                                 case 5:
                                     this.adjuntosConsolidadoAccesorios.push(adjunto);
                                     break;
@@ -297,7 +311,7 @@ var vue_base_ordenes_produccion = new Vue({
         cambiarEstadoOrden(tipoEstado, estado, idOrden) {
             this.ordenesProduccion.forEach((orden) => {
                 orden.forEach((orden) => {
-                    if (orden.id == idOrden) { 
+                    if (orden.id == idOrden) {
                         switch (tipoEstado) {
                             case 'pintura':
                                 orden.estado_pintura = estado;
@@ -326,7 +340,7 @@ var vue_base_ordenes_produccion = new Vue({
         completarConCeros(numero) {
             if (!numero) {
                 return '000';
-            }else {
+            } else {
                 return numero.toString().padStart(3, '0');
             }
         },
@@ -360,8 +374,8 @@ var vue_base_ordenes_produccion = new Vue({
         formatear_numeros(numero) {
             return vue_global.formatear_numeros(numero);
         },
-        
-        NavegarBase(dato){
+
+        NavegarBase(dato) {
             if (dato == 'agrupado') {
                 $("#agrupado").css("display", "");
                 $("#card-ordenes-produccion-pc").css("display", "none");
@@ -376,15 +390,22 @@ var vue_base_ordenes_produccion = new Vue({
                 this.tipoVista = 'detallado';
             }
 
+            if (dato == 'volver') {
+                this.isReporte = false;
+                this.tituloHeader = 'BASE ORDENES PRODUCCIÓN';
+                this.mostrarReporteContratos = false;
+                this.mostrarReporteSistemas = false;
+            }
+
             this.VerTodo();
         },
 
-        seleccionarRegistroPintura(idRegistro){
+        seleccionarRegistroPintura(idRegistro) {
             this.ordenProduccionAgrupadoSeleccionada = this.ordenesProduccionAgrupado[this.paginaActual].find(orden => orden.id == idRegistro);
-            
+
         },
 
-        AgregarPintura(){
+        AgregarPintura() {
             let registro = {
                 fecha: this.registroControlPintura.fecha,
                 cantidad: this.registroControlPintura.cantidad,
@@ -393,7 +414,7 @@ var vue_base_ordenes_produccion = new Vue({
             this.registroControlPintura.cantidad = '';
         },
 
-        LimpiarRegistrosPintura(){
+        LimpiarRegistrosPintura() {
             this.controlesPintura = [];
             this.registroControlPintura.cantidad = '';
         },
@@ -404,7 +425,7 @@ var vue_base_ordenes_produccion = new Vue({
 
         filtrarOrdenes(filtroRapido = null) {
             const { codigoRadicado, fecha, numeroOrden, actividad, sistema } = this.registroFiltro;
-            
+
             const cumpleFiltro = (orden, filtros) => {
                 return (
                     (filtros.codigoRadicado ? orden.consecutivo_radicado.includes(filtros.codigoRadicado) : true) &&
@@ -414,19 +435,20 @@ var vue_base_ordenes_produccion = new Vue({
                     (filtros.actividad && filtros.actividad != '0' ? this.filtrarPorActividad(orden, filtros.actividad) : true)
                 );
             };
-        
+
             const actualizarResultados = (ordenesFiltradas) => {
+                this.ordenesProduccion = [];
                 this.sinResultadosBusqueda = ordenesFiltradas.length === 0;
                 this.ordenesProduccion = this.chunkArray(ordenesFiltradas, this.limit);
                 this.totalPaginas = this.ordenesProduccion.length;
                 this.cantidarOrdenesProduccion = ordenesFiltradas.length;
                 this.paginaActual = 0;
             };
-        
+
             if (!filtroRapido) {
                 if (this.tipoVista === 'detallado') {
                     let ordenesFiltradas = this.ordenesProduccionSinPaginas.filter((orden) => cumpleFiltro(orden, this.registroFiltro));
-        
+
                     if (ordenesFiltradas.length === 0) {
                         vue_global.ajax_peticion("FiltrarOrdenesProduccion", this.registroFiltro, [(respuesta) => {
                             ordenesFiltradas = respuesta.ordenesProduccion.filter((orden) => cumpleFiltro(orden, this.registroFiltro));
@@ -451,22 +473,40 @@ var vue_base_ordenes_produccion = new Vue({
                         actualizarResultados(ordenesFiltradas);
                         break;
                     case 'pendientes':
+                        Swal.fire({
+                            title: 'Cargando...',
+                            html: 'Por favor espera un momento',
+                            allowOutsideClick: false, // Evita que se cierre haciendo clic fuera
+                            didOpen: () => {
+                                Swal.showLoading(); // Muestra el loader
+                            },
+                            timer: 2000, // Tiempo en milisegundos (2 segundos)
+                            timerProgressBar: true // Muestra la barra de progreso del tiempo
+                        });
                         ordenesFiltradas = this.ordenesProduccionSinPaginas.filter((orden) => orden.estado !== 3);
                         this.registrosReporteSemanalSinPaginas = ordenesFiltradas;
                         actualizarResultados(ordenesFiltradas);
+                        break;
+                    case 'contratos':
+                        this.mostrarReporteContratos = true;
+                        this.tituloHeader = 'Reporte de contratos';
+                        break;
+                    case 'sistemas':
+                        this.mostrarReporteSistemas = true;
+                        this.tituloHeader = 'Reporte de sistemas';
                         break;
                     default:
                         break;
                 }
             }
-        },        
+        },
 
         filtrarPorFecha(fechaOrden, rangoFecha) {
             if (!rangoFecha) return true;
-        
+
             const [startDate, endDate] = rangoFecha.split(' to ').map(date => new Date(date));
             const fechaOrdenDate = new Date(fechaOrden);
-        
+
             if (endDate) {
                 return fechaOrdenDate >= startDate && fechaOrdenDate <= endDate;
             } else {
@@ -477,22 +517,21 @@ var vue_base_ordenes_produccion = new Vue({
         filtrarPorActividad(orden, actividad) {
             switch (actividad) {
                 case 'corte':
-                return orden.estado_corte == '1' || orden.estado_corte == '2';
+                    return orden.estado_corte == '1' || orden.estado_corte == '2';
                 case 'troquelado':
-                return orden.estado_troquelado == '1' || orden.estado_troquelado == '2';
+                    return orden.estado_troquelado == '1' || orden.estado_troquelado == '2';
                 case 'ensamble':
-                return orden.estado_ensamble == '1' || orden.estado_ensamble == '2';
+                    return orden.estado_ensamble == '1' || orden.estado_ensamble == '2';
                 case 'calidad':
-                return orden.estado_calidad == '1' || orden.estado_calidad == '2';
+                    return orden.estado_calidad == '1' || orden.estado_calidad == '2';
                 case 'despacho':
-                return orden.estado_despacho == '1' || orden.estado_despacho == '2';
+                    return orden.estado_despacho == '1' || orden.estado_despacho == '2';
                 default:
-                return true; // En caso de que no se seleccione ninguna actividad
+                    return true; // En caso de que no se seleccione ninguna actividad
             }
         },
 
-        
-        VerTodo(){
+        VerTodo() {
             this.registroFiltro = {
                 codigoRadicado: '',
                 fecha: '',
@@ -504,26 +543,26 @@ var vue_base_ordenes_produccion = new Vue({
             this.mostrarFiltros = false;
             this.sinResultadosBusqueda = false;
         },
-        
-        calcularAreaTotal(){
+
+        calcularAreaTotal() {
             let areaTotal = 0;
             this.ordenesProduccion.forEach(pagina => {
                 pagina.forEach(orden => {
                     areaTotal += parseFloat(orden.area * orden.cantidad_estructuras);
                 });
             });
-            
+
             return this.formatear_numeros(areaTotal);
         },
 
-        calcularCantidadTotal(){
+        calcularCantidadTotal() {
             let cantidadTotal = 0;
             this.ordenesProduccion.forEach(pagina => {
                 pagina.forEach(orden => {
                     cantidadTotal += parseInt(orden.cantidad_estructuras);
                 });
             });
-            
+
             return this.formatear_numeros(cantidadTotal)
         },
 
@@ -544,15 +583,15 @@ var vue_base_ordenes_produccion = new Vue({
             }
         },
 
-        AbrirReportes(tipo){
+        AbrirReportes(tipo) {
             this.isReporte = true;
             switch (tipo) {
                 case 'semanal':
                     this.tituloHeader = 'Reporte semanal';
 
                     const ordenesFiltradas = this.ordenesProduccionSinPaginas.filter((orden) => {
-                        const ordenSinFinzalizar =  orden.estado != 3;
-                
+                        const ordenSinFinzalizar = orden.estado != 3;
+
                         return ordenSinFinzalizar;
                     });
                     this.sinResultadosBusqueda = false;
@@ -567,10 +606,180 @@ var vue_base_ordenes_produccion = new Vue({
                     break;
             }
         },
-    }, 
+
+        exportarOrdenesProduccionRadicados() {
+            let fileName = "Ordenes_Produccion_Radicados";
+
+            // Aplanar el array de this.ordenesProduccion para consolidar todas las órdenes
+            const todasLasOrdenes = this.radicadosLineasProducion.flatMap(pagina => pagina); // Aplanar las páginas
+
+            // Filtrar los datos para incluir solo las columnas necesarias
+            const datosFiltrados = todasLasOrdenes.map((item) => ({
+                "RAD.": item.consecutivo_radicado,
+                "NO.ESTRUC.": item.numero_estructura,
+                "NO.OP": item.orden_produccion,
+                "NOMBRE OBRA": item.nombre_obra,
+                "CIUDAD": item.nombre_municipio,
+                // "ACTIVIDAD": item.area,
+                "DESCRIPCIÓN": item.descripcion,
+                "COLOR": item.color_aluminio,
+                "CANT.": item.cantidad_estructuras,
+                "SISTEMA": item.sistema_produccion,
+                "ANCHO": item.largo,
+                "ALTO": item.alto,
+                "AREA UNIT": item.area,
+                "AREA TOTAL": item.area * item.cantidad_estructuras,
+                "LINEA": item.linea_produccion,
+                "FECHA INICIO PLANTA": item.fecha_ok_ingenieria,
+                // "FECHA FIN PINTURA": item.,
+                // "CANT PINTURA": ,
+                "FECHA INICIO CORTE": 0,
+                "FECHA FIN CORTE": 0,
+                "CORTES": 0,
+                "NUM PERFILES": 0,
+                "CORTADOR": 0,
+                "FECHA INICIO TROQUELADO": 0,
+                "FECHA FIN TROQUELADO": 0,
+                "PIEZAS": 0,
+                "FECHA INICIO ENSAMBLE": 0,
+                "FECHA FIN ENSAMBLE": 0,
+                "ENSAMBLADOR": 0,
+            }));
+
+            // Crear un libro de trabajo
+            const workbook = XLSX.utils.book_new();
+
+            // Convertir los datos filtrados a una hoja de cálculo
+            const worksheet = XLSX.utils.json_to_sheet(datosFiltrados);
+
+            // Agregar la hoja al libro de trabajo
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Ordenes Producción");
+
+            // Descargar el archivo Excel
+            XLSX.writeFile(workbook, `${fileName}.xlsx`);
+        },
+        GenerarReporteSemanalOpe() {
+            this.reporteSemanalOpe = [];
+            vue_global.ajax_peticion("GenerarReporteSemanalOpe", null, [
+                (respuesta) => {
+                    this.reporteSemanalOpe = respuesta.reporteSemanalOpe;
+                    this.totalGeneral = respuesta.totalGeneral.toFixed(2);
+                    // Selecciona el elemento del offcanvas
+                    const offcanvasElement = document.getElementById('offcanvasReporteSemanal');
+
+                    // Crea una instancia de Bootstrap Offcanvas
+                    const offcanvas = new bootstrap.Offcanvas(offcanvasElement);
+
+                    // Abre el offcanvas
+                    offcanvas.show();
+                }
+            ]);
+        },
+        exportarReporteSemanalOpe() {
+            const fecha = new Date();
+            const fechaActual = fecha.getFullYear() + '-' + String(fecha.getMonth() + 1).padStart(2, '0') + '-' + String(fecha.getDate()).padStart(2, '0');
+            const fileName = `Reporte_Semanal_${fechaActual}.xlsx`;
+
+            // Datos jerárquicos
+            const data = this.reporteSemanalOpe;
+
+            const workbook = new ExcelJS.Workbook();
+            const worksheet = workbook.addWorksheet("Reporte Semanal");
+
+            // Ajustar ancho de columnas y encabezados
+            worksheet.getColumn(2).width = 40; // Columna B (Actividad)
+            worksheet.getColumn(3).width = 30; // Columna C (Área x Cantidad)
+
+            // Fila de encabezado en las columnas B y C
+            worksheet.getRow(1).values = ["", "Actividad", "Área x Cantidad (m2)"];
+            worksheet.getRow(1).font = { name: 'Arial', size: 12, bold: true }; // Fuente Arial 12 y en negrita
+            worksheet.getRow(1).alignment = { vertical: "middle", horizontal: "center" };
+
+            // Aplicar color azul solo a la columna "Actividad"
+            worksheet.getCell("B1").fill = {
+                type: 'pattern',
+                pattern: 'solid',
+                fgColor: { argb: 'c0e6f5' }  // Color de fondo azul para la columna "Actividad"
+            };
+
+            // Aplicar color azul solo a la columna "Área x Cantidad (m2)"
+            worksheet.getCell("C1").fill = {
+                type: 'pattern',
+                pattern: 'solid',
+                fgColor: { argb: 'c0e6f5' }  // Color de fondo azul para la columna "Área x Cantidad (m2)"
+            };
+
+            // Procesar datos jerárquicos
+            data.forEach((actividad) => {
+                // Agregar actividad principal en negrita
+                const actividadRow = worksheet.addRow(["", actividad.nombre_actividad.toUpperCase(), actividad.total]);
+                actividadRow.font = { name: 'Arial', size: 12, bold: true };  // Fuente Arial 12 en negrita
+                actividadRow.alignment = { vertical: "middle", horizontal: "left" };
+
+                // Asegurar que el total de la actividad en la columna "C" esté centrado
+                worksheet.getCell(`C${actividadRow.number}`).alignment = { vertical: "middle", horizontal: "center" };
+
+                // Agregar obras dentro de la actividad con estilo "text-muted"
+                actividad.obras.forEach((obra) => {
+                    const obraRow = worksheet.addRow(["", obra.nombre_obra.toUpperCase(), obra.total]);
+                    obraRow.font = { name: 'Arial', size: 12, italic: false }; // Estilo "text-muted"
+                    obraRow.alignment = { vertical: "middle", horizontal: "left" };
+
+                    // Asegurar que el total de la obra en la columna "C" esté centrado
+                    worksheet.getCell(`C${obraRow.number}`).alignment = { vertical: "middle", horizontal: "center" };
+
+                    // Agregar sistemas dentro de la obra, sin estilo especial
+                    obra.sistemas.forEach((sistema) => {
+                        const sistemaRow = worksheet.addRow(["", String(sistema.nombre_sistema).toUpperCase(), sistema.total]);
+                        sistemaRow.font = { name: 'Arial', size: 11, italic: false, color: { argb: 'FF808080' } };  // Normal (sin negrita ni color)
+                        sistemaRow.alignment = { vertical: "middle", horizontal: "left" };
+
+                        // Asegurar que el total del sistema en la columna "C" esté centrado
+                        worksheet.getCell(`C${sistemaRow.number}`).alignment = { vertical: "middle", horizontal: "center" };
+                    });
+                });
+            });
+
+            // Agregar fila total usando this.totalGeneral en la columna C
+            const totalRow = worksheet.addRow(["", "TOTAL", this.totalGeneral]);
+            totalRow.font = { name: 'Arial', size: 12, bold: true };  // Fuente Arial 12 en negrita
+            totalRow.alignment = { vertical: "middle", horizontal: "center" };  // Centrar el total general
+
+            // Aplicar color de fondo amarillo solo a las celdas de las columnas B y C en la fila total
+            worksheet.getCell(`B${totalRow.number}`).fill = {
+                type: 'pattern',
+                pattern: 'solid',
+                fgColor: { argb: 'c0e6f5' }  // Color de fondo amarillo para la columna "Actividad"
+            };
+
+            worksheet.getCell(`C${totalRow.number}`).fill = {
+                type: 'pattern',
+                pattern: 'solid',
+                fgColor: { argb: 'c0e6f5' }  // Color de fondo amarillo para la columna "Área x Cantidad (m2)"
+            };
+
+            // Descargar el archivo
+            workbook.xlsx.writeBuffer().then((buffer) => {
+                const blob = new Blob([buffer], {
+                    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                });
+                const link = document.createElement("a");
+                link.href = URL.createObjectURL(blob);
+                link.download = fileName;
+                link.click();
+            });
+        }
+
+
+
+
+
+
+
+    },
 
     computed: {
-    }, 
+    },
     created() {
         $("#layout-wrapper").css("display", "");
         $("#cargando-skala").css("display", "none");
@@ -580,6 +789,7 @@ var vue_base_ordenes_produccion = new Vue({
         this.configurarFlatpickr();
         $(".select2").select2();
         window.addEventListener('keydown', this.comandosTeclado);
+        // this.ObtenerInformacionRadicadosPorLineaProduccion();
     },
     beforeDestroy() {
         // Eliminar el listener al desmontar el componente

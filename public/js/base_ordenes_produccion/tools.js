@@ -7,3 +7,8 @@ $("#sel_actividad_filtro").change(function () {
     var actividad = $("#sel_actividad_filtro").val();
     vue_base_ordenes_produccion.registroFiltro.actividad = actividad;
 }); 
+
+// $("#sel_actividad_filtro").change(function () {
+//     var actividad = $("#sel_actividad_filtro").val();
+//     vue_base_ordenes_produccion.registroFiltro.actividad = actividad;
+// });

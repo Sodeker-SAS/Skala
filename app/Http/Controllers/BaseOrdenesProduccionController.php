@@ -1716,12 +1716,15 @@ class BaseOrdenesProduccionController extends Controller {
     public function ObtenerRolUsuario() {
         try {
             $tipoUser = Auth::user()->roles->first()->name;
+            $idUsuario = Auth::user()->id;
 
             $mensaje = [
                 "Titulo"=>"Éxito",
                 "Respuesta"=>"Rol encontrado",
                 "Tipo"=>"success",
-                "tipoUser"=>$tipoUser
+                "tipoUser"=>$tipoUser,
+                "idUsuario"=>$idUsuario
+
             ];
         } catch (\Throwable $th) {
             $mensaje = [
@@ -1857,6 +1860,171 @@ class BaseOrdenesProduccionController extends Controller {
             dd($th);
         }
 
+        return json_encode($mensaje);
+    }
+
+    // ObtenerInformacionRadicadosPorLineaProduccion
+    public function ObtenerInformacionContratosPorLineaProduccion() {
+
+        try {
+
+            $data = DB::table('ordenes_produccion_radicados')
+                ->join('radicaciones', 'ordenes_produccion_radicados.id_radicado', '=', 'radicaciones.id')
+                ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
+                ->join('obras', 'contratos.idObra', '=', 'obras.id')
+                ->join('produccion_lineas', 'ordenes_produccion_radicados.id_produccion_linea', '=', 'produccion_lineas.id')
+                ->select(
+                    'contratos.id as contrato_id',
+                    'contratos.radicado as codigo_obra',
+                    'obras.nombre as obra_nombre',
+                    'produccion_lineas.descripcion as linea_produccion',
+                    DB::raw('SUM(ordenes_produccion_radicados.area * ordenes_produccion_radicados.cantidad_estructuras) as total_area'),
+                    DB::raw('SUM(ordenes_produccion_radicados.cantidad_estructuras) as total_cant')
+                )
+                ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
+                ->groupBy('contratos.id', 'obras.nombre', 'produccion_lineas.descripcion')
+                ->orderBy('contratos.id')
+                ->get();
+
+            $result = collect($data)->groupBy('contrato_id')->map(function ($items, $key) {
+                return [
+                    'obra' => $items->first()->obra_nombre,
+                    'id_contrato' => $key,
+                    'codigo_obra' => $items->first()->codigo_obra,
+                    'total_area' => $items->sum('total_area'),
+                    'total_cant' => $items->sum('total_cant'),
+                    'detalles' => $items->map(function ($item) {
+                        return [
+                            'linea' => $item->linea_produccion,
+                            'm2' => $item->total_area,
+                            'cantidad' => $item->total_cant,
+                        ];
+                    })->values()
+                ];
+            })->values();
+
+
+
+            $mensaje = [
+                "Titulo"=>"Éxito",
+                "Respuesta"=>"Registros encontrados",
+                "Tipo"=>"success",
+                "radicadosLineasProducion"=>$result
+            ];
+        } catch (\Throwable $th) {
+
+            dd($th);
+            $mensaje = [
+                "Titulo"=>"Error",
+                "Respuesta"=>"Error al buscar los registros",
+                "Tipo"=>"error"];
+        }
+        return json_encode($mensaje);
+    }
+
+    public function ObtenerInformacionSistemasPorLineaProduccion() {
+
+        try {
+            $data = DB::table('ordenes_produccion_radicados')
+                ->join('produccion_sistemas', 'ordenes_produccion_radicados.id_sistema_produccion', '=', 'produccion_sistemas.id')
+                ->join('produccion_lineas', 'ordenes_produccion_radicados.id_produccion_linea', '=', 'produccion_lineas.id')
+                ->select(
+                    'produccion_sistemas.id as produccion_sistema_id',
+                    'produccion_sistemas.descripcion as produccion_sistema',
+                    'produccion_lineas.descripcion as linea_produccion',
+                    DB::raw('SUM(ordenes_produccion_radicados.area * ordenes_produccion_radicados.cantidad_estructuras) as total_area'),
+                    DB::raw('SUM(ordenes_produccion_radicados.cantidad_estructuras) as total_cant')
+                )
+                ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
+                ->groupBy('produccion_sistemas.id', 'produccion_sistemas.descripcion', 'produccion_lineas.descripcion')
+                ->orderBy('produccion_sistemas.id')
+                ->get();
+
+            $result = collect($data)->groupBy('produccion_sistema_id')->map(function ($items, $key) {
+                return [
+                    'sistema' => $items->first()->produccion_sistema,
+                    'id_sistema' => $key,
+                    'total_area' => $items->sum('total_area'),
+                    'total_cant' => $items->sum('total_cant'),
+                    'detalles' => $items->map(function ($item) {
+                        return [
+                            'linea' => $item->linea_produccion,
+                            'm2' => $item->total_area,
+                            'cantidad' => $item->total_cant,
+                        ];
+                    })->values()
+                ];
+            })->values();
+
+            $mensaje = [
+                "Titulo"=>"Éxito",
+                "Respuesta"=>"Registros encontrados",
+                "Tipo"=>"success",
+                "sistemasLineasProduccion"=>$result
+            ];
+        } catch (\Throwable $th) {
+
+            dd($th);
+            $mensaje = [
+                "Titulo"=>"Error",
+                "Respuesta"=>"Error al buscar los registros",
+                "Tipo"=>"error"];
+        }
+        return json_encode($mensaje);
+    }
+    public function GenerarReporteSemanalOpe(){
+        $reporteSemanalOpe = [];
+        $resultado = [];
+        $totalGeneral = 0;
+        try {
+            $actividades = [
+                'estado_pintura' => 'Pintura',
+                'estado_corte' => 'Corte',
+                'estado_troquelado' => 'Troquelado',
+                'estado_ensamble' => 'Ensamble',
+                'estado_silicona' => 'Silicona'
+            ];
+            foreach ($actividades as $actividad => $nombreActividad) {
+                $datos = DB::table('ordenes_produccion_radicados')
+                        ->join('contratos', 'ordenes_produccion_radicados.id_contrato', '=', 'contratos.id')
+                        ->join('obras', 'contratos.idObra', '=', 'obras.id')
+                        ->leftJoin('produccion_sistemas', 'ordenes_produccion_radicados.id_sistema_produccion', '=', 'produccion_sistemas.id')
+                        ->whereIn('ordenes_produccion_radicados.estado', [2, 3])
+                        ->where("ordenes_produccion_radicados.$actividad", 1)
+                        ->select(
+                            'obras.nombre as nombre_obra',
+                            DB::raw('SUM(ordenes_produccion_radicados.area * ordenes_produccion_radicados.cantidad_estructuras) as total'),
+                            DB::raw('COALESCE(produccion_sistemas.id, 1) as id_sistema'),
+                            DB::raw('COALESCE(produccion_sistemas.descripcion, "Sin definir") as nombre_sistema')
+                        )
+                        ->groupBy('obras.nombre', 'produccion_sistemas.id', 'produccion_sistemas.descripcion')
+                        ->get();
+
+                // Estructurar los datos por actividad
+                $actividadResultado = [
+                    'nombre_actividad' => $nombreActividad, // Usar el nombre amigable
+                    'total' => $datos->sum('total'),
+                    'obras' => $datos->groupBy('nombre_obra')->map(function ($obraDatos, $nombreObra) {
+                        return [
+                            'nombre_obra' => $nombreObra,
+                            'total' => $obraDatos->sum('total'),
+                            'sistemas' => $obraDatos->groupBy('nombre_sistema')->map(function ($sistemaDatos, $nombreSistema) {
+                                return [
+                                    'nombre_sistema' => $nombreSistema,
+                                    'total' => $sistemaDatos->sum('total')
+                                ];
+                            })->values()->all()
+                        ];
+                    })->values()->all()
+                ];
+                // Sumar el total de la actividad al total global
+                $totalGeneral += $actividadResultado['total'];
+                $resultado[] = $actividadResultado;
+            }
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Registros encontrados","Tipo"=>"success","reporteSemanalOpe"=>$resultado, "totalGeneral"=>$totalGeneral];
+        } catch (\Throwable $th) {
+            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Error al buscar los registros","Tipo"=>"error"];
+        }
         return json_encode($mensaje);
     }
 }

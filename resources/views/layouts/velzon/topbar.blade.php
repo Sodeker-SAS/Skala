@@ -45,7 +45,7 @@
                 </div>
 
                 <div class="ms-1 header-item d-none d-sm-flex">
-                    <a href="https://web.whatsapp.com/send?phone=3138402321" target="_blank" class="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle">
+                    <a href="https://web.whatsapp.com/send?phone=3132163045&text=Hola,%20necesito%20ayuda%20con%20Skala." target="_blank" class="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle">
                         <i class='bx bxl-whatsapp fs-22 text-success'></i>
                     </a>
                 </div>
@@ -76,7 +76,6 @@
                         <i class="bx bx-moon fs-22"></i>
                     </button>
                 </div>
-
 
                 @if (Auth::user()->hasRole('admin'))
                 {{-- <div class="dropdown topbar-head-dropdown ms-1 header-item" id="notificationDropdown">
@@ -380,7 +379,6 @@
             </div>
         </div>
     </div>
-
 
 </header>
 

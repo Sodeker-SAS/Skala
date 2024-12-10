@@ -39,8 +39,11 @@ use App\Http\Controllers\BaseOrdenesProduccionController;
 use App\Http\Controllers\ManoObraLiquidacionesController;
 use App\Http\Controllers\MaestrasReferenciasContratosVidriosController;
 use App\Http\Controllers\PreciosIntalacionesSapItemsController;
+use App\Http\Controllers\remisionesController;
 use App\Http\Controllers\SmsController;
 use App\Http\Controllers\MailerController;
+use App\Http\Controllers\TransportadorasController;
+use App\Http\Controllers\ConductoresController;
 
 use Illuminate\Support\Facades\Http;
 //
@@ -681,6 +684,9 @@ Route::post('GuardarDetalleDespacho', [BaseOrdenesProduccionController::class, '
 Route::post('GuardarSaldoInicialBarras', [BaseOrdenesProduccionController::class, 'GuardarSaldoInicialBarras'])->middleware('auth');
 Route::post('ObtenerRolUsuario', [BaseOrdenesProduccionController::class, 'ObtenerRolUsuario'])->middleware('auth');
 Route::post('FiltrarOrdenesProduccion', [BaseOrdenesProduccionController::class, 'FiltrarOrdenesProduccion'])->middleware('auth');
+Route::post('ObtenerInformacionContratosPorLineaProduccion', [BaseOrdenesProduccionController::class, 'ObtenerInformacionContratosPorLineaProduccion']);
+Route::post('ObtenerInformacionSistemasPorLineaProduccion', [BaseOrdenesProduccionController::class, 'ObtenerInformacionSistemasPorLineaProduccion']);
+Route::post('GenerarReporteSemanalOpe', [BaseOrdenesProduccionController::class, 'GenerarReporteSemanalOpe']);
 
 //Liquidacion Mano Obra
 Route::get('liquidacion-mano-obra', [ManoObraLiquidacionesController::class,'index'])->middleware('auth')->name('liquidacion-mano-obra');
@@ -688,6 +694,37 @@ Route::post('GenerarLiquidacionManoObra', [ManoObraLiquidacionesController::clas
 Route::post('ListarContratosApiLiquidacion', [ManoObraLiquidacionesController::class,'ListarContratosApiLiquidacion'])->middleware('auth');
 Route::post('BuscarItemsContrato', [ManoObraLiquidacionesController::class,'BuscarItemsContrato'])->middleware('auth');
 Route::post('ListarLiquidacionesManoObra', [ManoObraLiquidacionesController::class,'ListarLiquidacionesManoObra'])->middleware('auth');
+
+//Remisiones
+Route::get('remisiones', [remisionesController::class,'index'])->middleware('auth');
+Route::post('ListarRemisiones', [remisionesController::class,'Listar'])->middleware('auth');
+Route::post('EliminarRemision', [remisionesController::class,'Eliminar'])->middleware('auth');
+Route::post('CrearRemision', [remisionesController::class,'GuardarId'])->middleware('auth');
+Route::post('CrearRemisionConDatos', [remisionesController::class,'Guardar'])->middleware('auth');
+Route::post('EliminarVacio', [remisionesController::class,'EliminarVacio'])->middleware('auth');
+Route::post('MostrarRemision', [remisionesController::class,'Mostrar'])->middleware('auth');
+Route::post('ActualizarRemision', [remisionesController::class,'Actualizar'])->middleware('auth');
+Route::post('ListarCiudades', [remisionesController::class,'ListarCiudades'])->middleware('auth');
+Route::post('filtrarOrdenesProduccion', [remisionesController::class,'filtrarOrdenesProduccion'])->middleware('auth');
+Route::post('obtenerCiudadDireccion', [remisionesController::class,'obtenerCiudadDireccion'])->middleware('auth');
+Route::post('obtenerCantidadDisponible', [remisionesController::class,'obtenerCantidadDisponible'])->middleware('auth');
+Route::post('CambiarEstado', [remisionesController::class,'CambiarEstado'])->middleware('auth');
+
+// Transportadoras
+Route::get('transportadoras', [TransportadorasController::class,'index'])->middleware('auth');
+Route::post('ListarTransportadoras', [TransportadorasController::class,'Listar'])->middleware('auth');
+Route::post('EliminarTransportadora', [TransportadorasController::class,'Eliminar'])->middleware('auth');
+Route::post('GuardarTransportadora', [TransportadorasController::class,'Guardar'])->middleware('auth');
+Route::post('MostrarTransportadora', [TransportadorasController::class,'Mostrar'])->middleware('auth');
+Route::post('ActualizarTransportadora', [TransportadorasController::class,'Actualizar'])->middleware('auth');
+
+// Conductores
+Route::get('conductores', [ConductoresController::class,'index'])->middleware('auth');
+Route::post('ListarConductores', [ConductoresController::class,'Listar'])->middleware('auth');
+Route::post('EliminarConductor', [ConductoresController::class,'Eliminar'])->middleware('auth');
+Route::post('GuardarConductor', [ConductoresController::class,'Guardar'])->middleware('auth');
+Route::post('MostrarConductor', [ConductoresController::class,'Mostrar'])->middleware('auth');
+Route::post('ActualizarConductor', [ConductoresController::class,'Actualizar'])->middleware('auth');
 
 // Rutas Items SAP
 Route::get('/items-sap', [PreciosIntalacionesSapItemsController::class,'index'])->middleware('auth');

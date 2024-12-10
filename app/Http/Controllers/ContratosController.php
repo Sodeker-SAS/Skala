@@ -91,6 +91,7 @@ class ContratosController extends Controller
                         'contratos.id',
                         'contratos.radicado',
                         'contratos.estado',
+                        'contratos.consecutivo',
                         DB::raw('DATE_FORMAT(contratos.fechaCrea, "%b %d, %Y") as fecha'),
                         DB::raw('DATE_FORMAT(contratos.fechaInicio, "%b %d, %Y") as fechaInicio'),
                         DB::raw('DATE_FORMAT(contratos.fechaFin, "%b %d, %Y") as fechaFin'),
