@@ -99,12 +99,14 @@ class UsuariosController extends Controller
             }
             $password =UsuariosController::generatePassword(8);
 
-
+            //si ya existe la identificacion o el correo
             $existe=DB::table('users')
+                    ->where('estado','=',1)
                     ->where('identificacion','=',$datos->identificacion)
+                    ->orWhere('email','=',$datos->email)
                     ->get();
             if (count($existe) > 0) {
-                $mensaje = ["Titulo" => "Alerta", "Respuesta" => "La identificación ya existe en el sistema", "Tipo" => "warning"];
+                $mensaje = ["Titulo" => "Alerta", "Respuesta" => "La identificación o email ya existe en el sistema", "Tipo" => "warning"];
                 return json_encode($mensaje);
             }
 
@@ -170,6 +172,18 @@ class UsuariosController extends Controller
             if ($datos->idMunicipio == "" || $datos->idMunicipio == "undefined") {
                 $datos->idMunicipio = null;
             }
+            //si ya existe la identificacion o el correo
+            $existe=DB::table('users')
+                    ->where('id','<>',$datos->id)
+                    ->where('estado','=',1)
+                    ->where('identificacion','=',$datos->identificacion)
+                    ->orWhere('email','=',$datos->email)
+                    ->get();
+            if (count($existe) > 0) {
+                $mensaje = ["Titulo" => "Alerta", "Respuesta" => "La identificación o email ya existe en el sistema", "Tipo" => "warning"];
+                return json_encode($mensaje);
+            }
+
             $usuario = User::find($datos->id);
             $usuario->name = $datos->name;
             $usuario->email = $datos->email;

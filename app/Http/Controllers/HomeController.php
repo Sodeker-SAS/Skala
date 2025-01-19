@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\File;
+use Jenssegers\Agent\Agent;
 
 use  App\Models\User;
 use  App\Models\ups;
@@ -34,6 +35,25 @@ class HomeController extends Controller
      */
     public function index()
     {
+        $Tipouser = Auth::user()->roles->first()->name;
+        $idUsuario = Auth::user()->id;
+        $agent = new Agent();
+        if ($agent->isMobile()) {
+            if ($Tipouser == 'supervisor_siso' || $idUsuario == 84) {
+                // return view('menu_seleccionar_obra.index');
+                return redirect()->route('menu-seleccionar-obra');
+            }
+        }
+        if ($idUsuario == 84) {
+            return view('dashboard.index');
+        }
+        if ($Tipouser == 'supervisor_siso') {
+            // return view('menu_seleccionar_obra.index');
+            return redirect()->route('menu-seleccionar-obra');
+        }
+        if ($Tipouser == 'gestion_humana') {
+            return redirect()->route('asistencia-obras');
+        }
         return view('dashboard.index');
     }
 
@@ -52,7 +72,7 @@ class HomeController extends Controller
         }
     }
 
-    public function reporteHome() 
+    public function reporteHome()
     {
         $ups = "";
         $tecnicos = "";

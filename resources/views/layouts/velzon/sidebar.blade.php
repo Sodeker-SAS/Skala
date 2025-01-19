@@ -40,12 +40,14 @@
             </div>
             <ul class="navbar-nav" id="navbar-nav">
 
-                <li class="nav-item">
-                    <a class="nav-link menu-link" href="home">
-                        <i class="ri-dashboard-2-line"></i> <span>Dashboard</span>
-                    </a>
-                </li>
-
+                @if(!Auth::user()->hasRole('supervisor_siso') && !Auth::user()->hasRole('gestion_humana')
+                )
+                    <li class="nav-item">
+                        <a class="nav-link menu-link" href="home">
+                            <i class="ri-dashboard-2-line"></i> <span>Dashboard</span>
+                        </a>
+                    </li>
+                @endif
                 @auth
                     @if(Auth::user()->hasRole('admin') ||
                         Auth::user()->hasRole('contratacion') ||
@@ -83,6 +85,19 @@
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="radicacion">
                                 <i class=" ri-file-edit-line fs-23"></i> <span>Radicación</span>
+                            </a>
+                        </li>
+                    @endif
+
+                    @if(Auth::user()->hasRole('gestion_humana'))
+                        <li class="nav-item">
+                            <a class="nav-link menu-link" href="personal">
+                                <i class="ri-group-line"></i> <span>Personal</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link menu-link" href="asistencia-obras">
+                                <i class="ri-survey-line"></i> <span>Asistencia Obras</span>
                             </a>
                         </li>
                     @endif

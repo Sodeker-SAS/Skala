@@ -13,10 +13,10 @@ var vue_radicacion = new Vue({
         contratos: [],
         clientes: [],
         contrato: [],
-        adjuntosClientesContrato: [], 
+        adjuntosClientesContrato: [],
         adjuntosContrato: [],
         adjuntos: [],
-        adjuntosRadicado: [], 
+        adjuntosRadicado: [],
         itemsContratos: [],
         itemsContratosRadicados: [],
         accesoriosRadicados: [],
@@ -45,7 +45,7 @@ var vue_radicacion = new Vue({
         idUsuario: "",
         botonMostrarSeguimiento: "",
         TipoUser: "",
-        fechas:[],
+        fechas: [],
         rangoFechas: "",
         registroRadicado: {
             id: "",
@@ -154,7 +154,7 @@ var vue_radicacion = new Vue({
             observaciones: "",
             idRadicacion: "",
             tipo_opcion: "",
-            id_maestra_referencia_contrato_vidrio:""
+            id_maestra_referencia_contrato_vidrio: ""
         },
         confirmaciones: {
             diaAnulado: "",
@@ -211,7 +211,7 @@ var vue_radicacion = new Vue({
         handleChangeVidrio(event) {
             const selectedId = event.target.value; // Get the selected value (ID)
             console.log('Selected ID:', selectedId);
-            
+
             // You can perform any additional logic here, such as updating data or making API calls
         },
 
@@ -235,8 +235,8 @@ var vue_radicacion = new Vue({
                 CuerpoMensaje
             );
 
-            var descripcion=`Se realizó una respuesta a tu seguimiento. Cliente: ${nombreTercero}, Obra: ${nombreObra}, Radicado: ${codigoContrato}`;
-            vue_global.CrearMensajeSmsGlobal(destinatariosArray,descripcion);
+            var descripcion = `Se realizó una respuesta a tu seguimiento. Cliente: ${nombreTercero}, Obra: ${nombreObra}, Radicado: ${codigoContrato}`;
+            vue_global.CrearMensajeSmsGlobal(destinatariosArray, descripcion);
         },
 
         handleAutoCompleteSelection(event) {
@@ -367,7 +367,7 @@ var vue_radicacion = new Vue({
             return new Promise((resolve) => setTimeout(resolve, ms));
         },
 
-        abrirModalItems() { 
+        abrirModalItems() {
 
             let lineaIngenieria = $("#sel_linea_ing").val();
 
@@ -379,7 +379,7 @@ var vue_radicacion = new Vue({
                     timer: 1500,
                 });
                 return false;
-                
+
             }
 
             this.radicados_items_seleccionados = [];
@@ -397,7 +397,7 @@ var vue_radicacion = new Vue({
                 radicacionObraCompensar: radicacionObraCompensar
             };
             vue_global.ajax_peticion("obtenerItemsContratoRadicado", registro, [
-                (respuesta) => { 
+                (respuesta) => {
                     if (respuesta.Tipo == "success") {
                         this.itemsContratos = respuesta.itemsContratos
                         this.$nextTick(() => {
@@ -405,10 +405,10 @@ var vue_radicacion = new Vue({
                         });
                     }
                 },
-            ]); 
+            ]);
             this.bandera = "editar";
         },
-        
+
         NuevaCotizacion() {
             $("#modal_cargar_cotizacion").modal("show");
             return false;
@@ -457,7 +457,7 @@ var vue_radicacion = new Vue({
             this.registroRadicado.estadoFacturacion = true;
             $(".accion").prop("disabled", false);
             this.contratos = [];
-            this.totalesItems = []; 
+            this.totalesItems = [];
             $("#autoComplete").val("");
             $("#sel_proyecto").val(0).trigger("change");
             $("#btn_nuevo_items").css("display", "none");
@@ -465,7 +465,7 @@ var vue_radicacion = new Vue({
             $("#btn_nuevo_perfiles").css("display", "none");
             $("#btn_nuevo_vidrios").css("display", "none");
             $("#btn_nuevo_panel").css("display", "none");
-        }, 
+        },
 
         volverMain() {
             location.reload();
@@ -505,7 +505,7 @@ var vue_radicacion = new Vue({
 
         ListarReferenciasRadicacion() {
             vue_global.ajax_peticion("ListarReferenciasRadicacion", null, [
-                (respuesta) => { 
+                (respuesta) => {
                     console.log(respuesta);
                     this.tiposRadicados = respuesta.tipos_radicados;
                     this.lineasIngenieria = respuesta.lineas_ingenieria;
@@ -528,7 +528,7 @@ var vue_radicacion = new Vue({
             var idTipo = $("#sel_tipo").val();
             var idLineaIng = $("#sel_linea_ing").val();
 
-            
+
             if (idCliente == 0) {
                 Swal.fire({
                     icon: "warning",
@@ -538,7 +538,7 @@ var vue_radicacion = new Vue({
                 });
                 return false;
             }
-            if (idContrato == 0) { 
+            if (idContrato == 0) {
                 Swal.fire({
                     icon: "warning",
                     title: "Alerta",
@@ -609,17 +609,17 @@ var vue_radicacion = new Vue({
             // ---- Fin validacion valor radicado vivienda
 
             if (idTipo == 1 && idLinea != 2 && idLinea != 7 && idLinea != 6 && idTipo != 5) {
-                
+
                 let validarOrdenes = this.ValidarOrdenesRadicacion();
 
                 if (validarOrdenes.length > 0 && idTipo == 1) {
                     Swal.fire({
-                        icon:  "warning",
+                        icon: "warning",
                         title: "Alerta",
-                        text:  "Complete todas las órdenes de radicación antes de continuar. ITEMS: " + validarOrdenes,
+                        text: "Complete todas las órdenes de radicación antes de continuar. ITEMS: " + validarOrdenes,
                         timer: 2000,
                     });
-                    return false; 
+                    return false;
                 }
 
                 // -----
@@ -684,18 +684,18 @@ var vue_radicacion = new Vue({
                 this.registroRadicado.okComercialAutomatico = true;
                 this.$refs.compItemsContratosRadicados.forEach((comp) => {
 
-                    if (comp.superaSaldoM2 == true || comp.superaSaldoCantidad == true  || comp.item.formato_cotizacion == 2) {
+                    if (comp.superaSaldoM2 == true || comp.superaSaldoCantidad == true || comp.item.formato_cotizacion == 2) {
                         this.registroRadicado.okComercialAutomatico = false;
                     }
                 });
-            }else{
+            } else {
                 this.registroRadicado.okComercialAutomatico = false;
             }
 
             // Validar que el radicado sea de obra COMPENSAR para solicitar aprobacion de asistente comercial
             if (this.registroRadicado.idContrato == 880) {
                 this.registroRadicado.okComercialAutomatico = false;
-            } 
+            }
 
             vue_global.ajax_peticion("CrearRadicado", this.registroRadicado, [
                 (respuesta) => {
@@ -710,12 +710,12 @@ var vue_radicacion = new Vue({
                         this.registroRadicado.id = respuesta.idRadicacion;
                         this.registroRadicado.idContrato = respuesta.idContrato;
 
-                        
+
                         this.$nextTick(() => {
 
-                            
-                            if (this.registroRadicado.tipo != "actualizar" && this.registroRadicado.idTipo == 1) { 
-                                
+
+                            if (this.registroRadicado.tipo != "actualizar" && this.registroRadicado.idTipo == 1) {
+
                                 var destinatariosArray = respuesta.arrayCorreos;
                                 var nombreTercero = respuesta.nombreTercero;
                                 var nombreObra = respuesta.nombreObra;
@@ -726,7 +726,7 @@ var vue_radicacion = new Vue({
 
                             this.volverMain();
                             this.Listar(null);
-                            
+
                         });
                     }
                 },
@@ -776,8 +776,8 @@ var vue_radicacion = new Vue({
                 CuerpoMensaje
             );
 
-            var descripcion=`Nuevo radicado realizado. Cliente: ${nombreTercero}, Obra: ${nombreObra}.`;
-            vue_global.CrearMensajeSmsGlobal(destinatariosArray,descripcion);
+            var descripcion = `Nuevo radicado realizado. Cliente: ${nombreTercero}, Obra: ${nombreObra}.`;
+            vue_global.CrearMensajeSmsGlobal(destinatariosArray, descripcion);
         },
 
         EnvioCorreoOkAutomatico(
@@ -785,7 +785,7 @@ var vue_radicacion = new Vue({
             asunto,
             nombreTercero,
             nombreObra
-        ) { 
+        ) {
             var CuerpoMensaje = `<p>Te informamos que se realizó un nuevo radicado. Asegúrate de revisar y confirmar cualquier detalle relevante.
             </p>
             <p><strong>Cliente: </strong> ${nombreTercero}</p>
@@ -797,10 +797,10 @@ var vue_radicacion = new Vue({
                 CuerpoMensaje
             );
 
-            var descripcion=`Nuevo radicado realizado. Cliente: ${nombreTercero}, Obra: ${nombreObra}.`;
-            vue_global.CrearMensajeSmsGlobal(destinatariosArray,descripcion);
+            var descripcion = `Nuevo radicado realizado. Cliente: ${nombreTercero}, Obra: ${nombreObra}.`;
+            vue_global.CrearMensajeSmsGlobal(destinatariosArray, descripcion);
         },
-        
+
         obtenerDatosIniciales() {
             vue_global.ajax_peticion("obtenerDatosInicialesRadicado", null, [
                 (respuesta) => {
@@ -815,7 +815,7 @@ var vue_radicacion = new Vue({
             ]);
         },
 
-        ObtenerClienteContrato(idContrato, idContro) { 
+        ObtenerClienteContrato(idContrato, idContro) {
             var registro = {
                 idContrato: idContrato,
             };
@@ -858,7 +858,7 @@ var vue_radicacion = new Vue({
             ]);
         },
 
-        EliminarItemsRadicados(idContrato){
+        EliminarItemsRadicados(idContrato) {
             const registro = {
                 idContrato: idContrato,
             };
@@ -881,7 +881,7 @@ var vue_radicacion = new Vue({
                     (respuesta) => {
                         if (respuesta.Tipo == "success") {
                             this.contrato = respuesta.contrato;
-                            
+
                             $("#sel_asesor").val(respuesta.contrato.idUsuarioCrea).trigger("change");
                             this.MostrarAlistamiento =
                                 respuesta.MostrarAlistamiento;
@@ -952,7 +952,7 @@ var vue_radicacion = new Vue({
                 this.radicaciones = result;
                 this.radicacionesEstadoold = result;
             }
-            
+
             vue_global.ajax_datatable_peticion("table_radicaciones");
         },
 
@@ -1035,7 +1035,7 @@ var vue_radicacion = new Vue({
         },
 
         Mostrar(id, accion) {
-            
+
             $("#autoComplete").val("");
             $("#sel_proyecto").val(0).trigger("change");
 
@@ -1070,7 +1070,7 @@ var vue_radicacion = new Vue({
                 mesOkIngenieria: "",
                 mesOkTecnico: "",
                 ok_comercial_automatico: "",
-                
+
             }),
                 $("#txt_a_seguimientos").removeClass("active show");
             $("#txt_a_adjuntos").removeClass("active show");
@@ -1194,7 +1194,7 @@ var vue_radicacion = new Vue({
                     self.ListarVidriosPanelesRadicado();
                     self.listarSeguimientos();
                     self.TraerInformacionFactura(idContrato);
-                    
+
 
 
                     // Eliminar select2 si ya existe
@@ -1454,7 +1454,7 @@ var vue_radicacion = new Vue({
             //     : viewerBaseUrl;
             // $("#frame_vale").attr("src", $viewer + rutaUrl);
             // $("#iframeModal").modal("show");
-        },  
+        },
 
         Actualizar() {
             var self = this;
@@ -1707,50 +1707,50 @@ var vue_radicacion = new Vue({
                 ]
             );
         },
-        
+
         MostrarAccesorioRadicado(id, accion) {
             console.warn("entro accesorio");
             var self = this;
             this.registroAccesorio.id = id;
             vue_global.ajax_peticion("MostrarAccesorioRadicado", this.registroAccesorio, [
-                    (respuesta) => {
-                        // console.log(respuesta);
-                        if (respuesta.Tipo == "success") {
-                            this.ListarArchivosAccesoriosRadicado(id);
+                (respuesta) => {
+                    // console.log(respuesta);
+                    if (respuesta.Tipo == "success") {
+                        this.ListarArchivosAccesoriosRadicado(id);
 
-                            this.registroAccesorio.referencia = respuesta.accesorio.referencia;
-                            $("#sel_ref_accesorio").val(respuesta.accesorio.referencia).trigger("change");
-                            this.registroAccesorio.fechaCrea = respuesta.accesorio.fechaCrea;
-                            this.registroAccesorio.descripcion = respuesta.accesorio.descripcion;
-                            this.registroAccesorio.cantidad = respuesta.accesorio.cantidad;
-                            this.registroAccesorio.observaciones = respuesta.accesorio.observaciones;
-                            this.registroAccesorio.totalPlanos = respuesta.accesorio.totalPlanos;
+                        this.registroAccesorio.referencia = respuesta.accesorio.referencia;
+                        $("#sel_ref_accesorio").val(respuesta.accesorio.referencia).trigger("change");
+                        this.registroAccesorio.fechaCrea = respuesta.accesorio.fechaCrea;
+                        this.registroAccesorio.descripcion = respuesta.accesorio.descripcion;
+                        this.registroAccesorio.cantidad = respuesta.accesorio.cantidad;
+                        this.registroAccesorio.observaciones = respuesta.accesorio.observaciones;
+                        this.registroAccesorio.totalPlanos = respuesta.accesorio.totalPlanos;
 
-                            $("#ModalAccesorios").modal("show");
+                        $("#ModalAccesorios").modal("show");
 
-                            $("#fileAccesorios").val("");
-                            // console.log(accion);
-                            switch (accion) {
-                                case "editar":
-                                    self.botonMostrarAccesorio = "Mostrar";
-                                    $(".accionaccesorios").prop(
-                                        "disabled",
-                                        false
-                                    );
-                                    self.accionMostrarAccesorio = true;
-                                    break;
-                                case "ver":
-                                    self.botonMostrarAccesorio = "Ver";
-                                    $(".accionaccesorios").prop(
-                                        "disabled",
-                                        true
-                                    );
-                                    self.accionMostrarAccesorio = false;
-                                    break;
-                            }
+                        $("#fileAccesorios").val("");
+                        // console.log(accion);
+                        switch (accion) {
+                            case "editar":
+                                self.botonMostrarAccesorio = "Mostrar";
+                                $(".accionaccesorios").prop(
+                                    "disabled",
+                                    false
+                                );
+                                self.accionMostrarAccesorio = true;
+                                break;
+                            case "ver":
+                                self.botonMostrarAccesorio = "Ver";
+                                $(".accionaccesorios").prop(
+                                    "disabled",
+                                    true
+                                );
+                                self.accionMostrarAccesorio = false;
+                                break;
                         }
-                    },
-                ]
+                    }
+                },
+            ]
             );
         },
         ActualizarAccesorioRadicado() {
@@ -2124,12 +2124,12 @@ var vue_radicacion = new Vue({
             this.registroVidrio.idRadicacion = this.registroRadicado.id;
             let idReferencia = "";
 
-            var tipo_opcion=this.registroVidrio.tipo_opcion;
+            var tipo_opcion = this.registroVidrio.tipo_opcion;
             console.log(tipo_opcion);
-            
+
 
             setTimeout(() => {
-                
+
                 if (tipo_opcion == "1") {
                     idReferencia = $("#sel_ref_vidrio").val();
                 } else if (tipo_opcion == "2") {
@@ -2137,13 +2137,13 @@ var vue_radicacion = new Vue({
                 }
             }, 100);
 
-            
+
             setTimeout(() => {
                 console.log(idReferencia);
-                
-                
+
+
                 this.registroVidrio.referencia = idReferencia;
-    
+
                 if (
                     this.registroVidrio.referencia == "" ||
                     this.registroVidrio.referencia == null
@@ -2168,10 +2168,10 @@ var vue_radicacion = new Vue({
                     });
                     return false;
                 }
-                
+
                 var eleccion = this.registroVidrio.tipo_opcion;
                 var idArchivo = "";
-                
+
                 switch (eleccion) {
                     case "1":
                         idArchivo = "filevidrios";
@@ -2180,7 +2180,7 @@ var vue_radicacion = new Vue({
                         idArchivo = "filepaneles";
                         break;
                 }
-    
+
                 vue_global.ajax_archivos_multiples_peticion("CrearVidriosPaneleRadicado", idArchivo, this.registroVidrio, [
                     (respuesta) => {
                         Swal.fire({
@@ -2260,12 +2260,12 @@ var vue_radicacion = new Vue({
                                     self.accionMostrarVidrios = true;
                                     self.accionMostrarPaneles = true;
                                     break;
-                                    case "ver":
-                                        self.botonMostrarVidrio = "Ver";
-                                        $(".accionvidrio").prop("disabled", true);
-                                        $(".sel_vidrio_modal").css("display", "none");
-                                        self.accionMostrarVidrios = false;
-                                        self.accionMostrarPaneles = false;
+                                case "ver":
+                                    self.botonMostrarVidrio = "Ver";
+                                    $(".accionvidrio").prop("disabled", true);
+                                    $(".sel_vidrio_modal").css("display", "none");
+                                    self.accionMostrarVidrios = false;
+                                    self.accionMostrarPaneles = false;
                                     break;
                             }
                         }
@@ -2491,7 +2491,7 @@ var vue_radicacion = new Vue({
                                             ) {
                                                 this.confirmaciones[key] =
                                                     respuesta.confirmaciones[
-                                                        key
+                                                    key
                                                     ];
                                             }
                                         }
@@ -2500,7 +2500,7 @@ var vue_radicacion = new Vue({
                                             this.EnvioCorreoRoleCompras(
                                                 "comercial"
                                             );
-                                        }else {
+                                        } else {
                                             if (this.registroRadicadoData.idLinea != 2 && this.registroRadicadoData.idLinea != 6) {
                                                 this.GenerarOkTecnico(this.registroRadicadoData.idRadicado);
                                             }
@@ -2694,10 +2694,10 @@ var vue_radicacion = new Vue({
                                                     comp.item.idItemContrato,
                                             };
 
-                                            vue_global.ajax_peticion("AnularItemRadicado", registroAnular,[
-                                                    (respuesta) => {
-                                                    },
-                                                ]
+                                            vue_global.ajax_peticion("AnularItemRadicado", registroAnular, [
+                                                (respuesta) => {
+                                                },
+                                            ]
                                             );
                                         }
                                     );
@@ -2707,10 +2707,38 @@ var vue_radicacion = new Vue({
                     }
                 });
         },
+        // formatearFechas(fecha) {
+        //     if (fecha == undefined) {
+        //         return "";
+        //     }
+        //     var meses = {
+        //         "01": "Jan",
+        //         "02": "Feb",
+        //         "03": "Mar",
+        //         "04": "Apr",
+        //         "05": "May",
+        //         "06": "Jun",
+        //         "07": "Jul",
+        //         "08": "Aug",
+        //         "09": "Sep",
+        //         10: "Oct",
+        //         11: "Nov",
+        //         12: "Dec",
+        //     };
+        //     var partes = fecha.split("-");
+        //     var anio = partes[0];
+        //     var mes = meses[partes[1]];
+        //     var dia = partes[2];
+        //     return dia + " " + mes + ", " + anio;
+        // },
         formatearFechas(fecha) {
             if (fecha == undefined) {
                 return "";
             }
+
+            // Si la fecha incluye hora, solo toma la parte de la fecha
+            var partesFecha = fecha.split(" ")[0];  // Toma solo la parte de la fecha antes de la hora
+
             var meses = {
                 "01": "Jan",
                 "02": "Feb",
@@ -2725,7 +2753,8 @@ var vue_radicacion = new Vue({
                 11: "Nov",
                 12: "Dec",
             };
-            var partes = fecha.split("-");
+
+            var partes = partesFecha.split("-");
             var anio = partes[0];
             var mes = meses[partes[1]];
             var dia = partes[2];
@@ -2888,7 +2917,8 @@ var vue_radicacion = new Vue({
                 this.registroRadicadoData.valorRadicadoTotal = "0,00";
                 return {
                     subtotal: 0,
-                    total: 0,}
+                    total: 0,
+                }
             }
 
             this.$refs.compItemsContratosRadicados.forEach((comp) => {
@@ -3016,15 +3046,15 @@ var vue_radicacion = new Vue({
             switch (parametro) {
                 case "items":
                     $("#btn_nuevo_items").css("display", "");
-                 
+
                     break;
                 case "accesorios":
                     $("#btn_nuevo_accesorios").css("display", "");
-                
+
                     break;
                 case "perfiles":
                     $("#btn_nuevo_perfiles").css("display", "");
-                
+
                     break;
                 case "vidrios":
                     $("#btn_nuevo_vidrios").css("display", "");
@@ -3032,14 +3062,14 @@ var vue_radicacion = new Vue({
                     this.listarVidriosxContrato();
                     this.registroVidrio.tipo_opcion = "1";
                     this.ListarVidriosPanelesRadicado();
-                  
+
                     break;
                 case "paneles":
                     this.nombreTab = "Paneles";
                     $("#btn_nuevo_panel").css("display", "");
                     this.registroVidrio.tipo_opcion = "2";
                     this.ListarVidriosPanelesRadicado();
-                  
+
                     break;
 
                 default:
@@ -3051,7 +3081,7 @@ var vue_radicacion = new Vue({
                     break;
             }
 
-          
+
         },
 
         listarVidriosxContrato() {
@@ -3182,16 +3212,16 @@ var vue_radicacion = new Vue({
                             <p><strong>Tipo : </strong> ${tipo}</p>`;
 
                 console.warn("arrayCorreosRoleCompras", destinatariosArray);
-                vue_global.enviar_correo_estandar( 
+                vue_global.enviar_correo_estandar(
                     destinatariosArray,
                     asunto,
                     CuerpoMensaje
                 );
 
-                var descripcion=`Cambio de estado radicado ${radicado}. Cliente: ${nombreTercero}, Obra: ${nombreObra}, Tipo : ${tipo}.`;
-                vue_global.CrearMensajeSmsGlobal(destinatariosArray,descripcion);
+                var descripcion = `Cambio de estado radicado ${radicado}. Cliente: ${nombreTercero}, Obra: ${nombreObra}, Tipo : ${tipo}.`;
+                vue_global.CrearMensajeSmsGlobal(destinatariosArray, descripcion);
             } catch (error) {
-                
+
             }
         },
 
@@ -3213,8 +3243,8 @@ var vue_radicacion = new Vue({
                 CuerpoMensaje
             );
 
-            var descripcion=`Nuevo seguimiento ${codigoContrato}. Cliente: ${nombreTercero}`;
-            vue_global.CrearMensajeSmsGlobal(destinatariosArray,descripcion);       
+            var descripcion = `Nuevo seguimiento ${codigoContrato}. Cliente: ${nombreTercero}`;
+            vue_global.CrearMensajeSmsGlobal(destinatariosArray, descripcion);
         },
 
         filtrarAdjunto(idCodigo) {
@@ -3447,29 +3477,29 @@ var vue_radicacion = new Vue({
             let ordenes_radicacion_error = [];
 
             // Check if there are components to validate
-            if (this.$refs.compItemsContratosRadicados && this.$refs.compItemsContratosRadicados.length > 0 ) {
+            if (this.$refs.compItemsContratosRadicados && this.$refs.compItemsContratosRadicados.length > 0) {
                 this.$refs.compItemsContratosRadicados.forEach((comp) => {
                     if (
                         (comp.item.formato_cotizacion != 2) &&
                         (!comp.registroOrdenRadicacion.checkVistoPor ||
-                        !comp.registroOrdenRadicacion.checkMedidoPor ||
-                        !comp.registroOrdenRadicacion.checkAbreHacia ||
-                        !comp.registroOrdenRadicacion.checkPisaVidrio ||
-                        !comp.registroOrdenRadicacion.checkVano ||
-                        !comp.registroOrdenRadicacion.checkAlfajia ||
-                        !comp.registroOrdenRadicacion.cerradura ||
-                        !comp.registroOrdenRadicacion.longitudManija ||
-                        !comp.registroOrdenRadicacion.checkDesague)
+                            !comp.registroOrdenRadicacion.checkMedidoPor ||
+                            !comp.registroOrdenRadicacion.checkAbreHacia ||
+                            !comp.registroOrdenRadicacion.checkPisaVidrio ||
+                            !comp.registroOrdenRadicacion.checkVano ||
+                            !comp.registroOrdenRadicacion.checkAlfajia ||
+                            !comp.registroOrdenRadicacion.cerradura ||
+                            !comp.registroOrdenRadicacion.longitudManija ||
+                            !comp.registroOrdenRadicacion.checkDesague)
                     ) {
                         ordenes_radicacion_error.push(comp.item.campo2);
                     }
                 });
-            } 
+            }
 
             return ordenes_radicacion_error;
         },
 
-        ValidarTipoLiquidación(){
+        ValidarTipoLiquidación() {
             let tipo_liquidacion_error = [];
 
             if (this.$refs.compItemsContratosRadicados && this.$refs.compItemsContratosRadicados.length > 0) {
@@ -3678,7 +3708,7 @@ var vue_radicacion = new Vue({
                                 cuerpoHmtl
                             );
                             // var descripcion=`Nuevo seguimiento ${codigoContrato}. Cliente: ${nombreTercero}`;
-                            vue_global.CrearMensajeSmsGlobal(destinatariosArray,asunto);    
+                            vue_global.CrearMensajeSmsGlobal(destinatariosArray, asunto);
                         }
 
                     }
@@ -3719,11 +3749,11 @@ var vue_radicacion = new Vue({
             );
         },
 
-        ListarTotalItems(){
+        ListarTotalItems() {
 
             let totalesItems = [];
-            this.totalesItems =[];
-            
+            this.totalesItems = [];
+
 
             this.$refs.compItemsContratosRadicados.forEach((comp) => {
                 setTimeout(() => {
@@ -3737,7 +3767,7 @@ var vue_radicacion = new Vue({
 
         },
 
-        CalcularTotalEstructuras(){
+        CalcularTotalEstructuras() {
             let cantidadTotal = 0;
 
             this.totalesItems.forEach(item => {
@@ -3788,7 +3818,7 @@ var vue_radicacion = new Vue({
 
                 if (index == 0) {
                     rangoFechas.fechaInicio = `${año}-${mes}-${dia}`;
-                }else{
+                } else {
                     rangoFechas.fechaFin = `${año}-${mes}-${dia}`;
                 }
 
@@ -3843,7 +3873,7 @@ var vue_radicacion = new Vue({
         $("#sel_ref_vidrio_panel").select2({
             dropdownParent: $("#ModalPaneles"),
         });
-        
+
         this.autoCompleteJS = new autoComplete({
             data: {
                 src: async () => {

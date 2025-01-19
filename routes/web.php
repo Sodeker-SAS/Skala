@@ -44,8 +44,14 @@ use App\Http\Controllers\SmsController;
 use App\Http\Controllers\MailerController;
 use App\Http\Controllers\TransportadorasController;
 use App\Http\Controllers\ConductoresController;
+use App\Http\Controllers\MenuSeleccionarObraController;
+use App\Http\Controllers\PersonalController;
+use App\Http\Controllers\AsistenciaObrasController;
+use App\Http\Controllers\MenuIngresoPersonalController;
+use App\Http\Controllers\ControlPinturaController;
 
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Artisan;
 //
 use App\Models\User;
 use App\Models\Role;
@@ -534,14 +540,17 @@ Route::post('MostrarRecargo', [PreciosInstalacionesController::class,'MostrarRec
 
 // Limpiezade cache
 Route::get('/clear-cache', function() {
-  // Artisan::call('optimize');
+  // Artisan::call('optimize:clear');
   // Artisan::call('route:clear');
   // Artisan::call('config:clear');
   // Artisan::call('config:cache');
   // Artisan::call('cache:clear');
+  Artisan::call('app:clear-cache');
 
-  return redirect()->to('/home');
+  // return redirect()->to('/home');
+  return redirect()->to('https://skala.sodeker.com/home');
 });
+
 
 //pruebas
 Route::get('pruebasChats', [chatsController::class,'pruebasChats'])->middleware('auth');
@@ -686,6 +695,7 @@ Route::post('ObtenerRolUsuario', [BaseOrdenesProduccionController::class, 'Obten
 Route::post('FiltrarOrdenesProduccion', [BaseOrdenesProduccionController::class, 'FiltrarOrdenesProduccion'])->middleware('auth');
 Route::post('ObtenerInformacionContratosPorLineaProduccion', [BaseOrdenesProduccionController::class, 'ObtenerInformacionContratosPorLineaProduccion']);
 Route::post('ObtenerInformacionSistemasPorLineaProduccion', [BaseOrdenesProduccionController::class, 'ObtenerInformacionSistemasPorLineaProduccion']);
+Route::post('ObtenerInformacionPorLineaProduccion', [BaseOrdenesProduccionController::class, 'ObtenerInformacionPorLineaProduccion']);
 Route::post('GenerarReporteSemanalOpe', [BaseOrdenesProduccionController::class, 'GenerarReporteSemanalOpe']);
 
 //Liquidacion Mano Obra
@@ -709,6 +719,7 @@ Route::post('filtrarOrdenesProduccion', [remisionesController::class,'filtrarOrd
 Route::post('obtenerCiudadDireccion', [remisionesController::class,'obtenerCiudadDireccion'])->middleware('auth');
 Route::post('obtenerCantidadDisponible', [remisionesController::class,'obtenerCantidadDisponible'])->middleware('auth');
 Route::post('CambiarEstado', [remisionesController::class,'CambiarEstado'])->middleware('auth');
+Route::post('obtenerDatosPdf', [remisionesController::class,'obtenerDatosPdf'])->middleware('auth');
 
 // Transportadoras
 Route::get('transportadoras', [TransportadorasController::class,'index'])->middleware('auth');
@@ -726,13 +737,38 @@ Route::post('GuardarConductor', [ConductoresController::class,'Guardar'])->middl
 Route::post('MostrarConductor', [ConductoresController::class,'Mostrar'])->middleware('auth');
 Route::post('ActualizarConductor', [ConductoresController::class,'Actualizar'])->middleware('auth');
 
+//Rutas Personal
+Route::get('personal', [PersonalController::class,'index'])->middleware('auth');
+Route::post('ListarPersonal', [PersonalController::class,'Listar'])->middleware('auth');
+Route::post('GuardarPersonal', [PersonalController::class,'Guardar'])->middleware('auth');
+Route::post('MostrarPersonal', [PersonalController::class,'Mostrar'])->middleware('auth');
+Route::post('ActualizarPersonal', [PersonalController::class,'Actualizar'])->middleware('auth');
+Route::post('EliminarPersonal', [PersonalController::class,'Eliminar'])->middleware('auth');
+Route::post('ImportarPersonal', [PersonalController::class,'ImportarPersonal'])->middleware('auth');
+Route::post('GuardarPersonalImport', [PersonalController::class,'GuardarPersonalImport'])->middleware('auth');
+
+//Rutas Asistencias Obras
+Route::get('asistencia-obras', [AsistenciaObrasController::class,'index'])->middleware('auth')->name('asistencia-obras');
+Route::post('ListarAsistenciaObras', [AsistenciaObrasController::class,'ListarAsistenciaObras'])->middleware('auth');
+
 // Rutas Items SAP
 Route::get('/items-sap', [PreciosIntalacionesSapItemsController::class,'index'])->middleware('auth');
 Route::post('ListarDatosInicialesItemsSap', [PreciosIntalacionesSapItemsController::class,'ListarDatosInicialesItemsSap'])->middleware('auth');
 Route::post('GuardarItemsSap', [PreciosIntalacionesSapItemsController::class,'GuardarItemsSap'])->middleware('auth');
 Route::post('ListarItemsSap', [PreciosIntalacionesSapItemsController::class,'ListarItemsSap'])->middleware('auth');
 Route::post('ActualizarItemSap', [PreciosIntalacionesSapItemsController::class,'ActualizarItemSap'])->middleware('auth');
-Route::post('AnularItemSap', [PreciosIntalacionesSapItemsController::class,'AnularItemSap'])->middleware('auth'); 
+Route::post('AnularItemSap', [PreciosIntalacionesSapItemsController::class,'AnularItemSap'])->middleware('auth');
+
+//Menu Seleccionar Obras Mobile
+Route::get('menu-seleccionar-obra', [MenuSeleccionarObraController::class,'index'])->middleware('auth')->name('menu-seleccionar-obra');
+Route::post('ListarObrasEstadoRadicado', [MenuSeleccionarObraController::class,'ListarObrasEstadoRadicado'])->middleware('auth');
+
+
+//Menu Ingresar Personal Mobile
+Route::get('menu-ingreso-personal', [MenuIngresoPersonalController::class,'index'])->middleware('auth');
+Route::post('GuardarIngresoPersonal', [MenuIngresoPersonalController::class,'GuardarIngresoPersonal'])->middleware('auth');
+Route::post('ListarIngresos', [MenuIngresoPersonalController::class,'ListarIngresos'])->middleware('auth');
+Route::post('ReportarSalida', [MenuIngresoPersonalController::class,'ReportarSalida'])->middleware('auth');
 
 //maestras rerefencias vidrios contratos
 Route::get('obtenerReferenciaVidriosContratosLines', [MaestrasReferenciasContratosVidriosController::class,'obtenerReferenciaVidriosContratosLines']);
@@ -741,3 +777,9 @@ Route::get('/ver-orden-produccion', [ContratosController::class, 'verOrdenProduc
 
 //sms
 Route::post('crearMensajeSmsGlobal', [SmsController::class, 'crearMensajeSmsGlobal']);
+Route::get('sendEmailTestAlferth', [MailerController::class, 'sendEmailTestAlferth']);
+
+//Rutas para control pintura
+Route::get('control-pintura', [ControlPinturaController::class, 'index'])->middleware('auth');
+Route::post('ListarOrdenesProduccionControlPintura', [ControlPinturaController::class, 'ListarOrdenesProduccionControlPintura'])->middleware('auth');
+Route::post('ListarObrasControlPintura', [ControlPinturaController::class, 'ListarObrasControlPintura'])->middleware('auth');

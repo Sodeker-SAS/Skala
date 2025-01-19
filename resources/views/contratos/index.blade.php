@@ -3761,7 +3761,7 @@
         </div>
 
         <div class="modal fade" id="ModalAprobacion" tabindex="-1" aria-labelledby="exampleModalgridLabel">
-            <div class="modal-dialog">
+            <div class="modal-dialog"> 
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title" id="exampleModalgridLabel">Código de Obra 1</h5>

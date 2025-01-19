@@ -777,7 +777,9 @@ var vue_contratos = new Vue({
                             });
                             return false;
                         }
-                        if (this.productos.length == 0) {
+
+                        // Solo aplica validacion para clientes diferentes a VENTANAR SAS - solo Ventanar puede crear contratos en valor $0 (sin cotizacion)
+                        if (this.productos.length == 0 && idCliente != 796) {
                             Swal.fire({
                                 icon: "warning",
                                 title: "Alerta",
@@ -785,6 +787,7 @@ var vue_contratos = new Vue({
                             });
                             return false;
                         }
+                        
                         this.registro.idCliente = idCliente;
                         this.registro.idObra = idObra;
                         this.registro.idMunicipio = idMunicipio;

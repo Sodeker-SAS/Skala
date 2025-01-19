@@ -105,6 +105,7 @@ Listado Remisiones
         </div>
     </div>
 
+
     <div id="pagina_principal">
         <div class="card">
             <div class="card-header border-bottom-dashed">
@@ -171,6 +172,8 @@ Listado Remisiones
                                     <i class="ri-pencil-line align-middle fs-16"></i>&nbsp; Editar</li>
                                     <li v-if="user.estado === 1" class="link-primary" @click="CambiarEstado(user.id)" title="Cambiar" href="#!" style="margin-inline: 5px; cursor:pointer;">
                                     <i class=" ri-check-fill align-middle fs-16"></i>&nbsp; Cambiar Estado</li>
+                                    <li  @click="descargarPDF(user.id)" class="link-primary" style="margin-inline: 5px; cursor:pointer;">
+                                    <i class="ri-file-text-line align-middle fs-16"></i>&nbsp; Exportar PDF</li>
                                     <li class="link-danger" @click="Eliminar(user.id)" style="margin-inline: 5px; cursor:pointer;">
                                     <i class="ri-delete-bin-6-line align-middle fs-16"></i>&nbsp; Eliminar</li>
                                 </ul>
@@ -338,6 +341,7 @@ Listado Remisiones
                             </td>
                             <td>
                             <input
+                                id="cantidadItem"
                                 style="margin: 0 auto;"
                                 type="number"
                                 class="form-control accion"
@@ -352,11 +356,15 @@ Listado Remisiones
                                     <i class="ri-delete-bin-6-line  fs-16"></i>&nbsp; </a>
                             </td>
                         </tr>
-                        <tr v-if="botonMostrar == 1" v-for="(item, index) in remisionesLines">
+                        <tr 
+                            v-if="botonMostrar == 1" 
+                            v-for="(item, index) in remisionesLines" 
+                            :style="{ backgroundColor: index % 2 === 0 ? '#f2f2f2' : '#ffffff' }"
+                        >
                             <td>@{{item.ordenes}}</td>
-                            <td>@{{item.descripcion}}</td>
+                            <td style="max-width: 200px; word-wrap: break-word; white-space: normal;">@{{item.descripcion}}</td>
                             <td>@{{item.cantidad}}</td>
-                            <td>@{{item.observacion}}</td>
+                            <td style="max-width: 200px; word-wrap: break-word; white-space: normal;">@{{item.observacion}}</td>
                             <td class="align-middle">----</td>
                         </tr>
                     </tbody>
@@ -473,9 +481,13 @@ Listado Remisiones
 <script src="https://cdn.jsdelivr.net/npm/@tarekraafat/autocomplete.js@10.2.9/dist/autoComplete.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.5.3/jspdf.debug.js" integrity="sha384-NaWTHo/8YCBYJ59830LTz/P4aQZK1sS0SneOgAvhsIl3zBu8r9RevNg5lHCHAuQ/" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cleave.js/1.0.2/cleave.min.js"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
 <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 {{-- <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script> --}}

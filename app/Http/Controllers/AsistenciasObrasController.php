@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use App\Models\asistencia_obras;
+date_default_timezone_set('America/Bogota');
+
+class AsistenciasObrasController extends Controller
+{
+    public function index(){
+        return view('asistencias_obras.index');
+    }
+
+    public function ListarAsistenciasObras(){
+        try {
+            $asistencia_obras = DB::table('asistencia_obras')
+                    ->leftJoin('personales', 'asistencia_obras.id_personal', '=', 'personales.id')
+                    ->leftJoin('obras', 'asistencia_obras.id_obra', '=', 'obras.id')
+                    ->select('asistencia_obras.*', 'personales.nombre as nombre_personal', 'personales.identificacion as indentificacion',
+                    'personales.tipo as tipo', 'obras.nombre as nombre_obra')
+                    ->get();
+            $mensaje = [
+                "titulo"=>"Éxito", "mensaje"=>"Se listó correctamente", "tipo"=>"success", "asistencia_obras" => $asistencia_obras
+            ];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = [
+                "titulo"=>"Error", "mensaje"=>"No se listó correctamente", "tipo"=>"error", "asistencia_obras" => $asistencia_obras
+            ];
+        }
+        return json_encode($mensaje);
+    }
+}

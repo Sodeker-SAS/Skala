@@ -18,6 +18,7 @@ return [
 
     'enabled' => env('TELESCOPE_ENABLED', true),
 
+
     /*
     |--------------------------------------------------------------------------
     | Telescope Domain
@@ -172,6 +173,8 @@ return [
             'enabled' => env('TELESCOPE_LOG_WATCHER', true),
             'level' => 'error',
         ],
+
+        Watchers\LogWatcher::class => true,
 
         Watchers\MailWatcher::class => env('TELESCOPE_MAIL_WATCHER', true),
 

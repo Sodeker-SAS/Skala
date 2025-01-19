@@ -12,7 +12,7 @@ class BrevoService
 
     public function __construct()
     {
-        $config = Configuration::getDefaultConfiguration()->setApiKey('api-key', env('BREVO_API_KEY'));
+        $config = Configuration::getDefaultConfiguration()->setApiKey('api-key', config('services.brevo.api_key') );
         $this->apiInstance = new TransactionalEmailsApi(
             new Client(),
             $config
@@ -24,8 +24,8 @@ class BrevoService
         $sendSmtpEmail = new \SendinBlue\Client\Model\SendSmtpEmail([
             'to' => $to,
             'sender' => [
-                'email' => env('BREVO_FROM_EMAIL'),
-                'name' => env('BREVO_FROM_NAME')
+                'email' => config('services.brevo.from_email'),
+                'name' => config('services.brevo.from_name'),
             ],
             'subject' => $subject,
             'htmlContent' => $body
@@ -36,6 +36,6 @@ class BrevoService
             return $result;
         } catch (Exception $e) {
             return 'Exception when calling TransactionalEmailsApi->sendTransacEmail: ' . $e->getMessage();
-        }
+        } 
     }
 }

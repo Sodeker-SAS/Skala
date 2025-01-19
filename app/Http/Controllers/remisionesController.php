@@ -372,6 +372,9 @@ class remisionesController extends Controller
             $remisiones = remisiones::find($datos);
             $remisiones->estado = 2;
             $remisiones->save();
+
+            $lines = remisiones_lines::where('id_remision', $datos)->get();
+            dd($lines);
     
             $mensaje = [
                 "Titulo" => "Éxito", 
@@ -385,6 +388,45 @@ class remisionesController extends Controller
                 "Respuesta" => "Algo salió mal, contacte con el administrador del sistema.", 
                 "Tipo" => "error"
             ];
+        }
+        return json_encode($mensaje);
+    }
+
+    public function obtenerDatosPdf()
+    {
+        $datos = json_decode($_POST['data']);
+        $remision = "";
+        try {
+            $remision = DB::table('remisiones')
+                            ->select('remisiones.*',
+                            'contratos.*',
+                            'obras.nombre as nombreObra',
+                            'conductores.nombre as nombreConductor',
+                            'conductores.apellido as apellidoConductor',
+                            'transportadoras.descripcion as nombreTransportadora',
+                            'municipios.municipio as municipio',
+                            'departamentos.departamento as departamento',
+                            'vehiculos.descripcion as placa'
+                            )
+                            ->leftjoin('contratos', 'remisiones.id_contrato', '=', 'contratos.id')
+                            ->leftjoin('conductores', 'remisiones.id_conductor', '=', 'conductores.id')
+                            ->leftjoin('transportadoras', 'remisiones.id_transportadora', '=', 'transportadoras.id')
+                            ->leftjoin('obras', 'contratos.idObra', '=', 'obras.id')
+                            ->leftjoin('municipios', 'contratos.idMunicipio', '=', 'municipios.id_municipio')
+                            ->leftjoin('departamentos', 'municipios.departamento_id', '=', 'departamentos.id_departamento')
+                            ->leftjoin('vehiculos', 'remisiones.id_placa', '=', 'vehiculos.id')
+                            ->where('remisiones.id', $datos)
+                            ->get();
+            
+            $lines = DB::table('remisiones_lines')
+                        ->select('remisiones_lines.*','ordenes_produccion_radicados.orden_produccion as ordenes')
+                        ->leftJoin('ordenes_produccion_radicados', 'remisiones_lines.id_orden_produccion', '=', 'ordenes_produccion_radicados.id')
+                        ->where('remisiones_lines.id_remision','=',$datos)
+                        ->get();
+            $mensaje = ["Titulo" => "Éxito", "Respuesta" => "la informaci&oacuten satisfatoria", "Tipo" => "success","remision" => $remision,"lines" => $lines];
+        } catch (\Exception $e) {
+            dd($e);
+            $mensaje = ["Titulo" => "Error", "Respuesta" => "Algo salio mal contacte con al administrador del sistema.", "Tipo" => "error","remision" => $remision,"lines" => $lines];
         }
         return json_encode($mensaje);
     }

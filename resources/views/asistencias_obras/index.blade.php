@@ -1,0 +1,181 @@
+@extends('layouts.velzon.master')
+@section('title', 'Asistencia Obras')
+@section('content_header')
+    Asistencia Obras
+@stop
+
+@section('content')
+    <div id="app">
+        <div id="asistencia_obras">
+            <div class="card mb-1">
+                <div class="row py-3">
+                    <div class="col-10">
+                        {{-- <ul role="tablist" class="nav nav-tabs nav-tabs-custom nav-success">
+                            <li role="presentation" class="nav-item">
+                                <a data-bs-toggle="tab" id="All" href="#home1" role="tab" aria-selected="true" class="nav-link All py-3">
+                                    Detalles
+                                </a>
+                            </li>
+                        </ul> --}}
+                    </div>
+
+                    <div class="col-2 d-flex justify-content-end align-items-center">
+                        {{-- <div class="status-toggle modal-status d-flex justify-content-between align-items-center">
+                            <label for="customSwitchsizelg" class="label-control">Estado</label>
+                            <div dir="ltr" class="form-check form-switch form-switch-success form-switch-md flex-grow-2">
+                                <input id="chk_estado" type="checkbox" checked="checked" class="form-check-input accionEquipos">
+                            </div>
+                        </div> --}}
+                        <button type="button" class="btn btn-primary btn-sm me-2" @click="MostrarFiltros()"> <i class="ri-filter-line align-bottom"></i>&nbsp;Filtros</button>
+                        <button type="button" class="btn btn-sm btn-soft-success me-2" @click="ObtenerDatosAsistenciasObras()"><i class="ri ri-file-excel-2-line"></i>&nbsp;Exportar</button>
+                    </div>
+                </div>
+            </div>
+            <div v-show="mostrarFiltro == true" class="card mb-1 p-3" id="filtros">
+                <div class="row">
+
+                    <div class="col">
+                        <label class="label-control">Obra</label>
+                        <select id="sel_obras" class="form-control selectAsistenciasObras" style="width: 100%;" multiple="multiple">
+                            <option :value="item.id" v-for="item in obras" v-text="item.nombre"></option>
+                        </select>
+                    </div>
+
+                    <div class="col">
+                        <label class="label-control">Empleado</label>
+                        <select id="sel_nombre" class="form-control selectAsistenciasObras" style="width: 100%;" multiple="multiple">
+                            <option :value="item.id" v-for="item in personal" v-text="item.nombre"></option>
+                        </select>
+                    </div>
+
+                    <div class="col">
+                        <label class="form-label">Fecha Ingreso</label>
+                        <div class="input-group">
+                            <input type="text" id="rango_fechas" class="form-control flatpickr-input active text-uppercase" data-provider="flatpickr" data-range-date="true" data-date-format="d M, Y" data-deafult-date="" readonly="readonly" placeholder="Seleccione Fecha" v-model="registroFiltro.fechas">
+                            <span class="input-group-text" @click="LimpiarRangoFechas()" style="cursor: pointer;">
+                            <i class="ri-calendar-event-line"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                    {{-- <div class="col-1">
+                        <label class="form-label">Hora Ingreso</label>
+                        <div class="input-group">
+                            <input type="text" id="hora_ingreso" class="form-control flatpickr-input active text-uppercase"
+                                data-provider="flatpickr" readonly="readonly" placeholder="Hora Ingreso"
+                                v-model="registroFiltro.horaIngreso">
+                            <span class="input-group-text" @click="LimpiarHoraIngreso()" style="cursor: pointer;">
+                                <i class="ri-alarm-line"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                    {{-- HORA --}}
+                    {{-- <div class="col">
+                        <label class="form-label">Horas</label>
+                        <div class="input-group">
+                            <!-- Input para la Hora de Ingreso -->
+                            <input type="text" id="hora_ingreso"
+                                class="form-control flatpickr-input text-uppercase text-center"
+                                placeholder="Hora Ingreso" readonly v-model="registroFiltro.horaIngreso"
+                                style="border-right: 0;">
+                            <!-- Guion entre los inputs con fondo blanco -->
+                            <span class="input-group-text bg-white" style="border-left: 0; border-right: 0;">-</span>
+                            <!-- Input para la Hora de Salida -->
+                            <input type="text" id="hora_salida"
+                                class="form-control flatpickr-input text-uppercase text-center"
+                                placeholder="Hora Salida" readonly v-model="registroFiltro.horaSalida"
+                                style="border-left: 0;">
+                            <!-- Botón para limpiar ambos inputs -->
+                            <span class="input-group-text" @click="LimpiarHoras()" style="cursor: pointer;">
+                                <i class="ri-alarm-line"></i>
+                            </span>
+                        </div>
+                    </div> --}}
+
+                    {{-- <div class="col">
+                        <label class="label-control">Identificación</label>
+                        <select id="sel_articulo" class="form-control selectAsistenciasObras" style="width: 100%;" multiple="multiple">
+                            <option :value="item.id" v-for="item in articulos" v-text="item.nombre"></option>
+                        </select>
+                    </div> --}}
+                    <div class="col">
+                        <label class="label-control">Tipo</label>
+                        <div class="d-flex">
+                            <select id="sel_tipo" class="form-control selectAsistenciasObras">
+                                <option value="2">Todos</option>
+                                <option value="0">Empleado</option>
+                                <option value="1">Contratista</option>
+                            </select>
+                            <button type="button" class="btn btn-primary mx-3" @click="Filtrar()">
+                                <i class="ri-search-line me-1 align-bottom"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div style="padding: 1%;" id="vista_asistencia_obras">
+                    <div id="table_asistencia_obras" class="table-responsive">
+                        <table id="tabla_asistencia_obras" class="table table-hover table-sm nowrap dataTable mb-0 table-striped" style="border-collapse: collapse; border-spacing: 0px; width: 100%;">
+                            <thead class = "text-muted bg-light">
+                                <tr>
+                                    <th scope="col">Cod. Obra</th>
+                                    <th scope="col">Obra</th>
+                                    <th scope="col">Empleado</th>
+                                    <th scope="col">Fecha Ingreso</th>
+                                    <th scope="col">Fecha Salida</th>
+                                    <th scope="col">Hora Ingreso</th>
+                                    <th scope="col">Hora Salida</th>
+                                    {{-- <th scope="col">Identificación</th> --}}
+                                    <th scope="col">Tipo</th>
+                                    <!-- <th scope="col">Acciones</th> -->
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="item in asistencia_obras">
+                                    <td class="text-uppercase text-info" v-text="item.codigo_obra" ></td>
+                                    <td class="text-uppercase" v-text="item.nombre_obra" ></td>
+                                    <td class="text-uppercase" v-text="item.nombre_personal" ></td>
+                                    <td class="text-uppercase" v-text="FormatoFecha(item.fecha_ingreso)"></td>
+                                    <td class="text-uppercase" v-text="item.fecha_salida === '0000-00-00' ? '' : FormatoFecha(item.fecha_salida)"></td>
+                                    <td class="text-uppercase" v-text="item.hora_ingreso"></td>
+                                    <td class="text-uppercase" v-text="item.hora_salida === '00:00:00' ? '' : item.hora_salida"></td>
+                                    {{-- <td class="text-uppercase" v-text="item.identificacion" ></td> --}}
+                                    <td v-if="item.tipo!= 1 && item.tipo!= 0"><span></span></td>
+                                    <td v-if="item.tipo==0"><span class="badge bg-soft-info text-info">Empleado</span></td>
+                                    <td v-if="item.tipo==1"><span class="badge bg-soft-warning text-warning">Contratista</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+@stop
+@section('css')
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+@stop
+@section('js')
+    <script src="{{ URL::asset('build/libs/prismjs/prism.js') }}"></script>
+    <script src="{{ URL::asset('build/libs/sweetalert2/sweetalert2.min.js') }}"></script>
+    <script src="{{ URL::asset('build/js/app.js') }}"></script>
+{{-- librerias externas --}}
+    <script src="https://code.jquery.com/jquery-3.6.4.js" integrity="sha256-a9jBBRygX1Bh5lt8GZjXDzyOB+bWve9EiO7tROUtj/E=" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.21.1/axios.js" integrity="sha512-otOZr2EcknK9a5aa3BbMR9XOjYKtxxscwyRHN6zmdXuRfJ5uApkHB7cz1laWk2g8RKLzV9qv/fl3RPwfCuoxHQ==" crossorigin="anonymous"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cleave.js/1.0.2/cleave.min.js" integrity="sha512-SvgzybymTn9KvnNGu0HxXiGoNeOi0TTK7viiG0EGn2Qbeu/NFi3JdWrJs2JHiGA1Lph+dxiDv5F9gDlcgBzjfA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+
+    <script src="/js/global.js"></script>
+    <script src="/js/asistencias_obras/tools.js"></script>
+    <script src="/js/asistencias_obras/asistencias_obras.js"></script>
+@stop

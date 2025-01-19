@@ -22,43 +22,46 @@
                         <h6 class="text-muted  text-uppercase fw-semibold">Área X Cantidad</h6>
                     </div>
                 </div>
-                <div class="accordion lefticon-accordion custom-accordionwithicon accordion-border-box mt-3" v-for="(item, index) in reporteSemanalOpe" :key="index">
+                <div class="accordion lefticon-accordion custom-icon custom-accordionwithicon accordion-border-box mt-3" v-for="(item, index) in reporteSemanalOpe" :key="index">
                     <div class="accordion-item shadow">
                         <h2 class="accordion-header" :id="'accordionHeader' + index">
-                            <button class="accordion-button text-uppercase collapsed d-flex align-items-center justify-content-start" type="button"
-                                :data-bs-toggle="'collapse'"
-                                :data-bs-target="'#accordionReporteSemanal' + index"
-                                aria-expanded="false"
-                                :aria-controls="'accordionReporteSemanal' + index"
-                                >
+                            <button class="accordion-button accordion-icon text-uppercase  d-flex align-items-center justify-content-start"
+                                    type="button"
+                                    :class="{'collapsed': !isAccordionActive(index)}"
+                                    :aria-expanded="isAccordionActive(index)"
+                                    @click="toggleAccordion(index)">  <!-- Evita que se cierre -->
                                 @{{ item.nombre_actividad }}
-                                <span class="ms-auto pe-3">@{{ item.total.toFixed(2) }}</span>
+                                <span class="ms-auto pe-3" v-text="formatear_numeros(item.total)"></span>
+                                <span v-if="isAccordionActive(index)" @click.stop="FiltrarOrdenesXActividad(item.ids_ordenes, null, null)" class="btn btn-sm btn-soft-primary px-1 py-0 me-1">
+                                    <i class="ri-filter-line align-bottom fs-13"></i>
+                                </span>
                             </button>
                         </h2>
-                        <div :id="'accordionReporteSemanal' + index" class="accordion-collapse collapse" aria-labelledby="'accordionHeader' + index">
+                        <div :id="'accordionReporteSemanal' + index" class="accordion-collapse" :class="{'collapse': !isAccordionActive(index)}" :aria-labelledby="'accordionHeader' + index">
                             <div class="accordion-body px-2 pt-1">
-                                <div class="accordion nesting2-accordion custom-accordionwithicon accordion-border-box mt-2" v-for="(obra, obraIndex) in item.obras" :key="obraIndex">
+                                <div class="accordion nesting2-accordion custom-icon custom-accordionwithicon accordion-border-box mt-2" v-for="(obra, obraIndex) in item.obras" :key="obraIndex">
                                     <div class="accordion-item shadow">
                                         <h2 class="accordion-header" :id="'accordionHeader' + obraIndex">
-                                            <button class="accordion-button text-uppercase collapsed text-muted"
-                                                :data-bs-toggle="'collapse'"
-                                                :data-bs-target="'#accordionReporteSemanal' + item.nombre_actividad + obraIndex"
-                                                aria-expanded="true"
-                                                :aria-controls="'accordionReporteSemanal'+ item.nombre_actividad + obraIndex"
+                                            <button class="accordion-button accordion-icon text-uppercase text-muted pe-3"
+                                                :aria-expanded="isAccordionActiveObra(obraIndex)"
+                                                :class="{'collapsed': !isAccordionActiveObra(obraIndex)}"
+                                                @click="toggleAccordionObra(obraIndex)"
                                                 >
                                                 @{{ obra.nombre_obra }}
-                                                <span class="ms-auto pe-2">@{{ obra.total.toFixed(2) }}</span>
+                                                <span class="ms-auto pe-3" v-text="formatear_numeros(obra.total)"></span>
+                                                <span class="btn btn-sm btn-soft-primary px-1 py-0" @click.stop="FiltrarOrdenesXActividad(item.ids_ordenes,obra.id_obra,null)"><i class="ri-filter-line   align-bottom fs-13"></i></span>
                                             </button>
                                         </h2>
-                                        <div :id="'accordionReporteSemanal' + item.nombre_actividad + obraIndex" class="accordion-collapse collapse">
+                                        <div :id="'accordionReporteSemanal' + item.nombre_actividad + obraIndex" :class="{'collapse': !isAccordionActiveObra(obraIndex)}" class="accordion-collapse">
                                             <div class="accordion-body px-2 pt-1">
-                                                <div class="accordion nesting4-accordion custom-accordionwithicon accordion-border-box mt-2" v-for="(sistema, sistemaIndex) in obra.sistemas" :key="sistemaIndex">
+                                                <div class="accordion nesting4-accordion custom-icon custom-accordionwithicon accordion-border-box mt-2" v-for="(sistema, sistemaIndex) in obra.sistemas" :key="sistemaIndex">
                                                     <div class="accordion-item shadow">
                                                         <h2 class="accordion-header" :id="'accordionHeader' + sistemaIndex">
-                                                            <button class="collapsed text-uppercase" type="button"
+                                                            <button class="collapsed text-uppercase pe-2" type="button"
                                                                 style="position: relative;display: flex;align-items: center;width: 100%;padding: var(--vz-accordion-btn-padding-y) var(--vz-accordion-btn-padding-x);font-size: .8125rem;color: var(--vz-accordion-btn-color);text-align: left;background-color: var(--vz-accordion-btn-bg);border: 0;border-radius: 0; overflow-anchor: none; transition: var(--vz-accordion-transition);">
                                                                 @{{ sistema.nombre_sistema }}
-                                                                <span class="ms-auto">@{{ sistema.total.toFixed(2) }}</span>
+                                                                <span class="ms-auto pe-3" v-text="formatear_numeros(sistema.total)"></span>
+                                                                <span class="btn btn-sm btn-soft-primary px-1 py-0" @click="FiltrarOrdenesXActividad(item.ids_ordenes,obra.id_obra,sistema.id_sistema)"><i class="ri-filter-line  align-bottom fs-13"></i></button>
                                                             </button>
                                                         </h2>
                                                     </div>
@@ -74,6 +77,8 @@
 
 
 
+
+
             </div>
             <div class="offcanvas-footer border-top p-3 bg-light text-start">
                 <div class="row mb-2">
@@ -82,13 +87,101 @@
                             <label class="form-label text-start fs-5 ps-4">Total</label>
                         </div>
                         <div class="col-6">
-                            <p class="form-control-plaintext text-end mb-0 py-0 fs-5" v-text="totalGeneral"></p>
+                            <p class="form-control-plaintext text-end mb-0 py-0 fs-5" v-text="formatear_numeros(totalGeneral)"></p>
                         </div>
                     </div>
                 </div>
                 <div class="row">
-                    <div class="col-12 d-flex justify-content-center gap-2">
-                        <button type="button" class="btn btn-success w-100" @click="exportarReporteSemanalOpe()">Exportar</button>
+                    <div class="col-12">
+                        <button type="button" class="btn btn-success w-100 d-flex justify-content-center align-items-center" @click="exportarReporteSemanalOpe()"><i class="ri ri-file-excel-2-line"></i>&nbsp;Exportar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasReporteLineasProduccion" aria-labelledby="offcanvasRightLabel">
+            <div class="offcanvas-header bg-light">
+                <div class="d-flex w-100">
+                    <h5 id="offcanvasRightLabel m-0">Reporte Líneas</h5>
+                </div>
+                <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            </div>
+            <div class="offcanvas-body ps-2 pe-3 pt-0" style="overflow-x: hidden !important;">
+                <div class="row">
+                    <!-- Cabecera -->
+                    <div class="row border-bottom ms-1 px-0"
+                        style="position: sticky; top: 0px; background: white; z-index: 1; border-bottom: 2px solid rgb(222, 226, 230);">
+                        <div class="col-5 mt-0 pt-2 d-flex align-items-center border-end" style="left: 0px;">
+                            <h6 class="text-center">Línea</h6>
+                        </div>
+                        <div class="col-7 mt-0 pb-0 pt-2 align-items-center border-end bg-light">
+                            <div class="row">
+                                <div class="col-12">
+                                    <h6 class="text-center">Totales</h6>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-6 px-1 border-end">
+                                    <h6 class="text-center">M2</h6>
+                                </div>
+                                <div class="col-6">
+                                    <h6 class="text-center">CANT</h6>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row border-bottom card-radicado ms-1 px-0" v-for="item in totalPorLineasProduccion">
+                        <div class="col-5 py-2 px-2 border-end" style="left: 0px;">
+                            <div>
+                                <p id="obra" class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="item.nombre">
+                                    Línea 0
+                                </p>
+                            </div>
+                        </div>
+                        <div class="col-7 align-items-center py-0 px-1 border-end bg-light ">
+                            <div class="row">
+                                <div class="col-6 border-end">
+                                    <p class="text-muted text-truncate fs-12 my-2 py-2 text-uppercase px-0 text-center" v-text="formatear_numeros(item.total_area)">0,00</p>
+                                </div>
+                                <div class="col-6">
+                                    <p class="text-muted text-truncate fs-12 my-2 py-2 text-uppercase px-0 text-center" v-text="formatear_numeros(item.total_cant)">0,00</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="offcanvas-footer border-top p-3 pt-2 bg-light text-start">
+                <div class="row mb-2">
+                    <!-- <div class="row">
+                        <div class="col-6">
+                            <label class="form-label text-start fs-5 ps-4">Total</label>
+                        </div>
+                        <div class="col-6">
+                            <p class="form-control-plaintext text-end mb-0 py-0 fs-5" v-text="formatear_numeros(totalGeneral)"></p>
+                        </div>
+                    </div> -->
+                    <!-- Totales al final -->
+                    <div class="row card-radicado ms-1 px-0 bg-light">
+                        <div class="col-5 pt-3" style="left: 0px;">
+                            <h5 class="fs-13 text-truncate mb-0">Totales</h5>
+                        </div>
+                        <div class="col-7 align-items-center py-0 px-1 bg-light">
+                            <div class="row">
+                                <div class="col-6">
+                                    <p class="text-muted text-truncate fs-12 my-2 py-2 text-uppercase px-0 text-center" v-text="formatear_numeros(totalAreaPorLineasProduccion)">0,00</p>
+                                </div>
+                                <div class="col-6">
+                                    <p class="text-muted text-truncate fs-12 my-2 py-2 text-uppercase px-0 text-center" v-text="formatear_numeros(totalCantidadPorLineasProduccion)">0,00</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-12">
+                        <button type="button" @click="ExportarReporteLineasProduccion()" class="btn btn-success w-100 d-flex justify-content-center align-items-center"><i class="ri ri-file-excel-2-line"></i>&nbsp;Exportar</button>
                     </div>
                 </div>
             </div>
@@ -129,7 +222,6 @@
         </div>
 
         <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasRight2" aria-labelledby="offcanvasRightLabel2">
-            
             <div class="offcanvas-header bg-light">
                 <div class="d-flex w-100">
                     <h5 id="offcanvasRightLabel m-0" v-text="'Control pintura - Rad. ' + ordenProduccionAgrupadoSeleccionada.consecutivo"></h5>&nbsp;
@@ -204,15 +296,17 @@
                                 </ul>
                             </div>
                             <div class="col-6 text-end pt-2 px-4">
+                                <button type="button" class="btn btn-soft-success shadow-none" @click="ExportarOrdenesProduccion()"><i class="ri-file-excel-2-line me-1 align-bottom"></i> Exportar</button>
                                 <div class="btn-group shadow mx-2" v-show="!isReporte">
                                     <button type="button" class="btn btn-primary shadow-none" @click="AbrirFiltros()"><i class=" ri-filter-line me-1 align-bottom"></i></button>
                                     <button type="button" class="btn btn-primary shadow-none dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></button>
                                     <div class="dropdown-menu">
                                         <a class="dropdown-item" href="#!" @click="filtrarOrdenes('todos')">Todos</a>
                                         <a class="dropdown-item" href="#!" @click="filtrarOrdenes('pendientes')">Semanal</a>
-                                        <a class="dropdown-item" href="#!" @click="filtrarOrdenes('contratos')">Contratos/líneas</a>
+                                        <a class="dropdown-item" href="#!" @click="filtrarOrdenes('obras')">Obras/líneas</a>
                                         <a class="dropdown-item" href="#!" @click="filtrarOrdenes('sistemas')">Sistemas/líneas</a>
-                                        <a class="dropdown-item" href="#!" v-if="idUsuario == 2" @click="GenerarReporteSemanalOpe()" >Reporte Semanal</a>
+                                        <a class="dropdown-item" href="#!" @click="ObtenerInformacionPorLineaProduccion()" v-if="idUsuario == 2">líneas</a>
+                                        <a class="dropdown-item" href="#!"  @click="GenerarReporteSemanalOpe()" >Reporte Semanal</a>
                                     </div>
                                 </div>
                                 <button type="button" class="btn btn-secondary btn-label waves-effect right waves-light" @click="AbrirOffcanvas()" v-show="multiplesOrdenesSeleccionadas.length > 0"><span class="badge bg-danger me-2" v-text="multiplesOrdenesSeleccionadas.length"></span><i class="ri-arrow-right-s-line label-icon align-middle fs-16 ms-2"></i>Actividades</button>
@@ -869,6 +963,7 @@
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" /> 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tarekraafat/autocomplete.js@10.2.9/dist/css/autoComplete.02.min.css">    
 
     <style>
         .card-radicado:hover {
@@ -924,7 +1019,7 @@
                 display: none;
             }
         }
-        .custom-accordionwithicon .accordion-button::after {
+        .custom-icon .accordion-icon::after {
             background-image: none !important;
             font-family: "Material Design Icons";
             content: "\f0142";  /* El código del icono */
@@ -933,7 +1028,7 @@
             line-height: 1;  /* Ajuste de la altura de la línea para alinear correctamente */
             position: absolute;  /* Necesario para posicionar el icono dentro del contenedor del botón */
             left: 1.25rem;  /* Ubicación horizontal del icono */
-            top: 45%;  /* Coloca el icono en el centro vertical del contenedor */
+            top: 22px !important;  /* Coloca el icono en el centro vertical del contenedor */
             transform: translateY(-50%);  /* Ajuste para asegurar que el icono esté perfectamente centrado */
             pointer-events: none;  /* Evita que el pseudo-elemento interfiera con la interacción */
             transition: top 0.2s ease-in-out;  /* Añade una transición suave en el cambio de posición */
@@ -966,6 +1061,7 @@
     <script lang="javascript" src="dist/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tarekraafat/autocomplete.js@10.2.9/dist/autoComplete.min.js"></script>
 
 
 

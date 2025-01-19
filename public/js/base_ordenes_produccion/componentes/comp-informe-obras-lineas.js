@@ -1,66 +1,97 @@
 Vue.component("comp-informe-obras-lineas", {
   data: function () {
-      return {
-        radicadosLineasProducion: [],
-        paginaActualRadicadosLineasProducion: 0,
-        totalPaginasRadicadosLineasProducion: 0,
-        cantidadRadicadosLineasProducion: 0,
-      };
+    return {
+      radicadosLineasProducion: [],
+      radicadosLineasProducionold: [],
+      paginaActualRadicadosLineasProducion: 0,
+      totalPaginasRadicadosLineasProducion: 0,
+      cantidadRadicadosLineasProducion: 0,
+      mostrarFiltro: false,
+      lineas: [
+        { nombre: 'Linea 0', codigo: 'L0', },
+        { nombre: 'Linea 1', codigo: 'L1' },
+        { nombre: 'Linea 2', codigo: 'L2' },
+        { nombre: 'Linea 3', codigo: 'L3' },
+        { nombre: 'Linea 4', codigo: 'L4' },
+        { nombre: 'Linea 5', codigo: 'L5' },
+        { nombre: 'Linea 6', codigo: 'L6' },
+      ],
+      lineasold: [
+        { nombre: 'Linea 0', codigo: 'L0', },
+        { nombre: 'Linea 1', codigo: 'L1' },
+        { nombre: 'Linea 2', codigo: 'L2' },
+        { nombre: 'Linea 3', codigo: 'L3' },
+        { nombre: 'Linea 4', codigo: 'L4' },
+        { nombre: 'Linea 5', codigo: 'L5' },
+        { nombre: 'Linea 6', codigo: 'L6' },
+      ],
+      obras: [],
+      autoCompleteJSObrasInstance: null,
+    };
   },
   methods: {
     chunkArray(array, size) {
       const chunkedArr = [];
       for (let i = 0; i < array.length; i += size) {
-          chunkedArr.push(array.slice(i, i + size));
+        chunkedArr.push(array.slice(i, i + size));
       }
       return chunkedArr;
     },
     ObtenerInformacionContratosPorLineaProduccion() {
+      this.radicadosLineasProducion = [];
+      this.radicadosLineasProducionold = [];
+      this.obras = [];
       vue_global.ajax_peticion("ObtenerInformacionContratosPorLineaProduccion", null, [
-          (respuesta) => {
-              this.radicadosLineasProducion = respuesta.radicadosLineasProducion;
-              this.radicadosLineasProducion = this.chunkArray(respuesta.radicadosLineasProducion, 10);
-              this.cantidadRadicadosLineasProducion = respuesta.radicadosLineasProducion.length;
-              this.totalPaginasRadicadosLineasProducion = this.radicadosLineasProducion.length;
-          }
+        (respuesta) => {
+          this.radicadosLineasProducion = respuesta.radicadosLineasProducion;
+          this.radicadosLineasProducion = this.chunkArray(respuesta.radicadosLineasProducion, 10);
+          this.cantidadRadicadosLineasProducion = respuesta.radicadosLineasProducion.length;
+          this.totalPaginasRadicadosLineasProducion = this.radicadosLineasProducion.length;
+          this.radicadosLineasProducionold = respuesta.radicadosLineasProducion;
+          this.obras = respuesta.radicadosLineasProducion.map(item => ({
+            codigo_obra: item.codigo_obra,
+            obra: item.obra,
+            id_contrato: item.id_contrato,
+          }));
+        }
       ]);
     },
 
     // funcion para cambiar de pagina
     cambiarPagina(tipoCambio) {
       switch (tipoCambio) {
-          case 'primera':
-              this.paginaActualRadicadosLineasProducion = 0;
-              break;
-          case 'anterior':
-              if (this.paginaActualRadicadosLineasProducion > 0) {
-                  this.paginaActualRadicadosLineasProducion--;
-              }
-              break;
-          case 'siguiente':
-              if (this.paginaActualRadicadosLineasProducion < this.totalPaginasRadicadosLineasProducion - 1) {
-                  this.paginaActualRadicadosLineasProducion++;
-              }
-              break;
-          case 'ultima':
-              this.paginaActualRadicadosLineasProducion = this.totalPaginasRadicadosLineasProducion - 1;
-              break;
-          default:
-              break;
+        case 'primera':
+          this.paginaActualRadicadosLineasProducion = 0;
+          break;
+        case 'anterior':
+          if (this.paginaActualRadicadosLineasProducion > 0) {
+            this.paginaActualRadicadosLineasProducion--;
+          }
+          break;
+        case 'siguiente':
+          if (this.paginaActualRadicadosLineasProducion < this.totalPaginasRadicadosLineasProducion - 1) {
+            this.paginaActualRadicadosLineasProducion++;
+          }
+          break;
+        case 'ultima':
+          this.paginaActualRadicadosLineasProducion = this.totalPaginasRadicadosLineasProducion - 1;
+          break;
+        default:
+          break;
       }
     },
 
     formatear_numeros(numero) {
       return vue_global.formatear_numeros(numero);
-    },  
+    },
 
     obtenerM2(detalles, linea) {
-        const detalle = detalles.find((d) => d.linea === linea);
-        return detalle ? detalle.m2.toFixed(2) : '0.00';
+      const detalle = detalles.find((d) => d.linea === linea);
+      return detalle ? detalle.m2.toFixed(2) : '0.00';
     },
     obtenerCantidad(detalles, linea) {
-        const detalle = detalles.find((d) => d.linea === linea);
-        return detalle ? detalle.cantidad : '0';
+      const detalle = detalles.find((d) => d.linea === linea);
+      return detalle ? detalle.cantidad : '0';
     },
 
     calcularTotalM2Linea(linea) {
@@ -68,9 +99,9 @@ Vue.component("comp-informe-obras-lineas", {
       this.radicadosLineasProducion.forEach((orden) => {
         orden.forEach((orden) => {
           const detalle = orden.detalles.find((d) => d.linea === linea);
-            if (detalle) {
-              total += parseFloat(detalle.m2);
-            }
+          if (detalle) {
+            total += parseFloat(detalle.m2);
+          }
         });
       });
       return total.toFixed(2);
@@ -82,7 +113,7 @@ Vue.component("comp-informe-obras-lineas", {
         orden.forEach((orden) => {
           const detalle = orden.detalles.find((d) => d.linea === linea);
           if (detalle) {
-              total += parseInt(detalle.cantidad);
+            total += parseInt(detalle.cantidad);
           }
         });
       });
@@ -110,57 +141,186 @@ Vue.component("comp-informe-obras-lineas", {
     },
 
     exportar() {
-      console.log('Exportar Ordenes Producción Radicados');
-      
-      let fileName = "obras_lineas_produccion";
-  
-      // Aplanar el array de this.ordenesProduccion para consolidar todas las órdenes
-      const todasLasOrdenes = this.radicadosLineasProducion.flatMap(pagina => pagina); // Aplanar las páginas
-  
+      console.log('Exportando a Excel...');
+      const fileName = `Obras_lineas_produccion.xlsx`;
+      const data = this.radicadosLineasProducion;
+
+      // Aplanar los subarreglos de `ordenesProduccion` en un único arreglo
+      const todasLasOrdenes = data.flat();
+
+      // Crear un libro de trabajo y una hoja de cálculo
+      const workbook = new ExcelJS.Workbook();
+      const worksheet = workbook.addWorksheet("Obras Lineas Producción");
+
+      // Generar encabezado dinámico basado en las líneas seleccionadas
+      const encabezado = [
+        { header: 'CÓDIGO OBRA', key: 'codigo_obra', width: 20 },
+        { header: 'OBRA', key: 'obra', width: 20 },
+      ];
+
+      // Agregar columnas dinámicas para cada línea
+      this.lineas.forEach(linea => {
+        encabezado.push(
+          { header: `${linea.codigo} M2`, key: `${linea.codigo}_m2`, width: 15 },
+          { header: `${linea.codigo} CANT`, key: `${linea.codigo}_cant`, width: 15 }
+        );
+      });
+
+      // Agregar los totales
+      encabezado.push(
+        { header: 'TOTAL M2', key: 'total_m2', width: 15 },
+        { header: 'TOTAL CANT', key: 'total_cant', width: 15 }
+      );
+
+      // Agregar encabezados a la hoja de cálculo
+      worksheet.columns = encabezado;
+
+      // Estilo del encabezado (color de fondo y centrado)
+      worksheet.getRow(1).eachCell((cell) => {
+        cell.font = { bold: true, color: { argb: 'FFFFFF' } }; // Texto en negrita y blanco
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: '4F81BD' } }; // Color de fondo azul
+        cell.alignment = { horizontal: 'center', vertical: 'middle' }; // Centrado
+      });
       // Filtrar los datos para incluir solo las columnas necesarias
-      const datosFiltrados = todasLasOrdenes.map((item) => ({
-        "CODIGO": item.codigo_obra,
-        "OBRA": item.obra,
-        "L0 M2": this.obtenerM2(item.detalles, 'L0'),
-        "L0 CANT": this.obtenerCantidad(item.detalles, 'L0'),
-        "L1 M2": this.obtenerM2(item.detalles, 'L1'),
-        "L1 CANT": this.obtenerCantidad(item.detalles, 'L1'),
-        "L2 M2": this.obtenerM2(item.detalles, 'L2'),
-        "L2 CANT": this.obtenerCantidad(item.detalles, 'L2'),
-        "L3 M2": this.obtenerM2(item.detalles, 'L3'),
-        "L3 CANT": this.obtenerCantidad(item.detalles, 'L3'),
-        "L4 M2": this.obtenerM2(item.detalles, 'L4'),
-        "L4 CANT": this.obtenerCantidad(item.detalles, 'L4'),
-        "L5 M2": this.obtenerM2(item.detalles, 'L5'),
-        "L5 CANT": this.obtenerCantidad(item.detalles, 'L5'),
-        "L6 M2": this.obtenerM2(item.detalles, 'L6'),
-        "L6 CANT": this.obtenerCantidad(item.detalles, 'L6'),
-        "TOTAL M2": item.total_area,
-        "TOTAL CANT": item.total_cant,
-      }));
-  
-      // Crear un libro de trabajo
-      const workbook = XLSX.utils.book_new();
-  
-      // Convertir los datos filtrados a una hoja de cálculo
-      const worksheet = XLSX.utils.json_to_sheet(datosFiltrados);
-  
-      // Agregar la hoja al libro de trabajo
-      XLSX.utils.book_append_sheet(workbook, worksheet, "Lineas Produccion");
-  
-      // Descargar el archivo Excel
-      XLSX.writeFile(workbook, `${fileName}.xlsx`);
-  }
+      const datosFiltrados = todasLasOrdenes.map((item) => {
+        // Crear una fila con los valores de M2 y Cantidad de cada línea usando las funciones
+        const fila = {
+          codigo_obra: item.codigo_obra,
+          obra: item.obra,
+          ...this.lineas.reduce((acc, linea) => {
+            const m2 = this.obtenerM2(item.detalles, linea.codigo);
+            const cant = this.obtenerCantidad(item.detalles, linea.codigo);
+            acc[`${linea.codigo}_m2`] = m2 || 0;
+            acc[`${linea.codigo}_cant`] = cant || 0;
+            return acc;
+          }, {})
+        };
+
+        // Agregar los totales de M2 y CANT
+        fila.total_m2 = this.formatear_numeros(item.total_area) || 0;
+        fila.total_cant = this.formatear_numeros(item.total_cant) || 0;
+
+        return fila;
+      });
+
+      // Añadir las filas filtradas al worksheet
+      datosFiltrados.forEach((fila) => {
+        worksheet.addRow(fila);
+      });
+
+      // Ajustar el ancho de las columnas al contenido
+      worksheet.columns.forEach(column => {
+        let maxWidth = 10; // Ancho mínimo
+        column.eachCell({ includeEmpty: true }, cell => {
+          const cellValue = cell.value ? cell.value.length : 0;
+          if (cellValue > maxWidth) {
+            maxWidth = cellValue;
+          }
+        });
+        column.width = maxWidth + 2; // Ajustar un poco más el ancho
+      });
+
+      // Centrar las columnas de M2 y CANT y alinear los totales a la derecha
+      worksheet.columns.forEach(column => {
+        if (column.key && column.key.endsWith('_m2') || column.key.endsWith('_cant')) {
+          // Centrar las columnas de M2 y CANT
+          column.alignment = { horizontal: 'center', vertical: 'middle' };
+        }
+        if (column.key == 'total_m2' || column.key == 'total_cant') {
+          // Alinear los totales a la derecha
+          column.alignment = { horizontal: 'right', vertical: 'middle' };
+        }
+      });
+
+      // Crear el archivo Excel
+      workbook.xlsx.writeBuffer().then((buffer) => {
+        const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+    },
+
+
+
+
+
+    AbrirFiltro() {
+      this.mostrarFiltro = !this.mostrarFiltro;
+    },
+    Filtrar() {
+      let sel_obra_filtro = $('#sel_obra_filtro').val(); // Obtener valores seleccionados
+      let sel_linea_filtro = $('#sel_linea_filtro').val();
+
+      // Filtrado adicional para líneas
+      if (sel_linea_filtro.length > 0) {
+        this.lineas = this.lineasold.filter((linea) =>
+          sel_linea_filtro.includes(linea.codigo)
+        );
+      } else {
+        this.lineas = [...this.lineasold];
+      }
+
+      // Convertir los valores seleccionados de id_contrato a números
+      sel_obra_filtro = sel_obra_filtro.map(Number);
+      let radicadosLineasProducionold = JSON.parse(JSON.stringify(this.radicadosLineasProducionold));
+      // Filtrado por id_contrato
+      if (sel_obra_filtro.length > 0) {
+        this.radicadosLineasProducion = radicadosLineasProducionold.filter(
+          (item) => sel_obra_filtro.includes(Number(item.id_contrato)) // Comparar como números
+        );
+      } else {
+        this.radicadosLineasProducion = radicadosLineasProducionold;
+      }
+
+      if (sel_linea_filtro.length > 0 || sel_obra_filtro.length > 0) {
+        // Calcular el total_area y total_cant antes de la paginación
+        this.radicadosLineasProducion.forEach(item => {
+          let total_area = 0;
+          let total_cant = 0;
+
+          // Filtrar detalles por las líneas seleccionadas
+          let detallesFiltrados = item.detalles.filter(detalle =>
+            sel_linea_filtro.includes(detalle.linea) // Validar si la línea está seleccionada
+          );
+
+          // Sumar las cantidades y áreas de los detalles filtrados
+          detallesFiltrados.forEach(detalle => {
+            total_cant += Number(detalle.cantidad);
+            total_area += Number(detalle.m2);
+          });
+
+          // Asignar los valores calculados al objeto
+          item.total_area = total_area;
+          item.total_cant = total_cant;
+        });
+      }
+
+
+
+      // Paginar resultados en chunks de 10
+      this.radicadosLineasProducion = this.chunkArray(this.radicadosLineasProducion, 10);
+      this.cantidadRadicadosLineasProducion = this.radicadosLineasProducion.length;
+      this.totalPaginasRadicadosLineasProducion = this.radicadosLineasProducion.length;
+
+    }
 
   },
   computed: {
 
+
   },
   props: [
-    
+
   ],
   mounted() {
     this.ObtenerInformacionContratosPorLineaProduccion();
+    $(".select2Filtro").select2({
+      dropdownParent: $("#navegacion-filtros-reportes-ordenes-pc"),
+    });
   },
   template: /* vue-html */`
   <div>
@@ -170,17 +330,42 @@ Vue.component("comp-informe-obras-lineas", {
           <ul class="nav nav-tabs nav-tabs-custom nav-success" role="tablist">
             <li class="nav-item" role="presentation">
               <a class="nav-link All py-3 active show" data-bs-toggle="tab" id="All" href="#home1" role="tab" aria-selected="false" tabindex="-1">
-                Contratos
+                Obras
               </a>
             </li>
           </ul>
         </div>
         <div class="col-6 text-end pt-2 px-4">
-          <div class="btn-group shadow mx-2">
-            <button type="button" class="btn btn-success" @click="exportar()">
-              <i class="ri ri-file-excel-2-line"></i> &nbsp;  Exportar
+          <div class="mx-1">
+            <button type="button" class="btn btn-primary shadow-none" @click="AbrirFiltro()">
+              <i class=" ri-filter-line me-1 align-bottom"></i>
             </button>
-
+            <div class="btn-group mx-1">
+              <button type="button" class="btn btn-soft-success" @click="exportar()">
+                <i class="ri ri-file-excel-2-line"></i> &nbsp;  Exportar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="navegacion-filtros-reportes-ordenes-pc" class="card mb-1" v-show="mostrarFiltro">
+      <div class="row p-3">
+        <div class="col">
+          <label class="label-control">Obra</label>
+          <select id="sel_obra_filtro" class="form-control select2Filtro" multiple="multiple">
+            <option v-for="item in obras" :value="item.id_contrato" v-text="item.codigo_obra+' - '+item.obra"></option>
+          </select>
+        </div>
+        <div class="col">
+          <label class="label-control">Línea</label>
+          <div class="d-flex">
+            <select class="form-control select2Filtro" id="sel_linea_filtro" multiple="multiple">
+              <option v-for="linea in lineasold" :value="linea.codigo" v-text="linea.nombre"></option>
+            </select>
+            <button type="button" class="btn btn-primary btn-sm mx-3" @click="Filtrar()">
+              <i class="ri-search-line mx-1 align-bottom fs-16"></i>
+            </button>
           </div>
         </div>
       </div>
@@ -189,14 +374,14 @@ Vue.component("comp-informe-obras-lineas", {
       <div class="table-responsive" style="overflow-x: auto; overflow-y: auto;">
         <div id="tabla-ordenes-produccion" class="row mb-3 mt-0" style="min-width: 2000px; white-space: nowrap;">
           <div class="row border-bottom mx-3 px-0" style="position: sticky; top: 0; background: white; z-index: 1; border-bottom: 2px solid #dee2e6;">
-            <div class="col-1 mt-0 pt-2 d-flex align-items-center border-end" style="left: 0;">
-              <h6>Contrato</h6>
+            <div class="col-2 mt-0 pt-2 d-flex align-items-center border-end" style="left: 0;">
+              <h6 class="text-center">Obra</h6>
             </div>
-            <div v-for="(linea, index) in ['Linea 0', 'Linea 1', 'Linea 2', 'Linea 3', 'Linea 4', 'Linea 5', 'Linea 6']" :key="linea" class="col-1 mt-0 pb-0 pt-2 align-items-center border-end" :class="{ 'bg-light': index == 0 || index == 2 || index == 4 || index == 6}">
+            <div v-for="(linea, index) in lineas" :key="linea.nombre" class="col-1 mt-0 pb-0 pt-2 align-items-center border-end" :class="{ 'bg-light': index % 2 == 0 }" >
               <div class="row">
                 <div class="col-12 align-items-center justify-content-center">
-                  <h6 class="text-center" v-text="linea"></h6>
-                </div> 
+                  <h6 class="text-center" v-text="linea.nombre"></h6>
+                </div>
               </div>
               <div class="row">
                 <div class="col-6 px-1 border-end">
@@ -224,19 +409,19 @@ Vue.component("comp-informe-obras-lineas", {
             </div>
           </div>
           <div v-for="orden in radicadosLineasProducion[paginaActualRadicadosLineasProducion]" :key="orden.consecutivo_radicado" class="row border-bottom card-radicado mx-3 px-0">
-            <div class="col-1 py-2 px-2 border-end" style="left: 0;">
+            <div class="col-2 py-2 px-2 border-end" style="left: 0;">
               <div>
                 <h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" v-text="orden.codigo_obra"></h5>
                 <p id="obra" class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="orden.obra"></p>
               </div>
             </div>
-            <div v-for="(linea, index) in ['L0', 'L1', 'L2', 'L3', 'L4', 'L5', 'L6']" :key="linea" class="col-1 align-items-center py-2 px-1 border-end" :class="{ 'bg-light': index == 0 || index == 2 || index == 4 || index == 6}">
+            <div v-for="(linea, index) in lineas" :key="linea.codigo" class="col-1 align-items-center py-2 px-1 border-end" :class="{ 'bg-light': index % 2 == 0 }">
               <div class="row">
                 <div class="col-6 border-end">
-                  <p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase px-0 text-center" v-text="obtenerM2(orden.detalles, linea)"></p>
+                  <p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase px-0 text-center" v-text="obtenerM2(orden.detalles, linea.codigo)"></p>
                 </div>
                 <div class="col-6">
-                  <p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase px-0 text-center" v-text="obtenerCantidad(orden.detalles, linea)"></p>
+                  <p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase px-0 text-center" v-text="obtenerCantidad(orden.detalles, linea.codigo)"></p>
                 </div>
               </div>
             </div>
@@ -253,16 +438,16 @@ Vue.component("comp-informe-obras-lineas", {
           </div>
 
           <div class="row border-bottom card-radicado mx-3 px-0 bg-light">
-            <div class="col-1 border-end pt-3" style="left: 0;">
+            <div class="col-2 border-end pt-3" style="left: 0;">
               <h5 class="fs-13 text-truncate mb-0 text-center">Totales</h5>
             </div>
-            <div v-for="(linea, index) in ['L0', 'L1', 'L2', 'L3', 'L4', 'L5', 'L6']" class="col-1 align-items-center py-2 px-1 border-end">
+            <div v-for="(linea, index) in lineas" class="col-1 align-items-center py-2 px-1 border-end">
               <div class="row">
                 <div class="col-6 border-end">
-                  <p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase px-0 text-center" v-text="formatear_numeros(calcularTotalM2Linea(linea))"></p>
+                  <p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase px-0 text-center" v-text="formatear_numeros(calcularTotalM2Linea(linea.codigo))"></p>
                 </div>
                 <div class="col-6">
-                  <p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase px-0 text-center" v-text="formatear_numeros(calcularTotalCantLinea(linea))"></p>
+                  <p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase px-0 text-center" v-text="formatear_numeros(calcularTotalCantLinea(linea.codigo))"></p>
                 </div>
               </div>
             </div>
@@ -277,14 +462,6 @@ Vue.component("comp-informe-obras-lineas", {
               </div>
             </div>
           </div>
-
-
-
-
-
-
-
-          
         </div>
       </div>
       <div class="card-footer">

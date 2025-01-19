@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Providers\RouteServiceProvider;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
+use Illuminate\Http\Request;
 
 class LoginController extends Controller
 {
@@ -36,5 +37,14 @@ class LoginController extends Controller
     public function __construct()
     {
         $this->middleware('guest')->except('logout');
+    }
+    protected function credentials(Request $request)
+    {
+        // Añadimos una condición extra para solo autenticar usuarios con estado 1
+        return [
+            'email' => $request->email,
+            'password' => $request->password,
+            'estado' => 1,  // Solo usuarios con estado igual a 1
+        ];
     }
 }

@@ -2430,7 +2430,7 @@ class ContratosController extends Controller
                 $totales = contratos_totales::where('idContrato','=',$datos->id_contrato)
                     ->latest()
                     ->first();
-                if(!$totales || $totales->subTotal <= 0 || $totales->idTipoIva == 0) {
+                if(( !$totales || $totales->subTotal <= 0 || $totales->idTipoIva == 0 ) && $contrato->idCliente != 796) {
                     $mensaje = ["Titulo"=>"Error","Respuesta"=>"Debe confirmar los totales del contrato para aprobar, por favor verifique","Tipo"=>"error"];
                     return json_encode($mensaje);
                     dd('error');

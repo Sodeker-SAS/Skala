@@ -1,6 +1,7 @@
 var vm = new Vue({
   el: "#app",
   data: {
+    banderaAjustarCantidadDisponible:0,
     fechas:"",
     idLine:"",
     esModoEdicion: 0,
@@ -58,9 +59,7 @@ var vm = new Vue({
   },
   methods: {
 
-    // guardarEstado() {
-    //   console.log('Estado del checkbox:', this.registro.estado); 
-    // },
+
     vaciarCampos() {
       this.remisionesLines = [];
       this.registro.id = "";
@@ -127,7 +126,18 @@ var vm = new Vue({
       }else{
         this.registro.estado = 2;
       }
-      console.log(this.registro.estado);
+      if (this.registro.codigo == "" || this.registro.codigo == null || this.registro.codigo == undefined ) {
+        Toastify({
+          text: "porfavor ingresa el codigó de la remision",
+          duration: 3000,
+          gravity: "top", // `top` or `bottom`
+          position: "right", // `left`, `center` or `right`
+          backgroundColor: "#ff5f6d",
+          stopOnFocus: true // Prevents dismissing of toast on hover
+        }).showToast();
+        return false; // Rompe el bucle y detiene la ejecución de la función
+    }
+
     for (let i = 0; i < this.remisionesLines.length; i++) {
       const line = this.remisionesLines[i];
       if (line.cantidad > line.cantidadDisponible) {
@@ -141,7 +151,7 @@ var vm = new Vue({
         }).showToast();
         return false; // Rompe el bucle y detiene la ejecución de la función
       }
-      if (this.remisionesLines[i].cantidadDisponible <=0) {
+      if (this.remisionesLines[i].cantidadDisponible <0) {
           Toastify({
             text: "no hay cantidad disponible para la orden de producción seleccionada",
             duration: 3000,
@@ -153,6 +163,7 @@ var vm = new Vue({
           return false; // Rompe el bucle y detiene la ejecución de la función
       }
     }
+
 		let valorFormateado = this.registro.valor.replace(/[^\d.]/g, '');
 		this.registro.valor = valorFormateado;
 		this.registro.id_contrato = this.valorSeleccionadoContratos.id;
@@ -161,6 +172,62 @@ var vm = new Vue({
 		  // this.registro.ciudad = this.valorSeleccionadoCiudad.id;
 		this.registro.id_conductor = this.valorSeleccionadoConductor.id;
 		this.registro.id_placa = this.valorSeleccionadoVehiculo.id;
+    if (this.registro.id_contrato == "" || this.registro.id_contrato == null || this.registro.id_contrato == undefined ) {
+      console.log(this.registro);
+      Toastify({
+        text: "porfavor ingresa el contrato",
+        duration: 3000,
+        gravity: "top", // `top` or `bottom`
+        position: "right", // `left`, `center` or `right`
+        backgroundColor: "#ff5f6d",
+        stopOnFocus: true // Prevents dismissing of toast on hover
+      }).showToast();
+      return false; // Rompe el bucle y detiene la ejecución de la función
+  }
+    if (this.registro.fecha == "" || this.registro.fecha == null || this.registro.fecha == undefined ) {
+      Toastify({
+        text: "porfavor ingresa la fecha de salida",
+        duration: 3000,
+        gravity: "top", // `top` or `bottom`
+        position: "right", // `left`, `center` or `right`
+        backgroundColor: "#ff5f6d",
+        stopOnFocus: true // Prevents dismissing of toast on hover
+      }).showToast();
+      return false; // Rompe el bucle y detiene la ejecución de la función
+  }
+    if (this.registro.id_transportadora == "" || this.registro.id_transportadora == null || this.registro.id_transportadora == undefined ) {
+      Toastify({
+        text: "porfavor ingresa la transportadora",
+        duration: 3000,
+        gravity: "top", // `top` or `bottom`
+        position: "right", // `left`, `center` or `right`
+        backgroundColor: "#ff5f6d",
+        stopOnFocus: true // Prevents dismissing of toast on hover
+      }).showToast();
+      return false; // Rompe el bucle y detiene la ejecución de la función
+  }
+    if (this.registro.id_conductor == "" || this.registro.id_conductor == null || this.registro.id_conductor == undefined ) {
+      Toastify({
+        text: "porfavor ingresa el conductor",
+        duration: 3000,
+        gravity: "top", // `top` or `bottom`
+        position: "right", // `left`, `center` or `right`
+        backgroundColor: "#ff5f6d",
+        stopOnFocus: true // Prevents dismissing of toast on hover
+      }).showToast();
+      return false; // Rompe el bucle y detiene la ejecución de la función
+  }
+    if (this.registro.id_placa == "" || this.registro.id_placa == null || this.registro.id_placa == undefined ) {
+      Toastify({
+        text: "porfavor ingresa la placa del vehiculo",
+        duration: 3000,
+        gravity: "top", // `top` or `bottom`
+        position: "right", // `left`, `center` or `right`
+        backgroundColor: "#ff5f6d",
+        stopOnFocus: true // Prevents dismissing of toast on hover
+      }).showToast();
+      return false; // Rompe el bucle y detiene la ejecución de la función
+  }
 		let registros = {
 		  id: this.registro.id,
 		  codigo: this.registro.codigo,
@@ -177,6 +244,8 @@ var vm = new Vue({
       estado: this.registro.estado,
 		  lines: this.remisionesLines,
 		}
+    console.log(registros);
+    return false;
 		  vue_global.ajax_peticion("CrearRemisionConDatos", registros, [
 		    (respuesta) => {
 		      Swal.fire({
@@ -295,7 +364,6 @@ var vm = new Vue({
       vue_global.ajax_peticion("MostrarRemision", this.registro.id, [
         (respuesta) => {
           this.registro.id_contrato = respuesta.remisiones[0].id_contrato;
-          this.filtrarOrdenesProduccion(this.registro.id_contrato);
           this.remisionesLines = respuesta.remisiones_lines
           this.registro.codigo = respuesta.remisiones[0].codigo;
           $("#autoCompleteContratos").val(respuesta.remisiones[0].contrato).trigger("change");
@@ -319,6 +387,7 @@ var vm = new Vue({
           this.registro.observaciones = observaciones;
           switch (accion) {
             case "editar":
+              this.filtrarOrdenesProduccion(this.registro.id_contrato);
               let estado = respuesta.remisiones[0].estado;
               if (estado == 1) {
                 this.registro.estado = true;
@@ -350,17 +419,22 @@ var vm = new Vue({
               this.ListarCiudadesOpciones();
               this.ListarConductoresOpciones();
               this.ListarVehiculosOpciones();
+              this.banderaAjustarCantidadDisponible=1;
               setTimeout(() => {
                 this.remisionesLines.forEach((item, index) => {
                   $("#select2_" + index).select2();
                   $("#select2_" + index).val(item.id_orden_produccion).trigger("change");
-                  $("#select2_" + index).on('change', (e) => {
-                    // Obtener el valor seleccionado
-                    const selectedValue = $("#select2_" + index).val();
-                    this.guardarOrdenProduccion(index, selectedValue)
-                  });
-                });
-              }, 200)
+                  const selectedValue = $("#select2_" + index).val();
+                  this.guardarOrdenProduccion(index, selectedValue)
+
+                //   $("#select2_" + index).on('change', (e) => {
+                //     // Obtener el valor seleccionado
+                //     console.log("entra");
+                //   }
+                // );
+                }
+              );
+              }, 400)
               this.botonMostrar = 0;
               $(".inputs").css({
                 "background-color": "",
@@ -669,6 +743,9 @@ var vm = new Vue({
       }
     
       this.remisionesLines[id].descripcion = "";
+      if (this.banderaAjustarCantidadDisponible == 0) {
+        this.remisionesLines[id].cantidad = "";
+      }
       this.remisionesLines[id].orden_produccion = valor;
     
       if (Array.isArray(this.ordenesProduccion)) {
@@ -683,10 +760,17 @@ var vm = new Vue({
             if (cantidadDisponible < 0) {
               cantidadDisponible = 0;
             }
+            // console.log(disponible);
+            console.log(objetoEncontrado);
     
             // Actualizamos los valores reactivos
             this.remisionesLines[id].cantidadDisponibleOriginal = cantidadDisponible;
+            // console.log(cantidadDisponible);
+            
             this.remisionesLines[id].cantidadDisponible = cantidadDisponible;
+            if (this.banderaAjustarCantidadDisponible == 0) {
+              this.remisionesLines[id].cantidad = cantidadDisponible;
+            }
     
             // Configuramos el watcher
             this.$watch(
@@ -1174,9 +1258,9 @@ var vm = new Vue({
       this.remisiones = this.remisionesold.filter(item => item.fecha >= this.rangoFechas.fechaInicio && item.fecha <= this.rangoFechas.fechaFin);
       
       vue_global.ajax_datatable_peticion("table_remisiones");
-  },
+    },
 
-  ConvertirFecha(fechaRango) {
+    ConvertirFecha(fechaRango) {
     if (!fechaRango) {
         return { fechaInicio: "", fechaFin: "" };
     }
@@ -1188,7 +1272,219 @@ var vm = new Vue({
     };
 
     return rangoFechas;
-}
+    },
+
+    descargarPDF(id) {
+      let fechaActual = new Date();
+      let fechaFormateada = `${fechaActual.getFullYear()}-${(fechaActual.getMonth() + 1)
+        .toString()
+        .padStart(2, "0")}-${fechaActual.getDate().toString().padStart(2, "0")}`;
+    
+      vue_global.ajax_peticion("obtenerDatosPdf", id, [
+        (respuesta) => {
+          if (respuesta.Tipo == "success") {
+            this.info = respuesta.remision;
+            this.info_lines = respuesta.lines;
+            console.log(this.info);
+            console.log(this.info_lines);
+
+            // ENCABEZADO DE LA OBRA 
+            let obra = this.info[0].nombreObra;
+            let codigo = this.info[0].codigo;
+            let codigoObra = this.info[0].consecutivo;
+            let direccion = this.info[0].direccion;
+            let transportadora = this.info[0].nombreTransportadora;
+            let observacion = this.info[0].observaciones;
+            let valor = this.info[0].valor;
+            let valorFormateado = valor.toLocaleString('es-CO', { style: 'decimal', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            console.log(valorFormateado);
+            let fecha = this.info[0].fecha;
+            let ciudad = `${this.info[0].municipio}, ${this.info[0].departamento}`;
+            let conductor = `${this.info[0].nombreConductor}  ${this.info[0].apellidoConductor}`.toUpperCase();
+            let placa = this.info[0].placa;
+            let sello = this.info[0].sello_seguridad.toString();
+    
+            const itemsPorPagina = 21; // Máximo de filas por página
+            const totalPaginas = Math.ceil(this.info_lines.length / itemsPorPagina);
+    
+            let contenidoHTML = "";
+    
+            // Generar tablas paginadas
+            for (let pagina = 0; pagina < totalPaginas; pagina++) {
+              const inicio = pagina * itemsPorPagina;
+              const fin = inicio + itemsPorPagina;
+    
+              const itemsPagina = this.info_lines.slice(inicio, fin);
+    
+              contenidoHTML += `
+                <div style="font-family: Arial, sans-serif; line-height: 1.4; ">
+                  <div style="width: 100%; display: flex; justify-content: space-between; font-size: 9px; margin-top: 20px; padding-top: 5px;">
+                    <div style="text-align: left;">
+                      <p style="margin: 0;">Remisión de despacho: #${codigo}</p>
+                    </div>
+                    <div style="text-align: center; flex-grow: 1;">
+                      <p style="margin: 0; text-align: center;">Página ${pagina + 1} de ${totalPaginas}</p>
+                    </div>
+                    <div style="text-align: right;">
+                      <p style="margin: 0;">Fecha de generación: ${fechaFormateada}</p>
+                    </div>
+                  </div>
+                  <div style="padding-left:20px; padding-right:20px;  display: flex; justify-content: space-between; text-align: center; gap: 20px; margin-bottom: 5px; border: 1px solid black;">
+                    <!-- Columna 1: Logo -->
+                    <div style="flex: 1; display: flex; justify-content: flex-start; align-items: center; padding-top:5px">
+                      <img src="https://skala.sodeker.com/build/images/ventanar_logo_2.png" alt="Logo" style="width: 150px; height: auto;">
+                    </div>
+                    <!-- Columna 2: Remisión -->
+                    <div style="flex: 1; text-align: center; justify-content: center; padding-top:5px">
+                      <p style="margin: 0; font-size: 12px">REMISIÓN DE DESPACHO</p>
+                      <p style="margin: 0; font-weight: bold;">${codigo}</p>
+                    </div>
+                    <!-- Columna 3: Campos (Obra, Versión, Fecha) -->
+                    <div style="flex: 1; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: flex-end;">
+                      <p style="margin: 0; font-size: 9px;">
+                        <strong>CODIGO:</strong> F-DES-003
+                      </p>
+                      <p style="margin: 0; font-size: 9px;">
+                        <strong>VERSIÓN:</strong> 05
+                      </p>
+                      <p style="margin: 0; font-size: 9px;">
+                        <strong>FECHA:</strong> 15-11-2022
+                      </p>
+                    </div>
+                  </div>
+                  <div style="display: flex;">
+                    <!-- Columna 1: Campos -->
+                    <div style="text-align: left; padding-left:10px; width: 50%; border-top: 1px solid black; border-bottom: 1px solid black; border-left: 1px solid black;">
+                      <div style="padding:10px;">
+                        <p style="margin: 0; font-size: 9px; ">
+                          <strong>OBRA:</strong> ${obra}
+                        </p>
+                        <p style="margin: 0; font-size: 9px; ">
+                          <strong>CODIGO OBRA:</strong> ${codigoObra}
+                        </p>
+                        <p style="margin: 0; font-size: 9px; ">
+                          <strong>DIRECCION:</strong> ${direccion}
+                        </p>
+                        <p style="margin: 0; font-size: 9px; ">
+                          <strong>TRANSPORTADORA:</strong> ${transportadora}
+                        </p>
+                      </div>
+                    </div>
+                    <div style="text-align: start; width: 50%; padding-left:10px; border: 1px solid black;">
+                      <div style="padding:10px;">
+                        <p style="margin: 0; font-size: 9px;">
+                          <strong>FECHA:</strong> ${fecha}
+                        </p>
+                        <p style="margin: 0; font-size: 9px; ">
+                          <strong>CIUDAD:</strong> ${ciudad}
+                        </p>
+                        <p style="margin: 0; font-size: 9px;">
+                          <strong>CONDUCTOR:</strong> ${conductor}
+                        </p>
+                        <p style="margin: 0; font-size: 9px;">
+                          <strong>PLACA VEHICULO:</strong> ${placa}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div style="display: flex; border: 1px solid black; margin-top:5px; margin-bottom:5px;">
+                    <div style="text-align: center; width: 50%;">
+                      <p style="margin: 0; font-size: 9px; border-right: 1px solid black">
+                        <strong>SELLO SEGURIDAD:</strong>
+                      </p>
+                    </div>
+                    <div style="text-align: center;  width: 50%;">
+                      <p style="margin: 0; font-size: 9px;">${sello}</p>
+                    </div>
+                  </div>
+                  <div style="page-break-after: always;">
+                    <table style="width: 100%; text-align: center;">
+                      <thead>
+                        <tr style="text-align: center; background-color: #ffffff">
+                          <th style="font-size: 9px; border-right: 1px solid black; border-left: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px;">OP</th>
+                          <th style="font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px;  word-wrap: break-word;">DESCRIPCIÓN</th>
+                          <th style="font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; max-width: 50px; padding: 3px;">CANT.</th>
+                          <th style="font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; word-wrap: break-word;">OBSERVACIÓN</th>
+                        </tr>
+                      </thead>
+                      <tbody> ${itemsPagina .map((line, index) => ` <tr style="background-color: ${
+                        (inicio + index) % 2 === 0 ? " #f2f2f2" : "#ffffff" };">
+                          <td style="font-size: 9px; border-bottom: 1px solid black; border-left: 1px solid black; border-right: 1px solid black; padding: 3px;">${line.ordenes}</td>
+                          <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; max-width: 200px; word-wrap: break-word;">${line.descripcion}</td>
+                          <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px;">${line.cantidad}</td>
+                          <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; max-width: 200px; word-wrap: break-word;">${line.observacion}</td>
+                        </tr>`) .join("")} ${Array.from( { length: itemsPorPagina - itemsPagina.length }, (_, index) => ` <tr style="background-color: ${
+                        (inicio + itemsPagina.length + index) % 2 === 0
+                          ? " #f2f2f2" : "#ffffff" };">
+                          <td style="font-size: 9px; border-bottom: 1px solid black; border-left: 1px solid black; border-right: 1px solid black; padding: 3px;">&nbsp;</td>
+                          <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+                          <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px;">&nbsp;</td>
+                          <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+                        </tr>`) .join("")} </tbody>
+                    </table>`;
+                    if(pagina === totalPaginas -1) {
+                      contenidoHTML += `
+                      <div style="padding-left:20px; padding-right:20px;  display: flex; justify-content: space-between; text-align: center; gap: 20px; margin-top: 5px; border: 1px solid black;">
+                      <!--  2: Remisión -->
+                      <div style="width: 20%; text-align:start; justify-content: start; padding:30px 30px 30px 0 ; border-right: 1px solid black;">
+                        <p style="margin: 0; font-size: 9px; padding-left:0px;">
+                          <strong> OBSERVACIONES: </strong>
+                        </p>
+                      </div>
+                      <div style="font-size: 9px;flex: 1; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: flex-end;">${observacion}</div>
+                    </div>
+                    <div style="padding-left:20px; padding-right:20px;  display: flex; justify-content: space-between; text-align: center; gap: 20px; margin-top: 5px; border: 1px solid black;">
+                      <!--  2: Remisión -->
+                      <div style="width: 40%; text-align: center; justify-content: center; padding:5px; border-right: 1px solid black;">
+                        <p style="margin: 0; font-size: 9px">
+                          <strong> ESTA MERCANCIA SE VALORA EN: </strong>
+                        </p>
+                      </div>
+                      <div style="flex: 1; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: flex-start;font-size: 10px">$${valorFormateado} </div>
+                    </div>
+                    <div style="padding-left:20px; padding-right:20px;  display: flex; justify-content: space-between; text-align: center; gap: 20px; margin-top: 20px; ">
+                      <!--  2: Remisión -->
+                      <div style="width: 40%; text-align: center; justify-content: center; margin-top:40px; border-top:1px solid black;">
+                        <p style="margin: 0; font-size: 9px">
+                          <strong> DESPACHADO POR: </strong>
+                        </p>
+                      </div>
+                      <div style="width: 40%; text-align: center; justify-content: center; margin-top:40px; border-top:1px solid black;">
+                        <p style="margin: 0; font-size: 9px">
+                          <strong> TRANSPORTADO POR: </strong>
+                        </p>
+                      </div>
+                      <div style="width: 40%; text-align: center; justify-content: center; margin-top:40px; border-top:1px solid black;">
+                        <p style="margin: 0; font-size: 9px">
+                          <strong> RECIBIDO: </strong>
+                        </p>
+                      </div>
+                    </div>
+                    <div style="width: 100%; display: flex; justify-content: space-between; font-size: 9px; margin-top: 20px; border-top: 1px solid black; padding-top: 5px;">
+                      <div style="text-align: left;">
+                        <p style="margin: 0;">Documento generado automáticamente</p>
+                      </div>
+                      <div style="text-align: right;">
+                        <p style="margin: 0;">Skala - Sodeker SAS</p>
+                      </div>
+                    </div>`;
+                    }
+                contenidoHTML += `</div>`;
+            }
+    
+            // Generar el PDF desde HTML
+            const opciones = {
+              margin: [15, 20, 10, 20], // Márgenes
+              filename: `remision_${this.info[0].nombreObra}_${fechaFormateada}.pdf`,
+              image: { type: "jpeg", quality: 0.98 },
+              html2canvas: { scale: 2 },
+              jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+            };
+            html2pdf().set(opciones).from(contenidoHTML).save();
+          }
+        },
+      ]);
+    }
   },
 
   mounted() {

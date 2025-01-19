@@ -27,6 +27,7 @@ var vue_base_ordenes_produccion = new Vue({
         operariosTroquelado: [], // Lista de operarios de troquelado
         operariosEnsamble: [], // Lista de operarios de ensamble
         operariosSupervisores: [], // Lista de operarios supervisores
+        totalPorLineasProduccion: [], // Total de órdenes por línea de producción
 
         // ! Reportes
         registrosReporteSemanal: [],
@@ -67,7 +68,11 @@ var vue_base_ordenes_produccion = new Vue({
         totalPaginas: 0,
         totalPaginasAgrupado: 0,
         cantidadRegistrosAgrupados: 0,
+        totalAreaPorLineasProduccion: 0,
+        totalCantidadPorLineasProduccion: 0,
 
+        activeAccordions: [],
+        activeAccordionsObra: [],
         mostrarFiltros: false,
         sinResultadosBusqueda: false,
         tipoVista: '',
@@ -487,9 +492,9 @@ var vue_base_ordenes_produccion = new Vue({
                         this.registrosReporteSemanalSinPaginas = ordenesFiltradas;
                         actualizarResultados(ordenesFiltradas);
                         break;
-                    case 'contratos':
+                    case 'obras':
                         this.mostrarReporteContratos = true;
-                        this.tituloHeader = 'Reporte de contratos';
+                        this.tituloHeader = 'Reporte de obras';
                         break;
                     case 'sistemas':
                         this.mostrarReporteSistemas = true;
@@ -663,15 +668,61 @@ var vue_base_ordenes_produccion = new Vue({
             vue_global.ajax_peticion("GenerarReporteSemanalOpe", null, [
                 (respuesta) => {
                     this.reporteSemanalOpe = respuesta.reporteSemanalOpe;
-                    this.totalGeneral = respuesta.totalGeneral.toFixed(2);
-                    // Selecciona el elemento del offcanvas
-                    const offcanvasElement = document.getElementById('offcanvasReporteSemanal');
+                    this.totalGeneral = respuesta.totalGeneral;
+                    // // Selecciona el elemento del offcanvas
+                    // const offcanvasElement = document.getElementById('offcanvasReporteSemanal');
 
-                    // Crea una instancia de Bootstrap Offcanvas
-                    const offcanvas = new bootstrap.Offcanvas(offcanvasElement);
+                    // // Crea una instancia de Bootstrap Offcanvas
+                    // const offcanvas = new bootstrap.Offcanvas(offcanvasElement);
 
-                    // Abre el offcanvas
-                    offcanvas.show();
+                    // // Abre el offcanvas
+                    // offcanvas.show();
+                    // Mostrar el offcanvas con jQuery
+                    $("#offcanvasReporteSemanal").offcanvas('show');
+
+                    // this.ordenesProduccion = [];  // Aquí almacenaremos los resultados encontrados
+                    // let idsNoEncontrados = []; // Array para almacenar los IDs que no se encontraron
+
+                    // // Recorrer el array 'reporteSemanalOpe'
+                    // respuesta.reporteSemanalOpe.forEach(actividad => {
+                    //     // Verificar si tiene IDs de ordenes
+                    //     if (actividad.ids_ordenes.length > 0) {
+                    //         // Filtrar las órdenes de 'this.ordenesProduccionSinPaginas' que coincidan con los IDs
+                    //         const ordenesEncontradas = this.ordenesProduccionSinPaginas.filter(orden =>
+                    //             actividad.ids_ordenes.some(id => Number(id) == Number(orden.id)) // Convertimos ambos a number para compararlos
+                    //         );
+
+                    //         // Si no se encuentran órdenes, agregamos los IDs que no fueron encontrados
+                    //         actividad.ids_ordenes.forEach(id => {
+                    //             if (!this.ordenesProduccionSinPaginas.some(orden => Number(id) == Number(orden.id))) {
+                    //                 idsNoEncontrados.push(id);
+                    //             }
+                    //         });
+
+                    //         // Guardamos las órdenes encontradas en this.ordenesProduccion
+                    //         ordenesEncontradas.forEach(orden => {
+                    //             this.ordenesProduccion.push(orden); // Aquí guardamos cada orden completa
+                    //         });
+                    //     }
+                    // });
+
+                    // // Ordenar this.ordenesProduccion por fecha_ok_ingenieria donde la más antigua esté de primera
+                    // this.ordenesProduccion.sort(function (a, b) {
+                    //     return new Date(a.fecha_ok_ingenieria) - new Date(b.fecha_ok_ingenieria);
+                    // });
+
+                    // // Calcular la cantidad total de órdenes
+                    // this.cantidarOrdenesProduccion = this.ordenesProduccion.length;
+
+                    // // Paginación de this.ordenesProduccion
+                    // this.ordenesProduccion = this.chunkArray(this.ordenesProduccion, this.limit);
+                    // this.totalPaginas = this.ordenesProduccion.length;
+
+                    // // Mostrar en consola los IDs que no fueron encontrados
+                    // console.log('IDs no encontrados:', idsNoEncontrados);
+
+                    // console.log('filtro generado');
+
                 }
             ]);
         },
@@ -691,7 +742,7 @@ var vue_base_ordenes_produccion = new Vue({
             worksheet.getColumn(3).width = 30; // Columna C (Área x Cantidad)
 
             // Fila de encabezado en las columnas B y C
-            worksheet.getRow(1).values = ["", "Actividad", "Área x Cantidad (m2)"];
+            worksheet.getRow(1).values = ["", "ACTIVIDAD", "ÁREA X CANTIDAD (M2)"];
             worksheet.getRow(1).font = { name: 'Arial', size: 12, bold: true }; // Fuente Arial 12 y en negrita
             worksheet.getRow(1).alignment = { vertical: "middle", horizontal: "center" };
 
@@ -699,15 +750,20 @@ var vue_base_ordenes_produccion = new Vue({
             worksheet.getCell("B1").fill = {
                 type: 'pattern',
                 pattern: 'solid',
-                fgColor: { argb: 'c0e6f5' }  // Color de fondo azul para la columna "Actividad"
+                fgColor: { argb: '4F81BD' }  // Color de fondo azul para la columna "Actividad"
             };
 
             // Aplicar color azul solo a la columna "Área x Cantidad (m2)"
             worksheet.getCell("C1").fill = {
                 type: 'pattern',
                 pattern: 'solid',
-                fgColor: { argb: 'c0e6f5' }  // Color de fondo azul para la columna "Área x Cantidad (m2)"
+                fgColor: { argb: '4F81BD' }  // Color de fondo azul para la columna "Área x Cantidad (m2)"
             };
+
+            worksheet.addRow(["", "", ""]);
+
+            // Formato de número para la columna C
+            const formatNumber = '#,##0.00'; // Este formato incluye dos decimales
 
             // Procesar datos jerárquicos
             data.forEach((actividad) => {
@@ -715,47 +771,61 @@ var vue_base_ordenes_produccion = new Vue({
                 const actividadRow = worksheet.addRow(["", actividad.nombre_actividad.toUpperCase(), actividad.total]);
                 actividadRow.font = { name: 'Arial', size: 12, bold: true };  // Fuente Arial 12 en negrita
                 actividadRow.alignment = { vertical: "middle", horizontal: "left" };
+                worksheet.getCell(`C${actividadRow.number}`).alignment = { vertical: "middle", horizontal: "right" };
+                worksheet.getCell(`C${actividadRow.number}`).numFmt = formatNumber; // Formato numérico
 
-                // Asegurar que el total de la actividad en la columna "C" esté centrado
-                worksheet.getCell(`C${actividadRow.number}`).alignment = { vertical: "middle", horizontal: "center" };
+                // Aplicar color de fondo a la actividad
+                worksheet.getCell(`B${actividadRow.number}`).fill = {
+                    type: 'pattern',
+                    pattern: 'solid',
+                    fgColor: { argb: '4F81BD' }  // Color de fondo azul para la actividad
+                };
+                worksheet.getCell(`C${actividadRow.number}`).fill = {
+                    type: 'pattern',
+                    pattern: 'solid',
+                    fgColor: { argb: '4F81BD' }  // Color de fondo azul para la actividad
+                };
 
                 // Agregar obras dentro de la actividad con estilo "text-muted"
                 actividad.obras.forEach((obra) => {
                     const obraRow = worksheet.addRow(["", obra.nombre_obra.toUpperCase(), obra.total]);
                     obraRow.font = { name: 'Arial', size: 12, italic: false }; // Estilo "text-muted"
                     obraRow.alignment = { vertical: "middle", horizontal: "left" };
-
-                    // Asegurar que el total de la obra en la columna "C" esté centrado
-                    worksheet.getCell(`C${obraRow.number}`).alignment = { vertical: "middle", horizontal: "center" };
+                    worksheet.getCell(`C${obraRow.number}`).alignment = { vertical: "middle", horizontal: "right" };
+                    worksheet.getCell(`C${obraRow.number}`).numFmt = formatNumber;  // Formato numérico
 
                     // Agregar sistemas dentro de la obra, sin estilo especial
                     obra.sistemas.forEach((sistema) => {
                         const sistemaRow = worksheet.addRow(["", String(sistema.nombre_sistema).toUpperCase(), sistema.total]);
                         sistemaRow.font = { name: 'Arial', size: 11, italic: false, color: { argb: 'FF808080' } };  // Normal (sin negrita ni color)
                         sistemaRow.alignment = { vertical: "middle", horizontal: "left" };
-
-                        // Asegurar que el total del sistema en la columna "C" esté centrado
-                        worksheet.getCell(`C${sistemaRow.number}`).alignment = { vertical: "middle", horizontal: "center" };
+                        worksheet.getCell(`C${sistemaRow.number}`).alignment = { vertical: "middle", horizontal: "right" };
+                        worksheet.getCell(`C${sistemaRow.number}`).numFmt = formatNumber;  // Formato numérico
                     });
                 });
+
+                // Agregar una fila vacía entre actividades
+                worksheet.addRow(["", "", ""]);
             });
 
             // Agregar fila total usando this.totalGeneral en la columna C
             const totalRow = worksheet.addRow(["", "TOTAL", this.totalGeneral]);
             totalRow.font = { name: 'Arial', size: 12, bold: true };  // Fuente Arial 12 en negrita
-            totalRow.alignment = { vertical: "middle", horizontal: "center" };  // Centrar el total general
+            totalRow.alignment = { vertical: "middle", horizontal: "left" };  // Centrar el total general
+            worksheet.getCell(`C${totalRow.number}`).alignment = { vertical: "middle", horizontal: "right" };
+            worksheet.getCell(`C${totalRow.number}`).numFmt = formatNumber;  // Formato numérico
 
             // Aplicar color de fondo amarillo solo a las celdas de las columnas B y C en la fila total
             worksheet.getCell(`B${totalRow.number}`).fill = {
                 type: 'pattern',
                 pattern: 'solid',
-                fgColor: { argb: 'c0e6f5' }  // Color de fondo amarillo para la columna "Actividad"
+                fgColor: { argb: '4F81BD' }  // Color de fondo amarillo para la columna "Actividad"
             };
 
             worksheet.getCell(`C${totalRow.number}`).fill = {
                 type: 'pattern',
                 pattern: 'solid',
-                fgColor: { argb: 'c0e6f5' }  // Color de fondo amarillo para la columna "Área x Cantidad (m2)"
+                fgColor: { argb: '4F81BD' }  // Color de fondo amarillo para la columna "Área x Cantidad (m2)"
             };
 
             // Descargar el archivo
@@ -768,14 +838,378 @@ var vue_base_ordenes_produccion = new Vue({
                 link.download = fileName;
                 link.click();
             });
-        }
+        },
+        toggleAccordion(index) {
+            const isActive = this.isAccordionActive(index);
+            if (isActive) {
+                // Si el acordeón ya está activo, lo cerramos
+                this.activeAccordions = this.activeAccordions.filter(i => i != index);
+            } else {
+                // Si no está activo, lo abrimos
+                this.activeAccordions.push(index);
+            }
+        },
+        isAccordionActive(index) {
+            // Verifica si el acordeón con este índice está activo
+            return this.activeAccordions.includes(index);
+        },
+        toggleAccordionObra(index) {
+            const isActive = this.isAccordionActiveObra(index);
+            if (isActive) {
+                // Si el acordeón ya está activo, lo cerramos
+                this.activeAccordionsObra = this.activeAccordionsObra.filter(i => i != index);
+            } else {
+                // Si no está activo, lo abrimos
+                this.activeAccordionsObra.push(index);
+            }
+        },
+        isAccordionActiveObra(index) {
+            // Verifica si el acordeón con este índice está activo
+            return this.activeAccordionsObra.includes(index);
+        },
+        FiltrarOrdenesXActividad(ids_ordenes, id_obra, id_sistema_produccion) {
+            this.ordenesProduccion = [];
+            // Filtrar las órdenes en base a los ids_ordenes
+            const ordenesEncontradas = this.ordenesProduccionSinPaginas.filter(orden =>
+                ids_ordenes.includes(Number(orden.id)) // Comparar como números para evitar discrepancias
+            );
+
+            this.ordenesProduccion.push(...ordenesEncontradas);
+
+            if (id_obra != null) {
+                this.ordenesProduccion = this.ordenesProduccion.filter(orden =>
+                    orden.id_obra == id_obra
+                );
+            }
+            // Opcional: Filtrar por id_sistema si se proporciona
+            if (id_sistema_produccion != null) {
+                if (id_sistema_produccion == 1) {
+                    id_sistema_produccion = null;
+                }
+                console.log(id_sistema_produccion);
+                this.ordenesProduccion = this.ordenesProduccion.filter(orden =>
+                    orden.id_sistema_produccion == id_sistema_produccion
+                );
+            }
+
+            // Ordenar this.ordenesProduccion por fecha_ok_ingenieria donde la más antigua esté de primera
+            this.ordenesProduccion.sort(function (a, b) {
+                return new Date(a.fecha_ok_ingenieria) - new Date(b.fecha_ok_ingenieria);
+            });
+
+            // Calcular la cantidad total de órdenes
+            this.cantidarOrdenesProduccion = this.ordenesProduccion.length;
+            // Paginación de this.ordenesProduccion
+            this.ordenesProduccion = this.chunkArray(this.ordenesProduccion, this.limit);
+            this.totalPaginas = this.ordenesProduccion.length;
+            this.paginaActual = 0;
+
+            // Ocultar el offcanvas con jQuery
+            $("#offcanvasReporteSemanal").offcanvas('hide');
+        },
+        ExportarOrdenesProduccion() {
+            const fileName = `Reporte_base_ordenes.xlsx`;
+            const data = this.ordenesProduccion;
+
+            // Aplanar los subarreglos de `ordenesProduccion` en un único arreglo
+            const todasLasOrdenes = data.flat();
+
+            // Crear un libro de trabajo y una hoja de cálculo
+            const workbook = new ExcelJS.Workbook();
+            const worksheet = workbook.addWorksheet("Reporte Base Ordenes");
+
+            // Encabezado del reporte
+            const encabezado = [
+                { header: 'CÓDIGO OBRA', key: 'codigo_obra', width: 20 },
+                { header: 'NOMBRE OBRA', key: 'nombre_obra', width: 30 },
+                { header: 'EST.', key: 'numero_estructura', width: 10 },
+                { header: 'N. OP', key: 'codigo_radicado', width: 15 },
+                { header: 'FECHA ELAB', key: 'fecha_elaboracion', width: 20 },
+                { header: 'DÍAS', key: 'dias', width: 10 },
+                { header: 'CIUDAD', key: 'nombre_municipio', width: 20 },
+                { header: 'SISTEMA', key: 'sistema_produccion', width: 20 },
+                { header: 'COLOR', key: 'color_aluminio', width: 20 },
+                { header: 'DESCRIPCIÓN', key: 'descripcion', width: 30 },
+                { header: 'REMISIÓN', key: 'remision', width: 20 },
+                { header: 'CANT.', key: 'cantidad', width: 20 },
+                { header: 'LARGO', key: 'largo', width: 20 },
+                { header: 'ALTO', key: 'alto', width: 20 },
+                { header: 'UNIT.', key: 'unidad', width: 20 },
+                { header: 'TOTAL', key: 'total', width: 20 },
+                { header: 'LÍNEA', key: 'linea', width: 20 },
+                { header: 'CORTADOR/ES', key: 'cortador', width: 20 },
+                { header: 'ENSAMBLADOR/ES', key: 'ensamblador', width: 20 },
+                { header: 'ACTIVIDAD', key: 'actividad', width: 20 },
+            ];
+
+            // Agregar encabezados a la hoja de cálculo
+            worksheet.columns = encabezado;
+
+            // Estilo del encabezado (color de fondo y centrado)
+            worksheet.getRow(1).eachCell((cell) => {
+                cell.font = { bold: true, color: { argb: 'FFFFFF' } }; // Texto en negrita y blanco
+                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: '4F81BD' } }; // Color de fondo azul
+                cell.alignment = { horizontal: 'center', vertical: 'middle' }; // Centrado
+            });
+
+            // Insertar los datos de las órdenes de producción
+            const ordenes = todasLasOrdenes.map(orden => {
+                const dias = orden.fecha_despacho
+                    ? this.calcularCantidadDias(orden.fecha_ok_ingenieria, orden.fecha_despacho)
+                    : this.calcularCantidadDias(orden.fecha_ok_ingenieria, null);
+
+                const color_aluminio = orden.color_aluminio
+                    ? orden.color_aluminio
+                    : orden.color_aluminio_import
+                        ? orden.color_aluminio_import
+                        : 'SIN DEFINIR';
+
+                // const remision = orden.all_remisiones ? orden.all_remisiones.join(', ') : 'SIN DEFINIR';
+                const remision = Array.isArray(orden.all_remisiones) && orden.all_remisiones.length > 0
+                    ? orden.all_remisiones.join(', ')
+                    : 'SIN DEFINIR';
 
 
+                const cortadores = orden.cortadores && orden.cortadores.length > 0
+                    ? orden.cortadores.map(cortador => cortador.name).join(', ')
+                    : 'SIN DEFINIR';
 
+                const ensambladores = orden.ensambladores && orden.ensambladores.length > 0
+                    ? orden.ensambladores.map(ensamblador => ensamblador.name).join(', ')
+                    : 'SIN DEFINIR';
 
+                const actividad = this.determinarActividad(orden);
 
+                return {
+                    codigo_obra: (orden.consecutivo_radicado || ''),
+                    nombre_obra: (orden.nombre_obra || '').toUpperCase(),
+                    numero_estructura: this.completarConCeros(orden.numero_estructura),
+                    codigo_radicado: (orden.orden_produccion || ''),
+                    fecha_elaboracion: (orden.fecha_ok_ingenieria || ''),
+                    dias: dias,
+                    nombre_municipio: (orden.nombre_municipio || '').toUpperCase(),
+                    sistema_produccion: (orden.sistema_produccion || '').toUpperCase(),
+                    color_aluminio: color_aluminio.toUpperCase(),
+                    descripcion: (orden.descripcion || '').toUpperCase(),
+                    remision: remision.toUpperCase(),
+                    cantidad: (orden.cantidad_estructuras || '').toString().toUpperCase(),
+                    largo: (orden.largo || ''),
+                    alto: (orden.alto || ''),
+                    unidad: this.calcularArea('unitario', orden.largo, orden.alto, 1),
+                    total: this.calcularArea('total', orden.largo, orden.alto, orden.cantidad_estructuras),
+                    linea: (orden.linea_produccion || '').toUpperCase(),
+                    cortador: cortadores.toUpperCase(),
+                    ensamblador: ensambladores.toUpperCase(),
+                    actividad: actividad.toUpperCase(),
+                };
+            });
 
+            // Agregar las filas de datos
+            const dataRows = worksheet.addRows(ordenes);
 
+            // Centrando contenido en las columnas especificadas
+            const centeredKeys = ['codigo_obra', 'numero_estructura', 'codigo_radicado', 'fecha_elaboracion', 'dias', 'sistema_produccion', 'remision', 'cantidad', 'largo', 'alto', 'unidad', 'total', 'linea', 'actividad'];
+            dataRows.forEach(row => {
+                centeredKeys.forEach(key => {
+                    row.getCell(key).alignment = { horizontal: 'center', vertical: 'middle' };
+                });
+            });
+
+            // Ajustar el ancho de las columnas al contenido
+            worksheet.columns.forEach(column => {
+                let maxWidth = 10; // Ancho mínimo
+                column.eachCell({ includeEmpty: true }, cell => {
+                    const cellValue = cell.value ? cell.value.toString().length : 0;
+                    if (cellValue > maxWidth) {
+                        maxWidth = cellValue;
+                    }
+                });
+                // Para la columna 'NOMBRE OBRA', añadir un margen mayor
+                if (column.key == 'nombre_obra') {
+                    column.width = maxWidth + 5; // Añade un margen adicional de 5
+                } else {
+                    column.width = maxWidth + 2; // Añade un margen general
+                }
+            });
+
+            // Calcular los totales
+            const totalCantidad = this.calcularCantidadTotal();
+            const totalArea = this.calcularAreaTotal();
+
+            // Agregar una fila con los totales
+            const totalRow = worksheet.addRow({
+                codigo_obra: '',
+                nombre_obra: '',
+                numero_estructura: '',
+                codigo_radicado: '',
+                fecha_elaboracion: '',
+                dias: '',
+                nombre_municipio: '',
+                sistema_produccion: '',
+                color_aluminio: '',
+                descripcion: '',
+                remision: '',
+                cantidad: `Total: ${totalCantidad}`,
+                largo: '',
+                alto: '',
+                unidad: '',
+                total: `Total: ${totalArea}`,
+                linea: '',
+                cortador: '',
+                ensamblador: '',
+                actividad: ''
+            });
+
+            // Estilo de la fila de totales
+            totalRow.eachCell((cell) => {
+                cell.font = { bold: true, color: { argb: 'FFFFFF' } }; // Texto en negrita y blanco
+                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: '4F81BD' } }; // Color de fondo azul
+                cell.alignment = { horizontal: 'center', vertical: 'middle' }; // Centrado
+            });
+            // Ajustar el ancho de las columnas "CANT." y "TOTAL" al contenido de los totales
+            const cantidadText = `Total: ${totalCantidad}`;
+            const totalText = `Total: ${totalArea}`;
+            worksheet.getColumn('cantidad').width = cantidadText.length + 2; // Ajuste dinámico con un pequeño margen
+            worksheet.getColumn('total').width = totalText.length + 2; // Ajuste dinámico con un pequeño margen
+            // Crear el archivo Excel
+            workbook.xlsx.writeBuffer().then((buffer) => {
+                const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                a.click();
+                URL.revokeObjectURL(url);
+            });
+        },
+
+        determinarActividad(orden) {
+            if (orden.estado_silicona >= 1) {
+                return "Silicona";
+            } else if (orden.estado_despacho >= 1) {
+                return "Despacho";
+            } else if (orden.estado_calidad >= 1) {
+                return "Calidad";
+            } else if (orden.estado_ensamble >= 1) {
+                return "Ensamble";
+            } else if (orden.estado_troquelado >= 1) {
+                return "Troquelado";
+            } else if (orden.estado_corte >= 1) {
+                return "Corte";
+            }
+            return "Sin definir";
+        },
+        ObtenerInformacionPorLineaProduccion() {
+            vue_global.ajax_peticion("ObtenerInformacionPorLineaProduccion", null, [
+                (respuesta) => {
+                    // Suponiendo que `respuesta.totalPorLineasProduccion` es tu array original:
+                    this.totalPorLineasProduccion = respuesta.totalPorLineasProduccion
+                        .map(item => ({
+                            ...item, // Copiar las propiedades existentes
+                            nombre: `Línea ${item.linea.replace('L', '')}` // Agregar el campo "nombre"
+                        }))
+                        .sort((a, b) => {
+                            // Ordenar según el número después de la "L" en el campo "linea"
+                            const numA = parseInt(a.linea.replace('L', ''), 10);
+                            const numB = parseInt(b.linea.replace('L', ''), 10);
+                            return numA - numB;
+                        });
+
+                    // Almacenar los valores de total_area y total_cant en las variables respectivas
+                    this.totalAreaPorLineasProduccion = this.totalPorLineasProduccion.reduce((acc, item) => acc + (parseFloat(item.total_area) || 0), 0);
+                    this.totalCantidadPorLineasProduccion = this.totalPorLineasProduccion.reduce((acc, item) => acc + (parseFloat(item.total_cant) || 0), 0);
+                    //mostrar este offcanvans offcanvasReporteLineasProduccion
+                    $("#offcanvasReporteLineasProduccion").offcanvas('show');
+                }
+            ]);
+        },
+        ExportarReporteLineasProduccion() {
+            const fileName = `Reporte_lineas_produccion.xlsx`;
+            const data = this.totalPorLineasProduccion;
+
+            // Crear un libro de trabajo y una hoja de cálculo
+            const workbook = new ExcelJS.Workbook();
+            const worksheet = workbook.addWorksheet("Reporte Lineas Producción");
+
+            // Encabezado del reporte
+            const encabezado = [
+                { header: 'LÍNEA', key: 'nombre', width: 20 },
+                { header: 'ÁREA TOTAL', key: 'total_area', width: 20 },
+                { header: 'CANTIDAD TOTAL', key: 'total_cant', width: 20 },
+            ];
+
+            // Agregar encabezados a la hoja de cálculo
+            worksheet.columns = encabezado;
+
+            // Estilo del encabezado (color de fondo y centrado)
+            worksheet.getRow(1).eachCell((cell) => {
+                cell.font = { bold: true, color: { argb: 'FFFFFF' } }; // Texto en negrita y blanco
+                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: '4F81BD' } }; // Color de fondo azul
+                cell.alignment = { horizontal: 'center', vertical: 'middle' }; // Centrado
+            });
+
+            // Insertar los datos de las líneas de producción con formateo
+            const lineas = data.map(linea => {
+                return {
+                    nombre: linea.nombre,
+                    total_area: this.formatear_numeros(linea.total_area),  // Formatear total_area
+                    total_cant: this.formatear_numeros(linea.total_cant),  // Formatear total_cant
+                };
+            });
+
+            // Agregar las filas de datos
+            const dataRows = worksheet.addRows(lineas);
+
+            // Centrando contenido en las columnas especificadas
+            const centeredKeys = ['nombre', 'total_area', 'total_cant'];
+            dataRows.forEach(row => {
+                centeredKeys.forEach(key => {
+                    row.getCell(key).alignment = { horizontal: 'center', vertical: 'middle' };
+                });
+            });
+
+            // Ajustar el ancho de las columnas al contenido
+            worksheet.columns.forEach(column => {
+                let maxWidth = 10; // Ancho mínimo
+                column.eachCell({ includeEmpty: true }, cell => {
+                    const cellValue = cell.value ? cell.value.toString().length : 0;
+                    if (cellValue > maxWidth) {
+                        maxWidth = cellValue;
+                    }
+                });
+                column.width = maxWidth + 2; // Añade un margen general
+            });
+
+            // Formatear los totales usando la función 'formatear_numeros'
+            const totalAreaFormateado = this.formatear_numeros(this.totalAreaPorLineasProduccion);
+            const totalCantFormateado = this.formatear_numeros(this.totalCantidadPorLineasProduccion);
+
+            // Agregar fila de totales
+            const totalRow = worksheet.addRow({
+                nombre: 'TOTAL',
+                total_area: totalAreaFormateado,
+                total_cant: totalCantFormateado
+            });
+
+            // Estilo de la fila de totales (mismo color de fondo que el encabezado)
+            totalRow.eachCell((cell) => {
+                cell.font = { bold: true, color: { argb: 'FFFFFF' } }; // Texto en negrita y blanco
+                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: '4F81BD' } }; // Color de fondo azul
+                cell.alignment = { horizontal: 'center', vertical: 'middle' }; // Centrado
+            });
+
+            // Crear el archivo Excel
+            workbook.xlsx.writeBuffer().then((buffer) => {
+                // Crear una copia del buffer del archivo para no afectar el original
+                const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                a.click();
+                URL.revokeObjectURL(url);
+            });
+        },
     },
 
     computed: {
@@ -787,6 +1221,7 @@ var vue_base_ordenes_produccion = new Vue({
     mounted() {
         this.ObtenerRolUsuario();
         this.configurarFlatpickr();
+        // this.ObtenerInformacionPorLineaProduccion();
         $(".select2").select2();
         window.addEventListener('keydown', this.comandosTeclado);
         // this.ObtenerInformacionRadicadosPorLineaProduccion();
