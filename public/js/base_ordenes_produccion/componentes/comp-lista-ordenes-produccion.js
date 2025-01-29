@@ -23,16 +23,16 @@ Vue.component("comp-lista-ordenes-produccion", {
                 console.error('Invalid input date:', inputDate);
                 return ''; // Return an empty string or a default value
             }
-        
+
             const [year, month, day] = inputDate.split('-');
             const date = new Date(year, month - 1, day); // Los meses en JavaScript son indexados desde 0
-            
+
             const options = { day: '2-digit', month: 'short', year: 'numeric' };
             const formattedDate = new Intl.DateTimeFormat('es-ES', options).format(date);
-        
+
             return formattedDate.replace(/\./g, '');
         },
-        
+
 
         formatearNumeros(numero) {
             return vue_global.formatear_numeros(numero);
@@ -62,7 +62,7 @@ Vue.component("comp-lista-ordenes-produccion", {
                                 case 2:
                                     this.adjuntosPlanosProduccion.push(adjunto);
                                     break;
-                            
+
                                 case 5:
                                     this.adjuntosConsolidadoAccesorios.push(adjunto);
                                     break;
@@ -74,7 +74,7 @@ Vue.component("comp-lista-ordenes-produccion", {
                                     break;
                             }
                         });
-                    } 
+                    }
                 }
             ]);
         },
@@ -116,7 +116,7 @@ Vue.component("comp-lista-ordenes-produccion", {
             });
         },
 
-        VerQrCode(){
+        VerQrCode() {
             $('#modal_qr_code').modal('show');
         },
 
@@ -149,7 +149,7 @@ Vue.component("comp-lista-ordenes-produccion", {
     template: /* vue-html */`
     <div>
         <h6 class="text-muted mb-3 text-uppercase fw-semibold">Actividades</h6>
-        <div class="row mb-3" v-if="ordenesSeleccionadas.length == 0 && (tipoUser == 'admin' || tipoUser == 'supervisor_corte' || tipoUser == 'cortador' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')">
+        <div class="row mb-3" v-if="ordenesSeleccionadas.length == 0 && (tipoUser == 'admin'  || tipoUser == 'supervisor_corte' || tipoUser == 'corte' || tipoUser == 'cortador' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')">
             <comp-registro-corte 
                 :orden="orden"
                 :operarios="operariosCorte"
@@ -190,12 +190,6 @@ Vue.component("comp-lista-ordenes-produccion", {
             ></comp-registro-liquidacion-ensamble>
         </div>
 
-        <div class="row mb-3" v-if="ordenesSeleccionadas.length == 0 && (tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')">
-            <comp-registro-silicona
-                :orden="orden"
-            ></comp-registro-silicona> 
-        </div>
-
         <div class="row mb-3" v-if="(tipoUser == 'admin' || tipoUser == 'supervisor_calidad' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')">
             <comp-registro-calidad v-if="!tieneEstadoCalidadFinalizado"
                 :orden="orden"
@@ -218,6 +212,13 @@ Vue.component("comp-lista-ordenes-produccion", {
                 </div>
             </div>
         </div>
+
+        <div class="row mb-3" v-if="ordenesSeleccionadas.length == 0 && (tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')">
+            <comp-registro-silicona
+                :orden="orden"
+            ></comp-registro-silicona> 
+        </div>
+
 
         <div class="row mb-3" v-if="ordenesSeleccionadas.length == 0 && (tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')">
             <comp-registro-despacho

@@ -48,6 +48,7 @@ class ordenes_produccion_radicados extends Model
         'estado_calidad',
         'estado_despacho',
         'estado', 
+        'actividad', 
         'id_usuario_crea', 
         'created_at', 
         'id_usuario_modifica', 

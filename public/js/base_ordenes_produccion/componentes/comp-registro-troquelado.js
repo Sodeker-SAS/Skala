@@ -3,10 +3,10 @@ Vue.component("comp-registro-troquelado", {
     data: function () {
         return {
             botonMostrar: 0,
-            botonActualizar :0,
+            botonActualizar: 0,
             mostrarContenedores: 0,
             inputDisabled: false,
-            registroActualizar:"",
+            registroActualizar: "",
             finalizar: "",
             mostrarContenedor: 'tabla',
             bandera: 0,
@@ -14,11 +14,11 @@ Vue.component("comp-registro-troquelado", {
                 fechaInicio: "",
                 fechaFin: "",
                 cantidadDias: 0,
-                totalPiezas: "", 
+                totalPiezas: "",
                 idsTroqueladores: [],
                 observaciones: ""
             },
-            listaRegistros:[],
+            listaRegistros: [],
             estadosActividadClass: {
                 pendiente: "alert-light alert-border-left",
                 en_proceso: "alert-warning alert-border-left",
@@ -30,7 +30,7 @@ Vue.component("comp-registro-troquelado", {
     },
     methods: {
 
-        FinalizarTroquelado(id){
+        FinalizarTroquelado(id) {
             const registro = { id: id };
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
@@ -40,19 +40,19 @@ Vue.component("comp-registro-troquelado", {
                 buttonsStyling: false,
             });
             swalWithBootstrapButtons
-            .fire({
-                title: "¿Está seguro que deseas finalizar estos registros?",
-                text: "El sistema tomara los cambios",
-                icon: "warning",
-                showCancelButton: true,
-                showCloseButton: true,
-                confirmButtonText: "SI, finalizar!",
-                cancelButtonText: "No, cancelar!",
-                reverseButtons: true,
-            })
-            .then((result) => {
-                if (result.isConfirmed) {              
-                    vue_global.ajax_peticion("FinalizarTroquelado",registro, [
+                .fire({
+                    title: "¿Está seguro que deseas finalizar estos registros?",
+                    text: "El sistema tomara los cambios",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    confirmButtonText: "Sí, finalizar!",
+                    cancelButtonText: "No, cancelar!",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        vue_global.ajax_peticion("FinalizarTroquelado", registro, [
                             (respuesta) => {
                                 if (respuesta.Tipo == 'success') {
                                     this.ListarDetallesTroquelado();
@@ -64,17 +64,19 @@ Vue.component("comp-registro-troquelado", {
                                     })
                                     // this.ListarBaseOrdenesProduccionDetallado();
                                     this.orden.estado_troquelado = respuesta.ordenProduccion.estado_troquelado;
+                                    this.orden.actividad = 4;
+                                    vue_base_ordenes_produccion.InicializarComponentes();
                                 }
-                            }, 
+                            },
                         ]
-                        
-                    );
-                    
-                }
-            });  
+
+                        );
+
+                    }
+                });
         },
 
-        mostrarTabla() { 
+        mostrarTabla() {
             const fechaInicioPicker = flatpickr("#sel_fecha_inicio_troquelado" + this.orden.id, vue_global.configurarFlatpickr());
             fechaInicioPicker.setDate(null); // Limpiar la fecha
             const fechaFinPicker = flatpickr("#sel_fecha_fin_troquelado" + this.orden.id, vue_global.configurarFlatpickr());
@@ -100,12 +102,12 @@ Vue.component("comp-registro-troquelado", {
             }
         },
 
-        configurarFlatpickr(){
+        configurarFlatpickr() {
             $('.flatpickr' + this.orden.id).flatpickr(vue_global.configurarFlatpickr());
-            $('#sel_troquelador'+ this.orden.id).select2();
+            $('#sel_troquelador' + this.orden.id).select2();
         },
 
-        cambiarEstadoAcordeon(){
+        cambiarEstadoAcordeon() {
             // ? Si el acordeon no ha sido abierto, traer la información del registro de pintura
             // ? para mostrarla en el formulario, Solo permite traer la información una vez
             if (!this.informacionObtenida) {
@@ -123,7 +125,7 @@ Vue.component("comp-registro-troquelado", {
             return `${day} ${months[parseInt(month, 10) - 1]} ${year}`;
         },
 
-        ListarDetallesTroquelado(){
+        ListarDetallesTroquelado() {
             const registro = {
                 idOrdenProduccion: this.orden.id
             };
@@ -131,8 +133,8 @@ Vue.component("comp-registro-troquelado", {
                 (respuesta) => {
                     this.listaRegistros = respuesta.listaRegistros;
                     console.log(this.registro);
-                    if (this.listaRegistros.length ==0) {
-                        this.bandera = 1
+                    if (this.listaRegistros.length == 0 && this.orden.estado_corte != 1 && this.orden.estado_ensamble == null && this.orden.estado_calidad == null && this.orden.estado_despacho == null && this.orden.estado_silicona == null && this.orden.estado_troquelado != 2) {
+                        this.bandera = 1;
                         console.log(this.bandera);
                         this.mostrarFormulario();
                     }
@@ -149,9 +151,9 @@ Vue.component("comp-registro-troquelado", {
                 }
             ]);
         },
-        MostrarDetalleTroquelado(id, modo='listar'){
-            const registro = { id: id };  
-            this.registroActualizar = id 
+        MostrarDetalleTroquelado(id, modo = 'listar') {
+            const registro = { id: id };
+            this.registroActualizar = id
             vue_global.ajax_peticion("MostrarDetalleTroquelado", registro, [
                 (respuesta) => {
                     console.log(respuesta);
@@ -164,7 +166,7 @@ Vue.component("comp-registro-troquelado", {
                     if (modo === 'listar') {
                         this.inputDisabled = true
                         this.botonMostrar = 1;
-                    } else if(modo === 'actualizar'){
+                    } else if (modo === 'actualizar') {
                         console.log("actualizar");
                         this.inputDisabled = false
                         this.botonMostrar = 2;
@@ -185,7 +187,7 @@ Vue.component("comp-registro-troquelado", {
                 }
             ]);
         },
-        AnularDetalleTroquelado(id){
+        AnularDetalleTroquelado(id) {
             const registro = { id: id };
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
@@ -195,37 +197,37 @@ Vue.component("comp-registro-troquelado", {
                 buttonsStyling: false,
             });
             swalWithBootstrapButtons
-            .fire({
-                title: "¿Está seguro que deseas eliminar este registro?",
-                text: "El sistema tomara los cambios",
-                icon: "warning",
-                showCancelButton: true,
-                showCloseButton: true,
-                confirmButtonText: "SI, Eliminar!",
-                cancelButtonText: "No, cancelar!",
-                reverseButtons: true,
-            })
-            .then((result) => {
-                if (result.isConfirmed) {                
-                    vue_global.ajax_peticion("AnularDetalleTroquelado", registro, [
-                        (respuesta) => {
-                            if (respuesta.Tipo == 'success') {
-                                this.orden.estado_troquelado = respuesta.ordenProduccion.estado_troquelado;
-                                this.ListarDetallesTroquelado();
-                                Swal.fire({
-                                    icon: "success",
-                                    title: "Éxito",
-                                    text: "Se ha eliminado el registro",
-                                    timer: 1500
-                                });
-                            }
-                        },
+                .fire({
+                    title: "¿Está seguro que deseas eliminar este registro?",
+                    text: "El sistema tomara los cambios",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    confirmButtonText: "SI, Eliminar!",
+                    cancelButtonText: "No, cancelar!",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        vue_global.ajax_peticion("AnularDetalleTroquelado", registro, [
+                            (respuesta) => {
+                                if (respuesta.Tipo == 'success') {
+                                    this.orden.estado_troquelado = respuesta.ordenProduccion.estado_troquelado;
+                                    this.ListarDetallesTroquelado();
+                                    Swal.fire({
+                                        icon: "success",
+                                        title: "Éxito",
+                                        text: "Se ha eliminado el registro",
+                                        timer: 1500
+                                    });
+                                }
+                            },
                         ]
-                        
-                    );
-                    
-                }
-            });  
+
+                        );
+
+                    }
+                });
         },
 
         calcularCantidadDias() {
@@ -233,25 +235,25 @@ Vue.component("comp-registro-troquelado", {
             setTimeout(() => {
                 let fechaInicio = new Date(this.registro.fechaInicio);
                 let fechaFin = new Date(this.registro.fechaFin);
-            
+
                 // Validar que ambas fechas sean válidas
                 if (isNaN(fechaInicio) || isNaN(fechaFin)) {
                     this.registro.cantidadDias = 0;
                     return;
                 }
-            
+
                 let diferencia = fechaFin.getTime() - fechaInicio.getTime();
                 let dias = Math.ceil(diferencia / (1000 * 3600 * 24));
-            
+
                 this.registro.cantidadDias = dias < 0 ? 0 : dias;
             }, 500);
         },
         Vaciar() {
             this.inputDisabled = false; // Activa el campo
             this.registro.cantidadDias = "";
-            this.registro.fechaInicio ="";
-            this.registro.totalPiezas ="";
-            this.registro.fechaFin ="";
+            this.registro.fechaInicio = "";
+            this.registro.totalPiezas = "";
+            this.registro.fechaFin = "";
             this.registro.observaciones = "";
             this.botonMostrar = 0;
             // Limpiar el campo del select
@@ -266,7 +268,7 @@ Vue.component("comp-registro-troquelado", {
                     fechaFinPicker.setDate(null); // Limpiar la fecha
                 }
 
-                 // Limpiar el select
+                // Limpiar el select
                 const selectElement = this.$el.querySelector(`#sel_troquelador${this.orden.id}`);
                 if (selectElement) {
                     selectElement.value = ''; // Limpia la selección
@@ -274,9 +276,9 @@ Vue.component("comp-registro-troquelado", {
                 }
             });
         },
-        GuardarDetalleTroquelado(){
+        GuardarDetalleTroquelado() {
             this.botonMostrar = 1;
-            let idsTroqueladores=$('#sel_troquelador'+ this.orden.id).select2('val');
+            let idsTroqueladores = $('#sel_troquelador' + this.orden.id).select2('val');
             let fechaInicio = this.registro.fechaInicio;
             let fechaFin = this.registro.fechaFin;
             let cantidadDias = this.registro.cantidadDias;
@@ -284,11 +286,11 @@ Vue.component("comp-registro-troquelado", {
             let totalPiezas = this.registro.totalPiezas;
             let idOrdenProduccion = this.orden.id;
             let registro = {
-                fechaInicio: fechaInicio ,
-                fechaFin: fechaFin ,
-                cantidadDias: cantidadDias ,
-                observaciones:observaciones,
-                totalPiezas:totalPiezas,
+                fechaInicio: fechaInicio,
+                fechaFin: fechaFin,
+                cantidadDias: cantidadDias,
+                observaciones: observaciones,
+                totalPiezas: totalPiezas,
                 idOrdenProduccion: idOrdenProduccion,
                 idsTroqueladores: idsTroqueladores
             };
@@ -304,15 +306,17 @@ Vue.component("comp-registro-troquelado", {
                         });
                         this.Vaciar();
                         this.mostrarTabla();
-                        this.bandera =0;
+                        this.bandera = 0;
                         // this.ListarBaseOrdenesProduccionDetallado();
                         this.orden.estado_troquelado = respuesta.ordenProduccion.estado_troquelado;
+                        this.orden.actividad = 3;
+                        vue_base_ordenes_produccion.InicializarComponentes();
                     }
                 }
             ]);
         },
-        ActualizarDetalleTroquelado(){
-            let idsTroqueladores=$('#sel_troquelador'+ this.orden.id).select2('val');
+        ActualizarDetalleTroquelado() {
+            let idsTroqueladores = $('#sel_troquelador' + this.orden.id).select2('val');
             let id = this.registroActualizar
             let fechaInicio = this.registro.fechaInicio
             let fechaFin = this.registro.fechaFin
@@ -321,11 +325,11 @@ Vue.component("comp-registro-troquelado", {
             let observaciones = this.registro.observaciones
             let registro = {
                 id: id,
-                fechaInicio: fechaInicio ,
-                fechaFin: fechaFin ,
-                cantidadDias: cantidadDias ,
+                fechaInicio: fechaInicio,
+                fechaFin: fechaFin,
+                cantidadDias: cantidadDias,
                 totalPiezas: totalPiezas,
-                observaciones:observaciones,
+                observaciones: observaciones,
                 idsTroqueladores: idsTroqueladores
             };
             vue_global.ajax_peticion("ActualizarDetalleTroquelado", registro, [
@@ -358,13 +362,13 @@ Vue.component("comp-registro-troquelado", {
             this.botonMostrar = 1;
             this.mostrarFormulario();
         },
-        
+
         obtenerLetrasInicialesPalabras(palabra, cantidadLetras) {
             return vue_global.obtenerLetrasInicialesPalabras(palabra, cantidadLetras);
         }
     },
     computed: {
-        estadoTroqueladoComp(){
+        estadoTroqueladoComp() {
             return this.estadosActividadClass[!this.orden.estado_troquelado ? 'pendiente' : this.orden.estado_troquelado == 1 ? 'en_proceso' : 'finalizado']
         }
     },
@@ -501,10 +505,9 @@ Vue.component("comp-registro-troquelado", {
                 </div>
                 <div>
             </div>
-            <div v-if="orden.estado_troquelado !=2 " style="text-align: right;" class="me-2">
+            <div v-if="this.orden.estado_corte != 1 && this.orden.estado_ensamble == null && this.orden.estado_calidad == null && this.orden.estado_despacho == null &&  this.orden.estado_silicona == null && this.orden.estado_troquelado !=2" style="text-align: right;" class="me-2">
 
-                    <button v-if="this.mostrarContenedores == 0" class="btn btn-sm btn-info" @click="FinalizarTroquelado(orden.id)">Finalizar</button>
-
+                <button v-if="this.mostrarContenedores == 0" class="btn btn-sm btn-info" @click="FinalizarTroquelado(orden.id)">Finalizar</button>
                 <button v-if="this.mostrarContenedores == 0" class="btn btn-sm btn-success" @click="mostrarFormulario('nuevo')">+ Nuevo</button>
 
             </div>

@@ -111,7 +111,7 @@ Route::get('basicos', [BasicosController::class, 'index'])->middleware('auth');
 Route::post('ListarBasicos', [BasicosController::class,'Listar'])->middleware('auth');
 Route::post('EliminarBasico', [BasicosController::class,'Eliminar'])->middleware('auth');
 Route::post('CrearBasico', [BasicosController::class,'Crear'])->middleware('auth');
-Route::post('MostrarBasico', [BasicosController::class,'Mostrar'])->middleware('auth');
+Route::post('MostrarBasico', [BasicosController::class,'Mostrar'])->middleware('auth'); 
 Route::post('ActualizarBasico', [BasicosController::class,'Actualizar'])->middleware('auth');
 Route::post('GuardarFileEmpresa', [BasicosController::class,'GuardarFileEmpresa'])->middleware('auth');
 // Route::get('cargarCampoDescripciones', [BasicosController::class, 'cargarCampoDescripciones'])->middleware('auth');
@@ -697,6 +697,8 @@ Route::post('ObtenerInformacionContratosPorLineaProduccion', [BaseOrdenesProducc
 Route::post('ObtenerInformacionSistemasPorLineaProduccion', [BaseOrdenesProduccionController::class, 'ObtenerInformacionSistemasPorLineaProduccion']);
 Route::post('ObtenerInformacionPorLineaProduccion', [BaseOrdenesProduccionController::class, 'ObtenerInformacionPorLineaProduccion']);
 Route::post('GenerarReporteSemanalOpe', [BaseOrdenesProduccionController::class, 'GenerarReporteSemanalOpe']);
+Route::post('ImportarPlanillaProduccion', [BaseOrdenesProduccionController::class, 'ImportarPlanillaProduccion'])->middleware('auth');
+Route::post('GuardarDatosImportados', [BaseOrdenesProduccionController::class, 'GuardarDatosImportados'])->middleware('auth');
 
 //Liquidacion Mano Obra
 Route::get('liquidacion-mano-obra', [ManoObraLiquidacionesController::class,'index'])->middleware('auth')->name('liquidacion-mano-obra');
@@ -783,3 +785,11 @@ Route::get('sendEmailTestAlferth', [MailerController::class, 'sendEmailTestAlfer
 Route::get('control-pintura', [ControlPinturaController::class, 'index'])->middleware('auth');
 Route::post('ListarOrdenesProduccionControlPintura', [ControlPinturaController::class, 'ListarOrdenesProduccionControlPintura'])->middleware('auth');
 Route::post('ListarObrasControlPintura', [ControlPinturaController::class, 'ListarObrasControlPintura'])->middleware('auth');
+Route::post('ObtenerEncabezadoControlPintura', [ControlPinturaController::class, 'ObtenerEncabezadoControlPintura'])->middleware('auth');
+Route::post('GuardarControlPintura', [ControlPinturaController::class, 'GuardarControlPintura'])->middleware('auth');
+Route::post('ListarControlPinturaDetallado', [ControlPinturaController::class, 'ListarControlPinturaDetallado'])->middleware('auth');
+Route::post('ListarControlPinturaAgrupado', [ControlPinturaController::class, 'ListarControlPinturaAgrupado'])->middleware('auth');
+Route::post('ListarControlesPinturasLinesFirmas', [ControlPinturaController::class, 'ListarControlesPinturasLinesFirmas'])->middleware('auth');
+Route::post('GuardarEntregaPerfil', [ControlPinturaController::class, 'GuardarEntregaPerfil'])->middleware('auth');
+Route::post('MostrarControlPintura', [ControlPinturaController::class, 'MostrarControlPintura'])->middleware('auth');
+Route::post('EliminarControlPintura', [ControlPinturaController::class, 'EliminarControlPintura'])->middleware('auth');

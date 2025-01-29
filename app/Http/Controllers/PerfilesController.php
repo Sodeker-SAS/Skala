@@ -57,7 +57,7 @@ class PerfilesController extends Controller
     }
 
     public function DataImportJson()
-    {
+    { 
         // Ruta al archivo JSON
         $jsonFilePath = public_path('/imports/perfiles.json');
         // Leer el contenido del archivo JSON

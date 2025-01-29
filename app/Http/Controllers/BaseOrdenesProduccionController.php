@@ -21,6 +21,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
+use App\Imports\planillaProduccionImport;
+use Maatwebsite\Excel\Facades\Excel;
 
 class BaseOrdenesProduccionController extends Controller {
     public function index() {
@@ -58,6 +60,7 @@ class BaseOrdenesProduccionController extends Controller {
                     'opr.id_sistema_produccion',
                     'opr.fecha_despacho',
                     'opr.estado',
+                    'opr.actividad',
                     DB::raw('CASE WHEN opr.estado_pintura = 0 THEN NULL ELSE opr.estado_pintura END as estado_pintura'),
                     DB::raw('CASE WHEN opr.estado_corte = 0 THEN NULL ELSE opr.estado_corte END as estado_corte'),
                     DB::raw('CASE WHEN opr.estado_troquelado = 0 THEN NULL ELSE opr.estado_troquelado END as estado_troquelado'),
@@ -303,6 +306,7 @@ class BaseOrdenesProduccionController extends Controller {
             ]);          
 
             $ordenProduccion->estado_corte = 1;
+            $ordenProduccion->actividad = 2;
             $ordenProduccion->id_usuario_modifica = $idUsuarioCrea;
             $ordenProduccion->updated_at = $created_at;
             $ordenProduccion->save();
@@ -443,6 +447,7 @@ class BaseOrdenesProduccionController extends Controller {
 
             $ordenProduccion = ordenes_produccion_radicados::where('id', $datos->id)->first();
             $ordenProduccion->estado_corte = 2;
+            $ordenProduccion->actividad = 3;
             $ordenProduccion->id_usuario_modifica = $idUsuarioCrea;
             $ordenProduccion->updated_at = $fechaCrea;
             $ordenProduccion->save();
@@ -515,6 +520,7 @@ class BaseOrdenesProduccionController extends Controller {
 
             $ordenProduccion = ordenes_produccion_radicados::where('id', $datos->idOrdenProduccion)->first();
             $ordenProduccion->estado_troquelado = 1;
+            $ordenProduccion->actividad = 3;
             $ordenProduccion->id_usuario_modifica = $idUsuarioCrea;
             $ordenProduccion->updated_at = $created_at;
             $ordenProduccion->save();
@@ -634,6 +640,7 @@ class BaseOrdenesProduccionController extends Controller {
         try {
             $ordenProduccion = ordenes_produccion_radicados::where('id', $datos->id)->first();
             $ordenProduccion->estado_troquelado = 2;
+            $ordenProduccion->actividad = 4;
             $ordenProduccion->id_usuario_modifica = $idUsuarioCrea;
             $ordenProduccion->updated_at = $fechaCrea;
             $ordenProduccion->save();
@@ -710,6 +717,7 @@ class BaseOrdenesProduccionController extends Controller {
                 ]);
                 $ordenProduccion = ordenes_produccion_radicados::where('id', $datos->idOrdenProduccion)->first();
                 $ordenProduccion->estado_ensamble = 1;
+                $ordenProduccion->actividad = 4;
                 $ordenProduccion->id_usuario_modifica = $idUsuarioCrea;
                 $ordenProduccion->updated_at = $created_at;
                 $ordenProduccion->save();
@@ -732,6 +740,7 @@ class BaseOrdenesProduccionController extends Controller {
                     ]);
                     $ordenProduccion = ordenes_produccion_radicados::where('id', $orden->id)->first();
                     $ordenProduccion->estado_ensamble = 1;
+                    $ordenProduccion->actividad = 4;
                     $ordenProduccion->id_usuario_modifica = $idUsuarioCrea;
                     $ordenProduccion->updated_at = $created_at;
                     $ordenProduccion->save();
@@ -744,7 +753,6 @@ class BaseOrdenesProduccionController extends Controller {
                 $ensambladores = User::whereIn('id', $idsUsuarios)->get(['id', 'name']);
                 $detallesOrdenesGuardados->ensambladores = $ensambladores;
             }
-            
 
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se creó el registro de manera correcta","Tipo"=>"success", "ordenProduccion"=>$ordenProduccion, "detallesOrdenesGuardados"=>$detallesOrdenesGuardados, "todosDetalllesOrdenesGuardados"=>$todosDetalllesOrdenesGuardados]; 
         }catch(\Exception $e){
@@ -898,13 +906,14 @@ class BaseOrdenesProduccionController extends Controller {
     public function FinalizarEnsamble() {
         $datos = json_decode($_POST['data']);
         $idUsuarioCrea = Auth::user()->id;
-        $fechaCrea = date('Y-m-d H:i:s'); 
+        $fechaCrea = date('Y-m-d H:i:s');
         try {
 
             $ordenes = count($datos->ordenes) > 0 ? array_column($datos->ordenes, 'id') : [$datos->id];
             foreach ($ordenes as $orden) {
                 $ordenProduccion = ordenes_produccion_radicados::where('id', $orden)->first();
                 $ordenProduccion->estado_ensamble = 2;
+                $ordenProduccion->actividad = 9;
                 $ordenProduccion->id_usuario_modifica = $idUsuarioCrea;
                 $ordenProduccion->updated_at = $fechaCrea;
                 $ordenProduccion->save();
@@ -1360,6 +1369,7 @@ class BaseOrdenesProduccionController extends Controller {
 
             $ordenProduccion = ordenes_produccion_radicados::where('id', $datos->id)->first();
             $ordenProduccion->estado_silicona = 2;
+            $ordenProduccion->actividad = 6;
             $ordenProduccion->id_usuario_modifica = $idUsuarioCrea;
             $ordenProduccion->updated_at = $fechaCrea;
             $ordenProduccion->save();
@@ -1478,6 +1488,7 @@ class BaseOrdenesProduccionController extends Controller {
                 $ordenProduccion->ubicacion_calidad = $datos->ubicacion;
                 $ordenProduccion->observaciones_calidad = $datos->observaciones;
                 $ordenProduccion->estado_calidad = 2;
+                $ordenProduccion->actividad = $datos->actividad;
                 $ordenProduccion->id_usuario_modifica = $idUsuarioCrea;
                 $ordenProduccion->updated_at = $created_at;
                 $ordenProduccion->save();
@@ -1491,6 +1502,7 @@ class BaseOrdenesProduccionController extends Controller {
                     $ordenProduccion->ubicacion_calidad = $datos->ubicacion;
                     $ordenProduccion->observaciones_calidad = $datos->observaciones;
                     $ordenProduccion->estado_calidad = 2;
+                    $ordenProduccion->actividad = $datos->actividad;
                     $ordenProduccion->id_usuario_modifica = $idUsuarioCrea;
                     $ordenProduccion->updated_at = $created_at;
                     $ordenProduccion->save();
@@ -1665,6 +1677,7 @@ class BaseOrdenesProduccionController extends Controller {
         try {
             $ordenProduccion = ordenes_produccion_radicados::where('id', $datos->id)->first();
             $ordenProduccion->estado_despacho = 2;
+            $ordenProduccion->actividad = 13;
             $ordenProduccion->id_usuario_modifica = $idUsuarioCrea;
             $ordenProduccion->updated_at = $fechaCrea;
             $ordenProduccion->save();
@@ -2023,63 +2036,18 @@ class BaseOrdenesProduccionController extends Controller {
         $totalGeneral = 0;
         try {
             // $actividades = [
-            //     'estado_pintura' => 'Pintura',
-            //     'estado_corte' => 'Corte',
-            //     'estado_troquelado' => 'Troquelado',
-            //     'estado_ensamble' => 'Ensamble',
-            //     'estado_silicona' => 'Silicona'
+            //     'estado_pintura' => 'Pintura', // actividad == 1
+            //     'estado_corte' => 'Corte', // atividad == 2
+            //     'estado_troquelado' => 'Troquelado', //actividad == 3
+            //     'estado_ensamble' => 'Ensamble', //actividad == 4
+            //     'estado_silicona' => 'Silicona' //actividad == 7
             // ];
-            // foreach ($actividades as $actividad => $nombreActividad) {
-            //     $datos = DB::table('ordenes_produccion_radicados')
-            //             ->join('contratos', 'ordenes_produccion_radicados.id_contrato', '=', 'contratos.id')
-            //             ->join('obras', 'contratos.idObra', '=', 'obras.id')
-            //             ->leftJoin('produccion_sistemas', 'ordenes_produccion_radicados.id_sistema_produccion', '=', 'produccion_sistemas.id')
-            //             ->whereIn('ordenes_produccion_radicados.estado', [2, 3])
-            //             ->where("ordenes_produccion_radicados.$actividad", [1, 2])  // Buscar estado 1 o 2
-            //             ->whereIn('ordenes_produccion_radicados.id', [10577,10578,10593])
-            //             ->select(
-            //                 'obras.nombre as nombre_obra',
-            //                 DB::raw('SUM(ordenes_produccion_radicados.area * ordenes_produccion_radicados.cantidad_estructuras) as total'),
-            //                 DB::raw('COALESCE(produccion_sistemas.id, 1) as id_sistema'),
-            //                 DB::raw('COALESCE(produccion_sistemas.descripcion, "Sin definir") as nombre_sistema')
-            //             )
-            //             ->groupBy('obras.nombre', 'produccion_sistemas.id', 'produccion_sistemas.descripcion')
-            //             ->get();
-
-            //     // Estructurar los datos por actividad
-            //     $actividadResultado = [
-            //         'nombre_actividad' => $nombreActividad, // Usar el nombre amigable
-            //         'total' => $datos->sum('total'),
-            //         'obras' => $datos->groupBy('nombre_obra')->map(function ($obraDatos, $nombreObra) {
-            //             return [
-            //                 'nombre_obra' => $nombreObra,
-            //                 'total' => $obraDatos->sum('total'),
-            //                 'sistemas' => $obraDatos->groupBy('nombre_sistema')->map(function ($sistemaDatos, $nombreSistema) {
-            //                     return [
-            //                         'nombre_sistema' => $nombreSistema,
-            //                         'total' => $sistemaDatos->sum('total')
-            //                     ];
-            //                 })->values()->all()
-            //             ];
-            //         })->values()->all()
-            //     ];
-            //     // Sumar el total de la actividad al total global
-            //     $totalGeneral += $actividadResultado['total'];
-            //     $resultado[] = $actividadResultado;
-            // }
-            // $actividades = [
-            //     'estado_pintura' => 'Pintura',
-            //     'estado_corte' => 'Corte',
-            //     'estado_troquelado' => 'Troquelado',
-            //     'estado_ensamble' => 'Ensamble',
-            //     'estado_silicona' => 'Silicona'
-            // ];
-
+            
             // // Variable para el total global
             // $totalGeneral = 0;
             // $resultado = [];
             // $registrosProcesados = [];  // Para llevar un control de los registros procesados
-
+            
             // foreach ($actividades as $actividad => $nombreActividad) {
             //     // Crear la consulta base
             //     $query = DB::table('ordenes_produccion_radicados')
@@ -2103,16 +2071,43 @@ class BaseOrdenesProduccionController extends Controller {
             //             'produccion_sistemas.id',
             //             'produccion_sistemas.descripcion'
             //         );
-
-            //     // Aplicar condiciones adicionales si no es "estado_silicona"
-            //     if ($actividad != 'estado_silicona') {
-            //         $query->where("ordenes_produccion_radicados.estado_calidad", null)
-            //             ->where("ordenes_produccion_radicados.estado_despacho", null);
+            
+            //     // Aplicar condiciones adicionales específicas para cada actividad
+            //     switch ($actividad) {
+            //         case 'estado_pintura':
+            //             $query->whereNull('ordenes_produccion_radicados.estado_corte')
+            //                   ->whereNull('ordenes_produccion_radicados.estado_troquelado')
+            //                   ->whereNull('ordenes_produccion_radicados.estado_ensamble')
+            //                   ->whereNull('ordenes_produccion_radicados.estado_calidad')
+            //                   ->whereNull('ordenes_produccion_radicados.estado_despacho')
+            //                   ->whereNull('ordenes_produccion_radicados.estado_silicona');
+            //             break;
+            //         case 'estado_corte':
+            //             $query->whereNull('ordenes_produccion_radicados.estado_troquelado')
+            //                   ->whereNull('ordenes_produccion_radicados.estado_ensamble')
+            //                   ->whereNull('ordenes_produccion_radicados.estado_calidad')
+            //                   ->whereNull('ordenes_produccion_radicados.estado_despacho')
+            //                   ->whereNull('ordenes_produccion_radicados.estado_silicona');
+            //             break;
+            //         case 'estado_troquelado':
+            //             $query->whereNull('ordenes_produccion_radicados.estado_ensamble')
+            //                   ->whereNull('ordenes_produccion_radicados.estado_calidad')
+            //                   ->whereNull('ordenes_produccion_radicados.estado_despacho')
+            //                   ->whereNull('ordenes_produccion_radicados.estado_silicona');
+            //             break;
+            //         case 'estado_ensamble':
+            //             $query->whereNull('ordenes_produccion_radicados.estado_calidad')
+            //                   ->whereNull('ordenes_produccion_radicados.estado_despacho')
+            //                   ->whereNull('ordenes_produccion_radicados.estado_silicona');
+            //             break;
+            //         case 'estado_silicona':
+            //             // No necesitas aplicar más condiciones, ya que silicona es una actividad final.
+            //             break;
             //     }
-
+            
             //     // Ejecutar la consulta y obtener los datos
             //     $datos = $query->get();
-
+            
             //     // Estructurar los datos por actividad
             //     $actividadResultado = [
             //         'nombre_actividad' => $nombreActividad,
@@ -2120,17 +2115,17 @@ class BaseOrdenesProduccionController extends Controller {
             //         'obras' => [], // Inicializar las obras como un array de objetos
             //         'ids_ordenes' => [] // Inicializar el array de IDs de las órdenes
             //     ];
-
+            
             //     // Procesar cada registro de datos
             //     foreach ($datos as $registro) {
             //         if ($registro->total > 0) {
             //             // Verificar si el registro ya fue procesado en alguna actividad
             //             if (!isset($registrosProcesados[$registro->id_orden])) {
             //                 $registrosProcesados[$registro->id_orden] = true;
-
+            
             //                 // Buscar si la obra ya existe en el array de obras
             //                 $obra = collect($actividadResultado['obras'])->firstWhere('id_obra', $registro->id_obra);
-
+            
             //                 // Si la obra no existe, crearla
             //                 if (!$obra) {
             //                     $actividadResultado['obras'][] = (object) [
@@ -2142,16 +2137,16 @@ class BaseOrdenesProduccionController extends Controller {
             //                     // Obtenemos la referencia de la obra recién agregada
             //                     $obra = end($actividadResultado['obras']);
             //                 }
-
+            
             //                 // Sumar al total de la obra
             //                 $obra->total += $registro->total;
-
+            
             //                 // Sumar al total global de la actividad
             //                 $actividadResultado['total'] += $registro->total;
-
+            
             //                 // Agregar los sistemas dentro de cada obra
             //                 $sistema = collect($obra->sistemas)->firstWhere('id_sistema', $registro->id_sistema);
-
+            
             //                 if (!$sistema) {
             //                     $obra->sistemas[] = (object) [
             //                         'id_sistema' => $registro->id_sistema,
@@ -2162,7 +2157,7 @@ class BaseOrdenesProduccionController extends Controller {
             //                     // Si el sistema ya existe, sumamos al total del sistema
             //                     $sistema->total += $registro->total;
             //                 }
-
+            
             //                 // Agregar el ID de la orden al array de IDs de la actividad
             //                 $actividadResultado['ids_ordenes'][] = $registro->id_orden;
             //             }
@@ -2170,16 +2165,20 @@ class BaseOrdenesProduccionController extends Controller {
             //     }
             //     // Sumar el total de la actividad al total general
             //     $totalGeneral += $actividadResultado['total'];
-
+            
             //     // Agregar el resultado de la actividad
             //     $resultado[] = $actividadResultado;
             // }
+
+
+            //nueva conslta para el reporte semanal
             $actividades = [
-                'estado_pintura' => 'Pintura',
-                'estado_corte' => 'Corte',
-                'estado_troquelado' => 'Troquelado',
-                'estado_ensamble' => 'Ensamble',
-                'estado_silicona' => 'Silicona'
+                1 => 'Pintura',  // actividad == 1
+                2 => 'Corte',    // actividad == 2
+                3 => 'Troquelado', // actividad == 3
+                4 => 'Ensamble',   // actividad == 4
+                9 => 'Calidad',   // actividad == 9
+                7 => 'Silicona',    // actividad == 7
             ];
             
             // Variable para el total global
@@ -2187,14 +2186,14 @@ class BaseOrdenesProduccionController extends Controller {
             $resultado = [];
             $registrosProcesados = [];  // Para llevar un control de los registros procesados
             
-            foreach ($actividades as $actividad => $nombreActividad) {
+            foreach ($actividades as $actividadId => $nombreActividad) {
                 // Crear la consulta base
                 $query = DB::table('ordenes_produccion_radicados')
                     ->join('contratos', 'ordenes_produccion_radicados.id_contrato', '=', 'contratos.id')
                     ->join('obras', 'contratos.idObra', '=', 'obras.id')
                     ->leftJoin('produccion_sistemas', 'ordenes_produccion_radicados.id_sistema_produccion', '=', 'produccion_sistemas.id')
                     ->where('ordenes_produccion_radicados.estado', '=', 2) // Buscar estado 2
-                    ->whereIn("ordenes_produccion_radicados.$actividad", [1, 2]) // Buscar estado 1 o 2
+                    ->where('ordenes_produccion_radicados.actividad', '=', $actividadId) // Buscar por actividad
                     ->select(
                         'ordenes_produccion_radicados.id as id_orden',
                         'obras.nombre as nombre_obra',
@@ -2210,39 +2209,6 @@ class BaseOrdenesProduccionController extends Controller {
                         'produccion_sistemas.id',
                         'produccion_sistemas.descripcion'
                     );
-            
-                // Aplicar condiciones adicionales específicas para cada actividad
-                switch ($actividad) {
-                    case 'estado_pintura':
-                        $query->whereNull('ordenes_produccion_radicados.estado_corte')
-                              ->whereNull('ordenes_produccion_radicados.estado_troquelado')
-                              ->whereNull('ordenes_produccion_radicados.estado_ensamble')
-                              ->whereNull('ordenes_produccion_radicados.estado_calidad')
-                              ->whereNull('ordenes_produccion_radicados.estado_despacho')
-                              ->whereNull('ordenes_produccion_radicados.estado_silicona');
-                        break;
-                    case 'estado_corte':
-                        $query->whereNull('ordenes_produccion_radicados.estado_troquelado')
-                              ->whereNull('ordenes_produccion_radicados.estado_ensamble')
-                              ->whereNull('ordenes_produccion_radicados.estado_calidad')
-                              ->whereNull('ordenes_produccion_radicados.estado_despacho')
-                              ->whereNull('ordenes_produccion_radicados.estado_silicona');
-                        break;
-                    case 'estado_troquelado':
-                        $query->whereNull('ordenes_produccion_radicados.estado_ensamble')
-                              ->whereNull('ordenes_produccion_radicados.estado_calidad')
-                              ->whereNull('ordenes_produccion_radicados.estado_despacho')
-                              ->whereNull('ordenes_produccion_radicados.estado_silicona');
-                        break;
-                    case 'estado_ensamble':
-                        $query->whereNull('ordenes_produccion_radicados.estado_calidad')
-                              ->whereNull('ordenes_produccion_radicados.estado_despacho')
-                              ->whereNull('ordenes_produccion_radicados.estado_silicona');
-                        break;
-                    case 'estado_silicona':
-                        // No necesitas aplicar más condiciones, ya que silicona es una actividad final.
-                        break;
-                }
             
                 // Ejecutar la consulta y obtener los datos
                 $datos = $query->get();
@@ -2302,19 +2268,175 @@ class BaseOrdenesProduccionController extends Controller {
                         }
                     }
                 }
+            
                 // Sumar el total de la actividad al total general
                 $totalGeneral += $actividadResultado['total'];
             
                 // Agregar el resultado de la actividad
                 $resultado[] = $actividadResultado;
             }
-            
 
 
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Registros encontrados","Tipo"=>"success","reporteSemanalOpe"=>$resultado, "totalGeneral"=>$totalGeneral];
         } catch (\Throwable $th) {
             dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Error al buscar los registros","Tipo"=>"error"];
+        }
+        return json_encode($mensaje);
+    }
+    public function ImportarPlanillaProduccion(Request $request){
+        try {
+            $archivoExcel = request()->file('fileDato');
+            if (!$archivoExcel) {
+                return response()->json(['Titulo' => 'Error', 'Respuesta' => 'No se encontró el archivo.', 'Tipo' => 'error'], 400);
+            }
+            // Importación de Excel
+            Excel::import(new planillaProduccionImport(), $archivoExcel);
+            $temporales = session('datos_importados');
+
+            $datos_importados = json_decode($temporales);
+
+            foreach ($datos_importados as $key) {
+                // Inicializar los valores adicionales
+                $key->idRadicado = null;
+                $key->idContrato = null;
+                $key->nombre_obra = null;
+                $key->idSistemaProduccion = null;
+                $key->idProduccionLinea = null;
+                $key->nombre_sistema = null;
+                $key->consecutivo_radicado = null;
+                $key->area = ($key->{'ANCHO (mm)'} * $key->{'ALTO (mm)'} / 1000000);
+                $key->alto = $key->{'ALTO (mm)'};
+                $key->largo = $key->{'ANCHO (mm)'};
+                $key->cantidad_perfiles = $key->{'PERFILES'};
+                $key->cantidad_estructuras = $key->{'CANTIDAD TOTAL OP DE RADICADO'};
+                $key->ubicacion = $key->{'UBICACIÓN'};
+                $key->descripcion = $key->{'DESCRIPCION'};
+                $key->numero_estructura = $key->{'ESTRUCTURA'};
+                $key->orden_produccion = $key->{'N° OP'};
+
+
+
+                // Variables de estado
+                $key->no_encontro_radicado = false;
+                $key->no_encontro_sistema = false;
+                $key->radicado_ya_existe = false;
+                $key->mostrarAlerta = false;
+
+                // Buscar en la tabla de radicaciones
+                $radicacion = DB::table('radicaciones')
+                    ->where('consecutivo', 'like', "%{$key->{'N ° OBRA'}}%")
+                    ->first();
+
+                if ($radicacion) {
+                    // Asignar los valores de radicaciones
+                    $key->idRadicado = $radicacion->id;
+                    $key->idContrato = $radicacion->idContrato;
+                    $key->consecutivo_radicado = $radicacion->consecutivo;
+
+                    // Si se encuentra un idContrato, buscar en la tabla 'contratos'
+                    if ($radicacion->idContrato) {
+                        $contrato = DB::table('contratos')
+                            ->where('id', $radicacion->idContrato)
+                            ->first();
+                        if ($contrato && $contrato->idObra) {
+                            // Buscar en la tabla 'obras' para obtener el nombre de la obra
+                            $obra = DB::table('obras')
+                                ->where('id', $contrato->idObra)
+                                ->first();
+                            if ($obra) {
+                                $key->nombre_obra = $obra->nombre;
+                            }
+                        }
+                    }
+                } else {
+                    $key->no_encontro_radicado = true; // Siempre marcar como true si no se encuentra el radicado
+                }
+
+                // Validar y buscar el sistema de producción solo si no es vacío o nulo
+                if (!empty($key->SISTEMA)) { // Si el sistema no es vacío o null
+                    $sistemaProduccion = DB::table('produccion_sistemas')
+                        ->where('descripcion', 'like', "%{$key->SISTEMA}%")
+                        ->first();
+                    if ($sistemaProduccion) {
+                        // Asignar los valores del sistema de producción
+                        $key->idSistemaProduccion = $sistemaProduccion->id;
+                        $key->idProduccionLinea = $sistemaProduccion->id_produccion_linea;
+                        $key->nombre_sistema = $sistemaProduccion->descripcion;
+                    } else {
+                        $key->no_encontro_sistema = true; // Marcar como no encontrado solo si el sistema no existe
+                    }
+                }
+
+                // Verificar si 'N° OP' ya existe en la tabla 'ordenes_produccion_radicados'
+                if (!empty($key->{'N° OP'})) { // Si no es vacío o null
+                    $ordenExistente = DB::table('ordenes_produccion_radicados')
+                        ->where('orden_produccion', 'like', "%{$key->{'N° OP'}}%")
+                        ->exists();
+                    if ($ordenExistente) {
+                        $key->radicado_ya_existe = true; // Marcar como existente solo si el campo no está vacío o nulo
+                    }
+                }
+
+            }
+
+
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Registros importados correctamente","Tipo"=>"success","datos_importados"=>$datos_importados];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Error al importar los registros","Tipo"=>"error","datos_importados"=>[]];
+        }
+        return json_encode($mensaje);
+    }
+    public function GuardarDatosImportados(Request $request){
+        $datos = json_decode($_POST['data']);
+        try {
+            // $resultado = [];
+            foreach ($datos->datos_importados as $key) {
+
+                // $ordenProduccion = new ordenes_produccion_radicados();
+                // $ordenProduccion->id_radicado = $key->idRadicado;
+                // $ordenProduccion->id_contrato = $key->idContrato;
+                // $ordenProduccion->numero_estructura = $key->{'ESTRUCTURA'} ?? null;
+                // $ordenProduccion->orden_produccion = $key->{'N° OP'} ?? null;
+                // $ordenProduccion->largo = $key->{'ANCHO (mm)'} ?? null;
+                // $ordenProduccion->alto = $key->{'ALTO (mm)'} ?? null;
+                // $ordenProduccion->area = $key->area;
+                // $ordenProduccion->ubicacion = $key->{'UBICACIÓN'} ?? null;
+                // $ordenProduccion->cantidad_perfiles_unit = $key->{'PERFILES'} ?? null;
+                // $ordenProduccion->cantidad_perfiles_total = $key->{'PERFILES'} ?? null;
+                // $ordenProduccion->cantidad_estructuras = $key->{'CANTIDAD TOTAL OP DE RADICADO'} ?? null;
+                // $ordenProduccion->descripcion = $key->{'DESCRIPCION'} ?? null;
+            //     $resultado[] = [
+            //         'id_radicado' => $idRadicado,
+            //         'id_contrato' => $idContrato,
+            //         'numero_estructura' => $key->{'ESTRUCTURA'} ?? null,
+            //         'orden_produccion'=> $key->{'N° OP'} ?? null,
+            //         'largo'=> $key->{'ANCHO (mm)'} ?? null,
+            //         'alto'=> $key->{'ALTO (mm)'} ?? null,
+            //         'area'=> $area,
+            //         'ubicacion'=> $key->{'UBICACIÓN'} ?? null,
+            //         'cantidad_perfiles_unit'=>$key->{'PERFILES'} ?? null,
+            //         'cantidad_perfiles_total'=>$key->{'PERFILES'} ?? null,
+            //         'cantidad_estructuras'=>$key->{'CANTIDAD TOTAL OP DE RADICADO'} ?? null,
+            //         'descripcion'=>$key->{'DESCRIPCION'} ?? null,
+            //         'id_sistema_produccion'=>$idSistemaProduccion,
+            //         'id_produccion_linea'=>$idProduccionLinea,
+            //         'estado'=>2,
+            //         'actividad'=>1,
+            //         'import'=>1,
+            //         'id_usuario_crea'=>Auth::user()->id,
+            //         'id_usuario_modifica'=>Auth::user()->id,
+            //         'created_at'=>date('Y-m-d H:i:s'),
+            //         'updated_at'=>date('Y-m-d H:i:s'),
+            //     ];
+            }
+
+            dd($resultado);
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Registros guardados correctamente","Tipo"=>"success"];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Error al guardar los registros","Tipo"=>"error"];
         }
         return json_encode($mensaje);
     }

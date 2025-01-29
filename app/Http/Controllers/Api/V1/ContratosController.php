@@ -208,9 +208,38 @@ class ContratosController extends Controller
         return response()->json($response);
     }
 
+    // Actualizar el estado del contrato por codigo
+    public function setFinalizarContratos(Request $request, $codigo) {
+        date_default_timezone_set('America/Bogota');
+        // $datos = json_decode($request->input('data'));
+
+        try {
+            $contrato = contratos::where('radicado', $codigo)->first();
+
+            if ($contrato) {
+                $contrato->estado = 'FINALIZADO';
+                $contrato->save();
+
+                $response = [
+                    "Titulo" => "Éxito",
+                    "Respuesta" => "El contrato ha sido finalizado de forma correcta.",
+                    "Tipo" => "success"
+                ];
+
+            } else {
+                $response = ["Titulo" => "Error", "Respuesta" => "No se encontró el contrato", "Tipo" => "error"];
+            }
+
+        } catch (\Throwable $th) {
+            dd($th);
+            $response = ["Titulo" => "Error", "Respuesta" => "Error al consultar la información", "Tipo" => "error"];
+        }
+
+        return response()->json($response);
+    }
+
 
     public function ListarContratosApiPrueba(Request $request){
-
         try {
             $contratos = contratos::all();
 

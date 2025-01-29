@@ -3,10 +3,10 @@ Vue.component("comp-registro-despacho", {
     data: function () {
         return {
             botonMostrar: 0,
-            botonActualizar :0,
+            botonActualizar: 0,
             mostrarContenedores: 0,
             inputDisabled: false,
-            registroActualizar:"",
+            registroActualizar: "",
             finalizar: "",
             mostrarContenedor: 'tabla',
             bandera: 0,
@@ -15,7 +15,7 @@ Vue.component("comp-registro-despacho", {
                 numeroRemision: "",
                 observaciones: "",
             },
-            listaRegistros:[],
+            listaRegistros: [],
             estadosActividadClass: {
                 pendiente: "alert-light alert-border-left",
                 en_proceso: "alert-warning alert-border-left",
@@ -27,7 +27,7 @@ Vue.component("comp-registro-despacho", {
         };
     },
     methods: {
-        FinalizarDespacho(id){
+        FinalizarDespacho(id) {
             const registro = { id: id };
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
@@ -37,19 +37,19 @@ Vue.component("comp-registro-despacho", {
                 buttonsStyling: false,
             });
             swalWithBootstrapButtons
-            .fire({
-                title: "¿Está seguro que deseas finalizar estos registros?",
-                text: "El sistema tomara los cambios",
-                icon: "warning",
-                showCancelButton: true,
-                showCloseButton: true,
-                confirmButtonText: "SI, finalizar!",
-                cancelButtonText: "No, cancelar!",
-                reverseButtons: true,
-            })
-            .then((result) => {
-                if (result.isConfirmed) {              
-                    vue_global.ajax_peticion("FinalizarDespacho", registro, [
+                .fire({
+                    title: "¿Está seguro que deseas finalizar estos registros?",
+                    text: "El sistema tomara los cambios",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    confirmButtonText: "SI, finalizar!",
+                    cancelButtonText: "No, cancelar!",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        vue_global.ajax_peticion("FinalizarDespacho", registro, [
                             (respuesta) => {
                                 if (respuesta.Tipo == 'success') {
                                     this.ListarDetallesDespacho();
@@ -61,14 +61,16 @@ Vue.component("comp-registro-despacho", {
                                     })
                                     // this.ListarBaseOrdenesProduccionDetallado();
                                     this.orden.estado_despacho = respuesta.ordenProduccion.estado_despacho;
+                                    this.orden.actividad = 13;
+                                    vue_base_ordenes_produccion.InicializarComponentes();
                                 }
                             },
                         ]
-                        
-                    );
-                    
-                }
-            });  
+
+                        );
+
+                    }
+                });
         },
 
         mostrarTabla() {
@@ -76,7 +78,7 @@ Vue.component("comp-registro-despacho", {
             this.mostrarContenedores = 0
             this.$nextTick(() => {
                 this.Vaciar();
-            }); 
+            });
         },
 
         mostrarFormulario(tipo = 'mostrar') {
@@ -86,7 +88,7 @@ Vue.component("comp-registro-despacho", {
 
             this.mostrarContenedor = 'formulario';
             this.mostrarContenedores = 1;
-            
+
             if (tipo === 'nuevo') {
                 this.$nextTick(() => {
                     this.Vaciar();
@@ -94,11 +96,11 @@ Vue.component("comp-registro-despacho", {
             }
         },
 
-        configurarFlatpickr(){
+        configurarFlatpickr() {
             $('.flatpickr' + this.orden.id).flatpickr(vue_global.configurarFlatpickr());
         },
 
-        cambiarEstadoAcordeon(){
+        cambiarEstadoAcordeon() {
             // ? Si el acordeon no ha sido abierto, traer la información del registro de pintura
             // ? para mostrarla en el formulario, Solo permite traer la información una vez
             if (!this.informacionObtenida) {
@@ -117,7 +119,7 @@ Vue.component("comp-registro-despacho", {
             return `${day} ${months[parseInt(month, 10) - 1]} ${year}`;
         },
 
-        ListarDetallesDespacho(){ 
+        ListarDetallesDespacho() {
             const registro = {
                 idOrdenProduccion: this.orden.id
             };
@@ -125,7 +127,7 @@ Vue.component("comp-registro-despacho", {
                 (respuesta) => {
                     this.listaRegistros = respuesta.listaRegistros;
 
-                    if (this.listaRegistros.length ==0) {
+                    if (this.listaRegistros.length == 0 && this.orden.actividad == 6) {
                         this.bandera = 1
                         this.mostrarFormulario();
                     }
@@ -133,15 +135,15 @@ Vue.component("comp-registro-despacho", {
             ]);
         },
 
-        MostrarDetalleDespacho(id, modo='listar'){
-            const registro = { id: id };  
+        MostrarDetalleDespacho(id, modo = 'listar') {
+            const registro = { id: id };
             this.registroActualizar = id;
             vue_global.ajax_peticion("MostrarDetalleDespacho", registro, [
                 (respuesta) => {
                     this.registro.fecha = respuesta.registroDespacho.fecha;
                     this.registro.numeroRemision = respuesta.registroDespacho.numero_remision;
                     this.registro.observaciones = respuesta.registroDespacho.observaciones;
-                    
+
                     if (modo === 'listar') {
                         this.inputDisabled = true;
                         this.botonMostrar = 1;
@@ -150,15 +152,15 @@ Vue.component("comp-registro-despacho", {
                         this.inputDisabled = false;
                         this.botonMostrar = 2;
                     }
-                    
+
                     this.mostrarFormulario();
-                    
+
                     // Usar Vue.nextTick para asegurarse de que el DOM se actualice antes de manipularlo
                     this.$nextTick(() => {
-                        
+
                         // Verificar si los elementos existen antes de aplicar flatpickr
                         let fecha = document.querySelector("#sel_fecha_despacho" + this.orden.id);
-                        
+
                         if (fecha) {
                             let fechaPickr = flatpickr(fecha, vue_global.configurarFlatpickr());
                             fechaPickr.setDate(this.registro.fecha, true, "Y-m-d");
@@ -167,9 +169,9 @@ Vue.component("comp-registro-despacho", {
                 }
             ]);
         },
-        
 
-        AnularDetalleDespacho(id){
+
+        AnularDetalleDespacho(id) {
             const registro = { id: id };
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
@@ -179,19 +181,19 @@ Vue.component("comp-registro-despacho", {
                 buttonsStyling: false,
             });
             swalWithBootstrapButtons
-            .fire({
-                title: "¿Está seguro que deseas eliminar este registro?",
-                text: "El sistema tomara los cambios",
-                icon: "warning",
-                showCancelButton: true,
-                showCloseButton: true,
-                confirmButtonText: "SI, Eliminar!",
-                cancelButtonText: "No, cancelar!",
-                reverseButtons: true,
-            })
-            .then((result) => {
-                if (result.isConfirmed) {                
-                    vue_global.ajax_peticion("AnularDetalleDespacho",registro, [
+                .fire({
+                    title: "¿Está seguro que deseas eliminar este registro?",
+                    text: "El sistema tomara los cambios",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    confirmButtonText: "SI, Eliminar!",
+                    cancelButtonText: "No, cancelar!",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        vue_global.ajax_peticion("AnularDetalleDespacho", registro, [
                             (respuesta) => {
                                 if (respuesta.Tipo == 'success') {
                                     this.orden.estado_despacho = respuesta.ordenProduccion.estado_despacho;
@@ -202,21 +204,21 @@ Vue.component("comp-registro-despacho", {
                                         text: "Se ha eliminado el registro",
                                         timer: 1500
                                     });
-                                    
+
                                 }
                             },
                         ]
-                        
-                    );
-                    
-                }
-            });  
+
+                        );
+
+                    }
+                });
         },
 
         Vaciar() {
             this.inputDisabled = false; // Activa el campo
             this.registro.fecha = "";
-            this.registro.numeroRemision ="";
+            this.registro.numeroRemision = "";
             this.registro.observaciones = "";
             this.botonMostrar = 0;
             // Limpiar el campo del select
@@ -229,15 +231,15 @@ Vue.component("comp-registro-despacho", {
             });
         },
 
-        GuardarDetalleDespacho(){
+        GuardarDetalleDespacho() {
             this.botonMostrar = 1;
             let fecha = this.registro.fecha;
             let numeroRemision = this.registro.numeroRemision;
             let observaciones = this.registro.observaciones
             let idOrdenProduccion = this.orden.id
             if (fecha == "" || fecha == undefined ||
-            numeroRemision == "" || numeroRemision == undefined ||
-            idOrdenProduccion == "" || idOrdenProduccion == undefined) {
+                numeroRemision == "" || numeroRemision == undefined ||
+                idOrdenProduccion == "" || idOrdenProduccion == undefined) {
                 Swal.fire({
                     icon: "warning",
                     title: "Alerta",
@@ -248,7 +250,7 @@ Vue.component("comp-registro-despacho", {
             let registro = {
                 fecha: fecha,
                 numeroRemision: numeroRemision,
-                observaciones:observaciones,
+                observaciones: observaciones,
                 idOrdenProduccion: idOrdenProduccion
             };
             vue_global.ajax_peticion("GuardarDetalleDespacho", registro, [
@@ -263,24 +265,25 @@ Vue.component("comp-registro-despacho", {
                         });
                         this.Vaciar();
                         this.mostrarTabla();
-                        this.bandera =0
+                        this.bandera = 0
                         // this.ListarBaseOrdenesProduccionDetallado();
                         this.orden.estado_despacho = respuesta.ordenProduccion.estado_despacho;
+                        vue_base_ordenes_produccion.InicializarComponentes();
                     }
                 }
             ]);
         },
 
-        ActualizarDetalleDespacho(){
+        ActualizarDetalleDespacho() {
             let id = this.registroActualizar;
             let fecha = this.registro.fecha;
             let numeroRemision = this.registro.numeroRemision;
             let observaciones = this.registro.observaciones
             let registro = {
                 id: id,
-                fecha: fecha ,
+                fecha: fecha,
                 numeroRemision: numeroRemision,
-                observaciones:observaciones,
+                observaciones: observaciones,
             };
             vue_global.ajax_peticion("ActualizarDetalleDespacho", registro, [
                 (respuesta) => {
@@ -313,7 +316,7 @@ Vue.component("comp-registro-despacho", {
 
     },
     computed: {
-        estadoDespachoComp(){
+        estadoDespachoComp() {
             return this.estadosActividadClass[!this.orden.estado_despacho ? 'pendiente' : this.orden.estado_despacho == 1 ? 'en_proceso' : 'finalizado']
         }
     },
@@ -408,7 +411,7 @@ Vue.component("comp-registro-despacho", {
                 </div>
                 <div>
             </div>
-            <div v-if="orden.estado_despacho !=2 " style="text-align: right;" class="me-2">
+            <div v-if="this.orden.estado_despacho !=2 && this.orden.actividad == 6" style="text-align: right;" class="me-2">
 
                     <button v-if="this.mostrarContenedores == 0" class="btn btn-sm btn-info" @click="FinalizarDespacho(orden.id)">Finalizar</button>
 

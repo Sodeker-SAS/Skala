@@ -1,15 +1,15 @@
 Vue.component("comp-registro-corte", {
     inject: [
-        "cambiarEstadoOrden", 
+        "cambiarEstadoOrden",
         "ListarBaseOrdenesProduccionDetallado"
     ],
     data: function () {
         return {
             botonMostrar: 0,
-            botonActualizar :0,
+            botonActualizar: 0,
             mostrarContenedores: 0,
             inputDisabled: false,
-            registroActualizar:"",
+            registroActualizar: "",
             finalizar: "",
             badgets: 0,
             mostrarContenedor: 'tabla',
@@ -23,18 +23,18 @@ Vue.component("comp-registro-corte", {
                 idsCortadores: [],
                 observaciones: ""
             },
-            listaRegistros:[],
+            listaRegistros: [],
             estadosActividadClass: {
                 pendiente: "alert-light alert-border-left",
                 en_proceso: "alert-warning alert-border-left",
                 finalizado: "alert-success alert-border-left",
             },
             informacionObtenida: false,
-            estado: 0, 
+            estado: 0,
         };
     },
     methods: {
-        FinalizarCorte(id){
+        FinalizarCorte(id) {
             this.badgets = 1;
             const registro = { id: id };
             const swalWithBootstrapButtons = Swal.mixin({
@@ -54,8 +54,8 @@ Vue.component("comp-registro-corte", {
                 cancelButtonText: "No, cancelar!",
                 reverseButtons: true,
             }).then((result) => {
-                if (result.isConfirmed) {              
-                    vue_global.ajax_peticion("FinalizarCorte",registro,[
+                if (result.isConfirmed) {
+                    vue_global.ajax_peticion("FinalizarCorte", registro, [
                         (respuesta) => {
                             if (respuesta.Tipo == 'success') {
                                 this.ListarDetallesCorte();
@@ -67,13 +67,15 @@ Vue.component("comp-registro-corte", {
                                 })
                                 // this.ListarBaseOrdenesProduccionDetallado();
                                 this.orden.estado_corte = respuesta.ordenProduccion.estado_corte;
+                                this.orden.actividad = 3;
+                                vue_base_ordenes_produccion.InicializarComponentes();
                             }
 
                         },
                     ]
                     );
                 }
-            });  
+            });
         },
 
         mostrarTabla() {
@@ -101,11 +103,11 @@ Vue.component("comp-registro-corte", {
                 // this.inputDisabled = false;
             }
         },
-        configurarFlatpickr(){
+        configurarFlatpickr() {
             $('.flatpickr' + this.orden.id).flatpickr(vue_global.configurarFlatpickr());
-            $('#sel_cortador'+ this.orden.id).select2();
+            $('#sel_cortador' + this.orden.id).select2();
         },
-        cambiarEstadoAcordeon(){
+        cambiarEstadoAcordeon() {
             // ? Si el acordeon no ha sido abierto, traer la información del registro de pintura
             // ? para mostrarla en el formulario, Solo permite traer la información una vez
             if (!this.informacionObtenida) {
@@ -122,16 +124,16 @@ Vue.component("comp-registro-corte", {
             const [year, month, day] = dateString.split('-');
             return `${day} ${months[parseInt(month, 10) - 1]} ${year}`;
         },
-        
 
-        ListarDetallesCorte(){
+
+        ListarDetallesCorte() {
             const registro = {
                 idOrdenProduccion: this.orden.id
             };
             vue_global.ajax_peticion("ListarDetallesCorte", registro, [
                 (respuesta) => {
                     this.listaRegistros = respuesta.listaRegistros;
-                    if (this.listaRegistros.length ==0) {
+                    if (this.listaRegistros.length == 0) {
                         this.bandera = 1
                         this.mostrarFormulario();
                     }
@@ -147,9 +149,9 @@ Vue.component("comp-registro-corte", {
                 }
             ]);
         },
-        MostrarDetalleCorte(id, modo='listar'){
-            const registro = { id: id };  
-            this.registroActualizar = id 
+        MostrarDetalleCorte(id, modo = 'listar') {
+            const registro = { id: id };
+            this.registroActualizar = id
             vue_global.ajax_peticion("MostrarDetalleCorte", registro, [
                 (respuesta) => {
                     this.registro.fechaInicio = respuesta.registroCorte.fecha_inicio;
@@ -162,11 +164,11 @@ Vue.component("comp-registro-corte", {
                     if (modo == 'listar') {
                         this.inputDisabled = true
                         this.botonMostrar = 1;
-                    } else if(modo == 'actualizar'){
+                    } else if (modo == 'actualizar') {
                         this.inputDisabled = false
                         this.botonMostrar = 2;
                     }
-                    
+
                     this.mostrarFormulario();
                     // Usar Vue.nextTick para asegurarse de que el DOM se actualice antes de manipularlo
                     this.$nextTick(() => {
@@ -183,52 +185,52 @@ Vue.component("comp-registro-corte", {
                 }
             ]);
         },
-        AnularDetalleCorte(id){
+        AnularDetalleCorte(id) {
             const registro = { id: id };
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
                     confirmButton: "btn btn-success",
                     cancelButton: "btn btn-danger",
                 },
-                buttonsStyling: false, 
+                buttonsStyling: false,
             });
             swalWithBootstrapButtons
-            .fire({
-                title: "¿Está seguro que deseas eliminar este registro?",
-                text: "El sistema tomara los cambios",
-                icon: "warning",
-                showCancelButton: true,
-                showCloseButton: true,
-                confirmButtonText: "SI, Eliminar!",
-                cancelButtonText: "No, cancelar!",
-                reverseButtons: true,
-            })
-            .then((result) => {
-                if (result.isConfirmed) {                
-                    vue_global.ajax_peticion(
-                        "AnularDetalleCorte",
-                        registro,
-                        [
-                            (respuesta) => {
-                                if (respuesta.Tipo == 'success') {
-                                    this.orden.estado_corte = respuesta.ordenProduccion.estado_corte;
-                                    this.ListarDetallesCorte();
-                                    Swal.fire({
-                                        icon: "success",
-                                        title: "Éxito",
-                                        text: "Se ha eliminado el registro",
-                                        timer: 1500
-                                    });
-                                }
-                            },
-                        ]
-                        
-                    );
-                    
-                }
-            });  
+                .fire({
+                    title: "¿Está seguro que deseas eliminar este registro?",
+                    text: "El sistema tomara los cambios",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    confirmButtonText: "SI, Eliminar!",
+                    cancelButtonText: "No, cancelar!",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        vue_global.ajax_peticion(
+                            "AnularDetalleCorte",
+                            registro,
+                            [
+                                (respuesta) => {
+                                    if (respuesta.Tipo == 'success') {
+                                        this.orden.estado_corte = respuesta.ordenProduccion.estado_corte;
+                                        this.ListarDetallesCorte();
+                                        Swal.fire({
+                                            icon: "success",
+                                            title: "Éxito",
+                                            text: "Se ha eliminado el registro",
+                                            timer: 1500
+                                        });
+                                    }
+                                },
+                            ]
+
+                        );
+
+                    }
+                });
         },
-        
+
         calcularCantidadDias() {
             setTimeout(() => {
                 let fechaInicio = new Date(this.registro.fechaInicio);
@@ -247,8 +249,8 @@ Vue.component("comp-registro-corte", {
             this.inputDisabled = false; // Activa el campo
             this.registro.numeroPerfiles = "";
             this.registro.cantidadDias = "";
-            this.registro.fechaInicio ="";
-            this.registro.fechaFin ="";
+            this.registro.fechaInicio = "";
+            this.registro.fechaFin = "";
             this.registro.totalCortes = "";
             this.registro.idsCortadores = [];
             this.registro.observaciones = "";
@@ -272,9 +274,9 @@ Vue.component("comp-registro-corte", {
                 }
             });
         },
-        GuardarDetalleCorte(){ 
+        GuardarDetalleCorte() {
             this.botonMostrar = 1;
-            let s=$('#sel_cortador'+ this.orden.id).select2('val');
+            let s = $('#sel_cortador' + this.orden.id).select2('val');
             console.log(s);
             let fechaInicio = this.registro.fechaInicio
             let fechaFin = this.registro.fechaFin
@@ -284,13 +286,13 @@ Vue.component("comp-registro-corte", {
             let observaciones = this.registro.observaciones
             let idOrdenProduccion = this.orden.id;
             let registro = {
-                fechaInicio: fechaInicio ,
-                fechaFin: fechaFin ,
-                cantidadDias: cantidadDias ,
+                fechaInicio: fechaInicio,
+                fechaFin: fechaFin,
+                cantidadDias: cantidadDias,
                 totalCortes: totalCortes,
-                numeroPerfiles:numeroPerfiles ,
+                numeroPerfiles: numeroPerfiles,
                 idsCortadores: s,
-                observaciones:observaciones,
+                observaciones: observaciones,
                 idOrdenProduccion: idOrdenProduccion
             };
             vue_global.ajax_peticion("GuardarDetalleCorte", registro, [
@@ -305,9 +307,11 @@ Vue.component("comp-registro-corte", {
                         });
                         this.Vaciar();
                         this.mostrarTabla();
-                        this.bandera =0;
+                        this.bandera = 0;
                         this.orden.estado_corte = respuesta.ordenProduccion.estado_corte;
-                    }else {
+                        this.orden.actividad = 2;
+                        vue_base_ordenes_produccion.InicializarComponentes();
+                    } else {
                         Swal.fire({
                             icon: respuesta.Tipo,
                             title: respuesta.titulo,
@@ -321,9 +325,9 @@ Vue.component("comp-registro-corte", {
             ]);
         },
 
-        ActualizarDetalleCorte(){
+        ActualizarDetalleCorte() {
             let id = this.registroActualizar
-            let s=$('#sel_cortador'+ this.orden.id).select2('val');
+            let s = $('#sel_cortador' + this.orden.id).select2('val');
             let fechaInicio = this.registro.fechaInicio
             let fechaFin = this.registro.fechaFin
             let cantidadDias = this.registro.cantidadDias
@@ -333,13 +337,13 @@ Vue.component("comp-registro-corte", {
 
             let registro = {
                 id: id,
-                fechaInicio: fechaInicio ,
-                fechaFin: fechaFin ,
-                cantidadDias: cantidadDias ,
+                fechaInicio: fechaInicio,
+                fechaFin: fechaFin,
+                cantidadDias: cantidadDias,
                 totalCortes: totalCortes,
-                numeroPerfiles:numeroPerfiles ,
+                numeroPerfiles: numeroPerfiles,
                 idsCortadores: s,
-                observaciones:observaciones,
+                observaciones: observaciones,
             };
             vue_global.ajax_peticion("ActualizarDetalleCorte", registro, [
                 (respuesta) => {
@@ -366,7 +370,7 @@ Vue.component("comp-registro-corte", {
                         });
                         this.Vaciar();
                         this.mostrarTabla();
-                    }else {
+                    } else {
                         Swal.fire({
                             icon: respuesta.Tipo,
                             title: respuesta.titulo,
@@ -379,7 +383,7 @@ Vue.component("comp-registro-corte", {
             ]);
         },
 
-        CalcularCortesTerminados(){
+        CalcularCortesTerminados() {
             let totalCortes = 0;
             this.listaRegistros.forEach((element) => {
                 totalCortes += parseInt(element.cantidad_perfiles);
@@ -392,7 +396,7 @@ Vue.component("comp-registro-corte", {
         }
     },
     computed: {
-        estadoCorteComp(){
+        estadoCorteComp() {
             return this.estadosActividadClass[!this.orden.estado_corte ? 'pendiente' : this.orden.estado_corte == 1 ? 'en_proceso' : 'finalizado']
         }
     },
@@ -402,7 +406,6 @@ Vue.component("comp-registro-corte", {
     ],
     mounted() {
         this.configurarFlatpickr();
-        
     },
     template: /* vue-html */`
     <div class="accordion custom-accordionwithicon" :id="'accordionWithicon_corte' + orden.id">

@@ -144,7 +144,13 @@
                         Auth::user()->hasRole('auxiliarlogistico') ||
                         Auth::user()->hasRole('direccionCalidad')  ||
                         Auth::user()->hasRole('troquelador') ||
-                        Auth::user()->hasRole('asistenteproduccion'))
+                        Auth::user()->hasRole('asistenteproduccion') ||
+                        Auth::user()->hasRole('supervisor_pintura') ||
+                        Auth::user()->hasRole('pintura') ||
+                        Auth::user()->hasRole('supervisor_corte') ||
+                        Auth::user()->hasRole('cortador') ||
+                        Auth::user()->hasRole('corte') || 
+                        Auth::user()->hasRole('almacen_aluminio'))
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="#sidebarApps2" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarApps">
                                 <i class="mdi mdi-hammer-screwdriver"></i> <span>Producción</span>
@@ -160,17 +166,32 @@
                                         <a href="controlPlanta" class="nav-link">Producción</a>
                                     </li>
                                     @endif
+                                    @if(!Auth::user()->hasRole('supervisor_pintura') &&
+                                        !Auth::user()->hasRole('pintura') &&
+                                        !Auth::user()->hasRole('supervisor_corte') &&
+                                        !Auth::user()->hasRole('cortador') &&
+                                        !Auth::user()->hasRole('corte') &&
+                                        !Auth::user()->hasRole('almacen_aluminio'))
                                     <li class="nav-item">
                                         <a class="nav-link k" href="radicacion_produccion">
                                             Radicados
                                         </a>
                                     </li>
+                                    @endif
                                     <li class="nav-item">
                                         <a class="nav-link k" href="base-ordenes-produccion">
                                             Base ordenes
                                         </a>
                                     </li>
-                                    
+                                    @if(Auth::user()->hasRole('admin') || Auth::user()->hasRole('supervisor_pintura') ||
+                                    Auth::user()->hasRole('pintura') ||
+                                    Auth::user()->hasRole('almacen_aluminio'))
+                                    <li class="nav-item">
+                                        <a class="nav-link k" href="control-pintura">
+                                            Control Pintura
+                                        </a>
+                                    </li>
+                                    @endif
                                 </ul>
                             </div>
                         </li>

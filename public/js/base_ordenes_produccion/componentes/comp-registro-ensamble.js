@@ -1,6 +1,6 @@
 Vue.component("comp-registro-ensamble", {
     inject: [
-        "cambiarEstadoOrden", 
+        "cambiarEstadoOrden",
         "ListarBaseOrdenesProduccionDetallado",
         "getOrdenesProduccion"
 
@@ -9,24 +9,24 @@ Vue.component("comp-registro-ensamble", {
         return {
             ordenesProduccion: this.getOrdenesProduccion(),
             botonMostrar: 0,
-            botonActualizar :0,
+            botonActualizar: 0,
             mostrarContenedores: 0,
             inputDisabled: false,
-            registroActualizar:"",
+            registroActualizar: "",
             finalizado: false,
             mostrarContenedor: 'tabla',
             bandera: 0,
             registro: {
                 fechaInicio: "",
-                fechaFin: "", 
+                fechaFin: "",
                 cantidadDias: 0,
                 idsEnsambladores: [],
                 observaciones: ""
             },
-            listaRegistros:[],
-            todosListaRegistrosMultiplesOrdenes:[],
-            usuarios:[],
-            listasUsuarios:[],
+            listaRegistros: [],
+            todosListaRegistrosMultiplesOrdenes: [],
+            usuarios: [],
+            listasUsuarios: [],
             estadosActividadClass: {
                 pendiente: "alert-light alert-border-left",
                 en_proceso: "alert-warning alert-border-left",
@@ -37,10 +37,10 @@ Vue.component("comp-registro-ensamble", {
             estado: 0,
         };
     },
-    methods: { 
-        FinalizarEnsamble(id){
-            const registro = { 
-                id: id ,
+    methods: {
+        FinalizarEnsamble(id) {
+            const registro = {
+                id: id,
                 ordenes: this.ordenesSeleccionadas
             };
             const swalWithBootstrapButtons = Swal.mixin({
@@ -51,44 +51,46 @@ Vue.component("comp-registro-ensamble", {
                 buttonsStyling: false,
             });
             swalWithBootstrapButtons
-            .fire({
-                title: "¿Está seguro que deseas finalizar estos registros?",
-                text: "El sistema tomara los cambios",
-                icon: "warning",
-                showCancelButton: true,
-                showCloseButton: true,
-                confirmButtonText: "SI, finalizar!",
-                cancelButtonText: "No, cancelar!",
-                reverseButtons: true,
-            })
-            .then((result) => {
-                if (result.isConfirmed) {              
-                    vue_global.ajax_peticion("FinalizarEnsamble", registro, [
-                        (respuesta) => { 
-                            if (respuesta.Tipo == 'success') {
-                                Swal.fire({
-                                    icon: respuesta.Tipo,
-                                    title: respuesta.Titulo,
-                                    text: respuesta.Respuesta,
-                                    timer: 1500
-                                })
-                                
-                                if (this.ordenesSeleccionadas.length > 0) {
-                                    this.ordenesSeleccionadas.forEach(orden => {
-                                        this.cambiarEstadoOrden('ensamble', 2, orden.id);
-                                    });
-                                    this.finalizado = true;
-                                }else {
-                                    this.ListarDetallesEnsamble();
-                                    this.orden.estado_ensamble = respuesta.ordenProduccion.estado_ensamble;
+                .fire({
+                    title: "¿Está seguro que deseas finalizar estos registros?",
+                    text: "El sistema tomara los cambios",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    confirmButtonText: "SI, finalizar!",
+                    cancelButtonText: "No, cancelar!",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        vue_global.ajax_peticion("FinalizarEnsamble", registro, [
+                            (respuesta) => {
+                                if (respuesta.Tipo == 'success') {
+                                    Swal.fire({
+                                        icon: respuesta.Tipo,
+                                        title: respuesta.Titulo,
+                                        text: respuesta.Respuesta,
+                                        timer: 1500
+                                    })
+
+                                    if (this.ordenesSeleccionadas.length > 0) {
+                                        this.ordenesSeleccionadas.forEach(orden => {
+                                            this.cambiarEstadoOrden('ensamble', 2, orden.id, 9);
+                                        });
+                                        this.finalizado = true;
+                                    } else {
+                                        this.ListarDetallesEnsamble();
+                                        this.orden.estado_ensamble = respuesta.ordenProduccion.estado_ensamble;
+                                        this.orden.actividad = 9;
+                                    }
                                 }
-                            }
-                        },]
-                        
-                    );
-                    
-                }
-            });  
+                                vue_base_ordenes_produccion.InicializarComponentes();
+                            },]
+
+                        );
+
+                    }
+                });
         },
 
         mostrarTabla() {
@@ -96,17 +98,17 @@ Vue.component("comp-registro-ensamble", {
             this.mostrarContenedores = 0
             this.$nextTick(() => {
                 this.Vaciar();
-            }); 
+            });
         },
 
-        mostrarFormulario(tipo = 'mostrar') { 
+        mostrarFormulario(tipo = 'mostrar') {
             const fechaInicioPicker = flatpickr("#sel_fecha_inicio_ensamble" + this.orden.id, vue_global.configurarFlatpickr());
             fechaInicioPicker.setDate(null); // Limpiar la fecha
             const fechaFinPicker = flatpickr("#sel_fecha_fin_ensamble" + this.orden.id, vue_global.configurarFlatpickr());
             fechaFinPicker.setDate(null); // Limpiar la fecha
             this.mostrarContenedor = 'formulario';
             this.mostrarContenedores = 1;
-            
+
             if (tipo == 'nuevo') {
                 this.$nextTick(() => {
                     this.Vaciar();
@@ -114,17 +116,17 @@ Vue.component("comp-registro-ensamble", {
             }
         },
 
-        configurarFlatpickr(){
+        configurarFlatpickr() {
             $('.flatpickr' + this.orden.id).flatpickr(vue_global.configurarFlatpickr());
         },
 
-        cambiarEstadoAcordeon(){
+        cambiarEstadoAcordeon() {
             // ? Si el acordeon no ha sido abierto, traer la información del registro de pintura
             // ? para mostrarla en el formulario, Solo permite traer la información una vez
             if (!this.informacionObtenida) {
-                if(this.ordenesSeleccionadas.length == 0){
+                if (this.ordenesSeleccionadas.length == 0) {
                     this.ListarDetallesEnsamble();
-                }else{ 
+                } else {
                     this.bandera = 1
                     this.mostrarFormulario();
                 }
@@ -142,7 +144,7 @@ Vue.component("comp-registro-ensamble", {
             return `${day} ${months[parseInt(month, 10) - 1]} ${year}`;
         },
 
-        ListarDetallesEnsamble(){
+        ListarDetallesEnsamble() {
             const registro = {
                 idOrdenProduccion: this.orden.id,
                 ordenes: this.ordenesSeleccionadas
@@ -153,7 +155,7 @@ Vue.component("comp-registro-ensamble", {
                     this.usuarios = respuesta.users || [];
                     this.listasUsuarios = respuesta.ensambladores || [];
 
-                    if (this.listaRegistros.length == 0) {
+                    if (this.listaRegistros.length == 0 && this.orden.estado_ensamble != 2 && this.orden.estado_corte != 1 && this.orden.estado_troquelado != 1 && this.orden.estado_calidad == null && this.orden.estado_despacho == null && this.orden.estado_silicona == null) {
                         this.bandera = 1
                         this.mostrarFormulario();
                     }
@@ -161,8 +163,8 @@ Vue.component("comp-registro-ensamble", {
             ]);
         },
 
-        MostrarDetalleEnsamble(id, modo='listar'){
-            const registro = { id: id };  
+        MostrarDetalleEnsamble(id, modo = 'listar') {
+            const registro = { id: id };
             this.registroActualizar = id;
             vue_global.ajax_peticion("MostrarDetalleEnsamble", registro, [
                 (respuesta) => {
@@ -172,7 +174,7 @@ Vue.component("comp-registro-ensamble", {
                     this.registro.cantidadDias = respuesta.registroCorte.total_dias;
                     this.registro.observaciones = respuesta.registroCorte.observaciones;
                     this.registro.idsEnsambladores = respuesta.registroCorte.ids_ensambladores.split(",");
-                    
+
                     if (modo === 'listar') {
                         this.inputDisabled = true;
                         this.botonMostrar = 1;
@@ -181,22 +183,22 @@ Vue.component("comp-registro-ensamble", {
                         this.inputDisabled = false;
                         this.botonMostrar = 2;
                     }
-                    
+
                     this.mostrarFormulario();
-                    
+
                     // Usar Vue.nextTick para asegurarse de que el DOM se actualice antes de manipularlo
                     this.$nextTick(() => {
                         $("#sel_ensamblador" + this.orden.id).val(this.registro.idsEnsambladores).trigger("change");
-                        
+
                         // Verificar si los elementos existen antes de aplicar flatpickr
                         let fechaInicioElem = document.querySelector("#sel_fecha_inicio_ensamble" + this.orden.id);
                         let fechaFinElem = document.querySelector("#sel_fecha_fin_ensamble" + this.orden.id);
-                        
+
                         if (fechaInicioElem && this.registro.fechaInicio != '0000-00-00') {
                             let fechaInicioPicker = flatpickr(fechaInicioElem, vue_global.configurarFlatpickr());
                             fechaInicioPicker.setDate(this.registro.fechaInicio, true, "Y-m-d");
                         }
-                        
+
                         if (fechaFinElem && this.registro.fechaFin != '0000-00-00') {
                             let fechaFinPicker = flatpickr(fechaFinElem, vue_global.configurarFlatpickr());
                             fechaFinPicker.setDate(this.registro.fechaFin, true, "Y-m-d");
@@ -205,9 +207,9 @@ Vue.component("comp-registro-ensamble", {
                 }
             ]);
         },
-        
 
-        AnularDetalleEnsamble(id){
+
+        AnularDetalleEnsamble(id) {
             let registroExistente = this.listaRegistros.find((registro) => registro.id == id);
             let registrosActualizar = [];
             if (registroExistente) {
@@ -215,7 +217,7 @@ Vue.component("comp-registro-ensamble", {
                 registrosActualizar = this.todosListaRegistrosMultiplesOrdenes.filter((registro) => registro.identificadorLista == identificadorLista);
             }
 
-            const registro = { 
+            const registro = {
                 id: id,
                 ordenes: registrosActualizar
             };
@@ -227,69 +229,69 @@ Vue.component("comp-registro-ensamble", {
                 buttonsStyling: false,
             });
             swalWithBootstrapButtons
-            .fire({
-                title: "¿Está seguro que deseas eliminar este registro?",
-                text: "El sistema tomara los cambios",
-                icon: "warning",
-                showCancelButton: true,
-                showCloseButton: true,
-                confirmButtonText: "SI, Eliminar!",
-                cancelButtonText: "No, cancelar!",
-                reverseButtons: true, 
-            })
-            .then((result) => {
-                if (result.isConfirmed) {                
-                    vue_global.ajax_peticion("AnularDetalleEnsamble", registro, [
-                        (respuesta) => {
-                            if (respuesta.Tipo == 'success') {
-                                Swal.fire({
-                                    icon: "success",
-                                    title: "Éxito",
-                                    text: "Se ha eliminado el registro",
-                                    timer: 1500
-                                });
-
-                                if (this.ordenesSeleccionadas.length > 0) {
-                                    // registrosActualizar sacarlos de todosListaRegistrosMultiplesOrdenes y el registro con id = id sacarlo de listaRegistros
-                                    const registroIndex = this.listaRegistros.findIndex((registro) => registro.id == id);
-                                    if (registroIndex !== -1) {
-                                        this.listaRegistros.splice(registroIndex, 1);
-                                    }
-                                    registrosActualizar.forEach(registro => {
-                                        const index = this.todosListaRegistrosMultiplesOrdenes.findIndex((item) => item.id == registro.id);
-                                        if (index !== -1) {
-                                            this.todosListaRegistrosMultiplesOrdenes.splice(index, 1);
-                                        }
+                .fire({
+                    title: "¿Está seguro que deseas eliminar este registro?",
+                    text: "El sistema tomara los cambios",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    confirmButtonText: "SI, Eliminar!",
+                    cancelButtonText: "No, cancelar!",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        vue_global.ajax_peticion("AnularDetalleEnsamble", registro, [
+                            (respuesta) => {
+                                if (respuesta.Tipo == 'success') {
+                                    Swal.fire({
+                                        icon: "success",
+                                        title: "Éxito",
+                                        text: "Se ha eliminado el registro",
+                                        timer: 1500
                                     });
-                                }else{
-                                    this.ListarDetallesEnsamble();
-                                    this.orden.estado_ensamble = respuesta.ordenProduccion.estado_ensamble;
+
+                                    if (this.ordenesSeleccionadas.length > 0) {
+                                        // registrosActualizar sacarlos de todosListaRegistrosMultiplesOrdenes y el registro con id = id sacarlo de listaRegistros
+                                        const registroIndex = this.listaRegistros.findIndex((registro) => registro.id == id);
+                                        if (registroIndex !== -1) {
+                                            this.listaRegistros.splice(registroIndex, 1);
+                                        }
+                                        registrosActualizar.forEach(registro => {
+                                            const index = this.todosListaRegistrosMultiplesOrdenes.findIndex((item) => item.id == registro.id);
+                                            if (index !== -1) {
+                                                this.todosListaRegistrosMultiplesOrdenes.splice(index, 1);
+                                            }
+                                        });
+                                    } else {
+                                        this.ListarDetallesEnsamble();
+                                        this.orden.estado_ensamble = respuesta.ordenProduccion.estado_ensamble;
+                                    }
                                 }
-                            }
-                        },
+                            },
                         ]
-                        
-                    );
-                    
-                }
-            });  
+
+                        );
+
+                    }
+                });
         },
-    
+
         calcularCantidadDias() {
 
             setTimeout(() => {
                 let fechaInicio = new Date(this.registro.fechaInicio);
                 let fechaFin = new Date(this.registro.fechaFin);
-            
+
                 // Validar que ambas fechas sean válidas
                 if (isNaN(fechaInicio) || isNaN(fechaFin)) {
                     this.registro.cantidadDias = 0;
                     return;
                 }
-            
+
                 let diferencia = fechaFin.getTime() - fechaInicio.getTime();
                 let dias = Math.ceil(diferencia / (1000 * 3600 * 24));
-            
+
                 this.registro.cantidadDias = dias < 0 ? 0 : dias;
             }, 500);
         },
@@ -297,8 +299,8 @@ Vue.component("comp-registro-ensamble", {
         Vaciar() {
             this.inputDisabled = false; // Activa el campo
             this.registro.cantidadDias = "";
-            this.registro.fechaInicio ="";
-            this.registro.fechaFin ="";
+            this.registro.fechaInicio = "";
+            this.registro.fechaFin = "";
             this.registro.idsEnsambladores = [];
             this.registro.observaciones = "";
             this.botonMostrar = 0;
@@ -322,9 +324,9 @@ Vue.component("comp-registro-ensamble", {
             });
         },
 
-        GuardarDetalleEnsamble(){
+        GuardarDetalleEnsamble() {
             this.botonMostrar = 1;
-            let s=$('#sel_ensamblador'+ this.orden.id).select2('val');
+            let s = $('#sel_ensamblador' + this.orden.id).select2('val');
             let fechaInicio = this.registro.fechaInicio;
             let fechaFin = this.registro.fechaFin;
             let cantidadDias = this.registro.cantidadDias;
@@ -334,13 +336,13 @@ Vue.component("comp-registro-ensamble", {
             let idOrdenProduccion = this.orden.id;
 
             let registro = {
-                fechaInicio: fechaInicio ,
-                fechaFin: fechaFin ,
-                cantidadDias: cantidadDias ,
+                fechaInicio: fechaInicio,
+                fechaFin: fechaFin,
+                cantidadDias: cantidadDias,
                 totalCortes: totalCortes,
-                numeroPerfiles:numeroPerfiles ,
+                numeroPerfiles: numeroPerfiles,
                 idsCortadores: s,
-                observaciones:observaciones,
+                observaciones: observaciones,
                 idOrdenProduccion: idOrdenProduccion,
                 ordenes: this.ordenesSeleccionadas
             };
@@ -353,32 +355,32 @@ Vue.component("comp-registro-ensamble", {
                             text: "Se han guardado los cambios",
                             timer: 1500
                         });
-                        
+
                         if (this.ordenesSeleccionadas.length > 0) {
                             respuesta.todosDetalllesOrdenesGuardados.forEach(detalle => {
                                 this.todosListaRegistrosMultiplesOrdenes.push(detalle);
                             });
                             this.listaRegistros.push(respuesta.detallesOrdenesGuardados);
                             this.ordenesSeleccionadas.forEach(orden => {
-                                this.cambiarEstadoOrden('ensamble', 1, orden.id);
+                                this.cambiarEstadoOrden('ensamble', 1, orden.id, 4);
                             });
-                        }else{
+                        } else {
                             this.ListarDetallesEnsamble();
                             this.orden.estado_ensamble = respuesta.ordenProduccion.estado_ensamble;
+                            this.orden.actividad = 4;
                         }
                         this.Vaciar();
                         this.mostrarTabla();
-                        this.bandera =0;
-                        
-
+                        this.bandera = 0;
+                        vue_base_ordenes_produccion.InicializarComponentes();
                     }
                 }
             ]);
         },
-        
-        ActualizarDetalleEnsamble(){
+
+        ActualizarDetalleEnsamble() {
             let id = this.registroActualizar
-            let s=$('#sel_ensamblador'+ this.orden.id).select2('val');
+            let s = $('#sel_ensamblador' + this.orden.id).select2('val');
             let fechaInicio = this.registro.fechaInicio
             let fechaFin = this.registro.fechaFin
             let cantidadDias = this.registro.cantidadDias
@@ -391,14 +393,14 @@ Vue.component("comp-registro-ensamble", {
                 let identificadorLista = registroExistente.identificadorLista;
                 registrosActualizar = this.todosListaRegistrosMultiplesOrdenes.filter((registro) => registro.identificadorLista == identificadorLista);
             }
-        
+
             let registro = {
                 id: id,
-                fechaInicio: fechaInicio ,
-                fechaFin: fechaFin ,
-                cantidadDias: cantidadDias ,
+                fechaInicio: fechaInicio,
+                fechaFin: fechaFin,
+                cantidadDias: cantidadDias,
                 idsEnsambladores: s,
-                observaciones:observaciones,
+                observaciones: observaciones,
                 ordenes: registrosActualizar
             };
             vue_global.ajax_peticion("ActualizarDetalleEnsamble", registro, [
@@ -428,7 +430,7 @@ Vue.component("comp-registro-ensamble", {
                         this.mostrarTabla();
                         if (this.ordenesSeleccionadas.length == 0) {
                             this.ListarDetallesEnsamble();
-                        }else {
+                        } else {
                             const registroIndex = this.listaRegistros.findIndex((registro) => registro.id == id);
                             if (registroIndex !== -1) {
                                 this.listaRegistros[registroIndex].fecha_inicio = fechaInicio;
@@ -449,7 +451,7 @@ Vue.component("comp-registro-ensamble", {
 
     },
     computed: {
-        estadoEnsambleComp(){
+        estadoEnsambleComp() {
             return this.estadosActividadClass[!this.orden.estado_ensamble ? 'pendiente' : this.orden.estado_ensamble == 1 ? 'en_proceso' : 'finalizado']
         }
     },
@@ -593,7 +595,7 @@ Vue.component("comp-registro-ensamble", {
                 </div>
                 <div>
             </div>
-            <div v-if="orden.estado_ensamble !=2 && finalizado == false" style="text-align: right;" class="me-2">
+            <div v-if="this.orden.estado_ensamble != 2 && finalizado == false && this.orden.estado_corte != 1 && this.orden.estado_troquelado != 1 && this.orden.estado_calidad == null && this.orden.estado_despacho == null && this.orden.estado_silicona == null" style="text-align: right;" class="me-2">
 
                     <button v-if="this.mostrarContenedores == 0" class="btn btn-sm btn-info" @click="FinalizarEnsamble(orden.id)">Finalizar</button>
 

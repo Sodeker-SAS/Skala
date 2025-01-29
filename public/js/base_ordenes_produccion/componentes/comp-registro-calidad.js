@@ -1,6 +1,6 @@
 Vue.component("comp-registro-calidad", {
     inject: [
-        "cambiarEstadoOrden", 
+        "cambiarEstadoOrden",
         "ListarBaseOrdenesProduccionDetallado"
     ],
     data: function () {
@@ -8,23 +8,23 @@ Vue.component("comp-registro-calidad", {
             inputDisabled: false,
             registro: {
                 revisadoPor: "",
-                fechaRevision: "", 
+                fechaRevision: "",
                 codigoSupervisor: "",
                 marcaBodega: false,
                 ubicacion: "",
                 observaciones: ""
-            }, 
+            },
             informacionObtenida: false,
-            actualizar: 0, 
-        }; 
+            actualizar: 0,
+        };
     },
     methods: {
-        configurarFlatpickr(){
+        configurarFlatpickr() {
             $('.flatpickr' + this.orden.id).flatpickr(vue_global.configurarFlatpickr());
-            $('#sel_revisado_por_calidad'+ this.orden.id).select2();
+            $('#sel_revisado_por_calidad' + this.orden.id).select2();
         },
 
-        cambiarEstadoAcordeon(){
+        cambiarEstadoAcordeon() {
             // ? Si el acordeon no ha sido abierto, traer la información del registro de pintura
             // ? para mostrarla en el formulario, Solo permite traer la información una vez
             if (!this.informacionObtenida) {
@@ -34,7 +34,7 @@ Vue.component("comp-registro-calidad", {
             }
         },
 
-        MostrarCalidad(){
+        MostrarCalidad() {
             if (this.ordenesSeleccionadas.length == 0) {
                 const registro = {
                     idOrdenProduccion: this.orden.id
@@ -50,9 +50,9 @@ Vue.component("comp-registro-calidad", {
                             this.registro.observaciones = respuesta.registroCalidad.observaciones_calidad;
                             this.orden.estado_calidad = respuesta.registroCalidad.estado_calidad;
                             this.registro.revisadoPor = respuesta.registroCalidad.revisado_por_calidad.split(",");
-                            
+
                             this.$nextTick(() => {
-                                $('#sel_revisado_por_calidad'+ this.orden.id).val(this.registro.revisadoPor).trigger('change');
+                                $('#sel_revisado_por_calidad' + this.orden.id).val(this.registro.revisadoPor).trigger('change');
                                 if (this.registro.fecha != '0000-00-00') {
                                     const fecha = flatpickr("#sel_fecha_revision_calidad" + this.orden.id, vue_global.configurarFlatpickr());
                                     fecha.setDate(this.registro.fechaRevision, true, "Y-m-d");
@@ -64,69 +64,97 @@ Vue.component("comp-registro-calidad", {
             }
         },
 
-        GuardarCalidad(){ 
-            let revisadoPor = this.registro.revisadoPor;
-            let fecha = this.registro.fechaRevision;
-            let codigoSupervisor = this.registro.codigoSupervisor;
-            let ubicacion = this.registro.ubicacion;
-            let observaciones = this.registro.observaciones;
-            let idOrdenProduccion = this.orden.id;
-            let marcaBodega = this.registro.marcaBodega;
+        GuardarCalidad() {
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    denyButton: "btn btn-success ms-1",       // Enviar Despacho
+                    confirmButton: "btn btn-info", // Enviar Silicona
+                    cancelButton: "btn btn-danger me-2",   // Cancelar
+                },
+                buttonsStyling: false,
+            });
+            swalWithBootstrapButtons.fire({
+                title: "!Alerta¡",
+                text: "¿Está seguro de guardar y enviar este registro?",
+                icon: "warning",
+                showCancelButton: true, // Botón de Cancelar
+                showDenyButton: true,   // Botón de Enviar Silicona
+                denyButtonText: "Enviar a Despacho",
+                confirmButtonText: "Enviar a Silicona",
+                cancelButtonText: "Cancelar",
+                reverseButtons: true,
+            }).then((result) => {
+                if (result.isConfirmed || result.isDenied) {
 
-            let registro = {
-                revisadoPor: revisadoPor,
-                fechaRevision: fecha,
-                codigoSupervisor: codigoSupervisor,
-                marcaBodega: marcaBodega,
-                ubicacion: ubicacion,
-                observaciones: observaciones,
-                idOrdenProduccion: idOrdenProduccion,
-                ordenes: this.ordenesSeleccionadas
-            };
-
-            vue_global.ajax_peticion("GuardarCalidad", registro, [
-                (respuesta) => {
-                    if (respuesta.Tipo == 'success') {
-                        Swal.fire({
-                            icon: "success",
-                            title: "Éxito", 
-                            text: "Se han guardado los cambios",
-                            timer: 1500
-                        });
-                        if (this.ordenesSeleccionadas.length == 0) {
-                            this.orden.estado_calidad = respuesta.estado_calidad;
-                        }else {
-                            this.ordenesSeleccionadas.forEach(orden => {
-                                this.cambiarEstadoOrden("calidad", respuesta.estado_calidad, orden.id);
-                            });
-                        }
-
-                        if (respuesta.estado_calidad == 2) {
-                            this.inputDisabled = true;
-                        }else {
-                            this.inputDisabled = false;
-                        }
-                        this.actualizar = 0;
-                    }else {
-                        Swal.fire({
-                            icon: respuesta.Tipo,
-                            title: respuesta.titulo,
-                            text: respuesta.Respuesta,
-                            timer: 1500
-                        });
-
-                        return false;
+                    let avtividad = 9;
+                    if (result.isConfirmed) {
+                        avtividad = 7;
+                    } else if (result.isDenied) {
+                        avtividad = 6;
                     }
+                    let revisadoPor = this.registro.revisadoPor;
+                    let fecha = this.registro.fechaRevision;
+                    let codigoSupervisor = this.registro.codigoSupervisor;
+                    let ubicacion = this.registro.ubicacion;
+                    let observaciones = this.registro.observaciones;
+                    let idOrdenProduccion = this.orden.id;
+                    let marcaBodega = this.registro.marcaBodega;
+                    let registro = {
+                        revisadoPor: revisadoPor,
+                        fechaRevision: fecha,
+                        codigoSupervisor: codigoSupervisor,
+                        marcaBodega: marcaBodega,
+                        ubicacion: ubicacion,
+                        observaciones: observaciones,
+                        idOrdenProduccion: idOrdenProduccion,
+                        ordenes: this.ordenesSeleccionadas,
+                        actividad: avtividad
+                    };
+                    vue_global.ajax_peticion("GuardarCalidad", registro, [
+                        (respuesta) => {
+                            if (respuesta.Tipo == 'success') {
+                                Swal.fire({
+                                    icon: "success",
+                                    title: "Éxito",
+                                    text: "Se han guardado los cambios",
+                                    timer: 1500
+                                });
+                                if (this.ordenesSeleccionadas.length == 0) {
+                                    this.orden.estado_calidad = respuesta.estado_calidad;
+                                    this.orden.actividad = avtividad;
+                                } else {
+                                    this.ordenesSeleccionadas.forEach(orden => {
+                                        this.cambiarEstadoOrden("calidad", respuesta.estado_calidad, orden.id, avtividad);
+                                    });
+                                }
+                                if (respuesta.estado_calidad == 2) {
+                                    this.inputDisabled = true;
+                                } else {
+                                    this.inputDisabled = false;
+                                }
+                                this.actualizar = 0;
+                            } else {
+                                Swal.fire({
+                                    icon: respuesta.Tipo,
+                                    title: respuesta.titulo,
+                                    text: respuesta.Respuesta,
+                                    timer: 1500
+                                });
+                                return false;
+                            }
+                            vue_base_ordenes_produccion.InicializarComponentes();
+                        }
+                    ]);
                 }
-            ]);
+            });
         },
 
-        EditarCalidad(){
+        EditarCalidad() {
             this.actualizar = 1;
             this.inputDisabled = false;
         },
 
-        CancelarActualizacion(){
+        CancelarActualizacion() {
             this.actualizar = 0;
             this.MostrarCalidad();
         },
@@ -136,10 +164,10 @@ Vue.component("comp-registro-calidad", {
         }
     },
     computed: {
-        deshabilitarInputs(){
-            return this.orden.estado_calidad == 2 && this.actualizar == 0 ? true : false;
+        deshabilitarInputs() {
+            return this.orden.estado_calidad == 2 && this.actualizar == 0 || this.orden.estado_corte == 1 || this.orden.estado_troquelado == 1 || this.orden.estado_ensamble == 1 || this.orden.estado_silicona != null || this.orden.estado_despacho != null ? true : false;
         },
-        obtenerEstado(){
+        obtenerEstado() {
             return this.orden.estado_calidad == 2 ? 'alert-success alert-border-left' : 'alert-light alert-border-left';
         }
     },
@@ -148,7 +176,7 @@ Vue.component("comp-registro-calidad", {
     ],
     mounted() {
         this.$nextTick(() => {
-            this.configurarFlatpickr(); 
+            this.configurarFlatpickr();
         });
 
         $("#sel_revisado_por_calidad" + this.orden.id).on("change", () => {
@@ -166,12 +194,11 @@ Vue.component("comp-registro-calidad", {
     },
     template: /* vue-html */`
     <div class="accordion custom-accordionwithicon" :id="'accordionWithicon_calidad' + orden.id">
-        <div class="accordion-item shadow" :class="obtenerEstado"> 
+        <div class="accordion-item shadow" :class="obtenerEstado">
             <h2 class="accordion-header" :id="'accordionwithicon_calidad'+ orden.id">
                 <button :id="'btn_calidad' + orden.id" class="accordion-button collapsed" type="button" data-bs-toggle="collapse" :data-bs-target="'#accor_icon_calidad'+ orden.id" aria-expanded="false" :aria-controls="'accor_icon_calidad'+ orden.id"  @click="cambiarEstadoAcordeon()">
-                    <i class="ri-checkbox-circle-line fs-16"></i>&nbsp;Calidad 
-                </button> 
-                
+                    <i class="ri-checkbox-circle-line fs-16"></i>&nbsp;Calidad
+                </button>
             </h2>
             <div :id="'accor_icon_calidad'+ orden.id" class="accordion-collapse collapse" :aria-labelledby="'accordionwithicon_calidad'+ orden.id" :data-bs-parent="'#accordionWithicon_calidad'+ orden.id">
                 <div class=" px-0 pt-0 accordion-body">
@@ -202,7 +229,7 @@ Vue.component("comp-registro-calidad", {
                             <div class="col-12 mb-3">
                                 <label for="" class="form-label">Fecha</label>
                                 <div class="input-group">
-                                    <input type="text" :id="'sel_fecha_revision_calidad'+ orden.id" class="form-control flatpickr flatpickr-input active" :class="'flatpickr' + orden.id" placeholder="Seleccione Fecha" required="" v-model="registro.fechaRevision">
+                                    <input type="text" :id="'sel_fecha_revision_calidad'+ orden.id" class="form-control flatpickr flatpickr-input active" :class="'flatpickr' + orden.id" placeholder="Seleccione Fecha" required="" v-model="registro.fechaRevision" :disabled="deshabilitarInputs">
                                         <span class="input-group-text"><i class="ri-calendar-event-line"></i></span>
                                 </div>
                             </div>
@@ -235,17 +262,15 @@ Vue.component("comp-registro-calidad", {
                     <div>
                 </div>
                 <div style="text-align: right;" class="me-2">
-                <button class="btn btn-sm btn-soft-danger" v-show="orden.estado_calidad == 2 && actualizar == 1" @click="CancelarActualizacion()">Cancelar</button>
-                <button class="btn btn-sm btn-success" v-show="orden.estado_calidad == 2 && actualizar == 1" @click="GuardarCalidad()">Actualizar</button>
-                <button class="btn btn-sm btn-soft-primary" v-show="orden.estado_calidad == 2 && actualizar != 1" @click="EditarCalidad()">Editar</button>
-                <button class="btn btn-sm btn-success" @click="GuardarCalidad()" v-show="orden.estado_calidad != 2">Guardar</button>
+                    <!--<button class="btn btn-sm btn-soft-danger" v-show="this.orden.estado_calidad == 2 && actualizar == 1 && this.orden.estado_corte != 1 && this.orden.estado_troquelado != 1 && this.orden.estado_ensamble != 1 && this.orden.estado_silicona == null && this.orden.estado_despacho == null" @click="CancelarActualizacion()">Cancelar</button>
+                    <button class="btn btn-sm btn-success" v-show="this.orden.estado_calidad == 2 && actualizar == 1 && this.orden.estado_corte != 1 && this.orden.estado_troquelado != 1 && this.orden.estado_ensamble != 1 && this.orden.estado_silicona == null && this.orden.estado_despacho == null" @click="GuardarCalidad()">Actualizar</button>
+                    <button class="btn btn-sm btn-soft-primary" v-show="this.orden.estado_calidad == 2 && actualizar != 1 && this.orden.estado_corte != 1 && this.orden.estado_troquelado != 1 && this.orden.estado_ensamble != 1 && this.orden.estado_silicona == null && this.orden.estado_despacho == null" @click="EditarCalidad()">Editar</button>-->
+                    <button class="btn btn-sm btn-success" @click="GuardarCalidad()" v-show="this.orden.estado_calidad != 2 && this.orden.estado_corte != 1 && this.orden.estado_troquelado != 1 && this.orden.estado_ensamble != 1 && this.orden.estado_silicona == null && this.orden.estado_despacho == null">Guardar y Enviar</button>
                 </div>
             </div>
         </div>
         </div>
     </div>
-
-    
 `,
 }
 

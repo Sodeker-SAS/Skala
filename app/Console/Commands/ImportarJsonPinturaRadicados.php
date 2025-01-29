@@ -17,7 +17,7 @@ class ImportarJsonPinturaRadicados extends Command {
     public function handle()
     {
         // Ruta al archivo JSON
-        $jsonFilePath = public_path('imports/baseOrdenesProduccion.json');
+        $jsonFilePath = public_path('imports/excel-import-base-op-2025.json');
 
         // Verificar si el archivo existe
         if (!file_exists($jsonFilePath)) {
@@ -39,7 +39,13 @@ class ImportarJsonPinturaRadicados extends Command {
 
         // Agrupar los registros por 'RAD.' y sumar 'CANT.PINTURA'
         $agrupados = [];
-        foreach ($jsonArray as $item) {
+        foreach ($jsonArray as $key => $item) {
+            // Verificar que las claves necesarias existan
+            if (!isset($item['RAD.'], $item['CANT.PINTURA'], $item['ACTIVIDAD'])) {
+                $this->error("Registro omitido en posición {$key}: faltan claves necesarias.");
+                continue; // Ignorar este registro
+            }
+
             $rad = $item['RAD.'];
             if (!isset($agrupados[$rad])) {
                 $agrupados[$rad] = [
@@ -86,6 +92,12 @@ class ImportarJsonPinturaRadicados extends Command {
         foreach (array_chunk($jsonArray, 500) as $batch) {
             DB::transaction(function () use ($batch) {
                 foreach ($batch as $item) {
+                    // Verificar que las claves necesarias existan
+                    if (!isset($item['RAD.'], $item['CANT.PINTURA'], $item['FECHAINICIOPLANTA'], $item['FECHAFINALPINTURA'])) {
+                        $this->error("Registro omitido: faltan claves necesarias en detalles.");
+                        continue; // Ignorar este registro
+                    }
+
                     // Buscar el radicado por consecutivo directamente sin relaciones
                     $radicacion = DB::table('radicaciones')->where('consecutivo', 'like', "%{$item['RAD.']}%")->first();
                     
@@ -113,7 +125,7 @@ class ImportarJsonPinturaRadicados extends Command {
                             'fecha_inicio' => $item['FECHAINICIOPLANTA'],
                             'fecha_fin' => $item['FECHAFINALPINTURA'],
                             'cantidad' => $item['CANT.PINTURA'],
-                            'observaciones' => $item['OBSERVACIONESPINTURA'],
+                            'observaciones' => $item['OBSERVACIONESPINTURA'] ?? NULL,
                             'estado' => 1,
                             'created_at' => $fechaCrea,
                             'updated_at' => $fechaCrea,

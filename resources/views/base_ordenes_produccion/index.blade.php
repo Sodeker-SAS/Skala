@@ -31,7 +31,7 @@
                                     :aria-expanded="isAccordionActive(index)"
                                     @click="toggleAccordion(index)">  <!-- Evita que se cierre -->
                                 @{{ item.nombre_actividad }}
-                                <span class="ms-auto pe-3" v-text="formatear_numeros(item.total)"></span>
+                                <span class="ms-auto pe-3" v-text="formatearNumero(item.total)"></span>
                                 <span v-if="isAccordionActive(index)" @click.stop="FiltrarOrdenesXActividad(item.ids_ordenes, null, null)" class="btn btn-sm btn-soft-primary px-1 py-0 me-1">
                                     <i class="ri-filter-line align-bottom fs-13"></i>
                                 </span>
@@ -48,7 +48,7 @@
                                                 @click="toggleAccordionObra(obraIndex)"
                                                 >
                                                 @{{ obra.nombre_obra }}
-                                                <span class="ms-auto pe-3" v-text="formatear_numeros(obra.total)"></span>
+                                                <span class="ms-auto pe-3" v-text="formatearNumero(obra.total)"></span>
                                                 <span class="btn btn-sm btn-soft-primary px-1 py-0" @click.stop="FiltrarOrdenesXActividad(item.ids_ordenes,obra.id_obra,null)"><i class="ri-filter-line   align-bottom fs-13"></i></span>
                                             </button>
                                         </h2>
@@ -60,7 +60,7 @@
                                                             <button class="collapsed text-uppercase pe-2" type="button"
                                                                 style="position: relative;display: flex;align-items: center;width: 100%;padding: var(--vz-accordion-btn-padding-y) var(--vz-accordion-btn-padding-x);font-size: .8125rem;color: var(--vz-accordion-btn-color);text-align: left;background-color: var(--vz-accordion-btn-bg);border: 0;border-radius: 0; overflow-anchor: none; transition: var(--vz-accordion-transition);">
                                                                 @{{ sistema.nombre_sistema }}
-                                                                <span class="ms-auto pe-3" v-text="formatear_numeros(sistema.total)"></span>
+                                                                <span class="ms-auto pe-3" v-text="formatearNumero(sistema.total)"></span>
                                                                 <span class="btn btn-sm btn-soft-primary px-1 py-0" @click="FiltrarOrdenesXActividad(item.ids_ordenes,obra.id_obra,sistema.id_sistema)"><i class="ri-filter-line  align-bottom fs-13"></i></button>
                                                             </button>
                                                         </h2>
@@ -87,7 +87,7 @@
                             <label class="form-label text-start fs-5 ps-4">Total</label>
                         </div>
                         <div class="col-6">
-                            <p class="form-control-plaintext text-end mb-0 py-0 fs-5" v-text="formatear_numeros(totalGeneral)"></p>
+                            <p class="form-control-plaintext text-end mb-0 py-0 fs-5" v-text="formatearNumero(totalGeneral)"></p>
                         </div>
                     </div>
                 </div>
@@ -197,6 +197,7 @@
             </div>
             <div class="offcanvas-body">
                 <comp-lista-ordenes-produccion
+                    v-if="mostrarComponentes"
                     :key="ordenProduccionSeleccionada.id"
                     :orden="ordenProduccionSeleccionada"
                     :ordenes-seleccionadas="multiplesOrdenesSeleccionadas"
@@ -249,7 +250,7 @@
                         <iframe id="frame_vale" src="" frameborder="0" style="width:100% !important;height: 100% !important;"></iframe>
                     </div>
                 </div>
-            </div> 
+            </div>
         </div>
 
         <div class="modal fade" id="modal_qr_code" tabindex="-1" role="dialog" aria-labelledby="modal_qr_code_title" aria-hidden="true" style="width: 100% !important; ">
@@ -257,12 +258,172 @@
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title" id="modal_qr_code_title">Código QR</h5>
-                    </div> 
+                    </div>
                     <div class="modal-body text-center">
                         <img src="https://skala.sodeker.com/storage/imagenes/QR_SKALA.png" alt="">
                     </div>
                 </div>
-            </div> 
+            </div>
+        </div>
+        <div class="modal fade" id="modal_importar_planilla_produccion" tabindex="-1" role="dialog" aria-labelledby="modal_importar_planilla_produccion" aria-hidden="true" style="width: 100% !important; ">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header pb-3 bg-light">
+                        <h5 class="modal-title">Importar Planilla Producción</h5>
+                        <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <input type="file" id="file_archivo" name="file_archivo" class="dropify form-control" data-default-file accept=".xls,.xlsx" />
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-success btn-sm" @click="ImportarPlanillaProduccion()">Subir</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal fade" id="modal_datos_importados" tabindex="-1" role="dialog" aria-labelledby="modal_datos_importados" aria-hidden="true" style="width: 100% !important; ">
+            <div class="modal-dialog modal-fullscreen">
+                <div class="modal-content">
+                    <div class="modal-header pb-3 bg-light">
+                        <h5 class="modal-title">Datos Importados</h5>
+                        <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body text-center px-1">
+                        <div id="tabla-datos-importados">
+                            <div class="row border-bottom mx-1 px-0">
+                                <div class="col-2 mt-2 pb-2 pt-2 align-items-center sticky-column" style="left: 0px;">
+                                    <div class="row">
+                                        <div class="col-4 px-1">
+                                            <h6>Radicado</h6>
+                                        </div>
+                                        <div class="col-3 px-1">
+                                            <h6>Estrutura</h6>
+                                        </div>
+                                        <div class="col-5 px-1">
+                                            <h6>N° OP</h6>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-1 mt-2 pb-2 pt-2 align-items-center">
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <h6>ANCHO</h6>
+                                        </div>
+                                        <div class="col-6">
+                                            <h6>ALTO</h6>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-1 mt-2 pb-2 pt-2 align-items-center">
+                                    <h6>PERFILES</h6>
+                                </div>
+                                <div class="col-1 mt-2 pb-2 pt-2 align-items-center">
+                                    <h6>CANTIDAD TOTAL OP</h6>
+                                </div>
+                                <div class="col-2 mt-2 pb-2 pt-2 align-items-center">
+                                    <h6>NOMBRE DE OBRA</h6>
+                                </div>
+                                <div class="col-2 mt-2 pb-2 pt-2 align-items-center">
+                                    <h6>DESCRIPCIÓN</h6>
+                                </div>
+                                <div class="col-1 mt-2 pb-2 pt-2 align-items-center">
+                                    <h6>SISTEMA</h6>
+                                </div>
+                                <div class="col-1 mt-2 pb-2 pt-2 align-items-center">
+                                    <h6>UBICACIÓN</h6>
+                                </div>
+                                <div class="col-1 mt-2 pb-2 pt-2 align-items-center">
+                                    <h6>Acciones</h6>
+                                </div>
+                            </div>
+                            <div
+                                class="row border-bottom mx-1 px-0"
+                                :class="{ 'alert-danger alert-border-left': item.no_encontro_radicado || item.no_encontro_sistema || item.radicado_ya_existe }"
+                                :style="(item.no_encontro_radicado || item.no_encontro_sistema || item.radicado_ya_existe) ? 'background-color: #f065480a;' : ''"
+                                v-for="(item, index) in datos_importados"
+                                :key="index"
+                            >
+                                <div class="col-2 align-items-center py-2" style="left: 0px;">
+                                    <div class="row">
+                                        <div class="col-4 px-1">
+                                            <h5 class="fs-13 text-truncate my-2 text-info" v-if="item['consecutivo_radicado']" v-text="item['consecutivo_radicado']"></h5>
+                                            <h5 class="fs-13 text-truncate my-2 text-info" v-if="!item['consecutivo_radicado']" v-text="item['N ° OBRA']"></h5>
+                                        </div>
+                                        <div class="col-3  px-1">
+                                            <p class="text-muted text-truncate fs-12 my-2 text-uppercase px-0" v-text="item['ESTRUCTURA']"></p>
+                                        </div>
+                                        <div class="col-5 px-1">
+                                            <p class="text-muted text-truncate fs-12 my-2 text-uppercase px-0" v-text="item['N° OP']"></p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-1 align-items-center py-2">
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <p class="text-muted text-truncate fs-12 my-2 text-uppercase px-0" v-text="item['ANCHO (mm)']"></p>
+                                        </div>
+                                        <div class="col-6">
+                                            <p class="text-muted text-truncate fs-12 my-2 text-uppercase px-0" v-text="item['ALTO (mm)']"></p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-1 align-items-center py-2">
+                                    <p class="text-muted text-truncate fs-12 my-2 text-uppercase px-0" v-text="item['PERFILES']"></p>
+                                </div>
+                                <div class="col-1 align-items-center py-2">
+                                    <p class="text-muted text-truncate fs-12 my-2 text-uppercase px-0" v-text="item['CANTIDAD TOTAL OP DE RADICADO']"></p>
+                                </div>
+                                <div class="col-2 align-items-center py-2">
+                                    <p class="text-muted text-truncate fs-12 my-2 text-uppercase px-0" v-if="item['nombre_obra']" v-text="item['nombre_obra']"></p>
+                                    <p class="text-muted text-truncate fs-12 my-2 text-uppercase px-0" v-if="!item['nombre_obra']" v-text="item['NOMBRE DE OBRA']"></p>
+                                </div>
+                                <div class="col-2 align-items-center py-2">
+                                    <p class="text-muted text-truncate fs-12 my-2 text-uppercase px-0" v-text="item['DESCRIPCION']"></p>
+                                </div>
+                                <div class="col-1 align-items-center py-2">
+                                    <p class="text-muted text-truncate fs-12 my-2 text-uppercase px-0" v-if="item['nombre_sistema']" v-text="item['nombre_sistema']"></p>
+                                    <p class="text-muted text-truncate fs-12 my-2 text-uppercase px-0" v-if="!item['nombre_sistema']"  v-text="item['SISTEMA']"></p>
+                                </div>
+                                <div class="col-1 align-items-center py-2">
+                                    <p class="text-muted text-truncate fs-12 my-2 text-uppercase px-0" v-text="item['UBICACIÓN']"></p>
+                                </div>
+                                <div class="col-1 align-items-center py-2">
+                                    <button class="btn btn-soft-danger btn-sm mt-1 ms-2" @click="EliminarDatoImportado(index)">
+                                        <i class="ri-delete-bin-6-line"></i>
+                                    </button>
+                                    <button class="btn btn-soft-info btn-sm mt-1 ms-2" @click="MostrarAlertaImportado(index,item.mostrarAlerta)" v-if="item.no_encontro_radicado || item.no_encontro_sistema || item.radicado_ya_existe">
+                                        <i class="ri-alert-line fs-12"></i>
+                                    </button>
+                                </div>
+                                <div class="col-12 py-2" v-if="item.mostrarAlerta">
+                                    <div class="row">
+                                        <div class="col-4">
+                                            <div class="alert alert-danger alert-border-left alert-dismissible fade shadow show mb-0" role="alert" v-if="item.radicado_ya_existe">
+                                                <i class="ri-error-warning-line me-3 align-middle"></i> La orden ya existe.
+                                            </div>
+                                        </div>
+                                        <div class="col-4">
+                                            <div class="alert alert-danger alert-border-left alert-dismissible fade shadow show mb-0" role="alert" v-if="item.no_encontro_radicado">
+                                                <i class="ri-error-warning-line me-3 align-middle"></i> No se encontró el radicado.
+                                            </div>
+                                        </div>
+                                        <div class="col-4">
+                                            <div class="alert alert-danger alert-border-left alert-dismissible fade shadow show mb-0" role="alert" v-if="item.no_encontro_sistema">
+                                                <i class="ri-error-warning-line me-3 align-middle"></i> No se encontró el sitema.
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-success btn-sm" @click="GuardarDatosImportados()">Guardar</button>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div id="pagina_principal">
@@ -284,28 +445,29 @@
                             <div class="col-6">
                                 <ul class="nav nav-tabs nav-tabs-custom nav-success" role="tablist">
                                     <li class="nav-item" role="presentation" @click="NavegarBase('detallado')">
-                                        <a class="nav-link All py-3 active show" data-bs-toggle="tab" id="All" href="#home1" role="tab" aria-selected="false" tabindex="-1">
+                                        <a class="nav-link All py-3 show" :class="{'active': tipoVista == 'detallado'}" data-bs-toggle="tab" id="All" href="#home1" role="tab" aria-selected="false" tabindex="-1">
                                             Detallado
                                         </a>
                                     </li>
                                     <li class="nav-item" role="presentation" @click="NavegarBase('agrupado')">
-                                        <a class="nav-link py-3 Delivered" data-bs-toggle="tab" id="Delivered" href="#delivered" role="tab" aria-selected="false" tabindex="-1">
+                                        <a class="nav-link py-3 Delivered" :class="{'active': tipoVista == 'agrupado'}" data-bs-toggle="tab" id="Delivered" href="#delivered" role="tab" aria-selected="false" tabindex="-1">
                                             Agrupado
                                         </a>
                                     </li>
                                 </ul>
                             </div>
                             <div class="col-6 text-end pt-2 px-4">
+                                <button type="button" class="btn btn-soft-danger shadow-none" @click="AbrirModalImportarPlanillaProduccion()" v-show="idUsuario == 2"><i class="ri-file-excel-2-line me-1 align-bottom"></i> Importar</button>
                                 <button type="button" class="btn btn-soft-success shadow-none" @click="ExportarOrdenesProduccion()"><i class="ri-file-excel-2-line me-1 align-bottom"></i> Exportar</button>
                                 <div class="btn-group shadow mx-2" v-show="!isReporte">
                                     <button type="button" class="btn btn-primary shadow-none" @click="AbrirFiltros()"><i class=" ri-filter-line me-1 align-bottom"></i></button>
-                                    <button type="button" class="btn btn-primary shadow-none dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></button>
+                                    <button type="button" class="btn btn-primary shadow-none dropdown-toggle dropdown-toggle-split" v-show="tipoUser != 'supervisor_pintura' && tipoUser != 'pintura' && tipoUser != 'supervisor_corte' && tipoUser != 'cortador'& tipoUser != 'corte'" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></button>
                                     <div class="dropdown-menu">
                                         <a class="dropdown-item" href="#!" @click="filtrarOrdenes('todos')">Todos</a>
                                         <a class="dropdown-item" href="#!" @click="filtrarOrdenes('pendientes')">Semanal</a>
                                         <a class="dropdown-item" href="#!" @click="filtrarOrdenes('obras')">Obras/líneas</a>
                                         <a class="dropdown-item" href="#!" @click="filtrarOrdenes('sistemas')">Sistemas/líneas</a>
-                                        <a class="dropdown-item" href="#!" @click="ObtenerInformacionPorLineaProduccion()" v-if="idUsuario == 2">líneas</a>
+                                        <a class="dropdown-item" href="#!" @click="ObtenerInformacionPorLineaProduccion()">líneas</a>
                                         <a class="dropdown-item" href="#!"  @click="GenerarReporteSemanalOpe()" >Reporte Semanal</a>
                                     </div>
                                 </div>
@@ -413,7 +575,7 @@
                                 <div class="row border-bottom mx-3 px-0">
                                     <div class="col-1 mt-2 pt-2 align-items-center sticky-column" style="left: 0">
                                         <div class="d-flex">
-                                            <div class="form-check form-check-secondary" v-show="!isReporte">
+                                            <div class="form-check form-check-secondary" v-show="!isReporte && tipoUser != 'supervisor_pintura' && tipoUser != 'pintura' && tipoUser != 'supervisor_corte' && tipoUser != 'cortador'& tipoUser != 'corte' ">
                                                 <input class="form-check-input " type="checkbox" id="check-box-seleccionar-todos" @input="seleccionarMultiplesOrdenesProduccion(null, 'todos')">
                                             </div>
                                             <h6>Radicado</h6>
@@ -498,7 +660,7 @@
                                     <div class="col-1 sticky-column py-2 px-2" :class="estadoGeneralOrden(orden.estado_corte, orden.estado_troquelado, orden.estado_ensamble, orden.estado_liquidacion_ensamble, orden.estado_silicona, orden.estado_calidad, orden.estado_despacho,  orden.estado)"  style="left: 0">
                                         <div class="d-flex flex-grow-1 overflow-hidden">  
                                             <!-- Without labels Checkbox -->
-                                            <div class="form-check form-check-secondary mt-2 mx-0" v-show="!isReporte">
+                                            <div class="form-check form-check-secondary mt-2 mx-0" v-show="!isReporte && tipoUser != 'supervisor_pintura' && tipoUser != 'pintura' && tipoUser != 'supervisor_corte' && tipoUser != 'cortador'& tipoUser != 'corte'">
                                                 <input class="form-check-input" type="checkbox" id="inlineCheckbox1" @input="seleccionarMultiplesOrdenesProduccion(orden, 'individual')" :checked="multiplesOrdenesSeleccionadas.includes(orden)">
                                             </div>
                                             <div>
@@ -822,9 +984,6 @@
                                 :key="reg.id" 
                                 class="row border-bottom card-radicado mx-3 px-0" 
                                 :class="reg.estado == 2 ? 'alert-success alert-border-left' : 'alert-warning alert-border-left'"
-                                data-bs-toggle="offcanvas" 
-                                data-bs-target="#offcanvasRight2" 
-                                aria-controls="offcanvasRight2" 
                                 style="cursor: pointer" 
                                 @click="seleccionarRegistroPintura(reg.id)">
                             <div class="col-1 align-items-center py-2">
@@ -958,7 +1117,7 @@
 
 @section('css')
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <!-- <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css"> -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"/>
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" /> 

@@ -8,4 +8,17 @@ use Illuminate\Database\Eloquent\Model;
 class control_pintura extends Model
 {
     use HasFactory;
+    // Especifica el nombre de la tabla
+    protected $table = 'control_pintura';
+    protected $fillable = [
+        'id',
+        'fecha',
+        'hora',
+        'estado',
+        'id_usuario_crea',
+        'id_usuario_modifica',
+        'created_at',
+        'updated_at'
+    ];
+    public $timestamps = false;
 }

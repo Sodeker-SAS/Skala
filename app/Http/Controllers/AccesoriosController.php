@@ -54,7 +54,7 @@ class AccesoriosController extends Controller
     }
 
     public function DataImportJson()
-    {
+    { 
         // Ruta al archivo JSON
         $jsonFilePath = public_path('/imports/accesorios.json');
         // Leer el contenido del archivo JSON

@@ -1,0 +1,6839 @@
+[
+   {
+    "SERIE": "10045",
+    "SAP": "ALC229",
+    "DESCRIPCION": "TRAVESAÑO 101,6 x 44,4 mm",
+    "REFERENCIA": "ALC229",
+    "PRECIO": 35106.729999999996,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "10045",
+    "SAP": "ALN228",
+    "DESCRIPCION": "PARRAL 101,6 x 44,4 mm",
+    "REFERENCIA": "ALN228",
+    "PRECIO": 36834.36,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "10045",
+    "SAP": "ALN230",
+    "DESCRIPCION": "TAPA COMPENSADOR PARRAL Y TRAVESAÑO",
+    "REFERENCIA": "ALN230",
+    "PRECIO": 14859.970000000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "10045",
+    "SAP": "ALN232",
+    "DESCRIPCION": "PISAVIDRIO",
+    "REFERENCIA": "ALN232",
+    "PRECIO": 9121.1,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "5020PLUS",
+    "SAP": "ALN533",
+    "DESCRIPCION": "JAMBA FIJA VC5020",
+    "REFERENCIA": "ALN533",
+    "PRECIO": 9239,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "5020PLUS",
+    "SAP": "ALN581",
+    "DESCRIPCION": "SILLAR ALFAJIA PARA VENTANA 31,29X101,70MM",
+    "REFERENCIA": "ALN581",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "5020PLUS",
+    "SAP": "ALNA144",
+    "DESCRIPCION": "CABEZAL  52.8 x 18.8 mm (ALU-TG-144LM)",
+    "REFERENCIA": "P0144",
+    "PRECIO": 8089.4,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "5020PLUS",
+    "SAP": "ALNA147",
+    "DESCRIPCION": "ENGANCHE  25 x 27 mm (ALU-TG-147LM)",
+    "REFERENCIA": "P0147",
+    "PRECIO": 7384.450000000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "5020PLUS",
+    "SAP": "ALNA192",
+    "DESCRIPCION": "TRASLAPE  18,4 x 23,6 mm (ALU-TG-192LM)",
+    "REFERENCIA": "P0192",
+    "PRECIO": 5831.0318,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "5020PLUS",
+    "SAP": "ALNA193",
+    "DESCRIPCION": "JAMBA  50 x 19.4 mm (ALU-TG-193LM)",
+    "REFERENCIA": "P0193",
+    "PRECIO": 8007.160000000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "5020PLUS",
+    "SAP": "ALNA194",
+    "DESCRIPCION": "SILLAR  53.2 x 25 mm (ALU-TG-194L)",
+    "REFERENCIA": "P0194",
+    "PRECIO": 8731.7452,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "5020PLUS",
+    "SAP": "ALN258",
+    "DESCRIPCION": "TRASLAPE  18,7 x 41,7 mm",
+    "REFERENCIA": "P0258",
+    "PRECIO": 9070.4,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "5020PLUS",
+    "SAP": "ALN318",
+    "DESCRIPCION": "PERFIL ENGANCHE CENTRAL 22 x 16 mm",
+    "REFERENCIA": "P0318",
+    "PRECIO": 4242.8,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "5020PLUS",
+    "SAP": "ALNA349",
+    "DESCRIPCION": "HORIZONTAL 40.3 x 15.6 mm",
+    "REFERENCIA": "P0349",
+    "PRECIO": 8207.509999999998,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "744PLUS",
+    "SAP": "ALN1691",
+    "DESCRIPCION": "ENGANCHE REFORZADO 37,5 x 34,5 mm",
+    "REFERENCIA": "ALN1691",
+    "PRECIO": 14017.26,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "744PLUS",
+    "SAP": "ALN755",
+    "DESCRIPCION": "JAMBA CUERPO FIJO PC744",
+    "REFERENCIA": "ALN755",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "744PLUS",
+    "SAP": "ALN387",
+    "DESCRIPCION": "SILLAR  64.3 x 20 mm",
+    "REFERENCIA": "P0387",
+    "PRECIO": 10580.59,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "744PLUS",
+    "SAP": "ALNA388",
+    "DESCRIPCION": "TRASLAPE  43.5 x 20 mm (TRASLA0388)",
+    "REFERENCIA": "P0388",
+    "PRECIO": 9142.919999999998,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "744PLUS",
+    "SAP": "ALNA389",
+    "DESCRIPCION": "HORIZONTAL SUPERIOR 34.3 x 17 mm (HORIZA0389)",
+    "REFERENCIA": "P0389",
+    "PRECIO": 6913.24,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "744PLUS",
+    "SAP": "ALNA390",
+    "DESCRIPCION": "HORIZONTAL INFERIOR 51.2 x 17 mm",
+    "REFERENCIA": "P0390",
+    "PRECIO": 9850.779999999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "744PLUS",
+    "SAP": "ALN391",
+    "DESCRIPCION": "ENGANCHE 34.5 x 27.5 mm",
+    "REFERENCIA": "P0391",
+    "PRECIO": 9646.51,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "744PLUS",
+    "SAP": "ALN392",
+    "DESCRIPCION": "CABEZAL  62.4 x 18 mm",
+    "REFERENCIA": "P0392",
+    "PRECIO": 8873.36,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "744PLUS",
+    "SAP": "ALN393",
+    "DESCRIPCION": "JAMBA  60 x 20 mm",
+    "REFERENCIA": "P0393",
+    "PRECIO": 9878.22,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "744PLUS",
+    "SAP": "ALN403600000100",
+    "DESCRIPCION": "ENGANCHE CENTRAL",
+    "REFERENCIA": "P0403",
+    "PRECIO": 4641.9435220000005,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "744PLUS",
+    "SAP": "ADAPTAP1849",
+    "DESCRIPCION": "ADAPTADOR POR SILLAR  4 x 32 mm",
+    "REFERENCIA": "P1849",
+    "PRECIO": 2457.58,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "744PLUS",
+    "SAP": "ALN1855",
+    "DESCRIPCION": "DIVISOR 40 x 17 mm",
+    "REFERENCIA": "P1855",
+    "PRECIO": 7673.71,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "AGP",
+    "SAP": "AGP003",
+    "DESCRIPCION": "Nave apribile o modulo fijo",
+    "REFERENCIA": "AGP003",
+    "PRECIO": 14248.6893,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "AGP",
+    "SAP": "AGP004",
+    "DESCRIPCION": "Marco 47 x 46 mm",
+    "REFERENCIA": "AGP004",
+    "PRECIO": 14016.1,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "AGP",
+    "SAP": "AGP005",
+    "DESCRIPCION": "Divisor horizontal y vertical de 47 x 80 mm",
+    "REFERENCIA": "AGP005",
+    "PRECIO": 19654.960000000003,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "AGP",
+    "SAP": "AGP006",
+    "DESCRIPCION": "AGP006",
+    "REFERENCIA": "AGP006",
+    "PRECIO": 17290.2,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALFAJIA",
+    "SAP": "ALN1122",
+    "DESCRIPCION": "ALFAJIA  80 x 13,8 mm",
+    "REFERENCIA": "ALN1122",
+    "PRECIO": 7026.995409999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALFAJIA",
+    "SAP": "ALN1123",
+    "DESCRIPCION": "ALFAJIA  110 mm  114 x 23,8 mm",
+    "REFERENCIA": "ALN1123",
+    "PRECIO": 10001.33,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALFAJIA",
+    "SAP": "ALN413",
+    "DESCRIPCION": "ALFAJIA  160 mm",
+    "REFERENCIA": "ALN413",
+    "PRECIO": 17260.088450000003,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALFAJIA",
+    "SAP": "ALN449",
+    "DESCRIPCION": "ALFAJIA  220 mm",
+    "REFERENCIA": "ALN449",
+    "PRECIO": 32933.585018,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALFAJIA",
+    "SAP": "ALN792",
+    "DESCRIPCION": "ALFAJIA 129 mm",
+    "REFERENCIA": "ALN792",
+    "PRECIO": 14266.919999999998,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_3825",
+    "SAP": "ALN1630",
+    "DESCRIPCION": "SILLAR OX",
+    "REFERENCIA": "ALN1630",
+    "PRECIO": 5895.5548,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_3825",
+    "SAP": "ALN1631",
+    "DESCRIPCION": "CABEZAL OX",
+    "REFERENCIA": "ALN1631",
+    "PRECIO": 5520.2608,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_3825",
+    "SAP": "ALN1643",
+    "DESCRIPCION": "ENGANCHE OX",
+    "REFERENCIA": "ALN1643",
+    "PRECIO": 7832.3458,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_3825",
+    "SAP": "ALN1649",
+    "DESCRIPCION": "TRASLAPE  13,7 x 38 mm",
+    "REFERENCIA": "ALN1649",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_3825",
+    "SAP": "ALN1650",
+    "DESCRIPCION": "JAMBA MOVIL  36,9 x 13,4 mm",
+    "REFERENCIA": "ALN1650",
+    "PRECIO": 5404.6,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_3825",
+    "SAP": "ALN1651",
+    "DESCRIPCION": "SILLAR OX - ALFAJIA",
+    "REFERENCIA": "ALN1651",
+    "PRECIO": 10821.754,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_3825",
+    "SAP": "ALN1672",
+    "DESCRIPCION": "ENGANCHE REFORZADO 30,9 x 40,9 mm",
+    "REFERENCIA": "ALN1672",
+    "PRECIO": 10391.686,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_3825",
+    "SAP": "ALN711",
+    "DESCRIPCION": "JAMBA",
+    "REFERENCIA": "ALN711",
+    "PRECIO": 5518.4,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_3825",
+    "SAP": "ALN712",
+    "DESCRIPCION": "JAMBA  36,9 x 12,7 mm",
+    "REFERENCIA": "ALN712",
+    "PRECIO": 5067.62,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_3825",
+    "SAP": "ALN713",
+    "DESCRIPCION": "ENGANCHE 25 X 19 mm",
+    "REFERENCIA": "ALN713",
+    "PRECIO": 5836.990000000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_3825",
+    "SAP": "ALN714",
+    "DESCRIPCION": "HOJA 14 x 25 mm",
+    "REFERENCIA": "ALN714",
+    "PRECIO": 5097.910000000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_3825",
+    "SAP": "ALN715",
+    "DESCRIPCION": "HOJA MOVIL HORIZONTAL",
+    "REFERENCIA": "ALN715",
+    "PRECIO": 5822.95,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_3825",
+    "SAP": "ALN716",
+    "DESCRIPCION": "HOJA FIJA HORIZONTAL",
+    "REFERENCIA": "ALN716",
+    "PRECIO": 3463.4986,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_3825",
+    "SAP": "MOD067",
+    "DESCRIPCION": "TRASLAPE PLUS",
+    "REFERENCIA": "MOD067",
+    "PRECIO": 9067.596800000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_3831",
+    "SAP": "ADAPTAP1859",
+    "DESCRIPCION": "ADAPTADOR MARCO",
+    "REFERENCIA": "ADAPT1859",
+    "PRECIO": 7271.100021,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_3831",
+    "SAP": "ALN1664",
+    "DESCRIPCION": "PERFIL TAPA L  38 x 19.3 mm",
+    "REFERENCIA": "ALN1664",
+    "PRECIO": 5120.8,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_3831",
+    "SAP": "ALN173",
+    "DESCRIPCION": "MARCO L  38 x 31 mm",
+    "REFERENCIA": "ALN173",
+    "PRECIO": 8416.16,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_3831",
+    "SAP": "ALN174",
+    "DESCRIPCION": "JAMBA",
+    "REFERENCIA": "ALN174",
+    "PRECIO": 8373.251,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_3831",
+    "SAP": "ALN175",
+    "DESCRIPCION": "ADAPTADOR 23.2 X 38 MM",
+    "REFERENCIA": "ALN175",
+    "PRECIO": 6466.758922,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_3831",
+    "SAP": "ALN176",
+    "DESCRIPCION": "NAVE  46 x 38 mm",
+    "REFERENCIA": "ALN176",
+    "PRECIO": 12030.76,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_3831",
+    "SAP": "ALN292",
+    "DESCRIPCION": "PARRAL - TRAVERSANO  48 x 38 MM",
+    "REFERENCIA": "ALN292",
+    "PRECIO": 14033.22,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_3831",
+    "SAP": "ALN416",
+    "DESCRIPCION": "MARCO - ESQUINERO  38 x 38 mm",
+    "REFERENCIA": "ALN416",
+    "PRECIO": 10923.4535,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_3831",
+    "SAP": "ALN616",
+    "DESCRIPCION": "SILLAR ALFAJIA  103 x 38 mm",
+    "REFERENCIA": "ALN616",
+    "PRECIO": 13298.499999999998,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_3831",
+    "SAP": "ALN972",
+    "DESCRIPCION": "NAVE CON PISAVIDRIO INCORP. INCL. EXT. 38 x 46.5 mm",
+    "REFERENCIA": "ALN972",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_3890",
+    "SAP": "ALN1101",
+    "DESCRIPCION": "MARCO L  38 x 56 mm",
+    "REFERENCIA": "ALN1101",
+    "PRECIO": 14176.51,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_3890",
+    "SAP": "ALN1102",
+    "DESCRIPCION": "HOJA  38 x 105 mm",
+    "REFERENCIA": "ALN1102",
+    "PRECIO": 21536.11,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_3890",
+    "SAP": "ALN1733",
+    "DESCRIPCION": "DIVISOR - TRAVERSANO  38 x 76,2 mm",
+    "REFERENCIA": "ALN1733",
+    "PRECIO": 16501.21,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_4048",
+    "SAP": "ADAPT1868",
+    "DESCRIPCION": "UMBRAL PARA PUERTAS APERTURA AL INTERIOR",
+    "REFERENCIA": "ADAP1868",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_4048",
+    "SAP": "DIVI0046",
+    "DESCRIPCION": "DIVISOR T  40.2 x 69 mm",
+    "REFERENCIA": "DIVI0046",
+    "PRECIO": 17053.32,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_4048",
+    "SAP": "ALN1871",
+    "DESCRIPCION": "DIVISOR T 40,2 x 69 mm",
+    "REFERENCIA": "DIVI1871",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_4048",
+    "SAP": "IIN048",
+    "DESCRIPCION": "PERFIL CENTRAL 2 HOJAS  40,2 x 57,3 mm",
+    "REFERENCIA": "IIN048",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_4048",
+    "SAP": "IIN047",
+    "DESCRIPCION": "MARCO L  40,2 x 48 mm",
+    "REFERENCIA": "MARC0047",
+    "PRECIO": 13537.473000000002,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_4048",
+    "SAP": "MARCO058",
+    "DESCRIPCION": "MARCO L  40,2 x 63,3 mm",
+    "REFERENCIA": "MARC0058",
+    "PRECIO": 15977.98,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_4048",
+    "SAP": "NAVE0049",
+    "DESCRIPCION": "NAVE VENTANA 47.2 x 67 mm",
+    "REFERENCIA": "NAVE0049",
+    "PRECIO": 18411.97,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_4048",
+    "SAP": "NAVE059",
+    "DESCRIPCION": "ZOCALO INFERIOR 40,2 x 120,5 mm",
+    "REFERENCIA": "NAVE0059",
+    "PRECIO": 31811.195399999997,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_4048",
+    "SAP": "NAVE1867",
+    "DESCRIPCION": "NAVE PUERTA 47,2 x 96,2 mm",
+    "REFERENCIA": "NAVE1867",
+    "PRECIO": 23571.06,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_4048",
+    "SAP": "NAVE1873",
+    "DESCRIPCION": "NAVE VENTANA APERTURA AL EXTERIOR 47,2 x 67 mm",
+    "REFERENCIA": "NAVE1873",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_4048",
+    "SAP": "PISAV1881",
+    "DESCRIPCION": "PISAVIDRIO RECTO DE 21 mm",
+    "REFERENCIA": "PISA1881",
+    "PRECIO": 5954.259999999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_4048",
+    "SAP": "PISAV1937",
+    "DESCRIPCION": "PISAVIDRIO FLECHA RECTO",
+    "REFERENCIA": "PISA1937",
+    "PRECIO": 2834.88,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_6038",
+    "SAP": "ALN221",
+    "DESCRIPCION": "HORIZONTAL INF PB6038 PTAB0221",
+    "REFERENCIA": "ALN221",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_6038",
+    "SAP": "ALN406",
+    "DESCRIPCION": "VERTICAL SENCILLO 38X47 MM PTAB0406",
+    "REFERENCIA": "ALN406",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_6038",
+    "SAP": "ALN407",
+    "DESCRIPCION": "VERTICAL CHAPA POMO PB6038L PTAB0407",
+    "REFERENCIA": "ALN407",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_6038",
+    "SAP": "ALN408",
+    "DESCRIPCION": "VERTICAL PB6038L PTAB0408",
+    "REFERENCIA": "ALN408",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_6038",
+    "SAP": "ALN410",
+    "DESCRIPCION": "HORIZONTAL INF PB6038L PTAB0410",
+    "REFERENCIA": "ALN410",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_7038",
+    "SAP": "ALN1692",
+    "DESCRIPCION": "DIVISOR  33,6 x 60 mm",
+    "REFERENCIA": "ALN1692",
+    "PRECIO": 22023.27,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_7038",
+    "SAP": "ALN1729",
+    "DESCRIPCION": "SILLAR INCLINADO 3 RIELES",
+    "REFERENCIA": "ALN1729",
+    "PRECIO": 32178.06,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_7038",
+    "SAP": "ALN1730",
+    "DESCRIPCION": "CABEZAL 3 RIELES",
+    "REFERENCIA": "ALN1730",
+    "PRECIO": 29448.98,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_7038",
+    "SAP": "ALN1731",
+    "DESCRIPCION": "JAMBA 3 RIELES",
+    "REFERENCIA": "ALN1731",
+    "PRECIO": 25579.16,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_7038",
+    "SAP": "ALN700",
+    "DESCRIPCION": "CABEZAL  109,6 x 35 mm",
+    "REFERENCIA": "ALN700",
+    "PRECIO": 23646.2,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_7038",
+    "SAP": "ALN701",
+    "DESCRIPCION": "SILLAR  106,2 x 17,3 mm",
+    "REFERENCIA": "ALN701",
+    "PRECIO": 27313.56,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_7038",
+    "SAP": "ALN702",
+    "DESCRIPCION": "JAMBA  106,2 x 30 mm",
+    "REFERENCIA": "ALN702",
+    "PRECIO": 21348.72,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_7038",
+    "SAP": "ALN703",
+    "DESCRIPCION": "NAVE HORIZONTAL  33,6 x 74,7 mm",
+    "REFERENCIA": "ALN703",
+    "PRECIO": 27246.539999999997,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_7038",
+    "SAP": "ALN704",
+    "DESCRIPCION": "TRASLAPE  38 x 70 mm",
+    "REFERENCIA": "ALN704",
+    "PRECIO": 27764.45,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_7038",
+    "SAP": "ALN705",
+    "DESCRIPCION": "ENGANCHE  50,6 x 70 mm",
+    "REFERENCIA": "ALN705",
+    "PRECIO": 31242.7,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_7038",
+    "SAP": "ALN775",
+    "DESCRIPCION": "SILLAR 108,4 x 34,3 mm",
+    "REFERENCIA": "ALN775",
+    "PRECIO": 24064.02,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_7038",
+    "SAP": "ALN840",
+    "DESCRIPCION": "ENCUENTRO CENTRAL OXXO",
+    "REFERENCIA": "ALN840",
+    "PRECIO": 12304.7894,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_7038",
+    "SAP": "ALN846",
+    "DESCRIPCION": "HORIZONTAL DOBLE VIDRIO PC7038 HORIZ0846",
+    "REFERENCIA": "ALN846",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_7038",
+    "SAP": "ALN847",
+    "DESCRIPCION": "TRASLAPE DOBLE VIDRIO PC7038 TRASL0847",
+    "REFERENCIA": "ALN847",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_7038",
+    "SAP": "ALN848",
+    "DESCRIPCION": "ENGANCHE DOBLE VIDRIO PC7038 ENGAN0848",
+    "REFERENCIA": "ALN848",
+    "PRECIO": 25317.38,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_7038",
+    "SAP": "ALN852",
+    "DESCRIPCION": "SUPLEMENTO DOBLE VIDRIO PC7038 ADAPT0852",
+    "REFERENCIA": "ALN852",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_7638",
+    "SAP": "ALN167",
+    "DESCRIPCION": "PARAL 76,2 x 38 mm",
+    "REFERENCIA": "ALN_167",
+    "PRECIO": 24253.084720000003,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_7638",
+    "SAP": "ALN168",
+    "DESCRIPCION": "Travesaño horizontal 76,2 x 38 mm",
+    "REFERENCIA": "ALN_168",
+    "PRECIO": 20341.495568,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_7638",
+    "SAP": "ALN169",
+    "DESCRIPCION": "tapa para parrales ALN-167",
+    "REFERENCIA": "ALN_169",
+    "PRECIO": 12615.89,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_7638",
+    "SAP": "ALN170",
+    "DESCRIPCION": "Tapa",
+    "REFERENCIA": "ALN_170",
+    "PRECIO": 8415.060000000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_7638",
+    "SAP": "ALN172",
+    "DESCRIPCION": "PISAVIDRIO",
+    "REFERENCIA": "ALN_172",
+    "PRECIO": 5571.937999999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_7638",
+    "SAP": "ALN183",
+    "DESCRIPCION": "VERTICAL LISO - CANAL DE 3' X 1 1\/2' (SERIE 7638)",
+    "REFERENCIA": "ALN_183",
+    "PRECIO": 18513.6998,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_7638",
+    "SAP": "ALN195",
+    "DESCRIPCION": "COMPENSADOR - TAPA",
+    "REFERENCIA": "ALN-195",
+    "PRECIO": 2616.6362020000006,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_8025",
+    "SAP": "ALNA150",
+    "DESCRIPCION": "SILLAR  85 x 17 mm (TG-ALN-150L)",
+    "REFERENCIA": "ALN150",
+    "PRECIO": 14002.511693999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_8025",
+    "SAP": "ALNA151",
+    "DESCRIPCION": "CABEZAL  82.4 x 24 mm (ES-ALN-151M)",
+    "REFERENCIA": "ALN151",
+    "PRECIO": 14017.09,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_8025",
+    "SAP": "ALN152",
+    "DESCRIPCION": "JAMBA  79.2 x 25 mm (ES-ALN-152)",
+    "REFERENCIA": "ALN152",
+    "PRECIO": 13929.84,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_8025",
+    "SAP": "ALN156",
+    "DESCRIPCION": "HORIZONTAL SUPERIOR  23.8 x 38 mm (ALU-ALN-156L)",
+    "REFERENCIA": "ALN156",
+    "PRECIO": 11517.060000000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_8025",
+    "SAP": "ALNA157",
+    "DESCRIPCION": "HORIZONTAL INFERIORE  23.8 x 59.7 mm (ES-ALN-157M)",
+    "REFERENCIA": "ALN157",
+    "PRECIO": 15544.4416,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_8025",
+    "SAP": "ALN1699",
+    "DESCRIPCION": "DIVISOR 23.8 X 48 MM",
+    "REFERENCIA": "ALN1699",
+    "PRECIO": 15032.730000000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_8025",
+    "SAP": "ALN190",
+    "DESCRIPCION": "TRASLAPE  27.2 x 48 mm (ES-ALN-190M)",
+    "REFERENCIA": "ALN190",
+    "PRECIO": 13142.5,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_8025",
+    "SAP": "ALNA191",
+    "DESCRIPCION": "ENGANCHE  35.5 x 37.5 mm (ES",
+    "REFERENCIA": "ALN191",
+    "PRECIO": 12536.9174,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_8025",
+    "SAP": "ALN706",
+    "DESCRIPCION": "CABEZAL TRES RIELES  121.6 x 24 mm",
+    "REFERENCIA": "ALN706",
+    "PRECIO": 20065.300000000003,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_8025",
+    "SAP": "ALN707",
+    "DESCRIPCION": "SILLAR TRES RIELES  123.4 x 17.7 mm",
+    "REFERENCIA": "ALN707",
+    "PRECIO": 21282.441,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_8025",
+    "SAP": "ALN708",
+    "DESCRIPCION": "JAMBA TRES RIELES  118.4 x 28 mm",
+    "REFERENCIA": "ALN708",
+    "PRECIO": 18796.14,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_8025",
+    "SAP": "ALNA841",
+    "DESCRIPCION": "JAMBA  79.2 x 25 mm (JAMBAA0841)",
+    "REFERENCIA": "ALN841",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_8025",
+    "SAP": "ALN843",
+    "DESCRIPCION": "HORIZONTAL SUP DOBLE VIDRIO PC8025",
+    "REFERENCIA": "ALN843",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_C",
+    "SAP": "ALN159",
+    "DESCRIPCION": "PISADOR 34,4 x 17 mm",
+    "REFERENCIA": "ALN159",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_C",
+    "SAP": "ALN1687",
+    "DESCRIPCION": "PISAVIDRIO 30 x 13,5 mm",
+    "REFERENCIA": "ALN1687",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_C",
+    "SAP": "ALN1688",
+    "DESCRIPCION": "PISAVIDRIO ALAMO CURVO 13.3 x 13.5 mm",
+    "REFERENCIA": "ALN1688",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_C",
+    "SAP": "ALN177",
+    "DESCRIPCION": "PISAVIDRIO CHAFLAN 24,5 mm",
+    "REFERENCIA": "ALN177",
+    "PRECIO": 4465.864799999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_C",
+    "SAP": "ALN1790",
+    "DESCRIPCION": "PISAVIDRIO DE 21,8 mm",
+    "REFERENCIA": "ALN1790",
+    "PRECIO": 5909.439372000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_C",
+    "SAP": "ALN1791",
+    "DESCRIPCION": "PISAVIDRIO DE 12,2 mm",
+    "REFERENCIA": "ALN1791",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_C",
+    "SAP": "PISAV1882",
+    "DESCRIPCION": "PISAVIDRIO RECTO DE 12 mm",
+    "REFERENCIA": "ALN1882",
+    "PRECIO": 5484.14,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_C",
+    "SAP": "ALN395",
+    "DESCRIPCION": "PISAVIDRIO CUADRADO 24,5 x 15 mm",
+    "REFERENCIA": "ALN395",
+    "PRECIO": 5204.450000000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_C",
+    "SAP": "ALN414",
+    "DESCRIPCION": "PISAVIDRIO CUADRADO 19,5 x 15 mm",
+    "REFERENCIA": "ALN414",
+    "PRECIO": 5254.73,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_C",
+    "SAP": "ALN435",
+    "DESCRIPCION": "PISAVIDRIO DE 19,5 mm",
+    "REFERENCIA": "ALN435",
+    "PRECIO": 4584.544999999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_C",
+    "SAP": "ALN481",
+    "DESCRIPCION": "PISAVIDRIO CHAFLAN 8,5 mm",
+    "REFERENCIA": "ALN481",
+    "PRECIO": 4364.3099999999995,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_C",
+    "SAP": "ALN544",
+    "DESCRIPCION": "PISAVIDRIO (SERIE 4734)",
+    "REFERENCIA": "ALN544",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_C",
+    "SAP": "ALN635",
+    "DESCRIPCION": "PISAVIDRIO CURVO 24,4 x 13,5 mm",
+    "REFERENCIA": "ALN635",
+    "PRECIO": 4698.63,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_C",
+    "SAP": "ALN839",
+    "DESCRIPCION": "Pisavidrio para vidrio doble",
+    "REFERENCIA": "ALN839",
+    "PRECIO": 4652.365,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_C",
+    "SAP": "S343",
+    "DESCRIPCION": "PISAVIDRIO PRESION HEMBRA",
+    "REFERENCIA": "S343",
+    "PRECIO": 4992.164694,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_C",
+    "SAP": "S344",
+    "DESCRIPCION": "PISAVIDRIO PRESION HEMBRA",
+    "REFERENCIA": "S344",
+    "PRECIO": 2672.3900000000003,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_F_45",
+    "SAP": "ALA095",
+    "DESCRIPCION": "ANCLAJE",
+    "REFERENCIA": "ALA095",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_F_45",
+    "SAP": "ALN1015",
+    "DESCRIPCION": "TAPA TRAVERSAÑO ORIZONTAL 88,5 x 45 mm",
+    "REFERENCIA": "ALN1015",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_F_45",
+    "SAP": "ALN1025",
+    "DESCRIPCION": "SOPORTE VERTICAL VIDRIO FF45",
+    "REFERENCIA": "ALN1025",
+    "PRECIO": 5338.810020999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_F_45",
+    "SAP": "ALN1466",
+    "DESCRIPCION": "PRENSOR 45 x 57 mm",
+    "REFERENCIA": "ALN1466",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_F_45",
+    "SAP": "ALN1695",
+    "DESCRIPCION": "PRENSOR 45 x 32 mm",
+    "REFERENCIA": "ALN1695",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_F_45",
+    "SAP": "ALN636",
+    "DESCRIPCION": "PARAL - TRAVERSAÑO 65,4 x 45 mm",
+    "REFERENCIA": "ALN636",
+    "PRECIO": 26685.8048,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_F_45",
+    "SAP": "ALN688",
+    "DESCRIPCION": "PARAL 105,4 x 45 mm",
+    "REFERENCIA": "ALN688",
+    "PRECIO": 37501.13279999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_F_45",
+    "SAP": "ALN826",
+    "DESCRIPCION": "PERIMETRAL VIDRIO FF45",
+    "REFERENCIA": "ALN826",
+    "PRECIO": 3946.8,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_F_45",
+    "SAP": "ALN828",
+    "DESCRIPCION": "REMATE CABEZAL",
+    "REFERENCIA": "ALN828",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_F_45",
+    "SAP": "ALN989",
+    "DESCRIPCION": "TAPA CARTELA 45 x 19,6 mm",
+    "REFERENCIA": "ALN989",
+    "PRECIO": 7981.699999999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_F_45",
+    "SAP": "ROD228",
+    "DESCRIPCION": "TAPA-PRENSOR 45 x 4 mm",
+    "REFERENCIA": "ROD228",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_F_45",
+    "SAP": "S524",
+    "DESCRIPCION": "TAPA LUZ",
+    "REFERENCIA": "S524",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN_F_75",
+    "SAP": "ALN965",
+    "DESCRIPCION": "PARRAL 75 X 139,7 MM",
+    "REFERENCIA": "ALN965",
+    "PRECIO": 77049.392,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN4446",
+    "SAP": "ALN1384",
+    "DESCRIPCION": "NAVE",
+    "REFERENCIA": "ALN1384",
+    "PRECIO": 16484.8,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN4446",
+    "SAP": "CTW001",
+    "DESCRIPCION": "TRAVESAÑO",
+    "REFERENCIA": "CTW1",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN90044",
+    "SAP": "ALN900",
+    "DESCRIPCION": "MARCO - PARAL",
+    "REFERENCIA": "ALN900",
+    "PRECIO": 30854.2,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN90044",
+    "SAP": "ALN901",
+    "DESCRIPCION": "MARCO - TRAVESAÑO",
+    "REFERENCIA": "ALN901",
+    "PRECIO": 25979.2,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN90044",
+    "SAP": "ALN902",
+    "DESCRIPCION": "TAPA TRAVESAÑO - PARAL",
+    "REFERENCIA": "ALN902",
+    "PRECIO": 13338.769999999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN90044",
+    "SAP": "ALN903",
+    "DESCRIPCION": "PISAVIDRIO",
+    "REFERENCIA": "ALN903",
+    "PRECIO": 9902.509999999998,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN90044",
+    "SAP": "ALN904",
+    "DESCRIPCION": "TAPA TIPO 'T' VITRINA (90044)",
+    "REFERENCIA": "ALN904",
+    "PRECIO": 4206.200021,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN90044",
+    "SAP": "ALN905",
+    "DESCRIPCION": "TAPA",
+    "REFERENCIA": "ALN905",
+    "PRECIO": 3077.59,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN90044",
+    "SAP": "VTL183",
+    "DESCRIPCION": "PARAL MACHO",
+    "REFERENCIA": "VTL183",
+    "PRECIO": 28732.08,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ALN90044",
+    "SAP": "VTL184",
+    "DESCRIPCION": "PARAL HEMBRA",
+    "REFERENCIA": "VTL184",
+    "PRECIO": 29209.84,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ARTE FERRO",
+    "DESCRIPCION": "ZOCALO ALUMINIO GLASS U A TOP21 A=48 X H=125 -  ANCLAJE A SUELO ***PROVEEDOR ARTEFERRO ***",
+    "REFERENCIA": "E1800130",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ARTE FERRO",
+    "DESCRIPCION": "ZOCALO ALUMINIO GLASS U A TOP2 A1=130 X A2=49 X H=125 -  ANCLAJE A SUELO ***PROVEEDOR ARTEFERRO ***",
+    "REFERENCIA": "E1800170",
+    "PRECIO": 30230.099958,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "AS200",
+    "SAP": "MARCO2084",
+    "DESCRIPCION": "MARCO 2 RIELES",
+    "REFERENCIA": "MARCO2084",
+    "PRECIO": 38074.300084,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "AS200",
+    "SAP": "VEN123",
+    "DESCRIPCION": "pisavidrio de 20 mm",
+    "REFERENCIA": "VEN123",
+    "PRECIO": 6277.200000000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "AS200",
+    "SAP": "VEN124",
+    "DESCRIPCION": "cubre riel inferior",
+    "REFERENCIA": "VEN124",
+    "PRECIO": 6743,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "AS200",
+    "SAP": "VEN125",
+    "DESCRIPCION": "encuentro central",
+    "REFERENCIA": "VEN125",
+    "PRECIO": 11685.6,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "AS200",
+    "SAP": "VEN126",
+    "DESCRIPCION": "nave corredera 45 x 86,4 mm",
+    "REFERENCIA": "VEN126",
+    "PRECIO": 29733.800000000003,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "AS200",
+    "SAP": "VEN127",
+    "DESCRIPCION": "engance",
+    "REFERENCIA": "VEN127",
+    "PRECIO": 16152.8,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "AS200",
+    "SAP": "VEN128",
+    "DESCRIPCION": "marco 3 vias",
+    "REFERENCIA": "VEN128",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "AS200",
+    "SAP": "VEN129",
+    "DESCRIPCION": "marco 2 rieles",
+    "REFERENCIA": "VEN129",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "BAHIA",
+    "SAP": "HSP002",
+    "DESCRIPCION": "HOJA  21 x 38 mm",
+    "REFERENCIA": "HSP002",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "BARANDAS",
+    "SAP": "ALN737",
+    "DESCRIPCION": "PERFIL ZOCALO DE 63,5 X 104,7 mm",
+    "REFERENCIA": "ALN737",
+    "PRECIO": 165715.87999999998,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "BARANDAS",
+    "SAP": "COR8556",
+    "DESCRIPCION": "ZOCALO BARANDILLA SISTEMA CORTIZO CON SOLAPE 3KN",
+    "REFERENCIA": "COR8556",
+    "PRECIO": 142071,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "BARANDAS",
+    "SAP": "COR8557",
+    "DESCRIPCION": "TAPA INFERIOR BARANDILLA COR8556",
+    "REFERENCIA": "COR8557",
+    "PRECIO": 7888.2,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "BARANDAS",
+    "SAP": "COR8563",
+    "DESCRIPCION": "U 18X12 PARA REMATE DE VIDRIO 6+6",
+    "REFERENCIA": "COR8563",
+    "PRECIO": 4411.74,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "BLINDO",
+    "SAP": "ALN1396",
+    "DESCRIPCION": "MARCO L FIJO BLINDO 78 x 62 mm",
+    "REFERENCIA": "ALN1396",
+    "PRECIO": 36595.520000000004,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "BLINDO",
+    "SAP": "ALN1398",
+    "DESCRIPCION": "DIVISOR VENTANA SERIE BLINDO",
+    "REFERENCIA": "ALN1398",
+    "PRECIO": 42509.619999999995,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "BLINDO",
+    "SAP": "ALN1403",
+    "DESCRIPCION": "PISAVIDRIO PARA BLINDO",
+    "REFERENCIA": "ALN1403",
+    "PRECIO": 12098.72,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "BLINDO",
+    "SAP": "VTL006",
+    "DESCRIPCION": "MARCO VENTANA BLINDADA 101X56X 2MM",
+    "REFERENCIA": "VTL006",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "CABINA_BAÑO",
+    "SAP": "ALN346",
+    "DESCRIPCION": "CABEZAL CB4215",
+    "REFERENCIA": "ALN346",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "CABINA_BAÑO",
+    "SAP": "ALN476",
+    "DESCRIPCION": "JAMBA CB42",
+    "REFERENCIA": "ALN476",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "CABINA_BAÑO",
+    "SAP": "VEA025",
+    "DESCRIPCION": "VERTICAL Y HORIZONTAL NAVE (SERIE 44)",
+    "REFERENCIA": "VEA025",
+    "PRECIO": 5269.240028,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "CABINA_BAÑO",
+    "SAP": "VEA026",
+    "DESCRIPCION": "CABEZAL CB44",
+    "REFERENCIA": "VEA026",
+    "PRECIO": 13098.940090999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "CELOSIAS",
+    "SAP": "CELOS1997",
+    "DESCRIPCION": "CELOSIA PARA CELOSIA SALOMONICA DE 127,95 X 15,27mm",
+    "REFERENCIA": "CELOS1997",
+    "PRECIO": 14215.310014,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "CELOSIAS",
+    "SAP": "NOA003",
+    "DESCRIPCION": "JAMBA HEMBRA 76.2 X 38.1 CELOSIA DE SEGURIDAD SERIE 76",
+    "REFERENCIA": "NOA003",
+    "PRECIO": 13002.68,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "CELOSIAS",
+    "SAP": "NOA004",
+    "DESCRIPCION": "JAMBA MACHO 76.2 X 38.1 CELOSIA DE SEGURIDAD SERIE 76",
+    "REFERENCIA": "NOA004",
+    "PRECIO": 12272.14,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "CELOSIAS",
+    "SAP": "NOA005",
+    "DESCRIPCION": "CABEZAL 76.2 X 38.1 CELOSIA DE SEGURIDAD SERIE 76",
+    "REFERENCIA": "NOA005",
+    "PRECIO": 12871.79,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "CELOSIAS",
+    "SAP": "NOA006",
+    "DESCRIPCION": "SILLAR 76.2 X 39.2 CELOSIA DE SEGURIDAD SERIE 76",
+    "REFERENCIA": "NOA006",
+    "PRECIO": 12249.16,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "CELOSIAS",
+    "SAP": "NOA009",
+    "DESCRIPCION": "BARRA CELOSIA 11.6 X 9.1 CELOSIA DE SEGURIDAD SERIE 76",
+    "REFERENCIA": "NOA009",
+    "PRECIO": 3482.99,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "CELOSIAS",
+    "SAP": "NOA010",
+    "DESCRIPCION": "HORIZONTAL DE CELOSIA 16.3 X 34.9 CELOSIA DE SEGURIDAD SERIE 76",
+    "REFERENCIA": "NOA010",
+    "PRECIO": 8633.15,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "CW-50",
+    "SAP": "VTL174",
+    "DESCRIPCION": "PARAL - TRAVESAÑO 50X50 MM",
+    "REFERENCIA": "VTL174",
+    "PRECIO": 27776.71,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "CW-50",
+    "SAP": "VTL175",
+    "DESCRIPCION": "PARAL - TRAVESAÑO 50X100 MM",
+    "REFERENCIA": "VTL175",
+    "PRECIO": 41532.909999999996,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "CW-50",
+    "SAP": "VTL176",
+    "DESCRIPCION": "PARAL - TRAVESAÑO 50X150 MM",
+    "REFERENCIA": "VTL176",
+    "PRECIO": 55676.75000000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "CW-50",
+    "SAP": "VTL177",
+    "DESCRIPCION": "NAVE MODULO ALETA EXTERNA",
+    "REFERENCIA": "VTL177",
+    "PRECIO": 18513.3,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "CW-50",
+    "SAP": "VTL178",
+    "DESCRIPCION": "SUJETA PANEL MODULOS FIJOS",
+    "REFERENCIA": "VTL178",
+    "PRECIO": 7451.58,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "CW-50",
+    "SAP": "VTL179",
+    "DESCRIPCION": "SUJETA PANEL BISAGRA MODULO APRIBILE",
+    "REFERENCIA": "VTL179",
+    "PRECIO": 8668.71,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "CW-50",
+    "SAP": "VTL180",
+    "DESCRIPCION": "COMPENSADOR PARA SELLO ESTRUCTURAL",
+    "REFERENCIA": "VTL180",
+    "PRECIO": 2982.34,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "CW-50",
+    "SAP": "VTL181",
+    "DESCRIPCION": "NAVE MODULO ESTRUCTURAL",
+    "REFERENCIA": "VTL181",
+    "PRECIO": 14314.430000000002,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "CW-50",
+    "SAP": "VTL182",
+    "DESCRIPCION": "ELEMENTO DE SUPORTE VIDRIO",
+    "REFERENCIA": "VTL182",
+    "PRECIO": 6134.049999999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "CW-50",
+    "SAP": "VTL200",
+    "DESCRIPCION": "PALETA HORIONTAL VENTILACION",
+    "REFERENCIA": "VTL200",
+    "PRECIO": 27129.629999999997,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "CW-50",
+    "SAP": "VTL201",
+    "DESCRIPCION": "PALETA DE VENTILACION",
+    "REFERENCIA": "VTL201",
+    "PRECIO": 37125.92,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "D_B_FRAM",
+    "SAP": "ALN1255",
+    "DESCRIPCION": "CABEZAL 49,9 x 54,5 mm",
+    "REFERENCIA": "ALN1255",
+    "PRECIO": 25634.54,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "D_B_FRAM",
+    "SAP": "ALN1256",
+    "DESCRIPCION": "SILLAR 35,3 x 30 mm",
+    "REFERENCIA": "ALN1256",
+    "PRECIO": 6957.46,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ELIPSE",
+    "SAP": "HSP001",
+    "DESCRIPCION": "HOJA  18 x 38 mm",
+    "REFERENCIA": "HSP001",
+    "PRECIO": 7781.372286,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ELIPSE",
+    "SAP": "HSP010",
+    "DESCRIPCION": "CABEZAL SILLAR  52 x 25 mm",
+    "REFERENCIA": "HSP010",
+    "PRECIO": 10613.730000000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ELIPSE",
+    "SAP": "HSP014",
+    "DESCRIPCION": "JAMBA  52 x 27,5 mm",
+    "REFERENCIA": "HSP014",
+    "PRECIO": 8252.2,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ELIPSE",
+    "SAP": "HSP020",
+    "DESCRIPCION": "ADAPTADOR ENGANCHE 24,3 x 24,3 mm",
+    "REFERENCIA": "HSP020",
+    "PRECIO": 4289.4,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ELIPTI_C",
+    "SAP": "HSP031",
+    "DESCRIPCION": "PERFIL MOSQUITERO",
+    "REFERENCIA": "HPS031",
+    "PRECIO": 2818.17,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ELIPTI_C",
+    "SAP": "HSP032",
+    "DESCRIPCION": "ADAPTADOR POR VIDRIO CAMARA",
+    "REFERENCIA": "HPS032",
+    "PRECIO": 4389.23,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ELIPTI_C",
+    "SAP": "HSP046",
+    "DESCRIPCION": "***HSP*** ADAPTADOR 15 x 5,5",
+    "REFERENCIA": "HPS046",
+    "PRECIO": 2002.4516,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ELIPTI_C",
+    "SAP": "HSP047",
+    "DESCRIPCION": "PERFIL ANTICONDENSACION",
+    "REFERENCIA": "HPS047",
+    "PRECIO": 3469.98,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ELIPTI_C",
+    "SAP": "HSP009",
+    "DESCRIPCION": "MARCO ADAPTAD. 3 RIELS",
+    "REFERENCIA": "HSP009",
+    "PRECIO": 6629.800000000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ELIPTI_C",
+    "SAP": "HSP017",
+    "DESCRIPCION": "**INACTIVO** ADAPTATORE ENCUENTRO",
+    "REFERENCIA": "HSP017",
+    "PRECIO": 2684.8156219999996,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ELIPTI_C",
+    "SAP": "HSP033",
+    "DESCRIPCION": "Persiana de 95 mm",
+    "REFERENCIA": "HSP033",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ELIPTI_C",
+    "SAP": "HSP050",
+    "DESCRIPCION": "ADAPTADOR JAMBA - CABEZAL (SERIE SIENA)",
+    "REFERENCIA": "HSP050",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ELIPTI_C",
+    "SAP": "HSP053",
+    "DESCRIPCION": "MARCO PERIMETRAL DE VENTANA CORREDIZA",
+    "REFERENCIA": "HSP053",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ESFP",
+    "SAP": "ESFP01",
+    "DESCRIPCION": "ESFP01",
+    "REFERENCIA": "ESF1",
+    "PRECIO": 29063.939999999995,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ESFP",
+    "SAP": "ESFP02",
+    "DESCRIPCION": "TRAVESAÑO INFERIOR FACHADA ESFP",
+    "REFERENCIA": "ESFP02",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ESFP",
+    "SAP": "ESFP04",
+    "DESCRIPCION": "HOJA PIEL DE VIDRIO FACHADA ESFP",
+    "REFERENCIA": "ESFP04",
+    "PRECIO": 11068.494007,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ESFP",
+    "SAP": "ESFP05",
+    "DESCRIPCION": "TAPA HOJA PIEL DE VIDRIO ESFP",
+    "REFERENCIA": "ESFP05",
+    "PRECIO": 3820.878007,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ESFP",
+    "SAP": "ESFP01M3",
+    "DESCRIPCION": "ESFP01M3",
+    "REFERENCIA": "ESFPM3",
+    "PRECIO": 41435.78,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "ESWINDOW",
+    "SAP": "ESRK001",
+    "DESCRIPCION": "REJILLA ENERGIA SOLAR RK 01",
+    "REFERENCIA": "ES_RK_01",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "CB-VT003",
+    "DESCRIPCION": "(CA-08) PARAL DE CONEXION ESQUINA 90° CERRADA",
+    "REFERENCIA": "CB-VT003",
+    "PRECIO": 150839.1,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "CB-VT004",
+    "DESCRIPCION": "(M2-038) ELEMENTO CENTRAL RECEPTOR",
+    "REFERENCIA": "CB-VT004",
+    "PRECIO": 79052.79999999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "CB-VT009",
+    "DESCRIPCION": "(CA-04) TAPA VERTICAL PARA ESQUINERO 90°",
+    "REFERENCIA": "CB-VT009",
+    "PRECIO": 14922.4,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "CB-VT010",
+    "DESCRIPCION": "(CA-07) TAPA VERTICAL PARA RINCON 90°",
+    "REFERENCIA": "CB-VT010",
+    "PRECIO": 11116,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "CB-VT011",
+    "DESCRIPCION": "(CA-10) TAPA VERTICAL PARA ESQUINERO 100°",
+    "REFERENCIA": "CB-VT011",
+    "PRECIO": 14739,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "CB-VT012",
+    "DESCRIPCION": "(CA-13) TAPA VERTICAL PARA ESQUINERO 80°",
+    "REFERENCIA": "CB-VT012",
+    "PRECIO": 16032.7,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "CB-VT013",
+    "DESCRIPCION": "(CA-05) PARAL MACHO ESQUINERO 90°",
+    "REFERENCIA": "CB-VT013",
+    "PRECIO": 95394.2,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "CB-VT014",
+    "DESCRIPCION": "(CA-06) PARAL HEMBRA ESQUINERO 90°",
+    "REFERENCIA": "CB-VT014",
+    "PRECIO": 86189.00000000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "CB-VT015",
+    "DESCRIPCION": "(CA-019) COVER INTERNO",
+    "REFERENCIA": "CB-VT015",
+    "PRECIO": 78765.2,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "CB-VT016",
+    "DESCRIPCION": "(CA-11) PARAL MACHO ESQUINERO 100°",
+    "REFERENCIA": "CB-VT016",
+    "PRECIO": 89533.2,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "CB-VT017",
+    "DESCRIPCION": "(CA-12) PARAL HEMBRA ESQUINERO 100°",
+    "REFERENCIA": "CB-VT017",
+    "PRECIO": 80261.2,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "CB-VT018",
+    "DESCRIPCION": "(CA-14) PARAL MACHO ESQUINERO 80°",
+    "REFERENCIA": "CB-VT018",
+    "PRECIO": 104615.99999999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "CB-VT019",
+    "DESCRIPCION": "(CA-15) PARAL HEMBRA ESQUINERO 80°",
+    "REFERENCIA": "CB-VT019",
+    "PRECIO": 94494.5,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "CB-VT047",
+    "DESCRIPCION": "(FP11) - MULLION RINCON 90°",
+    "REFERENCIA": "CB-VT047",
+    "PRECIO": 175365.7,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "ENRW001",
+    "DESCRIPCION": "ENRW001",
+    "REFERENCIA": "ENRW001",
+    "PRECIO": 50692.86,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "ENRW002",
+    "DESCRIPCION": "ENRW002",
+    "REFERENCIA": "ENRW002",
+    "PRECIO": 56538.74,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "ENRW029",
+    "DESCRIPCION": "ENRW029",
+    "REFERENCIA": "ENRW029",
+    "PRECIO": 31175.82,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "ESH110016",
+    "DESCRIPCION": "ESH110016",
+    "REFERENCIA": "ESH110016",
+    "PRECIO": 22774.829999999998,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "ESH110017",
+    "DESCRIPCION": "ESH110017",
+    "REFERENCIA": "ESH110017",
+    "PRECIO": 45736.45,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "ESH110019",
+    "DESCRIPCION": "ESH110019",
+    "REFERENCIA": "ESH110019",
+    "PRECIO": 38594.79,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "ESH110023",
+    "DESCRIPCION": "ESH110023",
+    "REFERENCIA": "ESH110023",
+    "PRECIO": 34967.93,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "ESH110031",
+    "DESCRIPCION": "ESH110031",
+    "REFERENCIA": "ESH110031",
+    "PRECIO": 42189.73,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "ESH110033",
+    "DESCRIPCION": "ESH110033",
+    "REFERENCIA": "ESH110033",
+    "PRECIO": 42309.94,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "ESH110034",
+    "DESCRIPCION": "ESH110034",
+    "REFERENCIA": "ESH110034",
+    "PRECIO": 31684.42,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "ESH110038",
+    "DESCRIPCION": "ESH110038",
+    "REFERENCIA": "ESH110038",
+    "PRECIO": 46561.74,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "ESH110039",
+    "DESCRIPCION": "ESH110039",
+    "REFERENCIA": "ESH110039",
+    "PRECIO": 38550.98,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "ESH110048",
+    "DESCRIPCION": "ESH110048",
+    "REFERENCIA": "ESH110048",
+    "PRECIO": 47182.09,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "ESH110049",
+    "DESCRIPCION": "ESH110049",
+    "REFERENCIA": "ESH110049",
+    "PRECIO": 40098.509999999995,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "LS108",
+    "DESCRIPCION": "LS108",
+    "REFERENCIA": "LS108",
+    "PRECIO": 2480.5499999999997,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "NR55263A",
+    "DESCRIPCION": "NR55263A",
+    "REFERENCIA": "NR55263A",
+    "PRECIO": 14742.080000000002,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "NR55267A",
+    "DESCRIPCION": "NR55267A",
+    "REFERENCIA": "NR55267A",
+    "PRECIO": 20542.98,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "NR55275B",
+    "DESCRIPCION": "NR55275B",
+    "REFERENCIA": "NR55275B",
+    "PRECIO": 32009.62,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "NRFCA21",
+    "DESCRIPCION": "TRAVESAÑO",
+    "REFERENCIA": "NRFCA21",
+    "PRECIO": 105317,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "NRFCA22",
+    "DESCRIPCION": "REFUERZO PARAL MACHO",
+    "REFERENCIA": "NRFCA22",
+    "PRECIO": 54170.5,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "NRFCA29",
+    "DESCRIPCION": "TAPA EXTERNA RECEPTOR",
+    "REFERENCIA": "NRFCA29",
+    "PRECIO": 24574.52,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "NRFM2009",
+    "DESCRIPCION": "PARAL MACHO",
+    "REFERENCIA": "NRFM2009",
+    "PRECIO": 60098.770000000004,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "NRFM2010",
+    "DESCRIPCION": "PARAL HEMBRA",
+    "REFERENCIA": "NRFM2010",
+    "PRECIO": 55100.200000000004,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "NRFM2012",
+    "DESCRIPCION": "CHICKEN HEAD",
+    "REFERENCIA": "NRFM2012",
+    "PRECIO": 153830.93,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "NRw0013",
+    "DESCRIPCION": "NRw0013",
+    "REFERENCIA": "NRw0013",
+    "PRECIO": 20223.59,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "SH110018",
+    "DESCRIPCION": "SH110018",
+    "REFERENCIA": "SH110018",
+    "PRECIO": 3107.34,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "SH110022",
+    "DESCRIPCION": "SH110022",
+    "REFERENCIA": "SH110022",
+    "PRECIO": 4449.34,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "SH110030",
+    "DESCRIPCION": "SH110030",
+    "REFERENCIA": "SH110030",
+    "PRECIO": 8580.41,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "SH110033A",
+    "DESCRIPCION": "SH110033A",
+    "REFERENCIA": "SH110033A",
+    "PRECIO": 14574.089999999998,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "SH110033B",
+    "DESCRIPCION": "SH110033B",
+    "REFERENCIA": "SH110033B",
+    "PRECIO": 27735.85,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "SH110035",
+    "DESCRIPCION": "SH110035",
+    "REFERENCIA": "SH110035",
+    "PRECIO": 5820.55,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "SH110036",
+    "DESCRIPCION": "SH110036",
+    "REFERENCIA": "SH110036",
+    "PRECIO": 7970.849999999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "SH110038A",
+    "DESCRIPCION": "SH110038A",
+    "REFERENCIA": "SH110038A",
+    "PRECIO": 29463.070000000003,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "SH110038B",
+    "DESCRIPCION": "SH110038B",
+    "REFERENCIA": "SH110038B",
+    "PRECIO": 17079.27,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "SH110039A",
+    "DESCRIPCION": "SH110039A",
+    "REFERENCIA": "SH110039A",
+    "PRECIO": 25579.52,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "SH110039B",
+    "DESCRIPCION": "SH110039B",
+    "REFERENCIA": "SH110039B",
+    "PRECIO": 12971.46,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "SH110050",
+    "DESCRIPCION": "SH110050",
+    "REFERENCIA": "SH110050",
+    "PRECIO": 39524.240000000005,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "SH110051",
+    "DESCRIPCION": "SH110051",
+    "REFERENCIA": "SH110051",
+    "PRECIO": 5807.82,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "SAP": "SH110173",
+    "DESCRIPCION": "SH110173",
+    "REFERENCIA": "SH110173",
+    "PRECIO": 6900.93,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "DESCRIPCION": "CLIP",
+    "REFERENCIA": "MD-046",
+    "PRECIO": 2676.0400000000004,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "DESCRIPCION": "TUBO 30.1 x 25.4 x 1.58 - 6.80 ",
+    "REFERENCIA": "NRFR2530",
+    "PRECIO": 8954.42,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "EXPORTACIONES",
+    "DESCRIPCION": "TUBULAR 1-1\/2' X 1' X 1\/8'",
+    "REFERENCIA": "NRFR3825",
+    "PRECIO": 19956.190000000002,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "FIC",
+    "SAP": "FS63001",
+    "DESCRIPCION": "HORIZONTAL INTERMEDIO ",
+    "REFERENCIA": "FS63001",
+    "PRECIO": 42422.1,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "FIC",
+    "SAP": "FS63002",
+    "DESCRIPCION": "JAMBA ESQUINERA EXTERIOR DERECHA ",
+    "REFERENCIA": "FS63002",
+    "PRECIO": 48556.5,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "FIC",
+    "SAP": "FS63003",
+    "DESCRIPCION": "JAMBA ESQUINERA EXTERIOR IZQUIERDA ",
+    "REFERENCIA": "FS63003",
+    "PRECIO": 39782.4,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "FIC",
+    "SAP": "FS63004",
+    "DESCRIPCION": "REMATE LATERAL MODULO ESQUINERO EXTERNO",
+    "REFERENCIA": "FS63004",
+    "PRECIO": 5212.27,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "FIC",
+    "SAP": "FS63005",
+    "DESCRIPCION": "JAMBA DERECHA ",
+    "REFERENCIA": "FS63005",
+    "PRECIO": 30639.6,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "FIC",
+    "SAP": "FS63006",
+    "DESCRIPCION": "JAMBA IZQUIERDA ",
+    "REFERENCIA": "FS63006",
+    "PRECIO": 28237.37,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "FIC",
+    "SAP": "FS63007",
+    "DESCRIPCION": "REMATE LATERAL MODULO ",
+    "REFERENCIA": "FS63007",
+    "PRECIO": 3318.2,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "FIC",
+    "SAP": "FS63008",
+    "DESCRIPCION": "PERFIL MODULO DE ANTEPECHO ",
+    "REFERENCIA": "FS63008",
+    "PRECIO": 11679.4,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "FIC",
+    "SAP": "FS63009",
+    "DESCRIPCION": "PERFIL INFERIOR MODULO DE ANTEPECHO ",
+    "REFERENCIA": "FS63009",
+    "PRECIO": 13455,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "FIC",
+    "SAP": "FS63010",
+    "DESCRIPCION": "CHICKEN HEAD ",
+    "REFERENCIA": "FS63010",
+    "PRECIO": 21824.29,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "FIC",
+    "SAP": "FS63011",
+    "DESCRIPCION": "TAPA SILLAR ",
+    "REFERENCIA": "FS63011",
+    "PRECIO": 16689.399999999998,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "FIC",
+    "SAP": "FS63012",
+    "DESCRIPCION": "CABEZAL",
+    "REFERENCIA": "FS63012",
+    "PRECIO": 30781.4,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "FIC",
+    "SAP": "FS63013",
+    "DESCRIPCION": "ALFAJIA ANCLAJE MODULO DE LOSA ",
+    "REFERENCIA": "FS63013",
+    "PRECIO": 23657.6,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "FIC",
+    "SAP": "FS63014",
+    "DESCRIPCION": "JAMBA ESQUINERA INTERIOR IZQUIERDA ",
+    "REFERENCIA": "FS63014",
+    "PRECIO": 44051.37,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "FIC",
+    "SAP": "FS63015",
+    "DESCRIPCION": "JAMBA ESQUINERA INTERIOR DERECHA ",
+    "REFERENCIA": "FS63015",
+    "PRECIO": 46797.1,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "FIC",
+    "SAP": "FS63016",
+    "DESCRIPCION": "REMATE LATERAL MODULO ESQUINERO INTERNO ",
+    "REFERENCIA": "FS63016",
+    "PRECIO": 2768.23,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "FIC",
+    "SAP": "FS63017",
+    "DESCRIPCION": "SILLAR",
+    "REFERENCIA": "FS63017",
+    "PRECIO": 33103.200000000004,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "FIC",
+    "SAP": "FS63018",
+    "DESCRIPCION": "TAPA TORNILLO ANCLAJE CABEZAL ",
+    "REFERENCIA": "FS63018",
+    "PRECIO": 9903.130000000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "FIC",
+    "SAP": "FS63019",
+    "DESCRIPCION": "SOPORTE HORIZONTAL PARA VIDRIO ",
+    "REFERENCIA": "FS63019",
+    "PRECIO": 4220.200000000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "FIC",
+    "SAP": "FS63020",
+    "DESCRIPCION": "MARCO VENTANA PROYECTANTE ",
+    "REFERENCIA": "FS63020",
+    "PRECIO": 14293,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "FIC",
+    "SAP": "FS63021",
+    "DESCRIPCION": "NAVE VENTANA PROYECTANTE ",
+    "REFERENCIA": "FS63021",
+    "PRECIO": 16392.8,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "FIC",
+    "SAP": "FS63022",
+    "DESCRIPCION": "VERTICAL REFUERZO CORTASOL ",
+    "REFERENCIA": "FS63022",
+    "PRECIO": 40956.07993,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "FIC",
+    "SAP": "FS63025",
+    "DESCRIPCION": "PISAVIDRIO VERTICAL",
+    "REFERENCIA": "FS63025",
+    "PRECIO": 7102.68,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "IBIZA",
+    "SAP": "HSP003",
+    "DESCRIPCION": "HOJA",
+    "REFERENCIA": "HSP003",
+    "PRECIO": 13196.688,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "IBIZA",
+    "SAP": "HSP004",
+    "DESCRIPCION": "HOJA RENFORZADA 23 x 51 mm",
+    "REFERENCIA": "HSP004",
+    "PRECIO": 15009.349999999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "IBIZA",
+    "SAP": "HSP011",
+    "DESCRIPCION": "CABEZAL - SILLAR",
+    "REFERENCIA": "HSP011",
+    "PRECIO": 12256.5403,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "IBIZA",
+    "SAP": "HSP015",
+    "DESCRIPCION": "JAMBA",
+    "REFERENCIA": "HSP015",
+    "PRECIO": 10305.380000000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "IBIZA",
+    "SAP": "HSP021",
+    "DESCRIPCION": "ADAPTATOR ENGANCHE",
+    "REFERENCIA": "HSP021",
+    "PRECIO": 5015.675222000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "IBIZA",
+    "SAP": "HSP044",
+    "DESCRIPCION": "HOJA REFORZADA  42,6 x 51 mm",
+    "REFERENCIA": "HSP044",
+    "PRECIO": 16457.510000000002,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "KONCEPT100",
+    "SAP": "ADAPT2172",
+    "DESCRIPCION": "ADAPTADOR 4 NAVES  \/\/ (ADAPT2172)",
+    "REFERENCIA": "ADAP2172",
+    "PRECIO": 50734.85999999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "KONCEPT100",
+    "SAP": "ADAPT2191",
+    "DESCRIPCION": "ENGANCHE REFORZADO PUERTA CORREDIZA K100",
+    "REFERENCIA": "ADAPT2191",
+    "PRECIO": 29525.030189,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "KONCEPT100",
+    "SAP": "ADAPT2272",
+    "DESCRIPCION": "DIVISOR K100",
+    "REFERENCIA": "ADAPT2272",
+    "PRECIO": 23111.106,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "KONCEPT100",
+    "SAP": "ENGAN2086",
+    "DESCRIPCION": "ENGANCHE",
+    "REFERENCIA": "ENGAN2086",
+    "PRECIO": 14493.38,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "KONCEPT100",
+    "SAP": "MARCO2085",
+    "DESCRIPCION": "MARCO 3 RIELES",
+    "REFERENCIA": "MARCO2085",
+    "PRECIO": 60739.8,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "KONCEPT100",
+    "SAP": "NAVE2087",
+    "DESCRIPCION": "NAVE CORREDIZA",
+    "REFERENCIA": "NAVE2087",
+    "PRECIO": 28615.739999999998,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "KONCEPT100",
+    "SAP": "PISA2083",
+    "DESCRIPCION": "PISAVIDRIO (PISAV2083)",
+    "REFERENCIA": "PISA2083",
+    "PRECIO": 5004.46,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "KONCEPT100",
+    "SAP": "PISAV2097",
+    "DESCRIPCION": "PISAVIDRIO DE 18 MM",
+    "REFERENCIA": "PISAV2097",
+    "PRECIO": 6122.61,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "KONCEPT100",
+    "SAP": "TAPA2080",
+    "DESCRIPCION": "CUBRE-RIEL",
+    "REFERENCIA": "TAPA2080",
+    "PRECIO": 5908.720000000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "KONCEPT100",
+    "SAP": "TAPA2081",
+    "DESCRIPCION": "TAPA PARA JAMBA Y CABEZAL",
+    "REFERENCIA": "TAPA2081",
+    "PRECIO": 3222.99,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "KONCEPT70",
+    "SAP": "ADAPT1755",
+    "DESCRIPCION": "ADAPTADOR ENGANCHE (ADAPT1755)",
+    "REFERENCIA": "ADAPT1755",
+    "PRECIO": 6026.78,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "KONCEPT70",
+    "SAP": "MARCO2133",
+    "DESCRIPCION": "CABEZAL \/ SILLAR DOS RIELES             (MARCO2133)",
+    "REFERENCIA": "MARCO2133",
+    "PRECIO": 21878.39,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "KONCEPT70",
+    "SAP": "NAVE1754",
+    "DESCRIPCION": "NAVE (NAVE1754)",
+    "REFERENCIA": "NAVE1754",
+    "PRECIO": 16211.59,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "KONCEPT70",
+    "SAP": "NAVE1904",
+    "DESCRIPCION": "VERTICAL NAVE REFORZADO (NAVE1904)",
+    "REFERENCIA": "NAVE1904",
+    "PRECIO": 29220.070000000003,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "LET",
+    "SAP": "ETE031",
+    "DESCRIPCION": "CANAL EN U 40,4MM X 36,2MM X 1.1MM ETE031",
+    "REFERENCIA": "ETE31",
+    "PRECIO": 8527,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "LET",
+    "SAP": "ETE036",
+    "DESCRIPCION": "PERFIL U 37 X 18,3 mm",
+    "REFERENCIA": "ETE36",
+    "PRECIO": 5574.3916,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "LET",
+    "SAP": "ETE040",
+    "DESCRIPCION": "RECIBIDOR 57.9 MM X 20MM ETE040",
+    "REFERENCIA": "ETE40",
+    "PRECIO": 9565.599999999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "MAXIMA",
+    "SAP": "HSP007",
+    "DESCRIPCION": "HOJA  38 x70 mm",
+    "REFERENCIA": "HSP007",
+    "PRECIO": 23484.76,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "MAXIMA",
+    "SAP": "HSP012",
+    "DESCRIPCION": "RIEL 2 EMPOTRADO",
+    "REFERENCIA": "HSP012",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "MAXIMA",
+    "SAP": "HSP013",
+    "DESCRIPCION": "SILLAR  100 x 25 mm",
+    "REFERENCIA": "HSP013",
+    "PRECIO": 17861.64,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "MAXIMA",
+    "SAP": "HSP016",
+    "DESCRIPCION": "JAMBA CABEZAL  100 x 35 mm",
+    "REFERENCIA": "HSP016",
+    "PRECIO": 22619.47,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "MAXIMA",
+    "SAP": "HSP019",
+    "DESCRIPCION": "ADAPTADOR ENCUENTRO  50,4 x 24,2 mm",
+    "REFERENCIA": "HSP019",
+    "PRECIO": 8315.227757999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "MAXIMA",
+    "SAP": "HSP022",
+    "DESCRIPCION": "ADAPTADOR ENGANCHE  44,6 x 39,3 mm",
+    "REFERENCIA": "HSP022",
+    "PRECIO": 8666.7464,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "MAXIMA",
+    "SAP": "HSP045",
+    "DESCRIPCION": "ADAPTADOR ALFAJIA  62,4 x 14,7 mm",
+    "REFERENCIA": "HSP045",
+    "PRECIO": 6031.92,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "MAXIMA",
+    "SAP": "HSP060",
+    "DESCRIPCION": "PERFIL HOJA REFORZADA 70 x 73 mm",
+    "REFERENCIA": "HSP060",
+    "PRECIO": 31592.800000000003,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "MAXIMA",
+    "SAP": "HSP077",
+    "DESCRIPCION": "JAMBA 3 RIELES",
+    "REFERENCIA": "HSP077",
+    "PRECIO": 29459.203891999998,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "MAXIMA",
+    "SAP": "HSP078",
+    "DESCRIPCION": "SILLAR 3 RIELES",
+    "REFERENCIA": "HSP078",
+    "PRECIO": 38202.2392,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "MOBILIARIO",
+    "SAP": "ALN405",
+    "DESCRIPCION": "RIEL VERTICAL Y HORIZONTAL DE 4 RANURAS 35MM X 35MM",
+    "REFERENCIA": "ALN405",
+    "PRECIO": 17032.669937,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "MOBILIARIO",
+    "SAP": "ALN994",
+    "DESCRIPCION": "PERFIL SOLIDO 35MM X 12MM X 1,5MM DOBLE GUIA",
+    "REFERENCIA": "ALN994",
+    "PRECIO": 7767.3,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "MOBILIARIO",
+    "SAP": "ETE032",
+    "DESCRIPCION": "H 35 X 36.2 MM",
+    "REFERENCIA": "ETE032",
+    "PRECIO": 8291,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "MOBILIARIO",
+    "SAP": "LIM083",
+    "DESCRIPCION": "PERFIL SOLIDO 'U' 50MM X 50MM X 1,3MM ESPESOR",
+    "REFERENCIA": "LIM083",
+    "PRECIO": 12192.359909000003,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "MOBILIARIO",
+    "SAP": "LIM084",
+    "DESCRIPCION": "PERFIL SOLIDO 'X' 44MM X 25MM X 1,3MM ESPESOR",
+    "REFERENCIA": "LIM084",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "MOBILIARIO",
+    "SAP": "LIM086",
+    "DESCRIPCION": "PERFIL SOLIDO 'U' 46MM X 12MM X 1,3MM ESPESOR",
+    "REFERENCIA": "LIM086",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "MOBILIARIO",
+    "SAP": "MCIAL2045",
+    "DESCRIPCION": "PERFIL PARA MANIJAS DE MUEBLES 42,00MM X 12,73MM",
+    "REFERENCIA": "MCIAL2045",
+    "PRECIO": 6424.360000000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "MOBILIARIO",
+    "SAP": "VTL036",
+    "DESCRIPCION": "PARAL EN TEE 76X36MM",
+    "REFERENCIA": "VTL036",
+    "PRECIO": 21297.690049,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "MOBILIARIO",
+    "SAP": "VTL037",
+    "DESCRIPCION": "COMPLEMENTO PARAL TEE 76X18,60MM",
+    "REFERENCIA": "VTL037",
+    "PRECIO": 13785.640049,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "NOVA-MIL",
+    "SAP": "VEN110",
+    "DESCRIPCION": "Marco 2 rieles",
+    "REFERENCIA": "VEN110",
+    "PRECIO": 26714.834833999997,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "NOVA-MIL",
+    "SAP": "VEN111",
+    "DESCRIPCION": "Marco 3 rieles",
+    "REFERENCIA": "VEN111",
+    "PRECIO": 42400.594778,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "NOVA-MIL",
+    "SAP": "VEN112",
+    "DESCRIPCION": "cubre riel",
+    "REFERENCIA": "VEN112",
+    "PRECIO": 2566.46,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "NOVA-MIL",
+    "SAP": "VEN113",
+    "DESCRIPCION": "gotero superior externo",
+    "REFERENCIA": "VEN113",
+    "PRECIO": 5830.932338,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "NOVA-MIL",
+    "SAP": "VEN154",
+    "DESCRIPCION": "NAVE CORREDIZA 63,5 x 36,5 mm",
+    "REFERENCIA": "VEN154",
+    "PRECIO": 20380.807218,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "NOVA-MIL",
+    "SAP": "VEN155",
+    "DESCRIPCION": "REDUCTOR PARA VIDRIOS DE 5 HASTA A 12 MM",
+    "REFERENCIA": "VEN155",
+    "PRECIO": 4798.389999999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "NOVA-MIL",
+    "SAP": "VEN156",
+    "DESCRIPCION": "ENGANCHE REFORZADO",
+    "REFERENCIA": "VEN156",
+    "PRECIO": 22006.950882,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "NOVA-MIL",
+    "SAP": "VEN157",
+    "DESCRIPCION": "ENGANCHE SENCILLO",
+    "REFERENCIA": "VEN157",
+    "PRECIO": 8725.142544,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "NOVA-MIL",
+    "SAP": "VEN158",
+    "DESCRIPCION": "DIVISOR 63 x 31 mm",
+    "REFERENCIA": "VEN158",
+    "PRECIO": 17947.448592,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "NOVA-MIL",
+    "SAP": "VEN159",
+    "DESCRIPCION": "ENGANCHE CENTRAL",
+    "REFERENCIA": "VEN159",
+    "PRECIO": 11178.607154000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "NOVA-MIL",
+    "SAP": "VEN207",
+    "DESCRIPCION": "SILLAR PLANO 2 RIELES",
+    "REFERENCIA": "VEN207",
+    "PRECIO": 25054.106000000003,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "NOVA-MIL",
+    "SAP": "VEN208",
+    "DESCRIPCION": "SILLAR PLANO 3 RIELES",
+    "REFERENCIA": "VEN208",
+    "PRECIO": 37122.164,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "NOVA-MIL",
+    "SAP": "VEN300",
+    "DESCRIPCION": "JAMBA 2 RIELES",
+    "REFERENCIA": "VEN300",
+    "PRECIO": 20784.649999999998,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "NOVA-MIL",
+    "SAP": "VEN301",
+    "DESCRIPCION": "CABEZAL 2 RIELES",
+    "REFERENCIA": "VEN301",
+    "PRECIO": 21677.12,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "NOVA-MIL",
+    "SAP": "VEN302",
+    "DESCRIPCION": "SILLAR 2 RIELES",
+    "REFERENCIA": "VEN302",
+    "PRECIO": 22712.609999999997,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "NOVA-MIL",
+    "SAP": "VEN303",
+    "DESCRIPCION": "JAMBA 3 RIELES",
+    "REFERENCIA": "VEN303",
+    "PRECIO": 27176.14,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "NOVA-MIL",
+    "SAP": "VEN304",
+    "DESCRIPCION": "CABEZAL 3 RIELES",
+    "REFERENCIA": "VEN304",
+    "PRECIO": 30562.7,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "NOVA-MIL",
+    "SAP": "VEN305",
+    "DESCRIPCION": "SILLAR 3 RIELES",
+    "REFERENCIA": "VEN305",
+    "PRECIO": 32723.610000000004,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "NOVA-MIL",
+    "SAP": "VEN306",
+    "DESCRIPCION": "ADAPTADOR CENTRAL",
+    "REFERENCIA": "VEN306",
+    "PRECIO": 13714.88,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "NOVA-MIL",
+    "SAP": "VEN307",
+    "DESCRIPCION": "ADAPTADOR CENTRAL REFORZADO",
+    "REFERENCIA": "VEN307",
+    "PRECIO": 32511.249999999996,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "NOVA-MIL",
+    "SAP": "VEN308",
+    "DESCRIPCION": "ADAPTADOR CERRADURA",
+    "REFERENCIA": "VEN308",
+    "PRECIO": 6663.039999999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "NOVA-MIL",
+    "SAP": "VTL112",
+    "DESCRIPCION": "CUBRE RIEL DE BOLILLO",
+    "REFERENCIA": "VTL112",
+    "PRECIO": 5666.238052000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "OLIMPIA",
+    "SAP": "HSP008",
+    "DESCRIPCION": "**INACTIVO** HOJA  38 x 60 mm",
+    "REFERENCIA": "HSP008",
+    "PRECIO": 17026.879375999997,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "OLIMPIA",
+    "SAP": "HSP029",
+    "DESCRIPCION": "MARCO DE VIDRIOS FIJOS HSP029",
+    "REFERENCIA": "HSP029",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "OLIMPIA",
+    "SAP": "HSP039",
+    "DESCRIPCION": "DIVISOR 29 x 90 mm",
+    "REFERENCIA": "HSP039",
+    "PRECIO": 22523.256999999998,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "PASAMANO",
+    "SAP": "ALN2602",
+    "DESCRIPCION": "Pasamano liviano de diam. 2-1\/2' ø 60",
+    "REFERENCIA": "ALN2602",
+    "PRECIO": 30720.2114,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "PASAMANO",
+    "SAP": "ALN1952",
+    "DESCRIPCION": "PASAMANO DIAM. 38 mm",
+    "REFERENCIA": "BAR1952",
+    "PRECIO": 12454.79,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "PASAMANO",
+    "SAP": "BAR1953",
+    "DESCRIPCION": "ANCLAJE PARA BARANDAS DE VIDRIO TEMPLADO",
+    "REFERENCIA": "BAR1953",
+    "PRECIO": 89944.4,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "PASAMANO",
+    "SAP": "VTL220",
+    "DESCRIPCION": "PASAMANOS CUADRADO",
+    "REFERENCIA": "VTL220",
+    "PRECIO": 39175.22,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "PCMILANO",
+    "SAP": "VEN025",
+    "DESCRIPCION": "PISAVIDRIO 12,2 x 14,6 mm",
+    "REFERENCIA": "VEN025",
+    "PRECIO": 4378.4,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "PCMILANO",
+    "SAP": "VEN026",
+    "DESCRIPCION": "ENGANCHE 41,9 x 38,4 mm",
+    "REFERENCIA": "VEN026",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "PCMILANO",
+    "SAP": "VEN027",
+    "DESCRIPCION": "ENGANCHE - TRASLAPE",
+    "REFERENCIA": "VEN027",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "PCMILANO",
+    "SAP": "VEN028",
+    "DESCRIPCION": "SILLAR - CABEZAL - JAMBA 90 x 47,8 mm",
+    "REFERENCIA": "VEN028",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "PCMILANO",
+    "SAP": "VEN029",
+    "DESCRIPCION": "SILLAR - CABEZAL - JAMBA",
+    "REFERENCIA": "VEN029",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "PCMILANO",
+    "SAP": "VEN030",
+    "DESCRIPCION": "HOJA TRASLAPE 35 x 72 mm",
+    "REFERENCIA": "VEN030",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "PRACTIKA",
+    "SAP": "VEN092",
+    "DESCRIPCION": "CABEZAL",
+    "REFERENCIA": "VEN092",
+    "PRECIO": 10084.4,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "PRACTIKA",
+    "SAP": "VEN093",
+    "DESCRIPCION": "SILLAR CAMARA ISOBARICA",
+    "REFERENCIA": "VEN093",
+    "PRECIO": 10321.58734,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "PRACTIKA",
+    "SAP": "VEN094",
+    "DESCRIPCION": "JAMBA",
+    "REFERENCIA": "VEN094",
+    "PRECIO": 5946.3472,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "PRACTIKA",
+    "SAP": "VEN095",
+    "DESCRIPCION": "NAVE VERTICAL MOVIL",
+    "REFERENCIA": "VEN095",
+    "PRECIO": 5924.969999999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "PRACTIKA",
+    "SAP": "VEN096",
+    "DESCRIPCION": "NAVE VERTICAL FIJO",
+    "REFERENCIA": "VEN096",
+    "PRECIO": 5688,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "PRACTIKA",
+    "SAP": "VEN097",
+    "DESCRIPCION": "ENGANCHE VERTICAL NAVE FIJA Y NAVE MOVIL",
+    "REFERENCIA": "VEN097",
+    "PRECIO": 7583.2,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "PRACTIKA",
+    "SAP": "VEN098",
+    "DESCRIPCION": "HORIZONTAL INFERIOR NAVE MOVIL",
+    "REFERENCIA": "VEN098",
+    "PRECIO": 6085.171994,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "PRACTIKA",
+    "SAP": "VEN099",
+    "DESCRIPCION": "HORIZONTAL SUPERIOR NAVE FIJA Y MOVIL",
+    "REFERENCIA": "VEN099",
+    "PRECIO": 4076.6000000000004,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "PRACTIKA",
+    "SAP": "VEN100",
+    "DESCRIPCION": "NAVE HORIZONTAL INFERIOR FIJO",
+    "REFERENCIA": "VEN100",
+    "PRECIO": 5689.2,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "PRACTIKA",
+    "SAP": "VEN175",
+    "DESCRIPCION": "NAVE PARA CIERRE AUTOMATICO",
+    "REFERENCIA": "VEN175",
+    "PRECIO": 7474,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "PRACTIKA",
+    "SAP": "VEN176",
+    "DESCRIPCION": "JAMBA PARA VENTANAS CON CIERRE AUTOMATICO",
+    "REFERENCIA": "VEN176",
+    "PRECIO": 6854.2,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "QUIEBRASOLES",
+    "SAP": "ALN384",
+    "DESCRIPCION": "TAPA PARA CANAL DE 50.00 MM \/ 1.96' LISA",
+    "REFERENCIA": "ALN384",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "QUIEBRASOLES",
+    "SAP": "FU28688",
+    "DESCRIPCION": "CORTASOL 155X40 QUINTA MUTIS",
+    "REFERENCIA": "FU28688",
+    "PRECIO": 44487.299999999996,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "QUIEBRASOLES",
+    "SAP": "FU28978",
+    "DESCRIPCION": "MARCO CORTASOL QUINTA MUTIS",
+    "REFERENCIA": "FU28978",
+    "PRECIO": 35383.9,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "QUIEBRASOLES",
+    "SAP": "IPC004",
+    "DESCRIPCION": "QUIEBRASOL PARA FACHADAS",
+    "REFERENCIA": "IPC004",
+    "PRECIO": 23895.240091,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "QUIEBRASOLES",
+    "SAP": "VEN031",
+    "DESCRIPCION": "CORTASOL INICIAL",
+    "REFERENCIA": "VEN031",
+    "PRECIO": 51440.8,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "QUIEBRASOLES",
+    "SAP": "VEN032",
+    "DESCRIPCION": "CORTASOL NARIZ",
+    "REFERENCIA": "VEN032",
+    "PRECIO": 46015.399999999994,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SERIE33",
+    "SAP": "ADAPT1958",
+    "DESCRIPCION": "Adaptador horizontal superior",
+    "REFERENCIA": "ADAPT1958",
+    "PRECIO": 3079.64,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SERIE33",
+    "SAP": "ADAPT1961",
+    "DESCRIPCION": "Adaptador horizontal inferior",
+    "REFERENCIA": "ADAPT1961",
+    "PRECIO": 2986.5,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SERIE33",
+    "SAP": "ADAPT2279",
+    "DESCRIPCION": "Encuentro central OXXO",
+    "REFERENCIA": "ADAPT2279",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SERIE33",
+    "SAP": "CABEZ1957",
+    "DESCRIPCION": "Cabezal",
+    "REFERENCIA": "CABEZ1957",
+    "PRECIO": 4594.29,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SERIE33",
+    "SAP": "DIVIS1971",
+    "DESCRIPCION": "Divisor fijo",
+    "REFERENCIA": "DIVIS1971",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SERIE33",
+    "SAP": "DIVIS2302",
+    "DESCRIPCION": "Divisor tubo horizontal",
+    "REFERENCIA": "DIVIS2302",
+    "PRECIO": 15281.4,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SERIE33",
+    "SAP": "ENGAN1964",
+    "DESCRIPCION": "Enganche fijo pequeño",
+    "REFERENCIA": "ENGAN1964",
+    "PRECIO": 5282.76,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SERIE33",
+    "SAP": "ENGAN1965",
+    "DESCRIPCION": "Enganche fijo mediano",
+    "REFERENCIA": "ENGAN1965",
+    "PRECIO": 8469.74,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SERIE33",
+    "SAP": "ENGAN1966",
+    "DESCRIPCION": "Enganche fijo grande",
+    "REFERENCIA": "ENGAN1966",
+    "PRECIO": 9676.74,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SERIE33",
+    "SAP": "ENGAN1968",
+    "DESCRIPCION": "enganche movil",
+    "REFERENCIA": "ENGAN1968",
+    "PRECIO": 4462,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SERIE33",
+    "SAP": "HORIZ1972",
+    "DESCRIPCION": "Horizontal superior movil",
+    "REFERENCIA": "HORIZ1972",
+    "PRECIO": 4272.459999999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SERIE33",
+    "SAP": "HORIZ1973",
+    "DESCRIPCION": "Horizontal inferior movil",
+    "REFERENCIA": "HORIZ1973",
+    "PRECIO": 5936.54,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SERIE33",
+    "SAP": "JAMBA1962",
+    "DESCRIPCION": "Jamba al fijo",
+    "REFERENCIA": "JAMBA1962",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SERIE33",
+    "SAP": "JAMBA1963",
+    "DESCRIPCION": "Jamba a la movil",
+    "REFERENCIA": "JAMBA1963",
+    "PRECIO": 4655.3,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SERIE33",
+    "SAP": "MARCO1969",
+    "DESCRIPCION": "Marco fijo",
+    "REFERENCIA": "MARCO1969",
+    "PRECIO": 5915.17,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SERIE33",
+    "SAP": "MARCO1970",
+    "DESCRIPCION": "Marco fijo",
+    "REFERENCIA": "MARCO1970",
+    "PRECIO": 6041.15,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SERIE33",
+    "SAP": "SILL1959",
+    "DESCRIPCION": "Sillar de camara isobarica",
+    "REFERENCIA": "SILL1959",
+    "PRECIO": 8660.91,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SERIE33",
+    "SAP": "SILL1960",
+    "DESCRIPCION": "Sillar",
+    "REFERENCIA": "SILL1960",
+    "PRECIO": 5176.8,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SERIE33",
+    "SAP": "SILL2296",
+    "DESCRIPCION": "Sillar alfajia",
+    "REFERENCIA": "SILL2296",
+    "PRECIO": 10733.140000000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SERIE33",
+    "SAP": "TRASL1967",
+    "DESCRIPCION": "Traslape nave movil",
+    "REFERENCIA": "TRASL1967",
+    "PRECIO": 6193.64,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SERIE35",
+    "SAP": "181033",
+    "DESCRIPCION": "MULLION DIVISOR \/\/ 00181033",
+    "REFERENCIA": "00181033",
+    "PRECIO": 3862.21,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SERIE35",
+    "SAP": "00231003",
+    "DESCRIPCION": "00231003 \/\/ REFUERZO ESCUADRA",
+    "REFERENCIA": "00231003",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SERIE35",
+    "SAP": "11111034",
+    "DESCRIPCION": "MARCO VENTANA PROYECTANTE \/\/ 11111034",
+    "REFERENCIA": "11111034",
+    "PRECIO": 8355.869999999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SERIE35",
+    "SAP": "11113036",
+    "DESCRIPCION": "MARCO CUERPO FIJO \/\/ 11113036",
+    "REFERENCIA": "11113036",
+    "PRECIO": 9588.470000000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SERIE35",
+    "SAP": "11122016",
+    "DESCRIPCION": "NAVE HORIZ\/VERT \/\/ 11122016",
+    "REFERENCIA": "11122016",
+    "PRECIO": 14876.25,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SERIE35",
+    "SAP": "11123083",
+    "DESCRIPCION": "NAVE PUERTA BATIENTE \/\/ 11123083",
+    "REFERENCIA": "11123083",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SERIE35",
+    "SAP": "11125063",
+    "DESCRIPCION": "MARCO PUERTA BATIENTE \/\/ 11125063",
+    "REFERENCIA": "11125063",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SERIE35",
+    "SAP": "11133080",
+    "DESCRIPCION": "DIVISOR \/\/ 11133080",
+    "REFERENCIA": "11133080",
+    "PRECIO": 15774.329999999998,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SERIE35",
+    "SAP": "11141016",
+    "DESCRIPCION": "PISAVIDRIO PUERTA BATIENTE \/\/ 11141016",
+    "REFERENCIA": "11141016",
+    "PRECIO": 4265.879999999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SERIE35",
+    "SAP": "11181048",
+    "DESCRIPCION": "ADAPTADOR XX PUERTA BATIENTE \/\/ 11181048",
+    "REFERENCIA": "11181048",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SERIE35",
+    "SAP": "11182038",
+    "DESCRIPCION": "ADAPTADOR INVERSOR NAVE PROYECT \/\/ 11182038",
+    "REFERENCIA": "11182038",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SERIE35",
+    "SAP": "ADAPT0158",
+    "DESCRIPCION": "JAMBA PORTA LAMAS",
+    "REFERENCIA": "ADAPT0158",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SERIE35",
+    "SAP": "MARCO12034",
+    "DESCRIPCION": "MARCO12034 \/\/ MARCO VENTANA PROYECTANTE",
+    "REFERENCIA": "MARCO12034",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SERIE35",
+    "SAP": "MARCO14036",
+    "DESCRIPCION": "MARCO14036 \/\/ MARCO CUERPO FIJO",
+    "REFERENCIA": "MARCO14036",
+    "PRECIO": 8380.63,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SERIE35",
+    "SAP": "NAVE2295",
+    "DESCRIPCION": "NAVE2295 \/\/ NAVE CAMARA EUROPEA",
+    "REFERENCIA": "NAVE2295",
+    "PRECIO": 17629.010000000002,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SIENA",
+    "SAP": "HSP048",
+    "DESCRIPCION": "CABEZAL - SILLAR  40,8 x 21,9 mm",
+    "REFERENCIA": "HSP048",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SIENA",
+    "SAP": "HSP049",
+    "DESCRIPCION": "JAMBA  40,8 x 15 mm",
+    "REFERENCIA": "HSP049",
+    "PRECIO": 6711.499999999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SIENA",
+    "SAP": "HSP051",
+    "DESCRIPCION": "VERTICAL FIJO  13,6 x 29 mm",
+    "REFERENCIA": "HSP051",
+    "PRECIO": 7122.59,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SIENA",
+    "SAP": "HSP052",
+    "DESCRIPCION": "HORIZONTAL FIJO  11,4 x 17,5 mm",
+    "REFERENCIA": "HSP052",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SINGLE HUNG",
+    "SAP": "GIG101",
+    "DESCRIPCION": "CABEZAL DE MARCO",
+    "REFERENCIA": "GIG101",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SINGLE HUNG",
+    "SAP": "GIG102",
+    "DESCRIPCION": "SILLAR DE MARCO",
+    "REFERENCIA": "GIG102",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SINGLE HUNG",
+    "SAP": "GIG103",
+    "DESCRIPCION": "JAMBA DE MARCO",
+    "REFERENCIA": "GIG103",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SINGLE HUNG",
+    "SAP": "GIG104",
+    "DESCRIPCION": "ENGANCHE DE MARCO",
+    "REFERENCIA": "GIG104",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SINGLE HUNG",
+    "SAP": "GIG105",
+    "DESCRIPCION": "HORIZONTAL DE ENGANCHE DE NAVE",
+    "REFERENCIA": "GIG105",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SINGLE HUNG",
+    "SAP": "GIG106",
+    "DESCRIPCION": "HORIZONTAL INFERIOR DE NAVE",
+    "REFERENCIA": "GIG106",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SINGLE HUNG",
+    "SAP": "GIG107",
+    "DESCRIPCION": "VERTICAL DE NAVE",
+    "REFERENCIA": "GIG107",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SINGLE HUNG",
+    "SAP": "GIG108",
+    "DESCRIPCION": "PISAVIDRIO HORIZONTAL DE NAVE",
+    "REFERENCIA": "GIG108",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE45",
+    "SAP": "VEN004",
+    "DESCRIPCION": "TRAVEZAÑO 45 x 77 mm",
+    "REFERENCIA": "VEN004",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE45",
+    "SAP": "VEN005",
+    "DESCRIPCION": "PARAL FACHADA 45 x 101,6 mm",
+    "REFERENCIA": "VEN005",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE45",
+    "SAP": "VEN008",
+    "DESCRIPCION": "PRENSOR 45 x 15 mm",
+    "REFERENCIA": "VEN008",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE45",
+    "SAP": "VEN009",
+    "DESCRIPCION": "COMPENSADOR VIDRIO FACHADA 14 x 22,2 mm",
+    "REFERENCIA": "VEN009",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE45",
+    "SAP": "VEN010",
+    "DESCRIPCION": "TAPA CARTELA 45 x 15 mm",
+    "REFERENCIA": "VEN010",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE50",
+    "SAP": "ALN1383",
+    "DESCRIPCION": "MARCO 46X44.4MM",
+    "REFERENCIA": "ALN-1383",
+    "PRECIO": 12584.86,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE50",
+    "SAP": "NAVE1954",
+    "DESCRIPCION": "NAVE 48X44.9",
+    "REFERENCIA": "ALN-1954",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE50",
+    "SAP": "VEN039",
+    "DESCRIPCION": "TRAVESAÑO 50 X 62,6 MM",
+    "REFERENCIA": "VEN039M",
+    "PRECIO": 24539.17,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE50",
+    "SAP": "VEN040",
+    "DESCRIPCION": "BASE DESCANSO VIDRIO 10.8X24MM",
+    "REFERENCIA": "VEN040",
+    "PRECIO": 3837.67196,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE50",
+    "SAP": "VEN041",
+    "DESCRIPCION": "PARAL 50X122MM",
+    "REFERENCIA": "VEN041M",
+    "PRECIO": 47974.95,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE50",
+    "SAP": "VEN042",
+    "DESCRIPCION": "PISAVIDRIO 47.1X10.9MM",
+    "REFERENCIA": "VEN042",
+    "PRECIO": 9550.1246,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE50",
+    "SAP": "VEN043",
+    "DESCRIPCION": "TAPA VERTICAL 50 X 18.4 MM",
+    "REFERENCIA": "VEN-043",
+    "PRECIO": 8052.95,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE50",
+    "SAP": "VEN044",
+    "DESCRIPCION": "TAPA HORIZONTAL 50 X 14.4MM",
+    "REFERENCIA": "VEN-044",
+    "PRECIO": 7374.463876000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE50",
+    "SAP": "VEN045",
+    "DESCRIPCION": "CHAPETA TRAVESANO SECUENCIAL",
+    "REFERENCIA": "VEN045M",
+    "PRECIO": 16962.800000000003,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE50",
+    "SAP": "VEN046",
+    "DESCRIPCION": "PARAL 50X84MM",
+    "REFERENCIA": "VEN046M",
+    "PRECIO": 34991.94,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE50",
+    "SAP": "VEN047M",
+    "DESCRIPCION": "PARAL 50X160MM",
+    "REFERENCIA": "VEN047M",
+    "PRECIO": 62008.990000000005,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE50",
+    "SAP": "VEN049",
+    "DESCRIPCION": "TRAVESAÑO 50X121.6MM",
+    "REFERENCIA": "VEN049",
+    "PRECIO": 34459.5264,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE50",
+    "SAP": "VEN051",
+    "DESCRIPCION": "MARCO FIJO PIEL DE VIDRIO",
+    "REFERENCIA": "VEN051",
+    "PRECIO": 9282.41,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE50",
+    "SAP": "VTL053",
+    "DESCRIPCION": "MARCO VENTANA PIEL DE VIDRIO 58.2X70.4MM",
+    "REFERENCIA": "VEN053",
+    "PRECIO": 19655.97,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE50",
+    "SAP": "VTL054",
+    "DESCRIPCION": "NAVE VENTANA 36X54.3",
+    "REFERENCIA": "VEN054",
+    "PRECIO": 14323.7058,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE50",
+    "SAP": "VTL056",
+    "DESCRIPCION": "MARCO VENTANA 52.3X57.6MM",
+    "REFERENCIA": "VEN056",
+    "PRECIO": 15110.9968,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE50",
+    "SAP": "VTL057",
+    "DESCRIPCION": "NAVE 39.5X49.2MM",
+    "REFERENCIA": "VEN057",
+    "PRECIO": 13360.58,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE50",
+    "SAP": "VEN073",
+    "DESCRIPCION": "VEN073M TAPA HORIZONTAL 50X100.4MM",
+    "REFERENCIA": "VEN073",
+    "PRECIO": 23566,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE50",
+    "SAP": "VEN075",
+    "DESCRIPCION": "PARAL 50 X 111.1MM (vertical oculto)",
+    "REFERENCIA": "VEN075",
+    "PRECIO": 43400.9977,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE50",
+    "SAP": "VEN090",
+    "DESCRIPCION": "SOPORTE PARA CHAPETA DESLIZANTE",
+    "REFERENCIA": "VEN090",
+    "PRECIO": 8730.330616,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE50",
+    "SAP": "VEN091",
+    "DESCRIPCION": "CHAPETA DESLIZANTE",
+    "REFERENCIA": "VEN091",
+    "PRECIO": 20202.86782,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE50",
+    "SAP": "VEN101",
+    "DESCRIPCION": "PARRAL DE 50 X 220,5 MM",
+    "REFERENCIA": "VEN101",
+    "PRECIO": 97378.2,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE50",
+    "SAP": "VEN102",
+    "DESCRIPCION": "TRAVESAÑO 52X220.5MM",
+    "REFERENCIA": "VEN102",
+    "PRECIO": 71662.8,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE50",
+    "SAP": "VEN103",
+    "DESCRIPCION": "REFUERZO VERTICAL INTERNO 42.2 X 168.6MM",
+    "REFERENCIA": "VEN103",
+    "PRECIO": 46650.04645999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE50",
+    "SAP": "VEN104",
+    "DESCRIPCION": "NAVE 34.2X26.5MM",
+    "REFERENCIA": "VEN104",
+    "PRECIO": 11419.450799999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE50",
+    "SAP": "VEN105",
+    "DESCRIPCION": "MARCO ACUSTICO 25X38.7",
+    "REFERENCIA": "VEN105",
+    "PRECIO": 11670.02,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE50",
+    "SAP": "VEN106",
+    "DESCRIPCION": "MARCO ACUSTICO 25X38.7MM",
+    "REFERENCIA": "VEN106",
+    "PRECIO": 10651.779944,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE50",
+    "SAP": "VEN108",
+    "DESCRIPCION": "TRAVESAÑO 50X83.5 MM",
+    "REFERENCIA": "VEN108",
+    "PRECIO": 27942.068898,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE50",
+    "SAP": "VEN109",
+    "DESCRIPCION": "DISTANCIADOR 8.8X20.1MM",
+    "REFERENCIA": "VEN109",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE50",
+    "SAP": "VEN143",
+    "DESCRIPCION": "TAPA CORTASOL 50.2X160.5MM",
+    "REFERENCIA": "VEN143",
+    "PRECIO": 38367.6,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE50",
+    "SAP": "VEN174",
+    "DESCRIPCION": "TAPARA PARA VEN-042",
+    "REFERENCIA": "VEN174",
+    "PRECIO": 23078.2,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE50",
+    "SAP": "VEN501",
+    "DESCRIPCION": "VERTICAL",
+    "REFERENCIA": "VEN501",
+    "PRECIO": 59415.590000000004,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE50",
+    "SAP": "VEN502",
+    "DESCRIPCION": "VERTICAL 50X73",
+    "REFERENCIA": "VEN502",
+    "PRECIO": 32410.99,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE50",
+    "SAP": "VEN503",
+    "DESCRIPCION": "HORIZONTAL  50 X 160 -",
+    "REFERENCIA": "VEN503",
+    "PRECIO": 46465.23,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE50",
+    "SAP": "VEN504",
+    "DESCRIPCION": "NAVE",
+    "REFERENCIA": "VEN504",
+    "PRECIO": 17834.690000000002,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE50",
+    "SAP": "VERTIC1860",
+    "DESCRIPCION": "TUBO RECTANGULAR DE 4' X 1 3\/4'",
+    "REFERENCIA": "VERTIC1860",
+    "PRECIO": 45354.95999999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "SVELTE50",
+    "SAP": "VTL205",
+    "DESCRIPCION": "TAPA HORIZONTAL DE 5.0 CMS X 5.0 CMS",
+    "REFERENCIA": "VTL205",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TORINO",
+    "SAP": "FU24001",
+    "DESCRIPCION": "JAMBA (VTL24001)",
+    "REFERENCIA": "FU24001",
+    "PRECIO": 8616.313,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TORINO",
+    "SAP": "FU24002",
+    "DESCRIPCION": "CABEZAL (VTL 24002)",
+    "REFERENCIA": "FU24002",
+    "PRECIO": 11996.565386,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TORINO",
+    "SAP": "FU24003",
+    "DESCRIPCION": "SILLAR (VTL 24003)",
+    "REFERENCIA": "FU24003",
+    "PRECIO": 11477.157608,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TORINO",
+    "SAP": "FU24004",
+    "DESCRIPCION": "NAVE (VTL 24004)",
+    "REFERENCIA": "FU24004",
+    "PRECIO": 8214.81,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TORINO",
+    "SAP": "FU24005",
+    "DESCRIPCION": "ENGANCHE SENCILLO (VTL 24005)",
+    "REFERENCIA": "FU24005",
+    "PRECIO": 4757.807132,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TORINO",
+    "SAP": "FU24006",
+    "DESCRIPCION": "ENGANCHE REFORZADO (VTL 24006)",
+    "REFERENCIA": "FU24006",
+    "PRECIO": 8014.324117999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TORINO",
+    "SAP": "FU24007",
+    "DESCRIPCION": "ENGANCHE CENTRAL (VTL 24007)",
+    "REFERENCIA": "FU24007",
+    "PRECIO": 2907.6856500000004,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TORINO",
+    "SAP": "VTL24008",
+    "DESCRIPCION": "SILLAR CON CAMARA ISOBARICA (CONFIGURACION COSTA)",
+    "REFERENCIA": "VTL24008",
+    "PRECIO": 22182.599916,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TORINO",
+    "SAP": "VTL24009",
+    "DESCRIPCION": "NAVE REFORZADA",
+    "REFERENCIA": "VTL24009",
+    "PRECIO": 9267.500084000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TORINO",
+    "SAP": "VTL24010",
+    "DESCRIPCION": "ENCUENTRO CENTRAL REFORZADO",
+    "REFERENCIA": "VTL24010",
+    "PRECIO": 15239.300000000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TORNO",
+    "SAP": "VTL029",
+    "DESCRIPCION": "VENTILACION INTEGRADA DE FACHADA FLOTANTE",
+    "REFERENCIA": "VTL029",
+    "PRECIO": 13741.580105000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TORNO",
+    "SAP": "VTL030",
+    "DESCRIPCION": "HORIZONTAL DE VENTILACION INTEGRADA DE FACHADA FLOTANTE",
+    "REFERENCIA": "VTL030",
+    "PRECIO": 16766.960035,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TOSCANA",
+    "SAP": "VTL144",
+    "DESCRIPCION": "MARCO PERIMETRAL 2 RIELES",
+    "REFERENCIA": "VEN144",
+    "PRECIO": 15302.789999999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TOSCANA",
+    "SAP": "VEN145",
+    "DESCRIPCION": "NAVE CORREDIZA",
+    "REFERENCIA": "VEN145",
+    "PRECIO": 14005.949999999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TOSCANA",
+    "SAP": "VTL146",
+    "DESCRIPCION": "ENGANCHE REFORZADO",
+    "REFERENCIA": "VEN146",
+    "PRECIO": 10948.6,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TOSCANA",
+    "SAP": "VEN147",
+    "DESCRIPCION": "ENGANCHE SENCILLO",
+    "REFERENCIA": "VEN147",
+    "PRECIO": 6037.299999999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TOSCANA",
+    "SAP": "VEN148",
+    "DESCRIPCION": "GOTERO",
+    "REFERENCIA": "VEN148",
+    "PRECIO": 5299.15,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TOSCANA",
+    "SAP": "VTL114",
+    "DESCRIPCION": "SILLAR PARA PUERTAS de 58,5 x 24,5 mm",
+    "REFERENCIA": "VTL114",
+    "PRECIO": 13561.24,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TOSCANA",
+    "SAP": "VTL115",
+    "DESCRIPCION": "SILLAR PARA LA COSTA",
+    "REFERENCIA": "VTL115",
+    "PRECIO": 23410.4,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TOSCANA",
+    "SAP": "VTL170",
+    "DESCRIPCION": "ENGANCHE CENTRAL REFORZADO",
+    "REFERENCIA": "VTL170",
+    "PRECIO": 16710.41,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TOSCANA",
+    "SAP": "VTL171",
+    "DESCRIPCION": "ENGANCHE CENTRAL SENCILLO",
+    "REFERENCIA": "VTL171",
+    "PRECIO": 4698.72,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TOSCANA",
+    "SAP": "VTL172",
+    "DESCRIPCION": "MARCO PERIMETRAL 3 RIELES",
+    "REFERENCIA": "VTL172",
+    "PRECIO": 23700.52,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TOSCANA",
+    "SAP": "VTL173",
+    "DESCRIPCION": "DIVISOR 18 x 52 mm",
+    "REFERENCIA": "VTL173",
+    "PRECIO": 13088.05,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "ALN362",
+    "DESCRIPCION": "TUBO OVALADO DE 19 x 38,1 mm",
+    "REFERENCIA": "ALN362",
+    "PRECIO": 19917.779951,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T006",
+    "DESCRIPCION": "TUBULAR 4 x 1 x 1\/8'",
+    "REFERENCIA": "T006",
+    "PRECIO": 41140.6,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T007",
+    "DESCRIPCION": "TUBO  50 x 38 mm",
+    "REFERENCIA": "T007",
+    "PRECIO": 18886,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T021",
+    "DESCRIPCION": "TUBO CUADRADO  2' x 2'",
+    "REFERENCIA": "T021",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T050",
+    "DESCRIPCION": "Tubo cuadro de 31.7 x 31.7 x 1.3 (TA050)",
+    "REFERENCIA": "T050",
+    "PRECIO": 10995,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T069",
+    "DESCRIPCION": "TUBULAR CUADRADO 19MM ",
+    "REFERENCIA": "T069",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T071",
+    "DESCRIPCION": "TUBULAR RECTANGULAR 38,1MM X 76,2MM X 2MM ESP",
+    "REFERENCIA": "T071",
+    "PRECIO": 24786,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T074",
+    "DESCRIPCION": "TUBO CUADRO 22,2 x 22,2 x 1 mm",
+    "REFERENCIA": "T074",
+    "PRECIO": 5073.94,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T077",
+    "DESCRIPCION": "TUBO 1*1 CON ALETA  25.4 x 38.1",
+    "REFERENCIA": "T077",
+    "PRECIO": 8792.9,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T078",
+    "DESCRIPCION": "TUBO 1*1 CON DOBLE ALETA 25.4 x 50.8",
+    "REFERENCIA": "T078",
+    "PRECIO": 8747.8032,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T080",
+    "DESCRIPCION": "TUBO RECTANGULAR 50 X 25,4 mm - ESP. 1,7 mm",
+    "REFERENCIA": "T080",
+    "PRECIO": 13136.2,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T085",
+    "DESCRIPCION": "TUBOLAR CUADRADO 44,5 X 44,5 MM",
+    "REFERENCIA": "T085",
+    "PRECIO": 17445,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T087",
+    "DESCRIPCION": "***INACTIVO*** REEMPLAZA T215 **** TUBO 38.1 x 38.1 x 1,4 mm",
+    "REFERENCIA": "T087",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T089",
+    "DESCRIPCION": "TUBO CUADRO DE 91.6 X 91.6 X 1.8 mm",
+    "REFERENCIA": "T089",
+    "PRECIO": 36514.8,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T090",
+    "DESCRIPCION": "TUBO CUADRADO 13 x 13 mm",
+    "REFERENCIA": "T090",
+    "PRECIO": 2886,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T094",
+    "DESCRIPCION": "TUBOLAR RECTANGULARE 3*1'  76,2 x 25,4 mm",
+    "REFERENCIA": "T094",
+    "PRECIO": 15912.803199999998,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T095",
+    "DESCRIPCION": "TUBO EN 3*1 CON ALETA",
+    "REFERENCIA": "T095",
+    "PRECIO": 17570.40237,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T096",
+    "DESCRIPCION": "TUBO CON DOBLE ALETA 3*1'  76,2 x 50,8 mm",
+    "REFERENCIA": "T096",
+    "PRECIO": 18131.036,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T097",
+    "DESCRIPCION": "TUBO 38,1 x 19 x 1,5 mm",
+    "REFERENCIA": "T097",
+    "PRECIO": 5167.892,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T099",
+    "DESCRIPCION": "TUBULAR DOBLE ALETA 15X18.2MMX1,2MM",
+    "REFERENCIA": "T099",
+    "PRECIO": 6194.000000000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T101",
+    "DESCRIPCION": "TUBO 101,6 x 44,5 mm",
+    "REFERENCIA": "T101",
+    "PRECIO": 27439.919199999997,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T103",
+    "DESCRIPCION": "TUBO  38,1 x 76,2 mm",
+    "REFERENCIA": "T103",
+    "PRECIO": 20222.3376,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T104",
+    "DESCRIPCION": "TUBULARES 3' x 1 1\/2' 76,2 x 50,8 mm",
+    "REFERENCIA": "T104",
+    "PRECIO": 20265.521,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T105",
+    "DESCRIPCION": "TUBO 76,2 x 38,1 mm",
+    "REFERENCIA": "T105",
+    "PRECIO": 21441.16,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T107",
+    "DESCRIPCION": "TUBULAR RECTANGULAR 1' X 1 3\/4' X 1,4MM RECT00107",
+    "REFERENCIA": "T107",
+    "PRECIO": 10832.4,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T109",
+    "DESCRIPCION": "PERFIL MARCO 50 x 37,7 mm",
+    "REFERENCIA": "T109",
+    "PRECIO": 17434.172,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T114",
+    "DESCRIPCION": "tubo cuadro 16 x 16 x 1 mm",
+    "REFERENCIA": "T114",
+    "PRECIO": 3590.8,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T115",
+    "DESCRIPCION": "TUBO CUADRO DE 19x19x1 MM",
+    "REFERENCIA": "T115",
+    "PRECIO": 3024.7642,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T116",
+    "DESCRIPCION": "TUBOLAR CUADRADO 1x1'  25x25 mM",
+    "REFERENCIA": "T116",
+    "PRECIO": 6208.2808,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T117",
+    "DESCRIPCION": "TUBO 50 x 25 x 1,2",
+    "REFERENCIA": "T117",
+    "PRECIO": 10176.691200000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T118",
+    "DESCRIPCION": "TUBULAR DE 2-1\/2' x 1-1\/2' (63,5 x 38,1 mm)",
+    "REFERENCIA": "T118",
+    "PRECIO": 19522.600000000002,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T135",
+    "DESCRIPCION": "PERFIL TUBULAR CON ALETA  101,6 x 57,2 mm",
+    "REFERENCIA": "T135",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T138",
+    "DESCRIPCION": "TUBULAR DOBLE ALETA 2*1' 50x50.4mm",
+    "REFERENCIA": "T138",
+    "PRECIO": 13026.2,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T143",
+    "DESCRIPCION": "TUBO CUADRO 60,3 x 60,3 x 2,4",
+    "REFERENCIA": "T143",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T161",
+    "DESCRIPCION": "TUBULAR CUADRADO 34,9MM X 22,2MM X 1,3MM ESP",
+    "REFERENCIA": "T161",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T168",
+    "DESCRIPCION": "TUBO 3' x 1' BOQUILLERA",
+    "REFERENCIA": "T168",
+    "PRECIO": 10686.119,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T181",
+    "DESCRIPCION": "TUBULAR CON ALETAS 101,6 X 44,5 mm",
+    "REFERENCIA": "T181",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T195",
+    "DESCRIPCION": "TUBULAR RECTANGULAR   50,8 x 12,7 mm",
+    "REFERENCIA": "T195",
+    "PRECIO": 9806.98,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T198",
+    "DESCRIPCION": "TUBULAR CUADRO 50,8 X 50,8 ESP. 1,4 mm",
+    "REFERENCIA": "T198",
+    "PRECIO": 15972.4,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T210",
+    "DESCRIPCION": "TUBULAR RECTANGULAR 22 X 11 MM",
+    "REFERENCIA": "T210",
+    "PRECIO": 4902.22,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T211",
+    "DESCRIPCION": "TUBULAR CUADRADO 50,8MM X 50,8MM X 6,35 ESP",
+    "REFERENCIA": "T211",
+    "PRECIO": 60762.170000000006,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T213",
+    "DESCRIPCION": "TUBULAR CUADRADO 38,1MM",
+    "REFERENCIA": "T213",
+    "PRECIO": 24400.170000000002,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T215",
+    "DESCRIPCION": "Tubo cuadro 38,1 x 38,1 x 1,1 mm",
+    "REFERENCIA": "T215",
+    "PRECIO": 9590.242600000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T217",
+    "DESCRIPCION": "CODAL DE  73MM X 22MM X 1MM ESP",
+    "REFERENCIA": "T217",
+    "PRECIO": 11105.220000000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T223",
+    "DESCRIPCION": "TUBULAR ESTRUCTURAL DE 4'",
+    "REFERENCIA": "T223",
+    "PRECIO": 130026.37,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T232",
+    "DESCRIPCION": "ESQUINERO 1 1\/2'",
+    "REFERENCIA": "T232",
+    "PRECIO": 8552.81,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T252",
+    "DESCRIPCION": "TUBO RECTANGULAR DE 30 X 60MM ",
+    "REFERENCIA": "T252",
+    "PRECIO": 14077.380000000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T253",
+    "DESCRIPCION": "TUBULAR RECTANGULAR 66MM X 20MM X 1,4MM ESP",
+    "REFERENCIA": "T253",
+    "PRECIO": 13439.38,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T256",
+    "DESCRIPCION": "TUBULAR RECTANGULAR",
+    "REFERENCIA": "T256",
+    "PRECIO": 19114.58,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T257",
+    "DESCRIPCION": "TUBO RECTANGULAR DE 40 X 100 mm",
+    "REFERENCIA": "T257",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T001",
+    "DESCRIPCION": "TUBO RECTANGULAR 127 X 50,8 X 3,18",
+    "REFERENCIA": "T262",
+    "PRECIO": 59519.18,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T263",
+    "DESCRIPCION": "TUBO 4' X 4'  101,6 x 101,6 mm",
+    "REFERENCIA": "T263",
+    "PRECIO": 50395.941988,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T271",
+    "DESCRIPCION": "TUBO RECTANGULAR DE 76.2 X 50.8",
+    "REFERENCIA": "T271",
+    "PRECIO": 40728.369999999995,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T274",
+    "DESCRIPCION": "TUBO CUADRO 3x3'  (76,2 x 76,2 mm - ESP. 3,18 mm)",
+    "REFERENCIA": "T274",
+    "PRECIO": 50699.69639999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T281",
+    "DESCRIPCION": "Tubo rectangular 4 x 1-3\/4'' (101,6 x 44,4 x 2,6mm)",
+    "REFERENCIA": "T281",
+    "PRECIO": 40456,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T284",
+    "DESCRIPCION": "Tubo rectangular 6 x 2'' (152.4 x 50.8 x 3.18 mm)",
+    "REFERENCIA": "T284",
+    "PRECIO": 68610.8,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "T098",
+    "DESCRIPCION": "Perfil tubular con aleta de 18,2 x 27 mm",
+    "REFERENCIA": "TA098",
+    "PRECIO": 4529.872,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "TA100",
+    "DESCRIPCION": "TUBO CON DOBLE ALETA DE 50X25 (2x1')",
+    "REFERENCIA": "TA100",
+    "PRECIO": 11795,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "TC002",
+    "DESCRIPCION": "TUBO CIRCULAR 5\/8 ",
+    "REFERENCIA": "TC002",
+    "PRECIO": 62008.990000000005,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "TC012",
+    "DESCRIPCION": "TUBO REDONDO 5\/8¨ X 1.27MM ESP",
+    "REFERENCIA": "TC012",
+    "PRECIO": 3414.3599999999997,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "TC031",
+    "DESCRIPCION": "TUBULAR diam. 38,1 MM",
+    "REFERENCIA": "TC031",
+    "PRECIO": 9871.8415,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "TC032",
+    "DESCRIPCION": "tc032 (tubular redondeo de 1 1\/2')",
+    "REFERENCIA": "TC032",
+    "PRECIO": 16942.093899999996,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "TC036",
+    "DESCRIPCION": "TUBO REDONDO DE 2' COLOR NEGRO",
+    "REFERENCIA": "TC036",
+    "PRECIO": 31381.13,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "TC064",
+    "DESCRIPCION": "TUBO REDONDO 1¨ X 2 MM ESP",
+    "REFERENCIA": "TC064",
+    "PRECIO": 8279.800000000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "U007",
+    "DESCRIPCION": "PERFIL U  16,7 x 16,7 mm",
+    "REFERENCIA": "U007",
+    "PRECIO": 4673.6026,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "U037",
+    "DESCRIPCION": "PERFIL U  76,2 x 38,1 mm",
+    "REFERENCIA": "U037",
+    "PRECIO": 16102.567200000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "U044",
+    "DESCRIPCION": "PERFIL U  101,6 x 44,5 mm",
+    "REFERENCIA": "U044",
+    "PRECIO": 20341.1,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "U045",
+    "DESCRIPCION": "marco U con aleta batiente 4' x 1-3\/4'",
+    "REFERENCIA": "U045",
+    "PRECIO": 6429.768799999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "U054",
+    "DESCRIPCION": "PERFIL U de 25,4 x 25,4 mm",
+    "REFERENCIA": "U054",
+    "PRECIO": 6429.768799999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "U055",
+    "DESCRIPCION": "PERFIL U de 76 x 25 mm",
+    "REFERENCIA": "U055",
+    "PRECIO": 12404.8928,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "U066",
+    "DESCRIPCION": "CANAL DE 2' X 1' CON  ALETA",
+    "REFERENCIA": "U066",
+    "PRECIO": 11080.8,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "U067",
+    "DESCRIPCION": "PERFIL U de 50 x 25 mm",
+    "REFERENCIA": "U067",
+    "PRECIO": 8621.6512,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "U069",
+    "DESCRIPCION": "PERFIL MARCO  76,2 x 50,8 mm  (3x1-1\/2)",
+    "REFERENCIA": "U069",
+    "PRECIO": 17386.4,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "U072",
+    "DESCRIPCION": "CANAL DE 3' X 1'",
+    "REFERENCIA": "U072",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "U074",
+    "DESCRIPCION": "Perfil U de 12,7 x 12,7 mm",
+    "REFERENCIA": "U074",
+    "PRECIO": 2932.5370000000003,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "U078",
+    "DESCRIPCION": "PERFIL MARCO  76,2 x 38,3 mm  (3x1)",
+    "REFERENCIA": "U078",
+    "PRECIO": 12773.8,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "U085",
+    "DESCRIPCION": "PERFIL U 30 X 31,2 X 30 mm ESP. 1,4 mm",
+    "REFERENCIA": "U085",
+    "PRECIO": 7739.7488,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "U087",
+    "DESCRIPCION": "PERFIL U DE 53 x 30 mm",
+    "REFERENCIA": "U087",
+    "PRECIO": 9091,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "U089",
+    "DESCRIPCION": "PERFIL MARCO 50 x 37,7 mm",
+    "REFERENCIA": "U089",
+    "PRECIO": 9828.432999999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "U122",
+    "DESCRIPCION": "CANAL DE 25,4 X 38,1 MM",
+    "REFERENCIA": "U122",
+    "PRECIO": 17375.39,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "U066",
+    "DESCRIPCION": "PERFIL U CON ALETA DE 50X25 (2x1')",
+    "REFERENCIA": "UA066",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "U068",
+    "DESCRIPCION": "PERFIL U 9,5 x 12,5 mm",
+    "REFERENCIA": "UA068",
+    "PRECIO": 2323.52,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "U073",
+    "DESCRIPCION": "CANAL DE 3\/8'X10MM CANALA0073",
+    "REFERENCIA": "UA073",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "TUBO+U",
+    "SAP": "VTL022600000100",
+    "DESCRIPCION": "TUBO CUADRADO DE 70 MM",
+    "REFERENCIA": "VTL022",
+    "PRECIO": 21976.189999999995,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UGLASS",
+    "SAP": "VTL207",
+    "DESCRIPCION": "UGLASS UMBRAL",
+    "REFERENCIA": "VTL207",
+    "PRECIO": 15018.130105,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UGLASS",
+    "SAP": "VTL208",
+    "DESCRIPCION": "UGLASS DINTEL",
+    "REFERENCIA": "VTL208",
+    "PRECIO": 12872.130014000002,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNI_7-100",
+    "SAP": "VEN177",
+    "DESCRIPCION": "PERFIL MACHO VERTICAL REFORZADO",
+    "REFERENCIA": "VEN177",
+    "PRECIO": 61161.566999999995,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNI_7-100",
+    "SAP": "VEN178",
+    "DESCRIPCION": "PERFIL HEMBRA VERICAL REFORZADO",
+    "REFERENCIA": "VEN178",
+    "PRECIO": 57999.922000000006,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNI_7-100",
+    "SAP": "VEN183",
+    "DESCRIPCION": "TAPETA VIDRIO ESQUINA CERRADA VIDRIO 8+6\/12\/10 ",
+    "REFERENCIA": "VEN183",
+    "PRECIO": 5053.3029719999995,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNI_7-100",
+    "SAP": "VEN184",
+    "DESCRIPCION": "PORTA VIDRIO ESQUINA CERRADA VIDRIO 8+6\/12\/10",
+    "REFERENCIA": "VEN184",
+    "PRECIO": 9742.770978999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNI_7-100",
+    "SAP": "VEN185",
+    "DESCRIPCION": "PORTA VIDRIO ESQUINA CERRADA - VIDRIO 6+4\/12\/6",
+    "REFERENCIA": "VEN185",
+    "PRECIO": 6045.920007000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNI_7-100",
+    "SAP": "VEN186",
+    "DESCRIPCION": "TAPETA VIDRIO ESQUINA CERRADA - VIDRIO 6+4\/12\/6",
+    "REFERENCIA": "VEN186",
+    "PRECIO": 10919.251965,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNI_7-100",
+    "SAP": "VEN187",
+    "DESCRIPCION": "PORTA VIDRIO ESQUINA ABIERTA - VIDRIO 6+4",
+    "REFERENCIA": "VEN187",
+    "PRECIO": 17073.616,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNI_7-100",
+    "SAP": "VEN189",
+    "DESCRIPCION": "TAPETA VIDRIO ESQUINA ABIERTA-VIDRIO 6+4\/12\/6",
+    "REFERENCIA": "VEN189",
+    "PRECIO": 5240.150000000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNI_7-100",
+    "SAP": "VEN190",
+    "DESCRIPCION": "PORTA VIDRIO ESQUINA ABIERTA  - VIDRIO 6+4\/12\/6",
+    "REFERENCIA": "VEN190",
+    "PRECIO": 12237.307007,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNI_7-100",
+    "SAP": "VEN191",
+    "DESCRIPCION": "TAPETA ESQUINA ABIERTA - VIDRIO 8+6\/12\/10",
+    "REFERENCIA": "VEN191",
+    "PRECIO": 4247.533021,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNI_7-100",
+    "SAP": "VEN192",
+    "DESCRIPCION": "PORTA VIDRIO ESQUINA ABIERTA  - VIDRIO 8+6\/12\/10",
+    "REFERENCIA": "VEN192",
+    "PRECIO": 9812.978049,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNI_7-100",
+    "SAP": "VEN193",
+    "DESCRIPCION": "VERTICAL CANTO VIDRIO ESQUINERO",
+    "REFERENCIA": "VEN193",
+    "PRECIO": 10443.972034999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNI_7-100",
+    "SAP": "VTL179M",
+    "DESCRIPCION": "ADAPTADOR DE FIJACION - NW55024",
+    "REFERENCIA": "VTL179M",
+    "PRECIO": 13967.569811000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNI_7-100",
+    "SAP": "VTL180MA",
+    "DESCRIPCION": "TAPA FACHADA - NW55002",
+    "REFERENCIA": "VTL180MA",
+    "PRECIO": 67531.639965,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNI_7-100",
+    "SAP": "VTL181MA",
+    "DESCRIPCION": "TAPA FACHADA - NW55131",
+    "REFERENCIA": "VTL181MA",
+    "PRECIO": 19837.710119000003,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNI_7-100",
+    "SAP": "VTL182MA",
+    "DESCRIPCION": "TAPA FACHADA - NW55133",
+    "REFERENCIA": "VTL182MA",
+    "PRECIO": 55885.66,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNI_7-100",
+    "SAP": "VTL185",
+    "DESCRIPCION": "PERFIL MACHO VERTICAL",
+    "REFERENCIA": "VTL185",
+    "PRECIO": 38253.380000000005,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNI_7-100",
+    "SAP": "VTL186",
+    "DESCRIPCION": "PERFIL HEMBRA VERICAL",
+    "REFERENCIA": "VTL186",
+    "PRECIO": 34654.71000000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNI_7-100",
+    "SAP": "VTL187",
+    "DESCRIPCION": "PERFIL HEMBRA HORIZONTAL",
+    "REFERENCIA": "VTL187",
+    "PRECIO": 43519.810000000005,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNI_7-100",
+    "SAP": "VTL188",
+    "DESCRIPCION": "SOPORTE INFERIOR CANTO VIDRIO",
+    "REFERENCIA": "VTL188",
+    "PRECIO": 9763.2,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNI_7-100",
+    "SAP": "VTL189",
+    "DESCRIPCION": "CHIKEN HEAD UNITIZED",
+    "REFERENCIA": "VTL189",
+    "PRECIO": 62349.6882,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNI_7-100",
+    "SAP": "VTL190",
+    "DESCRIPCION": "WIND LOAD BEARER",
+    "REFERENCIA": "VTL190",
+    "PRECIO": 11904.98,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNI_7-100",
+    "SAP": "VTL191",
+    "DESCRIPCION": "PERFIL MACHO HORIZONTAL",
+    "REFERENCIA": "VTL191",
+    "PRECIO": 32468.670000000002,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNI_7-100",
+    "SAP": "VTL192",
+    "DESCRIPCION": "CHICKEN HEAD NIVELADO",
+    "REFERENCIA": "VTL192",
+    "PRECIO": 42169.66,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNI_7-100",
+    "SAP": "VTL193",
+    "DESCRIPCION": "TRAVESAÑO",
+    "REFERENCIA": "VTL193",
+    "PRECIO": 39702.579999999994,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNI_7-100",
+    "SAP": "VTL194",
+    "DESCRIPCION": "TAPETA PARA PORTA VIDRIO DE 36 MM",
+    "REFERENCIA": "VTL194",
+    "PRECIO": 2851.49,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNI_7-100",
+    "SAP": "VTL195",
+    "DESCRIPCION": "PORTA VIDRIO DE 36 MM",
+    "REFERENCIA": "VTL195",
+    "PRECIO": 7611.58,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNI_7-100",
+    "SAP": "VTL196",
+    "DESCRIPCION": "TAPETA PARA PORTA VIDRIO DE 29 MM",
+    "REFERENCIA": "VTL196",
+    "PRECIO": 3545.49,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNI_7-100",
+    "SAP": "VTL197",
+    "DESCRIPCION": "PORTA VIDRIO DE 29 MM",
+    "REFERENCIA": "VTL197",
+    "PRECIO": 10106.82,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNI_7-100",
+    "SAP": "VTL198",
+    "DESCRIPCION": "PORTA VIDRIO DE 10 MM",
+    "REFERENCIA": "VTL198",
+    "PRECIO": 14091.220000000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNI_7-100",
+    "SAP": "VTL199",
+    "DESCRIPCION": "TAPETA PARA PORTA VIDRIO DE 10 MM",
+    "REFERENCIA": "VTL199",
+    "PRECIO": 10171.51,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNI_7-100",
+    "SAP": "VTL202",
+    "DESCRIPCION": "PERFIL MACHO VERTICAL (MOD 3 MAYO 2018)",
+    "REFERENCIA": "VTL202",
+    "PRECIO": 38171.100084,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNI_7-100",
+    "SAP": "VTL203",
+    "DESCRIPCION": "PERFIL HEMBRA VERICAL (MOD 3 MAYO 2018)",
+    "REFERENCIA": "VTL203",
+    "PRECIO": 34517.499916,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNI_7-100",
+    "SAP": "VTL204",
+    "DESCRIPCION": "TAPETA PARA PORTA VIDRIO DE 10 MM",
+    "REFERENCIA": "VTL204",
+    "PRECIO": 5276.09,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_3PLUS",
+    "SAP": "VTL210",
+    "DESCRIPCION": "VTL-210 - PARAL HEMBRA",
+    "REFERENCIA": "VTL210",
+    "PRECIO": 24829.05,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_3PLUS",
+    "SAP": "VTL211",
+    "DESCRIPCION": "VTL-211 - PARAL MACHO",
+    "REFERENCIA": "VTL211",
+    "PRECIO": 28666.21,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_3PLUS",
+    "SAP": "VTL212",
+    "DESCRIPCION": "VTL-212 - TAPA",
+    "REFERENCIA": "VTL212",
+    "PRECIO": 2471.2,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_3PLUS",
+    "SAP": "VTL213",
+    "DESCRIPCION": "VTL-213 - JAMBA Y HORIZONTALES TERM",
+    "REFERENCIA": "VTL213",
+    "PRECIO": 28140.68,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_3PLUS",
+    "SAP": "VTL214",
+    "DESCRIPCION": "VTL-214 - DIVISOR",
+    "REFERENCIA": "VTL214",
+    "PRECIO": 31657.879999999997,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_3PLUS",
+    "SAP": "VTL215",
+    "DESCRIPCION": "VTL-215 - TAPA TRAVESAÑO",
+    "REFERENCIA": "VTL215",
+    "PRECIO": 10189.79,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_3PLUS",
+    "SAP": "VTL216",
+    "DESCRIPCION": "VTL-216 - TAPA SILLAR\/CABEZAL",
+    "REFERENCIA": "VTL216",
+    "PRECIO": 7245.21,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_3PLUS",
+    "SAP": "VTL217",
+    "DESCRIPCION": "VTL-217 - SILLAR\/CABEZAL",
+    "REFERENCIA": "VTL217",
+    "PRECIO": 46797.1,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_3PLUS",
+    "SAP": "VTL218",
+    "DESCRIPCION": "VTL-218 - SILLAR\/CABEZAL",
+    "REFERENCIA": "VTL218",
+    "PRECIO": 41292.600168000004,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_3PLUS",
+    "SAP": "VTL219",
+    "DESCRIPCION": "VTL-219 - JAMBA",
+    "REFERENCIA": "VTL219",
+    "PRECIO": 11304.459859999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_3PLUS",
+    "SAP": "VTL221",
+    "DESCRIPCION": "VTL-221-PISAVIDRIO REFILADO",
+    "REFERENCIA": "VTL221",
+    "PRECIO": 64834.2,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "FS65011",
+    "DESCRIPCION": "ANCLAJE 2  71X39,7",
+    "REFERENCIA": "FS65011",
+    "PRECIO": 33539.4,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN076",
+    "DESCRIPCION": "PARAL VERTICAL (MACHO)",
+    "REFERENCIA": "VEN076",
+    "PRECIO": 32667.186048,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN077",
+    "DESCRIPCION": "PARRAL VERTICAL (HEMBRA)",
+    "REFERENCIA": "VEN077",
+    "PRECIO": 27293.46627,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN078",
+    "DESCRIPCION": "SILLAR HORIZONTAL",
+    "REFERENCIA": "VEN078",
+    "PRECIO": 33091.256472,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN079",
+    "DESCRIPCION": "CABEZAL HORIZONTAL",
+    "REFERENCIA": "VEN079",
+    "PRECIO": 26245.788600000003,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN080",
+    "DESCRIPCION": "CHIKEN HEAD UNITIZED 4'",
+    "REFERENCIA": "VEN080",
+    "PRECIO": 20595.6675,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN081",
+    "DESCRIPCION": "SOPORTE PARA VIDRIO 10.8X33.5",
+    "REFERENCIA": "VEN081",
+    "PRECIO": 5569.150000000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN082",
+    "DESCRIPCION": "UNION TELESCOPICO VERTICAL 11.1X44MM",
+    "REFERENCIA": "VEN082",
+    "PRECIO": 12889.6,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN083",
+    "DESCRIPCION": "CLIP VERTICAL INTERNO 42.5X61.7",
+    "REFERENCIA": "VEN083",
+    "PRECIO": 13441.446230000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN084",
+    "DESCRIPCION": "SILLAR UNITIZED 4'",
+    "REFERENCIA": "VEN084",
+    "PRECIO": 38683.7561,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN085",
+    "DESCRIPCION": "DIVIDOR",
+    "REFERENCIA": "VEN085",
+    "PRECIO": 34011.2538,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN086",
+    "DESCRIPCION": "ANCLAJE A PLACA 38X178.4",
+    "REFERENCIA": "VEN086",
+    "PRECIO": 108628.2,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN087",
+    "DESCRIPCION": "PLATINA DE ANCLAJE6.3X44.5MM",
+    "REFERENCIA": "VEN087",
+    "PRECIO": 13723.974645999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN088",
+    "DESCRIPCION": "ANCLAJE 1 33.9X60.8MM",
+    "REFERENCIA": "VEN088",
+    "PRECIO": 29390.4,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN089",
+    "DESCRIPCION": "ANCLAJE 2 39.7X71.0",
+    "REFERENCIA": "VEN089",
+    "PRECIO": 35518.02598200001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN114",
+    "DESCRIPCION": "REMATE INFERIOR ENTRE PLACA UNITIZED 4'",
+    "REFERENCIA": "VEN114",
+    "PRECIO": 38634.422086,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN115",
+    "DESCRIPCION": "REMATE SUPERIOR ENTRE PLACA UNITIZED 4'",
+    "REFERENCIA": "VEN115",
+    "PRECIO": 43447.374200000006,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN116",
+    "DESCRIPCION": "TAPA SUP. HORIZONTAL ENTR. PLACA UNITIZED 4'",
+    "REFERENCIA": "VEN116",
+    "PRECIO": 9729.0224,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN117",
+    "DESCRIPCION": "TAPA HORIZONTAL 51.8X41.8MM",
+    "REFERENCIA": "VEN117",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN118",
+    "DESCRIPCION": "ANCLAJE ESQUINERO EXTERNO 93.8X148MM",
+    "REFERENCIA": "VEN118",
+    "PRECIO": 64009.6203,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN119",
+    "DESCRIPCION": "ANCLAJE ESQUINERO INTERNO 34.9X26.1MM",
+    "REFERENCIA": "VEN119",
+    "PRECIO": 6314.9,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN120",
+    "DESCRIPCION": "PARAL ESQUINERO EXTER. UNITIZED 4'",
+    "REFERENCIA": "VEN120",
+    "PRECIO": 51110.361516,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN121",
+    "DESCRIPCION": "PARAL ESQUINERO EXTER. UNITIZED 4'",
+    "REFERENCIA": "VEN121",
+    "PRECIO": 42197.647668000005,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN122",
+    "DESCRIPCION": "GANCHO ESQUINEROS 11.3X25.8MM",
+    "REFERENCIA": "VEN122",
+    "PRECIO": 3560.33,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN150",
+    "DESCRIPCION": "PARAL ESQUINERO 39.2X174.9MM",
+    "REFERENCIA": "VEN150",
+    "PRECIO": 48269.577842,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN151",
+    "DESCRIPCION": "PARAL ESQUINERO 30X174.9",
+    "REFERENCIA": "VEN151",
+    "PRECIO": 45424.6536,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN400",
+    "DESCRIPCION": "PARAL MACHO UNITIZED 4",
+    "REFERENCIA": "VEN400",
+    "PRECIO": 31916.95,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN401",
+    "DESCRIPCION": "PARAL HEMBRA UNITIZED 4",
+    "REFERENCIA": "VEN401",
+    "PRECIO": 27247.15,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN402",
+    "DESCRIPCION": "TAPA VERTICAL UNITIZED 4",
+    "REFERENCIA": "VEN402",
+    "PRECIO": 5050.7300000000005,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN403",
+    "DESCRIPCION": "PARAL HEMBRA ESQUINERO 67° EXTERIOR UNITIZED 4",
+    "REFERENCIA": "VEN403",
+    "PRECIO": 41158.399999999994,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN404",
+    "DESCRIPCION": "PARAL MACHO ESQUINERO 67° EXTERIOR UNITIZED 4",
+    "REFERENCIA": "VEN404",
+    "PRECIO": 44527.83,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN405",
+    "DESCRIPCION": "TAPA VERTICAL ESQUINERO 67° UNITIZED 4",
+    "REFERENCIA": "VEN405",
+    "PRECIO": 7221.39,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN406",
+    "DESCRIPCION": "GANCHO ESQUINEROS 67° UNITIZED 4",
+    "REFERENCIA": "VEN406",
+    "PRECIO": 4202.17,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN407",
+    "DESCRIPCION": "PERFIL COMPENSADOR VIDRIO LAMINADO UNITIZED 4",
+    "REFERENCIA": "VEN407",
+    "PRECIO": 6167.389999999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN408",
+    "DESCRIPCION": "ANCLAJE ESQUINERO EXTERNO 68.2X131MM 67° UNITIZED 4",
+    "REFERENCIA": "VEN408",
+    "PRECIO": 56037.549999999996,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN409",
+    "DESCRIPCION": "SILLAR HORIZONTAL CAIDA CONTRA PLACA UNITIZED 4",
+    "REFERENCIA": "VEN409",
+    "PRECIO": 33269.44,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN410",
+    "DESCRIPCION": "CHIKEN HEAD CAIDA CONTRA PLACA UNITIZED 4",
+    "REFERENCIA": "VEN410",
+    "PRECIO": 20716.71,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN411",
+    "DESCRIPCION": "CABEZAL HORIZONTAL CAIDA CONTRA PLACA UNITIZED 4",
+    "REFERENCIA": "VEN411",
+    "PRECIO": 26601.95,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN412",
+    "DESCRIPCION": "SILLAR HORIZONTAL CAIDA AL EXTERIOR UNITIZED 4",
+    "REFERENCIA": "VEN412",
+    "PRECIO": 33207.46,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN413",
+    "DESCRIPCION": "CHIKEN HEAD CAIDA AL EXTERIOR UNITIZED 4",
+    "REFERENCIA": "VEN413",
+    "PRECIO": 21086.84,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN414",
+    "DESCRIPCION": "CABEZAL HORIZONTAL CAIDA AL EXTERIOR UNITIZED 4",
+    "REFERENCIA": "VEN414",
+    "PRECIO": 26545.16,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN415",
+    "DESCRIPCION": "TRAVESAÑO CAIDA AL EXTERIOR Y\/O INTERIOR UNITIZED 4",
+    "REFERENCIA": "VEN415",
+    "PRECIO": 35621.44,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN416",
+    "DESCRIPCION": "PARAL HEMBRA ESQUINERO 90° EXTERIOR UNITIZED 4",
+    "REFERENCIA": "VEN416",
+    "PRECIO": 41053.24,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN417",
+    "DESCRIPCION": "PARAL MACHO ESQUINERO 90° EXTERIOR UNITIZED 4",
+    "REFERENCIA": "VEN417",
+    "PRECIO": 51027.71000000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN418",
+    "DESCRIPCION": "TAPA VERTICAL ESQUINERO 90° UNITIZED 4",
+    "REFERENCIA": "VEN418",
+    "PRECIO": 8898.09,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN420",
+    "DESCRIPCION": "CHICKEN HEAD UNITIZED 4",
+    "REFERENCIA": "VEN420",
+    "PRECIO": 20979.97,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN421",
+    "DESCRIPCION": "ANCLAJE FACHADA INCLINADA AL EXTERIOR 2 39.7X71.0",
+    "REFERENCIA": "VEN421",
+    "PRECIO": 43371.700000000004,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN430",
+    "DESCRIPCION": "SOPORTE TAPA ACABADO PISO UNITIZED4",
+    "REFERENCIA": "VEN430",
+    "PRECIO": 48875.600000000006,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN431",
+    "DESCRIPCION": "TAPA SUPERIOR ACABADO PISO UNITIZED 4",
+    "REFERENCIA": "VEN431",
+    "PRECIO": 5404.49,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN432",
+    "DESCRIPCION": "PARAL ZONA VISUAL EN TRIANGULOS UNIT4",
+    "REFERENCIA": "VEN432",
+    "PRECIO": 45419.5,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN433",
+    "DESCRIPCION": "PARAL ZONA OPACA EN TRIANGULOS UNIT4",
+    "REFERENCIA": "VEN433",
+    "PRECIO": 24707.690000000002,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_4",
+    "SAP": "VEN434",
+    "DESCRIPCION": "ADAPTADOR PARA PARAL ZONA OPACA Y VISUAL EN TRIANULOS UNIT4",
+    "REFERENCIA": "VEN434",
+    "PRECIO": 10446.25,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_6",
+    "SAP": "ESU3525208",
+    "DESCRIPCION": "TAPA CABLES UNITEZED",
+    "REFERENCIA": "ESU3525-208",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_6",
+    "SAP": "VEN130",
+    "DESCRIPCION": "PARAL 46.1X152.4",
+    "REFERENCIA": "VEN130",
+    "PRECIO": 62018.399999999994,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_6",
+    "SAP": "VEN131",
+    "DESCRIPCION": "PARAL 27.4X152.4",
+    "REFERENCIA": "VEN131",
+    "PRECIO": 49381.2,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_6",
+    "SAP": "VEN132",
+    "DESCRIPCION": "SILLAR UNITIZED 44.5X151.9MM",
+    "REFERENCIA": "VEN132",
+    "PRECIO": 46885.2,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_6",
+    "SAP": "VEN133",
+    "DESCRIPCION": "CABEZAL 31.6X151.9MM",
+    "REFERENCIA": "VEN133",
+    "PRECIO": 39045.2,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_6",
+    "SAP": "VEN134",
+    "DESCRIPCION": "CHIKEN HEAD 50.8X107.8MM",
+    "REFERENCIA": "VEN134",
+    "PRECIO": 64834.2,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_6",
+    "SAP": "VEN135",
+    "DESCRIPCION": "TRAVESAÑO 63.5X151.9",
+    "REFERENCIA": "VEN135",
+    "PRECIO": 64834.2,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_6",
+    "SAP": "VEN136",
+    "DESCRIPCION": "BASE SOPORTE VIDRIO 10.8X41.7",
+    "REFERENCIA": "VEN136",
+    "PRECIO": 6459.6,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_6",
+    "SAP": "VEN137",
+    "DESCRIPCION": "COMPLEMENTO PEGADO HORIZONTAL 5.1X16.6MM",
+    "REFERENCIA": "VEN137",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_6",
+    "SAP": "VEN152",
+    "DESCRIPCION": "ANCLAJE ESQUINA INTERNA 66.1X54.6MM",
+    "REFERENCIA": "VEN152",
+    "PRECIO": 39735.94,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_6",
+    "SAP": "VEN162",
+    "DESCRIPCION": "BRAZO PARA ANCLAJE ESQUINERO",
+    "REFERENCIA": "VEN162",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_6",
+    "SAP": "VEN163",
+    "DESCRIPCION": "TAPOA ACABADO PISO",
+    "REFERENCIA": "VEN163",
+    "PRECIO": 2918.8,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_6",
+    "SAP": "VEN164",
+    "DESCRIPCION": "PISAVIDRIO FACHADA CLASICA-CORTASOL",
+    "REFERENCIA": "VEN164",
+    "PRECIO": 12770,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_6",
+    "SAP": "VEN165",
+    "DESCRIPCION": "TAPA",
+    "REFERENCIA": "VEN165",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_6",
+    "SAP": "VEN169",
+    "DESCRIPCION": "TAPA CABLES UNITEZED",
+    "REFERENCIA": "VEN169",
+    "PRECIO": 55846.129845999996,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "A005",
+    "DESCRIPCION": "ANGULO 3\/4 X 0.047 ESP.",
+    "REFERENCIA": "A005",
+    "PRECIO": 2686.8,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "A006",
+    "DESCRIPCION": "ANGULO 3\/4'x3\/4' x 1\/8",
+    "REFERENCIA": "A006",
+    "PRECIO": 6314.6,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "A009",
+    "DESCRIPCION": "ANGULO CIELO DE 1' X 1' X 1\/16' (ESP. 1.6mm)",
+    "REFERENCIA": "A009",
+    "PRECIO": 4016.0584819999995,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "A011",
+    "DESCRIPCION": "ANGULO 1'x1' x 1\/8",
+    "REFERENCIA": "A011",
+    "PRECIO": 8222.492,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "A015",
+    "DESCRIPCION": "ANGULO DE 1\/8",
+    "REFERENCIA": "A015",
+    "PRECIO": 10919.77,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "A016",
+    "DESCRIPCION": "ANGULO DE 1 1\/4' X 3\/16'",
+    "REFERENCIA": "A016",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "A018",
+    "DESCRIPCION": "ANGULO DE 1-1\/2 x 1-1\/2 '  (38,1 x 38,1 x 1,59)",
+    "REFERENCIA": "A018",
+    "PRECIO": 7268.592000000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "A019",
+    "DESCRIPCION": "ANGULO 38,1 X 38,1 mm",
+    "REFERENCIA": "A019",
+    "PRECIO": 13229.624567999997,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "A021",
+    "DESCRIPCION": "ANGULO 1-1\/2' X 1-1\/2' ESP 1\/4'",
+    "REFERENCIA": "A021",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "A027",
+    "DESCRIPCION": "Angulo 50,8 x 50,8 esp. 3,18 mm",
+    "REFERENCIA": "A027",
+    "PRECIO": 17416.633,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "A028",
+    "DESCRIPCION": "ANGULO 50,8 x 50,8",
+    "REFERENCIA": "A028",
+    "PRECIO": 25567.400992000003,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "A035",
+    "DESCRIPCION": "Angulo de 63,5 x 63,5 x 3,1 mm (2-1\/2'' x 2-1\/2'')",
+    "REFERENCIA": "A035",
+    "PRECIO": 22419.6,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "A036",
+    "DESCRIPCION": "'ANGULO 2-1\/2'' '",
+    "REFERENCIA": "A036",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "A044",
+    "DESCRIPCION": "ANGULO 3 X 3 ' X 1\/4'",
+    "REFERENCIA": "A044",
+    "PRECIO": 50827.59999999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "A046",
+    "DESCRIPCION": "ANGULO DE 1 x 3\/4 '  25,4 x 19,05 mm",
+    "REFERENCIA": "A046",
+    "PRECIO": 4210.33,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "A049",
+    "DESCRIPCION": "ANGULO 3¨ X 2¨ X 1\/4¨",
+    "REFERENCIA": "A049",
+    "PRECIO": 42110.600000000006,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "A058",
+    "DESCRIPCION": "Angulo 9,2 x 25,4 x 1,6 mm",
+    "REFERENCIA": "A058",
+    "PRECIO": 40817.00000000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "A059",
+    "DESCRIPCION": "PERFIL ANGULO 18,5 x 18,5 mm",
+    "REFERENCIA": "A059",
+    "PRECIO": 2768.2448000000004,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "A061",
+    "DESCRIPCION": "Angulo de 1\/2 x 1\/16'' (12 x 12 x 1,6mm)",
+    "REFERENCIA": "A061",
+    "PRECIO": 1727.0702,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "DESCRIPCION": "BARROTE CUADRADO DE 30. 2 AUTORROSCANTES ALN1012",
+    "REFERENCIA": "A1012",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "AA009",
+    "DESCRIPCION": "ANGULO CIELO DE 1X 3\/32' ANGUA0009",
+    "REFERENCIA": "AA009",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "AA059",
+    "DESCRIPCION": "Angulo de 17 x 17 x 1 mm",
+    "REFERENCIA": "AA059",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "ACCES1940",
+    "DESCRIPCION": "ANGULO UNION VP3831 ( ESCUADRA - SIEMPRE EN CRUDO )",
+    "REFERENCIA": "ACCES1940",
+    "PRECIO": 25473.68,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "ACI025",
+    "DESCRIPCION": "PISADOR PUERTAS CON ZOCALO",
+    "REFERENCIA": "ACI-025",
+    "PRECIO": 16894.77,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "ACI026",
+    "DESCRIPCION": "TAPA PARA PISADOR ACI-025",
+    "REFERENCIA": "ACI-026",
+    "PRECIO": 8745.9,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "ALN1818",
+    "DESCRIPCION": "Adaptador de refuerzo enganche 33,4 x 23,1 mm",
+    "REFERENCIA": "ADPT1818",
+    "PRECIO": 7198.25,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "ALN1819",
+    "DESCRIPCION": "tapa para adaptador refuerzo para enganche ADAPT1818",
+    "REFERENCIA": "ADPT1819",
+    "PRECIO": 2164.38,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "ALN1023",
+    "DESCRIPCION": "MARCO NAVE PROYECTANTE FF SILICONA",
+    "REFERENCIA": "ALN1023",
+    "PRECIO": 11285.43,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "ALN1313",
+    "DESCRIPCION": "JAMBA FIJA VENTANA CORREDIZA LIVIANA  36,9 x 21,6 mm",
+    "REFERENCIA": "ALN1313",
+    "PRECIO": 5486.6,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "ALN158",
+    "DESCRIPCION": "ADAPTATOR  30,2 x 18,6 mm",
+    "REFERENCIA": "ALN158",
+    "PRECIO": 5093.4565999999995,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "DESCRIPCION": "Marco vertical para puerta corrediza",
+    "REFERENCIA": "ALN162",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "ALN1644",
+    "DESCRIPCION": "CORTASOL",
+    "REFERENCIA": "ALN1644",
+    "PRECIO": 39830.3,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "DESCRIPCION": "CORTASOL",
+    "REFERENCIA": "ALN1644.1",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "ALN1645",
+    "DESCRIPCION": "SOPORTE PARA CORTASOL ALN1644",
+    "REFERENCIA": "ALN1645",
+    "PRECIO": 12798.17,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "DESCRIPCION": "MOSQUITERO DE 9.7 X 34.8 MM",
+    "REFERENCIA": "ALN1678",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "ALN1735",
+    "DESCRIPCION": "REJILLA VENTANA CORREDIZA  11,3 x 30 mm",
+    "REFERENCIA": "ALN1735",
+    "PRECIO": 3410.8999999999996,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "ALN1764",
+    "DESCRIPCION": "GUIA PARA PUERTA CORREDIZA COLGANTE",
+    "REFERENCIA": "ALN1764",
+    "PRECIO": 15427.7012,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "ALN1765",
+    "DESCRIPCION": "CENEFA PARA GUIA ALN-1764",
+    "REFERENCIA": "ALN1765",
+    "PRECIO": 5840.24,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "DESCRIPCION": "CORTASOL DE 110 MM",
+    "REFERENCIA": "ALN1789",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "ALN1792",
+    "DESCRIPCION": "LAMA REJILLA OPERABLE",
+    "REFERENCIA": "ALN1792",
+    "PRECIO": 12736.9,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "ALN1793",
+    "DESCRIPCION": "LAMA FIJA PARA REJILLA OPERABLE",
+    "REFERENCIA": "ALN1793",
+    "PRECIO": 10432.769999999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "ALN1812",
+    "DESCRIPCION": "LAMA REJILLA 73 x 127 mm",
+    "REFERENCIA": "ALN1812",
+    "PRECIO": 18345.78,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "ALN248",
+    "DESCRIPCION": "GUIA PARA MOSQUITERO CORREDIZO",
+    "REFERENCIA": "ALN248",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "ALN280",
+    "DESCRIPCION": "DISIMPEÑADOR  15,6 x 26 mm",
+    "REFERENCIA": "ALN280",
+    "PRECIO": 7514.486000000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "ALN288",
+    "DESCRIPCION": "MOSQUETERO TUBULAR 9.0 x 19.5 mm",
+    "REFERENCIA": "ALN288",
+    "PRECIO": 3808.24,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "ALNA315",
+    "DESCRIPCION": "PERSIANA (PERSIA0315)",
+    "REFERENCIA": "ALN315",
+    "PRECIO": 6016.870000000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "ALN373",
+    "DESCRIPCION": "PERFIL ESTRUCTURA - NUDO DE 1 1\/2' ",
+    "REFERENCIA": "ALN373",
+    "PRECIO": 50518.86,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "ALN423",
+    "DESCRIPCION": "PORTATORNILLOS",
+    "REFERENCIA": "ALN423",
+    "PRECIO": 9538.5,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "ALN511",
+    "DESCRIPCION": "PERFIL DE REFUERZO REJILLA",
+    "REFERENCIA": "ALN511",
+    "PRECIO": 2919.5970119999997,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "ALN547",
+    "DESCRIPCION": "REJILLA DE 95 mm (paso 80 mm)",
+    "REFERENCIA": "ALN547",
+    "PRECIO": 9109.0342,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "ALN548",
+    "DESCRIPCION": "PLATINA 52,6 x 4,8 mm",
+    "REFERENCIA": "ALN548",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "ALN584",
+    "DESCRIPCION": "TAPA EXTERIOR",
+    "REFERENCIA": "ALN584",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "ALN615",
+    "DESCRIPCION": "PERFIL CUERPO FIJO  41,5 x 38,4 mm",
+    "REFERENCIA": "ALN615",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "ALN629",
+    "DESCRIPCION": "PERFIL 37 x 26,7 mm",
+    "REFERENCIA": "ALN629",
+    "PRECIO": 6362.0334,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "ALN744",
+    "DESCRIPCION": "PERFIL ANTICONDENSACCION 20 x 30 mm",
+    "REFERENCIA": "ALN744",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "DESCRIPCION": "PERFIL ANGEO",
+    "REFERENCIA": "ALN918",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "ALN939",
+    "DESCRIPCION": "Perfil de soporte y enganche remate ALN-940",
+    "REFERENCIA": "ALN939",
+    "PRECIO": 2296.33,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "ALN940",
+    "DESCRIPCION": "Perfil de remate (engancha en el perfil ALN-939)",
+    "REFERENCIA": "ALN940",
+    "PRECIO": 6057.69,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "ALU1356",
+    "DESCRIPCION": "ANGULO 3 X 3 X 1\/8 ESP.",
+    "REFERENCIA": "ALU1356",
+    "PRECIO": 28128.289999999997,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "ANCLA2330",
+    "DESCRIPCION": "ANCLAJE INTERIOR CORTASOL",
+    "REFERENCIA": "ANCLA2330",
+    "PRECIO": 31530.47,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "S366",
+    "DESCRIPCION": "ADAPTADOR PARA SILLAR NOVAMILANO",
+    "REFERENCIA": "CELOS0366",
+    "PRECIO": 5209,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "CLA016",
+    "DESCRIPCION": "REJILLA TUBULAR DE 50 x 126,5 mm",
+    "REFERENCIA": "CLA016",
+    "PRECIO": 24449.788699999997,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "DESCRIPCION": "'PERFIL T DE 1'' X 1'''",
+    "REFERENCIA": "D011",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "DA019",
+    "DESCRIPCION": "PERFIL T  19 x 17 mm",
+    "REFERENCIA": "DA019",
+    "PRECIO": 2461.429626,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "DA027",
+    "DESCRIPCION": "TEE DE 1' X 17MM",
+    "REFERENCIA": "DA027",
+    "PRECIO": 2479.82,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "ESU3525002",
+    "DESCRIPCION": "ESU3525-002",
+    "REFERENCIA": "ESU3525-002",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "F006",
+    "DESCRIPCION": "PERFIL ENCHAPE",
+    "REFERENCIA": "F006",
+    "PRECIO": 8855.628,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "DESCRIPCION": "ENCHAPE",
+    "REFERENCIA": "F011",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "GMED0002",
+    "DESCRIPCION": "ANCLAJE A LOSA",
+    "REFERENCIA": "GMED0002",
+    "PRECIO": 52255.31,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "LTM002",
+    "DESCRIPCION": "TAPA LUZ FACHADA LATIN METAL 100x59.8mm",
+    "REFERENCIA": "LTM002",
+    "PRECIO": 17058.97,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "P008",
+    "DESCRIPCION": "PLATINA 15.9 X 3.2",
+    "REFERENCIA": "P008",
+    "PRECIO": 2924.5,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "P012",
+    "DESCRIPCION": "CONTRAHUELLA PISO 69 X 80 MM",
+    "REFERENCIA": "P012",
+    "PRECIO": 3492.4,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "P013",
+    "DESCRIPCION": "PLATINA 19MM X 4.76MM",
+    "REFERENCIA": "P013",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "P018",
+    "DESCRIPCION": "PLATINA DE 1' X1\/8'",
+    "REFERENCIA": "P018",
+    "PRECIO": 4630.95736,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "DESCRIPCION": "'PLATINA DE 1-1\/4'' X1\/4'' (31.8 x 6.35)'",
+    "REFERENCIA": "P027",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "P030",
+    "DESCRIPCION": "Pletina 38,1 x 3,17 mm",
+    "REFERENCIA": "P030",
+    "PRECIO": 6902.18,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "P032",
+    "DESCRIPCION": "PLATINA 1 1\/2' X 1\/4'",
+    "REFERENCIA": "P032",
+    "PRECIO": 13348.699999999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "P040",
+    "DESCRIPCION": "PLATINA 2 X 1\/8 ESP.",
+    "REFERENCIA": "P040",
+    "PRECIO": 8690.599999999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "P041",
+    "DESCRIPCION": "PLATINA 2' X 1\/4'",
+    "REFERENCIA": "P041",
+    "PRECIO": 17755.699999999997,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "P051",
+    "DESCRIPCION": "PLATINA 3' X 1\/8'",
+    "REFERENCIA": "P051",
+    "PRECIO": 13779.8,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "P052",
+    "DESCRIPCION": "Pletina 76,2 x 4,76 mm",
+    "REFERENCIA": "P052",
+    "PRECIO": 20131.665999999997,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "P053",
+    "DESCRIPCION": "PLATINA 3' X 1\/4'",
+    "REFERENCIA": "P053",
+    "PRECIO": 26589.1,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "P060",
+    "DESCRIPCION": "Pletina 101,6 x 6,35 mm",
+    "REFERENCIA": "P060",
+    "PRECIO": 35304.7808,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "P061",
+    "DESCRIPCION": "PLATINA 4' X 1\/2'",
+    "REFERENCIA": "P061",
+    "PRECIO": 69500.2,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "P064",
+    "DESCRIPCION": "PLATINA 4-1\/2' X 1\/2'",
+    "REFERENCIA": "P064",
+    "PRECIO": 78155.8,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "P069",
+    "DESCRIPCION": "PLATINA DE 1' X1\/8'",
+    "REFERENCIA": "P069",
+    "PRECIO": 52914.7,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "P129",
+    "DESCRIPCION": "PLATINA 38,1 x 9,52 mm",
+    "REFERENCIA": "P129",
+    "PRECIO": 19695.420000000002,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "PERSI2298",
+    "DESCRIPCION": "LAMA PERSIANA DE 45 mm",
+    "REFERENCIA": "PERSI2298",
+    "PRECIO": 6781.960000000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "QUIEB2024",
+    "DESCRIPCION": "QUIEBRASOL DE 140X45 mm",
+    "REFERENCIA": "QUIEB2024",
+    "PRECIO": 40656.56999999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "R003",
+    "DESCRIPCION": "BARRA REDONDA 1-1\/2'",
+    "REFERENCIA": "R003",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "R009",
+    "DESCRIPCION": "BARRA DE ALUMINIO SOLIDO 3\/4 (19 MM)",
+    "REFERENCIA": "R009",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "R010",
+    "DESCRIPCION": "BARRA REDONDA 7\/8'",
+    "REFERENCIA": "R010",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "R011",
+    "DESCRIPCION": "BARRA REDONDA 1'",
+    "REFERENCIA": "R011",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "S268",
+    "DESCRIPCION": "PERFIL 37 x 26,7 mm",
+    "REFERENCIA": "S268",
+    "PRECIO": 6287.575002,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "S384",
+    "DESCRIPCION": "PERFIL 37 x 15 mm",
+    "REFERENCIA": "S384",
+    "PRECIO": 6636.299999999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "S391",
+    "DESCRIPCION": "GUIA PARA CARRO FUERTE",
+    "REFERENCIA": "S391",
+    "PRECIO": 10924.2,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "DESCRIPCION": "S399",
+    "REFERENCIA": "S399",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "S544",
+    "DESCRIPCION": "REJILLA DE 95,6 x 176,5 mm",
+    "REFERENCIA": "S544",
+    "PRECIO": 29264.2,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "T237",
+    "DESCRIPCION": "PERFIL CORTASOL 80 x 25 mm ",
+    "REFERENCIA": "T237",
+    "PRECIO": 12966.525679999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "DESCRIPCION": "RIEL PUERTA COLGANTE DUCASSE (MAX 150 KG)",
+    "REFERENCIA": "U-150",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "VEN001",
+    "DESCRIPCION": "TAPA CLIP",
+    "REFERENCIA": "VEN001",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "VTL206",
+    "DESCRIPCION": "REJILLA VENTANAR TIPO RK001",
+    "REFERENCIA": "VTL206",
+    "PRECIO": 10998.07,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "VTL209",
+    "DESCRIPCION": "SOPORTE PARA REJILLA VTL206",
+    "REFERENCIA": "VTL209",
+    "PRECIO": 30230.099958,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "VTN001",
+    "DESCRIPCION": "NO ES LA FIGURA REAL",
+    "REFERENCIA": "VTN001",
+    "PRECIO": 17652,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VERONA53",
+    "SAP": "VEN060",
+    "DESCRIPCION": "marco L 45 x 47,4 mm",
+    "REFERENCIA": "VEN_060",
+    "PRECIO": 15945.208900000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VERONA53",
+    "SAP": "VTL061",
+    "DESCRIPCION": "DIVISOR 45 x 68 mm",
+    "REFERENCIA": "VEN_061",
+    "PRECIO": 20033.3986,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VERONA53",
+    "SAP": "VEN062",
+    "DESCRIPCION": "NAVE VENTANA AP. INTERIOR 52,5 x 61,2 mm",
+    "REFERENCIA": "VEN_062",
+    "PRECIO": 19930.59,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VERONA53",
+    "SAP": "VEN063",
+    "DESCRIPCION": "NAVE PUERTA AP. AL INTERIOR 52,5 x 88,7 mm",
+    "REFERENCIA": "VEN_063",
+    "PRECIO": 25149.1642,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VERONA53",
+    "SAP": "VEN064",
+    "DESCRIPCION": "NAVE VENTANA AP. AL EXTERIOR 52,5 x 70 mm",
+    "REFERENCIA": "VEN_064",
+    "PRECIO": 22226.4966,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VERONA53",
+    "SAP": "VEN065",
+    "DESCRIPCION": "NAVE PUERTA AP. AL EXTERIOR 52,5 x 88,3 mm",
+    "REFERENCIA": "VEN_065",
+    "PRECIO": 24977.0322,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VERONA53",
+    "SAP": "VEN066",
+    "DESCRIPCION": "ZOCALO PARA PUERTAS  45 x 120 mm",
+    "REFERENCIA": "VEN_066",
+    "PRECIO": 32638.308900000004,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VERONA53",
+    "SAP": "VEN067",
+    "DESCRIPCION": "perfil encuentro central doble hoja",
+    "REFERENCIA": "VEN_067",
+    "PRECIO": 17865.7539,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VERONA53",
+    "SAP": "VTL068",
+    "DESCRIPCION": "PISAVIDRIO DE 26 mm (para vidrios de 5 hasta a 10 mm)",
+    "REFERENCIA": "VEN_068",
+    "PRECIO": 7018.66146,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VERONA53",
+    "SAP": "VTL069",
+    "DESCRIPCION": "PISAVIDRIO DE 21 mm (para vidrios de 11 hasta a 16 mm)",
+    "REFERENCIA": "VEN_069",
+    "PRECIO": 6260.2981,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VERONA53",
+    "SAP": "VEN070",
+    "DESCRIPCION": "PISAVIDRIO DE 11 mm (para vidrios de 17 hasta a 25 mm)",
+    "REFERENCIA": "VEN_070",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VERONA53",
+    "SAP": "VTL071",
+    "DESCRIPCION": "PISAVIDRIO DE 4 mm (para vidrios de 26 hasta a 33 mm)",
+    "REFERENCIA": "VEN_071",
+    "PRECIO": 3400.4666,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VERONA53",
+    "SAP": "VTL072",
+    "DESCRIPCION": "GOTERO  19,3 x 14 mm",
+    "REFERENCIA": "VEN_072",
+    "PRECIO": 2695.7415,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VERONA53",
+    "SAP": "VEN107",
+    "DESCRIPCION": "NAVE PUERTA Y VENTANA AP. INT. y ext. 52,5 x 71 mm",
+    "REFERENCIA": "VEN_107",
+    "PRECIO": 23197.699999999997,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VITRINAS",
+    "SAP": "S351",
+    "DESCRIPCION": "Zocalo para vitrinas FIJAS en cristal templaqdo",
+    "REFERENCIA": "S351",
+    "PRECIO": 44928.543276,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VITRINAS",
+    "SAP": "S369",
+    "DESCRIPCION": "Zocalo para puertas en cristal templado",
+    "REFERENCIA": "S369",
+    "PRECIO": 39606.687681999996,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VITRINAS",
+    "SAP": "S463",
+    "DESCRIPCION": "PERFIL ZOCALO F",
+    "REFERENCIA": "S463",
+    "PRECIO": 11686.009,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VITRINAS",
+    "SAP": "S522",
+    "DESCRIPCION": "perfil F para vidrios de 12 mm",
+    "REFERENCIA": "S522",
+    "PRECIO": 11672.51,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VTL",
+    "SAP": "VTL016",
+    "DESCRIPCION": "HORIZONTAL PARA FACHADA FLOTANTE (SERIE VENTANAR)",
+    "REFERENCIA": "VTL016",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VTL",
+    "SAP": "VTL019",
+    "DESCRIPCION": "MARCO PARA MODULO MOVIL O FIJO",
+    "REFERENCIA": "VTL019",
+    "PRECIO": 16206.660035,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VTL",
+    "SAP": "VTL020",
+    "DESCRIPCION": "MARCO A MURO",
+    "REFERENCIA": "VTL020",
+    "PRECIO": 25330.599958,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VTL",
+    "SAP": "VTL021",
+    "DESCRIPCION": "DIVISOR MONTANTE Y TRAVESAÑO",
+    "REFERENCIA": "VTL021",
+    "PRECIO": 38545.8,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VTL",
+    "SAP": "VTL003",
+    "DESCRIPCION": "PERFIL VTL03 63,2 x 4,2 mm",
+    "REFERENCIA": "VTL03",
+    "PRECIO": 6821.619999999999,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VTL",
+    "SAP": "VTL031",
+    "DESCRIPCION": "VERTICAL HEMBRA DE FACHADA FLOTANTE",
+    "REFERENCIA": "VTL031",
+    "PRECIO": 56767.340000000004,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VTL",
+    "SAP": "VTL032",
+    "DESCRIPCION": "VERTICAL MACHO DE FACHADA FLOTANTE",
+    "REFERENCIA": "VTL032",
+    "PRECIO": 50478.25,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VTL",
+    "SAP": "VTL034",
+    "DESCRIPCION": "MARCO VENTANA PROYECTANTE",
+    "REFERENCIA": "VTL034",
+    "PRECIO": 11752.900021000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VTL",
+    "SAP": "VTL035",
+    "DESCRIPCION": "TAPA MARCO VENTANA",
+    "REFERENCIA": "VTL035",
+    "PRECIO": 4136.059993,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VTL",
+    "SAP": "VTL038",
+    "DESCRIPCION": "NAVE",
+    "REFERENCIA": "VTL038",
+    "PRECIO": 9042.78,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VTL",
+    "SAP": "VTL004",
+    "DESCRIPCION": "PERFIL VTL04 63,2 x 42,2 mm",
+    "REFERENCIA": "VTL04",
+    "PRECIO": 14732.45,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_2",
+    "SAP": "VEN230",
+    "DESCRIPCION": "PARAL MACHO UNITIZED 2",
+    "REFERENCIA": "VEN230",
+    "PRECIO": 10706.99,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_2",
+    "SAP": "VEN231",
+    "DESCRIPCION": "PARAL HEMBRA UNITIZED 2",
+    "REFERENCIA": "VEN231",
+    "PRECIO": 10370.87,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_2",
+    "SAP": "VEN232",
+    "DESCRIPCION": "TRAVESAÑO DIVISOR UNITIZED 2",
+    "REFERENCIA": "VEN232",
+    "PRECIO": 13688.86,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_2",
+    "SAP": "VEN233",
+    "DESCRIPCION": "TAPA CUBRE CANAL UNITIZED 2",
+    "REFERENCIA": "VEN233",
+    "PRECIO": 2462.59,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_2",
+    "SAP": "VEN234",
+    "DESCRIPCION": "HORIZONTAL INFERIOR Y SUPERIOR UNITIZED 2",
+    "REFERENCIA": "VEN234",
+    "PRECIO": 10884.45,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_2",
+    "SAP": "VEN235",
+    "DESCRIPCION": "PARAL TERMINAL LATERAL UNITIZED 2",
+    "REFERENCIA": "VEN235",
+    "PRECIO": 12872.530000000002,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_2",
+    "SAP": "VEN236",
+    "DESCRIPCION": "PISAVIDRIO DOBLE UNITIZED 2 ",
+    "REFERENCIA": "VEN236",
+    "PRECIO": 4693.320000000001,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_2",
+    "SAP": "VEN237",
+    "DESCRIPCION": "PISAVIDRIO SENCILLO UNITIZED 2 ",
+    "REFERENCIA": "VEN237",
+    "PRECIO": 3093.14,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_2",
+    "SAP": "VEN238",
+    "DESCRIPCION": "SILL STARTER UNITIZED 2 ",
+    "REFERENCIA": "VEN238",
+    "PRECIO": 11148.47,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_2",
+    "SAP": "VEN239",
+    "DESCRIPCION": "PARAL REFORZADO UNITIZED 2",
+    "REFERENCIA": "VEN239",
+    "PRECIO": 23177.04,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_2",
+    "SAP": "VEN240",
+    "DESCRIPCION": "MARCO VENTANA UNITIZED 2-3+ ",
+    "REFERENCIA": "VEN240",
+    "PRECIO": 10068.94,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_2",
+    "SAP": "VEN241",
+    "DESCRIPCION": "NAVE PROYECTANTE UNITIZED 2-3+ ",
+    "REFERENCIA": "VEN241",
+    "PRECIO": 15145.239999999998,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_3PLUS",
+    "SAP": "VTL222",
+    "DESCRIPCION": "SILLAR UNITIZED 3+",
+    "REFERENCIA": "VTL222",
+    "PRECIO": 23578.37,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "VARIOS",
+    "SAP": "ALN1068",
+    "DESCRIPCION": "MULLION",
+    "REFERENCIA": "ALN1068",
+    "PRECIO": 3887,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "USA_UNITIZED",
+    "SAP": "JT127",
+    "DESCRIPCION": "ángulo 5'x3'x3\/8'",
+    "REFERENCIA": "JT127",
+    "PRECIO": 0,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_6",
+    "SAP": "VEN600",
+    "DESCRIPCION": "PARAL MACHO NEW UNIT6000",
+    "PRECIO": 59562.01,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_6",
+    "SAP": "VEN601",
+    "DESCRIPCION": "PARAL HEMBRA NEW UNIT 6000",
+    "PRECIO": 51165.17,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_6",
+    "SAP": "VEN602",
+    "DESCRIPCION": "CABEZAL NEW UNIT 6000",
+    "PRECIO": 40430.86,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_6",
+    "SAP": "VEN604",
+    "DESCRIPCION": "SILLAR NEW UNIT 6000",
+    "PRECIO": 49620.19,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_6",
+    "SAP": "VEN605",
+    "DESCRIPCION": "DIVISOR NEW UNIT 6000",
+    "PRECIO": 71620.53,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_6",
+    "SAP": "VEN606",
+    "DESCRIPCION": "MARCO PROYECTANTE -Z-",
+    "PRECIO": 13776.32,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_6",
+    "SAP": "VEN607",
+    "DESCRIPCION": "SOPORTE VIDRIO CON CANAL EMPAQUE",
+    "PRECIO": 6758.59,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "UNITIZ_6",
+    "SAP": "VEN700",
+    "DESCRIPCION": "CORNISA SUJETA PANEL NEW UNIT 6000",
+    "PRECIO": 39797.93,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "BARANDAS",
+    "SAP": "VEN701",
+    "DESCRIPCION": "PASAMANO ATRIO",
+    "PRECIO": 66880.6,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "BARANDAS",
+    "SAP": "VEN702",
+    "DESCRIPCION": "PERFIL BARANDA ATRIO",
+    "PRECIO": 50164.899999999994,
+    "FECHA": "2024-07-09"
+   },
+   {
+    "SERIE": "BARANDAS",
+    "SAP": "VEN703",
+    "DESCRIPCION": "PERFIL INTERNO BARANDA ATRIO",
+    "PRECIO": 30831.929999999997,
+    "FECHA": "2024-07-09"
+   }
+]
