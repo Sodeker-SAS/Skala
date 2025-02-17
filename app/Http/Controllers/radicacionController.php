@@ -501,7 +501,7 @@ class radicacionController extends Controller{
                     // $productoContrato -> saldoCantidad =  $productoContrato -> cantidadOriginal - $cantidadProducto;
                     // $productoContrato -> saldoM2 = $productoContrato -> areaOriginal - $areaProducto;
                     $productoContrato->saldoCantidad = (float) $productoContrato->cantidadOriginal - (float) $cantidadProducto;
-$productoContrato->saldoM2 = (float) $productoContrato->areaOriginal - (float) $areaProducto;
+                    $productoContrato->saldoM2 = (float) $productoContrato->areaOriginal - (float) $areaProducto;
                     $productoContrato -> save();
                     $productoContrato -> get();
                     $saldoCantidad = $productoContrato -> saldoCantidad;

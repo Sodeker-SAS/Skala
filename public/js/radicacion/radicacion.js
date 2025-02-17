@@ -260,8 +260,10 @@ var vue_radicacion = new Vue({
 
         async updateAutoComplete() {
             try {
+                let host = window.location.origin;
+
                 const source = await fetch(
-                    "https://skala.sodeker.com/ListarContratosApi"
+                    host + "/ListarContratosApi"
                 );
                 const data = await source.json();
                 // Clear existing data
@@ -286,12 +288,13 @@ var vue_radicacion = new Vue({
                     src: async () => {
                         try {
                             // Loading placeholder text
-                            document
-                                .getElementById("autoComplete")
-                                .setAttribute("placeholder", "Loading...");
+                            document.getElementById("autoComplete").setAttribute("placeholder", "Loading...");
+
+                            let host = window.location.origin;
+
                             // Fetch External Data Source
                             const source = await fetch(
-                                "https://skala.sodeker.com/ListarContratosApi"
+                                host + "/ListarContratosApi"
                             );
                             const data = await source.json();
                             // Post Loading placeholder text
@@ -3879,12 +3882,13 @@ var vue_radicacion = new Vue({
                 src: async () => {
                     try {
                         // Loading placeholder text
-                        document
-                            .getElementById("autoComplete")
-                            .setAttribute("placeholder", "Loading...");
+                        document.getElementById("autoComplete").setAttribute("placeholder", "Loading...");
+
+                        let host = window.location.origin;
+                        
                         // Fetch External Data Source
                         const source = await fetch(
-                            "https://skala.sodeker.com/ListarContratosApi"
+                            host + "/ListarContratosApi"
                         );
                         const data = await source.json();
                         // Post Loading placeholder text

@@ -201,7 +201,7 @@ Vue.component("comp-preliquidacion", {
                                     </tr>
                                 </thead>
                                 <tbody class="list form-check-all">
-                                    <tr v-for="item in radicados" @click="MostrarRadicado(item.id,'ver',item.estado)" style="cursor: pointer">
+                                    <tr v-for="item in radicados" @click="MostrarRadicado(item.id,'ver',item.estado)" style="cursor: pointer" v-if="item.consecutivo">
                                         <td>
                                             <strong class="text-info" v-text="item.consecutivo"></strong>
                                         </td>
