@@ -15,7 +15,7 @@ class Kernel extends ConsoleKernel {
      */
     protected function schedule(Schedule $schedule) {
         $schedule->command('getMailUps:create')->everySixHours();
-        $schedule->command('email:daily')->dailyAt('15:59');
+        // $schedule->command('email:daily')->dailyAt('15:59');
         $schedule->command('envioArchivosNas')->everyTwoMinutes();
     }
 

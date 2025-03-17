@@ -443,12 +443,16 @@ class radicacionController extends Controller{
                         "clientes" => $clientes
                         ]; 
         } catch (\Throwable $th) {
-            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salió mal contacte con el administrador","Tipo"=>"error", 
-            "lineas" => $lineas,
-            "usuarios" => $usuarios,
-            "asesores" => $asesores,
-            "contratos" => $contratos,
-            "clientes" => $clientes]; 
+            $mensaje = [
+                "Titulo"=>"Error",
+                "Respuesta"=>"Algo salió mal contacte con el administrador",
+                "Tipo"=>"error", 
+                "lineas" => $lineas,
+                "usuarios" => $usuarios,
+                "asesores" => $asesores,
+                "contratos" => $contratos,
+                "clientes" => $clientes
+            ]; 
         }
         return json_encode($mensaje);
     }
@@ -503,9 +507,9 @@ class radicacionController extends Controller{
                     $productoContrato->saldoCantidad = (float) $productoContrato->cantidadOriginal - (float) $cantidadProducto;
                     $productoContrato->saldoM2 = (float) $productoContrato->areaOriginal - (float) $areaProducto;
                     $productoContrato -> save();
-                    $productoContrato -> get();
-                    $saldoCantidad = $productoContrato -> saldoCantidad;
-                    $saldoArea = $productoContrato -> saldoM2;
+                    // $productoContrato -> get();
+                    // $saldoCantidad = $productoContrato -> saldoCantidad;
+                    // $saldoArea = $productoContrato -> saldoM2;
                 }
             }
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se elimino el registro de manera correcta","Tipo"=>"success", "ItemsEliminados" => $itemEliminado];
@@ -858,7 +862,7 @@ class radicacionController extends Controller{
                                     ->where('saldoM2', '>', 0);
                         })
                         ->get();
-            }else{
+            } else {
                 $itemsContratos = contratos_lines::where('idContrato', $datos->idContrato)
                         ->where('formato_cotizacion', 2)
                         ->where(function ($query) use ($datos) {
@@ -872,6 +876,7 @@ class radicacionController extends Controller{
                                     ->where('formato_cotizacion', 2);
                         })
                         ->get();
+                // dd($itemsContratos);
             }
             if ($datos -> radicacionObraCompensar == true) {
                 $itemsContratos = contratos_lines::where('idContrato', $datos->idContrato)
@@ -2589,7 +2594,7 @@ class radicacionController extends Controller{
                         $productoContrato -> saldoCantidad =  $productoContrato -> cantidadOriginal - $cantidadProducto;
                         $productoContrato -> saldoM2 = $productoContrato -> areaOriginal - $areaProducto;
                         $productoContrato -> save();
-                        $productoContrato -> get();
+                        // $productoContrato -> get();
                         // Se actualizan los valores en la informacion del item, para poder radicar despues.
                         $saldoCantidad = $productoContrato -> saldoCantidad;
                         $saldoArea = $productoContrato -> saldoM2;
@@ -2664,7 +2669,7 @@ class radicacionController extends Controller{
                     $productoContrato -> saldoCantidad =  $productoContrato -> cantidadOriginal - $cantidadProducto;
                     $productoContrato -> saldoM2 = $productoContrato -> areaOriginal - $areaProducto;
                     $productoContrato -> save();
-                    $productoContrato -> get();
+                    // $productoContrato -> get();
                     // Se actualizan los valores en la informacion del item, para poder radicar despues.
                     $saldoCantidad = $productoContrato -> saldoCantidad;
                     $saldoArea = $productoContrato -> saldoM2;

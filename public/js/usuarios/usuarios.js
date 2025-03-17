@@ -354,11 +354,13 @@ var vm = new Vue({
                                 Swal.fire({
                                     icon: respuesta.Tipo,
                                     title: respuesta.Titulo,
-                                    text: respuesta.Respuesta,
+                                    text: respuesta.Respuesta, 
                                 });
                                 if (respuesta.Tipo == "success") {
                                     this.Listar();
                                     this.CerrarModal();
+                                    window.location.reload();
+
                                 }
                             },
                         ]);

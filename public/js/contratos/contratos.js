@@ -2549,6 +2549,7 @@ var vue_contratos = new Vue({
             ]);
         },
         ListarRadicadosContratos() {
+            this.radicados = [];
             // return
             var idContrato = this.registro.id;
             var registro = {

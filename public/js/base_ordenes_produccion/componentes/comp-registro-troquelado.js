@@ -64,7 +64,9 @@ Vue.component("comp-registro-troquelado", {
                                     })
                                     // this.ListarBaseOrdenesProduccionDetallado();
                                     this.orden.estado_troquelado = respuesta.ordenProduccion.estado_troquelado;
-                                    this.orden.actividad = 4;
+                                    if (this.orden.actividad == 3 || this.orden.actividad == 2 || this.orden.actividad == 1) {
+                                        this.orden.actividad = 4;
+                                    }
                                     vue_base_ordenes_produccion.InicializarComponentes();
                                 }
                             },
@@ -133,9 +135,8 @@ Vue.component("comp-registro-troquelado", {
                 (respuesta) => {
                     this.listaRegistros = respuesta.listaRegistros;
                     console.log(this.registro);
-                    if (this.listaRegistros.length == 0 && this.orden.estado_corte != 1 && this.orden.estado_ensamble == null && this.orden.estado_calidad == null && this.orden.estado_despacho == null && this.orden.estado_silicona == null && this.orden.estado_troquelado != 2) {
+                    if (this.listaRegistros.length == 0) {
                         this.bandera = 1;
-                        console.log(this.bandera);
                         this.mostrarFormulario();
                     }
                     this.finalizar = respuesta.registroTroquelado[0].estado;
@@ -309,7 +310,9 @@ Vue.component("comp-registro-troquelado", {
                         this.bandera = 0;
                         // this.ListarBaseOrdenesProduccionDetallado();
                         this.orden.estado_troquelado = respuesta.ordenProduccion.estado_troquelado;
-                        this.orden.actividad = 3;
+                        if (this.orden.actividad == 2 || this.orden.actividad == 1) {
+                            this.orden.actividad = 3;
+                        }
                         vue_base_ordenes_produccion.InicializarComponentes();
                     }
                 }
@@ -505,7 +508,7 @@ Vue.component("comp-registro-troquelado", {
                 </div>
                 <div>
             </div>
-            <div v-if="this.orden.estado_corte != 1 && this.orden.estado_ensamble == null && this.orden.estado_calidad == null && this.orden.estado_despacho == null &&  this.orden.estado_silicona == null && this.orden.estado_troquelado !=2" style="text-align: right;" class="me-2">
+            <div v-if="this.orden.estado_troquelado != 2" style="text-align: right;" class="me-2">
 
                 <button v-if="this.mostrarContenedores == 0" class="btn btn-sm btn-info" @click="FinalizarTroquelado(orden.id)">Finalizar</button>
                 <button v-if="this.mostrarContenedores == 0" class="btn btn-sm btn-success" @click="mostrarFormulario('nuevo')">+ Nuevo</button>

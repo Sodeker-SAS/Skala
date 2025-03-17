@@ -141,7 +141,8 @@ Vue.component("comp-lista-ordenes-produccion", {
         "operariosTroquelado",
         "operariosEnsamble",
         "operariosSupervisores",
-        "tipoUser"
+        "tipoUser",
+        "idUsuario"
     ],
     mounted() {
         // this.traerInformacionOrdenProduccion();
@@ -187,13 +188,14 @@ Vue.component("comp-lista-ordenes-produccion", {
         <div class="row mb-3" v-if="ordenesSeleccionadas.length == 0 && (tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')">
             <comp-registro-liquidacion-ensamble
                 :orden="orden"
+                :id-usuario="idUsuario"
             ></comp-registro-liquidacion-ensamble>
         </div>
 
         <div class="row mb-3" v-if="(tipoUser == 'admin' || tipoUser == 'supervisor_calidad' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')">
-            <comp-registro-calidad v-if="!tieneEstadoCalidadFinalizado"
+            <!---<comp-registro-calidad v-if="!tieneEstadoCalidadFinalizado"
                 :orden="orden"
-                :ordenes-seleccionadas="ordenesSeleccionadas" 
+                :ordenes-seleccionadas="ordenesSeleccionadas"
                 :operarios="operariosSupervisores"
                 :tipo-user="tipoUser"
             ></comp-registro-calidad>
@@ -210,13 +212,18 @@ Vue.component("comp-lista-ordenes-produccion", {
                     <p class="text-muted mb-2">De las ordenes seleccionadas ya hay finalizadas</p>
                     <small class="mb-0 text-muted">16 Nov</small>
                 </div>
-            </div>
+            </div>-->
+            <comp-registro-calidad-parciales
+                :orden="orden"
+                :operarios="operariosSupervisores"
+                :tipo-user="tipoUser"
+            ></comp-registro-calidad-parciales>
         </div>
 
         <div class="row mb-3" v-if="ordenesSeleccionadas.length == 0 && (tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')">
             <comp-registro-silicona
                 :orden="orden"
-            ></comp-registro-silicona> 
+            ></comp-registro-silicona>
         </div>
 
 

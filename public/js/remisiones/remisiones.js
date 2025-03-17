@@ -1484,7 +1484,7 @@ var vm = new Vue({
           }
         },
       ]);
-    }
+    },
   },
 
   mounted() {

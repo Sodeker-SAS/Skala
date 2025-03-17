@@ -59,7 +59,8 @@ class PerfilesController extends Controller
     public function DataImportJson()
     { 
         // Ruta al archivo JSON
-        $jsonFilePath = public_path('/imports/perfiles.json');
+        $jsonFilePath = public_path('/imports/perfiles13-feb-25.json');
+        // $jsonFilePath = public_path('/imports/perfiles.json');
         // Leer el contenido del archivo JSON
         $jsonData = file_get_contents($jsonFilePath);
         // Convertir el contenido JSON en un array
@@ -79,7 +80,12 @@ class PerfilesController extends Controller
             // $und = isset($key['Unidad']) ? $key['Unidad'] : null;
             // $med = isset($key['Medida']) ? $key['Medida'] : null;
             $precio = isset($key['PRECIO']) ? $key['PRECIO'] : 0;
-            $fecha = isset($key['FECHA']) ? $key['FECHA'] : null;
+            $fecha = "2025-02-13";
+            // $fecha = isset($key['FECHA']) ? $key['FECHA'] : null;
+            $kg = isset($key['KG']) ? $key['KG'] : 0;
+            $perimetro = isset($key['PERIMETRO']) ? $key['PERIMETRO'] : 0;
+
+            // dd($codigo,$kg,$perimetro);
 
             $series = DB::table('series')
                             ->where('descripcion', 'LIKE', '%' . $serie . '%')
@@ -103,7 +109,9 @@ class PerfilesController extends Controller
                     'referencia'=>$ref,
                     'id_serie'=>$id_serie,
                     'precio_und'=>$precio,
-                    'ultima_compra'=>$fecha
+                    'ultima_compra'=>$fecha,
+                    'kg'=>$kg,
+                    'perimetro'=>$perimetro
                 ]
             );
 

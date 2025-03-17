@@ -8,14 +8,16 @@
     <div tabindex="-1" id="canvasControlPintura" aria-labelledby="offcanvasRightLabel" class="offcanvas offcanvas-end" data-bs-scroll="true" aria-modal="true" role="dialog" data-bs-backdrop="static" data-bs-keyboard="false">
         <div class="offcanvas-header bg-light">
             <div class="d-flex w-100 d-flex align-items-center justify-content-start">
-                <h5 id="offcanvasRightLabel" class="m-0" v-text="'Orden - ' + registroDetalle.orden_produccion"></h5>
+                <h5 id="offcanvasRightLabel" class="m-0" v-text="'Orden - ' + registroDetalle.codigo_orden"></h5>
             </div>
             <button type="button" data-bs-dismiss="offcanvas" aria-label="Close" class="btn-close text-reset"></button>
         </div>
         <div class="offcanvas-body px-3">
             <comp-entrega-perfiles v-for="(item, index) in control_pintura_detalle" :key="index"
-                v-if="mostrarComponente && ((item.id_proceso == 1 && (tipoUser == 'supervisor_pintura' || tipoUser == 'pintura' || tipoUser == 'admin'))
-                || (item.id_proceso == 2 && (tipoUser == 'almacen_aluminio' || tipoUser == 'admin')))"
+                v-if="mostrarComponente && (tipoUser == 'admin' ||
+                    (item.id_proceso == 1 && tipoUser == 'supervisor_pintura' && navDetallesOrden == 'recibe_pintura') ||
+                    (item.id_proceso == 2 && tipoUser == 'supervisor_pintura' && navDetallesOrden == 'en_pintura') ||
+                    (item.id_proceso == 3 && tipoUser == 'almacen_aluminio'))"
                 :nombre-acordion="item.nombre_acordion"
                 :id-proceso="item.id_proceso"
                 :detalle="item.detalle"
@@ -25,59 +27,142 @@
                 <table class="table mb-0">
                     <tbody>
                         <!-- Recorrer el array control_pintura_detallado una sola vez -->
-                        <tr >
-                            <th class="fw-bold" v-if="registroDetalle.orden_produccion">Cód. Orden :</th>
-                            <td class="text-end text-uppercase" v-if="registroDetalle.orden_produccion" v-text="registroDetalle.orden_produccion"></td>
+                        <tr v-if="registroDetalle.codigo_orden">
+                            <th class="fw-bold">Código Orden: </th>
+                            <td class="text-end text-uppercase" v-text="registroDetalle.codigo_orden"></td>
                         </tr>
-                        <tr>
-                            <th class="fw-bold" v-if="registroDetalle.consecutivo_radicado">Radicado :</th>
-                            <td class="text-end text-uppercase" v-if="registroDetalle.consecutivo_radicado" v-text="registroDetalle.consecutivo_radicado"></td>
+                        <tr v-if="registroDetalle.consecutivo_radicado">
+                            <th class="fw-bold" >Radicado: </th>
+                            <td class="text-end text-uppercase" v-text="registroDetalle.consecutivo_radicado"></td>
                         </tr>
-                        <tr>
-                            <th class="fw-bold" v-if="registroDetalle.nombre_obra">Obra :</th>
-                            <td class="text-end text-uppercase text-truncate" v-if="registroDetalle.nombre_obra" v-text="registroDetalle.nombre_obra"></td>
+                        <tr v-if="registroDetalle.nombre_obra">
+                            <th class="fw-bold" >Obra: </th>
+                            <td class="text-end text-uppercase text-truncate" v-text="registroDetalle.nombre_obra"></td>
                         </tr>
-                        <tr>
-                            <th class="fw-bold" v-if="registroDetalle.referencia_perfil">Referencia Perfil :</th>
-                            <td class="text-end text-uppercase" v-if="registroDetalle.referencia_perfil" v-text="registroDetalle.referencia_perfil"></td>
+                        <tr v-if="registroDetalle.referencia_perfil">
+                            <th class="fw-bold" >Referencia: </th>
+                            <td class="text-end text-uppercase" v-text="registroDetalle.referencia_perfil"></td>
                         </tr>
-                        <tr>
-                            <th class="fw-bold" v-if="registroDetalle.acabado_inicial">Acabado Inicial :</th>
-                            <td class="text-end text-uppercase" v-if="registroDetalle.acabado_inicial" v-text="registroDetalle.acabado_inicial"></td>
+                        <tr  v-if="registroDetalle.sistema">
+                            <th class="fw-bold">Sistema: </th>
+                            <td class="text-end text-uppercase"  v-text="registroDetalle.sistema"></td>
                         </tr>
-                        <tr>
-                            <th class="fw-bold" v-if="registroDetalle.acabado_requerido">Acabado Requerido :</th>
-                            <td class="text-end text-uppercase" v-if="registroDetalle.acabado_requerido" v-text="registroDetalle.acabado_requerido"></td>
+                        <tr v-if="registroDetalle.acabado_inicial">
+                            <th class="fw-bold" >Acabado Inicial: </th>
+                            <td class="text-end text-uppercase" v-text="registroDetalle.acabado_inicial"></td>
                         </tr>
-                        <tr>
-                            <th class="fw-bold" v-if="registroDetalle.medida">Medida (MT) :</th>
-                            <td class="text-end text-uppercase" v-if="registroDetalle.medida" v-text="registroDetalle.medida"></td>
+                        <tr v-if="registroDetalle.acabado_requerido">
+                            <th class="fw-bold" >Acabado Requerido: </th>
+                            <td class="text-end text-uppercase" v-text="registroDetalle.acabado_requerido"></td>
                         </tr>
-                        <tr>
-                            <th class="fw-bold" v-if="registroDetalle.cantidad_alistada">Cantidad Alistada :</th>
-                            <td class="text-end text-uppercase" v-if="registroDetalle.cantidad_alistada" v-text="registroDetalle.cantidad_alistada"></td>
+                        <tr  v-if="registroDetalle.medida">
+                            <th class="fw-bold">Medida(mm): </th>
+                            <td class="text-end text-uppercase" v-text="FormatearNumeroConDecimalesMostrar(registroDetalle.medida)"></td>
                         </tr>
-                        <tr>
-                            <th class="fw-bold" v-if="registroDetalle.m2_unidad">M2 UND :</th>
-                            <td class="text-end text-uppercase" v-if="registroDetalle.m2_unidad" v-text="registroDetalle.m2_unidad"></td>
+                        <tr v-if="registroDetalle.cantidad_alistada">
+                            <th class="fw-bold" >Cantidad: </th>
+                            <td class="text-end text-uppercase" v-text="FormatearNumeroConDecimalesMostrar(registroDetalle.cantidad_alistada)"></td>
                         </tr>
-                        <tr>
-                            <th class="fw-bold" v-if="registroDetalle.m2_total">M2 TOTAL :</th>
-                            <td class="text-end text-uppercase" v-if="registroDetalle.m2_total" v-text="formatear_numeros(registroDetalle.m2_total)"></td>
+                        <tr v-if="registroDetalle.metros_lineales">
+                            <th class="fw-bold">Metros Lineales: </th>
+                            <td class="text-end text-uppercase" v-text="FormatearNumeroConDecimalesMostrar(registroDetalle.metros_lineales)"></td>
                         </tr>
-                        <tr>
-                            <th class="fw-bold" v-if="registroDetalle.kg_total">KG TOTAL :</th>
-                            <td class="text-end text-uppercase" v-if="registroDetalle.kg_total" v-text="registroDetalle.kg_total"></td>
+                        <tr v-if="registroDetalle.m2_total">
+                            <th class="fw-bold">M2 TOTAL: </th>
+                            <td class="text-end text-uppercase" v-text="FormatearNumeroConDecimalesMostrar(registroDetalle.m2_total)"></td>
                         </tr>
-                        <tr>
-                            <th class="fw-bold" v-if="registroDetalle.observaciones">Observaciones :</th>
-                            <td class="text-end text-uppercase" v-if="registroDetalle.observaciones" v-text="registroDetalle.observaciones"></td>
+                        <tr v-if="registroDetalle.kg_total">
+                            <th class="fw-bold">KG TOTAL: </th>
+                            <td class="text-end text-uppercase" v-text="FormatearNumeroConDecimalesMostrar(registroDetalle.kg_total)"></td>
+                        </tr>
+                        <tr v-if="registroDetalle.observaciones">
+                            <th class="fw-bold">Observaciones: </th>
+                            <td class="text-end text-uppercase" v-text="registroDetalle.observaciones"></td>
+                        </tr>
+                        <tr v-if="registroDetalle.codigo_sap">
+                            <th class="fw-bold">Código SAP: </th>
+                            <td class="text-end text-uppercase" v-text="registroDetalle.codigo_sap"></td>
                         </tr>
                     </tbody>
                 </table>
             </div>
         </div>
+        <div class="offcanvas-footer border-top">
+            <div class=" p-2">
+                <button class="btn btn-light w-100" data-bs-dismiss="offcanvas" aria-label="Close">Cerrar</button>
+            </div>
+        </div>
     </div>
+    <div class="modal fade" id="modal_importar_planos" tabindex="-1" role="dialog" aria-labelledby="modal_importar_planos" aria-hidden="true" style="width: 100% !important; ">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header pb-3 bg-light">
+                    <h5 class="modal-title">Importar Planos</h5>
+                    <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <input type="file" id="file_archivo_plano" name="file_archivo" class="dropify form-control" data-default-file accept=".xls,.xlsx,.xlsm" />
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-success btn-sm" @click="ImportarPlano()">Subir</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modal_importar_planos" tabindex="-1" role="dialog" aria-labelledby="modal_importar_planos" aria-hidden="true" style="width: 100% !important; ">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header pb-3 bg-light">
+                    <h5 class="modal-title">Importar Planos</h5>
+                    <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <input type="file" id="file_archivo_plano" name="file_archivo" class="dropify form-control" data-default-file accept=".xls,.xlsx,.xlsm" />
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-success btn-sm" @click="ImportarPlano()">Subir</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="modal_plano" tabindex="-1" role="dialog" aria-labelledby="modal_plano" aria-hidden="true" style="width: 100% !important; ">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header pb-3 bg-light">
+                    <h5 class="modal-title">Plano</h5>
+                    <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <img id="img_plano" :src="url_plano" alt="Plano" class="img-fluid">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- importar excel para requerimiento_aluminio_perfiles -->
+    <div class="modal fade" id="modal_importar_requerimiento_pinturas" tabindex="-1" role="dialog" aria-labelledby="modal_importar_requerimiento_pinturas" aria-hidden="true" style="width: 100% !important; ">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header pb-3 bg-light">
+                    <h5 class="modal-title">Importar</h5>
+                    <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <input type="file" id="file_archivo_requerimiento" name="file_archivo_requerimiento" class="dropify form-control" data-default-file accept=".xls,.xlsx,.xlsm" />
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-success btn-sm" @click="ImportarRequerimientosAluminio()">Subir</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div id="pagina_principal">
         <div id="vista-crecion" style="display: none;">
             <div class="row" id="barraSuperior">
@@ -89,8 +174,8 @@
                         </div>
                         <div class="page-title-right d-flex align-items-center">
                             <button class="btn btn-sm btn-danger d-flex align-items-center me-2"  v-if="btnMostrar != 'Ver'" @click="Volver()"><i class="ri-close-circle-line"></i>&nbsp;Cancelar</button>
-                            <button  class="btn btn-sm btn-success" @click="GuardarControlPintura()" v-show="btnMostrar == 'Nuevo'" ><i class="fas fa-save"></i>&nbsp;Guardar</button>
-                            <button  class="btn btn-sm btn-success" @click="GuardarControlPintura()" v-show="btnMostrar == 'Editar'" ><i class="fas fa-save"></i>&nbsp;Guardar</button>
+                            <button  class="btn btn-sm btn-success" @click="GuardarControlPintura()" v-show="btnMostrar == 'Nuevo'" :disabled="guardando" ><i class="fas fa-save"></i>&nbsp;Guardar</button>
+                            <button  class="btn btn-sm btn-success" @click="ActualizarControlPintura()" v-show="btnMostrar == 'Editar'" :disabled="guardando"><i class="fas fa-save"></i>&nbsp;Actualizar</button>
                         </div>
                     </div>
                 </div>
@@ -98,7 +183,7 @@
             <div class="card mb-1">
                 <div class="card-body">
                     <div class="row">
-                        <div class="col-3 align-items-center">
+                        <div class="col-3 align-content-center">
                             <div class="row">
                                 <div class="col-xl-5 col-7">
                                     <h6 class="mb-0" >Consecutivo No:</h6>
@@ -108,7 +193,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-3 align-items-center">
+                        <div class="col-3 align-content-center">
                             <div class="row">
                                 <div class="col-xl-3 col-4">
                                     <h6 class="mb-0">Fecha:</h6>
@@ -118,17 +203,17 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-2 align-items-center">
+                        <div class="col-3 align-content-center">
                             <div class="row">
-                                <div class="col-xl-4 col-5">
+                                <div class="col-xl-3 col-4">
                                     <h6 class="mb-0">Hora:</h6>
                                 </div>
-                                <div class="col-8">
+                                <div class="col-9">
                                     <p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="convertirHora(registro.hora)"></p>
                                 </div>
                             </div>
                         </div>
-                        <div class="col-4 align-items-center">
+                        <div class="col-3 align-content-center">
                             <div class="row">
                                 <div class="col-xl-3 col-5">
                                     <h6 class="mb-0" >Elaboro:</h6>
@@ -144,22 +229,44 @@
             <div class="card">
                 <div class="card-header border-bottom-dashed">
                     <div class="d-flex align-items-center">
-                        <h3 class="card-title mb-0 flex-grow-1">Detalles</h3>
-                        <div class="flex-shrink-0">
+                        <h3 class="card-title mb-0 flex-grow-1"  v-show="tipoUser != 'supervisor_pintura'">Detalles</h3>
+                        <div class="d-flex justify-content-between align-items-center" v-if="tipoUser == 'supervisor_pintura'">
+                            <button type="button" @click="CambiarNavDetallesOrden('recibe_pintura')" :class="['btn rounded-pill btn-light waves-effect me-1', { activeBtnFinalizado: navDetallesOrden == 'recibe_pintura' }]">
+                                Recibir Para Pintar
+                                <span class="badge bg-danger ms-1">@{{ totalRecibirParaPintar }}</span>
+                            </button>
+
+                            <button type="button" @click="CambiarNavDetallesOrden('en_pintura')" :class="['btn rounded-pill btn-light waves-effect', { activeBtnFinalizado: navDetallesOrden == 'en_pintura' }]">
+                                Enviar Pintadas
+                                <span class="badge bg-danger ms-1">@{{ totalEnviarPintadas }}</span>
+                            </button>
+                        </div>
+                        <div class="flex-shrink-0 ms-auto">
                             <div class="d-flex gap-2 flex-wrap">
-                                <button class="btn btn-sm btn-success" @click="AbrirModalOrdenesProduccion()" v-show="btnMostrar != 'Ver'" ><i class="fas fa-plus"></i>&nbsp;Agregar</button>
+                                <button class="btn btn-sm btn-success" @click="AbrirModalRadicados()" v-show="btnMostrar != 'Ver'" ><i class="fas fa-plus"></i>&nbsp;Agregar</button>
+                                <button class="btn btn-sm btn-success d-flex align-items-center"
+                                    v-if="btnMostrar == 'Ver' &&
+                                            (tipoUser == 'supervisor_pintura' || tipoUser == 'almacen_aluminio') &&
+                                            ((tipoUser == 'supervisor_pintura' && navDetallesOrden == 'recibe_pintura' && control_pintura_lines.some(item => item.estado_recibe_pintura === null)) ||
+                                            (tipoUser == 'supervisor_pintura' && navDetallesOrden == 'en_pintura' && control_pintura_lines.some(item => item.estado_pintura === null) && control_pintura_lines.some(item => item.estado_recibe_pintura != null) ) ||
+                                            (tipoUser == 'almacen_aluminio' && control_pintura_lines.some(item => item.estado_almacen === null) && control_pintura_lines.some(item => item.estado_pintura === 1 || item.estado_pintura === 2)))"
+                                    @click="RecibirTodaLaOrden()">
+                                    <i :class="(navDetallesOrden == 'en_pintura' && tipoUser == 'supervisor_pintura') ? 'ri-send-plane-fill' : 'ri-check-fill'" class="fs-15"></i>
+                                    &nbsp;@{{ (tipoUser === 'supervisor_pintura' && navDetallesOrden === 'en_pintura') ? 'Enviar Todo' : 'Recibir Todo' }}
+                                </button>
+
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="card-body px-1 pt-0">
-                    <div id="tabla-responsive">
+                    <div id="tabla-responsive" class="table-responsive">
                     <!-- <div class="table-responsive" style="overflow-x: auto;"> -->
-                        <div id="tabla-ordenes-produccion" style="white-space: nowrap;">
+                        <div id="tabla-detalles-pintura" style="white-space: nowrap; min-width: 2000px !important;">
                             <div class="row border-bottom mx-1 px-0">
                                 <div class="col-2 mt-2 pb-2 pt-2 align-items-center sticky-column" style="left: 0">
                                     <div class="row">
-                                        <div class="col-4 ps-1">
+                                        <div class="col-4 ps-1 text-center">
                                             <h6>Cod. Orden</h6>
                                         </div>
                                         <div class="col-8">
@@ -169,229 +276,244 @@
                                 </div>
                                 <div class="col-2 mt-2 pb-2 pt-2 align-items-center">
                                     <div class="row">
-                                        <div class="col-6">
-                                            <h6 class="text-center" >Referencia Perfil</h6>
+                                        <div class="col-4">
+                                            <h6 class="text-center" >Referencia</h6>
                                         </div>
-                                        <div class="col-6">
+                                        <div class="col-3">
+                                            <h6 class="text-center" >Sistema</h6>
+                                        </div>
+                                        <div class="col-5">
                                             <h6 class="text-center" >Acabado Inicial</h6>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-2 mt-2 pb-2 pt-2 align-items-center">
+                                <div class="col-3 mt-2 px-2 pb-2 pt-2 align-items-center">
                                     <div class="row">
-                                        <div class="col-7">
+                                        <div class="col-5 px-1">
                                             <h6 class="text-center">Acabado Requerido</h6>
                                         </div>
-                                        <div class="col-5">
-                                            <h6 class="text-center">Medida (MT)</h6>
+                                        <div :class="btnMostrar == 'Ver' ? 'col-3' : 'col-4'">
+                                            <h6 class="text-center">Medida(mm)</h6>
+                                        </div>
+                                        <div :class="btnMostrar == 'Ver' ? 'col-2' : 'col-3'" v-show="navDetallesOrden != 'en_pintura'">
+                                            <h6 class="text-center">Cantidad</h6>
+                                        </div>
+                                        <div class="col-2" v-show="btnMostrar == 'Ver' && navDetallesOrden != 'en_pintura'">
+                                            <h6 class="text-center">Faltantes</h6>
+                                        </div>
+                                        <div class="col-4"  v-show="navDetallesOrden == 'en_pintura'">
+                                            <h6 class="text-center">Cantidad En Pintura</h6>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="col-2 mt-2 pb-2 pt-2 align-items-center">
                                     <div class="row">
-                                        <div class="col-7">
-                                            <h6 class="text-center">Cantidad Alistada</h6>
+                                        <div class="col-4 px-1">
+                                            <h6 class="text-center">Metros Lineales</h6>
                                         </div>
-                                        <div class="col-5">
-                                            <h6 class="text-center">M2 UND</h6>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-2 mt-2 py-2 align-items-center">
-                                    <div class="row">
-                                        <div class="col-6">
+                                        <div class="col-4">
                                             <h6 class="text-center">M2 TOTAL</h6>
                                         </div>
-                                        <div class="col-6">
+                                        <div class="col-4">
                                             <h6 class="text-center">KG TOTAL</h6>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-1 align-items-center mt-2 py-2" v-show="btnMostrar == 'Ver'">
-                                    <h6>Estado</h6>
-                                </div>
-                                <div class="col-1 align-items-center mt-2 py-2" v-show="btnMostrar != 'Ver'" >
+                                <div class="col-1 align-items-center mt-2 py-2 ps-1"  v-show="btnMostrar != 'Ver'">
                                     <h6>Observaciones</h6>
                                 </div>
-                                <div class="col-1 mt-2 pb-2 pt-2 align-items-center">
+                                <div class="col-2 align-items-center text-center mt-2 py-2 px-2">
+                                    <div class="row">
+                                        <div class="col-7 px-1">
+                                            <h6>Código SAP</h6>
+                                        </div>
+                                        <div class="col-4">
+                                            <h6 v-show="btnMostrar != 'Ver'">Acciones</h6>
+                                            <h6 v-show="btnMostrar == 'Ver'" >Estado</h6>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-1 align-items-center mt-2 py-2 text-center" v-show="btnMostrar == 'Ver'">
                                     <h6>Acciones</h6>
                                 </div>
-                                <!-- <div class="col-1 mt-2 pb-2 pt-2 text-center align-items-center">
-                                    <h6>Acciones</h6>
-                                </div> -->
                             </div>
-                            <div class="row border-bottom card-radicado mx-1 px-0" v-for="(item,index) in control_pintura_lines" @click="(item.estado_pintura == 2 && (tipoUser == 'supervisor_pintura' || tipoUser == 'pintura' || tipoUser == 'admin')) || (item.estado_almacen == 2 && tipoUser == 'almacen_aluminio') ? AbrirCanvasControlPintura(item.id) : null">
-                                <div class="col-2 sticky-column py-2 px-2"  style="left: 0">
+                            <div class="row border-bottom card-radicado mx-1 px-0" v-for="(item,index) in control_pintura_lines" >
+                                <div class="col-2 sticky-column py-2 mb-1"  style="left: 0">
                                     <div class="row">
                                         <div class="col-4 ps-1 pe-1">
-                                            <p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.orden_produccion">-- codigo orden producccion --</p>
+                                            <input type="text" class="form-control form-control-sm text-center mt-1 text-uppercase" v-model="item.codigo_orden" v-show="btnMostrar != 'Ver'">
+                                            <p class="text-muted text-truncate fs-12 text-center mt-2 mb-0 text-uppercase px-0" v-text="item.codigo_orden" v-show="btnMostrar == 'Ver'" ></p>
                                         </div>
                                         <div class="col-8">
                                             <div class="d-flex flex-grow-1 overflow-hidden">
                                                 <div>
-                                                    <h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" style="cursor: pointer" v-text="item.consecutivo_radicado">-- consecutivo radicado --</h5>
+                                                    <h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" style="cursor: pointer" v-text="item.consecutivo_radicado" @click="(item.estado_pintura == 2 && tipoUser == 'supervisor_pintura')|| (item.estado_almacen == 2 && tipoUser == 'almacen_aluminio') ? AbrirCanvasControlPintura(item.id) : null">-- consecutivo radicado --</h5>
                                                     <p id="obra" class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="item.nombre_obra" >-- nombre obra --</p>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-2 align-items-center py-2" v-show="btnMostrar != 'Ver'">
+                                <div class="col-2 align-items-center py-2">
                                     <div class="row">
-                                        <div class="col-6">
-                                            <input type="text" class="form-control form-control-sm text-center mt-1 text-uppercase" v-model="item.referencia_perfil">
+                                        <div class="col-4 px-1">
+                                            <p class="text-muted text-center text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.referencia_perfil" style="cursor:pointer;" ></p>
                                         </div>
-                                        <div class="col-6">
-                                            <input type="text" class="form-control form-control-sm text-center mt-1 text-uppercase" v-model="item.acabado_inicial">
+                                        <div class="col-3 px-1">
+                                            <p class="text-muted text-center text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.sistema"></p>
+                                        </div>
+                                        <div class="col-5 px-1 text-center">
+                                            <!-- <input type="text" class="form-control form-control-sm text-center mt-1 text-uppercase" v-model="item.acabado_inicial"  v-show="btnMostrar != 'Ver'"> -->
+                                             <select class="form-control select2Detalle" :id="'sel_acabdo_inicial' + index" v-if="btnMostrar != 'Ver'">
+                                                <option v-for="acabado in acabados" :value="acabado.id" v-text="acabado.nombre_acabado"></option>
+                                            </select>
+                                            <p class="text-muted text-center text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.acabado_inicial" v-show="btnMostrar == 'Ver'"></p>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-2 align-items-center py-2" v-show="btnMostrar != 'Ver'">
+                                <div class="col-3 align-items-center py-2 px-2" >
                                     <div class="row">
-                                        <div class="col-7">
+                                        <div class="col-5 px-1">
                                             <p class="text-muted text-center text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.acabado_requerido" ></p>
                                         </div>
-                                        <div class="col-5">
-                                            <input type="text" class="form-control form-control-sm text-center mt-1" v-model="item.medida">
+                                       <div :class="btnMostrar == 'Ver' ? 'col-3' : 'col-4'" class="px-2">
+                                            <input type="text" class="form-control form-control-sm text-center mt-1 px-1" v-model="item.medida"  @input="CalcularMetrosLineales(index)" v-show="btnMostrar != 'Ver'">
+                                            <p class="text-muted text-center text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.medida" v-show="btnMostrar == 'Ver'"></p>
+                                        </div>
+                                        <div :class="btnMostrar == 'Ver' ? 'col-2' : 'col-3'" class="px-2" v-show="navDetallesOrden != 'en_pintura'">
+                                            <input type="text" class="form-control form-control-sm text-center mt-1 px-1" v-model="item.cantidad_alistada" @input="CalcularMetrosLineales(index)" v-show="btnMostrar != 'Ver'">
+                                            <p class="text-muted text-center text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.cantidad_alistada" v-show="btnMostrar == 'Ver'"></p>
+                                        </div>
+                                        <div class="col-2 px-2" v-show="btnMostrar == 'Ver' && navDetallesOrden != 'en_pintura'">
+                                            <p class="text-muted text-center text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="cantidadMostrar(item)"></p>
+                                        </div>
+                                        <div class="col-4 px-2" v-show="navDetallesOrden == 'en_pintura'">
+                                            <p class="text-muted text-center text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.total_recibe_pintura - item.total_entregado_pintura"></p>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-2 align-items-center py-2" v-show="btnMostrar != 'Ver'">
+                                <div class="col-2 align-items-center py-2">
                                     <div class="row">
-                                        <div class="col-7">
-                                            <input type="text" class="form-control form-control-sm text-center mt-1" v-model="item.cantidad_alistada" @input="CalcularM2Total(item)">
+                                        <div class="col-4 px-1">
+                                            <p class="text-muted text-center text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.metros_lineales"></p>
                                         </div>
-                                        <div class="col-5">
-                                            <input type="text" class="form-control form-control-sm text-center mt-1" v-model="item.m2_unidad" @input="CalcularM2Total(item)">
+                                        <div class="col-4 px-1">
+                                            <p class="text-muted text-center text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.m2_total"></p>
+                                        </div>
+                                        <div class="col-4 px-1">
+                                            <p class="text-muted text-center text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.kg_total"></p>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-2 align-items-center py-2" v-show="btnMostrar != 'Ver'">
+                                <div class="col-1 align-items-center py-2 ps-1" v-show="btnMostrar != 'Ver'">
+                                    <input type="text" class="form-control form-control-sm text-center mt-1 text-uppercase" v-model="item.observaciones"  v-show="btnMostrar != 'Ver'">
+                                    <!-- <p class="text-muted text-truncate fs-12 text-center mt-2 mb-0 text-uppercase px-0" v-text="item.observaciones" v-show="btnMostrar == 'Ver'"></p> -->
+                                </div>
+                                <div class="col-2 align-items-center text-center py-2 px-2">
                                     <div class="row">
-                                        <div class="col-6">
-                                            <p class="text-muted text-truncate fs-12 text-center  mt-2 mb-0 text-uppercase px-0" v-text="formatear_numeros(item.m2_total)" ></p>
+                                        <div class="col-7 px-1">
+                                            <p class="text-muted text-truncate fs-12 text-center mt-2 mb-0 text-uppercase px-0" v-text="item.codigo_sap"></p>
                                         </div>
-                                        <div class="col-6">
-                                            <input type="text" class="form-control form-control-sm text-center mt-1" v-model="item.kg_total">
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-1 align-items-center py-2" v-show="btnMostrar != 'Ver'">
-                                    <input type="text" class="form-control form-control-sm text-center mt-1" v-model="item.observaciones">
-                                </div>
-                                <div class="col-2 align-items-center py-2" v-show="btnMostrar == 'Ver'" >
-                                    <div class="row">
-                                        <div class="col-6">
-                                            <p class="text-muted text-center text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.referencia_perfil"></p>
-                                        </div>
-                                        <div class="col-6">
-                                            <p class="text-muted text-center text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.acabado_inicial"></p>
+                                        <div class="col-4 ">
+                                            <button class="btn btn-soft-success btn-sm" title="Duplicar" v-show="btnMostrar != 'Ver'" @click="DuplicarReferenciaOrden(index)"><i class="ri-checkbox-multiple-blank-line"></i></button>
+                                            <button class="btn btn-soft-danger btn-sm mt-1" title="Eliminar" @click="EliminarControlDetallado(index)" v-show="btnMostrar != 'Ver'"><i class="ri-delete-bin-6-line"></i></button>
+                                            <span v-show="btnMostrar == 'Ver'" class="badge border mt-2 mb-0" :class="estadosActividadClass[!item.estado_recibe_pintura ? 'creado' : item.estado_recibe_pintura == 1 ? 'en_proceso' : 'finalizado']" title="Recibe Pintura">RP</span>
+                                            <span v-show="btnMostrar == 'Ver'" class="badge border mt-2 mb-0" :class="estadosActividadClass[!item.estado_pintura ? 'creado' : item.estado_pintura == 1 ? 'en_proceso' : 'finalizado']" title="En Pintura">PT</span>
+                                            <span v-show="btnMostrar == 'Ver'" class="badge border mt-2 mb-0" :class="estadosActividadClass[!item.estado_almacen ? 'creado' : item.estado_almacen == 1 ? 'en_proceso' : 'finalizado']" title="Almacen">AL</span>
                                         </div>
                                     </div>
-                                </div>
-                                <div class="col-2 align-items-center py-2 px-1" v-show="btnMostrar == 'Ver'">
-                                    <div class="row">
-                                        <div class="col-7">
-                                            <p class="text-muted text-center text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.acabado_requerido"></p>
-                                        </div>
-                                        <div class="col-5">
-                                            <p class="text-muted text-truncate fs-12 text-center  mt-2 mb-0 text-uppercase px-0" v-text="item.medida"></p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-2 align-items-center py-2" v-show="btnMostrar == 'Ver'">
-                                    <div class="row">
-                                        <div class="col-7">
-                                            <p 
-                                                class="text-muted text-truncate fs-12 text-center  mt-2 mb-0 text-uppercase px-0"
-                                                v-if="(tipoUser == 'supervisor_pintura' || tipoUser == 'pintura' || tipoUser == 'admin') && item.estado_pintura != null && item.estado_pintura != 2"
-                                                v-text="item.cantidad_alistada - item.total_entregado_pintura">
-                                            </p>
-                                            <p 
-                                                class="text-muted text-truncate fs-12 text-center  mt-2 mb-0 text-uppercase px-0"
-                                                v-if="tipoUser == 'almacen_aluminio' && item.estado_pintura != null && item.estado_almacen != 2" 
-                                                v-text="item.total_entregado_pintura - item.total_entregado_almacen">
-                                            </p>
-                                            <p 
-                                                class="text-muted text-truncate fs-12 text-center  mt-2 mb-0 text-uppercase px-0"
-                                                v-if="((tipoUser == 'supervisor_pintura' || tipoUser == 'pintura' || tipoUser == 'admin') && (item.estado_pintura == 2 || item.estado_pintura == null)) || (tipoUser == 'almacen_aluminio' && (item.estado_almacen == 2 && item.estado_pintura == 2 || item.estado_almacen == null && item.estado_pintura != 1 && item.estado_pintura != 2 ))"
-                                                v-text="item.cantidad_alistada">
-                                            </p>
-                                        </div>
-                                        <div class="col-5">
-                                            <p class="text-muted text-truncate fs-12 text-center  mt-2 mb-0 text-uppercase px-0" v-text="item.m2_unidad"></p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-2 align-items-center py-2" v-show="btnMostrar == 'Ver'">
-                                    <div class="row">
-                                        <div class="col-6">
-                                            <p 
-                                                class="text-muted text-truncate fs-12 text-center mt-2 mb-0 text-uppercase px-0"
-                                                v-if="(tipoUser == 'supervisor_pintura' || tipoUser == 'pintura' || tipoUser == 'admin') && item.estado_pintura != null && item.estado_pintura != 2"
-                                                v-text="CalcularM2TotalMostrar(item.cantidad_alistada - item.total_entregado_pintura, item.m2_unidad, item.id)">
-                                            </p>
-                                            <p
-                                                class="text-muted text-truncate fs-12 text-center mt-2 mb-0 text-uppercase px-0"
-                                                v-if="tipoUser == 'almacen_aluminio' && item.estado_pintura != null  && item.estado_almacen != 2"
-                                                v-text="CalcularM2TotalMostrar(item.total_entregado_pintura - item.total_entregado_almacen, item.m2_unidad, item.id)">
-                                            </p>
-                                            <p
-                                                class="text-muted text-truncate fs-12 text-center mt-2 mb-0 text-uppercase px-0"
-                                                v-if="((tipoUser == 'supervisor_pintura' || tipoUser == 'pintura' || tipoUser == 'admin') && (item.estado_pintura == 2 || item.estado_pintura == null)) || (tipoUser == 'almacen_aluminio' && (item.estado_almacen == 2 && item.estado_pintura == 2 || item.estado_almacen == null && item.estado_pintura != 1 && item.estado_pintura != 2 ))"
-                                                v-text="CalcularM2TotalMostrar(item.cantidad_alistada, item.m2_unidad, item.id)">
-                                            </p>
-                                        </div>
-                                        <div class="col-6">
-                                            <p class="text-muted text-truncate fs-12 text-center  mt-2 mb-0 text-uppercase px-0" v-text="item.kg_total"></p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-1 align-items-center py-2" v-show="btnMostrar == 'Ver'">
-                                    <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!item.estado_pintura ? 'creado' : item.estado_pintura == 1 ? 'en_proceso' : 'finalizado']" title="Pintura">PT</span>
-                                    <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!item.estado_almacen ? 'creado' : item.estado_almacen == 1 ? 'en_proceso' : 'finalizado']" title="Almacen">AL</span>
                                 </div>
                                 <div class="col-1 text-center px-0 py-2" v-show="btnMostrar == 'Ver'">
-                                    <button class="btn btn-soft-danger btn-sm mt-2 me-1" @click="AbrirCanvasControlPintura(item.id)" v-show="(tipoUser == 'supervisor_pintura' || tipoUser == 'pintura' || tipoUser == 'admin' ) && item.estado_pintura != 2 || tipoUser == 'almacen_aluminio' && item.estado_almacen != 2 && (item.estado_pintura == 1 || item.estado_pintura == 2) && item.total_entregado_pintura - item.total_entregado_almacen != 0 ">
-                                        <i class="ri-close-fill fs-15"></i>
-                                    </button>
-                                    <button class="btn btn-soft-success btn-sm mt-2" v-show="(tipoUser == 'supervisor_pintura' || tipoUser == 'pintura' || tipoUser == 'admin' ) && item.estado_pintura != 2 || tipoUser == 'almacen_aluminio' && item.estado_almacen != 2 && (item.estado_pintura == 1 || item.estado_pintura == 2)  && item.total_entregado_pintura - item.total_entregado_almacen != 0 " @click="RecibirTodaLaCantida(item)">
-                                        <i class=" ri-check-fill fs-15"></i>
-                                    </button>
-                                </div>
-                                <div class="col-1 align-items-center py-2" v-show="btnMostrar != 'Ver'">
-                                    <button class="btn btn-soft-danger btn-sm mt-1" style="margin-left: 10px;" @click="EliminarControlDetallado(index)"><i class="ri-delete-bin-6-line"></i></button>
-                                </div>
+                                    <button class="btn btn-soft-danger btn-sm mt-0 me-1"
+                                        @click="AbrirCanvasControlPintura(item.id)"
+                                        v-show="(tipoUser == 'supervisor_pintura' && item.estado_recibe_pintura != 2 && navDetallesOrden == 'recibe_pintura') ||
+                                                (tipoUser == 'almacen_aluminio' && item.estado_almacen != 2 &&
+                                                (item.estado_pintura == 1 || item.estado_pintura == 2) &&
+                                                (item.total_entregado_pintura - item.total_entregado_almacen != 0)) ||
+                                                (tipoUser == 'supervisor_pintura' && item.estado_recibe_pintura != null && item.estado_pintura != 2 && navDetallesOrden == 'en_pintura'  && item.total_recibe_pintura - item.total_entregado_pintura != 0 )">
 
+                                        <i :class="navDetallesOrden === 'en_pintura' ? 'bx bxs-color-fill' : 'ri-close-fill'" class="fs-15"></i>
+                                    </button>
+
+
+                                    <button class="btn btn-soft-success btn-sm mt-0"
+                                        @click="RecibirTodaLaCantida(item)"
+                                        v-show="(tipoUser == 'supervisor_pintura' && item.estado_recibe_pintura != 2 && navDetallesOrden == 'recibe_pintura') ||
+                                                (tipoUser == 'almacen_aluminio' && item.estado_almacen != 2 &&
+                                                (item.estado_pintura == 1 || item.estado_pintura == 2) &&
+                                                (item.total_entregado_pintura - item.total_entregado_almacen != 0)) ||
+                                                (tipoUser == 'supervisor_pintura' && item.estado_recibe_pintura != null && item.estado_pintura != 2 && navDetallesOrden == 'en_pintura' && item.total_recibe_pintura - item.total_entregado_pintura != 0 )">
+                                        <i :class="(navDetallesOrden === 'en_pintura' && tipoUser === 'supervisor_pintura') ? 'ri-send-plane-fill' : 'ri-check-fill'" class="fs-15"></i>
+                                    </button>
+
+                                </div>
                             </div>
-                        </div>
-                        <div class="row bg-light mx-1 ">
-                            <div class="col-2 mt-2 pt-2 align-items-center"></div>
-                            <div class="col-2 mt-2 pb-2 pt-2 align-items-center"></div>
-                            <div class="col-2 mt-2 pb-2 pt-2 align-items-center">
-                                <div class="row">
-                                    <div class="col-7">
-                                        <h6 class="text-center">Total:</h6>
+                            <div class="row bg-light mx-1 " v-show="navDetallesOrden != 'en_pintura'">
+                                <div class="col-4 mt-2 pt-2 align-items-center"></div>
+                                <div class="col-3 mt-2 pb-2 pt-2 align-items-center">
+                                    <div class="row">
+                                        <div class="col-5">
+                                            <h6 class="text-center">TOTAL:</h6>
+                                        </div>
+                                        <div :class="btnMostrar == 'Ver' ? 'col-3' : 'col-4'">
+                                            <h6 class="text-center" v-text="CalcularTotal('medida','control_pintura_lines')"></h6>
+                                        </div>
+                                        <div :class="btnMostrar == 'Ver' ? 'col-2' : 'col-3'">
+                                            <h6 class="text-center" v-text="CalcularTotal('cantidad_alistada','control_pintura_lines')"></h6>
+                                        </div>
                                     </div>
-                                    <div class="col-5"><h6 class="text-center" v-text="CalcularTotal('medida')"></h6></div>
+                                </div>
+                                <div class="col-2 mt-2 pb-2 pt-2 align-items-center">
+                                    <div class="row">
+                                        <div class="col-4">
+                                            <h6 class="text-center" v-text="CalcularTotal('metros_lineales','control_pintura_lines')"></h6>
+                                        </div>
+                                        <div class="col-4">
+                                            <h6 class="text-center" v-text="CalcularTotal('m2_total','control_pintura_lines')" ></h6>
+                                        </div>
+                                        <div class="col-4">
+                                            <h6 class="text-center" v-text="CalcularTotal('kg_total','control_pintura_lines')"></h6>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-3 mt-2 pb-2 pt-2 align-items-center">
                                 </div>
                             </div>
-                            <div class="col-2 mt-2 pb-2 pt-2 align-items-center">
-                                <div class="row">
-                                    <div class="col-7"><h6 class="text-center" v-text="CalcularTotal('cantidad_alistada')"></h6></div>
-                                    <div class="col-5"><h6 class="text-center" v-text="CalcularTotal('m2_unidad')"></h6></div>
-                                </div>
-                            </div>
-                            <div class="col-2 mt-2 pb-2 pt-2 align-items-center">
-                                <div class="row">
-                                    <div class="col-6"><h6 class="text-center" v-text="CalcularTotal('m2_total')" ></h6></div>
-                                    <div class="col-6"><h6 class="text-center" v-text="CalcularTotal('kg_total')"></h6></div>
-                                </div>
-                            </div>
-                            <div class="col-1 mt-2 pb-2 pt-2 align-items-center"></div>
-                            <div class="col-1 mt-2 pb-2 pt-2 align-items-center"></div>
                         </div>
 
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="align-items-center justify-content-between row text-center text-sm-start">
+                        <!--<div class="col-sm d-flex">
+                            <div class="text-muted">
+                                Mostrando <span class="fw-semibold">10</span> de <span class="fw-semibold">25</span> Resultados
+                            </div>
+                        </div>
+                        <div class="col-sm-auto  mt-3 mt-sm-0">
+                            <ul class="pagination pagination-separated pagination-sm mb-0 justify-content-center mx-4">
+                                <li class="page-item" >
+                                    <a href="#!" class="page-link"><i class="bx bxs-chevrons-left"></i></a>
+                                </li>
+                                <li class="page-item">
+                                    <a href="#!" class="page-link" ><i class="bx bxs-chevron-left"></i></a>
+                                </li>
+                                <li class="page-item active">
+                                    <a href="#!" class="page-link">2</a>
+                                </li>
+                                <li class="page-item">
+                                    <a href="#!" class="page-link" ><i class=" bx bxs-chevron-right"></i></a>
+                                </li>
+                                <li class="page-item">
+                                    <a href="#!" class="page-link"><i class=" bx bxs-chevrons-right"></i></a>
+                                </li>
+                            </ul>
+                        </div> -->
+                        <div class="col-sm d-flex">
+                            <div class="text-muted">
+                                Mostrando <span class="fw-semibold" v-text="control_pintura_lines.length"></span> Resultados
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -412,22 +534,58 @@
 
             <div id="navegacion-control-pintura" class="card mb-1">
                 <div class="row">
-                    <div class="col-6">
-                        <ul role="tablist" class="nav nav-tabs nav-tabs-custom nav-success">
-                            <li role="presentation" class="nav-item">
-                                <a data-bs-toggle="tab" id="All" href="#home1" role="tab" aria-selected="false" class="nav-link All py-3 show" tabindex="-1" @click="CambiarVista('detallado')">
-                                    Detallado
-                                </a>
-                            </li>
-                            <li role="presentation" class="nav-item">
-                                <a data-bs-toggle="tab" id="Delivered" href="#delivered" role="tab" aria-selected="true" class="nav-link py-3 Delivered active" @click="CambiarVista('agrupado')">
-                                    Agrupado
-                                </a>
-                            </li>
-                        </ul>
+                    <div class="col-9">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <ul role="tablist" class="nav nav-tabs nav-tabs-custom nav-success mb-0 flex-grow-1">
+                                <li role="presentation" class="nav-item">
+                                    <a id="todos" data-bs-toggle="tab" href="#hometodos" role="tab" aria-selected="false" tabindex="-1" class="nav-link All py-3" @click="CambiarNav('todos')" :class="{ 'active': estadoActivo == 'todos' }">
+                                        <i class="ri-apps-2-line me-1 align-bottom"></i>&nbsp;Todos &nbsp;
+                                        <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="control_pintura_agrupadoold.length"></span>
+                                    </a>
+                                </li>
+                                <li role="presentation" class="nav-item">
+                                    <a id="creado" data-bs-toggle="tab" href="#home1creado" role="tab" aria-selected="false" tabindex="-1" class="nav-link All py-3" @click="CambiarNav('creado')" :class="{ 'active': estadoActivo == 'creado' }">
+                                        <i class="ri-add-circle-line me-1 align-bottom"></i>&nbsp;Creado &nbsp;
+                                        <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="control_pintura_agrupadoold.filter((item) => item.estado == 1).length"></span>
+                                    </a>
+                                </li>
+                                <li role="presentation" class="nav-item">
+                                    <a id="en-curso" data-bs-toggle="tab" href="#home2en-proceso" role="tab" aria-selected="false" tabindex="-1" class="nav-link All py-3" @click="CambiarNav('en_proceso')" :class="{ 'active': estadoActivo == 'en_proceso' }">
+                                        <i class="ri-time-line me-1 align-bottom"></i>&nbsp;En Proceso &nbsp;
+                                        <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="control_pintura_agrupadoold.filter((item) => item.estado == 2).length"></span>
+                                    </a>
+                                </li>
+                                <li role="presentation" class="nav-item">
+                                    <a id="finalizado" data-bs-toggle="tab" href="#home3finalizado" role="tab" aria-selected="false" tabindex="-1" class="nav-link All py-3" @click="CambiarNav('finalizado')" :class="{ 'active': estadoActivo == 'finalizado' }">
+                                        <i class="ri-checkbox-circle-line me-1 align-bottom"></i>&nbsp;Finalizado &nbsp;
+                                        <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="control_pintura_agrupadoold.filter((item) => item.estado == 3).length"></span>
+                                    </a>
+                                </li>
+                                <li role="presentation" class="nav-item" v-show="tipoUser == 'admin'">
+                                    <a id="borrador" data-bs-toggle="tab" href="#home4Borrador" role="tab" aria-selected="false" tabindex="-1" class="nav-link All py-3" @click="CambiarNav('borrador')" :class="{ 'active': estadoActivo == 'borrador' }">
+                                        <i class="ri-indeterminate-circle-line me-1 align-bottom"></i>&nbsp;Borrador &nbsp;
+                                        <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="control_pintura_agrupadoold.filter((item) => item.estado == 4).length"></span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
                     </div>
-                    <div class="col-6 text-end pt-2 px-4 mt-1">
-                        <button class="btn btn-sm btn-success" @click="NuevoControlPintura()" ><i class="fas fa-plus"></i>&nbsp;Nuevo</button>
+                    <div class="col-3 text-end pt-2 px-4 mt-1">
+                        <div class="btn-group">
+                            <button style="margin-left: -15px;" type="button" class="btn btn-primary btn-sm dropdown-toggle d-flex align-items-center" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Acciones</button>
+                            <div class="dropdown-menu">
+                                <a class="dropdown-item d-flex align-items-center" @click="GeneraExcelControlPinturaMultiple()" style="cursor: pointer;">
+                                    <i class="ri-file-excel-2-line me-1 fs-15"></i>&nbsp;Exportar Excel
+                                </a>
+                                <a class="dropdown-item d-flex align-items-center" @click="descargarPDFMultiple2()" style="cursor: pointer;" >
+                                    <i class="ri-file-pdf-line fs-15"></i>&nbsp;Generar PDF
+                                </a>
+                            </div>
+                        </div>
+                        <!-- <button class="btn btn-sm btn-danger" @click="AbrirModalImportarPlanos()" ><i class="ri-file-text-line"></i>&nbsp;Importar</button> -->
+                        <button class="btn btn-sm btn-info" @click="descargarPDFMultiple2()" v-show="tipoUser == 'admin'"><i class="ri-file-text-line"></i>&nbsp;exportar nuevo</button>
+                        <button class="btn btn-sm btn-info" @click="AbrirModalImportarRequerimientosAluminio()" v-show="tipoUser != 'almacen_aluminio' && tipoUser != 'pintura' && tipoUser != 'supervisor_pintura'"><i class="ri-file-text-line"></i>&nbsp;Importar</button>
+                        <button class="btn btn-sm btn-success" @click="NuevoControlPintura()" v-show="tipoUser == 'almacen_aluminio' || tipoUser == 'admin' || tipoUser == 'asistenteproduccion'"><i class="fas fa-plus"></i>&nbsp;Nuevo</button>
                     </div>
                 </div>
             </div>
@@ -436,33 +594,52 @@
                 <div class="card-body px-1 pt-0">
                     <div id="tabla-control-pintura">
                         <!-- Encabezados -->
-                        <div class="row border-bottom mx-1 px-0">
-                            <div class="col-2 mt-2 pb-2 pt-2 align-items-center sticky-column" style="left: 0">
-                                <h6>Consecutivo</h6>
+                        <div class="row border-bottom mx-1 px-0 ">
+                            <div class="col-2 mt-2 pb-2 pt-2" style="left: 0">
+                                <div class="row">
+                                    <div class="col-2 d-flex align-items-center justify-content-center px-0">
+                                        <div class="form-check mt-0">
+                                            <input class="form-check-input check-tamano" type="checkbox" v-model="todos_check_agrupado" @input="SeleccionarTodosLasOrdenesPintura()">
+                                        </div>
+                                    </div>
+                                    <div class="col-10 d-flex align-items-center">
+                                        <h6 class="mb-0">Consecutivo</h6> <!-- Eliminamos margen extra del h6 -->
+                                    </div>
+                                </div>
                             </div>
-                            <div class="col-2 mt-2 pb-2 pt-2 align-items-center">
-                                <h6>Fecha</h6>
+
+                            <div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center">
+                                <h6 class="mb-0" >Fecha</h6>
                             </div>
-                            <div class="col-2 mt-2 pb-2 pt-2 align-items-center">
-                                <h6>Hora</h6>
+                            <div class="col-2 mt-2 pb-2 pt-2 d-flex align-items-center">
+                                <h6 class="mb-0" >Hora</h6>
                             </div>
-                            <div class="col-3 mt-2 pb-2 pt-2 align-items-center">
-                                <h6>Elaboro</h6>
+                            <div class="mt-2 pb-2 pt-2  d-flex align-items-center" :class="(tipoUser == 'almacen_aluminio' || tipoUser == 'asistenteproduccion' || tipoUser == 'admin') ? 'col-3' : 'col-5'">
+                                <h6 class="mb-0" >Elaboro</h6>
                             </div>
-                            <div class="col-1 mt-2 pb-2 pt-2 align-items-center">
-                                <h6>Estado</h6>
+                            <div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center">
+                                <h6 class="mb-0" >Estado</h6>
                             </div>
-                            <div class="col-2 mt-2 pb-2 pt-2 align-items-center">
-                                <h6>Acciones</h6>
+                            <div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center" v-if="tipoUser == 'almacen_aluminio' || tipoUser == 'asistenteproduccion' || tipoUser == 'admin'">
+                                <h6 class="mb-0" >Acciones</h6>
                             </div>
                         </div>
                         <!-- Fila dinámica con v-for -->
-                        <div
-                            class="row border-bottom card-radicado mx-1 px-0" v-for="(item, index) in control_pintura_agrupado" style="cursor: pointer;" :key="item.consecutivo">
+                        <div class="row border-bottom card-radicado mx-1 px-0" v-for="(item, index) in control_pintura_agrupado" style="cursor: pointer;" :key="item.consecutivo">
                             <!-- Consecutivo -->
-                            <div class="col-2 align-items-center py-2" style="left: 0px;" @click="MostrarControl(item.id,'Ver','pc')" style="cursor:pointer;">
-                                <h5 class="fs-13 text-truncate my-2 text-info consecutivo-radicado " v-text="item.consecutivo"></h5>
+                            <div class="col-2 sticky-column py-2">
+                                <div class="row">
+                                    <div class="col-2 px-0 d-flex align-items-center justify-content-center">
+                                        <div class="form-check mt-0">
+                                            <input class="form-check-input check-tamano" type="checkbox" v-model="item.check" @input="SeleccionarOrdenPintura(item)" >
+                                        </div>
+                                    </div>
+                                    <div class="col-10 align-items-center" style="cursor: pointer;" @click="MostrarControl(item.id, 'Ver', 'pc')">
+                                        <h5 class="fs-13 text-truncate my-2 text-info" v-text="item.consecutivo"></h5>
+                                    </div>
+                                </div>
                             </div>
+
                             <!-- Fecha -->
                             <div class="col-2 align-items-center py-2" @click="MostrarControl(item.id,'Ver','pc')" style="cursor:pointer;">
                                 <p class="text-muted text-truncate fs-12 my-2 text-uppercase px-0" v-text="convertirFecha(item.fecha)"></p>
@@ -472,17 +649,18 @@
                                 <p class="text-muted text-truncate fs-12 my-2 text-uppercase px-0" v-text="convertirHora(item.hora)"></p>
                             </div>
                             <!-- Elaboró -->
-                            <div class="col-3 align-items-center py-2" @click="MostrarControl(item.id,'Ver','pc')" style="cursor:pointer;">
+                            <div class="align-items-center py-2" :class="(tipoUser == 'almacen_aluminio' || tipoUser == 'asistenteproduccion' || tipoUser == 'admin') ? 'col-3' : 'col-5'" @click="MostrarControl(item.id,'Ver','pc')" style="cursor:pointer;">
                                 <p class="text-muted text-truncate fs-12 my-2 text-uppercase px-0" v-text="item.nombre_elaboro"></p>
                             </div>
                             <!-- Estado -->
-                            <div class="col-1 align-items-center py-2">
+                            <div class="col-1 align-items-center py-2" @click="MostrarControl(item.id,'Ver','pc')">
                                 <span class="badge bg-soft-info my-2  text-info" v-show="item.estado == 1">Creado</span>
                                 <span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2">En Proceso</span>
                                 <span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 3">Finalizado</span>
+                                <span class="badge bg-soft-dark my-2 text-dark" v-show="item.estado == 4">Borrador</span>
                             </div>
                             <!-- Botones de Acción -->
-                            <div class="col-2 align-items-center py-2">
+                            <div class="col-2 align-items-center py-2" v-show="tipoUser == 'almacen_aluminio' || tipoUser == 'asistenteproduccion' || tipoUser == 'admin'">
                                 <button class="btn btn-soft-success btn-sm mt-1" @click="MostrarControl(item.id,'Editar')" v-show="item.estado == 1">
                                     <i class="ri-pencil-line"></i>
                                 </button>
@@ -494,83 +672,95 @@
                     </div>
                 </div>
             </div>
-            <div class="card" id="card-detalles">
+            {{--<div class="card" id="card-detalles">
                 <div class="card-body px-1 pt-0">
-                    <!-- <div class="table-responsive" style="overflow-x: auto;"> -->
-                        <div id="tabla-ordenes-produccion" style="white-space: nowrap;">
+                    <div id="tabla-responsive" class="table-responsive">
+                        <div id="tabla-detalles-control-pintura" style="white-space: nowrap; min-width: 2300px !important;">
                             <div class="row border-bottom mx-1 px-0">
                                 <div class="col-2 mt-2 pb-2 pt-2 align-items-center sticky-column" style="left: 0">
                                     <div class="row">
-                                        <div class="col-4 ps-1">
+                                        <div class="col-3 ps-1 text-center">
                                             <h6>Cod. Orden</h6>
                                         </div>
-                                        <div class="col-8">
+                                        <div class="col-9">
                                             <h6>Radicado</h6>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="col-2 mt-2 pb-2 pt-2 align-items-center">
                                     <div class="row">
-                                        <div class="col-6">
-                                            <h6 class="text-center" >Referencia Perfil</h6>
+                                        <div class="col-4">
+                                            <h6 class="text-center" >Referencia</h6>
                                         </div>
-                                        <div class="col-6">
+                                        <div class="col-3">
+                                            <h6 class="text-center" >Sistema</h6>
+                                        </div>
+                                        <div class="col-5">
                                             <h6 class="text-center" >Acabado Inicial</h6>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-2 mt-2 pb-2 pt-2 align-items-center">
+                                <div class="col-2 mt-2 px-2 pb-2 pt-2 align-items-center">
                                     <div class="row">
-                                        <div class="col-7">
+                                        <div class="col-5 px-1">
                                             <h6 class="text-center">Acabado Requerido</h6>
                                         </div>
-                                        <div class="col-5">
-                                            <h6 class="text-center">Medida (MT)</h6>
+                                        <div class="col-4">
+                                            <h6 class="text-center">Medida(mm)</h6>
+                                        </div>
+                                        <div class="col-3">
+                                            <h6 class="text-center">Cantidad</h6>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="col-2 mt-2 pb-2 pt-2 align-items-center">
                                     <div class="row">
-                                        <div class="col-7">
-                                            <h6 class="text-center">Cantidad Alistada</h6>
+                                        <div class="col-4 px-1">
+                                            <h6 class="text-center">Metros Lineales</h6>
                                         </div>
-                                        <div class="col-5">
-                                            <h6 class="text-center">M2 UND</h6>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-2 mt-2 pb-2 pt-2 align-items-center">
-                                    <div class="row">
-                                        <div class="col-6">
+                                        <div class="col-4">
                                             <h6 class="text-center">M2 TOTAL</h6>
                                         </div>
-                                        <div class="col-6">
+                                        <div class="col-4">
                                             <h6 class="text-center">KG TOTAL</h6>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-1 mt-2 pb-2 pt-2 align-items-center">
-                                    <div class="d-flex">
-                                        <h6>Estado</h6>
+                                <div class="col-1 align-items-center mt-2 py-2 px-2">
+                                    <div class="row">
+                                        <div class="col-7 px-1">
+                                            <h6>Código SAP</h6>
+                                        </div>
+                                        <!-- <div class="col-5 px-1">
+                                            <h6>Total Metros</h6>
+                                        </div> -->
                                     </div>
                                 </div>
-                                <div class="col-1 mt-2 pb-2 pt-2 align-items-center">
-                                    <div class="d-flex">
-                                        <h6>Observaciones</h6>
+                                <div class="col-2 align-items-center mt-2 py-2 text-center">
+                                    <div class="row">
+                                        <!-- <div class="col-9">
+                                            <h6>Observaciones SAP</h6>
+                                        </div> -->
+                                        <div class="col-3">
+                                            <h6>Estado</h6>
+                                        </div>
                                     </div>
+                                </div>
+                                <div class="col-1 align-items-center mt-2 py-2 text-center">
+                                    <h6>Acciones</h6>
                                 </div>
                             </div>
-                            <div class="row border-bottom card-radicado mx-1 px-0" v-for="item in control_pintura_detallado">
-                                <div class="col-2 sticky-column py-2"  style="left: 0">
+                            <div class="row border-bottom card-radicado mx-1 px-0" v-for="(item,index) in control_pintura_detallado">
+                                <div class="col-2 sticky-column py-2 px-2"  style="left: 0">
                                     <div class="row">
-                                        <div class="col-4 ps-1 pe-1">
-                                            <p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.orden_produccion"></p>
+                                        <div class="col-3 ps-1 pe-1">
+                                            <p class="text-muted text-truncate fs-12 text-center mt-2 mb-0 text-uppercase px-0" v-text="item.codigo_orden"></p>
                                         </div>
-                                        <div class="col-8">
+                                        <div class="col-9">
                                             <div class="d-flex flex-grow-1 overflow-hidden">
                                                 <div>
-                                                    <h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" @click="AbrirCanvasControlPintura(item.id)" style="cursor: pointer" v-text="item.consecutivo_radicado"></h5>
-                                                    <p id="obra" class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="item.nombre_obra"></p>
+                                                    <h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" style="cursor: pointer" v-text="item.consecutivo_radicado" @click="(item.estado_pintura == 2 && (tipoUser == 'supervisor_pintura' || tipoUser == 'pintura' || tipoUser == 'admin')) || (item.estado_almacen == 2 && tipoUser == 'almacen_aluminio') ? AbrirCanvasControlPintura(item.id) : null">-- consecutivo radicado --</h5>
+                                                    <p id="obra" class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="item.nombre_obra" >-- nombre obra --</p>
                                                 </div>
                                             </div>
                                         </div>
@@ -578,56 +768,109 @@
                                 </div>
                                 <div class="col-2 align-items-center py-2">
                                     <div class="row">
-                                        <div class="col-6">
-                                            <p class="text-muted text-center text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.referencia_perfil"></p>
+                                        <div class="col-4 px-1">
+                                            <p class="text-muted text-center text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.referencia_perfil" ></p>
                                         </div>
-                                        <div class="col-6">
+                                        <div class="col-3 px-1">
+                                            <p class="text-muted text-center text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.sistema"></p>
+                                        </div>
+                                        <div class="col-5">
                                             <p class="text-muted text-center text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.acabado_inicial"></p>
                                         </div>
                                     </div>
                                 </div>
+                                <div class="col-2 align-items-center py-2 px-2" >
+                                    <div class="row">
+                                        <div class="col-5 px-1">
+                                            <p class="text-muted text-center text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.acabado_requerido" ></p>
+                                        </div>
+                                        <div class="col-4 px-2">
+                                            <p class="text-muted text-center text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.medida"></p>
+                                        </div>
+                                        <div class="col-3 px-2">
+                                            <p class="text-muted text-center text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.cantidad_alistada"></p>
+                                        </div>
+                                    </div>
+                                </div>
                                 <div class="col-2 align-items-center py-2">
                                     <div class="row">
-                                        <div class="col-7">
-                                            <p class="text-muted text-center text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.acabado_requerido"></p>
+                                        <div class="col-4 px-1">
+                                            <p class="text-muted text-center text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.metros_lineales"></p>
                                         </div>
+                                        <div class="col-4 px-1">
+                                            <p class="text-muted text-center text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.m2_total"></p>
+                                        </div>
+                                        <div class="col-4 px-1">
+                                            <p class="text-muted text-center text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.kg_total"></p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-1 align-items-center py-2 px-2">
+                                    <div class="row">
+                                        <div class="col-7 px-1">
+                                            <p class="text-muted text-truncate fs-12 text-center mt-2 mb-0 text-uppercase px-0" v-text="item.codigo_sap"></p>
+                                        </div>
+                                        <!-- <div class="col-5 px-1">
+                                            <p class="text-muted text-truncate fs-12 text-center mt-2 mb-0 text-uppercase px-0" v-text="item.metros_lineales"></p>
+                                        </div> -->
+                                    </div>
+                                </div>
+                                <div class="col-2 align-items-center py-2 text-center">
+                                    <div class="row">
+                                        <!-- <div class="col-9">
+                                            <p class="text-muted text-truncate fs-12 text-center mt-2 mb-0 text-uppercase px-0" v-text="item.observaciones_sap"></p>
+                                        </div> -->
+                                        <div class="col-3">
+                                            <p  class="badge border mt-2 mb-0" :class="estadosActividadClass[!item.estado_pintura ? 'creado' : item.estado_pintura == 1 ? 'en_proceso' : 'finalizado']" title="Pintura">En pintura</p>
+                                            <p  class="badge border mt-2 mb-0" :class="estadosActividadClass[!item.estado_almacen ? 'creado' : item.estado_almacen == 1 ? 'en_proceso' : 'finalizado']" title="Almacen">Aluminio</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-1 text-center px-0 py-2">
+                                    <button class="btn btn-soft-danger btn-sm mt-0 me-1" @click="AbrirCanvasControlPintura(item.id)" v-show="(tipoUser == 'supervisor_pintura' || tipoUser == 'pintura' || tipoUser == 'admin' ) && item.estado_pintura != 2 || tipoUser == 'almacen_aluminio' && item.estado_almacen != 2 && (item.estado_pintura == 1 || item.estado_pintura == 2) && item.total_entregado_pintura - item.total_entregado_almacen != 0 ">
+                                        <i class="ri-close-fill fs-15"></i>
+                                    </button>
+                                    <button class="btn btn-soft-success btn-sm mt-0" v-show="(tipoUser == 'supervisor_pintura' || tipoUser == 'pintura' || tipoUser == 'admin' ) && item.estado_pintura != 2 || tipoUser == 'almacen_aluminio' && item.estado_almacen != 2 && (item.estado_pintura == 1 || item.estado_pintura == 2)  && item.total_entregado_pintura - item.total_entregado_almacen != 0 " @click="RecibirTodaLaCantida(item)">
+                                        <i class=" ri-check-fill fs-15"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="row bg-light mx-1 ">
+                                <div class="col-4 mt-2 pt-2 align-items-center"></div>
+                                <div class="col-2 mt-2 pb-2 pt-2 align-items-center">
+                                    <div class="row">
                                         <div class="col-5">
-                                            <p class="text-muted text-center  text-truncate fs-12   mt-2 mb-0 text-uppercase px-0" v-text="item.medida"></p>
+                                            <h6 class="text-center">Total:</h6>
+                                        </div>
+                                        <div class="col-4">
+                                            <h6 class="text-center" v-text="CalcularTotal('medida','control_pintura_detallado')"></h6>
+                                        </div>
+                                        <div class="col-3">
+                                            <h6 class="text-center" v-text="CalcularTotal('cantidad_alistada','control_pintura_detallado')"></h6>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-2 align-items-center py-2">
+                                <div class="col-2 mt-2 pb-2 pt-2 align-items-center">
                                     <div class="row">
-                                        <div class="col-6">
-                                            <p class="text-muted text-truncate fs-12 text-center  mt-2 mb-0 text-uppercase px-0" v-text="item.cantidad_alistada" ></p>
+                                        <div class="col-4">
+                                            <h6 class="text-center" v-text="CalcularTotal('metros_lineales','control_pintura_detallado')"></h6>
                                         </div>
-                                        <div class="col-6">
-                                            <p class="text-muted text-truncate fs-12 text-center  mt-2 mb-0 text-uppercase px-0" v-text="item.m2_unidad"></p>
+                                        <div class="col-4">
+                                            <h6 class="text-center" v-text="CalcularTotal('m2_total','control_pintura_detallado')" ></h6>
                                         </div>
-                                    </div>
-                                </div>
-                                <div class="col-2 align-items-center py-2">
-                                    <div class="row">
-                                        <div class="col-6">
-                                            <p class="text-muted text-truncate fs-12 text-center  mt-2 mb-0 text-uppercase px-0" v-text="formatear_numeros(item.m2_total)"></p>
-                                        </div>
-                                        <div class="col-6">
-                                            <p class="text-muted text-truncate fs-12 text-center  mt-2 mb-0 text-uppercase px-0" v-text="item.kg_total"></p>
+                                        <div class="col-4">
+                                            <h6 class="text-center" v-text="CalcularTotal('kg_total','control_pintura_detallado')"></h6>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-1 align-items-center py-2">
-                                    <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!item.estado_pintura ? 'creado' : item.estado_pintura == 1 ? 'en_proceso' : 'finalizado']" title="Pintura">PT</span>
-                                    <span class="badge border mt-2 mb-0" :class="estadosActividadClass[!item.estado_almacen ? 'creado' : item.estado_almacen == 1 ? 'en_proceso' : 'finalizado']" title="Almacen">AL</span>
-                                </div>
-                                <div class="col-1 align-items-center py-2">
-                                    <p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.observaciones"></p>
+                                <div class="col-4 mt-2 pb-2 pt-2 align-items-center">
                                 </div>
                             </div>
                         </div>
-                    <!-- </div> -->
+                    </div>
+
                 </div>
-            </div>
+            </div>--}}
         </div>
         <div id="vista-principal-movil">
             <div id="card-superior-detallado-movil" class="row" style="display: none;">
@@ -645,18 +888,77 @@
             </div>
             <div class="row">
                 <div class="col-12 px-1">
+                    <div class="card mb-1" id="card-movil">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-12">
+                                    <!-- <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <ul role="tablist" class="nav nav-tabs nav-tabs-custom nav-success mb-0 flex-grow-1">
+                                            <li role="presentation" class="nav-item">
+                                                <a id="todos" data-bs-toggle="tab" href="#hometodos" role="tab" aria-selected="false" tabindex="-1" class="nav-link All py-3" @click="CambiarNav('todos')" :class="{ 'active': estadoActivo == 'todos' }">
+                                                    <i class="ri-apps-2-line me-1 align-bottom"></i>&nbsp;Todos &nbsp;
+                                                    <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="control_pintura_agrupadoold.length"></span>
+                                                </a>
+                                            </li>
+                                            <li role="presentation" class="nav-item">
+                                                <a id="creado" data-bs-toggle="tab" href="#home1creado" role="tab" aria-selected="false" tabindex="-1" class="nav-link All py-3" @click="CambiarNav('creado')" :class="{ 'active': estadoActivo == 'creado' }">
+                                                    <i class="ri-add-circle-line me-1 align-bottom"></i>&nbsp;Creado &nbsp;
+                                                    <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="control_pintura_agrupadoold.filter((item) => item.estado == 1).length"></span>
+                                                </a>
+                                            </li>
+                                            <li role="presentation" class="nav-item">
+                                                <a id="en-curso" data-bs-toggle="tab" href="#home3en-curso" role="tab" aria-selected="false" tabindex="-1" class="nav-link All py-3" @click="CambiarNav('en_proceso')" :class="{ 'active': estadoActivo == 'en_proceso' }">
+                                                    <i class="ri-time-line me-1 align-bottom"></i>&nbsp;En Proceso &nbsp;
+                                                    <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="control_pintura_agrupadoold.filter((item) => item.estado == 2).length"></span>
+                                                </a>
+                                            </li>
+                                            <li role="presentation" class="nav-item">
+                                                <a id="finalizado" data-bs-toggle="tab" href="#home4finalizado" role="tab" aria-selected="false" tabindex="-1" class="nav-link All py-3" @click="CambiarNav('finalizado')" :class="{ 'active': estadoActivo == 'finalizado' }">
+                                                    <i class="ri-checkbox-circle-line me-1 align-bottom"></i>&nbsp;Finalizado &nbsp;
+                                                    <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="control_pintura_agrupadoold.filter((item) => item.estado == 3).length"></span>
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div> -->
+                                    <div class="d-flex gap-2">
+                                        <button type="button" @click="CambiarNav('creado')"
+                                            :class="['btn btn-sm rounded-pill btn-light waves-effect', { activeBtnFinalizado: estadoActivo == 'creado' }]">
+                                            Creado
+                                            <span class="badge bg-danger ms-1 rounded-pill my-1" v-text="control_pintura_agrupadoold.filter((item) => item.estado == 1).length"></span>
+                                        </button>
+
+                                        <button type="button" @click="CambiarNav('en_proceso')"
+                                            :class="['btn btn-sm rounded-pill btn-light waves-effect', { activeBtnFinalizado: estadoActivo == 'en_proceso' }]">
+                                            En Proceso
+                                            <span class="badge bg-danger ms-1 rounded-pill my-1" v-text="control_pintura_agrupadoold.filter((item) => item.estado == 2).length"></span>
+                                        </button>
+
+                                        <button type="button" @click="CambiarNav('finalizado')"
+                                            :class="['btn btn-sm rounded-pill btn-light waves-effect', { activeBtnFinalizado: estadoActivo == 'finalizado' }]">
+                                            Finalizado
+                                        </button>
+
+                                        <button type="button" @click="CambiarNav('todos')"
+                                            :class="['btn btn-sm rounded-pill btn-light waves-effect', { activeBtnFinalizado: estadoActivo == 'todos' }]">
+                                            Todos
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                     <div class="card" id="card-agrupado-movil">
                         <div class="card-body px-1 pt-0">
                             <div id="tabla-ordenes-produccion" style="white-space: nowrap;">
                                 <div class="row border-bottom mx-0 px-0">
                                     <div class="col-2 mt-2 pt-2 align-items-center">
-                                        <h6>Cons.</h6>
+                                        <h6>Rad.</h6>
                                     </div>
                                     <div class="col-3 mt-2 pt-2 align-items-center">
-                                        <h6 class="text-center">Fecha</h6>
+                                        <h6 class="text-center">Obra</h6>
                                     </div>
                                     <div class="col-3 mt-2 pt-2 align-items-center">
-                                        <h6 class="text-center">Hora</h6>
+                                        <h6 class="text-center">Total</h6>
                                     </div>
                                     <div class="col-4 mt-2 pb-2 pt-2 align-items-center">
                                         <h6 class="text-center" >Estado</h6>
@@ -676,64 +978,93 @@
                                         <span class="badge bg-soft-info my-2 text-info" v-show="item.estado == 1">Creado</span>
                                         <span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2">En Proceso</span>
                                         <span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 3">Finalizado</span>
+                                        <span class="badge bg-soft-dark my-2 text-dark" v-show="item.estado == 4">Borrador</span>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div class="card" id="card-detallado-movil" style="display: none;">
-                        <div class="card-body px-1 pt-0">
+                    <div id="card-detallado-movil" style="display: none;">
+                        <div class="card my-2" v-if="tipoUser == 'supervisor_pintura'">
+                            <div class="card-body px-1">
+                                <button type="button" @click="CambiarNavDetallesOrden('recibe_pintura')" :class="['btn rounded-pill btn-light waves-effect me-1', { activeBtnFinalizado: navDetallesOrden == 'recibe_pintura' }]">
+                                    Recibir Para Pintar
+                                    <span class="badge bg-danger ms-1">@{{ totalRecibirParaPintar }}</span>
+                                </button>
+
+                                <button type="button" @click="CambiarNavDetallesOrden('en_pintura')" :class="['btn rounded-pill btn-light waves-effect', { activeBtnFinalizado: navDetallesOrden == 'en_pintura' }]">
+                                    Enviar Pintadas
+                                    <span class="badge bg-danger ms-1">@{{ totalEnviarPintadas }}</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class=" px-0 pt-0">
                             <div id="tabla-ordenes-produccion" style="white-space: nowrap;">
-                                <div class="row border-bottom mx-0 px-0">
-                                    <div class="col-5 mt-2 pt-2 align-items-center">
-                                        <h6>Radicado</h6>
-                                    </div>
-                                    <div class="col-2 mt-2 pt-2 align-items-center">
-                                        <h6 class="text-center" >Cant.</h6>
-                                    </div>
-                                    <div class="col-2 mt-2 pt-2 align-items-center">
-                                        <h6 class="text-center">Estado</h6>
-                                    </div>
-                                    <div class="col-3 mt-2 pt-2 align-items-center">
-                                        <h6 class="text-center">Acciones</h6>
-                                    </div>
-                                </div>
-                                <div class="row border-bottom card-radicado mx-0 px-0" v-for="item in control_pintura_lines" style="cursor: pointer;"  @click="(item.estado_pintura == 2 && (tipoUser == 'supervisor_pintura' || tipoUser == 'pintura' || tipoUser == 'admin')) || (item.estado_almacen == 2 && tipoUser == 'almacen_aluminio') ? AbrirCanvasControlPintura(item.id) : null">
-                                    <div class="col-5 py-2 px-1" style="left: 0px;" data-bs-toggle="tooltip" data-bs-placement="top" :title="item.nombre_obra" :data-bs-original-title="item.nombre_obra">
-                                        <h5  class="fs-13 text-truncate mb-0 text-info consecutivo-radicado"  v-text="item.consecutivo_radicado"></h5>
-                                        <p class="fs-12 text-muted text-truncate mb-0 text-uppercase"  v-text="item.nombre_obra"></p>
-                                        <p class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="item.orden_produccion"></p>
-                                    </div>
-                                    <div class="col-2 text-center px-0 py-2">
-                                        {{-- <p class="fs-12 text-muted text-truncate mb-0 mt-3 text-uppercase" v-show="tipoUser == 'supervisor_pintura' || tipoUser == 'pintura' || tipoUser == 'admin'" v-text="item.cantidad_alistada - item.total_entregado_pintura"></p>
-                                        <p class="fs-12 text-muted text-truncate mb-0 mt-3 text-uppercase" v-show="tipoUser == 'almacen_aluminio'" v-text="item.total_entregado_pintura - item.total_entregado_almacen"></p> --}}
-                                        <p 
-                                            class="text-muted text-truncate fs-12 text-center  mt-3 mb-0 text-uppercase px-0"
-                                            v-if="(tipoUser == 'supervisor_pintura' || tipoUser == 'pintura' || tipoUser == 'admin') && item.estado_pintura != null && item.estado_pintura != 2"
-                                            v-text="item.cantidad_alistada - item.total_entregado_pintura">
-                                        </p>
-                                        <p 
-                                            class="text-muted text-truncate fs-12 text-center  mt-3 mb-0 text-uppercase px-0"
-                                            v-if="tipoUser == 'almacen_aluminio' && item.estado_pintura != null && item.estado_almacen != 2" 
-                                            v-text="item.total_entregado_pintura - item.total_entregado_almacen">
-                                        </p>
-                                        <p 
-                                            class="text-muted text-truncate fs-12 text-center  mt-3 mb-0 text-uppercase px-0"
-                                            v-if="((tipoUser == 'supervisor_pintura' || tipoUser == 'pintura' || tipoUser == 'admin') && (item.estado_pintura == 2 || item.estado_pintura == null)) || (tipoUser == 'almacen_aluminio' && (item.estado_almacen == 2 && item.estado_pintura == 2 || item.estado_almacen == null && item.estado_pintura != 1 && item.estado_pintura != 2 ))"
-                                            v-text="item.cantidad_alistada">
-                                        </p>
-                                    </div>
-                                    <div class="col-2 text-center px-0 py-2">
-                                        <span class="badge border mt-3 mb-0" :class="estadosActividadClass[!item.estado_pintura ? 'creado' : item.estado_pintura == 1 ? 'en_proceso' : 'finalizado']" title="Pintura">PT</span>
-                                        <span class="badge border mt-3 mb-0" :class="estadosActividadClass[!item.estado_almacen ? 'creado' : item.estado_almacen == 1 ? 'en_proceso' : 'finalizado']" title="Almacen">AL</span>
-                                    </div>
-                                    <div class="col-3 text-center px-0 py-2">
-                                        <button class="btn btn-soft-danger btn-sm mt-2 me-1" @click="AbrirCanvasControlPintura(item.id)" v-show="(tipoUser == 'supervisor_pintura' || tipoUser == 'pintura' || tipoUser == 'admin' ) && item.estado_pintura != 2 || tipoUser == 'almacen_aluminio' && item.estado_almacen != 2 && (item.estado_pintura == 1 || item.estado_pintura == 2)  && item.total_entregado_pintura - item.total_entregado_almacen != 0 ">
-                                            <i class="ri-close-fill fs-15"></i>
-                                        </button>
-                                        <button class="btn btn-soft-success btn-sm mt-2" v-show="(tipoUser == 'supervisor_pintura' || tipoUser == 'pintura' || tipoUser == 'admin' ) && item.estado_pintura != 2 || tipoUser == 'almacen_aluminio' && item.estado_almacen != 2 && (item.estado_pintura == 1 || item.estado_pintura == 2)  && item.total_entregado_pintura - item.total_entregado_almacen != 0 " @click="RecibirTodaLaCantida(item)">
-                                            <i class=" ri-check-fill fs-15"></i>
-                                        </button>
+                                <div class="accordion custom-accordionwithicon custom-accordion-border accordion-border-box" :class="getClasRadicado(radicado)" v-for="(radicado, indexRadicado) in agruparPorRadicado()" id="accordionBordered">
+                                    <div class="accordion-item mt-2">
+                                        <h2 class="accordion-header" id="accordionborderedExample2">
+                                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" :data-bs-target="'#accor_borderedExamplecollapse2'+indexRadicado" aria-expanded="false" aria-controls="accor_borderedExamplecollapse2">
+                                                Radicado: @{{radicado.consecutivo_radicado}} <br>
+                                                @{{ radicado.nombre_obra }}
+                                            </button>
+                                        </h2>
+                                        <div :id="'accor_borderedExamplecollapse2'+indexRadicado" class="accordion-collapse collapse" aria-labelledby="accordionborderedExample2" data-bs-parent="#accordionBordered">
+                                            <div class="accordion-body" >
+                                                <div v-for="(item, index) in radicado.control_pintura_lines" @click="(item.estado_pintura == 2 && (tipoUser == 'supervisor_pintura' || tipoUser == 'pintura' || tipoUser == 'admin')) || (item.estado_almacen == 2 && tipoUser == 'almacen_aluminio') ? AbrirCanvasControlPintura(item.id) : null" :key="index" >
+                                                    <div class="mb-2">
+                                                        Código Orden: <span :class="getBadgeClass(item)" class="my-2" v-show="item.codigo_orden"><strong>@{{item.codigo_orden}}</strong></span> <br>
+                                                        <div :style="item.codigo_orden ? 'margin-top: -10px;' : ''">
+                                                        Ref: @{{ item.referencia_perfil }}<br>
+                                                        Acabado Inicial: @{{item.acabado_inicial}}<br>
+                                                        Acabado Requerido: @{{item.acabado_requerido}}<br>
+                                                        Código SAP: @{{item.codigo_sap}}<br>
+                                                        Medida: @{{item.medida}}mm<br>
+                                                        Cantidad: <strong>@{{item.cantidad_alistada}}</strong><br>
+                                                        <!-- <span v-if="tipoUser == 'almacen_aluminio'">
+                                                            Enviada: @{{cantidadEnviada(item)}}<br>
+                                                        </span> -->
+                                                        Faltantes: <span :class="getBadgeClass(item)" style="font-size: 11px !important;" ><strong>@{{cantidadMostrar(item)}}</strong></span><br>
+                                                        </div>
+
+                                                    </div>
+                                                    <div class="row d-flex gap-2" style="margin-left: 0px;">
+                                                        <!-- <button style="width: 47%;" type="button" class="col-5 btn btn-outline-success waves-effect waves-light" v-show="(tipoUser == 'supervisor_pintura' && item.estado_recibe_pintura != 2 && navDetallesOrden == 'recibe_pintura') ||
+                                                            (tipoUser == 'almacen_aluminio' && item.estado_almacen != 2 && (item.estado_pintura == 1 || item.estado_pintura == 2) &&
+                                                            (item.total_entregado_pintura - item.total_entregado_almacen != 0)) ||
+                                                            (tipoUser == 'supervisor_pintura' && item.estado_recibe_pintura != null && item.estado_pintura != 2 && navDetallesOrden == 'en_pintura' && item.total_recibe_pintura - item.total_entregado_pintura != 0 )">✔
+                                                        </button>
+                                                        <button style="width: 47%;" type="button" class="col-5 btn btn-outline-danger waves-effect waves-light"  @click="AbrirCanvasControlPintura(item.id)" v-show="(tipoUser == 'supervisor_pintura' && item.estado_recibe_pintura != 2 && navDetallesOrden == 'recibe_pintura') ||
+                                                            (tipoUser == 'almacen_aluminio' && item.estado_almacen != 2 && (item.estado_pintura == 1 || item.estado_pintura == 2) &&
+                                                            (item.total_entregado_pintura - item.total_entregado_almacen != 0)) ||
+                                                            (tipoUser == 'supervisor_pintura' && item.estado_recibe_pintura != null && item.estado_pintura != 2 && navDetallesOrden == 'en_pintura' && item.total_recibe_pintura - item.total_entregado_pintura != 0 )">✖
+                                                        </button> -->
+                                                        <button class="btn btn-soft-danger btn-sm mt-0 me-1"
+                                                            @click="AbrirCanvasControlPintura(item.id)"
+                                                            v-show="(tipoUser == 'supervisor_pintura' && item.estado_recibe_pintura != 2 && navDetallesOrden == 'recibe_pintura') ||
+                                                                    (tipoUser == 'almacen_aluminio' && item.estado_almacen != 2 &&
+                                                                    (item.estado_pintura == 1 || item.estado_pintura == 2) &&
+                                                                    (item.total_entregado_pintura - item.total_entregado_almacen != 0)) ||
+                                                                    (tipoUser == 'supervisor_pintura' && item.estado_recibe_pintura != null && item.estado_pintura != 2 && navDetallesOrden == 'en_pintura'  && item.total_recibe_pintura - item.total_entregado_pintura != 0 )">
+
+                                                            <i :class="navDetallesOrden == 'en_pintura' ? 'bx bxs-color-fill' : 'ri-close-fill'" class="fs-15"></i>
+                                                        </button>
+
+
+                                                        <button class="btn btn-soft-success btn-sm mt-0"
+                                                            @click="RecibirTodaLaCantida(item)"
+                                                            v-show="(tipoUser == 'supervisor_pintura' && item.estado_recibe_pintura != 2 && navDetallesOrden == 'recibe_pintura') ||
+                                                                    (tipoUser == 'almacen_aluminio' && item.estado_almacen != 2 &&
+                                                                    (item.estado_pintura == 1 || item.estado_pintura == 2) &&
+                                                                    (item.total_entregado_pintura - item.total_entregado_almacen != 0)) ||
+                                                                    (tipoUser == 'supervisor_pintura' && item.estado_recibe_pintura != null && item.estado_pintura != 2 && navDetallesOrden == 'en_pintura' && item.total_recibe_pintura - item.total_entregado_pintura != 0 )">
+                                                            <i :class="(navDetallesOrden == 'en_pintura' && tipoUser == 'supervisor_pintura') ? 'ri-send-plane-fill' : 'ri-check-fill'" class="fs-15"></i>
+                                                        </button>
+                                                    </div>
+                                                    <hr>
+                                                </div>
+
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -743,35 +1074,31 @@
             </div>
         </div>
 
-        <div class="modal fade" id="modal_ordenes_produccion" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-            <div class="modal-dialog modal-lg">
+        <div  class="modal fade" id="modal_radicados" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-m">
                 <div class="modal-content">
                     <div class="modal-header pb-3 bg-light">
-                        <h5 class="modal-title" id="exampleModalLabel">Ordenes Produccion</h5>
+                        <h5 class="modal-title" id="exampleModalLabel">Radicados</h5>
                         <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body px-2" style="max-height: 700px;">
                         <!-- Encabezado Fijo -->
                         <div style="position: sticky; top: 0; z-index: 10; background-color: white;">
                             <div class="row mx-2">
-                                <div class="col-6 col-lg-3 px-2 mb-3">
-                                    <label class="label-control">Cod. Orden</label>
-                                    <input type="number" id="txt_cod_orden_filtro" placeholder="Código Orden" class="form-control">
-                                </div>
-                                <div class="col-lg-3 col-6 px-2 mb-3">
+                                <div class="col-4 px-2 mb-3">
                                     <label class="label-control">Radicado</label>
-                                    <input type="text" placeholder="Radicado" class="form-control" id="txt_consecutivo_radicado_filtro">
+                                    <input type="text" placeholder="Radicado" class="form-control" id="txt_consecutivo_radicado_filtro" @keyup.enter="FiltrarOrdenesProduccion()">
                                 </div>
-                                <div class="col-lg-6 col-12 pe-2 ps-0 mb-3">
+                                <div class="col-8 pe-2 ps-0 mb-3">
                                     <label class="label-control">Obra</label>
                                     <div class="row">
-                                        <div class="col-11 pe-3">
-                                            <select id="sel_obra_filtro" class="form-control select2Filtro">
+                                        <div class="col-10 pe-0">
+                                            <select id="sel_obra_filtro" class="form-control select2Filtro" @keyup.enter="FiltrarOrdenesProduccion()">
                                                 <option value="0">Todos</option>
                                                 <option :value="item.id_radicado" v-for="item in obras" v-text="item.consecutivo +' - '+item.nombre_obra">-- nombre obra --</option>
                                             </select>
                                         </div>
-                                        <div class="col-1 px-1 d-flex justify-content-end">
+                                        <div class="col-2 px-1 d-flex justify-content-center">
                                             <button type="button" class="btn btn-primary px-1" @click="FiltrarOrdenesProduccion()">
                                                 <i class="ri-search-line mx-2 align-bottom"></i>
                                             </button>
@@ -788,9 +1115,6 @@
                                         <input class="form-check-input check-tamano" type="checkbox" id="formCheck6" v-model="todos_check" @input="SeleccionarTodos()">
                                     </div>
                                 </div>
-                                <div class="col-4">
-                                    <h6>Cod. Orden</h6>
-                                </div>
                                 <div class="col-7">
                                     <h6>Radicado</h6>
                                 </div>
@@ -798,20 +1122,17 @@
                         </div>
 
                         <!-- Contenido Desplazable -->
-                        <div style="maxHeight: 400px; overflowY: auto;"  v-show="!mostrarSeleccionados">
-                            <div class="row border-bottom card-radicado mx-2 px-0" v-for="item in ordenes_produccion">
+                        <div style="maxHeight: 300px; overflowY: auto;"  v-show="!mostrarSeleccionados">
+                            <div class="row border-bottom card-radicado mx-2 px-0" v-for="item in radicados">
                                 <div class="col-1 align-items-center py-2">
                                     <div class="form-check mt-2">
-                                        <input class="form-check-input check-tamano" type="checkbox" v-model="item.check" :id="'formCheck' + item.id_ordenes_produccion" @input="SeleccionarOrdenProduccion(item.id_ordenes_produccion)">
+                                        <input class="form-check-input check-tamano" type="checkbox" v-model="item.check" :id="'formCheck' + item.id" @input="SeleccionarRadicado(item.id)">
                                     </div>
-                                </div>
-                                <div class="col-4 align-items-center py-2">
-                                    <p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.orden_produccion">-- codigo orden --</p>
                                 </div>
                                 <div class="col-7 align-items-center py-2">
                                     <div class="d-flex flex-grow-1 overflow-hidden">
                                         <div>
-                                            <h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" style="cursor: pointer" v-text="item.consecutivo_radicado">-- consecutivo radicado --</h5>
+                                            <h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" style="cursor: pointer" v-text="item.consecutivo">-- consecutivo radicado --</h5>
                                             <p id="obra" class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="item.nombre_obra">-- nombre obra --</p>
                                         </div>
                                     </div>
@@ -819,19 +1140,16 @@
                             </div>
                         </div>
                         <div tyle="maxHeight: 400px; overflowY: auto;" v-show="mostrarSeleccionados">
-                            <div class="row border-bottom card-radicado mx-2 px-0" v-for="item in ordenes_produccion_seleccionadas">
+                            <div class="row border-bottom card-radicado mx-2 px-0" v-for="item in radicados_seleccionados">
                                 <div class="col-1 align-items-center py-2">
                                     <div class="form-check mt-2">
-                                        <input class="form-check-input check-tamano" type="checkbox" v-model="item.check" :id="'formCheck' + item.id_ordenes_produccion" @input="SeleccionarOrdenProduccion(item.id_ordenes_produccion)">
+                                        <input class="form-check-input check-tamano" type="checkbox" v-model="item.check" :id="'formCheck' + item.id" @input="SeleccionarRadicado(item.id)">
                                     </div>
-                                </div>
-                                <div class="col-4 align-items-center py-2">
-                                    <p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.orden_produccion">-- codigo orden --</p>
                                 </div>
                                 <div class="col-7 align-items-center py-2">
                                     <div class="d-flex flex-grow-1 overflow-hidden">
                                         <div>
-                                            <h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" style="cursor: pointer" v-text="item.consecutivo_radicado">-- consecutivo radicado --</h5>
+                                            <h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" style="cursor: pointer" v-text="item.consecutivo">-- consecutivo radicado --</h5>
                                             <p id="obra" class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="item.nombre_obra">-- nombre obra --</p>
                                         </div>
                                     </div>
@@ -842,7 +1160,7 @@
 
                     <div class="modal-footer">
                         <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cerrar</button>
-                        <button type="button" class="btn btn-success btn-sm" @click="CargarOrdenesProduccion()">Guardar</button>
+                        <button type="button" class="btn btn-success btn-sm" @click="CargarRadicados()">Guardar</button>
                     </div>
                 </div>
             </div>
@@ -861,6 +1179,12 @@
             background-color: #f3f6f9 !important;
         }
 
+        .activeBtnFinalizado {
+            color: #ffffff !important;
+            /* font-weight: bold !important; */
+            background-color: #45cb85 !important; /* Success */
+        }
+
         .sticky-column {
             position: sticky;
             background-color: white;
@@ -870,6 +1194,14 @@
             width: 20px;
             height: 20px;
         }
+        /* Aplica estilos solo a los select con la clase select2Detalle */
+        .select2Detalle + .select2-container .select2-selection--single {
+            height: 28px !important;
+        }
+        .select2Detalle + .select2.select2-container {
+            margin-top: 4px !important;
+        }
+
 
         @media (max-width: 1050px) {
             #vista-principal-pc {
@@ -884,9 +1216,17 @@
                 padding: 0px;
             }
         }
-        @media (max-width: 1550px) {
-            /* necesito que cuando esto se cumpla coloque los siguientes clase: class="table-responsive" al div con este id: */
-        }
+        /* @media (max-width: 1550px) {
+            #tabla-responsive {
+                overflow-x: auto;
+                display: block;
+                white-space: nowrap;
+            }
+            #tabla-detalles-control-pintura{
+                min-width: 1500px !important;
+            }
+
+        } */
         @media (min-width: 1051px) {
             #vista-principal-pc {
                 display: block;
@@ -906,9 +1246,14 @@
 <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.5.3/jspdf.debug.js" integrity="sha384-NaWTHo/8YCBYJ59830LTz/P4aQZK1sS0SneOgAvhsIl3zBu8r9RevNg5lHCHAuQ/" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
+
 
 <script src="{{ URL::asset('build/js/app.js') }}"></script>
 <script src="/js/global.js"></script>
 <script src="/js/control_pintura/componentes/comp-entrega-perfiles.js"></script>
+<script src="/js/control_pintura/tools.js?v=<?php echo date('YmdHis'); ?>"></script>
 <script src="/js/control_pintura/control_pintura.js?v=<?php echo date('YmdHis'); ?>"></script>
 @stop

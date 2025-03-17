@@ -15,6 +15,7 @@ class control_pintura extends Model
         'fecha',
         'hora',
         'estado',
+        'is_autocad',
         'id_usuario_crea',
         'id_usuario_modifica',
         'created_at',

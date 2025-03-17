@@ -179,10 +179,10 @@ class UsuariosController extends Controller
                     ->where('identificacion','=',$datos->identificacion)
                     ->orWhere('email','=',$datos->email)
                     ->get();
-            if (count($existe) > 0) {
-                $mensaje = ["Titulo" => "Alerta", "Respuesta" => "La identificación o email ya existe en el sistema", "Tipo" => "warning"];
-                return json_encode($mensaje);
-            }
+            // if (count($existe) > 0) {
+            //     $mensaje = ["Titulo" => "Alerta", "Respuesta" => "La identificación o email ya existe en el sistema", "Tipo" => "warning"];
+            //     return json_encode($mensaje);
+            // }
 
             $usuario = User::find($datos->id);
             $usuario->name = $datos->name;

@@ -17,6 +17,8 @@ class perfiles extends Model
         'id_unidad',
         'medida',
         'precio_und',
+        'kg',
+        'perimetro',
         'created_at',
         'updated_at'
     ];

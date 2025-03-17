@@ -127,7 +127,7 @@ Vue.component("comp-registro-despacho", {
                 (respuesta) => {
                     this.listaRegistros = respuesta.listaRegistros;
 
-                    if (this.listaRegistros.length == 0 && this.orden.actividad == 6) {
+                    if (this.listaRegistros.length == 0) {
                         this.bandera = 1
                         this.mostrarFormulario();
                     }
@@ -267,6 +267,7 @@ Vue.component("comp-registro-despacho", {
                         this.mostrarTabla();
                         this.bandera = 0
                         // this.ListarBaseOrdenesProduccionDetallado();
+                        this.orden.actividad = 6;
                         this.orden.estado_despacho = respuesta.ordenProduccion.estado_despacho;
                         vue_base_ordenes_produccion.InicializarComponentes();
                     }
@@ -411,7 +412,7 @@ Vue.component("comp-registro-despacho", {
                 </div>
                 <div>
             </div>
-            <div v-if="this.orden.estado_despacho !=2 && this.orden.actividad == 6" style="text-align: right;" class="me-2">
+            <div v-if="this.orden.estado_despacho !=2" style="text-align: right;" class="me-2">
 
                     <button v-if="this.mostrarContenedores == 0" class="btn btn-sm btn-info" @click="FinalizarDespacho(orden.id)">Finalizar</button>
 

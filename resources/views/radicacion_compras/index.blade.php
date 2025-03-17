@@ -1415,7 +1415,7 @@
                                                         <i class="ri-file-text-line me-1 align-bottom"></i> Accesorios
                                                     </a>
                                                 </li>
-                                                <li class="nav-item" role="presentation" id="nav_perfiles_vista" v-if="(registroRadicadoData.idTipo == 2 || registroRadicadoData.idTipo == 3) && (TipoUser == 'compras' || TipoUser == 'almacen' || TipoUser == 'almacenPerfiles')" @click="ingresarTab('perfiles')">
+                                                <li class="nav-item" role="presentation" id="nav_perfiles_vista" v-if="(registroRadicadoData.idTipo == 2 || registroRadicadoData.idTipo == 3) && (TipoUser == 'compras' || TipoUser == 'almacen' || TipoUser == 'almacenPerfiles' || TipoUser == 'almacen_aluminio' )" @click="ingresarTab('perfiles')">
                                                     <a class="nav-link py-3" data-bs-toggle="tab" href="#Perfiles_vista" role="tab" aria-selected="false" tabindex="-1">
                                                         <i class="ri-file-text-line me-1 align-bottom"></i> Perfiles
                                                     </a>
@@ -1534,7 +1534,7 @@
                                                                         </a>
                                                                         <a id="btn-ok-perfiles" class="btn btn-sm btn-soft-success" target="_blank" rel="noopener noreferrer"
                                                                             @click='OkAlmacen($event,registroRadicado.id,registroRadicado.idCompras)'
-                                                                            v-show="(TipoUser == 'almacenPerfiles' || TipoUser == 'compras') && registroRadicado.existePerfiles != 3"
+                                                                            v-show="(TipoUser == 'almacenPerfiles' || TipoUser == 'compras' || TipoUser == 'almacen_aluminio') && registroRadicado.existePerfiles != 3"
                                                                         >
                                                                             <i class="fas fa-paper-plane"></i>&nbsp;Ok Almacén
                                                                         </a>

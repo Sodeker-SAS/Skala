@@ -81,7 +81,9 @@ Vue.component("comp-registro-ensamble", {
                                     } else {
                                         this.ListarDetallesEnsamble();
                                         this.orden.estado_ensamble = respuesta.ordenProduccion.estado_ensamble;
-                                        this.orden.actividad = 9;
+                                        if (this.orden.actividad == 4 || this.orden.actividad == 3 || this.orden.actividad == 2 || this.orden.actividad == 1) {
+                                            this.orden.actividad = 9;
+                                        }
                                     }
                                 }
                                 vue_base_ordenes_produccion.InicializarComponentes();
@@ -155,7 +157,7 @@ Vue.component("comp-registro-ensamble", {
                     this.usuarios = respuesta.users || [];
                     this.listasUsuarios = respuesta.ensambladores || [];
 
-                    if (this.listaRegistros.length == 0 && this.orden.estado_ensamble != 2 && this.orden.estado_corte != 1 && this.orden.estado_troquelado != 1 && this.orden.estado_calidad == null && this.orden.estado_despacho == null && this.orden.estado_silicona == null) {
+                    if (this.listaRegistros.length == 0) {
                         this.bandera = 1
                         this.mostrarFormulario();
                     }
@@ -362,12 +364,14 @@ Vue.component("comp-registro-ensamble", {
                             });
                             this.listaRegistros.push(respuesta.detallesOrdenesGuardados);
                             this.ordenesSeleccionadas.forEach(orden => {
-                                this.cambiarEstadoOrden('ensamble', 1, orden.id, 4);
+                                this.cambiarEstadoOrden('ensambleDetalle', 1, orden.id, 4);
                             });
                         } else {
                             this.ListarDetallesEnsamble();
                             this.orden.estado_ensamble = respuesta.ordenProduccion.estado_ensamble;
-                            this.orden.actividad = 4;
+                            if (this.orden.actividad == 3 || this.orden.actividad == 2 || this.orden.actividad == 1) {
+                                this.orden.actividad = 4;
+                            }
                         }
                         this.Vaciar();
                         this.mostrarTabla();
@@ -595,7 +599,7 @@ Vue.component("comp-registro-ensamble", {
                 </div>
                 <div>
             </div>
-            <div v-if="this.orden.estado_ensamble != 2 && finalizado == false && this.orden.estado_corte != 1 && this.orden.estado_troquelado != 1 && this.orden.estado_calidad == null && this.orden.estado_despacho == null && this.orden.estado_silicona == null" style="text-align: right;" class="me-2">
+            <div v-if="this.orden.estado_ensamble != 2 && finalizado == false" style="text-align: right;" class="me-2">
 
                     <button v-if="this.mostrarContenedores == 0" class="btn btn-sm btn-info" @click="FinalizarEnsamble(orden.id)">Finalizar</button>
 

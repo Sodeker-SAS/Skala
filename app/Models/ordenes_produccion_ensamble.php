@@ -19,6 +19,7 @@ class ordenes_produccion_ensamble extends Model
         'ids_ensambladores', 
         'observaciones', 
         'estado',
+        'multiple',
         'id_usuario_crea', 
         'created_at', 
         'id_usuario_modifica', 

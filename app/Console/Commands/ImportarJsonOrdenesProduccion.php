@@ -21,7 +21,8 @@ class ImportarJsonOrdenesProduccion extends Command
     public function handle()
     {
         // Ruta al archivo JSON
-        $jsonFilePath = public_path('imports/excel-import-base-op-2025.json');
+        // $jsonFilePath = public_path('imports/excel-import-base-op-2025.json');
+        $jsonFilePath = public_path('imports/importar-ope-faltante.json');
 
         // Verificar si el archivo existe
         if (!file_exists($jsonFilePath)) {
@@ -32,6 +33,7 @@ class ImportarJsonOrdenesProduccion extends Command
         // Leer y decodificar el archivo JSON
         $jsonContent = file_get_contents($jsonFilePath);
         $jsonArray = json_decode($jsonContent, true);
+
 
         if ($jsonArray === null) {
             $this->error('Error al decodificar el archivo JSON.');
