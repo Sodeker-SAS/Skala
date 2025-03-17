@@ -2150,7 +2150,7 @@ class radicacionController extends Controller{
                 //Si el radicado es enviado a compras se genera el radicado en compras.
                 if ($datos -> enviado == 2) {
                     // $controllerCompras = new RadicacionComprasController();
-                    // $controllerCompras->ActualizarRadicadoCompras($idRadicado); 
+                    // $controllerCompras->ActualizarRadicadoCompras($idRadicado);
                 }
                 $confirmaciones = DB::table('radicaciones')
                     ->select([
@@ -2172,6 +2172,68 @@ class radicacionController extends Controller{
                     ])
                     ->where('id', $idRadicado)
                     ->first();
+
+                    //busca el radicado
+                    $radicacion = DB::table('radicaciones')
+                        ->where('id', $idRadicado)
+                        ->select('id','idTipo',)
+                        ->first();
+
+                    //verifica si el radicado es de tipo 2
+                    if ($radicacion && $radicacion->idTipo == 2) {
+                        //busca los perfiles del radicado
+                        $perfiles_radicaciones = DB::table('perfiles_radicaciones')
+                            ->join('perfiles', 'perfiles_radicaciones.referencia', '=', 'perfiles.id')
+                            ->leftJoin('series', 'perfiles.id_serie', '=', 'series.id')
+                            ->select(
+                                'perfiles.referencia',
+                                'perfiles.codigo as alias',
+                                'series.descripcion as serie',
+                                'perfiles_radicaciones.acabado',
+                                'perfiles_radicaciones.longitud',
+                                'perfiles_radicaciones.cantidad'
+                            )
+                            ->where('idRadicacion', $idRadicado)
+                            ->get();
+                        if ($perfiles_radicaciones->isNotEmpty()) {
+                            foreach ($perfiles_radicaciones as $perfiles_radicacion) {
+                                // Verificar si la referencia existe en requerimiento_aluminio_perfiles
+                                $perfil = DB::table('requerimiento_aluminio_perfiles')
+                                    ->where('codigo', $perfiles_radicacion->referencia)
+                                    ->first();
+                                if (!$perfil) {
+                                    // Insertar si no existe en requerimiento_aluminio_perfiles
+                                    $idPerfil = DB::table('requerimiento_aluminio_perfiles')->insertGetId([
+                                        'codigo'            => $perfiles_radicacion->referencia,
+                                        'alias'             => $perfiles_radicacion->alias,
+                                        'serie'             => $perfiles_radicacion->serie,
+                                        'descripcion'       => null,
+                                        'id_usuario_crea'   => Auth::user()->id,
+                                        'created_at'        => date('Y-m-d H:i:s'),
+                                        'updated_at'        => date('Y-m-d H:i:s')
+                                    ]);
+                                } else {
+                                    $idPerfil = $perfil->id;
+                                }
+                                if ($idPerfil) {
+                                    // Insertar si no existe
+                                    DB::table('requerimiento_aluminio')->insert([
+                                        'id_radicado'                      => $idRadicado,
+                                        'id_requerimiento_aluminio_perfil' => $idPerfil,
+                                        'acabado'                            => $perfiles_radicacion->acabado,
+                                        'longitud'                           => $perfiles_radicacion->longitud,
+                                        'cantidad'                           => $perfiles_radicacion->cantidad,
+                                        'medida'                             => null,
+                                        'cantidad_restante'                  => 0,
+                                        'cantidad_almacen'                   => 0,
+                                        'id_usuario_crea'                    => Auth::user()->id,
+                                        'created_at'                         => date('Y-m-d H:i:s'),
+                                        'updated_at'                         => date('Y-m-d H:i:s')
+                                    ]);
+                                }
+                            }
+                        }
+                    }
                 $mensaje = ["Titulo" => "Éxito", "Respuesta" => "Se actualizo el estado correctamente", "Tipo" => "success", "confirmaciones" => $confirmaciones,"envio"=>$datos -> enviado];
             } else {
                 $mensaje = ["Titulo" => "Error", "Respuesta" => "El radicado no ha sido aprobado por el area comercial", "Tipo" => "error"];

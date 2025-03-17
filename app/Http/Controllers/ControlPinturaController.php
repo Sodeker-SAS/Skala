@@ -63,7 +63,7 @@ class ControlPinturaController extends Controller
                                 ->leftJoin('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
                                 ->leftJoin('obras', 'contratos.idObra', '=', 'obras.id')
                                 ->select('radicaciones.*', 'obras.nombre as nombre_obra')
-                                ->where('radicaciones.estado', 9)
+                                // ->where('radicaciones.estado', 9)
                                 ->whereIn('radicaciones.id', function ($query) {
                                     $query->select('id_radicado')->from('requerimiento_aluminio');
                                 })
