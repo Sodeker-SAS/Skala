@@ -1211,11 +1211,18 @@ class IngenieriasController extends Controller
                 $nombreDelArchivo = pathinfo($nombreCompletoArchivo, \PATHINFO_FILENAME);
 
                 $consecutivo_radicado = DB::table('radicaciones')->where('id', $datos->id_radicacion)->value('consecutivo');
-                //generar orden de autocad
+                // Generar orden de AutoCAD
                 $nombreTrim = trim($nombreDelArchivo);
                 $consecutivoTrim = trim($consecutivo_radicado);
 
-                if (str_contains($nombreTrim, $consecutivoTrim) || str_ends_with($consecutivoTrim, $nombreTrim)) {
+                // Extraer solo los números al inicio del nombre del archivo
+                preg_match('/^\d+/', $nombreTrim, $matches);
+
+                $numeroExtraido = !empty($matches) ? $matches[0] : ''; // Obtener los números o cadena vacía
+                // dd($numeroExtraido);
+
+                // Comparar si el número extraído está en el consecutivo o viceversa
+                if (str_contains($consecutivoTrim, $numeroExtraido) || str_ends_with($consecutivoTrim, $numeroExtraido)) {
                     $spreadsheet = IOFactory::load($file->getPathname());
                     $nombreHojaEspecifica = "CONSOLIDADO DE PERFILES";
                     $hoja = $spreadsheet->getSheetByName($nombreHojaEspecifica);
