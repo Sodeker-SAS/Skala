@@ -1201,15 +1201,21 @@ class IngenieriasController extends Controller
         $idActual = Auth::user()->id;
         $fechaCrea=date('Y-m-d');
         try {
-            if ($idActual == 2) {
+            $adjunto = "";
+            if ($request->hasFile('file')) {
                 $file = $request->file('file');
                 $extension = $file->getClientOriginalExtension();
                 $tamañoEnBytes = $file->getSize();
                 $tamañoEnMegas = $tamañoEnBytes / 1048576;
                 $nombreCompletoArchivo = $file->getClientOriginalName();
                 $nombreDelArchivo = pathinfo($nombreCompletoArchivo, \PATHINFO_FILENAME);
-                if (trim($nombreDelArchivo) == "CONSOLIDADO ALUMINIO SODEKER") {
 
+                $consecutivo_radicado = DB::table('radicaciones')->where('id', $datos->id_radicacion)->value('consecutivo');
+                //generar orden de autocad
+                $nombreTrim = trim($nombreDelArchivo);
+                $consecutivoTrim = trim($consecutivo_radicado);
+
+                if (str_contains($nombreTrim, $consecutivoTrim) || str_ends_with($consecutivoTrim, $nombreTrim)) {
                     $spreadsheet = IOFactory::load($file->getPathname());
                     $nombreHojaEspecifica = "CONSOLIDADO DE PERFILES";
                     $hoja = $spreadsheet->getSheetByName($nombreHojaEspecifica);
@@ -1232,13 +1238,13 @@ class IngenieriasController extends Controller
                                 $columnas[trim($valor)] = $columna;
                             }
                         }
-                        if (count($columnas) === count($encabezadosBuscados)) {
+                        if (count($columnas) == count($encabezadosBuscados)) {
                             $filaEncabezado = $filaNumero;
                             break;
                         }
                     }
 
-                    if (count($columnas) !== count($encabezadosBuscados)) {
+                    if (count($columnas) != count($encabezadosBuscados)) {
                         return response()->json([
                             "Titulo" => "Error",
                             "Respuesta" => "No se encontraron todos los encabezados requeridos en la hoja: " . $nombreHojaEspecifica,
@@ -1256,7 +1262,7 @@ class IngenieriasController extends Controller
                     $control_pintura->hora = $hora;
                     $control_pintura->estado = 4;
                     $control_pintura->is_autocad = 1;
-                    $control_pintura->id_usuario_crea = auth()->user()->id;
+                    $control_pintura->id_usuario_crea = null;
                     $control_pintura->id_usuario_modifica = auth()->user()->id;
                     $control_pintura->created_at = date('Y-m-d H:i:s');
                     $control_pintura->updated_at = date('Y-m-d H:i:s');
@@ -1369,19 +1375,7 @@ class IngenieriasController extends Controller
                             }
                         }
                     }
-
-                    dd("entro: ",  $nombreDelArchivo);
                 }
-                dd("no entro: ",  $nombreDelArchivo);
-            }
-            $adjunto = "";
-            if ($request->hasFile('file')) {
-                $file = $request->file('file');
-                $extension = $file->getClientOriginalExtension();
-                $tamañoEnBytes = $file->getSize();
-                $tamañoEnMegas = $tamañoEnBytes / 1048576;
-                $nombreCompletoArchivo = $file->getClientOriginalName();
-                $nombreDelArchivo = pathinfo($nombreCompletoArchivo, \PATHINFO_FILENAME);
                 $nombreDelArchivo = $this->quitarAcentos($nombreDelArchivo);
                 $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
                 $path = $file->storeAs('documentos', $compPic1);

@@ -211,7 +211,29 @@ class ControlPinturaController extends Controller
     public function ActualizarControlPintura(){
         $datos = json_decode($_POST['data']);
         try {
-            // dd($datos);
+            if ($datos->estado == 4) {
+                //generar el consecutivo
+                //necesito obtener el consecutivo para eso buscar el ultimo registro y sumarle 1 y guardarlo con int y que sea de 3 digitos entonces cuando llegue a 009 y vaya a subir a 10 sea 010 y cuando sea 099 suba a 100 y asi sucesivamente
+                $control = control_pintura::orderBy('id', 'desc')->where('estado','!=',0)->where('estado','!=',4)->first();
+                $fecha = date('Y-m-d');
+                $hora = date('H:i');
+                if($control){
+                    $consecutivo = $control->consecutivo;
+                    $consecutivo = (int)$consecutivo + 1;
+                    $consecutivo = str_pad($consecutivo, 3, "0", STR_PAD_LEFT);
+                }else{
+                    $consecutivo = "6925";
+                }
+                $control_pintura = control_pintura::find($datos->id_control_pintura);
+                $control_pintura->estado = 1;
+                $control_pintura->consecutivo = $consecutivo;
+                $control_pintura->fecha = $fecha;
+                $control_pintura->hora = $hora;
+                $control_pintura->id_usuario_crea = auth()->user()->id;
+                $control_pintura->id_usuario_modifica = auth()->user()->id;
+                $control_pintura->updated_at = date('Y-m-d H:i:s');
+                $control_pintura->save();
+            }
             //eliminar el registro anteriores
             control_pintura_lines::where('id_control_pintura', $datos->id_control_pintura)->delete();
             foreach ($datos->control_pintura_lines as $lines) {
@@ -255,76 +277,49 @@ class ControlPinturaController extends Controller
         $control_pintura_agrupado = [];
         $tipoUser = Auth::user()->roles->first()->name;
         try {
-                // $control_pintura_agrupado = DB::table('control_pintura')
-                //     ->join('control_pintura_lines', 'control_pintura.id', '=', 'control_pintura_lines.id_control_pintura')
-                //     ->join('users as uc', 'control_pintura.id_usuario_crea', '=', 'uc.id')
-                //     ->select(
-                //         'control_pintura.id',
-                //         'control_pintura.consecutivo',
-                //         'control_pintura.fecha',
-                //         'control_pintura.hora',
-                //         'control_pintura.estado',
-                //         'uc.name as nombre_elaboro'
-                //     )
-                //     ->where('control_pintura.estado', '!=', 0)
-                //     ->distinct()
-                //     ->orderBy('control_pintura.consecutivo', 'desc')
-                //     ->get()
-                //     ->map(function ($item) use ($tipoUser) {
-                //         $item->check = false; // Agrega el campo check con valor false
-                //         if (in_array($tipoUser, ['supervisor_pintura', 'pintura'])) {
-                //             // Verificar si todos los registros en control_pintura_lines para este control tienen estado_pintura = 2
-                //             $todosSonEstado2 = DB::table('control_pintura_lines')
-                //                 ->where('id_control_pintura', $item->id)
-                //                 ->where(function ($query) {
-                //                     $query->where('estado_pintura', '!=', 2)
-                //                         ->orWhereNull('estado_pintura');
-                //                 })
-                //                 ->doesntExist(); // Retorna true si NO existen registros con estado_pintura diferente de 2
-                //             if ($todosSonEstado2) {
-                //                 $item->estado = 3; // Si todos tienen estado_pintura = 2, cambiar estado a 3
-                //             }
-                //         }
+            $control_pintura_agrupado = DB::table('control_pintura')
+                ->join('control_pintura_lines', 'control_pintura.id', '=', 'control_pintura_lines.id_control_pintura')
+                ->leftJoin('users as uc', 'control_pintura.id_usuario_crea', '=', 'uc.id')
+                ->select(
+                    'control_pintura.id',
+                    'control_pintura.consecutivo',
+                    'control_pintura.fecha',
+                    'control_pintura.hora',
+                    'control_pintura.estado',
+                    'uc.name as nombre_elaboro'
+                )
+                ->where('control_pintura.estado', '!=', 0)
+                ->when(in_array($tipoUser, ['supervisor_pintura', 'pintura']), function ($query) use ($tipoUser) {
+                    // Si el usuario NO es admin, excluir estado 4
+                    return $query->where('control_pintura.estado', '!=', 4);
+                })
+                ->when(in_array($tipoUser, ['supervisor_pintura', 'pintura']), function ($query) {
+                    // Si el usuario es supervisor_pintura o pintura, también excluir estado 4
+                    return $query->where('control_pintura.estado', '!=', 4);
+                })
+                ->distinct()
+                ->orderBy('control_pintura.consecutivo', 'desc')
+                ->get()
+                ->map(function ($item) use ($tipoUser) {
+                    $item->check = false; // Agrega el campo check con valor false
 
-                //         return $item;
-                //     });
-                $control_pintura_agrupado = DB::table('control_pintura')
-                    ->join('control_pintura_lines', 'control_pintura.id', '=', 'control_pintura_lines.id_control_pintura')
-                    ->join('users as uc', 'control_pintura.id_usuario_crea', '=', 'uc.id')
-                    ->select(
-                        'control_pintura.id',
-                        'control_pintura.consecutivo',
-                        'control_pintura.fecha',
-                        'control_pintura.hora',
-                        'control_pintura.estado',
-                        'uc.name as nombre_elaboro'
-                    )
-                    ->where('control_pintura.estado', '!=', 0)
-                    ->when($tipoUser !== 'admin', function ($query) {
-                        return $query->where('control_pintura.estado', '!=', 4);
-                    })
-                    ->distinct()
-                    ->orderBy('control_pintura.consecutivo', 'desc')
-                    ->get()
-                    ->map(function ($item) use ($tipoUser) {
-                        $item->check = false; // Agrega el campo check con valor false
-                        if (in_array($tipoUser, ['supervisor_pintura', 'pintura'])) {
-                            // Verificar si todos los registros en control_pintura_lines para este control tienen estado_pintura = 2
-                            $todosSonEstado2 = !DB::table('control_pintura_lines')
-                                ->where('id_control_pintura', $item->id)
-                                ->where(function ($query) {
-                                    $query->where('estado_pintura', '!=', 2)
-                                        ->orWhereNull('estado_pintura');
-                                })
-                                ->exists(); // Retorna true si NO existen registros con estado_pintura diferente de 2
+                    if (in_array($tipoUser, ['supervisor_pintura', 'pintura'])) {
+                        // Verificar si todos los registros en control_pintura_lines para este control tienen estado_pintura = 2
+                        $todosSonEstado2 = !DB::table('control_pintura_lines')
+                            ->where('id_control_pintura', $item->id)
+                            ->where(function ($query) {
+                                $query->where('estado_pintura', '!=', 2)
+                                    ->orWhereNull('estado_pintura');
+                            })
+                            ->exists(); // Retorna true si NO existen registros con estado_pintura diferente de 2
 
-                            if ($todosSonEstado2) {
-                                $item->estado = 3; // Si todos tienen estado_pintura = 2, cambiar estado a 3
-                            }
+                        if ($todosSonEstado2) {
+                            $item->estado = 3; // Si todos tienen estado_pintura = 2, cambiar estado a 3
                         }
+                    }
 
-                        return $item;
-                    });
+                    return $item;
+                });
 
 
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo el control de pintura de manera correcta","Tipo"=>"success","control_pintura_agrupado"=>$control_pintura_agrupado];
@@ -467,60 +462,53 @@ class ControlPinturaController extends Controller
         $control_pintura_lines = [];
         try {
             $control_pintura_lines = DB::table('control_pintura_lines')
-                                    ->join('control_pintura', 'control_pintura_lines.id_control_pintura', '=', 'control_pintura.id')
-                                    ->join('radicaciones', 'control_pintura_lines.id_radicado', '=', 'radicaciones.id')
-                                    ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
-                                    ->join('obras', 'contratos.idObra', '=', 'obras.id')
-                                    ->join('requerimiento_aluminio_perfiles', 'control_pintura_lines.id_requerimiento_aluminio_perfil', '=', 'requerimiento_aluminio_perfiles.id')
-                                    ->leftJoin('acabados', 'control_pintura_lines.id_acabado_inicial', '=', 'acabados.id')
-                                    ->select(
-                                        'control_pintura_lines.id',
-                                        'control_pintura_lines.id_control_pintura',
-                                        'control_pintura_lines.codigo_orden',
-                                        'control_pintura_lines.id_requerimiento_aluminio_perfil',
-                                        'requerimiento_aluminio_perfiles.codigo as referencia_perfil',
-                                        'requerimiento_aluminio_perfiles.serie as sistema',
-                                        'control_pintura_lines.acabado_requerido',
-                                        'acabados.tratamiento_fppro as acabado_inicial',
-                                        'control_pintura_lines.id_acabado_inicial',
-                                        'control_pintura_lines.medida',
-                                        'control_pintura_lines.cantidad_alistada',
-                                        'control_pintura_lines.metros_lineales',
-                                        'control_pintura_lines.m2_total',
-                                        'control_pintura_lines.kg_total',
-                                        'control_pintura_lines.observaciones',
-                                        'control_pintura_lines.codigo_sap',
-                                        'control_pintura_lines.observaciones_sap',
-                                        'control_pintura_lines.kg',
-                                        'control_pintura_lines.perimetro',
-                                        'control_pintura_lines.longitud',
-                                        'obras.nombre as nombre_obra',
-                                        'radicaciones.consecutivo as consecutivo_radicado',
-                                        'radicaciones.id as id_radicado',
-                                        'control_pintura_lines.estado_recibe_pintura',
-                                        'control_pintura_lines.estado_pintura',
-                                        'control_pintura_lines.estado_almacen',
-                                        'control_pintura_lines.codigo_acabado',
-                                        'control_pintura_lines.alias_sap',
-                                        DB::raw('(SELECT COALESCE(SUM(cantidad_recibida), 0)
-                                                FROM control_pinturas_lines_firmas
-                                                WHERE control_pinturas_lines_firmas.id_control_pintura_line = control_pintura_lines.id
-                                                    AND control_pinturas_lines_firmas.id_proceso = 1
-                                                GROUP BY control_pinturas_lines_firmas.id_control_pintura_line) as total_recibe_pintura'),
-                                        DB::raw('(SELECT COALESCE(SUM(cantidad_recibida), 0)
-                                                FROM control_pinturas_lines_firmas
-                                                WHERE control_pinturas_lines_firmas.id_control_pintura_line = control_pintura_lines.id
-                                                    AND control_pinturas_lines_firmas.id_proceso = 2
-                                                GROUP BY control_pinturas_lines_firmas.id_control_pintura_line) as total_entregado_pintura'),
-                                        DB::raw('(SELECT COALESCE(SUM(cantidad_recibida), 0)
-                                                FROM control_pinturas_lines_firmas
-                                                WHERE control_pinturas_lines_firmas.id_control_pintura_line = control_pintura_lines.id
-                                                    AND control_pinturas_lines_firmas.id_proceso = 3
-                                                GROUP BY control_pinturas_lines_firmas.id_control_pintura_line) as total_entregado_almacen')
-                                    )
-                                    ->where('control_pintura_lines.id_control_pintura', $datos->id_control_pintura)
-                                    ->groupBy('control_pintura_lines.id') // Agrupar por ID para evitar duplicados
-                                    ->get();
+                ->join('control_pintura', 'control_pintura_lines.id_control_pintura', '=', 'control_pintura.id')
+                ->join('radicaciones', 'control_pintura_lines.id_radicado', '=', 'radicaciones.id')
+                ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
+                ->join('obras', 'contratos.idObra', '=', 'obras.id')
+                ->join('requerimiento_aluminio_perfiles', 'control_pintura_lines.id_requerimiento_aluminio_perfil', '=', 'requerimiento_aluminio_perfiles.id')
+                ->leftJoin('acabados', 'control_pintura_lines.id_acabado_inicial', '=', 'acabados.id')
+                ->select(
+                    'control_pintura_lines.*',
+                    'requerimiento_aluminio_perfiles.codigo as referencia_perfil',
+                    'requerimiento_aluminio_perfiles.serie as sistema',
+                    'obras.nombre as nombre_obra',
+                    'radicaciones.consecutivo as consecutivo_radicado',
+                    'radicaciones.id as id_radicado',
+                    'acabados.tratamiento_fppro as acabado_inicial',
+                    DB::raw('(SELECT COALESCE(SUM(cantidad_recibida), 0)
+                            FROM control_pinturas_lines_firmas
+                            WHERE id_control_pintura_line = control_pintura_lines.id
+                            AND id_proceso = 1) as total_recibe_pintura'),
+                    DB::raw('(SELECT COALESCE(SUM(cantidad_recibida), 0)
+                            FROM control_pinturas_lines_firmas
+                            WHERE id_control_pintura_line = control_pintura_lines.id
+                            AND id_proceso = 2) as total_entregado_pintura'),
+                    DB::raw('(SELECT COALESCE(SUM(cantidad_recibida), 0)
+                            FROM control_pinturas_lines_firmas
+                            WHERE id_control_pintura_line = control_pintura_lines.id
+                            AND id_proceso = 3) as total_entregado_almacen')
+                )
+                ->where('control_pintura_lines.id_control_pintura', $datos->id_control_pintura)
+                ->groupBy('control_pintura_lines.id')
+                ->get();
+
+            // Obtener referencias solo si algún registro tiene id_requerimiento_aluminio_perfil = 286
+            $referencias_perfiles = [];
+            if ($control_pintura_lines->contains('id_requerimiento_aluminio_perfil', 286)) {
+                $referencias_perfiles = DB::table('requerimiento_aluminio_perfiles')
+                    ->select('id', 'codigo')
+                    ->orderByRaw("CASE WHEN id = 286 THEN 0 ELSE 1 END") // Prioriza el ID 286
+                    ->orderBy('codigo') // Ordena alfabéticamente después del ID 286
+                    ->get()
+                    ->toArray();
+            }
+
+            // Asignar referencias solo a los registros con id_requerimiento_aluminio_perfil = 286
+            $control_pintura_lines->transform(function ($item) use ($referencias_perfiles) {
+                $item->referencias_perfiles = ($item->id_requerimiento_aluminio_perfil == 286) ? $referencias_perfiles : null;
+                return $item;
+            });
 
 
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo de manera correcta","Tipo"=>"success","control_pintura_lines"=>$control_pintura_lines];
@@ -563,8 +551,6 @@ class ControlPinturaController extends Controller
                                                 return $item;
                                             });
 
-
-
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo de manera correcta","Tipo"=>"success","requerimiento_aluminio_perfiles"=>$requerimiento_aluminio_perfiles];
         } catch (\Throwable $th) {
             dd($th);
@@ -587,64 +573,6 @@ class ControlPinturaController extends Controller
             $datos = Excel::toArray([], $archivoExcel);
             $filas = $datos[0];
             array_shift($filas);
-
-            // foreach ($filas as $fila) {
-            //     $codigo = $fila[0];
-            //     $descripcion = $fila[1];
-            //     $alias = $fila[8];
-            //     $serie = $fila[2];
-            //     $pedidoCompleto = $fila[5];
-            //     $cantidad = $fila[9];
-            //     $cantidad_almacen = $fila[11];
-            //     $cantidad_restante = $fila[13];
-            //     $acabado = $fila[19];
-            //     $longitud = $fila[20];
-
-            //     $partes = explode(' - ', $pedidoCompleto, 2);
-            //     $pedido = trim($partes[0]);
-
-            //     // Verificar si el código ya existe en la base de datos
-            //     $radicado = DB::table('radicaciones')
-            //     ->select('id')
-            //     ->where('consecutivo', 'LIKE', "%$pedido%")
-            //     ->first();
-            //     $id_radicado = $radicado->id ?? null;
-            //     $existe = DB::table('requerimiento_aluminio_perfiles')
-            //         ->where('codigo', $codigo)
-            //         ->exists();
-
-            //     if (!$existe) {
-            //         // Si no existe, se inserta el nuevo registro
-            //         DB::table('requerimiento_aluminio_perfiles')->insert([
-            //             'codigo' => $codigo,
-            //             'descripcion' => $descripcion,
-            //             'alias' => $alias,
-            //             'serie' => $serie,
-            //         ]);
-            //     }
-            //     $perfil = DB::table('requerimiento_aluminio_perfiles')
-            //     ->where('codigo', $codigo)
-            //     ->first();
-            //     $perfil = $perfil->id;
-
-            //     $existe_radicado = DB::table('requerimiento_aluminio')
-            //         ->where('id_radicado', $id_radicado)
-            //         ->where('id_requerimiento_aluminio_perfil', $perfil)
-            //         ->where('longitud', $longitud)
-            //         ->exists();
-
-            //         if (!$existe_radicado) {
-            //             DB::table('requerimiento_aluminio')->insert([
-            //                 'id_radicado' => $id_radicado,
-            //                 'id_requerimiento_aluminio_perfil' => $perfil,
-            //                 'cantidad' => $cantidad,
-            //                 'cantidad_almacen' => $cantidad_almacen,
-            //                 'cantidad_restante' => $cantidad_restante,
-            //                 'acabado' => $acabado,
-            //                 'longitud' => $longitud,
-            //             ]);
-            //         }
-            // }
             foreach ($filas as $fila) {
                 $codigo = $fila[0];
                 $descripcion = $fila[1];
@@ -795,7 +723,7 @@ class ControlPinturaController extends Controller
                         'acabados.codigo as codigo_acabado',
                         )
                 ->leftjoin('requerimiento_aluminio_perfiles', 'requerimiento_aluminio.id_requerimiento_aluminio_perfil', '=', 'requerimiento_aluminio_perfiles.id')
-                ->leftjoin('requerimiento_aluminio_perfiles_planos', 'requerimiento_aluminio_perfiles.id', '=', 'requerimiento_aluminio_perfiles_planos.id_requerimiento_aluminio_perfil')
+                // ->leftjoin('requerimiento_aluminio_perfiles_planos', 'requerimiento_aluminio_perfiles.id', '=', 'requerimiento_aluminio_perfiles_planos.id_requerimiento_aluminio_perfil')
                 ->leftjoin('radicaciones', 'radicaciones.id', '=', 'requerimiento_aluminio.id_radicado')
                 ->leftjoin('contratos', 'contratos.id', '=', 'radicaciones.idContrato')
                 ->leftjoin('obras', 'obras.id', '=', 'contratos.idObra')
@@ -811,371 +739,45 @@ class ControlPinturaController extends Controller
         }
         return json_encode($mensaje);
     }
+    public function ObtenerDatosXReferenciaPerfil(){
+        $datos = json_decode($_POST['data']);
+        try {
+            // Consulta con LEFT JOIN para perfiles
+            $query = DB::table('requerimiento_aluminio_perfiles')
+                ->leftJoin('perfiles', 'perfiles.referencia', '=', 'requerimiento_aluminio_perfiles.codigo')
+                ->where('requerimiento_aluminio_perfiles.id', $datos->id_requerimiento_aluminio_perfil)
+                ->select(
+                    'perfiles.kg as kg_perfil',
+                    'perfiles.perimetro as perimetro_perfil',
+                    'perfiles.codigo as alias_sap',
+                    'requerimiento_aluminio_perfiles.serie as serie_perfil'
+                );
 
-    // public function GeneraExcelControlPinturaMulltiple($ids)
-    // {
-    //     $spreadsheet = new Spreadsheet();
-    //     $spreadsheet->removeSheetByIndex(0); // Eliminar la hoja inicial vacía
-    //     foreach ($ids as $id) {
-    //         $control_pintura = DB::table('control_pintura_lines')
-    //             ->join('control_pintura', 'control_pintura_lines.id_control_pintura', '=', 'control_pintura.id')
-    //             ->join('radicaciones', 'control_pintura_lines.id_radicado', '=', 'radicaciones.id')
-    //             ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
-    //             ->join('obras', 'contratos.idObra', '=', 'obras.id')
-    //             ->join('users', 'users.id', '=', 'control_pintura.id_usuario_crea')
-    //             ->join('requerimiento_aluminio_perfiles', 'control_pintura_lines.id_requerimiento_aluminio_perfil', '=', 'requerimiento_aluminio_perfiles.id')
-    //             ->leftJoin('acabados', 'control_pintura_lines.id_acabado_inicial', '=', 'acabados.id')
-    //             ->select(
-    //                 'control_pintura.fecha as fecha_control',
-    //                 'control_pintura.hora as hora_control',
-    //                 'control_pintura.consecutivo as consecutivo',
-    //                 'users.name as nombre_elaboro',
-    //                 'control_pintura_lines.id',
-    //                 'control_pintura_lines.id_control_pintura',
-    //                 'control_pintura_lines.codigo_orden',
-    //                 'control_pintura_lines.id_requerimiento_aluminio_perfil',
-    //                 'requerimiento_aluminio_perfiles.codigo as referencia_perfil',
-    //                 'requerimiento_aluminio_perfiles.serie as sistema',
-    //                 'control_pintura_lines.acabado_requerido',
-    //                 'acabados.tratamiento_fppro as acabado_inicial',
-    //                 'control_pintura_lines.medida',
-    //                 'control_pintura_lines.cantidad_alistada',
-    //                 'control_pintura_lines.metros_lineales',
-    //                 'control_pintura_lines.m2_total',
-    //                 'control_pintura_lines.kg_total',
-    //                 'control_pintura_lines.observaciones',
-    //                 'control_pintura_lines.codigo_sap',
-    //                 'control_pintura_lines.observaciones_sap',
-    //                 'control_pintura_lines.kg',
-    //                 'control_pintura_lines.perimetro',
-    //                 'control_pintura_lines.longitud',
-    //                 'obras.nombre as nombre_obra',
-    //                 'radicaciones.consecutivo as consecutivo_radicado',
-    //                 'radicaciones.id as id_radicado',
-    //                 'control_pintura_lines.estado_pintura',
-    //                 'control_pintura_lines.estado_almacen',
-    //                 'control_pintura_lines.codigo_acabado',
-    //                 'control_pintura_lines.alias_sap',
-    //                 DB::raw('(SELECT COALESCE(SUM(cantidad_recibida), 0)
-    //                         FROM control_pinturas_lines_firmas
-    //                         WHERE control_pinturas_lines_firmas.id_control_pintura_line = control_pintura_lines.id
-    //                             AND control_pinturas_lines_firmas.id_proceso = 1) as total_entregado_pintura'),
-    //                 DB::raw('(SELECT COALESCE(SUM(cantidad_recibida), 0)
-    //                         FROM control_pinturas_lines_firmas
-    //                         WHERE control_pinturas_lines_firmas.id_control_pintura_line = control_pintura_lines.id
-    //                             AND control_pinturas_lines_firmas.id_proceso = 2) as total_entregado_almacen'),
-    //             )
-    //             ->where('control_pintura_lines.id_control_pintura', $id)
-    //             ->get();
-    //         $fecha_control = $control_pintura[0]->fecha_control;
-    //         $hora_control = $control_pintura[0]->hora_control;
-    //         $nombre_elaboro = $control_pintura[0]->nombre_elaboro;
-    //         $consecutivo = $control_pintura[0]->consecutivo;
-    //         $totalMedida = $control_pintura->sum('medida');
-    //         $totalMedidaFormateado = number_format($totalMedida, 2, ',', '.');
-    //         $totalCantidad= $control_pintura->sum('cantidad_alistada');
-    //         $totalCantidadFormateado = number_format($totalCantidad, 2, ',', '.');
-    //         $totalMetrosLineales = $control_pintura->sum('metros_lineales');
-    //         $totalMetrosLinealesFormateado = number_format($totalMetrosLineales, 2, ',', '.');
-    //         $totalM2Total = $control_pintura->sum(function ($item) {
-    //             return (float) $item->m2_total;
-    //         });
-    //         $totalM2TotalFormateado = number_format($totalM2Total, 2, ',', '.');
-    //         $totalKg = $control_pintura->sum(function ($item) {
-    //             return (float) $item->kg_total ;
-    //         });
-    //         // Crear una nueva hoja para este ID
-    //         $sheet = $spreadsheet->createSheet();
-    //         $sheet->setTitle($consecutivo);
-    //         $totalKgFormateado = number_format($totalKg, 2, ',', '.');
-    //         $spreadsheet = new Spreadsheet();
-    //         $sheet = $spreadsheet->getActiveSheet();
-    //         // Agregar un título en la primera fila
-    //         $drawing = new Drawing();
-    //         $drawing->setName('Logo');
-    //         $drawing->setDescription('Ventanar Logo');
-    //         $drawing->setPath(public_path('build/images/ventanar_logo_2.png')); // Ruta de la imagen en el servidor
-    //         $drawing->setHeight(60); // Ajusta el tamaño si es necesario
-    //         $drawing->setCoordinates('A1'); // Celda donde se insertará la imagen
-    //         $drawing->setWorksheet($sheet);
-    //         $sheet->mergeCells("A1:B1");
-    //         $sheet->mergeCells("C1:M1");
-    //         $sheet->mergeCells("A2:E2");
-    //         $sheet->mergeCells("F2:I2");
-    //         $sheet->mergeCells("J2:N2");
-    //         $sheet->mergeCells("A3:N3");
-    //         $sheet->setCellValue(
-    //             "C1",
-    //             "CONTROL PINTURA  "
-    //         );
-    //         $sheet->getStyle("A1")->applyFromArray([
-    //             "font" => [
-    //                 "bold" => true,
-    //                 "size" => 16,
-    //             ],
-    //             "alignment" => [
-    //                 "horizontal" =>
-    //                     \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
-    //                 "vertical" =>
-    //                     \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
-    //             ],
-    //         ]);
+            $requerimiento_aluminio_perfiles = $query->first();
 
-    //         $sheet
-    //             ->getStyle("A1")
-    //             ->getFill()
-    //             ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID);
-    //         $sheet
-    //             ->getStyle("A1")
-    //             ->getFill()
-    //             ->getStartColor()
-    //             ->setRGB("F2F2F2");
-    //         $sheet
-    //             ->getStyle("A1:N1")
-    //             ->getBorders()
-    //             ->getAllBorders()
-    //             ->setBorderStyle(
-    //                 \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN
-    //             );
-    //         $sheet->getStyle("C1")->applyFromArray([
-    //             "font" => [
-    //                 "bold" => true,
-    //                 "size" => 16,
-    //             ],
-    //             "alignment" => [
-    //                 "horizontal" =>
-    //                     \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
-    //                 "vertical" =>
-    //                     \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
-    //             ],
-    //         ]);
+            // Buscar el acabado sin JOIN
+            $codigo_acabado = "";
+            if (!empty($datos->acabado_requerido)) {
+            $acabado = DB::table('acabados')
+                ->whereRaw("TRIM(tratamiento_fppro) LIKE ?", ["%" . trim($datos->acabado_requerido) . "%"])
+                ->select('codigo')
+                ->first();
+            $codigo_acabado = $acabado->codigo ?? "";
+            }
 
-    //         $sheet
-    //             ->getStyle("C1:N1")
-    //             ->getFill()
-    //             ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID);
-    //         $sheet
-    //             ->getStyle("C1:N1")
-    //             ->getFill()
-    //             ->getStartColor()
-    //             ->setRGB("F2F2F2");
-    //         $sheet
-    //             ->getStyle("C1:N1")
-    //             ->getBorders()
-    //             ->getAllBorders()
-    //             ->setBorderStyle(
-    //                 \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN
-    //             );
+            // Agregar el código de acabado al resultado
+            if ($requerimiento_aluminio_perfiles) {
+                $requerimiento_aluminio_perfiles->codigo_acabado = $codigo_acabado;
+            }
 
-    //         // Ajustar altura de la fila del título
-    //         $sheet->getRowDimension("1")->setRowHeight(40);
-    //         $sheet->setCellValue("N1", "CODIGO: F-DES-003\nVERSIÓN: 05\nFECHA: 15-11-2022");
-    //         $sheet->getStyle("N1")->getAlignment()->setWrapText(true);
-    //         $sheet->getStyle("N1")->getFont()->setBold(true)->setSize(9);
-    //         $sheet->getStyle("N1")->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_RIGHT);
-    //         $sheet->setCellValue("A2", "FECHA: $fecha_control");
-    //         $sheet->setCellValue("F2", "HORA: $hora_control");
-    //         $sheet->setCellValue("J2", "ELABORÓ: $nombre_elaboro");
 
-    //         $sheet->getStyle("A2")->applyFromArray([
-    //             "font" => [
-    //                 "bold" => true,
-    //                 "size" => 12,
-    //             ],
-    //             "alignment" => [
-    //                 "vertical" =>
-    //                     \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
-    //             ],
-    //         ]);
-    //         $sheet->getStyle("F2")->applyFromArray([
-    //             "font" => [
-    //                 "bold" => true,
-    //                 "size" => 12,
-    //             ],
-    //             "alignment" => [
-    //                 "vertical" =>
-    //                     \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
-    //             ],
-    //         ]);
-    //         $sheet->getStyle("J2")->applyFromArray([
-    //             "font" => [
-    //                 "bold" => true,
-    //                 "size" => 12,
-    //             ],
-    //             "alignment" => [
-    //                 "vertical" =>
-    //                     \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
-    //             ],
-    //         ]);
-    //         $sheet
-    //         ->getStyle("A2:N2")
-    //         ->getBorders()
-    //         ->getAllBorders()
-    //         ->setBorderStyle(
-    //             \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN
-    //         );
-    //         $sheet->getRowDimension("2")->setRowHeight(20);
-
-    //         $sheet->setCellValue(
-    //             "A3",
-    //             "MATERIAL A PROCESAR"
-    //         );
-
-    //         $sheet->getStyle("A3")->applyFromArray([
-    //             "font" => [
-    //                 "bold" => true,
-    //                 "size" => 12,
-    //             ],
-    //             "alignment" => [
-    //                 "horizontal" =>
-    //                     \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
-    //                 "vertical" =>
-    //                     \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
-    //             ],
-    //         ]);
-
-    //         $sheet
-    //             ->getStyle("A3")
-    //             ->getFill()
-    //             ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID);
-    //         $sheet
-    //             ->getStyle("A3")
-    //             ->getFill()
-    //             ->getStartColor()
-    //             ->setRGB("F2F2F2");
-    //         $sheet
-    //             ->getStyle("A3:N3")
-    //             ->getBorders()
-    //             ->getAllBorders()
-    //             ->setBorderStyle(
-    //                 \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN
-    //             );
-    //         // Ajustar altura de la fila del título
-    //         $sheet->getRowDimension("3")->setRowHeight(25);
-
-    //         // Establecer los encabezados
-    //         $sheet->setCellValue("A4", "Codigo Orden");
-    //         $sheet->setCellValue("B4", "Radicado");
-    //         $sheet->setCellValue("C4", "Obra");
-    //         $sheet->setCellValue("D4", "Referencia");
-    //         $sheet->setCellValue("E4", "Sistema");
-    //         $sheet->setCellValue("F4", "Acabado Inicial");
-    //         $sheet->setCellValue("G4", "Acabado Requerido");
-    //         $sheet->setCellValue("H4", "Medida (Mm)");
-    //         $sheet->setCellValue("I4", "Cantidad");
-    //         // $sheet->setCellValue("J4", "Faltantes");
-    //         $sheet->setCellValue("K4", "Metros Lineales");
-    //         $sheet->setCellValue("L4", "M2 Total");
-    //         $sheet->setCellValue("M4", "Kg Total");
-    //         $sheet->setCellValue("N4", "Codigo SAP");
-
-    //         $sheet->getColumnDimension("A")->setWidth(20);
-    //         $sheet->getColumnDimension("B")->setWidth(20);
-    //         $sheet->getColumnDimension("C")->setWidth(35);
-    //         $sheet->getColumnDimension("D")->setWidth(15);
-    //         $sheet->getColumnDimension("E")->setWidth(15);
-    //         $sheet->getColumnDimension("F")->setWidth(20);
-    //         $sheet->getColumnDimension("G")->setWidth(30);
-    //         $sheet->getColumnDimension("H")->setWidth(20);
-    //         $sheet->getColumnDimension("I")->setWidth(15);
-    //         // $sheet->getColumnDimension("J")->setWidth(15);
-    //         $sheet->getColumnDimension("K")->setWidth(20);
-    //         $sheet->getColumnDimension("L")->setWidth(15);
-    //         $sheet->getColumnDimension("M")->setWidth(15);
-    //         $sheet->getColumnDimension("N")->setWidth(30);
-
-    //         $sheet
-    //             ->getStyle("A4:N4")
-    //             ->getFont()
-    //             ->setBold(true);
-    //         $sheet
-    //             ->getStyle("A4:N4")
-    //             ->getFill()
-    //             ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
-    //             ->getStartColor()
-    //             ->setRGB("CCFFCC");
-    //         $sheet
-    //             ->getStyle("A4:N4")
-    //             ->getBorders()
-    //             ->getAllBorders()
-    //             ->setBorderStyle(
-    //                 \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN
-    //             );
-    //         $sheet->getRowDimension(4)->setRowHeight(15);
-    //         $row = 5;
-    //         $index =0;
-    //         foreach ($control_pintura as $dato) {
-    //             $sheet->setCellValue("A" . $row, $dato->codigo_orden);
-    //             $sheet->setCellValue("B" . $row, $dato->consecutivo_radicado);
-    //             $sheet->setCellValue("C" . $row, $dato->nombre_obra);
-    //             $sheet->setCellValue("D" . $row, $dato->referencia_perfil);
-    //             $sheet->setCellValue("E" . $row, $dato->sistema);
-    //             $sheet->setCellValue("F" . $row, $dato->acabado_inicial);
-    //             $sheet->setCellValue("G" . $row, $dato->acabado_requerido);
-    //             $sheet->setCellValue("H" . $row, $dato->medida);
-    //             $sheet->setCellValue("I" . $row, $dato->cantidad_alistada);
-    //             // $sheet->setCellValue("J" . $row, "0");
-    //             $sheet->setCellValue("K" . $row, $dato->metros_lineales);
-    //             $sheet->setCellValue("L" . $row, $dato->m2_total);
-    //             $sheet->setCellValue("M" . $row, $dato->kg_total);
-    //             $sheet->setCellValueExplicit("N" . $row, $dato->codigo_sap, DataType::TYPE_STRING);
-
-    //             // Aplicar bordes y alineación
-    //             foreach (["A", "B", "C", "D", "E", "F", "G", "H", "I", "K", "L", "M", "N"] as $col) {
-    //                 $sheet->getStyle($col . $row)->getBorders()->getAllBorders()
-    //                     ->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
-    //                 $sheet->getStyle($col . $row)->getAlignment()
-    //                     ->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
-    //             }
-
-    //             // Colorear filas alternadas
-    //             if ($index % 2 == 0) {
-    //                 $sheet->getStyle("A" . $row . ":N" . $row)->getFill()
-    //                     ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
-    //                     ->getStartColor()->setRGB("F2F2F2");
-    //             } else {
-    //                 $sheet->getStyle("A" . $row . ":N" . $row)->getFill()
-    //                     ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
-    //                     ->getStartColor()->setRGB("FFFFFF");
-    //             }
-
-    //             $row++;
-    //             $index++;
-    //         }
-    //         // Agregar la fila final con datos en H, I, K, L, M
-    //         $sheet->setCellValue("G" . $row, "TOTAL");
-    //         $sheet->setCellValue("H" . $row, $totalMedidaFormateado); // Cambia con el valor deseado
-    //         $sheet->setCellValue("I" . $row, $totalCantidadFormateado);
-    //         $sheet->setCellValue("K" . $row, $totalMetrosLinealesFormateado);
-    //         $sheet->setCellValue("L" . $row, $totalM2TotalFormateado);
-    //         $sheet->setCellValue("M" . $row, $totalKgFormateado);
-
-    //         // Aplicar bordes y alineación solo en H, I, K, L, M
-    //         foreach (["G","H", "I", "K", "L", "M"] as $col) {
-    //             $sheet->getStyle($col . $row)->getBorders()->getAllBorders()
-    //             ->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
-    //             $sheet->getStyle($col . $row)->getAlignment()
-    //             ->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
-    //         }
-    //         // Aplicar color de fondo solo a H, I, K, L, M
-    //         $sheet->getStyle("G" . $row . ":I" . $row)->getFill()
-    //             ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
-    //             ->getStartColor()->setRGB("D9EAD3");
-
-    //         $sheet->getStyle("K" . $row . ":M" . $row)->getFill()
-    //             ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
-    //             ->getStartColor()->setRGB("D9EAD3");
-    //     }
-    //     // Guardar el archivo Excel
-    //     $fileName = 'control_pintura_multiple.xlsx';
-    //     $filePath = storage_path("app/public/$fileName");
-    //     $writer = new Xlsx($spreadsheet);
-    //     $writer->save($filePath);
-
-    //     return response()->download($filePath)->deleteFileAfterSend(true);
-    // }
-    // use PhpOffice\PhpSpreadsheet\Spreadsheet;
-
+            $mensaje = ["Titulo" => "Éxito", "Respuesta" => "Se obtuvieron los datos correctamente", "Tipo" => "success", "requerimiento_aluminio_perfiles" => $requerimiento_aluminio_perfiles,];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = ["Titulo" => "Error", "Respuesta" => "Error al obtener los datos", "Tipo" => "error", "requerimiento_aluminio_perfiles" => [],];
+        }
+        return json_encode($mensaje);
+    }
     public function GeneraExcelControlPinturaMultiple()
     {
         // Convertir los IDs de la consulta en un array
@@ -1539,495 +1141,4 @@ class ControlPinturaController extends Controller
 
         return response()->download($filePath)->deleteFileAfterSend(true);
     }
-    // public function GeneraExcelControlPinturaMultiple()
-    // {
-    //     // Convertir los IDs de la consulta en un array
-    //     $ids = explode(',', request()->query('ids'));
-    //     $spreadsheet = new Spreadsheet();
-    //     $spreadsheet->removeSheetByIndex(0); // Eliminar la hoja vacía por defecto
-
-    //     foreach ($ids as $id) {
-    //         $control_pintura = DB::table('control_pintura_lines')
-    //             ->join('control_pintura', 'control_pintura_lines.id_control_pintura', '=', 'control_pintura.id')
-    //             ->join('radicaciones', 'control_pintura_lines.id_radicado', '=', 'radicaciones.id')
-    //             ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
-    //             ->join('obras', 'contratos.idObra', '=', 'obras.id')
-    //             ->join('users', 'users.id', '=', 'control_pintura.id_usuario_crea')
-    //             ->join('requerimiento_aluminio_perfiles', 'control_pintura_lines.id_requerimiento_aluminio_perfil', '=', 'requerimiento_aluminio_perfiles.id')
-    //             ->leftJoin('acabados', 'control_pintura_lines.id_acabado_inicial', '=', 'acabados.id')
-    //             ->select(
-    //                 'control_pintura.fecha as fecha_control',
-    //                 'control_pintura.hora as hora_control',
-    //                 'control_pintura.consecutivo as consecutivo',
-    //                 'users.name as nombre_elaboro',
-    //                 'control_pintura_lines.codigo_orden',
-    //                 'requerimiento_aluminio_perfiles.codigo as referencia_perfil',
-    //                 'requerimiento_aluminio_perfiles.serie as sistema',
-    //                 'control_pintura_lines.acabado_requerido',
-    //                 'acabados.tratamiento_fppro as acabado_inicial',
-    //                 'control_pintura_lines.medida',
-    //                 'control_pintura_lines.cantidad_alistada',
-    //                 'control_pintura_lines.metros_lineales',
-    //                 'control_pintura_lines.m2_total',
-    //                 'control_pintura_lines.kg_total',
-    //                 'control_pintura_lines.codigo_sap',
-    //                 'obras.nombre as nombre_obra',
-    //                 'radicaciones.consecutivo as consecutivo_radicado',
-    //                 DB::raw('(SELECT COALESCE(SUM(cantidad_recibida), 0) FROM control_pinturas_lines_firmas WHERE control_pinturas_lines_firmas.id_control_pintura_line = control_pintura_lines.id AND control_pinturas_lines_firmas.id_proceso = 1) as total_entregado_pintura'),
-    //                 DB::raw('(SELECT COALESCE(SUM(cantidad_recibida), 0) FROM control_pinturas_lines_firmas WHERE control_pinturas_lines_firmas.id_control_pintura_line = control_pintura_lines.id AND control_pinturas_lines_firmas.id_proceso = 2) as total_entregado_almacen')
-    //             )
-    //             ->where('control_pintura_lines.id_control_pintura', $id)
-    //             ->get();
-
-    //         if ($control_pintura->isEmpty()) {
-    //             continue; // Si no hay datos, saltar al siguiente ID
-    //         }
-
-    //         // Extraer valores de cabecera
-    //         $fecha_control = $control_pintura[0]->fecha_control;
-    //         $hora_control = $control_pintura[0]->hora_control;
-    //         $nombre_elaboro = $control_pintura[0]->nombre_elaboro;
-    //         $consecutivo = $control_pintura[0]->consecutivo;
-
-    //         // Crear una hoja nueva
-    //         $sheet = $spreadsheet->createSheet();
-    //         $sheet->setTitle($consecutivo);
-
-    //         // Insertar logo
-    //         $drawing = new Drawing();
-    //         $drawing->setName('Logo');
-    //         $drawing->setDescription('Ventanar Logo');
-    //         $drawing->setPath(public_path('build/images/ventanar_logo_2.png'));
-    //         $drawing->setHeight(60);
-    //         $drawing->setCoordinates('A1');
-    //         $drawing->setWorksheet($sheet);
-
-    //         // Establecer título y encabezados
-    //         $sheet->setCellValue("C1", "CONTROL PINTURA")
-    //             ->mergeCells("C1:M1");
-    //         $sheet->setCellValue("A2", "FECHA: $fecha_control");
-    //         $sheet->setCellValue("F2", "HORA: $hora_control");
-    //         $sheet->setCellValue("J2", "ELABORÓ: $nombre_elaboro");
-
-    //         $encabezados = ["Código Orden", "Radicado", "Obra", "Referencia", "Sistema", "Acabado Inicial", "Acabado Requerido", "Medida (mm)", "Cantidad", "Metros Lineales", "M2 Total", "Kg Total", "Código SAP"];
-    //         $columnas = range("A", "N");
-
-    //         foreach ($encabezados as $index => $encabezado) {
-    //             $col = $columnas[$index];
-    //             $sheet->setCellValue("{$col}4", $encabezado)
-    //                 ->getColumnDimension($col)->setAutoSize(true);
-    //         }
-
-    //         // Establecer estilos
-    //         $sheet->getStyle("C1")->applyFromArray([
-    //             "font" => ["bold" => true, "size" => 16],
-    //             "alignment" => ["horizontal" => Alignment::HORIZONTAL_CENTER]
-    //         ]);
-
-    //         // Agregar los datos
-    //         $row = 5;
-    //         foreach ($control_pintura as $dato) {
-    //             $sheet->fromArray([
-    //                 $dato->codigo_orden,
-    //                 $dato->consecutivo_radicado,
-    //                 $dato->nombre_obra,
-    //                 $dato->referencia_perfil,
-    //                 $dato->sistema,
-    //                 $dato->acabado_inicial,
-    //                 $dato->acabado_requerido,
-    //                 $dato->medida,
-    //                 $dato->cantidad_alistada,
-    //                 $dato->metros_lineales,
-    //                 $dato->m2_total,
-    //                 $dato->kg_total,
-    //                 $dato->codigo_sap
-    //             ], null, "A{$row}");
-
-    //             // Aplicar bordes y alternar colores
-    //             $color = ($row % 2 == 0) ? "F2F2F2" : "FFFFFF";
-    //             $sheet->getStyle("A{$row}:N{$row}")->applyFromArray([
-    //                 "fill" => ["fillType" => Fill::FILL_SOLID, "startColor" => ["rgb" => $color]],
-    //                 "borders" => ["allBorders" => ["borderStyle" => Border::BORDER_THIN]]
-    //             ]);
-
-    //             $row++;
-    //         }
-    //     }
-
-    //     // Guardar archivo y descargar
-    //     $writer = new Xlsx($spreadsheet);
-    //     $fileName = "Control_Pintura_Multiple.xlsx";
-    //     $filePath = storage_path("app/public/{$fileName}");
-    //     $writer->save($filePath);
-
-    //     return response()->download($filePath)->deleteFileAfterSend(true);
-    // }
-
-    // public function generateExcelControlPintura($idPintura)
-    // {
-
-    //     $id = $idPintura;
-    //     $control_pintura = DB::table('control_pintura_lines')
-    //     ->join('control_pintura', 'control_pintura_lines.id_control_pintura', '=', 'control_pintura.id')
-    //     ->join('radicaciones', 'control_pintura_lines.id_radicado', '=', 'radicaciones.id')
-    //     ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
-    //     ->join('obras', 'contratos.idObra', '=', 'obras.id')
-    //     ->join('users', 'users.id', '=', 'control_pintura.id_usuario_crea')
-    //     ->join('requerimiento_aluminio_perfiles', 'control_pintura_lines.id_requerimiento_aluminio_perfil', '=', 'requerimiento_aluminio_perfiles.id')
-    //     ->leftJoin('acabados', 'control_pintura_lines.id_acabado_inicial', '=', 'acabados.id')
-    //     ->select(
-    //         'control_pintura.fecha as fecha_control',
-    //         'control_pintura.hora as hora_control',
-    //         'users.name as nombre_elaboro',
-    //         'control_pintura_lines.id',
-    //         'control_pintura_lines.id_control_pintura',
-    //         'control_pintura_lines.codigo_orden',
-    //         'control_pintura_lines.id_requerimiento_aluminio_perfil',
-    //         'requerimiento_aluminio_perfiles.codigo as referencia_perfil',
-    //         'requerimiento_aluminio_perfiles.serie as sistema',
-    //         'control_pintura_lines.acabado_requerido',
-    //         'acabados.tratamiento_fppro as acabado_inicial',
-    //         'control_pintura_lines.medida',
-    //         'control_pintura_lines.cantidad_alistada',
-    //         'control_pintura_lines.metros_lineales',
-    //         'control_pintura_lines.m2_total',
-    //         'control_pintura_lines.kg_total',
-    //         'control_pintura_lines.observaciones',
-    //         'control_pintura_lines.codigo_sap',
-    //         'control_pintura_lines.observaciones_sap',
-    //         'control_pintura_lines.kg',
-    //         'control_pintura_lines.perimetro',
-    //         'control_pintura_lines.longitud',
-    //         'obras.nombre as nombre_obra',
-    //         'radicaciones.consecutivo as consecutivo_radicado',
-    //         'radicaciones.id as id_radicado',
-    //         'control_pintura_lines.estado_pintura',
-    //         'control_pintura_lines.estado_almacen',
-    //         'control_pintura_lines.codigo_acabado',
-    //         'control_pintura_lines.alias_sap',
-    //         DB::raw('(SELECT COALESCE(SUM(cantidad_recibida), 0)
-    //                 FROM control_pinturas_lines_firmas
-    //                 WHERE control_pinturas_lines_firmas.id_control_pintura_line = control_pintura_lines.id
-    //                     AND control_pinturas_lines_firmas.id_proceso = 1) as total_entregado_pintura'),
-    //         DB::raw('(SELECT COALESCE(SUM(cantidad_recibida), 0)
-    //                 FROM control_pinturas_lines_firmas
-    //                 WHERE control_pinturas_lines_firmas.id_control_pintura_line = control_pintura_lines.id
-    //                     AND control_pinturas_lines_firmas.id_proceso = 2) as total_entregado_almacen'),
-    //     )
-    //     ->where('control_pintura_lines.id_control_pintura', $id)
-    //     ->get();
-
-    //     $fecha_control = $control_pintura[0]->fecha_control;
-    //     $hora_control = $control_pintura[0]->hora_control;
-    //     $nombre_elaboro = $control_pintura[0]->nombre_elaboro;
-    //     $totalMedida = $control_pintura->sum('medida');
-    //     $totalMedidaFormateado = number_format($totalMedida, 2, ',', '.');
-    //     $totalCantidad= $control_pintura->sum('cantidad_alistada');
-    //     $totalCantidadFormateado = number_format($totalCantidad, 2, ',', '.');
-    //     $totalMetrosLineales = $control_pintura->sum('metros_lineales');
-    //     $totalMetrosLinealesFormateado = number_format($totalMetrosLineales, 2, ',', '.');
-    //     $totalM2Total = $control_pintura->sum(function ($item) {
-    //         return (float) $item->m2_total;
-    //     });
-    //     $totalM2TotalFormateado = number_format($totalM2Total, 2, ',', '.');
-    //     $totalKg = $control_pintura->sum(function ($item) {
-    //         return (float) $item->kg_total ;
-    //     });
-
-    //     $totalKgFormateado = number_format($totalKg, 2, ',', '.');
-    //     $spreadsheet = new Spreadsheet();
-    //     $sheet = $spreadsheet->getActiveSheet();
-    //     // Agregar un título en la primera fila
-    //     $drawing = new Drawing();
-    //     $drawing->setName('Logo');
-    //     $drawing->setDescription('Ventanar Logo');
-    //     $drawing->setPath(public_path('build/images/ventanar_logo_2.png')); // Ruta de la imagen en el servidor
-    //     $drawing->setHeight(60); // Ajusta el tamaño si es necesario
-    //     $drawing->setCoordinates('A1'); // Celda donde se insertará la imagen
-    //     $drawing->setWorksheet($sheet);
-    //     $sheet->mergeCells("A1:B1");
-    //     $sheet->mergeCells("C1:M1");
-    //     $sheet->mergeCells("A2:E2");
-    //     $sheet->mergeCells("F2:I2");
-    //     $sheet->mergeCells("J2:N2");
-    //     $sheet->mergeCells("A3:N3");
-    //     $sheet->setCellValue(
-    //         "C1",
-    //         "CONTROL PINTURA  "
-    //     );
-    //     $sheet->getStyle("A1")->applyFromArray([
-    //         "font" => [
-    //             "bold" => true,
-    //             "size" => 16,
-    //         ],
-    //         "alignment" => [
-    //             "horizontal" =>
-    //                 \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
-    //             "vertical" =>
-    //                 \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
-    //         ],
-    //     ]);
-
-    //     $sheet
-    //         ->getStyle("A1")
-    //         ->getFill()
-    //         ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID);
-    //     $sheet
-    //         ->getStyle("A1")
-    //         ->getFill()
-    //         ->getStartColor()
-    //         ->setRGB("F2F2F2");
-    //     $sheet
-    //         ->getStyle("A1:N1")
-    //         ->getBorders()
-    //         ->getAllBorders()
-    //         ->setBorderStyle(
-    //             \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN
-    //         );
-    //     $sheet->getStyle("C1")->applyFromArray([
-    //         "font" => [
-    //             "bold" => true,
-    //             "size" => 16,
-    //         ],
-    //         "alignment" => [
-    //             "horizontal" =>
-    //                 \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
-    //             "vertical" =>
-    //                 \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
-    //         ],
-    //     ]);
-
-    //     $sheet
-    //         ->getStyle("C1:N1")
-    //         ->getFill()
-    //         ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID);
-    //     $sheet
-    //         ->getStyle("C1:N1")
-    //         ->getFill()
-    //         ->getStartColor()
-    //         ->setRGB("F2F2F2");
-    //     $sheet
-    //         ->getStyle("C1:N1")
-    //         ->getBorders()
-    //         ->getAllBorders()
-    //         ->setBorderStyle(
-    //             \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN
-    //         );
-
-    //     // Ajustar altura de la fila del título
-    //     $sheet->getRowDimension("1")->setRowHeight(40);
-    //     $sheet->setCellValue("N1", "CODIGO: F-DES-003\nVERSIÓN: 05\nFECHA: 15-11-2022");
-    //     $sheet->getStyle("N1")->getAlignment()->setWrapText(true);
-    //     $sheet->getStyle("N1")->getFont()->setBold(true)->setSize(9);
-    //     $sheet->getStyle("N1")->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_RIGHT);
-    //     $sheet->setCellValue("A2", "FECHA: $fecha_control");
-    //     $sheet->setCellValue("F2", "HORA: $hora_control");
-    //     $sheet->setCellValue("J2", "ELABORÓ: $nombre_elaboro");
-
-    //     $sheet->getStyle("A2")->applyFromArray([
-    //         "font" => [
-    //             "bold" => true,
-    //             "size" => 12,
-    //         ],
-    //         "alignment" => [
-    //             "vertical" =>
-    //                 \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
-    //         ],
-    //     ]);
-    //     $sheet->getStyle("F2")->applyFromArray([
-    //         "font" => [
-    //             "bold" => true,
-    //             "size" => 12,
-    //         ],
-    //         "alignment" => [
-    //             "vertical" =>
-    //                 \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
-    //         ],
-    //     ]);
-    //     $sheet->getStyle("J2")->applyFromArray([
-    //         "font" => [
-    //             "bold" => true,
-    //             "size" => 12,
-    //         ],
-    //         "alignment" => [
-    //             "vertical" =>
-    //                 \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
-    //         ],
-    //     ]);
-    //     $sheet
-    //     ->getStyle("A2:N2")
-    //     ->getBorders()
-    //     ->getAllBorders()
-    //     ->setBorderStyle(
-    //         \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN
-    //     );
-    //     $sheet->getRowDimension("2")->setRowHeight(20);
-
-    //     $sheet->setCellValue(
-    //         "A3",
-    //         "MATERIAL A PROCESAR"
-    //     );
-
-    //     $sheet->getStyle("A3")->applyFromArray([
-    //         "font" => [
-    //             "bold" => true,
-    //             "size" => 12,
-    //         ],
-    //         "alignment" => [
-    //             "horizontal" =>
-    //                 \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
-    //             "vertical" =>
-    //                 \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
-    //         ],
-    //     ]);
-
-    //     $sheet
-    //         ->getStyle("A3")
-    //         ->getFill()
-    //         ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID);
-    //     $sheet
-    //         ->getStyle("A3")
-    //         ->getFill()
-    //         ->getStartColor()
-    //         ->setRGB("F2F2F2");
-    //     $sheet
-    //         ->getStyle("A3:N3")
-    //         ->getBorders()
-    //         ->getAllBorders()
-    //         ->setBorderStyle(
-    //             \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN
-    //         );
-    //     // Ajustar altura de la fila del título
-    //     $sheet->getRowDimension("3")->setRowHeight(25);
-
-    //     // Establecer los encabezados
-    //     $sheet->setCellValue("A4", "Codigo Orden");
-    //     $sheet->setCellValue("B4", "Radicado");
-    //     $sheet->setCellValue("C4", "Obra");
-    //     $sheet->setCellValue("D4", "Referencia");
-    //     $sheet->setCellValue("E4", "Sistema");
-    //     $sheet->setCellValue("F4", "Acabado Inicial");
-    //     $sheet->setCellValue("G4", "Acabado Requerido");
-    //     $sheet->setCellValue("H4", "Medida (Mm)");
-    //     $sheet->setCellValue("I4", "Cantidad");
-    //     $sheet->setCellValue("J4", "Faltantes");
-    //     $sheet->setCellValue("K4", "Metros Lineales");
-    //     $sheet->setCellValue("L4", "M2 Total");
-    //     $sheet->setCellValue("M4", "Kg Total");
-    //     $sheet->setCellValue("N4", "Codigo SAP");
-
-    //     $sheet->getColumnDimension("A")->setWidth(20);
-    //     $sheet->getColumnDimension("B")->setWidth(20);
-    //     $sheet->getColumnDimension("C")->setWidth(35);
-    //     $sheet->getColumnDimension("D")->setWidth(15);
-    //     $sheet->getColumnDimension("E")->setWidth(15);
-    //     $sheet->getColumnDimension("F")->setWidth(20);
-    //     $sheet->getColumnDimension("G")->setWidth(30);
-    //     $sheet->getColumnDimension("H")->setWidth(20);
-    //     $sheet->getColumnDimension("I")->setWidth(15);
-    //     $sheet->getColumnDimension("J")->setWidth(15);
-    //     $sheet->getColumnDimension("K")->setWidth(20);
-    //     $sheet->getColumnDimension("L")->setWidth(15);
-    //     $sheet->getColumnDimension("M")->setWidth(15);
-    //     $sheet->getColumnDimension("N")->setWidth(30);
-
-    //     $sheet
-    //         ->getStyle("A4:N4")
-    //         ->getFont()
-    //         ->setBold(true);
-    //     $sheet
-    //         ->getStyle("A4:N4")
-    //         ->getFill()
-    //         ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
-    //         ->getStartColor()
-    //         ->setRGB("CCFFCC");
-    //     $sheet
-    //         ->getStyle("A4:N4")
-    //         ->getBorders()
-    //         ->getAllBorders()
-    //         ->setBorderStyle(
-    //             \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN
-    //         );
-    //     $sheet->getRowDimension(4)->setRowHeight(15);
-    //     $row = 5;
-    //     $index =0;
-    //     foreach ($control_pintura as $dato) {
-    //         $sheet->setCellValue("A" . $row, $dato->codigo_orden);
-    //         $sheet->setCellValue("B" . $row, $dato->consecutivo_radicado);
-    //         $sheet->setCellValue("C" . $row, $dato->nombre_obra);
-    //         $sheet->setCellValue("D" . $row, $dato->referencia_perfil);
-    //         $sheet->setCellValue("E" . $row, $dato->sistema);
-    //         $sheet->setCellValue("F" . $row, $dato->acabado_inicial);
-    //         $sheet->setCellValue("G" . $row, $dato->acabado_requerido);
-    //         $sheet->setCellValue("H" . $row, $dato->medida);
-    //         $sheet->setCellValue("I" . $row, $dato->cantidad_alistada);
-    //         $sheet->setCellValue("J" . $row, "0");
-    //         $sheet->setCellValue("K" . $row, $dato->metros_lineales);
-    //         $sheet->setCellValue("L" . $row, $dato->m2_total);
-    //         $sheet->setCellValue("M" . $row, $dato->kg_total);
-    //         $sheet->setCellValueExplicit("N" . $row, $dato->codigo_sap, DataType::TYPE_STRING);
-
-    //         // Aplicar bordes y alineación
-    //         foreach (["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N"] as $col) {
-    //             $sheet->getStyle($col . $row)->getBorders()->getAllBorders()
-    //                 ->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
-    //             $sheet->getStyle($col . $row)->getAlignment()
-    //                 ->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
-    //         }
-
-    //         // Colorear filas alternadas
-    //         if ($index % 2 == 0) {
-    //             $sheet->getStyle("A" . $row . ":N" . $row)->getFill()
-    //                 ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
-    //                 ->getStartColor()->setRGB("F2F2F2");
-    //         } else {
-    //             $sheet->getStyle("A" . $row . ":N" . $row)->getFill()
-    //                 ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
-    //                 ->getStartColor()->setRGB("FFFFFF");
-    //         }
-
-    //         $row++;
-    //         $index++;
-    //     }
-
-    //     // Agregar la fila final con datos en H, I, K, L, M
-    //     $sheet->setCellValue("G" . $row, "TOTAL");
-    //     $sheet->setCellValue("H" . $row, $totalMedidaFormateado); // Cambia con el valor deseado
-    //     $sheet->setCellValue("I" . $row, $totalCantidadFormateado);
-    //     $sheet->setCellValue("K" . $row, $totalMetrosLinealesFormateado);
-    //     $sheet->setCellValue("L" . $row, $totalM2TotalFormateado);
-    //     $sheet->setCellValue("M" . $row, $totalKgFormateado);
-
-    //     // Aplicar bordes y alineación solo en H, I, K, L, M
-    //     foreach (["G","H", "I", "K", "L", "M"] as $col) {
-    //         $sheet->getStyle($col . $row)->getBorders()->getAllBorders()
-    //         ->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
-    //         $sheet->getStyle($col . $row)->getAlignment()
-    //         ->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
-    //     }
-
-    //     // Aplicar color de fondo solo a H, I, K, L, M
-    //     $sheet->getStyle("G" . $row . ":I" . $row)->getFill()
-    //         ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
-    //         ->getStartColor()->setRGB("D9EAD3");
-
-    //     $sheet->getStyle("K" . $row . ":M" . $row)->getFill()
-    //         ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
-    //         ->getStartColor()->setRGB("D9EAD3");
-
-    //     // Crear el escritor de Excel
-    //     $writer = new Xlsx($spreadsheet);
-
-    //     // Definir el nombre del archivo de salida
-    //     $fileName = "control_pintura.xlsx";
-
-    //     // Establecer la cabecera para la descarga
-    //     header(
-    //         "Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-    //     );
-    //     header("Content-Disposition: attachment; filename=\"$fileName\"");
-    //     header("Cache-Control: max-age=0");
-    //     $writer->save("php://output");
-    //     exit();
-    // }
 }

@@ -399,7 +399,7 @@ var vue_control_pintura = new Vue({
                                                 alias_sap: item.alias_sap,
                                                 codigo_acabado:
                                                     item.codigo_acabado,
-                                                url_plano: item.url_plano,
+                                                // url_plano: item.url_plano,
                                             });
                                             // }
                                         }
@@ -741,9 +741,12 @@ var vue_control_pintura = new Vue({
                 cantidad_alistada: "Cantidad Alistada",
                 // metros_lineales: "Metros Lineales",
             };
+            let control_pintura_lines = JSON.parse(
+                JSON.stringify(this.control_pintura_lines)
+            );
             // Buscar el primer campo vacío
-            for (let i = 0; i < this.control_pintura_lines.length; i++) {
-                let item = this.control_pintura_lines[i];
+            for (let i = 0; i < control_pintura_lines.length; i++) {
+                let item = control_pintura_lines[i];
 
                 item.id_acabado_inicial = $("#sel_acabdo_inicial" + i).val();
 
@@ -758,6 +761,25 @@ var vue_control_pintura = new Vue({
                         text: `Por favor, Seleccionar Acabado Inicial.`,
                     });
                     return false;
+                }
+
+                if (item.id_requerimiento_aluminio_perfil == 286) {
+                    item.id_requerimiento_aluminio_perfil = $(
+                        "#sel_referencia_perfil" + i
+                    ).val();
+                    if (
+                        item.id_requerimiento_aluminio_perfil == 286 ||
+                        item.id_requerimiento_aluminio_perfil == null ||
+                        item.id_requerimiento_aluminio_perfil == 0 ||
+                        item.id_requerimiento_aluminio_perfil == ""
+                    ) {
+                        Swal.fire({
+                            icon: "warning",
+                            title: "Alerta",
+                            text: `Por favor, Seleccionar Referencia Perfil.`,
+                        });
+                        return false;
+                    }
                 }
 
                 for (let campo in nombresCampos) {
@@ -791,11 +813,7 @@ var vue_control_pintura = new Vue({
                 })
                 .then((result) => {
                     if (result.isConfirmed) {
-                        this.guardando = true;
-                        //realizar una copia de this.control_pintura_lines
-                        let control_pintura_lines = JSON.parse(
-                            JSON.stringify(this.control_pintura_lines)
-                        );
+                        // this.guardando = true;
                         //recorrer this.control_pintura_lines y eliminar los puntos y reemplazar las comas por puntos en los campos de medida, cantidad_alistada, metros_lineales, kg_total
                         control_pintura_lines.forEach((item) => {
                             item.medida = String(item.medida)
@@ -820,6 +838,7 @@ var vue_control_pintura = new Vue({
                         let registro = {
                             id_control_pintura:
                                 this.registro.id_control_pintura,
+                            estado: this.registro.estado,
                             control_pintura_lines: control_pintura_lines,
                         };
                         vue_global.ajax_peticion(
@@ -1069,13 +1088,30 @@ var vue_control_pintura = new Vue({
                             $(".select2Detalle").select2({
                                 dropdownParent: $("#tabla-detalles-pintura"),
                             });
-                            this.control_pintura_lines.forEach((item) => {
-                                $("#sel_acabdo_inicial" + item.id)
-                                    .val(item.id_acabado_inicial)
-                                    .trigger("change");
-                            });
+                            this.control_pintura_lines.forEach(
+                                (item, index) => {
+                                    $("#sel_acabdo_inicial" + index)
+                                        .val(item.id_acabado_inicial)
+                                        .trigger("change");
+                                    if (
+                                        item.id_requerimiento_aluminio_perfil ==
+                                        286
+                                    ) {
+                                        $("#sel_referencia_perfil" + index)
+                                            .val(
+                                                item.id_requerimiento_aluminio_perfil
+                                            )
+                                            .trigger("change");
+                                    }
+                                }
+                            );
                         }
                     });
+                    if (this.tipoUser == "supervisor_pintura") {
+                        this.navDetallesOrden = "recibe_pintura";
+                    } else if (this.tipoUser == "pintura") {
+                        this.navDetallesOrden = "en_pintura";
+                    }
                     if (tipoDispositivo == "movil") {
                         $("#card-agrupado-movil").css("display", "none");
                         $("#card-movil").css("display", "none");
@@ -1087,11 +1123,6 @@ var vue_control_pintura = new Vue({
                             $('[data-bs-toggle="tooltip"]').tooltip();
                         });
                     } else {
-                        if (this.tipoUser == "supervisor_pintura") {
-                            this.navDetallesOrden = "recibe_pintura";
-                        } else if (this.tipoUser == "pintura") {
-                            this.navDetallesOrden = "en_pintura";
-                        }
                         $("#vista-principal-pc").css("display", "none");
                         $("#vista-crecion").css("display", "");
                     }
@@ -1778,13 +1809,15 @@ var vue_control_pintura = new Vue({
             if (
                 this.tipoUser == "supervisor_pintura" &&
                 item.estado_recibe_pintura != null &&
-                item.estado_recibe_pintura != 2
+                item.estado_recibe_pintura != 2 &&
+                this.navDetallesOrden == "recibe_pintura"
             ) {
                 return cantidadAlistada - totalRecibePintura;
             }
             if (
-                this.tipoUser == "pintura" &&
-                item.estado_recibe_pintura != null
+                this.tipoUser == "supervisor_pintura" &&
+                item.estado_recibe_pintura != null &&
+                this.navDetallesOrden == "en_pintura"
             ) {
                 console.log("totalEntregadoPintura", totalEntregadoPintura);
                 return totalRecibePintura - totalEntregadoPintura;
@@ -1798,15 +1831,16 @@ var vue_control_pintura = new Vue({
             }
             if (
                 (this.tipoUser == "supervisor_pintura" &&
-                    item.estado_recibe_pintura == null) ||
-                (this.tipoUser == "pintura" &&
+                    item.estado_recibe_pintura == null &&
+                    this.navDetallesOrden == "recibe_pintura") ||
+                (this.tipoUser == "supervisor_pintura" &&
                     item.estado_pintura == null &&
-                    item.estado_recibe_pintura == 2) ||
+                    item.estado_recibe_pintura == 2 &&
+                    this.navDetallesOrden == "en_pintura") ||
                 (this.tipoUser == "almacen_aluminio" &&
                     item.estado_pintura == 2 &&
                     item.estado_almacen == null)
             ) {
-                console.log("cantidadAlistada", cantidadAlistada);
                 return cantidadAlistada;
             }
             return 0;
@@ -1830,37 +1864,99 @@ var vue_control_pintura = new Vue({
                 return "badge bg-soft-dark text-dark";
             }
             if (
+                (item.estado_recibe_pintura == null &&
+                    (this.tipoUser == "supervisor_pintura" ||
+                        this.tipoUser == "pintura") &&
+                    this.navDetallesOrden == "recibe_pintura") ||
                 (item.estado_pintura == null &&
                     (this.tipoUser == "supervisor_pintura" ||
-                        this.tipoUser == "pintura" ||
-                        this.tipoUser == "admin")) ||
+                        this.tipoUser == "pintura") &&
+                    this.navDetallesOrden == "en_pintura") ||
                 (item.estado_almacen == null &&
                     this.tipoUser == "almacen_aluminio")
             ) {
                 return "badge bg-soft-info text-info";
             }
+
             if (
+                (item.estado_recibe_pintura == 1 &&
+                    (this.tipoUser == "supervisor_pintura" ||
+                        this.tipoUser == "pintura")) ||
                 (item.estado_pintura == 1 &&
                     (this.tipoUser == "supervisor_pintura" ||
-                        this.tipoUser == "pintura" ||
-                        this.tipoUser == "admin")) ||
+                        this.tipoUser == "pintura") &&
+                    this.navDetallesOrden == "en_pintura") ||
                 (item.estado_almacen == 1 &&
                     this.tipoUser == "almacen_aluminio")
             ) {
                 return "badge bg-soft-warning text-warning";
             }
+
             if (
+                (item.estado_recibe_pintura == 2 &&
+                    (this.tipoUser == "supervisor_pintura" ||
+                        this.tipoUser == "pintura") &&
+                    this.navDetallesOrden == "recibe_pintura") ||
                 (item.estado_pintura == 2 &&
                     (this.tipoUser == "supervisor_pintura" ||
-                        this.tipoUser == "pintura" ||
-                        this.tipoUser == "admin")) ||
+                        this.tipoUser == "pintura") &&
+                    this.navDetallesOrden == "en_pintura") ||
                 (item.estado_almacen == 2 &&
                     this.tipoUser == "almacen_aluminio")
             ) {
                 return "badge bg-soft-success text-success";
             }
+
             return ""; // Clase por defecto, si no coincide nada
         },
+
+        // getBadgeClass(item) {
+
+        //     if (
+        //         this.tipoUser == "almacen_aluminio" &&
+        //         item.estado_pintura == null &&
+        //         item.estado_almacen == null
+        //     ) {
+        //         return "badge bg-soft-dark text-dark";
+        //     }
+        //     if (
+        //         (item.estado_recibe_pintura == null &&
+        //             (this.tipoUser == "supervisor_pintura" ||
+        //                 this.tipoUser == "pintura") && this.navDetallesOrden == 'recibe_pintura' )||
+        //                 (item.estado_pintura == null &&
+        //                     (this.tipoUser == "supervisor_pintura" ||
+        //                         this.tipoUser == "pintura") && this.navDetallesOrden == 'en_pintura') ||
+        //         (item.estado_almacen == null &&
+        //             this.tipoUser == "almacen_aluminio")
+        //     ) {
+        //         return "badge bg-soft-info text-info";
+        //     }
+        //     if (
+        //         (item.estado_recibe_pintura == 1 &&
+        //             (this.tipoUser == "supervisor_pintura" ||
+        //                 this.tipoUser == "pintura") ||
+        //                 (item.estado_pintura == 1 &&
+        //                     (this.tipoUser == "supervisor_pintura" ||
+        //                         this.tipoUser == "pintura") && this.navDetallesOrden == 'en_pintura') ||
+        //         (item.estado_almacen == 1 &&
+        //             this.tipoUser == "almacen_aluminio")
+        //     ) {
+        //         return "badge bg-soft-warning text-warning";
+        //     }
+        //     if (
+        //         (item.estado_pintura == 2 &&
+        //             (this.tipoUser == "supervisor_pintura" ||
+        //                 this.tipoUser == "pintura") && this.navDetallesOrden == 'recibe_pintura') ||
+        //                 (item.estado_pintura == 2 &&
+        //                     (this.tipoUser == "supervisor_pintura" ||
+        //                         this.tipoUser == "pintura") && this.navDetallesOrden == 'en_pintura')
+        //         (item.estado_almacen == 2 &&
+        //             this.tipoUser == "almacen_aluminio")
+        //     ) {
+        //         return "badge bg-soft-success text-success";
+        //     }
+        //     return ""; // Clase por defecto, si no coincide nada
+        // },
         agruparPorRadicado() {
             const agrupados = {};
 
@@ -1940,8 +2036,13 @@ var vue_control_pintura = new Vue({
                     item.medida,
                     true
                 ); // Formatear medida
+                console.log(item.alias_sap, item.codigo_acabado);
                 item.codigo_sap =
-                    item.alias_sap + longitud + item.codigo_acabado; // Generar código SAP
+                    item.alias_sap && item.codigo_acabado
+                        ? `${item.alias_sap}${longitud || ""}${
+                              item.codigo_acabado
+                          }`
+                        : "";
             }
 
             // 🔹 Si "cantidad_alistada" tiene un valor válido
@@ -1980,13 +2081,26 @@ var vue_control_pintura = new Vue({
         getClasRadicado(radicado) {
             // Si el tipo de usuario es 'pintura' o 'supervisor_pintura' o 'admin'
             if (
-                this.tipoUser == "pintura" ||
                 this.tipoUser == "supervisor_pintura" ||
-                this.tipoUser == "admin"
+                this.tipoUser == "pintura"
             ) {
+                // Declaramos la variable estados antes de usarla
+                let estados = [];
+
                 // Verifica el estado de todas las líneas del radicado
-                const estados = radicado.control_pintura_lines.map(
-                    (item) => item.estado_pintura
+                if (this.navDetallesOrden == "recibe_pintura") {
+                    estados = radicado.control_pintura_lines.map(
+                        (item) => item.estado_recibe_pintura
+                    );
+                } else {
+                    estados = radicado.control_pintura_lines.map(
+                        (item) => item.estado_pintura
+                    );
+                }
+
+                // Convertimos los valores a números para evitar problemas de comparación
+                estados = estados.map((estado) =>
+                    estado != null ? Number(estado) : estado
                 );
 
                 // Si todas las líneas tienen estado 2, se asigna la clase 'success'
@@ -1998,7 +2112,8 @@ var vue_control_pintura = new Vue({
                 if (estados.every((estado) => estado == null)) {
                     return "accordion-info";
                 }
-                // Si alguna línea tiene estado 1, se asigna la clase 'warning'
+
+                // Si alguna línea tiene estado 1 o 2, se asigna la clase 'warning'
                 if (estados.includes(1) || estados.includes(2)) {
                     return "accordion-warning";
                 }
@@ -3285,6 +3400,101 @@ var vue_control_pintura = new Vue({
             this.control_pintura_agrupado.forEach((item) => {
                 item.check = false;
             });
+        },
+        GenerarOrdenCorte(id_control_pintura) {
+            //mostrar alerta
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+
+            swalWithBootstrapButtons
+                .fire({
+                    title: "!Alerta!",
+                    text: "¿Está seguro que desea generar la orden de corte?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    confirmButtonText: "Sí, generar!",
+                    cancelButtonText: "No, cancelar!",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        let registro = {
+                            id_control_pintura: id_control_pintura,
+                        };
+                        vue_global.ajax_peticion(
+                            "GenerarOrdenCorte",
+                            registro,
+                            [
+                                (respuesta) => {
+                                    Swal.fire({
+                                        icon: respuesta.Tipo,
+                                        title: respuesta.Titulo,
+                                        text: respuesta.Respuesta,
+                                        timer: 1500,
+                                    });
+                                },
+                            ]
+                        );
+                    }
+                });
+        },
+        ObtenerDatosXReferenciaPerfil(index, id_requerimiento_aluminio_perfil) {
+            //con el index obtener el acabado
+            let acabado_requerido =
+                this.control_pintura_lines[index].acabado_requerido;
+            //si el id_requerimiento_aluminio_perfil es 286 limpiar y no dejar seguir la funcion
+            if (id_requerimiento_aluminio_perfil == 286) {
+                this.control_pintura_lines[index].kg = 0;
+                this.control_pintura_lines[index].perimetro = 0;
+                this.control_pintura_lines[index].alias_sap = "";
+                this.control_pintura_lines[index].codigo_acabado = "";
+                this.control_pintura_lines[index].sistema = "";
+                this.CalcularMetrosLineales(index);
+                return;
+            }
+            let registro = {
+                id_requerimiento_aluminio_perfil:
+                    id_requerimiento_aluminio_perfil,
+                acabado_requerido: acabado_requerido,
+            };
+            vue_global.ajax_peticion(
+                "ObtenerDatosXReferenciaPerfil",
+                registro,
+                [
+                    (respuesta) => {
+                        let requerimiento_aluminio_perfiles =
+                            respuesta.requerimiento_aluminio_perfiles;
+                        if (requerimiento_aluminio_perfiles) {
+                            //necesito guardar los siguientes datos: kg, perimetro, alias_sap, codigo_acabado y con eso calcular los metros_lineados, m2_total y kg_total
+                            this.control_pintura_lines[index].kg =
+                                requerimiento_aluminio_perfiles.kg_perfil;
+                            this.control_pintura_lines[index].perimetro =
+                                requerimiento_aluminio_perfiles.perimetro_perfil;
+                            this.control_pintura_lines[index].alias_sap =
+                                requerimiento_aluminio_perfiles.alias_sap;
+                            this.control_pintura_lines[index].codigo_acabado =
+                                requerimiento_aluminio_perfiles.codigo_acabado;
+                            this.control_pintura_lines[index].sistema =
+                                requerimiento_aluminio_perfiles.serie_perfil;
+                            this.CalcularMetrosLineales(index);
+                        } else {
+                            this.control_pintura_lines[index].kg = 0;
+                            this.control_pintura_lines[index].perimetro = 0;
+                            this.control_pintura_lines[index].alias_sap = "";
+                            this.control_pintura_lines[index].codigo_acabado =
+                                "";
+                            this.control_pintura_lines[index].sistema = "";
+                            this.CalcularMetrosLineales(index);
+                        }
+                    },
+                ]
+            );
         },
     },
     created() {

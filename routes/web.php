@@ -49,6 +49,7 @@ use App\Http\Controllers\PersonalController;
 use App\Http\Controllers\AsistenciaObrasController;
 use App\Http\Controllers\MenuIngresoPersonalController;
 use App\Http\Controllers\ControlPinturaController;
+use App\Http\Controllers\ControlCorteController;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Artisan;
@@ -825,3 +826,4 @@ Route::post('ListarInformacionRequerimientosAluminio', [ControlPinturaController
 Route::post('ImportarPlano', [BasicosController::class, 'ImportarPlano'])->middleware('auth');
 Route::get('generateExcelControlPintura/{id_control_pintura}', [ControlPinturaController::class, 'generateExcelControlPintura'])->middleware('auth');
 Route::get('GeneraExcelControlPinturaMultiple', [ControlPinturaController::class, 'GeneraExcelControlPinturaMultiple'])->middleware('auth');
+Route::post('ObtenerDatosXReferenciaPerfil', [ControlPinturaController::class, 'ObtenerDatosXReferenciaPerfil'])->middleware('auth');

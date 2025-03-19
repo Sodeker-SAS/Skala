@@ -254,7 +254,6 @@
                                     <i :class="(navDetallesOrden == 'en_pintura' && tipoUser == 'supervisor_pintura') ? 'ri-send-plane-fill' : 'ri-check-fill'" class="fs-15"></i>
                                     &nbsp;@{{ (tipoUser === 'supervisor_pintura' && navDetallesOrden === 'en_pintura') ? 'Enviar Todo' : 'Recibir Todo' }}
                                 </button>
-
                             </div>
                         </div>
                     </div>
@@ -357,14 +356,17 @@
                                 <div class="col-2 align-items-center py-2">
                                     <div class="row">
                                         <div class="col-4 px-1">
-                                            <p class="text-muted text-center text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.referencia_perfil" style="cursor:pointer;" ></p>
+                                            <p class="text-muted text-center text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.referencia_perfil" style="cursor:pointer;" v-if="item.id_requerimiento_aluminio_perfil != 286 || btnMostrar == 'Ver'"></p>
+                                            <select class="form-control select2Detalle" :id="'sel_referencia_perfil' + index" v-if="btnMostrar != 'Ver' && item.id_requerimiento_aluminio_perfil == 286">
+                                                <option v-for="referencia in item.referencias_perfiles" :value="referencia.id" v-text="referencia.codigo"></option>
+                                            </select>
                                         </div>
                                         <div class="col-3 px-1">
                                             <p class="text-muted text-center text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.sistema"></p>
                                         </div>
                                         <div class="col-5 px-1 text-center">
                                             <!-- <input type="text" class="form-control form-control-sm text-center mt-1 text-uppercase" v-model="item.acabado_inicial"  v-show="btnMostrar != 'Ver'"> -->
-                                             <select class="form-control select2Detalle" :id="'sel_acabdo_inicial' + index" v-if="btnMostrar != 'Ver'">
+                                            <select class="form-control select2Detalle" :id="'sel_acabdo_inicial' + index" v-if="btnMostrar != 'Ver'">
                                                 <option v-for="acabado in acabados" :value="acabado.id" v-text="acabado.nombre_acabado"></option>
                                             </select>
                                             <p class="text-muted text-center text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.acabado_inicial" v-show="btnMostrar == 'Ver'"></p>
@@ -376,7 +378,7 @@
                                         <div class="col-5 px-1">
                                             <p class="text-muted text-center text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.acabado_requerido" ></p>
                                         </div>
-                                       <div :class="btnMostrar == 'Ver' ? 'col-3' : 'col-4'" class="px-2">
+                                        <div :class="btnMostrar == 'Ver' ? 'col-3' : 'col-4'" class="px-2">
                                             <input type="text" class="form-control form-control-sm text-center mt-1 px-1" v-model="item.medida"  @input="CalcularMetrosLineales(index)" v-show="btnMostrar != 'Ver'">
                                             <p class="text-muted text-center text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.medida" v-show="btnMostrar == 'Ver'"></p>
                                         </div>
@@ -561,7 +563,7 @@
                                         <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="control_pintura_agrupadoold.filter((item) => item.estado == 3).length"></span>
                                     </a>
                                 </li>
-                                <li role="presentation" class="nav-item" v-show="tipoUser == 'admin'">
+                                <li role="presentation" class="nav-item" v-show="tipoUser != 'pintura' && tipoUser != 'supervisor_pintura'">
                                     <a id="borrador" data-bs-toggle="tab" href="#home4Borrador" role="tab" aria-selected="false" tabindex="-1" class="nav-link All py-3" @click="CambiarNav('borrador')" :class="{ 'active': estadoActivo == 'borrador' }">
                                         <i class="ri-indeterminate-circle-line me-1 align-bottom"></i>&nbsp;Borrador &nbsp;
                                         <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="control_pintura_agrupadoold.filter((item) => item.estado == 4).length"></span>
@@ -661,12 +663,13 @@
                             </div>
                             <!-- Botones de Acción -->
                             <div class="col-2 align-items-center py-2" v-show="tipoUser == 'almacen_aluminio' || tipoUser == 'asistenteproduccion' || tipoUser == 'admin'">
-                                <button class="btn btn-soft-success btn-sm mt-1" @click="MostrarControl(item.id,'Editar')" v-show="item.estado == 1">
+                                <button class="btn btn-soft-success btn-sm mt-1" @click="MostrarControl(item.id,'Editar')" v-show="item.estado == 1 || item.estado == 4">
                                     <i class="ri-pencil-line"></i>
                                 </button>
                                 <button class="btn btn-soft-danger btn-sm mt-1 ms-2" @click="EliminarControlPintura(item.id)" v-show="item.estado == 1">
                                     <i class="ri-delete-bin-6-line"></i>
                                 </button>
+                                {{-- <button class="btn btn-sm btn-soft-success" @click="GenerarOrdenCorte(item.id)"><i class="ri-scissors-cut-line"></i></button> --}}
                             </div>
                         </div>
                     </div>
@@ -1010,11 +1013,11 @@
                                         </h2>
                                         <div :id="'accor_borderedExamplecollapse2'+indexRadicado" class="accordion-collapse collapse" aria-labelledby="accordionborderedExample2" data-bs-parent="#accordionBordered">
                                             <div class="accordion-body" >
-                                                <div v-for="(item, index) in radicado.control_pintura_lines" @click="(item.estado_pintura == 2 && (tipoUser == 'supervisor_pintura' || tipoUser == 'pintura' || tipoUser == 'admin')) || (item.estado_almacen == 2 && tipoUser == 'almacen_aluminio') ? AbrirCanvasControlPintura(item.id) : null" :key="index" >
+                                                <div v-for="(item, index) in radicado.control_pintura_lines"  :key="index" >
                                                     <div class="mb-2">
                                                         Código Orden: <span :class="getBadgeClass(item)" class="my-2" v-show="item.codigo_orden"><strong>@{{item.codigo_orden}}</strong></span> <br>
                                                         <div :style="item.codigo_orden ? 'margin-top: -10px;' : ''">
-                                                        Ref: @{{ item.referencia_perfil }}<br>
+                                                        Ref: <strong>@{{ item.referencia_perfil }}</strong><br>
                                                         Acabado Inicial: @{{item.acabado_inicial}}<br>
                                                         Acabado Requerido: @{{item.acabado_requerido}}<br>
                                                         Código SAP: @{{item.codigo_sap}}<br>
@@ -1023,42 +1026,38 @@
                                                         <!-- <span v-if="tipoUser == 'almacen_aluminio'">
                                                             Enviada: @{{cantidadEnviada(item)}}<br>
                                                         </span> -->
-                                                        Faltantes: <span :class="getBadgeClass(item)" style="font-size: 11px !important;" ><strong>@{{cantidadMostrar(item)}}</strong></span><br>
-                                                        </div>
+                                                        <span v-if="navDetallesOrden == 'recibe_pintura'">
+                                                            Faltantes: <span :class="getBadgeClass(item)" style="font-size: 11px !important;" ><strong>@{{cantidadMostrar(item)}}</strong></span><br>
+                                                        </span>
+                                                        <span v-if="navDetallesOrden == 'en_pintura'">
+                                                            Cantidad En Pintura : <span :class="getBadgeClass(item)" style="font-size: 11px !important;" ><strong>@{{item.total_recibe_pintura - item.total_entregado_pintura}}</strong></span><br>
+                                                        </span>
+                                                    </div>
 
                                                     </div>
-                                                    <div class="row d-flex gap-2" style="margin-left: 0px;">
-                                                        <!-- <button style="width: 47%;" type="button" class="col-5 btn btn-outline-success waves-effect waves-light" v-show="(tipoUser == 'supervisor_pintura' && item.estado_recibe_pintura != 2 && navDetallesOrden == 'recibe_pintura') ||
-                                                            (tipoUser == 'almacen_aluminio' && item.estado_almacen != 2 && (item.estado_pintura == 1 || item.estado_pintura == 2) &&
-                                                            (item.total_entregado_pintura - item.total_entregado_almacen != 0)) ||
-                                                            (tipoUser == 'supervisor_pintura' && item.estado_recibe_pintura != null && item.estado_pintura != 2 && navDetallesOrden == 'en_pintura' && item.total_recibe_pintura - item.total_entregado_pintura != 0 )">✔
-                                                        </button>
-                                                        <button style="width: 47%;" type="button" class="col-5 btn btn-outline-danger waves-effect waves-light"  @click="AbrirCanvasControlPintura(item.id)" v-show="(tipoUser == 'supervisor_pintura' && item.estado_recibe_pintura != 2 && navDetallesOrden == 'recibe_pintura') ||
-                                                            (tipoUser == 'almacen_aluminio' && item.estado_almacen != 2 && (item.estado_pintura == 1 || item.estado_pintura == 2) &&
-                                                            (item.total_entregado_pintura - item.total_entregado_almacen != 0)) ||
-                                                            (tipoUser == 'supervisor_pintura' && item.estado_recibe_pintura != null && item.estado_pintura != 2 && navDetallesOrden == 'en_pintura' && item.total_recibe_pintura - item.total_entregado_pintura != 0 )">✖
-                                                        </button> -->
-                                                        <button class="btn btn-soft-danger btn-sm mt-0 me-1"
-                                                            @click="AbrirCanvasControlPintura(item.id)"
-                                                            v-show="(tipoUser == 'supervisor_pintura' && item.estado_recibe_pintura != 2 && navDetallesOrden == 'recibe_pintura') ||
-                                                                    (tipoUser == 'almacen_aluminio' && item.estado_almacen != 2 &&
-                                                                    (item.estado_pintura == 1 || item.estado_pintura == 2) &&
-                                                                    (item.total_entregado_pintura - item.total_entregado_almacen != 0)) ||
-                                                                    (tipoUser == 'supervisor_pintura' && item.estado_recibe_pintura != null && item.estado_pintura != 2 && navDetallesOrden == 'en_pintura'  && item.total_recibe_pintura - item.total_entregado_pintura != 0 )">
-
-                                                            <i :class="navDetallesOrden == 'en_pintura' ? 'bx bxs-color-fill' : 'ri-close-fill'" class="fs-15"></i>
-                                                        </button>
-
-
-                                                        <button class="btn btn-soft-success btn-sm mt-0"
-                                                            @click="RecibirTodaLaCantida(item)"
-                                                            v-show="(tipoUser == 'supervisor_pintura' && item.estado_recibe_pintura != 2 && navDetallesOrden == 'recibe_pintura') ||
-                                                                    (tipoUser == 'almacen_aluminio' && item.estado_almacen != 2 &&
-                                                                    (item.estado_pintura == 1 || item.estado_pintura == 2) &&
-                                                                    (item.total_entregado_pintura - item.total_entregado_almacen != 0)) ||
-                                                                    (tipoUser == 'supervisor_pintura' && item.estado_recibe_pintura != null && item.estado_pintura != 2 && navDetallesOrden == 'en_pintura' && item.total_recibe_pintura - item.total_entregado_pintura != 0 )">
-                                                            <i :class="(navDetallesOrden == 'en_pintura' && tipoUser == 'supervisor_pintura') ? 'ri-send-plane-fill' : 'ri-check-fill'" class="fs-15"></i>
-                                                        </button>
+                                                    <div class="row" style="margin-left: 0px;">
+                                                        <div class="col-6 px-1">
+                                                            <button class="btn btn-soft-danger mt-0 w-100 "
+                                                                @click="AbrirCanvasControlPintura(item.id)"
+                                                                v-show="(tipoUser == 'supervisor_pintura' && item.estado_recibe_pintura != 2 && navDetallesOrden == 'recibe_pintura') ||
+                                                                        (tipoUser == 'almacen_aluminio' && item.estado_almacen != 2 &&
+                                                                        (item.estado_pintura == 1 || item.estado_pintura == 2) &&
+                                                                        (item.total_entregado_pintura - item.total_entregado_almacen != 0)) ||
+                                                                        (tipoUser == 'supervisor_pintura' && item.estado_recibe_pintura != null && item.estado_pintura != 2 && navDetallesOrden == 'en_pintura'  && item.total_recibe_pintura - item.total_entregado_pintura != 0 )">
+                                                                <i :class="navDetallesOrden == 'en_pintura' ? 'bx bxs-color-fill fs-22' : 'ri-close-fill fs-18'" ></i>
+                                                            </button>
+                                                        </div>
+                                                        <div class="col-6 px-1">
+                                                            <button class="btn btn-soft-success mt-0 w-100"
+                                                                @click="RecibirTodaLaCantida(item)"
+                                                                v-show="(tipoUser == 'supervisor_pintura' && item.estado_recibe_pintura != 2 && navDetallesOrden == 'recibe_pintura') ||
+                                                                        (tipoUser == 'almacen_aluminio' && item.estado_almacen != 2 &&
+                                                                        (item.estado_pintura == 1 || item.estado_pintura == 2) &&
+                                                                        (item.total_entregado_pintura - item.total_entregado_almacen != 0)) ||
+                                                                        (tipoUser == 'supervisor_pintura' && item.estado_recibe_pintura != null && item.estado_pintura != 2 && navDetallesOrden == 'en_pintura' && item.total_recibe_pintura - item.total_entregado_pintura != 0 )">
+                                                                <i :class="(navDetallesOrden == 'en_pintura' && tipoUser == 'supervisor_pintura') ? 'ri-send-plane-fill' : 'ri-check-fill'" class="fs-18"></i>
+                                                            </button>
+                                                        </div>
                                                     </div>
                                                     <hr>
                                                 </div>
