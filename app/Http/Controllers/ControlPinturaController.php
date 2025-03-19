@@ -70,7 +70,7 @@ class ControlPinturaController extends Controller
                                 ->get();
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo las ordenes de manera correcta","Tipo"=>"success","radicados"=>$radicados,];
         } catch (\Throwable $th) {
-            dd($th);
+            // dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"No listo las ordenes de manera correcta","Tipo"=>"error"];
         }
         return json_encode($mensaje);
@@ -103,7 +103,7 @@ class ControlPinturaController extends Controller
 
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo las obras de manera correcta","Tipo"=>"success","obras"=>$obras, "acabados"=>$acabados];
         } catch (\Throwable $th) {
-            dd($th);
+            // dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"No listo las obras de manera correcta","Tipo"=>"error","obras"=>$obras, "acabados"=>$acabados];
         }
         return json_encode($mensaje);
@@ -137,7 +137,7 @@ class ControlPinturaController extends Controller
             // $id_control_pintura = $control_pintura->id;
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo las de manera correcta","Tipo"=>"success","fecha"=>$fecha,"hora"=>$hora,"nombre_usuario"=>$nombre_usuario,"consecutivo"=>$consecutivo,"estado"=>1];
         } catch (\Throwable $th) {
-            dd($th);
+            // dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"No listo las de manera correcta","Tipo"=>"error","fecha"=>"","hora"=>"","nombre_usuario"=>"","consecutivo"=>"","id_control_pintura"=>""];
         }
         return json_encode($mensaje);
@@ -150,7 +150,7 @@ class ControlPinturaController extends Controller
             $hora = date('H:i');
             $nombre_usuario = auth()->user()->name;
             //necesito obtener el consecutivo para eso buscar el ultimo registro y sumarle 1 y guardarlo con int y que sea de 3 digitos entonces cuando llegue a 009 y vaya a subir a 10 sea 010 y cuando sea 099 suba a 100 y asi sucesivamente
-            $control_pintura = control_pintura::orderBy('id', 'desc')->where('estado','!=',0)->first();
+            $control_pintura = control_pintura::orderBy('id', 'desc')->where('estado','!=',0)->where('estado','!=',4)->first();
             if($control_pintura){
                 $consecutivo = $control_pintura->consecutivo;
                 $consecutivo = (int)$consecutivo + 1;
@@ -203,7 +203,7 @@ class ControlPinturaController extends Controller
             }
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardo el control de pintura de manera correcta","Tipo"=>"success"];
         } catch (\Throwable $th) {
-            dd($th);
+            // dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"No se guardo el control de pintura de manera correcta","Tipo"=>"error"];
         }
         return json_encode($mensaje);
@@ -268,7 +268,7 @@ class ControlPinturaController extends Controller
             }
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardo el control de pintura de manera correcta","Tipo"=>"success"];
         } catch (\Throwable $th) {
-            dd($th);
+            // dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"No se guardo el control de pintura de manera correcta","Tipo"=>"error"];
         }
         return json_encode($mensaje);
@@ -324,7 +324,7 @@ class ControlPinturaController extends Controller
 
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo el control de pintura de manera correcta","Tipo"=>"success","control_pintura_agrupado"=>$control_pintura_agrupado];
         } catch (\Throwable $th) {
-            dd($th);
+            // dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"No se listo el control de pintura de manera correcta","Tipo"=>"error","control_pintura_agrupado"=>$control_pintura_agrupado];
         }
         return json_encode($mensaje);
@@ -384,7 +384,7 @@ class ControlPinturaController extends Controller
 
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo el control de pintura de manera correcta","Tipo"=>"success","control_pintura_detallado"=>$control_pintura_detallado];
         } catch (\Throwable $th) {
-            dd($th);
+            // dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"No se listo el control de pintura de manera correcta","Tipo"=>"error","control_pintura_detallado"=>[]];
         }
         return json_encode($mensaje);
@@ -399,7 +399,7 @@ class ControlPinturaController extends Controller
                                             ->get();
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo de manera correcta","Tipo"=>"success","controles_pinturas_lines_firmas"=>$controles_pinturas_lines_firmas];
         } catch (\Throwable $th) {
-            dd($th);
+            // dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"No listo de manera correcta","Tipo"=>"error","controles_pinturas_lines_firmas"=>$controles_pinturas_lines_firmas];
         }
         return json_encode($mensaje);
@@ -452,7 +452,7 @@ class ControlPinturaController extends Controller
 
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardo de manera correcta","Tipo"=>"success"];
         } catch (\Throwable $th) {
-            dd($th);
+            // dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"No guardo de manera correcta","Tipo"=>"error"];
         }
         return json_encode($mensaje);
@@ -513,7 +513,7 @@ class ControlPinturaController extends Controller
 
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo de manera correcta","Tipo"=>"success","control_pintura_lines"=>$control_pintura_lines];
         } catch (\Throwable $th) {
-            dd($th);
+            // dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"No listo de manera correcta","Tipo"=>"error","control_pintura_lines"=>[]];
         }
         return json_encode($mensaje);
@@ -529,7 +529,7 @@ class ControlPinturaController extends Controller
             $control_pintura->save();
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se elimino de manera correcta","Tipo"=>"success"];
         } catch (\Throwable $th) {
-            dd($th);
+            // dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"No elimino de manera correcta","Tipo"=>"error"];
         }
         return json_encode($mensaje);
@@ -553,7 +553,7 @@ class ControlPinturaController extends Controller
 
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo de manera correcta","Tipo"=>"success","requerimiento_aluminio_perfiles"=>$requerimiento_aluminio_perfiles];
         } catch (\Throwable $th) {
-            dd($th);
+            // dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"No se listo de manera correcta","Tipo"=>"error","requerimiento_aluminio_perfiles"=>[]];
         }
         return json_encode($mensaje);
@@ -640,7 +640,7 @@ class ControlPinturaController extends Controller
 
             $mensaje = ["Titulo" => "Éxito", "Respuesta" => "Registros importados correctamente", "Tipo" => "success"];
         } catch (\Throwable $th) {
-            dd($th);
+            // dd($th);
             $mensaje = ["Titulo" => "Error", "Respuesta" => "Error al importar los registros", "Tipo" => "error"];
         }
         return json_encode($mensaje);
@@ -734,7 +734,7 @@ class ControlPinturaController extends Controller
 
             $mensaje = ["Titulo" => "Éxito", "Respuesta" => "Se obtuvieron los datos correctamente", "Tipo" => "success", "requerimiento_aluminio" => $requerimiento_aluminio,];
         } catch (\Throwable $th) {
-            dd($th);
+            // dd($th);
             $mensaje = ["Titulo" => "Error", "Respuesta" => "Error al obtener los datos", "Tipo" => "error", "requerimiento_aluminio" => [],];
         }
         return json_encode($mensaje);
@@ -773,7 +773,7 @@ class ControlPinturaController extends Controller
 
             $mensaje = ["Titulo" => "Éxito", "Respuesta" => "Se obtuvieron los datos correctamente", "Tipo" => "success", "requerimiento_aluminio_perfiles" => $requerimiento_aluminio_perfiles,];
         } catch (\Throwable $th) {
-            dd($th);
+            // dd($th);
             $mensaje = ["Titulo" => "Error", "Respuesta" => "Error al obtener los datos", "Tipo" => "error", "requerimiento_aluminio_perfiles" => [],];
         }
         return json_encode($mensaje);
