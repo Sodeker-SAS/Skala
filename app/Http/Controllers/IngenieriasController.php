@@ -1221,8 +1221,15 @@ class IngenieriasController extends Controller
                 $numeroExtraido = !empty($matches) ? $matches[0] : ''; // Obtener los números o cadena vacía
                 // dd($numeroExtraido);
 
-                // Comparar si el número extraído está en el consecutivo o viceversa
-                if (str_contains($consecutivoTrim, $numeroExtraido) || str_ends_with($consecutivoTrim, $numeroExtraido)) {
+                // Extensiones permitidas de Excel
+                $extensionesExcel = ['xls', 'xlsx', 'xlsm', 'xlsb', 'xltx', 'xltm', 'xlam'];
+
+                // Validar si la extensión del archivo es una de las permitidas de Excel
+                if (
+                    in_array($extension, $extensionesExcel) && // Verifica que sea Excel
+                    ($datos->tipo_documento == 6) && // Verifica tipo de documento
+                    (str_contains($consecutivoTrim, $numeroExtraido) || str_ends_with($consecutivoTrim, $numeroExtraido)) // Compara con el consecutivo
+                ) {
                     $spreadsheet = IOFactory::load($file->getPathname());
                     $nombreHojaEspecifica = "CONSOLIDADO DE PERFILES";
                     $hoja = $spreadsheet->getSheetByName($nombreHojaEspecifica);
