@@ -3401,6 +3401,23 @@ var vue_control_pintura = new Vue({
                 item.check = false;
             });
         },
+        GenerarOrdenCorteMultiple() {
+            // Buscar el primer elemento que tenga check en true
+            let itemSeleccionado = this.control_pintura_agrupado.find(
+                (item) => item.check
+            );
+            // Validar si se encontró un elemento
+            if (!itemSeleccionado) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Alerta",
+                    text: "Debe seleccionar una orden de pintura.",
+                });
+                return;
+            }
+            // Llamar a la función con el id único
+            this.GenerarOrdenCorte(itemSeleccionado.id);
+        },
         GenerarOrdenCorte(id_control_pintura) {
             //mostrar alerta
             const swalWithBootstrapButtons = Swal.mixin({

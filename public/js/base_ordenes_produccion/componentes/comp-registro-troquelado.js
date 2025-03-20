@@ -8,7 +8,7 @@ Vue.component("comp-registro-troquelado", {
             inputDisabled: false,
             registroActualizar: "",
             finalizar: "",
-            mostrarContenedor: 'tabla',
+            mostrarContenedor: "tabla",
             bandera: 0,
             registro: {
                 fechaInicio: "",
@@ -16,7 +16,7 @@ Vue.component("comp-registro-troquelado", {
                 cantidadDias: 0,
                 totalPiezas: "",
                 idsTroqueladores: [],
-                observaciones: ""
+                observaciones: "",
             },
             listaRegistros: [],
             estadosActividadClass: {
@@ -29,7 +29,6 @@ Vue.component("comp-registro-troquelado", {
         };
     },
     methods: {
-
         FinalizarTroquelado(id) {
             const registro = { id: id };
             const swalWithBootstrapButtons = Swal.mixin({
@@ -52,52 +51,70 @@ Vue.component("comp-registro-troquelado", {
                 })
                 .then((result) => {
                     if (result.isConfirmed) {
-                        vue_global.ajax_peticion("FinalizarTroquelado", registro, [
-                            (respuesta) => {
-                                if (respuesta.Tipo == 'success') {
-                                    this.ListarDetallesTroquelado();
-                                    Swal.fire({
-                                        icon: respuesta.Tipo,
-                                        title: respuesta.Titulo,
-                                        text: respuesta.Respuesta,
-                                        timer: 1500
-                                    })
-                                    // this.ListarBaseOrdenesProduccionDetallado();
-                                    this.orden.estado_troquelado = respuesta.ordenProduccion.estado_troquelado;
-                                    if (this.orden.actividad == 3 || this.orden.actividad == 2 || this.orden.actividad == 1) {
-                                        this.orden.actividad = 4;
+                        vue_global.ajax_peticion(
+                            "FinalizarTroquelado",
+                            registro,
+                            [
+                                (respuesta) => {
+                                    if (respuesta.Tipo == "success") {
+                                        this.ListarDetallesTroquelado();
+                                        Swal.fire({
+                                            icon: respuesta.Tipo,
+                                            title: respuesta.Titulo,
+                                            text: respuesta.Respuesta,
+                                            timer: 1500,
+                                        });
+                                        // this.ListarBaseOrdenesProduccionDetallado();
+                                        this.orden.estado_troquelado =
+                                            respuesta.ordenProduccion.estado_troquelado;
+                                        if (
+                                            this.orden.actividad == 3 ||
+                                            this.orden.actividad == 2 ||
+                                            this.orden.actividad == 1
+                                        ) {
+                                            this.orden.actividad = 4;
+                                        }
+                                        vue_base_ordenes_produccion.InicializarComponentes();
                                     }
-                                    vue_base_ordenes_produccion.InicializarComponentes();
-                                }
-                            },
-                        ]
-
+                                },
+                            ]
                         );
-
                     }
                 });
         },
 
         mostrarTabla() {
-            const fechaInicioPicker = flatpickr("#sel_fecha_inicio_troquelado" + this.orden.id, vue_global.configurarFlatpickr());
+            const fechaInicioPicker = flatpickr(
+                "#sel_fecha_inicio_troquelado" + this.orden.id,
+                vue_global.configurarFlatpickr()
+            );
             fechaInicioPicker.setDate(null); // Limpiar la fecha
-            const fechaFinPicker = flatpickr("#sel_fecha_fin_troquelado" + this.orden.id, vue_global.configurarFlatpickr());
+            const fechaFinPicker = flatpickr(
+                "#sel_fecha_fin_troquelado" + this.orden.id,
+                vue_global.configurarFlatpickr()
+            );
             fechaFinPicker.setDate(null); // Limpiar la fecha
-            this.mostrarContenedor = 'tabla';
-            this.mostrarContenedores = 0
+            this.mostrarContenedor = "tabla";
+            this.mostrarContenedores = 0;
             this.$nextTick(() => {
                 this.Vaciar();
             });
         },
 
-        mostrarFormulario(tipo = 'mostrar') {
-            const fechaInicioPicker = flatpickr("#sel_fecha_inicio_troquelado" + this.orden.id, vue_global.configurarFlatpickr());
+        mostrarFormulario(tipo = "mostrar") {
+            const fechaInicioPicker = flatpickr(
+                "#sel_fecha_inicio_troquelado" + this.orden.id,
+                vue_global.configurarFlatpickr()
+            );
             fechaInicioPicker.setDate(null); // Limpiar la fecha
-            const fechaFinPicker = flatpickr("#sel_fecha_fin_troquelado" + this.orden.id, vue_global.configurarFlatpickr());
+            const fechaFinPicker = flatpickr(
+                "#sel_fecha_fin_troquelado" + this.orden.id,
+                vue_global.configurarFlatpickr()
+            );
             fechaFinPicker.setDate(null); // Limpiar la fecha
-            this.mostrarContenedor = 'formulario';
+            this.mostrarContenedor = "formulario";
             this.mostrarContenedores = 1;
-            if (tipo == 'nuevo') {
+            if (tipo == "nuevo") {
                 this.$nextTick(() => {
                     this.Vaciar();
                 });
@@ -105,8 +122,10 @@ Vue.component("comp-registro-troquelado", {
         },
 
         configurarFlatpickr() {
-            $('.flatpickr' + this.orden.id).flatpickr(vue_global.configurarFlatpickr());
-            $('#sel_troquelador' + this.orden.id).select2();
+            $(".flatpickr" + this.orden.id).flatpickr(
+                vue_global.configurarFlatpickr()
+            );
+            $("#sel_troquelador" + this.orden.id).select2();
         },
 
         cambiarEstadoAcordeon() {
@@ -120,16 +139,26 @@ Vue.component("comp-registro-troquelado", {
         },
         formatDate(dateString) {
             const months = [
-                'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun',
-                'Jul', 'Ago', 'Sept', 'Oct', 'Nov', 'Dic'
+                "Ene",
+                "Feb",
+                "Mar",
+                "Abr",
+                "May",
+                "Jun",
+                "Jul",
+                "Ago",
+                "Sept",
+                "Oct",
+                "Nov",
+                "Dic",
             ];
-            const [year, month, day] = dateString.split('-');
+            const [year, month, day] = dateString.split("-");
             return `${day} ${months[parseInt(month, 10) - 1]} ${year}`;
         },
 
         ListarDetallesTroquelado() {
             const registro = {
-                idOrdenProduccion: this.orden.id
+                idOrdenProduccion: this.orden.id,
             };
             vue_global.ajax_peticion("ListarDetallesTroquelado", registro, [
                 (respuesta) => {
@@ -141,51 +170,96 @@ Vue.component("comp-registro-troquelado", {
                     }
                     this.finalizar = respuesta.registroTroquelado[0].estado;
                     console.log(this.finalizar);
-                    if (this.registro.fechaInicio != '0000-00-00') {
-                        const fechaInicioPicker = flatpickr("#sel_fecha_inicio_troquelado" + this.orden.id, vue_global.configurarFlatpickr());
-                        fechaInicioPicker.setDate(this.registro.fechaInicio, true, "Y-m-d");
+                    if (this.registro.fechaInicio != "0000-00-00") {
+                        const fechaInicioPicker = flatpickr(
+                            "#sel_fecha_inicio_troquelado" + this.orden.id,
+                            vue_global.configurarFlatpickr()
+                        );
+                        fechaInicioPicker.setDate(
+                            this.registro.fechaInicio,
+                            true,
+                            "Y-m-d"
+                        );
                     }
-                    if (this.registro.fechaFin != '0000-00-00') {
-                        const fechaFinPicker = flatpickr("#sel_fecha_fin_troquelado" + this.orden.id, vue_global.configurarFlatpickr());
-                        fechaFinPicker.setDate(this.registro.fechaFin, true, "Y-m-d");
+                    if (this.registro.fechaFin != "0000-00-00") {
+                        const fechaFinPicker = flatpickr(
+                            "#sel_fecha_fin_troquelado" + this.orden.id,
+                            vue_global.configurarFlatpickr()
+                        );
+                        fechaFinPicker.setDate(
+                            this.registro.fechaFin,
+                            true,
+                            "Y-m-d"
+                        );
                     }
-                }
+                },
             ]);
         },
-        MostrarDetalleTroquelado(id, modo = 'listar') {
+        MostrarDetalleTroquelado(id, modo = "listar") {
             const registro = { id: id };
-            this.registroActualizar = id
+            this.registroActualizar = id;
             vue_global.ajax_peticion("MostrarDetalleTroquelado", registro, [
                 (respuesta) => {
                     console.log(respuesta);
-                    this.registro.fechaInicio = respuesta.registroTroquelado.fecha_inicio;
-                    this.registro.fechaFin = respuesta.registroTroquelado.fecha_fin;
-                    this.registro.cantidadDias = respuesta.registroTroquelado.total_dias;
-                    this.registro.totalPiezas = respuesta.registroTroquelado.total_piezas;
-                    this.registro.idsTroqueladores = respuesta.registroTroquelado.ids_troqueladores.split(",");
-                    this.registro.observaciones = respuesta.registroTroquelado.observaciones;
-                    if (modo === 'listar') {
-                        this.inputDisabled = true
+                    this.registro.fechaInicio =
+                        respuesta.registroTroquelado.fecha_inicio;
+                    this.registro.fechaFin =
+                        respuesta.registroTroquelado.fecha_fin;
+                    this.registro.cantidadDias =
+                        respuesta.registroTroquelado.total_dias;
+                    this.registro.totalPiezas =
+                        respuesta.registroTroquelado.total_piezas;
+                    // this.registro.idsTroqueladores =
+                    //     respuesta.registroTroquelado.ids_troqueladores.split(
+                    //         ","
+                    //     );
+                    this.registro.idsTroqueladores = respuesta
+                        .registroTroquelado.ids_troqueladores
+                        ? respuesta.registroTroquelado.ids_troqueladores.split(
+                              ","
+                          )
+                        : [];
+
+                    this.registro.observaciones =
+                        respuesta.registroTroquelado.observaciones;
+                    if (modo === "listar") {
+                        this.inputDisabled = true;
                         this.botonMostrar = 1;
-                    } else if (modo === 'actualizar') {
+                    } else if (modo === "actualizar") {
                         console.log("actualizar");
-                        this.inputDisabled = false
+                        this.inputDisabled = false;
                         this.botonMostrar = 2;
                     }
                     this.mostrarFormulario();
                     // Usar Vue.nextTick para asegurarse de que el DOM se actualice antes de manipularlo
                     this.$nextTick(() => {
-                        $("#sel_troquelador" + this.orden.id).val(this.registro.idsTroqueladores).trigger("change");
-                        if (this.registro.fechaInicio != '0000-00-00') {
-                            const fechaInicioPicker = flatpickr("#sel_fecha_inicio_troquelado" + this.orden.id, vue_global.configurarFlatpickr());
-                            fechaInicioPicker.setDate(this.registro.fechaInicio, true, "Y-m-d");
+                        $("#sel_troquelador" + this.orden.id)
+                            .val(this.registro.idsTroqueladores)
+                            .trigger("change");
+                        if (this.registro.fechaInicio != "0000-00-00") {
+                            const fechaInicioPicker = flatpickr(
+                                "#sel_fecha_inicio_troquelado" + this.orden.id,
+                                vue_global.configurarFlatpickr()
+                            );
+                            fechaInicioPicker.setDate(
+                                this.registro.fechaInicio,
+                                true,
+                                "Y-m-d"
+                            );
                         }
-                        if (this.registro.fechaFin != '0000-00-00') {
-                            const fechaFinPicker = flatpickr("#sel_fecha_fin_troquelado" + this.orden.id, vue_global.configurarFlatpickr());
-                            fechaFinPicker.setDate(this.registro.fechaFin, true, "Y-m-d");
+                        if (this.registro.fechaFin != "0000-00-00") {
+                            const fechaFinPicker = flatpickr(
+                                "#sel_fecha_fin_troquelado" + this.orden.id,
+                                vue_global.configurarFlatpickr()
+                            );
+                            fechaFinPicker.setDate(
+                                this.registro.fechaFin,
+                                true,
+                                "Y-m-d"
+                            );
                         }
                     });
-                }
+                },
             ]);
         },
         AnularDetalleTroquelado(id) {
@@ -210,29 +284,30 @@ Vue.component("comp-registro-troquelado", {
                 })
                 .then((result) => {
                     if (result.isConfirmed) {
-                        vue_global.ajax_peticion("AnularDetalleTroquelado", registro, [
-                            (respuesta) => {
-                                if (respuesta.Tipo == 'success') {
-                                    this.orden.estado_troquelado = respuesta.ordenProduccion.estado_troquelado;
-                                    this.ListarDetallesTroquelado();
-                                    Swal.fire({
-                                        icon: "success",
-                                        title: "Éxito",
-                                        text: "Se ha eliminado el registro",
-                                        timer: 1500
-                                    });
-                                }
-                            },
-                        ]
-
+                        vue_global.ajax_peticion(
+                            "AnularDetalleTroquelado",
+                            registro,
+                            [
+                                (respuesta) => {
+                                    if (respuesta.Tipo == "success") {
+                                        this.orden.estado_troquelado =
+                                            respuesta.ordenProduccion.estado_troquelado;
+                                        this.ListarDetallesTroquelado();
+                                        Swal.fire({
+                                            icon: "success",
+                                            title: "Éxito",
+                                            text: "Se ha eliminado el registro",
+                                            timer: 1500,
+                                        });
+                                    }
+                                },
+                            ]
                         );
-
                     }
                 });
         },
 
         calcularCantidadDias() {
-
             setTimeout(() => {
                 let fechaInicio = new Date(this.registro.fechaInicio);
                 let fechaFin = new Date(this.registro.fechaFin);
@@ -261,25 +336,35 @@ Vue.component("comp-registro-troquelado", {
             this.$nextTick(() => {
                 // Limpiar los selectores flatpickr si es necesario
                 if (this.registro.fechaInicio) {
-                    const fechaInicioPicker = flatpickr("#sel_fecha_inicio_troquelado" + this.orden.id, vue_global.configurarFlatpickr());
+                    const fechaInicioPicker = flatpickr(
+                        "#sel_fecha_inicio_troquelado" + this.orden.id,
+                        vue_global.configurarFlatpickr()
+                    );
                     fechaInicioPicker.setDate(null); // Limpiar la fecha
                 }
                 if (this.registro.fechaFin) {
-                    const fechaFinPicker = flatpickr("#sel_fecha_fin_troquelado" + this.orden.id, vue_global.configurarFlatpickr());
+                    const fechaFinPicker = flatpickr(
+                        "#sel_fecha_fin_troquelado" + this.orden.id,
+                        vue_global.configurarFlatpickr()
+                    );
                     fechaFinPicker.setDate(null); // Limpiar la fecha
                 }
 
                 // Limpiar el select
-                const selectElement = this.$el.querySelector(`#sel_troquelador${this.orden.id}`);
+                const selectElement = this.$el.querySelector(
+                    `#sel_troquelador${this.orden.id}`
+                );
                 if (selectElement) {
-                    selectElement.value = ''; // Limpia la selección
-                    $(selectElement).trigger('change'); // Notifica a select2 que el valor ha cambiado
+                    selectElement.value = ""; // Limpia la selección
+                    $(selectElement).trigger("change"); // Notifica a select2 que el valor ha cambiado
                 }
             });
         },
         GuardarDetalleTroquelado() {
             this.botonMostrar = 1;
-            let idsTroqueladores = $('#sel_troquelador' + this.orden.id).select2('val');
+            let idsTroqueladores = $(
+                "#sel_troquelador" + this.orden.id
+            ).select2("val");
             let fechaInicio = this.registro.fechaInicio;
             let fechaFin = this.registro.fechaFin;
             let cantidadDias = this.registro.cantidadDias;
@@ -293,39 +378,45 @@ Vue.component("comp-registro-troquelado", {
                 observaciones: observaciones,
                 totalPiezas: totalPiezas,
                 idOrdenProduccion: idOrdenProduccion,
-                idsTroqueladores: idsTroqueladores
+                idsTroqueladores: idsTroqueladores,
             };
             vue_global.ajax_peticion("GuardarDetalleTroquelado", registro, [
                 (respuesta) => {
                     this.ListarDetallesTroquelado();
-                    if (respuesta.Tipo == 'success') {
+                    if (respuesta.Tipo == "success") {
                         Swal.fire({
                             icon: "success",
                             title: "Éxito",
                             text: "Se han guardado los cambios",
-                            timer: 1500
+                            timer: 1500,
                         });
                         this.Vaciar();
                         this.mostrarTabla();
                         this.bandera = 0;
                         // this.ListarBaseOrdenesProduccionDetallado();
-                        this.orden.estado_troquelado = respuesta.ordenProduccion.estado_troquelado;
-                        if (this.orden.actividad == 2 || this.orden.actividad == 1) {
+                        this.orden.estado_troquelado =
+                            respuesta.ordenProduccion.estado_troquelado;
+                        if (
+                            this.orden.actividad == 2 ||
+                            this.orden.actividad == 1
+                        ) {
                             this.orden.actividad = 3;
                         }
                         vue_base_ordenes_produccion.InicializarComponentes();
                     }
-                }
+                },
             ]);
         },
         ActualizarDetalleTroquelado() {
-            let idsTroqueladores = $('#sel_troquelador' + this.orden.id).select2('val');
-            let id = this.registroActualizar
-            let fechaInicio = this.registro.fechaInicio
-            let fechaFin = this.registro.fechaFin
-            let cantidadDias = this.registro.cantidadDias
-            let totalPiezas = this.registro.totalPiezas
-            let observaciones = this.registro.observaciones
+            let idsTroqueladores = $(
+                "#sel_troquelador" + this.orden.id
+            ).select2("val");
+            let id = this.registroActualizar;
+            let fechaInicio = this.registro.fechaInicio;
+            let fechaFin = this.registro.fechaFin;
+            let cantidadDias = this.registro.cantidadDias;
+            let totalPiezas = this.registro.totalPiezas;
+            let observaciones = this.registro.observaciones;
             let registro = {
                 id: id,
                 fechaInicio: fechaInicio,
@@ -333,7 +424,7 @@ Vue.component("comp-registro-troquelado", {
                 cantidadDias: cantidadDias,
                 totalPiezas: totalPiezas,
                 observaciones: observaciones,
-                idsTroqueladores: idsTroqueladores
+                idsTroqueladores: idsTroqueladores,
             };
             vue_global.ajax_peticion("ActualizarDetalleTroquelado", registro, [
                 (respuesta) => {
@@ -341,47 +432,68 @@ Vue.component("comp-registro-troquelado", {
                     this.mostrarFormulario();
                     this.ListarDetallesTroquelado();
                     this.$nextTick(() => {
-                        if (this.registro.fechaInicio != '0000-00-00') {
-                            const fechaInicioPicker = flatpickr("#sel_fecha_inicio_troquelado" + this.orden.id, vue_global.configurarFlatpickr());
-                            fechaInicioPicker.setDate(this.registro.fechaInicio, true, "Y-m-d");
+                        if (this.registro.fechaInicio != "0000-00-00") {
+                            const fechaInicioPicker = flatpickr(
+                                "#sel_fecha_inicio_troquelado" + this.orden.id,
+                                vue_global.configurarFlatpickr()
+                            );
+                            fechaInicioPicker.setDate(
+                                this.registro.fechaInicio,
+                                true,
+                                "Y-m-d"
+                            );
                         }
-                        if (this.registro.fechaFin != '0000-00-00') {
-                            const fechaFinPicker = flatpickr("#sel_fecha_fin_troquelado" + this.orden.id, vue_global.configurarFlatpickr());
-                            fechaFinPicker.setDate(this.registro.fechaFin, true, "Y-m-d");
+                        if (this.registro.fechaFin != "0000-00-00") {
+                            const fechaFinPicker = flatpickr(
+                                "#sel_fecha_fin_troquelado" + this.orden.id,
+                                vue_global.configurarFlatpickr()
+                            );
+                            fechaFinPicker.setDate(
+                                this.registro.fechaFin,
+                                true,
+                                "Y-m-d"
+                            );
                         }
                     });
-                    if (respuesta.Tipo == 'success') {
+                    if (respuesta.Tipo == "success") {
                         Swal.fire({
                             icon: "success",
                             title: "Éxito",
                             text: "Se han guardado los cambios",
-                            timer: 1500
+                            timer: 1500,
                         });
                         this.Vaciar();
                         this.mostrarTabla();
                     }
-                }
+                },
             ]);
             this.botonMostrar = 1;
             this.mostrarFormulario();
         },
 
         obtenerLetrasInicialesPalabras(palabra, cantidadLetras) {
-            return vue_global.obtenerLetrasInicialesPalabras(palabra, cantidadLetras);
-        }
+            return vue_global.obtenerLetrasInicialesPalabras(
+                palabra,
+                cantidadLetras
+            );
+        },
     },
     computed: {
         estadoTroqueladoComp() {
-            return this.estadosActividadClass[!this.orden.estado_troquelado ? 'pendiente' : this.orden.estado_troquelado == 1 ? 'en_proceso' : 'finalizado']
-        }
+            return this.estadosActividadClass[
+                !this.orden.estado_troquelado
+                    ? "pendiente"
+                    : this.orden.estado_troquelado == 1
+                    ? "en_proceso"
+                    : "finalizado"
+            ];
+        },
     },
-    props: [
-        "orden", "operarios"
-    ],
+    props: ["orden", "operarios"],
     mounted() {
         this.configurarFlatpickr();
     },
-    template: /* vue-html */`
+    template: /* vue-html */ `
     <div class="accordion custom-accordionwithicon" :id="'accordionWithicon_troquelado' + orden.id">
     <div class="accordion-item shadow" :class="estadoTroqueladoComp"> 
         <h2 class="accordion-header" :id="'accordionwithicon_troquelado'+ orden.id">
@@ -437,7 +549,7 @@ Vue.component("comp-registro-troquelado", {
                                             <span class="me-3 ">
                                                 <i class="ri-eye-line text-success align-items-center" @click="MostrarDetalleTroquelado(item.id, 'listar')"></i>
                                             </span> 
-                                            <span v-if="orden.estado_troquelado !=2" class="me-3">
+                                            <span  class="me-3">
                                                 <i class=" ri-edit-line f-3 text-info" @click="MostrarDetalleTroquelado(item.id,'actualizar')"></i>
                                             </span>
                                             <span v-if="orden.estado_troquelado !=2 " >

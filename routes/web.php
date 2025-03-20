@@ -827,3 +827,12 @@ Route::post('ImportarPlano', [BasicosController::class, 'ImportarPlano'])->middl
 Route::get('generateExcelControlPintura/{id_control_pintura}', [ControlPinturaController::class, 'generateExcelControlPintura'])->middleware('auth');
 Route::get('GeneraExcelControlPinturaMultiple', [ControlPinturaController::class, 'GeneraExcelControlPinturaMultiple'])->middleware('auth');
 Route::post('ObtenerDatosXReferenciaPerfil', [ControlPinturaController::class, 'ObtenerDatosXReferenciaPerfil'])->middleware('auth');
+
+//Rutas para control corte
+Route::get('control-corte', [ControlCorteController::class, 'index'])->middleware('auth')->name('control-corte');
+Route::post('GenerarOrdenCorte', [ControlCorteController::class, 'GenerarOrdenCorte'])->middleware('auth');
+Route::post('ListarControlCorte', [ControlCorteController::class, 'ListarControlCorte'])->middleware('auth');
+Route::post('MostrarControlCorte', [ControlCorteController::class, 'MostrarControlCorte'])->middleware('auth');
+Route::post('GuardarEntregaPerfilCorte', [ControlCorteController::class, 'GuardarEntregaPerfilCorte'])->middleware('auth');
+Route::post('ListarControlCorteLinesOks', [ControlCorteController::class, 'ListarControlCorteLinesOks'])->middleware('auth');
+Route::post('GuardarObservacioneControlCorte', [ControlCorteController::class, 'GuardarObservacioneControlCorte'])->middleware('auth');

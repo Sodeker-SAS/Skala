@@ -1,58 +1,77 @@
 Vue.component("comp-registro-calidad-parciales", {
     inject: ["cambiarEstadoOrden", "ListarBaseOrdenesProduccionDetallado"],
     data: function () {
-      return {
-        registro: {
-            id: "",
-            ids_revisadores: [],
-            fecha: "",
-            observaciones: "",
-            marca_bodega: false,
-            codigo_supervisor: "",
-            ubicacion: "",
-        },
-        informacionObtenida: false,
-        mostrarContenedor: 'tabla',
-        finalizar: "",
-        estadosActividadClass: {
-            pendiente: "alert-light alert-border-left",
-            en_proceso: "alert-warning alert-border-left",
-            finalizado: "alert-success alert-border-left",
-        },
-        listaRegistrosCalidad: [],
-        btnMostrar: '',
-      };
+        return {
+            registro: {
+                id: "",
+                ids_revisadores: [],
+                fecha: "",
+                observaciones: "",
+                marca_bodega: false,
+                codigo_supervisor: "",
+                ubicacion: "",
+            },
+            informacionObtenida: false,
+            mostrarContenedor: "tabla",
+            finalizar: "",
+            estadosActividadClass: {
+                pendiente: "alert-light alert-border-left",
+                en_proceso: "alert-warning alert-border-left",
+                finalizado: "alert-success alert-border-left",
+            },
+            listaRegistrosCalidad: [],
+            btnMostrar: "",
+        };
     },
     methods: {
         ListarDetallesPorOpesSeleccionadasCalidad() {
             let registro = {
-                idsOrdenes: Array.isArray(this.orden.id) ? this.orden.id : [this.orden.id]
+                idsOrdenes: Array.isArray(this.orden.id)
+                    ? this.orden.id
+                    : [this.orden.id],
             };
             this.listaRegistrosCalidad = [];
-            vue_global.ajax_peticion("ListarDetallesPorOpesSeleccionadasCalidad", registro, [
-                (respuesta) => {
-                   this.listaRegistrosCalidad = respuesta.listaRegistrosCalidad || [];
-                    if (this.listaRegistrosCalidad.length == 0) {
-                        this.Nuevo();
-                    }
-                }
-            ]);
+            vue_global.ajax_peticion(
+                "ListarDetallesPorOpesSeleccionadasCalidad",
+                registro,
+                [
+                    (respuesta) => {
+                        this.listaRegistrosCalidad =
+                            respuesta.listaRegistrosCalidad || [];
+                        if (this.listaRegistrosCalidad.length == 0) {
+                            this.Nuevo();
+                        }
+                    },
+                ]
+            );
         },
         formatDate(dateString) {
             const months = [
-                'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun',
-                'Jul', 'Ago', 'Sept', 'Oct', 'Nov', 'Dic'
+                "Ene",
+                "Feb",
+                "Mar",
+                "Abr",
+                "May",
+                "Jun",
+                "Jul",
+                "Ago",
+                "Sept",
+                "Oct",
+                "Nov",
+                "Dic",
             ];
-            const [year, month, day] = dateString.split('-');
+            const [year, month, day] = dateString.split("-");
             return `${day} ${months[parseInt(month, 10) - 1]} ${year}`;
         },
         configurarFlatpickr() {
-            $('.flatpickr' + this.orden.id).flatpickr(vue_global.configurarFlatpickr());
+            $(".flatpickr" + this.orden.id).flatpickr(
+                vue_global.configurarFlatpickr()
+            );
         },
         Nuevo() {
-            this.mostrarContenedor = 'formulario';
+            this.mostrarContenedor = "formulario";
             this.VaciarCampos();
-            this.btnMostrar = 'nuevo';
+            this.btnMostrar = "nuevo";
         },
         VaciarCampos() {
             this.registro = {
@@ -64,154 +83,178 @@ Vue.component("comp-registro-calidad-parciales", {
                 codigo_supervisor: "",
                 ubicacion: "",
             };
-            const fechaInicioPicker = flatpickr("#sel_fecha_calidad" + this.orden.id, vue_global.configurarFlatpickr());
+            const fechaInicioPicker = flatpickr(
+                "#sel_fecha_calidad" + this.orden.id,
+                vue_global.configurarFlatpickr()
+            );
             fechaInicioPicker.setDate(null); // Limpiar la fecha
-            $("#sel_revisadores_calidad" + this.orden.id).val("").trigger("change");
+            $("#sel_revisadores_calidad" + this.orden.id)
+                .val("")
+                .trigger("change");
         },
         obtenerLetrasInicialesPalabras(palabra, cantidadLetras) {
-            return vue_global.obtenerLetrasInicialesPalabras(palabra, cantidadLetras);
+            return vue_global.obtenerLetrasInicialesPalabras(
+                palabra,
+                cantidadLetras
+            );
         },
         GuardarDetallesOpesSeleccionadasCalidad() {
             if (this.registro.fecha == "" || this.registro.fecha == null) {
-              Swal.fire({
-                icon: "warning",
-                title: "Alerta",
-                text: "Por Favor, Seleccione Fecha.",
-              });
-              return false;
+                Swal.fire({
+                    icon: "warning",
+                    title: "Alerta",
+                    text: "Por Favor, Seleccione Fecha.",
+                });
+                return false;
             }
             //mostrar alerta
             const swalWithBootstrapButtons = Swal.mixin({
-              customClass: {
-                denyButton: "btn btn-success ms-1", // Enviar Despacho
-                confirmButton: "btn btn-info", // Enviar Silicona
-                cancelButton: "btn btn-danger me-2", // Cancelar
-              },
-              buttonsStyling: false,
+                customClass: {
+                    denyButton: "btn btn-success ms-1", // Enviar Despacho
+                    confirmButton: "btn btn-info", // Enviar Silicona
+                    cancelButton: "btn btn-danger me-2", // Cancelar
+                },
+                buttonsStyling: false,
             });
             swalWithBootstrapButtons
-              .fire({
-                title: "!Alerta¡",
-                text: "¿Está seguro de guardar y enviar este registro?",
-                icon: "warning",
-                showCancelButton: true, // Botón de Cancelar
-                showDenyButton: true, // Botón de Enviar Silicona
-                denyButtonText: "Enviar a Despacho",
-                confirmButtonText: "Enviar a Silicona",
-                cancelButtonText: "Cancelar",
-                reverseButtons: true,
-              })
-              .then((result) => {
-                if (result.isConfirmed || result.isDenied) {
-                  let idsOrdenes = Array.isArray(this.orden.id) ? this.orden.id : [this.orden.id];
-                  let ids_revisadores = $('#sel_revisadores_calidad' + this.orden.id).val();
-                  let registro = {
-                    idsOrdenes: idsOrdenes,
-                    fecha: this.registro.fecha,
-                    observaciones: this.registro.observaciones,
-                    ubicacion: this.registro.ubicacion,
-                    ids_revisadores: ids_revisadores,
-                    marca_bodega: this.registro.marca_bodega ? 1 : 0,
-                    codigo_supervisor: this.registro.codigo_supervisor,
-                    resultado: result.isConfirmed ? 1 : 2,
-                  };
-                  vue_global.ajax_peticion("GuardarDetallesOpesSeleccionadasCalidad", registro, [
-                    (respuesta) => {
-                      Swal.fire({
-                        icon: respuesta.Tipo,
-                        title: respuesta.Titulo,
-                        text: respuesta.Respuesta,
-                        timer: 1500,
-                      });
-                      if (respuesta.Tipo == "success") {
-                        if (
-                            result.isConfirmed &&
-                            (this.orden.actividad == 1 ||
-                              this.orden.actividad == 2 ||
-                              this.orden.actividad == 3 ||
-                              this.orden.actividad == 4 ||
-                              this.orden.actividad == 9)
-                        ) {
-                            this.orden.actividad = 7;
-                        } else if (
-                            result.isDenied &&
-                            (this.orden.actividad == 1 ||
-                              this.orden.actividad == 2 ||
-                              this.orden.actividad == 3 ||
-                              this.orden.actividad == 4 ||
-                              this.orden.actividad == 9)
-                        ) {
-                            this.orden.actividad = 6;
-                        }
-                        this.orden.estado_calidad = 1;
-                        //actualizar la lista de detalles
-                        this.ListarDetallesPorOpesSeleccionadasCalidad();
-                        this.mostrarContenedor = 'tabla';
-                        vue_base_ordenes_produccion.InicializarComponentes();
-                      }
-                    },
-                  ]);
-                }
-            });
+                .fire({
+                    title: "!Alerta¡",
+                    text: "¿Está seguro de guardar y enviar este registro?",
+                    icon: "warning",
+                    showCancelButton: true, // Botón de Cancelar
+                    showDenyButton: true, // Botón de Enviar Silicona
+                    denyButtonText: "Enviar a Despacho",
+                    confirmButtonText: "Enviar a Silicona",
+                    cancelButtonText: "Cancelar",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed || result.isDenied) {
+                        let idsOrdenes = Array.isArray(this.orden.id)
+                            ? this.orden.id
+                            : [this.orden.id];
+                        let ids_revisadores = $(
+                            "#sel_revisadores_calidad" + this.orden.id
+                        ).val();
+                        let registro = {
+                            idsOrdenes: idsOrdenes,
+                            fecha: this.registro.fecha,
+                            observaciones: this.registro.observaciones,
+                            ubicacion: this.registro.ubicacion,
+                            ids_revisadores: ids_revisadores,
+                            marca_bodega: this.registro.marca_bodega ? 1 : 0,
+                            codigo_supervisor: this.registro.codigo_supervisor,
+                            resultado: result.isConfirmed ? 1 : 2,
+                        };
+                        vue_global.ajax_peticion(
+                            "GuardarDetallesOpesSeleccionadasCalidad",
+                            registro,
+                            [
+                                (respuesta) => {
+                                    Swal.fire({
+                                        icon: respuesta.Tipo,
+                                        title: respuesta.Titulo,
+                                        text: respuesta.Respuesta,
+                                        timer: 1500,
+                                    });
+                                    if (respuesta.Tipo == "success") {
+                                        if (
+                                            result.isConfirmed &&
+                                            (this.orden.actividad == 1 ||
+                                                this.orden.actividad == 2 ||
+                                                this.orden.actividad == 3 ||
+                                                this.orden.actividad == 4 ||
+                                                this.orden.actividad == 9)
+                                        ) {
+                                            this.orden.actividad = 7;
+                                        } else if (
+                                            result.isDenied &&
+                                            (this.orden.actividad == 1 ||
+                                                this.orden.actividad == 2 ||
+                                                this.orden.actividad == 3 ||
+                                                this.orden.actividad == 4 ||
+                                                this.orden.actividad == 9)
+                                        ) {
+                                            this.orden.actividad = 6;
+                                        }
+                                        this.orden.estado_calidad = 1;
+                                        //actualizar la lista de detalles
+                                        this.ListarDetallesPorOpesSeleccionadasCalidad();
+                                        this.mostrarContenedor = "tabla";
+                                        vue_base_ordenes_produccion.InicializarComponentes();
+                                    }
+                                },
+                            ]
+                        );
+                    }
+                });
         },
-        ActualizarDetallesOpesSeleccionadasCalidad(){
+        ActualizarDetallesOpesSeleccionadasCalidad() {
             if (this.registro.fecha == "" || this.registro.fecha == null) {
-              Swal.fire({
-                icon: "warning",
-                title: "Alerta",
-                text: "Por Favor, Seleccione Fecha.",
-              });
-              return false;
+                Swal.fire({
+                    icon: "warning",
+                    title: "Alerta",
+                    text: "Por Favor, Seleccione Fecha.",
+                });
+                return false;
             }
             //mostrar alerta normal de actualizr
             const swalWithBootstrapButtons = Swal.mixin({
-              customClass: {
-                confirmButton: "btn btn-success",
-                cancelButton: "btn btn-danger",
-              },
-              buttonsStyling: false,
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
             });
             swalWithBootstrapButtons
-              .fire({
-                title: "!Alerta¡",
-                text: "¿Está seguro de que desea actualizar este registro?",
-                icon: "warning",
-                showCancelButton: true,
-                showCloseButton: true,
-                confirmButtonText: "Sí, actualizar!",
-                cancelButtonText: "No, cancelar!",
-                reverseButtons: true,
-              })
-              .then((result) => {
-                if(result.isConfirmed){
-                    let idsDetalles = Array.isArray(this.registro.id) ? this.registro.id : [this.registro.id];
-                    let ids_revisadores = $('#sel_revisadores_calidad' + this.orden.id).val();
-                    let registro = {
-                        idsDetalles: idsDetalles,
-                        fecha: this.registro.fecha,
-                        observaciones: this.registro.observaciones,
-                        ubicacion: this.registro.ubicacion,
-                        ids_revisadores: ids_revisadores,
-                        marca_bodega: this.registro.marca_bodega ? 1 : 0,
-                        codigo_supervisor: this.registro.codigo_supervisor,
-                    };
-                    vue_global.ajax_peticion("ActualizarDetallesOpesSeleccionadasCalidad", registro, [
-                        (respuesta) => {
-                            Swal.fire({
-                                icon: respuesta.Tipo,
-                                title: respuesta.Titulo,
-                                text: respuesta.Respuesta,
-                                timer: 1500,
-                            });
-                            if (respuesta.Tipo == "success") {
-                                this.ListarDetallesPorOpesSeleccionadasCalidad();
-                                this.mostrarContenedor = 'tabla';
-                                // vue_base_ordenes_produccion.InicializarComponentes();
-                            }
-                        },
-                    ]);
-                }
-            });
+                .fire({
+                    title: "!Alerta¡",
+                    text: "¿Está seguro de que desea actualizar este registro?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    confirmButtonText: "Sí, actualizar!",
+                    cancelButtonText: "No, cancelar!",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        let idsDetalles = Array.isArray(this.registro.id)
+                            ? this.registro.id
+                            : [this.registro.id];
+                        let ids_revisadores = $(
+                            "#sel_revisadores_calidad" + this.orden.id
+                        ).val();
+                        let registro = {
+                            idsDetalles: idsDetalles,
+                            fecha: this.registro.fecha,
+                            observaciones: this.registro.observaciones,
+                            ubicacion: this.registro.ubicacion,
+                            ids_revisadores: ids_revisadores,
+                            marca_bodega: this.registro.marca_bodega ? 1 : 0,
+                            codigo_supervisor: this.registro.codigo_supervisor,
+                        };
+                        vue_global.ajax_peticion(
+                            "ActualizarDetallesOpesSeleccionadasCalidad",
+                            registro,
+                            [
+                                (respuesta) => {
+                                    Swal.fire({
+                                        icon: respuesta.Tipo,
+                                        title: respuesta.Titulo,
+                                        text: respuesta.Respuesta,
+                                        timer: 1500,
+                                    });
+                                    if (respuesta.Tipo == "success") {
+                                        this.ListarDetallesPorOpesSeleccionadasCalidad();
+                                        this.mostrarContenedor = "tabla";
+                                        // vue_base_ordenes_produccion.InicializarComponentes();
+                                    }
+                                },
+                            ]
+                        );
+                    }
+                });
         },
         FinalizarActividadCalidadOpesSeleccionadas() {
             //mostrar alerta
@@ -236,43 +279,56 @@ Vue.component("comp-registro-calidad-parciales", {
                 .then((result) => {
                     if (result.isConfirmed) {
                         let registro = {
-                            idsOrdenes: Array.isArray(this.orden.id) ? this.orden.id : [this.orden.id],
+                            idsOrdenes: Array.isArray(this.orden.id)
+                                ? this.orden.id
+                                : [this.orden.id],
                         };
-                        vue_global.ajax_peticion("FinalizarActividadCalidadOpesSeleccionadas", registro, [
-                            (respuesta) => {
-                                Swal.fire({
-                                    icon: respuesta.Tipo,
-                                    title: respuesta.Titulo,
-                                    text: respuesta.Respuesta,
-                                    timer: 1500,
-                                });
-                                if (respuesta.Tipo == "success") {
-                                    this.ListarBaseOrdenesProduccionDetallado();
-                                    this.orden.estado_calidad = 2;
-                                }
-                            },
-                        ]);
+                        vue_global.ajax_peticion(
+                            "FinalizarActividadCalidadOpesSeleccionadas",
+                            registro,
+                            [
+                                (respuesta) => {
+                                    Swal.fire({
+                                        icon: respuesta.Tipo,
+                                        title: respuesta.Titulo,
+                                        text: respuesta.Respuesta,
+                                        timer: 1500,
+                                    });
+                                    if (respuesta.Tipo == "success") {
+                                        this.ListarBaseOrdenesProduccionDetallado();
+                                        this.orden.estado_calidad = 2;
+                                    }
+                                },
+                            ]
+                        );
                     }
                 });
         },
-        MostrarRegistrosCalidad(item,accion) {
-            this.mostrarContenedor = 'formulario';
+        MostrarRegistrosCalidad(item, accion) {
+            this.mostrarContenedor = "formulario";
             this.registro = {
                 id: item.id,
-                ids_revisadores: item.revisadores.map((operario) => operario.id),
+                ids_revisadores: item.revisadores.map(
+                    (operario) => operario.id
+                ),
                 fecha: item.fecha,
                 observaciones: item.observaciones,
                 marca_bodega: item.marca_bodega == 1 ? true : false,
                 codigo_supervisor: item.codigo_supervisor,
                 ubicacion: item.ubicacion,
             };
-            const fechaInicioPicker = flatpickr("#sel_fecha_calidad" + this.orden.id, vue_global.configurarFlatpickr());
+            const fechaInicioPicker = flatpickr(
+                "#sel_fecha_calidad" + this.orden.id,
+                vue_global.configurarFlatpickr()
+            );
             fechaInicioPicker.setDate(item.fecha); // Limpiar la fecha
-            $("#sel_revisadores_calidad" + this.orden.id).val(item.revisadores.map((operario) => operario.id)).trigger("change");
+            $("#sel_revisadores_calidad" + this.orden.id)
+                .val(item.revisadores.map((operario) => operario.id))
+                .trigger("change");
             this.btnMostrar = accion;
         },
         MostrarTabla() {
-            this.mostrarContenedor = 'tabla';
+            this.mostrarContenedor = "tabla";
             this.VaciarCampos();
         },
         AnularRegistroCalidad(id) {
@@ -297,58 +353,65 @@ Vue.component("comp-registro-calidad-parciales", {
                 })
                 .then((result) => {
                     if (result.isConfirmed) {
-                  let registro = {
-                    id: id,
-                  };
-                  vue_global.ajax_peticion("AnularRegistroCalidad", registro, [
-                    (respuesta) => {
-                      Swal.fire({
-                        icon: respuesta.Tipo,
-                        title: respuesta.Titulo,
-                        text: respuesta.Respuesta,
-                        timer: 1500,
-                      });
-                      if (respuesta.Tipo == "success") {
-                        this.ListarDetallesPorOpesSeleccionadasCalidad();
-                      }
-                    },
-                  ]);
-                }
-              });
+                        let registro = {
+                            id: id,
+                        };
+                        vue_global.ajax_peticion(
+                            "AnularRegistroCalidad",
+                            registro,
+                            [
+                                (respuesta) => {
+                                    Swal.fire({
+                                        icon: respuesta.Tipo,
+                                        title: respuesta.Titulo,
+                                        text: respuesta.Respuesta,
+                                        timer: 1500,
+                                    });
+                                    if (respuesta.Tipo == "success") {
+                                        this.ListarDetallesPorOpesSeleccionadasCalidad();
+                                    }
+                                },
+                            ]
+                        );
+                    }
+                });
         },
-
     },
     computed: {
         estadoCalidadComp() {
-            return this.estadosActividadClass[!this.orden.estado_calidad ? 'pendiente' : this.orden.estado_calidad == 1 ? 'en_proceso' : 'finalizado'];
-        }
+            return this.estadosActividadClass[
+                !this.orden.estado_calidad
+                    ? "pendiente"
+                    : this.orden.estado_calidad == 1
+                    ? "en_proceso"
+                    : "finalizado"
+            ];
+        },
     },
-    props: [
-       "orden",
-       "operarios",
-       "tipoUser",
-    ],
+    props: ["orden", "operarios", "tipoUser"],
     mounted() {
         this.ListarDetallesPorOpesSeleccionadasCalidad();
         this.$nextTick(() => {
             this.configurarFlatpickr();
         });
-        $('#sel_revisadores_calidad' + this.orden.id).select2();
+        $("#sel_revisadores_calidad" + this.orden.id).select2();
         $("#sel_revisadores_calidad" + this.orden.id).on("change", () => {
             // Extraer los nombres seleccionados
-            let revisadoPor = $("#sel_revisadores_calidad" + this.orden.id).val();
+            let revisadoPor = $(
+                "#sel_revisadores_calidad" + this.orden.id
+            ).val();
             if (revisadoPor.length > 0) {
-              let operariosSeleccionados = this.operarios.filter((operario) =>
-                revisadoPor.includes(operario.id.toString())
-              );
-              this.registro.ids_revisadores = operariosSeleccionados
-                .map((operario) => operario.id)
-                .join(",");
-              this.registro.codigo_supervisor = operariosSeleccionados
-                .map((operario) =>
-                  this.obtenerLetrasInicialesPalabras(operario.name, 2)
-                )
-                .join(",");
+                let operariosSeleccionados = this.operarios.filter((operario) =>
+                    revisadoPor.includes(operario.id.toString())
+                );
+                this.registro.ids_revisadores = operariosSeleccionados
+                    .map((operario) => operario.id)
+                    .join(",");
+                this.registro.codigo_supervisor = operariosSeleccionados
+                    .map((operario) =>
+                        this.obtenerLetrasInicialesPalabras(operario.name, 2)
+                    )
+                    .join(",");
             } else {
                 this.registro.ids_revisadores = "";
                 this.registro.codigo_supervisor = "";
@@ -356,7 +419,7 @@ Vue.component("comp-registro-calidad-parciales", {
         });
     },
 
-    template: /* vue-html */`
+    template: /* vue-html */ `
         <div class="accordion custom-accordionwithicon" :id="'accordionWithicon_calidad' + orden.id">
             <div class="accordion-item shadow" :class="estadoCalidadComp">
                 <h2 class="accordion-header" :id="'accordionwithicon_calidad'+ orden.id">
@@ -402,7 +465,7 @@ Vue.component("comp-registro-calidad-parciales", {
                                                     <span class="me-3" @click="MostrarRegistrosCalidad(item,'ver')">
                                                         <i class="ri-eye-line text-success align-items-center"></i>
                                                     </span>
-                                                    <span class="me-3" @click="MostrarRegistrosCalidad(item,'editar')" v-show="orden.estado_calidad != 2">
+                                                    <span class="me-3" @click="MostrarRegistrosCalidad(item,'editar')" >
                                                         <i class="ri-edit-line f-3 text-info"></i>
                                                     </span>
                                                     <span @click="AnularRegistroCalidad(item.id)" v-show="orden.estado_calidad != 2">
@@ -471,4 +534,3 @@ Vue.component("comp-registro-calidad-parciales", {
         </div>
     `,
 });
-
