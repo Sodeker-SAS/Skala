@@ -4,10 +4,9 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\control_corte;
-use App\Models\control_corte_lines;
-use App\Models\control_corte_lines_oks;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use App\Models\User;
 
 class ControlCorteController extends Controller
 {
@@ -27,13 +26,12 @@ class ControlCorteController extends Controller
 
             // Agrupar por id_radicado y acabado_requerido
             $grupos = $control_pintura_lines->groupBy(function ($item) {
-                return $item->id_radicado . '-' . $item->acabado_requerido;
+                return $item->id_radicado;
             });
 
             foreach ($grupos as $key => $grupo) {
                 // Extraer el id_radicado y el acabado_requerido del primer elemento del grupo
                 $id_radicado = $grupo->first()->id_radicado;
-                $acabado_requerido = $grupo->first()->acabado_requerido;
 
                 $control = control_corte::where('estado', '!=', 0)->orderBy('id', 'desc')->first();
                 if ($control) {
@@ -47,7 +45,6 @@ class ControlCorteController extends Controller
                 $control_corte = new control_corte();
                 $control_corte->id_control_pintura = $datos->id_control_pintura;
                 $control_corte->id_radicado = $id_radicado;
-                $control_corte->acabado = $acabado_requerido;
                 $control_corte->consecutivo = $consecutivo;
                 $control_corte->estado = 1;
                 $control_corte->id_usuario_crea = Auth::user()->id;
@@ -55,22 +52,6 @@ class ControlCorteController extends Controller
                 $control_corte->created_at = date('Y-m-d H:i:s');
                 $control_corte->updated_at = date('Y-m-d H:i:s');
                 $control_corte->save();
-
-                // Crear los registros en control_corte_lines para cada línea en el grupo
-                foreach ($grupo as $line) {
-                    $control_corte_line = new control_corte_lines();
-                    $control_corte_line->id_control_corte = $control_corte->id;
-                    $control_corte_line->id_control_pintura_line = $line->id;
-                    $control_corte_line->cantidad = $line->cantidad_alistada;
-                    $control_corte_line->metros_lineales = $line->metros_lineales;
-                    $control_corte_line->estado_recibe_corte = null;
-                    $control_corte_line->estado_cortado = null;
-                    $control_corte_line->id_usuario_crea = Auth::user()->id;
-                    $control_corte_line->id_usuario_modifica = Auth::user()->id;
-                    $control_corte_line->created_at = date('Y-m-d H:i:s');
-                    $control_corte_line->updated_at = date('Y-m-d H:i:s');
-                    $control_corte_line->save();
-                }
             }
 
 
@@ -94,7 +75,20 @@ class ControlCorteController extends Controller
                     'radicaciones.consecutivo as consecutivo_radicado',
                 )
                 ->get();
-            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control corte de manera correcta","Tipo"=>"success","control_corte"=>$control_corte];
+            $operariosCorte = DB::table('users')
+                ->select('id', 'name')
+                ->whereIn('id', function($query) {
+                    $query->select('user_id')
+                        ->from('role_user')
+                        ->where('role_id', 39);
+                })
+                ->orWhereIn('id', function($query) {
+                    $query->select('user_id')
+                        ->from('role_user')
+                        ->where('role_id', 40);
+                })
+                ->get();
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control corte de manera correcta","Tipo"=>"success","control_corte"=>$control_corte,"operariosCorte"=>$operariosCorte];
         } catch (\Throwable $th) {
             dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema.","Tipo"=>"error"];
@@ -109,11 +103,38 @@ class ControlCorteController extends Controller
                 ->where('control_corte.id', $datos->id)
                 ->value('id_radicado');
 
-            $ordenes_produccion_radicados = DB::table('ordenes_produccion_radicados')
-                ->select('ordenes_produccion_radicados.orden_produccion')
-                ->where('ordenes_produccion_radicados.id_radicado', $id_radicado)
-                ->where('ordenes_produccion_radicados.estado', 2)
-                ->get();
+                $ordenes_produccion_radicados = DB::table('ordenes_produccion_radicados')
+                    ->leftJoin('ordenes_produccion_corte', 'ordenes_produccion_radicados.id', '=', 'ordenes_produccion_corte.id_orden_produccion')
+                    ->select(
+                        'ordenes_produccion_radicados.id',
+                        'ordenes_produccion_radicados.orden_produccion',
+                        'ordenes_produccion_radicados.cantidad_perfiles_unit',
+                        'ordenes_produccion_radicados.estado_corte',
+                        DB::raw('GROUP_CONCAT(DISTINCT ordenes_produccion_corte.ids_cortadores SEPARATOR ",") as all_cortadores')
+                    )
+                    ->where('ordenes_produccion_radicados.id_radicado', $id_radicado)
+                    ->where('ordenes_produccion_radicados.estado', 2)
+                    ->groupBy(
+                        'ordenes_produccion_radicados.id',
+                        'ordenes_produccion_radicados.orden_produccion',
+                        'ordenes_produccion_radicados.cantidad_perfiles_unit'
+                    )
+                    ->get()
+                    ->map(function ($item) {
+                        $item->seleccionado = false;
+                        if (!empty($item->all_cortadores)) {
+                            $ids = array_filter(explode(',', $item->all_cortadores));
+                            $ids = array_unique(array_map('intval', $ids));
+                            $nombres = User::whereIn('id', $ids)->pluck('name')->toArray();
+                        } else {
+                            $ids = [];
+                            $nombres = [];
+                        }
+
+                        $item->ids_cortador = $ids;
+                        $item->nombre_cortador = implode(' - ', $nombres);
+                        return $item;
+                    });
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control corte de manera correcta","Tipo"=>"success","ordenes_produccion_radicados"=>$ordenes_produccion_radicados];
         } catch (\Throwable $th) {
             dd($th);
