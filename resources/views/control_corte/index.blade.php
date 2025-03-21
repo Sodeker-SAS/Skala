@@ -70,14 +70,11 @@
 										</div>
 									</div>
 								</div>
-								<div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center">
+								<div class="col-3 mt-2 pb-2 pt-2  d-flex align-items-center">
 									<h6 class="mb-0">Fecha Creación</h6>
 								</div>
-								<div class="col-4 mt-2 pb-2 pt-2  d-flex align-items-center">
+								<div class="col-6 mt-2 pb-2 pt-2  d-flex align-items-center">
 									<h6 class="mb-0" >Radicado</h6>
-								</div>
-								<div class="col-3 mt-2 pb-2 pt-2  d-flex align-items-center">
-									<h6 class="mb-0">Acabado</h6>
 								</div>
 								<div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center">
 									<h6 class="mb-0">Estado</h6>
@@ -96,19 +93,16 @@
 										</div>
 									</div>
 								</div>
-								<div class="col-2 align-items-center py-2">
+								<div class="col-3 align-items-center py-2">
 									<p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.created_at" style="cursor:pointer;"></p>
 								</div>
-								<div class="col-4 align-items-center py-2" style="cursor:pointer;">
+								<div class="col-6 align-items-center py-2" style="cursor:pointer;">
 									<div class="d-flex flex-grow-1 overflow-hidden">
 										<div>
 											<h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" style="cursor: pointer" v-text="item.consecutivo_radicado">-- consecutivo radicado --</h5>
 											<p id="obra" class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="item.nombre_obra" >-- nombre obra --</p>
 										</div>
 									</div>
-								</div>
-								<div class="col-3 align-items-center py-2">
-									<p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.acabado" style="cursor:pointer;"></p>
 								</div>
 								<div class="col-1 align-items-center py-2">
 									<span class="badge bg-soft-info my-2  text-info" v-show="item.estado == 1">Creado</span>
@@ -131,7 +125,7 @@
 										<h6 class="mb-0" >Consecutivo No:</h6>
 									</div>
 									<div class="col-12">
-										<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" v-text="registro.consecutivo"></p>
+										<h5 class="fs-13 text-truncate mb-2 text-info" v-text="registro.consecutivo"></h5>
 									</div>
 								</div>
 							</div>
@@ -151,7 +145,7 @@
 										<h6 class="mb-0">Radicado:</h6>
 									</div>
 									<div class="col-12">
-										<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="registro.consecutivo_radicado"></p>
+										<h5 class="fs-13 text-truncate mb-2 text-info" v-text="registro.consecutivo_radicado"></h5>
 									</div>
 								</div>
 							</div>
@@ -165,15 +159,12 @@
 									</div>
 								</div>
 							</div>
-							<div class="col-3 align-content-center">
-								<div class="row">
-									<div class="col-12">
-										<h6 class="mb-0" >Acabado:</h6>
-									</div>
-									<div class="col-12">
-										<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" v-text="registro.acabado"></p>
-									</div>
-								</div>
+							<div class="col-3 align-content-center text-end">
+								<button type="button" class="btn btn-secondary btn-label waves-effect right waves-light" v-show="countSeleccionados > 0" @click="AbriModalAsignarCortador">
+									<span class="badge bg-danger me-2">@{{countSeleccionados}}</span>
+									<i class="ri-arrow-right-s-line label-icon align-middle fs-16 ms-2"></i>
+									Asignar Cortador
+								</button>
 							</div>
 						</div>
 					</div>
@@ -192,11 +183,11 @@
 					</div>
 					<div class="card-body px-1 pt-0">
 						<div class="row border-bottom mx-1 px-0 ">
-							<div class="col-4 mt-2 pb-2 pt-2" style="left: 0">
+							<div class="col-3 mt-2 pb-2 pt-2" style="left: 0">
 								<div class="row">
 									<div class="col-2 d-flex align-items-center justify-content-center px-0">
 										<div class="form-check mt-0">
-											<input class="form-check-input check-tamano" type="checkbox">
+											<input class="form-check-input check-tamano" @change="SeleccionarTodos()" v-model="todos_seleccionados" type="checkbox">
 										</div>
 									</div>
 									<div class="col-10 d-flex align-items-center">
@@ -204,28 +195,43 @@
 									</div>
 								</div>
 							</div>
-                            <div class="col-7 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
+                            <div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
+                                <h6 class="mb-0">Cantidad Perfiles</h6>
+                            </div>
+                            <div class="col-5 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
                                 <h6 class="mb-0">Cortador/es</h6>
+                            </div>
+                            <div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
+                                <h6 class="mb-0">Estado</h6>
                             </div>
                             <div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
                                 <h6 class="mb-0">Acciones</h6>
                             </div>
                         </div>
-						<div class="row border-bottom card-radicado mx-1 px-0" v-for="(item, index) in ordenes_produccion_radicados">
-							<div class="col-4 py-2">
+						<div class="row border-bottom  d-flex align-items-center card-radicado mx-1 px-0" v-for="(item, index) in ordenes_produccion_radicados">
+							<div class="col-3 py-2">
 								<div class="row">
-									<div class="col-2 d-flex align-items-center justify-content-center px-0">
+									<div class="col-2 d-flex  justify-content-center px-0">
 										<div class="form-check mt-0">
-											<input class="form-check-input check-tamano" type="checkbox">
+											<input class="form-check-input check-tamano" v-model="item.seleccionado" type="checkbox">
 										</div>
 									</div>
-									<div class="col-10 d-flex align-items-center">
-										<p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.orden_produccion" ></p>
+									<div class="col-10 d-flexr">
+										<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="item.orden_produccion" ></p>
 									</div>
 								</div>
 							</div>
-							<div class="col-7 py-2 text-center">
-								<p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase px-0">SIN DEFINIR</p>
+							<div class="col-2 py-2 text-center">
+								<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="item.cantidad_perfiles_unit" ></p>
+							</div>
+							<div class="col-5 py-2">
+								<select :id="'sel_cortador'+item.id" class="form-control select2Corte" multiple="multiple">
+									<option :value="operario.id" v-for="operario in operariosCorte" v-text="operario.name"></option>
+								</select>
+							</div>
+							<div class="col-1 text-center py-2">
+								<span class="badge bg-soft-warning text-warning" v-show="!item.estado_corte || item.estado_corte == 1">Pendiente</span>
+								<span class="badge bg-soft-success text-success" v-show="item.estado_corte == 2">Finalizado</span>
 							</div>
 							<div class="col-1 py-2 text-center">
 								<button class="btn btn-soft-danger btn-sm mt-0 me-1">
@@ -282,6 +288,51 @@
 				</div>
 			</div> --}}
         </div>
+		<div  class="modal fade" id="modalAsignarCortador" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header pb-3 bg-light">
+                        <h5 class="modal-title" id="exampleModalLabel">Ordenes Producción</h5>
+                        <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body px-2">
+						<div class="row">
+							<div class="col-12 mb-3">
+								<select class="form-control select2" multiple="multiple" id="sel_asignar_cortador">
+									<option :value="operario.id" v-for="operario in operariosCorte" v-text="operario.name"></option>
+								</select>
+							</div>
+						</div>
+						<div class="row border-bottom mx-1 px-0 ">
+							<div class="col-2 mt-2 pb-2 pt-2" style="left: 0">
+								<h6 class="mb-0">Código Orden</h6>
+							</div>
+                            <div class="col-3 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
+                                <h6 class="mb-0">Cantidad Perfiles</h6>
+                            </div>
+                            <div class="col-7 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
+                                <h6 class="mb-0">Cortador/es</h6>
+                            </div>
+                        </div>
+						<div class="row border-bottom  d-flex align-items-center card-radicado mx-1 px-0" v-for="(item, index) in ordenes_produccion_radicados_seleccionadas">
+							<div class="col-2 py-2">
+								<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="item.orden_produccion" ></p>
+							</div>
+							<div class="col-3 py-2 text-center">
+								<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="item.cantidad_perfiles_unit" ></p>
+							</div>
+							<div class="col-7 py-2 text-center">
+								<p class=" text-truncate fs-12  mb-0 text-uppercase px-0" :class="item.nombre_cortador ? 'text-secondary' : 'text-muted'" v-text="item.nombre_cortador ? item.nombre_cortador : 'SIN DEFINIR'" ></p>
+							</div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cerrar</button>
+                        <button type="button" class="btn btn-success btn-sm" @click="AsignarCortador">Guardar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 @stop
@@ -317,5 +368,6 @@
 <script src="{{ URL::asset('build/js/app.js') }}"></script>
 <script src="/js/global.js"></script>
 <script src="/js/control_corte/componentes/comp-parciales-corte.js?v=<?php echo date('YmdHis'); ?>"></script>
+<script src="/js/control_corte/tools.js?v=<?php echo date('YmdHis'); ?>"></script>
 <script src="/js/control_corte/control_corte.js?v=<?php echo date('YmdHis'); ?>"></script>
 @stop
