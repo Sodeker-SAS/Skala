@@ -104,24 +104,17 @@ class ControlCorteController extends Controller
     public function MostrarControlCorte(){
         $datos = json_decode($_POST['data']);
         try {
-            $control_corte_lines = DB::table('control_corte_lines')
-                ->join('control_pintura_lines', 'control_corte_lines.id_control_pintura_line', '=', 'control_pintura_lines.id')
-                ->join('requerimiento_aluminio_perfiles', 'control_pintura_lines.id_requerimiento_aluminio_perfil', '=', 'requerimiento_aluminio_perfiles.id')
-                ->select(
-                    'control_corte_lines.*',
-                    'requerimiento_aluminio_perfiles.codigo as referencia_perfil',
-                    DB::raw('(SELECT COALESCE(SUM(cantidad), 0)
-                                FROM control_corte_lines_oks
-                                WHERE control_corte_lines_oks.id_control_corte_line = control_corte_lines.id
-                                AND control_corte_lines_oks.proceso = 1) as total_recibe_corte'),
-                    DB::raw('(SELECT COALESCE(SUM(cantidad), 0)
-                                FROM control_corte_lines_oks
-                                WHERE control_corte_lines_oks.id_control_corte_line = control_corte_lines.id
-                                AND control_corte_lines_oks.proceso = 2) as total_cortado'),
-                )
-                ->where('control_corte_lines.id_control_corte', $datos->id)
+            $id_radicado = DB::table('control_corte')
+                ->select('control_corte.id_radicado')
+                ->where('control_corte.id', $datos->id)
+                ->value('id_radicado');
+
+            $ordenes_produccion_radicados = DB::table('ordenes_produccion_radicados')
+                ->select('ordenes_produccion_radicados.orden_produccion')
+                ->where('ordenes_produccion_radicados.id_radicado', $id_radicado)
+                ->where('ordenes_produccion_radicados.estado', 2)
                 ->get();
-            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control corte de manera correcta","Tipo"=>"success","control_corte_lines"=>$control_corte_lines];
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control corte de manera correcta","Tipo"=>"success","ordenes_produccion_radicados"=>$ordenes_produccion_radicados];
         } catch (\Throwable $th) {
             dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema.","Tipo"=>"error"];

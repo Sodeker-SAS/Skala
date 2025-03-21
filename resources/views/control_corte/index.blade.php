@@ -181,107 +181,65 @@
 				<div class="card">
 					<div class="card-header border-bottom-dashed">
 						<div class="d-flex align-items-center">
-							<div class="d-flex justify-content-between align-items-center" >
-								<button type="button" @click="CambiarNavDetallesOrden('recepcion')" :class="['btn rounded-pill btn-light waves-effect me-1', { activeBtnFinalizado: navDetallesOrden == 'recepcion' }]">
-									Recibir Para Cortar
-									<span class="badge bg-danger ms-1">@{{ totalRecibirParaCortar }}</span>
-								</button>
-								<button type="button" @click="CambiarNavDetallesOrden('cortado')" :class="['btn rounded-pill btn-light waves-effect', { activeBtnFinalizado: navDetallesOrden == 'cortado' }]">
-									Enviar Cortadas
-									<span class="badge bg-danger ms-1">@{{ totalEnviarCortadas }}</span>
+							<h3 class="card-title mb-0 flex-grow-1" >Ordenes Producción</h3>
+							<div class="flex-shrink-0 ms-auto">
+								<button class="btn btn-sm btn-success d-flex align-items-center">
+									<i class="ri-check-fill fs-15"></i>
+									&nbsp; Todo Cortado
 								</button>
 							</div>
-						</div>
+                        </div>
 					</div>
 					<div class="card-body px-1 pt-0">
 						<div class="row border-bottom mx-1 px-0 ">
-							<div class="col-3 mt-2 pb-2 pt-2 align-items-center">
+							<div class="col-4 mt-2 pb-2 pt-2" style="left: 0">
 								<div class="row">
-									<div class="col-6">
-										<h6 class="mb-0">Referencia</h6>
+									<div class="col-2 d-flex align-items-center justify-content-center px-0">
+										<div class="form-check mt-0">
+											<input class="form-check-input check-tamano" type="checkbox">
+										</div>
 									</div>
-									<div class="col-6">
-										<h6 class="mb-0 text-center">Metros Lineales</h6>
+									<div class="col-10 d-flex align-items-center">
+										<h6 class="mb-0">Código Orden</h6>
 									</div>
 								</div>
 							</div>
-                            <div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
-                                <h6 class="mb-0"v-text="navDetallesOrden == 'recepcion' ? 'Cantidad' : 'Recibidas'"></h6>
-                            </div>
-                            <div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
-                                <h6 class="mb-0" v-text="navDetallesOrden == 'recepcion' ? 'Recibidas' : 'Enviadas'"></h6>
-                            </div>
-                            <div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
-                                <h6 class="mb-0">Faltantes</h6>
-                            </div>
-                            <div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
-                                <h6 class="mb-0">Estado</h6>
-                            </div>
-                            <div class="col-3 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
-                                <h6 class="mb-0">Observaciones</h6>
+                            <div class="col-7 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
+                                <h6 class="mb-0">Cortador/es</h6>
                             </div>
                             <div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
                                 <h6 class="mb-0">Acciones</h6>
                             </div>
                         </div>
-						<div class="row border-bottom card-radicado mx-1 px-0" v-for="(item, index) in control_corte_lines">
-							<div class="col-3 py-2">
+						<div class="row border-bottom card-radicado mx-1 px-0" v-for="(item, index) in ordenes_produccion_radicados">
+							<div class="col-4 py-2">
 								<div class="row">
-									<div class="col-6">
-										<p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.referencia_perfil" ></p>
+									<div class="col-2 d-flex align-items-center justify-content-center px-0">
+										<div class="form-check mt-0">
+											<input class="form-check-input check-tamano" type="checkbox">
+										</div>
 									</div>
-									<div class="col-6">
-										<p class="text-muted text-center text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(item.metros_lineales)"></p>
+									<div class="col-10 d-flex align-items-center">
+										<p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.orden_produccion" ></p>
 									</div>
 								</div>
 							</div>
-							<div class="col-1 py-2 text-center" v-if="navDetallesOrden == 'recepcion'">
-								<p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(item.cantidad)"></p>
+							<div class="col-7 py-2 text-center">
+								<p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase px-0">SIN DEFINIR</p>
 							</div>
-							<div class="col-1 py-2 text-center" v-if="navDetallesOrden == 'recepcion'">
-								<p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(item.total_recibe_corte)"></p>
-							</div>
-							<div class="col-1 py-2 text-center" v-if="navDetallesOrden == 'recepcion'">
-								<p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="isNaN(item.cantidad - item.total_recibe_corte) ? '0' : FormatearNumeroMostrar(item.cantidad - item.total_recibe_corte)"></p>
-							</div>
-							<div class="col-1 py-2 text-center" v-if="navDetallesOrden == 'cortado'">
-								<p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(item.total_recibe_corte)"></p>
-							</div>
-							<div class="col-1 py-2 text-center" v-if="navDetallesOrden == 'cortado'">
-								<p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(item.total_cortado)"></p>
-							</div>
-							<div class="col-1 py-2 text-center" v-if="navDetallesOrden == 'cortado'">
-								<p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase px-0"  v-text="isNaN(item.total_recibe_corte - item.total_cortado) ? '0' : FormatearNumeroMostrar(item.total_recibe_corte - item.total_cortado)"></p>
-							</div>
-                            <div class="col-2 py-2 text-center">
-								<span class="badge border mt-2 mb-0 text-uppercase" :class="estadosActividadClass[!item.estado_recibe_corte ? 'creado' : item.estado_recibe_corte == 1 ? 'en_proceso' : 'finalizado']" title="Recibe Corte">Recepción</span>
-                                <span  class="badge border mt-2 mb-0 text-uppercase" :class="estadosActividadClass[!item.estado_cortado ? 'creado' : item.estado_cortado == 1 ? 'en_proceso' : 'finalizado']" title="En Pintura">Cortado</span>
-                            </div>
-							<div class="col-3 py-2 text-center">
-								<input v-if="registro.estado != 3" type="text" class="form-control form-control-sm mt-2" v-model="item.observaciones" @input="GuardarObservacioneControlCorte(item.id,item.observaciones)">
-								<p v-else class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.observaciones"></p>
-							</div>
-							<div class="col-1 text-center py-2 d-flex align-items-center justify-content-center">
-								<button class="btn btn-soft-danger btn-sm me-2" @click="AbrirOffcanvasRecibirParcialesCorte(item)"
-									v-show="(navDetallesOrden == 'recepcion' && item.estado_recibe_corte != 2) ||
-									(navDetallesOrden == 'cortado' && item.estado_cortado != 2 &&
-									(item.estado_recibe_corte == 2 || (item.estado_recibe_corte == 1 && item.total_recibe_corte > item.total_cortado)))"
-									>
+							<div class="col-1 py-2 text-center">
+								<button class="btn btn-soft-danger btn-sm mt-0 me-1">
 									<i class="ri-close-fill fs-15"></i>
 								</button>
-								<button class="btn btn-soft-success btn-sm " @click="RecibirTodaLaCantidadCorte(item)"
-									v-show="(navDetallesOrden == 'recepcion' && item.estado_recibe_corte != 2) ||
-									(navDetallesOrden == 'cortado' && item.estado_cortado != 2 &&
-									(item.estado_recibe_corte == 2 || (item.estado_recibe_corte == 1 && item.total_recibe_corte > item.total_cortado)))"
-									>
+								<button class="btn btn-soft-success btn-sm mt-0">
 									<i class="ri-check-fill fs-15"></i>
 								</button>
-                            </div>
+							</div>
                         </div>
 					</div>
 				</div>
 			</div>
-			<div tabindex="-1" id="canvasControlCorte" aria-labelledby="offcanvasRightLabel" class="offcanvas offcanvas-end" data-bs-scroll="true" aria-modal="true" role="dialog" data-bs-backdrop="static" data-bs-keyboard="false">
+			{{-- <div tabindex="-1" id="canvasControlCorte" aria-labelledby="offcanvasRightLabel" class="offcanvas offcanvas-end" data-bs-scroll="true" aria-modal="true" role="dialog" data-bs-backdrop="static" data-bs-keyboard="false">
 				<div class="offcanvas-header bg-light">
 					<div class="d-flex w-100 d-flex align-items-center justify-content-start">
 						<h5 id="offcanvasRightLabel" class="m-0" v-text="'Referencia - ' + registroDetalleLine.referencia_perfil"></h5>
@@ -322,7 +280,7 @@
 						<button class="btn btn-light w-100" data-bs-dismiss="offcanvas" aria-label="Close">Cerrar</button>
 					</div>
 				</div>
-			</div>
+			</div> --}}
         </div>
     </div>
 </div>
@@ -336,6 +294,10 @@
             color: #ffffff !important;
             /* font-weight: bold !important; */
             background-color: #45cb85 !important; /* Success */
+        }
+		.check-tamano {
+            width: 20px;
+            height: 20px;
         }
 	</style>
 @stop

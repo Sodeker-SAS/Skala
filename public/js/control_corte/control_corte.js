@@ -3,7 +3,7 @@ let vue_control_corte = new Vue({
     data: {
         control_corte: [],
         control_corteold: [],
-        control_corte_lines: [],
+        ordenes_produccion_radicados: [],
         registro: {
             nombre_obra: "",
             consecutivo_radicado: "",
@@ -61,8 +61,8 @@ let vue_control_corte = new Vue({
             vue_global.ajax_peticion("MostrarControlCorte", registro, [
                 (respuesta) => {
                     this.btnMostrar = "Ver";
-                    this.navDetallesOrden = "recepcion";
-                    this.control_corte_lines = respuesta.control_corte_lines;
+                    this.ordenes_produccion_radicados =
+                        respuesta.ordenes_produccion_radicados;
                     //mostrar el div con el detalle
                     $("#listado-control-corte").css("display", "none");
                     $("#listado-control-corte-lines").css("display", "");
