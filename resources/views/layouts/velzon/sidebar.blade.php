@@ -109,6 +109,7 @@
                         Auth::user()->hasRole('comprasAccesoriosPerfiles') ||
                         Auth::user()->hasRole('almacenAccesorios') ||
                         Auth::user()->hasRole('almacenPerfiles') ||
+                        Auth::user()->hasRole('almacen_aluminio') ||
                         Auth::user()->hasRole('almacenVidrios') ||
                         Auth::user()->hasRole('almacenPaneles')
                         )
@@ -149,7 +150,8 @@
                         Auth::user()->hasRole('pintura') ||
                         Auth::user()->hasRole('supervisor_corte') ||
                         Auth::user()->hasRole('cortador') ||
-                        Auth::user()->hasRole('corte') || 
+                        Auth::user()->hasRole('corte') ||
+                        Auth::user()->hasRole('compras') ||
                         Auth::user()->hasRole('almacen_aluminio'))
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="#sidebarApps2" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarApps">
@@ -178,13 +180,22 @@
                                         </a>
                                     </li>
                                     @endif
+                                    @if(!Auth::user()->hasRole('compras') && !Auth::user()->hasRole('supervisor_pintura') &&
+                                    !Auth::user()->hasRole('pintura') && 
+                                    !Auth::user()->hasRole('almacen_aluminio'))
                                     <li class="nav-item">
                                         <a class="nav-link k" href="base-ordenes-produccion">
                                             Base ordenes
                                         </a>
                                     </li>
+                                    @endif
+                                    @if(Auth::user()->hasRole('asistenteproduccion') ||Auth::user()->hasRole('admin') )
+                                        <li class="nav-item">
+                                            <a href="produccion-sistemas" class="nav-link">Sistemas</a>
+                                        </li>
+                                    @endif
                                     @if(Auth::user()->hasRole('admin') || Auth::user()->hasRole('supervisor_pintura') ||
-                                    Auth::user()->hasRole('pintura') ||
+                                    Auth::user()->hasRole('pintura') || Auth::user()->hasRole('compras') ||Auth::user()->hasRole('asistenteproduccion') ||
                                     Auth::user()->hasRole('almacen_aluminio'))
                                     <li class="nav-item">
                                         <a class="nav-link k" href="control-pintura">

@@ -72,7 +72,7 @@ var vue_global = new Vue({
             // Destruye la tabla si está inicializada anteriormente
             if ($.fn.dataTable.isDataTable(`#${id}`)) {
                 const table = $(`#${id}`).DataTable();
-                table.destroy(); 
+                table.destroy();
             }
             let order = [0, "desc"];
             if (id == "table_ingenierias") {
@@ -89,21 +89,26 @@ var vue_global = new Vue({
                     bLengthChange: false,
                     bInfo: true,
                     bFilter: true,
-                    dom: btnExportar ? 'Bfrtip' : 'frtip', // Mostrar botones solo si btnExportar es true
-                    buttons: btnExportar ? [
-                        {
-                            extend: 'excelHtml5',
-                            text: '<i class="ri ri-file-excel-2-line"></i>&nbsp;Exportar',
-                            className: '', // Elimina las clases predeterminadas
-                            init: function(api, node, config) {
-                                $(node).removeClass('dt-button buttons-excel buttons-html5') // Elimina las clases originales
-                                       .addClass('btn btn-soft-success'); // Añade las clases deseadas
-                            },
-                            exportOptions: {
-                                columns: ':visible' // Exporta solo las columnas visibles
-                            }
-                        }
-                    ] : [],
+                    dom: btnExportar ? "Bfrtip" : "frtip", // Mostrar botones solo si btnExportar es true
+                    buttons: btnExportar
+                        ? [
+                              {
+                                  extend: "excelHtml5",
+                                  text: '<i class="ri ri-file-excel-2-line"></i>&nbsp;Exportar',
+                                  className: "", // Elimina las clases predeterminadas
+                                  init: function (api, node, config) {
+                                      $(node)
+                                          .removeClass(
+                                              "dt-button buttons-excel buttons-html5"
+                                          ) // Elimina las clases originales
+                                          .addClass("btn btn-soft-success"); // Añade las clases deseadas
+                                  },
+                                  exportOptions: {
+                                      columns: ":visible", // Exporta solo las columnas visibles
+                                  },
+                              },
+                          ]
+                        : [],
                     language: {
                         decimal: "",
                         emptyTable: "No hay información",
@@ -139,14 +144,16 @@ var vue_global = new Vue({
             axios
                 .post(url, formData, {
                     headers: { "Content-Type": "multipart/form-data" },
-                    responseType: 'blob', // Importante para manejar blobs
+                    responseType: "blob", // Importante para manejar blobs
                 })
                 .then((respuesta) => {
                     // Crear un enlace para descargar el archivo
-                    const url = window.URL.createObjectURL(new Blob([respuesta.data])); 
-                    const link = document.createElement('a');
+                    const url = window.URL.createObjectURL(
+                        new Blob([respuesta.data])
+                    );
+                    const link = document.createElement("a");
                     link.href = url;
-                    link.setAttribute('download', 'preliquidacion.xlsx');
+                    link.setAttribute("download", "preliquidacion.xlsx");
                     document.body.appendChild(link);
                     link.click();
                     link.parentNode.removeChild(link);
@@ -225,11 +232,17 @@ var vue_global = new Vue({
             // Separar la parte entera de la parte decimal
             let parts = numStr.split(".");
             // Formatear la parte entera con separadores de miles
-            parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, thousandSeparator);
+            parts[0] = parts[0].replace(
+                /\B(?=(\d{3})+(?!\d))/g,
+                thousandSeparator
+            );
             // Asegurarse de que la parte decimal exista
             if (parts.length > 1) {
                 // Si la parte decimal es más corta que el número deseado de decimales, agregar ceros
-                parts[1] = parts[1].length >= decimals ? parts[1].substring(0, decimals) : parts[1] + "0".repeat(decimals - parts[1].length);
+                parts[1] =
+                    parts[1].length >= decimals
+                        ? parts[1].substring(0, decimals)
+                        : parts[1] + "0".repeat(decimals - parts[1].length);
             } else if (decimals > 0) {
                 // Si no hay parte decimal y se desean decimales, agregarla
                 parts.push("0".repeat(decimals));
@@ -304,18 +317,21 @@ var vue_global = new Vue({
             // // Realiza la petición AJAX para enviar el correo
             // this.ajax_peticion("enviarCorreoJuridica", registroCorreo, [
             //     (respuesta) => {
-                    
+
             //     },
             // ]);
 
-            this.ajax_peticion("sendMail", registroCorreo, [
-                (respuesta) => {
-                    
-                },
-            ]);
+            this.ajax_peticion("sendMail", registroCorreo, [(respuesta) => {}]);
         },
         mostrar_archivo_frame(rutaUrl, extension) {
-            if (extension == "dwg" || extension == "DWG" || extension == "mc3" || extension == "MC3" || extension == "mp4" || extension == "zip") {
+            if (
+                extension == "dwg" ||
+                extension == "DWG" ||
+                extension == "mc3" ||
+                extension == "MC3" ||
+                extension == "mp4" ||
+                extension == "zip"
+            ) {
                 Swal.fire({
                     icon: "info",
                     title: "Información",
@@ -338,7 +354,11 @@ var vue_global = new Vue({
             $("#frame_vale").attr("src", $viewer + rutaUrl);
             $("#iframeModal").modal("show");
         },
-        mostrar_archivo_frame_v2(rutaUrl, extension, nombreModal = "iframeModal" ) { 
+        mostrar_archivo_frame_v2(
+            rutaUrl,
+            extension,
+            nombreModal = "iframeModal"
+        ) {
             var MostrarModal = true;
             console.log("nombre modal" + nombreModal);
             if (extension == "dwg") {
@@ -496,7 +516,7 @@ var vue_global = new Vue({
                 showConfirmButton: false, // Elimina el botón de "Aceptar"
             });
         },
-        configurarFlatpickr(tipo = 'single') {
+        configurarFlatpickr(tipo = "single") {
             // ? Funcion inicializar la libreria flatpickr para los campos de fecha y configurar el idioma
             const config_flatpickr = {
                 mode: tipo,
@@ -506,7 +526,15 @@ var vue_global = new Vue({
                 locale: {
                     firstDayOfWeek: 1,
                     weekdays: {
-                        shorthand: ["Dom", "Lun", "Mar", "Mie", "Jue", "Vie", "Sab"],
+                        shorthand: [
+                            "Dom",
+                            "Lun",
+                            "Mar",
+                            "Mie",
+                            "Jue",
+                            "Vie",
+                            "Sab",
+                        ],
                         longhand: [
                             "Domingo",
                             "Lunes",
@@ -550,18 +578,17 @@ var vue_global = new Vue({
                 },
             };
             console.log(tipo);
-            
+
             return config_flatpickr;
         },
-        CrearMensajeSmsGlobal(destinatarios, mensaje ) {
-
-            let url='crearMensajeSmsGlobal';
+        CrearMensajeSmsGlobal(destinatarios, mensaje) {
+            let url = "crearMensajeSmsGlobal";
             console.log("Envío de Correo Estándar");
-            
+
             // Crear un objeto con los datos a enviar
             let datos = {
                 destinatarios: destinatarios,
-                mensaje: mensaje
+                mensaje: mensaje,
             };
             // Crear una instancia de FormData
             let formData = new FormData();
@@ -575,56 +602,103 @@ var vue_global = new Vue({
                 .post(url, formData, {
                     headers: { "Content-type": "multipart/form-data" },
                 })
-                .then((respuesta) => {
-                })
+                .then((respuesta) => {})
                 .catch((error) => {
                     console.error("Error en la solicitud:", error);
                 });
         },
 
         obtenerLetrasInicialesPalabras(texto, cantidadPalabras = 2) {
-            if (!texto) return '';
-        
+            if (!texto) return "";
+
             // Dividir el texto en palabras
-            const palabras = texto.split(' ');
-        
+            const palabras = texto.split(" ");
+
             // Tomar las primeras dos palabras y extraer sus primeras letras
-            const iniciales = palabras.slice(0, cantidadPalabras).map(palabra => palabra.charAt(0).toUpperCase());
-        
+            const iniciales = palabras
+                .slice(0, cantidadPalabras)
+                .map((palabra) => palabra.charAt(0).toUpperCase());
+
             // Unir las iniciales
-            return iniciales.join('');
+            return iniciales.join("");
         },
 
         formatearNumeroGlobal(context, keyPath) {
             // Acceder dinámicamente a la propiedad usando la ruta proporcionada en el contexto del componente actual
             let valor = this.obtenerValorPorRuta(context, keyPath);
-            
+
             // Eliminar cualquier carácter no numérico excepto comas
-            valor = valor.replace(/[^0-9,]/g, '');
-            
+            valor = valor.replace(/[^0-9,]/g, "");
+
             // Eliminar cualquier punto existente
-            valor = valor.replace(/\./g, '');
-      
+            valor = valor.replace(/\./g, "");
+
             // Separar en parte entera y decimal
-            let partes = valor.split(',');
-      
+            let partes = valor.split(",");
+
             // Formatear la parte entera con puntos
-            partes[0] = partes[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-      
+            partes[0] = partes[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+
             // Reunir las partes y actualizar el valor
-            this.establecerValorPorRuta(context, keyPath, partes.join(','));
+            this.establecerValorPorRuta(context, keyPath, partes.join(","));
         },
         // Método para acceder a valores anidados dinámicamente
         obtenerValorPorRuta(obj, path) {
-            return path.split('.').reduce((o, i) => o[i], obj);
+            return path.split(".").reduce((o, i) => o[i], obj);
         },
         // Método para establecer valores anidados dinámicamente
         establecerValorPorRuta(obj, path, value) {
-            let keys = path.split('.');
+            let keys = path.split(".");
             let lastKey = keys.pop();
             let target = keys.reduce((o, i) => o[i], obj);
             target[lastKey] = value;
-        }
-    },
+        },
+        FormatearNumeroMostrar(numero) {
+            if (numero == 0) return "0";
+            if (!numero) return "";
 
+            // Convertimos el número a un string y verificamos si tiene decimales
+            let partes = numero.toString().split(".");
+
+            // Formateamos la parte entera con separadores de miles
+            partes[0] = partes[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+
+            // Si hay decimales y son mayores que 0, los mostramos con coma
+            if (partes[1] && parseInt(partes[1]) > 0) {
+                partes[1] = partes[1].substring(0, 2); // Limitar a dos decimales
+                return partes.join(","); // Unir con coma como separador decimal
+            }
+
+            return partes[0]; // Si los decimales son 0, solo mostrar la parte entera
+        },
+        convertirFechaMostrar(fechaISO) {
+            if (!fechaISO) {
+                return "";
+            }
+            // Definir los nombres abreviados de los meses en español
+            const meses = [
+                "ENE",
+                "FEB",
+                "MAR",
+                "ABR",
+                "MAY",
+                "JUN",
+                "JUL",
+                "AGO",
+                "SEP",
+                "OCT",
+                "NOV",
+                "DIC",
+            ];
+
+            // Dividir la fecha en partes (año, mes, día)
+            const [anio, mes, dia] = fechaISO.split("-");
+
+            // Convertir el mes al formato deseado
+            const mesAbreviado = meses[parseInt(mes, 10) - 1];
+
+            // Retornar la fecha en el formato "DD MMM YYYY"
+            return `${parseInt(dia, 10)} ${mesAbreviado} ${anio}`;
+        },
+    },
 });

@@ -3,9 +3,9 @@
 @section('content_header')
     Listado Ingeniería
 @stop
-@section('content') 
+@section('content')
 <div id="app">
-    <div id="pagina_principal">  
+    <div id="pagina_principal">
 
         <div class="modal fade" id="modal_revision" tabindex="-1" aria-labelledby="exampleModalgridLabel">
             <div class="modal-dialog">
@@ -16,15 +16,15 @@
                     </div>
                     <div class="modal-body">
                         <div class="row mb-3">
-                            <div class="col-6"> 
+                            <div class="col-6">
                                 <label for="" class="form-label">Material</label>
                                 <div class="input-group bootstrap-touchspin bootstrap-touchspin-injected">
                                     <select id="sel_material" class="select2Revisa accionRevisa form-control custom-select " style="width:100%; height:36px !important;">
                                         <option value="0">Seleccione...</option>
                                         <option value="1">SI</option>
-                                        <option value="2">NO</option>   
+                                        <option value="2">NO</option>
                                         <option value="3">N/A</option>
-                                    </select> 
+                                    </select>
                                 </div>
                             </div>
 
@@ -34,7 +34,7 @@
                                     <select id="sel_cristal" class="select2Revisa accionRevisa form-control custom-select " style="width:100%; height:36px !important;">
                                         <option value="0">Seleccione...</option>
                                         <option value="1">SI</option>
-                                        <option value="2">NO</option>   
+                                        <option value="2">NO</option>
                                         <option value="3">N/A</option>
                                     </select>
                                 </div>
@@ -48,7 +48,7 @@
                                     <select id="sel_paneles" class="select2Revisa accionRevisa form-control custom-select " style="width:100%; height:36px !important;">
                                         <option value="0">Seleccione...</option>
                                         <option value="1">SI</option>
-                                        <option value="2">NO</option>   
+                                        <option value="2">NO</option>
                                         <option value="3">N/A</option>
                                     </select>
                                 </div>
@@ -60,7 +60,7 @@
                                     <select id="sel_accesorios" class="select2Revisa accionRevisa form-control custom-select " style="width:100%; height:36px !important;">
                                         <option value="0">Seleccione...</option>
                                         <option value="1">SI</option>
-                                        <option value="2">NO</option>   
+                                        <option value="2">NO</option>
                                         <option value="3">N/A</option>
                                     </select>
                                 </div>
@@ -73,7 +73,7 @@
                                     <select id="sel_estructura" class="select2Revisa accionRevisa form-control custom-select " style="width:100%; height:36px !important;">
                                         <option value="0">Seleccione...</option>
                                         <option value="1">SI</option>
-                                        <option value="2">NO</option>   
+                                        <option value="2">NO</option>
                                         <option value="3">N/A</option>
                                     </select>
                                 </div>
@@ -84,7 +84,7 @@
                                     <select id="sel_detalles" class="select2Revisa accionRevisa form-control custom-select " style="width:100%; height:36px !important;">
                                         <option value="0">Seleccione...</option>
                                         <option value="1">SI</option>
-                                        <option value="2">NO</option>   
+                                        <option value="2">NO</option>
                                         <option value="3">N/A</option>
                                     </select>
                                 </div>
@@ -96,7 +96,7 @@
                                 <select id="sel_correos" class="select2Revisa form-control custom-select " style="width:100%; height:36px !important;">
                                     <option value="0">Seleccione...</option>
                                     <option value="1">SI</option>
-                                    <option value="2">NO</option>   
+                                    <option value="2">NO</option>
                                     <option value="3">N/A</option>
                                 </select>
                             </div>
@@ -108,7 +108,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="modal-footer">  
+                    <div class="modal-footer">
                         <button class="btn btn-sm btn-success" @click="GuardarRevisionIngenieria()"><i class="fas fa-save"></i>&nbsp;Guardar</button>
                         <button type="button" class="btn btn-sm btn-default" data-bs-dismiss="modal">Cerrar</button>
                     </div>
@@ -131,15 +131,13 @@
                                         <option value="0">Seleccione...</option>
                                         <option v-for="reg in usuariosIngenieria" :value="reg.id">
                                             @{{ reg.name }}
-                                        </option>   
-                                        
+                                        </option>
                                     </select>
                                 </div>
-                                
                             </div>
                         </div>
                     </div>
-                    <div class="modal-footer">  
+                    <div class="modal-footer">
                         <button class="btn btn-sm btn-success" @click="ColocarFinalizaringenieria(registroRadicado.id)" ><i class="fas fa-save"></i>&nbsp;Guardar</button>
                         <button type="button" class="btn btn-sm btn-default" data-bs-dismiss="modal">Cerrar</button>
                     </div>
@@ -274,7 +272,7 @@
                         </button>
                     </div>
                     <div class="modal-body">
-                        <iframe id="frame_vale" src="" frameborder="0" 
+                        <iframe id="frame_vale" src="" frameborder="0"
                             style="width:100% !important;height: 100%;"></iframe>
                     </div>
                     <div class="modal-footer">
@@ -338,7 +336,7 @@
                                     class="avatar-title bg-soft-danger text-danger rounded-circle shadow">
                                     @{{ ObtenerPrimeraLetra(item.name)}}
                                 </div>
-                            </div> 
+                            </div>
                             <div class="flex-grow-1">
                                 <h5 class="fs-13 mb-0"><a href="#" class="text-body d-block">  @{{ item.name}}</a>
                                 </h5>
@@ -437,10 +435,10 @@
             <div class="col-md-12 mb-2" style="text-align: right;" >
                 <button class="btn btn-soft-success" @click="ObtenerIdsExportarIngenieria()"><i class="fas fa-file-excel"></i>&nbsp;Exportar
                 </button>
-            </div> 
+            </div>
 
             <div class="card">
-                    
+
                 <div class="card-body border-bottom-dashed border-bottom">
                     <form>
                         <div class="row g-3">
@@ -531,8 +529,8 @@
                                 <th v-show="EstadoLista != 4 && EstadoLista != 9">Línea</th>
                                 <th style="width: 95px">Valor</th>
                                 <th>Estado</th>
-                                <th class="all"></th> 
-                            </thead> 
+                                <th class="all"></th>
+                            </thead>
                             <tbody>
                                 <tr v-for="item in  radicadosIngenieria" style="cursor: pointer">
                                     <td @click="MostrarRadicacion(item.id,'ver')" class="text-uppercase text-info fw-semibold"  v-text="item.codigo">-</td>
@@ -547,7 +545,7 @@
                                     <td @click="MostrarRadicacion(item.id,'ver')" class="" style="max-width: 200px;"><strong class="d-flex justify-content-end" v-text="milesNumerosConDecimales(item.valorRadicado)">5.507.330.578,00</strong></td>
                                     <td @click="MostrarRadicacion(item.id,'ver')" >
                                         <div class="badge text-info bg-soft-info fs-12" v-if="item.estado=='1'">CREADO</div>
-                                        <div class="badge text-info  bg-soft-info fs-12" v-else-if="item.estado=='2'" >PROGRAMADO</div> 
+                                        <div class="badge text-info  bg-soft-info fs-12" v-else-if="item.estado=='2'" >PROGRAMADO</div>
                                         <div class="badge text-warning  bg-soft-warning fs-12" v-else-if="item.estado=='3'" >PENDIENTE</div>
                                         <div class="badge text-success  bg-soft-success fs-12" v-else-if="item.estado=='4'" >OK INGENIERIA</div>
                                         <div class="badge text-warning  bg-soft-warning fs-12" v-else-if="item.estado=='7'">EN PROCESO</div>
@@ -556,7 +554,7 @@
                                         <div class="badge text-danger   bg-soft-danger fs-12" v-else-if="item.estado=='9'" >EN PLANTA</div>
                                         <div class="badge text-infO bg-soft-info fs-12" v-else >CREADO</div>
                                     </td>
-                                    <td> 
+                                    <td>
                                         <div class="dropdown">
                                             <a class="" href="#" role="button" id="dropdownMenuLink" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                 <i class="ri-more-2-line fs-16"></i>
@@ -579,8 +577,8 @@
         {{-- resumen de radicacion --}}
         <div id="div_detalles_vista" style="display: none" >
             <div class="col-lg-12">
-                <div class=" mb-3 mt-n4 mx-n4"> 
-                    <div class="bg-soft-info"> 
+                <div class=" mb-3 mt-n4 mx-n4">
+                    <div class="bg-soft-info">
                         <div class="pb-0 px-5 pt-3">
                             <div class="mb-3">
                                 <div class="col-md">
@@ -599,7 +597,7 @@
                                             <div class="hstack gap-3 flex-wrap">
                                                 <div>
                                                     <i class="ri-building-line align-bottom me-1"></i>
-                                                    <span>@{{registroRadicadoData.obra}}</span> 
+                                                    <span>@{{registroRadicadoData.obra}}</span>
                                                 </div>
                                                 <div class="hstack gap-3 flex-wrap" >
                                                     <div class="vr"></div>
@@ -657,7 +655,7 @@
                                         <div class="card-header">
                                             <div class="col-xs-4 col-sm-4	col-md-4 col-lg-4" style="float: left">
                                                 <h4 class="card-title mb-0 flex-grow-1">Detalles</h4>
-                                            </div> 
+                                            </div>
                                             <div class="col-xs-8 col-sm-8	col-md-8 col-lg-8" style="float: left;text-align:right;">
                                                 <button v-show="registroRadicado.estado=='2' || Tipouser == 'admin'" type="button" class="btn btn-soft-info btn-sm  waves-effect waves-light" @click="ColocarEnProcesoIngenieria(registroRadicado.id)" title="Iniciar">Iniciar Actividad</button>
                                                 <button v-show="registroRadicado.estado==8 && registroRadicado.id_responsable_revisa_ingenieria!=null && (registroRadicado.id_responsable_revisa_ingenieria==idUsuarioDB || Tipouser == 'admin') " id="btn_no_aprobar" type="button" class="btn btn-soft-danger btn-sm waves-effect waves-light" @click="NoAprobar(registroRadicado.id)" title="Anular">No Aprobar</button>
@@ -665,7 +663,7 @@
                                                 <button v-show="registroRadicado.estado=='8' && (registroRadicado.id_responsable_revisa_ingenieria==idUser || Tipouser == 'admin' || Tipouser == 'lideringenieria')" id="btn_ok_ingenieria" type="button" class="btn btn-soft-success btn-sm waves-effect waves-light" @click="ColocarOkingenieria(registroRadicado.id)" title="Ok Ingeniria">OK Ingenieria</button>
                                                 {{-- v-if="registroRadicado.estado == 8" --}}
                                                 <button type="button" class="btn btn-soft-success btn-sm  waves-effect waves-light" @click="AbrirModalRevision()" title="Ok Ingenieria" v-if="registroRadicado.estado == 4 || registroRadicado.estado == 8">Revisión</button>
-                                                <button type="button" class="btn btn-soft-success btn-sm  waves-effect waves-light" @click="BajarRadicadoPlanta(registroRadicado.id)" title="Bajar Planta" v-if="(Tipouser == 'auxiliaringenieria' || Tipouser == 'admin' || Tipouser == 'lideringenieria') && registroRadicado.estado == '4'"><i class="ri-file-download-line align-bottom"></i>&nbsp;Bajar Planta</button>
+                                                <button type="button" class="btn btn-soft-success btn-sm  waves-effect waves-light" @click="BajarRadicadoPlanta(registroRadicado.id)" title="Bajar Planta" v-if="(Tipouser == 'auxiliaringenieria' || Tipouser == 'admin' || Tipouser == 'lideringenieria' || Tipouser == 'asistenteproduccion') && registroRadicado.estado == '4'"><i class="ri-file-download-line align-bottom"></i>&nbsp;Bajar Planta</button>
 
                                                 <a class="text-reset dropdown-btn" href="#" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-show="Tipouser == 'admin' || Tipouser == 'lideringenieria'">
                                                     <span class="text-muted">
@@ -674,11 +672,11 @@
                                                 </a>
                                                 <div class="dropdown-menu dropdown-menu-end" style="">
                                                     <a class="dropdown-item" @click='AnularRadicado(registroRadicado.id)' href="#">
-                                                        <i class="ri-close-circle-line align-middle"></i>&nbsp;Anular 
+                                                        <i class="ri-close-circle-line align-middle"></i>&nbsp;Anular
                                                     </a>
                                                 </div>
-                                            </div> 
-                                        </div> 
+                                            </div>
+                                        </div>
                                         <div class="card-body">
                                             <div class="text-muted">
                                                 <div class="row mb-2">
@@ -724,7 +722,7 @@
                                             </div>
                                         </div>
                                         <!-- end card body -->
-                                    </div> 
+                                    </div>
                                     <!-- end card -->
 
                                     <div class="card mt-0 mb-2" v-show="Tipouser != 'admin' || Tipouser != 'auxiliaringenieria'">
@@ -749,8 +747,8 @@
                                                     <input type="radio" class="btn-check" name="btnradio" id="btnradio1" autocomplete="off" checked="">
                                                     <label class="btn btn-sm btn-outline-secondary shadow-none" for="btnradio1" @click="NavegarOrdenesProduccion('items')">Items</label>
 
-                                                    <input type="radio" class="btn-check" name="btnradio" id="btnradio2" autocomplete="off">
-                                                    <label class="btn btn-sm btn-outline-secondary shadow-none" for="btnradio2" @click="NavegarOrdenesProduccion('ops')">OPS</label>
+                                                    <!-- <input type="radio" class="btn-check" name="btnradio" id="btnradio2" autocomplete="off">
+                                                    <label class="btn btn-sm btn-outline-secondary shadow-none" for="btnradio2" @click="NavegarOrdenesProduccion('ops')">OPS</label> -->
                                                 </div>
                                             </div>
                                         </div>
@@ -758,10 +756,10 @@
                                     <div class="team-list list-view-filter" id="items_radicado">
                                         <card-items-radicados
                                             v-for = "post in itemsContratosRadicados"
-                                            v-if = "itemsContratosRadicados.length > 0" 
+                                            v-if = "itemsContratosRadicados.length > 0"
                                             v-bind:key = "post.id"
                                             v-bind:item = post
-                                            v-bind:idui = "post.id" 
+                                            v-bind:idui = "post.id"
                                             v-bind:adjuntosop = "ordenes_produccion_adjuntos"
                                             v-bind:estadoradicado = "registroRadicado.estado"
                                             ref = "compItemsContratosRadicados"
@@ -771,7 +769,7 @@
 
 
                                     <div id="ops_radicado" style="display: none">
-                                        <comp-card-ordenes-produccion 
+                                        <comp-card-ordenes-produccion
                                             v-for="(item, index) in itemsContratosRadicados"
                                             :key="index"
                                             :item="item"
@@ -785,11 +783,11 @@
 
 
                                 </div>
-                                <div class="col-3"> 
+                                <div class="col-3">
                                     <div class="card">
                                         <div class="card-header">
                                             <h4 class="card-title mb-0 flex-grow-1">Participantes</h4>
-                                        </div> 
+                                        </div>
                                         <div class="card-body" id="div_responsable">
                                             <div class="d-flex align-items-center mt-1" v-for="(item, index) in arrayResponsables" @click="AbrirModalParticipantes()">
                                                 <div class="avatar-xs flex-shrink-0 me-3">
@@ -797,7 +795,7 @@
                                                         class="avatar-title bg-soft-danger text-danger rounded-circle shadow">
                                                         @{{ ObtenerPrimeraLetra(item.name)}}
                                                     </div>
-                                                </div> 
+                                                </div>
                                                 <div class="flex-grow-1">
                                                     <h5 class="fs-13 mb-0"><a href="#" class="text-body d-block">  @{{ item.name}}</a>
                                                     </h5>
@@ -815,8 +813,8 @@
                                     <div class="card">
                                         <div class="card-header">
                                             <h4 class="card-title mb-0 flex-grow-1">Verificación</h4>
-                                        </div> 
-                                        <div class="card-body pt-0"> 
+                                        </div>
+                                        <div class="card-body pt-0">
                                             <ul class="list-group list-group-flush border-dashed">
                                                 <li class="list-group-item ps-0" v-if="confirmaciones.diaCrea != null">
                                                     <div class="row align-items-center g-3">
@@ -895,7 +893,7 @@
                                             </ul><!-- end -->
                                         </div>
                                         <!-- end card body -->
-                                    </div> 
+                                    </div>
 
                                     <div class="card">
                                         <div class="card-header">
@@ -922,11 +920,11 @@
                                                             <td v-text="item.areaTotalItem" class="text-center">99</td>
                                                             <td class="text-center" v-text="item.cantidadTotalItem">25.3%</td>
                                                         </tr><!-- end -->
-                                                        
+
                                                     </tbody><!-- end tbody -->
                                                 </table><!-- end table -->
                                             </div>
-                
+
                                         </div>
                                     </div>
 
@@ -969,7 +967,7 @@
                                                                     <i class="ri-file-word-fill" v-else-if="role.extension === 'doc'" style="color: blue;"></i>
                                                                     <i class="ri-file-excel-fill" v-else-if="role.extension === 'xlsx'" style="color: green;"></i>
                                                                     <i class="ri-file-text-fill" v-else-if="role.extension === 'txt'"></i>
-                                                                    <i class="ri-file-unknown-fill" v-else></i> 
+                                                                    <i class="ri-file-unknown-fill" v-else></i>
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -1143,7 +1141,7 @@
                                     </div>
                                     <div class="col-xs-8 col-sm-8	col-md-8 col-lg-8" style="float: left;text-align: right;">
                                         <button type="button"  class="btn btn-sm btn-success" data-bs-toggle="modal"
-                                        data-bs-target="#modal_nuevo_archivo" v-show="(registroRadicado.estado!='4' &&  registroRadicado.estado!='6' && isPlano==true ) || (Tipouser == 'lideringenieria' && isPlano == true)" >
+                                            data-bs-target="#modal_nuevo_archivo" v-show="(registroRadicado.estado!='4' &&  registroRadicado.estado!='6' && isPlano==true ) || (Tipouser == 'lideringenieria' && isPlano == true)" >
                                             <i class="fas fa-upload" ></i>&nbsp;Subir
                                         </button>
                                         <!-- <button type="button"  class="btn btn-sm btn-success" data-bs-toggle="modal"
@@ -1171,7 +1169,7 @@
                                                         </thead>
                                                         <tbody>
                                                             <tr v-for="item in adjuntosContrato">
-                                                                <td @click="MostrarArchivoContrato(item.url,item.extension)"> 
+                                                                <td @click="MostrarArchivoContrato(item.url,item.extension)">
                                                                     <div class="d-flex align-items-center">
                                                                         <div class="avatar-sm">
                                                                             <div
@@ -1187,7 +1185,7 @@
                                                                                 <i class="ri-file-excel-fill" v-else-if="item.extension === 'xlsx'" style="color: green;"></i>
                                                                                 <i class="ri-file-text-fill" v-else-if="item.extension === 'txt'"></i>
                                                                                 <i class=" ri-stackshare-fill" v-else-if="item.extension === 'dwg'" style="color: linear-gradient(to right, blue, yellow);"></i>
-                                                                                <i class="ri-file-unknown-fill" v-else></i> 
+                                                                                <i class="ri-file-unknown-fill" v-else></i>
                                                                             </div>
                                                                         </div>
                                                                         <div class="ms-3 flex-grow-1">
@@ -1245,7 +1243,7 @@
                                                                                 <i class="ri-file-excel-fill" v-else-if="item.extension === 'xlsx'" style="color: green;"></i>
                                                                                 <i class="ri-file-text-fill" v-else-if="item.extension === 'txt'"></i>
                                                                                 <i class=" ri-file-fill" v-else-if="item.extension === 'dwg'" style="color: linear-gradient(to right, blue, yellow);"></i>
-                                                                                <i class="ri-file-unknown-fill" v-else></i> 
+                                                                                <i class="ri-file-unknown-fill" v-else></i>
                                                                             </div>
                                                                         </div>
                                                                         <div class="ms-3 flex-grow-1">
@@ -1256,7 +1254,7 @@
                                                                     </div>
                                                                 </td>
                                                                 <td>@{{item.extension}} File</td>
-                                                                <td>@{{item.tamanomb}} MB</td> 
+                                                                <td>@{{item.tamanomb}} MB</td>
                                                                 <td>@{{item.fechaVigencia }}</td>
                                                                 <td>
                                                                     <div class="dropdown">
@@ -1284,7 +1282,7 @@
                                                             </tr>
 
                                                             <tr v-for="item in listarAdjuntosIngenierias">
-                                                                <td @click="MostrarArchivoContrato(item.url,item.extension)"> 
+                                                                <td @click="MostrarArchivoContrato(item.url,item.extension)">
                                                                     <div class="d-flex align-items-center">
                                                                         <div class="avatar-sm">
                                                                             <div
@@ -1350,7 +1348,7 @@
                                                                                 </a>
                                                                             </li>
                                                                             <li class="dropdown-divider"></li>
-    
+
                                                                             <li>
                                                                                 <a class="dropdown-item" href="#" @click="EliminarAdjuntoIngenieria(item.id,item.tipo_documento)">
                                                                                     <i class="ri-download-2-fill me-2 align-bottom text-muted"></i>Eliminar
@@ -1398,7 +1396,7 @@
                                                 <div class="d-flex align-items-start">
                                                     <div class="flex-grow-1 overflow-hidden">
                                                         <h5 class="text-truncate fs-14 mb-1"><i class="ri-hashtag me-1 align-bottom"></i>@{{registro.codigo }}</h5>
-                                                        <p class="text-truncate mb-0" style="max-width: 330px"><i class="ri-building-line me-1 align-bottom"></i>@{{registro.obra}} $ <span v-text="milesNumerosConDecimales(registro.valorRadicado)"></span></p> 
+                                                        <p class="text-truncate mb-0" style="max-width: 330px"><i class="ri-building-line me-1 align-bottom"></i>@{{registro.obra}} $ <span v-text="milesNumerosConDecimales(registro.valorRadicado)"></span></p>
                                                     </div>
                                                     <div class="fs-11" :id="'fec-' + registro.id">@{{formatoFecha(registro.fechaRadicado)}}</div>
                                                     <div class="fs-11" :id="'icono-' + registro.id" style="display: none"><i class="ri-checkbox-circle-line me-1 align-bottom fs-18 text-success"></i></div>
@@ -1449,7 +1447,7 @@
                                                     <div class="d-flex align-items-start">
                                                         <div class="flex-grow-1 overflow-hidden">
                                                             <h5 class="text-truncate fs-14 mb-1"><i class="ri-hashtag me-1 align-bottom"></i>@{{reg.codigo}}</h5>
-                                                            <p class="text-truncate mb-0" style="max-width: 330px"><i class="ri-building-line me-1 align-bottom"></i>@{{reg.obra}}  $ <span v-text="milesNumerosConDecimales(reg.valorRadicado)"></span></p> 
+                                                            <p class="text-truncate mb-0" style="max-width: 330px"><i class="ri-building-line me-1 align-bottom"></i>@{{reg.obra}}  $ <span v-text="milesNumerosConDecimales(reg.valorRadicado)"></span></p>
                                                         </div>
                                                         <div class="fs-11" :id="'fec-' + reg.id">@{{formatoFecha(reg.fechaRadicado)}}</div>
                                                         <div class="fs-11" :id="'icono-' + reg.id" style="display: none"><i class="ri-checkbox-circle-line me-1 align-bottom fs-18 text-success"></i></div>
@@ -1604,7 +1602,6 @@
                                     </button>
                                 </div>
                             </div>
-                            
                             <div class="row mb-1" v-for="(valor, index) in arrayInputs" :key="index">
                                 <div class="col-11">
                                     <input class="form-control" v-model="arrayInputs[index]" type="text" placeholder="Ingrese un valor" />
@@ -1619,8 +1616,8 @@
                                     <input type="text" class="form-control" placeholder="" v-model="registroOrdenProduccion.cantidadEstructuras">
                                 </div>
                             </div>
-                            <div class="row px-2 py-2"> 
-                                <div class="mb-2"> 
+                            <div class="row px-2 py-2">
+                                <div class="mb-2">
                                     <span class="text-muted">Agregar archivos</span>
                                 </div>
                                 <div class="dropzoneAdjuntosOP border-dashed" style="border-color:rgb(236, 236, 236) !important;text-align: center;" >
@@ -1637,7 +1634,7 @@
                             </div>
                         </form>
 
-                        <div data-simplebar class="mt-3"> 
+                        <div data-simplebar class="mt-3">
                             <ul class="list-group">
                                 <li class="list-group-item" v-for="item in ordenes_produccion_adjuntos">
                                     <div class="d-flex align-items-center">
@@ -1657,7 +1654,7 @@
                                                             <i class="ri-file-excel-fill" v-else-if="item.extension === 'xlsx'" style="color: green;"></i>
                                                             <i class="ri-file-text-fill" v-else-if="item.extension === 'txt'"></i>
                                                             <i class=" ri-stackshare-fill" v-else-if="item.extension === 'dwg'" style="color: linear-gradient(to right, blue, yellow);"></i>
-                                                            <i class="ri-file-unknown-fill" v-else></i> 
+                                                            <i class="ri-file-unknown-fill" v-else></i>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -1687,7 +1684,7 @@
         </div>
 
     </div>
-</div> 
+</div>
 @stop
 @section('css')
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
@@ -1734,16 +1731,16 @@
 <script src="{{ URL::asset('build/libs/dropzone/dropzone-min.js') }}"></script>
 <script src="/js/global.js"></script>
 {{-- archivos para el chats global --}}
-<script src="/js/chats/componentes/comp-card-main-chats.js"></script> 
-<script src="/js/chats/componentes/comp-card-seguimientos-chats.js"></script> 
-<script src="/js/chats/componentes/comp-card-adjuntos-seguimientos-chats.js"></script> 
-<script src="/js/chats/componentes/comp-card-adjuntos-respuestas-chats.js"></script> 
-<script src="/js/chats/componentessdk/comp-seguimiento.js"></script> 
+<script src="/js/chats/componentes/comp-card-main-chats.js"></script>
+<script src="/js/chats/componentes/comp-card-seguimientos-chats.js"></script>
+<script src="/js/chats/componentes/comp-card-adjuntos-seguimientos-chats.js"></script>
+<script src="/js/chats/componentes/comp-card-adjuntos-respuestas-chats.js"></script>
+<script src="/js/chats/componentessdk/comp-seguimiento.js"></script>
 {{-- //visualizadores --}}
-<script src="/js/chats/visualizadores/comp-v-card-main-chats.js"></script> 
-<script src="/js/chats/visualizadores/comp-v-card-seguimientos-chats.js"></script> 
-<script src="/js/chats/visualizadores/comp-v-card-adjuntos-seguimientos-chats.js"></script> 
-<script src="/js/chats/visualizadores/comp-v-card-adjuntos-respuestas-chats.js"></script> 
+<script src="/js/chats/visualizadores/comp-v-card-main-chats.js"></script>
+<script src="/js/chats/visualizadores/comp-v-card-seguimientos-chats.js"></script>
+<script src="/js/chats/visualizadores/comp-v-card-adjuntos-seguimientos-chats.js"></script>
+<script src="/js/chats/visualizadores/comp-v-card-adjuntos-respuestas-chats.js"></script>
 
 {{-- <script src="/js/chats/chats.js"></script>  --}}
 {{-- <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script> --}}

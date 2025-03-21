@@ -54,6 +54,9 @@ class HomeController extends Controller
         if ($Tipouser == 'gestion_humana') {
             return redirect()->route('asistencia-obras');
         }
+        if ($Tipouser == 'almacen_aluminio' || $Tipouser == 'supervisor_pintura' || $Tipouser == 'pintura') {
+            return redirect()->route('control-pintura');
+        }
         return view('dashboard.index');
     }
 

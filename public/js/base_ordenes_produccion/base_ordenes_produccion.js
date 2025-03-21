@@ -93,6 +93,35 @@ var vue_base_ordenes_produccion = new Vue({
     mostrarReporteContratos: false,
     mostrarReporteSistemas: false,
     mostrarComponentes: false,
+
+    //variables para la seleccion multiple
+    navActivo: "ensamble",
+    detallesOrdenesSeleccionadas: [],
+    registroOpesSeleccionadasEnsamble: {
+      fecha_inicio: "",
+      fecha_fin: "",
+      ensambladores: [],
+      total_dias: 0,
+      observaciones: null,
+      idsEnsambladores: [],
+      observaciones: null,
+    },
+    registroOpesSeleccionadasDespacho: {
+      fecha: "",
+      numero_remision: "",
+      observaciones: "",
+    },
+    registroOpesSeleccionadasCalidad: {
+      fecha: "",
+      observaciones: "",
+      ids_revisadores: [],
+      marca_bodega: false,
+      codigo_supervisor: "",
+      ubicacion: "",
+    },
+    mostrarFormulario: false,
+    mostrarBloqueo: false,
+    cantidadSeleccionados: 0,
   },
   methods: {
     ObtenerRolUsuario() {
@@ -131,7 +160,1588 @@ var vue_base_ordenes_produccion = new Vue({
       offcanvas.show();
       this.InicializarComponentes();
     },
+    MostrarFormulario(accion) {
+      this.mostrarFormulario = !this.mostrarFormulario;
+      switch (this.navActivo) {
+        case "ensamble":
+          if (accion == "agregar") {
+            this.VaciarCamposFormularioEnsamble();
+          } else if ("editar") {
+            // Encontrar el primer detalle seleccionado
+            let detalle = this.detallesOrdenesSeleccionadas
+              .flatMap((grupo) => grupo.detalles || []) // 🔹 Aplanar los detalles de cada grupo
+              .find((detalle) => detalle.seleccionado); // 🔹 Buscar el primer seleccionado
 
+            if (detalle) {
+              // Llenar el formulario con los datos del detalle seleccionado
+              this.registroOpesSeleccionadasEnsamble.fecha_inicio =
+                detalle.fecha_inicio;
+              this.registroOpesSeleccionadasEnsamble.fecha_fin =
+                detalle.fecha_fin;
+              this.registroOpesSeleccionadasEnsamble.observaciones =
+                detalle.observaciones;
+              this.registroOpesSeleccionadasEnsamble.total_dias =
+                detalle.total_dias;
+              this.registroOpesSeleccionadasEnsamble.idsEnsambladores =
+                detalle.ensambladores?.map((e) => e.id) || [];
+
+              // Verificar si los elementos existen antes de aplicar flatpickr
+              let fechaInicioElem = document.querySelector(
+                "#sel_fecha_inicio_ensamble_opes_seleccionadas"
+              );
+              let fechaFinElem = document.querySelector(
+                "#sel_fecha_fin_ensamble_opes_seleccionadas"
+              );
+
+              if (
+                fechaInicioElem &&
+                this.registroOpesSeleccionadasEnsamble.fecha_inicio !==
+                  "0000-00-00"
+              ) {
+                let fechaInicioPicker = flatpickr(
+                  fechaInicioElem,
+                  vue_global.configurarFlatpickr()
+                );
+                fechaInicioPicker.setDate(
+                  this.registroOpesSeleccionadasEnsamble.fecha_inicio,
+                  true,
+                  "Y-m-d"
+                );
+              }
+
+              if (
+                fechaFinElem &&
+                this.registroOpesSeleccionadasEnsamble.fecha_fin !==
+                  "0000-00-00"
+              ) {
+                let fechaFinPicker = flatpickr(
+                  fechaFinElem,
+                  vue_global.configurarFlatpickr()
+                );
+                fechaFinPicker.setDate(
+                  this.registroOpesSeleccionadasEnsamble.fecha_fin,
+                  true,
+                  "Y-m-d"
+                );
+              }
+
+              // Actualizar select2 con ensambladores seleccionados
+              $("#sel_ensamblador_opes_seleccionadas")
+                .val(this.registroOpesSeleccionadasEnsamble.idsEnsambladores)
+                .trigger("change");
+            } else {
+              // Si no hay ningún seleccionado, vaciar el formulario
+              this.registroOpesSeleccionadasEnsamble = {
+                fecha_inicio: "",
+                fecha_fin: "",
+                observaciones: "",
+                total_dias: "",
+                idsEnsambladores: [],
+              };
+            }
+          }
+          break;
+        case "despacho":
+          if (accion == "agregar") {
+            this.VaciarCamposFormularioDespacho();
+          } else if ("editar") {
+            // Encontrar el primer detalle seleccionado
+            let detalle = this.detallesOrdenesSeleccionadas
+              .flatMap((grupo) => grupo.detalles || []) // 🔹 Aplanar los detalles de cada grupo
+              .find((detalle) => detalle.seleccionado); // 🔹 Buscar el primer seleccionado
+
+            if (detalle) {
+              // Llenar el formulario con los datos del detalle seleccionado
+              this.registroOpesSeleccionadasDespacho.fecha = detalle.fecha;
+              this.registroOpesSeleccionadasDespacho.numero_remision =
+                detalle.numero_remision;
+              this.registroOpesSeleccionadasDespacho.observaciones =
+                detalle.observaciones;
+
+              // Verificar si los elementos existen antes de aplicar flatpickr
+              let fechaElem = document.querySelector(
+                "#sel_fecha_despacho_opes_seleccionadas"
+              );
+
+              if (
+                fechaElem &&
+                this.registroOpesSeleccionadasDespacho.fecha !== "0000-00-00"
+              ) {
+                let fechaPicker = flatpickr(
+                  fechaElem,
+                  vue_global.configurarFlatpickr()
+                );
+                fechaPicker.setDate(
+                  this.registroOpesSeleccionadasDespacho.fecha,
+                  true,
+                  "Y-m-d"
+                );
+              }
+            } else {
+              // Si no hay ningún seleccionado, vaciar el formulario
+              this.registroOpesSeleccionadasDespacho = {
+                fecha: "",
+                numero_remision: "",
+                observaciones: "",
+              };
+            }
+          }
+          break;
+        case "calidad":
+          if (accion == "agregar") {
+            this.VaciarCamposFormularioCalidad();
+          } else if ("editar") {
+            // Encontrar el primer detalle seleccionado
+            let detalle = this.detallesOrdenesSeleccionadas
+              .flatMap((grupo) => grupo.detalles || []) // 🔹 Aplanar los detalles de cada grupo
+              .find((detalle) => detalle.seleccionado); // 🔹 Buscar el primer seleccionado
+
+            if (detalle) {
+              // Llenar el formulario con los datos del detalle seleccionado
+              this.registroOpesSeleccionadasCalidad.fecha = detalle.fecha;
+              this.registroOpesSeleccionadasCalidad.observaciones =
+                detalle.observaciones;
+              this.registroOpesSeleccionadasCalidad.ids_revisadores =
+                detalle.revisadores?.map((e) => e.id) || [];
+              this.registroOpesSeleccionadasCalidad.marca_bodega =
+                detalle.marca_bodega;
+              this.registroOpesSeleccionadasCalidad.codigo_supervisor =
+                detalle.codigo_supervisor;
+              this.registroOpesSeleccionadasCalidad.ubicacion =
+                detalle.ubicacion;
+
+              // Verificar si los elementos existen antes de aplicar flatpickr
+              let fechaElem = document.querySelector(
+                "#sel_fecha_calidad_opes_seleccionadas"
+              );
+
+              if (
+                fechaElem &&
+                this.registroOpesSeleccionadasCalidad.fecha !== "0000-00-00"
+              ) {
+                let fechaPicker = flatpickr(
+                  fechaElem,
+                  vue_global.configurarFlatpickr()
+                );
+                fechaPicker.setDate(
+                  this.registroOpesSeleccionadasCalidad.fecha,
+                  true,
+                  "Y-m-d"
+                );
+              }
+
+              // Actualizar select2 con revisadores seleccionados
+              $("#sel_revisador_opes_seleccionadas")
+                .val(this.registroOpesSeleccionadasCalidad.ids_revisadores)
+                .trigger("change");
+            } else {
+              // Si no hay ningún seleccionado, vaciar el formulario
+              this.registroOpesSeleccionadasCalidad = {
+                fecha: "",
+                observaciones: "",
+                ids_revisadores: [],
+                marca_bodega: false,
+                codigo_supervisor: "",
+                ubicacion: "",
+              };
+            }
+          }
+          break;
+        default:
+          break;
+      }
+    },
+    AbrirModalMultiples() {
+      $("#modal_multiples_ordenes").modal("show");
+      this.CambiarNav("ensamble");
+      this.configurarFlatpickrFecha();
+      if ($.fn.select2 && $(".select2OpesSeleccionadas").data("select2")) {
+        $(".select2OpesSeleccionadas").select2("destroy");
+      }
+
+      // 2. Volver a inicializar Select2
+      $(".select2OpesSeleccionadas").select2({
+        dropdownParent: $("#modal_multiples_ordenes"),
+      });
+      this.mostrarFormulario = false;
+    },
+    configurarFlatpickrFecha() {
+      $(".flatpickrOpesSeleccionadas").flatpickr(
+        vue_global.configurarFlatpickr()
+      );
+    },
+    VaciarCamposFormularioEnsamble() {
+      const fechaInicioPicker = flatpickr(
+        "#sel_fecha_inicio_ensamble_opes_seleccionadas",
+        vue_global.configurarFlatpickr()
+      );
+      fechaInicioPicker.setDate(null); // Limpiar la fecha
+      const fechaFinPicker = flatpickr(
+        "#sel_fecha_fin_ensamble_opes_seleccionadas",
+        vue_global.configurarFlatpickr()
+      );
+      fechaFinPicker.setDate(null); // Limpiar la fecha
+      //vaciar los campos de registroOpesSeleccionadasEnsamble
+      this.registroOpesSeleccionadasEnsamble = {
+        fecha_inicio: "",
+        fecha_fin: "",
+        total_dias: 0,
+        observaciones: null,
+        idsEnsambladores: [],
+      };
+      $("#sel_ensamblador_opes_seleccionadas").val("").trigger("change");
+      this.cantidadSeleccionados = 0;
+    },
+    SeleccionarIgualesEnsamble(item) {
+      this.VaciarCamposFormularioEnsamble();
+      if (item.seleccionado) {
+        // Recorrer todas las órdenes agrupadas
+        this.detallesOrdenesSeleccionadas.forEach((grupo) => {
+          grupo.detalles.forEach((detalle) => {
+            const mismaFechaInicio = detalle.fecha_inicio == item.fecha_inicio;
+            const mismaFechaFin = detalle.fecha_fin == item.fecha_fin;
+
+            // Extrae los IDs de ensambladores en arreglos ordenados
+            const ensambladoresItem =
+              item.ensambladores?.map((e) => e.id).sort() || [];
+            const ensambladoresDetalle =
+              detalle.ensambladores?.map((e) => e.id).sort() || [];
+
+            // Verifica si ambos conjuntos de ensambladores son idénticos
+            const mismosEnsambladores =
+              JSON.stringify(ensambladoresItem) ==
+              JSON.stringify(ensambladoresDetalle);
+
+            if (mismaFechaInicio && mismaFechaFin && mismosEnsambladores) {
+              detalle.seleccionado = true; // Marcar como seleccionado
+            }
+          });
+        });
+
+        // Tomar la información del ítem seleccionado
+        this.registroOpesSeleccionadasEnsamble.fecha_inicio = item.fecha_inicio;
+        this.registroOpesSeleccionadasEnsamble.fecha_fin = item.fecha_fin;
+        this.registroOpesSeleccionadasEnsamble.observaciones =
+          item.observaciones;
+        this.registroOpesSeleccionadasEnsamble.total_dias = item.total_dias;
+        this.registroOpesSeleccionadasEnsamble.idsEnsambladores =
+          item.ensambladores?.map((e) => e.id) || [];
+
+        // Verificar si los elementos existen antes de aplicar flatpickr
+        let fechaInicioElem = document.querySelector(
+          "#sel_fecha_inicio_ensamble_opes_seleccionadas"
+        );
+        let fechaFinElem = document.querySelector(
+          "#sel_fecha_fin_ensamble_opes_seleccionadas"
+        );
+
+        if (
+          fechaInicioElem &&
+          this.registroOpesSeleccionadasEnsamble.fecha_inicio !== "0000-00-00"
+        ) {
+          let fechaInicioPicker = flatpickr(
+            fechaInicioElem,
+            vue_global.configurarFlatpickr()
+          );
+          fechaInicioPicker.setDate(
+            this.registroOpesSeleccionadasEnsamble.fecha_inicio,
+            true,
+            "Y-m-d"
+          );
+        }
+
+        if (
+          fechaFinElem &&
+          this.registroOpesSeleccionadasEnsamble.fecha_fin !== "0000-00-00"
+        ) {
+          let fechaFinPicker = flatpickr(
+            fechaFinElem,
+            vue_global.configurarFlatpickr()
+          );
+          fechaFinPicker.setDate(
+            this.registroOpesSeleccionadasEnsamble.fecha_fin,
+            true,
+            "Y-m-d"
+          );
+        }
+
+        // Actualizar select2 con ensambladores seleccionados
+        $("#sel_ensamblador_opes_seleccionadas")
+          .val(this.registroOpesSeleccionadasEnsamble.idsEnsambladores)
+          .trigger("change");
+      } else {
+        // Si se deselecciona, marcar todos como false
+        this.detallesOrdenesSeleccionadas.forEach((grupo) => {
+          grupo.detalles.forEach((detalle) => {
+            detalle.seleccionado = false;
+          });
+        });
+
+        // Limpiar datos en registroOpesSeleccionadasEnsamble
+        this.registroOpesSeleccionadasEnsamble = {
+          fecha_inicio: "",
+          fecha_fin: "",
+          observaciones: "",
+          total_dias: "",
+          idsEnsambladores: [],
+        };
+      }
+      this.$nextTick(() => {
+        this.cantidadSeleccionados = this.detallesOrdenesSeleccionadas
+          .flatMap((grupo) => grupo.detalles || []) // 🔹 Aplanar los detalles de cada grupo
+          .filter((detalle) => detalle.seleccionado).length; // 🔹 Filtrar solo los seleccionados // 🔹 Contar los seleccionados
+      });
+    },
+    ListarDetallesPorOpesSeleccionadasEnsamble() {
+      let idsOrdenes = this.multiplesOrdenesSeleccionadas.map(
+        (orden) => orden.id
+      );
+      let registro = { idsOrdenes };
+
+      this.detallesOrdenesSeleccionadas = [];
+
+      vue_global.ajax_peticion(
+        "ListarDetallesPorOpesSeleccionadasEnsamble",
+        registro,
+        [
+          (respuesta) => {
+            let listaRegistrosEmsamble = respuesta.listaRegistrosEmsamble || [];
+
+            // Objeto para agrupar los datos por id_orden_produccion
+            let agrupadosPorOrden = {};
+
+            // Agregar órdenes seleccionadas al objeto, incluso sin detalles
+            this.multiplesOrdenesSeleccionadas.forEach((orden) => {
+              agrupadosPorOrden[orden.id] = {
+                id_orden_produccion: orden.id,
+                consecutivo_radicado: orden.consecutivo_radicado,
+                nombre_obra: orden.nombre_obra,
+                orden_produccion: orden.orden_produccion,
+                estado_ensamble: orden.estado_ensamble,
+                detalles: [], // Inicialmente vacío
+              };
+            });
+
+            // Agregar detalles si existen
+            listaRegistrosEmsamble.forEach((registro) => {
+              if (agrupadosPorOrden[registro.id_orden_produccion]) {
+                agrupadosPorOrden[registro.id_orden_produccion].detalles.push(
+                  registro
+                );
+              }
+            });
+
+            // Asignar los datos agrupados a detallesOrdenesSeleccionadas
+            this.detallesOrdenesSeleccionadas =
+              Object.values(agrupadosPorOrden);
+
+            //necesito que verifique si algun registro esta en estado_ensamble = 2 si es asi colocar la variable mostrarBloqueo = true
+            this.mostrarBloqueo = this.detallesOrdenesSeleccionadas.some(
+              (detalle) => detalle.estado_ensamble == 2
+            );
+          },
+        ]
+      );
+    },
+    GuardarDetallesOpesSeleccionadasEnsamble() {
+      if (
+        this.registroOpesSeleccionadasEnsamble.fecha_inicio == "" ||
+        this.registroOpesSeleccionadasEnsamble.fecha_inicio == null
+      ) {
+        Swal.fire({
+          icon: "warning",
+          title: "Alerta",
+          text: "Por Favor, Seleccione Fecha Inicio.",
+        });
+        return false;
+      }
+      //mostrar alerta
+      const swalWithBootstrapButtons = Swal.mixin({
+        customClass: {
+          confirmButton: "btn btn-success",
+          cancelButton: "btn btn-danger",
+        },
+        buttonsStyling: false,
+      });
+      swalWithBootstrapButtons
+        .fire({
+          title: "!Alerta¡",
+          text: "¿Está seguro de que desea guardar este registro para las órdenes de producción seleccionadas?",
+          icon: "warning",
+          showCancelButton: true,
+          showCloseButton: true,
+          confirmButtonText: "Sí, guardar!",
+          cancelButtonText: "No, cancelar!",
+          reverseButtons: true,
+        })
+        .then((result) => {
+          if (result.isConfirmed) {
+            let idsEnsambladores = $(
+              "#sel_ensamblador_opes_seleccionadas"
+            ).val();
+            let idsOrdenes = this.multiplesOrdenesSeleccionadas.map(
+              (orden) => orden.id
+            );
+            let registro = {
+              idsOrdenes: idsOrdenes,
+              fecha_inicio: this.registroOpesSeleccionadasEnsamble.fecha_inicio,
+              fecha_fin: this.registroOpesSeleccionadasEnsamble.fecha_fin,
+              idsEnsambladores: idsEnsambladores,
+              total_dias: this.registroOpesSeleccionadasEnsamble.total_dias,
+              observaciones:
+                this.registroOpesSeleccionadasEnsamble.observaciones,
+            };
+            vue_global.ajax_peticion(
+              "GuardarDetallesOpesSeleccionadasEnsamble",
+              registro,
+              [
+                (respuesta) => {
+                  Swal.fire({
+                    icon: respuesta.Tipo,
+                    title: respuesta.Titulo,
+                    text: respuesta.Respuesta,
+                    timer: 1500,
+                  });
+                  if (respuesta.Tipo == "success") {
+                    this.ordenesProduccion.forEach((pagina) => {
+                      pagina.forEach((orden) => {
+                        if (idsOrdenes.includes(orden.id)) {
+                          // Solo si la orden está en la lista de seleccionadas
+                          if (orden.estado_ensamble == null) {
+                            // Solo si estado_ensamble es null
+                            orden.estado_ensamble = 1;
+                          }
+                          if (
+                            orden.actividad == 1 ||
+                            orden.actividad == 2 ||
+                            orden.actividad == 3
+                          ) {
+                            orden.actividad = 4; // Actualiza la actividad para todas las órdenes seleccionadas
+                          }
+                        }
+                      });
+                    });
+                    //limpiar los campos
+                    this.VaciarCamposFormularioEnsamble();
+                    this.mostrarFormulario = false;
+                    //actualizar la lista de detalles
+                    this.ListarDetallesPorOpesSeleccionadasEnsamble();
+                  }
+                },
+              ]
+            );
+          }
+        });
+    },
+    ActualizarDetallesOpesSeleccionadasEnsamble() {
+      if (
+        this.registroOpesSeleccionadasEnsamble.fecha_inicio == "" ||
+        this.registroOpesSeleccionadasEnsamble.fecha_inicio == null
+      ) {
+        Swal.fire({
+          icon: "warning",
+          title: "Alerta",
+          text: "Por Favor, Seleccione Fecha Inicio.",
+        });
+        return false;
+      }
+      //mostrar alerta
+      const swalWithBootstrapButtons = Swal.mixin({
+        customClass: {
+          confirmButton: "btn btn-success",
+          cancelButton: "btn btn-danger",
+        },
+        buttonsStyling: false,
+      });
+      swalWithBootstrapButtons
+        .fire({
+          title: "!Alerta¡",
+          text: "¿Está seguro de que desea actualizar los registros seleccionados?",
+          icon: "warning",
+          showCancelButton: true,
+          showCloseButton: true,
+          confirmButtonText: "Sí, actualizar!",
+          cancelButtonText: "No, cancelar!",
+          reverseButtons: true,
+        })
+        .then((result) => {
+          if (result.isConfirmed) {
+            // Obtener los IDs de los detalles seleccionados dentro de los grupos
+            let idsDetalles = this.detallesOrdenesSeleccionadas
+              .flatMap((grupo) => grupo.detalles) // Extraer todos los detalles de los grupos
+              .filter((detalle) => detalle.seleccionado) // Filtrar solo los seleccionados
+              .map((detalle) => detalle.id); // Obtener solo los IDs
+
+            let idsEnsambladores = $(
+              "#sel_ensamblador_opes_seleccionadas"
+            ).val();
+            let registro = {
+              idsDetalles: idsDetalles,
+              fecha_inicio: this.registroOpesSeleccionadasEnsamble.fecha_inicio,
+              fecha_fin: this.registroOpesSeleccionadasEnsamble.fecha_fin,
+              idsEnsambladores: idsEnsambladores,
+              total_dias: this.registroOpesSeleccionadasEnsamble.total_dias,
+              observaciones:
+                this.registroOpesSeleccionadasEnsamble.observaciones,
+            };
+            vue_global.ajax_peticion(
+              "ActualizarDetallesOpesSeleccionadasEnsamble",
+              registro,
+              [
+                (respuesta) => {
+                  Swal.fire({
+                    icon: respuesta.Tipo,
+                    title: respuesta.Titulo,
+                    text: respuesta.Respuesta,
+                    timer: 1500,
+                  });
+                  if (respuesta.Tipo == "success") {
+                    //limpiar los campos
+                    this.VaciarCamposFormularioEnsamble();
+                    this.mostrarFormulario = false;
+                    //actualizar la lista de detalles
+                    this.ListarDetallesPorOpesSeleccionadasEnsamble();
+                  }
+                },
+              ]
+            );
+          }
+        });
+    },
+    GuardarDetallesOpesSeleccionadasDespacho() {
+      if (
+        this.registroOpesSeleccionadasDespacho.fecha == "" ||
+        this.registroOpesSeleccionadasDespacho.fecha == null
+      ) {
+        Swal.fire({
+          icon: "warning",
+          title: "Alerta",
+          text: "Por Favor, Seleccione Fecha.",
+        });
+        return false;
+      }
+      //mostrar alerta
+      const swalWithBootstrapButtons = Swal.mixin({
+        customClass: {
+          confirmButton: "btn btn-success",
+          cancelButton: "btn btn-danger",
+        },
+        buttonsStyling: false,
+      });
+      swalWithBootstrapButtons
+        .fire({
+          title: "!Alerta¡",
+          text: "¿Está seguro de que desea guardar este registro para las órdenes de producción seleccionadas?",
+          icon: "warning",
+          showCancelButton: true,
+          showCloseButton: true,
+          confirmButtonText: "Sí, guardar!",
+          cancelButtonText: "No, cancelar!",
+          reverseButtons: true,
+        })
+        .then((result) => {
+          if (result.isConfirmed) {
+            let idsOrdenes = this.multiplesOrdenesSeleccionadas.map(
+              (orden) => orden.id
+            );
+            let registro = {
+              idsOrdenes: idsOrdenes,
+              fecha: this.registroOpesSeleccionadasDespacho.fecha,
+              numero_remision:
+                this.registroOpesSeleccionadasDespacho.numero_remision,
+              observaciones:
+                this.registroOpesSeleccionadasDespacho.observaciones,
+            };
+            vue_global.ajax_peticion(
+              "GuardarDetallesOpesSeleccionadasDespacho",
+              registro,
+              [
+                (respuesta) => {
+                  Swal.fire({
+                    icon: respuesta.Tipo,
+                    title: respuesta.Titulo,
+                    text: respuesta.Respuesta,
+                    timer: 1500,
+                  });
+                  if (respuesta.Tipo == "success") {
+                    this.ordenesProduccion.forEach((pagina) => {
+                      pagina.forEach((orden) => {
+                        if (idsOrdenes.includes(orden.id)) {
+                          // Solo si la orden está en la lista de seleccionadas
+                          orden.actividad = 6; // Actualiza la actividad para todas las órdenes seleccionadas
+                          if (orden.estado_despacho == null) {
+                            // Solo si estado_despacho es null
+                            orden.estado_despacho = 1; // Actualiza estado_despacho
+                          }
+                        }
+                      });
+                    });
+                    //limpiar los campos
+                    this.VaciarCamposFormularioDespacho();
+                    this.mostrarFormulario = false;
+                    //actualizar la lista de detalles
+                    this.ListarDetallesPorOpesSeleccionadasDespacho();
+                  }
+                },
+              ]
+            );
+          }
+        });
+    },
+    ActualizarDetallesOpesSeleccionadasDespacho() {
+      if (
+        this.registroOpesSeleccionadasDespacho.fecha == "" ||
+        this.registroOpesSeleccionadasDespacho.fecha == null
+      ) {
+        Swal.fire({
+          icon: "warning",
+          title: "Alerta",
+          text: "Por Favor, Seleccione Fecha.",
+        });
+        return false;
+      }
+      //mostrar alerta
+      const swalWithBootstrapButtons = Swal.mixin({
+        customClass: {
+          confirmButton: "btn btn-success",
+          cancelButton: "btn btn-danger",
+        },
+        buttonsStyling: false,
+      });
+      swalWithBootstrapButtons
+        .fire({
+          title: "!Alerta¡",
+          text: "¿Está seguro de que desea actualizar los registros seleccionados?",
+          icon: "warning",
+          showCancelButton: true,
+          showCloseButton: true,
+          confirmButtonText: "Sí, actualizar!",
+          cancelButtonText: "No, cancelar!",
+          reverseButtons: true,
+        })
+        .then((result) => {
+          if (result.isConfirmed) {
+            // Obtener los IDs de los detalles seleccionados dentro de los grupos
+            let idsDetalles = this.detallesOrdenesSeleccionadas
+              .flatMap((grupo) => grupo.detalles) // Extraer todos los detalles de los grupos
+              .filter((detalle) => detalle.seleccionado) // Filtrar solo los seleccionados
+              .map((detalle) => detalle.id); // Obtener solo los IDs
+            let registro = {
+              idsDetalles: idsDetalles,
+              fecha: this.registroOpesSeleccionadasDespacho.fecha,
+              numero_remision:
+                this.registroOpesSeleccionadasDespacho.numero_remision,
+              observaciones:
+                this.registroOpesSeleccionadasDespacho.observaciones,
+            };
+            vue_global.ajax_peticion(
+              "ActualizarDetallesOpesSeleccionadasDespacho",
+              registro,
+              [
+                (respuesta) => {
+                  Swal.fire({
+                    icon: respuesta.Tipo,
+                    title: respuesta.Titulo,
+                    text: respuesta.Respuesta,
+                    timer: 1500,
+                  });
+                  if (respuesta.Tipo == "success") {
+                    //limpiar los campos
+                    this.VaciarCamposFormularioDespacho();
+                    this.mostrarFormulario = false;
+                    //actualizar la lista de detalles
+                    this.ListarDetallesPorOpesSeleccionadasDespacho();
+                  }
+                },
+              ]
+            );
+          }
+        });
+    },
+    FinalizarActividadEnsambleOpesSeleccionadas() {
+      //mostrar alerta
+      const swalWithBootstrapButtons = Swal.mixin({
+        customClass: {
+          confirmButton: "btn btn-success",
+          cancelButton: "btn btn-danger",
+        },
+        buttonsStyling: false,
+      });
+      swalWithBootstrapButtons
+        .fire({
+          title: "!Alerta¡",
+          text: "¿Está seguro de que desea finalizar ensamble para las órdenes de producción seleccionadas?",
+          icon: "warning",
+          showCancelButton: true,
+          showCloseButton: true,
+          confirmButtonText: "Sí, finalizar!",
+          cancelButtonText: "No, cancelar!",
+          reverseButtons: true,
+        })
+        .then((result) => {
+          if (result.isConfirmed) {
+            let idsOrdenes = this.multiplesOrdenesSeleccionadas.map(
+              (orden) => orden.id
+            );
+            let registro = { idsOrdenes };
+            vue_global.ajax_peticion(
+              "FinalizarActividadEnsambleOpesSeleccionadas",
+              registro,
+              [
+                (respuesta) => {
+                  Swal.fire({
+                    icon: respuesta.Tipo,
+                    title: respuesta.Titulo,
+                    text: respuesta.Respuesta,
+                    timer: 1500,
+                  });
+                  if (respuesta.Tipo == "success") {
+                    this.ordenesProduccion.forEach((pagina) => {
+                      pagina.forEach((orden) => {
+                        if (idsOrdenes.includes(orden.id)) {
+                          // Solo si la orden está en la lista de seleccionadas
+                          orden.estado_ensamble = 2; // Actualiza estado_ensamble
+                          if (
+                            orden.actividad == 4 ||
+                            orden.actividad == 1 ||
+                            orden.actividad == 2 ||
+                            orden.actividad == 3
+                          ) {
+                            orden.actividad = 9; // Actualiza la actividad para todas las órdenes seleccionadas
+                          }
+                        }
+                      });
+                    });
+                    //limpiar los campos
+                    this.VaciarCamposFormularioEnsamble();
+                    //actualizar la lista de detalles
+                    this.ListarDetallesPorOpesSeleccionadasEnsamble();
+                  }
+                },
+              ]
+            );
+          }
+        });
+    },
+    FinalizarActividadDespachoOpesSeleccionadas() {
+      //mostrar alerta
+      const swalWithBootstrapButtons = Swal.mixin({
+        customClass: {
+          confirmButton: "btn btn-success",
+          cancelButton: "btn btn-danger",
+        },
+        buttonsStyling: false,
+      });
+      swalWithBootstrapButtons
+        .fire({
+          title: "!Alerta¡",
+          text: "¿Está seguro de que desea finalizar despacho para las órdenes de producción seleccionadas?",
+          icon: "warning",
+          showCancelButton: true,
+          showCloseButton: true,
+          confirmButtonText: "Sí, finalizar!",
+          cancelButtonText: "No, cancelar!",
+          reverseButtons: true,
+        })
+        .then((result) => {
+          if (result.isConfirmed) {
+            let idsOrdenes = this.multiplesOrdenesSeleccionadas.map(
+              (orden) => orden.id
+            );
+            let registro = { idsOrdenes };
+            vue_global.ajax_peticion(
+              "FinalizarActividadDespachoOpesSeleccionadas",
+              registro,
+              [
+                (respuesta) => {
+                  Swal.fire({
+                    icon: respuesta.Tipo,
+                    title: respuesta.Titulo,
+                    text: respuesta.Respuesta,
+                    timer: 1500,
+                  });
+                  if (respuesta.Tipo == "success") {
+                    this.ordenesProduccion.forEach((pagina) => {
+                      pagina.forEach((orden) => {
+                        if (idsOrdenes.includes(orden.id)) {
+                          // Solo si la orden está en la lista de seleccionadas
+                          orden.estado_despacho = 2; // Actualiza estado_despacho
+                          orden.estado = 3; // Actualiza estado
+                          if (
+                            orden.actividad == 6 ||
+                            orden.actividad == 9 ||
+                            orden.actividad == 1 ||
+                            orden.actividad == 2 ||
+                            orden.actividad == 3 ||
+                            orden.actividad == 4
+                          ) {
+                            orden.actividad = 13; // Actualiza la actividad para todas las órdenes seleccionadas
+                          }
+                        }
+                      });
+                    });
+                    //limpiar los campos
+                    this.VaciarCamposFormularioDespacho();
+                    //actualizar la lista de detalles
+                    this.ListarDetallesPorOpesSeleccionadasDespacho();
+                  }
+                },
+              ]
+            );
+          }
+        });
+    },
+    validarEstados() {
+      // Si no hay datos en detallesOrdenesSeleccionadas, devolver true (permitir mostrar el botón)
+      if (!this.detallesOrdenesSeleccionadas.length) return true;
+
+      return !this.detallesOrdenesSeleccionadas.some((grupo) => {
+        if (this.navActivo == "despacho") return grupo.estado_despacho == 2;
+        if (this.navActivo == "calidad") return grupo.estado_calidad == 2;
+        if (this.navActivo == "ensamble") return grupo.estado_ensamble == 2;
+        return false;
+      });
+    },
+    FinalizarActividadOpesSeleccionadas() {
+      switch (this.navActivo) {
+        case "ensamble":
+          this.FinalizarActividadEnsambleOpesSeleccionadas();
+          break;
+        case "calidad":
+          this.FinalizarActividadCalidadOpesSeleccionadas();
+          break;
+        case "despacho":
+          this.FinalizarActividadDespachoOpesSeleccionadas();
+          break;
+        default:
+          console.warn("Nav activo no válido");
+          break;
+      }
+    },
+    validarFinalizacion() {
+      if (!this.detallesOrdenesSeleccionadas.length) return false;
+
+      return this.detallesOrdenesSeleccionadas.every((grupo) => {
+        if (!grupo.detalles || grupo.detalles.length == 0) return false;
+
+        switch (this.navActivo) {
+          case "ensamble":
+            return grupo.detalles.every(
+              (detalle) =>
+                detalle.fecha_inicio &&
+                detalle.fecha_fin != null &&
+                detalle.fecha_fin != "0000-00-00" &&
+                detalle.ids_ensambladores &&
+                detalle.ids_ensambladores.length > 0
+            );
+          case "calidad":
+            return grupo.detalles.every(
+              (detalle) =>
+                detalle.ids_revisadores &&
+                detalle.ids_revisadores.length > 0 &&
+                detalle.fecha &&
+                detalle.codigo_supervisor
+            );
+          case "despacho":
+            return grupo.detalles.every(
+              (detalle) => detalle.fecha && detalle.numero_remision
+            );
+          default:
+            return false;
+        }
+      });
+    },
+    obtenerTituloNavActivo() {
+      switch (this.navActivo) {
+        case "ensamble":
+          return "Ensamble";
+        case "calidad":
+          return "Calidad";
+        case "despacho":
+          return "Despacho";
+        default:
+          return "";
+      }
+    },
+    FinalizarActividadCalidadOpesSeleccionadas() {
+      //mostrar alerta
+      const swalWithBootstrapButtons = Swal.mixin({
+        customClass: {
+          confirmButton: "btn btn-success",
+          cancelButton: "btn btn-danger",
+        },
+        buttonsStyling: false,
+      });
+      swalWithBootstrapButtons
+        .fire({
+          title: "!Alerta¡",
+          text: "¿Está seguro de que desea finalizar calidad para las órdenes de producción seleccionadas?",
+          icon: "warning",
+          showCancelButton: true,
+          showCloseButton: true,
+          confirmButtonText: "Sí, finalizar!",
+          cancelButtonText: "No, cancelar!",
+          reverseButtons: true,
+        })
+        .then((result) => {
+          if (result.isConfirmed) {
+            let idsOrdenes = this.multiplesOrdenesSeleccionadas.map(
+              (orden) => orden.id
+            );
+            let registro = { idsOrdenes };
+            vue_global.ajax_peticion(
+              "FinalizarActividadCalidadOpesSeleccionadas",
+              registro,
+              [
+                (respuesta) => {
+                  Swal.fire({
+                    icon: respuesta.Tipo,
+                    title: respuesta.Titulo,
+                    text: respuesta.Respuesta,
+                    timer: 1500,
+                  });
+                  if (respuesta.Tipo == "success") {
+                    this.ordenesProduccion.forEach((pagina) => {
+                      pagina.forEach((orden) => {
+                        if (idsOrdenes.includes(orden.id)) {
+                          // Solo si la orden está en la lista de seleccionadas
+                          orden.estado_calidad = 2; // Actualiza estado_calidad
+                        }
+                      });
+                    });
+                    //limpiar los campos
+                    this.VaciarCamposFormularioCalidad();
+                    //actualizar la lista de detalles
+                    this.ListarDetallesPorOpesSeleccionadasCalidad();
+                  }
+                },
+              ]
+            );
+          }
+        });
+    },
+    calcularCantidadDiasEnsamble() {
+      setTimeout(() => {
+        let fechaInicio = new Date(
+          this.registroOpesSeleccionadasEnsamble.fecha_inicio
+        );
+        let fechaFin = new Date(
+          this.registroOpesSeleccionadasEnsamble.fecha_fin
+        );
+
+        // Validar que ambas fechas sean válidas
+        if (isNaN(fechaInicio) || isNaN(fechaFin)) {
+          this.registroOpesSeleccionadasEnsamble.total_dias = 0;
+          return;
+        }
+
+        let diferencia = fechaFin.getTime() - fechaInicio.getTime();
+        let dias = Math.ceil(diferencia / (1000 * 3600 * 24));
+
+        this.registroOpesSeleccionadasEnsamble.total_dias = dias < 0 ? 0 : dias;
+      }, 300);
+    },
+    ListarDetallesPorOpesSeleccionadasDespacho() {
+      let idsOrdenes = this.multiplesOrdenesSeleccionadas.map(
+        (orden) => orden.id
+      );
+      let registro = { idsOrdenes };
+
+      this.detallesOrdenesSeleccionadas = [];
+
+      vue_global.ajax_peticion(
+        "ListarDetallesPorOpesSeleccionadasDespacho",
+        registro,
+        [
+          (respuesta) => {
+            let listaRegistrosDespacho = respuesta.listaRegistrosDespacho || [];
+
+            // Objeto para agrupar los datos por id_orden_produccion
+            let agrupadosPorOrden = {};
+
+            // Agregar órdenes seleccionadas al objeto, incluso sin detalles
+            this.multiplesOrdenesSeleccionadas.forEach((orden) => {
+              agrupadosPorOrden[orden.id] = {
+                id_orden_produccion: orden.id,
+                consecutivo_radicado: orden.consecutivo_radicado,
+                nombre_obra: orden.nombre_obra,
+                orden_produccion: orden.orden_produccion,
+                estado_despacho: orden.estado_despacho,
+                detalles: [], // Inicialmente vacío
+              };
+            });
+
+            // Agregar detalles si existen
+            listaRegistrosDespacho.forEach((registro) => {
+              if (agrupadosPorOrden[registro.id_orden_produccion]) {
+                registro.seleccionado = false; // Añadir campo seleccionado
+                agrupadosPorOrden[registro.id_orden_produccion].detalles.push(
+                  registro
+                );
+              }
+            });
+
+            // Asignar los datos agrupados a detallesOrdenesSeleccionadas
+            this.detallesOrdenesSeleccionadas =
+              Object.values(agrupadosPorOrden);
+
+            //necesito que verifique si algun registro esta en estado_despacho = 2 si es asi colocar la variable mostrarBloqueo = true
+            this.mostrarBloqueo = this.detallesOrdenesSeleccionadas.some(
+              (detalle) => detalle.estado_despacho == 2
+            );
+          },
+        ]
+      );
+    },
+    VaciarCamposFormularioDespacho() {
+      const fechaElem = document.querySelector(
+        "#sel_fecha_despacho_opes_seleccionadas"
+      );
+      if (fechaElem) {
+        let fechaPicker = flatpickr(
+          fechaElem,
+          vue_global.configurarFlatpickr()
+        );
+        fechaPicker.setDate(null); // Limpiar la fecha
+      }
+      //vaciar los campos de registroOpesSeleccionadasDespacho
+      this.registroOpesSeleccionadasDespacho = {
+        fecha: "",
+        numero_remision: "",
+        observaciones: "",
+      };
+      this.cantidadSeleccionados = 0;
+    },
+    SeleccionarIgualesDespacho(item) {
+      this.VaciarCamposFormularioDespacho();
+      if (item.seleccionado) {
+        // Recorrer todas las órdenes agrupadas
+        this.detallesOrdenesSeleccionadas.forEach((grupo) => {
+          grupo.detalles.forEach((detalle) => {
+            const mismaFecha = detalle.fecha == item.fecha;
+            const mismoNumeroRemision =
+              detalle.numero_remision == item.numero_remision;
+            const mismasObservaciones =
+              detalle.observaciones == item.observaciones;
+            if (mismaFecha && mismoNumeroRemision && mismasObservaciones) {
+              detalle.seleccionado = true; // Marcar como seleccionado
+            }
+          });
+        });
+        // Tomar la información del ítem seleccionado
+        this.registroOpesSeleccionadasDespacho.fecha = item.fecha;
+        this.registroOpesSeleccionadasDespacho.numero_remision =
+          item.numero_remision;
+        this.registroOpesSeleccionadasDespacho.observaciones =
+          item.observaciones;
+        this.registroOpesSeleccionadasDespacho.fecha_inicio = item.fecha_inicio;
+        this.registroOpesSeleccionadasDespacho.fecha_fin = item.fecha_fin;
+        this.registroOpesSeleccionadasDespacho.total_dias = item.total_dias;
+        this.registroOpesSeleccionadasDespacho.ensambladores =
+          item.ensambladores;
+        // Verificar si el elemento existe antes de aplicar flatpickr
+        let fechaElem = document.querySelector(
+          "#sel_fecha_despacho_opes_seleccionadas"
+        );
+        if (
+          fechaElem &&
+          this.registroOpesSeleccionadasDespacho.fecha !== "0000-00-00"
+        ) {
+          let fechaPicker = flatpickr(
+            fechaElem,
+            vue_global.configurarFlatpickr()
+          );
+          fechaPicker.setDate(
+            this.registroOpesSeleccionadasDespacho.fecha,
+            true,
+            "Y-m-d"
+          );
+        }
+      } else {
+        // Si se deselecciona, marcar todos como false
+        this.detallesOrdenesSeleccionadas.forEach((grupo) => {
+          grupo.detalles.forEach((detalle) => {
+            detalle.seleccionado = false;
+          });
+        });
+        // Limpiar datos en registroOpesSeleccionadasDespacho
+        this.registroOpesSeleccionadasDespacho = {
+          fecha: "",
+          numero_remision: "",
+          observaciones: "",
+          fecha_inicio: "",
+          fecha_fin: "",
+          total_dias: "",
+          ensambladores: [],
+        };
+      }
+      this.$nextTick(() => {
+        this.cantidadSeleccionados = this.detallesOrdenesSeleccionadas
+          .flatMap((grupo) => grupo.detalles || []) // 🔹 Aplanar los detalles de cada grupo
+          .filter((detalle) => detalle.seleccionado).length; // 🔹 Filtrar solo los seleccionados // 🔹 Contar los seleccionados
+      });
+    },
+    ListarDetallesPorOpesSeleccionadasCalidad() {
+      let idsOrdenes = this.multiplesOrdenesSeleccionadas.map(
+        (orden) => orden.id
+      );
+      let registro = { idsOrdenes };
+
+      this.detallesOrdenesSeleccionadas = [];
+
+      vue_global.ajax_peticion(
+        "ListarDetallesPorOpesSeleccionadasCalidad",
+        registro,
+        [
+          (respuesta) => {
+            let listaRegistrosCalidad = respuesta.listaRegistrosCalidad || [];
+
+            // Objeto para agrupar los datos por id_orden_produccion
+            let agrupadosPorOrden = {};
+
+            // Agregar órdenes seleccionadas al objeto, incluso sin detalles
+            this.multiplesOrdenesSeleccionadas.forEach((orden) => {
+              agrupadosPorOrden[orden.id] = {
+                id_orden_produccion: orden.id,
+                consecutivo_radicado: orden.consecutivo_radicado,
+                nombre_obra: orden.nombre_obra,
+                orden_produccion: orden.orden_produccion,
+                estado_calidad: orden.estado_calidad,
+                detalles: [], // Inicialmente vacío
+              };
+            });
+
+            // Agregar detalles si existen
+            listaRegistrosCalidad.forEach((registro) => {
+              if (agrupadosPorOrden[registro.id_orden_produccion]) {
+                registro.seleccionado = false; // Añadir campo seleccionado
+                agrupadosPorOrden[registro.id_orden_produccion].detalles.push(
+                  registro
+                );
+              }
+            });
+
+            // Asignar los datos agrupados a detallesOrdenesSeleccionadas
+            this.detallesOrdenesSeleccionadas =
+              Object.values(agrupadosPorOrden);
+
+            //necesito que verifique si algun registro esta en estado_calidad = 2 si es asi colocar la variable mostrarBloqueo = true
+            this.mostrarBloqueo = this.detallesOrdenesSeleccionadas.some(
+              (detalle) => detalle.estado_calidad == 2
+            );
+          },
+        ]
+      );
+    },
+    GuardarDetallesOpesSeleccionadasCalidad() {
+      if (
+        this.registroOpesSeleccionadasCalidad.fecha == "" ||
+        this.registroOpesSeleccionadasCalidad.fecha == null
+      ) {
+        Swal.fire({
+          icon: "warning",
+          title: "Alerta",
+          text: "Por Favor, Seleccione Fecha.",
+        });
+        return false;
+      }
+      //mostrar alerta
+      const swalWithBootstrapButtons = Swal.mixin({
+        customClass: {
+          denyButton: "btn btn-success ms-1", // Enviar Despacho
+          confirmButton: "btn btn-info", // Enviar Silicona
+          cancelButton: "btn btn-danger me-2", // Cancelar
+        },
+        buttonsStyling: false,
+      });
+      swalWithBootstrapButtons
+        .fire({
+          title: "!Alerta¡",
+          text: "¿Está seguro de guardar y enviar este registro?",
+          icon: "warning",
+          showCancelButton: true, // Botón de Cancelar
+          showDenyButton: true, // Botón de Enviar Silicona
+          denyButtonText: "Enviar a Despacho",
+          confirmButtonText: "Enviar a Silicona",
+          cancelButtonText: "Cancelar",
+          reverseButtons: true,
+        })
+        .then((result) => {
+          if (result.isConfirmed || result.isDenied) {
+            let idsOrdenes = this.multiplesOrdenesSeleccionadas.map(
+              (orden) => orden.id
+            );
+            let ids_revisadores = $("#sel_revisador_opes_seleccionadas").val();
+            let registro = {
+              idsOrdenes: idsOrdenes,
+              fecha: this.registroOpesSeleccionadasCalidad.fecha,
+              observaciones:
+                this.registroOpesSeleccionadasCalidad.observaciones,
+              ubicacion: this.registroOpesSeleccionadasCalidad.ubicacion,
+              ids_revisadores: ids_revisadores,
+              marca_bodega: this.registroOpesSeleccionadasCalidad.marca_bodega
+                ? 1
+                : 0,
+              codigo_supervisor:
+                this.registroOpesSeleccionadasCalidad.codigo_supervisor,
+              resultado: result.isConfirmed ? 1 : 2,
+            };
+            vue_global.ajax_peticion(
+              "GuardarDetallesOpesSeleccionadasCalidad",
+              registro,
+              [
+                (respuesta) => {
+                  Swal.fire({
+                    icon: respuesta.Tipo,
+                    title: respuesta.Titulo,
+                    text: respuesta.Respuesta,
+                    timer: 1500,
+                  });
+                  if (respuesta.Tipo == "success") {
+                    this.ordenesProduccion.forEach((pagina) => {
+                      pagina.forEach((orden) => {
+                        if (idsOrdenes.includes(orden.id)) {
+                          // Solo si la orden está en la lista de seleccionadas
+                          if (orden.estado_calidad == null) {
+                            // Solo si estado_calidad es null
+                            orden.estado_calidad = 1; // Actualiza estado_calidad
+                          }
+                          if (
+                            orden.actividad == 1 ||
+                            orden.actividad == 2 ||
+                            orden.actividad == 3 ||
+                            orden.actividad == 4 ||
+                            orden.actividad == 9
+                          ) {
+                            if (result.isConfirmed) {
+                              orden.actividad = 7; // Actualiza la actividad para todas las órdenes seleccionadas
+                            } else if (result.isDenied) {
+                              orden.actividad = 6; // Actualiza la actividad para todas las órdenes seleccionadas
+                            }
+                          }
+                        }
+                      });
+                    });
+                    //limpiar los campos
+                    this.VaciarCamposFormularioCalidad();
+                    this.mostrarFormulario = false;
+                    //actualizar la lista de detalles
+                    this.ListarDetallesPorOpesSeleccionadasCalidad();
+                  }
+                },
+              ]
+            );
+          }
+        });
+    },
+    // GuardarDetallesOpesSeleccionadasCalidad() {
+    //   if (this.registroOpesSeleccionadasCalidad.fecha == "" || this.registroOpesSeleccionadasCalidad.fecha == null) {
+    //     Swal.fire({
+    //       icon: "warning",
+    //       title: "Alerta",
+    //       text: "Por Favor, Seleccione Fecha.",
+    //     });
+    //     return false;
+    //   }
+    //   //mostrar alerta
+    //   const swalWithBootstrapButtons = Swal.mixin({
+    //     customClass: {
+    //       confirmButton: "btn btn-success",
+    //       cancelButton: "btn btn-danger",
+    //     },
+    //     buttonsStyling: false,
+    //   });
+    //   swalWithBootstrapButtons
+    //     .fire({
+    //       title: "!Alerta¡",
+    //       text: "¿Está seguro de que desea guardar este registro para las órdenes de producción seleccionadas?",
+    //       icon: "warning",
+    //       showCancelButton: true,
+    //       showCloseButton: true,
+    //       confirmButtonText: "Sí, guardar!",
+    //       cancelButtonText: "No, cancelar!",
+    //       reverseButtons: true,
+    //     })
+    //     .then((result) => {
+    //       if (result.isConfirmed) {
+    //         let idsOrdenes = this.multiplesOrdenesSeleccionadas.map(orden => orden.id);
+    //         let ids_revisadores = $("#sel_revisador_opes_seleccionadas").val();
+    //         let registro = {
+    //           idsOrdenes: idsOrdenes,
+    //           fecha: this.registroOpesSeleccionadasCalidad.fecha,
+    //           observaciones: this.registroOpesSeleccionadasCalidad.observaciones,
+    //           ubicacion: this.registroOpesSeleccionadasCalidad.ubicacion,
+    //           ids_revisadores: ids_revisadores,
+    //           marca_bodega: this.registroOpesSeleccionadasCalidad.marca_bodega ? 1 : 0,
+    //           codigo_supervisor: this.registroOpesSeleccionadasCalidad.codigo_supervisor,
+    //           // resultado: result.isConfirmed ? 1 : 2,
+    //         };
+    //         vue_global.ajax_peticion("GuardarDetallesOpesSeleccionadasCalidad", registro, [
+    //           (respuesta) => {
+    //             Swal.fire({
+    //               icon: respuesta.Tipo,
+    //               title: respuesta.Titulo,
+    //               text: respuesta.Respuesta,
+    //               timer: 1500,
+    //             });
+    //             if (respuesta.Tipo == "success") {
+    //               this.ordenesProduccion.forEach(pagina => {
+    //                 pagina.forEach(orden => {
+    //                   if (idsOrdenes.includes(orden.id)) { // Solo si la orden está en la lista de seleccionadas
+    //                     if (orden.estado_calidad == null) { // Solo si estado_calidad es null
+    //                       orden.estado_calidad = 1; // Actualiza estado_calidad
+    //                     }
+    //                   }
+    //                 });
+    //               });
+    //               //limpiar los campos
+    //               this.VaciarCamposFormularioCalidad();
+    //               this.mostrarFormulario = false;
+    //               //actualizar la lista de detalles
+    //               this.ListarDetallesPorOpesSeleccionadasCalidad();
+    //             }
+    //           },
+    //         ]);
+    //       }
+    //     });
+    // },
+    ActualizarDetallesOpesSeleccionadasCalidad() {
+      if (
+        this.registroOpesSeleccionadasCalidad.fecha == "" ||
+        this.registroOpesSeleccionadasCalidad.fecha == null
+      ) {
+        Swal.fire({
+          icon: "warning",
+          title: "Alerta",
+          text: "Por Favor, Seleccione Fecha.",
+        });
+        return false;
+      }
+      //mostrar alerta normal de actualizr
+      const swalWithBootstrapButtons = Swal.mixin({
+        customClass: {
+          confirmButton: "btn btn-success",
+          cancelButton: "btn btn-danger",
+        },
+        buttonsStyling: false,
+      });
+      swalWithBootstrapButtons
+        .fire({
+          title: "!Alerta¡",
+          text: "¿Está seguro de que desea actualizar los registros seleccionados?",
+          icon: "warning",
+          showCancelButton: true,
+          showCloseButton: true,
+          confirmButtonText: "Sí, actualizar!",
+          cancelButtonText: "No, cancelar!",
+          reverseButtons: true,
+        })
+        .then((result) => {
+          if (result.isConfirmed) {
+            // Obtener los IDs de los detalles seleccionados dentro de los grupos
+            let idsDetalles = this.detallesOrdenesSeleccionadas
+              .flatMap((grupo) => grupo.detalles) // Extraer todos los detalles de los grupos
+              .filter((detalle) => detalle.seleccionado) // Filtrar solo los seleccionados
+              .map((detalle) => detalle.id); // Obtener solo los IDs
+            let ids_revisadores = $("#sel_revisador_opes_seleccionadas").val();
+            let registro = {
+              idsDetalles: idsDetalles,
+              fecha: this.registroOpesSeleccionadasCalidad.fecha,
+              observaciones:
+                this.registroOpesSeleccionadasCalidad.observaciones,
+              ubicacion: this.registroOpesSeleccionadasCalidad.ubicacion,
+              ids_revisadores: ids_revisadores,
+              marca_bodega: this.registroOpesSeleccionadasCalidad.marca_bodega,
+              codigo_supervisor:
+                this.registroOpesSeleccionadasCalidad.codigo_supervisor,
+            };
+            vue_global.ajax_peticion(
+              "ActualizarDetallesOpesSeleccionadasCalidad",
+              registro,
+              [
+                (respuesta) => {
+                  Swal.fire({
+                    icon: respuesta.Tipo,
+                    title: respuesta.Titulo,
+                    text: respuesta.Respuesta,
+                    timer: 1500,
+                  });
+                  if (respuesta.Tipo == "success") {
+                    //limpiar los campos
+                    this.VaciarCamposFormularioCalidad();
+                    this.mostrarFormulario = false;
+                    //actualizar la lista de detalles
+                    this.ListarDetallesPorOpesSeleccionadasCalidad();
+                  }
+                },
+              ]
+            );
+          }
+        });
+    },
+    VaciarCamposFormularioCalidad() {
+      const fechaElem = document.querySelector(
+        "#sel_fecha_calidad_opes_seleccionadas"
+      );
+      if (fechaElem) {
+        let fechaPicker = flatpickr(
+          fechaElem,
+          vue_global.configurarFlatpickr()
+        );
+        fechaPicker.setDate(null); // Limpiar la fecha
+      }
+
+      $("#sel_revisador_opes_seleccionadas").val("").trigger("change");
+      //vaciar los campos de registroOpesSeleccionadasCalidad
+      this.registroOpesSeleccionadasCalidad = {
+        fecha: "",
+        observaciones: "",
+        ubicacion: "",
+        ids_revisadores: [],
+        marca_bodega: false,
+        codigo_supervisor: "",
+      };
+      this.cantidadSeleccionados = 0;
+    },
+    SeleccionarIgualesCalidad(item) {
+      this.VaciarCamposFormularioCalidad();
+      if (item.seleccionado) {
+        // Recorrer todas las órdenes agrupadas
+        this.detallesOrdenesSeleccionadas.forEach((grupo) => {
+          grupo.detalles.forEach((detalle) => {
+            const mismaFecha = detalle.fecha == item.fecha;
+            const mismasObservaciones =
+              detalle.observaciones == item.observaciones;
+            const mismaUbicacion = detalle.ubicacion == item.ubicacion;
+            const mismosRevisadores =
+              JSON.stringify(detalle.revisadores.map((r) => r.id).sort()) ==
+              JSON.stringify(item.revisadores.map((r) => r.id).sort());
+            const mismaMarcaBodega = detalle.marca_bodega == item.marca_bodega;
+            const mismoCodigoSupervisor =
+              detalle.codigo_supervisor == item.codigo_supervisor;
+
+            if (
+              mismaFecha &&
+              mismasObservaciones &&
+              mismaUbicacion &&
+              mismosRevisadores &&
+              mismaMarcaBodega &&
+              mismoCodigoSupervisor
+            ) {
+              detalle.seleccionado = true; // Marcar como seleccionado
+            }
+          });
+        });
+        // Tomar la información del ítem seleccionado
+        this.registroOpesSeleccionadasCalidad.fecha = item.fecha;
+        this.registroOpesSeleccionadasCalidad.observaciones =
+          item.observaciones;
+        this.registroOpesSeleccionadasCalidad.ubicacion = item.ubicacion;
+        this.registroOpesSeleccionadasCalidad.ids_revisadores =
+          item.revisadores.map((r) => r.id);
+        this.registroOpesSeleccionadasCalidad.marca_bodega = item.marca_bodega;
+        this.registroOpesSeleccionadasCalidad.codigo_supervisor =
+          item.codigo_supervisor;
+        // Verificar si el elemento existe antes de aplicar flatpickr
+        let fechaElem = document.querySelector(
+          "#sel_fecha_calidad_opes_seleccionadas"
+        );
+        if (
+          fechaElem &&
+          this.registroOpesSeleccionadasCalidad.fecha !== "0000-00-00"
+        ) {
+          let fechaPicker = flatpickr(
+            fechaElem,
+            vue_global.configurarFlatpickr()
+          );
+          fechaPicker.setDate(
+            this.registroOpesSeleccionadasCalidad.fecha,
+            true,
+            "Y-m-d"
+          );
+        }
+        // Actualizar select2 con revisadores seleccionados
+        $("#sel_revisador_opes_seleccionadas")
+          .val(this.registroOpesSeleccionadasCalidad.ids_revisadores)
+          .trigger("change");
+      } else {
+        // Si se deselecciona, marcar todos como false
+        this.detallesOrdenesSeleccionadas.forEach((grupo) => {
+          grupo.detalles.forEach((detalle) => {
+            detalle.seleccionado = false;
+          });
+        });
+        // Limpiar datos en registroOpesSeleccionadasCalidad
+        this.registroOpesSeleccionadasCalidad = {
+          fecha: "",
+          observaciones: "",
+          ubicacion: "",
+          ids_revisadores: [],
+          marca_bodega: false,
+          codigo_supervisor: "",
+        };
+      }
+      this.$nextTick(() => {
+        this.cantidadSeleccionados = this.detallesOrdenesSeleccionadas
+          .flatMap((grupo) => grupo.detalles || []) // 🔹 Aplanar los detalles de cada grupo
+          .filter((detalle) => detalle.seleccionado).length; // 🔹 Filtrar solo los seleccionados // 🔹 Contar los seleccionados
+      });
+    },
+    obtenerLetrasInicialesPalabras(palabra, cantidadLetras) {
+      return vue_global.obtenerLetrasInicialesPalabras(palabra, cantidadLetras);
+    },
+    formatDate(dateString) {
+      // Validar si es null, vacío, tiene un formato incorrecto o es "0000-00-00"
+      if (
+        !dateString ||
+        typeof dateString != "string" ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(dateString) ||
+        dateString == "0000-00-00"
+      ) {
+        return ""; // Retorna vacío
+      }
+      const months = [
+        "Ene",
+        "Feb",
+        "Mar",
+        "Abr",
+        "May",
+        "Jun",
+        "Jul",
+        "Ago",
+        "Sept",
+        "Oct",
+        "Nov",
+        "Dic",
+      ];
+      const [year, month, day] = dateString.split("-");
+      return `${day} ${months[parseInt(month, 10) - 1]} ${year}`;
+    },
+    CambiarNav(nav) {
+      this.navActivo = nav;
+      this.mostrarFormulario = false;
+      switch (nav) {
+        case "ensamble":
+          this.VaciarCamposFormularioEnsamble();
+          this.ListarDetallesPorOpesSeleccionadasEnsamble();
+          break;
+        case "calidad":
+          this.VaciarCamposFormularioCalidad();
+          this.ListarDetallesPorOpesSeleccionadasCalidad();
+          break;
+        case "despacho":
+          this.VaciarCamposFormularioDespacho();
+          this.ListarDetallesPorOpesSeleccionadasDespacho();
+          break;
+        default:
+          break;
+      }
+      this.$nextTick(() => {
+        this.cantidadSeleccionados = this.detallesOrdenesSeleccionadas
+          .flatMap((grupo) => grupo.detalles || []) // 🔹 Aplanar los detalles de cada grupo
+          .filter((detalle) => detalle.seleccionado).length; // 🔹 Filtrar solo los seleccionados // 🔹 Contar los seleccionados
+      });
+    },
     ListarBaseOrdenesProduccionDetallado() {
       vue_global.ajax_peticion("ListarBaseOrdenesProduccion", null, [
         (respuesta) => {
@@ -254,7 +1864,8 @@ var vue_base_ordenes_produccion = new Vue({
       estado_silicona,
       estado_calidad,
       estado_despacho,
-      estadoGeneral
+      estadoGeneral,
+      actividad
     ) {
       if (
         !estado_corte &&
@@ -273,18 +1884,28 @@ var vue_base_ordenes_produccion = new Vue({
           estado_ensamble ||
           estado_liquidacion_ensamble ||
           estado_silicona ||
-          estado_calidad ||
-          estado_despacho) &&
+          estado_calidad) &&
         estadoGeneral != 3
       ) {
         estado = "en_proceso";
       }
 
-      if (estadoGeneral == 3) {
+      if (estadoGeneral == 3 || actividad == 6 || actividad == 13) {
         estado = "finalizado";
       }
 
       return this.estadosGeneralClass[estado];
+    },
+    estadoActividadOpe(estado) {
+      let estadoClass = "pendiente";
+      if (estado == 1) {
+        estadoClass = "en_proceso";
+      } else if (estado == 2) {
+        estadoClass = "finalizado";
+      }
+      console.log(estadoClass);
+      console.log(estado);
+      return this.estadosGeneralClass[estadoClass];
     },
 
     listarAdjuntosIngenieria() {
@@ -380,14 +2001,39 @@ var vue_base_ordenes_produccion = new Vue({
                 break;
               case "ensamble":
                 orden.estado_ensamble = estado;
-                orden.actividad = actividad;
+                if (
+                  orden.actividad == 4 ||
+                  orden.actividad == 3 ||
+                  orden.actividad == 2 ||
+                  orden.actividad == 1
+                ) {
+                  orden.actividad = actividad;
+                }
+                break;
+              case "ensambleDetalle":
+                orden.estado_ensamble = estado;
+                if (
+                  orden.actividad == 3 ||
+                  orden.actividad == 2 ||
+                  orden.actividad == 1
+                ) {
+                  orden.actividad = actividad;
+                }
                 break;
               case "general":
                 orden.estado = estado;
                 break;
               case "calidad":
                 orden.estado_calidad = estado;
-                orden.actividad = actividad;
+                if (
+                  orden.actividad == 9 ||
+                  orden.actividad == 1 ||
+                  orden.actividad == 2 ||
+                  orden.actividad == 4 ||
+                  orden.actividad == 3
+                ) {
+                  orden.actividad = actividad;
+                }
                 break;
             }
           }
@@ -512,7 +2158,7 @@ var vue_base_ordenes_produccion = new Vue({
           (filtros.sistema && filtros.sistema != "0"
             ? orden.sistema_produccion.includes(filtros.sistema)
             : true) &&
-          (filtros.actividad && filtros.actividad != "0"
+          (filtros.actividad && filtros.actividad != "todos"
             ? this.filtrarPorActividad(orden, filtros.actividad)
             : true)
         );
@@ -618,21 +2264,53 @@ var vue_base_ordenes_produccion = new Vue({
 
     filtrarPorActividad(orden, actividad) {
       switch (actividad) {
-        case "corte":
-          return orden.estado_corte == "1" || orden.estado_corte == "2";
-        case "troquelado":
-          return (
-            orden.estado_troquelado == "1" || orden.estado_troquelado == "2"
-          );
-        case "ensamble":
-          return orden.estado_ensamble == "1" || orden.estado_ensamble == "2";
-        case "calidad":
-          return orden.estado_calidad == "1" || orden.estado_calidad == "2";
-        case "despacho":
-          return orden.estado_despacho == "1" || orden.estado_despacho == "2";
+        case "1":
+          return orden.actividad == 1;
+        case "2":
+          return orden.actividad == 2;
+        case "3":
+          return orden.actividad == 3;
+        case "4":
+          return orden.actividad == 4;
+        case "9":
+          return orden.actividad == 9;
+        case "6":
+          return orden.actividad == 6;
+        case "13":
+          return orden.actividad == 13;
+        case "12":
+          return orden.actividad == 12;
+        case "8":
+          return orden.actividad == 8;
+        case "10":
+          return orden.actividad == 10;
+        case "11":
+          return orden.actividad == 11;
+        case "15":
+          return orden.actividad == 15;
+        case "14":
+          return orden.actividad == 14;
+        case "0":
+          return orden.actividad == 0;
         default:
           return true; // En caso de que no se seleccione ninguna actividad
       }
+      // switch (actividad) {
+      //   case "corte":
+      //     return orden.estado_corte == "1" || orden.estado_corte == "2";
+      //   case "troquelado":
+      //     return (
+      //       orden.estado_troquelado == "1" || orden.estado_troquelado == "2"
+      //     );
+      //   case "ensamble":
+      //     return orden.estado_ensamble == "1" || orden.estado_ensamble == "2";
+      //   case "calidad":
+      //     return orden.estado_calidad == "1" || orden.estado_calidad == "2";
+      //   case "despacho":
+      //     return orden.estado_despacho == "1" || orden.estado_despacho == "2";
+      //   default:
+      //     return true; // En caso de que no se seleccione ninguna actividad
+      // }
     },
 
     VerTodo() {
@@ -1071,16 +2749,16 @@ var vue_base_ordenes_produccion = new Vue({
       const ordenes = todasLasOrdenes.map((orden) => {
         const dias = orden.fecha_despacho
           ? this.calcularCantidadDias(
-            orden.fecha_ok_ingenieria,
-            orden.fecha_despacho
-          )
+              orden.fecha_ok_ingenieria,
+              orden.fecha_despacho
+            )
           : this.calcularCantidadDias(orden.fecha_ok_ingenieria, null);
 
         const color_aluminio = orden.color_aluminio
           ? orden.color_aluminio
           : orden.color_aluminio_import
-            ? orden.color_aluminio_import
-            : "SIN DEFINIR";
+          ? orden.color_aluminio_import
+          : "SIN DEFINIR";
 
         // const remision = orden.all_remisiones ? orden.all_remisiones.join(', ') : 'SIN DEFINIR';
         const remision =
@@ -1096,8 +2774,8 @@ var vue_base_ordenes_produccion = new Vue({
         const ensambladores =
           orden.ensambladores && orden.ensambladores.length > 0
             ? orden.ensambladores
-              .map((ensamblador) => ensamblador.name)
-              .join(", ")
+                .map((ensamblador) => ensamblador.name)
+                .join(", ")
             : "SIN DEFINIR";
 
         const actividad = this.determinarActividad(orden);
@@ -1402,34 +3080,66 @@ var vue_base_ordenes_produccion = new Vue({
       $("#file_archivo").val("");
     },
     ImportarPlanillaProduccion() {
-      const inputFile = document.getElementById('file_archivo'); //Tomamos el input y miramos si está vacio o no
+      const inputFile = document.getElementById("file_archivo"); //Tomamos el input y miramos si está vacio o no
       // Validar si el input tiene un archivo seleccionado
       if (!inputFile.files.length) {
         Swal.fire({
-          icon: 'warning',
-          title: 'Alerta',
-          text: 'Debe seleccionar un archivo antes de subir.',
+          icon: "warning",
+          title: "Alerta",
+          text: "Debe seleccionar un archivo antes de subir.",
         });
         return false; // Evitar que continúe si no hay archivo
       }
       this.datos_importados = [];
-      vue_global.ajax_archivo_peticion("ImportarPlanillaProduccion", "file_archivo", null, [
-        (respuesta) => {
-          Swal.fire({
-            icon: respuesta.Tipo,
-            title: respuesta.Titulo,
-            text: respuesta.Respuesta,
-            timer: 1500,
-          });
-          if (respuesta.Tipo == "success") {
-            $("#modal_importar_planilla_produccion").modal("hide");
-            this.datos_importados = respuesta.datos_importados;
-            $("#modal_datos_importados").modal("show");
-          }
-        },
-      ]);
+      vue_global.ajax_archivo_peticion(
+        "ImportarPlanillaProduccion",
+        "file_archivo",
+        null,
+        [
+          (respuesta) => {
+            Swal.fire({
+              icon: respuesta.Tipo,
+              title: respuesta.Titulo,
+              text: respuesta.Respuesta,
+              timer: 1500,
+            });
+            if (respuesta.Tipo == "success") {
+              $("#modal_importar_planilla_produccion").modal("hide");
+              this.datos_importados = respuesta.datos_importados;
+              $("#modal_datos_importados").modal("show");
+              this.$nextTick(() => {
+                this.datos_importados.sort((a, b) => {
+                  // Priorizar los elementos que tengan alguno de los campos con valor true
+                  const aPrioridad =
+                    a.no_encontro_radicado ||
+                    a.no_encontro_sistema ||
+                    a.radicado_ya_existe ||
+                    a.no_encontro_item_radicado ||
+                    a.orden_ya_existe ||
+                    a.campos_obligatorios_vacios;
+                  const bPrioridad =
+                    b.no_encontro_radicado ||
+                    b.no_encontro_sistema ||
+                    b.radicado_ya_existe ||
+                    b.no_encontro_item_radicado ||
+                    b.orden_ya_existe ||
+                    b.campos_obligatorios_vacios;
+                  // Si 'a' tiene más prioridad (true), se coloca antes que 'b'
+                  if (aPrioridad && !bPrioridad) return -1;
+                  if (!aPrioridad && bPrioridad) return 1;
+                  // Si ambos son iguales (true o false), mantener el orden actual
+                  return 0;
+                });
+                $(".select2ImportColor").select2({
+                  dropdownParent: $("#modal_datos_importados"),
+                });
+              });
+            }
+          },
+        ]
+      );
     },
-    EliminarDatoImportado(index) {
+    EliminarDatoImportado(id) {
       const swalWithBootstrapButtons = Swal.mixin({
         customClass: {
           confirmButton: "btn btn-success",
@@ -1450,12 +3160,70 @@ var vue_base_ordenes_produccion = new Vue({
         })
         .then((result) => {
           if (result.isConfirmed) {
-            this.datos_importados.splice(index, 1);
-            Swal.fire("Éxito", "el registro se a eliminado correctamente.", "success");
+            this.datos_importados = this.datos_importados.filter(
+              (item) => item.id != id
+            );
+            Swal.fire(
+              "Éxito",
+              "el registro se a eliminado correctamente.",
+              "success"
+            );
           }
         });
     },
     GuardarDatosImportados() {
+      //necesito que verifique si hay datos importados
+      if (this.datos_importados.length == 0) {
+        Swal.fire({
+          icon: "warning",
+          title: "Alerta",
+          text: "No hay datos importados para guardar.",
+        });
+        return false;
+      }
+      //necesito que verifique si aguno de los datos importados tiene alguna de estas variables true item.no_encontro_radicado || item.no_encontro_sistema || item.orden_ya_existe || item.campos_obligatorios_vacios no lo deje seguir y retorne una alerta
+      let error = false;
+      this.datos_importados.forEach((item, index) => {
+        if (
+          item.no_encontro_radicado ||
+          item.no_encontro_sistema ||
+          item.orden_ya_existe ||
+          item.campos_obligatorios_vacios
+        ) {
+          error = true;
+        }
+        let color = null; // Se mantiene null si no hay valores
+
+        if (Array.isArray(item.colores) && item.colores.length == 1) {
+          // Si hay un solo color en la lista, se asigna el valor de color
+          color = item.colores[0]?.color || null; // Si el color no existe, se mantiene null
+        } else if (item.colores.length == 0) {
+          // Si no hay colores en el array, obtener el valor del input
+          const selectedColor = document.getElementById(
+            "txt_color" + item.id
+          )?.value;
+          color = selectedColor || null; // Si no se selecciona un valor, se mantiene null
+        } else {
+          // Si hay varios colores, obtener el valor del select
+          const selectedColor = document.getElementById(
+            "sel_color" + item.id
+          )?.value;
+          color = selectedColor || null; // Si no se selecciona un valor, se mantiene null
+        }
+
+        // Asignar el color al objeto
+        item.color_aluminio = color;
+
+        item.actividad = $("#sel_actividad" + item.id).val();
+      });
+      if (error) {
+        Swal.fire({
+          icon: "warning",
+          title: "Alerta",
+          text: "No se puede guardar los datos importados, verifique los registros.",
+        });
+        return false;
+      }
       //mostrar alerta
       const swalWithBootstrapButtons = Swal.mixin({
         customClass: {
@@ -1479,8 +3247,222 @@ var vue_base_ordenes_produccion = new Vue({
           if (result.isConfirmed) {
             const registro = {
               datos_importados: this.datos_importados,
-            }
-            vue_global.ajax_archivo_peticion("GuardarDatosImportados", "file_archivo", registro, [
+            };
+            vue_global.ajax_archivo_peticion(
+              "GuardarDatosImportados",
+              "file_archivo",
+              registro,
+              [
+                (respuesta) => {
+                  Swal.fire({
+                    icon: respuesta.Tipo,
+                    title: respuesta.Titulo,
+                    text: respuesta.Respuesta,
+                    timer: 1500,
+                  });
+                  if (respuesta.Tipo == "success") {
+                    $("#modal_datos_importados").modal("hide");
+                    this.ListarBaseOrdenesProduccionDetallado();
+                    this.ListarBaseOrdenesProduccionAgrupado();
+                  }
+                },
+              ]
+            );
+          }
+        });
+    },
+    MostrarAlertaImportado(id, mostrarAlerta) {
+      // this.datos_importados[index].mostrarAlerta = !mostrarAlerta;
+      this.datos_importados.forEach((item) => {
+        if (item.id == id) {
+          item.mostrarAlerta = !mostrarAlerta;
+        }
+      });
+    },
+    getActiveAlerts(item) {
+      const alerts = [];
+
+      if (item.orden_ya_existe) {
+        alerts.push({ message: "La orden ya existe en Skala." });
+      }
+      if (item.no_encontro_radicado) {
+        alerts.push({ message: "No se encontró el radicado en Skala." });
+      }
+      if (item.no_encontro_sistema) {
+        alerts.push({ message: "No se encontró el sistema en Skala." });
+      }
+      if (item.campos_obligatorios_vacios) {
+        alerts.push({ message: "Campos obligatorios vacíos." });
+      }
+      if (item.no_encontro_item_radicado) {
+        alerts.push({ message: "No se encontró el Tipo en Skala." });
+      }
+
+      return alerts;
+    },
+    getColumnClass(item) {
+      const count = this.getActiveAlerts(item).length;
+      if (count == 1) return 6;
+      if (count == 2) return 6;
+      if (count == 3) return 4;
+      if (count == 4) return 3;
+      return 2; // Si están todas (5 o más)
+    },
+    ObtenerActividadGeneral(actividad) {
+      console.log(actividad);
+
+      let actividadGeneral = "";
+      switch (actividad) {
+        case "1":
+          actividadGeneral = "Pintura";
+          break;
+        case "2":
+          actividadGeneral = "Corte";
+          break;
+        case "3":
+          actividadGeneral = "Troquelado";
+          break;
+        case "4":
+          actividadGeneral = "Ensamble";
+          break;
+        case "9":
+          actividadGeneral = "Calidad";
+          break;
+        case "6":
+          actividadGeneral = "Despacho";
+          break;
+        case "7":
+          actividadGeneral = "Silicona";
+          break;
+        case "8":
+          actividadGeneral = "Vidrio";
+          break;
+        case "10":
+          actividadGeneral = "Laminas";
+          break;
+        case "11":
+          actividadGeneral = "Material";
+          break;
+        case "12":
+          actividadGeneral = "Inox";
+          break;
+        case "13":
+          actividadGeneral = "Despachado";
+          break;
+        case "14":
+          actividadGeneral = "Contrato Externo";
+          break;
+        case "15":
+          actividadGeneral = "Aluminio";
+          break;
+        case "0":
+          actividadGeneral = "Anulado";
+          break;
+        default:
+          console.log("no entro ninguno", actividad);
+
+          break;
+      }
+      console.log(actividadGeneral);
+
+      return actividadGeneral;
+    },
+    HabilitarCambiarActividad(id_orden) {
+      // Buscar primero en la página actual
+      console.log(id_orden);
+
+      let paginaActual = this.ordenesProduccion[this.paginaActual];
+      let orden = paginaActual.find((o) => o.id == id_orden);
+      if (orden) {
+        orden.editar_actividad = true; // Si la encuentra, actualizar y salir
+        this.$nextTick(() => {
+          //inicilizar el select2 para la clase selectActividadGeneral
+          $("#sel_actividad_orden" + id_orden).select2({
+            dropdownParent: $("#tabla-ordenes-produccion"),
+          });
+          console.log(orden.actividad);
+
+          $("#sel_actividad_orden" + id_orden)
+            .val(orden.actividad)
+            .trigger("change");
+        });
+        return;
+      }
+
+      // Si no se encontró en la página actual, buscar en las demás páginas
+      for (let i = 0; i < this.ordenesProduccion.length; i++) {
+        if (i == this.paginaActual) continue; // Saltar la página actual
+
+        let ordenEncontrada = this.ordenesProduccion[i].find(
+          (o) => o.id_orden == id_orden
+        );
+        if (ordenEncontrada) {
+          ordenEncontrada.editar_actividad = true;
+          this.$nextTick(() => {
+            //inicilizar el select2 para la clase selectActividadGeneral
+            $("#sel_actividad_orden" + id_orden).select2({
+              dropdownParent: $("#tabla-ordenes-produccion"),
+            });
+            console.log(ordenEncontrada.actividad);
+            $("#sel_actividad_orden" + id_orden)
+              .val(ordenEncontrada.actividad)
+              .trigger("change");
+          });
+          return;
+        }
+      }
+    },
+    CancelarCambioActividad(id_orden) {
+      let paginaActual = this.ordenesProduccion[this.paginaActual];
+      let orden = paginaActual.find((o) => o.id == id_orden);
+      if (orden) {
+        orden.editar_actividad = false; // Si la encuentra, actualizar y salir
+        $("#sel_actividad_orden" + id_orden).select2("destroy");
+        return;
+      }
+
+      // Si no se encontró en la página actual, buscar en las demás páginas
+      for (let i = 0; i < this.ordenesProduccion.length; i++) {
+        if (i == this.paginaActual) continue; // Saltar la página actual
+
+        let ordenEncontrada = this.ordenesProduccion[i].find(
+          (o) => o.id_orden == id_orden
+        );
+        if (ordenEncontrada) {
+          ordenEncontrada.editar_actividad = false;
+          $("#sel_actividad_orden" + id_orden).select2("destroy");
+          return;
+        }
+      }
+    },
+    CambiarActividadOrden(id_orden) {
+       //mostrar alerta
+       const swalWithBootstrapButtons = Swal.mixin({
+        customClass: {
+          confirmButton: "btn btn-success",
+          cancelButton: "btn btn-danger",
+        },
+        buttonsStyling: false,
+      });
+      swalWithBootstrapButtons
+        .fire({
+          title: "!Alerta¡",
+          text: "¿Está seguro que desea cambiar la actividad de la orden de producción?",
+          icon: "warning",
+          showCancelButton: true,
+          showCloseButton: true,
+          confirmButtonText: "Sí, guardar!",
+          cancelButtonText: "No, cancelar!",
+          reverseButtons: true,
+        })
+        .then((result) => {
+          if (result.isConfirmed) {
+            let actividad = $("#sel_actividad_orden" + id_orden).val();
+            let registro = {
+              id_orden: id_orden,
+              actividad: actividad,
+            };
+            vue_global.ajax_peticion("CambiarActividadOrden", registro, [
               (respuesta) => {
                 Swal.fire({
                   icon: respuesta.Tipo,
@@ -1489,16 +3471,32 @@ var vue_base_ordenes_produccion = new Vue({
                   timer: 1500,
                 });
                 if (respuesta.Tipo == "success") {
-                  $("#modal_datos_importados").modal("hide");
+                  let paginaActual = this.ordenesProduccion[this.paginaActual];
+                  let orden = paginaActual.find((o) => o.id == id_orden);
+                  if (orden) {
+                    orden.actividad = actividad;
+                    orden.editar_actividad = false;
+                    $("#sel_actividad_orden" + id_orden).select2("destroy");
+                  } else {
+                    // Si no se encontró en la página actual, buscar en las demás páginas
+                    for (let i = 0; i < this.ordenesProduccion.length; i++) {
+                      if (i == this.paginaActual) continue; // Saltar la página actual
+                      let ordenEncontrada = this.ordenesProduccion[i].find(
+                        (o) => o.id_orden == id_orden
+                      );
+                      if (ordenEncontrada) {
+                        ordenEncontrada.actividad = actividad;
+                        ordenEncontrada.editar_actividad = false;
+                        $("#sel_actividad_orden" + id_orden).select2("destroy");
+                      }
+                    }
+                  }
                 }
               },
             ]);
           }
         });
     },
-    MostrarAlertaImportado(index, mostrarAlerta) {
-      this.datos_importados[index].mostrarAlerta = !mostrarAlerta;
-    }
   },
   created() {
     $("#layout-wrapper").css("display", "");
@@ -1509,6 +3507,7 @@ var vue_base_ordenes_produccion = new Vue({
     this.configurarFlatpickr();
     // this.ObtenerInformacionPorLineaProduccion();
     $(".select2").select2();
+
     window.addEventListener("keydown", this.comandosTeclado);
     // this.ObtenerInformacionRadicadosPorLineaProduccion();
   },

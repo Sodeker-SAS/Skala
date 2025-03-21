@@ -67,7 +67,9 @@ Vue.component("comp-registro-corte", {
                                 })
                                 // this.ListarBaseOrdenesProduccionDetallado();
                                 this.orden.estado_corte = respuesta.ordenProduccion.estado_corte;
-                                this.orden.actividad = 3;
+                                if (this.orden.actividad == 2 || this.orden.actividad == 1) {
+                                    this.orden.actividad = 3;
+                                }
                                 vue_base_ordenes_produccion.InicializarComponentes();
                             }
 
@@ -309,7 +311,9 @@ Vue.component("comp-registro-corte", {
                         this.mostrarTabla();
                         this.bandera = 0;
                         this.orden.estado_corte = respuesta.ordenProduccion.estado_corte;
-                        this.orden.actividad = 2;
+                        if (this.orden.actividad == 1) {
+                            this.orden.actividad = 2;
+                        }
                         vue_base_ordenes_produccion.InicializarComponentes();
                     } else {
                         Swal.fire({
@@ -488,9 +492,9 @@ Vue.component("comp-registro-corte", {
                                                 <span class="me-3">
                                                     <i class=" ri-edit-line f-3 text-info" @click="MostrarDetalleCorte(item.id,'actualizar')"></i>
                                                 </span>
-                                                <span v-if="orden.estado_corte != 2 " >
-                                                    <i class=" ri-delete-bin-line f-3 text-danger" @click="AnularDetalleCorte(item.id)"></i>
-                                                </span> 
+                                                <span v-if="orden.estado_corte != 2" >
+                                                    <i class="ri-delete-bin-line f-3 text-danger" @click="AnularDetalleCorte(item.id)"></i>
+                                                </span>
                                             </td>
                                         </tr>
                                     </tbody>

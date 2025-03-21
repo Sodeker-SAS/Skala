@@ -1,6 +1,6 @@
 var vue_ingenierias = new Vue({
     el: "#app",
-    name: "app", 
+    name: "app",
     data: {
         arrayInputs: [],
         radicadosPendientes: [],
@@ -1025,7 +1025,7 @@ var vue_ingenierias = new Vue({
             ]);
         },
         TraerSistemasProduccion() {
-            vue_global.ajax_peticion("TraerSistemasProduccion", null, [ 
+            vue_global.ajax_peticion("TraerSistemasProduccion", null, [
                 (respuesta) => {
                     this.sistemasProduccion = respuesta.sistemas;
                 },
@@ -1179,7 +1179,6 @@ var vue_ingenierias = new Vue({
 
                         var descripcion=`Radicado ${consecutivo} aprobado -ingeniería.`;
                         vue_global.CrearMensajeSmsGlobal(destinatarios,descripcion);
-                       
                     }
                     // }
                 },

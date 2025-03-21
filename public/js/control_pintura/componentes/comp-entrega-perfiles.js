@@ -41,7 +41,7 @@ Vue.component("comp-entrega-perfiles", {
             let cantidad_recibida = this.registroControl.cantidad_recibida;
             let cantidad_faltante = this.CalcularCantidadFaltante();
             let observacion = this.registroControl.observacion;
-            if (cantidad_recibida == "" || cantidad_recibida == 0) {
+            if (cantidad_recibida == "") {
                 Swal.fire({
                     icon: "warning",
                     title: "¡Alerta!",
@@ -77,7 +77,6 @@ Vue.component("comp-entrega-perfiles", {
             } else {
                 let cantidad = this.CalcularPerfilesRecibidos();
                 let total_recibida = parseInt(cantidad_recibida) + parseInt(cantidad);
-                console.log(total_recibida, this.detalle.cantidad_alistada);
                 if (this.detalle.cantidad_alistada == total_recibida) {
                     estado = 2;
                 } else {
@@ -165,7 +164,9 @@ Vue.component("comp-entrega-perfiles", {
             let cantidadFaltante = 0;
             if (this.idProceso == 1) {
                 cantidadFaltante = this.detalle.cantidad_alistada - this.CalcularPerfilesRecibidos();
-            } else {
+            }else if (this.idProceso == 2) {
+                cantidadFaltante = this.detalle.total_recibe_pintura - this.CalcularPerfilesRecibidos();
+            }else {
                 cantidadFaltante = this.detalle.total_entregado_pintura - this.CalcularPerfilesRecibidos();
             }
             return cantidadFaltante;
@@ -185,9 +186,12 @@ Vue.component("comp-entrega-perfiles", {
     mounted() {
         this.Listar();
         if (this.idProceso == 1) {
+            this.estado = this.detalle.estado_recibe_pintura;
+            this.iconAcordion = "bx bxs-color-fill";
+        } else if (this.idProceso == 2) {
             this.estado = this.detalle.estado_pintura;
             this.iconAcordion = "bx bxs-color-fill";
-        } else {
+        }else{
             this.estado = this.detalle.estado_almacen;
             this.iconAcordion = "bx bx-package";
         }
@@ -197,18 +201,18 @@ Vue.component("comp-entrega-perfiles", {
     <div class="accordion custom-accordionwithicon mb-3" :id="'accordionWithicon_entrega' + this.idProceso">
         <div class="accordion-item shadow" :class="estadoComp">
             <h2 class="accordion-header" :id="'accordionWithicon_entrega'+ this.idProceso">
-                <button :id="'btn-entrega' + this.idProceso" class="accordion-button collapsed" type="button" data-bs-toggle="collapse" :data-bs-target="'#accor_icon_entrega'+ this.idProceso" aria-expanded="false" :aria-controls="'accor_icon_entrega'+ this.idProceso">
-                    <i :class="iconAcordion"></i>&nbsp; {{"Control " + this.nombreAcordion}}
+                <button :id="'btn-entrega' + this.idProceso" class="accordion-button collapsed" type="button" data-bs-toggle="collapse" :data-bs-target="'#accor_icon_entrega'+ this.idProceso" aria-expanded="true" :aria-controls="'accor_icon_entrega'+ this.idProceso">
+                    <i :class="iconAcordion"></i>&nbsp; {{this.nombreAcordion}}
                 </button>
             </h2>
-            <div :id="'accor_icon_entrega'+ this.idProceso" class="accordion-collapse collapse" :aria-labelledby="'accordionWithicon_entrega'+ this.idProceso" :data-bs-parent="'#accordionWithicon_entrega'+ this.idProceso">
+            <div :id="'accor_icon_entrega'+ this.idProceso" class="accordion-collapse collapse show" :aria-labelledby="'accordionWithicon_entrega'+ this.idProceso" :data-bs-parent="'#accordionWithicon_entrega'+ this.idProceso">
                 <div class=" px-0 pt-0 accordion-body">
                     <div v-show="mostrarFormulario == false">
                         <div class="card-body px-0">
                             <div class="row g-0 text-center bg-light">
                                 <div class="col-4">
                                     <div class="p-2 border border-dashed border-start-0">
-                                        <h6 class="mb-1"><span class="counter-value" v-text="this.idProceso == 1 ? detalle.cantidad_alistada : detalle.total_entregado_pintura"></span></h6>
+                                        <h6 class="mb-1"><span class="counter-value" v-text="this.idProceso == 1 ? detalle.cantidad_alistada : this.idProceso == 2 ? detalle.total_recibe_pintura : detalle.total_entregado_pintura"></span></h6>
                                         <p class="text-muted mb-0">Enviadas</p>
                                     </div>
                                 </div>
@@ -258,7 +262,7 @@ Vue.component("comp-entrega-perfiles", {
                         <div class="row g-0 text-center bg-light">
                             <div class="col-4">
                                 <div class="p-2 border border-dashed border-start-0">
-                                    <h6 class="mb-1"><span class="counter-value" v-text="this.idProceso == 1 ? detalle.cantidad_alistada : detalle.total_entregado_pintura"></span></h6>
+                                    <h6 class="mb-1"><span class="counter-value" v-text="this.idProceso == 1 ? detalle.cantidad_alistada : this.idProceso == 2 ? detalle.total_recibe_pintura : detalle.total_entregado_pintura"></span></h6>
                                     <p class="text-muted mb-0">Enviadas</p>
                                 </div>
                             </div>
@@ -298,7 +302,7 @@ Vue.component("comp-entrega-perfiles", {
                         </div>
                     </div>
                     <div style="text-align: right;" class="me-2" v-if="mostrarFormulario == false && CalcularCantidadFaltante() > 0">
-                        <button class="btn btn-sm btn-success" v-if="this.idProceso == 1 ? detalle.estado_pintura != 2 : detalle.estado_almacen != 2" @click="Nuevo()">+ Nuevo</button>
+                        <button class="btn btn-sm btn-success" v-if="this.idProceso == 1 ? detalle.estado_recibe_pintura != 2 : this.idProceso == 2 ? detalle.estado_pintura != 2 :  detalle.estado_almacen != 2" @click="Nuevo()">+ Nuevo</button>
                     </div>
                 </div>
             </div>

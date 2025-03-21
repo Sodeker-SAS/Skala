@@ -26,7 +26,8 @@ class planillaProduccionImport implements ToCollection
             'NOMBRE DE OBRA',
             'DESCRIPCION',
             'SISTEMA',
-            'UBICACIÓN'
+            'UBICACIÓN',
+            'TIPO'
         ];
 
         // Inicializar un array para guardar los índices de las columnas
