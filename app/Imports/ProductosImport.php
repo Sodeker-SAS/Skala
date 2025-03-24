@@ -80,38 +80,159 @@ class ProductosImport implements ToCollection, WithStartRow
             array_push($arrayRecord, $rowData);
         }
         $jsonData = json_encode($arrayRecord);
+
+        // dd($jsonData);
         //todo el json completo
         $data = json_decode($jsonData);
+
+        // dd($data);
         // Filtrar elementos nulos
         $data = array_filter($data, function ($value) {
             return !is_null($value);
         });
         //  dd($data);
         $data = array_values($data);
-        //  dd($data);
+        // dd($data);
         $dataArray = $data; // Tu array de datos aquí
+
+
+        // -----GRUPOS 
+        // $grupos = [];
+        // $grupoActual = [];
+
+        // dd(json_encode($dataArray));
+        // foreach ($dataArray as $item) {
+
+        //     if (isset($item[0]) && $item[0] === "Mano De Obra Utilizada") { // no tener en cuenta los items de mano de obra instalacion.
+        //         break; // Salir del foreach
+        //     }
+
+        //     if (isset($item[0]) && $item[0] === "Item") {
+        //         // Si encontramos la palabra "Item", creamos un nuevo grupo y reiniciamos el grupo actual
+        //         if (!empty($grupoActual)) {
+        //             $grupos[] = $grupoActual;
+        //             $grupoActual = [];
+        //         }
+        //     }
+        //     // Agregamos el item actual al grupo actual
+        //     $grupoActual[] = $item;
+        // }
+
+        // // Agregamos el último grupo al array de grupos (si hay algún item en el grupo actual)
+        // if (!empty($grupoActual)) {
+        //     $grupos[] = $grupoActual;
+        // }
+
+
+
+        // FIN GRUPOS ------
+
+
+
         $grupos = [];
+        $manoObra = [];
         $grupoActual = [];
+        $grupoActualManoObra = [];
+        $modo = 'carpinteria'; // o 'mano_obra' según contexto
+
         foreach ($dataArray as $item) {
-            if (isset($item[0]) && $item[0] === "Item") {
-                // Si encontramos la palabra "Item", creamos un nuevo grupo y reiniciamos el grupo actual
+            if (!isset($item[0])) continue;
+
+            $valor = trim(strtolower($item[0]));
+
+            // Cambiar al modo de agrupación de mano de obra cuando se detecta
+            if ($valor === 'mano de obra utilizada') {
+                // Guardar último grupo de carpintería si existe
                 if (!empty($grupoActual)) {
                     $grupos[] = $grupoActual;
                     $grupoActual = [];
                 }
+                $modo = 'mano_obra';
+                continue;
             }
-            // Agregamos el item actual al grupo actual
-            $grupoActual[] = $item;
+
+            // Agrupación para la primera parte (carpintería)
+            if ($modo === 'carpinteria') {
+                if ($item[0] === "Item") {
+                    if (!empty($grupoActual)) {
+                        $grupos[] = $grupoActual;
+                        $grupoActual = [];
+                    }
+                }
+                $grupoActual[] = $item;
+            }
+
+            // Agrupación para la parte de mano de obra
+            elseif ($modo === 'mano_obra') {
+                if ($item[0] === "Item") {
+                    if (!empty($grupoActualManoObra)) {
+                        $manoObra[] = $grupoActualManoObra;
+                        $grupoActualManoObra = [];
+                    }
+                }
+                $grupoActualManoObra[] = $item;
+            }
         }
-        // Agregamos el último grupo al array de grupos (si hay algún item en el grupo actual)
+
+        // Guardar últimos grupos si quedaron pendientes
         if (!empty($grupoActual)) {
             $grupos[] = $grupoActual;
         }
+        if (!empty($grupoActualManoObra)) {
+            $manoObra[] = $grupoActualManoObra;
+        }
+
+        $manoObraEstructurada = [];
+
+        foreach ($manoObra as $grupo) {
+            $itemData = [
+                'Item' => null,
+                'Cantidad' => null,
+                'Descripcion' => null,
+                'tipo' => null,
+                'Area Item' => null,
+                'Codificacion SAP' => null
+            ];
+
+            foreach ($grupo as $linea) {
+                // Línea con Item y Cantidad
+                if (isset($linea[0]) && strtolower($linea[0]) === 'item') {
+                    $itemData['Item'] = $linea[1] ?? null;
+                    $itemData['Cantidad'] = $linea[3] ?? null;
+                    $itemData['Descripcion'] = $linea[4] ?? null;
+                }
+
+                // Línea con tipo y área
+                elseif (isset($linea[0]) && strtolower($linea[0]) === 'tipo') {
+                    $itemData['tipo'] = $linea[1] ?? null;
+                    $itemData['Area Item'] = $linea[3] ?? null;
+                }
+
+                // Línea con codificación SAP (solo texto plano)
+                elseif (count($linea) === 1 && is_string($linea[0])) {
+                    $itemData['Codificacion SAP'] = $linea[0];
+                }
+            }
+
+            // Validar que sea un grupo válido con Item
+            if (!empty($itemData['Item'])) {
+                $manoObraEstructurada[] = $itemData;
+            }
+        }
+
+        dd($manoObraEstructurada);
+
+
+
+        // dd(json_encode($grupos));
         foreach ($grupos as &$grupo) {
+            // dd(json_encode($grupo));
             // Filtrar los elementos para dejar solo los que tengan posiciones mayores a 7 y menores que 10
             $grupo = array_filter($grupo, function ($item, $key) {
                 return $key > 5 && $key < 9;
             }, ARRAY_FILTER_USE_BOTH);
+
+            // dd(json_encode($grupo));
         }
         // Mostrar el resultado obtenido
         unset($grupos[0]);
@@ -191,24 +312,7 @@ class ProductosImport implements ToCollection, WithStartRow
         $nuevoarray = array_filter($arrayItems, function ($value) {
             return $value !== null && $value !== "";
         });
-        $nuevoarray = array_values($nuevoarray);      
-        // $datosAgrupados = array_reduce($nuevoarray, function($resultado, $elemento) {
-        //     $item = null;
-        //     foreach ($elemento as $subelemento) {
-        //         for ($i = 0; $i < count($subelemento); $i += 2) {
-        //             $key = isset($subelemento[$i]) ? strval($subelemento[$i]) : "campo";
-        //             $value = $subelemento[$i + 1] ?? null;
-        //             if ($key == 'Item') {
-        //                 $item = $value;
-        //                 $resultado[$item] = [];
-        //                 $resultado[$item][$key] = $value; 
-        //             } else {
-        //                 $resultado[$item][$key] = $value ?? 'sin definir';
-        //             }
-        //         }
-        //     }
-        //     return $resultado;
-        // }, []);
+        $nuevoarray = array_values($nuevoarray);
         //LONUEVO
         foreach ($nuevoarray as $elemento) {
             $item = null;
@@ -228,17 +332,14 @@ class ProductosImport implements ToCollection, WithStartRow
             }
             $datosAgrupadosNuevo[] = $detalle;
         }
-        // Log::info('----datosAgrupadosNuevo-----');
-        // Log::info($datosAgrupadosNuevo);
+
+        // dd(json_encode($datosAgrupadosNuevo));
+
         $nuevosDatosAgrupados=[];
         $contadorkey=0;
         foreach ($datosAgrupadosNuevo as $item => $detalle) {
             foreach ($detalle as $key => $value) {
                 if (count($value) > 8) {
-                    // Log::info('--------posicion-----');
-                    // Log::info($contadorkey);
-                    // Log::info('--------item-----');
-                    // Log::info($value);
                     $nuevosDatosAgrupados[$contadorkey] = $value;
                     $contadorkey++;
                 }
@@ -247,8 +348,8 @@ class ProductosImport implements ToCollection, WithStartRow
         $nuevosDatosAgrupados = array_values($nuevosDatosAgrupados);      
         $datosObjetos = [];
         $datosAgrupados=$nuevosDatosAgrupados;
-        // Log::info('Array');
-        // Log::info($datosAgrupados);
+
+
         //LONUEVO FIN
         foreach ($datosAgrupados as $item) {
             $objeto = new stdClass();
@@ -258,14 +359,14 @@ class ProductosImport implements ToCollection, WithStartRow
             $datosObjetos[] = $objeto;
         }
         $jsonData = json_encode($datosObjetos);
-        // Log::info('Array');
-        // Log::info($jsonData);
+
         // Crear un nuevo modelo y asignar el JSON
         $modelo = new json_productos();
         $modelo->json_data = $jsonData;
         // Guardar el modelo
         $modelo->save();
         $data = json_decode($jsonData, true);
+        // dd($data);
         $jsonDB=json_encode($data);
         //inicializar variable 
         $totalPrecio=0;
@@ -287,10 +388,6 @@ class ProductosImport implements ToCollection, WithStartRow
         $ItemswithFormula='Se encontró algo inusual. Por favor, revisa tu cotización en el(los) ítem(s): ';
         $tiene_formula=0;
 
-
-        // Log::info('Array');
-        // Log::info($data);
-
         foreach ($data as $itemRevision) {
             if ($contadorfallas < 5) {
                 # code...
@@ -303,8 +400,7 @@ class ProductosImport implements ToCollection, WithStartRow
                         break;             
                         case 'Precio unit.':
                             if (strpos($value, '=') !== false) {
-                                // Log::info('----el error-----');
-                                // Log::info($value);
+
                                 $tiene_formula = 1;
                                 // Aquí puedes hacer algo adicional si el valor contiene "="   
                                 // .$contadorItemRevision
@@ -312,12 +408,10 @@ class ProductosImport implements ToCollection, WithStartRow
                                                         <strong>item :'.$nombreItem.' ! </strong> tiene formula </b>en el Precio unit!
                                                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                                                     </div><br>';
-                                // $ItemswithFormula.='<p>'.$contadorItemRevision.' - el item tiene formula</p> ';
                                 $contadorfallas++;
                             }else{
                                 if (is_numeric($value)) {
-                                    // $value = floatval($value);
-                                    // $value = number_format($value, 0, '.', '');
+
                                 } else {
                                 // Si $value no es un número, es una cadena de texto
                                 // Aquí puedes hacer lo que necesites con valores que no son numéricos
@@ -331,10 +425,6 @@ class ProductosImport implements ToCollection, WithStartRow
                             }   
                             $value = floatval($value);
                             $value=number_format($value, 0, '.', '');
-                            // else ($value==0) {
-                                // $tiene_formula=1; 
-                                // $ItemswithFormula.=''.$contadorItemRevision.' | ';
-                            // }
                         break;
                     }
                 } 
@@ -400,14 +490,8 @@ class ProductosImport implements ToCollection, WithStartRow
             //el nombre del la variable en el json y las concateno si cumple que tenga mas de 13 caracteres
             $descripcionOpcional="";
 
-            //  Log::info('item--');
-            // Log::info($item);
             if (empty($item->Descripcion)) {       
                 foreach ($item as $key => $value) { 
-                    
-                    // $cleanedKey = preg_replace('/\s+/', '', $key);
-                    // // if (preg_match('/[^0-9.]/', $cleanedKey)) {
-                    // $onlyLetters = str_replace(['.', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'], '', $cleanedKey);
 
                     if ($value!="sin definir") {
                     
@@ -617,52 +701,9 @@ class ProductosImport implements ToCollection, WithStartRow
         }
         $todaInformacion7=[];
         $todaInformacion8=[];
-        //se comento esta linea de codigo debido a que la descripcion toma toda esta informacion
-        // foreach ($grupos as $item) {
-        //     $descripcionCampo="";
-        //     // Obtener el contenido del primer elemento del subarray en el índice 7
-        //     if (isset($item[7][0])) {
-        //     $contenido7 = $item[7][0];
-        //     $descripcionCampo.= '<p>'.$contenido7.'</p>';
-        //     // Agregar el contenido al array auxiliar para el índice 7
-        //     $todaInformacion7[] =  addslashes($descripcionCampo);
-        //     }else {
-        //     $todaInformacion7[] = null;
-        //     }
-        //     // Obtener el contenido del primer elemento del subarray en el índice 8
-        //     if (isset($item[8][0])) {
-        //         $contenido8 = $item[8][0];
-        //         // Agregar el contenido al array auxiliar para el índice 8
-        //         $todaInformacion8[] = addslashes($contenido8);
-        //     }else {
-        //         $todaInformacion8[] =null;
-        //     }
-        // }
-        // //  dd($todaInformacion8);
-        // //insertar los colores  a los item nuevos
-        // for ($i=0; $i < count($arrayidsNuevosProductos) ; $i++) { 
-        //     $idCreacion=$arrayidsNuevosProductos[$i];
-        //     $registro=contratos_lines::find($idCreacion);
-        //     if (isset($todaInformacion7[$i])) {
-        //         $info7=$todaInformacion7[$i];
-        //         if ($info7!='Nota: Los precios unitarios NO INCLUYEN AIU ni IVA' && $info7!='RAD 2') {
-        //             $registro->linea_7=$info7;
-        //         }           
-        //     }
-        //     if (isset($todaInformacion8[$i])) {
-        //         $info8=$todaInformacion8[$i];     
-        //         if ($info8!='costo directo' && $info8!='Nota: Los precios unitarios NO INCLUYEN AIU ni IVA' && $info8!='RAD 2') {
-        //             $registro->linea_8=$info8;
-        //         }           
-        //     }else{
-        //         $registro->linea_8=$desiredValue;
-        //     }
-        //     $registro->save();        
-        // }
-       // Log::info('salio');
+        
         } catch (\Throwable $th) {
             Log::error('Error in ProductosImport: ' . $th);
-            //throw $th;
         }
     }
     public function startRow(): int
