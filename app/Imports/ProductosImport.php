@@ -220,7 +220,7 @@ class ProductosImport implements ToCollection, WithStartRow
             }
         }
 
-        // dd($manoObraEstructurada);
+        dd($manoObraEstructurada);
 
 
 

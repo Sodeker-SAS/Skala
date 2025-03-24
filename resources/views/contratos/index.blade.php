@@ -3917,13 +3917,28 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @click="cerrarModalAjustes()"></button>
                     </div>
                     <div class="modal-body">
-                        <comp-items-contrato v-for="item in productosAjustes"
+                        {{-- <comp-items-contrato v-for="item in productosAjustes"
                             v-bind:key = "item.id" 
                             ref = "compItemsContrato"
                             v-bind:item = item
                             v-bind:idui = "item.id"
                             v-bind:tipo_i = "'descontratacion'"> 
-                        </comp-items-contrato>
+                        </comp-items-contrato> --}}
+
+                        <table id="table_radicados" class="table table-hover table-sm nowrap dataTable mb-0 table-striped">
+                            <thead class="text-muted table-lightel table-hover">
+                                <tr>
+                                    <th>Código</th> 
+                                    <th>Fecha</th> 
+                                    <th>Tipo</th> 
+                                    <th class="text-end mx-4">Valor</th> 
+                                    <th>Estado</th>
+                                </tr>
+                            </thead> 
+                            <tbody class="list form-check-all">
+                            </tbody>
+                        </table>
+
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal" @click="cerrarModalAjustes()">Cerrar</button>
