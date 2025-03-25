@@ -47,6 +47,7 @@ class ordenes_produccion_radicados extends Model
         'estado_silicona',
         'estado_calidad',
         'estado_despacho',
+        'ids_cortadores',
         'estado', 
         'actividad', 
         'id_usuario_crea', 

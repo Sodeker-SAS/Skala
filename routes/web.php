@@ -835,4 +835,5 @@ Route::post('ListarControlCorte', [ControlCorteController::class, 'ListarControl
 Route::post('MostrarControlCorte', [ControlCorteController::class, 'MostrarControlCorte'])->middleware('auth');
 Route::post('GuardarEntregaPerfilCorte', [ControlCorteController::class, 'GuardarEntregaPerfilCorte'])->middleware('auth');
 Route::post('ListarControlCorteLinesOks', [ControlCorteController::class, 'ListarControlCorteLinesOks'])->middleware('auth');
-Route::post('GuardarObservacioneControlCorte', [ControlCorteController::class, 'GuardarObservacioneControlCorte'])->middleware('auth');
+Route::post('GuardarDetalleControlCorte', [ControlCorteController::class, 'GuardarDetalleControlCorte'])->middleware('auth');
+Route::post('GuardarCortadorControlCorte', [ControlCorteController::class, 'GuardarCortadorControlCorte'])->middleware('auth');
