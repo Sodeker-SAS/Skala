@@ -225,6 +225,9 @@ var vue_contratos = new Vue({
         fechas: "",
         rangoFechas: "",
         tipoProcedimientoSeleccionItem: "",
+
+
+        preliquidacionManoObra: [], // lista de items de la liquidacion mano obra.
     },
     methods: {
         handleRadioChange() {},
@@ -359,8 +362,9 @@ var vue_contratos = new Vue({
         },
         async updateAutoComplete() {
             try {
+                const host = window.location.origin;
                 const source = await fetch(
-                    "https://skala.sodeker.com/ListarClientesContratosApi"
+                    host + "/ListarClientesContratosApi"
                 );
                 const data = await source.json();
                 // Clear existing data
@@ -1519,12 +1523,12 @@ var vue_contratos = new Vue({
                     src: async () => {
                         try {
                             // Loading placeholder text
-                            document
-                                .getElementById("autoComplete")
-                                .setAttribute("placeholder", "Loading...");
+                            document.getElementById("autoComplete").setAttribute("placeholder", "Loading...");
+
+                            const host = window.location.origin;
                             // Fetch External Data Source
                             const source = await fetch(
-                                "https://skala.sodeker.com/ListarClientesContratosApi"
+                                host + "/ListarClientesContratosApi"
                             );
                             const data = await source.json();
                             // Post Loading placeholder text
@@ -3993,6 +3997,23 @@ var vue_contratos = new Vue({
             $("#btn-confirmar-descontratacion").css("display", "none");
             $("#btn-cancelar-descontratacion").css("display", "none");
         },
+
+        AbrirModalPreliquidacionManoObra() {
+            $("#modal_pre_liquidacion_mano_obra").modal("show");
+
+            const registro = {
+                idContrato: this.registro.id,
+            }
+
+            vue_global.ajax_peticion("ListarManoObraContrato", registro, [
+                (respuesta) => {
+                    if (respuesta.Tipo == 'success') {
+                        this.preliquidacionManoObra = respuesta.mano_obra;
+                    }
+                }
+            ]);
+        },
+
         SeleccionarItemsContratos() {
             this.BucarItemsSeleccionados();
         },
@@ -4816,12 +4837,12 @@ var vue_contratos = new Vue({
                 src: async () => {
                     try {
                         // Loading placeholder text
-                        document
-                            .getElementById("autoComplete")
-                            .setAttribute("placeholder", "Loading...");
+                        document.getElementById("autoComplete").setAttribute("placeholder", "Loading...");
+
+                        const host = window.location.origin;
                         // Fetch External Data Source
                         const source = await fetch(
-                            "https://skala.sodeker.com/ListarClientesContratosApi"
+                            host + "/ListarClientesContratosApi"
                         );
                         const data = await source.json();
                         // Post Loading placeholder text
