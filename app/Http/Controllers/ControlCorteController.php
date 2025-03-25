@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\control_corte;
+use App\Models\ordenes_produccion_corte;
+use App\Models\ordenes_produccion_radicados;
+
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Models\User;
@@ -46,6 +49,7 @@ class ControlCorteController extends Controller
                 $control_corte->id_control_pintura = $datos->id_control_pintura;
                 $control_corte->id_radicado = $id_radicado;
                 $control_corte->consecutivo = $consecutivo;
+                $control_corte->fecha = date('Y-m-d');
                 $control_corte->estado = 1;
                 $control_corte->id_usuario_crea = Auth::user()->id;
                 $control_corte->id_usuario_modifica = Auth::user()->id;
@@ -108,22 +112,28 @@ class ControlCorteController extends Controller
                     ->select(
                         'ordenes_produccion_radicados.id',
                         'ordenes_produccion_radicados.orden_produccion',
-                        'ordenes_produccion_radicados.cantidad_perfiles_unit',
+                        'ordenes_produccion_radicados.cantidad_perfiles_total',
                         'ordenes_produccion_radicados.estado_corte',
-                        DB::raw('GROUP_CONCAT(DISTINCT ordenes_produccion_corte.ids_cortadores SEPARATOR ",") as all_cortadores')
+                        DB::raw('GROUP_CONCAT(DISTINCT ordenes_produccion_corte.ids_cortadores SEPARATOR ",") as all_cortadores'),
+                        DB::raw('COALESCE(SUM(ordenes_produccion_corte.total_cortes), 0) as total_cortado'),
+                        'ordenes_produccion_radicados.ids_cortadores as ids_cortadores_radicado',
                     )
                     ->where('ordenes_produccion_radicados.id_radicado', $id_radicado)
                     ->where('ordenes_produccion_radicados.estado', 2)
                     ->groupBy(
                         'ordenes_produccion_radicados.id',
                         'ordenes_produccion_radicados.orden_produccion',
-                        'ordenes_produccion_radicados.cantidad_perfiles_unit'
+                        'ordenes_produccion_radicados.cantidad_perfiles_total'
                     )
                     ->get()
                     ->map(function ($item) {
                         $item->seleccionado = false;
-                        if (!empty($item->all_cortadores)) {
-                            $ids = array_filter(explode(',', $item->all_cortadores));
+
+                        // Si no viene nada desde ordenes_produccion_corte, usamos el campo directo de radicados
+                        $cortadores_raw = !empty($item->all_cortadores) ? $item->all_cortadores : $item->ids_cortadores_radicado;
+
+                        if (!empty($cortadores_raw)) {
+                            $ids = array_filter(explode(',', $cortadores_raw));
                             $ids = array_unique(array_map('intval', $ids));
                             $nombres = User::whereIn('id', $ids)->pluck('name')->toArray();
                         } else {
@@ -142,79 +152,117 @@ class ControlCorteController extends Controller
         }
         return json_encode($mensaje);
     }
-    public function GuardarEntregaPerfilCorte(){
+    public function GuardarDetalleControlCorte(){
         $datos = json_decode($_POST['data']);
         // dd($datos);
         try {
-            $control_corte_lines_oks = new control_corte_lines_oks();
-            $control_corte_lines_oks->id_control_corte_line = $datos->id_control_corte_line;
-            $control_corte_lines_oks->fecha = date('Y-m-d');
-            $control_corte_lines_oks->proceso = $datos->proceso;
-            $control_corte_lines_oks->cantidad = $datos->cantidad;
-            $control_corte_lines_oks->observaciones = $datos->observaciones;
-            $control_corte_lines_oks->id_usuario_crea = auth()->user()->id;
-            $control_corte_lines_oks->id_usuario_modifica = auth()->user()->id;
-            $control_corte_lines_oks->created_at = date('Y-m-d H:i:s');
-            $control_corte_lines_oks->updated_at = date('Y-m-d H:i:s');
-            $control_corte_lines_oks->save();
+            foreach ($datos->ordenes as $orden) {
 
-            $control_corte_line = control_corte_lines::find($datos->id_control_corte_line);
-            if ($datos->proceso == 1) {
-                $control_corte_line->estado_recibe_corte = $datos->estado;
-            }else if($datos->proceso == 2){
-                $control_corte_line->estado_cortado = $datos->estado;
+                // Obtener la orden de producción correspondiente
+                $ordenProduccion = ordenes_produccion_radicados::where('id', $orden->id)->first();
+
+                if (!$ordenProduccion) {
+                    continue;
+                }
+
+                // Calcular perfiles terminados previamente
+                $cantidadPerfilesOrden = $ordenProduccion->cantidad_perfiles_total;
+                $cantidadPerfilesTerminados = ordenes_produccion_corte::where('id_orden_produccion', $orden->id)
+                    ->where('estado', 1)
+                    ->sum('cantidad_perfiles');
+
+                $cantidadPerfiles = $orden->cantidad + $cantidadPerfilesTerminados;
+
+                // Convertir cortadores si viene como array
+                $cortadores = isset($orden->ids_cortador) && is_array($orden->ids_cortador)
+                    ? implode(',', $orden->ids_cortador)
+                    : null;
+
+                // Calcular total de días
+                $fechaInicio = $datos->fecha;
+                $fechaFin = date('Y-m-d');
+                $totalDias = round((strtotime($fechaFin) - strtotime($fechaInicio)) / (60 * 60 * 24));
+
+                // Crear registro de corte
+                ordenes_produccion_corte::create([
+                    'id_orden_produccion'  => $orden->id,
+                    'fecha_inicio'         => $fechaInicio,
+                    'fecha_fin'            => $fechaFin,
+                    'total_dias'           => $totalDias,
+                    'total_cortes'         => $orden->cantidad,
+                    'cantidad_perfiles'    => $orden->cantidad,
+                    'ids_cortadores'       => $cortadores,
+                    'observaciones'        => $orden->observaciones ?? null,
+                    'estado'               => 1,
+                    'id_usuario_crea'      => Auth::user()->id,
+                    'created_at'           => date('Y-m-d H:i:s'),
+                    'id_usuario_modifica'  => Auth::user()->id,
+                    'updated_at'           => date('Y-m-d H:i:s'),
+                ]);
+
+                // Actualizar orden de producción
+                $ordenProduccion->estado_corte = $orden->estado_corte;
+
+                // Actualizar actividad según reglas
+                if ($ordenProduccion->actividad == 1 && $orden->estado_corte == 1) {
+                    $ordenProduccion->actividad = 2;
+                } elseif (
+                    ($ordenProduccion->actividad == 1 || $ordenProduccion->actividad == 2) &&
+                    $orden->estado_corte == 2
+                ) {
+                    $ordenProduccion->actividad = 3;
+                }
+
+                $ordenProduccion->id_usuario_modifica = Auth::user()->id;
+                $ordenProduccion->updated_at = date('Y-m-d H:i:s');
+                $ordenProduccion->save();
+
+                // Verificar y actualizar estado en control_corte
+                $id_radicado = $ordenProduccion->id_radicado;
+
+                $estadosCorte = DB::table('ordenes_produccion_radicados')
+                    ->where('id_radicado', $id_radicado)
+                    ->where('estado', 2)
+                    ->pluck('estado_corte');
+                    // dd($estadosCorte);
+
+                if ($estadosCorte->isNotEmpty()) {
+                    if ($estadosCorte->every(fn($estado) => $estado == 2)) {
+                        // Todos tienen estado_corte = 2 → estado = 3
+                        control_corte::where('id_radicado', $id_radicado)
+                            ->update([
+                                'estado' => 3,
+                                'id_usuario_modifica' => Auth::user()->id,
+                                'updated_at' => date('Y-m-d H:i:s')
+                            ]);
+                    } elseif ($estadosCorte->contains(1) || $estadosCorte->contains(2)) {
+                        // Al menos uno tiene estado_corte = 1 → estado = 2
+                        control_corte::where('id_radicado', $id_radicado)
+                            ->update([
+                                'estado' => 2,
+                                'id_usuario_modifica' => Auth::user()->id,
+                                'updated_at' => date('Y-m-d H:i:s')
+                            ]);
+                    }
+                    // Si no todos son 2 y ninguno es 1 → no hacer nada
+                }
+
             }
-            $control_corte_line->id_usuario_modifica = auth()->user()->id;
-            $control_corte_line->updated_at = date('Y-m-d H:i:s');
-            $control_corte_line->save();
-
-            $id_control_corte = $control_corte_line->id_control_corte;
-
-            $control_corte_lines = control_corte_lines::where('id_control_corte', $id_control_corte)->get();
-            // Validar si todos los registros tienen estado_recibe_corte en 2
-            $all_estado_valid = $control_corte_lines->every(function ($line) {
-                return $line->estado_recibe_corte == 2 && $line->estado_cortado == 2;
-            });
-            $control_corte = control_corte::find($id_control_corte);
-            if ($control_corte->estado == 1) {
-                $control_corte->estado = 2; // Cambiar el estado a 2 si todos cumplen con la condición de pintura
-            }
-            if ($all_estado_valid) {
-                $control_corte->estado = 3; // Cambiar el estado a 3 si todos cumplen con la condición de almacén
-            }
-            $control_corte->id_usuario_modifica = auth()->user()->id;
-            $control_corte->updated_at = date('Y-m-d H:i:s');
-            $control_corte->save();
-
-            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se recibio la cantidad de manera correcta","Tipo"=>"success"];
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardo el detalle de manera correcta","Tipo"=>"success"];
         } catch (\Throwable $th) {
             dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema.","Tipo"=>"error"];
         }
         return json_encode($mensaje);
     }
-    public function ListarControlCorteLinesOks(){
+    public function GuardarCortadorControlCorte(){
         $datos = json_decode($_POST['data']);
         try {
-            $control_corte_lines_oks = DB::table('control_corte_lines_oks')
-                ->select('control_corte_lines_oks.*')
-                ->where('control_corte_lines_oks.id_control_corte_line', $datos->id_control_control_line)
-                ->where('control_corte_lines_oks.proceso', $datos->proceso)
-                ->get();
-            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control corte de manera correcta","Tipo"=>"success","control_corte_lines_oks"=>$control_corte_lines_oks];
-        } catch (\Throwable $th) {
-            dd($th);
-            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema.","Tipo"=>"error"];
-        }
-        return json_encode($mensaje);
-    }
-    public function GuardarObservacioneControlCorte(){
-        $datos = json_decode($_POST['data']);
-        try {
-            $control_corte_line = control_corte_lines::find($datos->id);
-            $control_corte_line->observaciones = $datos->observaciones;
-            $control_corte_line->save();
-            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardo la observación de manera correcta","Tipo"=>"success"];
+            //buscar en ordenes_produccion_radicados y actualizar ids_cortadores
+            $ordenProduccion = ordenes_produccion_radicados::where('id', $datos->id_orden)->first();
+            $ordenProduccion->ids_cortadores = implode(',', $datos->ids_cortador);
+            $ordenProduccion->save();
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardo el detalle de manera correcta","Tipo"=>"success"];
         } catch (\Throwable $th) {
             dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema.","Tipo"=>"error"];

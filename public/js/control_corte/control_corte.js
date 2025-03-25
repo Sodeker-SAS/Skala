@@ -10,9 +10,10 @@ let vue_control_corte = new Vue({
             nombre_obra: "",
             consecutivo_radicado: "",
             consecutivo: "",
-            created_at: "",
+            fecha: "",
             acabado: "",
             estado: "",
+            id: "",
         },
         registroDetalleLine: {
             referencia_perfil: "",
@@ -56,6 +57,19 @@ let vue_control_corte = new Vue({
                 }
             });
         },
+        SeleccionarOrden() {
+            console.log("SeleccionarOrden");
+            console.log(this.ordenes_produccion_radicados);
+
+            // Verificar si todos están seleccionados
+            const todosSeleccionados =
+                this.ordenes_produccion_radicados.length > 0 &&
+                this.ordenes_produccion_radicados.every(
+                    (item) => item.seleccionado
+                );
+
+            this.todos_seleccionados = todosSeleccionados;
+        },
         Volver() {
             this.btnMostrar = "";
             $("#listado-control-corte").css("display", "");
@@ -78,6 +92,13 @@ let vue_control_corte = new Vue({
                         respuesta.ordenes_produccion_radicados;
                     //mostrar el div con el detalle
                     this.$nextTick(() => {
+                        for (const orden of this.ordenes_produccion_radicados) {
+                            console.log(orden);
+
+                            $("#sel_cortador" + orden.id)
+                                .val(orden.ids_cortador)
+                                .trigger("change");
+                        }
                         $("#listado-control-corte").css("display", "none");
                         $("#listado-control-corte-lines").css("display", "");
                         $(".select2Corte").select2({
@@ -90,97 +111,6 @@ let vue_control_corte = new Vue({
         FormatearNumeroMostrar(numero) {
             return vue_global.FormatearNumeroMostrar(numero);
         },
-        RecibirTodaLaCantidadCorte(item) {
-            const swalWithBootstrapButtons = Swal.mixin({
-                customClass: {
-                    confirmButton: "btn btn-success",
-                    cancelButton: "btn btn-danger",
-                },
-                buttonsStyling: false,
-            });
-            swalWithBootstrapButtons
-                .fire({
-                    title: "!Alerta!",
-                    text: "¿Está seguro de confirmar la cantidad de piezas recibidas?",
-                    icon: "warning",
-                    showCancelButton: true,
-                    showCloseButton: true,
-                    confirmButtonText: "Sí, confirmar",
-                    cancelButtonText: "No, cancelar",
-                    reverseButtons: true,
-                })
-                .then((result) => {
-                    if (result.isConfirmed) {
-                        let cantidad_recibida = item.cantidad;
-                        let observaciones = null;
-                        let estado = null;
-                        let proceso = null;
-                        let total_recibe_corte = Number(
-                            item.total_recibe_corte
-                        );
-                        let total_cortado = Number(item.total_cortado);
-                        let cantidad_total = Number(item.cantidad);
-                        if (this.navDetallesOrden == "recepcion") {
-                            cantidad_recibida =
-                                cantidad_total - total_recibe_corte;
-                            proceso = 1;
-                            estado = 2;
-                        } else {
-                            cantidad_recibida =
-                                total_recibe_corte - total_cortado;
-                            proceso = 2;
-                            estado =
-                                cantidad_recibida + total_cortado ==
-                                cantidad_total
-                                    ? 2
-                                    : 1;
-                        }
-
-                        let registro = {
-                            id_control_corte_line: item.id,
-                            cantidad: cantidad_recibida,
-                            observaciones: observaciones,
-                            estado: estado,
-                            proceso: proceso,
-                        };
-                        vue_global.ajax_peticion(
-                            "GuardarEntregaPerfilCorte",
-                            registro,
-                            [
-                                (respuesta) => {
-                                    Swal.fire({
-                                        icon: respuesta.Tipo,
-                                        title: respuesta.Titulo,
-                                        text: respuesta.Respuesta,
-                                        timer: 1000,
-                                    });
-                                    if (respuesta.Tipo == "success") {
-                                        //buscar y actualizar en this.control_corte_lines el estado_recibe_corte, total_recibe_corte buscar por id sin el index con un find
-                                        let control_corte_line =
-                                            this.control_corte_lines.find(
-                                                (control) =>
-                                                    control.id == item.id
-                                            );
-                                        if (proceso == 1) {
-                                            control_corte_line.estado_recibe_corte =
-                                                estado;
-                                            control_corte_line.total_recibe_corte =
-                                                cantidad_recibida +
-                                                total_recibe_corte;
-                                        } else {
-                                            control_corte_line.estado_cortado =
-                                                estado;
-                                            control_corte_line.total_cortado =
-                                                cantidad_recibida +
-                                                total_cortado;
-                                        }
-                                    }
-                                },
-                            ]
-                        );
-                    }
-                });
-        },
         AbrirOffcanvasRecibirParcialesCorte(item) {
             this.mostrarComponente = false;
             this.registroDetalleLine = item;
@@ -189,49 +119,15 @@ let vue_control_corte = new Vue({
                 $("#canvasControlCorte").offcanvas("show");
             });
         },
-        ActualizarDatosDetalleLine(
-            id_control_corte_line,
-            cantidad_recibida,
-            proceso,
-            estado
-        ) {
-            let control_corte_line = this.control_corte_lines.find(
-                (control) => control.id == id_control_corte_line
-            );
-            if (proceso == 1) {
-                control_corte_line.estado_recibe_corte = estado;
-                control_corte_line.total_recibe_corte =
-                    Number(cantidad_recibida) +
-                    Number(control_corte_line.total_recibe_corte);
-            } else {
-                control_corte_line.estado_cortado = estado;
-                control_corte_line.total_cortado =
-                    Number(cantidad_recibida) +
-                    Number(control_corte_line.total_cortado);
-            }
+        ActualizarOrdenesProduccion(orden) {
+            // Actualizar directamente el objeto con el id correspondiente
+            this.ordenes_produccion_radicados =
+                this.ordenes_produccion_radicados.map((item) =>
+                    item.id === orden.id ? orden : item
+                );
         },
         CambiarNavDetallesOrden(nav) {
             this.navDetallesOrden = nav;
-        },
-        GuardarObservacioneControlCorte(id_control_corte_line, observaciones) {
-            let registro = {
-                observaciones: observaciones,
-                id: id_control_corte_line,
-            };
-            vue_global.ajax_peticion(
-                "GuardarObservacioneControlCorte",
-                registro,
-                [
-                    (respuesta) => {
-                        // Swal.fire({
-                        //     icon: respuesta.Tipo,
-                        //     title: respuesta.Titulo,
-                        //     text: respuesta.Respuesta,
-                        //     timer: 1000,
-                        // });
-                    },
-                ]
-            );
         },
         CambiarNav(nav) {
             this.estadoActivo = nav;
@@ -310,6 +206,23 @@ let vue_control_corte = new Vue({
 
             // 5. Asignar los nombres como string separado por comas
             orden.nombre_cortador = nombres.join(" - ");
+            this.GuardarCortadorControlCorte(idsArray, id_orden);
+        },
+        GuardarCortadorControlCorte(ids_cortador, id_orden) {
+            let registro = {
+                ids_cortador: ids_cortador,
+                id_orden: id_orden,
+            };
+            vue_global.ajax_peticion("GuardarCortadorControlCorte", registro, [
+                (respuesta) => {
+                    // Swal.fire({
+                    //     icon: respuesta.Tipo,
+                    //     title: respuesta.Titulo,
+                    //     text: respuesta.Respuesta,
+                    //     timer: 1000,
+                    // });
+                },
+            ]);
         },
         AsignarCortador() {
             let ids_cortador = $("#sel_asignar_cortador").val();
@@ -360,12 +273,114 @@ let vue_control_corte = new Vue({
                     }
                 });
         },
+        GuardarDetalleControlCorte(ordenes) {
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+
+            swalWithBootstrapButtons
+                .fire({
+                    title: "!Alerta!",
+                    text: "¿Está seguro de confirmar que todas las órdenes se han cortado?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    confirmButtonText: "Sí, confirmar",
+                    cancelButtonText: "No, cancelar",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        console.log("Original ordenes:", ordenes);
+
+                        // Si no es array, lo envolvemos directamente (sin Object.values)
+                        if (!Array.isArray(ordenes)) {
+                            ordenes = [ordenes];
+                        }
+
+                        console.log(
+                            "Ordenes normalizadas como array de objetos:",
+                            ordenes
+                        );
+
+                        // Procesar cada orden
+                        for (const item of ordenes) {
+                            item.cantidad =
+                                parseFloat(item.cantidad_perfiles_total || 0) -
+                                parseFloat(item.total_cortado || 0);
+                            item.estado_corte = 2;
+                            item.total_cortado =
+                                Number(item.total_cortado) +
+                                Number(item.cantidad);
+                        }
+
+                        const registro = {
+                            fecha: this.registro.fecha,
+                            ordenes: ordenes,
+                        };
+
+                        vue_global.ajax_peticion(
+                            "GuardarDetalleControlCorte",
+                            registro,
+                            [
+                                (respuesta) => {
+                                    Swal.fire({
+                                        icon: respuesta.Tipo,
+                                        title: respuesta.Titulo,
+                                        text: respuesta.Respuesta,
+                                        timer: 1000,
+                                    });
+                                    if (respuesta.Tipo === "success") {
+                                        this.ListarControlCorte();
+                                        // this.Volver();
+                                    }
+                                },
+                            ]
+                        );
+                    }
+                });
+        },
+        GuardarMultiplesDetallesControlCorte() {
+            //buscar e el array de this.ordenes_produccion_radicados los que esten seleccionados
+            let ordenes_seleccionadas =
+                this.ordenes_produccion_radicados.filter(
+                    (item) => item.seleccionado
+                );
+            this.GuardarDetalleControlCorte(ordenes_seleccionadas);
+        },
     },
     computed: {
         countSeleccionados() {
             return this.ordenes_produccion_radicados.filter(
                 (item) => item.seleccionado
             ).length;
+        },
+        mostrarCortador() {
+            // Filtrar los seleccionados
+            let seleccionados = this.ordenes_produccion_radicados.filter(
+                (item) => item.seleccionado
+            );
+
+            if (seleccionados.length === 0) {
+                return false; // No hay seleccionados, no mostramos nada
+            }
+
+            // Verificar que todos tengan cortador
+            let tieneCortador = seleccionados.every(
+                (item) => item.ids_cortador && item.ids_cortador.length > 0
+            );
+
+            // Verificar si alguno tiene estado_corte == 2
+            let algunoTieneEstadoCorte2 = seleccionados.some(
+                (item) => item.estado_corte == 2
+            );
+
+            // Mostrar solo si todos tienen cortador Y ninguno está en estado 2
+            return tieneCortador && !algunoTieneEstadoCorte2;
         },
     },
     created() {
