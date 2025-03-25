@@ -184,6 +184,42 @@ class ProductosImport implements ToCollection, WithStartRow
 
         $manoObraEstructurada = [];
 
+        // foreach ($manoObra as $grupo) {
+        //     $itemData = [
+        //         'Item' => null,
+        //         'Cantidad' => null,
+        //         'Descripcion' => null,
+        //         'tipo' => null,
+        //         'Area Item' => null,
+        //         'Codificacion SAP' => null
+        //     ];
+
+        //     foreach ($grupo as $linea) {
+        //         // Línea con Item y Cantidad
+        //         if (isset($linea[0]) && strtolower($linea[0]) === 'item') {
+        //             $itemData['Item'] = $linea[1] ?? null;
+        //             $itemData['Cantidad'] = $linea[3] ?? null;
+        //             $itemData['Descripcion'] = $linea[4] ?? null;
+        //         }
+
+        //         // Línea con tipo y área
+        //         elseif (isset($linea[0]) && strtolower($linea[0]) === 'tipo') {
+        //             $itemData['tipo'] = $linea[1] ?? null;
+        //             $itemData['Area Item'] = $linea[3] ?? null;
+        //         }
+
+        //         // Línea con codificación SAP (solo texto plano)
+        //         elseif (count($linea) === 1 && is_string($linea[0])) {
+        //             $itemData['Codificacion SAP'] = $linea[0];
+        //         }
+        //     }
+
+        //     // Validar que sea un grupo válido con Item
+        //     if (!empty($itemData['Item'])) {
+        //         $manoObraEstructurada[] = $itemData;
+        //     }
+        // }
+
         foreach ($manoObra as $grupo) {
             $itemData = [
                 'Item' => null,
@@ -191,36 +227,37 @@ class ProductosImport implements ToCollection, WithStartRow
                 'Descripcion' => null,
                 'tipo' => null,
                 'Area Item' => null,
-                'Codificacion SAP' => null
+                'item SAP' => null,
+                'cod_sap' => null // Aquí guardaremos el número
             ];
-
+        
             foreach ($grupo as $linea) {
-                // Línea con Item y Cantidad
                 if (isset($linea[0]) && strtolower($linea[0]) === 'item') {
                     $itemData['Item'] = $linea[1] ?? null;
                     $itemData['Cantidad'] = $linea[3] ?? null;
                     $itemData['Descripcion'] = $linea[4] ?? null;
-                }
-
-                // Línea con tipo y área
-                elseif (isset($linea[0]) && strtolower($linea[0]) === 'tipo') {
+                } elseif (isset($linea[0]) && strtolower($linea[0]) === 'tipo') {
                     $itemData['tipo'] = $linea[1] ?? null;
                     $itemData['Area Item'] = $linea[3] ?? null;
-                }
-
-                // Línea con codificación SAP (solo texto plano)
-                elseif (count($linea) === 1 && is_string($linea[0])) {
-                    $itemData['Codificacion SAP'] = $linea[0];
+                } elseif (count($linea) === 1 && is_string($linea[0])) {
+                    $itemData['item SAP'] = $linea[0];
+        
+                    // Extraer número SAP del inicio del texto
+                    if (preg_match('/^(\d+)/', $linea[0], $matches)) {
+                        $itemData['cod_sap'] = $matches[1]; // número como string
+                    }
                 }
             }
-
-            // Validar que sea un grupo válido con Item
+        
             if (!empty($itemData['Item'])) {
                 $manoObraEstructurada[] = $itemData;
             }
         }
+        
 
-        dd($manoObraEstructurada);
+        // dd(($manoObraEstructurada));
+
+        // $codigo_sap =
 
 
 
@@ -701,6 +738,20 @@ class ProductosImport implements ToCollection, WithStartRow
         }
         $todaInformacion7=[];
         $todaInformacion8=[];
+
+        foreach ($manoObraEstructurada as $key) {
+            $registro_contrato = contratos_lines::where('idContrato', $this->idContrato)
+                ->where('campo2', $key['Item'])
+                ->where('campo6', $key['tipo'])
+                ->where('estado', 1)
+                ->first();
+
+            if ($registro_contrato) {
+                $registro_contrato->id_item_sap_mano_obra = $key['cod_sap'];
+                $registro_contrato->save();
+            }
+
+        }
         
         } catch (\Throwable $th) {
             Log::error('Error in ProductosImport: ' . $th);

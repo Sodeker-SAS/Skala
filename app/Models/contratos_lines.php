@@ -73,7 +73,8 @@ class contratos_lines extends Model
         'created_at',
         'updated_at',
         'is_referencia_vidrio',
-        'is_cotizacion_inicial'
+        'is_cotizacion_inicial',
+        'id_item_sap_mano_obra',
     ];
     // public $timestamps = false;
 }

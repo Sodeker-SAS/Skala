@@ -270,6 +270,7 @@ Route::post('getCorreosCompras', [ContratosController::class, 'getCorreosCompras
 Route::post('getInformacionContrato', [ContratosController::class, 'getInformacionContrato'])->middleware('auth');
 Route::post('ObtenerIdsExportarContratos', [ContratosController::class, 'ObtenerIdsExportarContratos'])->middleware('auth');
 Route::post('ObtenerPreliquidacion', [ContratosController::class, 'ObtenerPreliquidacion'])->middleware('auth');
+Route::post('ListarManoObraContrato', [ContratosController::class, 'ListarManoObraContrato'])->middleware('auth');
 
 // rutas mostrar radicados por items
 Route::post('MostrarRadicadosXItems', [ContratosController::class,'MostrarRadicadosXItems'])->middleware('auth');

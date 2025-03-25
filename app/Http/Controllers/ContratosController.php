@@ -23,6 +23,10 @@ use App\Models\seguimientos_contratos_adjuntos;
 use App\Models\kardex_contratos;
 use App\Models\User;
 use App\Models\paises;
+use App\Models\precios_instalaciones_sap_items;
+use App\Models\precios_instalaciones_lines;
+
+
 use App\Imports\ProductosImport;
 use App\Imports\ProductosApuImport;
 use App\Imports\ArketiposImport;
@@ -5251,6 +5255,60 @@ class ContratosController extends Controller
         } catch (\Throwable $th) {
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema","Tipo"=>"error"];
         }
+        return json_encode($mensaje);
+    }
+
+    public function ListarManoObraContrato() {
+        $datos = json_decode($_POST['data']);
+
+        try {
+            $id_contrato = $datos->idContrato;
+
+            $lines =  contratos_lines::where('idContrato', $id_contrato)
+                ->get();
+            
+            $mano_obra = [];
+
+            foreach ($lines as $line) {
+
+                $precio_instalacion_sap_item = precios_instalaciones_sap_items::where('item', $line->id_item_sap_mano_obra)
+                    ->where('estado', 1)
+                    ->first();
+                
+                $precio_instalacion_line = precios_instalaciones_lines::where('id_item_sap', $precio_instalacion_sap_item->id)
+                    ->first();
+
+                $mano_obra[] = [
+                    'referencia' => $line->campo6,
+                    'item' => $precio_instalacion_sap_item->item,
+                    'codigo' => $precio_instalacion_sap_item->codigo_sap,
+                    'largo' => $line->campo10,
+                    'alto' => $line->campo12,
+                    'area_unitaria' => ( $line->campo10 * $line->campo12 ) / 1000000,
+                    'cantidad' => $line->campo14,
+                    'area_total' => $line->campo16,
+                    'valor_lista_precio' => $precio_instalacion_line->valor,
+                    'valor_total' => ( $line->campo16 * $precio_instalacion_line->valor ),
+                ];
+            }
+
+            $mensaje = [
+                "Titulo" => "Éxito",
+                "Respuesta" => "Se realizó la consulta correctamente",
+                "Tipo" => "success",
+                "mano_obra" => $mano_obra
+            ];
+            
+
+        } catch (\Throwable $th) {
+            $mensaje = [
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salió mal, contacte con el administrador del sistema",
+                "Tipo" => "error",
+                "mano_obra" => []
+            ];
+        }
+
         return json_encode($mensaje);
     }
 
