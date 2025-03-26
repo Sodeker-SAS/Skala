@@ -1359,7 +1359,6 @@ class IngenieriasController extends Controller
                                     ? $requerimiento_aluminio_perfil->alias . $longitud . $codigo_acabado
                                     : '';
 
-                                $observaciones_sap = null;
                                 $control_pintura_line = new control_pintura_lines();
                                 $control_pintura_line->id_control_pintura = $control_pintura->id;
                                 $control_pintura_line->id_radicado = $datos->id_radicacion;
@@ -1374,7 +1373,6 @@ class IngenieriasController extends Controller
                                 $control_pintura_line->kg_total = $kg_total;
                                 $control_pintura_line->observaciones = null;
                                 $control_pintura_line->codigo_sap = $codigo_sap;
-                                $control_pintura_line->observaciones_sap = $observaciones_sap;
                                 $control_pintura_line->kg = $kg;
                                 $control_pintura_line->perimetro = $perimetro;
                                 $control_pintura_line->codigo_acabado = $codigo_acabado;
