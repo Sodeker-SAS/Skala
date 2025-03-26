@@ -6,14 +6,14 @@
 @section('content')
 <div  id="app">
     <div id="pagina_principal">
-        <div id="vista-principal-pc">
+        <div id="vista-principal-pc" v-if="!isMobile">
             <div id="barraSuperior" class="row">
                 <div class="col-12">
                     <div class="page-title-box d-sm-flex align-items-center">
-					<a style="cursor: pointer" @click="Volver()" v-show="btnMostrar == 'Ver'"><i class="ri ri-arrow-left-s-line fs-20"></i></a>
-                    <h4 class="mb-2 mt-2" style="margin-left: 15px;">
-                        Control Corte
-                    </h4>
+						<a style="cursor: pointer" @click="Volver('pc')" v-show="btnMostrar == 'Ver'"><i class="ri ri-arrow-left-s-line fs-20"></i></a>
+						<h4 class="mb-2 mt-2" style="margin-left: 15px;">
+							Control Corte
+						</h4>
                     </div>
                 </div>
             </div>
@@ -80,7 +80,7 @@
 									<h6 class="mb-0">Estado</h6>
 								</div>
 							</div>
-							<div class="row border-bottom card-radicado mx-1 px-0" v-for="(item, index) in control_corte" style="cursor: pointer;" @click="MostrarControlCorte(item.id)">
+							<div class="row border-bottom card-radicado mx-1 px-0" v-for="(item, index) in control_corte" style="cursor: pointer;" @click="MostrarControlCorte(item.id,'pc')">
 								<div class="col-2 sticky-column py-2">
 									<div class="row">
 										<div class="col-2 px-0 d-flex align-items-center justify-content-center">
@@ -94,7 +94,7 @@
 									</div>
 								</div>
 								<div class="col-3 align-items-center py-2">
-									<p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="item.fecha" style="cursor:pointer;"></p>
+									<p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="convertirFecha(item.fecha)" style="cursor:pointer;"></p>
 								</div>
 								<div class="col-6 align-items-center py-2" style="cursor:pointer;">
 									<div class="d-flex flex-grow-1 overflow-hidden">
@@ -135,7 +135,7 @@
 										<h6 class="mb-0">Fecha Creación:</h6>
 									</div>
 									<div class="col-12">
-										<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="registro.fecha"></p>
+										<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="convertirFecha(registro.fecha)"></p>
 									</div>
 								</div>
 							</div>
@@ -160,7 +160,7 @@
 								</div>
 							</div>
 							<div class="col-3 align-content-center text-end">
-								<button type="button" class="btn btn-secondary btn-label waves-effect right waves-light" v-show="countSeleccionados > 0" @click="AbriModalAsignarCortador">
+								<button type="button" class="btn btn-secondary btn-label waves-effect right waves-light" v-show="countSeleccionados > 0 && mostrarBtnAsignarCortador" @click="AbriModalAsignarCortador">
 									<span class="badge bg-danger me-2">@{{countSeleccionados}}</span>
 									<i class="ri-arrow-right-s-line label-icon align-middle fs-16 ms-2"></i>
 									Asignar Cortador
@@ -173,7 +173,7 @@
 					<div class="card-header border-bottom-dashed">
 						<div class="d-flex align-items-center">
 							<h3 class="card-title mb-0 flex-grow-1" >Ordenes Producción</h3>
-							<div class="flex-shrink-0 ms-auto" v-show="countSeleccionados > 0 && mostrarCortador">
+							<div class="flex-shrink-0 ms-auto" v-show="countSeleccionados > 0 && mostrarBtnCortado">
 								<button class="btn btn-sm btn-success d-flex align-items-center" @click="GuardarMultiplesDetallesControlCorte()">
 									<span class="badge bg-danger me-2">@{{countSeleccionados}}</span>
 									<i class="ri-check-fill fs-15"></i>
@@ -182,7 +182,7 @@
 							</div>
                         </div>
 					</div>
-					<div class="card-body px-1 pt-0">
+					<div class="card-body px-1 py-0">
 						<div class="row border-bottom mx-1 px-0 ">
 							<div class="col-2 mt-2 pb-2 pt-2" style="left: 0">
 								<div class="row">
@@ -232,9 +232,12 @@
 								<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="item.cantidad_perfiles_total - item.total_cortado" ></p>
 							</div>
 							<div class="col-3 py-2">
-								<select :id="'sel_cortador'+item.id" class="form-control select2Corte" multiple="multiple">
-									<option :value="operario.id" v-for="operario in operariosCorte" v-text="operario.name"></option>
-								</select>
+								<div v-if="item.estado_corte != 2">
+									<select :id="'sel_cortador'+item.id" class="form-control select2Corte" multiple="multiple" >
+										<option :value="operario.id" v-for="operario in operariosCorte" v-text="operario.name"></option>
+									</select>
+								</div>
+								<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-text="item.nombre_cortador" v-if="item.estado_corte == 2"></p>
 							</div>
 							<div class="col-1 text-center py-2">
 								<span class="badge bg-soft-warning text-warning" v-show="!item.estado_corte || item.estado_corte == 1">Pendiente</span>
@@ -252,9 +255,204 @@
 							</div>
                         </div>
 					</div>
+					<div class="card-footer">
+						<div class="align-items-center justify-content-between row text-center text-sm-start">
+							<div class="col-sm d-flex">
+								<div class="text-muted">
+									Mostrando <span class="fw-semibold" v-text="ordenes_produccion_radicados.length"></span> Resultados
+								</div>
+							</div>
+						</div>
+					</div>
 				</div>
 			</div>
         </div>
+
+		<div id="vista-principal-movil" v-if="isMobile">
+			<div id="listado-control-corte-movil">
+				<div class="row">
+					<div class="col-12 px-1">
+						<div class="card mb-1" id="card-movil">
+							<div class="card-body">
+								<div class="row">
+									<div class="col-12 px-0">
+										<button type="button" @click="CambiarNav('creado')"
+											:class="['btn btn-sm rounded-pill btn-light waves-effect', { activeBtnFinalizado: estadoActivo == 'creado' }]">
+											Creado
+											<span class="badge bg-danger ms-1 rounded-pill my-1" v-text="control_corteold.filter((item) => item.estado == 1).length"></span>
+										</button>
+
+										<button type="button" @click="CambiarNav('en_proceso')"
+											:class="['btn btn-sm rounded-pill btn-light waves-effect', { activeBtnFinalizado: estadoActivo == 'en_proceso' }]">
+											En Proceso
+											<span class="badge bg-danger ms-1 rounded-pill my-1" v-text="control_corteold.filter((item) => item.estado == 2).length"></span>
+										</button>
+
+										<button type="button" @click="CambiarNav('finalizado')"
+											:class="['btn btn-sm rounded-pill btn-light waves-effect py-2', { activeBtnFinalizado: estadoActivo == 'finalizado' }]">
+											Finalizado
+										</button>
+
+										<button type="button" @click="CambiarNav('todos')"
+											:class="['btn btn-sm rounded-pill btn-light waves-effect py-2', { activeBtnFinalizado: estadoActivo == 'todos' }]">
+											Todos
+										</button>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-12 px-1">
+						<div class="card" id="card-agrupado-movil">
+							<div class="card-body px-1 pt-0">
+								<div id="tabla-ordenes-produccion" style="white-space: nowrap;">
+									<div class="row border-bottom mx-0 px-0">
+										<div class="col-6 mt-2 pt-2 px-2">
+											<h6>Radicado</h6>
+										</div>
+										<div class="col-3 mt-2 pt-2 text-center">
+											<h6>Fecha</h6>
+										</div>
+										<div class="col-3 mt-2 pb-2 pt-2 text-center">
+											<h6>Estado</h6>
+										</div>
+									</div>
+									<div class="row border-bottom card-radicado mx-0 px-0" v-for="item in control_corte" @click="MostrarControlCorte(item.id,'movil')" style="cursor: pointer;">
+										<div class="col-6 py-2 px-2">
+											<div class="d-flex flex-grow-1 overflow-hidden">
+												<div>
+													<h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" style="cursor: pointer" v-text="item.consecutivo_radicado">-- consecutivo radicado --</h5>
+													<p id="obra" class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="item.nombre_obra" >-- nombre obra --</p>
+												</div>
+											</div>
+										</div>
+										<div class="col-3 align-items-center text-center py-2  px-0">
+											<p class="fs-12 text-muted text-truncate my-2 text-uppercase" v-text="convertirFecha(item.fecha)" ></p>
+										</div>
+										<div class="col-3 align-items-center text-center py-2  px-0">
+											<span class="badge bg-soft-info my-2 text-info" v-show="item.estado == 1">Creado</span>
+											<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2">En Proceso</span>
+											<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 3">Finalizado</span>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div id="listado-control-corte-lines-movil" style="display:none;">
+				<div class="row">
+					<div class="col-12 px-1">
+						<div class="card mb-1">
+							<div class="card-header p-1">
+								<!-- Botón Volver alineado a la izquierda -->
+								<a style="cursor: pointer; position: absolute; left: 10px; top: 50%; transform: translateY(-50%);" class="d-flex align-items-center text-muted fs-14" @click="Volver('movil')">
+									<i class="ri ri-arrow-left-s-line fs-20"></i>
+									<span class="ms-1">Volver</span>
+								</a>
+								<!-- Título centrado -->
+								<h5 class="text-center my-2">Control Corte</h5>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="row" v-show="countSeleccionados > 0 && (mostrarBtnCortado || mostrarBtnAsignarCortador)">
+					<div class="col-12 px-1 mt-2">
+						<div class="card mb-1">
+							<div class="card-header p-2 d-flex justify-content-end align-items-center gap-2">
+								<div v-show="countSeleccionados > 0 && mostrarBtnCortado" @click="GuardarMultiplesDetallesControlCorte">
+									<button class="btn btn-sm btn-success d-flex align-items-center">
+										<span class="badge bg-danger me-2 my-1">@{{countSeleccionados}}</span>
+										<i class="ri-check-fill fs-15"></i>
+										&nbsp; Cortado
+									</button>
+								</div>
+								<div v-show="countSeleccionados > 0 && mostrarBtnAsignarCortador">
+									<button type="button" class="btn btn-secondary btn-label waves-effect right waves-light d-flex align-items-center" @click="AbriModalAsignarCortador">
+										<span class="badge bg-danger me-2">@{{countSeleccionados}}</span>
+										<i class="ri-arrow-right-s-line label-icon align-middle fs-16 ms-2"></i>
+										Asignar Cortador
+									</button>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-12 px-1">
+						<div class="accordion lefticon-accordion custom-icon custom-accordionwithicon accordion-border-box accordion-info" id="accordionBordered">
+							<div class="accordion-item shadow mt-2 mx-0">
+								<h2 class="accordion-header" id="accordionborderedExample2">
+									<button class="accordion-button" type="button" data-bs-toggle="collapse" aria-expanded="true" aria-controls="accor_borderedExamplecollapse2">
+										<div>
+											Radicado: @{{registro.consecutivo_radicado}} <br>
+											@{{ registro.nombre_obra }}
+										</div>
+										<div class="form-check mt-0 ms-auto">
+											<input class="form-check-input input-check check-tamano" @change="SeleccionarTodos()" v-model="todos_seleccionados" type="checkbox">
+										</div>
+									</button>
+								</h2>
+								<div  class="accordion-collapse collapse show" aria-labelledby="accordionborderedExample2" data-bs-parent="#accordionBordered">
+									<div class="accordion-body" >
+										<div v-for="(item, index) in ordenes_produccion_radicados"  :key="index" >
+											<div class="mb-3">
+												{{-- Código Orden: @{{item.orden_produccion}}<br> --}}
+												<div class="d-flex justify-content-between align-items-center">
+													<div>
+														Código Orden: @{{item.orden_produccion}}
+													</div>
+													<div class="form-check mt-0">
+														<input class="form-check-input input-check check-tamano"  v-model="item.seleccionado" type="checkbox" @change="SeleccionarOrden()" type="checkbox">
+													</div>
+												</div>
+												Cantidad Perfiles: <strong>@{{item.cantidad_perfiles_total}}</strong><br>
+												Cortado: <strong>@{{item.total_cortado}}</strong><br>
+												Faltantes: <strong>@{{item.cantidad_perfiles_total - item.total_cortado}}</strong><br>
+												Cortador/es:<br>
+												<div class="mt-1 mb-2">
+													<div v-if="item.estado_corte != 2">
+														<select :id="'sel_cortador'+item.id" class="form-control select2Corte mt-2" multiple="multiple">
+															<option :value="operario.id" v-for="operario in operariosCorte" v-text="operario.name"></option>
+														</select>
+													</div>
+													<strong   v-if="item.estado_corte == 2">@{{item.nombre_cortador}}</strong>
+												</div>
+												<div class="d-flex align-items-center">
+													Estado: <span class="badge bg-soft-warning text-warning ms-2" v-show="!item.estado_corte || item.estado_corte == 1">Pendiente</span>
+													<span class="badge bg-soft-success text-success ms-2" v-show="item.estado_corte == 2">Finalizado</span>
+												</div>
+											</div>
+											<div class="row" style="margin-left: 0px;">
+												<div class="col-6 px-1">
+													<button class="btn btn-soft-danger mt-0 w-100 " @click="AbrirOffcanvasRecibirParcialesCorte(item)"
+													v-show="item.estado_corte != 2 && item.ids_cortador.length > 0">
+														<i class="ri-close-fill fs-18" ></i>
+													</button>
+												</div>
+												<div class="col-6 px-1">
+													<button class="btn btn-soft-success mt-0 w-100" @click="GuardarDetalleControlCorte(item)" v-show="item.estado_corte != 2 && item.ids_cortador.length > 0">
+														<i class="ri-check-fill fs-18"></i>
+													</button>
+												</div>
+											</div>
+											<hr>
+										</div>
+
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+
+
 		<div tabindex="-1" id="canvasControlCorte" aria-labelledby="offcanvasRightLabel" class="offcanvas offcanvas-end" data-bs-scroll="true" aria-modal="true" role="dialog" data-bs-backdrop="static" data-bs-keyboard="false">
 			<div class="offcanvas-header bg-light">
 				<div class="d-flex w-100 d-flex align-items-center justify-content-start">
@@ -340,6 +538,46 @@
             width: 20px;
             height: 20px;
         }
+
+        /* @media (max-width: 1050px) {
+            #vista-principal-pc {
+                display: none;
+            }
+
+            #vista-principal-movil {
+                display: block;
+            }
+
+            .container-fluid {
+                padding: 0px;
+            }
+        } */
+		.custom-icon .accordion-icon::after {
+            background-image: none !important;
+            font-family: "Material Design Icons";
+            content: "\f0142";  /* El código del icono */
+            font-size: 1.1rem;
+            vertical-align: middle;  /* Asegura la alineación vertical del icono */
+            line-height: 1;  /* Ajuste de la altura de la línea para alinear correctamente */
+            position: absolute;  /* Necesario para posicionar el icono dentro del contenedor del botón */
+            left: 1.25rem;  /* Ubicación horizontal del icono */
+            top: 30px !important;  /* Coloca el icono en el centro vertical del contenedor */
+            transform: translateY(-50%);  /* Ajuste para asegurar que el icono esté perfectamente centrado */
+            pointer-events: none;  /* Evita que el pseudo-elemento interfiera con la interacción */
+            transition: top 0.2s ease-in-out;  /* Añade una transición suave en el cambio de posición */
+        }
+		.lefticon-accordion .accordion-button:not(.collapsed):after {
+			top: 24px !important;
+		}
+        /* @media (min-width: 1051px) {
+            #vista-principal-pc {
+                display: block;
+            }
+
+            #vista-principal-movil {
+                display: none;
+            }
+        } */
 	</style>
 @stop
 @section('js')

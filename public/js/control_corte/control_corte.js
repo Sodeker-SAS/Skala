@@ -36,6 +36,7 @@ let vue_control_corte = new Vue({
         btnMostrar: "",
         estadoActivo: "creado",
         todos_seleccionados: false,
+        isMobile: false,
     },
     methods: {
         ListarControlCorte() {
@@ -58,9 +59,6 @@ let vue_control_corte = new Vue({
             });
         },
         SeleccionarOrden() {
-            console.log("SeleccionarOrden");
-            console.log(this.ordenes_produccion_radicados);
-
             // Verificar si todos están seleccionados
             const todosSeleccionados =
                 this.ordenes_produccion_radicados.length > 0 &&
@@ -70,12 +68,17 @@ let vue_control_corte = new Vue({
 
             this.todos_seleccionados = todosSeleccionados;
         },
-        Volver() {
+        Volver(tipo) {
             this.btnMostrar = "";
-            $("#listado-control-corte").css("display", "");
-            $("#listado-control-corte-lines").css("display", "none");
+            if (tipo == "movil") {
+                $("#listado-control-corte-movil").css("display", "");
+                $("#listado-control-corte-lines-movil").css("display", "none");
+            } else {
+                $("#listado-control-corte").css("display", "");
+                $("#listado-control-corte-lines").css("display", "none");
+            }
         },
-        MostrarControlCorte(id) {
+        MostrarControlCorte(id, tipo) {
             let registro = {
                 id: id,
             };
@@ -93,17 +96,38 @@ let vue_control_corte = new Vue({
                     //mostrar el div con el detalle
                     this.$nextTick(() => {
                         for (const orden of this.ordenes_produccion_radicados) {
-                            console.log(orden);
-
-                            $("#sel_cortador" + orden.id)
-                                .val(orden.ids_cortador)
-                                .trigger("change");
+                            if (orden.estado_corte != 2) {
+                                $("#sel_cortador" + orden.id)
+                                    .val(orden.ids_cortador)
+                                    .trigger("change");
+                            }
                         }
-                        $("#listado-control-corte").css("display", "none");
-                        $("#listado-control-corte-lines").css("display", "");
-                        $(".select2Corte").select2({
-                            dropdownParent: $("#listado-control-corte-lines"),
-                        });
+                        if (tipo == "movil") {
+                            $("#listado-control-corte-movil").css(
+                                "display",
+                                "none"
+                            );
+                            $("#listado-control-corte-lines-movil").css(
+                                "display",
+                                ""
+                            );
+                            $(".select2Corte").select2({
+                                dropdownParent: $(
+                                    "#listado-control-corte-lines-movil"
+                                ),
+                            });
+                        } else {
+                            $("#listado-control-corte").css("display", "none");
+                            $("#listado-control-corte-lines").css(
+                                "display",
+                                ""
+                            );
+                            $(".select2Corte").select2({
+                                dropdownParent: $(
+                                    "#listado-control-corte-lines"
+                                ),
+                            });
+                        }
                     });
                 },
             ]);
@@ -186,28 +210,38 @@ let vue_control_corte = new Vue({
             });
         },
         ObtenerDatosXCortador(id_orden, ids_cortador) {
-            console.log(id_orden, ids_cortador); // Deberías ver un array acá
-
             // 1. Buscar la orden correspondiente
             let orden = this.ordenes_produccion_radicados.find(
                 (orden) => orden.id == id_orden
             );
 
-            // 2. Asegurarte de que los IDs sean números
+            if (!orden) return;
+
+            // 2. Asegurar que los IDs sean números
             let idsArray = ids_cortador.map((id) => parseInt(id));
 
-            // 3. Asignar los IDs a la orden
+            // 3. Comparar con los IDs actuales (si existen)
+            let idsAnteriores = orden.ids_cortador || [];
+
+            // Convertir ambos arrays en strings ordenados para comparar fácilmente
+            let nuevos = [...idsArray].sort().join(",");
+            let anteriores = [...idsAnteriores].sort().join(",");
+
+            // 4. Asignar los nuevos IDs y nombres
             orden.ids_cortador = idsArray;
 
-            // 4. Buscar los nombres de los cortadores
             let nombres = this.operariosCorte
                 .filter((cortador) => idsArray.includes(cortador.id))
                 .map((cortador) => cortador.name);
 
-            // 5. Asignar los nombres como string separado por comas
             orden.nombre_cortador = nombres.join(" - ");
-            this.GuardarCortadorControlCorte(idsArray, id_orden);
+
+            // 5. Solo guardar si hay diferencias
+            if (nuevos != anteriores && idsArray.length > 0) {
+                this.GuardarCortadorControlCorte(idsArray, id_orden);
+            }
         },
+
         GuardarCortadorControlCorte(ids_cortador, id_orden) {
             let registro = {
                 ids_cortador: ids_cortador,
@@ -295,17 +329,10 @@ let vue_control_corte = new Vue({
                 })
                 .then((result) => {
                     if (result.isConfirmed) {
-                        console.log("Original ordenes:", ordenes);
-
                         // Si no es array, lo envolvemos directamente (sin Object.values)
                         if (!Array.isArray(ordenes)) {
                             ordenes = [ordenes];
                         }
-
-                        console.log(
-                            "Ordenes normalizadas como array de objetos:",
-                            ordenes
-                        );
 
                         // Procesar cada orden
                         for (const item of ordenes) {
@@ -352,6 +379,42 @@ let vue_control_corte = new Vue({
                 );
             this.GuardarDetalleControlCorte(ordenes_seleccionadas);
         },
+        convertirFecha(fechaISO) {
+            if (!fechaISO) {
+                return "";
+            }
+            // Definir los nombres abreviados de los meses en español
+            const meses = [
+                "ENE",
+                "FEB",
+                "MAR",
+                "ABR",
+                "MAY",
+                "JUN",
+                "JUL",
+                "AGO",
+                "SEP",
+                "OCT",
+                "NOV",
+                "DIC",
+            ];
+
+            // Dividir la fecha en partes (año, mes, día)
+            const [anio, mes, dia] = fechaISO.split("-");
+
+            // Convertir el mes al formato deseado
+            const mesAbreviado = meses[parseInt(mes, 10) - 1];
+
+            // Retornar la fecha en el formato "DD MMM YYYY"
+            return `${parseInt(dia, 10)} ${mesAbreviado} ${anio}`;
+        },
+        esDispositivoMovil() {
+            const isMobile =
+                /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+                    navigator.userAgent
+                );
+            this.isMobile = false;
+        },
     },
     computed: {
         countSeleccionados() {
@@ -359,7 +422,7 @@ let vue_control_corte = new Vue({
                 (item) => item.seleccionado
             ).length;
         },
-        mostrarCortador() {
+        mostrarBtnCortado() {
             // Filtrar los seleccionados
             let seleccionados = this.ordenes_produccion_radicados.filter(
                 (item) => item.seleccionado
@@ -382,6 +445,23 @@ let vue_control_corte = new Vue({
             // Mostrar solo si todos tienen cortador Y ninguno está en estado 2
             return tieneCortador && !algunoTieneEstadoCorte2;
         },
+        mostrarBtnAsignarCortador() {
+            // Filtrar los seleccionados
+            let seleccionados = this.ordenes_produccion_radicados.filter(
+                (item) => item.seleccionado
+            );
+
+            if (seleccionados.length == 0) {
+                return false; // No hay seleccionados, no mostramos nada
+            }
+
+            // Verificar si alguno tiene estado_corte == 2
+            let algunoTieneEstadoCorte2 = seleccionados.some(
+                (item) => item.estado_corte == 2
+            );
+            // Mostrar solo si todos tienen cortador Y ninguno está en estado 2
+            return !algunoTieneEstadoCorte2;
+        },
     },
     created() {
         $("#layout-wrapper").css("display", "");
@@ -389,5 +469,6 @@ let vue_control_corte = new Vue({
     },
     mounted() {
         this.ListarControlCorte();
+        this.esDispositivoMovil();
     },
 });

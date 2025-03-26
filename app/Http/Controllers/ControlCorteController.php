@@ -24,39 +24,63 @@ class ControlCorteController extends Controller
 
             $control_pintura_lines = DB::table('control_pintura_lines')
                 ->select('control_pintura_lines.*')
-                ->where('control_pintura_lines.id_control_pintura', $datos->id_control_pintura)
+                ->whereIn('control_pintura_lines.id_control_pintura', $datos->ids_control_pintura)
                 ->get();
 
-            // Agrupar por id_radicado y acabado_requerido
+            // Agrupar por combinación id_control_pintura - id_radicado
             $grupos = $control_pintura_lines->groupBy(function ($item) {
-                return $item->id_radicado;
+                return $item->id_control_pintura . '-' . $item->id_radicado;
             });
 
-            foreach ($grupos as $key => $grupo) {
-                // Extraer el id_radicado y el acabado_requerido del primer elemento del grupo
-                $id_radicado = $grupo->first()->id_radicado;
+            foreach ($grupos as $grupo) {
+                $first = $grupo->first();
+                $id_control_pintura = $first->id_control_pintura;
+                $id_radicado = $first->id_radicado;
 
                 $control = control_corte::where('estado', '!=', 0)->orderBy('id', 'desc')->first();
-                if ($control) {
-                    $consecutivo = (int) $control->consecutivo + 1;
-                } else {
-                    $consecutivo = 1; // Si no hay registros, empezar desde 001
-                }
-                // Asegurar que el consecutivo tenga 3 dígitos con ceros a la izquierda
+                $consecutivo = $control ? (int)$control->consecutivo + 1 : 1;
                 $consecutivo = str_pad($consecutivo, 3, "0", STR_PAD_LEFT);
-                // Crear registro en control_corte por cada combinación única de id_radicado y acabado_requerido
+
+                $fechaActual = date('Y-m-d');
+                $fechaHoraActual = date('Y-m-d H:i:s');
+
                 $control_corte = new control_corte();
-                $control_corte->id_control_pintura = $datos->id_control_pintura;
+                $control_corte->id_control_pintura = $id_control_pintura;
                 $control_corte->id_radicado = $id_radicado;
                 $control_corte->consecutivo = $consecutivo;
-                $control_corte->fecha = date('Y-m-d');
+                $control_corte->fecha = $fechaActual;
                 $control_corte->estado = 1;
                 $control_corte->id_usuario_crea = Auth::user()->id;
                 $control_corte->id_usuario_modifica = Auth::user()->id;
-                $control_corte->created_at = date('Y-m-d H:i:s');
-                $control_corte->updated_at = date('Y-m-d H:i:s');
+                $control_corte->created_at = $fechaHoraActual;
+                $control_corte->updated_at = $fechaHoraActual;
                 $control_corte->save();
+
+                $estadosCorte = DB::table('ordenes_produccion_radicados')
+                    ->where('id_radicado', $id_radicado)
+                    ->where('estado', 2)
+                    ->pluck('estado_corte');
+
+                if ($estadosCorte->isNotEmpty()) {
+                    if ($estadosCorte->every(fn($estado) => $estado == 2)) {
+                        $nuevoEstado = 3;
+                    } elseif ($estadosCorte->contains(1) || $estadosCorte->contains(2)) {
+                        $nuevoEstado = 2;
+                    } else {
+                        $nuevoEstado = null;
+                    }
+
+                    if (!is_null($nuevoEstado)) {
+                        control_corte::where('id_radicado', $id_radicado)
+                            ->update([
+                                'estado' => $nuevoEstado,
+                                'id_usuario_modifica' => Auth::user()->id,
+                                'updated_at' => $fechaHoraActual
+                            ]);
+                    }
+                }
             }
+
 
 
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se genero la orden de manera correcta","Tipo"=>"success"];
@@ -125,6 +149,14 @@ class ControlCorteController extends Controller
                         'ordenes_produccion_radicados.orden_produccion',
                         'ordenes_produccion_radicados.cantidad_perfiles_total'
                     )
+                    ->orderByRaw('
+                        CASE 
+                            WHEN ordenes_produccion_radicados.estado_corte IS NULL THEN 0
+                            WHEN ordenes_produccion_radicados.estado_corte = 1 THEN 0
+                            WHEN ordenes_produccion_radicados.estado_corte = 2 THEN 1
+                            ELSE 2
+                        END
+                    ')
                     ->get()
                     ->map(function ($item) {
                         $item->seleccionado = false;
