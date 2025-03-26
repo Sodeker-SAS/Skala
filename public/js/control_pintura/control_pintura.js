@@ -67,26 +67,24 @@ var vue_control_pintura = new Vue({
     },
     methods: {
         AbrirModalRadicados() {
+            // 1. Abrir el modal
             $("#modal_radicados").modal("show");
-            this.todos_check = false;
-            this.cantidad_seleccionados = 0;
-            let todasExisten = this.requerimiento_aluminios.every((ref) =>
-                this.control_pinturas_lines.some((line) => line.id === ref.id)
-            );
+
+            // 2. Reiniciar todos los checks en radicados y radicadosold
             this.radicados = this.radicadosold.map((item) => {
+                item.check = false;
+                return { ...item }; // asegúrate de copiar el objeto si es necesario
+            });
+
+            this.radicadosold = this.radicadosold.map((item) => {
                 item.check = false;
                 return item;
             });
 
-            this.radicados.forEach((item) => {
-                const index = this.radicadosold.findIndex(
-                    (oldItem) => oldItem.id == item.id
-                );
-                if (index != -1) {
-                    this.radicadosold[index].check = item.check;
-                }
-            });
-            //inicializar el select2
+            this.cantidad_seleccionados = 0;
+            this.radicados_seleccionados = [];
+
+            // 3. Inicializar select2
             $(".select2Filtro").select2({
                 dropdownParent: $("#modal_radicados"),
             });
@@ -3382,23 +3380,29 @@ var vue_control_pintura = new Vue({
             });
         },
         GenerarOrdenCorteMultiple() {
-            // Buscar el primer elemento que tenga check en true
-            let itemSeleccionado = this.control_pintura_agrupado.find(
+            // Obtener todos los elementos seleccionados
+            let seleccionados = this.control_pintura_agrupado.filter(
                 (item) => item.check
             );
-            // Validar si se encontró un elemento
-            if (!itemSeleccionado) {
+
+            // Validar si hay al menos uno seleccionado
+            if (seleccionados.length === 0) {
                 Swal.fire({
                     icon: "warning",
                     title: "Alerta",
-                    text: "Debe seleccionar una orden de pintura.",
+                    text: "Debe seleccionar al menos una orden de pintura.",
                 });
                 return;
             }
-            // Llamar a la función con el id único
-            this.GenerarOrdenCorte(itemSeleccionado.id);
+
+            // Obtener un array de IDs
+            let idsSeleccionados = seleccionados.map((item) => item.id);
+
+            // Llamar a la función con el array de IDs
+            this.GenerarOrdenCorte(idsSeleccionados);
         },
-        GenerarOrdenCorte(id_control_pintura) {
+
+        GenerarOrdenCorte(ids_control_pintura) {
             //mostrar alerta
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
@@ -3422,7 +3426,7 @@ var vue_control_pintura = new Vue({
                 .then((result) => {
                     if (result.isConfirmed) {
                         let registro = {
-                            id_control_pintura: id_control_pintura,
+                            ids_control_pintura: ids_control_pintura,
                         };
                         vue_global.ajax_peticion(
                             "GenerarOrdenCorte",
