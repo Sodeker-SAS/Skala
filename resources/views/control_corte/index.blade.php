@@ -383,7 +383,7 @@
 				</div>
 				<div class="row">
 					<div class="col-12 px-1">
-						<div class="accordion lefticon-accordion custom-icon custom-accordionwithicon accordion-border-box accordion-info" id="accordionBordered">
+						<div class="accordion lefticon-accordion custom-icon custom-accordionwithicon accordion-border-box " :class="getClasRadicado()" id="accordionBordered">
 							<div class="accordion-item shadow mt-2 mx-0">
 								<h2 class="accordion-header" id="accordionborderedExample2">
 									<button class="accordion-button" type="button" data-bs-toggle="collapse" aria-expanded="true" aria-controls="accor_borderedExamplecollapse2">

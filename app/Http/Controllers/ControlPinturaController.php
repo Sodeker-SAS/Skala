@@ -570,6 +570,7 @@ class ControlPinturaController extends Controller
             $datos = Excel::toArray([], $archivoExcel);
             $filas = $datos[0];
             array_shift($filas);
+            $insertados = 0; // contador de inserciones exitosas
             foreach ($filas as $fila) {
                 $codigo = $fila[0];
                 $descripcion = $fila[1];
@@ -605,6 +606,8 @@ class ControlPinturaController extends Controller
                         'descripcion' => $descripcion,
                         'alias' => $alias,
                         'serie' => $serie,
+                        'created_at' => date('Y-m-d H:i:s'),
+                        'updated_at' => date('Y-m-d H:i:s'),
                     ]);
                 }
                 $perfil = DB::table('requerimiento_aluminio_perfiles')
@@ -614,7 +617,7 @@ class ControlPinturaController extends Controller
                 $perfil = $perfil->id ?? null;
 
                 // Si no se encontró el perfil, se omite la inserción
-                if ($perfil !== null) {
+                if ($perfil != null) {
                     $existe_radicado = DB::table('requerimiento_aluminio')
                         ->where('id_radicado', $id_radicado)
                         ->where('id_requerimiento_aluminio_perfil', $perfil)
@@ -630,9 +633,21 @@ class ControlPinturaController extends Controller
                             'cantidad_restante' => $cantidad_restante,
                             'acabado' => $acabado,
                             'longitud' => $longitud,
+                            'created_at' => date('Y-m-d H:i:s'),
+                            'updated_at' => date('Y-m-d H:i:s'),
                         ]);
+                        $insertados++; // ✅ Se insertó un nuevo registro
                     }
                 }
+            }
+            // ✅ Solo si se insertó al menos un registro
+            if ($insertados > 0) {
+                DB::table('requerimiento_aluminio_actualizacion')->insert([
+                    'fecha' => date('Y-m-d H:i:s'),
+                    'id_usuario_crea'=> auth()->user()->id,
+                    'created_at' => date('Y-m-d H:i:s'),
+                    'updated_at' => date('Y-m-d H:i:s'),
+                ]);
             }
 
             $mensaje = ["Titulo" => "Éxito", "Respuesta" => "Registros importados correctamente", "Tipo" => "success"];
@@ -1137,5 +1152,17 @@ class ControlPinturaController extends Controller
         $writer->save($filePath);
 
         return response()->download($filePath)->deleteFileAfterSend(true);
+    }
+    public function ListarFechaUltimaActualizacion(){
+        try {
+            $fecha_ultima_actualizacion = DB::table('requerimiento_aluminio_actualizacion')
+                ->orderBy('id', 'desc')
+                ->value('fecha');
+            $mensaje = ["Titulo" => "Éxito", "Respuesta" => "Se obtuvo la fecha correctamente", "Tipo" => "success", "fecha_ultima_actualizacion" => $fecha_ultima_actualizacion,];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = ["Titulo" => "Error", "Respuesta" => "Error al obtener la fecha", "Tipo" => "error", "fecha_ultima_actualizacion" => [],];
+        }
+        return json_encode($mensaje);
     }
 }
