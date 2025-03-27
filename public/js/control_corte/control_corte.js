@@ -1,0 +1,474 @@
+let vue_control_corte = new Vue({
+    el: "#app",
+    data: {
+        control_corte: [],
+        control_corteold: [],
+        ordenes_produccion_radicados: [],
+        ordenes_produccion_radicados_seleccionadas: [],
+        operariosCorte: [],
+        registro: {
+            nombre_obra: "",
+            consecutivo_radicado: "",
+            consecutivo: "",
+            fecha: "",
+            acabado: "",
+            estado: "",
+            id: "",
+        },
+        registroDetalleLine: {
+            referencia_perfil: "",
+            cantidad: "",
+            total_recibe_corte: "",
+            total_cortado: "",
+            metros_lineales: "",
+            observaciones: "",
+            id: "",
+            estado_recibe_corte: "",
+            estado_cortado: "",
+        },
+        estadosActividadClass: {
+            creado: "bg-light text-body",
+            en_proceso: "bg-warning text-light",
+            finalizado: "bg-success text-light",
+        },
+        mostrarComponente: false,
+        navDetallesOrden: "recepcion",
+        btnMostrar: "",
+        estadoActivo: "creado",
+        todos_seleccionados: false,
+        isMobile: false,
+    },
+    methods: {
+        ListarControlCorte() {
+            vue_global.ajax_peticion("ListarControlCorte", null, [
+                (respuesta) => {
+                    this.control_corte = respuesta.control_corte;
+                    this.control_corteold = respuesta.control_corte;
+                    this.operariosCorte = respuesta.operariosCorte;
+                    this.$nextTick(() => {
+                        this.CambiarNav(this.estadoActivo);
+                    });
+                },
+            ]);
+        },
+        SeleccionarTodos() {
+            this.$nextTick(() => {
+                for (const item of this.ordenes_produccion_radicados) {
+                    item.seleccionado = this.todos_seleccionados;
+                }
+            });
+        },
+        SeleccionarOrden() {
+            // Verificar si todos están seleccionados
+            const todosSeleccionados =
+                this.ordenes_produccion_radicados.length > 0 &&
+                this.ordenes_produccion_radicados.every(
+                    (item) => item.seleccionado
+                );
+
+            this.todos_seleccionados = todosSeleccionados;
+        },
+        Volver(tipo) {
+            this.btnMostrar = "";
+            if (tipo == "movil") {
+                $("#listado-control-corte-movil").css("display", "");
+                $("#listado-control-corte-lines-movil").css("display", "none");
+            } else {
+                $("#listado-control-corte").css("display", "");
+                $("#listado-control-corte-lines").css("display", "none");
+            }
+        },
+        MostrarControlCorte(id, tipo) {
+            let registro = {
+                id: id,
+            };
+            //buscar en this.control_corte y llenar this.registro con un find o filter
+            this.registro = this.control_corte.find(
+                (control) => control.id == id
+            );
+            this.ordenes_produccion_radicados = [];
+            vue_global.ajax_peticion("MostrarControlCorte", registro, [
+                (respuesta) => {
+                    this.todos_seleccionados = false;
+                    this.btnMostrar = "Ver";
+                    this.ordenes_produccion_radicados =
+                        respuesta.ordenes_produccion_radicados;
+                    //mostrar el div con el detalle
+                    this.$nextTick(() => {
+                        for (const orden of this.ordenes_produccion_radicados) {
+                            if (orden.estado_corte != 2) {
+                                $("#sel_cortador" + orden.id)
+                                    .val(orden.ids_cortador)
+                                    .trigger("change");
+                            }
+                        }
+                        if (tipo == "movil") {
+                            $("#listado-control-corte-movil").css(
+                                "display",
+                                "none"
+                            );
+                            $("#listado-control-corte-lines-movil").css(
+                                "display",
+                                ""
+                            );
+                            $(".select2Corte").select2({
+                                dropdownParent: $(
+                                    "#listado-control-corte-lines-movil"
+                                ),
+                            });
+                        } else {
+                            $("#listado-control-corte").css("display", "none");
+                            $("#listado-control-corte-lines").css(
+                                "display",
+                                ""
+                            );
+                            $(".select2Corte").select2({
+                                dropdownParent: $(
+                                    "#listado-control-corte-lines"
+                                ),
+                            });
+                        }
+                    });
+                },
+            ]);
+        },
+        FormatearNumeroMostrar(numero) {
+            return vue_global.FormatearNumeroMostrar(numero);
+        },
+        AbrirOffcanvasRecibirParcialesCorte(item) {
+            this.mostrarComponente = false;
+            this.registroDetalleLine = item;
+            this.$nextTick(() => {
+                this.mostrarComponente = true;
+                $("#canvasControlCorte").offcanvas("show");
+            });
+        },
+        ActualizarOrdenesProduccion(orden) {
+            // Actualizar directamente el objeto con el id correspondiente
+            this.ordenes_produccion_radicados =
+                this.ordenes_produccion_radicados.map((item) =>
+                    item.id === orden.id ? orden : item
+                );
+        },
+        CambiarNavDetallesOrden(nav) {
+            this.navDetallesOrden = nav;
+        },
+        CambiarNav(nav) {
+            this.estadoActivo = nav;
+            this.control_corte = [];
+            this.todos_check_agrupado = false;
+            switch (this.estadoActivo) {
+                case "en_proceso":
+                    //buscar en this.control_corteold los que esten en estado 2
+                    this.control_corte = this.control_corteold.filter(
+                        (item) => item.estado == 2
+                    );
+                    break;
+                case "creado":
+                    //buscar en this.control_corteold los que esten en estado 1
+                    this.control_corte = this.control_corteold.filter(
+                        (item) => item.estado == 1
+                    );
+                    break;
+                case "finalizado":
+                    //buscar en this.control_corteold los que esten en estado 3
+                    this.control_corte = this.control_corteold.filter(
+                        (item) => item.estado == 3
+                    );
+                    break;
+                case "todos":
+                    this.control_corte = this.control_corteold;
+                    break;
+            }
+        },
+        AbriModalAsignarCortador() {
+            // 1. Filtrar solo los seleccionados
+            this.ordenes_produccion_radicados_seleccionadas =
+                this.ordenes_produccion_radicados.filter(
+                    (item) => item.seleccionado
+                );
+
+            // 2. Asegurar que ids_cortador sea array (por si acaso)
+            this.ordenes_produccion_radicados_seleccionadas.sort((a, b) => {
+                let aLength = Array.isArray(a.ids_cortador)
+                    ? a.ids_cortador.length
+                    : 0;
+                let bLength = Array.isArray(b.ids_cortador)
+                    ? b.ids_cortador.length
+                    : 0;
+                return bLength - aLength; // Descendente
+            });
+
+            $("#sel_asignar_cortador").val("").trigger("change");
+
+            // 3. Mostrar el modal y aplicar select2
+            this.$nextTick(() => {
+                $("#sel_asignar_cortador").select2({
+                    dropdownParent: $("#modalAsignarCortador"),
+                });
+                $("#modalAsignarCortador").modal("show");
+            });
+        },
+        ObtenerDatosXCortador(id_orden, ids_cortador) {
+            // 1. Buscar la orden correspondiente
+            let orden = this.ordenes_produccion_radicados.find(
+                (orden) => orden.id == id_orden
+            );
+
+            if (!orden) return;
+
+            // 2. Asegurar que los IDs sean números
+            let idsArray = ids_cortador.map((id) => parseInt(id));
+
+            // 3. Comparar con los IDs actuales (si existen)
+            let idsAnteriores = orden.ids_cortador || [];
+
+            // Convertir ambos arrays en strings ordenados para comparar fácilmente
+            let nuevos = [...idsArray].sort().join(",");
+            let anteriores = [...idsAnteriores].sort().join(",");
+
+            // 4. Asignar los nuevos IDs y nombres
+            orden.ids_cortador = idsArray;
+
+            let nombres = this.operariosCorte
+                .filter((cortador) => idsArray.includes(cortador.id))
+                .map((cortador) => cortador.name);
+
+            orden.nombre_cortador = nombres.join(" - ");
+
+            // 5. Solo guardar si hay diferencias
+            if (nuevos != anteriores && idsArray.length > 0) {
+                this.GuardarCortadorControlCorte(idsArray, id_orden);
+            }
+        },
+
+        GuardarCortadorControlCorte(ids_cortador, id_orden) {
+            let registro = {
+                ids_cortador: ids_cortador,
+                id_orden: id_orden,
+            };
+            vue_global.ajax_peticion("GuardarCortadorControlCorte", registro, [
+                (respuesta) => {
+                    // Swal.fire({
+                    //     icon: respuesta.Tipo,
+                    //     title: respuesta.Titulo,
+                    //     text: respuesta.Respuesta,
+                    //     timer: 1000,
+                    // });
+                },
+            ]);
+        },
+        AsignarCortador() {
+            let ids_cortador = $("#sel_asignar_cortador").val();
+            if (ids_cortador.length == 0) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "¡Alerta!",
+                    text: "Debe seleccionar un cortador",
+                    timer: 1000,
+                });
+                return;
+            }
+            //mostrar alerta
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+            swalWithBootstrapButtons
+                .fire({
+                    title: "!Alerta!",
+                    text: "¿Está seguro de asignar el cortador?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    confirmButtonText: "Sí, asignar",
+                    cancelButtonText: "No, cancelar",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        //tomar las ordenes seleccionar buscarlar en ordenes_produccion_radicados y asignarle los ids_cortador
+                        for (const item of this
+                            .ordenes_produccion_radicados_seleccionadas) {
+                            $("#sel_cortador" + item.id)
+                                .val("")
+                                .trigger("change");
+                            $("#sel_cortador" + item.id)
+                                .val(ids_cortador)
+                                .trigger("change");
+                        }
+
+                        //cerrar el modal
+                        $("#modalAsignarCortador").modal("hide");
+                        this.ordenes_produccion_radicados_seleccionadas = [];
+                    }
+                });
+        },
+        GuardarDetalleControlCorte(ordenes) {
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+
+            swalWithBootstrapButtons
+                .fire({
+                    title: "!Alerta!",
+                    text: "¿Está seguro de confirmar que todas las órdenes se han cortado?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    confirmButtonText: "Sí, confirmar",
+                    cancelButtonText: "No, cancelar",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        // Si no es array, lo envolvemos directamente (sin Object.values)
+                        if (!Array.isArray(ordenes)) {
+                            ordenes = [ordenes];
+                        }
+
+                        // Procesar cada orden
+                        for (const item of ordenes) {
+                            item.cantidad =
+                                parseFloat(item.cantidad_perfiles_total || 0) -
+                                parseFloat(item.total_cortado || 0);
+                            item.estado_corte = 2;
+                            item.total_cortado =
+                                Number(item.total_cortado) +
+                                Number(item.cantidad);
+                        }
+
+                        const registro = {
+                            fecha: this.registro.fecha,
+                            ordenes: ordenes,
+                        };
+
+                        vue_global.ajax_peticion(
+                            "GuardarDetalleControlCorte",
+                            registro,
+                            [
+                                (respuesta) => {
+                                    Swal.fire({
+                                        icon: respuesta.Tipo,
+                                        title: respuesta.Titulo,
+                                        text: respuesta.Respuesta,
+                                        timer: 1000,
+                                    });
+                                    if (respuesta.Tipo === "success") {
+                                        this.ListarControlCorte();
+                                        // this.Volver();
+                                    }
+                                },
+                            ]
+                        );
+                    }
+                });
+        },
+        GuardarMultiplesDetallesControlCorte() {
+            //buscar e el array de this.ordenes_produccion_radicados los que esten seleccionados
+            let ordenes_seleccionadas =
+                this.ordenes_produccion_radicados.filter(
+                    (item) => item.seleccionado
+                );
+            this.GuardarDetalleControlCorte(ordenes_seleccionadas);
+        },
+        convertirFecha(fechaISO) {
+            if (!fechaISO) {
+                return "";
+            }
+            // Definir los nombres abreviados de los meses en español
+            const meses = [
+                "ENE",
+                "FEB",
+                "MAR",
+                "ABR",
+                "MAY",
+                "JUN",
+                "JUL",
+                "AGO",
+                "SEP",
+                "OCT",
+                "NOV",
+                "DIC",
+            ];
+
+            // Dividir la fecha en partes (año, mes, día)
+            const [anio, mes, dia] = fechaISO.split("-");
+
+            // Convertir el mes al formato deseado
+            const mesAbreviado = meses[parseInt(mes, 10) - 1];
+
+            // Retornar la fecha en el formato "DD MMM YYYY"
+            return `${parseInt(dia, 10)} ${mesAbreviado} ${anio}`;
+        },
+        esDispositivoMovil() {
+            const isMobile =
+                /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+                    navigator.userAgent
+                );
+            this.isMobile = false;
+        },
+    },
+    computed: {
+        countSeleccionados() {
+            return this.ordenes_produccion_radicados.filter(
+                (item) => item.seleccionado
+            ).length;
+        },
+        mostrarBtnCortado() {
+            // Filtrar los seleccionados
+            let seleccionados = this.ordenes_produccion_radicados.filter(
+                (item) => item.seleccionado
+            );
+
+            if (seleccionados.length === 0) {
+                return false; // No hay seleccionados, no mostramos nada
+            }
+
+            // Verificar que todos tengan cortador
+            let tieneCortador = seleccionados.every(
+                (item) => item.ids_cortador && item.ids_cortador.length > 0
+            );
+
+            // Verificar si alguno tiene estado_corte == 2
+            let algunoTieneEstadoCorte2 = seleccionados.some(
+                (item) => item.estado_corte == 2
+            );
+
+            // Mostrar solo si todos tienen cortador Y ninguno está en estado 2
+            return tieneCortador && !algunoTieneEstadoCorte2;
+        },
+        mostrarBtnAsignarCortador() {
+            // Filtrar los seleccionados
+            let seleccionados = this.ordenes_produccion_radicados.filter(
+                (item) => item.seleccionado
+            );
+
+            if (seleccionados.length == 0) {
+                return false; // No hay seleccionados, no mostramos nada
+            }
+
+            // Verificar si alguno tiene estado_corte == 2
+            let algunoTieneEstadoCorte2 = seleccionados.some(
+                (item) => item.estado_corte == 2
+            );
+            // Mostrar solo si todos tienen cortador Y ninguno está en estado 2
+            return !algunoTieneEstadoCorte2;
+        },
+    },
+    created() {
+        $("#layout-wrapper").css("display", "");
+        $("#cargando-skala").css("display", "none");
+    },
+    mounted() {
+        this.ListarControlCorte();
+        this.esDispositivoMovil();
+    },
+});

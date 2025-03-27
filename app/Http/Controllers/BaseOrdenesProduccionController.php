@@ -65,6 +65,7 @@ class BaseOrdenesProduccionController extends Controller {
                     'opr.fecha_despacho',
                     'opr.estado',
                     'opr.actividad',
+                    'opr.ids_cortadores',
                     DB::raw('CASE WHEN opr.estado_pintura = 0 THEN NULL ELSE opr.estado_pintura END as estado_pintura'),
                     DB::raw('CASE WHEN opr.estado_corte = 0 THEN NULL ELSE opr.estado_corte END as estado_corte'),
                     DB::raw('CASE WHEN opr.estado_troquelado = 0 THEN NULL ELSE opr.estado_troquelado END as estado_troquelado'),
@@ -101,8 +102,10 @@ class BaseOrdenesProduccionController extends Controller {
                 ->orderBy('r.fecha_ok_ingenieria', 'asc')
                 ->get()
                 ->map(function ($orden) {
+                    $cortadoresRaw = !empty($orden->all_cortadores) ? $orden->all_cortadores : $orden->ids_cortadores;
                     // Convertimos all_cortadores, all_troqueladores y all_ensambladores en arrays y eliminamos duplicados
-                    $idsCortadores = array_unique(explode(',', $orden->all_cortadores ?? ''));
+                    // $idsCortadores = array_unique(explode(',', $orden->all_cortadores ?? ''));
+                    $idsCortadores = array_unique(array_filter(explode(',', $cortadoresRaw)));
                     $idsTroqueladores = array_unique(explode(',', $orden->all_troqueladores ?? ''));
                     // $idsEnsambladores = array_unique(explode(',', $orden->all_ensambladores));
                     $idsEnsambladores = array_unique(explode(',', $orden->all_ensambladores ?? ''));
@@ -138,9 +141,6 @@ class BaseOrdenesProduccionController extends Controller {
                     return $ordenArray;
                 })
                 ->toArray();
-
-
-            // dd($ordenesProduccion[0]);
 
             $cantidadTotalOrdenesProduccion = DB::table('ordenes_produccion_radicados as opr')
                                                 // ->where('opr.estado', '!=', 1)

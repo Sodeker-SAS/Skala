@@ -3,6 +3,7 @@ namespace App\Http\Controllers;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Http\Request;
 use App\Models\contratos;
 use App\Models\radicaciones;
@@ -487,35 +488,46 @@ class radicacionController extends Controller{
         }
         return json_encode($mensaje);
     }
-    function EliminarItemsRadicados() {
+    public function EliminarItemsRadicados() {
         // Funcion para eliminar todos los registros de medidas que quedaron guardados en la base de datos, sin haber finalizado el radicado
         // Se resetea el saldo de cada item
         $datos = json_decode($_POST['data']);
+        // dd($datos);
         $idContrato = $datos -> idContrato;
         try {
             $contratosLines = contratos_lines::where('idContrato', $idContrato)->where('estado', 1)->pluck('id');
+            
             foreach ($contratosLines as $key) {
-                $registrosRadicacionesItems = radicaciones_items::where('idItemContrato', $key)->where('estadoItem', 1)->pluck('id');
-                $itemEliminado = radicaciones_items_detalles::whereIn('idItemRadicacion', $registrosRadicacionesItems)->where('estado', 1)->where('radicado_finalizado', 0)->delete();
-                $cantidadProducto = radicaciones_items_detalles::whereIn('idItemRadicacion', $registrosRadicacionesItems)->where('estado', 1)->where('radicado_finalizado', 1)->sum('cantidad');
-                $areaProducto = radicaciones_items_detalles::whereIn('idItemRadicacion', $registrosRadicacionesItems)->where('estado', 1)->where('radicado_finalizado', 1)->sum('area');
+                $registrosRadicacionesItems = radicaciones_items::where('idItemContrato', $key)
+                    ->where('estadoItem', 1)
+                    ->pluck('id');
+        
+                $itemEliminado = radicaciones_items_detalles::whereIn('idItemRadicacion', $registrosRadicacionesItems)
+                    ->where('estado', 1)
+                    ->where('radicado_finalizado', 0)
+                    ->delete();
+        
+                $cantidadProducto = radicaciones_items_detalles::whereIn('idItemRadicacion', $registrosRadicacionesItems)
+                    ->where('estado', 1)
+                    ->where('radicado_finalizado', 1)
+                    ->sum('cantidad');
+        
+                $areaProducto = radicaciones_items_detalles::whereIn('idItemRadicacion', $registrosRadicacionesItems)
+                    ->where('estado', 1)
+                    ->where('radicado_finalizado', 1)
+                    ->sum('area');
+        
                 $productoContrato = contratos_lines::find($key);
                 if ($productoContrato) {
-                    // Al item original se le resta las cantidades del item con las registradas, e ingresarlas en el saldo.
-                    // $productoContrato -> saldoCantidad =  $productoContrato -> cantidadOriginal - $cantidadProducto;
-                    // $productoContrato -> saldoM2 = $productoContrato -> areaOriginal - $areaProducto;
                     $productoContrato->saldoCantidad = (float) $productoContrato->cantidadOriginal - (float) $cantidadProducto;
                     $productoContrato->saldoM2 = (float) $productoContrato->areaOriginal - (float) $areaProducto;
-                    $productoContrato -> save();
-                    // $productoContrato -> get();
-                    // $saldoCantidad = $productoContrato -> saldoCantidad;
-                    // $saldoArea = $productoContrato -> saldoM2;
+                    $productoContrato->save();
                 }
             }
+
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se elimino el registro de manera correcta","Tipo"=>"success", "ItemsEliminados" => $itemEliminado];
-        } catch (\Exception $e) {
+        } catch (\Throwable $th) {
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"No se elimino el registro de manera correcta","Tipo"=>"error"];
-            dd($e);
         }
         return json_encode($mensaje);
     }
@@ -2657,6 +2669,7 @@ class radicacionController extends Controller{
                         $productoContrato -> saldoM2 = $productoContrato -> areaOriginal - $areaProducto;
                         $productoContrato -> save();
                         // $productoContrato -> get();
+                        // $productoContrato -> get();
                         // Se actualizan los valores en la informacion del item, para poder radicar despues.
                         $saldoCantidad = $productoContrato -> saldoCantidad;
                         $saldoArea = $productoContrato -> saldoM2;
@@ -2731,6 +2744,7 @@ class radicacionController extends Controller{
                     $productoContrato -> saldoCantidad =  $productoContrato -> cantidadOriginal - $cantidadProducto;
                     $productoContrato -> saldoM2 = $productoContrato -> areaOriginal - $areaProducto;
                     $productoContrato -> save();
+                    // $productoContrato -> get();
                     // $productoContrato -> get();
                     // Se actualizan los valores en la informacion del item, para poder radicar despues.
                     $saldoCantidad = $productoContrato -> saldoCantidad;

@@ -3306,7 +3306,7 @@
                                             <button class="btn btn-primary w-100" id="btn-new-event" @click="LiquidarContrato(registro.id)" v-show="Tipouser == 'admin' || Tipouser == 'asistentecomercial'">
                                                 <i class="mdi mdi-lock-check"></i> Finalizar
                                             </button>
-                                            <button class="btn btn-secondary w-100 mt-3" id="btn-new-event" v-show="Tipouser == 'admin' || Tipouser == 'asistentecomercial'"  @click="AbrirModalAjustes('liquidacionManoObra')">
+                                            <button class="btn btn-secondary w-100 mt-3" id="btn-new-event" v-show="Tipouser == 'admin' || Tipouser == 'asistentecomercial'"  @click="AbrirModalPreliquidacionManoObra()">
                                                 <i class="mdi mdi-lock-check"></i> Liquidar mano obra
                                             </button>
                                         </div>
@@ -3930,6 +3930,54 @@
                         <button class="btn btn-sm btn-success" id="btn-guardar-seleccionar" @click="SeleccionarItemsContratos()" >Guardar</button>
                         <button class="btn btn-sm btn-danger" id="btn-cancelar-descontratacion" @click="cerrarModalAjustes()" style="display: none"><i class="fas fa-ban"></i>&nbsp;Cancelar</button>
                         <button class="btn btn-sm btn-success" id="btn-confirmar-descontratacion" style="display: none" @click="ConfirmarSeleccionarItems(tipoProcedimientoSeleccionItem)" ><i class="bx bx-check align-middle fs-16"></i>Confirmar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="modal_pre_liquidacion_mano_obra" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-scrollable modal-xl">
+                <div class="modal-content">
+                    <div class="modal-header bg-soft-danger p-3">
+                        <h5 class="modal-title" id="exampleModalgridLabel">Preliquidación mano obra</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @click="cerrarModalAjustes()"></button>
+                    </div>
+                    <div class="modal-body">
+                        <table id="table_preliquidacion" class="table table-hover table-sm nowrap dataTable mb-0 table-striped">
+                            <thead class="text-muted table-lightel table-hover">
+                                <tr>
+                                    <th>Referencia</th>
+                                    <th>Item</th> 
+                                    <th>Código</th>
+                                    <th>Medidas</th> 
+                                    <th>M2</th>
+                                    <th>Cant</th> 
+                                    <th>M2 total</th>
+                                    <th class="text-end mx-4" >Lista precio</th>
+                                    <th class="text-end mx-4" >Valor</th>
+                                </tr>
+                            </thead> 
+                            <tbody class="list form-check-all">
+                                <tr v-for="item in preliquidacionManoObra">
+                                    <td v-text="item.referencia">V-04</td>
+                                    <td v-text="item.item">1121</td>
+                                    <td v-text="item.codigo">SC001001021</td>
+                                    <td>
+                                        <span v-text="(item.largo / 1000)"></span>
+                                        X
+                                        <span v-text="(item.alto / 1000)"></span>
+                                    </td>
+                                    <td v-text="item.area_unitaria">1,48 </td>
+                                    <td v-text="item.cantidad">48</td>
+                                    <td v-text="item.area_total">71,02</td>
+                                    <td class="text-end mx-4" v-text="formatear_numeros(item.valor_lista_precio)">$ 15.686,00</td>
+                                    <td class="text-end mx-4" v-text="formatear_numeros(item.valor_total)">$ 1.114.032,00</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cerrar</button>
                     </div>
                 </div>
             </div>

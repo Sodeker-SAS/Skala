@@ -582,10 +582,13 @@
                                 <a class="dropdown-item d-flex align-items-center" @click="descargarPDFMultiple2()" style="cursor: pointer;" >
                                     <i class="ri-file-pdf-line fs-15"></i>&nbsp;Generar PDF
                                 </a>
+                                <a class="dropdown-item d-flex align-items-center" @click="GenerarOrdenCorteMultiple()" style="cursor: pointer;" >
+                                    <i class="ri-scissors-cut-line fs-15"></i>&nbsp;Generar Orden Corte
+                                </a>
                             </div>
                         </div>
                         <!-- <button class="btn btn-sm btn-danger" @click="AbrirModalImportarPlanos()" ><i class="ri-file-text-line"></i>&nbsp;Importar</button> -->
-                        <button class="btn btn-sm btn-info" @click="descargarPDFMultiple2()" v-show="tipoUser == 'admin'"><i class="ri-file-text-line"></i>&nbsp;exportar nuevo</button>
+                        {{-- <button class="btn btn-sm btn-info" @click="descargarPDFMultiple2()" v-show="tipoUser == 'admin'"><i class="ri-file-text-line"></i>&nbsp;exportar nuevo</button> --}}
                         <button class="btn btn-sm btn-info" @click="AbrirModalImportarRequerimientosAluminio()" v-show="tipoUser != 'almacen_aluminio' && tipoUser != 'pintura' && tipoUser != 'supervisor_pintura'"><i class="ri-file-text-line"></i>&nbsp;Importar</button>
                         <button class="btn btn-sm btn-success" @click="NuevoControlPintura()" v-show="tipoUser == 'almacen_aluminio' || tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'compras'"><i class="fas fa-plus"></i>&nbsp;Nuevo</button>
                     </div>
@@ -669,7 +672,7 @@
                                 <button class="btn btn-soft-danger btn-sm mt-1 ms-2" @click="EliminarControlPintura(item.id)" v-show="item.estado == 1">
                                     <i class="ri-delete-bin-6-line"></i>
                                 </button>
-                                {{-- <button class="btn btn-sm btn-soft-success" @click="GenerarOrdenCorte(item.id)"><i class="ri-scissors-cut-line"></i></button> --}}
+                                {{-- <button class="btn btn-sm btn-soft-success mt-1" v-show="item.estado == 3" @click="GenerarOrdenCorte(item.id)"><i class="ri-scissors-cut-line"></i></button> --}}
                             </div>
                         </div>
                     </div>
@@ -895,57 +898,27 @@
                         <div class="card-body">
                             <div class="row">
                                 <div class="col-12">
-                                    <!-- <div class="d-flex justify-content-between align-items-center mb-3">
-                                        <ul role="tablist" class="nav nav-tabs nav-tabs-custom nav-success mb-0 flex-grow-1">
-                                            <li role="presentation" class="nav-item">
-                                                <a id="todos" data-bs-toggle="tab" href="#hometodos" role="tab" aria-selected="false" tabindex="-1" class="nav-link All py-3" @click="CambiarNav('todos')" :class="{ 'active': estadoActivo == 'todos' }">
-                                                    <i class="ri-apps-2-line me-1 align-bottom"></i>&nbsp;Todos &nbsp;
-                                                    <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="control_pintura_agrupadoold.length"></span>
-                                                </a>
-                                            </li>
-                                            <li role="presentation" class="nav-item">
-                                                <a id="creado" data-bs-toggle="tab" href="#home1creado" role="tab" aria-selected="false" tabindex="-1" class="nav-link All py-3" @click="CambiarNav('creado')" :class="{ 'active': estadoActivo == 'creado' }">
-                                                    <i class="ri-add-circle-line me-1 align-bottom"></i>&nbsp;Creado &nbsp;
-                                                    <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="control_pintura_agrupadoold.filter((item) => item.estado == 1).length"></span>
-                                                </a>
-                                            </li>
-                                            <li role="presentation" class="nav-item">
-                                                <a id="en-curso" data-bs-toggle="tab" href="#home3en-curso" role="tab" aria-selected="false" tabindex="-1" class="nav-link All py-3" @click="CambiarNav('en_proceso')" :class="{ 'active': estadoActivo == 'en_proceso' }">
-                                                    <i class="ri-time-line me-1 align-bottom"></i>&nbsp;En Proceso &nbsp;
-                                                    <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="control_pintura_agrupadoold.filter((item) => item.estado == 2).length"></span>
-                                                </a>
-                                            </li>
-                                            <li role="presentation" class="nav-item">
-                                                <a id="finalizado" data-bs-toggle="tab" href="#home4finalizado" role="tab" aria-selected="false" tabindex="-1" class="nav-link All py-3" @click="CambiarNav('finalizado')" :class="{ 'active': estadoActivo == 'finalizado' }">
-                                                    <i class="ri-checkbox-circle-line me-1 align-bottom"></i>&nbsp;Finalizado &nbsp;
-                                                    <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="control_pintura_agrupadoold.filter((item) => item.estado == 3).length"></span>
-                                                </a>
-                                            </li>
-                                        </ul>
-                                    </div> -->
-                                    <div class="d-flex gap-2">
-                                        <button type="button" @click="CambiarNav('creado')"
-                                            :class="['btn btn-sm rounded-pill btn-light waves-effect', { activeBtnFinalizado: estadoActivo == 'creado' }]">
-                                            Creado
-                                            <span class="badge bg-danger ms-1 rounded-pill my-1" v-text="control_pintura_agrupadoold.filter((item) => item.estado == 1).length"></span>
-                                        </button>
+                                    <button type="button" @click="CambiarNav('creado')"
+                                        :class="['btn btn-sm rounded-pill btn-light waves-effect', { activeBtnFinalizado: estadoActivo == 'creado' }]">
+                                        Creado
+                                        <span class="badge bg-danger ms-1 rounded-pill my-1" v-text="control_pintura_agrupadoold.filter((item) => item.estado == 1).length"></span>
+                                    </button>
 
-                                        <button type="button" @click="CambiarNav('en_proceso')"
-                                            :class="['btn btn-sm rounded-pill btn-light waves-effect', { activeBtnFinalizado: estadoActivo == 'en_proceso' }]">
-                                            En Proceso
-                                            <span class="badge bg-danger ms-1 rounded-pill my-1" v-text="control_pintura_agrupadoold.filter((item) => item.estado == 2).length"></span>
-                                        </button>
+                                    <button type="button" @click="CambiarNav('en_proceso')"
+                                        :class="['btn btn-sm rounded-pill btn-light waves-effect', { activeBtnFinalizado: estadoActivo == 'en_proceso' }]">
+                                        En Proceso
+                                        <span class="badge bg-danger ms-1 rounded-pill my-1" v-text="control_pintura_agrupadoold.filter((item) => item.estado == 2).length"></span>
+                                    </button>
 
-                                        <button type="button" @click="CambiarNav('finalizado')"
-                                            :class="['btn btn-sm rounded-pill btn-light waves-effect', { activeBtnFinalizado: estadoActivo == 'finalizado' }]">
-                                            Finalizado
-                                        </button>
+                                    <button type="button" @click="CambiarNav('finalizado')"
+                                        :class="['btn btn-sm rounded-pill btn-light waves-effect py-2', { activeBtnFinalizado: estadoActivo == 'finalizado' }]">
+                                        Finalizado
+                                    </button>
 
-                                        <button type="button" @click="CambiarNav('todos')"
-                                            :class="['btn btn-sm rounded-pill btn-light waves-effect', { activeBtnFinalizado: estadoActivo == 'todos' }]">
-                                            Todos
-                                        </button>
-                                    </div>
+                                    <button type="button" @click="CambiarNav('todos')"
+                                        :class="['btn btn-sm rounded-pill btn-light waves-effect py-2', { activeBtnFinalizado: estadoActivo == 'todos' }]">
+                                        Todos
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -955,13 +928,13 @@
                             <div id="tabla-ordenes-produccion" style="white-space: nowrap;">
                                 <div class="row border-bottom mx-0 px-0">
                                     <div class="col-2 mt-2 pt-2 align-items-center">
-                                        <h6>Rad.</h6>
+                                        <h6>Cons.</h6>
                                     </div>
                                     <div class="col-3 mt-2 pt-2 align-items-center">
-                                        <h6 class="text-center">Obra</h6>
+                                        <h6 class="text-center">Fecha</h6>
                                     </div>
                                     <div class="col-3 mt-2 pt-2 align-items-center">
-                                        <h6 class="text-center">Total</h6>
+                                        <h6 class="text-center">Hora</h6>
                                     </div>
                                     <div class="col-4 mt-2 pb-2 pt-2 align-items-center">
                                         <h6 class="text-center" >Estado</h6>
