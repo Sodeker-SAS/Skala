@@ -413,7 +413,20 @@ let vue_control_corte = new Vue({
                 /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
                     navigator.userAgent
                 );
-            this.isMobile = false;
+            this.isMobile = isMobile;
+        },
+        getClasRadicado() {
+            //necesitoque busque en this.ordenes_produccion_radicados y me devuelva la clase
+            //aegun las siguientes condiciones, si todos los estadoi_corte estan en 2, devolvera accordion-success,
+            //pero si esta en null y o en 1 devolver warning
+            let estado = this.ordenes_produccion_radicados.every(
+                (item) => item.estado_corte == 2
+            );
+            if (estado) {
+                return "accordion-success";
+            }
+
+            return "accordion-warning";
         },
     },
     computed: {

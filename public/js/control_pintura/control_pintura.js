@@ -63,6 +63,7 @@ var vue_control_pintura = new Vue({
         estadoActivo: "en_proceso",
         navDetallesOrden: "recibe_pintura",
         guardando: false,
+        fecha_ultima_actualizacion: "",
     },
     methods: {
         AbrirModalRadicados() {
@@ -2157,6 +2158,7 @@ var vue_control_pintura = new Vue({
                             timer: 1500,
                         });
                         if (respuesta.Tipo == "success") {
+                            this.ListarFechaUltimaActualizacion();
                             setTimeout(() => {
                                 $(
                                     "#modal_importar_requerimiento_pinturas"
@@ -3229,6 +3231,48 @@ var vue_control_pintura = new Vue({
                 ]
             );
         },
+        ListarFechaUltimaActualizacion() {
+            this.fecha_ultima_actualizacion = "";
+            vue_global.ajax_peticion("ListarFechaUltimaActualizacion", null, [
+                (respuesta) => {
+                    this.fecha_ultima_actualizacion =
+                        respuesta.fecha_ultima_actualizacion;
+                },
+            ]);
+        },
+        formatearFecha(fechaStr) {
+            // Asegúrate que tenga el formato compatible con Date
+            const fecha = new Date(fechaStr.replace(" ", "T"));
+
+            if (isNaN(fecha)) {
+                return "";
+            }
+
+            const dia = String(fecha.getDate()).padStart(2, "0");
+            const meses = [
+                "ENE",
+                "FEB",
+                "MAR",
+                "ABR",
+                "MAY",
+                "JUN",
+                "JUL",
+                "AGO",
+                "SEP",
+                "OCT",
+                "NOV",
+                "DIC",
+            ];
+            const mes = meses[fecha.getMonth()];
+            const anio = fecha.getFullYear();
+
+            let horas = fecha.getHours();
+            const minutos = String(fecha.getMinutes()).padStart(2, "0");
+            const ampm = horas >= 12 ? "PM" : "AM";
+            horas = horas % 12 || 12; // convierte 0 a 12
+
+            return `${dia} ${mes} ${anio} ${horas}:${minutos} ${ampm}`;
+        },
     },
     created() {
         $("#layout-wrapper").css("display", "");
@@ -3255,6 +3299,7 @@ var vue_control_pintura = new Vue({
         },
     },
     mounted() {
+        this.ListarFechaUltimaActualizacion();
         this.ObtenerRolUsuario();
         this.ListarControlPinturaAgrupado();
         this.ListarControlPinturaDetallado();

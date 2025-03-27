@@ -2373,6 +2373,77 @@ class BaseOrdenesProduccionController extends Controller {
                     })->values()
                 ];
             })->values();
+            // $fechaInicio = '2025-01-15';
+            // $fechaFin = '2025-01-17';
+
+            // // Subconsulta: obtener la fecha_fin más antigua de OPES por cada orden_produccion_radicado (solo si está en el rango)
+            // $subquery = DB::table('ordenes_produccion_ensamble')
+            //     ->select('id_orden_produccion', DB::raw('MIN(fecha_fin) as fecha_fin'))
+            //     ->whereBetween('fecha_fin', [$fechaInicio, $fechaFin])
+            //     ->groupBy('id_orden_produccion');
+
+            // $data = DB::table('ordenes_produccion_radicados')
+            //     ->joinSub($subquery, 'ensamble_min_fecha', function ($join) {
+            //         $join->on('ordenes_produccion_radicados.id', '=', 'ensamble_min_fecha.id_orden_produccion');
+            //     })
+            //     ->join('radicaciones', 'ordenes_produccion_radicados.id_radicado', '=', 'radicaciones.id')
+            //     ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
+            //     ->join('obras', 'contratos.idObra', '=', 'obras.id')
+            //     ->join('produccion_lineas', 'ordenes_produccion_radicados.id_produccion_linea', '=', 'produccion_lineas.id')
+            //     ->where('ordenes_produccion_radicados.estado_ensamble', 2)
+            //     ->select(
+            //         'contratos.id as contrato_id',
+            //         'contratos.radicado as codigo_obra',
+            //         'obras.nombre as obra_nombre',
+            //         'radicaciones.id as radicado_id',
+            //         'produccion_lineas.descripcion as linea_produccion',
+            //         DB::raw('ordenes_produccion_radicados.id as id_opr'),
+            //         DB::raw('SUM(ordenes_produccion_radicados.area * ordenes_produccion_radicados.cantidad_estructuras) as total_area'),
+            //         DB::raw('SUM(ordenes_produccion_radicados.cantidad_estructuras) as total_cant')
+            //     )
+            //     ->groupBy(
+            //         'contratos.id',
+            //         'contratos.radicado',
+            //         'obras.nombre',
+            //         'radicaciones.id',
+            //         'produccion_lineas.descripcion',
+            //         'ordenes_produccion_radicados.id'
+            //     )
+            //     ->get();
+
+            // // Agrupamos por contrato/obra, y dentro de cada uno por radicado
+            // $result = collect($data)
+            // ->groupBy('contrato_id')
+            // ->map(function ($obraItems, $obraId) {
+            //     return [
+            //         'obra' => $obraItems->first()->obra_nombre,
+            //         'id_contrato' => $obraId,
+            //         'codigo_obra' => $obraItems->first()->codigo_obra,
+            //         'total_area' => $obraItems->sum('total_area'),
+            //         'total_cant' => $obraItems->sum('total_cant'),
+            //         'detalles' => $obraItems->groupBy('linea_produccion')->map(function ($lineaItems) {
+            //             return [
+            //                 'linea' => $lineaItems->first()->linea_produccion,
+            //                 'm2' => $lineaItems->sum('total_area'),
+            //                 'cantidad' => $lineaItems->sum('total_cant'),
+            //             ];
+            //         })->values(),
+            //         'radicados' => $obraItems->groupBy('radicado_id')->map(function ($radItems, $radId) {
+            //             return [
+            //                 'id_radicado' => $radId,
+            //                 'total_area' => $radItems->sum('total_area'),
+            //                 'total_cant' => $radItems->sum('total_cant'),
+            //                 'lineas' => $radItems->groupBy('linea_produccion')->map(function ($lineaItems) {
+            //                     return [
+            //                         'linea' => $lineaItems->first()->linea_produccion,
+            //                         'm2' => $lineaItems->sum('total_area'),
+            //                         'cantidad' => $lineaItems->sum('total_cant'),
+            //                     ];
+            //                 })->values()
+            //             ];
+            //         })->values()
+            //     ];
+            // })->values();
 
 
 
@@ -2392,6 +2463,63 @@ class BaseOrdenesProduccionController extends Controller {
         }
         return json_encode($mensaje);
     }
+    // public function ObtenerInformacionContratosPorLineaProduccion() {
+
+    //     try {
+
+    //         $data = DB::table('ordenes_produccion_radicados')
+    //             ->join('radicaciones', 'ordenes_produccion_radicados.id_radicado', '=', 'radicaciones.id')
+    //             ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
+    //             ->join('obras', 'contratos.idObra', '=', 'obras.id')
+    //             ->join('produccion_lineas', 'ordenes_produccion_radicados.id_produccion_linea', '=', 'produccion_lineas.id')
+    //             ->select(
+    //                 'contratos.id as contrato_id',
+    //                 'contratos.radicado as codigo_obra',
+    //                 'obras.nombre as obra_nombre',
+    //                 'produccion_lineas.descripcion as linea_produccion',
+    //                 DB::raw('SUM(ordenes_produccion_radicados.area * ordenes_produccion_radicados.cantidad_estructuras) as total_area'),
+    //                 DB::raw('SUM(ordenes_produccion_radicados.cantidad_estructuras) as total_cant')
+    //             )
+    //             ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
+    //             ->groupBy('contratos.id', 'obras.nombre', 'produccion_lineas.descripcion')
+    //             ->orderBy('contratos.id')
+    //             ->get();
+
+    //         $result = collect($data)->groupBy('contrato_id')->map(function ($items, $key) {
+    //             return [
+    //                 'obra' => $items->first()->obra_nombre,
+    //                 'id_contrato' => $key,
+    //                 'codigo_obra' => $items->first()->codigo_obra,
+    //                 'total_area' => $items->sum('total_area'),
+    //                 'total_cant' => $items->sum('total_cant'),
+    //                 'detalles' => $items->map(function ($item) {
+    //                     return [
+    //                         'linea' => $item->linea_produccion,
+    //                         'm2' => $item->total_area,
+    //                         'cantidad' => $item->total_cant,
+    //                     ];
+    //                 })->values()
+    //             ];
+    //         })->values();
+
+
+
+    //         $mensaje = [
+    //             "Titulo"=>"Éxito",
+    //             "Respuesta"=>"Registros encontrados",
+    //             "Tipo"=>"success",
+    //             "radicadosLineasProducion"=>$result
+    //         ];
+    //     } catch (\Throwable $th) {
+
+    //         dd($th);
+    //         $mensaje = [
+    //             "Titulo"=>"Error",
+    //             "Respuesta"=>"Error al buscar los registros",
+    //             "Tipo"=>"error"];
+    //     }
+    //     return json_encode($mensaje);
+    // }
 
     public function ObtenerInformacionSistemasPorLineaProduccion() {
 

@@ -536,7 +536,7 @@
 
             <div id="navegacion-control-pintura" class="card mb-1">
                 <div class="row">
-                    <div class="col-9">
+                    <div class="col-7">
                         <div class="d-flex justify-content-between align-items-center">
                             <ul role="tablist" class="nav nav-tabs nav-tabs-custom nav-success mb-0 flex-grow-1">
                                 <li role="presentation" class="nav-item">
@@ -572,23 +572,34 @@
                             </ul>
                         </div>
                     </div>
-                    <div class="col-3 text-end pt-2 px-4 mt-1">
-                        <div class="btn-group">
-                            <button style="margin-left: -15px;" type="button" class="btn btn-primary btn-sm dropdown-toggle d-flex align-items-center" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Acciones</button>
-                            <div class="dropdown-menu">
-                                <a class="dropdown-item d-flex align-items-center" @click="GeneraExcelControlPinturaMultiple()" style="cursor: pointer;">
-                                    <i class="ri-file-excel-2-line me-1 fs-15"></i>&nbsp;Exportar Excel
-                                </a>
-                                <a class="dropdown-item d-flex align-items-center" @click="descargarPDFMultiple()" style="cursor: pointer;" >
-                                    <i class="ri-file-pdf-line fs-15"></i>&nbsp;Generar PDF
-                                </a>
-                                <a class="dropdown-item d-flex align-items-center" @click="GenerarOrdenCorteMultiple()" style="cursor: pointer;" v-show="tipoUser == 'admin'" >
-                                    <i class="ri-scissors-cut-line fs-15"></i>&nbsp;Generar Orden Corte
-                                </a>
+                    <div class="col-5 px-0">
+                        <div class="row">
+                            <div class="col-6 py-3 px-0 d-flex align-items-center">
+                                <p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0 d-flex align-items-center"><i class="ri-file-upload-line fs-13"></i>&nbsp;Ultima Actualización: @{{formatearFecha(fecha_ultima_actualizacion)}}</p>
+                            </div>
+                            <div class="col-6 py-2 mt-1 ps-0 d-flex align-items-center justify-content-center flex-wrap">
+                                <div class="btn-group me-2">
+                                    <button style="margin-left: -15px;" type="button" class="btn btn-primary btn-sm dropdown-toggle d-flex align-items-center" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Acciones</button>
+                                    <div class="dropdown-menu">
+                                        <a class="dropdown-item d-flex align-items-center" @click="GeneraExcelControlPinturaMultiple()" style="cursor: pointer;">
+                                            <i class="ri-file-excel-2-line me-1 fs-15"></i>&nbsp;Exportar Excel
+                                        </a>
+                                        <a class="dropdown-item d-flex align-items-center" @click="descargarPDFMultiple()" style="cursor: pointer;" >
+                                            <i class="ri-file-pdf-line fs-15"></i>&nbsp;Generar PDF
+                                        </a>
+                                        <a class="dropdown-item d-flex align-items-center" @click="GenerarOrdenCorteMultiple()" style="cursor: pointer;" v-if="tipoUser == 'admin'" >
+                                            <i class="ri-scissors-cut-line fs-15"></i>&nbsp;Generar Orden Corte
+                                        </a>
+                                    </div>
+                                </div>
+                                <button class="btn btn-sm btn-info me-2 d-flex align-items-center" @click="AbrirModalImportarRequerimientosAluminio()" v-if="tipoUser != 'almacen_aluminio' && tipoUser != 'pintura' && tipoUser != 'supervisor_pintura'">
+                                    <i class="ri-file-upload-line"></i>&nbsp;Importar
+                                </button>
+                                <button class="btn btn-sm btn-success d-flex align-items-center" @click="NuevoControlPintura()" v-if="tipoUser == 'almacen_aluminio' || tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'compras'">
+                                    <i class="fas fa-plus"></i>&nbsp;Nuevo
+                                </button>
                             </div>
                         </div>
-                        <button class="btn btn-sm btn-info" @click="AbrirModalImportarRequerimientosAluminio()" v-show="tipoUser != 'almacen_aluminio' && tipoUser != 'pintura' && tipoUser != 'supervisor_pintura'"><i class="ri-file-text-line"></i>&nbsp;Importar</button>
-                        <button class="btn btn-sm btn-success" @click="NuevoControlPintura()" v-show="tipoUser == 'almacen_aluminio' || tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'compras'"><i class="fas fa-plus"></i>&nbsp;Nuevo</button>
                     </div>
                 </div>
             </div>
