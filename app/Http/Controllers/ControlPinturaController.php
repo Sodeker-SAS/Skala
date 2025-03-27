@@ -186,7 +186,6 @@ class ControlPinturaController extends Controller
                 $control_pintura_line->kg_total = $lines->kg_total;
                 $control_pintura_line->observaciones = $lines->observaciones;
                 $control_pintura_line->codigo_sap = $lines->codigo_sap;
-                $control_pintura_line->observaciones_sap = $lines->observaciones_sap;
                 $control_pintura_line->kg = $lines->kg;
                 $control_pintura_line->perimetro = $lines->perimetro;
                 $control_pintura_line->longitud = $lines->longitud;
@@ -251,7 +250,6 @@ class ControlPinturaController extends Controller
                 $control_pintura_line->kg_total = $lines->kg_total;
                 $control_pintura_line->observaciones = $lines->observaciones;
                 $control_pintura_line->codigo_sap = $lines->codigo_sap;
-                $control_pintura_line->observaciones_sap = $lines->observaciones_sap;
                 $control_pintura_line->kg = $lines->kg;
                 $control_pintura_line->perimetro = $lines->perimetro;
                 $control_pintura_line->longitud = $lines->longitud;
@@ -356,7 +354,6 @@ class ControlPinturaController extends Controller
                                             'control_pintura_lines.kg_total',
                                             'control_pintura_lines.observaciones',
                                             'control_pintura_lines.codigo_sap',
-                                            'control_pintura_lines.observaciones_sap',
                                             'control_pintura_lines.kg',
                                             'control_pintura_lines.perimetro',
                                             'control_pintura_lines.longitud',

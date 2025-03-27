@@ -22,7 +22,6 @@ class control_pintura_lines extends Model
         'kg_total',
         'observaciones',
         'codigo_sap',
-        'observaciones_sap',
         'kg',
         'perimetro',
         'longitud',

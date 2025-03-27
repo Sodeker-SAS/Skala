@@ -579,16 +579,14 @@
                                 <a class="dropdown-item d-flex align-items-center" @click="GeneraExcelControlPinturaMultiple()" style="cursor: pointer;">
                                     <i class="ri-file-excel-2-line me-1 fs-15"></i>&nbsp;Exportar Excel
                                 </a>
-                                <a class="dropdown-item d-flex align-items-center" @click="descargarPDFMultiple2()" style="cursor: pointer;" >
+                                <a class="dropdown-item d-flex align-items-center" @click="descargarPDFMultiple()" style="cursor: pointer;" >
                                     <i class="ri-file-pdf-line fs-15"></i>&nbsp;Generar PDF
                                 </a>
-                                <a class="dropdown-item d-flex align-items-center" @click="GenerarOrdenCorteMultiple()" style="cursor: pointer;" >
+                                <a class="dropdown-item d-flex align-items-center" @click="GenerarOrdenCorteMultiple()" style="cursor: pointer;" v-show="tipoUser == 'admin'" >
                                     <i class="ri-scissors-cut-line fs-15"></i>&nbsp;Generar Orden Corte
                                 </a>
                             </div>
                         </div>
-                        <!-- <button class="btn btn-sm btn-danger" @click="AbrirModalImportarPlanos()" ><i class="ri-file-text-line"></i>&nbsp;Importar</button> -->
-                        {{-- <button class="btn btn-sm btn-info" @click="descargarPDFMultiple2()" v-show="tipoUser == 'admin'"><i class="ri-file-text-line"></i>&nbsp;exportar nuevo</button> --}}
                         <button class="btn btn-sm btn-info" @click="AbrirModalImportarRequerimientosAluminio()" v-show="tipoUser != 'almacen_aluminio' && tipoUser != 'pintura' && tipoUser != 'supervisor_pintura'"><i class="ri-file-text-line"></i>&nbsp;Importar</button>
                         <button class="btn btn-sm btn-success" @click="NuevoControlPintura()" v-show="tipoUser == 'almacen_aluminio' || tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'compras'"><i class="fas fa-plus"></i>&nbsp;Nuevo</button>
                     </div>
