@@ -59,7 +59,7 @@ class PerfilesController extends Controller
     public function DataImportJson()
     { 
         // Ruta al archivo JSON
-        $jsonFilePath = public_path('/imports/perfiles13-feb-25.json');
+        $jsonFilePath = public_path('/imports/perfiles.json');
         // $jsonFilePath = public_path('/imports/perfiles.json');
         // Leer el contenido del archivo JSON
         $jsonData = file_get_contents($jsonFilePath);
@@ -98,7 +98,7 @@ class PerfilesController extends Controller
             //                 ->get();
             // dd($unidades);
             // $id_unidad = count($unidades) > 0 ? $unidades[0]->id : 0;
-
+            
             perfiles::updateOrCreate(
                 [
                     'referencia'=>$ref
