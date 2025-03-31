@@ -827,7 +827,7 @@ class ControlPinturaController extends Controller
                 )
                 ->where('control_pintura_lines.id_control_pintura', $id)
                 ->get();
-
+                // dd($control_pintura);   
             if ($control_pintura->isEmpty()) {
                 continue; // Si no hay datos, saltar al siguiente ID
             }
@@ -869,12 +869,12 @@ class ControlPinturaController extends Controller
             $drawing->setCoordinates('A1'); // Celda donde se insertará la imagen
             $drawing->setWorksheet($sheet);
             $sheet->mergeCells("A1:B1");
-            $sheet->mergeCells("C1:L1");
+            $sheet->mergeCells("C1:M1");
             $sheet->mergeCells("A2:D2");
             $sheet->mergeCells("E2:G2");
             $sheet->mergeCells("H2:K2");
-            $sheet->mergeCells("L2:M2");
-            $sheet->mergeCells("A3:M3");
+            $sheet->mergeCells("M2:N2");
+            $sheet->mergeCells("A3:N3");
             $sheet->setCellValue(
                 "C1",
                 "CONTROL PINTURA  "
@@ -902,7 +902,7 @@ class ControlPinturaController extends Controller
                 ->getStartColor()
                 ->setRGB("F2F2F2");
             $sheet
-                ->getStyle("A1:M1")
+                ->getStyle("A1:N1")
                 ->getBorders()
                 ->getAllBorders()
                 ->setBorderStyle(
@@ -922,16 +922,16 @@ class ControlPinturaController extends Controller
             ]);
 
             $sheet
-                ->getStyle("C1:M1")
+                ->getStyle("C1:N1")
                 ->getFill()
                 ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID);
             $sheet
-                ->getStyle("C1:M1")
+                ->getStyle("C1:N1")
                 ->getFill()
                 ->getStartColor()
                 ->setRGB("F2F2F2");
             $sheet
-                ->getStyle("C1:M1")
+                ->getStyle("C1:N1")
                 ->getBorders()
                 ->getAllBorders()
                 ->setBorderStyle(
@@ -939,14 +939,14 @@ class ControlPinturaController extends Controller
                 );
             // Ajustar altura de la fila del título
             $sheet->getRowDimension("1")->setRowHeight(40);
-            $sheet->setCellValue("M1", "CODIGO: F-DES-003\nVERSIÓN: 05\nFECHA: 15-11-2022");
-            $sheet->getStyle("M1")->getAlignment()->setWrapText(true);
-            $sheet->getStyle("M1")->getFont()->setBold(true)->setSize(9);
-            $sheet->getStyle("M1")->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_RIGHT);
+            $sheet->setCellValue("N1", "CODIGO: F-DES-003\nVERSIÓN: 05\nFECHA: 15-11-2022");
+            $sheet->getStyle("N1")->getAlignment()->setWrapText(true);
+            $sheet->getStyle("N1")->getFont()->setBold(true)->setSize(9);
+            $sheet->getStyle("N1")->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_RIGHT);
             $sheet->setCellValue("A2", "FECHA: $fecha_control");
             $sheet->setCellValue("E2", "HORA: $hora_control");
             $sheet->setCellValue("H2", "ELABORÓ: $nombre_elaboro");
-            $sheet->setCellValue("L2", "ORDEN: $codigo");
+            $sheet->setCellValue("M2", "ORDEN: $codigo");
 
             $sheet->getStyle("A2")->applyFromArray([
                 "font" => [
@@ -978,7 +978,7 @@ class ControlPinturaController extends Controller
                         \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
                 ],
             ]);
-            $sheet->getStyle("L2")->applyFromArray([
+            $sheet->getStyle("M2")->applyFromArray([
                 "font" => [
                     "bold" => true,
                     "size" => 12,
@@ -989,7 +989,7 @@ class ControlPinturaController extends Controller
                 ],
             ]);
             $sheet
-            ->getStyle("A2:M2")
+            ->getStyle("A2:N2")
             ->getBorders()
             ->getAllBorders()
             ->setBorderStyle(
@@ -1025,7 +1025,7 @@ class ControlPinturaController extends Controller
                 ->getStartColor()
                 ->setRGB("F2F2F2");
             $sheet
-                ->getStyle("A3:M3")
+                ->getStyle("A3:N3")
                 ->getBorders()
                 ->getAllBorders()
                 ->setBorderStyle(
@@ -1048,6 +1048,7 @@ class ControlPinturaController extends Controller
             $sheet->setCellValue("K4", "M2 Total");
             $sheet->setCellValue("L4", "Kg Total");
             $sheet->setCellValue("M4", "Codigo SAP");
+            $sheet->setCellValue("N4", "Observaciones");
 
             $sheet->getColumnDimension("A")->setWidth(20);
             $sheet->getColumnDimension("B")->setWidth(20);
@@ -1062,19 +1063,20 @@ class ControlPinturaController extends Controller
             $sheet->getColumnDimension("K")->setWidth(15);
             $sheet->getColumnDimension("L")->setWidth(15);
             $sheet->getColumnDimension("M")->setWidth(20);
+            $sheet->getColumnDimension("N")->setWidth(65);
 
             $sheet
-                ->getStyle("A4:M4")
+                ->getStyle("A4:N4")
                 ->getFont()
                 ->setBold(true);
             $sheet
-                ->getStyle("A4:M4")
+                ->getStyle("A4:N4")
                 ->getFill()
                 ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
                 ->getStartColor()
                 ->setRGB("CCFFCC");
             $sheet
-                ->getStyle("A4:M4")
+                ->getStyle("A4:N4")
                 ->getBorders()
                 ->getAllBorders()
                 ->setBorderStyle(
@@ -1083,6 +1085,7 @@ class ControlPinturaController extends Controller
             $sheet->getRowDimension(4)->setRowHeight(15);
             $row = 5;
             $index =0;
+            $valorEscrito = false;
             foreach ($control_pintura as $dato) {
                 $sheet->setCellValue("A" . $row, $dato->codigo_orden);
                 $sheet->setCellValue("B" . $row, $dato->consecutivo_radicado);
@@ -1097,8 +1100,12 @@ class ControlPinturaController extends Controller
                 $sheet->setCellValue("K" . $row, $dato->m2_total);
                 $sheet->setCellValue("L" . $row, $dato->kg_total);
                 $sheet->setCellValueExplicit("M" . $row, $dato->codigo_sap, DataType::TYPE_STRING);
+                if (!$valorEscrito) { // Solo escribir si aún no se ha escrito
+                    $sheet->setCellValue("N" . $row, "Orden: $codigo/ Radicado: $dato->consecutivo_radicado / Obra: $dato->nombre_obra");
+                    $valorEscrito = true; // Marcar como escrito
+                }
                 // Aplicar bordes y alineación
-                foreach (["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M"] as $col) {
+                foreach (["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N"] as $col) {
                     $sheet->getStyle($col . $row)->getBorders()->getAllBorders()
                         ->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
                     $sheet->getStyle($col . $row)->getAlignment()
@@ -1106,11 +1113,11 @@ class ControlPinturaController extends Controller
                 }
                 // Colorear filas alternadas
                 if ($index % 2 == 0) {
-                    $sheet->getStyle("A" . $row . ":M" . $row)->getFill()
+                    $sheet->getStyle("A" . $row . ":N" . $row)->getFill()
                         ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
                         ->getStartColor()->setRGB("F2F2F2");
                 } else {
-                    $sheet->getStyle("A" . $row . ":M" . $row)->getFill()
+                    $sheet->getStyle("A" . $row . ":N" . $row)->getFill()
                         ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
                         ->getStartColor()->setRGB("FFFFFF");
                 }
@@ -1140,7 +1147,7 @@ class ControlPinturaController extends Controller
                 ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
                 ->getStartColor()->setRGB("D9EAD3");
 
-            $sheet->getStyle("J" . $row . ":L" . $row)->getFill()
+            $sheet->getStyle("J" . $row . ":M" . $row)->getFill()
                 ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
                 ->getStartColor()->setRGB("D9EAD3");
         }

@@ -77,6 +77,9 @@ class ContratosExport implements FromCollection {
             }
             $sheet->setCellValue('E' . $row, $item->valor);
             $sheet->setCellValue('F' . $row, $item->codigo);
+            $sheet->getStyle('F' . $row)
+                ->getNumberFormat()
+                ->setFormatCode(NumberFormat::FORMAT_TEXT);
             $sheet->setCellValue('G' . $row, $item->fechaInicio);
             $sheet->setCellValue('H' . $row, $item->fechaFin);
             $sheet->setCellValue('I' . $row, strtoupper($item->asesor));

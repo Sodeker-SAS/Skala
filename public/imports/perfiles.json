@@ -6,7 +6,7 @@
   "SAP": "ADAPTAP1859",
   "KG": 0.3,
   "PERIMETRO": 207.300003,
-  "PRECIO": 8315.700027
+  "PRECIO": 0
  },
  {
   "SERIE": "ALN_3831-3890",
@@ -15,7 +15,7 @@
   "SAP": "ALN1101",
   "KG": 0.648,
   "PERIMETRO": 229.33,
-  "PRECIO": 15995.970000000001
+  "PRECIO": 0
  },
  {
   "SERIE": "ALN_3831-3890",
@@ -24,7 +24,7 @@
   "SAP": "ALN1102",
   "KG": 0.992,
   "PERIMETRO": 327.33,
-  "PRECIO": 24273.97
+  "PRECIO": 0
  },
  {
   "SERIE": "ALN_3831-3890",
@@ -33,7 +33,7 @@
   "SAP": "ALN1664",
   "KG": 0.212,
   "PERIMETRO": 144,
-  "PRECIO": 5854
+  "PRECIO": 0
  },
  {
   "SERIE": "ALN_3831-3890",
@@ -42,7 +42,7 @@
   "SAP": "ALN173",
   "KG": 0.363,
   "PERIMETRO": 196.28,
-  "PRECIO": 9571.02
+  "PRECIO": 0
  },
  {
   "SERIE": "ALN_3831-3890",
@@ -51,7 +51,7 @@
   "SAP": "ALN1733",
   "KG": 0.739,
   "PERIMETRO": 309.23,
-  "PRECIO": 18671.57
+  "PRECIO": 0
  },
  {
   "SERIE": "ALN_3831-3890",
@@ -60,7 +60,7 @@
   "SAP": "ALN174",
   "KG": 0.347,
   "PERIMETRO": 234.493,
-  "PRECIO": 9570.936999999998
+  "PRECIO": 0
  },
  {
   "SERIE": "ALN_3831-3890",
@@ -69,7 +69,7 @@
   "SAP": "ALN175",
   "KG": 0.27527013,
   "PERIMETRO": 160.9312,
-  "PRECIO": 7366.688595
+  "PRECIO": 0
  },
  {
   "SERIE": "ALN_3831-3890",
@@ -78,7 +78,7 @@
   "SAP": "ALN176",
   "KG": 0.539,
   "PERIMETRO": 224.88,
-  "PRECIO": 13612.42
+  "PRECIO": 0
  },
  {
   "SERIE": "ALN_3831-3890",
@@ -87,7 +87,7 @@
   "SAP": "ALN177",
   "KG": 0.18889199999999998,
   "PERIMETRO": 114.48,
-  "PRECIO": 5091.498
+  "PRECIO": 0
  },
  {
   "SERIE": "ALN_3831-3890",
@@ -96,7 +96,7 @@
   "SAP": "ALN292",
   "KG": 0.641,
   "PERIMETRO": 228.26,
-  "PRECIO": 15835.84
+  "PRECIO": 0
  },
  {
   "SERIE": "ALN_3831-3890",
@@ -105,7 +105,7 @@
   "SAP": "ALN395",
   "KG": 0.219,
   "PERIMETRO": 136.55,
-  "PRECIO": 5937.45
+  "PRECIO": 0
  },
  {
   "SERIE": "ALN_3831-3890",
@@ -114,7 +114,7 @@
   "SAP": "ALN414",
   "KG": 0.221,
   "PERIMETRO": 138.19,
-  "PRECIO": 5995.21
+  "PRECIO": 0
  },
  {
   "SERIE": "ALN_3831-3890",
@@ -123,7 +123,7 @@
   "SAP": "ALN416",
   "KG": 0.498069,
   "PERIMETRO": 180.1307,
-  "PRECIO": 12329.6598
+  "PRECIO": 0
  },
  {
   "SERIE": "ALN_3831-3890",
@@ -132,7 +132,7 @@
   "SAP": "ALN423",
   "KG": 0.415,
   "PERIMETRO": 212.5,
-  "PRECIO": 10835
+  "PRECIO": 0
  },
  {
   "SERIE": "ALN_3831-3890",
@@ -141,7 +141,7 @@
   "SAP": "ALN435",
   "KG": 0.19372499999999998,
   "PERIMETRO": 118.04,
-  "PRECIO": 5227.4475
+  "PRECIO": 0
  },
  {
   "SERIE": "ALN_3831-3890",
@@ -150,7 +150,7 @@
   "SAP": "ALN481",
   "KG": 0.184,
   "PERIMETRO": 113.53,
-  "PRECIO": 4977.77
+  "PRECIO": 0
  },
  {
   "SERIE": "ALN_3831-3890",
@@ -159,7 +159,7 @@
   "SAP": "ALN635",
   "KG": 0.198,
   "PERIMETRO": 122.49,
-  "PRECIO": 5359.41
+  "PRECIO": 0
  },
  {
   "SERIE": "ALN_3831-3890",
@@ -168,7 +168,7 @@
   "SAP": "ALN839",
   "KG": 0.201825,
   "PERIMETRO": 105.28,
-  "PRECIO": 5286.7575
+  "PRECIO": 0
  },
  {
   "SERIE": "ARKETIPO",
@@ -177,7 +177,7 @@
   "SAP": "ALN714",
   "KG": 0.226,
   "PERIMETRO": 101.93,
-  "PRECIO": 5776.37
+  "PRECIO": 0
  },
  {
   "SERIE": "ARKETIPO",
@@ -186,7 +186,7 @@
   "SAP": "ALN994",
   "KG": 0.339,
   "PERIMETRO": 170.1,
-  "PRECIO": 8819.400000000001
+  "PRECIO": 0
  },
  {
   "SERIE": "ARKETIPO",
@@ -195,7 +195,7 @@
   "SAP": "ETE032",
   "KG": 0.349,
   "PERIMETRO": 217.2,
-  "PRECIO": 9458.3
+  "PRECIO": 0
  },
  {
   "SERIE": "ARKETIPO",
@@ -204,7 +204,7 @@
   "SAP": "ETE040",
   "KG": 0.409,
   "PERIMETRO": 233,
-  "PRECIO": 10890.5
+  "PRECIO": 0
  },
  {
   "SERIE": "ARKETIPO",
@@ -213,7 +213,7 @@
   "SAP": "MCIAL2045",
   "KG": 0.277,
   "PERIMETRO": 150.08,
-  "PRECIO": 7306.220000000001
+  "PRECIO": 0
  },
  {
   "SERIE": "ARKETIPO",
@@ -222,7 +222,7 @@
   "SAP": "T271",
   "KG": 2.008,
   "PERIMETRO": 253.31,
-  "PRECIO": 45451.79
+  "PRECIO": 0
  },
  {
   "SERIE": "ARKETIPO",
@@ -231,7 +231,7 @@
   "SAP": "T274",
   "KG": 2.503656,
   "PERIMETRO": 304.11,
-  "PRECIO": 56565.594
+  "PRECIO": 0
  },
  {
   "SERIE": "ARKETIPO",
@@ -240,7 +240,7 @@
   "SAP": "VTL022",
   "KG": 1.033,
   "PERIMETRO": 276.57,
-  "PRECIO": 24698.63
+  "PRECIO": 0
  },
  {
   "SERIE": "ARKETIPO",
@@ -249,7 +249,7 @@
   "SAP": "VTL036",
   "KG": 0.943,
   "PERIMETRO": 429.070007,
-  "PRECIO": 24136.130063
+  "PRECIO": 0
  },
  {
   "SERIE": "ARKETIPO",
@@ -258,7 +258,7 @@
   "SAP": "VTL037",
   "KG": 0.586,
   "PERIMETRO": 345.320007,
-  "PRECIO": 15706.880063
+  "PRECIO": 0
  },
  {
   "SERIE": "ARKETIPO",
@@ -267,7 +267,7 @@
   "SAP": "VTN001",
   "KG": 0.85,
   "PERIMETRO": 166,
-  "PRECIO": 19769
+  "PRECIO": 0
  },
  {
   "SERIE": "BARANDAS",
@@ -276,7 +276,7 @@
   "SAP": "ALN2602",
   "KG": 1.490481,
   "PERIMETRO": 257.84,
-  "PRECIO": 34365.9015
+  "PRECIO": 0
  },
  {
   "SERIE": "BARANDAS",
@@ -285,7 +285,7 @@
   "SAP": "ALN737",
   "KG": 8.363,
   "PERIMETRO": 496.24,
-  "PRECIO": 184270.66
+  "PRECIO": 0
  },
  {
   "SERIE": "BARANDAS",
@@ -294,7 +294,7 @@
   "SAP": "ALN1952",
   "KG": 0.585,
   "PERIMETRO": 157.97,
-  "PRECIO": 13999.23
+  "PRECIO": 0
  },
  {
   "SERIE": "BARANDAS",
@@ -303,7 +303,7 @@
   "SAP": "BAR1953",
   "KG": 4.396,
   "PERIMETRO": 666,
-  "PRECIO": 100508
+  "PRECIO": 0
  },
  {
   "SERIE": "BARANDAS",
@@ -312,7 +312,7 @@
   "SAP": "COR8556",
   "KG": 7.215,
   "PERIMETRO": 300,
-  "PRECIO": 198453.764
+  "PRECIO": 195753.764
  },
  {
   "SERIE": "BARANDAS",
@@ -321,7 +321,7 @@
   "SAP": "COR8557",
   "KG": 0.368,
   "PERIMETRO": 107,
-  "PRECIO": 18259
+  "PRECIO": 17296
  },
  {
   "SERIE": "BARANDAS",
@@ -338,7 +338,7 @@
   "SAP": "FS63022",
   "KG": 2.001,
   "PERIMETRO": 305.23999,
-  "PRECIO": 45768.65991
+  "PRECIO": 0
  },
  {
   "SERIE": "BARANDAS",
@@ -347,7 +347,7 @@
   "SAP": "VEN701",
   "KG": 3.039,
   "PERIMETRO": 1132,
-  "PRECIO": 75526.5
+  "PRECIO": 0
  },
  {
   "SERIE": "BARANDAS",
@@ -356,7 +356,7 @@
   "SAP": "VEN702",
   "KG": 2.278,
   "PERIMETRO": 853.1,
-  "PRECIO": 56654.9
+  "PRECIO": 0
  },
  {
   "SERIE": "BARANDAS",
@@ -365,7 +365,7 @@
   "SAP": "VEN703",
   "KG": 1.38,
   "PERIMETRO": 579.99,
-  "PRECIO": 34889.909999999996
+  "PRECIO": 0
  },
  {
   "SERIE": "BARANDAS",
@@ -374,7 +374,7 @@
   "SAP": "VTL220",
   "KG": 1.925,
   "PERIMETRO": 261.46,
-  "PRECIO": 43740.64
+  "PRECIO": 0
  },
  {
   "SERIE": "CELOSIA DE SEGURIDAD",
@@ -383,7 +383,7 @@
   "SAP": "NOA003",
   "KG": 0.55,
   "PERIMETRO": 333.24,
-  "PRECIO": 14824.160000000002
+  "PRECIO": 0
  },
  {
   "SERIE": "CELOSIA DE SEGURIDAD",
@@ -392,7 +392,7 @@
   "SAP": "NOA004",
   "KG": 0.52,
   "PERIMETRO": 312.02,
-  "PRECIO": 13988.18
+  "PRECIO": 0
  },
  {
   "SERIE": "CELOSIA DE SEGURIDAD",
@@ -401,7 +401,7 @@
   "SAP": "NOA005",
   "KG": 0.544,
   "PERIMETRO": 331.17,
-  "PRECIO": 14676.53
+  "PRECIO": 0
  },
  {
   "SERIE": "CELOSIA DE SEGURIDAD",
@@ -410,7 +410,7 @@
   "SAP": "NOA006",
   "KG": 0.518,
   "PERIMETRO": 314.28,
-  "PRECIO": 13965.52
+  "PRECIO": 0
  },
  {
   "SERIE": "CELOSIA DE SEGURIDAD",
@@ -419,7 +419,7 @@
   "SAP": "NOA009",
   "KG": 0.161,
   "PERIMETRO": 51.37,
-  "PRECIO": 3923.83
+  "PRECIO": 0
  },
  {
   "SERIE": "CELOSIA DE SEGURIDAD",
@@ -428,7 +428,7 @@
   "SAP": "NOA010",
   "KG": 0.397,
   "PERIMETRO": 133.05,
-  "PRECIO": 9732.95
+  "PRECIO": 0
  },
  {
   "SERIE": "CW50",
@@ -437,7 +437,7 @@
   "SAP": "VTL174",
   "KG": 1.331,
   "PERIMETRO": 279.33,
-  "PRECIO": 31130.47
+  "PRECIO": 0
  },
  {
   "SERIE": "CW50",
@@ -446,7 +446,7 @@
   "SAP": "VTL175",
   "KG": 2.004,
   "PERIMETRO": 379.33,
-  "PRECIO": 46499.97
+  "PRECIO": 0
  },
  {
   "SERIE": "CW50",
@@ -455,7 +455,7 @@
   "SAP": "VTL176",
   "KG": 2.724,
   "PERIMETRO": 404.45,
-  "PRECIO": 62206.05000000001
+  "PRECIO": 0
  },
  {
   "SERIE": "CW50",
@@ -464,7 +464,7 @@
   "SAP": "VTL177",
   "KG": 0.887,
   "PERIMETRO": 186.5,
-  "PRECIO": 20749
+  "PRECIO": 0
  },
  {
   "SERIE": "CW50",
@@ -473,7 +473,7 @@
   "SAP": "VTL178",
   "KG": 0.358,
   "PERIMETRO": 72.34,
-  "PRECIO": 8348.06
+  "PRECIO": 0
  },
  {
   "SERIE": "CW50",
@@ -482,7 +482,7 @@
   "SAP": "VTL179",
   "KG": 0.418,
   "PERIMETRO": 79.93,
-  "PRECIO": 9706.37
+  "PRECIO": 0
  },
  {
   "SERIE": "CW50",
@@ -491,7 +491,7 @@
   "SAP": "VTL180",
   "KG": 0.139,
   "PERIMETRO": 40.82,
-  "PRECIO": 3355.8800000000006
+  "PRECIO": 0
  },
  {
   "SERIE": "CW50",
@@ -500,7 +500,7 @@
   "SAP": "VTL181",
   "KG": 0.671,
   "PERIMETRO": 185.29,
-  "PRECIO": 16094.11
+  "PRECIO": 0
  },
  {
   "SERIE": "CW50",
@@ -509,7 +509,7 @@
   "SAP": "VTL182",
   "KG": 0.289,
   "PERIMETRO": 75.35,
-  "PRECIO": 6891.65
+  "PRECIO": 0
  },
  {
   "SERIE": "CW50",
@@ -518,7 +518,7 @@
   "SAP": "VTL200",
   "KG": 1.303,
   "PERIMETRO": 264.49,
-  "PRECIO": 30394.91
+  "PRECIO": 0
  },
  {
   "SERIE": "CW50",
@@ -527,7 +527,7 @@
   "SAP": "VTL201",
   "KG": 1.787,
   "PERIMETRO": 351.16,
-  "PRECIO": 41580.94
+  "PRECIO": 0
  },
  {
   "SERIE": "ESFP",
@@ -536,7 +536,7 @@
   "SAP": "ESFP04",
   "KG": 0.491,
   "PERIMETRO": 220.442001,
-  "PRECIO": 12540.478009
+  "PRECIO": 0
  },
  {
   "SERIE": "ESFP",
@@ -545,286 +545,255 @@
   "SAP": "ESFP05",
   "KG": 0.165,
   "PERIMETRO": 88.554001,
-  "PRECIO": 4344.486009
+  "PRECIO": 0
  },
  {
   "SERIE": "EXPORTACIONES",
   "REFERENCIA": "CB-VT003",
   "DESCRIPCION": "(CA-08) PARAL DE CONEXION ESQUINA 90° CERRADA",
-  "SAP": "CB-VT003",
   "KG": 7.408,
   "PERIMETRO": 1017.7,
-  "PRECIO": 168431.3
+  "PRECIO": 0
  },
  {
   "SERIE": "EXPORTACIONES",
   "REFERENCIA": "CB-VT009",
   "DESCRIPCION": "(CA-04) TAPA VERTICAL PARA ESQUINERO 90°",
-  "SAP": "CB-VT009",
   "KG": 0.708,
   "PERIMETRO": 169.6,
-  "PRECIO": 16748.4
+  "PRECIO": 0
  },
  {
   "SERIE": "EXPORTACIONES",
   "REFERENCIA": "CB-VT010",
   "DESCRIPCION": "(CA-07) TAPA VERTICAL PARA RINCON 90°",
-  "SAP": "CB-VT010",
   "KG": 0.525,
   "PERIMETRO": 133,
-  "PRECIO": 12484.5
+  "PRECIO": 0
  },
  {
   "SERIE": "EXPORTACIONES",
   "REFERENCIA": "CB-VT011",
   "DESCRIPCION": "(CA-10) TAPA VERTICAL PARA ESQUINERO 100°",
-  "SAP": "CB-VT011",
   "KG": 0.701,
   "PERIMETRO": 162.8,
-  "PRECIO": 16536.699999999997
+  "PRECIO": 0
  },
  {
   "SERIE": "EXPORTACIONES",
   "REFERENCIA": "CB-VT012",
   "DESCRIPCION": "(CA-13) TAPA VERTICAL PARA ESQUINERO 80°",
-  "SAP": "CB-VT012",
   "KG": 0.76,
   "PERIMETRO": 184.1,
-  "PRECIO": 17996.9
+  "PRECIO": 0
  },
  {
   "SERIE": "EXPORTACIONES",
   "REFERENCIA": "CB-VT013",
   "DESCRIPCION": "(CA-05) PARAL MACHO ESQUINERO 90°",
-  "SAP": "CB-VT013",
   "KG": 4.566,
   "PERIMETRO": 973.4,
-  "PRECIO": 106929.6
+  "PRECIO": 0
  },
  {
   "SERIE": "EXPORTACIONES",
   "REFERENCIA": "CB-VT014",
   "DESCRIPCION": "(CA-06) PARAL HEMBRA ESQUINERO 90°",
-  "SAP": "CB-VT014",
   "KG": 4.126,
   "PERIMETRO": 877.8,
-  "PRECIO": 96609.2
+  "PRECIO": 0
  },
  {
   "SERIE": "EXPORTACIONES",
   "REFERENCIA": "CB-VT015",
   "DESCRIPCION": "(CA-019) COVER INTERNO",
-  "SAP": "CB-VT015",
   "KG": 3.732,
   "PERIMETRO": 909.2,
-  "PRECIO": 88420.8
+  "PRECIO": 0
  },
  {
   "SERIE": "EXPORTACIONES",
   "REFERENCIA": "CB-VT016",
   "DESCRIPCION": "(CA-11) PARAL MACHO ESQUINERO 100°",
-  "SAP": "CB-VT016",
   "KG": 4.282,
   "PERIMETRO": 923.2,
-  "PRECIO": 100371.8
+  "PRECIO": 0
  },
  {
   "SERIE": "EXPORTACIONES",
   "REFERENCIA": "CB-VT017",
   "DESCRIPCION": "(CA-12) PARAL HEMBRA ESQUINERO 100°",
-  "SAP": "CB-VT017",
   "KG": 3.84,
   "PERIMETRO": 823.6,
-  "PRECIO": 89972.4
+  "PRECIO": 0
  },
  {
   "SERIE": "EXPORTACIONES",
   "REFERENCIA": "CB-VT018",
   "DESCRIPCION": "(CA-14) PARAL MACHO ESQUINERO 80°",
-  "SAP": "CB-VT018",
   "KG": 5.007,
   "PERIMETRO": 1068.6,
-  "PRECIO": 117267.9
+  "PRECIO": 0
  },
  {
   "SERIE": "EXPORTACIONES",
   "REFERENCIA": "CB-VT019",
   "DESCRIPCION": "(CA-15) PARAL HEMBRA ESQUINERO 80°",
-  "SAP": "CB-VT019",
   "KG": 4.525,
   "PERIMETRO": 958.5,
-  "PRECIO": 105914.00000000001
+  "PRECIO": 0
  },
  {
   "SERIE": "EXPORTACIONES",
   "REFERENCIA": "CB-VT047",
   "DESCRIPCION": "(FP11) - MULLION RINCON 90°",
-  "SAP": "CB-VT047",
   "KG": 8.654,
   "PERIMETRO": 1068.3,
-  "PRECIO": 195675.7
+  "PRECIO": 0
  },
  {
   "SERIE": "EXPORTACIONES",
   "REFERENCIA": "LS108",
   "DESCRIPCION": "LS108",
-  "SAP": "LS108",
   "KG": 0.108,
   "PERIMETRO": 55.05,
-  "PRECIO": 2817.45
+  "PRECIO": 0
  },
  {
   "SERIE": "EXPORTACIONES",
   "REFERENCIA": "NR55263A",
   "DESCRIPCION": "NR55263A",
-  "SAP": "NR55263A",
   "KG": 0.666,
   "PERIMETRO": 260.24,
-  "PRECIO": 16661.16
+  "PRECIO": 0
  },
  {
   "SERIE": "EXPORTACIONES",
   "REFERENCIA": "NR55267A",
   "DESCRIPCION": "NR55267A",
-  "SAP": "NR55267A",
   "KG": 0.974,
   "PERIMETRO": 235.34,
-  "PRECIO": 23059.06
+  "PRECIO": 0
  },
  {
   "SERIE": "EXPORTACIONES",
   "REFERENCIA": "NR55275B",
   "DESCRIPCION": "NR55275B",
-  "SAP": "NR55275B",
   "KG": 1.549,
   "PERIMETRO": 279.86,
-  "PRECIO": 35822.24
+  "PRECIO": 0
  },
  {
   "SERIE": "EXPORTACIONES",
   "REFERENCIA": "NRFCA21",
   "DESCRIPCION": "TRAVESAÑO",
-  "SAP": "NRFCA21",
   "KG": 5.226,
   "PERIMETRO": 561.8,
-  "PRECIO": 117415.2
+  "PRECIO": 0
  },
  {
   "SERIE": "EXPORTACIONES",
   "REFERENCIA": "NRFCA22",
   "DESCRIPCION": "REFUERZO PARAL MACHO",
-  "SAP": "NRFCA22",
   "KG": 2.641,
   "PERIMETRO": 419.3,
-  "PRECIO": 60555.2
+  "PRECIO": 0
  },
  {
   "SERIE": "EXPORTACIONES",
   "REFERENCIA": "NRFCA29",
   "DESCRIPCION": "TAPA EXTERNA RECEPTOR",
-  "SAP": "NRFCA29",
   "KG": 1.173,
   "PERIMETRO": 259.76,
-  "PRECIO": 27557.34
+  "PRECIO": 0
  },
  {
   "SERIE": "EXPORTACIONES",
   "REFERENCIA": "NRFM2009",
   "DESCRIPCION": "PARAL MACHO",
-  "SAP": "NRFM2009",
   "KG": 2.862,
   "PERIMETRO": 653.71,
-  "PRECIO": 67416.39
+  "PRECIO": 0
  },
  {
   "SERIE": "EXPORTACIONES",
   "REFERENCIA": "NRFM2010",
   "DESCRIPCION": "PARAL HEMBRA",
-  "SAP": "NRFM2010",
   "KG": 2.623,
   "PERIMETRO": 602,
-  "PRECIO": 61812.50000000001
+  "PRECIO": 0
  },
  {
   "SERIE": "EXPORTACIONES",
   "REFERENCIA": "NRFM2012",
   "DESCRIPCION": "CHICKEN HEAD",
-  "SAP": "NRFM2012",
   "KG": 7.656,
   "PERIMETRO": 757.79,
-  "PRECIO": 171424.11
+  "PRECIO": 0
  },
  {
   "SERIE": "EXPORTACIONES",
   "REFERENCIA": "SH110018",
   "DESCRIPCION": "SH110018",
-  "SAP": "SH110018",
   "KG": 0.137,
   "PERIMETRO": 64.22,
-  "PRECIO": 3523.4800000000005
+  "PRECIO": 0
  },
  {
   "SERIE": "EXPORTACIONES",
   "REFERENCIA": "SH110033A",
   "DESCRIPCION": "SH110033A",
-  "SAP": "SH110033A",
   "KG": 0.688,
   "PERIMETRO": 175.27,
-  "PRECIO": 16369.429999999998
+  "PRECIO": 0
  },
  {
   "SERIE": "EXPORTACIONES",
   "REFERENCIA": "SH110033B",
   "DESCRIPCION": "SH110033B",
-  "SAP": "SH110033B",
   "KG": 1.263,
   "PERIMETRO": 461.95,
-  "PRECIO": 31312.049999999996
+  "PRECIO": 0
  },
  {
   "SERIE": "EXPORTACIONES",
   "REFERENCIA": "SH110038A",
   "DESCRIPCION": "SH110038A",
-  "SAP": "SH110038A",
   "KG": 1.344,
   "PERIMETRO": 484.21,
-  "PRECIO": 33253.89
+  "PRECIO": 0
  },
  {
   "SERIE": "EXPORTACIONES",
   "REFERENCIA": "SH110038B",
   "DESCRIPCION": "SH110038B",
-  "SAP": "SH110038B",
   "KG": 0.802,
   "PERIMETRO": 217.21,
-  "PRECIO": 19197.89
+  "PRECIO": 0
  },
  {
   "SERIE": "EXPORTACIONES",
   "REFERENCIA": "SH110039A",
   "DESCRIPCION": "SH110039A",
-  "SAP": "SH110039A",
   "KG": 1.167,
   "PERIMETRO": 419.96,
-  "PRECIO": 28870.14
+  "PRECIO": 0
  },
  {
   "SERIE": "EXPORTACIONES",
   "REFERENCIA": "SH110039B",
   "DESCRIPCION": "SH110039B",
-  "SAP": "SH110039B",
   "KG": 0.613,
   "PERIMETRO": 154.18,
-  "PRECIO": 14567.12
+  "PRECIO": 0
  },
  {
   "SERIE": "EXPORTACIONES",
   "REFERENCIA": "SH110051",
   "DESCRIPCION": "SH110051",
-  "SAP": "SH110051",
   "KG": 0.258,
   "PERIMETRO": 114.66,
-  "PRECIO": 6578.94
+  "PRECIO": 0
  },
  {
   "SERIE": "KONCEPT100",
@@ -833,7 +802,7 @@
   "SAP": "ADAPT2172",
   "KG": 2.441,
   "PERIMETRO": 482.78,
-  "PRECIO": 56826.52
+  "PRECIO": 0
  },
  {
   "SERIE": "KONCEPT100",
@@ -842,7 +811,7 @@
   "SAP": "ADAPT2191",
   "KG": 1.296,
   "PERIMETRO": 626.090027,
-  "PRECIO": 33498.810243
+  "PRECIO": 0
  },
  {
   "SERIE": "KONCEPT100",
@@ -851,7 +820,7 @@
   "SAP": "ADAPT2272",
   "KG": 1.07,
   "PERIMETRO": 336.158,
-  "PRECIO": 26030.422
+  "PRECIO": 0
  },
  {
   "SERIE": "KONCEPT100",
@@ -860,7 +829,7 @@
   "SAP": "ENGAN2086",
   "KG": 0.625,
   "PERIMETRO": 338.34,
-  "PRECIO": 16482.56
+  "PRECIO": 0
  },
  {
   "SERIE": "KONCEPT100",
@@ -869,7 +838,7 @@
   "SAP": "MARCO2084",
   "KG": 1.866,
   "PERIMETRO": 267.700012,
-  "PRECIO": 42528.300108
+  "PRECIO": 0
  },
  {
   "SERIE": "KONCEPT100",
@@ -878,7 +847,7 @@
   "SAP": "MARCO2085",
   "KG": 2.817,
   "PERIMETRO": 870,
-  "PRECIO": 68395.5
+  "PRECIO": 0
  },
  {
   "SERIE": "KONCEPT100",
@@ -887,7 +856,7 @@
   "SAP": "NAVE2087",
   "KG": 1.311,
   "PERIMETRO": 454.62,
-  "PRECIO": 32278.08
+  "PRECIO": 0
  },
  {
   "SERIE": "KONCEPT100",
@@ -896,7 +865,7 @@
   "SAP": "PISA2083",
   "KG": 0.212,
   "PERIMETRO": 127.38,
-  "PRECIO": 5704.42
+  "PRECIO": 0
  },
  {
   "SERIE": "KONCEPT100",
@@ -905,7 +874,7 @@
   "SAP": "PISAV2097",
   "KG": 0.258,
   "PERIMETRO": 159.63,
-  "PRECIO": 6983.67
+  "PRECIO": 0
  },
  {
   "SERIE": "KONCEPT100",
@@ -914,7 +883,7 @@
   "SAP": "TAPA2080",
   "KG": 0.268,
   "PERIMETRO": 101.36,
-  "PRECIO": 6674.24
+  "PRECIO": 0
  },
  {
   "SERIE": "KONCEPT100",
@@ -923,7 +892,7 @@
   "SAP": "TAPA2081",
   "KG": 0.138,
   "PERIMETRO": 77.97,
-  "PRECIO": 3668.7300000000005
+  "PRECIO": 0
  },
  {
   "SERIE": "KONCEPT40",
@@ -932,16 +901,16 @@
   "SAP": "ALN1790",
   "KG": 0.24883038000000002,
   "PERIMETRO": 154.59,
-  "PRECIO": 6741.16317
+  "PRECIO": 0
  },
  {
   "SERIE": "KONCEPT40",
   "REFERENCIA": "DIVI0046",
   "DESCRIPCION": "DIVISOR T  40.2 x 69 mm",
-  "SAP": "DIVI0046",
+  "SAP": "DIVIS0046",
   "KG": 0.762,
   "PERIMETRO": 324.36,
-  "PRECIO": 19302.24
+  "PRECIO": 0
  },
  {
   "SERIE": "KONCEPT40",
@@ -950,7 +919,7 @@
   "SAP": "IIN047",
   "KG": 0.611145,
   "PERIMETRO": 240.18,
-  "PRECIO": 15301.2375
+  "PRECIO": 0
  },
  {
   "SERIE": "KONCEPT40",
@@ -959,7 +928,7 @@
   "SAP": "MARCO058",
   "KG": 0.727,
   "PERIMETRO": 267.74,
-  "PRECIO": 18040.16
+  "PRECIO": 0
  },
  {
   "SERIE": "KONCEPT40",
@@ -968,7 +937,7 @@
   "SAP": "NAVE0049",
   "KG": 0.827,
   "PERIMETRO": 338.31,
-  "PRECIO": 20825.29
+  "PRECIO": 0
  },
  {
   "SERIE": "KONCEPT40",
@@ -977,7 +946,7 @@
   "SAP": "NAVE059",
   "KG": 1.494,
   "PERIMETRO": 403.9422,
-  "PRECIO": 35756.4798
+  "PRECIO": 0
  },
  {
   "SERIE": "KONCEPT40",
@@ -986,7 +955,7 @@
   "SAP": "NAVE1867",
   "KG": 1.074,
   "PERIMETRO": 390.78,
-  "PRECIO": 26608.02
+  "PRECIO": 0
  },
  {
   "SERIE": "KONCEPT40",
@@ -995,7 +964,7 @@
   "SAP": "PISAV1881",
   "KG": 0.251,
   "PERIMETRO": 154.98,
-  "PRECIO": 6791.32
+  "PRECIO": 0
  },
  {
   "SERIE": "KONCEPT40",
@@ -1004,7 +973,7 @@
   "SAP": "PISAV1937",
   "KG": 0.121,
   "PERIMETRO": 69.64,
-  "PRECIO": 3228.26
+  "PRECIO": 0
  },
  {
   "SERIE": "KONCEPT70",
@@ -1013,7 +982,7 @@
   "SAP": "ADAPT1755",
   "KG": 0.258,
   "PERIMETRO": 145.94,
-  "PRECIO": 6860.46
+  "PRECIO": 0
  },
  {
   "SERIE": "KONCEPT70",
@@ -1022,7 +991,7 @@
   "SAP": "MARCO2133",
   "KG": 0.976,
   "PERIMETRO": 420.57,
-  "PRECIO": 24769.13
+  "PRECIO": 0
  },
  {
   "SERIE": "KONCEPT70",
@@ -1031,7 +1000,7 @@
   "SAP": "NAVE1754",
   "KG": 0.715,
   "PERIMETRO": 334.37,
-  "PRECIO": 18381.83
+  "PRECIO": 0
  },
  {
   "SERIE": "KONCEPT70",
@@ -1040,7 +1009,7 @@
   "SAP": "NAVE1904",
   "KG": 1.362,
   "PERIMETRO": 399.61,
-  "PRECIO": 32879.490000000005
+  "PRECIO": 0
  },
  {
   "SERIE": "MAXIMA",
@@ -1049,7 +1018,7 @@
   "SAP": "HSP031",
   "KG": 0.116,
   "PERIMETRO": 81.11,
-  "PRECIO": 3223.99
+  "PRECIO": 0
  },
  {
   "SERIE": "MAXIMA",
@@ -1058,7 +1027,7 @@
   "SAP": "HSP032",
   "KG": 0.184,
   "PERIMETRO": 117.09,
-  "PRECIO": 5009.8099999999995
+  "PRECIO": 0
  },
  {
   "SERIE": "MAXIMA",
@@ -1067,7 +1036,7 @@
   "SAP": "HSP046",
   "KG": 0.085914,
   "PERIMETRO": 47.96,
-  "PRECIO": 2278.791
+  "PRECIO": 0
  },
  {
   "SERIE": "MAXIMA",
@@ -1076,7 +1045,7 @@
   "SAP": "HSP047",
   "KG": 0.148,
   "PERIMETRO": 85.54,
-  "PRECIO": 3951.86
+  "PRECIO": 0
  },
  {
   "SERIE": "MAXIMA",
@@ -1085,7 +1054,7 @@
   "SAP": "HSP007",
   "KG": 1.047,
   "PERIMETRO": 453.28,
-  "PRECIO": 26590.02
+  "PRECIO": 0
  },
  {
   "SERIE": "MAXIMA",
@@ -1094,7 +1063,7 @@
   "SAP": "HSP013",
   "KG": 0.779,
   "PERIMETRO": 392.72,
-  "PRECIO": 20282.98
+  "PRECIO": 0
  },
  {
   "SERIE": "MAXIMA",
@@ -1103,7 +1072,7 @@
   "SAP": "HSP016",
   "KG": 0.975,
   "PERIMETRO": 529.21,
-  "PRECIO": 25725.39
+  "PRECIO": 0
  },
  {
   "SERIE": "MAXIMA",
@@ -1112,7 +1081,7 @@
   "SAP": "HSP019",
   "KG": 0.34465257,
   "PERIMETRO": 232.7097,
-  "PRECIO": 9504.417555
+  "PRECIO": 0
  },
  {
   "SERIE": "MAXIMA",
@@ -1121,7 +1090,7 @@
   "SAP": "HSP022",
   "KG": 0.37065600000000004,
   "PERIMETRO": 210.86,
-  "PRECIO": 9866.844000000001
+  "PRECIO": 0
  },
  {
   "SERIE": "MAXIMA",
@@ -1130,7 +1099,7 @@
   "SAP": "HSP039",
   "KG": 1.041,
   "PERIMETRO": 332.551,
-  "PRECIO": 25374.459
+  "PRECIO": 0
  },
  {
   "SERIE": "MAXIMA",
@@ -1139,7 +1108,7 @@
   "SAP": "HSP045",
   "KG": 0.254,
   "PERIMETRO": 157.76,
-  "PRECIO": 6880.84
+  "PRECIO": 0
  },
  {
   "SERIE": "MAXIMA",
@@ -1148,7 +1117,7 @@
   "SAP": "HSP060",
   "KG": 1.489,
   "PERIMETRO": 386.6,
-  "PRECIO": 35492.9
+  "PRECIO": 0
  },
  {
   "SERIE": "MAXIMA",
@@ -1157,7 +1126,7 @@
   "SAP": "HSP077",
   "KG": 1.2481246799999999,
   "PERIMETRO": 749.3693,
-  "PRECIO": 33579.00431999999
+  "PRECIO": 0
  },
  {
   "SERIE": "MAXIMA",
@@ -1166,7 +1135,7 @@
   "SAP": "HSP078",
   "KG": 1.7572680000000003,
   "PERIMETRO": 587.32,
-  "PRECIO": 43067.14200000001
+  "PRECIO": 0
  },
  {
   "SERIE": "NOVA-MIL",
@@ -1175,7 +1144,7 @@
   "SAP": "ALN1818",
   "KG": 0.309,
   "PERIMETRO": 171.95,
-  "PRECIO": 8191.05
+  "PRECIO": 0
  },
  {
   "SERIE": "NOVA-MIL",
@@ -1184,7 +1153,7 @@
   "SAP": "ALN1819",
   "KG": 0.089,
   "PERIMETRO": 62.54,
-  "PRECIO": 2476.36
+  "PRECIO": 0
  },
  {
   "SERIE": "NOVA-MIL",
@@ -1193,7 +1162,7 @@
   "SAP": "S366",
   "KG": 0.219,
   "PERIMETRO": 137.2,
-  "PRECIO": 5943.3
+  "PRECIO": 0
  },
  {
   "SERIE": "NOVA-MIL",
@@ -1202,7 +1171,7 @@
   "SAP": "VEN110",
   "KG": 1.22964561,
   "PERIMETRO": 408.53,
-  "PRECIO": 30114.150615
+  "PRECIO": 0
  },
  {
   "SERIE": "NOVA-MIL",
@@ -1211,7 +1180,7 @@
   "SAP": "VEN111",
   "KG": 1.96516287,
   "PERIMETRO": 610.9193,
-  "PRECIO": 47749.27540499999
+  "PRECIO": 0
  },
  {
   "SERIE": "NOVA-MIL",
@@ -1220,7 +1189,7 @@
   "SAP": "VEN112",
   "KG": 0.11,
   "PERIMETRO": 61.78,
-  "PRECIO": 2921.02
+  "PRECIO": 0
  },
  {
   "SERIE": "NOVA-MIL",
@@ -1229,7 +1198,7 @@
   "SAP": "VEN113",
   "KG": 0.25797177,
   "PERIMETRO": 118.04,
-  "PRECIO": 6608.753054999999
+  "PRECIO": 0
  },
  {
   "SERIE": "NOVA-MIL",
@@ -1238,7 +1207,7 @@
   "SAP": "VEN154",
   "KG": 0.9204869700000001,
   "PERIMETRO": 360.48,
-  "PRECIO": 23034.789855000003
+  "PRECIO": 0
  },
  {
   "SERIE": "NOVA-MIL",
@@ -1247,7 +1216,7 @@
   "SAP": "VEN155",
   "KG": 0.206,
   "PERIMETRO": 114.57,
-  "PRECIO": 5460.13
+  "PRECIO": 0
  },
  {
   "SERIE": "NOVA-MIL",
@@ -1256,7 +1225,7 @@
   "SAP": "VEN156",
   "KG": 1.01809953,
   "PERIMETRO": 322.26,
-  "PRECIO": 24789.479895
+  "PRECIO": 0
  },
  {
   "SERIE": "NOVA-MIL",
@@ -1265,7 +1234,7 @@
   "SAP": "VEN157",
   "KG": 0.37753776,
   "PERIMETRO": 200.13,
-  "PRECIO": 9918.23184
+  "PRECIO": 0
  },
  {
   "SERIE": "NOVA-MIL",
@@ -1274,7 +1243,7 @@
   "SAP": "VEN158",
   "KG": 0.8342416800000001,
   "PERIMETRO": 251.88,
-  "PRECIO": 20203.11612
+  "PRECIO": 0
  },
  {
   "SERIE": "NOVA-MIL",
@@ -1283,7 +1252,7 @@
   "SAP": "VEN159",
   "KG": 0.5116184100000001,
   "PERIMETRO": 179.03,
-  "PRECIO": 12611.065815000002
+  "PRECIO": 0
  },
  {
   "SERIE": "NOVA-MIL",
@@ -1292,7 +1261,7 @@
   "SAP": "VEN207",
   "KG": 1.12,
   "PERIMETRO": 475.158,
-  "PRECIO": 28356.422000000006
+  "PRECIO": 0
  },
  {
   "SERIE": "NOVA-MIL",
@@ -1301,7 +1270,7 @@
   "SAP": "VEN208",
   "KG": 1.662,
   "PERIMETRO": 697.052,
-  "PRECIO": 42006.468
+  "PRECIO": 0
  },
  {
   "SERIE": "NOVA-MIL",
@@ -1310,7 +1279,7 @@
   "SAP": "VEN300",
   "KG": 0.907,
   "PERIMETRO": 455.55,
-  "PRECIO": 23600.45
+  "PRECIO": 0
  },
  {
   "SERIE": "NOVA-MIL",
@@ -1319,7 +1288,7 @@
   "SAP": "VEN301",
   "KG": 0.932,
   "PERIMETRO": 513.76,
-  "PRECIO": 24661.84
+  "PRECIO": 0
  },
  {
   "SERIE": "NOVA-MIL",
@@ -1328,7 +1297,7 @@
   "SAP": "VEN302",
   "KG": 1.021,
   "PERIMETRO": 415.03,
-  "PRECIO": 25686.769999999997
+  "PRECIO": 0
  },
  {
   "SERIE": "NOVA-MIL",
@@ -1337,7 +1306,7 @@
   "SAP": "VEN303",
   "KG": 1.187,
   "PERIMETRO": 592.62,
-  "PRECIO": 30854.08
+  "PRECIO": 0
  },
  {
   "SERIE": "NOVA-MIL",
@@ -1346,7 +1315,7 @@
   "SAP": "VEN304",
   "KG": 1.316,
   "PERIMETRO": 718.9,
-  "PRECIO": 34764.1
+  "PRECIO": 0
  },
  {
   "SERIE": "NOVA-MIL",
@@ -1355,7 +1324,7 @@
   "SAP": "VEN305",
   "KG": 1.485,
   "PERIMETRO": 559.23,
-  "PRECIO": 36960.57000000001
+  "PRECIO": 0
  },
  {
   "SERIE": "NOVA-MIL",
@@ -1364,7 +1333,7 @@
   "SAP": "VEN306",
   "KG": 0.587,
   "PERIMETRO": 332.44,
-  "PRECIO": 15612.46
+  "PRECIO": 0
  },
  {
   "SERIE": "NOVA-MIL",
@@ -1373,7 +1342,7 @@
   "SAP": "VEN307",
   "KG": 1.515,
   "PERIMETRO": 445.75,
-  "PRECIO": 36584.25
+  "PRECIO": 0
  },
  {
   "SERIE": "NOVA-MIL",
@@ -1382,7 +1351,7 @@
   "SAP": "VEN308",
   "KG": 0.282,
   "PERIMETRO": 170.32,
-  "PRECIO": 7595.879999999999
+  "PRECIO": 0
  },
  {
   "SERIE": "NOVA-MIL",
@@ -1391,7 +1360,7 @@
   "SAP": "VTL112",
   "KG": 0.25986258,
   "PERIMETRO": 89.272,
-  "PRECIO": 6390.49347
+  "PRECIO": 0
  },
  {
   "SERIE": "PRACTIKA",
@@ -1400,7 +1369,7 @@
   "SAP": "ALN1735",
   "KG": 0.141,
   "PERIMETRO": 96.5,
-  "PRECIO": 3899.9999999999995
+  "PRECIO": 0
  },
  {
   "SERIE": "PRACTIKA",
@@ -1409,7 +1378,7 @@
   "SAP": "ALN716",
   "KG": 0.141669,
   "PERIMETRO": 102.16,
-  "PRECIO": 3965.3235
+  "PRECIO": 0
  },
  {
   "SERIE": "PRACTIKA",
@@ -1418,7 +1387,7 @@
   "SAP": "VEN092",
   "KG": 0.426,
   "PERIMETRO": 260,
-  "PRECIO": 11499
+  "PRECIO": 0
  },
  {
   "SERIE": "PRACTIKA",
@@ -1427,7 +1396,7 @@
   "SAP": "VEN093",
   "KG": 0.4638411,
   "PERIMETRO": 189.01,
-  "PRECIO": 11673.67365
+  "PRECIO": 0
  },
  {
   "SERIE": "PRACTIKA",
@@ -1436,7 +1405,7 @@
   "SAP": "VEN094",
   "KG": 0.252288,
   "PERIMETRO": 150.28,
-  "PRECIO": 6776.7119999999995
+  "PRECIO": 0
  },
  {
   "SERIE": "PRACTIKA",
@@ -1445,7 +1414,7 @@
   "SAP": "VEN095",
   "KG": 0.248,
   "PERIMETRO": 159.11,
-  "PRECIO": 6763.99
+  "PRECIO": 0
  },
  {
   "SERIE": "PRACTIKA",
@@ -1454,7 +1423,7 @@
   "SAP": "VEN096",
   "KG": 0.225,
   "PERIMETRO": 189,
-  "PRECIO": 6538.5
+  "PRECIO": 0
  },
  {
   "SERIE": "PRACTIKA",
@@ -1463,7 +1432,7 @@
   "SAP": "VEN097",
   "KG": 0.318,
   "PERIMETRO": 202,
-  "PRECIO": 8655
+  "PRECIO": 0
  },
  {
   "SERIE": "PRACTIKA",
@@ -1472,7 +1441,7 @@
   "SAP": "VEN098",
   "KG": 0.24679701,
   "PERIMETRO": 185.33,
-  "PRECIO": 6974.105715000001
+  "PRECIO": 0
  },
  {
   "SERIE": "PRACTIKA",
@@ -1481,7 +1450,7 @@
   "SAP": "VEN099",
   "KG": 0.169,
   "PERIMETRO": 114,
-  "PRECIO": 4659.5
+  "PRECIO": 0
  },
  {
   "SERIE": "PRACTIKA",
@@ -1490,7 +1459,7 @@
   "SAP": "VEN100",
   "KG": 0.233,
   "PERIMETRO": 167,
-  "PRECIO": 6512.5
+  "PRECIO": 0
  },
  {
   "SERIE": "PRACTIKA",
@@ -1499,7 +1468,7 @@
   "SAP": "VEN175",
   "KG": 0.325,
   "PERIMETRO": 167,
-  "PRECIO": 8490.5
+  "PRECIO": 0
  },
  {
   "SERIE": "PRACTIKA",
@@ -1508,7 +1477,7 @@
   "SAP": "VEN176",
   "KG": 0.288,
   "PERIMETRO": 181,
-  "PRECIO": 7820.999999999999
+  "PRECIO": 0
  },
  {
   "SERIE": "QUIEBRASOLES",
@@ -1517,7 +1486,7 @@
   "SAP": "ALN1644",
   "KG": 1.906,
   "PERIMETRO": 407.7,
-  "PRECIO": 44648.3
+  "PRECIO": 0
  },
  {
   "SERIE": "QUIEBRASOLES",
@@ -1526,7 +1495,7 @@
   "SAP": "ALN1645",
   "KG": 0.581,
   "PERIMETRO": 218.11,
-  "PRECIO": 14454.49
+  "PRECIO": 0
  },
  {
   "SERIE": "QUIEBRASOLES",
@@ -1535,7 +1504,7 @@
   "SAP": "FU28688",
   "KG": 2.169,
   "PERIMETRO": 344.1,
-  "PRECIO": 49730.4
+  "PRECIO": 0
  },
  {
   "SERIE": "QUIEBRASOLES",
@@ -1544,16 +1513,16 @@
   "SAP": "FU28978",
   "KG": 1.675,
   "PERIMETRO": 412.7,
-  "PRECIO": 39726.8
+  "PRECIO": 0
  },
  {
   "SERIE": "QUIEBRASOLES",
   "REFERENCIA": "QUIEB2024",
   "DESCRIPCION": "QUIEBRASOL DE 140X45 mm",
-  "SAP": "QUIEB2024",
+  "SAP": "ALN2024",
   "KG": 2.017,
   "PERIMETRO": 218.11,
-  "PRECIO": 45328.49
+  "PRECIO": 0
  },
  {
   "SERIE": "QUIEBRASOLES",
@@ -1562,7 +1531,7 @@
   "SAP": "T237",
   "KG": 0.6062472,
   "PERIMETRO": 172.19,
-  "PRECIO": 14584.0248
+  "PRECIO": 0
  },
  {
   "SERIE": "QUIEBRASOLES",
@@ -1571,7 +1540,7 @@
   "SAP": "VTL206",
   "KG": 0.478,
   "PERIMETRO": 246.41,
-  "PRECIO": 12494.69
+  "PRECIO": 0
  },
  {
   "SERIE": "QUIEBRASOLES",
@@ -1580,7 +1549,7 @@
   "SAP": "VTL209",
   "KG": 1.397,
   "PERIMETRO": 446.899994,
-  "PRECIO": 34057.599946
+  "PRECIO": 0
  },
  {
   "SERIE": "SERIE33",
@@ -1589,7 +1558,7 @@
   "SAP": "ADAPT1958",
   "KG": 0.125,
   "PERIMETRO": 93.52,
-  "PRECIO": 3529.18
+  "PRECIO": 0
  },
  {
   "SERIE": "SERIE33",
@@ -1598,7 +1567,7 @@
   "SAP": "ADAPT1961",
   "KG": 0.121,
   "PERIMETRO": 91.3,
-  "PRECIO": 3423.2
+  "PRECIO": 0
  },
  {
   "SERIE": "SERIE33",
@@ -1607,7 +1576,7 @@
   "SAP": "CABEZ1957",
   "KG": 0.187,
   "PERIMETRO": 138.07,
-  "PRECIO": 5263.13
+  "PRECIO": 0
  },
  {
   "SERIE": "SERIE33",
@@ -1616,7 +1585,7 @@
   "SAP": "DIVIS2302",
   "KG": 0.705,
   "PERIMETRO": 229.2,
-  "PRECIO": 17220.3
+  "PRECIO": 0
  },
  {
   "SERIE": "SERIE33",
@@ -1625,7 +1594,7 @@
   "SAP": "ENGAN1964",
   "KG": 0.231,
   "PERIMETRO": 114.48,
-  "PRECIO": 5996.82
+  "PRECIO": 0
  },
  {
   "SERIE": "SERIE33",
@@ -1634,7 +1603,7 @@
   "SAP": "ENGAN1965",
   "KG": 0.38,
   "PERIMETRO": 156.82,
-  "PRECIO": 9581.38
+  "PRECIO": 0
  },
  {
   "SERIE": "SERIE33",
@@ -1643,7 +1612,7 @@
   "SAP": "ENGAN1966",
   "KG": 0.435,
   "PERIMETRO": 176.82,
-  "PRECIO": 10943.88
+  "PRECIO": 0
  },
  {
   "SERIE": "SERIE33",
@@ -1652,7 +1621,7 @@
   "SAP": "ENGAN1968",
   "KG": 0.181,
   "PERIMETRO": 135.8,
-  "PRECIO": 5113.7
+  "PRECIO": 0
  },
  {
   "SERIE": "SERIE33",
@@ -1661,7 +1630,7 @@
   "SAP": "HORIZ1972",
   "KG": 0.176,
   "PERIMETRO": 122.58,
-  "PRECIO": 4887.22
+  "PRECIO": 0
  },
  {
   "SERIE": "SERIE33",
@@ -1670,7 +1639,7 @@
   "SAP": "HORIZ1973",
   "KG": 0.243,
   "PERIMETRO": 174.62,
-  "PRECIO": 6796.08
+  "PRECIO": 0
  },
  {
   "SERIE": "SERIE33",
@@ -1679,7 +1648,7 @@
   "SAP": "JAMBA1963",
   "KG": 0.191,
   "PERIMETRO": 135.7,
-  "PRECIO": 5327.8
+  "PRECIO": 0
  },
  {
   "SERIE": "SERIE33",
@@ -1688,7 +1657,7 @@
   "SAP": "MARCO1969",
   "KG": 0.248,
   "PERIMETRO": 157.71,
-  "PRECIO": 6751.39
+  "PRECIO": 0
  },
  {
   "SERIE": "SERIE33",
@@ -1697,7 +1666,7 @@
   "SAP": "MARCO1970",
   "KG": 0.253,
   "PERIMETRO": 161.85,
-  "PRECIO": 6896.15
+  "PRECIO": 0
  },
  {
   "SERIE": "SERIE33",
@@ -1706,7 +1675,7 @@
   "SAP": "SILL1959",
   "KG": 0.387,
   "PERIMETRO": 164.73,
-  "PRECIO": 9803.07
+  "PRECIO": 0
  },
  {
   "SERIE": "SERIE33",
@@ -1715,7 +1684,7 @@
   "SAP": "SILL1960",
   "KG": 0.212,
   "PERIMETRO": 152,
-  "PRECIO": 5926
+  "PRECIO": 0
  },
  {
   "SERIE": "SERIE33",
@@ -1724,7 +1693,7 @@
   "SAP": "SILL2296",
   "KG": 0.438,
   "PERIMETRO": 319.42,
-  "PRECIO": 12291.78
+  "PRECIO": 0
  },
  {
   "SERIE": "SERIE33",
@@ -1733,7 +1702,7 @@
   "SAP": "TRASL1967",
   "KG": 0.27,
   "PERIMETRO": 136.52,
-  "PRECIO": 7033.68
+  "PRECIO": 0
  },
  {
   "SERIE": "SERIE35",
@@ -1742,7 +1711,7 @@
   "SAP": "181033",
   "KG": 0.171,
   "PERIMETRO": 77.83,
-  "PRECIO": 4376.97
+  "PRECIO": 0
  },
  {
   "SERIE": "SERIE35",
@@ -1751,7 +1720,7 @@
   "SAP": "11111034",
   "KG": 0.375,
   "PERIMETRO": 154.41,
-  "PRECIO": 9452.19
+  "PRECIO": 0
  },
  {
   "SERIE": "SERIE35",
@@ -1760,7 +1729,7 @@
   "SAP": "11113036",
   "KG": 0.428,
   "PERIMETRO": 183.61,
-  "PRECIO": 10854.49
+  "PRECIO": 0
  },
  {
   "SERIE": "SERIE35",
@@ -1769,7 +1738,7 @@
   "SAP": "11122016",
   "KG": 0.664,
   "PERIMETRO": 284.95,
-  "PRECIO": 16840.55
+  "PRECIO": 0
  },
  {
   "SERIE": "SERIE35",
@@ -1778,7 +1747,7 @@
   "SAP": "11133080",
   "KG": 0.704,
   "PERIMETRO": 302.39,
-  "PRECIO": 17857.51
+  "PRECIO": 0
  },
  {
   "SERIE": "SERIE35",
@@ -1787,7 +1756,7 @@
   "SAP": "11141016",
   "KG": 0.176,
   "PERIMETRO": 121.64,
-  "PRECIO": 4878.76
+  "PRECIO": 0
  },
  {
   "SERIE": "SERIE35",
@@ -1796,7 +1765,7 @@
   "SAP": "MARCO14036",
   "KG": 0.352,
   "PERIMETRO": 221.69,
-  "PRECIO": 9563.21
+  "PRECIO": 0
  },
  {
   "SERIE": "SERIE35",
@@ -1805,7 +1774,7 @@
   "SAP": "NAVE2295",
   "KG": 0.798,
   "PERIMETRO": 306.83,
-  "PRECIO": 19918.47
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
@@ -1814,7 +1783,7 @@
   "SAP": "A044",
   "KG": 2.51,
   "PERIMETRO": 304.8,
-  "PRECIO": 56708.19999999999
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
@@ -1823,7 +1792,7 @@
   "SAP": "ALN1383",
   "KG": 0.551,
   "PERIMETRO": 270.78,
-  "PRECIO": 14283.52
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
@@ -1832,7 +1801,7 @@
   "SAP": "ALN1384",
   "KG": 0.757,
   "PERIMETRO": 257,
-  "PRECIO": 18588.5
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
@@ -1841,7 +1810,7 @@
   "SAP": "ALN195",
   "KG": 0.11149083000000001,
   "PERIMETRO": 64.8163,
-  "PRECIO": 2980.399545
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
@@ -1850,7 +1819,7 @@
   "SAP": "ALN939",
   "KG": 0.096,
   "PERIMETRO": 61.99,
-  "PRECIO": 2621.91
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
@@ -1859,7 +1828,7 @@
   "SAP": "ALN940",
   "KG": 0.255,
   "PERIMETRO": 158.67,
-  "PRECIO": 6910.53
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
@@ -1868,7 +1837,7 @@
   "SAP": "FS63018",
   "KG": 0.422,
   "PERIMETRO": 245.19,
-  "PRECIO": 11279.71
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
@@ -1877,7 +1846,7 @@
   "SAP": "VEN032",
   "KG": 2.211,
   "PERIMETRO": 446,
-  "PRECIO": 51550.5
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
@@ -1886,7 +1855,7 @@
   "SAP": "VEN039",
   "KG": 1.152,
   "PERIMETRO": 312.91,
-  "PRECIO": 27584.189999999995
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
@@ -1895,7 +1864,7 @@
   "SAP": "VEN040",
   "KG": 0.1744389,
   "PERIMETRO": 64.7939,
-  "PRECIO": 4333.58145
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
@@ -1904,7 +1873,7 @@
   "SAP": "VEN041",
   "KG": 2.187,
   "PERIMETRO": 792.45,
-  "PRECIO": 54152.55
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
@@ -1913,7 +1882,7 @@
   "SAP": "VEN042",
   "KG": 0.436509,
   "PERIMETRO": 154.55,
-  "PRECIO": 10775.8935
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
@@ -1922,7 +1891,7 @@
   "SAP": "VEN043",
   "KG": 0.351,
   "PERIMETRO": 177.65,
-  "PRECIO": 9145.349999999999
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
@@ -1931,7 +1900,7 @@
   "SAP": "VEN044",
   "KG": 0.32181354,
   "PERIMETRO": 161.6116,
-  "PRECIO": 8373.49551
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
@@ -1940,16 +1909,16 @@
   "SAP": "VEN046",
   "KG": 1.651,
   "PERIMETRO": 423.22,
-  "PRECIO": 39305.48
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
   "REFERENCIA": "VEN047M",
   "DESCRIPCION": "PARAL 50X160MM",
-  "SAP": "VEN047M",
+  "SAP": "VEN047",
   "KG": 2.987,
   "PERIMETRO": 580.17,
-  "PRECIO": 69442.03
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
@@ -1958,7 +1927,7 @@
   "SAP": "VEN049",
   "KG": 1.620756,
   "PERIMETRO": 430.98,
-  "PRECIO": 38725.074
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
@@ -1967,43 +1936,43 @@
   "SAP": "VEN051",
   "KG": 0.419,
   "PERIMETRO": 164.83,
-  "PRECIO": 10491.97
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
   "REFERENCIA": "VEN053",
   "DESCRIPCION": "MARCO VENTANA PIEL DE VIDRIO 58.2X70.4MM",
-  "SAP": "VTL053",
+  "SAP": "VEN053",
   "KG": 0.893,
   "PERIMETRO": 333.11,
-  "PRECIO": 22197.49
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
   "REFERENCIA": "VEN054",
   "DESCRIPCION": "NAVE VENTANA 36X54.3",
-  "SAP": "VTL054",
+  "SAP": "VEN054",
   "KG": 0.668007,
   "PERIMETRO": 194.91,
-  "PRECIO": 16116.3405
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
   "REFERENCIA": "VEN056",
   "DESCRIPCION": "MARCO VENTANA 52.3X57.6MM",
-  "SAP": "VTL056",
+  "SAP": "VEN056",
   "KG": 0.6813720000000001,
   "PERIMETRO": 270.34,
-  "PRECIO": 17082.558
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
   "REFERENCIA": "VEN057",
   "DESCRIPCION": "NAVE 39.5X49.2MM",
-  "SAP": "VTL057",
+  "SAP": "VEN057",
   "KG": 0.619,
   "PERIMETRO": 193.14,
-  "PRECIO": 15046.76
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
@@ -2012,7 +1981,7 @@
   "SAP": "VEN073",
   "KG": 1.03,
   "PERIMETRO": 512,
-  "PRECIO": 26753
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
@@ -2021,7 +1990,7 @@
   "SAP": "VEN075",
   "KG": 2.073,
   "PERIMETRO": 454.9711,
-  "PRECIO": 48664.2399
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
@@ -2030,7 +1999,7 @@
   "SAP": "VEN090",
   "KG": 0.40460364,
   "PERIMETRO": 125.86,
-  "PRECIO": 9831.71826
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
@@ -2039,7 +2008,7 @@
   "SAP": "VEN091",
   "KG": 0.9282303,
   "PERIMETRO": 313.6,
-  "PRECIO": 22779.351450000002
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
@@ -2048,7 +2017,7 @@
   "SAP": "VEN101",
   "KG": 4.768,
   "PERIMETRO": 697,
-  "PRECIO": 108785
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
@@ -2057,7 +2026,7 @@
   "SAP": "VEN102",
   "KG": 3.467,
   "PERIMETRO": 629,
-  "PRECIO": 80201.5
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
@@ -2066,7 +2035,7 @@
   "SAP": "VEN103",
   "KG": 2.2274513999999996,
   "PERIMETRO": 491.0699,
-  "PRECIO": 52309.83419999999
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
@@ -2075,7 +2044,7 @@
   "SAP": "VEN104",
   "KG": 0.5128649999999999,
   "PERIMETRO": 209.9814,
-  "PRECIO": 12916.430099999998
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
@@ -2084,7 +2053,7 @@
   "SAP": "VEN105",
   "KG": 0.536,
   "PERIMETRO": 181.66,
-  "PRECIO": 13158.94
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
@@ -2093,7 +2062,7 @@
   "SAP": "VEN106",
   "KG": 0.48480876,
   "PERIMETRO": 178.07,
-  "PRECIO": 12026.018339999999
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
@@ -2102,7 +2071,7 @@
   "SAP": "VEN108",
   "KG": 1.31262417,
   "PERIMETRO": 353.88,
-  "PRECIO": 31406.339655
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
@@ -2111,7 +2080,7 @@
   "SAP": "VEN143",
   "KG": 1.824,
   "PERIMETRO": 426,
-  "PRECIO": 43050
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
@@ -2120,7 +2089,7 @@
   "SAP": "VEN501",
   "KG": 2.871,
   "PERIMETRO": 531.17,
-  "PRECIO": 66507.03
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
@@ -2129,7 +2098,7 @@
   "SAP": "VEN502",
   "KG": 1.534,
   "PERIMETRO": 378.77,
-  "PRECIO": 36389.93
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
@@ -2138,7 +2107,7 @@
   "SAP": "VEN503",
   "KG": 2.212,
   "PERIMETRO": 507.49,
-  "PRECIO": 52125.41
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
@@ -2147,7 +2116,7 @@
   "SAP": "VEN504",
   "KG": 0.786,
   "PERIMETRO": 369.47,
-  "PRECIO": 20224.23
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
@@ -2156,7 +2125,7 @@
   "SAP": "VTL020",
   "KG": 1.132,
   "PERIMETRO": 481.399994,
-  "PRECIO": 28670.599945999995
+  "PRECIO": 0
  },
  {
   "SERIE": "SVELTE50",
@@ -2165,7 +2134,7 @@
   "SAP": "VTL021",
   "KG": 1.857,
   "PERIMETRO": "360.0000",
-  "PRECIO": 32439925.5
+  "PRECIO": 0
  },
  {
   "SERIE": "TORINO",
@@ -2174,7 +2143,7 @@
   "SAP": "FU24001",
   "KG": 0.362745,
   "PERIMETRO": 225.58,
-  "PRECIO": 9829.2375
+  "PRECIO": 0
  },
  {
   "SERIE": "TORINO",
@@ -2183,7 +2152,7 @@
   "SAP": "FU24002",
   "KG": 0.5124726900000001,
   "PERIMETRO": 293.5136,
-  "PRECIO": 13659.785235000001
+  "PRECIO": 0
  },
  {
   "SERIE": "TORINO",
@@ -2192,7 +2161,7 @@
   "SAP": "FU24003",
   "KG": 0.48873131999999997,
   "PERIMETRO": 285.11,
-  "PRECIO": 13073.71338
+  "PRECIO": 0
  },
  {
   "SERIE": "TORINO",
@@ -2201,7 +2170,7 @@
   "SAP": "FU24004",
   "KG": 0.339,
   "PERIMETRO": 234.03,
-  "PRECIO": 9394.77
+  "PRECIO": 0
  },
  {
   "SERIE": "TORINO",
@@ -2210,7 +2179,7 @@
   "SAP": "FU24005",
   "KG": 0.19690128,
   "PERIMETRO": 133.9889,
-  "PRECIO": 5439.27762
+  "PRECIO": 0
  },
  {
   "SERIE": "TORINO",
@@ -2219,7 +2188,7 @@
   "SAP": "FU24006",
   "KG": 0.34607546999999994,
   "PERIMETRO": 185.78,
-  "PRECIO": 9112.642605
+  "PRECIO": 0
  },
  {
   "SERIE": "TORINO",
@@ -2228,7 +2197,7 @@
   "SAP": "FU24007",
   "KG": 0.11733525,
   "PERIMETRO": 90.1974,
-  "PRECIO": 3334.484475
+  "PRECIO": 0
  },
  {
   "SERIE": "TORINO",
@@ -2237,7 +2206,7 @@
   "SAP": "VTL24008",
   "KG": 0.94,
   "PERIMETRO": 563.799988,
-  "PRECIO": 25284.199892
+  "PRECIO": 0
  },
  {
   "SERIE": "TORINO",
@@ -2246,7 +2215,7 @@
   "SAP": "VTL24009",
   "KG": 0.384,
   "PERIMETRO": 259.700012,
-  "PRECIO": 10593.300108
+  "PRECIO": 0
  },
  {
   "SERIE": "TORINO",
@@ -2255,16 +2224,16 @@
   "SAP": "VTL24010",
   "KG": 0.667,
   "PERIMETRO": 328.5,
-  "PRECIO": 17297
+  "PRECIO": 0
  },
  {
   "SERIE": "TOSCANA",
   "REFERENCIA": "VEN144",
   "DESCRIPCION": "MARCO PERIMETRAL 2 RIELES",
-  "SAP": "VTL144",
+  "SAP": "VEN144",
   "KG": 0.702,
   "PERIMETRO": 240.57,
-  "PRECIO": 17258.129999999997
+  "PRECIO": 0
  },
  {
   "SERIE": "TOSCANA",
@@ -2273,16 +2242,16 @@
   "SAP": "VEN145",
   "KG": 0.616,
   "PERIMETRO": 293.65,
-  "PRECIO": 15886.85
+  "PRECIO": 0
  },
  {
   "SERIE": "TOSCANA",
   "REFERENCIA": "VEN146",
   "DESCRIPCION": "ENGANCHE REFORZADO",
-  "SAP": "VTL146",
+  "SAP": "VEN146",
   "KG": 0.48,
   "PERIMETRO": 233.8,
-  "PRECIO": 12424.2
+  "PRECIO": 0
  },
  {
   "SERIE": "TOSCANA",
@@ -2291,7 +2260,7 @@
   "SAP": "VEN147",
   "KG": 0.253,
   "PERIMETRO": 161.3,
-  "PRECIO": 6891.2
+  "PRECIO": 0
  },
  {
   "SERIE": "TOSCANA",
@@ -2300,7 +2269,7 @@
   "SAP": "VEN148",
   "KG": 0.239,
   "PERIMETRO": 94.65,
-  "PRECIO": 5990.35
+  "PRECIO": 0
  },
  {
   "SERIE": "TOSCANA",
@@ -2309,7 +2278,7 @@
   "SAP": "VTL114",
   "KG": 0.581,
   "PERIMETRO": 327.12,
-  "PRECIO": 15435.58
+  "PRECIO": 0
  },
  {
   "SERIE": "TOSCANA",
@@ -2318,7 +2287,7 @@
   "SAP": "VTL115",
   "KG": 1.003,
   "PERIMETRO": 564.6,
-  "PRECIO": 26645.899999999994
+  "PRECIO": 0
  },
  {
   "SERIE": "TOSCANA",
@@ -2327,7 +2296,7 @@
   "SAP": "VTL170",
   "KG": 0.778,
   "PERIMETRO": 231.03,
-  "PRECIO": 18806.27
+  "PRECIO": 0
  },
  {
   "SERIE": "TOSCANA",
@@ -2336,7 +2305,7 @@
   "SAP": "VTL171",
   "KG": 0.214,
   "PERIMETRO": 78.16,
-  "PRECIO": 5304.44
+  "PRECIO": 0
  },
  {
   "SERIE": "TOSCANA",
@@ -2345,7 +2314,7 @@
   "SAP": "VTL172",
   "KG": 1.098,
   "PERIMETRO": 342.76,
-  "PRECIO": 26691.840000000004
+  "PRECIO": 0
  },
  {
   "SERIE": "TOSCANA",
@@ -2354,7 +2323,7 @@
   "SAP": "VTL173",
   "KG": 0.596,
   "PERIMETRO": 217.95,
-  "PRECIO": 14775.55
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2363,7 +2332,7 @@
   "SAP": "ALN1255",
   "KG": 1.188,
   "PERIMETRO": 369.62,
-  "PRECIO": 28868.58
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2372,7 +2341,7 @@
   "SAP": "ALN1256",
   "KG": 0.296,
   "PERIMETRO": 173.58,
-  "PRECIO": 7926.22
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2381,7 +2350,7 @@
   "SAP": "ALN1313",
   "KG": 0.224,
   "PERIMETRO": 163,
-  "PRECIO": 6283
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2390,7 +2359,7 @@
   "SAP": "ALNA150",
   "KG": 0.61754751,
   "PERIMETRO": 288.87,
-  "PRECIO": 15877.101465
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2399,7 +2368,7 @@
   "SAP": "ALNA151",
   "KG": 0.6061500000000001,
   "PERIMETRO": 322.54,
-  "PRECIO": 15935.085000000003
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2408,7 +2377,7 @@
   "SAP": "ALN152",
   "KG": 0.586,
   "PERIMETRO": 365.92,
-  "PRECIO": 15892.28
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2417,7 +2386,7 @@
   "SAP": "ALN156",
   "KG": 0.493,
   "PERIMETRO": 278.98,
-  "PRECIO": 13110.32
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2426,7 +2395,7 @@
   "SAP": "ALNA157",
   "KG": 0.671814,
   "PERIMETRO": 358.75,
-  "PRECIO": 17672.751
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2435,7 +2404,7 @@
   "SAP": "ALN1643",
   "KG": 0.34940699999999997,
   "PERIMETRO": 150.55,
-  "PRECIO": 8867.200499999999
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2444,7 +2413,7 @@
   "SAP": "ALN1650",
   "KG": 0.221,
   "PERIMETRO": 159.6,
-  "PRECIO": 6187.9
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2453,7 +2422,7 @@
   "SAP": "ALN1651",
   "KG": 0.45441,
   "PERIMETRO": 286.6,
-  "PRECIO": 12349.214999999998
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2462,7 +2431,7 @@
   "SAP": "ALN1672",
   "KG": 0.46510199999999996,
   "PERIMETRO": 195.5296,
-  "PRECIO": 11759.4594
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2471,7 +2440,7 @@
   "SAP": "ALN1692",
   "KG": 1.002,
   "PERIMETRO": 369.21,
-  "PRECIO": 24865.89
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2480,7 +2449,7 @@
   "SAP": "ALN1699",
   "KG": 0.681,
   "PERIMETRO": 260.19,
-  "PRECIO": 16983.210000000003
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2489,7 +2458,7 @@
   "SAP": "ALN1730",
   "KG": 1.307,
   "PERIMETRO": 584.74,
-  "PRECIO": 33363.16
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2498,7 +2467,7 @@
   "SAP": "ALN1731",
   "KG": 1.131,
   "PERIMETRO": 519.68,
-  "PRECIO": 28993.62
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2507,7 +2476,7 @@
   "SAP": "ALNA191",
   "KG": 0.5554709999999999,
   "PERIMETRO": 251.54,
-  "PRECIO": 14206.486499999999
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2516,7 +2485,7 @@
   "SAP": "ALN702",
   "KG": 0.95,
   "PERIMETRO": 416.96,
-  "PRECIO": 24177.64
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2525,7 +2494,7 @@
   "SAP": "ALN704",
   "KG": 1.323,
   "PERIMETRO": 299.75,
-  "PRECIO": 31142.25
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2534,7 +2503,7 @@
   "SAP": "ALN705",
   "KG": 1.479,
   "PERIMETRO": 364.3,
-  "PRECIO": 35077.200000000004
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2543,7 +2512,7 @@
   "SAP": "ALN707",
   "KG": 0.949644,
   "PERIMETRO": 408.4782,
-  "PRECIO": 24093.649800000003
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2552,7 +2521,7 @@
   "SAP": "ALN708",
   "KG": 0.814,
   "PERIMETRO": 429.22,
-  "PRECIO": 21363.98
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2561,7 +2530,7 @@
   "SAP": "ALN840",
   "KG": 0.533601,
   "PERIMETRO": 278.99,
-  "PRECIO": 13983.3315
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2570,7 +2539,7 @@
   "SAP": "ALN848",
   "KG": 1.294,
   "PERIMETRO": 30.54,
-  "PRECIO": 28095.86
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2579,7 +2548,7 @@
   "SAP": "MOD067",
   "KG": 0.41407200000000005,
   "PERIMETRO": 147.8,
-  "PRECIO": 10232.748000000001
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2588,7 +2557,7 @@
   "SAP": "ALNA144",
   "KG": 0.335,
   "PERIMETRO": 227.2,
-  "PRECIO": 9247.3
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2597,7 +2566,7 @@
   "SAP": "ALNA147",
   "KG": 0.309,
   "PERIMETRO": 198.55,
-  "PRECIO": 8430.45
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2606,7 +2575,7 @@
   "SAP": "ALNA192",
   "KG": 0.24734699999999998,
   "PERIMETRO": 147.5,
-  "PRECIO": 6645.460499999999
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2615,7 +2584,7 @@
   "SAP": "ALNA193",
   "KG": 0.336,
   "PERIMETRO": 212.68,
-  "PRECIO": 9138.12
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2624,7 +2593,7 @@
   "SAP": "ALNA194",
   "KG": 0.36190799999999995,
   "PERIMETRO": 244.39,
-  "PRECIO": 9980.532
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2633,7 +2602,7 @@
   "SAP": "ALN258",
   "KG": 0.407,
   "PERIMETRO": 167.8,
-  "PRECIO": 10260.7
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2642,7 +2611,7 @@
   "SAP": "ALN318",
   "KG": 0.178,
   "PERIMETRO": 112.8,
-  "PRECIO": 4842.2
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2651,7 +2620,7 @@
   "SAP": "ALNA349",
   "KG": 0.344,
   "PERIMETRO": 219.13,
-  "PRECIO": 9368.169999999998
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2660,7 +2629,7 @@
   "SAP": "ALN391",
   "KG": 0.429,
   "PERIMETRO": 189.13,
-  "PRECIO": 10925.67
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2669,7 +2638,7 @@
   "SAP": "ALN392",
   "KG": 0.366,
   "PERIMETRO": 253.28,
-  "PRECIO": 10148.52
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2678,7 +2647,7 @@
   "SAP": "ALN393",
   "KG": 0.416,
   "PERIMETRO": 258.26,
-  "PRECIO": 11268.34
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2687,7 +2656,7 @@
   "SAP": "ADAPTAP1849",
   "KG": 0.1,
   "PERIMETRO": 73.94,
-  "PRECIO": 2815.46
+  "PRECIO": 0
  },
  {
   "SERIE": "TRADICIONALES ALUMINA",
@@ -2696,7 +2665,7 @@
   "SAP": "VEA025",
   "KG": 0.209,
   "PERIMETRO": 173.520004,
-  "PRECIO": 6055.180036
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -2705,7 +2674,7 @@
   "SAP": "ALN629",
   "KG": 0.269811,
   "PERIMETRO": 161.1,
-  "PRECIO": 7250.8365
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -2714,7 +2683,7 @@
   "SAP": "ETE031",
   "KG": 0.359,
   "PERIMETRO": 223.2,
-  "PRECIO": 9727.3
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -2723,7 +2692,7 @@
   "SAP": "ETE036",
   "KG": 0.23441399999999998,
   "PERIMETRO": 146.68,
-  "PRECIO": 6360.021
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -2732,7 +2701,7 @@
   "SAP": "S268",
   "KG": 0.26593083,
   "PERIMETRO": 161.2167,
-  "PRECIO": 7168.463145
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -2741,7 +2710,7 @@
   "SAP": "S384",
   "KG": 0.289,
   "PERIMETRO": 147.1,
-  "PRECIO": 7537.4
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -2750,7 +2719,7 @@
   "SAP": "T007",
   "KG": 0.91,
   "PERIMETRO": 176,
-  "PRECIO": 21149
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -2759,7 +2728,7 @@
   "SAP": "T050",
   "KG": 0.521,
   "PERIMETRO": 126.8,
-  "PRECIO": 12342.7
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -2768,7 +2737,7 @@
   "SAP": "T074",
   "KG": 0.23,
   "PERIMETRO": 87.42,
-  "PRECIO": 5731.78
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -2777,7 +2746,7 @@
   "SAP": "T077",
   "KG": 0.412,
   "PERIMETRO": 114.3,
-  "PRECIO": 9886.7
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -2786,7 +2755,7 @@
   "SAP": "T078",
   "KG": 0.395928,
   "PERIMETRO": 152.4,
-  "PRECIO": 9884.052
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -2795,7 +2764,7 @@
   "SAP": "T085",
   "KG": 0.835,
   "PERIMETRO": 178,
-  "PRECIO": 19554.5
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -2804,7 +2773,7 @@
   "SAP": "T089",
   "KG": 1.75,
   "PERIMETRO": 366.4,
-  "PRECIO": 40922.6
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -2813,7 +2782,7 @@
   "SAP": "T090",
   "KG": 0.13,
   "PERIMETRO": 52,
-  "PRECIO": 3263
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -2822,7 +2791,7 @@
   "SAP": "T094",
   "KG": 0.7469279999999999,
   "PERIMETRO": 203.2,
-  "PRECIO": 17887.751999999997
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -2831,7 +2800,7 @@
   "SAP": "T095",
   "KG": 0.82353105,
   "PERIMETRO": 227.7,
-  "PRECIO": 19755.217575
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -2840,7 +2809,7 @@
   "SAP": "T096",
   "KG": 0.84294,
   "PERIMETRO": 254,
-  "PRECIO": 20409.21
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -2849,7 +2818,7 @@
   "SAP": "T097",
   "KG": 0.22518000000000002,
   "PERIMETRO": 114.2,
-  "PRECIO": 5869.170000000001
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -2858,7 +2827,7 @@
   "SAP": "T099",
   "KG": 0.278,
   "PERIMETRO": 114.4,
-  "PRECIO": 7006.6
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -2867,7 +2836,7 @@
   "SAP": "T101",
   "KG": 1.309068,
   "PERIMETRO": 292,
-  "PRECIO": 30772.962
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -2876,7 +2845,7 @@
   "SAP": "T103",
   "KG": 0.9599039999999999,
   "PERIMETRO": 228.6,
-  "PRECIO": 22695.336
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -2885,7 +2854,7 @@
   "SAP": "T104",
   "KG": 0.952965,
   "PERIMETRO": 254,
-  "PRECIO": 22774.747499999998
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -2894,7 +2863,7 @@
   "SAP": "T105",
   "KG": 1.0044,
   "PERIMETRO": 279.4,
-  "PRECIO": 24109.199999999997
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -2903,7 +2872,7 @@
   "SAP": "T107",
   "KG": 0.508,
   "PERIMETRO": 139.6,
-  "PRECIO": 12178.4
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -2912,7 +2881,7 @@
   "SAP": "T109",
   "KG": 0.83538,
   "PERIMETRO": 175.4,
-  "PRECIO": 19539.27
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -2921,7 +2890,7 @@
   "SAP": "T114",
   "KG": 0.162,
   "PERIMETRO": 64,
-  "PRECIO": 4059
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -2930,7 +2899,7 @@
   "SAP": "T115",
   "KG": 0.128493,
   "PERIMETRO": 76,
-  "PRECIO": 3446.5995
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -2939,7 +2908,7 @@
   "SAP": "T116",
   "KG": 0.283932,
   "PERIMETRO": 100,
-  "PRECIO": 7004.5380000000005
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -2948,7 +2917,7 @@
   "SAP": "T117",
   "KG": 0.47044800000000003,
   "PERIMETRO": 150,
-  "PRECIO": 11464.632000000001
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -2957,7 +2926,7 @@
   "SAP": "T118",
   "KG": 0.933,
   "PERIMETRO": 203.2,
-  "PRECIO": 21888.3
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -2966,7 +2935,7 @@
   "SAP": "T138",
   "KG": 0.599,
   "PERIMETRO": 200.8,
-  "PRECIO": 14685.7
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -2975,7 +2944,7 @@
   "SAP": "T168",
   "KG": 0.484,
   "PERIMETRO": 185.217,
-  "PRECIO": 12072.953
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -2984,7 +2953,7 @@
   "SAP": "T195",
   "KG": 0.46,
   "PERIMETRO": 126.14,
-  "PRECIO": 11025.26
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -2993,7 +2962,7 @@
   "SAP": "T198",
   "KG": 0.75,
   "PERIMETRO": 203.2,
-  "PRECIO": 17953.8
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -3002,7 +2971,7 @@
   "SAP": "T210",
   "KG": 0.229,
   "PERIMETRO": 65.66,
-  "PRECIO": 5514.44
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -3011,7 +2980,7 @@
   "SAP": "T211",
   "KG": 3.059,
   "PERIMETRO": 202.51,
-  "PRECIO": 67591.09
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -3020,7 +2989,7 @@
   "SAP": "T215",
   "KG": 0.43947900000000006,
   "PERIMETRO": 152.05,
-  "PRECIO": 10817.248500000002
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -3029,7 +2998,7 @@
   "SAP": "T217",
   "KG": 0.504,
   "PERIMETRO": 189.66,
-  "PRECIO": 12542.94
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -3038,7 +3007,7 @@
   "SAP": "T223",
   "KG": 6.556,
   "PERIMETRO": 405.71,
-  "PRECIO": 144605.39
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -3047,7 +3016,7 @@
   "SAP": "T232",
   "KG": 0.392,
   "PERIMETRO": 135.43,
-  "PRECIO": 9646.869999999999
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -3056,7 +3025,7 @@
   "SAP": "T252",
   "KG": 0.661,
   "PERIMETRO": 179.14,
-  "PRECIO": 15823.76
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -3065,7 +3034,7 @@
   "SAP": "T253",
   "KG": 0.631,
   "PERIMETRO": 171.14,
-  "PRECIO": 15106.76
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -3074,7 +3043,7 @@
   "SAP": "T262",
   "KG": 2.94,
   "PERIMETRO": 354.74,
-  "PRECIO": 66402.66
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -3083,7 +3052,7 @@
   "SAP": "T263",
   "KG": 2.4513640199999998,
   "PERIMETRO": 405.64,
-  "PRECIO": 56355.086429999996
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -3092,7 +3061,7 @@
   "SAP": "T281",
   "KG": 1.98,
   "PERIMETRO": 292,
-  "PRECIO": 45198
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -3101,7 +3070,7 @@
   "SAP": "T284",
   "KG": 3.39,
   "PERIMETRO": 406.4,
-  "PRECIO": 76542.6
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -3110,7 +3079,7 @@
   "SAP": "T098",
   "KG": 0.20088,
   "PERIMETRO": 90.4,
-  "PRECIO": 5132.52
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -3119,7 +3088,7 @@
   "SAP": "TA100",
   "KG": 0.553,
   "PERIMETRO": 152.4,
-  "PRECIO": 13261.100000000002
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -3128,7 +3097,7 @@
   "SAP": "TC012",
   "KG": 0.158,
   "PERIMETRO": 49.88,
-  "PRECIO": 3845.92
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -3137,7 +3106,7 @@
   "SAP": "TC036",
   "KG": 1.56,
   "PERIMETRO": 159.59,
-  "PRECIO": 34976.31
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -3146,7 +3115,7 @@
   "SAP": "TC064",
   "KG": 0.398,
   "PERIMETRO": 79.8,
-  "PRECIO": 9275.2
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -3155,7 +3124,7 @@
   "SAP": "U007",
   "KG": 0.205929,
   "PERIMETRO": 96.94,
-  "PRECIO": 5299.9335
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -3164,7 +3133,7 @@
   "SAP": "U037",
   "KG": 0.7139880000000001,
   "PERIMETRO": 321.6,
-  "PRECIO": 18245.142000000003
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -3173,7 +3142,7 @@
   "SAP": "U044",
   "KG": 0.897,
   "PERIMETRO": 419.9,
-  "PRECIO": 23064.6
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -3182,7 +3151,7 @@
   "SAP": "U054",
   "KG": 0.277452,
   "PERIMETRO": 149.6,
-  "PRECIO": 7311.6179999999995
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -3191,7 +3160,7 @@
   "SAP": "U055",
   "KG": 0.5469120000000001,
   "PERIMETRO": 256.4,
-  "PRECIO": 14066.208000000002
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -3200,7 +3169,7 @@
   "SAP": "U067",
   "KG": 0.367848,
   "PERIMETRO": 212.2,
-  "PRECIO": 9818.532
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -3209,7 +3178,7 @@
   "SAP": "U069",
   "KG": 0.771,
   "PERIMETRO": 347,
-  "PRECIO": 19699.5
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -3218,7 +3187,7 @@
   "SAP": "U074",
   "KG": 0.124605,
   "PERIMETRO": 73.6,
-  "PRECIO": 3341.4075
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -3227,7 +3196,7 @@
   "SAP": "U078",
   "KG": 0.552,
   "PERIMETRO": 295,
-  "PRECIO": 14523.000000000002
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -3236,7 +3205,7 @@
   "SAP": "U085",
   "KG": 0.334152,
   "PERIMETRO": 179.6,
-  "PRECIO": 8800.668
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -3245,7 +3214,7 @@
   "SAP": "U087",
   "KG": 0.388,
   "PERIMETRO": 223.4,
-  "PRECIO": 10352.6
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -3254,7 +3223,7 @@
   "SAP": "U089",
   "KG": 0.41944499999999996,
   "PERIMETRO": 241.6,
-  "PRECIO": 11192.467499999999
+  "PRECIO": 0
  },
  {
   "SERIE": "TUBO+U",
@@ -3263,7 +3232,7 @@
   "SAP": "U068",
   "KG": 0.09585,
   "PERIMETRO": 66.29,
-  "PRECIO": 2657.385
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_2",
@@ -3272,7 +3241,7 @@
   "SAP": "VEN230",
   "KG": 0.455,
   "PERIMETRO": 268.57,
-  "PRECIO": 12199.63
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_2",
@@ -3281,7 +3250,7 @@
   "SAP": "VEN231",
   "KG": 0.443,
   "PERIMETRO": 253.81,
-  "PRECIO": 11808.79
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_2",
@@ -3290,7 +3259,7 @@
   "SAP": "VEN232",
   "KG": 0.638,
   "PERIMETRO": 187.38,
-  "PRECIO": 15403.42
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_2",
@@ -3299,7 +3268,7 @@
   "SAP": "VEN233",
   "KG": 0.104,
   "PERIMETRO": 63.57,
-  "PRECIO": 2808.13
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_2",
@@ -3308,7 +3277,7 @@
   "SAP": "VEN234",
   "KG": 0.47,
   "PERIMETRO": 252.35,
-  "PRECIO": 12376.15
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_2",
@@ -3317,7 +3286,7 @@
   "SAP": "VEN235",
   "KG": 0.555,
   "PERIMETRO": 300.79,
-  "PRECIO": 14639.610000000002
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_2",
@@ -3326,7 +3295,7 @@
   "SAP": "VEN236",
   "KG": 0.199,
   "PERIMETRO": 118.96,
-  "PRECIO": 5349.139999999999
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_2",
@@ -3335,7 +3304,7 @@
   "SAP": "VEN237",
   "KG": 0.131,
   "PERIMETRO": 78.82,
-  "PRECIO": 3525.88
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_2",
@@ -3344,7 +3313,7 @@
   "SAP": "VEN238",
   "KG": 0.475,
   "PERIMETRO": 276.21,
-  "PRECIO": 12698.39
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_2",
@@ -3353,7 +3322,7 @@
   "SAP": "VEN239",
   "KG": 1.054,
   "PERIMETRO": 389.92,
-  "PRECIO": 26170.28
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_2",
@@ -3362,7 +3331,7 @@
   "SAP": "VEN240",
   "KG": 0.434,
   "PERIMETRO": 235.62,
-  "PRECIO": 11451.58
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_2",
@@ -3371,15 +3340,16 @@
   "SAP": "VEN241",
   "KG": 0.69,
   "PERIMETRO": 251.32,
-  "PRECIO": 17096.879999999997
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_3PLUS",
   "REFERENCIA": "MD-046",
   "DESCRIPCION": "CLIP",
+  "SAP": "NRFMD046",
   "KG": 0.113,
   "PERIMETRO": 69.12,
-  "PRECIO": 3051.58
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_3PLUS",
@@ -3388,7 +3358,7 @@
   "SAP": "VTL210",
   "KG": 1.139,
   "PERIMETRO": 390.35,
-  "PRECIO": 28001.65
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_3PLUS",
@@ -3397,7 +3367,7 @@
   "SAP": "VTL211",
   "KG": 1.311,
   "PERIMETRO": 461.83,
-  "PRECIO": 32342.97
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_3PLUS",
@@ -3406,7 +3376,7 @@
   "SAP": "VTL212",
   "KG": 0.104,
   "PERIMETRO": 64.8,
-  "PRECIO": 2819.2
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_3PLUS",
@@ -3415,7 +3385,7 @@
   "SAP": "VTL213",
   "KG": 1.279,
   "PERIMETRO": 475.44,
-  "PRECIO": 31777.459999999995
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_3PLUS",
@@ -3424,7 +3394,7 @@
   "SAP": "VTL214",
   "KG": 1.529,
   "PERIMETRO": 285.04,
-  "PRECIO": 35438.86
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_3PLUS",
@@ -3433,7 +3403,7 @@
   "SAP": "VTL215",
   "KG": 0.465,
   "PERIMETRO": 166.97,
-  "PRECIO": 11500.23
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_3PLUS",
@@ -3442,7 +3412,7 @@
   "SAP": "VTL216",
   "KG": 0.329,
   "PERIMETRO": 123.23,
-  "PRECIO": 8182.57
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_3PLUS",
@@ -3451,7 +3421,7 @@
   "SAP": "VTL217",
   "KG": 2.142,
   "PERIMETRO": 748.9,
-  "PRECIO": 52793.1
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_3PLUS",
@@ -3460,7 +3430,7 @@
   "SAP": "VTL218",
   "KG": 1.857,
   "PERIMETRO": 752.400024,
-  "PRECIO": 46697.100216
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_3PLUS",
@@ -3469,7 +3439,7 @@
   "SAP": "VTL219",
   "KG": 0.289,
   "PERIMETRO": 813.97998,
-  "PRECIO": 13539.31982
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_3PLUS",
@@ -3478,7 +3448,7 @@
   "SAP": "VTL221",
   "KG": 3.163,
   "PERIMETRO": 496,
-  "PRECIO": 72468.5
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_3PLUS",
@@ -3487,7 +3457,7 @@
   "SAP": "VTL222",
   "KG": 1.035,
   "PERIMETRO": 499.91,
-  "PRECIO": 26751.690000000002
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3496,7 +3466,7 @@
   "SAP": "VEN076",
   "KG": 1.49390892,
   "PERIMETRO": 526.479,
-  "PRECIO": 36857.35278
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3505,7 +3475,7 @@
   "SAP": "VEN077",
   "KG": 1.24474455,
   "PERIMETRO": 449.346,
-  "PRECIO": 30806.121825000002
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3514,7 +3484,7 @@
   "SAP": "VEN078",
   "KG": 1.4988088800000001,
   "PERIMETRO": 573.4806,
-  "PRECIO": 37385.71632
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3523,7 +3493,7 @@
   "SAP": "VEN079",
   "KG": 1.193319,
   "PERIMETRO": 442.2,
-  "PRECIO": 29636.1585
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3532,7 +3502,7 @@
   "SAP": "VEN080",
   "KG": 0.9477539999999999,
   "PERIMETRO": 315.6057,
-  "PRECIO": 23217.162299999996
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3541,7 +3511,7 @@
   "SAP": "VEN081",
   "KG": 0.254,
   "PERIMETRO": 91.65,
-  "PRECIO": 6285.85
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3550,7 +3520,7 @@
   "SAP": "VEN082",
   "KG": 0.624,
   "PERIMETRO": 112,
-  "PRECIO": 14424
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3559,7 +3529,7 @@
   "SAP": "VEN083",
   "KG": 0.5937664500000001,
   "PERIMETRO": 274.6253,
-  "PRECIO": 15237.606375000001
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3568,7 +3538,7 @@
   "SAP": "VEN084",
   "KG": 1.7828099999999998,
   "PERIMETRO": 585.3203,
-  "PRECIO": 43598.297699999996
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3577,7 +3547,7 @@
   "SAP": "VEN085",
   "KG": 1.6213769999999998,
   "PERIMETRO": 365.22,
-  "PRECIO": 38146.5855
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3586,7 +3556,7 @@
   "SAP": "VEN086",
   "KG": 5.428,
   "PERIMETRO": 475,
-  "PRECIO": 120977
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3595,7 +3565,7 @@
   "SAP": "VEN087",
   "KG": 0.6657435899999999,
   "PERIMETRO": 115.507,
-  "PRECIO": 15353.050184999998
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3604,7 +3574,7 @@
   "SAP": "VEN088",
   "KG": 1.441,
   "PERIMETRO": 205,
-  "PRECIO": 32826.5
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3613,7 +3583,7 @@
   "SAP": "VEN089",
   "KG": 1.7418615300000002,
   "PERIMETRO": 246.5589,
-  "PRECIO": 39669.052995000005
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3622,7 +3592,7 @@
   "SAP": "VEN114",
   "KG": 1.78283619,
   "PERIMETRO": 578.2,
-  "PRECIO": 43534.778085000005
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3631,7 +3601,7 @@
   "SAP": "VEN115",
   "KG": 2.0171430000000004,
   "PERIMETRO": 616.4,
-  "PRECIO": 48916.17450000001
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3640,7 +3610,7 @@
   "SAP": "VEN116",
   "KG": 0.420471,
   "PERIMETRO": 224.555,
-  "PRECIO": 11061.121500000001
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3649,7 +3619,7 @@
   "SAP": "VEN118",
   "KG": 3.137562,
   "PERIMETRO": 448.7025,
-  "PRECIO": 71495.9055
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3658,7 +3628,7 @@
   "SAP": "VEN119",
   "KG": 0.279,
   "PERIMETRO": 128.9,
-  "PRECIO": 7158.600000000001
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3667,7 +3637,7 @@
   "SAP": "VEN120",
   "KG": 2.35010214,
   "PERIMETRO": 788.34,
-  "PRECIO": 57622.256010000005
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3676,7 +3646,7 @@
   "SAP": "VEN122",
   "KG": 0.153,
   "PERIMETRO": 84.59,
-  "PRECIO": 4050.81
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3685,7 +3655,7 @@
   "SAP": "VEN163",
   "KG": 0.127,
   "PERIMETRO": 65,
-  "PRECIO": 3315.5
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3694,7 +3664,7 @@
   "SAP": "VEN400",
   "KG": 1.459,
   "PERIMETRO": 516.05,
-  "PRECIO": 36012.95
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3703,7 +3673,7 @@
   "SAP": "VEN401",
   "KG": 1.239,
   "PERIMETRO": 458.65,
-  "PRECIO": 30766.350000000006
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3712,7 +3682,7 @@
   "SAP": "VEN402",
   "KG": 0.226,
   "PERIMETRO": 95.19,
-  "PRECIO": 5715.71
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3721,7 +3691,7 @@
   "SAP": "VEN403",
   "KG": 1.898,
   "PERIMETRO": 619.6,
-  "PRECIO": 46383.4
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3730,7 +3700,7 @@
   "SAP": "VEN404",
   "KG": 2.05,
   "PERIMETRO": 679.69,
-  "PRECIO": 50192.20999999999
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3739,7 +3709,7 @@
   "SAP": "VEN405",
   "KG": 0.334,
   "PERIMETRO": 105.97,
-  "PRECIO": 8134.73
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3748,7 +3718,7 @@
   "SAP": "VEN406",
   "KG": 0.182,
   "PERIMETRO": 95.91,
-  "PRECIO": 4776.19
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3757,7 +3727,7 @@
   "SAP": "VEN407",
   "KG": 0.291,
   "PERIMETRO": 74.57,
-  "PRECIO": 6927.63
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3766,7 +3736,7 @@
   "SAP": "VEN408",
   "KG": 2.747,
   "PERIMETRO": 392.25,
-  "PRECIO": 62590.75
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3775,7 +3745,7 @@
   "SAP": "VEN409",
   "KG": 1.51,
   "PERIMETRO": 567.92,
-  "PRECIO": 37576.28
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3784,7 +3754,7 @@
   "SAP": "VEN410",
   "KG": 0.952,
   "PERIMETRO": 321.13,
-  "PRECIO": 23358.17
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3793,7 +3763,7 @@
   "SAP": "VEN411",
   "KG": 1.21,
   "PERIMETRO": 446.85,
-  "PRECIO": 30036.65
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3802,7 +3772,7 @@
   "SAP": "VEN412",
   "KG": 1.507,
   "PERIMETRO": 567.38,
-  "PRECIO": 37506.92
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3811,7 +3781,7 @@
   "SAP": "VEN413",
   "KG": 0.97,
   "PERIMETRO": 324.12,
-  "PRECIO": 23772.08
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3820,7 +3790,7 @@
   "SAP": "VEN414",
   "KG": 1.208,
   "PERIMETRO": 444.28,
-  "PRECIO": 29970.52
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3829,7 +3799,7 @@
   "SAP": "VEN415",
   "KG": 1.706,
   "PERIMETRO": 360.72,
-  "PRECIO": 39925.48
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3838,7 +3808,7 @@
   "SAP": "VEN416",
   "KG": 1.882,
   "PERIMETRO": 648.92,
-  "PRECIO": 46303.28
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3847,7 +3817,7 @@
   "SAP": "VEN417",
   "KG": 2.347,
   "PERIMETRO": 785.13,
-  "PRECIO": 57526.67
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3856,7 +3826,7 @@
   "SAP": "VEN418",
   "KG": 0.41,
   "PERIMETRO": 134.87,
-  "PRECIO": 10028.83
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3865,7 +3835,7 @@
   "SAP": "VEN420",
   "KG": 0.965,
   "PERIMETRO": 322.71,
-  "PRECIO": 23651.89
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3874,7 +3844,7 @@
   "SAP": "VEN421",
   "KG": 2.126,
   "PERIMETRO": 303.9,
-  "PRECIO": 48444.1
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3883,7 +3853,7 @@
   "SAP": "VEN430",
   "KG": 2.253,
   "PERIMETRO": 738.2,
-  "PRECIO": 55083.3
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3892,7 +3862,7 @@
   "SAP": "VEN431",
   "KG": 0.252,
   "PERIMETRO": 73.67,
-  "PRECIO": 6081.03
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3901,7 +3871,7 @@
   "SAP": "VEN432",
   "KG": 2.212,
   "PERIMETRO": 358.1,
-  "PRECIO": 50780.90000000001
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3910,7 +3880,7 @@
   "SAP": "VEN433",
   "KG": 1.197,
   "PERIMETRO": 212.27,
-  "PRECIO": 27645.93
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_4",
@@ -3919,7 +3889,7 @@
   "SAP": "VEN434",
   "KG": 0.47,
   "PERIMETRO": 189.75,
-  "PRECIO": 11812.75
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_6",
@@ -3928,7 +3898,7 @@
   "SAP": "VEN130",
   "KG": 2.941,
   "PERIMETRO": 709,
-  "PRECIO": 69612.5
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_6",
@@ -3937,7 +3907,7 @@
   "SAP": "VEN131",
   "KG": 2.343,
   "PERIMETRO": 561,
-  "PRECIO": 55423.5
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_6",
@@ -3946,7 +3916,7 @@
   "SAP": "VEN132",
   "KG": 2.153,
   "PERIMETRO": 731,
-  "PRECIO": 52868.5
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_6",
@@ -3955,7 +3925,7 @@
   "SAP": "VEN133",
   "KG": 1.803,
   "PERIMETRO": 581,
-  "PRECIO": 43993.5
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_6",
@@ -3964,7 +3934,7 @@
   "SAP": "VEN134",
   "KG": 3.163,
   "PERIMETRO": 496,
-  "PRECIO": 72468.5
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_6",
@@ -3973,7 +3943,7 @@
   "SAP": "VEN135",
   "KG": 3.163,
   "PERIMETRO": 496,
-  "PRECIO": 72468.5
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_6",
@@ -3982,7 +3952,7 @@
   "SAP": "VEN136",
   "KG": 0.294,
   "PERIMETRO": 108,
-  "PRECIO": 7293
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_6",
@@ -3991,7 +3961,7 @@
   "SAP": "VEN150",
   "KG": 2.2066179299999997,
   "PERIMETRO": 780.17,
-  "PRECIO": 54463.815494999995
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_6",
@@ -4000,7 +3970,7 @@
   "SAP": "VEN151",
   "KG": 2.070144,
   "PERIMETRO": 751.98,
-  "PRECIO": 51275.916
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_6",
@@ -4009,7 +3979,7 @@
   "SAP": "VEN152",
   "KG": 1.955,
   "PERIMETRO": 258.42,
-  "PRECIO": 44358.28
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_6",
@@ -4018,7 +3988,7 @@
   "SAP": "VEN164",
   "KG": 0.585,
   "PERIMETRO": 203,
-  "PRECIO": 14404.5
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_6",
@@ -4027,7 +3997,7 @@
   "SAP": "VEN169",
   "KG": 2.624,
   "PERIMETRO": 705.789978,
-  "PRECIO": 62768.109802
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_6",
@@ -4036,7 +4006,7 @@
   "SAP": "VEN600",
   "KG": 2.82,
   "PERIMETRO": 693.43,
-  "PRECIO": 66870.87
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_6",
@@ -4045,7 +4015,7 @@
   "SAP": "VEN601",
   "KG": 2.429,
   "PERIMETRO": 577.51,
-  "PRECIO": 57421.09
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_6",
@@ -4054,7 +4024,7 @@
   "SAP": "VEN602",
   "KG": 1.874,
   "PERIMETRO": 582.18,
-  "PRECIO": 45530.619999999995
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_6",
@@ -4063,7 +4033,7 @@
   "SAP": "VEN604",
   "KG": 2.295,
   "PERIMETRO": 728.17,
-  "PRECIO": 55896.03
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_6",
@@ -4072,7 +4042,7 @@
   "SAP": "VEN605",
   "KG": 3.328,
   "PERIMETRO": 1008.19,
-  "PRECIO": 80625.71
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_6",
@@ -4081,7 +4051,7 @@
   "SAP": "VEN606",
   "KG": 0.599,
   "PERIMETRO": 307.96,
-  "PRECIO": 15650.14
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_6",
@@ -4090,7 +4060,7 @@
   "SAP": "VEN607",
   "KG": 0.31,
   "PERIMETRO": 106.37,
-  "PRECIO": 7622.33
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_6",
@@ -4099,7 +4069,7 @@
   "SAP": "VEN700",
   "KG": 1.749,
   "PERIMETRO": 838.19,
-  "PRECIO": 45147.21
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_7-100",
@@ -4108,7 +4078,7 @@
   "SAP": "VEN177",
   "KG": 2.881,
   "PERIMETRO": 752.881,
-  "PRECIO": 68717.42899999999
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_7-100",
@@ -4117,7 +4087,7 @@
   "SAP": "VEN178",
   "KG": 2.728,
   "PERIMETRO": 725.246,
-  "PRECIO": 65179.21400000001
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_7-100",
@@ -4126,7 +4096,7 @@
   "SAP": "VEN183",
   "KG": 0.218,
   "PERIMETRO": 117.728996,
-  "PRECIO": 5746.560964
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_7-100",
@@ -4135,7 +4105,7 @@
   "SAP": "VEN184",
   "KG": 0.442,
   "PERIMETRO": 166.852997,
-  "PRECIO": 11004.676973
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_7-100",
@@ -4144,7 +4114,7 @@
   "SAP": "VEN185",
   "KG": 0.261,
   "PERIMETRO": 140.360001,
-  "PRECIO": 6874.740009
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_7-100",
@@ -4153,7 +4123,7 @@
   "SAP": "VEN186",
   "KG": 0.495,
   "PERIMETRO": 188.035995,
-  "PRECIO": 12334.823955
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_7-100",
@@ -4162,7 +4132,7 @@
   "SAP": "VEN187",
   "KG": 0.791,
   "PERIMETRO": 246.888,
-  "PRECIO": 19228.492
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_7-100",
@@ -4171,7 +4141,7 @@
   "SAP": "VEN189",
   "KG": 0.226,
   "PERIMETRO": 122.25,
-  "PRECIO": 5959.25
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_7-100",
@@ -4180,7 +4150,7 @@
   "SAP": "VEN190",
   "KG": 0.55,
   "PERIMETRO": 223.901001,
-  "PRECIO": 13840.109009000002
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_7-100",
@@ -4189,7 +4159,7 @@
   "SAP": "VEN191",
   "KG": 0.183,
   "PERIMETRO": 99.619003,
-  "PRECIO": 4831.071027
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_7-100",
@@ -4198,7 +4168,7 @@
   "SAP": "VEN192",
   "KG": 0.441,
   "PERIMETRO": 179.654007,
-  "PRECIO": 11098.386063
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_7-100",
@@ -4207,7 +4177,7 @@
   "SAP": "VEN193",
   "KG": 0.476,
   "PERIMETRO": 172.796005,
-  "PRECIO": 11789.164045
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_7-100",
@@ -4216,7 +4186,7 @@
   "SAP": "VTL179M",
   "KG": 0.418,
   "PERIMETRO": 836.909973,
-  "PRECIO": 16519.189757
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_7-100",
@@ -4225,7 +4195,7 @@
   "SAP": "VTL180MA",
   "KG": 3.162,
   "PERIMETRO": 884.119995,
-  "PRECIO": 75940.079955
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_7-100",
@@ -4234,7 +4204,7 @@
   "SAP": "VTL181MA",
   "KG": 0.671,
   "PERIMETRO": 974.330017,
-  "PRECIO": 23195.470153000002
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_7-100",
@@ -4243,7 +4213,7 @@
   "SAP": "VTL182MA",
   "KG": 2.587,
   "PERIMETRO": 813.98,
-  "PRECIO": 62946.32000000001
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_7-100",
@@ -4252,7 +4222,7 @@
   "SAP": "VTL185",
   "KG": 1.756,
   "PERIMETRO": 598.14,
-  "PRECIO": 43137.26
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_7-100",
@@ -4261,7 +4231,7 @@
   "SAP": "VTL186",
   "KG": 1.584,
   "PERIMETRO": 560.73,
-  "PRECIO": 39102.57
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_7-100",
@@ -4270,7 +4240,7 @@
   "SAP": "VTL187",
   "KG": 1.992,
   "PERIMETRO": 696.43,
-  "PRECIO": 49095.87
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_7-100",
@@ -4279,7 +4249,7 @@
   "SAP": "VTL188",
   "KG": 0.457,
   "PERIMETRO": 128.2,
-  "PRECIO": 10979.3
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_7-100",
@@ -4288,7 +4258,7 @@
   "SAP": "VTL189",
   "KG": 3.035637,
   "PERIMETRO": 494.0472,
-  "PRECIO": 69712.6203
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_7-100",
@@ -4297,7 +4267,7 @@
   "SAP": "VTL190",
   "KG": 0.568,
   "PERIMETRO": 126.54,
-  "PRECIO": 13350.859999999999
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_7-100",
@@ -4306,7 +4276,7 @@
   "SAP": "VTL191",
   "KG": 1.471,
   "PERIMETRO": 561.61,
-  "PRECIO": 36680.990000000005
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_7-100",
@@ -4315,7 +4285,7 @@
   "SAP": "VTL192",
   "KG": 1.993,
   "PERIMETRO": 500.78,
-  "PRECIO": 47356.520000000004
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_7-100",
@@ -4324,7 +4294,7 @@
   "SAP": "VTL193",
   "KG": 1.902,
   "PERIMETRO": 400.54,
-  "PRECIO": 44497.86
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_7-100",
@@ -4333,7 +4303,7 @@
   "SAP": "VTL194",
   "KG": 0.123,
   "PERIMETRO": 66.47,
-  "PRECIO": 3242.73
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_7-100",
@@ -4342,7 +4312,7 @@
   "SAP": "VTL195",
   "KG": 0.342,
   "PERIMETRO": 139.54,
-  "PRECIO": 8608.86
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_7-100",
@@ -4351,7 +4321,7 @@
   "SAP": "VTL196",
   "KG": 0.153,
   "PERIMETRO": 82.47,
-  "PRECIO": 4031.73
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_7-100",
@@ -4360,7 +4330,7 @@
   "SAP": "VTL197",
   "KG": 0.456,
   "PERIMETRO": 180.06,
-  "PRECIO": 11424.54
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_7-100",
@@ -4369,7 +4339,7 @@
   "SAP": "VTL198",
   "KG": 0.659,
   "PERIMETRO": 186.66,
-  "PRECIO": 15848.44
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_7-100",
@@ -4378,7 +4348,7 @@
   "SAP": "VTL199",
   "KG": 0.464,
   "PERIMETRO": 167.13,
-  "PRECIO": 11480.17
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_7-100",
@@ -4387,7 +4357,7 @@
   "SAP": "VTL202",
   "KG": 1.753,
   "PERIMETRO": 594.700012,
-  "PRECIO": 43041.800108
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_7-100",
@@ -4396,7 +4366,7 @@
   "SAP": "VTL203",
   "KG": 1.576,
   "PERIMETRO": 563.299988,
-  "PRECIO": 38953.699892000004
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_7-100",
@@ -4405,7 +4375,7 @@
   "SAP": "VTL204",
   "KG": 0.229,
   "PERIMETRO": 119.07,
-  "PRECIO": 5995.13
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_FIC",
@@ -4414,7 +4384,7 @@
   "SAP": "FS63001",
   "KG": 2.051,
   "PERIMETRO": 376.1,
-  "PRECIO": 47481.4
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_FIC",
@@ -4423,7 +4393,7 @@
   "SAP": "FS63002",
   "KG": 2.207,
   "PERIMETRO": 820.1,
-  "PRECIO": 54831.4
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_FIC",
@@ -4432,7 +4402,7 @@
   "SAP": "FS63003",
   "KG": 1.806,
   "PERIMETRO": 678,
-  "PRECIO": 44931
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_FIC",
@@ -4441,7 +4411,7 @@
   "SAP": "FS63004",
   "KG": 0.231,
   "PERIMETRO": 104.41,
-  "PRECIO": 5906.1900000000005
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_FIC",
@@ -4450,7 +4420,7 @@
   "SAP": "FS63005",
   "KG": 1.383,
   "PERIMETRO": 544.2,
-  "PRECIO": 34632.3
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_FIC",
@@ -4459,7 +4429,7 @@
   "SAP": "FS63006",
   "KG": 1.267,
   "PERIMETRO": 522.51,
-  "PRECIO": 31943.089999999997
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_FIC",
@@ -4468,7 +4438,7 @@
   "SAP": "FS63007",
   "KG": 0.146,
   "PERIMETRO": 69.4,
-  "PRECIO": 3763.6
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_FIC",
@@ -4477,7 +4447,7 @@
   "SAP": "FS63008",
   "KG": 0.557,
   "PERIMETRO": 124.8,
-  "PRECIO": 13098.700000000003
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_FIC",
@@ -4486,7 +4456,7 @@
   "SAP": "FS63009",
   "KG": 0.611,
   "PERIMETRO": 228.8,
-  "PRECIO": 15195.7
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_FIC",
@@ -4495,7 +4465,7 @@
   "SAP": "FS63010",
   "KG": 0.977,
   "PERIMETRO": 410.07,
-  "PRECIO": 24696.13
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_FIC",
@@ -4504,7 +4474,7 @@
   "SAP": "FS63011",
   "KG": 0.714,
   "PERIMETRO": 405.4,
-  "PRECIO": 18999.6
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_FIC",
@@ -4513,7 +4483,7 @@
   "SAP": "FS63012",
   "KG": 1.472,
   "PERIMETRO": 317.8,
-  "PRECIO": 34508.2
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_FIC",
@@ -4522,7 +4492,7 @@
   "SAP": "FS63013",
   "KG": 1.055,
   "PERIMETRO": 455.8,
-  "PRECIO": 26784.7
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_FIC",
@@ -4531,7 +4501,7 @@
   "SAP": "FS63014",
   "KG": 2.011,
   "PERIMETRO": 719.71,
-  "PRECIO": 49713.89
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_FIC",
@@ -4540,7 +4510,7 @@
   "SAP": "FS63015",
   "KG": 2.142,
   "PERIMETRO": 748.9,
-  "PRECIO": 52793.1
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_FIC",
@@ -4549,7 +4519,7 @@
   "SAP": "FS63016",
   "KG": 0.12,
   "PERIMETRO": 62.89,
-  "PRECIO": 3146.01
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_FIC",
@@ -4558,7 +4528,7 @@
   "SAP": "FS63017",
   "KG": 1.469,
   "PERIMETRO": 657.8,
-  "PRECIO": 37503.7
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_FIC",
@@ -4567,7 +4537,7 @@
   "SAP": "FS63019",
   "KG": 0.193,
   "PERIMETRO": 68,
-  "PRECIO": 4761.5
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_FIC",
@@ -4576,7 +4546,7 @@
   "SAP": "FS63020",
   "KG": 0.628,
   "PERIMETRO": 301.4,
-  "PRECIO": 16214.6
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_FIC",
@@ -4585,7 +4555,7 @@
   "SAP": "FS63021",
   "KG": 0.755,
   "PERIMETRO": 249.4,
-  "PRECIO": 18477.1
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_FIC",
@@ -4594,7 +4564,7 @@
   "SAP": "FS63025",
   "KG": 0.314,
   "PERIMETRO": 144.44,
-  "PRECIO": 8050.96
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZED_FIC",
@@ -4603,7 +4573,7 @@
   "SAP": "FS65011",
   "KG": 1.647,
   "PERIMETRO": 226.8,
-  "PRECIO": 37451.7
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4612,7 +4582,7 @@
   "SAP": "A005",
   "KG": 0.111,
   "PERIMETRO": 76.2,
-  "PRECIO": 3072.3
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4621,7 +4591,7 @@
   "SAP": "A006",
   "KG": 0.298,
   "PERIMETRO": 76.2,
-  "PRECIO": 7092.8
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4630,7 +4600,7 @@
   "SAP": "A009",
   "KG": 0.17035352999999998,
   "PERIMETRO": 101.6,
-  "PRECIO": 4577.000894999999
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4639,7 +4609,7 @@
   "SAP": "A011",
   "KG": 0.38718,
   "PERIMETRO": 101.6,
-  "PRECIO": 9238.77
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4648,7 +4618,7 @@
   "SAP": "A015",
   "KG": 0.51705,
   "PERIMETRO": 127,
-  "PRECIO": 12259.575
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4657,7 +4627,7 @@
   "SAP": "A018",
   "KG": 0.31968,
   "PERIMETRO": 152.4,
-  "PRECIO": 8244.720000000001
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4666,7 +4636,7 @@
   "SAP": "A019",
   "KG": 0.6269497199999999,
   "PERIMETRO": 152.4,
-  "PRECIO": 14851.018979999999
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4675,7 +4645,7 @@
   "SAP": "A027",
   "KG": 0.8244450000000001,
   "PERIMETRO": 203.2,
-  "PRECIO": 19554.3675
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4684,7 +4654,7 @@
   "SAP": "A028",
   "KG": 1.24458768,
   "PERIMETRO": 203.2,
-  "PRECIO": 28587.43512
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4693,7 +4663,7 @@
   "SAP": "A046",
   "KG": 0.18495,
   "PERIMETRO": 88.9,
-  "PRECIO": 4776.525000000001
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4702,7 +4672,7 @@
   "SAP": "A049",
   "KG": 2.079,
   "PERIMETRO": 254,
-  "PRECIO": 46984.50000000001
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4711,7 +4681,7 @@
   "SAP": "A059",
   "KG": 0.11599200000000001,
   "PERIMETRO": 74,
-  "PRECIO": 3159.8280000000004
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4720,7 +4690,7 @@
   "SAP": "A061",
   "KG": 0.070983,
   "PERIMETRO": 50,
-  "PRECIO": 1976.1345000000001
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4729,7 +4699,7 @@
   "SAP": "ALN1068",
   "KG": 0.165,
   "PERIMETRO": 98,
-  "PRECIO": 4429.5
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4738,7 +4708,7 @@
   "SAP": "ALN1122",
   "KG": 0.29552714999999996,
   "PERIMETRO": 184.8241,
-  "PRECIO": 8017.250625
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4747,7 +4717,7 @@
   "SAP": "ALN1123",
   "KG": 0.421,
   "PERIMETRO": 261.99,
-  "PRECIO": 11409.41
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4756,7 +4726,7 @@
   "SAP": "ALN158",
   "KG": 0.21078899999999998,
   "PERIMETRO": 143.45,
-  "PRECIO": 5823.0135
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4765,7 +4735,7 @@
   "SAP": "ALN1764",
   "KG": 0.701298,
   "PERIMETRO": 260.36,
-  "PRECIO": 17421.147
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4774,7 +4744,7 @@
   "SAP": "ALN1765",
   "KG": 0.245,
   "PERIMETRO": 155.32,
-  "PRECIO": 6665.38
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4783,7 +4753,7 @@
   "SAP": "ALN1792",
   "KG": 0.586,
   "PERIMETRO": 195.5,
-  "PRECIO": 14358.5
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4792,7 +4762,7 @@
   "SAP": "ALN1793",
   "KG": 0.473,
   "PERIMETRO": 179.51,
-  "PRECIO": 11785.09
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4801,7 +4771,7 @@
   "SAP": "ALN1812",
   "KG": 0.809,
   "PERIMETRO": 378.74,
-  "PRECIO": 20802.16
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4810,7 +4780,7 @@
   "SAP": "ALN280",
   "KG": 0.32319000000000003,
   "PERIMETRO": 177.8,
-  "PRECIO": 8548.785000000002
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4819,7 +4789,7 @@
   "SAP": "ALN288",
   "KG": 0.171,
   "PERIMETRO": 70.12,
-  "PRECIO": 4307.580000000001
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4828,7 +4798,7 @@
   "SAP": "ALNA315",
   "KG": 0.254,
   "PERIMETRO": 155.61,
-  "PRECIO": 6861.49
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4837,7 +4807,7 @@
   "SAP": "ALN413",
   "KG": 0.7541302500000001,
   "PERIMETRO": 375.7088,
-  "PRECIO": 19595.179575000002
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4846,7 +4816,7 @@
   "SAP": "ALN449",
   "KG": 1.5301739699999999,
   "PERIMETRO": 464.03,
-  "PRECIO": 37075.01035499999
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4855,7 +4825,7 @@
   "SAP": "ALN511",
   "KG": 0.11863098,
   "PERIMETRO": 88.308,
-  "PRECIO": 3345.33807
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4864,7 +4834,7 @@
   "SAP": "ALN547",
   "KG": 0.38499300000000003,
   "PERIMETRO": 234.31,
-  "PRECIO": 10386.139500000001
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4873,7 +4843,7 @@
   "SAP": "ANCLA2330",
   "KG": 1.486,
   "PERIMETRO": 386.01,
-  "PRECIO": 35423.09
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4882,7 +4852,7 @@
   "SAP": "CELOS1997",
   "KG": 0.65,
   "PERIMETRO": 229.330002,
-  "PRECIO": 16038.970018
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4891,7 +4861,7 @@
   "SAP": "CLA016",
   "KG": 1.146528,
   "PERIMETRO": 315.3065,
-  "PRECIO": 27488.1105
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4900,7 +4870,7 @@
   "SAP": "DA019",
   "KG": 0.09961029,
   "PERIMETRO": 75.57,
-  "PRECIO": 2821.751235
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4909,7 +4879,7 @@
   "SAP": "DA027",
   "KG": 0.098,
   "PERIMETRO": 82.66,
-  "PRECIO": 2850.94
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4918,7 +4888,7 @@
   "SAP": "F006",
   "KG": 0.37962,
   "PERIMETRO": 213,
-  "PRECIO": 10078.83
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4927,7 +4897,7 @@
   "SAP": "GMED0002",
   "KG": 2.544,
   "PERIMETRO": 414.53,
-  "PRECIO": 58426.77
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4936,7 +4906,7 @@
   "SAP": "LTM002",
   "KG": 0.76,
   "PERIMETRO": 330.71,
-  "PRECIO": 19316.39
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4945,7 +4915,7 @@
   "SAP": "P008",
   "KG": 0.137,
   "PERIMETRO": 38.1,
-  "PRECIO": 3288.4000000000005
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4954,7 +4924,7 @@
   "SAP": "P012",
   "KG": 0.164,
   "PERIMETRO": 44.4,
-  "PRECIO": 3925.6
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4963,7 +4933,7 @@
   "SAP": "P018",
   "KG": 0.2180844,
   "PERIMETRO": 57.16,
-  "PRECIO": 5203.2546
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4972,7 +4942,7 @@
   "SAP": "P032",
   "KG": 0.656,
   "PERIMETRO": 88.9,
-  "PRECIO": 14904.1
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4981,16 +4951,16 @@
   "SAP": "P040",
   "KG": 0.409,
   "PERIMETRO": 108,
-  "PRECIO": 9765.5
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
   "REFERENCIA": "P0403",
   "DESCRIPCION": "ENGANCHE CENTRAL",
-  "SAP": "ALN403600000100",
+  "SAP": "ALN403",
   "KG": 0.19521513000000001,
   "PERIMETRO": 122.11,
-  "PRECIO": 5296.1152950000005
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -4999,7 +4969,7 @@
   "SAP": "P041",
   "KG": 0.874,
   "PERIMETRO": 114.3,
-  "PRECIO": 19819.7
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -5008,7 +4978,7 @@
   "SAP": "P053",
   "KG": 1.311,
   "PERIMETRO": 165.1,
-  "PRECIO": 29672.4
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -5017,7 +4987,7 @@
   "SAP": "P060",
   "KG": 1.741932,
   "PERIMETRO": 215.9,
-  "PRECIO": 39394.638
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -5026,7 +4996,7 @@
   "SAP": "P061",
   "KG": 3.5,
   "PERIMETRO": 228.6,
-  "PRECIO": 77307.4
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -5035,7 +5005,7 @@
   "SAP": "P064",
   "KG": 3.937,
   "PERIMETRO": 254,
-  "PRECIO": 86931.5
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -5044,7 +5014,7 @@
   "SAP": "P129",
   "KG": 0.981,
   "PERIMETRO": 94.86,
-  "PRECIO": 21945.24
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -5053,7 +5023,7 @@
   "SAP": "S544",
   "KG": 1.33,
   "PERIMETRO": 494.6,
-  "PRECIO": 33046.4
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -5062,7 +5032,7 @@
   "SAP": "VTL003",
   "KG": 0.292,
   "PERIMETRO": 165.26,
-  "PRECIO": 7765.34
+  "PRECIO": 0
  },
  {
   "SERIE": "VERONA53",
@@ -5071,7 +5041,7 @@
   "SAP": "ACI025",
   "KG": 0.79,
   "PERIMETRO": 224.11,
-  "PRECIO": 19001.99
+  "PRECIO": 0
  },
  {
   "SERIE": "VERONA53",
@@ -5080,7 +5050,7 @@
   "SAP": "ACI026",
   "KG": 0.388,
   "PERIMETRO": 174.1,
-  "PRECIO": 9908.9
+  "PRECIO": 0
  },
  {
   "SERIE": "VERONA53",
@@ -5089,7 +5059,7 @@
   "SAP": "PISAV1882",
   "KG": 0.23,
   "PERIMETRO": 146.02,
-  "PRECIO": 6259.18
+  "PRECIO": 0
  },
  {
   "SERIE": "VERONA53",
@@ -5098,16 +5068,16 @@
   "SAP": "VEN060",
   "KG": 0.731511,
   "PERIMETRO": 250.5565,
-  "PRECIO": 17982.495000000003
+  "PRECIO": 0
  },
  {
   "SERIE": "VERONA53",
   "REFERENCIA": "VEN_061",
   "DESCRIPCION": "DIVISOR 45 x 68 mm",
-  "SAP": "VTL061",
+  "SAP": "VEN061",
   "KG": 0.913,
   "PERIMETRO": 331.5998,
-  "PRECIO": 22613.8982
+  "PRECIO": 0
  },
  {
   "SERIE": "VERONA53",
@@ -5116,7 +5086,7 @@
   "SAP": "VEN062",
   "KG": 0.901,
   "PERIMETRO": 350.17,
-  "PRECIO": 22523.03
+  "PRECIO": 0
  },
  {
   "SERIE": "VERONA53",
@@ -5125,7 +5095,7 @@
   "SAP": "VEN063",
   "KG": 1.147743,
   "PERIMETRO": 411.85,
-  "PRECIO": 28383.1245
+  "PRECIO": 0
  },
  {
   "SERIE": "VERONA53",
@@ -5134,7 +5104,7 @@
   "SAP": "VEN064",
   "KG": 1.011339,
   "PERIMETRO": 372.36,
-  "PRECIO": 25095.0285
+  "PRECIO": 0
  },
  {
   "SERIE": "VERONA53",
@@ -5143,7 +5113,7 @@
   "SAP": "VEN065",
   "KG": 1.139913,
   "PERIMETRO": 408.96,
-  "PRECIO": 28188.7695
+  "PRECIO": 0
  },
  {
   "SERIE": "VERONA53",
@@ -5152,7 +5122,7 @@
   "SAP": "VEN066",
   "KG": 1.525473,
   "PERIMETRO": 434.8761,
-  "PRECIO": 36711.5544
+  "PRECIO": 0
  },
  {
   "SERIE": "VERONA53",
@@ -5161,43 +5131,43 @@
   "SAP": "VEN067",
   "KG": 0.8059499999999999,
   "PERIMETRO": 318.6177,
-  "PRECIO": 20195.4843
+  "PRECIO": 0
  },
  {
   "SERIE": "VERONA53",
   "REFERENCIA": "VEN_068",
   "DESCRIPCION": "PISAVIDRIO DE 26 mm (para vidrios de 5 hasta a 10 mm)",
-  "SAP": "VTL068",
+  "SAP": "VEN068",
   "KG": 0.2955609,
   "PERIMETRO": 183.54,
-  "PRECIO": 8006.41935
+  "PRECIO": 0
  },
  {
   "SERIE": "VERONA53",
   "REFERENCIA": "VEN_069",
   "DESCRIPCION": "PISAVIDRIO DE 21 mm (para vidrios de 11 hasta a 16 mm)",
-  "SAP": "VTL069",
+  "SAP": "VEN069",
   "KG": 0.26365500000000003,
   "PERIMETRO": 163.6273,
-  "PRECIO": 7141.2282000000005
+  "PRECIO": 0
  },
  {
   "SERIE": "VERONA53",
   "REFERENCIA": "VEN_071",
   "DESCRIPCION": "PISAVIDRIO DE 4 mm (para vidrios de 26 hasta a 33 mm)",
-  "SAP": "VTL071",
+  "SAP": "VEN071",
   "KG": 0.145,
   "PERIMETRO": 83.9238,
-  "PRECIO": 3872.8142
+  "PRECIO": 0
  },
  {
   "SERIE": "VERONA53",
   "REFERENCIA": "VEN_072",
   "DESCRIPCION": "GOTERO  19,3 x 14 mm",
-  "SAP": "VTL072",
+  "SAP": "VEN072",
   "KG": 0.113,
   "PERIMETRO": 71.9345,
-  "PRECIO": 3076.9105
+  "PRECIO": 0
  },
  {
   "SERIE": "VERONA53",
@@ -5206,7 +5176,7 @@
   "SAP": "VEN107",
   "KG": 1.062,
   "PERIMETRO": 370.7,
-  "PRECIO": 26169.3
+  "PRECIO": 0
  },
  {
   "SERIE": "VITRINAS-10045",
@@ -5215,7 +5185,7 @@
   "SAP": "ALC229",
   "KG": 1.629,
   "PERIMETRO": 500.59,
-  "PRECIO": 39528.81
+  "PRECIO": 0
  },
  {
   "SERIE": "VITRINAS-10045",
@@ -5224,7 +5194,7 @@
   "SAP": "ALN228",
   "KG": 1.709,
   "PERIMETRO": 525.68,
-  "PRECIO": 41474.619999999995
+  "PRECIO": 0
  },
  {
   "SERIE": "VITRINAS-10045",
@@ -5233,7 +5203,7 @@
   "SAP": "ALN230",
   "KG": 0.667,
   "PERIMETRO": 274.31,
-  "PRECIO": 16809.29
+  "PRECIO": 0
  },
  {
   "SERIE": "VITRINAS-10045",
@@ -5242,7 +5212,7 @@
   "SAP": "ALN232",
   "KG": 0.402,
   "PERIMETRO": 188.9,
-  "PRECIO": 10343.1
+  "PRECIO": 0
  },
  {
   "SERIE": "VITRINAS-7638",
@@ -5251,7 +5221,7 @@
   "SAP": "ALN167",
   "KG": 1.0936188,
   "PERIMETRO": 433.84,
-  "PRECIO": 27417.364199999996
+  "PRECIO": 0
  },
  {
   "SERIE": "VITRINAS-7638",
@@ -5260,7 +5230,7 @@
   "SAP": "ALN168",
   "KG": 0.91155672,
   "PERIMETRO": 379.6136,
-  "PRECIO": 23014.99188
+  "PRECIO": 0
  },
  {
   "SERIE": "VITRINAS-7638",
@@ -5269,7 +5239,7 @@
   "SAP": "ALN169",
   "KG": 0.5656,
   "PERIMETRO": 234.75,
-  "PRECIO": 14273.15
+  "PRECIO": 0
  },
  {
   "SERIE": "VITRINAS-7638",
@@ -5278,7 +5248,7 @@
   "SAP": "ALN170",
   "KG": 0.3699,
   "PERIMETRO": 177,
-  "PRECIO": 9545.85
+  "PRECIO": 0
  },
  {
   "SERIE": "VITRINAS-7638",
@@ -5287,7 +5257,7 @@
   "SAP": "ALN172",
   "KG": 0.23922,
   "PERIMETRO": 133.01,
-  "PRECIO": 6340.32
+  "PRECIO": 0
  },
  {
   "SERIE": "VITRINAS-7638",
@@ -5296,7 +5266,7 @@
   "SAP": "ALN183",
   "KG": 0.825417,
   "PERIMETRO": 357.23,
-  "PRECIO": 20961.535499999998
+  "PRECIO": 0
  },
  {
   "SERIE": "VITRINAS-900",
@@ -5305,7 +5275,7 @@
   "SAP": "ALN900",
   "KG": 1.367,
   "PERIMETRO": 619.2,
-  "PRECIO": 34963.3
+  "PRECIO": 0
  },
  {
   "SERIE": "VITRINAS-900",
@@ -5314,7 +5284,7 @@
   "SAP": "ALN901",
   "KG": 1.151,
   "PERIMETRO": 521.4,
-  "PRECIO": 29439.1
+  "PRECIO": 0
  },
  {
   "SERIE": "VITRINAS-900",
@@ -5323,7 +5293,7 @@
   "SAP": "ALN902",
   "KG": 0.587,
   "PERIMETRO": 278.71,
-  "PRECIO": 15128.89
+  "PRECIO": 0
  },
  {
   "SERIE": "VITRINAS-900",
@@ -5332,7 +5302,7 @@
   "SAP": "ALN903",
   "KG": 0.437,
   "PERIMETRO": 203.53,
-  "PRECIO": 11227.27
+  "PRECIO": 0
  },
  {
   "SERIE": "VITRINAS-900",
@@ -5341,7 +5311,7 @@
   "SAP": "ALN904",
   "KG": 0.179,
   "PERIMETRO": 104.800003,
-  "PRECIO": 4791.700027
+  "PRECIO": 0
  },
  {
   "SERIE": "VITRINAS-900",
@@ -5350,7 +5320,7 @@
   "SAP": "ALN905",
   "KG": 0.13,
   "PERIMETRO": 79.37,
-  "PRECIO": 3509.33
+  "PRECIO": 0
  },
  {
   "SERIE": "VITRINAS-900",
@@ -5359,7 +5329,7 @@
   "SAP": "VTL183",
   "KG": 1.283,
   "PERIMETRO": 548.84,
-  "PRECIO": 32524.06
+  "PRECIO": 0
  },
  {
   "SERIE": "VITRINAS-900",
@@ -5368,7 +5338,7 @@
   "SAP": "VTL184",
   "KG": 1.305,
   "PERIMETRO": 556.12,
-  "PRECIO": 33062.58
+  "PRECIO": 0
  },
  {
   "SERIE": "VITRINAS-AGP",
@@ -5377,7 +5347,7 @@
   "SAP": "AGP003",
   "KG": 0.649,
   "PERIMETRO": 236.8699,
-  "PRECIO": 16085.329099999999
+  "PRECIO": 0
  },
  {
   "SERIE": "VITRINAS-AGP",
@@ -5386,7 +5356,7 @@
   "SAP": "AGP004",
   "KG": 0.644,
   "PERIMETRO": 217.5,
-  "PRECIO": 15803.5
+  "PRECIO": 0
  },
  {
   "SERIE": "VITRINAS-AGP",
@@ -5395,7 +5365,7 @@
   "SAP": "AGP005",
   "KG": 0.911,
   "PERIMETRO": 283.08,
-  "PRECIO": 22134.22
+  "PRECIO": 0
  },
  {
   "SERIE": "VITRINAS-AGP",
@@ -5404,7 +5374,7 @@
   "SAP": "AGP006",
   "KG": 0.797,
   "PERIMETRO": 261.2,
-  "PRECIO": 19486.3
+  "PRECIO": 0
  },
  {
   "SERIE": "VITRINAS-AGP",
@@ -5413,7 +5383,7 @@
   "SAP": "VTL034",
   "KG": 0.522,
   "PERIMETRO": 232.300003,
-  "PRECIO": 13313.700026999999
+  "PRECIO": 0
  },
  {
   "SERIE": "VITRINAS-AGP",
@@ -5422,7 +5392,7 @@
   "SAP": "VTL035",
   "KG": 0.179,
   "PERIMETRO": 94.779999,
-  "PRECIO": 4701.519991
+  "PRECIO": 0
  },
  {
   "SERIE": "VITRINAS-F",
@@ -5431,7 +5401,7 @@
   "SAP": "S463",
   "KG": 0.5414445,
   "PERIMETRO": 168.8551,
-  "PRECIO": 13160.752649999999
+  "PRECIO": 0
  },
  {
   "SERIE": "VITRINAS-F",
@@ -5440,7 +5410,7 @@
   "SAP": "S522",
   "KG": 0.533,
   "PERIMETRO": 190.33,
-  "PRECIO": 13172.47
+  "PRECIO": 0
  },
  {
   "SERIE": "VITRINAS-ZOCALO",
@@ -5449,7 +5419,7 @@
   "SAP": "ALN190",
   "KG": 0.595,
   "PERIMETRO": 228.5,
-  "PRECIO": 14849
+  "PRECIO": 0
  },
  {
   "SERIE": "VITRINAS-ZOCALO",
@@ -5458,7 +5428,7 @@
   "SAP": "S351",
   "KG": 2.14801254,
   "PERIMETRO": 465.3,
-  "PRECIO": 50369.96960999999
+  "PRECIO": 0
  },
  {
   "SERIE": "VITRINAS-ZOCALO",
@@ -5467,7 +5437,7 @@
   "SAP": "S369",
   "KG": 1.88307153,
   "PERIMETRO": 439.3,
-  "PRECIO": 44439.737895
+  "PRECIO": 0
  },
  {
   "SERIE": "VTL",
@@ -5476,7 +5446,7 @@
   "SAP": "VTL019",
   "KG": 0.705,
   "PERIMETRO": 361.380005,
-  "PRECIO": 18409.920045
+  "PRECIO": 0
  },
  {
   "SERIE": "VTL",
@@ -5485,16 +5455,16 @@
   "SAP": "VTL004",
   "KG": 0.641,
   "PERIMETRO": 328.15,
-  "PRECIO": 16734.85
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
   "REFERENCIA": "JT127",
   "DESCRIPCION": "ángulo 5'x3'x3\/8'",
-  "SAP": "J127",
+  "SAP": "JT127",
   "KG": 4.999,
   "PERIMETRO": 406.4,
-  "PRECIO": 111136.1
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_3PLUS",
@@ -5503,7 +5473,7 @@
   "SAP": "VTL222",
   "KG": 1.035,
   "PERIMETRO": 499.91,
-  "PRECIO": 26751.690000000002
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_3PLUS",
@@ -5512,7 +5482,7 @@
   "SAP": "VTL223",
   "KG": 0.914,
   "PERIMETRO": 353.5,
-  "PRECIO": 22832.5
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_3PLUS",
@@ -5521,7 +5491,7 @@
   "SAP": "VTL224",
   "KG": 1.038,
   "PERIMETRO": 415.63,
-  "PRECIO": 26057.67
+  "PRECIO": 0
  },
  {
   "SERIE": "UNITIZ_3PLUS",
@@ -5530,7 +5500,7 @@
   "SAP": "VTL225",
   "KG": 1.908,
   "PERIMETRO": 537.9,
-  "PRECIO": 45863.1
+  "PRECIO": 0
  },
  {
   "SERIE": "FIC",
@@ -5539,7 +5509,7 @@
   "SAP": "FS63023",
   "KG": 0.244,
   "PERIMETRO": 141.699997,
-  "PRECIO": 6521.299973
+  "PRECIO": 0
  },
  {
   "SERIE": "FIC",
@@ -5548,7 +5518,7 @@
   "SAP": "FS63024",
   "KG": 2.803,
   "PERIMETRO": 346,
-  "PRECIO": 63378.5
+  "PRECIO": 0
  },
  {
   "SERIE": "VARIOS",
@@ -5557,7 +5527,7 @@
   "SAP": "PERSI2298",
   "KG": 0.281,
   "PERIMETRO": 190.080002,
-  "PRECIO": 7752.220018000001
+  "PRECIO": 0
  },
  {
   "SERIE": "TOSCANA",
@@ -5566,7 +5536,7 @@
   "SAP": "VTL138",
   "KG": 0.677,
   "PERIMETRO": 345.73,
-  "PRECIO": 17667.070000000003
+  "PRECIO": 0
  },
  {
   "SERIE": "TOSCANA",
@@ -5575,7 +5545,7 @@
   "SAP": "VTL139",
   "KG": 0.618,
   "PERIMETRO": 354.17,
-  "PRECIO": 16474.53
+  "PRECIO": 0
  },
  {
   "SERIE": "TOSCANA",
@@ -5584,7 +5554,7 @@
   "SAP": "VTL140",
   "KG": 0.716,
   "PERIMETRO": 413.66,
-  "PRECIO": 19116.94
+  "PRECIO": 0
  },
  {
   "SERIE": "TOSCANA",
@@ -5593,7 +5563,7 @@
   "SAP": "VTL153",
   "KG": 0.559,
   "PERIMETRO": 162.51,
-  "PRECIO": 13481.090000000002
+  "PRECIO": 0
  },
  {
   "SERIE": "TOSCANA",
@@ -5602,7 +5572,7 @@
   "SAP": "VTL141",
   "KG": 0.999,
   "PERIMETRO": 461.13,
-  "PRECIO": 25628.67
+  "PRECIO": 0
  },
  {
   "SERIE": "TOSCANA",
@@ -5611,7 +5581,7 @@
   "SAP": "VTL142",
   "KG": 0.783,
   "PERIMETRO": 441.22,
-  "PRECIO": 20805.48
+  "PRECIO": 0
  },
  {
   "SERIE": "TOSCANA",
@@ -5620,7 +5590,7 @@
   "SAP": "VTL149",
   "KG": 0.977,
   "PERIMETRO": 562.02,
-  "PRECIO": 26063.68
+  "PRECIO": 0
  },
  {
   "SERIE": "FORZA",
@@ -5629,7 +5599,7 @@
   "SAP": "VEN309",
   "KG": 1.281,
   "PERIMETRO": 437.51,
-  "PRECIO": 31479.09
+  "PRECIO": 0
  },
  {
   "SERIE": "FORZA",
@@ -5638,7 +5608,7 @@
   "SAP": "VEN310",
   "KG": 0.456,
   "PERIMETRO": 239.22,
-  "PRECIO": 11956.98
+  "PRECIO": 0
  },
  {
   "SERIE": "FORZA",
@@ -5647,7 +5617,7 @@
   "SAP": "VEN311",
   "KG": 0.234,
   "PERIMETRO": 144.32,
-  "PRECIO": 6329.88
+  "PRECIO": 0
  },
  {
   "SERIE": "FORZA",
@@ -5656,7 +5626,7 @@
   "SAP": "VEN312",
   "KG": 0.203,
   "PERIMETRO": 135.5,
-  "PRECIO": 5584
+  "PRECIO": 0
  },
  {
   "SERIE": "FORZA",
@@ -5665,6 +5635,6 @@
   "SAP": "VEN313",
   "KG": 0.169,
   "PERIMETRO": 104.16,
-  "PRECIO": 4570.9400000000005
+  "PRECIO": 0
  }
 ]

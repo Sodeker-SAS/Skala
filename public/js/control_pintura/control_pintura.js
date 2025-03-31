@@ -2249,319 +2249,7 @@ var vue_control_pintura = new Vue({
             this.url_plano = url_plano;
             $("#modal_plano").modal("show");
         },
-        //     async descargarPDFPintura(id_control_pintura) {
-        //         return new Promise((resolve) => {
-        //             //buscar en el array de control_pintura_detallado y llenar let control_pintura_lines
-        //             let control_pintura_lines = [];
-        //             this.control_pintura_lines = [];
-        //             control_pintura_lines = this.control_pintura_detallado.filter(
-        //                 (item) => item.id_control_pintura == id_control_pintura
-        //             );
-        //             let control_pintura = this.control_pintura_agrupadoold.find(
-        //                 (item) => item.id == id_control_pintura
-        //             );
-        //             if (
-        //                 !control_pintura_lines ||
-        //                 control_pintura_lines.length == 0 ||
-        //                 !control_pintura
-        //             ) {
-        //                 setTimeout(() => {
-        //                     resolve();
-        //                 }, 2000); // Simulación de 2 segundos por descarga
-        //                 return false;
-        //             }
-        //             this.control_pintura_lines = control_pintura_lines;
-        //             const fechaHoy = new Date();
-        //             const fechaFormateada = fechaHoy.toISOString().split("T")[0];
-        //             let consecutivo = control_pintura.consecutivo;
-        //             let fecha = control_pintura.fecha;
-        //             let hora = control_pintura.hora;
-        //             let nombre_elaboro =
-        //                 control_pintura.nombre_elaboro?.toUpperCase() || "";
-        //             let datos = control_pintura_lines;
 
-        //             let TotalMedida = 0,
-        //                 TotalCantidadAlistada = 0,
-        //                 TotalM2Unidad = 0,
-        //                 TotalM2Total = 0,
-        //                 TotalKg = 0;
-
-        //             // Dividir los datos en grupos de 24 filas
-        //             let paginas = [];
-        //             let totalPaginas = Math.ceil(datos.length / 23);
-        //             for (let i = 0; i < datos.length; i += 23) {
-        //                 let filasHTML = "";
-        //                 let datosPagina = datos.slice(i, i + 23);
-        //                 let numeroPagina = paginas.length + 1;
-
-        //                 // Generar filas con datos
-        //                 datosPagina.forEach((dato, index) => {
-        //                     let medidaTotal = datos[i].m2_total
-        //                         ? datos[i].m2_total
-        //                         : "";
-
-        //                     // Reemplazamos la coma por un punto antes de convertir a número
-        //                     TotalMedida += Number(
-        //                         datos[i].medida.replace(",", ".")
-        //                     );
-        //                     TotalCantidadAlistada += Number(
-        //                         datos[i].cantidad_alistada.replace(",", ".")
-        //                     );
-        //                     TotalM2Unidad += Number(
-        //                         datos[i].metros_lineales.replace(",", ".")
-        //                     );
-        //                     TotalM2Total += Number(medidaTotal.replace(",", "."));
-        //                     TotalKg += Number(datos[i].kg_total.replace(",", "."));
-
-        //                     filasHTML += `
-        //         <tr>
-        //           <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; border-left: 1px solid black; padding: 3px; word-wrap: break-word;">${
-        //               dato.consecutivo_radicado || ""
-        //           }</td>
-        //           <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px;">
-        //             ${
-        //                 dato.nombre_obra
-        //                     ? dato.nombre_obra.length > 15
-        //                         ? dato.nombre_obra.substring(0, 15) + "..."
-        //                         : dato.nombre_obra
-        //                     : ""
-        //             }
-        //           </td>
-        //           <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">${
-        //               dato.referencia_perfil || ""
-        //           }</td>
-        //           <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">${
-        //               dato.acabado_inicial.toUpperCase() || ""
-        //           }</td>
-        //           <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">${
-        //               dato.acabado_requerido || ""
-        //           }</td>
-        //           <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">${
-        //               dato.medida || ""
-        //           }</td>
-        //           <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">${
-        //               dato.cantidad_alistada || ""
-        //           }</td>
-        //           <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">${
-        //               dato.metros_lineales || ""
-        //           }</td>
-        //           <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">${
-        //               dato.m2_total || ""
-        //           }</td>
-        //           <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">${
-        //               dato.kg_total || ""
-        //           }</td>
-        //           <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">${
-        //               dato.observaciones || ""
-        //           }</td>
-        //         </tr>
-        //         `;
-        //                 });
-
-        //                 // Rellenar con filas vacías si hay menos de 24 datos
-        //                 for (let j = datosPagina.length; j < 23; j++) {
-        //                     filasHTML += `
-        //         <tr>
-        //           <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; border-left: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-        //           <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px;">&nbsp;</td>
-        //           <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-        //           <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-        //           <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-        //           <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-        //           <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-        //           <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-        //           <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-        //           <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;"></td>
-        //           <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;"></td>
-        //         </tr>
-        //         `;
-        //                 }
-
-        //                 // Generar estructura HTML para cada página
-        //                 let contenidoHTML = `
-        //         <div class="pagina">
-        //           <div style="width: 95%; display: flex; justify-content: space-between; font-size: 9px; margin-top: 20px; padding-top: 5px; align-items: center;">
-        //             <div style="text-align: left;">
-        //               <p style="margin: 0;">Control producto terminado : ${consecutivo}</p>
-        //             </div>
-        //             <div style="text-align: center; flex-grow: 1;">
-        //               <p style="margin: 0;">Página ${numeroPagina} de ${totalPaginas}</p>
-        //             </div>
-        //             <div style="text-align: right;">
-        //               <p style="margin: 0;">Fecha de generación: ${fechaFormateada}</p>
-        //             </div>
-        //           </div>
-        //               <div style="width: 95%; padding-left:20px; padding-right:20px;  display: flex; justify-content: space-between; text-align: center; gap: 20px; margin-bottom: 5px; border: 1px solid black;">
-        //                 <div style="flex: 1; display: flex; justify-content: flex-start; align-items: center; padding-top:5px">
-        //                   <img src="https://skala.sodeker.com/build/images/ventanar_logo_2.png" alt="Logo" style="width: 150px; height: auto;">
-        //                 </div>
-        //                 <div style="flex: 1; text-align: center; justify-content: center; padding-top:5px">
-        //                   <p style="margin: 0; font-size: 12px">CONTROL PRODUCTO TERMINADO PLANTA PINTURA</p>
-        //                   <p style="margin: 0; font-size: 14px; font-weight:bold;">${consecutivo}</p>
-        //                 </div>
-        //                 <div style="flex: 1; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: flex-end;">
-        //                   <p style="margin: 0; font-size: 9px;">
-        //                     <strong>CODIGO:</strong> F-DES-003
-        //                   </p>
-        //                   <p style="margin: 0; font-size: 9px;">
-        //                     <strong>VERSIÓN:</strong> 05
-        //                   </p>
-        //                   <p style="margin: 0; font-size: 9px;">
-        //                     <strong>FECHA:</strong> 15-11-2022
-        //                   </p>
-        //                 </div>
-        //               </div>
-        //               <div style="width: 95%; display: flex;">
-        //                 <div style="text-align: left; padding-left:10px; width: 50%; border-top: 1px solid black; border-bottom: 1px solid            black; border-left: 1px solid black;">
-        //                   <div style="padding:10px;">
-        //                     <p style="margin: 0; font-size: 11px; ">
-        //                       <strong>FECHA:</strong> ${fecha}
-        //                     </p>
-        //                   </div>
-        //                 </div>
-        //                 <div style="text-align: left; padding-left:10px; width: 50%; border-top: 1px solid black; border-bottom: 1px solid            black; border-left: 1px solid black;">
-        //                   <div style="padding:10px;">
-        //                     <p style="margin: 0; font-size: 11px; ">
-        //                       <strong>HORA:</strong> ${this.convertirHora(hora)}
-        //                     </p>
-        //                   </div>
-        //                 </div>
-        //                 <div style="text-align: left; padding-left:10px; width: 50%; border-top: 1px solid black; border-bottom: 1px solid            black; border-left: 1px solid black;">
-        //                   <div style="padding:10px;">
-        //                     <p style="margin: 0; font-size: 11px;">
-        //                       <strong>ELABORO:</strong> ${nombre_elaboro}
-        //                     </p>
-        //                   </div>
-        //                 </div>
-        //                 <div style="text-align: start; width: 50%; padding-left:10px; border: 1px solid black;">
-        //                   <div style="padding:10px;">
-        //                     <p style="margin: 0; font-size: 11px; ">
-        //                       <strong>CONSECUTIVO N°:</strong> ${consecutivo}
-        //                     </p>
-        //                   </div>
-        //                 </div>
-        //               </div>
-        //               <div style="width: 95%; display: flex; border: 1px solid black; margin-top:5px; margin-bottom:5px;">
-        //                 <div style="text-align: center;  width: 95%;">
-        //                   <p style="margin: 0; font-size: 11px; padding:5px; font-weight:bold;">MATERIAL A PROCESAR</p>
-        //                 </div>
-        //               </div>
-        //           <style>
-        //             th {
-        //               background-color: #f8f8f8;
-        //             }
-
-        //             tr:nth-child(even) {
-        //               background-color: #f8f8f8;
-        //               /* Color gris claro */
-        //             }
-
-        //             tr:nth-child(odd) {
-        //               background-color: #ffffff;
-        //               /* Color blanco */
-        //             }
-        //           </style>
-        //           <table border="1" style="width: 95%; text-align: center;">
-        //             <thead>
-        //                     <tr style="text-align: center; background-color: #ffffff">
-        //                       <th style=" font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; border-left: 1px solid black; padding: 3px;  word-wrap: break-word;">RADICADO</th>
-        //                       <th style=" font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; max-width: 50px; padding: 3px;">OBRA</th>
-        //                       <th style=" font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; max-width: 50px; padding: 3px;">REF.</th>
-        //                       <th style=" font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; word-wrap: break-word;">ACABADO INICIAL</th>
-        //                       <th style=" font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; word-wrap: break-word;">ACABADO REQUERIDO</th>
-        //                       <th style=" font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; word-wrap: break-word;">MEDIDA (Mm)</th>
-        //                       <th style=" font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; word-wrap: break-word;">CANT.</th>
-        //                       <th style=" font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; word-wrap: break-word;">ML</th>
-        //                       <th style=" font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; word-wrap: break-word;">M2 TOTAL</th>
-        //                       <th style="font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; word-wrap: break-word;">KG TOTAL</th>
-        //                       <th style="font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; word-wrap: break-word;">OBSERVACIONES</th>
-        //                     </tr>
-        //             </thead>
-        //             <tbody>
-        //               ${filasHTML}
-        //             </tbody>
-        //           </table>
-        //         </div>
-        //       `;
-
-        //                 paginas.push(contenidoHTML);
-        //             }
-        //             let totalFilaHTML = `
-        //     <tr>
-        //     <td colspan="4" style="border-right: 1px solid black; background-color: #ffffff"></td>
-        //     <td style="font-size: 9px; border-bottom: solid black 1px; border-right: 1px solid black; padding: 3px; font-weight:bold;">TOTAL</td>
-        //     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px;">${this.CalcularTotal(
-        //         "medida",
-        //         "control_pintura_lines"
-        //     )}</td>
-        //     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px;">${this.CalcularTotal(
-        //         "cantidad_alistada",
-        //         "control_pintura_lines"
-        //     )}</td>
-        //     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px;">${this.CalcularTotal(
-        //         "metros_lineales",
-        //         "control_pintura_lines"
-        //     )}</td>
-        //     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px;">${this.CalcularTotal(
-        //         "m2_total",
-        //         "control_pintura_lines"
-        //     )}</td>
-        //     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px;">${this.CalcularTotal(
-        //         "kg_total",
-        //         "control_pintura_lines"
-        //     )}</td>
-        //     <td style="background-color: #ffffff"></td>
-        //   </tr>
-        //     `;
-
-        //             paginas[paginas.length - 1] = paginas[
-        //                 paginas.length - 1
-        //             ].replace("</tbody>", totalFilaHTML + "</tbody>");
-        //             paginas[paginas.length - 1] += `
-        //                         <div style="width: 95%; display: flex; justify-content: space-between; font-size: 9px; margin-top: 20px; border-top: 1px solid black; padding-top: 5px;">
-        //                     <div style="text-align: left;">
-        //                       <p style="margin: 0;">Documento generado automáticamente</p>
-        //                     </div>
-        //                     <div style="text-align: right;">
-        //                       <p style="margin: 0;">Skala - Sodeker SAS</p>
-        //                     </div>
-        //                   </div>
-        //       `;
-        //             // Crear un div temporal para almacenar el contenido
-        //             let divTemporal = document.createElement("div");
-        //             divTemporal.innerHTML = paginas.join(
-        //                 '<div style="page-break-after: always;"></div>'
-        //             ); // Forzar salto de página
-        //             let date = new Date().toISOString().slice(0, 10); // Obtiene la fecha en formato YYYY-MM-DD
-        //             const fileName = `control_pintura_${date}_${
-        //                 consecutivo || "control_pintura"
-        //             }.pdf`;
-        //             console.log("Generando PDF:", fileName);
-        //             const opciones = {
-        //                 margin: [5, 10, 0, 10],
-        //                 image: { type: "jpeg", quality: 0.98 },
-        //                 html2canvas: { scale: 2 },
-        //                 jsPDF: {
-        //                     unit: "mm",
-        //                     format: "a4",
-        //                     orientation: "landscape",
-        //                 },
-        //             };
-        //             // Generar el PDF con todas las páginas
-        //             html2pdf()
-        //                 .from(divTemporal)
-        //                 .set(opciones)
-        //                 .toPdf()
-        //                 .get("pdf")
-        //                 .then(function (pdf) {
-        //                     pdf.save(fileName); // Se fuerza el nombre del archivo
-        //                 });
-        //             this.control_pintura_lines = [];
-        //             setTimeout(() => {
-        //                 resolve();
-        //             }, 1000); // Simulación de 2 segundos por descarga
-        //         });
-        //     },
         async descargarPDFPintura(id_control_pintura) {
             return new Promise((resolve) => {
                 //buscar en el array de control_pintura_detallado y llenar let control_pintura_lines
@@ -2619,6 +2307,7 @@ var vue_control_pintura = new Vue({
                     let totalML = 0;
                     let totalM2 = 0;
                     let totalKg = 0;
+                    let totalKgPintura =0;
 
                     datosPorRadicado[radicadoId].forEach((item) => {
                         console.log(item.medida);
@@ -2638,8 +2327,10 @@ var vue_control_pintura = new Vue({
                         totalKg += Number(
                             item.kg_total?.replace(",", ".") || 0
                         );
-                    });
 
+                    });
+                    
+                    totalKgPintura += totalM2 / 8;
                     // Añadimos la fila de totales de este radicado
                     datosAgrupados.push({
                         id_radicado: radicadoId,
@@ -2663,7 +2354,10 @@ var vue_control_pintura = new Vue({
                         kg_total:
                             this.FormatearNumeroConDecimalesMostrar(totalKg),
                         observaciones: "",
+                        totalKgPintura: this.FormatearNumeroConDecimalesMostrar(totalKgPintura),
+                            
                     });
+                    
 
                     // Añadimos una fila vacía para separar los radicados
                     datosAgrupados.push({
@@ -2679,6 +2373,7 @@ var vue_control_pintura = new Vue({
                         m2_total: "",
                         kg_total: "",
                         observaciones: "",
+                        totalKgPintura: "",
                     });
                 });
 
@@ -2688,7 +2383,8 @@ var vue_control_pintura = new Vue({
                     TotalCantidadAlistada = 0,
                     TotalM2Unidad = 0,
                     TotalM2Total = 0,
-                    TotalKg = 0;
+                    TotalKg = 0,
+                    TotalKgPintura = 0;
 
                 // Calculamos totales generales (solo para registros reales, no para los totales o filas vacías)
                 control_pintura_lines.forEach((item) => {
@@ -2703,7 +2399,10 @@ var vue_control_pintura = new Vue({
                         item.m2_total?.replace(",", ".") || 0
                     );
                     TotalKg += Number(item.kg_total?.replace(",", ".") || 0);
+                    
+                    
                 });
+                TotalKgPintura += TotalM2Total / 8;
 
                 // Dividir los datos en grupos de 23 filas
                 let paginas = [];
@@ -2715,7 +2414,11 @@ var vue_control_pintura = new Vue({
 
                     // Generar filas con datos
                     datosPagina.forEach((dato, index) => {
+                        console.log(dato);
+                        
                         if (dato.es_fila_vacia) {
+                            console.log("entra aqui vacia");
+                            
                             // Fila vacía para separar radicados
                             filasHTML += `
               <tr>
@@ -2730,9 +2433,12 @@ var vue_control_pintura = new Vue({
                 <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
                 <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
                 <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+                <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
               </tr>
               `;
                         } else if (dato.es_total_radicado) {
+                            console.log("entra aqui");
+                            
                             // Fila de total por radicado
                             filasHTML += `
               <tr>
@@ -2760,10 +2466,15 @@ var vue_control_pintura = new Vue({
                 <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; font-weight: bold;">${
                     dato.kg_total || ""
                 }</td>
+                <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; font-weight: bold;">${
+                    dato.totalKgPintura || ""
+                }</td>
                 <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
               </tr>
               `;
                         } else {
+                            console.log("entra aqui normal");
+
                             // Fila normal de datos
                             filasHTML += `
               <tr>
@@ -2803,6 +2514,11 @@ var vue_control_pintura = new Vue({
                 <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;font-weight: bold;">${
                     dato.kg_total || ""
                 }</td>
+                <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">
+                    ${ isNaN(parseFloat(dato.m2_total.toString().replace(",", "."))) 
+                        ? "" 
+                        : (parseFloat(dato.m2_total.toString().replace(",", ".")) / 8).toFixed(2).replace(".", ",") }
+                </td>
                 <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;font-weight: bold;">${
                     dato.observaciones || ""
                 }</td>
@@ -2812,23 +2528,23 @@ var vue_control_pintura = new Vue({
                     });
 
                     // Rellenar con filas vacías si hay menos de 24 datos
-                    for (let j = datosPagina.length; j < 23; j++) {
-                        filasHTML += `
-            <tr>
-              <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; border-left: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-              <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px;">&nbsp;</td>
-              <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-              <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-              <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-              <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-              <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-              <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-              <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-              <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;"></td>
-              <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;"></td>
-            </tr>
-            `;
-                    }
+            //         for (let j = datosPagina.length; j < 23; j++) {
+            //             filasHTML += `
+            // <tr>
+            //   <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; border-left: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+            //   <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px;">&nbsp;</td>
+            //   <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+            //   <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+            //   <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+            //   <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+            //   <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+            //   <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+            //   <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+            //   <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;"></td>
+            //   <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;"></td>
+            // </tr>
+            // `;
+            //         }
 
                     // Generar estructura HTML para cada página
                     let contenidoHTML = `
@@ -2927,6 +2643,7 @@ var vue_control_pintura = new Vue({
                           <th style=" font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; word-wrap: break-word;">ML</th>
                           <th style=" font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; word-wrap: break-word;">M2 TOTAL</th>
                           <th style="font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; word-wrap: break-word;">KG TOTAL</th>
+                          <th style="font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; word-wrap: break-word;">KG PINT</th>
                           <th style="font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; word-wrap: break-word;">OBSERVACIONES</th>
                         </tr>
                 </thead>
@@ -2963,8 +2680,19 @@ var vue_control_pintura = new Vue({
             "kg_total",
             "control_pintura_lines"
         )}</td>
-        <td style="background-color: #ffffff"></td>
-      </tr>
+            <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; font-weight: bold;">
+            ${ (() => { 
+                let total = this.CalcularTotal("m2_total", "control_pintura_lines")
+                    .toString()
+                    .replace(/\./g, "") // Elimina separadores de miles
+                    .replace(",", "."); // Reemplaza la coma decimal por un punto
+
+                    let resultado = parseFloat(total) / 8;
+                return isNaN(resultado) ? "" :  resultado.toFixed(2).replace(".", ",");
+                })() }
+                </td>
+                <td style="background-color: #ffffff"></td>
+        </tr>
         `;
 
                 paginas[paginas.length - 1] = paginas[
