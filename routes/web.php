@@ -726,6 +726,7 @@ Route::post('ImportarPlanillaProduccion', [BaseOrdenesProduccionController::clas
 Route::post('GuardarDatosImportados', [BaseOrdenesProduccionController::class, 'GuardarDatosImportados'])->middleware('auth');
 Route::get('importarRadicaciones', [BaseOrdenesProduccionController::class, 'importarRadicaciones'])->middleware('auth');
 Route::post('CambiarActividadOrden', [BaseOrdenesProduccionController::class, 'CambiarActividadOrden'])->middleware('auth');
+Route::get('actualizar-ordenes-lineas', [BaseOrdenesProduccionController::class, 'ActualizarOrdenesIdsProduccionLineas'])->middleware('auth');
 
 //Liquidacion Mano Obra
 Route::get('liquidacion-mano-obra', [ManoObraLiquidacionesController::class,'index'])->middleware('auth')->name('liquidacion-mano-obra');
