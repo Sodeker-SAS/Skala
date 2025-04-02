@@ -956,13 +956,13 @@
                 <div class="row" id="barraSuperior">
                     <div class="col-12">
                         <div class="page-title-box d-sm-flex align-items-center">
-                            <a href="#!" v-show="mostrarReporteContratos || mostrarReporteSistemas" @click="NavegarBase('volver')"><i class="ri ri-arrow-left-s-line fs-18"></i></a>
+                            <a href="#!" v-show="mostrarReporteContratos || mostrarReporteSistemas || mostrarReporteMensual" @click="NavegarBase('volver')"><i class="ri ri-arrow-left-s-line fs-18"></i></a>
                             <h4 class="mb-2 mt-2" style="margin-left: 15px" v-text="tituloHeader"></h4>
                         </div>
                     </div>
                 </div>
 
-                <div v-if="!mostrarReporteContratos && !mostrarReporteSistemas">
+                <div v-if="!mostrarReporteContratos && !mostrarReporteSistemas && !mostrarReporteMensual">
 
                     <div id="navegacion-base-ordenes-pc" class="card mb-1">
                         <div class="row">
@@ -989,10 +989,11 @@
                                     <div class="dropdown-menu">
                                         <a class="dropdown-item" href="#!" @click="filtrarOrdenes('todos')">Todos</a>
                                         <a class="dropdown-item" href="#!" @click="filtrarOrdenes('pendientes')">Semanal</a>
-                                        <a class="dropdown-item" href="#!" @click="filtrarOrdenes('obras')">Obras/líneas</a>
-                                        <a class="dropdown-item" href="#!" @click="filtrarOrdenes('sistemas')">Sistemas/líneas</a>
-                                        <a class="dropdown-item" href="#!" @click="ObtenerInformacionPorLineaProduccion()">líneas</a>
+                                        {{-- <a class="dropdown-item" href="#!" @click="filtrarOrdenes('obras')">Obras/líneas</a> --}}
+                                        {{-- <a class="dropdown-item" href="#!" @click="filtrarOrdenes('sistemas')">Sistemas/líneas</a> --}}
+                                        {{-- <a class="dropdown-item" href="#!" @click="ObtenerInformacionPorLineaProduccion()">líneas</a> --}}
                                         <a class="dropdown-item" href="#!"  @click="GenerarReporteSemanalOpe()" >Reporte Semanal</a>
+                                        <a class="dropdown-item" href="#!"  @click="GenerarReporteMensual()"  v-if="tipoUser == 'admin'" >Reporte Mensual</a>
                                     </div>
                                 </div>
                                 <button type="button" class="btn btn-secondary btn-label waves-effect right waves-light" @click="AbrirModalMultiples()" v-show="multiplesOrdenesSeleccionadas.length > 0"><span class="badge bg-danger me-2" v-text="multiplesOrdenesSeleccionadas.length"></span><i class="ri-arrow-right-s-line label-icon align-middle fs-16 ms-2"></i>Actividades</button>
@@ -1028,6 +1029,13 @@
                             <div class="col">
                                 <label class="label-control">Cod radicado</label>
                                 <input type="number" id="txt_cod_rad_filtro" class="form-control" placeholder="Código radicado" v-model="registroFiltro.codigoRadicado" @keyup.enter="filtrarOrdenes()">
+                            </div>
+                            <div class="col">
+                                <label class="label-control">Obra</label>
+                                <select id="sel_obra_filtro" class="form-control select2" @keyup.enter="filtrarOrdenes()">
+                                    <option class="text-dark" value="todos">Todos</option>
+                                    <option :value="item.id" v-for="item in obras" v-text="item.nombre"></option>
+                                </select>
                             </div>
                             <div class="col" v-show="tipoVista != 'agrupado'">
                                 <label for="" class="form-label">Fecha elaboración</label>
@@ -1693,8 +1701,9 @@
 
                 </div>
 
-                <comp-informe-obras-lineas v-if="mostrarReporteContratos"></comp-informe-obras-lineas> 
+                <comp-informe-obras-lineas v-if="mostrarReporteContratos"></comp-informe-obras-lineas>
                 <comp-informe-sistemas v-if="mostrarReporteSistemas"></comp-informe-sistemas>
+                <comp-reporte-mensual v-if="mostrarReporteMensual"></comp-reporte-mensual>
             </div>
         </div>
     </div>
@@ -1839,7 +1848,9 @@
     <script src="/js/base_ordenes_produccion/componentes/comp-registro-despacho.js"></script>
     <script src="/js/base_ordenes_produccion/componentes/comp-informe-obras-lineas.js"></script>
     <script src="/js/base_ordenes_produccion/componentes/comp-informe-sistemas.js"></script>
+    <script src="/js/base_ordenes_produccion/componentes/comp-informe-lineas.js"></script>
     <script src="/js/base_ordenes_produccion/componentes/comp-registro-calidad-parciales.js"></script>
+    <script src="/js/base_ordenes_produccion/componentes/comp-reporte-mensual.js"></script>
     <script src="/js/base_ordenes_produccion/base_ordenes_produccion.js"></script>
     <script src="/js/base_ordenes_produccion/tools.js"></script>
 @stop

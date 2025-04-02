@@ -198,6 +198,16 @@ class BaseOrdenesProduccionController extends Controller {
                             ->where('role_id', 45);
                     })->get();
 
+            //listar obras que tengan ordenes_produccion_radicados
+            $obras = DB::table('obras as o')
+                ->join('contratos as c', 'o.id', '=', 'c.idObra')
+                ->join('radicaciones as r', 'c.id', '=', 'r.idContrato')
+                ->join('ordenes_produccion_radicados as opr', 'r.id', '=', 'opr.id_radicado')
+                ->where('opr.orden_produccion', '!=', null)
+                ->select('o.id', 'o.nombre')
+                ->distinct()
+                ->get();
+
             $mensaje = [
                 "Titulo"=>"Éxito",
                 "Respuesta"=>"la informaci&oacuten satisfatoria",
@@ -207,7 +217,8 @@ class BaseOrdenesProduccionController extends Controller {
                 "operariosCorte"=>$operariosCorte,
                 "operariosTroquelado"=>$operariosTroquelado,
                 "operariosEnsamble"=>$operariosEnsamble,
-                "operariosSupervisores"=>$operariosSupervisores
+                "operariosSupervisores"=>$operariosSupervisores,
+                "obras"=>$obras
             ];
         } catch (\Throwable $th) {
             $mensaje = [
@@ -724,11 +735,35 @@ class BaseOrdenesProduccionController extends Controller {
                     'id_usuario_modifica'=> $idUsuarioCrea,
                     'updated_at'=> $created_at,
                 ]);
+
+                // Obtener todos los registros de ensamblaje de la orden
+                $registrosEnsamble = ordenes_produccion_ensamble::where('id_orden_produccion', $datos->idOrdenProduccion)->pluck('ids_ensambladores');
+
+                // Extraer y unificar todos los IDs de ensambladores
+                $idsEnsambladores = $registrosEnsamble
+                    ->flatMap(fn($ids) => $ids ? explode(',', $ids) : [])
+                    ->unique()
+                    ->values()
+                    ->toArray();
+
+                // Verificar si hay ensambladores antes de consultar las líneas de producción
+                $ids_produccion_lineas_ensambladores = !empty($idsEnsambladores)
+                    ? User::whereIn('id', $idsEnsambladores)
+                        ->pluck('id_produccion_linea')
+                        ->unique()
+                        ->values()
+                        ->toArray()
+                    : [];
+
+                // Asegurar unicidad y convertir a cadena separada por comas
+                $ids_produccion_lineas = implode(',', $ids_produccion_lineas_ensambladores);
+
                 $ordenProduccion = ordenes_produccion_radicados::where('id', $datos->idOrdenProduccion)->first();
                 $ordenProduccion->estado_ensamble = 1;
                 if ($ordenProduccion->actividad == 1 || $ordenProduccion->actividad == 2 || $ordenProduccion->actividad == 3) {
                     $ordenProduccion->actividad = 4;
                 }
+                $ordenProduccion->ids_produccion_lineas = $ids_produccion_lineas;
                 $ordenProduccion->id_usuario_modifica = $idUsuarioCrea;
                 $ordenProduccion->updated_at = $created_at;
                 $ordenProduccion->save();
@@ -749,11 +784,34 @@ class BaseOrdenesProduccionController extends Controller {
                         'id_usuario_modifica'=> $idUsuarioCrea,
                         'updated_at'=> $created_at,
                     ]);
+
+                    // Obtener todos los registros de ensamblaje de la orden
+                    $registrosEnsamble = ordenes_produccion_ensamble::where('id_orden_produccion', $orden->id)->pluck('ids_ensambladores');
+
+                    // Extraer y unificar todos los IDs de ensambladores
+                    $idsEnsambladores = $registrosEnsamble
+                        ->flatMap(fn($ids) => $ids ? explode(',', $ids) : [])
+                        ->unique()
+                        ->values()
+                        ->toArray();
+
+                    // Verificar si hay ensambladores antes de consultar las líneas de producción
+                    $ids_produccion_lineas_ensambladores = !empty($idsEnsambladores)
+                        ? User::whereIn('id', $idsEnsambladores)
+                            ->pluck('id_produccion_linea')
+                            ->unique()
+                            ->values()
+                            ->toArray()
+                        : [];
+
+                    // Asegurar unicidad y convertir a cadena separada por comas
+                    $ids_produccion_lineas = implode(',', $ids_produccion_lineas_ensambladores);
                     $ordenProduccion = ordenes_produccion_radicados::where('id', $orden->id)->first();
                     $ordenProduccion->estado_ensamble = 1;
                     if ($ordenProduccion->actividad == 1 || $ordenProduccion->actividad == 2 || $ordenProduccion->actividad == 3) {
                         $ordenProduccion->actividad = 4;
                     }
+                    $ordenProduccion->ids_produccion_lineas = $ids_produccion_lineas;
                     $ordenProduccion->id_usuario_modifica = $idUsuarioCrea;
                     $ordenProduccion->updated_at = $created_at;
                     $ordenProduccion->save();
@@ -920,7 +978,7 @@ class BaseOrdenesProduccionController extends Controller {
                     'fecha_inicio' => $datos->fecha_inicio,
                     'fecha_fin' => $datos->fecha_fin,
                     'total_dias' => $datos->total_dias,
-                    'ids_ensambladores' => implode(',', $datos->idsEnsambladores),
+                    'ids_ensambladores' => !empty($datos->idsEnsambladores) ? implode(',', $datos->idsEnsambladores) : null,
                     'observaciones' => $datos->observaciones ?? '',
                     'estado'=> 1,
                     'multiple'=> 1,
@@ -930,6 +988,28 @@ class BaseOrdenesProduccionController extends Controller {
                     'updated_at'=> date('Y-m-d H:i:s'),
                 ]);
 
+                // Obtener todos los registros de ensamblaje de la orden
+                $registrosEnsamble = ordenes_produccion_ensamble::where('id_orden_produccion', $idOrden)->pluck('ids_ensambladores');
+
+                // Extraer y unificar todos los IDs de ensambladores
+                $idsEnsambladores = $registrosEnsamble
+                    ->flatMap(fn($ids) => $ids ? explode(',', $ids) : [])
+                    ->unique()
+                    ->values()
+                    ->toArray();
+
+                // Verificar si hay ensambladores antes de consultar las líneas de producción
+                $ids_produccion_lineas_ensambladores = !empty($idsEnsambladores)
+                    ? User::whereIn('id', $idsEnsambladores)
+                        ->pluck('id_produccion_linea')
+                        ->unique()
+                        ->values()
+                        ->toArray()
+                    : [];
+
+                // Asegurar unicidad y convertir a cadena separada por comas
+                $ids_produccion_lineas = implode(',', $ids_produccion_lineas_ensambladores);
+
                 //buscar en ordenes_produccion_radicados el registro con el id_orden_produccion = $idOrden y actualiar el estado_ensamble a 1 si es igual a null y la actividad pero solo si es actividad == 1 || actividad == 2 || actividad == 3
                 $ordenProduccion = ordenes_produccion_radicados::where('id', $idOrden)->first();
                 if ($ordenProduccion->estado_ensamble == null) {
@@ -938,6 +1018,7 @@ class BaseOrdenesProduccionController extends Controller {
                 if ($ordenProduccion->actividad == 1 || $ordenProduccion->actividad == 2 || $ordenProduccion->actividad == 3) {
                     $ordenProduccion->actividad = 4;
                 }
+                $ordenProduccion->ids_produccion_lineas = $ids_produccion_lineas;
                 $ordenProduccion->id_usuario_modifica = Auth::user()->id;
                 $ordenProduccion->updated_at = date('Y-m-d H:i:s');
                 $ordenProduccion->save();
@@ -963,7 +1044,7 @@ class BaseOrdenesProduccionController extends Controller {
         $datos = json_decode($_POST['data']);
         try {
             // Asegurar que idsEnsambladores sea un string separado por comas
-            $idsEnsambladores = is_array($datos->idsEnsambladores) ? implode(',', $datos->idsEnsambladores) : '';
+            $idsEnsambladores = !empty($datos->idsEnsambladores) ? implode(',', $datos->idsEnsambladores) : '';
 
             // Actualizar múltiples registros en una sola consulta
             ordenes_produccion_ensamble::whereIn('id', $datos->idsDetalles)->update([
@@ -975,6 +1056,41 @@ class BaseOrdenesProduccionController extends Controller {
                 'id_usuario_modifica' => Auth::user()->id,
                 'updated_at' => date('Y-m-d H:i:s'),
             ]);
+
+            // Obtener los ID de órdenes de producción asociadas a los detalles
+            $idsOrdenes = ordenes_produccion_ensamble::whereIn('id', $datos->idsDetalles)
+                ->pluck('id_orden_produccion')
+                ->unique()
+                ->toArray();
+
+            // Obtener todos los registros de ensamblaje de esas órdenes
+            $registrosEnsamble = ordenes_produccion_ensamble::whereIn('id_orden_produccion', $idsOrdenes)->get();
+
+            // Extraer y unificar todos los IDs de ensambladores
+            $idsEnsambladores = $registrosEnsamble->flatMap(fn($registro) =>
+            $registro->ids_ensambladores ? explode(',', $registro->ids_ensambladores) : []
+            )->unique()->values()->toArray();
+
+            // Consultar las líneas de producción asociadas a los ensambladores si existen
+            $ids_produccion_lineas_ensambladores = !empty($idsEnsambladores)
+            ? User::whereIn('id', $idsEnsambladores)
+                ->pluck('id_produccion_linea')
+                ->unique()
+                ->values()
+                ->toArray()
+            : [];
+
+            // Asegurar unicidad y convertir a cadena separada por comas
+            $ids_produccion_lineas = implode(',', $ids_produccion_lineas_ensambladores);
+
+            // Actualizar cada orden de producción con los nuevos IDs de líneas de producción
+            ordenes_produccion_radicados::whereIn('id', $idsOrdenes)->update([
+                'ids_produccion_lineas' => $ids_produccion_lineas,
+                'id_usuario_modifica' => Auth::user()->id,
+                'updated_at' => date('Y-m-d H:i:s'),
+            ]);
+
+
 
             $mensaje = [
                 "Titulo" => "Éxito",
@@ -2259,6 +2375,7 @@ class BaseOrdenesProduccionController extends Controller {
                     'r.fecha_bajar_planta',
                     'r.fecha_ok_ingenieria',
                     'o.nombre as nombre_obra',
+                    'o.id as id_obra',
                     'm.municipio as nombre_municipio',
                     DB::raw('COALESCE(sp.descripcion, "Sin definir") as sistema_produccion'),
                     'prl.descripcion as linea_produccion',
@@ -2273,6 +2390,11 @@ class BaseOrdenesProduccionController extends Controller {
 
             $consecutivoRadicado = $datos->codigoRadicado; // Ejemplo de valor para consecutivo
             $ordenProduccion = $datos->numeroOrden; // Ejemplo de valor para orden_produccion
+            // $idObra = $datos->id_obra; // Ejemplo de valor para idObra
+
+            // if ($idObra != 'todos') {
+            //     $ordenesProduccion = $ordenesProduccion->where('o.id', $idObra);
+            // }
 
             if ($consecutivoRadicado || $ordenProduccion) {
                 // dd("entro");
@@ -2336,114 +2458,118 @@ class BaseOrdenesProduccionController extends Controller {
 
     // ObtenerInformacionRadicadosPorLineaProduccion
     public function ObtenerInformacionContratosPorLineaProduccion() {
-
+        $datos = json_decode($_POST['data']);
         try {
+            $fechaInicio = $datos->fechaInicio;
+            $fechaFin = $datos->fechaFin;
 
-            $data = DB::table('ordenes_produccion_radicados')
+            $subquery = DB::table('ordenes_produccion_ensamble')
+                ->select('id_orden_produccion', DB::raw('MAX(fecha_fin) as fecha_fin'))
+                ->whereBetween('fecha_fin', [$fechaInicio, $fechaFin])
+                ->groupBy('id_orden_produccion');
+
+            $dataOriginal = DB::table('ordenes_produccion_radicados')
+                ->joinSub($subquery, 'ensamble_min_fecha', function ($join) {
+                    $join->on('ordenes_produccion_radicados.id', '=', 'ensamble_min_fecha.id_orden_produccion');
+                })
                 ->join('radicaciones', 'ordenes_produccion_radicados.id_radicado', '=', 'radicaciones.id')
                 ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
                 ->join('obras', 'contratos.idObra', '=', 'obras.id')
-                ->join('produccion_lineas', 'ordenes_produccion_radicados.id_produccion_linea', '=', 'produccion_lineas.id')
                 ->select(
                     'contratos.id as contrato_id',
                     'contratos.radicado as codigo_obra',
                     'obras.nombre as obra_nombre',
-                    'produccion_lineas.descripcion as linea_produccion',
-                    DB::raw('SUM(ordenes_produccion_radicados.area * ordenes_produccion_radicados.cantidad_estructuras) as total_area'),
-                    DB::raw('SUM(ordenes_produccion_radicados.cantidad_estructuras) as total_cant')
+                    'radicaciones.id as radicado_id',
+                    'radicaciones.consecutivo as consecutivo_radicado',
+                    'ordenes_produccion_radicados.id as id_opr',
+                    'ordenes_produccion_radicados.ids_produccion_lineas',
+                    'ordenes_produccion_radicados.area',
+                    'ordenes_produccion_radicados.cantidad_estructuras',
+                    'ordenes_produccion_radicados.is_contrato'
                 )
-                ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
-                ->groupBy('contratos.id', 'obras.nombre', 'produccion_lineas.descripcion')
-                ->orderBy('contratos.id')
+                ->where('ordenes_produccion_radicados.estado_ensamble', 2)
+                ->whereNotNull('ordenes_produccion_radicados.ids_produccion_lineas')
                 ->get();
 
-            $result = collect($data)->groupBy('contrato_id')->map(function ($items, $key) {
-                return [
-                    'obra' => $items->first()->obra_nombre,
-                    'id_contrato' => $key,
-                    'codigo_obra' => $items->first()->codigo_obra,
-                    'total_area' => $items->sum('total_area'),
-                    'total_cant' => $items->sum('total_cant'),
-                    'detalles' => $items->map(function ($item) {
-                        return [
-                            'linea' => $item->linea_produccion,
-                            'm2' => $item->total_area,
-                            'cantidad' => $item->total_cant,
-                        ];
-                    })->values()
-                ];
-            })->values();
-            // $fechaInicio = '2025-01-15';
-            // $fechaFin = '2025-01-17';
+            // Traer todas las líneas disponibles
+            $lineasProduccion = DB::table('produccion_lineas')->pluck('descripcion', 'id')->toArray();
 
-            // // Subconsulta: obtener la fecha_fin más antigua de OPES por cada orden_produccion_radicado (solo si está en el rango)
-            // $subquery = DB::table('ordenes_produccion_ensamble')
-            //     ->select('id_orden_produccion', DB::raw('MIN(fecha_fin) as fecha_fin'))
-            //     ->whereBetween('fecha_fin', [$fechaInicio, $fechaFin])
-            //     ->groupBy('id_orden_produccion');
+            // Transformamos y desglosamos los datos por línea
+            $dataProcesada = collect();
 
-            // $data = DB::table('ordenes_produccion_radicados')
-            //     ->joinSub($subquery, 'ensamble_min_fecha', function ($join) {
-            //         $join->on('ordenes_produccion_radicados.id', '=', 'ensamble_min_fecha.id_orden_produccion');
-            //     })
-            //     ->join('radicaciones', 'ordenes_produccion_radicados.id_radicado', '=', 'radicaciones.id')
-            //     ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
-            //     ->join('obras', 'contratos.idObra', '=', 'obras.id')
-            //     ->join('produccion_lineas', 'ordenes_produccion_radicados.id_produccion_linea', '=', 'produccion_lineas.id')
-            //     ->where('ordenes_produccion_radicados.estado_ensamble', 2)
-            //     ->select(
-            //         'contratos.id as contrato_id',
-            //         'contratos.radicado as codigo_obra',
-            //         'obras.nombre as obra_nombre',
-            //         'radicaciones.id as radicado_id',
-            //         'produccion_lineas.descripcion as linea_produccion',
-            //         DB::raw('ordenes_produccion_radicados.id as id_opr'),
-            //         DB::raw('SUM(ordenes_produccion_radicados.area * ordenes_produccion_radicados.cantidad_estructuras) as total_area'),
-            //         DB::raw('SUM(ordenes_produccion_radicados.cantidad_estructuras) as total_cant')
-            //     )
-            //     ->groupBy(
-            //         'contratos.id',
-            //         'contratos.radicado',
-            //         'obras.nombre',
-            //         'radicaciones.id',
-            //         'produccion_lineas.descripcion',
-            //         'ordenes_produccion_radicados.id'
-            //     )
-            //     ->get();
+            foreach ($dataOriginal as $item) {
+                $lineasIds = array_filter(explode(',', $item->ids_produccion_lineas));
+                $totalLineas = count($lineasIds);
 
-            // // Agrupamos por contrato/obra, y dentro de cada uno por radicado
-            // $result = collect($data)
-            // ->groupBy('contrato_id')
-            // ->map(function ($obraItems, $obraId) {
-            //     return [
-            //         'obra' => $obraItems->first()->obra_nombre,
-            //         'id_contrato' => $obraId,
-            //         'codigo_obra' => $obraItems->first()->codigo_obra,
-            //         'total_area' => $obraItems->sum('total_area'),
-            //         'total_cant' => $obraItems->sum('total_cant'),
-            //         'detalles' => $obraItems->groupBy('linea_produccion')->map(function ($lineaItems) {
-            //             return [
-            //                 'linea' => $lineaItems->first()->linea_produccion,
-            //                 'm2' => $lineaItems->sum('total_area'),
-            //                 'cantidad' => $lineaItems->sum('total_cant'),
-            //             ];
-            //         })->values(),
-            //         'radicados' => $obraItems->groupBy('radicado_id')->map(function ($radItems, $radId) {
-            //             return [
-            //                 'id_radicado' => $radId,
-            //                 'total_area' => $radItems->sum('total_area'),
-            //                 'total_cant' => $radItems->sum('total_cant'),
-            //                 'lineas' => $radItems->groupBy('linea_produccion')->map(function ($lineaItems) {
-            //                     return [
-            //                         'linea' => $lineaItems->first()->linea_produccion,
-            //                         'm2' => $lineaItems->sum('total_area'),
-            //                         'cantidad' => $lineaItems->sum('total_cant'),
-            //                     ];
-            //                 })->values()
-            //             ];
-            //         })->values()
-            //     ];
-            // })->values();
+                if ($item->is_contrato == 1) {
+                    // Caso especial: agregar línea virtual "Contrato"
+                    $dataProcesada->push([
+                        'contrato_id' => $item->contrato_id,
+                        'codigo_obra' => $item->codigo_obra,
+                        'obra_nombre' => $item->obra_nombre,
+                        'radicado_id' => $item->radicado_id,
+                        'consecutivo_radicado' => $item->consecutivo_radicado,
+                        'linea_produccion' => 'Contrato',
+                        'id_opr' => $item->id_opr,
+                        'total_area' => $item->area,
+                        'total_cant' => $item->cantidad_estructuras,
+                    ]);
+                } else {
+                    // Dividir entre las líneas asignadas
+                    foreach ($lineasIds as $idLinea) {
+                        $descripcionLinea = $lineasProduccion[$idLinea] ?? 'Línea Desconocida';
+
+                        $dataProcesada->push([
+                            'contrato_id' => $item->contrato_id,
+                            'codigo_obra' => $item->codigo_obra,
+                            'obra_nombre' => $item->obra_nombre,
+                            'radicado_id' => $item->radicado_id,
+                            'consecutivo_radicado' => $item->consecutivo_radicado,
+                            'linea_produccion' => $descripcionLinea,
+                            'id_opr' => $item->id_opr,
+                            'total_area' => $item->area / $totalLineas,
+                            'total_cant' => $item->cantidad_estructuras / $totalLineas,
+                        ]);
+                    }
+                }
+            }
+
+            // Agrupamos por contrato y luego por radicado y línea
+            $result = $dataProcesada
+                ->groupBy('contrato_id')
+                ->map(function ($obraItems, $obraId) {
+                    return [
+                        'obra' => $obraItems->first()['obra_nombre'],
+                        'id_contrato' => $obraId,
+                        'codigo_obra' => $obraItems->first()['codigo_obra'],
+                        'total_area' => $obraItems->sum('total_area'),
+                        'total_cant' => $obraItems->sum('total_cant'),
+                        'mostrar_radicados'=> false,
+                        'detalles' => $obraItems->groupBy('linea_produccion')->map(function ($lineaItems) {
+                            return [
+                                'linea' => $lineaItems->first()['linea_produccion'],
+                                'm2' => round($lineaItems->sum('total_area'), 2),
+                                'cantidad' => round($lineaItems->sum('total_cant'), 2),
+                            ];
+                        })->values(),
+                        'radicados' => $obraItems->groupBy('radicado_id')->map(function ($radItems, $radId) {
+                            return [
+                                'id_radicado' => $radId,
+                                'consecutivo_radicado' => $radItems->first()['consecutivo_radicado'],
+                                'total_area' => round($radItems->sum('total_area'), 2),
+                                'total_cant' => round($radItems->sum('total_cant'), 2),
+                                'lineas' => $radItems->groupBy('linea_produccion')->map(function ($lineaItems) {
+                                    return [
+                                        'linea' => $lineaItems->first()['linea_produccion'],
+                                        'm2' => round($lineaItems->sum('total_area'), 2),
+                                        'cantidad' => round($lineaItems->sum('total_cant'), 2),
+                                    ];
+                                })->values()
+                            ];
+                        })->values()
+                    ];
+                })->values();
+
 
 
 
@@ -2463,6 +2589,65 @@ class BaseOrdenesProduccionController extends Controller {
         }
         return json_encode($mensaje);
     }
+    public function ActualizarOrdenesIdsProduccionLineas()
+    {
+        try {
+            $ordenes_produccion_radicados = DB::table('ordenes_produccion_radicados')
+                ->select('id')
+                ->get();
+
+            foreach ($ordenes_produccion_radicados as $orden) {
+                // 1. Traer los registros de ensamble para esta orden
+                $ensambles = DB::table('ordenes_produccion_ensamble')
+                    ->where('id_orden_produccion', $orden->id)
+                    ->pluck('ids_ensambladores');
+
+                $idsUsuarios = [];
+
+                // 2. Extraer los IDs de ensambladores (separados por coma) de todos los registros
+                foreach ($ensambles as $grupo) {
+                    $ids = array_filter(explode(',', $grupo));
+                    $idsUsuarios = array_merge($idsUsuarios, $ids);
+                }
+
+                // 3. Eliminar duplicados de IDs de usuarios
+                $idsUsuarios = array_unique($idsUsuarios);
+
+                // 4. Obtener las líneas de producción desde users
+                $idsLineas = DB::table('users')
+                    ->whereIn('id', $idsUsuarios)
+                    ->pluck('id_produccion_linea')
+                    ->unique()
+                    ->filter() // elimina nulls si hay
+                    ->values()
+                    ->toArray();
+
+                // 5. Convertir a string separado por coma
+                $lineasStr = implode(',', $idsLineas);
+
+                // 6. Actualizar el campo en ordenes_produccion_radicados
+                DB::table('ordenes_produccion_radicados')
+                    ->where('id', $orden->id)
+                    ->update(['ids_produccion_lineas' => $lineasStr]);
+            }
+
+            $mensaje = [
+                "Titulo" => "Éxito",
+                "Respuesta" => "Registros actualizados",
+                "Tipo" => "success"
+            ];
+        } catch (\Throwable $th) {
+            $mensaje = [
+                "Titulo" => "Error",
+                "Respuesta" => "Error al actualizar los registros",
+                "Tipo" => "error"
+            ];
+            dd($th);
+        }
+
+        return response()->json($mensaje);
+    }
+
     // public function ObtenerInformacionContratosPorLineaProduccion() {
 
     //     try {
@@ -2522,38 +2707,123 @@ class BaseOrdenesProduccionController extends Controller {
     // }
 
     public function ObtenerInformacionSistemasPorLineaProduccion() {
-
+        $datos = json_decode($_POST['data']);
         try {
-            $data = DB::table('ordenes_produccion_radicados')
-                ->join('produccion_sistemas', 'ordenes_produccion_radicados.id_sistema_produccion', '=', 'produccion_sistemas.id')
-                ->join('produccion_lineas', 'ordenes_produccion_radicados.id_produccion_linea', '=', 'produccion_lineas.id')
+
+            $fechaInicio = $datos->fechaInicio;
+            $fechaFin = $datos->fechaFin;
+
+            // Obtener el nombre del sistema con ID 1 (para cuando venga null)
+            $sistemaPorDefecto = DB::table('produccion_sistemas')->where('id', 1)->first();
+            $nombreSistemaDefecto = $sistemaPorDefecto ? $sistemaPorDefecto->descripcion : 'Sin Definir';
+
+            // Subconsulta: obtener la fecha más reciente por orden de producción
+            $subquery = DB::table('ordenes_produccion_ensamble')
+                ->select('id_orden_produccion', DB::raw('MAX(fecha_fin) as fecha_fin'))
+                ->whereBetween('fecha_fin', [$fechaInicio, $fechaFin])
+                ->groupBy('id_orden_produccion');
+
+            // Consulta base uniendo con la subconsulta
+            $dataOriginal = DB::table('ordenes_produccion_radicados')
+                ->joinSub($subquery, 'ensamble_max_fecha', function ($join) {
+                    $join->on('ordenes_produccion_radicados.id', '=', 'ensamble_max_fecha.id_orden_produccion');
+                })
+                ->leftJoin('produccion_sistemas', 'ordenes_produccion_radicados.id_sistema_produccion', '=', 'produccion_sistemas.id')
                 ->select(
-                    'produccion_sistemas.id as produccion_sistema_id',
-                    'produccion_sistemas.descripcion as produccion_sistema',
-                    'produccion_lineas.descripcion as linea_produccion',
-                    DB::raw('SUM(ordenes_produccion_radicados.area * ordenes_produccion_radicados.cantidad_estructuras) as total_area'),
-                    DB::raw('SUM(ordenes_produccion_radicados.cantidad_estructuras) as total_cant')
+                    DB::raw('IFNULL(produccion_sistemas.id, 1) as sistema_id'),
+                    DB::raw('IFNULL(produccion_sistemas.descripcion, "' . $nombreSistemaDefecto . '") as sistema'),
+                    'ordenes_produccion_radicados.ids_produccion_lineas',
+                    'ordenes_produccion_radicados.area',
+                    'ordenes_produccion_radicados.cantidad_estructuras',
+                    'ordenes_produccion_radicados.is_contrato'
                 )
-                ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
-                ->groupBy('produccion_sistemas.id', 'produccion_sistemas.descripcion', 'produccion_lineas.descripcion')
-                ->orderBy('produccion_sistemas.id')
+                ->where('ordenes_produccion_radicados.estado_ensamble', 2)
+                ->whereNotNull('ordenes_produccion_radicados.ids_produccion_lineas')
                 ->get();
 
-            $result = collect($data)->groupBy('produccion_sistema_id')->map(function ($items, $key) {
-                return [
-                    'sistema' => $items->first()->produccion_sistema,
-                    'id_sistema' => $key,
-                    'total_area' => $items->sum('total_area'),
-                    'total_cant' => $items->sum('total_cant'),
-                    'detalles' => $items->map(function ($item) {
-                        return [
-                            'linea' => $item->linea_produccion,
-                            'm2' => $item->total_area,
-                            'cantidad' => $item->total_cant,
-                        ];
-                    })->values()
-                ];
-            })->values();
+            // Todas las líneas de producción disponibles
+            $lineasProduccion = DB::table('produccion_lineas')->pluck('descripcion', 'id')->toArray();
+
+            // Procesamos por sistema y línea
+            $dataProcesada = collect();
+
+            foreach ($dataOriginal as $item) {
+                $lineasIds = array_filter(explode(',', $item->ids_produccion_lineas));
+                $totalLineas = count($lineasIds);
+
+                if ($item->is_contrato == 1) {
+                    $dataProcesada->push([
+                        'sistema_id' => $item->sistema_id,
+                        'sistema' => $item->sistema,
+                        'linea_produccion' => 'Contrato',
+                        'total_area' => $item->area,
+                        'total_cant' => $item->cantidad_estructuras,
+                    ]);
+                } else {
+                    foreach ($lineasIds as $idLinea) {
+                        $descripcionLinea = $lineasProduccion[$idLinea] ?? 'Línea Desconocida';
+
+                        $dataProcesada->push([
+                            'sistema_id' => $item->sistema_id,
+                            'sistema' => $item->sistema,
+                            'linea_produccion' => $descripcionLinea,
+                            'total_area' => $item->area / $totalLineas,
+                            'total_cant' => $item->cantidad_estructuras / $totalLineas,
+                        ]);
+                    }
+                }
+            }
+
+            // Agrupar por sistema y luego por línea
+            $result = $dataProcesada
+                ->groupBy('sistema_id')
+                ->map(function ($sistemaItems, $sistemaId) {
+                    return [
+                        'id_sistema' => $sistemaId,
+                        'sistema' => $sistemaItems->first()['sistema'],
+                        'total_area' => round($sistemaItems->sum('total_area'), 2),
+                        'total_cant' => round($sistemaItems->sum('total_cant'), 2),
+                        'detalles' => $sistemaItems->groupBy('linea_produccion')->map(function ($lineaItems) {
+                            return [
+                                'linea' => $lineaItems->first()['linea_produccion'],
+                                'm2' => round($lineaItems->sum('total_area'), 2),
+                                'cantidad' => round($lineaItems->sum('total_cant'), 2),
+                            ];
+                        })->values()
+                    ];
+                })->values();
+
+
+            // $data = DB::table('ordenes_produccion_radicados')
+            //     ->join('produccion_sistemas', 'ordenes_produccion_radicados.id_sistema_produccion', '=', 'produccion_sistemas.id')
+            //     ->join('produccion_lineas', 'ordenes_produccion_radicados.id_produccion_linea', '=', 'produccion_lineas.id')
+            //     ->select(
+            //         'produccion_sistemas.id as produccion_sistema_id',
+            //         'produccion_sistemas.descripcion as produccion_sistema',
+            //         'produccion_lineas.descripcion as linea_produccion',
+            //         DB::raw('SUM(ordenes_produccion_radicados.area * ordenes_produccion_radicados.cantidad_estructuras) as total_area'),
+            //         DB::raw('SUM(ordenes_produccion_radicados.cantidad_estructuras) as total_cant')
+            //     )
+            //     ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
+            //     ->groupBy('produccion_sistemas.id', 'produccion_sistemas.descripcion', 'produccion_lineas.descripcion')
+            //     ->orderBy('produccion_sistemas.id')
+            //     ->get();
+
+            // $result = collect($data)->groupBy('produccion_sistema_id')->map(function ($items, $key) {
+            //     return [
+            //         'sistema' => $items->first()->produccion_sistema,
+            //         'id_sistema' => $key,
+            //         'total_area' => $items->sum('total_area'),
+            //         'total_cant' => $items->sum('total_cant'),
+            //         'detalles' => $items->map(function ($item) {
+            //             return [
+            //                 'linea' => $item->linea_produccion,
+            //                 'm2' => $item->total_area,
+            //                 'cantidad' => $item->total_cant,
+            //             ];
+            //         })->values()
+            //     ];
+            // })->values();
 
             $mensaje = [
                 "Titulo"=>"Éxito",
@@ -2572,28 +2842,69 @@ class BaseOrdenesProduccionController extends Controller {
         return json_encode($mensaje);
     }
     public function ObtenerInformacionPorLineaProduccion() {
-
+        $datos = json_decode($_POST['data']);
         try {
-            $data = DB::table('ordenes_produccion_radicados')
-                    ->join('produccion_lineas', 'ordenes_produccion_radicados.id_produccion_linea', '=', 'produccion_lineas.id')
-                    ->select(
-                        'produccion_lineas.id as produccion_linea_id',
-                        'produccion_lineas.descripcion as linea_produccion',
-                        DB::raw('SUM(ordenes_produccion_radicados.area * ordenes_produccion_radicados.cantidad_estructuras) as total_area'),
-                        DB::raw('SUM(ordenes_produccion_radicados.cantidad_estructuras) as total_cant')
-                    )
-                    ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
-                    ->groupBy('produccion_lineas.id', 'produccion_lineas.descripcion')
-                    ->orderBy('produccion_lineas.id')
-                    ->get();
+            $fechaInicio = $datos->fechaInicio;
+            $fechaFin = $datos->fechaFin;
 
-                $result = collect($data)->map(function ($item) {
+            // Subconsulta: obtener la fecha más reciente por orden de producción
+            $subquery = DB::table('ordenes_produccion_ensamble')
+                ->select('id_orden_produccion', DB::raw('MAX(fecha_fin) as fecha_fin'))
+                ->whereBetween('fecha_fin', [$fechaInicio, $fechaFin])
+                ->groupBy('id_orden_produccion');
+
+            $dataOriginal = DB::table('ordenes_produccion_radicados')
+                ->joinSub($subquery, 'ensamble_max_fecha', function ($join) {
+                    $join->on('ordenes_produccion_radicados.id', '=', 'ensamble_max_fecha.id_orden_produccion');
+                })
+                ->whereNotNull('ordenes_produccion_radicados.ids_produccion_lineas')
+                ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
+                ->get();
+
+            // Traer todas las líneas disponibles
+            $lineasProduccion = DB::table('produccion_lineas')->pluck('descripcion', 'id')->toArray();
+
+            $dataProcesada = collect();
+
+            foreach ($dataOriginal as $item) {
+                $lineasIds = array_filter(explode(',', $item->ids_produccion_lineas));
+                $totalLineas = count($lineasIds);
+
+                if ($item->is_contrato == 1) {
+                    // Caso especial: agregar línea virtual "Contrato"
+                    $dataProcesada->push([
+                        'id_produccion_linea' => null, // No hay un ID real para "Contrato"
+                        'linea_produccion' => 'Contrato',
+                        'total_area' => $item->area,
+                        'total_cant' => $item->cantidad_estructuras,
+                    ]);
+                } else {
+                    // Dividir equitativamente entre las líneas asignadas
+                    foreach ($lineasIds as $idLinea) {
+                        $descripcionLinea = $lineasProduccion[$idLinea] ?? 'Sin Definir';
+
+                        $dataProcesada->push([
+                            'id_produccion_linea' => $idLinea,
+                            'linea_produccion' => $descripcionLinea,
+                            'total_area' => $item->area / $totalLineas,
+                            'total_cant' => $item->cantidad_estructuras / $totalLineas,
+                        ]);
+                    }
+                }
+            }
+
+            // Agrupar por línea de producción, incluyendo el ID
+            $result = $dataProcesada->groupBy('id_produccion_linea')
+                ->map(function ($items) {
                     return [
-                        'linea' => $item->linea_produccion,
-                        'total_area' => $item->total_area,
-                        'total_cant' => $item->total_cant,
+                        'id_linea' => $items->first()['id_produccion_linea'],
+                        'linea' => $items->first()['linea_produccion'],
+                        'total_area' => round($items->sum('total_area'), 2),
+                        'total_cant' => round($items->sum('total_cant'), 2),
                     ];
-                });
+                })->values();
+
+
 
 
             $mensaje = [

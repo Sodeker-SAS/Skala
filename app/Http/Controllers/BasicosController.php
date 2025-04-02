@@ -12,6 +12,7 @@ date_default_timezone_set('America/Bogota');
 use ZipArchive;
 // use Illuminate\Support\Facades\Storage;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Worksheet\Drawing;
 class BasicosController extends Controller
 {
     public function index()
@@ -162,6 +163,149 @@ class BasicosController extends Controller
         return 'ok';
     }
 
+    // public function ImportarPlano(Request $request)
+    // {
+    //     try {
+    //         $archivoExcel = $request->file('fileDato');
+
+    //         if (!$archivoExcel) {
+    //             return response()->json([
+    //                 'Titulo' => 'Error',
+    //                 'Respuesta' => 'No se encontró el archivo.',
+    //                 'Tipo' => 'error'
+    //             ], 400);
+    //         }
+
+    //         $spreadsheet = IOFactory::load($archivoExcel->getPathname());
+    //         $hoja = $spreadsheet->getActiveSheet();
+
+    //         $datos = [];
+    //         $encabezados = [];
+    //         $esPrimeraFila = true;
+
+    //         foreach ($hoja->getRowIterator() as $fila) {
+    //             $cellIterator = $fila->getCellIterator();
+    //             $cellIterator->setIterateOnlyExistingCells(false);
+    //             $rowData = [];
+    //             foreach ($cellIterator as $cell) {
+    //                 $rowData[] = $cell->getValue();
+    //             }
+    //             if ($esPrimeraFila) {
+    //                 // Guardamos los encabezados con sus posiciones
+    //                 foreach ($rowData as $index => $value) {
+    //                     if ($value == 'Codigo GEST') {
+    //                         $encabezados['codigo_gest'] = $index;
+    //                     } elseif ($value == 'PLANO') {
+    //                         $encabezados['plano'] = $index;
+    //                     }
+    //                 }
+    //                 $esPrimeraFila = false;
+    //                 continue;
+    //             }
+    //             // Solo proceder si encontramos ambos encabezados
+    //             if (isset($encabezados['codigo_gest']) && isset($encabezados['plano'])) {
+    //                 $codigoGestIndex = $encabezados['codigo_gest'];
+    //                 $planoIndex = $encabezados['plano'];
+
+    //                 // Verificamos que existan datos en esas columnas
+    //                 if (isset($rowData[$codigoGestIndex]) && isset($rowData[$planoIndex]) && !is_null($rowData[$planoIndex])) {
+    //                     $datos[] = [
+    //                         'codigo_gest' => $rowData[$codigoGestIndex],
+    //                         'plano' => $rowData[$planoIndex]
+    //                     ];
+    //                 }
+    //             }
+    //         }
+
+    //         // Abrir el ZIP del archivo sin extraerlo
+    //         $rutaArchivo = $archivoExcel->getPathname();
+    //         $zip = new ZipArchive;
+
+    //         if ($zip->open($rutaArchivo) == TRUE) {
+    //             $imagenesGuardadas = [];
+    //             $indiceImagen = 0; // Índice para asociar imágenes con códigos GEST
+
+    //             // Buscar archivos en la carpeta xl/media/ dentro del ZIP
+    //             for ($i = 0; $i < $zip->numFiles; $i++) {
+    //                 $nombreArchivo = $zip->getNameIndex($i);
+
+    //                 // Si el archivo está en xl/media/ y es imagen
+    //                 if (preg_match('/xl\/media\/.*\.(jpg|jpeg|png)$/i', $nombreArchivo)) {
+    //                     // Obtener contenido de la imagen
+    //                     $contenidoArchivo = $zip->getFromIndex($i);
+
+    //                     // Obtener el tamaño del archivo en MB
+    //                     $tamañoEnBytes = strlen($contenidoArchivo);
+    //                     $tamañoEnMegas = round($tamañoEnBytes / 1048576, 2);
+
+    //                     // Buscar el Código GEST correspondiente
+    //                     $codigoGest = isset($datos[$indiceImagen]) ? $datos[$indiceImagen]['codigo_gest'] : 'Desconocido';
+    //                     $indiceImagen++; // Aumentar el índice para la siguiente imagen
+    //                     // dd($codigoGest);
+
+    //                     // Generar el nombre de la imagen
+    //                     $extension = pathinfo($nombreArchivo, PATHINFO_EXTENSION);
+    //                     $nombreImagen = 'Plano_' . $codigoGest . '_' . time() . '.' . $extension;
+    //                     $codigoGest = trim($codigoGest); // Elimina espacios en blanco antes y después
+
+    //                     $requerimiento_alminio_perfiles = DB::table('requerimiento_aluminio_perfiles')->where('codigo', $codigoGest)->first();
+    //                     // Crear el registro en la base de datos
+    //                     $plano = new requerimiento_aluminio_perfiles_planos();
+    //                     $plano->id_requerimiento_aluminio_perfil = $requerimiento_alminio_perfiles-> id ?? null;
+    //                     $plano->nombre = $nombreImagen;
+    //                     $plano->id_usuario_crea = Auth::user()->id;
+    //                     $plano->extension = strtolower($extension);
+    //                     $plano->tamanomb = $tamañoEnMegas;
+    //                     $plano->created_at = date('Y-m-d H:i:s');
+    //                     $plano->updated_at = date('Y-m-d H:i:s');
+    //                     $plano->save();
+
+    //                     // Definir la carpeta de almacenamiento
+    //                     $rutaCarpeta = 'documentos/ControlPinturaPlanos/CPP' . $plano->id;
+
+    //                     // Crear la carpeta si no existe
+    //                     if (!Storage::exists($rutaCarpeta)) {
+    //                         Storage::makeDirectory($rutaCarpeta);
+    //                     }
+
+    //                     // Guardar la imagen en el almacenamiento correctamente
+    //                     Storage::put("$rutaCarpeta/$nombreImagen", $contenidoArchivo);
+
+    //                     // Generar la URL del archivo
+    //                     $urlArchivo = asset("storage/$rutaCarpeta/$nombreImagen");
+
+    //                     // Actualizar la URL en la base de datos
+    //                     $plano->url = $urlArchivo;
+    //                     $plano->save();
+
+    //                     // Agregar a la lista de imágenes guardadas
+    //                     $imagenesGuardadas[] = [
+    //                         'codigo_gest' => $codigoGest,
+    //                         'url' => $urlArchivo,
+    //                         'extension' => strtolower($extension),
+    //                         'tamanomb' => $tamañoEnMegas . ' MB'
+    //                     ];
+    //                 }
+    //             }
+
+    //             $zip->close();
+    //         }
+
+    //         return response()->json([
+    //             'Titulo' => 'Éxito',
+    //             'Respuesta' => 'Imágenes guardadas correctamente',
+    //             'Imagenes' => $imagenesGuardadas,
+    //             'Tipo' => 'success'
+    //         ]);
+
+    //     } catch (\Throwable $th) {
+    //         return response()->json([
+    //             'Titulo' => 'Error',
+    //             'Respuesta' => 'Error al importar las imágenes: ' . $th->getMessage(),
+    //             'Tipo' => 'error'
+    //         ], 500);
+    //     }
+    // }
     public function ImportarPlano(Request $request)
     {
         try {
@@ -175,55 +319,23 @@ class BasicosController extends Controller
                 ], 400);
             }
 
-            // // Cargar el archivo Excel para leer los datos
-            // $spreadsheet = IOFactory::load($archivoExcel->getPathname());
-            // $hoja = $spreadsheet->getActiveSheet();
-
-            // // Obtener los valores de las columnas "Código GEST" y "PLANO"
-            // $datos = [];
-            // $esPrimeraFila = true; // Variable para identificar la primera fila
-
-            // foreach ($hoja->getRowIterator() as $fila) {
-            //     if ($esPrimeraFila) {
-            //         $esPrimeraFila = false; // Saltar la primera fila
-            //         continue;
-            //     }
-
-            //     $cellIterator = $fila->getCellIterator();
-            //     $cellIterator->setIterateOnlyExistingCells(false);
-
-            //     $rowData = [];
-            //     foreach ($cellIterator as $cell) {
-            //         $rowData[] = $cell->getValue();
-            //     }
-
-            //     // Verificar que hay al menos tres columnas y que "plano" no sea nulo
-            //     if (count($rowData) >= 3 && !is_null($rowData[2])) {
-            //         $datos[] = [
-            //             'codigo_gest' => $rowData[1], // Segunda columna
-            //             'plano' => $rowData[2]       // Tercera columna (puede ser #VALUE!)
-            //         ];
-            //     }
-            // }
-
             $spreadsheet = IOFactory::load($archivoExcel->getPathname());
             $hoja = $spreadsheet->getActiveSheet();
 
-            $datos = [];
+            $codigosConPlano = []; 
             $encabezados = [];
             $esPrimeraFila = true;
 
             foreach ($hoja->getRowIterator() as $fila) {
                 $cellIterator = $fila->getCellIterator();
                 $cellIterator->setIterateOnlyExistingCells(false);
-                
                 $rowData = [];
+
                 foreach ($cellIterator as $cell) {
                     $rowData[] = $cell->getValue();
                 }
-                
+
                 if ($esPrimeraFila) {
-                    // Guardamos los encabezados con sus posiciones
                     foreach ($rowData as $index => $value) {
                         if ($value == 'Codigo GEST') {
                             $encabezados['codigo_gest'] = $index;
@@ -234,95 +346,109 @@ class BasicosController extends Controller
                     $esPrimeraFila = false;
                     continue;
                 }
-                
-                // Solo proceder si encontramos ambos encabezados
-                if (isset($encabezados['codigo_gest']) && isset($encabezados['plano'])) {
-                    $codigoGestIndex = $encabezados['codigo_gest'];
-                    $planoIndex = $encabezados['plano'];
 
-                    // Verificamos que existan datos en esas columnas
-                    if (isset($rowData[$codigoGestIndex]) && isset($rowData[$planoIndex]) && !is_null($rowData[$planoIndex])) {
-                        $datos[] = [
-                            'codigo_gest' => $rowData[$codigoGestIndex],
-                            'plano' => $rowData[$planoIndex]
-                        ];
+                if (isset($encabezados['codigo_gest']) && isset($encabezados['plano'])) {
+                    $codigoGest = trim($rowData[$encabezados['codigo_gest']] ?? '');
+                    $plano = $rowData[$encabezados['plano']] ?? '';
+
+                    if (!empty($codigoGest) && !empty($plano)) {
+                        $existeCodigo = DB::table('requerimiento_aluminio_perfiles')->where('codigo', $codigoGest)->exists();
+                        if (!$existeCodigo) {
+                            $perfiles = DB::table('perfiles')->where('referencia', $codigoGest)->first();
+                            $serie = $perfiles ? DB::table('series')->where('id', $perfiles->id_serie)->value('descripcion') : null;
+                            DB::table('requerimiento_aluminio_perfiles')->insert([
+                                'codigo' => $codigoGest,
+                                'descripcion' => null,
+                                'alias' => null,
+                                'serie' => $serie,
+                                'created_at' => now(),
+                                'updated_at' => now(),
+                            ]);
+                        }
+                        $codigosConPlano[] = $codigoGest;
                     }
                 }
             }
 
-            // Abrir el ZIP del archivo sin extraerlo
+            if (empty($codigosConPlano)) {
+                return response()->json([
+                    'Titulo' => 'Error',
+                    'Respuesta' => 'No se encontraron códigos válidos con planos.',
+                    'Tipo' => 'error'
+                ], 400);
+            }
+
+            // Extraer el último código y ponerlo primero
+            // $codigoUltimo = array_pop($codigosConPlano);
+            // $codigosOrdenados = array_merge([$codigoUltimo], $codigosConPlano);
+            $codigosOrdenados = $codigosConPlano;
             $rutaArchivo = $archivoExcel->getPathname();
             $zip = new ZipArchive;
 
-            if ($zip->open($rutaArchivo) == TRUE) {
-                $imagenesGuardadas = [];
-                $indiceImagen = 0; // Índice para asociar imágenes con códigos GEST
-
-                // Buscar archivos en la carpeta xl/media/ dentro del ZIP
-                for ($i = 0; $i < $zip->numFiles; $i++) {
-                    $nombreArchivo = $zip->getNameIndex($i);
-
-                    // Si el archivo está en xl/media/ y es imagen
-                    if (preg_match('/xl\/media\/.*\.(jpg|jpeg|png)$/i', $nombreArchivo)) {
-                        // Obtener contenido de la imagen
-                        $contenidoArchivo = $zip->getFromIndex($i);
-
-                        // Obtener el tamaño del archivo en MB
-                        $tamañoEnBytes = strlen($contenidoArchivo);
-                        $tamañoEnMegas = round($tamañoEnBytes / 1048576, 2);
-
-                        // Buscar el Código GEST correspondiente
-                        $codigoGest = isset($datos[$indiceImagen]) ? $datos[$indiceImagen]['codigo_gest'] : 'Desconocido';
-                        $indiceImagen++; // Aumentar el índice para la siguiente imagen
-                        // dd($codigoGest);
-
-                        // Generar el nombre de la imagen
-                        $extension = pathinfo($nombreArchivo, PATHINFO_EXTENSION);
-                        $nombreImagen = 'Plano_' . $codigoGest . '_' . time() . '.' . $extension;
-                        $codigoGest = trim($codigoGest); // Elimina espacios en blanco antes y después
-
-                        $requerimiento_alminio_perfiles = DB::table('requerimiento_aluminio_perfiles')->where('codigo', $codigoGest)->first();
-                        // Crear el registro en la base de datos
-                        $plano = new requerimiento_aluminio_perfiles_planos();
-                        $plano->id_requerimiento_aluminio_perfil = $requerimiento_alminio_perfiles-> id ?? null;
-                        $plano->nombre = $nombreImagen;
-                        $plano->id_usuario_crea = Auth::user()->id;
-                        $plano->extension = strtolower($extension);
-                        $plano->tamanomb = $tamañoEnMegas;
-                        $plano->created_at = date('Y-m-d H:i:s');
-                        $plano->updated_at = date('Y-m-d H:i:s');
-                        $plano->save();
-
-                        // Definir la carpeta de almacenamiento
-                        $rutaCarpeta = 'documentos/ControlPinturaPlanos/CPP' . $plano->id;
-
-                        // Crear la carpeta si no existe
-                        if (!Storage::exists($rutaCarpeta)) {
-                            Storage::makeDirectory($rutaCarpeta);
-                        }
-
-                        // Guardar la imagen en el almacenamiento correctamente
-                        Storage::put("$rutaCarpeta/$nombreImagen", $contenidoArchivo);
-
-                        // Generar la URL del archivo
-                        $urlArchivo = asset("storage/$rutaCarpeta/$nombreImagen");
-
-                        // Actualizar la URL en la base de datos
-                        $plano->url = $urlArchivo;
-                        $plano->save();
-
-                        // Agregar a la lista de imágenes guardadas
-                        $imagenesGuardadas[] = [
-                            'codigo_gest' => $codigoGest,
-                            'url' => $urlArchivo,
-                            'extension' => strtolower($extension),
-                            'tamanomb' => $tamañoEnMegas . ' MB'
-                        ];
-                    }
-                }
-
-                $zip->close();
+            if ($zip->open($rutaArchivo) !== TRUE) {
+                return response()->json([
+                    'Titulo' => 'Error',
+                    'Respuesta' => 'No se pudo abrir el archivo ZIP.',
+                    'Tipo' => 'error'
+                ], 400);
             }
+
+            $imagenesGuardadas = [];
+            $indiceCodigo = 0;
+
+            for ($i = 0; $i < $zip->numFiles; $i++) {
+                $nombreArchivo = $zip->getNameIndex($i);
+
+                if (preg_match('/xl\/media\/.*\.(jpg|jpeg|png)$/i', $nombreArchivo)) {
+                    if (!isset($codigosOrdenados[$indiceCodigo])) {
+                        break;
+                    }
+
+                    $contenidoArchivo = $zip->getFromIndex($i);
+                    $tamañoEnBytes = strlen($contenidoArchivo);
+                    $tamañoEnMegas = round($tamañoEnBytes / 1048576, 2);
+                    $codigoGest = $codigosOrdenados[$indiceCodigo] ?? null;
+
+                    $requerimiento = DB::table('requerimiento_aluminio_perfiles')->where('codigo', $codigoGest)->first();
+                    if (!$requerimiento) {
+                        continue;
+                    }
+
+                    $extension = pathinfo($nombreArchivo, PATHINFO_EXTENSION);
+                    $nombreImagen = 'Plano_' . $codigoGest . '_' . time() . '.' . $extension;
+
+                    $plano = new requerimiento_aluminio_perfiles_planos();
+                    $plano->id_requerimiento_aluminio_perfil = $requerimiento->id;
+                    $plano->nombre = $nombreImagen;
+                    $plano->id_usuario_crea = Auth::user()->id;
+                    $plano->extension = strtolower($extension);
+                    $plano->tamanomb = $tamañoEnMegas;
+                    $plano->created_at = now();
+                    $plano->updated_at = now();
+                    $plano->save();
+
+                    $rutaCarpeta = 'documentos/ControlPinturaPlanos/CPP' . $plano->id;
+                    if (!Storage::exists($rutaCarpeta)) {
+                        Storage::makeDirectory($rutaCarpeta);
+                    }
+                    Storage::put("$rutaCarpeta/$nombreImagen", $contenidoArchivo);
+
+                    $urlArchivo = asset("storage/$rutaCarpeta/$nombreImagen");
+                    $plano->url = $urlArchivo;
+                    $plano->save();
+
+                    $imagenesGuardadas[] = [
+                        'codigo_gest' => $codigoGest,
+                        'url' => $urlArchivo,
+                        'extension' => strtolower($extension),
+                        'tamanomb' => $tamañoEnMegas . ' MB'
+                    ];
+
+                    $indiceCodigo++;
+                }
+            }
+
+            $zip->close();
 
             return response()->json([
                 'Titulo' => 'Éxito',
@@ -339,5 +465,8 @@ class BasicosController extends Controller
             ], 500);
         }
     }
+
+
+
 
 }
