@@ -631,13 +631,16 @@
                             <div class="col-2 mt-2 pb-2 pt-2 d-flex align-items-center">
                                 <h6 class="mb-0" >Hora</h6>
                             </div>
-                            <div class="mt-2 pb-2 pt-2  d-flex align-items-center" :class="(tipoUser == 'almacen_aluminio' || tipoUser == 'asistenteproduccion' || tipoUser == 'admin') ? 'col-3' : 'col-5'">
+                            <div class="mt-2 pb-2 pt-2  d-flex align-items-center" :class="(tipoUser == 'almacen_aluminio' || tipoUser == 'asistenteproduccion' || tipoUser == 'admin') ? 'col-3' : 'col-4'">
                                 <h6 class="mb-0" >Elaboro</h6>
                             </div>
                             <div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center">
                                 <h6 class="mb-0" >Estado</h6>
                             </div>
-                            <div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center" v-if="tipoUser == 'almacen_aluminio' || tipoUser == 'asistenteproduccion' || tipoUser == 'admin'">
+                            <div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center">
+                                <h6 class="mb-0" >Orden Cote</h6>
+                            </div>
+                            <div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center" v-if="tipoUser == 'almacen_aluminio' || tipoUser == 'asistenteproduccion' || tipoUser == 'admin'">
                                 <h6 class="mb-0" >Acciones</h6>
                             </div>
                         </div>
@@ -666,7 +669,7 @@
                                 <p class="text-muted text-truncate fs-12 my-2 text-uppercase px-0" v-text="convertirHora(item.hora)"></p>
                             </div>
                             <!-- Elaboró -->
-                            <div class="align-items-center py-2" :class="(tipoUser == 'almacen_aluminio' || tipoUser == 'asistenteproduccion' || tipoUser == 'admin') ? 'col-3' : 'col-5'" @click="MostrarControl(item.id,'Ver','pc')" style="cursor:pointer;">
+                            <div class="align-items-center py-2" :class="(tipoUser == 'almacen_aluminio' || tipoUser == 'asistenteproduccion' || tipoUser == 'admin') ? 'col-3' : 'col-4'" @click="MostrarControl(item.id,'Ver','pc')" style="cursor:pointer;">
                                 <p class="text-muted text-truncate fs-12 my-2 text-uppercase px-0" v-text="item.nombre_elaboro"></p>
                             </div>
                             <!-- Estado -->
@@ -676,8 +679,12 @@
                                 <span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 3">Finalizado</span>
                                 <span class="badge bg-soft-dark my-2 text-dark" v-show="item.estado == 4">Borrador</span>
                             </div>
+                            <div class="col-1 d-flex align-items-center py-2" @click="MostrarControl(item.id,'Ver','pc')">
+                                <span class="text-uppercase my-2 text-primary" v-show="item.orden_corte == true">Generada</span>
+                                <span class=" text-uppercase my-2 text-secondary" v-show="item.orden_corte == false">Pendiente</span>
+                            </div>
                             <!-- Botones de Acción -->
-                            <div class="col-2 align-items-center py-2" v-show="tipoUser == 'almacen_aluminio' || tipoUser == 'asistenteproduccion' || tipoUser == 'admin'">
+                            <div class="col-1 align-items-center py-2" v-show="tipoUser == 'almacen_aluminio' || tipoUser == 'asistenteproduccion' || tipoUser == 'admin'">
                                 <button class="btn btn-soft-success btn-sm mt-1" @click="MostrarControl(item.id,'Editar')" v-show="item.estado == 1 || item.estado == 4">
                                     <i class="ri-pencil-line"></i>
                                 </button>

@@ -2307,7 +2307,7 @@ var vue_control_pintura = new Vue({
                     let totalML = 0;
                     let totalM2 = 0;
                     let totalKg = 0;
-                    let totalKgPintura =0;
+                    let totalKgPintura = 0;
 
                     datosPorRadicado[radicadoId].forEach((item) => {
                         console.log(item.medida);
@@ -2327,9 +2327,8 @@ var vue_control_pintura = new Vue({
                         totalKg += Number(
                             item.kg_total?.replace(",", ".") || 0
                         );
-
                     });
-                    
+
                     totalKgPintura += totalM2 / 8;
                     // Añadimos la fila de totales de este radicado
                     datosAgrupados.push({
@@ -2354,10 +2353,11 @@ var vue_control_pintura = new Vue({
                         kg_total:
                             this.FormatearNumeroConDecimalesMostrar(totalKg),
                         observaciones: "",
-                        totalKgPintura: this.FormatearNumeroConDecimalesMostrar(totalKgPintura),
-                            
+                        totalKgPintura:
+                            this.FormatearNumeroConDecimalesMostrar(
+                                totalKgPintura
+                            ),
                     });
-                    
 
                     // Añadimos una fila vacía para separar los radicados
                     datosAgrupados.push({
@@ -2399,8 +2399,6 @@ var vue_control_pintura = new Vue({
                         item.m2_total?.replace(",", ".") || 0
                     );
                     TotalKg += Number(item.kg_total?.replace(",", ".") || 0);
-                    
-                    
                 });
                 TotalKgPintura += TotalM2Total / 8;
 
@@ -2415,10 +2413,10 @@ var vue_control_pintura = new Vue({
                     // Generar filas con datos
                     datosPagina.forEach((dato, index) => {
                         console.log(dato);
-                        
+
                         if (dato.es_fila_vacia) {
                             console.log("entra aqui vacia");
-                            
+
                             // Fila vacía para separar radicados
                             filasHTML += `
               <tr>
@@ -2438,7 +2436,7 @@ var vue_control_pintura = new Vue({
               `;
                         } else if (dato.es_total_radicado) {
                             console.log("entra aqui");
-                            
+
                             // Fila de total por radicado
                             filasHTML += `
               <tr>
@@ -2515,9 +2513,21 @@ var vue_control_pintura = new Vue({
                     dato.kg_total || ""
                 }</td>
                 <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">
-                    ${ isNaN(parseFloat(dato.m2_total.toString().replace(",", "."))) 
-                        ? "" 
-                        : (parseFloat(dato.m2_total.toString().replace(",", ".")) / 8).toFixed(2).replace(".", ",") }
+                    ${
+                        isNaN(
+                            parseFloat(
+                                dato.m2_total.toString().replace(",", ".")
+                            )
+                        )
+                            ? ""
+                            : (
+                                  parseFloat(
+                                      dato.m2_total.toString().replace(",", ".")
+                                  ) / 8
+                              )
+                                  .toFixed(2)
+                                  .replace(".", ",")
+                    }
                 </td>
                 <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;font-weight: bold;">${
                     dato.observaciones || ""
@@ -2528,23 +2538,23 @@ var vue_control_pintura = new Vue({
                     });
 
                     // Rellenar con filas vacías si hay menos de 24 datos
-            //         for (let j = datosPagina.length; j < 23; j++) {
-            //             filasHTML += `
-            // <tr>
-            //   <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; border-left: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-            //   <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px;">&nbsp;</td>
-            //   <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-            //   <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-            //   <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-            //   <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-            //   <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-            //   <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-            //   <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-            //   <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;"></td>
-            //   <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;"></td>
-            // </tr>
-            // `;
-            //         }
+                    //         for (let j = datosPagina.length; j < 23; j++) {
+                    //             filasHTML += `
+                    // <tr>
+                    //   <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; border-left: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+                    //   <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px;">&nbsp;</td>
+                    //   <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+                    //   <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+                    //   <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+                    //   <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+                    //   <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+                    //   <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+                    //   <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+                    //   <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;"></td>
+                    //   <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;"></td>
+                    // </tr>
+                    // `;
+                    //         }
 
                     // Generar estructura HTML para cada página
                     let contenidoHTML = `
@@ -2681,15 +2691,20 @@ var vue_control_pintura = new Vue({
             "control_pintura_lines"
         )}</td>
             <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; font-weight: bold;">
-            ${ (() => { 
-                let total = this.CalcularTotal("m2_total", "control_pintura_lines")
+            ${(() => {
+                let total = this.CalcularTotal(
+                    "m2_total",
+                    "control_pintura_lines"
+                )
                     .toString()
                     .replace(/\./g, "") // Elimina separadores de miles
                     .replace(",", "."); // Reemplaza la coma decimal por un punto
 
-                    let resultado = parseFloat(total) / 8;
-                return isNaN(resultado) ? "" :  resultado.toFixed(2).replace(".", ",");
-                })() }
+                let resultado = parseFloat(total) / 8;
+                return isNaN(resultado)
+                    ? ""
+                    : resultado.toFixed(2).replace(".", ",");
+            })()}
                 </td>
                 <td style="background-color: #ffffff"></td>
         </tr>
@@ -2844,7 +2859,7 @@ var vue_control_pintura = new Vue({
         GenerarOrdenCorteMultiple() {
             // Obtener todos los elementos seleccionados
             let seleccionados = this.control_pintura_agrupado.filter(
-                (item) => item.check
+                (item) => item.check && !item.orden_corte
             );
 
             // Validar si hay al menos uno seleccionado
@@ -2862,6 +2877,12 @@ var vue_control_pintura = new Vue({
 
             // Llamar a la función con el array de IDs
             this.GenerarOrdenCorte(idsSeleccionados);
+            // Marcar como true las órdenes de corte generadas
+            this.control_pintura_agrupado.forEach((item) => {
+                if (idsSeleccionados.includes(item.id)) {
+                    item.orden_corte = true;
+                }
+            });
         },
 
         GenerarOrdenCorte(ids_control_pintura) {
