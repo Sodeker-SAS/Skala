@@ -80,6 +80,8 @@ class ContratosExport implements FromCollection {
             $sheet->getStyle('F' . $row)
                 ->getNumberFormat()
                 ->setFormatCode(NumberFormat::FORMAT_TEXT);
+            $sheet->setCellValueExplicit('F' . $row, $item->codigo, \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
+
             $sheet->setCellValue('G' . $row, $item->fechaInicio);
             $sheet->setCellValue('H' . $row, $item->fechaFin);
             $sheet->setCellValue('I' . $row, strtoupper($item->asesor));
