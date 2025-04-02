@@ -301,6 +301,12 @@ class ControlPinturaController extends Controller
                 ->map(function ($item) use ($tipoUser) {
                     $item->check = false; // Agrega el campo check con valor false
 
+                    // Verificar si hay registros en control_corte con este id_control_pintura
+                    $item->orden_corte = DB::table('control_corte')
+                        ->where('id_control_pintura', $item->id)
+                        ->exists(); // Retorna true si existe al menos un registro, de lo contrario false
+
+
                     if (in_array($tipoUser, ['supervisor_pintura', 'pintura'])) {
                         // Verificar si todos los registros en control_pintura_lines para este control tienen estado_pintura = 2
                         $todosSonEstado2 = !DB::table('control_pintura_lines')
