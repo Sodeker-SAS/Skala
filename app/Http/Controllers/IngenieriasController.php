@@ -1266,21 +1266,21 @@ class IngenieriasController extends Controller
                         ], 400);
                     }
 
-                    $fecha = date('Y-m-d');
-                    $hora = date('H:i');
-                    $nombre_usuario = auth()->user()->name;
+                    // $fecha = date('Y-m-d');
+                    // $hora = date('H:i');
+                    // $nombre_usuario = auth()->user()->name;
 
-                    $control_pintura = new control_pintura();
-                    $control_pintura->fecha = $fecha;
-                    $control_pintura->consecutivo = "Sin Definir";
-                    $control_pintura->hora = $hora;
-                    $control_pintura->estado = 4;
-                    $control_pintura->is_autocad = 1;
-                    $control_pintura->id_usuario_crea = null;
-                    $control_pintura->id_usuario_modifica = auth()->user()->id;
-                    $control_pintura->created_at = date('Y-m-d H:i:s');
-                    $control_pintura->updated_at = date('Y-m-d H:i:s');
-                    $control_pintura->save();
+                    // $control_pintura = new control_pintura();
+                    // $control_pintura->fecha = $fecha;
+                    // $control_pintura->consecutivo = "Sin Definir";
+                    // $control_pintura->hora = $hora;
+                    // $control_pintura->estado = 4;
+                    // $control_pintura->is_autocad = 1;
+                    // $control_pintura->id_usuario_crea = null;
+                    // $control_pintura->id_usuario_modifica = auth()->user()->id;
+                    // $control_pintura->created_at = date('Y-m-d H:i:s');
+                    // $control_pintura->updated_at = date('Y-m-d H:i:s');
+                    // $control_pintura->save();
 
                     foreach ($informacion_excel as $filaNumero => $fila) {
                         if ($filaNumero > $filaEncabezado) {
@@ -1320,70 +1320,72 @@ class IngenieriasController extends Controller
                                     [
                                         'cantidad' => $cantidad,
                                         'acabado' => $acabado,
-                                        'medida' => $longitud,
+                                        'longitud' => $longitud,
                                         'id_usuario_crea' => $idActual,
+                                        'created_at' => DB::raw('IFNULL(created_at, NOW())'), // Mantiene created_at si ya existe
                                         'updated_at' => date('Y-m-d H:i:s'),
+                                        'origen' => 2,
                                     ]
                                 );
 
-                                $acabado_inicial = DB::table('acabados')
-                                    ->select('id')
-                                    ->where('tratamiento_fppro', 'LIKE', '%crudo%')
-                                    ->orderBy('id', 'ASC')
-                                    ->first();
+                                // $acabado_inicial = DB::table('acabados')
+                                //     ->select('id')
+                                //     ->where('tratamiento_fppro', 'LIKE', '%crudo%')
+                                //     ->orderBy('id', 'ASC')
+                                //     ->first();
 
-                                $codigo_acabado = DB::table('acabados')
-                                    ->where('tratamiento_fppro', trim($acabado))
-                                    ->value('codigo');
+                                // $codigo_acabado = DB::table('acabados')
+                                //     ->where('tratamiento_fppro', trim($acabado))
+                                //     ->value('codigo');
 
-                                $radicado = DB::table('radicaciones')
-                                    ->leftjoin('contratos', 'contratos.id', '=', 'radicaciones.idContrato')
-                                    ->leftjoin('obras', 'obras.id', '=', 'contratos.idObra')
-                                    ->where('radicaciones.id', $datos->id_radicacion)
-                                    ->select('radicaciones.consecutivo as consecutivo_radicado', 'obras.nombre as nombre_obra')
-                                    ->first();
+                                // $radicado = DB::table('radicaciones')
+                                //     ->leftjoin('contratos', 'contratos.id', '=', 'radicaciones.idContrato')
+                                //     ->leftjoin('obras', 'obras.id', '=', 'contratos.idObra')
+                                //     ->where('radicaciones.id', $datos->id_radicacion)
+                                //     ->select('radicaciones.consecutivo as consecutivo_radicado', 'obras.nombre as nombre_obra')
+                                //     ->first();
 
-                                // Verifica si encontró un resultado antes de acceder al ID
-                                $id_acabado_inicial = $acabado_inicial->id ?? null;
-                                $perimetro = $perfiles->perimetro ?? 0;
-                                $kg = $perfiles->kg ?? 0;
+                                // // Verifica si encontró un resultado antes de acceder al ID
+                                // $id_acabado_inicial = $acabado_inicial->id ?? null;
+                                // $perimetro = $perfiles->perimetro ?? 0;
+                                // $kg = $perfiles->kg ?? 0;
 
-                                // Cálculos con valores válidos y 2 decimales
-                                $metros_lineales = $this->formatNumber((($longitud ?? 0) / 1000) * ($cantidad ?? 0));
-                                $m2_total = $this->formatNumber(($perimetro / 1000) * $metros_lineales);
-                                $kg_total = $this->formatNumber($kg * $metros_lineales);
+                                // // Cálculos con valores válidos y 2 decimales
+                                // $metros_lineales = $this->formatNumber((($longitud ?? 0) / 1000) * ($cantidad ?? 0));
+                                // $m2_total = $this->formatNumber(($perimetro / 1000) * $metros_lineales);
+                                // $kg_total = $this->formatNumber($kg * $metros_lineales);
 
 
-                                // Código SAP solo si existen alias y código_acabado
-                                $codigo_sap = (!empty($requerimiento_aluminio_perfil->alias) && !empty($codigo_acabado))
-                                    ? $requerimiento_aluminio_perfil->alias . $longitud . $codigo_acabado
-                                    : '';
+                                // // Código SAP solo si existen alias y código_acabado
+                                // $codigo_sap = (!empty($requerimiento_aluminio_perfil->alias) && !empty($codigo_acabado))
+                                //     ? $requerimiento_aluminio_perfil->alias . $longitud . $codigo_acabado
+                                //     : '';
 
-                                $control_pintura_line = new control_pintura_lines();
-                                $control_pintura_line->id_control_pintura = $control_pintura->id;
-                                $control_pintura_line->id_radicado = $datos->id_radicacion;
-                                $control_pintura_line->codigo_orden = null;
-                                $control_pintura_line->id_requerimiento_aluminio_perfil = $requerimiento_aluminio_perfil->id;
-                                $control_pintura_line->acabado_requerido = $acabado;
-                                $control_pintura_line->id_acabado_inicial = $id_acabado_inicial;
-                                $control_pintura_line->medida = $longitud;
-                                $control_pintura_line->cantidad_alistada = $cantidad;
-                                $control_pintura_line->metros_lineales = $metros_lineales;
-                                $control_pintura_line->m2_total = $m2_total;
-                                $control_pintura_line->kg_total = $kg_total;
-                                $control_pintura_line->observaciones = null;
-                                $control_pintura_line->codigo_sap = $codigo_sap;
-                                $control_pintura_line->kg = $kg;
-                                $control_pintura_line->perimetro = $perimetro;
-                                $control_pintura_line->codigo_acabado = $codigo_acabado;
-                                $control_pintura_line->estado_recibe_pintura = null;
-                                $control_pintura_line->estado_pintura = null;
-                                $control_pintura_line->estado_almacen = null;
-                                $control_pintura_line->id_usuario_crea = auth()->user()->id;
-                                $control_pintura_line->id_usuario_modifica = auth()->user()->id;
-                                $control_pintura_line->created_at = date('Y-m-d H:i:s');
-                                $control_pintura_line->updated_at = date('Y-m-d H:i:s');
-                                $control_pintura_line->save();
+                                // $control_pintura_line = new control_pintura_lines();
+                                // $control_pintura_line->id_control_pintura = $control_pintura->id;
+                                // $control_pintura_line->id_radicado = $datos->id_radicacion;
+                                // $control_pintura_line->codigo_orden = null;
+                                // $control_pintura_line->id_requerimiento_aluminio_perfil = $requerimiento_aluminio_perfil->id;
+                                // $control_pintura_line->acabado_requerido = $acabado;
+                                // $control_pintura_line->id_acabado_inicial = $id_acabado_inicial;
+                                // $control_pintura_line->medida = $longitud;
+                                // $control_pintura_line->cantidad_alistada = $cantidad;
+                                // $control_pintura_line->metros_lineales = $metros_lineales;
+                                // $control_pintura_line->m2_total = $m2_total;
+                                // $control_pintura_line->kg_total = $kg_total;
+                                // $control_pintura_line->observaciones = null;
+                                // $control_pintura_line->codigo_sap = $codigo_sap;
+                                // $control_pintura_line->kg = $kg;
+                                // $control_pintura_line->perimetro = $perimetro;
+                                // $control_pintura_line->codigo_acabado = $codigo_acabado;
+                                // $control_pintura_line->estado_recibe_pintura = null;
+                                // $control_pintura_line->estado_pintura = null;
+                                // $control_pintura_line->estado_almacen = null;
+                                // $control_pintura_line->id_usuario_crea = auth()->user()->id;
+                                // $control_pintura_line->id_usuario_modifica = auth()->user()->id;
+                                // $control_pintura_line->created_at = date('Y-m-d H:i:s');
+                                // $control_pintura_line->updated_at = date('Y-m-d H:i:s');
+                                // $control_pintura_line->save();
                             }
                         }
                     }

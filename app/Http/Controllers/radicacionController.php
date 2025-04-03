@@ -2240,7 +2240,8 @@ class radicacionController extends Controller{
                                         'cantidad_almacen'                   => 0,
                                         'id_usuario_crea'                    => Auth::user()->id,
                                         'created_at'                         => date('Y-m-d H:i:s'),
-                                        'updated_at'                         => date('Y-m-d H:i:s')
+                                        'updated_at'                         => date('Y-m-d H:i:s'),
+                                        'origen'                            => 3,
                                     ]);
                                 }
                             }

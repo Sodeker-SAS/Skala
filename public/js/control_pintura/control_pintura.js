@@ -210,10 +210,165 @@ var vue_control_pintura = new Vue({
                             radicados_seleccionados,
                             [
                                 (respuesta) => {
+                                    // this.requerimiento_aluminios =
+                                    //     respuesta.requerimiento_aluminio;
+                                    // let referencias =
+                                    //     this.requerimiento_aluminios;
+                                    // if (referencias.length > 0) {
+                                    //     for (
+                                    //         let i = 0;
+                                    //         i < referencias.length;
+                                    //         i++
+                                    //     ) {
+                                    //         let item = referencias[i];
+                                    //         let id_radicado = item.id_radicado;
+                                    //         let id_requerimiento =
+                                    //             item.id_requerimiento_aluminio_perfil;
+
+                                    //         // Clave única para verificar existencia
+                                    //         let claveUnica = `${id_radicado}-${id_requerimiento}`;
+                                    //         // idsExistentes.add(claveUnica); // Agregar al Set para futuras verificaciones
+                                    //         let longitud = item.longitud;
+                                    //         let cantidad = Number(
+                                    //             item.cantidad
+                                    //         );
+                                    //         let kg_perfil = Number(
+                                    //             item.kg_perfil
+                                    //         );
+                                    //         let perimetro_perfil = Number(
+                                    //             item.perimetro_perfil
+                                    //         );
+                                    //         let metros_lineales =
+                                    //             (longitud / 1000) * cantidad;
+
+                                    //         console.log(metros_lineales);
+
+                                    //         if (
+                                    //             metros_lineales !== null &&
+                                    //             metros_lineales !== undefined
+                                    //         ) {
+                                    //             metros_lineales =
+                                    //                 metros_lineales % 1 !== 0
+                                    //                     ? Number(
+                                    //                           metros_lineales.toFixed(
+                                    //                               2
+                                    //                           )
+                                    //                       )
+                                    //                     : metros_lineales;
+                                    //         } else {
+                                    //             metros_lineales = 0; // Evita errores si es inválido
+                                    //         }
+
+                                    //         let m2_total =
+                                    //             (perimetro_perfil / 1000) *
+                                    //             metros_lineales;
+                                    //         if (
+                                    //             m2_total !== null &&
+                                    //             m2_total !== undefined
+                                    //         ) {
+                                    //             m2_total =
+                                    //                 m2_total % 1 !== 0
+                                    //                     ? Number(
+                                    //                           m2_total.toFixed(
+                                    //                               2
+                                    //                           )
+                                    //                       )
+                                    //                     : m2_total;
+                                    //         } else {
+                                    //             m2_total = 0;
+                                    //         }
+                                    //         let kg_total =
+                                    //             kg_perfil * metros_lineales;
+                                    //         if (
+                                    //             kg_total !== null &&
+                                    //             kg_total !== undefined
+                                    //         ) {
+                                    //             kg_total =
+                                    //                 kg_total % 1 !== 0
+                                    //                     ? Number(
+                                    //                           kg_total.toFixed(
+                                    //                               2
+                                    //                           )
+                                    //                       )
+                                    //                     : kg_total;
+                                    //         } else {
+                                    //             kg_total = 0;
+                                    //         }
+                                    //         let codigo_sap =
+                                    //             item.alias_sap &&
+                                    //             item.codigo_acabado
+                                    //                 ? item.alias_sap +
+                                    //                   longitud +
+                                    //                   item.codigo_acabado
+                                    //                 : "";
+
+                                    //         this.control_pintura_lines.push({
+                                    //             id: this.generarIdUnico(),
+                                    //             codigo_orden: "",
+                                    //             consecutivo_radicado:
+                                    //                 item.consecutivo_radicado,
+                                    //             id_radicado: id_radicado,
+                                    //             nombre_obra: item.nombre_obra,
+                                    //             referencia_perfil:
+                                    //                 item.referencia_perfil,
+                                    //             id_requerimiento_aluminio_perfil:
+                                    //                 id_requerimiento,
+                                    //             acabado_inicial: "",
+                                    //             id_acabado_inicial: "",
+                                    //             sistema: item.serie_perfil,
+                                    //             acabado_requerido: item.acabado,
+                                    //             medida: this.FormatearNumeroConDecimalesMostrar(
+                                    //                 item.longitud
+                                    //             ),
+                                    //             cantidad_alistada:
+                                    //                 this.FormatearNumeroConDecimalesMostrar(
+                                    //                     cantidad
+                                    //                 ),
+                                    //             metros_lineales:
+                                    //                 this.FormatearNumeroConDecimalesMostrar(
+                                    //                     metros_lineales
+                                    //                 ),
+                                    //             m2_total:
+                                    //                 this.FormatearNumeroConDecimalesMostrar(
+                                    //                     m2_total
+                                    //                 ),
+                                    //             kg_total:
+                                    //                 this.FormatearNumeroConDecimalesMostrar(
+                                    //                     kg_total
+                                    //                 ),
+                                    //             cantidad_recibida: "",
+                                    //             observaciones: "",
+                                    //             estado_recibe_pintura: null,
+                                    //             estado_pintura: null,
+                                    //             estado_almacen: null,
+                                    //             codigo_sap: codigo_sap,
+                                    //             kg: item.kg_perfil,
+                                    //             perimetro:
+                                    //                 item.perimetro_perfil,
+                                    //             longitud: item.longitud,
+                                    //             alias_sap: item.alias_sap,
+                                    //             codigo_acabado:
+                                    //                 item.cogdio_acabado,
+                                    //             id_requerimiento_aluminio:
+                                    //                 item.id,
+                                    //             // url_plano: item.url_plano,
+                                    //         });
+                                    //         // }
+                                    //     }
+                                    // }
                                     this.requerimiento_aluminios =
                                         respuesta.requerimiento_aluminio;
                                     let referencias =
                                         this.requerimiento_aluminios;
+
+                                    // Crear un conjunto de IDs ya agregados
+                                    let idsExistentes = new Set(
+                                        this.control_pintura_lines.map(
+                                            (item) =>
+                                                item.id_requerimiento_aluminio
+                                        )
+                                    );
+
                                     if (referencias.length > 0) {
                                         for (
                                             let i = 0;
@@ -224,10 +379,23 @@ var vue_control_pintura = new Vue({
                                             let id_radicado = item.id_radicado;
                                             let id_requerimiento =
                                                 item.id_requerimiento_aluminio_perfil;
+                                            let id_requerimiento_aluminio =
+                                                item.id; // ID único de requerimiento_aluminio
 
-                                            // Clave única para verificar existencia
-                                            let claveUnica = `${id_radicado}-${id_requerimiento}`;
-                                            // idsExistentes.add(claveUnica); // Agregar al Set para futuras verificaciones
+                                            // Si el ID ya existe, continuar con el siguiente
+                                            if (
+                                                idsExistentes.has(
+                                                    id_requerimiento_aluminio
+                                                )
+                                            ) {
+                                                continue;
+                                            }
+
+                                            // Agregar el ID al Set para futuras validaciones
+                                            idsExistentes.add(
+                                                id_requerimiento_aluminio
+                                            );
+
                                             let longitud = item.longitud;
                                             let cantidad = Number(
                                                 item.cantidad
@@ -241,59 +409,25 @@ var vue_control_pintura = new Vue({
                                             let metros_lineales =
                                                 (longitud / 1000) * cantidad;
 
-                                            console.log(metros_lineales);
-
-                                            if (
-                                                metros_lineales !== null &&
-                                                metros_lineales !== undefined
-                                            ) {
-                                                metros_lineales =
-                                                    metros_lineales % 1 !== 0
-                                                        ? Number(
-                                                              metros_lineales.toFixed(
-                                                                  2
-                                                              )
-                                                          )
-                                                        : metros_lineales;
-                                            } else {
-                                                metros_lineales = 0; // Evita errores si es inválido
-                                            }
+                                            metros_lineales = metros_lineales
+                                                ? Number(
+                                                      metros_lineales.toFixed(2)
+                                                  )
+                                                : 0;
 
                                             let m2_total =
                                                 (perimetro_perfil / 1000) *
                                                 metros_lineales;
-                                            if (
-                                                m2_total !== null &&
-                                                m2_total !== undefined
-                                            ) {
-                                                m2_total =
-                                                    m2_total % 1 !== 0
-                                                        ? Number(
-                                                              m2_total.toFixed(
-                                                                  2
-                                                              )
-                                                          )
-                                                        : m2_total;
-                                            } else {
-                                                m2_total = 0;
-                                            }
+                                            m2_total = m2_total
+                                                ? Number(m2_total.toFixed(2))
+                                                : 0;
+
                                             let kg_total =
                                                 kg_perfil * metros_lineales;
-                                            if (
-                                                kg_total !== null &&
-                                                kg_total !== undefined
-                                            ) {
-                                                kg_total =
-                                                    kg_total % 1 !== 0
-                                                        ? Number(
-                                                              kg_total.toFixed(
-                                                                  2
-                                                              )
-                                                          )
-                                                        : kg_total;
-                                            } else {
-                                                kg_total = 0;
-                                            }
+                                            kg_total = kg_total
+                                                ? Number(kg_total.toFixed(2))
+                                                : 0;
+
                                             let codigo_sap =
                                                 item.alias_sap &&
                                                 item.codigo_acabado
@@ -349,9 +483,9 @@ var vue_control_pintura = new Vue({
                                                 alias_sap: item.alias_sap,
                                                 codigo_acabado:
                                                     item.codigo_acabado,
-                                                // url_plano: item.url_plano,
+                                                id_requerimiento_aluminio:
+                                                    id_requerimiento_aluminio,
                                             });
-                                            // }
                                         }
                                     }
 
@@ -2882,12 +3016,6 @@ var vue_control_pintura = new Vue({
 
             // Llamar a la función con el array de IDs
             this.GenerarOrdenCorte(idsSeleccionados);
-            // Marcar como true las órdenes de corte generadas
-            this.control_pintura_agrupado.forEach((item) => {
-                if (idsSeleccionados.includes(item.id)) {
-                    item.orden_corte = true;
-                }
-            });
         },
 
         GenerarOrdenCorte(ids_control_pintura) {
@@ -2927,6 +3055,20 @@ var vue_control_pintura = new Vue({
                                         text: respuesta.Respuesta,
                                         timer: 1500,
                                     });
+                                    if (respuesta.Tipo == "success") {
+                                        // Marcar como true las órdenes de corte generadas
+                                        this.control_pintura_agrupado.forEach(
+                                            (item) => {
+                                                if (
+                                                    ids_control_pintura.includes(
+                                                        item.id
+                                                    )
+                                                ) {
+                                                    item.orden_corte = true;
+                                                }
+                                            }
+                                        );
+                                    }
                                 },
                             ]
                         );

@@ -177,6 +177,7 @@ class ControlPinturaController extends Controller
                 $control_pintura_line->id_radicado = $lines->id_radicado;
                 $control_pintura_line->codigo_orden = $lines->codigo_orden;
                 $control_pintura_line->id_requerimiento_aluminio_perfil= $lines->id_requerimiento_aluminio_perfil;
+                $control_pintura_line->id_requerimiento_aluminio= $lines->id_requerimiento_aluminio;
                 $control_pintura_line->acabado_requerido = $lines->acabado_requerido;
                 $control_pintura_line->id_acabado_inicial = $lines->id_acabado_inicial;
                 $control_pintura_line->medida = $lines->medida;
@@ -241,6 +242,7 @@ class ControlPinturaController extends Controller
                 $control_pintura_line->id_radicado = $lines->id_radicado;
                 $control_pintura_line->codigo_orden = $lines->codigo_orden;
                 $control_pintura_line->id_requerimiento_aluminio_perfil= $lines->id_requerimiento_aluminio_perfil;
+                $control_pintura_line->id_requerimiento_aluminio= $lines->id_requerimiento_aluminio;
                 $control_pintura_line->acabado_requerido = $lines->acabado_requerido;
                 $control_pintura_line->id_acabado_inicial = $lines->id_acabado_inicial;
                 $control_pintura_line->medida = $lines->medida;
@@ -623,28 +625,49 @@ class ControlPinturaController extends Controller
                 $perfil = $perfil->id ?? null;
 
                 // Si no se encontró el perfil, se omite la inserción
-                if ($perfil != null) {
-                    $existe_radicado = DB::table('requerimiento_aluminio')
-                        ->where('id_radicado', $id_radicado)
-                        ->where('id_requerimiento_aluminio_perfil', $perfil)
-                        ->where('longitud', $longitud)
-                        ->exists();
+                // if ($perfil != null) {
+                //     $existe_radicado = DB::table('requerimiento_aluminio')
+                //         ->where('id_radicado', $id_radicado)
+                //         ->where('id_requerimiento_aluminio_perfil', $perfil)
+                //         ->where('longitud', $longitud)
+                //         ->exists();
 
-                    if (!$existe_radicado) {
-                        DB::table('requerimiento_aluminio')->insert([
+                //     if (!$existe_radicado) {
+                //         DB::table('requerimiento_aluminio')->insert([
+                //             'id_radicado' => $id_radicado,
+                //             'id_requerimiento_aluminio_perfil' => $perfil,
+                //             'cantidad' => $cantidad,
+                //             'cantidad_almacen' => $cantidad_almacen,
+                //             'cantidad_restante' => $cantidad_restante,
+                //             'acabado' => $acabado,
+                //             'longitud' => $longitud,
+                //             'created_at' => date('Y-m-d H:i:s'),
+                //             'updated_at' => date('Y-m-d H:i:s'),
+                //         ]);
+                //         $insertados++; // ✅ Se insertó un nuevo registro
+                //     }
+                // }
+                if ($perfil != null) {
+                    DB::table('requerimiento_aluminio')->updateOrInsert(
+                        [
                             'id_radicado' => $id_radicado,
                             'id_requerimiento_aluminio_perfil' => $perfil,
+                        ],
+                        [
                             'cantidad' => $cantidad,
                             'cantidad_almacen' => $cantidad_almacen,
                             'cantidad_restante' => $cantidad_restante,
                             'acabado' => $acabado,
                             'longitud' => $longitud,
-                            'created_at' => date('Y-m-d H:i:s'),
-                            'updated_at' => date('Y-m-d H:i:s'),
-                        ]);
-                        $insertados++; // ✅ Se insertó un nuevo registro
-                    }
+                            'updated_at' => now(),
+                            'created_at' => DB::raw('IFNULL(created_at, NOW())'), // Mantiene created_at si ya existe
+                            'id_usuario_crea' => auth()->user()->id,
+                            'origen' => 1,
+                        ]
+                    );
+                    $insertados++; // ✅ Se insertó o actualizó un registro
                 }
+
             }
             // ✅ Solo si se insertó al menos un registro
             if ($insertados > 0) {
@@ -833,7 +856,7 @@ class ControlPinturaController extends Controller
                 )
                 ->where('control_pintura_lines.id_control_pintura', $id)
                 ->get();
-                // dd($control_pintura);   
+                // dd($control_pintura);
             if ($control_pintura->isEmpty()) {
                 continue; // Si no hay datos, saltar al siguiente ID
             }
