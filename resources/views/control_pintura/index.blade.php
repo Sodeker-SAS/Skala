@@ -509,7 +509,7 @@
 
             <div id="navegacion-control-pintura" class="card mb-1">
                 <div class="row">
-                    <div class="col-7">
+                    <div class="col-6">
                         <div class="d-flex justify-content-between align-items-center">
                             <ul role="tablist" class="nav nav-tabs nav-tabs-custom nav-success mb-0 flex-grow-1">
                                 <li role="presentation" class="nav-item">
@@ -536,16 +536,16 @@
                                         <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="control_pintura_agrupadoold.filter((item) => item.estado == 3).length"></span>
                                     </a>
                                 </li>
-                                <li role="presentation" class="nav-item" v-show="tipoUser != 'pintura' && tipoUser != 'supervisor_pintura'">
+                                {{-- <li role="presentation" class="nav-item" v-show="tipoUser != 'pintura' && tipoUser != 'supervisor_pintura'">
                                     <a id="borrador" data-bs-toggle="tab" href="#home4Borrador" role="tab" aria-selected="false" tabindex="-1" class="nav-link All py-3" @click="CambiarNav('borrador')" :class="{ 'active': estadoActivo == 'borrador' }">
                                         <i class="ri-indeterminate-circle-line me-1 align-bottom"></i>&nbsp;Borrador &nbsp;
                                         <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="control_pintura_agrupadoold.filter((item) => item.estado == 4).length"></span>
                                     </a>
-                                </li>
+                                </li> --}}
                             </ul>
                         </div>
                     </div>
-                    <div class="col-5 px-0">
+                    <div class="col-6 px-0">
                         <div class="row">
                             <div class="col-6 py-3 px-0 d-flex align-items-center">
                                 <p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0 d-flex align-items-center"><i class="ri-file-upload-line fs-13"></i>&nbsp;Ultima Actualización: @{{formatearFecha(fecha_ultima_actualizacion)}}</p>

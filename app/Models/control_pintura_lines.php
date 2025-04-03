@@ -13,6 +13,7 @@ class control_pintura_lines extends Model
         'id_control_pintura',
         'id_radicado',
         'id_requerimiento_aluminio_perfil',
+        'id_requerimiento_aluminio',
         'id_acabado_inicial',
         'medida',
         'acabado_requerido',
