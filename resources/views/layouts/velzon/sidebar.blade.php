@@ -196,7 +196,7 @@
                                     @endif
                                     @if(Auth::user()->hasRole('admin') || Auth::user()->hasRole('supervisor_pintura') ||
                                     Auth::user()->hasRole('pintura') || Auth::user()->hasRole('compras') ||Auth::user()->hasRole('asistenteproduccion') ||
-                                    Auth::user()->hasRole('almacen_aluminio'))
+                                    Auth::user()->hasRole('almacen_aluminio') || Auth::user()->hasRole('liderproduccion'))
                                         <li class="nav-item">
                                             <a class="nav-link k" href="control-pintura">
                                                 Control Pintura
@@ -204,7 +204,7 @@
                                         </li>
                                     @endif
                                     @if(Auth::user()->hasRole('admin') || Auth::user()->hasRole('supervisor_corte') ||
-                                    Auth::user()->hasRole('corte')  || Auth::user()->hasRole('asistenteproduccion'))
+                                    Auth::user()->hasRole('corte')  || Auth::user()->hasRole('asistenteproduccion') || Auth::user()->hasRole('liderproduccion'))
                                         <li class="nav-item">
                                             <a class="nav-link k" href="control-corte">
                                                 Control Corte

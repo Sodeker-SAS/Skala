@@ -64,6 +64,8 @@ var vue_control_pintura = new Vue({
         navDetallesOrden: "recibe_pintura",
         guardando: false,
         fecha_ultima_actualizacion: "",
+        isMobile: false,
+        mostrarFiltros: false,
     },
     methods: {
         AbrirModalRadicados() {
@@ -2855,6 +2857,9 @@ var vue_control_pintura = new Vue({
             this.control_pintura_agrupado.forEach((item) => {
                 item.check = false;
             });
+            this.mostrarFiltros = false;
+            $("#sel_obra").val("todos").trigger("change");
+            $("#txt_cod_rad_filtro").val("");
         },
         GenerarOrdenCorteMultiple() {
             // Obtener todos los elementos seleccionados
@@ -3022,6 +3027,62 @@ var vue_control_pintura = new Vue({
 
             return `${dia} ${mes} ${anio} ${horas}:${minutos} ${ampm}`;
         },
+        esDispositivoMovil() {
+            const isMobile =
+                /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+                    navigator.userAgent
+                );
+            this.isMobile = isMobile;
+        },
+        MostrarFiltros() {
+            this.mostrarFiltros = !this.mostrarFiltros;
+            $("#sel_obra").val("todos").trigger("change");
+            $("#txt_cod_rad_filtro").val("");
+        },
+        FiltrarOrdenesPintura() {
+            let id_radicado = $("#sel_obra").val();
+            let consecutivo_radicado =
+                $("#txt_cod_rad_filtro").val()?.toLowerCase() || "";
+
+            if (
+                (id_radicado && id_radicado !== "todos") ||
+                consecutivo_radicado !== ""
+            ) {
+                // Filtrar en this.control_pintura_detallado
+                let ids_control_pintura = this.control_pintura_detallado
+                    .filter((item) => {
+                        let consecutivoItem =
+                            item.consecutivo_radicado?.toLowerCase() || "";
+                        let coincidenciaConsecutivo =
+                            consecutivo_radicado === "" ||
+                            consecutivoItem.includes(consecutivo_radicado);
+                        let coincidenciaRadicado =
+                            !id_radicado ||
+                            id_radicado === "todos" ||
+                            item.id_radicado == id_radicado;
+
+                        return coincidenciaConsecutivo && coincidenciaRadicado;
+                    })
+                    .map((item) => item.id_control_pintura); // Obtener los IDs
+
+                // Filtrar en this.control_pintura_agrupadoold (usando id en lugar de id_control_pintura)
+                this.control_pintura_agrupado =
+                    this.control_pintura_agrupadoold.filter((item) => {
+                        let coincide = ids_control_pintura.includes(item.id);
+                        return coincide;
+                    });
+
+                this.estadoActivo = "todos";
+
+                // Reiniciar el estado de 'check'
+                this.control_pintura_agrupado.forEach((item) => {
+                    item.check = false;
+                });
+            } else {
+                this.control_pintura_agrupado =
+                    this.control_pintura_agrupadoold;
+            }
+        },
     },
     created() {
         $("#layout-wrapper").css("display", "");
@@ -3048,13 +3109,20 @@ var vue_control_pintura = new Vue({
         },
     },
     mounted() {
+        this.ListarDatosInicialesControlPintura();
+        this.ListarControlPinturaDetallado();
+        this.esDispositivoMovil();
         this.ListarFechaUltimaActualizacion();
         this.ObtenerRolUsuario();
         this.ListarControlPinturaAgrupado();
-        this.ListarControlPinturaDetallado();
         this.CambiarVista("agrupado");
         this.ListarRadicadosControlPintura();
-        this.ListarDatosInicialesControlPintura();
+        this.$nextTick(() => {
+            $(".select2Filtro").select2({
+                dropdownParent: $("#filtros"),
+            });
+            console.log("llego");
+        });
         // this.ListarRequerimientoAluminioPerfiles();
     },
 });

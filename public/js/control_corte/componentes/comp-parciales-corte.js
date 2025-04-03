@@ -121,6 +121,7 @@ Vue.component("comp-parciales-corte", {
                             // Actualizar propiedades
                             item.cantidad = cantidad_recibida;
                             item.total_cortado = nueva_total_cortado;
+                            item.observaciones = observaciones;
                             item.estado_corte =
                                 nueva_total_cortado === cantidad_total ? 2 : 1;
                         }
@@ -224,7 +225,6 @@ Vue.component("comp-parciales-corte", {
 											</td>
 											<td>
 												<div class="d-flex align-items-center">
-													<div class="flex-shrink-0"></div>
 													<div class="flex-grow-1 text-center">
 														<span v-text="item.cantidad_perfiles"></span>
 													</div>

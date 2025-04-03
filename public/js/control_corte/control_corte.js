@@ -37,6 +37,7 @@ let vue_control_corte = new Vue({
         estadoActivo: "creado",
         todos_seleccionados: false,
         isMobile: false,
+        tipoUser: "",
     },
     methods: {
         ListarControlCorte() {
@@ -428,6 +429,13 @@ let vue_control_corte = new Vue({
 
             return "accordion-warning";
         },
+        ObtenerRolUsuario() {
+            vue_global.ajax_peticion("ObtenerRolUsuario", null, [
+                (respuesta) => {
+                    this.tipoUser = respuesta.tipoUser;
+                },
+            ]);
+        },
     },
     computed: {
         countSeleccionados() {
@@ -481,6 +489,7 @@ let vue_control_corte = new Vue({
         $("#cargando-skala").css("display", "none");
     },
     mounted() {
+        this.ObtenerRolUsuario();
         this.ListarControlCorte();
         this.esDispositivoMovil();
     },
