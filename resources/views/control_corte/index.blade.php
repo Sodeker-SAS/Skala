@@ -160,7 +160,7 @@
 								</div>
 							</div>
 							<div class="col-3 align-content-center text-end">
-								<button type="button" class="btn btn-secondary btn-label waves-effect right waves-light" v-show="countSeleccionados > 0 && mostrarBtnAsignarCortador" @click="AbriModalAsignarCortador">
+								<button type="button" class="btn btn-secondary btn-label waves-effect right waves-light" v-show="countSeleccionados > 0 && mostrarBtnAsignarCortador && (tipoUser == 'supervisor_corte' || tipoUser == 'admin')" @click="AbriModalAsignarCortador">
 									<span class="badge bg-danger me-2">@{{countSeleccionados}}</span>
 									<i class="ri-arrow-right-s-line label-icon align-middle fs-16 ms-2"></i>
 									Asignar Cortador
@@ -173,7 +173,7 @@
 					<div class="card-header border-bottom-dashed">
 						<div class="d-flex align-items-center">
 							<h3 class="card-title mb-0 flex-grow-1" >Ordenes Producción</h3>
-							<div class="flex-shrink-0 ms-auto" v-show="countSeleccionados > 0 && mostrarBtnCortado">
+							<div class="flex-shrink-0 ms-auto" v-show="countSeleccionados > 0 && mostrarBtnCortado && (tipoUser == 'supervisor_corte' || tipoUser == 'admin')">
 								<button class="btn btn-sm btn-success d-flex align-items-center" @click="GuardarMultiplesDetallesControlCorte()">
 									<span class="badge bg-danger me-2">@{{countSeleccionados}}</span>
 									<i class="ri-check-fill fs-15"></i>
@@ -232,12 +232,12 @@
 								<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="item.cantidad_perfiles_total - item.total_cortado" ></p>
 							</div>
 							<div class="col-3 py-2">
-								<div v-if="item.estado_corte != 2">
+								<div v-if="item.estado_corte != 2 && (tipoUser == 'supervisor_corte' || tipoUser == 'admin')">
 									<select :id="'sel_cortador'+item.id" class="form-control select2Corte" multiple="multiple" >
 										<option :value="operario.id" v-for="operario in operariosCorte" v-text="operario.name"></option>
 									</select>
 								</div>
-								<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-text="item.nombre_cortador" v-if="item.estado_corte == 2"></p>
+								<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-text="item.nombre_cortador ? item.nombre_cortador : 'SIN DEFINIR'" v-if="item.estado_corte == 2 || (tipoUser != 'supervisor_corte' && tipoUser != 'admin')"></p>
 							</div>
 							<div class="col-1 text-center py-2">
 								<span class="badge bg-soft-warning text-warning" v-show="!item.estado_corte || item.estado_corte == 1">Pendiente</span>
@@ -245,11 +245,11 @@
 							</div>
 							<div class="col-2 py-2 text-center">
 								<button class="btn btn-soft-danger btn-sm mt-0 me-1" @click="AbrirOffcanvasRecibirParcialesCorte(item)"
-								v-show="item.estado_corte != 2 && item.ids_cortador.length > 0"
+								v-show="item.estado_corte != 2 && item.ids_cortador.length > 0 && (tipoUser == 'supervisor_corte' || tipoUser == 'admin')"
 								>
 									<i class="ri-close-fill fs-15"></i>
 								</button>
-								<button class="btn btn-soft-success btn-sm mt-0" @click="GuardarDetalleControlCorte(item)" v-show="item.estado_corte != 2 && item.ids_cortador.length > 0">
+								<button class="btn btn-soft-success btn-sm mt-0" @click="GuardarDetalleControlCorte(item)" v-show="item.estado_corte != 2 && item.ids_cortador.length > 0 && (tipoUser == 'supervisor_corte' || tipoUser == 'admin')">
 									<i class="ri-check-fill fs-15"></i>
 								</button>
 							</div>
@@ -363,14 +363,14 @@
 					<div class="col-12 px-1 mt-2">
 						<div class="card mb-1">
 							<div class="card-header p-2 d-flex justify-content-end align-items-center gap-2">
-								<div v-show="countSeleccionados > 0 && mostrarBtnCortado" @click="GuardarMultiplesDetallesControlCorte">
+								<div v-show="countSeleccionados > 0 && mostrarBtnCortado && (tipoUser == 'supervisor_corte' || tipoUser == 'admin')" @click="GuardarMultiplesDetallesControlCorte">
 									<button class="btn btn-sm btn-success d-flex align-items-center">
 										<span class="badge bg-danger me-2 my-1">@{{countSeleccionados}}</span>
 										<i class="ri-check-fill fs-15"></i>
 										&nbsp; Cortado
 									</button>
 								</div>
-								<div v-show="countSeleccionados > 0 && mostrarBtnAsignarCortador">
+								<div v-show="countSeleccionados > 0 && mostrarBtnAsignarCortador && (tipoUser == 'supervisor_corte' || tipoUser == 'admin')">
 									<button type="button" class="btn btn-secondary btn-label waves-effect right waves-light d-flex align-items-center" @click="AbriModalAsignarCortador">
 										<span class="badge bg-danger me-2">@{{countSeleccionados}}</span>
 										<i class="ri-arrow-right-s-line label-icon align-middle fs-16 ms-2"></i>
@@ -414,12 +414,12 @@
 												Faltantes: <strong>@{{item.cantidad_perfiles_total - item.total_cortado}}</strong><br>
 												Cortador/es:<br>
 												<div class="mt-1 mb-2">
-													<div v-if="item.estado_corte != 2">
+													<div v-if="item.estado_corte != 2 && (tipoUser == 'supervisor_corte' || tipoUser == 'admin')">
 														<select :id="'sel_cortador'+item.id" class="form-control select2Corte mt-2" multiple="multiple">
 															<option :value="operario.id" v-for="operario in operariosCorte" v-text="operario.name"></option>
 														</select>
 													</div>
-													<strong   v-if="item.estado_corte == 2">@{{item.nombre_cortador}}</strong>
+													<strong   v-if="item.estado_corte == 2 || (tipoUser != 'supervisor_corte' && tipoUser != 'admin')">@{{item.nombre_cortador}}</strong>
 												</div>
 												<div class="d-flex align-items-center">
 													Estado: <span class="badge bg-soft-warning text-warning ms-2" v-show="!item.estado_corte || item.estado_corte == 1">Pendiente</span>
@@ -429,12 +429,12 @@
 											<div class="row" style="margin-left: 0px;">
 												<div class="col-6 px-1">
 													<button class="btn btn-soft-danger mt-0 w-100 " @click="AbrirOffcanvasRecibirParcialesCorte(item)"
-													v-show="item.estado_corte != 2 && item.ids_cortador.length > 0">
+													v-show="item.estado_corte != 2 && item.ids_cortador.length > 0 && (tipoUser == 'supervisor_corte' || tipoUser == 'admin')">
 														<i class="ri-close-fill fs-18" ></i>
 													</button>
 												</div>
 												<div class="col-6 px-1">
-													<button class="btn btn-soft-success mt-0 w-100" @click="GuardarDetalleControlCorte(item)" v-show="item.estado_corte != 2 && item.ids_cortador.length > 0">
+													<button class="btn btn-soft-success mt-0 w-100" @click="GuardarDetalleControlCorte(item)" v-show="item.estado_corte != 2 && item.ids_cortador.length > 0 && (tipoUser == 'supervisor_corte' || tipoUser == 'admin')">
 														<i class="ri-check-fill fs-18"></i>
 													</button>
 												</div>
