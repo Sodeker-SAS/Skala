@@ -12,6 +12,9 @@ use App\Http\Controllers\Api\V1\ContratosController;
 use App\Http\Controllers\Api\V1\RadicadosController;
 use App\Http\Controllers\Api\V1\TercerosController;
 use App\Http\Controllers\Api\V1\UsuariosController;
+use App\Http\Controllers\Api\V1\OrdenesProduccionController;
+use App\Http\Controllers\Api\V1\RemisionesController;
+
 
 use Illuminate\Support\Facades\DB;
 use App\Models\reportes;
@@ -49,3 +52,13 @@ Route::get('v1/get-clientes/id/{codigo}', [TercerosController::class,'getTercero
 Route::get('v1/get-asesores/id/{codigo}', [UsuariosController::class,'getUsuarios'])->middleware('auth:sanctum');
 
 Route::get('/ListarContratosApiPrueba', [ContratosController::class, 'ListarContratosApiPrueba']);
+
+
+
+// INTEGRACIONES SKALA MOBILE - ALFERTH
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/v1/get-ordenes-produccion-finalizadas', [OrdenesProduccionController::class, 'getFinalizadas']);
+    Route::get('/v1/get-remisiones', [RemisionesController::class, 'getRemisiones']);
+    Route::get('/v1/get-detalles-remision/{id}', [RemisionesController::class, 'getDetallesRemision']);
+});
