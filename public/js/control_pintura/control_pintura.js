@@ -3260,7 +3260,7 @@ var vue_control_pintura = new Vue({
         this.CambiarVista("agrupado");
         this.ListarRadicadosControlPintura();
         this.$nextTick(() => {
-            $(".select2Filtro").select2({
+            $(".select2").select2({
                 dropdownParent: $("#filtros"),
             });
             console.log("llego");

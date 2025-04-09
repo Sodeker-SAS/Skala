@@ -18,6 +18,8 @@ use App\Models\radicaciones_pintura;
 use App\Models\radicaciones_pintura_detalles;
 use App\Models\ordenes_produccion_radicados_adjuntos_importados;
 use App\Models\ordenes_produccion_calidad;
+//modelo de control_corte
+use App\Models\control_corte;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -329,6 +331,37 @@ class BaseOrdenesProduccionController extends Controller {
             $ordenProduccion->updated_at = $created_at;
             $ordenProduccion->save();
 
+            // //buscar en control_corte por el id_radicado y actualizar el estado
+            // $id_radicado = $ordenProduccion->id_radicado;
+
+            // $estadosCorte = DB::table('ordenes_produccion_radicados')
+            //     ->where('id_radicado', $id_radicado)
+            //     ->where('estado', 2)
+            //     ->pluck('estado_corte');
+            //     // dd($estadosCorte);
+
+            // if ($estadosCorte->isNotEmpty()) {
+            //     if ($estadosCorte->every(fn($estado) => $estado == 2)) {
+            //         // Todos tienen estado_corte = 2 → estado = 3
+            //         control_corte::where('id_radicado', $id_radicado)
+            //             ->update([
+            //                 'estado' => 3,
+            //                 'id_usuario_modifica' => Auth::user()->id,
+            //                 'updated_at' => date('Y-m-d H:i:s')
+            //             ]);
+            //     } elseif ($estadosCorte->contains(1) || $estadosCorte->contains(2)) {
+            //         // Al menos uno tiene estado_corte = 1 → estado = 2
+            //         control_corte::where('id_radicado', $id_radicado)
+            //             ->update([
+            //                 'estado' => 2,
+            //                 'id_usuario_modifica' => Auth::user()->id,
+            //                 'updated_at' => date('Y-m-d H:i:s')
+            //             ]);
+            //     }
+            //     // Si no todos son 2 y ninguno es 1 → no hacer nada
+            // }
+
+
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se creó el registro de manera correcta","Tipo"=>"success", "ordenProduccion"=>$ordenProduccion]; 
         }catch(\Exception $e){
             dd($e);
@@ -372,6 +405,8 @@ class BaseOrdenesProduccionController extends Controller {
             $registro->id_usuario_modifica =  $idUsuarioCrea;
             $registro->updated_at = $created_at;
             $registro->save();
+
+
 
             $mensaje = [
                 "Titulo"=>"Éxito",
@@ -469,6 +504,36 @@ class BaseOrdenesProduccionController extends Controller {
             $ordenProduccion->id_usuario_modifica = $idUsuarioCrea;
             $ordenProduccion->updated_at = $fechaCrea;
             $ordenProduccion->save();
+
+            //buscar en control_corte por el id_radicado y actualizar el estado
+            $id_radicado = $ordenProduccion->id_radicado;
+
+            $estadosCorte = DB::table('ordenes_produccion_radicados')
+                ->where('id_radicado', $id_radicado)
+                ->where('estado', 2)
+                ->pluck('estado_corte');
+                // dd($estadosCorte);
+
+            if ($estadosCorte->isNotEmpty()) {
+                if ($estadosCorte->every(fn($estado) => $estado == 2)) {
+                    // Todos tienen estado_corte = 2 → estado = 3
+                    control_corte::where('id_radicado', $id_radicado)
+                        ->update([
+                            'estado' => 3,
+                            'id_usuario_modifica' => Auth::user()->id,
+                            'updated_at' => date('Y-m-d H:i:s')
+                        ]);
+                } elseif ($estadosCorte->contains(1) || $estadosCorte->contains(2)) {
+                    // Al menos uno tiene estado_corte = 1 → estado = 2
+                    control_corte::where('id_radicado', $id_radicado)
+                        ->update([
+                            'estado' => 2,
+                            'id_usuario_modifica' => Auth::user()->id,
+                            'updated_at' => date('Y-m-d H:i:s')
+                        ]);
+                }
+                // Si no todos son 2 y ninguno es 1 → no hacer nada
+            }
 
             $estado_corte = $ordenProduccion->estado_corte;
             $mensaje = [
