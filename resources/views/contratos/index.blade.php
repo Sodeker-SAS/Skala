@@ -29,13 +29,21 @@
                     <div class="row border-bottom-dashed border-bottom pb-1 mb-2">
                         <div class="col-4"><span v-text="">Descuento</span></div>
                         <div class="col-3 d-flex justify-content-end">
-                            <div class="input-group input-group-sm"> 
+                            <!--<div class="input-group input-group-sm"> 
                                 <input type="number" min="0" max="100" class="form-control" id="txt_porcentaje_descuento" @blur="ActualizarValoresTotales()">
                                 <span class="input-group-text" id="inputGroup-sizing-sm">%</span>
-                            </div>
+                            </div> -->
+                            {{-- <p><a href="#" class="link-primary link-offset-2 text-decoration-underline link-underline-opacity-25 link-underline-opacity-100-hover"><i class="ri ri-pencil-line"></i> Editar</a></p> --}}
                         </div>
                         <div class="col d-flex justify-content-end">
                             <span v-text="formatear_numeros(totalesContrato.descuento)">0</span>
+                            <p>
+                                <a href="#" class="ms-2 link-primary link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover" style="
+                                background-color: #e9e8e8;
+                                border-radius: 5px;
+                                padding: 2px;"
+                                @click="AbrirModalDescuentos()"
+                            ><i class="ri ri-pencil-line"></i></a></p>
                         </div>
                     </div>
 
@@ -153,6 +161,88 @@
                         <div class="col d-flex justify-content-end">
                             <strong v-text="formatear_numeros(totalesContrato.precio_total)">0</strong>
                         </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="modal-descuentos" class="modal fade" tabindex="-1" aria-labelledby="myModalLabel" aria-hidden="true" style="display: none;">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="modal-descuentos-label">Modal Heading</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="accordion custom-accordionwithicon" :id="'cotizacion-' + item.id" v-for="(item, index) in descuentosContrato" :key="index">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" :id="'heading-' + item.id">
+                                    <button class="accordion-button collapsed" type="button" :data-bs-toggle="'collapse'" :data-bs-target="'#collapse-' + item.id" aria-expanded="false" :aria-controls="'collapse-' + item.id">
+                                        <span>@{{ item.nombre + '.' + item.extension }}</span>
+                                    </button>
+                                </h2>
+                                <div :id="'collapse-' + item.id" class="accordion-collapse collapse" :aria-labelledby="'heading-' + item.id" :data-bs-parent="'#cotizacion-' + item.id">
+                                    <div class="accordion-body">
+                                        <div class="row align-items-center team-row mb-1">
+                                            <div class="row border-bottom-dashed border-bottom pb-1 mb-2">
+                                                <div class="col-4"><strong v-text="">Nombre</strong></div>
+                                                <div class="col-4"><strong v-text="">Porcentaje</strong></div>
+                                                <div class="col-4 text-end"><strong v-text="">Valor</strong></div>
+                                            </div>
+                                            <div class="row border-bottom-dashed border-bottom pb-1 mb-2">
+                                                <div class="col-4"><span v-text="">Descuento</span></div>
+                                                <div class="col-4 d-flex justify-content-end">
+                                                    <div class="input-group input-group-sm"> 
+                                                        <input type="number" min="0" max="100" class="form-control" id="txt_porcentaje_descuento" @blur="ActualizarValoresTotales()">
+                                                        <span class="input-group-text" id="inputGroup-sizing-sm">%</span>
+                                                    </div>
+                                                </div>
+                                                <div class="col-4 d-flex justify-content-end">
+                                                    <span v-text="formatear_numeros(totalesContrato.descuento)">0</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <p class="mb-0">
+                                            <a href="#" class="link-primary link-offset-2 text-decoration-underline link-underline-opacity-25 link-underline-opacity-100-hover">
+                                                <i class="ri ri-eye-line"></i> Ver items
+                                            </a>
+                                            <a href="#" class="link-primary link-offset-2 text-decoration-underline link-underline-opacity-25 link-underline-opacity-100-hover">
+                                                <i class="ri ri-eye-off-line"></i> Ocultar items
+                                            </a>
+                                        </p>
+
+
+
+
+                                        <div class="table-responsive table-card mt-3" style="max-height: 400px; overflow-y: auto;">
+                                            <table class="table align-middle table-borderless table-centered table-nowrap table-striped table-hover mb-0">
+                                                <thead class="text-muted table-light">
+                                                    <tr>
+                                                        <th scope="col">Item</th>
+                                                        <th scope="col">Tipo</th>
+                                                        <th scope="col" style="width: 62px;">Serie</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr v-for="reg in item.items_cotizacion" :key="reg.id">
+                                                        <td v-text="reg.campo2"></td>
+                                                        <td v-text="reg.campo6"></td>
+                                                        <td>
+                                                            <a href="javascript:void(0);" v-text="reg.campo4"></a>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-primary">Save Changes</button>
                     </div>
                 </div>
             </div>

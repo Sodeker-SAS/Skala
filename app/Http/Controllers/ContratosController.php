@@ -5312,5 +5312,51 @@ class ContratosController extends Controller
         return json_encode($mensaje);
     }
 
+    public function ObtenerDescuentosContrato() {
+        $datos = json_decode($_POST['data']);
+
+        try {
+            $contratoId = $datos->idContrato;
+
+            // Paso 1: Obtener solo los adjuntos que están relacionados en contratos_lines
+            $cotizaciones = DB::table('contratos_adjuntos as ac')
+                ->join('contratos_lines as cl', 'ac.id', '=', 'cl.idAdjuntoCotizacion')
+                ->where('ac.idContrato', $contratoId)
+                ->select('ac.id', 'ac.nombre', 'ac.extension', 'ac.url')
+                ->distinct()
+                ->get();
+
+            // Paso 2: Obtener los detalles para cada cotización
+            foreach ($cotizaciones as $cotizacion) {
+                $detalles = DB::table('contratos_lines')
+                    ->where('idContrato', $contratoId)
+                    ->where('idAdjuntoCotizacion', $cotizacion->id)
+                    ->select('*')
+                    ->get();
+
+                $cotizacion->porcentaje_descuento = $detalles->first()->porcentaje_descuento ?? 0;
+                $cotizacion->valor_descuento = $detalles->first()->valor_descuento ?? 0;
+                $cotizacion->items_cotizacion = $detalles;
+            }
+
+            $mensaje = [
+                "Titulo" => "Éxito",
+                "Respuesta" => "Se realizó la consulta correctamente",
+                "Tipo" => "success",
+                "cotizaciones" => $cotizaciones
+            ];
+
+        } catch (\Throwable $th) {
+            $mensaje = [
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salió mal, contacte con el administrador del sistema",
+                "Tipo" => "error",
+                "cotizaciones" => []
+            ];
+        }
+
+        return json_encode($mensaje);
+    }
+
 
 };
