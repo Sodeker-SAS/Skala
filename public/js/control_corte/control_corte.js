@@ -1,6 +1,7 @@
 let vue_control_corte = new Vue({
     el: "#app",
     data: {
+        obras: [],
         control_corte: [],
         control_corteold: [],
         ordenes_produccion_radicados: [],
@@ -37,6 +38,7 @@ let vue_control_corte = new Vue({
         estadoActivo: "creado",
         todos_seleccionados: false,
         isMobile: false,
+        mostrarFiltros: false,
         tipoUser: "",
     },
     methods: {
@@ -250,6 +252,21 @@ let vue_control_corte = new Vue({
             };
             vue_global.ajax_peticion("GuardarCortadorControlCorte", registro, [
                 (respuesta) => {
+                    let id_radicado = respuesta.id_radicado;
+
+                    if (id_radicado) {
+                        // Filtrar todos los registros que tengan el mismo id_radicado y estado igual a 1
+                        let controles = this.control_corte.filter(
+                            (item) =>
+                                item.id_radicado == id_radicado &&
+                                item.estado == 1
+                        );
+                        // Actualizar el estado de cada uno a 2
+                        controles.forEach((item) => {
+                            item.estado = 2;
+                        });
+                    }
+                    this.CambiarNav("en_proceso");
                     // Swal.fire({
                     //     icon: respuesta.Tipo,
                     //     title: respuesta.Titulo,
@@ -415,6 +432,14 @@ let vue_control_corte = new Vue({
                     navigator.userAgent
                 );
             this.isMobile = isMobile;
+            if (this.isMobile) {
+                const pageContent = document.querySelector(".page-content");
+                if (pageContent) {
+                    pageContent.style.paddingLeft = "1px";
+                    pageContent.style.paddingRight = "1px";
+                    pageContent.style.paddingTop = "80px";
+                }
+            }
         },
         getClasRadicado() {
             //necesitoque busque en this.ordenes_produccion_radicados y me devuelva la clase
@@ -435,6 +460,47 @@ let vue_control_corte = new Vue({
                     this.tipoUser = respuesta.tipoUser;
                 },
             ]);
+        },
+        MostrarFiltros() {
+            this.mostrarFiltros = !this.mostrarFiltros;
+        },
+        FiltrarOrdenesCorte() {
+            let id_radicado = $("#sel_obra").val();
+            let consecutivo_radicado =
+                $("#txt_cod_rad_filtro").val()?.toLowerCase() || "";
+            this.estadoActivo = "todos";
+            if (
+                (id_radicado && id_radicado != "todos") ||
+                consecutivo_radicado != ""
+            ) {
+                this.control_corte = this.control_corteold.filter((item) => {
+                    let cumpleIdRadicado =
+                        id_radicado && id_radicado != "todos"
+                            ? item.id_radicado == id_radicado
+                            : true;
+                    let cumpleConsecutivo =
+                        consecutivo_radicado != ""
+                            ? item.consecutivo_radicado
+                                  .toLowerCase()
+                                  .includes(consecutivo_radicado)
+                            : true;
+
+                    return cumpleIdRadicado && cumpleConsecutivo;
+                });
+            } else {
+                this.control_corte = this.control_corteold;
+            }
+        },
+        ListarDatosInicialesControlCorte() {
+            vue_global.ajax_peticion(
+                "ListarDatosInicialesControlPintura",
+                null,
+                [
+                    (respuesta) => {
+                        this.obras = respuesta.obras;
+                    },
+                ]
+            );
         },
     },
     computed: {
@@ -489,8 +555,14 @@ let vue_control_corte = new Vue({
         $("#cargando-skala").css("display", "none");
     },
     mounted() {
+        this.ListarDatosInicialesControlCorte();
         this.ObtenerRolUsuario();
         this.ListarControlCorte();
         this.esDispositivoMovil();
+        this.$nextTick(() => {
+            $(".select2Filtro").select2({
+                dropdownParent: $("#filtros"),
+            });
+        });
     },
 });

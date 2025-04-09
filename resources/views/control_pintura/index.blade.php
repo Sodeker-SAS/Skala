@@ -587,7 +587,7 @@
                     <div class="col">
                         <label class="label-control">Obra</label>
                         <div class="d-flex">
-                            <select id="sel_obra" class="form-control select2Filtro" @keyup.enter="FiltrarOrdenesPintura()" >
+                            <select id="sel_obra" class="form-control select2" @keyup.enter="FiltrarOrdenesPintura()" >
                                 <option  value="todos">Todos</option>
                                 <option :value="item.id_radicado" v-for="item in obras" v-text="item.consecutivo + ' - ' +item.nombre_obra"></option>
                             </select>
