@@ -2558,21 +2558,22 @@ class ContratosController extends Controller
                         ->get();
             $totalPrecio=$productosSum[0]->Total;
             
-            if ($precioTotalContrato) {
-                // Si ya existe un registro, actualiza el precio total
-                // $precioTotalContrato->precio_total = $totalPrecio;
-                //  $precioTotalContrato->subTotal = $totalPrecio;
-                //  $precioTotalContrato->save();
-            } else {
-                // Si no existe un registro, crea uno nuevo
-                // $nuevoPrecioTotalContrato = new contratos_totales();
-                // $nuevoPrecioTotalContrato->idContrato = $datos->idContrato;
-                // $nuevoPrecioTotalContrato->subTotal = $totalPrecio;
-                // // $nuevoPrecioTotalContrato->precio_total = $totalPrecio;
-                // $nuevoPrecioTotalContrato->created_at=$fechaTime;
-                // $nuevoPrecioTotalContrato->save();
-                $this->ActualizarValoresTotalesTiempoReal($datos->idContrato);
-            }
+            // if ($precioTotalContrato) {
+            //     // Si ya existe un registro, actualiza el precio total
+            //     // $precioTotalContrato->precio_total = $totalPrecio;
+            //     //  $precioTotalContrato->subTotal = $totalPrecio;
+            //     //  $precioTotalContrato->save();
+            // } else {
+            //     // Si no existe un registro, crea uno nuevo
+            //     // $nuevoPrecioTotalContrato = new contratos_totales();
+            //     // $nuevoPrecioTotalContrato->idContrato = $datos->idContrato;
+            //     // $nuevoPrecioTotalContrato->subTotal = $totalPrecio;
+            //     // // $nuevoPrecioTotalContrato->precio_total = $totalPrecio;
+            //     // $nuevoPrecioTotalContrato->created_at=$fechaTime;
+            //     // $nuevoPrecioTotalContrato->save();
+            //     $this->ActualizarValoresTotalesTiempoReal($datos->idContrato);
+            // }
+            $this->ActualizarValoresTotalesTiempoReal($datos->idContrato);
             // $this->InternoActualizarValoresTotales($datos->idContrato);
             $registro=DB::table('contratos_totales')
                     ->where('idContrato','=',$datos->idContrato)
@@ -2610,7 +2611,7 @@ class ContratosController extends Controller
             }
             //datos
             $subTotal=$precioTotalContrato->subTotal;
-            $porcentaje_descuento=$datos->porcentaje_descuento;
+            // $porcentaje_descuento=$datos->porcentaje_descuento;
             $porcentaje_administracion=$datos->porcentaje_administracion;
             $porcentaje_imprevistos=$datos->porcentaje_imprevistos;
             $porcentaje_utilidad=$datos->porcentaje_utilidad;
@@ -2619,9 +2620,9 @@ class ContratosController extends Controller
             $porcentaje_iva=$datos->porcentaje_iva;
             $porcentaje_iva=$datos->porcentaje_iva;
             //obtener descuento
-            $descuento=floatval($subTotal)*(floatval($porcentaje_descuento)/100);
+            // $descuento=floatval($subTotal)*(floatval($porcentaje_descuento)/100);
             //obtener sub_total 1
-            $sub_total=floatval($subTotal) - floatval($descuento);
+            $sub_total=floatval($subTotal);
             //obtener adminstrativo
             $administracion=floatval($sub_total)*(floatval($porcentaje_administracion)/100);
             //obtener imprevistos
@@ -2642,7 +2643,7 @@ class ContratosController extends Controller
             //obtener precio Total
             // $precio_total=floatval($sub_total_2)+floatval($iva_sobre_utilidad)+floatval($iva);
             $precio_total=floatval($sub_total_2)+floatval($iva);
-            $descuento=number_format($descuento, 0, '.', '');
+            // $descuento=number_format($descuento, 0, '.', '');
             $sub_total=number_format($sub_total, 0, '.', '');
             $administracion=number_format($administracion, 0, '.', '');
             $imprevistos=number_format($imprevistos, 0, '.', '');
@@ -2651,12 +2652,12 @@ class ContratosController extends Controller
             $iva=number_format($iva, 0, '.', '');
             $precio_total=number_format($precio_total, 0, '.', '');
             //guardar registro
-            $precioTotalContrato->porcentaje_descuento=$porcentaje_descuento;
+            // $precioTotalContrato->porcentaje_descuento=$porcentaje_descuento;
             $precioTotalContrato->porcentaje_administracion=$porcentaje_administracion;
             $precioTotalContrato->porcentaje_imprevistos=$porcentaje_imprevistos;
             $precioTotalContrato->porcentaje_utilidad=$porcentaje_utilidad;
             // $precioTotalContrato->porcentaje_iva_sobre_utilidad=$porcentaje_iva_sobre_utilidad;
-            $precioTotalContrato->descuento=$descuento;
+            // $precioTotalContrato->descuento=$descuento;
             $precioTotalContrato->sub_total=$sub_total;
             $precioTotalContrato->administracion=$administracion;
             $precioTotalContrato->imprevistos=$imprevistos;
@@ -3586,128 +3587,100 @@ class ContratosController extends Controller
     }
     public function ActualizarValoresTotalesTiempoReal($idContrato) {
         
-
-        $timezone='America/Bogota'; 
-        date_default_timezone_set($timezone);
-        $fechaTime = date("Y-m-d H:i:s");
-        $registros = contratos_lines::where('idContrato', $idContrato)->where('estado', 1)->get();
-        $valorsumado = $registros->sum('campo20');
-        $precioTotalContrato = contratos_totales::where('idContrato', $idContrato)->first();
-
-        if ($precioTotalContrato != null) {
-            // Modificar el valor del contrato para empezar a hacer los nuevos calculos con el total de la cotizacion
-            $precioTotalContrato->subTotal = $valorsumado;
-
-            $subTotal=$precioTotalContrato->subTotal;
-            $porcentaje_descuento=$precioTotalContrato->porcentaje_descuento;
-            $porcentaje_administracion=$precioTotalContrato->porcentaje_administracion;
-            $porcentaje_imprevistos=$precioTotalContrato->porcentaje_imprevistos;
-            $porcentaje_iva_sobre_utilidad=$precioTotalContrato->porcentaje_iva_sobre_utilidad;
-            $porcentaje_utilidad=$precioTotalContrato->porcentaje_utilidad;
-
-            $idTipoIva=$precioTotalContrato->idTipoIva;
-            $porcentaje_iva=$precioTotalContrato->porcentaje_iva;
-            $porcentaje_iva=$precioTotalContrato->porcentaje_iva;
-            //obtener descuento
-            $descuento=floatval($subTotal)*(floatval($porcentaje_descuento)/100);
-            //obtener sub_total 1
-            $sub_total=floatval($subTotal) - floatval($descuento);
-            //obtener adminstrativo
-            $administracion=floatval($sub_total)*(floatval($porcentaje_administracion)/100);
-            //obtener imprevistos
-            $imprevistos=floatval($sub_total)*(floatval($porcentaje_imprevistos)/100);
-            //obtener utilidad
-            $utilidad=floatval($sub_total)*(floatval($porcentaje_utilidad)/100);
-            //obtener sub total 2
-            $sub_total_2=floatval($sub_total)+floatval($administracion)+floatval($imprevistos)+floatval($utilidad);
-            //obtener iva sobre utilidad
-            $iva_sobre_utilidad=floatval($utilidad)*(floatval($porcentaje_iva_sobre_utilidad)/100);
-            $iva_sobre_utilidad=number_format($iva_sobre_utilidad, 0, '.', '');
-            //obtener iva
-            if ($idTipoIva == "2") {
-                $iva = floatval($utilidad)*(floatval($porcentaje_iva)/100);
-            } else {
-                $iva = floatval($sub_total_2)*(floatval($porcentaje_iva)/100);
-            }
-            //obtener precio Total
-            // $precio_total=floatval($sub_total_2)+floatval($iva_sobre_utilidad)+floatval($iva);
-            $precio_total=floatval($sub_total_2)+floatval($iva);
-            $descuento=number_format($descuento, 0, '.', '');
-            $sub_total=number_format($sub_total, 0, '.', '');
-            $administracion=number_format($administracion, 0, '.', '');
-            $imprevistos=number_format($imprevistos, 0, '.', '');
-            $utilidad=number_format($utilidad, 0, '.', '');
-            $sub_total_2=number_format($sub_total_2, 0, '.', '');
-            $iva=number_format($iva, 0, '.', '');
-            $precio_total=number_format($precio_total, 0, '.', '');
-
-
-
-            //guardar registro
-            $precioTotalContrato->porcentaje_descuento=$porcentaje_descuento;
-            $precioTotalContrato->porcentaje_administracion=$porcentaje_administracion;
-            $precioTotalContrato->porcentaje_imprevistos=$porcentaje_imprevistos;
-            $precioTotalContrato->porcentaje_utilidad=$porcentaje_utilidad;
-            $precioTotalContrato->porcentaje_iva_sobre_utilidad=$porcentaje_iva_sobre_utilidad;
-            $precioTotalContrato->descuento=$descuento;
-            $precioTotalContrato->sub_total=$sub_total;
-            $precioTotalContrato->administracion=$administracion;
-            $precioTotalContrato->imprevistos=$imprevistos;
-            $precioTotalContrato->utilidad=$utilidad;
-            $precioTotalContrato->sub_total_2=$sub_total_2;
-            $precioTotalContrato->iva_sobre_utilidad=$iva_sobre_utilidad;
-            $precioTotalContrato->precio_total=$precio_total;
-            $precioTotalContrato->porcentaje_iva=$porcentaje_iva;
-            $precioTotalContrato->iva=$iva;
-            $precioTotalContrato->updated_at=$fechaTime;
-            $precioTotalContrato->save();
-        } else {
-            $reg= new contratos_lines;
-            $reg->idContrato=$idContrato;
-            $reg->save();
+        try {
+            
+            $timezone='America/Bogota'; 
+            date_default_timezone_set($timezone);
+            $fechaTime = date("Y-m-d H:i:s");
             $registros = contratos_lines::where('idContrato', $idContrato)->where('estado', 1)->get();
             $valorsumado = $registros->sum('campo20');
             $precioTotalContrato = contratos_totales::where('idContrato', $idContrato)->first();
-            //   //dd($precioTotalContrato);
+    
+            // Paso 1: Obtener los ids de las cotizaciones asociadas al contrato
+            $idsAdjuntosCotizaciones = DB::table('contratos_lines')
+            ->select('idAdjuntoCotizacion')
+            ->where('idContrato', $idContrato)
+            ->where('estado', 1)
+            ->distinct()
+            ->get();
+    
+            // Paso 2: Inicializar la variable para el total de descuento
+            $totalDescuento = 0;
+    
+            foreach ($idsAdjuntosCotizaciones as $cotizacion) {
+                // Obtener la suma del valor de campo20 por idAdjuntoCotizacion
+                $sumaCampo20 = DB::table('contratos_lines')
+                    ->where('idAdjuntoCotizacion', $cotizacion->idAdjuntoCotizacion)
+                    ->where('idContrato', $idContrato)
+                    ->where('estado', 1)
+                    ->sum('campo20'); // Suma total de campo20
+    
+                // Obtener el porcentaje de descuento
+                $porcentajeDescuento = DB::table('contratos_lines')
+                    ->where('idAdjuntoCotizacion', $cotizacion->idAdjuntoCotizacion)
+                    ->where('idContrato', $idContrato)
+                    ->where('estado', 1)
+                    ->value('porcentaje_descuento'); // El porcentaje de descuento
+    
+                // Calcular el descuento total aplicando el porcentaje
+                $descuentoTotal = ($sumaCampo20 * $porcentajeDescuento) / 100;
+    
+                // Sumar el descuento total al acumulado
+                $totalDescuento += $descuentoTotal;
+            }
+    
+            // dd($totalDescuento);
+    
             if ($precioTotalContrato != null) {
-                //datos
-                $subTotal=floatval($valorsumado);
-                // //dd($subTotal);
-                $precioTotalContrato->subTotal=$subTotal;
+                // Modificar el valor del contrato para empezar a hacer los nuevos calculos con el total de la cotizacion
+                $precioTotalContrato->subTotal = $valorsumado;
+    
+                $subTotal=$precioTotalContrato->subTotal;
                 $porcentaje_descuento=$precioTotalContrato->porcentaje_descuento;
                 $porcentaje_administracion=$precioTotalContrato->porcentaje_administracion;
                 $porcentaje_imprevistos=$precioTotalContrato->porcentaje_imprevistos;
-                $porcentaje_utilidad= $precioTotalContrato->porcentaje_utilidad;
                 $porcentaje_iva_sobre_utilidad=$precioTotalContrato->porcentaje_iva_sobre_utilidad;
+                $porcentaje_utilidad=$precioTotalContrato->porcentaje_utilidad;
+    
+                $idTipoIva=$precioTotalContrato->idTipoIva;
                 $porcentaje_iva=$precioTotalContrato->porcentaje_iva;
                 $porcentaje_iva=$precioTotalContrato->porcentaje_iva;
                 //obtener descuento
-                $descuento=floatval($subTotal)*(floatval($porcentaje_descuento)/100);
-                $descuento=number_format($descuento, 0, '.', '');
+                // $descuento=floatval($subTotal)*(floatval($porcentaje_descuento)/100);
+                $descuento=floatval($totalDescuento);
                 //obtener sub_total 1
-                $sub_total=floatval($subTotal)- floatval($descuento);
-                $sub_total=number_format($sub_total, 0, '.', '');
+                $sub_total=floatval($subTotal) - floatval($descuento);
                 //obtener adminstrativo
                 $administracion=floatval($sub_total)*(floatval($porcentaje_administracion)/100);
-                $administracion=number_format($administracion, 0, '.', '');
                 //obtener imprevistos
                 $imprevistos=floatval($sub_total)*(floatval($porcentaje_imprevistos)/100);
-                $imprevistos=number_format($imprevistos, 0, '.', '');
                 //obtener utilidad
                 $utilidad=floatval($sub_total)*(floatval($porcentaje_utilidad)/100);
-                $utilidad=number_format($utilidad, 0, '.', '');
                 //obtener sub total 2
                 $sub_total_2=floatval($sub_total)+floatval($administracion)+floatval($imprevistos)+floatval($utilidad);
-                $sub_total_2=number_format($sub_total_2, 0, '.', '');
-                //obtener  iva sobre utilidad
+                //obtener iva sobre utilidad
                 $iva_sobre_utilidad=floatval($utilidad)*(floatval($porcentaje_iva_sobre_utilidad)/100);
                 $iva_sobre_utilidad=number_format($iva_sobre_utilidad, 0, '.', '');
-                //obtener  iva
-                $iva=floatval($sub_total_2)*(floatval($porcentaje_iva)/100);
-                $iva=number_format($iva, 0, '.', '');
+                //obtener iva
+                if ($idTipoIva == "2") {
+                    $iva = floatval($utilidad)*(floatval($porcentaje_iva)/100);
+                } else {
+                    $iva = floatval($sub_total_2)*(floatval($porcentaje_iva)/100);
+                }
                 //obtener precio Total
-                $precio_total=floatval($sub_total_2)+floatval($iva_sobre_utilidad)+floatval($iva);
+                // $precio_total=floatval($sub_total_2)+floatval($iva_sobre_utilidad)+floatval($iva);
+                $precio_total=floatval($sub_total_2)+floatval($iva);
+                $descuento=number_format($descuento, 0, '.', '');
+                $sub_total=number_format($sub_total, 0, '.', '');
+                $administracion=number_format($administracion, 0, '.', '');
+                $imprevistos=number_format($imprevistos, 0, '.', '');
+                $utilidad=number_format($utilidad, 0, '.', '');
+                $sub_total_2=number_format($sub_total_2, 0, '.', '');
+                $iva=number_format($iva, 0, '.', '');
                 $precio_total=number_format($precio_total, 0, '.', '');
+    
+    
+    
                 //guardar registro
                 $precioTotalContrato->porcentaje_descuento=$porcentaje_descuento;
                 $precioTotalContrato->porcentaje_administracion=$porcentaje_administracion;
@@ -3726,16 +3699,85 @@ class ContratosController extends Controller
                 $precioTotalContrato->iva=$iva;
                 $precioTotalContrato->updated_at=$fechaTime;
                 $precioTotalContrato->save();
+            } else {
+                $reg= new contratos_lines;
+                $reg->idContrato=$idContrato;
+                $reg->save();
+                $registros = contratos_lines::where('idContrato', $idContrato)->where('estado', 1)->get();
+                $valorsumado = $registros->sum('campo20');
+                $precioTotalContrato = contratos_totales::where('idContrato', $idContrato)->first();
+                //   //dd($precioTotalContrato);
+                if ($precioTotalContrato != null) {
+                    //datos
+                    $subTotal=floatval($valorsumado);
+                    // //dd($subTotal);
+                    $precioTotalContrato->subTotal=$subTotal;
+                    $porcentaje_descuento=$precioTotalContrato->porcentaje_descuento;
+                    $porcentaje_administracion=$precioTotalContrato->porcentaje_administracion;
+                    $porcentaje_imprevistos=$precioTotalContrato->porcentaje_imprevistos;
+                    $porcentaje_utilidad= $precioTotalContrato->porcentaje_utilidad;
+                    $porcentaje_iva_sobre_utilidad=$precioTotalContrato->porcentaje_iva_sobre_utilidad;
+                    $porcentaje_iva=$precioTotalContrato->porcentaje_iva;
+                    $porcentaje_iva=$precioTotalContrato->porcentaje_iva;
+                    //obtener descuento
+                    $descuento=floatval($subTotal)*(floatval($porcentaje_descuento)/100);
+                    $descuento=number_format($descuento, 0, '.', '');
+                    //obtener sub_total 1
+                    $sub_total=floatval($subTotal)- floatval($descuento);
+                    $sub_total=number_format($sub_total, 0, '.', '');
+                    //obtener adminstrativo
+                    $administracion=floatval($sub_total)*(floatval($porcentaje_administracion)/100);
+                    $administracion=number_format($administracion, 0, '.', '');
+                    //obtener imprevistos
+                    $imprevistos=floatval($sub_total)*(floatval($porcentaje_imprevistos)/100);
+                    $imprevistos=number_format($imprevistos, 0, '.', '');
+                    //obtener utilidad
+                    $utilidad=floatval($sub_total)*(floatval($porcentaje_utilidad)/100);
+                    $utilidad=number_format($utilidad, 0, '.', '');
+                    //obtener sub total 2
+                    $sub_total_2=floatval($sub_total)+floatval($administracion)+floatval($imprevistos)+floatval($utilidad);
+                    $sub_total_2=number_format($sub_total_2, 0, '.', '');
+                    //obtener  iva sobre utilidad
+                    $iva_sobre_utilidad=floatval($utilidad)*(floatval($porcentaje_iva_sobre_utilidad)/100);
+                    $iva_sobre_utilidad=number_format($iva_sobre_utilidad, 0, '.', '');
+                    //obtener  iva
+                    $iva=floatval($sub_total_2)*(floatval($porcentaje_iva)/100);
+                    $iva=number_format($iva, 0, '.', '');
+                    //obtener precio Total
+                    $precio_total=floatval($sub_total_2)+floatval($iva_sobre_utilidad)+floatval($iva);
+                    $precio_total=number_format($precio_total, 0, '.', '');
+                    //guardar registro
+                    $precioTotalContrato->porcentaje_descuento=$porcentaje_descuento;
+                    $precioTotalContrato->porcentaje_administracion=$porcentaje_administracion;
+                    $precioTotalContrato->porcentaje_imprevistos=$porcentaje_imprevistos;
+                    $precioTotalContrato->porcentaje_utilidad=$porcentaje_utilidad;
+                    $precioTotalContrato->porcentaje_iva_sobre_utilidad=$porcentaje_iva_sobre_utilidad;
+                    $precioTotalContrato->descuento=$descuento;
+                    $precioTotalContrato->sub_total=$sub_total;
+                    $precioTotalContrato->administracion=$administracion;
+                    $precioTotalContrato->imprevistos=$imprevistos;
+                    $precioTotalContrato->utilidad=$utilidad;
+                    $precioTotalContrato->sub_total_2=$sub_total_2;
+                    $precioTotalContrato->iva_sobre_utilidad=$iva_sobre_utilidad;
+                    $precioTotalContrato->precio_total=$precio_total;
+                    $precioTotalContrato->porcentaje_iva=$porcentaje_iva;
+                    $precioTotalContrato->iva=$iva;
+                    $precioTotalContrato->updated_at=$fechaTime;
+                    $precioTotalContrato->save();
+                }
             }
-        }
+    
+            $contrato = contratos::find($idContrato);
+            if ($contrato) {
+                $contrato -> updated_at = $fechaTime;
+                $contrato -> save();
+            }
+            
+            return true;
 
-        $contrato = contratos::find($idContrato);
-        if ($contrato) {
-            $contrato -> updated_at = $fechaTime;
-            $contrato -> save();
+        } catch (\Throwable $th) {
+            dd($th);
         }
-        
-        return true;
     }
     function calcularPorcentaje($valor, $porcentaje) {
         // Asegurarse de que el porcentaje sea un valor entre 0 y 100
@@ -5328,15 +5370,30 @@ class ContratosController extends Controller
 
             // Paso 2: Obtener los detalles para cada cotización
             foreach ($cotizaciones as $cotizacion) {
+
+                $idAdjuntoCotizacion = $cotizacion->id;
+
                 $detalles = DB::table('contratos_lines')
                     ->where('idContrato', $contratoId)
-                    ->where('idAdjuntoCotizacion', $cotizacion->id)
+                    ->where('idAdjuntoCotizacion', $idAdjuntoCotizacion)
                     ->select('*')
                     ->get();
 
-                $cotizacion->porcentaje_descuento = $detalles->first()->porcentaje_descuento ?? 0;
-                $cotizacion->valor_descuento = $detalles->first()->valor_descuento ?? 0;
                 $cotizacion->items_cotizacion = $detalles;
+
+                $porcentaje_descuento = $detalles->first()->porcentaje_descuento ?? 0;
+
+                $subtotal_cotizacion = contratos_lines::where('idContrato', $contratoId)
+                    ->where('idAdjuntoCotizacion', $idAdjuntoCotizacion)
+                    ->sum('campo20');
+
+                $valor_descuento = ($subtotal_cotizacion * $porcentaje_descuento) / 100;
+                $total_cotizacion = $subtotal_cotizacion - $valor_descuento;
+
+                $cotizacion->subtotal_cotizacion = $subtotal_cotizacion;
+                $cotizacion->valor_descuento = $valor_descuento;
+                $cotizacion->total_cotizacion = $total_cotizacion;
+                $cotizacion->porcentaje_descuento = $porcentaje_descuento;
             }
 
             $mensaje = [
@@ -5356,6 +5413,46 @@ class ContratosController extends Controller
         }
 
         return json_encode($mensaje);
+    }
+
+    public function GuardarPorcentajeDescuento() {
+        $datos = json_decode($_POST['data']);
+
+        try {
+            $id_contrato = $datos->idContrato;
+            $id_adjunto = $datos->idAdjunto;
+            $porcentaje_descuento = $datos->porcentajeDescuento;
+
+            $contratos_lines = contratos_lines::where('idContrato', $id_contrato)
+                ->where('idAdjuntoCotizacion', $id_adjunto)
+                ->update(['porcentaje_descuento' => $porcentaje_descuento]);
+
+            $subtotal_cotizacion = contratos_lines::where('idContrato', $id_contrato)
+                ->where('idAdjuntoCotizacion', $id_adjunto)
+                ->sum('campo20');
+
+            $valor_descuento = ($subtotal_cotizacion * $porcentaje_descuento) / 100;
+            $total_cotizacion = $subtotal_cotizacion - $valor_descuento;
+
+            $mensaje = [
+                "Titulo" => "Éxito",
+                "Respuesta" => "Se realizó la actualización correctamente",
+                "Tipo" => "success",
+                "valor_descuento" => $valor_descuento,
+                "total_cotizacion" => $total_cotizacion,
+            ];
+
+        } catch (\Throwable $th) {
+            $mensaje = [
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salió mal, contacte con el administrador del sistema",
+                "Tipo" => "error",
+                "error" => $th
+            ];
+        }
+
+        return json_encode($mensaje);
+
     }
 
 

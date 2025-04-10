@@ -75,6 +75,7 @@ class contratos_lines extends Model
         'is_referencia_vidrio',
         'is_cotizacion_inicial',
         'id_item_sap_mano_obra',
+        'porcentaje_descuento',
     ];
     // public $timestamps = false;
 }

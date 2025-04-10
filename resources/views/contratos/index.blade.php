@@ -14,25 +14,25 @@
             <div class="offcanvas-body" style="padding-top: 30px">
                 <div class="row align-items-center team-row">
                     <div class="row border-bottom-dashed border-bottom pb-1 mb-2">
-                        <div class="col-4 text-center"><strong v-text="">Nombre</strong></div>
-                        <div class="col-3 text-center"><strong v-text="">Porcentaje</strong></div>
-                        <div class="col text-center"><strong v-text="">Valor</strong></div>
+                        <div class="col-4 text-center"><strong >Nombre</strong></div>
+                        <div class="col-3 text-center"><strong >Porcentaje</strong></div>
+                        <div class="col text-center"><strong >Valor</strong></div>
                     </div>
                     <div class="row mb-3">
-                        <div class="col-4"><span v-text="">Base</span></div>
-                        <div class="col-3"><span v-text=""></span></div>
+                        <div class="col-4"><span >Base</span></div>
+                        <div class="col-3"><span ></span></div>
                         <div class="col d-flex justify-content-end">
                             <input type="hidden" :value="formatear_numeros(totalesContrato.subTotal)" id="txt_base_dinero" class="form-control" disabled>
                             <strong v-text="formatear_numeros(totalesContrato.subTotal)">0</strong>
                         </div>
                     </div> 
                     <div class="row border-bottom-dashed border-bottom pb-1 mb-2">
-                        <div class="col-4"><span v-text="">Descuento</span></div>
+                        <div class="col-4"><span >Descuento</span></div>
                         <div class="col-3 d-flex justify-content-end">
-                            <div class="input-group input-group-sm"> 
+                            {{-- <div class="input-group input-group-sm"> 
                                 <input type="number" min="0" max="100" class="form-control" id="txt_porcentaje_descuento" @blur="ActualizarValoresTotales()">
                                 <span class="input-group-text" id="inputGroup-sizing-sm">%</span>
-                            </div>
+                            </div> --}}
                             {{-- <p><a href="#" class="link-primary link-offset-2 text-decoration-underline link-underline-opacity-25 link-underline-opacity-100-hover"><i class="ri ri-pencil-line"></i> Editar</a></p> --}}
                         </div>
                         <div class="col d-flex justify-content-end">
@@ -48,8 +48,8 @@
                     </div>
 
                     <div class="row border-bottom-dashed border-bottom pb-1 mb-2">
-                        <div class="col-4"><span v-text="">SubTotal</span></div>
-                        <div class="col-3"><span v-text=""></span></div>
+                        <div class="col-4"><span >SubTotal</span></div>
+                        <div class="col-3"><span ></span></div>
                         <div class="col d-flex justify-content-end">
                             <span v-text="formatear_numeros(totalesContrato.sub_total)">0</span>
                         </div>
@@ -64,7 +64,7 @@
                         </div>
                     </div>
                     <div class="row">
-                        <div class="col-4"><span v-text="">Administración</span></div>
+                        <div class="col-4"><span >Administración</span></div>
                         <div class="col-3 d-flex justify-content-end">
                             <div class="input-group input-group-sm">
                                 <input type="number" min="0" max="100"class="form-control" id="txt_porcentaje_administracion" @blur="ActualizarValoresTotales()" :disabled="!aplicaAIU">
@@ -76,7 +76,7 @@
                         </div>
                     </div>
                     <div class="row">
-                        <div class="col-4"><span v-text="">Imprevistos</span></div>
+                        <div class="col-4"><span >Imprevistos</span></div>
                         <div class="col-3 d-flex justify-content-end">
                             <div class="input-group input-group-sm">
                                 <input type="number" min="0" max="100" class="form-control" id="txt_porcentaje_imprevistos" @blur="ActualizarValoresTotales()" :disabled="!aplicaAIU">
@@ -88,7 +88,7 @@
                         </div>
                     </div>
                     <div class="row border-bottom-dashed border-bottom pb-1 mb-2">
-                        <div class="col-4"><span v-text="">Utilidad</span></div>
+                        <div class="col-4"><span >Utilidad</span></div>
                         <div class="col-3 d-flex justify-content-end">
                             <div class="input-group input-group-sm">
                                 <input type="number" min="0" max="100" class="form-control" id="txt_porcentaje_utilidad" @blur="ActualizarValoresTotales()" :disabled="!aplicaAIU">
@@ -101,7 +101,7 @@
                     </div>
 
                     {{-- <div class="row">
-                        <div class="col-4"><span v-text="">Iva Sobre Utilidad</span></div>
+                        <div class="col-4"><span >Iva Sobre Utilidad</span></div>
                         <div class="col-3 d-flex justify-content-end">
                             <div class="input-group input-group-sm">
                                 <input type="number" min="0" max="100" class="form-control" id="txt_porcentaje_iva_sobre_utilidad" @blur="ActualizarValoresTotales()">
@@ -114,23 +114,23 @@
                     </div> --}}
 
                     <div class="row border-bottom-dashed border-bottom pb-1 mb-2">
-                        <div class="col-4"><span v-text="">Sub Total (2)</span></div>
-                        <div class="col-3"><span v-text=""></span></div>
+                        <div class="col-4"><span >Sub Total (2)</span></div>
+                        <div class="col-3"><span ></span></div>
                         <div class="col d-flex justify-content-end">
                             <strong v-text="formatear_numeros(totalesContrato.sub_total_2)">0</strong>
                         </div>
                     </div>
 
                     {{-- <div class="row">
-                        <div class="col-4"><span v-text="">SubTotal</span></div>
-                        <div class="col-3"><span v-text=""></span></div>
+                        <div class="col-4"><span >SubTotal</span></div>
+                        <div class="col-3"><span ></span></div>
                         <div class="col d-flex justify-content-end">
                             <strong v-text="formatear_numeros(totalesContrato.sub_total)">0</strong>
                         </div>
                     </div> --}}
 
                     <div class="row mb-2">
-                        <div class="col-4"><span v-text="">Tipo de Iva</span></div>
+                        <div class="col-4"><span >Tipo de Iva</span></div>
                         <div class="col d-flex justify-content-end">
                             <select id="sel_tipo_iva" class="form-select form-select-sm" aria-label=".form-select-sm example" @change="ChangeTipoIva()">
                                 <option selected="">Seleccione...</option>
@@ -143,7 +143,7 @@
                     </div>
 
                     <div class="row border-bottom-dashed border-bottom pb-1 mb-2">
-                        <div class="col-4"><span v-text="">Iva</span></div>
+                        <div class="col-4"><span >Iva</span></div>
                         <div class="col-3 d-flex justify-content-end">
                             <div class="input-group input-group-sm">
                                 <input type="number" min="0" max="100" class="form-control" id="txt_porcentaje_iva" @blur="ActualizarValoresTotales()" disabled>
@@ -156,8 +156,8 @@
                     </div>
 
                     <div class="row border-bottom-dashed border-bottom pb-1 mb-2">
-                        <div class="col-4"><strong v-text="">Total</strong></div>
-                        <div class="col-3"><span v-text=""></span></div>
+                        <div class="col-4"><strong >Total</strong></div>
+                        <div class="col-3"><span ></span></div>
                         <div class="col d-flex justify-content-end">
                             <strong v-text="formatear_numeros(totalesContrato.precio_total)">0</strong>
                         </div>
@@ -170,15 +170,20 @@
             <div class="modal-dialog modal-lg  modal-dialog-scrollable">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title" id="modal-descuentos-label">Modal Heading</h5>
+                        <h5 class="modal-title" id="modal-descuentos-label">Cotizaciones</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
-                        <comp-cotizacion-descuentos class="mb-3"  v-for="(item, index) in descuentosContrato" :item="item" :id-contrato="registro.id"/>
+                        <div class="flex-grow-1 mb-3">
+                            <h6 class="mb-1">Aplicación descuentos</h6>
+                            <p class="text-muted mb-0">Selecciona una cotización y establece el porcentaje de descuento que deseas aplicar.</p>
+                        </div>
+
+                        <comp-cotizacion-descuentos class="my-3"  v-for="(item, index) in descuentosContrato" :item="item" :id-contrato="registro.id" ref="compCotizacionDescuentos"/>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
-                        <button type="button" class="btn btn-primary">Save Changes</button>
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cerrar</button>
+                        <button type="button" class="btn btn-primary" @click="GuardarDescuentosCotizaciones()" >Guardar</button>
                     </div>
                 </div>
             </div>

@@ -4770,6 +4770,8 @@ var vue_contratos = new Vue({
         },
 
         AbrirModalDescuentos(){
+
+            this.descuentosContrato = [];
             $("#modal-descuentos").modal("show");
 
             const registro = {
@@ -4785,7 +4787,18 @@ var vue_contratos = new Vue({
                     }
                 }
             ]);    
-        }
+        },
+
+        GuardarDescuentosCotizaciones() {
+            this.$refs.compCotizacionDescuentos.forEach((comp) => {
+                comp.GuardarPorcentajeDescuento();
+            });
+
+            this.descuentosContrato = [];
+            $("#modal-descuentos").modal("hide");
+
+            this.mostrarTotalesContrato();
+        },
     },
     created() {
         $("#layout-wrapper").css("display", "");
