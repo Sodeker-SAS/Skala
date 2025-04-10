@@ -29,10 +29,10 @@
                     <div class="row border-bottom-dashed border-bottom pb-1 mb-2">
                         <div class="col-4"><span v-text="">Descuento</span></div>
                         <div class="col-3 d-flex justify-content-end">
-                            <!--<div class="input-group input-group-sm"> 
+                            <div class="input-group input-group-sm"> 
                                 <input type="number" min="0" max="100" class="form-control" id="txt_porcentaje_descuento" @blur="ActualizarValoresTotales()">
                                 <span class="input-group-text" id="inputGroup-sizing-sm">%</span>
-                            </div> -->
+                            </div>
                             {{-- <p><a href="#" class="link-primary link-offset-2 text-decoration-underline link-underline-opacity-25 link-underline-opacity-100-hover"><i class="ri ri-pencil-line"></i> Editar</a></p> --}}
                         </div>
                         <div class="col d-flex justify-content-end">
