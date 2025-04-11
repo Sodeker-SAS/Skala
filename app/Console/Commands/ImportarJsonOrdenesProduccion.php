@@ -184,6 +184,60 @@ class ImportarJsonOrdenesProduccion extends Command
                                 ]);
                             }
 
+                            // Crear registros en ordenes_produccion_calidad
+                            if (!empty($item['FECHAREVISIÓNBODEGA'] ?? null)) {
+                                //necesito que haga una busqueda like en la tabla users para obtener el id del revisador
+                                // Buscar el usuario cuyo nombre contenga el valor de REVISADOPORBODEGA
+                                $revisador = DB::table('users')
+                                    ->where('name', 'like', "%{$item['REVISADOPORBODEGA']}%")
+                                    ->first();
+
+                                $revisadorId = $revisador ? $revisador->id : null;
+
+                                if ($revisador) {
+                                    // Obtener el nombre completo del usuario
+                                    $nombre = $revisador->name;
+                                    // Dividir el nombre en palabras usando el espacio como separador
+                                    $palabras = explode(" ", $nombre);
+
+                                    // Cantidad de palabras que se quieren procesar (en este ejemplo, dos)
+                                    $cantidadPalabras = 2;
+                                    $iniciales = '';
+
+                                    // Tomar las primeras $cantidadPalabras y extraer la primera letra de cada una (convertida a mayúsculas)
+                                    foreach (array_slice($palabras, 0, $cantidadPalabras) as $palabra) {
+                                        if (!empty($palabra)) {
+                                            // Concatenar la primera letra en mayúscula
+                                            $iniciales .= mb_strtoupper(mb_substr($palabra, 0, 1));
+                                        }
+                                    }
+
+                                    // Asignar el resultado a $codigo_supervisor
+                                    $codigo_supervisor = $iniciales;
+                                } else {
+                                    $codigo_supervisor = null;
+                                }
+
+                                DB::table('ordenes_produccion_calidad')->insert([
+                                    'id_orden_produccion' => $ordenProduccionRadicadoId,
+                                    'fecha' => $this->parseDate($item['FECHAREVISIÓNBODEGA']),
+                                    'ids_revisadores'=> $revisadorId,
+                                    'codigo_supervisor' => $codigo_supervisor,
+                                    'marca_bodega' => $item['MARCABODEGA'] == 'X' ? 1 : 0,
+                                    'ubicacion' => $item['UBICACIÓNBODEGA'] ?? '',
+                                    'estado' => 1,
+                                    'id_usuario_crea' => 2,
+                                    'id_usuario_modifica' => 2,
+                                    'created_at' => now(),
+                                    'updated_at' => now(),
+                                ]);
+
+                                // // Actualizar en ordenes_produccion_radicados (estado calidad)
+                                // DB::table('ordenes_produccion_radicados')->where('id', $ordenProduccionRadicadoId)->update([
+                                //     'estado_calidad' => 2,
+                                // ]);
+                            }
+
                             // Crear registros en ordenes_produccion_silicona
                             if (!empty($item['FECHAINICIOSILICONA'] ?? null)) {
                                 DB::table('ordenes_produccion_silicona')->insert([
