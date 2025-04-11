@@ -16,7 +16,7 @@ Vue.component("comp-preliquidacion", {
                 (respuesta) => {
                     if (respuesta.Tipo == "success") {
                         this.preliquidacion = respuesta.preliquidacion;
-                        vue_global.ajax_datatable_peticion("table_preliquidacion", 1000, true);
+                        vue_global.ajax_datatable_peticion("table_resumen_obra", 1000, true);
                     }
                 },
             ]);
@@ -83,8 +83,8 @@ Vue.component("comp-preliquidacion", {
         "tipoUser"
     ],
     mounted() {
+        this.ObtenerPreliquidacion();
         setTimeout(() => {
-            this.ObtenerPreliquidacion();
             this.codigoObra = vue_contratos.registro.radicado;
         }, 1000);
     },
@@ -112,7 +112,7 @@ Vue.component("comp-preliquidacion", {
                 <div class="card-body border-bottom-dashed border-bottom">
                     <!-- Añadir un div con una altura fija para la tabla -->
                     <div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
-                        <table id="table_preliquidacion" class="table table-striped table-nowrap table-sm table-hover datatable pt-3">
+                        <table id="table_resumen_obra" class="table table-striped table-nowrap table-sm table-hover datatable pt-3">
                             <thead style="position: sticky; top: 0; z-index: 1; background-color: white;">
                                 <tr>
                                     <th scope="col">Item</th>
