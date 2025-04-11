@@ -6,12 +6,14 @@ Vue.component("comp-parciales-corte", {
             registroControl: {
                 cantidad: "",
                 observaciones: "",
+                id: null,
             },
             estadosActividadClass: {
                 en_proceso: "alert-warning alert-border-left",
                 finalizado: "alert-success alert-border-left",
             },
             estado: null,
+            tipo: "nuevo",
         };
     },
     methods: {
@@ -22,7 +24,7 @@ Vue.component("comp-parciales-corte", {
             vue_global.ajax_peticion("ListarDetallesCorte", registro, [
                 (respuesta) => {
                     this.ordenes_produccion_corte = respuesta.listaRegistros;
-                    if (this.ordenes_produccion_corte.length == 0) {
+                    if (respuesta.listaRegistros.length == 0) {
                         this.mostrarFormulario = true;
                     } else {
                         this.mostrarFormulario = false;
@@ -32,6 +34,7 @@ Vue.component("comp-parciales-corte", {
         },
         Nuevo() {
             this.mostrarFormulario = true;
+            this.tipo = "nuevo";
             this.LimpiarCampos();
         },
         LimpiarCampos() {
@@ -164,6 +167,120 @@ Vue.component("comp-parciales-corte", {
         convertirFechaMostrar(fecha) {
             return vue_global.convertirFechaMostrar(fecha);
         },
+        MostrarDetalleCorte(id, tipo) {
+            this.LimpiarCampos();
+            this.tipo = tipo;
+            const registro = { id: id };
+            vue_global.ajax_peticion("MostrarDetalleCorte", registro, [
+                (respuesta) => {
+                    this.registroControl.cantidad =
+                        respuesta.registroCorte.cantidad_perfiles;
+                    this.registroControl.observaciones =
+                        respuesta.registroCorte.observaciones;
+                    this.registroControl.id = respuesta.registroCorte.id;
+                    this.mostrarFormulario = true;
+                    // this.registro.idsCortadores = respuesta.registroCorte.ids_cortadores.split(",");
+                },
+            ]);
+        },
+        ActualizarDetalleControlCorte() {
+            let ordenes = this.orden;
+            if (!Array.isArray(ordenes)) {
+                ordenes = [ordenes];
+            }
+
+            console.log("Ordenes normalizadas como array de objetos:", ordenes);
+
+            let cantidad_recibida = parseFloat(this.registroControl.cantidad);
+            let observaciones = this.registroControl.observaciones;
+
+            // Validación previa (antes de modificar los objetos reales)
+            for (const item of ordenes) {
+                let cantidad_total = parseFloat(
+                    item.cantidad_perfiles_total || 0
+                );
+                let cantidad = cantidad_recibida - item.total_cortado;
+                console.log("Cantidad:", cantidad);
+
+                let cantidad_cortada = parseFloat(item.total_cortado || 0);
+                cantidad_cortada = cantidad_cortada + cantidad;
+                console.log("Cantidad cortada:", cantidad_cortada);
+                let cantidad_faltante = cantidad_total - cantidad_cortada;
+
+                if (cantidad_recibida > cantidad_faltante) {
+                    Swal.fire({
+                        icon: "warning",
+                        title: "Alerta",
+                        text: "La cantidad recibida no puede ser mayor a la cantidad faltante",
+                        timer: 1000,
+                    });
+                    return false;
+                }
+
+                if (
+                    cantidad_recibida < cantidad_faltante &&
+                    (observaciones == "" || observaciones == null)
+                ) {
+                    Swal.fire({
+                        icon: "warning",
+                        title: "Alerta",
+                        text: "Por favor ingrese las observaciones",
+                        timer: 1000,
+                    });
+                    return false;
+                }
+            }
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+
+            swalWithBootstrapButtons
+                .fire({
+                    title: "!Alerta!",
+                    text: "¿Está seguro de actualizar este registro?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    confirmButtonText: "Sí, actualizar",
+                    cancelButtonText: "No, cancelar",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        // Solo en este punto se aplican los cambios
+                        for (const item of ordenes) {
+                            let cantidad_total = parseFloat(
+                                item.cantidad_perfiles_total || 0
+                            );
+                            let cantidad_cortada = parseFloat(
+                                item.total_cortado || 0
+                            );
+                            let cantidad =
+                                cantidad_recibida - item.total_cortado;
+                            cantidad_cortada = cantidad_cortada + cantidad;
+                            let nueva_total_cortado =
+                                cantidad_cortada + cantidad_recibida;
+
+                            // Actualizar propiedades
+                            item.cantidad = cantidad_recibida;
+                            item.total_cortado = nueva_total_cortado;
+                            item.observaciones = observaciones;
+                            item.estado_corte =
+                                nueva_total_cortado == cantidad_total ? 2 : 1;
+                        }
+                        console.log(ordenes);
+
+                        const registro = {
+                            fecha: this.fecha,
+                            ordenes: ordenes,
+                        };
+                    }
+                });
+        },
     },
     computed: {
         estadoComp() {
@@ -175,7 +292,6 @@ Vue.component("comp-parciales-corte", {
     props: ["orden", "fecha"], //Todo lo que se envia desde el index
     mounted() {
         this.Listar();
-        this.mostrarFormulario = true;
     },
     template: /* vue-html */ `
 	<div class="accordion custom-accordionwithicon mb-3" :id="'accordionWithicon_parciales' + orden.id">
@@ -216,6 +332,7 @@ Vue.component("comp-parciales-corte", {
 										<tr class="border-bottom mx-3">
 											<th scope="col">Fecha</th>
 											<th scope="col" class="text-center">Cantidad</th>
+											<th scope="col" class="text-center">Acciones</th>
 										</tr>
 									</thead>
 									<tbody>
@@ -230,6 +347,10 @@ Vue.component("comp-parciales-corte", {
 													</div>
 												</div>
 											</td>
+                                            <td class="text-center">
+                                                <button class="btn btn-soft-dark btn-sm"  data-bs-toggle="tooltip" data-bs-placement="top" title="Ver" @click="MostrarDetalleCorte(item.id,'ver')"><i class="ri-eye-line fs-13"></i></button>
+                                                <!--<button class="btn btn-warning btn-sm"  data-bs-toggle="tooltip" data-bs-placement="top" title="Editar" @click="MostrarDetalleCorte(item.id,'editar')"><i class="ri-pencil-line fs-13"></i></button>-->
+                                            </td>
 										</tr>
 									</tbody>
 								</table>
@@ -261,19 +382,20 @@ Vue.component("comp-parciales-corte", {
 							<div class="row">
 								<div class="col-12 mb-3 mt-2">
 									<label class="form-label fw-bold">Cantidad</label>
-									<input type="text" v-model="registroControl.cantidad" placeholder="Ingrese Cantidad" class="form-control">
+									<input type="text" v-model="registroControl.cantidad" placeholder="Ingrese Cantidad" class="form-control" :disabled="tipo == 'ver'">
 								</div>
 							</div>
 							<div class="row">
 								<div class="col-12 mb-3">
 									<label class="form-label fw-bold">Observaciones</label>
-									<textarea v-model="registroControl.observaciones" rows="3" placeholder="Ingrese Observaciones" class="form-control"></textarea>
+									<textarea v-model="registroControl.observaciones" rows="3" placeholder="Ingrese Observaciones" class="form-control" :disabled="tipo == 'ver'"></textarea>
 								</div>
 							</div>
 							<div class="row mt-2">
 								<div style="text-align: right;">
-									<button class="btn btn-sm btn-danger" @click="Cancelar()">Cancelar</button>
-									<button class="btn btn-sm btn-info" @click="GuardarDetalleControlCorte()">Guardar</button>
+									<button class="btn btn-sm btn-danger" @click="Cancelar()" v-if="ordenes_produccion_corte.length > 0">Cancelar</button>
+									<button class="btn btn-sm btn-info" @click="GuardarDetalleControlCorte()" v-if="tipo == 'nuevo'">Guardar</button>
+									<!--<button class="btn btn-sm btn-success" @click="ActualizarDetalleControlCorte()" v-if="tipo == 'editar'">Actualizar</button>-->
 								</div>
 							</div>
 						</div>

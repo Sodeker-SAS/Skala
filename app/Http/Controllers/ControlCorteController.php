@@ -59,6 +59,7 @@ class ControlCorteController extends Controller
                 $estadosCorte = DB::table('ordenes_produccion_radicados')
                     ->where('id_radicado', $id_radicado)
                     ->where('estado', 2)
+                    ->whereNotNull('orden_produccion')
                     ->pluck('estado_corte');
 
                 if ($estadosCorte->isNotEmpty()) {
@@ -98,11 +99,17 @@ class ControlCorteController extends Controller
                 ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
                 ->join('obras', 'contratos.idObra', '=', 'obras.id')
                 ->select(
-                    'control_corte.*',
+                    DB::raw('MIN(control_corte.id) as id'), // o MAX si prefieres
+                    'control_corte.id_radicado',
+                    'control_corte.estado',
                     'obras.nombre as nombre_obra',
                     'radicaciones.consecutivo as consecutivo_radicado',
+                    'control_corte.fecha',
+                    'control_corte.consecutivo'
                 )
+                ->groupBy('control_corte.id_radicado', 'control_corte.estado', 'obras.nombre', 'radicaciones.consecutivo')
                 ->get();
+
             $operariosCorte = DB::table('users')
                 ->select('id', 'name')
                 ->whereIn('id', function($query) {
@@ -143,7 +150,8 @@ class ControlCorteController extends Controller
                         'ordenes_produccion_radicados.ids_cortadores as ids_cortadores_radicado',
                     )
                     ->where('ordenes_produccion_radicados.id_radicado', $id_radicado)
-                    ->where('ordenes_produccion_radicados.estado', 2)
+                    ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
+                    // ->where('ordenes_produccion_radicados.estado', 2)
                     ->groupBy(
                         'ordenes_produccion_radicados.id',
                         'ordenes_produccion_radicados.orden_produccion',
@@ -294,7 +302,14 @@ class ControlCorteController extends Controller
             $ordenProduccion = ordenes_produccion_radicados::where('id', $datos->id_orden)->first();
             $ordenProduccion->ids_cortadores = implode(',', $datos->ids_cortador);
             $ordenProduccion->save();
-            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardo el detalle de manera correcta","Tipo"=>"success"];
+            control_corte::where('id_radicado', $ordenProduccion->id_radicado)
+            ->where('estado', 1)
+            ->update([
+                'estado' => 2,
+                'id_usuario_modifica' => Auth::user()->id,
+                'updated_at' => date('Y-m-d H:i:s')
+            ]);
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardo el detalle de manera correcta","Tipo"=>"success","id_radicado"=>$ordenProduccion->id_radicado];
         } catch (\Throwable $th) {
             dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema.","Tipo"=>"error"];

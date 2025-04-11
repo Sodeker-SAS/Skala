@@ -20,7 +20,7 @@
 			<div id="listado-control-corte">
 				<div class="card mb-1">
 					<div class="row">
-						<div class="col-9">
+						<div class="col-10">
 							<div class="d-flex justify-content-between align-items-center">
 								<ul role="tablist" class="nav nav-tabs nav-tabs-custom nav-success mb-0 flex-grow-1">
 									<li role="presentation" class="nav-item">
@@ -50,7 +50,28 @@
 								</ul>
 							</div>
 						</div>
-						<div class="col-3 text-end pt-2 px-4 mt-1">
+						<div class="col-2 d-flex align-items-center justify-content-end pe-4">
+							<button type="button" class="btn  btn-primary shadow-none" @click="MostrarFiltros()"><i class="ri-filter-line align-bottom fs-14"></i></button>
+						</div>
+					</div>
+				</div>
+				<div class="card mb-1 p-3" id="filtros" v-show="mostrarFiltros">
+					<div class="row">
+						<div class="col">
+							<label class="label-control">Cod radicado</label>
+							<input type="number" id="txt_cod_rad_filtro" class="form-control" placeholder="Código radicado" @keyup.enter="FiltrarOrdenesCorte()">
+						</div>
+						<div class="col">
+							<label class="label-control">Obra</label>
+							<div class="d-flex">
+								<select id="sel_obra" class="form-control select2Filtro" @keyup.enter="FiltrarOrdenesCorte()" >
+									<option  value="todos">Todos</option>
+									<option :value="item.id_radicado" v-for="item in obras" v-text="item.consecutivo + ' - ' +item.nombre_obra"></option>
+								</select>
+								<button type="button" class="btn btn-primary mx-3" @click="FiltrarOrdenesCorte()">
+									<i class=" ri-search-line me-1 align-bottom"></i>
+								</button>
+							</div>
 						</div>
 					</div>
 				</div>
@@ -270,12 +291,12 @@
 
 		<div id="vista-principal-movil" v-if="isMobile">
 			<div id="listado-control-corte-movil">
-				<div class="row">
+				<div class="row" style="position: sticky; top: 0; z-index: 11;">
 					<div class="col-12 px-1">
 						<div class="card mb-1" id="card-movil">
 							<div class="card-body">
 								<div class="row">
-									<div class="col-12 px-0">
+									<div class="col-12 col-md-10 px-0 mb-3">
 										<button type="button" @click="CambiarNav('creado')"
 											:class="['btn btn-sm rounded-pill btn-light waves-effect', { activeBtnFinalizado: estadoActivo == 'creado' }]">
 											Creado
@@ -298,6 +319,35 @@
 											Todos
 										</button>
 									</div>
+									<div class="col-12 col-md-2 text-end">
+										<button type="button" class="btn btn-primary shadow-none" @click="MostrarFiltros()">
+											<i class="ri-filter-line align-bottom fs-14"></i>
+										</button>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="card mb-1 p-3" id="filtros" v-show="mostrarFiltros">
+							<div class="row">
+								<div class="col-12 col-md-6 mb-3">
+									<label class="label-control">Cod radicado</label>
+									<input type="number" id="txt_cod_rad_filtro" class="form-control" placeholder="Código radicado" @keyup.enter="FiltrarOrdenesCorte()">
+								</div>
+								<div class="col-12 col-md-6">
+									<div class="row">
+										<div class="col-9 pe-0">
+											<label class="label-control">Obra</label>
+											<select id="sel_obra" class="form-control select2Filtro" @keyup.enter="FiltrarOrdenesCorte()" >
+												<option  value="todos">Todos</option>
+												<option :value="item.id_radicado" v-for="item in obras" v-text="item.consecutivo + ' - ' +item.nombre_obra"></option>
+											</select>
+										</div>
+										<div class="col-3 pe-0 mt-auto">
+											<button type="button" class="btn btn-primary " @click="FiltrarOrdenesCorte()">
+												<i class="ri-search-line fs-14 align-bottom"></i>
+											</button>
+										</div>
+									</div>
 								</div>
 							</div>
 						</div>
@@ -308,7 +358,7 @@
 						<div class="card" id="card-agrupado-movil">
 							<div class="card-body px-1 pt-0">
 								<div id="tabla-ordenes-produccion" style="white-space: nowrap;">
-									<div class="row border-bottom mx-0 px-0">
+									<div class="row border-bottom mx-0 px-0" style="position: sticky; top: 0; z-index: 10;">
 										<div class="col-6 mt-2 pt-2 px-2">
 											<h6>Radicado</h6>
 										</div>
@@ -319,22 +369,24 @@
 											<h6>Estado</h6>
 										</div>
 									</div>
-									<div class="row border-bottom card-radicado mx-0 px-0" v-for="item in control_corte" @click="MostrarControlCorte(item.id,'movil')" style="cursor: pointer;">
-										<div class="col-6 py-2 px-2">
-											<div class="d-flex flex-grow-1 overflow-hidden">
-												<div>
-													<h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" style="cursor: pointer" v-text="item.consecutivo_radicado">-- consecutivo radicado --</h5>
-													<p id="obra" class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="item.nombre_obra" >-- nombre obra --</p>
+									<div style="max-height: 78vh; overflow-y: auto;">
+										<div class="row border-bottom card-radicado mx-0 px-0" v-for="item in control_corte" @click="MostrarControlCorte(item.id,'movil')" style="cursor: pointer;">
+											<div class="col-6 py-2 px-2">
+												<div class="d-flex flex-grow-1 overflow-hidden">
+													<div>
+														<h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" style="cursor: pointer" v-text="item.consecutivo_radicado">-- consecutivo radicado --</h5>
+														<p id="obra" class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="item.nombre_obra" >-- nombre obra --</p>
+													</div>
 												</div>
 											</div>
-										</div>
-										<div class="col-3 align-items-center text-center py-2  px-0">
-											<p class="fs-12 text-muted text-truncate my-2 text-uppercase" v-text="convertirFecha(item.fecha)" ></p>
-										</div>
-										<div class="col-3 align-items-center text-center py-2  px-0">
-											<span class="badge bg-soft-info my-2 text-info" v-show="item.estado == 1">Creado</span>
-											<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2">En Proceso</span>
-											<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 3">Finalizado</span>
+											<div class="col-3 align-items-center text-center py-2  px-0">
+												<p class="fs-12 text-muted text-truncate my-2 text-uppercase" v-text="convertirFecha(item.fecha)" ></p>
+											</div>
+											<div class="col-3 align-items-center text-center py-2  px-0">
+												<span class="badge bg-soft-info my-2 text-info" v-show="item.estado == 1">Creado</span>
+												<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2">En Proceso</span>
+												<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 3">Finalizado</span>
+											</div>
 										</div>
 									</div>
 								</div>
