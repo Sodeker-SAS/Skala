@@ -4155,20 +4155,28 @@ class ContratosController extends Controller
             $nuevosProductos = contratos_lines::where('idAdjuntoCotizacion', $id_contratos_adjuntos)->get();
             $this->ActualizarValoresTotalesTiempoReal($idContrato);
 
-            $idAdjuntoCotizacionInicial = contratos_adjuntos::where('idContrato', $idContrato)->where('tipo_documento', 0)->first()->id;
-            $costoDirectoCotizacionInicial = contratos_lines::where('idAdjuntoCotizacion', $idAdjuntoCotizacionInicial)->where('estado', 1)->sum('campo20');
+            // $idAdjuntoCotizacionInicial = contratos_adjuntos::where('idContrato', $idContrato)->where('tipo_documento', 0)->first()->id;
+            // $costoDirectoCotizacionInicial = contratos_lines::where('idAdjuntoCotizacion', $idAdjuntoCotizacionInicial)->where('estado', 1)->sum('campo20');
 
-            $idsAdjuntosCotizacionesNuevas = contratos_adjuntos::where('idContrato', $idContrato)->where('tipo_documento', 0)->where('origen', 1)->pluck('id');
+            // $idsAdjuntosCotizacionesNuevas = contratos_adjuntos::where('idContrato', $idContrato)->where('tipo_documento', 0)->where('origen', 1)->pluck('id');
 
-            $costoDirectoCotizacionesNuevas = contratos_lines::whereIn('idAdjuntoCotizacion', $idsAdjuntosCotizacionesNuevas)->where('estado', 1)->sum('campo20');
+            // $costoDirectoCotizacionesNuevas = contratos_lines::whereIn('idAdjuntoCotizacion', $idsAdjuntosCotizacionesNuevas)->where('estado', 1)->sum('campo20');
 
-            // Verificar que el costo directo de la nueva cotización no supere el 10% del costo directo de la cotización inicial
+            // // Verificar que el costo directo de la nueva cotización no supere el 10% del costo directo de la cotización inicial
+            // if ($costoDirectoCotizacionesNuevas > $costoDirectoCotizacionInicial * 0.1) {
+            //     $superaCostoDirecto = true;
+            // }else {
+            //     $superaCostoDirecto = false;
+            // }
+
+            $costoDirectoCotizacionInicial = contratos_lines::where('idContrato', $idContrato)->where('is_cotizacion_inicial', 1)->where('estado', 1)->sum('campo20');
+            $costoDirectoCotizacionesNuevas = contratos_lines::where('idContrato', $idContrato)->where('is_cotizacion_inicial', '!=', 1)->where('estado', 1)->sum('campo20');
+
             if ($costoDirectoCotizacionesNuevas > $costoDirectoCotizacionInicial * 0.1) {
                 $superaCostoDirecto = true;
             }else {
                 $superaCostoDirecto = false;
             }
-
 
             $mensaje = [
                 "Titulo"=>"Éxito",
@@ -4286,14 +4294,23 @@ class ContratosController extends Controller
 
                 $this->ActualizarValoresTotalesTiempoReal($idContrato);
 
-                $idAdjuntoCotizacionInicial = contratos_adjuntos::where('idContrato', $idContrato)->where('tipo_documento', 0)->first()->id;
-                $costoDirectoCotizacionInicial = contratos_lines::where('idAdjuntoCotizacion', $idAdjuntoCotizacionInicial)->where('estado', 1)->sum('campo20');
+                // $idAdjuntoCotizacionInicial = contratos_adjuntos::where('idContrato', $idContrato)->where('tipo_documento', 0)->first()->id;
+                // $costoDirectoCotizacionInicial = contratos_lines::where('idAdjuntoCotizacion', $idAdjuntoCotizacionInicial)->where('estado', 1)->sum('campo20');
 
-                $idsAdjuntosCotizacionesNuevas = contratos_adjuntos::where('idContrato', $idContrato)->where('tipo_documento', 0)->where('origen', 1)->pluck('id');
+                // $idsAdjuntosCotizacionesNuevas = contratos_adjuntos::where('idContrato', $idContrato)->where('tipo_documento', 0)->where('origen', 1)->pluck('id');
 
-                $costoDirectoCotizacionesNuevas = contratos_lines::whereIn('idAdjuntoCotizacion', $idsAdjuntosCotizacionesNuevas)->where('estado', 1)->sum('campo20');
+                // $costoDirectoCotizacionesNuevas = contratos_lines::whereIn('idAdjuntoCotizacion', $idsAdjuntosCotizacionesNuevas)->where('estado', 1)->sum('campo20');
 
-                // Verificar que el costo directo de la nueva cotización no supere el 10% del costo directo de la cotización inicial
+                // // Verificar que el costo directo de la nueva cotización no supere el 10% del costo directo de la cotización inicial
+                // if ($costoDirectoCotizacionesNuevas > $costoDirectoCotizacionInicial * 0.1) {
+                //     $superaCostoDirecto = true;
+                // }else {
+                //     $superaCostoDirecto = false;
+                // }
+
+                $costoDirectoCotizacionInicial = contratos_lines::where('idContrato', $idContrato)->where('is_cotizacion_inicial', 1)->where('estado', 1)->sum('campo20');
+                $costoDirectoCotizacionesNuevas = contratos_lines::where('idContrato', $idContrato)->where('is_cotizacion_inicial', '!=', 1)->where('estado', 1)->sum('campo20');
+
                 if ($costoDirectoCotizacionesNuevas > $costoDirectoCotizacionInicial * 0.1) {
                     $superaCostoDirecto = true;
                 }else {
