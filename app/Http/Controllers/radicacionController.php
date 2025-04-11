@@ -1000,6 +1000,7 @@ class radicacionController extends Controller{
                     'contratos_lines.radicacion_metro_cuadrado',
                     'contratos_lines.formato_cotizacion as formato_cotizacion',
                     'contratos_lines.estado as estadoContratosLines',
+                    'contratos_lines.porcentaje_descuento',
                     DB::raw('(SELECT COUNT(*) FROM radicaciones_items as ri WHERE ri.idItemContrato = radicaciones_items.idItemContrato) as vecesItemRadicado')
                 )
                 // ->orderBy('radicaciones_items.estadoItem', 'desc')
@@ -2678,6 +2679,7 @@ class radicacionController extends Controller{
                 }
                 $mensaje = ["Titulo" => "Éxito", "Respuesta" => "Se actualizó el registro de manera correcta", "Tipo" => "success", "saldoCantidad" => $saldoCantidad, "saldoArea" => $saldoArea ,"cantidadProducto" => $cantidadProductoxItem, "areaProducto" => $areaProductoxItem];
             } elseif ($tipoRadicado == 'arketipo') {
+                // dd('ark');
                 $itemRadicado = radicaciones_items::where('id', $datos -> idItemRadicacion)->where('estadoItem', 1)->first();
                 $idItemDetalle = $itemRadicado -> id;
                 $itemContrato = $itemRadicado -> idItemContrato;
@@ -2692,10 +2694,12 @@ class radicacionController extends Controller{
                 // Usar los IDs obtenidos para buscar registros en radicaciones_items_detalles
                 $cantidadProducto = radicaciones_items_detalles::whereIn('idItemRadicacion', $registrosRadicacionesItems)->where('estado', 1)->sum('cantidad');
                 $productoContrato = contratos_lines::find($itemContrato);
+
+                // dd($productoContrato);
                 if ($productoContrato) {
                     $productoContrato -> saldoCantidad =  $productoContrato -> cantidadOriginal - $cantidadProducto;
                     $productoContrato -> save();
-                    $productoContrato -> get();
+                    // $productoContrato -> get();
                     $saldoCantidad = $productoContrato -> saldoCantidad;
                     // dd($saldoCantidad);
                 }
@@ -2703,8 +2707,10 @@ class radicacionController extends Controller{
                 $mensaje = ["Titulo" => "Éxito", "Respuesta" => "Se actualizó el registro de manera correcta", "Tipo" => "success", "saldoCantidad" => $saldoCantidad, "cantidadProducto" => $cantidad];
             }
         } catch (\Throwable $th) {
+
+            dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema","Tipo"=>"error"];
-            dd("HOLA");
+            
         }
         return json_encode($mensaje);
     }

@@ -2910,7 +2910,7 @@ var vue_radicacion = new Vue({
         },
         calcularValorRadicado() {
             let suma = 0;
-
+            let descuento = 0;
 
             // Si no hay items seleccionados, el valor radicado es 0
             if (this.itemsContratosRadicados.length == 0) {
@@ -2927,14 +2927,25 @@ var vue_radicacion = new Vue({
             this.$refs.compItemsContratosRadicados.forEach((comp) => {
                 if (comp.estado == true && comp.item.idLinea != 6) {
                     if (comp.radioTipoPago == 1) {
+                        let porcentajeDescuentoItem = comp.item.porcentaje_descuento;
+                        let descuentoItem = (porcentajeDescuentoItem / 100) * Number(comp.valorItemxArea);
+
+                        descuento += descuentoItem;
                         suma += Number(comp.valorItemxArea);
                     } else if (comp.radioTipoPago == 2) {
+                        let porcentajeDescuentoItem = comp.item.porcentaje_descuento;
+                        let descuentoItem = (porcentajeDescuentoItem / 100) * Number(comp.valorItemxCantidad);
+                        
+                        descuento += descuentoItem;
                         suma += Number(comp.valorItemxCantidad);
                     }
                 }
 
                 if (comp.estado == true && comp.item.idLinea == 6) {
-                    suma += Number(comp.valorItemxCantidad)
+                    let valor_descuento_item = comp.item.porcentaje_descuento;
+                    let total = (valor_descuento_item / 100) * Number(comp.valorItemxCantidad);
+                    
+                    suma += total;
                 }
             });
 
@@ -2949,11 +2960,13 @@ var vue_radicacion = new Vue({
                 this.informacionFactura.porcentaje_imprevistos +
                 this.informacionFactura.porcentaje_utilidad;
 
-            let descuentos = this.informacionFactura.porcentaje_descuento;
+            // let descuentos = this.informacionFactura.porcentaje_descuento;
+            // let descuentos = 0;
 
             suma = suma + (suma * aiu) / 100;
 
-            let monto_descuento = (descuentos / 100) * suma;
+            // let monto_descuento = (descuentos / 100) * suma;
+            let monto_descuento = descuento;
 
             suma = suma - monto_descuento;
 
@@ -2964,6 +2977,42 @@ var vue_radicacion = new Vue({
                 subtotal: subtotal,
                 total: suma,
             }
+        },
+
+        CalcularTotalDescuento() {
+            if (!this.$refs.compItemsContratosRadicados || !Array.isArray(this.$refs.compItemsContratosRadicados)) {
+                return; // No hacer nada si no existe o no es un array
+            }
+
+            let descuento = 0;
+            let suma = 0;
+
+            this.$refs.compItemsContratosRadicados.forEach((comp) => {
+                if (comp.estado == true && comp.item.idLinea != 6) {
+                    if (comp.item.tipoLiquidacion == 1) {
+                        let porcentajeDescuentoItem = comp.item.porcentaje_descuento;
+                        let descuentoItem = (porcentajeDescuentoItem / 100) * Number(comp.valorItemxArea);
+
+                        descuento += descuentoItem;
+                        suma += Number(comp.valorItemxArea);
+                    } else if (comp.item.tipoLiquidacion == 2) {
+                        let porcentajeDescuentoItem = comp.item.porcentaje_descuento;
+                        let descuentoItem = (porcentajeDescuentoItem / 100) * Number(comp.valorItemxCantidad);
+                        
+                        descuento += descuentoItem;
+                        suma += Number(comp.valorItemxCantidad);
+                    }
+                }
+
+                if (comp.estado == true && comp.item.idLinea == 6) {
+                    let valor_descuento_item = comp.item.porcentaje_descuento;
+                    let total = (valor_descuento_item / 100) * Number(comp.valorItemxCantidad);
+                    
+                    suma += total;
+                }
+            });
+
+            return this.formatear_numeros(descuento);
         },
 
 

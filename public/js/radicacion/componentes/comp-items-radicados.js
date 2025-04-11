@@ -35,6 +35,8 @@ Vue.component("card-items-radicados", {
             valorItemxArea: "",
             valorItemxCantidad: "",
 
+            valorDecuento: 0,
+
             areaTotalItem: "",
             radioTipoPago: this.item.tipoLiquidacion,
 
@@ -1201,6 +1203,11 @@ Vue.component("card-items-radicados", {
                     </div>
                     <div class="col-sm-auto px-5 d-flex">
                         <div class="d-flex align-items-center gap-2 text-muted mx-3" v-if="this.bandera == 'ver'">
+                            <div>Descuento :</div>
+                            <h5 class="fs-14 mb-0 text-danger" v-if="item.porcentaje_descuento > 0">- <span v-text="item.porcentaje_descuento"></span> %</h5>
+                            <h5 class="fs-14 mb-0" v-else>- <span>0</span> %</h5>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 text-muted mx-3" v-if="this.bandera == 'ver'">
                             <div>Liquidación :</div>
                             <h5 class="fs-14 mb-0" v-show="item.tipoLiquidacion == 1">M2</h5>
                             <h5 class="fs-14 mb-0" v-show="item.tipoLiquidacion == 2">Cant.</h5>
@@ -1305,7 +1312,12 @@ Vue.component("card-items-radicados", {
 
                     </div>
 
-                    <div class="col-sm-auto px-5">
+                    <div class="col-sm-auto px-5 d-flex">
+                        <div class="d-flex align-items-center gap-2 text-muted mx-3" v-if="this.bandera == 'ver'">
+                            <div>Descuento :</div>
+                            <h5 class="fs-14 mb-0 text-danger" v-if="item.porcentaje_descuento > 0">- <span v-text="item.porcentaje_descuento"></span> %</h5>
+                            <h5 class="fs-14 mb-0" v-else>- <span>0</span> %</h5>
+                        </div>
                         <div class="d-flex align-items-center gap-2 text-muted">
                             <div>Total :</div>
                             <h5 class="fs-14 mb-0">$
