@@ -1851,7 +1851,7 @@
                             </div>
 
 
-                            <div class="d-flex align-items-center mb-3" v-if="informacionFactura.porcentaje_descuento">
+                            <div class="d-flex align-items-center mb-3">
                                 <div class="avatar-sm flex-shrink-0">
                                     <span class="avatar-title bg-light text-primary rounded-circle shadow fs-3">
                                         <i class=" bx bxs-discount"></i>
@@ -1860,7 +1860,8 @@
                                 <div class="flex-grow-1 ms-3">
                                     <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
                                         Descuento</p>
-                                    <h4 class=" mb-0 mx-2"><span v-text="informacionFactura.porcentaje_descuento">10</span> %</h4>
+                                    {{-- <h4 class=" mb-0 mx-2"><span v-text="informacionFactura.porcentaje_descuento">10</span> %</h4> --}}
+                                    <h4 class=" mb-0 mx-2">$ <span v-text="CalcularTotalDescuento()">10</span></h4>
                                 </div> 
                             </div>
                             <div class="d-flex align-items-center mb-3" v-if="informacionFactura.porcentaje_utilidad > 0">
@@ -2455,7 +2456,7 @@
                                                     </div>
                                                 </div>
 
-                                                <div class="d-flex align-items-center mb-3" v-if="informacionFactura.porcentaje_descuento">
+                                                <div class="d-flex align-items-center mb-3">
                                                     <div class="avatar-sm flex-shrink-0">
                                                         <span class="avatar-title bg-light text-primary rounded-circle shadow fs-3">
                                                             <i class=" bx bxs-discount"></i>
@@ -2464,7 +2465,8 @@
                                                     <div class="flex-grow-1 ms-3">
                                                         <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">
                                                             Descuento</p>
-                                                        <h4 class=" mb-0 mx-2"><span v-text="informacionFactura.porcentaje_descuento">10</span> %</h4>
+                                                        {{-- <h4 class=" mb-0 mx-2"><span v-text="informacionFactura.porcentaje_descuento">10</span> %</h4> --}}
+                                                        <h4 class=" mb-0 mx-2">$ <span v-text="CalcularTotalDescuento()">10</span></h4>
                                                     </div> 
                                                 </div> 
                                                 <div class="d-flex align-items-center mb-3" v-if="informacionFactura.porcentaje_utilidad > 0">
