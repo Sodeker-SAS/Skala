@@ -3,6 +3,14 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use App\Models\control_troquelado;
+use App\Models\control_corte;
+use App\Models\User;
+use App\Models\ordenes_produccion_radicados;
+use App\Models\ordenes_produccion_troquelado;
+date_default_timezone_set('America/Bogota');
 
 class ControlTroqueladoController extends Controller
 {
@@ -10,4 +18,265 @@ class ControlTroqueladoController extends Controller
     {
         return view('control_troquelado.index');
     }
+    public function ListarControlTroquelado(){
+        $control_troquelado = [];
+        try {
+            $control_troquelado = DB::table('control_troquelado')
+                ->join('radicaciones', 'control_troquelado.id_radicado', '=', 'radicaciones.id')
+                ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
+                ->join('obras', 'contratos.idObra', '=', 'obras.id')
+                ->select(
+                    DB::raw('MIN(control_troquelado.id) as id'), // o MAX si prefieres
+                    'control_troquelado.id_radicado',
+                    'control_troquelado.estado',
+                    'obras.nombre as nombre_obra',
+                    'radicaciones.consecutivo as consecutivo_radicado',
+                    'control_troquelado.fecha',
+                    'control_troquelado.consecutivo'
+                )
+                ->groupBy('control_troquelado.id_radicado', 'control_troquelado.estado', 'obras.nombre', 'radicaciones.consecutivo')
+                ->get();
+
+            $operariosTroquelado = DB::table('users')
+                ->select('id', 'name')
+                ->whereIn('id', function($query) {
+                    $query->select('user_id')
+                        ->from('role_user')
+                        ->where('role_id', 41);
+                })
+                ->orWhereIn('id', function($query) {
+                    $query->select('user_id')
+                        ->from('role_user')
+                        ->where('role_id', 42);
+                })
+                ->get();
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control troquelado de manera correcta","Tipo"=>"success","control_troquelado"=>$control_troquelado,"operariosTroquelado"=>$operariosTroquelado];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema.","Tipo"=>"error"];
+        }
+        return json_encode($mensaje);
+    }
+    public function MostrarControlTroquelado(){
+        $datos = json_decode($_POST['data']);
+        try {
+            $id_radicado = DB::table('control_troquelado')
+                ->select('control_troquelado.id_radicado')
+                ->where('control_troquelado.id', $datos->id)
+                ->value('id_radicado');
+
+                $ordenes_produccion_radicados = DB::table('ordenes_produccion_radicados')
+                    ->leftJoin('ordenes_produccion_troquelado', 'ordenes_produccion_radicados.id', '=', 'ordenes_produccion_troquelado.id_orden_produccion')
+                    ->select(
+                        'ordenes_produccion_radicados.id',
+                        'ordenes_produccion_radicados.orden_produccion',
+                        'ordenes_produccion_radicados.cantidad_perfiles_total',
+                        'ordenes_produccion_radicados.estado_troquelado',
+                        DB::raw('GROUP_CONCAT(DISTINCT ordenes_produccion_troquelado.ids_troqueladores SEPARATOR ",") as all_troqueladores'),
+                        // DB::raw('COALESCE(SUM(ordenes_produccion_troquelado.total_cortes), 0) as total_cortado'),
+                        'ordenes_produccion_radicados.ids_troqueladores as ids_troqueladores_radicado',
+                        'ordenes_produccion_radicados.fecha_inicio_troquelado',
+                    )
+                    ->where('ordenes_produccion_radicados.id_radicado', $id_radicado)
+                    ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
+                    // ->where('ordenes_produccion_radicados.estado', 2)
+                    ->groupBy(
+                        'ordenes_produccion_radicados.id',
+                        'ordenes_produccion_radicados.orden_produccion',
+                        'ordenes_produccion_radicados.cantidad_perfiles_total'
+                    )
+                    ->orderByRaw('
+                        CASE
+                            WHEN ordenes_produccion_radicados.estado_troquelado IS NULL THEN 0
+                            WHEN ordenes_produccion_radicados.estado_troquelado = 1 THEN 0
+                            WHEN ordenes_produccion_radicados.estado_troquelado = 2 THEN 1
+                            ELSE 2
+                        END
+                    ')
+                    ->get()
+                    ->map(function ($item) {
+                        $item->seleccionado = false;
+                        // Si no viene nada desde ordenes_produccion_corte, usamos el campo directo de radicados
+                        $troqueladores_raw = !empty($item->all_troqueladores) ? $item->all_troqueladores : $item->ids_troqueladores_radicado;
+
+                        if (!empty($troqueladores_raw)) {
+                            $ids = array_filter(explode(',', $troqueladores_raw));
+                            $ids = array_unique(array_map('intval', $ids));
+                            $nombres = User::whereIn('id', $ids)->pluck('name')->toArray();
+                        } else {
+                            $ids = [];
+                            $nombres = [];
+                        }
+
+                        $item->ids_troquelador = $ids;
+                        $item->nombre_troquelador = implode(' - ', $nombres);
+                        return $item;
+                    });
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control corte de manera correcta","Tipo"=>"success","ordenes_produccion_radicados"=>$ordenes_produccion_radicados];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema.","Tipo"=>"error"];
+        }
+        return json_encode($mensaje);
+    }
+    public function GuardarTroqueladorControlTroquelado(){
+        $datos = json_decode($_POST['data']);
+        try {
+            //buscar en ordenes_produccion_radicados y actualizar ids_troqueladores
+            $ordenProduccion = ordenes_produccion_radicados::where('id', $datos->id_orden)->first();
+            if ( $ordenProduccion->ids_troqueladores == null || $ordenProduccion->ids_troqueladores == '') {
+                $ordenProduccion->fecha_inicio_troquelado = date('Y-m-d');
+            }
+            $ordenProduccion->ids_troqueladores = implode(',', $datos->ids_troquelador);
+            $ordenProduccion->save();
+            $fecha_inicio_troquelado = $ordenProduccion->fecha_inicio_troquelado;
+            control_troquelado::where('id_radicado', $ordenProduccion->id_radicado)
+            ->where('estado', 1)
+            ->update([
+                'estado' => 2,
+                'id_usuario_modifica' => Auth::user()->id,
+                'updated_at' => date('Y-m-d H:i:s')
+            ]);
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardo el detalle de manera correcta","Tipo"=>"success","id_radicado"=>$ordenProduccion->id_radicado,"fecha_inicio_troquelado"=>$fecha_inicio_troquelado];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema.","Tipo"=>"error"];
+        }
+        return json_encode($mensaje);
+    }
+    public function GuardarDetalleControlTroquelado(){
+        $datos = json_decode($_POST['data']);
+        try {
+            $ordenProduccion = ordenes_produccion_radicados::where('id', $datos->id_orden)->first();
+            $ordenProduccion->estado_troquelado = $datos->estado_troquelado;
+            if ($ordenProduccion->actividad == 2 || $ordenProduccion->actividad == 1 || $ordenProduccion->actividad == 3) {
+                $ordenProduccion->actividad = $datos->estado_troquelado == 1 ? 3 : 4;
+            }
+            $ordenProduccion->id_usuario_modifica =  Auth::user()->id;
+            $ordenProduccion->updated_at = date('Y-m-d H:i:s');
+            $ordenProduccion->save();
+            // Crear un nuevo registro en ordenes_produccion_troquelado
+            $fechaInicio = $datos->fecha_inicio ?? $ordenProduccion->fecha_inicio_troquelado;
+            $fechaFin = date('Y-m-d');
+            $troqueladores = implode(',', $datos->ids_troquelador);
+            $totalDias = round((strtotime($fechaFin) - strtotime($fechaInicio)) / (60 * 60 * 24));
+            $registroTroquelado = ordenes_produccion_troquelado::create([
+                'id_orden_produccion' => $datos->id_orden,
+                'fecha_inicio' => $fechaInicio,
+                'fecha_fin' => $fechaFin,
+                'total_dias' => $totalDias,
+                'total_piezas' => $datos->cantidad,
+                'ids_troqueladores' => $troqueladores,
+                'observaciones' => $datos->observaciones,
+                'estado'=> 1,
+                'id_usuario_crea'=>  Auth::user()->id,
+                'created_at'=> date('Y-m-d H:i:s'),
+                'id_usuario_modifica'=>  Auth::user()->id,
+                'updated_at'=> date('Y-m-d H:i:s'),
+            ]);
+
+            // Verificar y actualizar estado en control_corte
+            $id_radicado = $ordenProduccion->id_radicado;
+
+            $estadosTroquelado = DB::table('ordenes_produccion_radicados')
+                ->where('id_radicado', $id_radicado)
+                ->whereNotNull('orden_produccion')
+                // ->where('estado', 2)
+                ->pluck('estado_troquelado');
+                // dd($estadosCorte);
+
+            if ($estadosTroquelado->isNotEmpty()) {
+                if ($estadosTroquelado->every(fn($estado) => $estado == 2)) {
+                    // Todos tienen control_troquelado = 2 → estado = 3
+                    control_troquelado::where('id_radicado', $id_radicado)
+                        ->update([
+                            'estado' => 3,
+                            'id_usuario_modifica' => Auth::user()->id,
+                            'updated_at' => date('Y-m-d H:i:s')
+                        ]);
+                } elseif ($estadosTroquelado->contains(1) || $estadosTroquelado->contains(2)) {
+                    // Al menos uno tiene control_troquelado = 1 → estado = 2
+                    control_troquelado::where('id_radicado', $id_radicado)
+                        ->update([
+                            'estado' => 2,
+                            'id_usuario_modifica' => Auth::user()->id,
+                            'updated_at' => date('Y-m-d H:i:s')
+                        ]);
+                }
+                // Si no todos son 2 y ninguno es 1 → no hacer nada
+            }
+
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardo el registro de manera correcta","Tipo"=>"success"];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema.","Tipo"=>"error"];
+        }
+        return json_encode($mensaje);
+    }
+    public function generarTroqueladoDesdeCorte()
+    {
+        // Obtener los id_radicado que cumplen con la condición:
+        // Al menos una orden_produccion_radicado con estado_corte = 2 y id_orden_produccion no nulo
+        $radicadosValidos = DB::table('ordenes_produccion_radicados')
+            ->whereNotNull('orden_produccion')
+            ->where('estado_corte', 2)
+            ->distinct()
+            ->pluck('id_radicado');
+
+        // Filtrar órdenes de corte por estado = 3 y que pertenezcan a esos id_radicado válidos
+        $ordenesAgrupadas = control_corte::where('estado', 3)
+            ->whereIn('id_radicado', $radicadosValidos)
+            ->select(DB::raw('MIN(id) as id'), 'id_radicado')
+            ->groupBy('id_radicado')
+            ->get();
+
+        $contador = 0;
+
+        foreach ($ordenesAgrupadas as $orden) {
+            // Validar si ya existe en control_troquelado un registro con ese id_radicado
+            $existe = control_troquelado::where('id_radicado', $orden->id_radicado)->exists();
+
+            if (!$existe) {
+                // Buscar una orden de corte cualquiera con ese id_radicado
+                $corte = control_corte::where('id_radicado', $orden->id_radicado)->orderBy('id')->first();
+                $control = control_troquelado::orderBy('id', 'desc')->first();
+                $consecutivo = $control ? (int)$control->consecutivo + 1 : 1;
+                $consecutivo = str_pad($consecutivo, 3, "0", STR_PAD_LEFT);
+
+                // Verificar estado_troquelado de las órdenes de producción relacionadas
+                $radicados = DB::table('ordenes_produccion_radicados')
+                    ->where('id_radicado', $orden->id_radicado)
+                    ->whereNotNull('orden_produccion')
+                    ->pluck('estado_troquelado');
+
+                $estado_troquelado = 1; // Valor por defecto
+
+                if ($radicados->every(fn($estado) => $estado == 2)) {
+                    $estado_troquelado = 3;
+                } elseif ($radicados->contains(1) || $radicados->contains(2)) {
+                    $estado_troquelado = 2;
+                } elseif ($radicados->every(fn($estado) => is_null($estado))) {
+                    $estado_troquelado = 1;
+                }
+
+                control_troquelado::create([
+                    'consecutivo'         => $consecutivo,
+                    'fecha'               => now(),
+                    'id_control_corte'    => $corte->id,
+                    'id_radicado'         => $orden->id_radicado,
+                    'estado'              => $estado_troquelado,
+                    'id_usuario_crea'     => Auth::user()->id,
+                    'created_at'          => now(),
+                    'updated_at'          => now(),
+                ]);
+
+                $contador++;
+            }
+        }
+
+        return response()->json([
+            'mensaje' => "Se crearon $contador registros en control_troquelado.",
+        ]);
+    }
+
 }

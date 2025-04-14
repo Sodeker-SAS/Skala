@@ -10,6 +10,7 @@ use App\Models\ordenes_produccion_radicados;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Models\User;
+date_default_timezone_set('America/Bogota');
 
 class ControlCorteController extends Controller
 {
@@ -58,7 +59,7 @@ class ControlCorteController extends Controller
 
                 $estadosCorte = DB::table('ordenes_produccion_radicados')
                     ->where('id_radicado', $id_radicado)
-                    ->where('estado', 2)
+                    // ->where('estado', 2)
                     ->whereNotNull('orden_produccion')
                     ->pluck('estado_corte');
 
@@ -262,9 +263,9 @@ class ControlCorteController extends Controller
 
                 $estadosCorte = DB::table('ordenes_produccion_radicados')
                     ->where('id_radicado', $id_radicado)
-                    ->where('estado', 2)
+                    ->whereNotNull('orden_produccion')
+                    // ->where('estado', 2)
                     ->pluck('estado_corte');
-                    // dd($estadosCorte);
 
                 if ($estadosCorte->isNotEmpty()) {
                     if ($estadosCorte->every(fn($estado) => $estado == 2)) {

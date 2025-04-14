@@ -510,7 +510,8 @@ class BaseOrdenesProduccionController extends Controller {
 
             $estadosCorte = DB::table('ordenes_produccion_radicados')
                 ->where('id_radicado', $id_radicado)
-                ->where('estado', 2)
+                ->whereNotNull('orden_produccion')
+                // ->where('estado', 2)
                 ->pluck('estado_corte');
                 // dd($estadosCorte);
 
@@ -731,6 +732,37 @@ class BaseOrdenesProduccionController extends Controller {
             $ordenProduccion->save();
 
             $estado_troquelado = $ordenProduccion->estado_troquelado;
+
+            // Verificar y actualizar estado en control_corte
+            $id_radicado = $ordenProduccion->id_radicado;
+
+            $estadosTroquelado = DB::table('ordenes_produccion_radicados')
+                ->where('id_radicado', $id_radicado)
+                ->whereNotNull('orden_produccion')
+                // ->where('estado', 2)
+                ->pluck('estado_troquelado');
+                // dd($estadosCorte);
+
+            if ($estadosTroquelado->isNotEmpty()) {
+                if ($estadosTroquelado->every(fn($estado) => $estado == 2)) {
+                    // Todos tienen control_troquelado = 2 → estado = 3
+                    control_troquelado::where('id_radicado', $id_radicado)
+                        ->update([
+                            'estado' => 3,
+                            'id_usuario_modifica' => Auth::user()->id,
+                            'updated_at' => date('Y-m-d H:i:s')
+                        ]);
+                } elseif ($estadosTroquelado->contains(1) || $estadosTroquelado->contains(2)) {
+                    // Al menos uno tiene control_troquelado = 1 → estado = 2
+                    control_troquelado::where('id_radicado', $id_radicado)
+                        ->update([
+                            'estado' => 2,
+                            'id_usuario_modifica' => Auth::user()->id,
+                            'updated_at' => date('Y-m-d H:i:s')
+                        ]);
+                }
+                // Si no todos son 2 y ninguno es 1 → no hacer nada
+            }
             $mensaje = [
                 "Titulo"=>"Éxito",
                 "Respuesta"=>"Registro encontrado",

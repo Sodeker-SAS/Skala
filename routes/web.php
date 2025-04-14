@@ -846,3 +846,8 @@ Route::post('GuardarCortadorControlCorte', [ControlCorteController::class, 'Guar
 
 //Rutas para control troquelado
 Route::get('control-troquelado', [ControlTroqueladoController::class, 'index'])->middleware('auth')->name('control-troquelado');
+Route::post('ListarControlTroquelado', [ControlTroqueladoController::class, 'ListarControlTroquelado'])->middleware('auth');
+Route::post('MostrarControlTroquelado', [ControlTroqueladoController::class, 'MostrarControlTroquelado'])->middleware('auth');
+Route::post('GuardarTroqueladorControlTroquelado', [ControlTroqueladoController::class, 'GuardarTroqueladorControlTroquelado'])->middleware('auth');
+Route::post('GuardarDetalleControlTroquelado', [ControlTroqueladoController::class, 'GuardarDetalleControlTroquelado'])->middleware('auth');
+Route::get('actualizar-troquelado', [ControlTroqueladoController::class, 'generarTroqueladoDesdeCorte'])->middleware('auth');
