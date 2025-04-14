@@ -5,7 +5,7 @@ var vue_control_pintura = new Vue({
         radicados: [],
         radicadosold: [],
         obras: [],
-        acabdos: [],
+        acabados: [],
         control_pintura_lines: [],
         radicados_seleccionados: [],
         requerimiento_aluminio_perfiles: [],
@@ -3181,38 +3181,106 @@ var vue_control_pintura = new Vue({
             $("#sel_obra").val("todos").trigger("change");
             $("#txt_cod_rad_filtro").val("");
         },
+        // FiltrarOrdenesPintura() {
+        //     let id_radicado = $("#sel_obra").val();
+        //     let acabado_requerido = $("#sel_acabado_requerido").val()?.toLowerCase() || "";
+        //     let consecutivo_radicado =
+        //         $("#txt_cod_rad_filtro").val()?.toLowerCase() || "";
+
+        //     if (
+        //         (id_radicado && id_radicado != "todos") ||
+        //         consecutivo_radicado != "" ||
+        //         acabado_requerido != ""
+        //     ) {
+        //         // Filtrar en this.control_pintura_detallado
+        //         let ids_control_pintura = this.control_pintura_detallado
+        //             .filter((item) => {
+        //                 let consecutivoItem =
+        //                     item.consecutivo_radicado?.toLowerCase() || "";
+        //                 let coincidenciaConsecutivo =
+        //                     consecutivo_radicado == "" ||
+        //                     consecutivoItem.includes(consecutivo_radicado);
+        //                 let coincidenciaRadicado =
+        //                     !id_radicado ||
+        //                     id_radicado == "todos" ||
+        //                     item.id_radicado == id_radicado;
+        //                 let coincidenciaAcabado =
+        //                     acabado_requerido == "" ||
+        //                     item.acabado_requerido
+        //                         ?.toLowerCase()
+        //                         .includes(acabado_requerido);
+
+        //                 return coincidenciaConsecutivo && coincidenciaRadicado && coincidenciaAcabado;
+        //             })
+        //             .map((item) => item.id_control_pintura); // Obtener los IDs
+
+        //         // Filtrar en this.control_pintura_agrupadoold (usando id en lugar de id_control_pintura)
+        //         this.control_pintura_agrupado =
+        //             this.control_pintura_agrupadoold.filter((item) => {
+        //                 let coincide = ids_control_pintura.includes(item.id);
+        //                 return coincide;
+        //             });
+
+        //         this.estadoActivo = "todos";
+
+        //         // Reiniciar el estado de 'check'
+        //         this.control_pintura_agrupado.forEach((item) => {
+        //             item.check = false;
+        //         });
+        //     } else {
+        //         this.control_pintura_agrupado =
+        //             this.control_pintura_agrupadoold;
+        //     }
+        // },
         FiltrarOrdenesPintura() {
             let id_radicado = $("#sel_obra").val();
+            let acabado_requerido =
+                $("#sel_acabado_requerido").val()?.toLowerCase().trim() ||
+                "todos";
             let consecutivo_radicado =
-                $("#txt_cod_rad_filtro").val()?.toLowerCase() || "";
+                $("#txt_cod_rad_filtro").val()?.toLowerCase().trim() || "";
 
             if (
-                (id_radicado && id_radicado !== "todos") ||
-                consecutivo_radicado !== ""
+                (id_radicado && id_radicado != "todos") ||
+                consecutivo_radicado != "" ||
+                acabado_requerido != "todos"
             ) {
-                // Filtrar en this.control_pintura_detallado
                 let ids_control_pintura = this.control_pintura_detallado
                     .filter((item) => {
                         let consecutivoItem =
-                            item.consecutivo_radicado?.toLowerCase() || "";
+                            item.consecutivo_radicado?.toLowerCase().trim() ||
+                            "";
+                        let idRadicadoItem = item.id_radicado
+                            ?.toString()
+                            .trim();
+                        let acabadoItem =
+                            item.acabado_requerido?.toLowerCase().trim() || "";
+
                         let coincidenciaConsecutivo =
-                            consecutivo_radicado === "" ||
+                            consecutivo_radicado == "" ||
                             consecutivoItem.includes(consecutivo_radicado);
+
                         let coincidenciaRadicado =
                             !id_radicado ||
-                            id_radicado === "todos" ||
-                            item.id_radicado == id_radicado;
+                            id_radicado == "todos" ||
+                            idRadicadoItem == id_radicado.toString().trim();
 
-                        return coincidenciaConsecutivo && coincidenciaRadicado;
+                        let coincidenciaAcabado =
+                            acabado_requerido == "todos" ||
+                            acabadoItem.includes(acabado_requerido);
+
+                        return (
+                            coincidenciaConsecutivo &&
+                            coincidenciaRadicado &&
+                            coincidenciaAcabado
+                        );
                     })
-                    .map((item) => item.id_control_pintura); // Obtener los IDs
+                    .map((item) => item.id_control_pintura);
 
-                // Filtrar en this.control_pintura_agrupadoold (usando id en lugar de id_control_pintura)
                 this.control_pintura_agrupado =
-                    this.control_pintura_agrupadoold.filter((item) => {
-                        let coincide = ids_control_pintura.includes(item.id);
-                        return coincide;
-                    });
+                    this.control_pintura_agrupadoold.filter((item) =>
+                        ids_control_pintura.includes(item.id)
+                    );
 
                 this.estadoActivo = "todos";
 
@@ -3263,7 +3331,6 @@ var vue_control_pintura = new Vue({
             $(".select2").select2({
                 dropdownParent: $("#filtros"),
             });
-            console.log("llego");
         });
         // this.ListarRequerimientoAluminioPerfiles();
     },

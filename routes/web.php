@@ -50,6 +50,7 @@ use App\Http\Controllers\AsistenciaObrasController;
 use App\Http\Controllers\MenuIngresoPersonalController;
 use App\Http\Controllers\ControlPinturaController;
 use App\Http\Controllers\ControlCorteController;
+use App\Http\Controllers\ControlTroqueladoController;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Artisan;
@@ -842,3 +843,6 @@ Route::post('GuardarEntregaPerfilCorte', [ControlCorteController::class, 'Guarda
 Route::post('ListarControlCorteLinesOks', [ControlCorteController::class, 'ListarControlCorteLinesOks'])->middleware('auth');
 Route::post('GuardarDetalleControlCorte', [ControlCorteController::class, 'GuardarDetalleControlCorte'])->middleware('auth');
 Route::post('GuardarCortadorControlCorte', [ControlCorteController::class, 'GuardarCortadorControlCorte'])->middleware('auth');
+
+//Rutas para control troquelado
+Route::get('control-troquelado', [ControlTroqueladoController::class, 'index'])->middleware('auth')->name('control-troquelado');

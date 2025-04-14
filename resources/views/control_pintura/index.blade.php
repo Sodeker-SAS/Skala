@@ -586,10 +586,17 @@
                     </div>
                     <div class="col">
                         <label class="label-control">Obra</label>
+                        <select id="sel_obra" class="form-control select2" @keyup.enter="FiltrarOrdenesPintura()" >
+                            <option  value="todos">Todos</option>
+                            <option :value="item.id_radicado" v-for="item in obras" v-text="item.consecutivo + ' - ' +item.nombre_obra"></option>
+                        </select>
+                    </div>
+                    <div class="col">
+                        <label class="label-control">Acabado</label>
                         <div class="d-flex">
-                            <select id="sel_obra" class="form-control select2" @keyup.enter="FiltrarOrdenesPintura()" >
+                            <select id="sel_acabado_requerido" class="form-control select2" @keyup.enter="FiltrarOrdenesPintura()" >
                                 <option  value="todos">Todos</option>
-                                <option :value="item.id_radicado" v-for="item in obras" v-text="item.consecutivo + ' - ' +item.nombre_obra"></option>
+                                <option :value="item.nombre_acabado" v-for="item in acabados" v-text="item.nombre_acabado"></option>
                             </select>
                             <button type="button" class="btn btn-primary mx-3" @click="FiltrarOrdenesPintura()" >
                                 <i class=" ri-search-line me-1 align-bottom"></i>
