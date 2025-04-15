@@ -315,12 +315,6 @@ var vue_global = new Vue({
                 </body>
                 </html>`,
             };
-            // // Realiza la petición AJAX para enviar el correo
-            // this.ajax_peticion("enviarCorreoJuridica", registroCorreo, [
-            //     (respuesta) => {
-
-            //     },
-            // ]);
 
             this.ajax_peticion("sendMail", registroCorreo, [(respuesta) => {}]);
         },
@@ -601,7 +595,7 @@ var vue_global = new Vue({
         },
         CrearMensajeSmsGlobal(destinatarios, mensaje) {
             return;
-            
+
             let url = "crearMensajeSmsGlobal";
             console.log("Envío de Correo Estándar");
 
