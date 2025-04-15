@@ -121,21 +121,24 @@ Vue.component("card-main-chats", {
                         });
                         if (respuesta.Tipo == "success") {
                             var Modulo = localStorage.getItem("modulo");
+                            let datoNotificacion = '';
                             switch (Modulo) {
                                 case "ingenieria":
                                     Modulo = "ingeniería";
+                                    datoNotificacion = this.consecutivo;
                                     break;
                                 case "contratos":
                                     Modulo = "contrato";
+                                    datoNotificacion = this.nombreObra;
                                     break;
                                 case "radicaciones":
                                     Modulo = "radicado";
+                                    datoNotificacion = this.consecutivo;
                                     break;
                             }
                             var asunto = "Nuevo seguimiento  en " + Modulo;
 
-                            var destinatariosArray =
-                                respuesta.arrayCorreosContratos;
+                            var destinatariosArray = respuesta.arrayCorreosContratos;
                             var nombreCrea = respuesta.nombreCrea;
                             var codigoContrato = respuesta.codigoContrato;
 
@@ -161,9 +164,16 @@ Vue.component("card-main-chats", {
                                 descripcion
                             );
 
-                            $(
-                                "#ModalSeguimientos" + this.idSeguimientoUI
-                            ).modal("hide");
+                            // nueva notificacion
+                            let tipoNotificacion = 'seguimiento';
+                            let tituloNotificacion = `Nuevo seguimiento contrato`;
+                            let mensajeNotificacion = `Se ha creado un nuevo seguimiento en ${Modulo}: ${datoNotificacion}`;
+                            let modulo = Modulo;
+                            let idRegistro = this.idui;
+
+                            vue_global.nueva_notificacion(tipoNotificacion, tituloNotificacion, mensajeNotificacion, modulo, destinatariosArray, idRegistro);
+
+                            $("#ModalSeguimientos" + this.idSeguimientoUI).modal("hide");
                             this.vaciarCamposSeguimiento();
                             this.ListarSeguimientosChats(this.modulo);
                         }
