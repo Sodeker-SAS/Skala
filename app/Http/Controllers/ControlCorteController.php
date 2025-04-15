@@ -19,47 +19,152 @@ class ControlCorteController extends Controller
         return view('control_corte.index');
     }
 
-    public function GenerarOrdenCorte(){
+    // public function GenerarOrdenCorte(){
+    //     $datos = json_decode($_POST['data']);
+    //     dd($datos);
+    //     try {
+
+    //         $control_pintura_lines = DB::table('control_pintura_lines')
+    //             ->select('control_pintura_lines.*')
+    //             ->whereIn('control_pintura_lines.id_control_pintura', $datos->ids_control_pintura)
+    //             ->get();
+
+    //         // Agrupar por combinación id_control_pintura - id_radicado
+    //         $grupos = $control_pintura_lines->groupBy(function ($item) {
+    //             return $item->id_control_pintura . '-' . $item->id_radicado;
+    //         });
+
+    //         foreach ($grupos as $grupo) {
+    //             $first = $grupo->first();
+    //             $id_control_pintura = $first->id_control_pintura;
+    //             $id_radicado = $first->id_radicado;
+
+    //             $control = control_corte::where('estado', '!=', 0)->orderBy('id', 'desc')->first();
+    //             $consecutivo = $control ? (int)$control->consecutivo + 1 : 1;
+    //             $consecutivo = str_pad($consecutivo, 3, "0", STR_PAD_LEFT);
+
+    //             $fechaActual = date('Y-m-d');
+    //             $fechaHoraActual = date('Y-m-d H:i:s');
+
+    //             $control_corte = new control_corte();
+    //             $control_corte->id_control_pintura = $id_control_pintura;
+    //             $control_corte->id_radicado = $id_radicado;
+    //             $control_corte->consecutivo = $consecutivo;
+    //             $control_corte->fecha = $fechaActual;
+    //             $control_corte->estado = 1;
+    //             $control_corte->id_usuario_crea = Auth::user()->id;
+    //             $control_corte->id_usuario_modifica = Auth::user()->id;
+    //             $control_corte->created_at = $fechaHoraActual;
+    //             $control_corte->updated_at = $fechaHoraActual;
+    //             $control_corte->save();
+
+    //             $estadosCorte = DB::table('ordenes_produccion_radicados')
+    //                 ->where('id_radicado', $id_radicado)
+    //                 // ->where('estado', 2)
+    //                 ->whereNotNull('orden_produccion')
+    //                 ->pluck('estado_corte');
+
+    //             if ($estadosCorte->isNotEmpty()) {
+    //                 if ($estadosCorte->every(fn($estado) => $estado == 2)) {
+    //                     $nuevoEstado = 3;
+    //                 } elseif ($estadosCorte->contains(1) || $estadosCorte->contains(2)) {
+    //                     $nuevoEstado = 2;
+    //                 } else {
+    //                     $nuevoEstado = null;
+    //                 }
+
+    //                 if (!is_null($nuevoEstado)) {
+    //                     control_corte::where('id_radicado', $id_radicado)
+    //                         ->update([
+    //                             'estado' => $nuevoEstado,
+    //                             'id_usuario_modifica' => Auth::user()->id,
+    //                             'updated_at' => $fechaHoraActual
+    //                         ]);
+    //                 }
+    //             }
+    //         }
+
+
+
+    //         $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se genero la orden de manera correcta","Tipo"=>"success"];
+    //     } catch (\Throwable $th) {
+    //         dd($th);
+    //         $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema.","Tipo"=>"error"];
+    //     }
+    //     return json_encode($mensaje);
+    // }
+    public function GenerarOrdenCorte()
+    {
         $datos = json_decode($_POST['data']);
         try {
+            $fechaActual = date('Y-m-d');
+            $fechaHoraActual = date('Y-m-d H:i:s');
+            $id_usuario = Auth::user()->id;
+            $idsControlPinturaCreados = []; // Para seguimiento de los que sí se crearon
 
-            $control_pintura_lines = DB::table('control_pintura_lines')
-                ->select('control_pintura_lines.*')
-                ->whereIn('control_pintura_lines.id_control_pintura', $datos->ids_control_pintura)
-                ->get();
+            if ($datos->tipo == "todos") {
+                $control_pintura_lines = DB::table('control_pintura_lines')
+                    ->select('control_pintura_lines.*')
+                    ->whereIn('control_pintura_lines.id_control_pintura', $datos->ids_control_pintura)
+                    ->get();
 
-            // Agrupar por combinación id_control_pintura - id_radicado
-            $grupos = $control_pintura_lines->groupBy(function ($item) {
-                return $item->id_control_pintura . '-' . $item->id_radicado;
-            });
+                $grupos = $control_pintura_lines->groupBy(function ($item) {
+                    return $item->id_control_pintura . '-' . $item->id_radicado;
+                });
+
+            } else if ($datos->tipo == "seleccionados") {
+                $grupos = collect();
+
+                foreach ($datos->ids_control_pintura as $item) {
+                    foreach ($item->radicados as $radicado) {
+                        $grupo = new \stdClass();
+                        $grupo->id_control_pintura = $item->id_control_pintura;
+                        $grupo->id_radicado = $radicado;
+                        $grupos->push([$item->id_control_pintura . '-' . $radicado => collect([$grupo])]);
+                    }
+                }
+
+                $grupos = $grupos->collapse();
+            }
 
             foreach ($grupos as $grupo) {
                 $first = $grupo->first();
                 $id_control_pintura = $first->id_control_pintura;
                 $id_radicado = $first->id_radicado;
 
+                // Verificar si ya existe
+                $yaExiste = control_corte::where('id_control_pintura', $id_control_pintura)
+                    ->where('id_radicado', $id_radicado)
+                    ->exists();
+
+                if ($yaExiste) {
+                    continue;
+                }
+
+                // Generar consecutivo
                 $control = control_corte::where('estado', '!=', 0)->orderBy('id', 'desc')->first();
                 $consecutivo = $control ? (int)$control->consecutivo + 1 : 1;
                 $consecutivo = str_pad($consecutivo, 3, "0", STR_PAD_LEFT);
 
-                $fechaActual = date('Y-m-d');
-                $fechaHoraActual = date('Y-m-d H:i:s');
-
+                // Crear orden
                 $control_corte = new control_corte();
                 $control_corte->id_control_pintura = $id_control_pintura;
                 $control_corte->id_radicado = $id_radicado;
                 $control_corte->consecutivo = $consecutivo;
                 $control_corte->fecha = $fechaActual;
                 $control_corte->estado = 1;
-                $control_corte->id_usuario_crea = Auth::user()->id;
-                $control_corte->id_usuario_modifica = Auth::user()->id;
+                $control_corte->id_usuario_crea = $id_usuario;
+                $control_corte->id_usuario_modifica = $id_usuario;
                 $control_corte->created_at = $fechaHoraActual;
                 $control_corte->updated_at = $fechaHoraActual;
                 $control_corte->save();
 
+                // Guardar id_control_pintura afectado
+                $idsControlPinturaCreados[] = $id_control_pintura;
+
+                // Actualizar estado de corte si aplica
                 $estadosCorte = DB::table('ordenes_produccion_radicados')
                     ->where('id_radicado', $id_radicado)
-                    // ->where('estado', 2)
                     ->whereNotNull('orden_produccion')
                     ->pluck('estado_corte');
 
@@ -76,22 +181,74 @@ class ControlCorteController extends Controller
                         control_corte::where('id_radicado', $id_radicado)
                             ->update([
                                 'estado' => $nuevoEstado,
-                                'id_usuario_modifica' => Auth::user()->id,
+                                'id_usuario_modifica' => $id_usuario,
                                 'updated_at' => $fechaHoraActual
                             ]);
                     }
                 }
             }
 
+            // ------------------------
+            // Estado de las órdenes por id_control_pintura
+            // ------------------------
+            $idsUnicos = array_unique($idsControlPinturaCreados);
+            $estadosOrdenCorte = [];
 
+            foreach ($idsUnicos as $idControl) {
+                $radicados = DB::table('control_pintura_lines')
+                    ->where('id_control_pintura', $idControl)
+                    ->whereNotNull('id_radicado')
+                    ->pluck('id_radicado')
+                    ->unique()
+                    ->values();
 
-            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se genero la orden de manera correcta","Tipo"=>"success"];
+                $estado = null;
+
+                if ($radicados->isNotEmpty()) {
+                    $total = $radicados->count();
+
+                    $radicadosConOrden = DB::table('control_corte')
+                        ->where('id_control_pintura', $idControl)
+                        ->whereIn('id_radicado', $radicados)
+                        ->select('id_radicado')
+                        ->distinct()
+                        ->pluck('id_radicado')
+                        ->unique()
+                        ->count();
+
+                    if ($radicadosConOrden == 0) {
+                        $estado = null;
+                    } elseif ($radicadosConOrden < $total) {
+                        $estado = 1;
+                    } else {
+                        $estado = 2;
+                    }
+                }
+
+                $estadosOrdenCorte[] = [
+                    'id' => $idControl,
+                    'orden_corte' => $estado
+                ];
+            }
+
+            $mensaje = [
+                "Titulo" => "Éxito",
+                "Respuesta" => "Se generó la orden de manera correcta",
+                "Tipo" => "success",
+                "control_pintura_estados" => $estadosOrdenCorte
+            ];
         } catch (\Throwable $th) {
             dd($th);
-            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema.","Tipo"=>"error"];
+            $mensaje = [
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salió mal, contáctese con el administrador del sistema.",
+                "Tipo" => "error"
+            ];
         }
+
         return json_encode($mensaje);
     }
+
     public function ListarControlCorte(){
         $control_corte = [];
         try {

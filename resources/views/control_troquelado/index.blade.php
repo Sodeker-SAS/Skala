@@ -30,7 +30,7 @@
 											:class="{ 'active': estadoActivo == 'todos' }">
 											<i class="ri-apps-2-line me-1 align-bottom"></i>&nbsp;Todos &nbsp;
 											<span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
-													v-text="Array.isArray(control_troqueladoold) ? control_troqueladoold.length : 0"></span>
+													v-text="control_troqueladoold.length"></span>
 										</a>
 									</li>
 									<li role="presentation" class="nav-item">
@@ -40,7 +40,7 @@
 											:class="{ 'active': estadoActivo == 'creado' }">
 											<i class="ri-add-circle-line me-1 align-bottom"></i>&nbsp;Creado &nbsp;
 											<span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
-													v-text="Array.isArray(control_troqueladoold) ? control_troqueladoold.filter(item => item.estado == 1).length : 0"></span>
+													v-text="control_troqueladoold.filter(item => item.estado == 1).length"></span>
 										</a>
 									</li>
 									<li role="presentation" class="nav-item">
@@ -50,7 +50,7 @@
 											:class="{ 'active': estadoActivo == 'en_proceso' }">
 											<i class="ri-time-line me-1 align-bottom"></i>&nbsp;En Proceso &nbsp;
 											<span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
-													v-text="Array.isArray(control_troqueladoold) ? control_troqueladoold.filter(item => item.estado == 2).length : 0"></span>
+													v-text="control_troqueladoold.filter(item => item.estado == 2).length"></span>
 										</a>
 									</li>
 									<li role="presentation" class="nav-item">
@@ -60,7 +60,7 @@
 											:class="{ 'active': estadoActivo == 'finalizado' }">
 											<i class="ri-checkbox-circle-line me-1 align-bottom"></i>&nbsp;Finalizado &nbsp;
 											<span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
-													v-text="Array.isArray(control_troqueladoold) ? control_troqueladoold.filter(item => item.estado == 3).length : 0"></span>
+													v-text="control_troqueladoold.filter(item => item.estado == 3).length"></span>
 										</a>
 									</li>
 								</ul>
@@ -315,13 +315,13 @@
 										<button type="button" @click="CambiarNav('creado')"
 											:class="['btn btn-sm rounded-pill btn-light waves-effect', { activeBtnFinalizado: estadoActivo == 'creado' }]">
 											Creado
-											<span class="badge bg-danger ms-1 rounded-pill my-1" v-text="Array.isArray(control_troqueladoold) ?  control_troqueladoold.filter((item) => item.estado == 1) : 0"></span>
+											<span class="badge bg-danger ms-1 rounded-pill my-1" v-text="control_troqueladoold.filter((item) => item.estado == 1).length"></span>
 										</button>
 
 										<button type="button" @click="CambiarNav('en_proceso')"
 											:class="['btn btn-sm rounded-pill btn-light waves-effect', { activeBtnFinalizado: estadoActivo == 'en_proceso' }]">
 											En Proceso
-											<span class="badge bg-danger ms-1 rounded-pill my-1" v-text="Array.isArray(control_troqueladoold) ? control_troqueladoold.filter((item) => item.estado == 2).length : 0"></span>
+											<span class="badge bg-danger ms-1 rounded-pill my-1" v-text="control_troqueladoold.filter((item) => item.estado == 2).length"></span>
 										</button>
 
 										<button type="button" @click="CambiarNav('finalizado')"
@@ -470,15 +470,12 @@
 												{{-- Código Orden: @{{item.orden_produccion}}<br> --}}
 												<div class="d-flex justify-content-between align-items-center">
 													<div>
-														Código Orden: @{{item.orden_produccion}}
+														Código Orden: <strong>@{{item.orden_produccion}}</strong>
 													</div>
 													<div class="form-check mt-0">
 														<input class="form-check-input input-check check-tamano"  v-model="item.seleccionado" type="checkbox" @change="SeleccionarOrden()" type="checkbox">
 													</div>
 												</div>
-												Cantidad Perfiles: <strong>@{{item.cantidad_perfiles_total}}</strong><br>
-												Cortado: <strong>@{{item.total_cortado}}</strong><br>
-												Faltantes: <strong>@{{item.cantidad_perfiles_total - item.total_cortado}}</strong><br>
 												Troquelador/es:<br>
 												<div class="mt-1 mb-2">
 													<div v-if="item.estado_troquelado != 2 && (tipoUser == 'supervisor_troquelado' || tipoUser == 'admin')">
