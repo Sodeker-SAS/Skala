@@ -252,7 +252,7 @@ var vue_global = new Vue({
         },
 
         enviar_correo_estandar(destinatariosArray, asunto, CuerpoMensaje) {
-            return;
+            
             // Obtén el host actual
             const currentHost = window.location.host;
             // Define el nombre de la imagen (puedes cambiarlo según tus necesidades)
