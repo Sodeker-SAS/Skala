@@ -5,165 +5,248 @@
 @stop
 @section('content')
 <div  id="app">
-    <div tabindex="-1" id="canvasControlPintura" aria-labelledby="offcanvasRightLabel" class="offcanvas offcanvas-end" data-bs-scroll="true" aria-modal="true" role="dialog" data-bs-backdrop="static" data-bs-keyboard="false">
-        <div class="offcanvas-header bg-light">
-            <div class="d-flex w-100 d-flex align-items-center justify-content-start">
-                <h5 id="offcanvasRightLabel" class="m-0" v-text="'Orden - ' + registroDetalle.codigo_orden"></h5>
-            </div>
-            <button type="button" data-bs-dismiss="offcanvas" aria-label="Close" class="btn-close text-reset"></button>
-        </div>
-        <div class="offcanvas-body px-3">
-            <comp-entrega-perfiles v-for="(item, index) in control_pintura_detalle" :key="index"
-                v-if="mostrarComponente && (tipoUser == 'admin' ||
-                    (item.id_proceso == 1 && tipoUser == 'supervisor_pintura' && navDetallesOrden == 'recibe_pintura') ||
-                    (item.id_proceso == 2 && tipoUser == 'supervisor_pintura' && navDetallesOrden == 'en_pintura') ||
-                    (item.id_proceso == 3 && tipoUser == 'almacen_aluminio'))"
-                :nombre-acordion="item.nombre_acordion"
-                :id-proceso="item.id_proceso"
-                :detalle="item.detalle"
-                >
-            </comp-entrega-perfiles>
-            <div class="table-responsive">
-                <table class="table mb-0">
-                    <tbody>
-                        <!-- Recorrer el array control_pintura_detallado una sola vez -->
-                        <tr v-if="registroDetalle.codigo_orden">
-                            <th class="fw-bold">Código Orden: </th>
-                            <td class="text-end text-uppercase" v-text="registroDetalle.codigo_orden"></td>
-                        </tr>
-                        <tr v-if="registroDetalle.consecutivo_radicado">
-                            <th class="fw-bold" >Radicado: </th>
-                            <td class="text-end text-uppercase" v-text="registroDetalle.consecutivo_radicado"></td>
-                        </tr>
-                        <tr v-if="registroDetalle.nombre_obra">
-                            <th class="fw-bold" >Obra: </th>
-                            <td class="text-end text-uppercase text-truncate" v-text="registroDetalle.nombre_obra"></td>
-                        </tr>
-                        <tr v-if="registroDetalle.referencia_perfil">
-                            <th class="fw-bold" >Referencia: </th>
-                            <td class="text-end text-uppercase" v-text="registroDetalle.referencia_perfil"></td>
-                        </tr>
-                        <tr  v-if="registroDetalle.sistema">
-                            <th class="fw-bold">Sistema: </th>
-                            <td class="text-end text-uppercase"  v-text="registroDetalle.sistema"></td>
-                        </tr>
-                        <tr v-if="registroDetalle.acabado_inicial">
-                            <th class="fw-bold" >Acabado Inicial: </th>
-                            <td class="text-end text-uppercase" v-text="registroDetalle.acabado_inicial"></td>
-                        </tr>
-                        <tr v-if="registroDetalle.acabado_requerido">
-                            <th class="fw-bold" >Acabado Requerido: </th>
-                            <td class="text-end text-uppercase" v-text="registroDetalle.acabado_requerido"></td>
-                        </tr>
-                        <tr  v-if="registroDetalle.medida">
-                            <th class="fw-bold">Medida(mm): </th>
-                            <td class="text-end text-uppercase" v-text="FormatearNumeroConDecimalesMostrar(registroDetalle.medida)"></td>
-                        </tr>
-                        <tr v-if="registroDetalle.cantidad_alistada">
-                            <th class="fw-bold" >Cantidad: </th>
-                            <td class="text-end text-uppercase" v-text="FormatearNumeroConDecimalesMostrar(registroDetalle.cantidad_alistada)"></td>
-                        </tr>
-                        <tr v-if="registroDetalle.metros_lineales">
-                            <th class="fw-bold">Metros Lineales: </th>
-                            <td class="text-end text-uppercase" v-text="FormatearNumeroConDecimalesMostrar(registroDetalle.metros_lineales)"></td>
-                        </tr>
-                        <tr v-if="registroDetalle.m2_total">
-                            <th class="fw-bold">M2 TOTAL: </th>
-                            <td class="text-end text-uppercase" v-text="FormatearNumeroConDecimalesMostrar(registroDetalle.m2_total)"></td>
-                        </tr>
-                        <tr v-if="registroDetalle.kg_total">
-                            <th class="fw-bold">KG TOTAL: </th>
-                            <td class="text-end text-uppercase" v-text="FormatearNumeroConDecimalesMostrar(registroDetalle.kg_total)"></td>
-                        </tr>
-                        <tr v-if="registroDetalle.observaciones">
-                            <th class="fw-bold">Observaciones: </th>
-                            <td class="text-end text-uppercase" v-text="registroDetalle.observaciones"></td>
-                        </tr>
-                        <tr v-if="registroDetalle.codigo_sap">
-                            <th class="fw-bold">Código SAP: </th>
-                            <td class="text-end text-uppercase" v-text="registroDetalle.codigo_sap"></td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-        <div class="offcanvas-footer border-top">
-            <div class=" p-2">
-                <button class="btn btn-light w-100" data-bs-dismiss="offcanvas" aria-label="Close">Cerrar</button>
-            </div>
-        </div>
-    </div>
-    <div class="modal fade" id="modal_importar_planos" tabindex="-1" role="dialog" aria-labelledby="modal_importar_planos" aria-hidden="true" style="width: 100% !important; ">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header pb-3 bg-light">
-                    <h5 class="modal-title">Importar Planos</h5>
-                    <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body text-center">
-                    <input type="file" id="file_archivo_plano" name="file_archivo" class="dropify form-control" data-default-file accept=".xls,.xlsx,.xlsm" />
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="button" class="btn btn-success btn-sm" @click="ImportarPlano()">Subir</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="modal fade" id="modal_importar_planos" tabindex="-1" role="dialog" aria-labelledby="modal_importar_planos" aria-hidden="true" style="width: 100% !important; ">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header pb-3 bg-light">
-                    <h5 class="modal-title">Importar Planos</h5>
-                    <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body text-center">
-                    <input type="file" id="file_archivo_plano" name="file_archivo" class="dropify form-control" data-default-file accept=".xls,.xlsx,.xlsm" />
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="button" class="btn btn-success btn-sm" @click="ImportarPlano()">Subir</button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="modal fade" id="modal_plano" tabindex="-1" role="dialog" aria-labelledby="modal_plano" aria-hidden="true" style="width: 100% !important; ">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header pb-3 bg-light">
-                    <h5 class="modal-title">Plano</h5>
-                    <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body text-center">
-                    <img id="img_plano" :src="url_plano" alt="Plano" class="img-fluid">
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancelar</button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- importar excel para requerimiento_aluminio_perfiles -->
-    <div class="modal fade" id="modal_importar_requerimiento_pinturas" tabindex="-1" role="dialog" aria-labelledby="modal_importar_requerimiento_pinturas" aria-hidden="true" style="width: 100% !important; ">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header pb-3 bg-light">
-                    <h5 class="modal-title">Importar</h5>
-                    <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body text-center">
-                    <input type="file" id="file_archivo_requerimiento" name="file_archivo_requerimiento" class="dropify form-control" data-default-file accept=".xls,.xlsx,.xlsm" />
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="button" class="btn btn-success btn-sm" @click="ImportarRequerimientosAluminio()">Subir</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <div id="pagina_principal">
+        <div class="modal fade" id="selecionar_radicado_orden_corte" data-bs-backdrop="static" data-bs-keyboard="false"   tabindex="-1" role="dialog" aria-labelledby="modal_selecionar_radiado_orden_corte" aria-hidden="true" style="width: 100% !important; ">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header pb-3 bg-light">
+                        <h5 class="modal-title">Ordenes Pintura</h5>
+                        <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body" style="max-height: 500px; overflow-y: auto;">
+                        {{-- <div class="flex-grow-1 mb-3"> --}}
+                            {{-- <h3 class="fs-16 mb-1">Orden Corte</h3> --}}
+                            {{-- <p class="text-muted mb-0">Por favor, seleccione los radicados a los que le quiere generar una orden de corte.</p>
+                        </div> --}}
+                        <div class="accordion custom-accordionwithicon" id="accordionWithicon">
+                            <div class="accordion" id="accordionWithicon">
+                                <div class="accordion-item shadow" v-for="item in seleccionados_con_radicados">
+                                    <!-- Encabezado del grupo -->
+                                    <h2 class="accordion-header alert-light alert-border-left">
+                                        <button class="accordion-button py-2" type="button" data-bs-toggle="collapse" data-bs-target="#collapse" aria-expanded="false" aria-controls="collapse">
+                                            <div class="d-flex flex-wrap align-items-center w-100 gap-3">
+                                                <!-- Consecutivo radicado -->
+                                                <div class="mx-auto">
+                                                    <h5 class="fs-13 text-truncate mb-1 text-center text-info" v-text="item.consecutivo">001</h5>
+                                                    <p class="text-muted mb-0 text-center">Consecutivo</p>
+                                                </div>
+                                                <!-- Fecha -->
+                                                <div class="mx-auto">
+                                                    <h5 class="fs-13 text-truncate mb-1 text-center" v-text="convertirFecha(item.fecha)"></h5>
+                                                    <p class="text-muted mb-0 text-center">Fecha</p>
+                                                </div>
+                                                <!-- Nombre -->
+                                                <div class="mx-auto">
+                                                    <h5 class="fs-13 text-truncate mb-1 text-center" v-text="item.nombre_elaboro"></h5>
+                                                    <p class="text-muted mb-0 text-center">Elaboro</p>
+                                                </div>
+                                            </div>
+                                        </button>
+                                    </h2>
+                                    <div class="accordion-collapse collapse show" :id="'collapse'+item.id" aria-labelledby="headingOne" data-bs-parent="#accordionWithicon">
+                                        <div class="accordion-body px-2">
+                                            <div class="row border-bottom card-radicado mx-2">
+                                                <div class="col-6 align-items-center text-center pb-2 px-1">
+                                                    <div class="row">
+                                                        <div class="col-2 d-flex align-items-center justify-content-center">
+                                                            <div class="form-check mt-1 ms-2">
+                                                                <input type="checkbox" id="Checkbox" class="form-check-input fs-17" v-model="item.todo_seleccionado" @change="SeleccionarTodosRadicados(item)">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-10">
+                                                            <h4 class="fs-13 my-1">Radicado</h4>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6 align-items-center text-center pb-2">
+                                                    <h4 class="fs-13 my-1 ">Obra</h4>
+                                                </div>
+                                            </div>
+                                            <div class="row border-bottom card-radicado mx-2 px-0" v-for="radicado in item.radicados">
+                                                <div class="col-6 align-items-center text-center py-2 px-1">
+                                                    <div class="row">
+                                                        <div class="col-2 d-flex align-items-center justify-content-center">
+                                                            <div class="form-check  mt-1 ms-2">
+                                                                <input type="checkbox" id="Checkbox" class="form-check-input fs-17" v-model="radicado.seleccionado" @change="ActualizarEstadoSeleccionados(item)">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-10 d-flex align-items-center justify-content-center">
+                                                            <h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" v-text="radicado.consecutivo_radicado"></h5>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6 px-1 d-flex align-items-center justify-content-center">
+                                                    <p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="radicado.nombre_obra"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cerrar</button>
+                        <button type="button" class="btn btn-success btn-sm" @click="GenerarOrdenCorteRadicadosSeleccionados()">Generar Orden Corte</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div tabindex="-1" id="canvasControlPintura" aria-labelledby="offcanvasRightLabel" class="offcanvas offcanvas-end" data-bs-scroll="true" aria-modal="true" role="dialog" data-bs-backdrop="static" data-bs-keyboard="false">
+            <div class="offcanvas-header bg-light">
+                <div class="d-flex w-100 d-flex align-items-center justify-content-start">
+                    <h5 id="offcanvasRightLabel" class="m-0" v-text="'Orden - ' + registroDetalle.codigo_orden"></h5>
+                </div>
+                <button type="button" data-bs-dismiss="offcanvas" aria-label="Close" class="btn-close text-reset"></button>
+            </div>
+            <div class="offcanvas-body px-3">
+                <comp-entrega-perfiles v-for="(item, index) in control_pintura_detalle" :key="index"
+                    v-if="mostrarComponente && (tipoUser == 'admin' ||
+                        (item.id_proceso == 1 && tipoUser == 'supervisor_pintura' && navDetallesOrden == 'recibe_pintura') ||
+                        (item.id_proceso == 2 && tipoUser == 'supervisor_pintura' && navDetallesOrden == 'en_pintura') ||
+                        (item.id_proceso == 3 && tipoUser == 'almacen_aluminio'))"
+                    :nombre-acordion="item.nombre_acordion"
+                    :id-proceso="item.id_proceso"
+                    :detalle="item.detalle"
+                    >
+                </comp-entrega-perfiles>
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <tbody>
+                            <!-- Recorrer el array control_pintura_detallado una sola vez -->
+                            <tr v-if="registroDetalle.codigo_orden">
+                                <th class="fw-bold">Código Orden: </th>
+                                <td class="text-end text-uppercase" v-text="registroDetalle.codigo_orden"></td>
+                            </tr>
+                            <tr v-if="registroDetalle.consecutivo_radicado">
+                                <th class="fw-bold" >Radicado: </th>
+                                <td class="text-end text-uppercase" v-text="registroDetalle.consecutivo_radicado"></td>
+                            </tr>
+                            <tr v-if="registroDetalle.nombre_obra">
+                                <th class="fw-bold" >Obra: </th>
+                                <td class="text-end text-uppercase text-truncate" v-text="registroDetalle.nombre_obra"></td>
+                            </tr>
+                            <tr v-if="registroDetalle.referencia_perfil">
+                                <th class="fw-bold" >Referencia: </th>
+                                <td class="text-end text-uppercase" v-text="registroDetalle.referencia_perfil"></td>
+                            </tr>
+                            <tr  v-if="registroDetalle.sistema">
+                                <th class="fw-bold">Sistema: </th>
+                                <td class="text-end text-uppercase"  v-text="registroDetalle.sistema"></td>
+                            </tr>
+                            <tr v-if="registroDetalle.acabado_inicial">
+                                <th class="fw-bold" >Acabado Inicial: </th>
+                                <td class="text-end text-uppercase" v-text="registroDetalle.acabado_inicial"></td>
+                            </tr>
+                            <tr v-if="registroDetalle.acabado_requerido">
+                                <th class="fw-bold" >Acabado Requerido: </th>
+                                <td class="text-end text-uppercase" v-text="registroDetalle.acabado_requerido"></td>
+                            </tr>
+                            <tr  v-if="registroDetalle.medida">
+                                <th class="fw-bold">Medida(mm): </th>
+                                <td class="text-end text-uppercase" v-text="FormatearNumeroConDecimalesMostrar(registroDetalle.medida)"></td>
+                            </tr>
+                            <tr v-if="registroDetalle.cantidad_alistada">
+                                <th class="fw-bold" >Cantidad: </th>
+                                <td class="text-end text-uppercase" v-text="FormatearNumeroConDecimalesMostrar(registroDetalle.cantidad_alistada)"></td>
+                            </tr>
+                            <tr v-if="registroDetalle.metros_lineales">
+                                <th class="fw-bold">Metros Lineales: </th>
+                                <td class="text-end text-uppercase" v-text="FormatearNumeroConDecimalesMostrar(registroDetalle.metros_lineales)"></td>
+                            </tr>
+                            <tr v-if="registroDetalle.m2_total">
+                                <th class="fw-bold">M2 TOTAL: </th>
+                                <td class="text-end text-uppercase" v-text="FormatearNumeroConDecimalesMostrar(registroDetalle.m2_total)"></td>
+                            </tr>
+                            <tr v-if="registroDetalle.kg_total">
+                                <th class="fw-bold">KG TOTAL: </th>
+                                <td class="text-end text-uppercase" v-text="FormatearNumeroConDecimalesMostrar(registroDetalle.kg_total)"></td>
+                            </tr>
+                            <tr v-if="registroDetalle.observaciones">
+                                <th class="fw-bold">Observaciones: </th>
+                                <td class="text-end text-uppercase" v-text="registroDetalle.observaciones"></td>
+                            </tr>
+                            <tr v-if="registroDetalle.codigo_sap">
+                                <th class="fw-bold">Código SAP: </th>
+                                <td class="text-end text-uppercase" v-text="registroDetalle.codigo_sap"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="offcanvas-footer border-top">
+                <div class=" p-2">
+                    <button class="btn btn-light w-100" data-bs-dismiss="offcanvas" aria-label="Close">Cerrar</button>
+                </div>
+            </div>
+        </div>
+        <div class="modal fade" id="modal_importar_planos" tabindex="-1" role="dialog" aria-labelledby="modal_importar_planos" aria-hidden="true" style="width: 100% !important; ">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header pb-3 bg-light">
+                        <h5 class="modal-title">Importar Planos</h5>
+                        <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <input type="file" id="file_archivo_plano" name="file_archivo" class="dropify form-control" data-default-file accept=".xls,.xlsx,.xlsm" />
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-success btn-sm" @click="ImportarPlano()">Subir</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal fade" id="modal_importar_planos" tabindex="-1" role="dialog" aria-labelledby="modal_importar_planos" aria-hidden="true" style="width: 100% !important; ">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header pb-3 bg-light">
+                        <h5 class="modal-title">Importar Planos</h5>
+                        <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <input type="file" id="file_archivo_plano" name="file_archivo" class="dropify form-control" data-default-file accept=".xls,.xlsx,.xlsm" />
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-success btn-sm" @click="ImportarPlano()">Subir</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal fade" id="modal_plano" tabindex="-1" role="dialog" aria-labelledby="modal_plano" aria-hidden="true" style="width: 100% !important; ">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header pb-3 bg-light">
+                        <h5 class="modal-title">Plano</h5>
+                        <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <img id="img_plano" :src="url_plano" alt="Plano" class="img-fluid">
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal fade" id="modal_importar_requerimiento_pinturas" tabindex="-1" role="dialog" aria-labelledby="modal_importar_requerimiento_pinturas" aria-hidden="true" style="width: 100% !important; ">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header pb-3 bg-light">
+                        <h5 class="modal-title">Importar</h5>
+                        <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <input type="file" id="file_archivo_requerimiento" name="file_archivo_requerimiento" class="dropify form-control" data-default-file accept=".xls,.xlsx,.xlsm" />
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-success btn-sm" @click="ImportarRequerimientosAluminio()">Subir</button>
+                    </div>
+                </div>
+            </div>
+        </div>
         <div id="vista-crecion" style="display: none;">
             <div class="row" id="barraSuperior">
                 <div class="col-12">
@@ -586,10 +669,17 @@
                     </div>
                     <div class="col">
                         <label class="label-control">Obra</label>
+                        <select id="sel_obra" class="form-control select2" @keyup.enter="FiltrarOrdenesPintura()" >
+                            <option  value="todos">Todos</option>
+                            <option :value="item.id_radicado" v-for="item in obras" v-text="item.consecutivo + ' - ' +item.nombre_obra"></option>
+                        </select>
+                    </div>
+                    <div class="col">
+                        <label class="label-control">Acabado</label>
                         <div class="d-flex">
-                            <select id="sel_obra" class="form-control select2" @keyup.enter="FiltrarOrdenesPintura()" >
+                            <select id="sel_acabado_requerido" class="form-control select2" @keyup.enter="FiltrarOrdenesPintura()" >
                                 <option  value="todos">Todos</option>
-                                <option :value="item.id_radicado" v-for="item in obras" v-text="item.consecutivo + ' - ' +item.nombre_obra"></option>
+                                <option :value="item.nombre_acabado" v-for="item in acabados" v-text="item.nombre_acabado"></option>
                             </select>
                             <button type="button" class="btn btn-primary mx-3" @click="FiltrarOrdenesPintura()" >
                                 <i class=" ri-search-line me-1 align-bottom"></i>
@@ -672,8 +762,8 @@
                                 <span class="badge bg-soft-dark my-2 text-uppercase text-dark" v-show="item.estado == 4">Borrador</span>
                             </div>
                             <div class="col-1 d-flex align-items-center py-2" @click="MostrarControl(item.id,'Ver','pc')">
-                                <span class="text-uppercase my-2 badge bg-success" v-show="item.orden_corte == true">Generada</span>
-                                <span class=" text-uppercase my-2 badge bg-light text-dark" v-show="item.orden_corte == false">Pendiente</span>
+                                <span class="text-uppercase my-2 badge bg-success" v-show="item.orden_corte == 2">Generada</span>
+                                <span class=" text-uppercase my-2 badge " :class="item.orden_corte == 1 ? 'bg-warning' : ' bg-light text-dark'" v-show="item.orden_corte != 2">Pendiente</span>
                             </div>
                             <!-- Botones de Acción -->
                             <div class="col-1 align-items-center py-2" v-show="tipoUser == 'almacen_aluminio' || tipoUser == 'asistenteproduccion' || tipoUser == 'admin'">

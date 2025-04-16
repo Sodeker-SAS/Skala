@@ -12,7 +12,6 @@
 Homestead.yaml
 Homestead.json
 .phpunit.result.cache
-storage/
 
 # Laravel 4 specific
 bootstrap/compiled.php

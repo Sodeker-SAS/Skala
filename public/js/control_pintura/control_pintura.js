@@ -5,7 +5,7 @@ var vue_control_pintura = new Vue({
         radicados: [],
         radicadosold: [],
         obras: [],
-        acabdos: [],
+        acabados: [],
         control_pintura_lines: [],
         radicados_seleccionados: [],
         requerimiento_aluminio_perfiles: [],
@@ -25,6 +25,7 @@ var vue_control_pintura = new Vue({
         control_pintura_agrupado: [],
         control_pintura_agrupadoold: [],
         control_pintura_detallado: [],
+        seleccionados_con_radicados: [],
         btnMostrar: "",
         registroDetalle: {
             acabado_inicial: "",
@@ -2995,14 +2996,79 @@ var vue_control_pintura = new Vue({
             $("#sel_obra").val("todos").trigger("change");
             $("#txt_cod_rad_filtro").val("");
         },
+        // GenerarOrdenCorteMultiple() {
+        //     // Obtener todos los elementos seleccionados
+        //     let seleccionados = this.control_pintura_agrupado.filter(
+        //         (item) => item.check && !item.orden_corte
+        //     );
+
+        //     // Validar si hay al menos uno seleccionado
+        //     if (seleccionados.length == 0) {
+        //         Swal.fire({
+        //             icon: "warning",
+        //             title: "Alerta",
+        //             text: "Debe seleccionar al menos una orden de pintura.",
+        //         });
+        //         return;
+        //     }
+
+        //     let idsSeleccionados = seleccionados.map((item) => item.id);
+        //     console.log("IDs seleccionados:", idsSeleccionados);
+
+        //     // Filtrar los elementos detallados correspondientes a los seleccionados
+        //     let encontrados = this.control_pintura_detallado.filter((item) =>
+        //         idsSeleccionados.includes(item.id_control_pintura)
+        //     );
+        //     console.log(
+        //         "Elementos encontrados en control_pintura_detallado:",
+        //         encontrados
+        //     );
+
+        //     // Verificar si alguno de los ids seleccionados tiene más de un radicado distinto
+        //     let tieneMultiplesRadicados = idsSeleccionados.some(
+        //         (idSeleccionado) => {
+        //             // Filtrar elementos relacionados al id actual
+        //             let relacionados = encontrados.filter(
+        //                 (item) => item.id_control_pintura == idSeleccionado
+        //             );
+
+        //             // Obtener radicados únicos
+        //             let radicadosUnicos = new Set(
+        //                 relacionados.map((item) => item.id_radicado)
+        //             );
+
+        //             console.log(
+        //                 `id_control_pintura ${idSeleccionado} tiene radicados:`,
+        //                 [...radicadosUnicos]
+        //             );
+
+        //             return radicadosUnicos.size > 1;
+        //         }
+        //     );
+
+        //     console.log(
+        //         "¿Algún id_control_pintura tiene múltiples radicados?",
+        //         tieneMultiplesRadicados
+        //     );
+
+        //     // Si hay al menos uno con múltiples radicados, abrir el modal
+        //     if (tieneMultiplesRadicados) {
+        //         $("#selecionar_radicado_orden_corte").modal("show");
+        //     } else {
+        //         console.log("No se encontraron múltiples radicados.");
+        //         // Llamar a la función con el array de IDs (si se desea proceder directamente)
+        //         // this.GenerarOrdenCorte(idsSeleccionados);
+        //     }
+        // },
         GenerarOrdenCorteMultiple() {
+            this.seleccionados_con_radicados = [];
             // Obtener todos los elementos seleccionados
             let seleccionados = this.control_pintura_agrupado.filter(
-                (item) => item.check && !item.orden_corte
+                (item) =>
+                    item.check && (!item.orden_corte || item.orden_corte == 1)
             );
-
             // Validar si hay al menos uno seleccionado
-            if (seleccionados.length === 0) {
+            if (seleccionados.length == 0) {
                 Swal.fire({
                     icon: "warning",
                     title: "Alerta",
@@ -3011,14 +3077,107 @@ var vue_control_pintura = new Vue({
                 return;
             }
 
-            // Obtener un array de IDs
             let idsSeleccionados = seleccionados.map((item) => item.id);
+            console.log("IDs seleccionados:", idsSeleccionados);
 
-            // Llamar a la función con el array de IDs
-            this.GenerarOrdenCorte(idsSeleccionados);
+            // Filtrar los elementos detallados correspondientes a los seleccionados
+            let encontrados = this.control_pintura_detallado.filter(
+                (item) =>
+                    idsSeleccionados.includes(item.id_control_pintura) &&
+                    !item.orden_corte
+            );
+            console.log(
+                "Elementos encontrados en control_pintura_detallado:",
+                encontrados
+            );
+
+            let tieneMultiplesRadicados = false;
+
+            // Enriquecer los seleccionados con los radicados únicos relacionados
+            let seleccionadosConRadicados = seleccionados.map((item) => {
+                // Obtener todos los registros relacionados a este id
+                let relacionados = encontrados.filter(
+                    (detalle) => detalle.id_control_pintura == item.id
+                );
+
+                // Filtrar radicados únicos (que no sean nulos)
+                let radicadosUnicos = [];
+                let radicadoSet = new Set();
+
+                relacionados.forEach((detalle) => {
+                    if (
+                        detalle.id_radicado &&
+                        !radicadoSet.has(detalle.id_radicado)
+                    ) {
+                        radicadoSet.add(detalle.id_radicado);
+                        radicadosUnicos.push({
+                            id_radicado: detalle.id_radicado,
+                            consecutivo_radicado: detalle.consecutivo_radicado,
+                            nombre_obra: detalle.nombre_obra,
+                            seleccionado: true,
+                        });
+                    }
+                });
+
+                // Verificar si hay más de un radicado
+                if (radicadosUnicos.length > 1) {
+                    tieneMultiplesRadicados = true;
+                }
+
+                // Agregar el array de radicados al item
+                return {
+                    ...item,
+                    radicados: radicadosUnicos,
+                    todo_seleccionado: true,
+                };
+            });
+
+            console.log(
+                "Datos enriquecidos con radicados únicos:",
+                seleccionadosConRadicados
+            );
+
+            // Si hay al menos uno con múltiples radicados, abrir el modal
+            if (tieneMultiplesRadicados) {
+                // Guardar el array enriquecido si necesitas usarlo luego
+                this.seleccionados_con_radicados = seleccionadosConRadicados;
+
+                $("#selecionar_radicado_orden_corte").modal("show");
+            } else {
+                console.log("No se encontraron múltiples radicados.");
+                this.GenerarOrdenCorte(idsSeleccionados, "todos");
+            }
         },
+        SeleccionarTodosRadicados(item) {
+            item.radicados.forEach((radicado) => {
+                radicado.seleccionado = item.todo_seleccionado;
+            });
+        },
+        ActualizarEstadoSeleccionados(item) {
+            // Si todos los radicados están seleccionados
+            item.todo_seleccionado = item.radicados.every(
+                (r) => r.seleccionado
+            );
+        },
+        GenerarOrdenCorteRadicadosSeleccionados() {
+            let ids_control_pintura = [];
 
-        GenerarOrdenCorte(ids_control_pintura) {
+            this.seleccionados_con_radicados.forEach((item) => {
+                let radicados_seleccionados = item.radicados
+                    .filter((radicado) => radicado.seleccionado)
+                    .map((radicado) => radicado.id_radicado); // Extraer solo los IDs
+
+                if (radicados_seleccionados.length > 0) {
+                    ids_control_pintura.push({
+                        id_control_pintura: item.id,
+                        radicados: radicados_seleccionados,
+                    });
+                }
+            });
+
+            this.GenerarOrdenCorte(ids_control_pintura, "seleccionados");
+        },
+        GenerarOrdenCorte(ids_control_pintura, tipo) {
             //mostrar alerta
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
@@ -3043,6 +3202,7 @@ var vue_control_pintura = new Vue({
                     if (result.isConfirmed) {
                         let registro = {
                             ids_control_pintura: ids_control_pintura,
+                            tipo: tipo,
                         };
                         vue_global.ajax_peticion(
                             "GenerarOrdenCorte",
@@ -3057,17 +3217,57 @@ var vue_control_pintura = new Vue({
                                     });
                                     if (respuesta.Tipo == "success") {
                                         // Marcar como true las órdenes de corte generadas
-                                        this.control_pintura_agrupado.forEach(
+                                        // this.control_pintura_agrupado.forEach(
+                                        //     (item) => {
+                                        //         if (
+                                        //             ids_control_pintura.includes(
+                                        //                 item.id
+                                        //             )
+                                        //         ) {
+                                        //             item.orden_corte = true;
+                                        //         }
+                                        //     }
+                                        // );
+                                        respuesta.control_pintura_estados.forEach(
                                             (item) => {
-                                                if (
-                                                    ids_control_pintura.includes(
-                                                        item.id
-                                                    )
-                                                ) {
-                                                    item.orden_corte = true;
+                                                const match =
+                                                    this.control_pintura_agrupado.find(
+                                                        (cp) =>
+                                                            cp.id === item.id
+                                                    );
+                                                if (match) {
+                                                    match.orden_corte =
+                                                        item.orden_corte;
                                                 }
                                             }
                                         );
+                                        if (tipo == "seleccionados") {
+                                            //ocultar el modal
+                                            $(
+                                                "#selecionar_radicado_orden_corte"
+                                            ).modal("hide");
+                                            ids_control_pintura.forEach(
+                                                (item) => {
+                                                    const idControl =
+                                                        item.id_control_pintura;
+                                                    const radicados =
+                                                        item.radicados;
+                                                    this.control_pintura_detallado.forEach(
+                                                        (detalle) => {
+                                                            if (
+                                                                detalle.id_control_pintura ==
+                                                                    idControl &&
+                                                                radicados.includes(
+                                                                    detalle.id_radicado
+                                                                )
+                                                            ) {
+                                                                detalle.orden_corte = true;
+                                                            }
+                                                        }
+                                                    );
+                                                }
+                                            );
+                                        }
                                     }
                                 },
                             ]
@@ -3183,43 +3383,71 @@ var vue_control_pintura = new Vue({
         },
         FiltrarOrdenesPintura() {
             let id_radicado = $("#sel_obra").val();
+            let acabado_requerido =
+                $("#sel_acabado_requerido").val()?.toLowerCase().trim() ||
+                "todos";
             let consecutivo_radicado =
-                $("#txt_cod_rad_filtro").val()?.toLowerCase() || "";
-
+                $("#txt_cod_rad_filtro").val()?.toLowerCase().trim() || "";
+            this.estadoActivo = "todos";
             if (
-                (id_radicado && id_radicado !== "todos") ||
-                consecutivo_radicado !== ""
+                (id_radicado && id_radicado != "todos") ||
+                consecutivo_radicado != "" ||
+                acabado_requerido != "todos"
             ) {
-                // Filtrar en this.control_pintura_detallado
-                let ids_control_pintura = this.control_pintura_detallado
-                    .filter((item) => {
-                        let consecutivoItem =
-                            item.consecutivo_radicado?.toLowerCase() || "";
-                        let coincidenciaConsecutivo =
-                            consecutivo_radicado === "" ||
-                            consecutivoItem.includes(consecutivo_radicado);
-                        let coincidenciaRadicado =
-                            !id_radicado ||
-                            id_radicado === "todos" ||
-                            item.id_radicado == id_radicado;
+                let registro = {
+                    id_radicado: id_radicado,
+                    acabado_requerido: acabado_requerido,
+                    consecutivo_radicado: consecutivo_radicado,
+                };
+                vue_global.ajax_peticion("FiltrarOrdenesPintura", registro, [
+                    (respuesta) => {
+                        this.control_pintura_agrupado =
+                            respuesta.control_pintura_agrupado;
+                    },
+                ]);
+                // let ids_control_pintura = this.control_pintura_detallado
+                //     .filter((item) => {
+                //         let consecutivoItem =
+                //             item.consecutivo_radicado?.toLowerCase().trim() ||
+                //             "";
+                //         let idRadicadoItem = item.id_radicado
+                //             ?.toString()
+                //             .trim();
+                //         let acabadoItem =
+                //             item.acabado_requerido?.toLowerCase().trim() || "";
 
-                        return coincidenciaConsecutivo && coincidenciaRadicado;
-                    })
-                    .map((item) => item.id_control_pintura); // Obtener los IDs
+                //         let coincidenciaConsecutivo =
+                //             consecutivo_radicado == "" ||
+                //             consecutivoItem.includes(consecutivo_radicado);
 
-                // Filtrar en this.control_pintura_agrupadoold (usando id en lugar de id_control_pintura)
-                this.control_pintura_agrupado =
-                    this.control_pintura_agrupadoold.filter((item) => {
-                        let coincide = ids_control_pintura.includes(item.id);
-                        return coincide;
-                    });
+                //         let coincidenciaRadicado =
+                //             !id_radicado ||
+                //             id_radicado == "todos" ||
+                //             idRadicadoItem == id_radicado.toString().trim();
 
-                this.estadoActivo = "todos";
+                //         let coincidenciaAcabado =
+                //             acabado_requerido == "todos" ||
+                //             acabadoItem.includes(acabado_requerido);
 
-                // Reiniciar el estado de 'check'
-                this.control_pintura_agrupado.forEach((item) => {
-                    item.check = false;
-                });
+                //         return (
+                //             coincidenciaConsecutivo &&
+                //             coincidenciaRadicado &&
+                //             coincidenciaAcabado
+                //         );
+                //     })
+                //     .map((item) => item.id_control_pintura);
+
+                // this.control_pintura_agrupado =
+                //     this.control_pintura_agrupadoold.filter((item) =>
+                //         ids_control_pintura.includes(item.id)
+                //     );
+
+                // this.estadoActivo = "todos";
+
+                // // Reiniciar el estado de 'check'
+                // this.control_pintura_agrupado.forEach((item) => {
+                //     item.check = false;
+                // });
             } else {
                 this.control_pintura_agrupado =
                     this.control_pintura_agrupadoold;
@@ -3263,7 +3491,6 @@ var vue_control_pintura = new Vue({
             $(".select2").select2({
                 dropdownParent: $("#filtros"),
             });
-            console.log("llego");
         });
         // this.ListarRequerimientoAluminioPerfiles();
     },

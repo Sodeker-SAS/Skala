@@ -159,7 +159,6 @@ let vue_control_corte = new Vue({
         CambiarNav(nav) {
             this.estadoActivo = nav;
             this.control_corte = [];
-            this.todos_check_agrupado = false;
             switch (this.estadoActivo) {
                 case "en_proceso":
                     //buscar en this.control_corteold los que esten en estado 2
@@ -184,7 +183,7 @@ let vue_control_corte = new Vue({
                     break;
             }
         },
-        AbriModalAsignarCortador() {
+        AbrirModalAsignarCortador() {
             // 1. Filtrar solo los seleccionados
             this.ordenes_produccion_radicados_seleccionadas =
                 this.ordenes_produccion_radicados.filter(
@@ -240,7 +239,10 @@ let vue_control_corte = new Vue({
             orden.nombre_cortador = nombres.join(" - ");
 
             // 5. Solo guardar si hay diferencias
-            if (nuevos != anteriores && idsArray.length > 0) {
+            if (
+                (nuevos != anteriores && idsArray.length > 0) ||
+                (anteriores.length > 0 && idsArray.length == 0)
+            ) {
                 this.GuardarCortadorControlCorte(idsArray, id_orden);
             }
         },
@@ -311,9 +313,9 @@ let vue_control_corte = new Vue({
                         //tomar las ordenes seleccionar buscarlar en ordenes_produccion_radicados y asignarle los ids_cortador
                         for (const item of this
                             .ordenes_produccion_radicados_seleccionadas) {
-                            $("#sel_cortador" + item.id)
-                                .val("")
-                                .trigger("change");
+                            // $("#sel_cortador" + item.id)
+                            //     .val("")
+                            //     .trigger("change");
                             $("#sel_cortador" + item.id)
                                 .val(ids_cortador)
                                 .trigger("change");

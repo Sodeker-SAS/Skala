@@ -96,6 +96,13 @@ class RadicacionComprasController extends Controller
         return json_encode($mensaje);
     }
     public function Listar() {
+        $datos = json_decode($_POST['data']);
+        // dd($datos);
+        $fechaInicio = $datos->fechaInicio ?? "";
+        $fechaFin = $datos->fechaFin ?? "";
+        $idTipo = $datos->idTipo ?? "";
+        $formato = $datos->formato ?? "";
+        $estado_formato = $datos->estado_formato ?? "";
         $radicaciones="";
         try {
             $Tipouser = Auth::user()->roles->first()->name;
@@ -162,7 +169,51 @@ class RadicacionComprasController extends Controller
                         ->where('R.idCliente', '<>', null)
                         ->whereIn('R.estado', [1, 2, 3, 4, 7, 8, 9, 10]);
 
-
+                if (!empty($fechaInicio) && !empty($fechaFin)) {
+                    $query->whereBetween('R.fechaCrea', [$fechaInicio, $fechaFin]);
+                }
+                if (!empty($idTipo) && $idTipo != "todos") {
+                    $query->where('R.idTipo', $idTipo);
+                }
+                $columnasFormato = [
+                    1 => 'RC.has_accesorios',
+                    2 => 'RC.has_perfiles',
+                    3 => 'RC.has_vidrios',
+                    4 => 'RC.has_paneles',
+                ];
+                if (!empty($formato) && $formato != "todos") {
+                    $formato = (int) $formato;
+                    if (isset($columnasFormato[$formato])) {
+                        $columna = $columnasFormato[$formato];
+                        // Solo aplicar filtro general si el formato es diferente de 0
+                        if ($formato != 1) {
+                            $query->whereIn($columna, [1, 2, 3, 4]);
+                        }
+                        // Filtro por estado_formato si está definido y es válido
+                        if (
+                            isset($estado_formato) &&
+                            $estado_formato != 'todos' &&
+                            $estado_formato != ''
+                        ) {
+                            switch ((int) $estado_formato) {
+                                case 1:
+                                    $query->where(function ($q) use ($columna) {
+                                        $q->whereNull($columna)->orWhere($columna, 0);
+                                    });
+                                    break;
+                                case 2:
+                                    $query->whereIn($columna, [1, 2]);
+                                    break;
+                                case 3:
+                                    $query->where($columna, 3);
+                                    break;
+                                default:
+                                    // No aplica filtro
+                                    break;
+                            }
+                        }
+                    }
+                }
                 if ($Tipouser == "almacen") {
                     $i=0;
                     if ($almacenes[0]->accesorios == '1') {

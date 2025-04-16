@@ -1,0 +1,448 @@
+let vue_control_troquelado = new Vue({
+    el: "#app",
+    data: {
+        registro: {
+            nombre_obra: "",
+            consecutivo_radicado: "",
+            consecutivo: "",
+            fecha: "",
+            estado: "",
+            id: "",
+        },
+        registroDetalleLine: {
+            cantidad: "",
+            id: "",
+            estado_troquelado: "",
+            ids_troquelador: [],
+            nombre_troquelador: "",
+        },
+        control_troquelado: [],
+        control_troqueladoold: [],
+        operariosTroquelado: [],
+        ordenes_produccion_radicados: [],
+        ordenes_produccion_radicados_seleccionadas: [],
+        obras: [],
+        tipoUser: "",
+        btnMostrar: "",
+        accion: "",
+        estadoActivo: "creado",
+        todos_check_agrupado: false,
+        mostrarFiltros: false,
+        isMobile: false,
+        todos_seleccionados: false,
+        mostrarComponente: false,
+    },
+    methods: {
+        esDispositivoMovil() {
+            const isMobile =
+                /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+                    navigator.userAgent
+                );
+            this.isMobile = true;
+        },
+        ObtenerRolUsuario() {
+            vue_global.ajax_peticion("ObtenerRolUsuario", null, [
+                (respuesta) => {
+                    this.tipoUser = respuesta.tipoUser;
+                },
+            ]);
+        },
+        ListarControlTroquelado() {
+            this.control_troquelado = [];
+            this.control_troqueladoold = [];
+            vue_global.ajax_peticion("ListarControlTroquelado", null, [
+                (respuesta) => {
+                    this.control_troquelado = respuesta.control_troquelado;
+                    this.control_troqueladoold = respuesta.control_troquelado;
+                    this.operariosTroquelado = respuesta.operariosTroquelado;
+                    this.$nextTick(() => {
+                        this.CambiarNav(this.estadoActivo);
+                    });
+                },
+            ]);
+        },
+        CambiarNav(nav) {
+            this.estadoActivo = nav;
+            this.control_troquelado = [];
+            this.todos_check_agrupado = false;
+
+            // Validar que control_troqueladoold existe y es un array
+            if (!Array.isArray(this.control_troqueladoold)) {
+                console.warn(
+                    "control_troqueladoold no está definido o no es un array"
+                );
+                this.control_troqueladoold = []; // prevenir errores
+            }
+
+            switch (this.estadoActivo) {
+                case "en_proceso":
+                    this.control_troquelado = this.control_troqueladoold.filter(
+                        (item) => item.estado == 2
+                    );
+                    break;
+                case "creado":
+                    this.control_troquelado = this.control_troqueladoold.filter(
+                        (item) => item.estado == 1
+                    );
+                    break;
+                case "finalizado":
+                    this.control_troquelado = this.control_troqueladoold.filter(
+                        (item) => item.estado == 3
+                    );
+                    break;
+                case "todos":
+                    this.control_troquelado = this.control_troqueladoold;
+                    break;
+            }
+        },
+
+        Volver(tipo) {
+            this.btnMostrar = "";
+            if (tipo == "movil") {
+                $("#listado-control-troquelado-movil").css("display", "");
+                $("#listado-control-troquelado-lines-movil").css(
+                    "display",
+                    "none"
+                );
+            } else {
+                $("#listado-control-troquelado").css("display", "");
+                $("#listado-control-troquelado-lines").css("display", "none");
+            }
+        },
+        MostrarFiltros() {
+            this.mostrarFiltros = !this.mostrarFiltros;
+        },
+        FiltrarOrdenesTroquelado() {
+            let id_radicado = $("#sel_obra").val();
+            let consecutivo_radicado =
+                $("#txt_cod_rad_filtro").val()?.toLowerCase() || "";
+            this.estadoActivo = "todos";
+            if (
+                (id_radicado && id_radicado != "todos") ||
+                consecutivo_radicado != ""
+            ) {
+                this.control_troquelado = this.control_troqueladoold.filter(
+                    (item) => {
+                        let cumpleIdRadicado =
+                            id_radicado && id_radicado != "todos"
+                                ? item.id_radicado == id_radicado
+                                : true;
+                        let cumpleConsecutivo =
+                            consecutivo_radicado != ""
+                                ? item.consecutivo_radicado
+                                      .toLowerCase()
+                                      .includes(consecutivo_radicado)
+                                : true;
+
+                        return cumpleIdRadicado && cumpleConsecutivo;
+                    }
+                );
+            } else {
+                this.control_troquelado = this.control_troqueladoold;
+            }
+        },
+        convertirFechaMostrar(fecha) {
+            return vue_global.convertirFechaMostrar(fecha);
+        },
+        SeleccionarOrden() {
+            // Verificar si todos están seleccionados
+            const todosSeleccionados =
+                this.ordenes_produccion_radicados.length > 0 &&
+                this.ordenes_produccion_radicados.every(
+                    (item) => item.seleccionado
+                );
+
+            this.todos_seleccionados = todosSeleccionados;
+        },
+        SeleccionarTodos() {
+            this.$nextTick(() => {
+                for (const item of this.ordenes_produccion_radicados) {
+                    item.seleccionado = this.todos_seleccionados;
+                }
+            });
+        },
+        ListarDatosInicialesControlTroquelado() {
+            vue_global.ajax_peticion(
+                "ListarDatosInicialesControlPintura",
+                null,
+                [
+                    (respuesta) => {
+                        this.obras = respuesta.obras;
+                    },
+                ]
+            );
+        },
+        MostrarControlTroquelado(id, tipo) {
+            let registro = {
+                id: id,
+            };
+            //buscar en this.control_troquelado y llenar this.registro con un find o filter
+            this.registro = this.control_troquelado.find(
+                (control) => control.id == id
+            );
+            this.ordenes_produccion_radicados = [];
+            vue_global.ajax_peticion("MostrarControlTroquelado", registro, [
+                (respuesta) => {
+                    this.todos_seleccionados = false;
+                    this.btnMostrar = "Ver";
+                    this.ordenes_produccion_radicados =
+                        respuesta.ordenes_produccion_radicados;
+                    //mostrar el div con el detalle
+                    this.$nextTick(() => {
+                        for (const orden of this.ordenes_produccion_radicados) {
+                            if (orden.estado_troquelado != 2) {
+                                $("#sel_troquelador" + orden.id)
+                                    .val(orden.ids_troquelador)
+                                    .trigger("change");
+                            }
+                        }
+                        if (tipo == "movil") {
+                            $("#listado-control-troquelado-movil").css(
+                                "display",
+                                "none"
+                            );
+                            $("#listado-control-troquelado-lines-movil").css(
+                                "display",
+                                ""
+                            );
+                            $(".select2Troquelado").select2({
+                                dropdownParent: $(
+                                    "#listado-control-troquelado-lines-movil"
+                                ),
+                            });
+                        } else {
+                            $("#listado-control-troquelado").css(
+                                "display",
+                                "none"
+                            );
+                            $("#listado-control-troquelado-lines").css(
+                                "display",
+                                ""
+                            );
+                            $(".select2Troquelado").select2({
+                                dropdownParent: $(
+                                    "#listado-control-troquelado-lines"
+                                ),
+                            });
+                        }
+                    });
+                },
+            ]);
+        },
+        ObtenerDatosXTroquelador(id_orden, ids_troquelador) {
+            let orden = this.ordenes_produccion_radicados.find(
+                (orden) => orden.id == id_orden
+            );
+            if (!orden) return;
+
+            let idsArray = ids_troquelador
+                .map((id) => parseInt(id))
+                .filter(Boolean);
+            let idsAnteriores = Array.isArray(orden.ids_troquelador)
+                ? orden.ids_troquelador
+                : [];
+
+            let nuevos = [...idsArray].sort().join(",");
+            let anteriores = [...idsAnteriores].sort().join(",");
+
+            orden.ids_troquelador = idsArray;
+
+            let nombres = this.operariosTroquelado
+                .filter((troquelador) => idsArray.includes(troquelador.id))
+                .map((troquelador) => troquelador.name);
+
+            orden.nombre_troquelador = nombres.join(" - ");
+
+            if (
+                (nuevos != anteriores && idsArray.length > 0) ||
+                (anteriores.length > 0 && idsArray.length == 0)
+            ) {
+                this.GuardarTroqueladorControlTroquelado(idsArray, id_orden);
+            }
+        },
+        GuardarTroqueladorControlTroquelado(ids_troquelador, id_orden) {
+            let registro = {
+                ids_troquelador: ids_troquelador,
+                id_orden: id_orden,
+            };
+            vue_global.ajax_peticion(
+                "GuardarTroqueladorControlTroquelado",
+                registro,
+                [
+                    (respuesta) => {
+                        let fecha_inicio_troquelado =
+                            respuesta.fecha_inicio_troquelado;
+                        //busca la orden y actualizar la fecha_inicio_troquelado
+                        let orden = this.ordenes_produccion_radicados.find(
+                            (orden) => orden.id == id_orden
+                        );
+                        if (orden) {
+                            orden.fecha_inicio_troquelado =
+                                fecha_inicio_troquelado;
+                        }
+                        let id_radicado = respuesta.id_radicado;
+
+                        if (id_radicado) {
+                            // Filtrar todos los registros que tengan el mismo id_radicado y estado igual a 1
+                            let controles = this.control_troquelado.filter(
+                                (item) =>
+                                    item.id_radicado == id_radicado &&
+                                    item.estado == 1
+                            );
+                            // Actualizar el estado de cada uno a 2
+                            controles.forEach((item) => {
+                                item.estado = 2;
+                            });
+                        }
+                        this.CambiarNav("en_proceso");
+                        // Swal.fire({
+                        //     icon: respuesta.Tipo,
+                        //     title: respuesta.Titulo,
+                        //     text: respuesta.Respuesta,
+                        //     timer: 1000,
+                        // });
+                    },
+                ]
+            );
+        },
+        AbrirModalAsignarTroquelador() {
+            // 1. Filtrar solo los seleccionados
+            this.ordenes_produccion_radicados_seleccionadas =
+                this.ordenes_produccion_radicados.filter(
+                    (item) => item.seleccionado
+                );
+
+            // 2. Asegurar que ids_troquelador sea array (por si acaso)
+            this.ordenes_produccion_radicados_seleccionadas.sort((a, b) => {
+                let aLength = Array.isArray(a.ids_troquelador)
+                    ? a.ids_troquelador.length
+                    : 0;
+                let bLength = Array.isArray(b.ids_troquelador)
+                    ? b.ids_troquelador.length
+                    : 0;
+                return bLength - aLength; // Descendente
+            });
+
+            $("#sel_asignar_troquelador").val("").trigger("change");
+
+            // 3. Mostrar el modal y aplicar select2
+            this.$nextTick(() => {
+                $("#sel_asignar_troquelador").select2({
+                    dropdownParent: $("#modalAsignarTroquelador"),
+                });
+                $("#modalAsignarTroquelador").modal("show");
+            });
+        },
+        AsignarTroquelador() {
+            let ids_troquelador = $("#sel_asignar_troquelador").val();
+            if (ids_troquelador.length == 0) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "¡Alerta!",
+                    text: "Debe seleccionar un troquelador",
+                    timer: 1000,
+                });
+                return;
+            }
+            //mostrar alerta
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+            swalWithBootstrapButtons
+                .fire({
+                    title: "!Alerta!",
+                    text: "¿Está seguro de asignar el troquelador?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    confirmButtonText: "Sí, asignar",
+                    cancelButtonText: "No, cancelar",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        //tomar las ordenes seleccionar buscarlar en ordenes_produccion_radicados y asignarle los ids_cortador
+                        for (const item of this
+                            .ordenes_produccion_radicados_seleccionadas) {
+                            // $("#sel_troquelador" + item.id)
+                            //     .val("")
+                            //     .trigger("change");
+                            $("#sel_troquelador" + item.id)
+                                .val(ids_troquelador)
+                                .trigger("change");
+                        }
+
+                        //cerrar el modal
+                        $("#modalAsignarTroquelador").modal("hide");
+                        this.ordenes_produccion_radicados_seleccionadas = [];
+                    }
+                });
+        },
+        AbrirOffcanvasTroquelado(item, accion) {
+            this.mostrarComponente = false;
+            this.registroDetalleLine = item;
+            this.accion = "";
+            this.$nextTick(() => {
+                this.accion = accion;
+                this.mostrarComponente = true;
+                $("#canvasControlTroquelado").offcanvas("show");
+            });
+        },
+        getClasRadicado() {
+            //necesitoque busque en this.ordenes_produccion_radicados y me devuelva la clase
+            //aegun las siguientes condiciones, si todos los estadoi_corte estan en 2, devolvera accordion-success,
+            //pero si esta en null y o en 1 devolver warning
+            let estado = this.ordenes_produccion_radicados.every(
+                (item) => item.estado_troquelado == 2
+            );
+            if (estado) {
+                return "accordion-success";
+            }
+
+            return "accordion-warning";
+        },
+    },
+    computed: {
+        countSeleccionados() {
+            return this.ordenes_produccion_radicados.filter(
+                (item) => item.seleccionado
+            ).length;
+        },
+        mostrarBtnAsignarTroquelador() {
+            // Filtrar los seleccionados
+            let seleccionados = this.ordenes_produccion_radicados.filter(
+                (item) => item.seleccionado
+            );
+
+            if (seleccionados.length == 0) {
+                return false; // No hay seleccionados, no mostramos nada
+            }
+
+            // Verificar si alguno tiene estado_troquelado == 2
+            let algunoTieneEstadoTroquelado2 = seleccionados.some(
+                (item) => item.estado_troquelado == 2
+            );
+            // Mostrar solo si todos tienen troquelado Y ninguno está en estado 2
+            return !algunoTieneEstadoTroquelado2;
+        },
+    },
+    created() {
+        $("#layout-wrapper").css("display", "");
+        $("#cargando-skala").css("display", "none");
+    },
+    mounted() {
+        this.ListarControlTroquelado();
+        this.ObtenerRolUsuario();
+        this.esDispositivoMovil();
+        this.ListarDatosInicialesControlTroquelado();
+        this.$nextTick(() => {
+            $(".select2Filtro").select2({
+                dropdownParent: $("#filtros"),
+            });
+        });
+    },
+});

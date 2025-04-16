@@ -50,6 +50,7 @@ use App\Http\Controllers\AsistenciaObrasController;
 use App\Http\Controllers\MenuIngresoPersonalController;
 use App\Http\Controllers\ControlPinturaController;
 use App\Http\Controllers\ControlCorteController;
+use App\Http\Controllers\ControlTroqueladoController;
 use App\Http\Controllers\NotificacionesController;
 
 use Illuminate\Support\Facades\Http;
@@ -833,6 +834,7 @@ Route::get('generateExcelControlPintura/{id_control_pintura}', [ControlPinturaCo
 Route::get('GeneraExcelControlPinturaMultiple', [ControlPinturaController::class, 'GeneraExcelControlPinturaMultiple'])->middleware('auth');
 Route::post('ObtenerDatosXReferenciaPerfil', [ControlPinturaController::class, 'ObtenerDatosXReferenciaPerfil'])->middleware('auth');
 Route::post('ListarFechaUltimaActualizacion', [ControlPinturaController::class, 'ListarFechaUltimaActualizacion'])->middleware('auth');
+Route::post('FiltrarOrdenesPintura', [ControlPinturaController::class, 'FiltrarOrdenesPintura'])->middleware('auth');
 
 //Rutas para control corte
 Route::get('control-corte', [ControlCorteController::class, 'index'])->middleware('auth')->name('control-corte');
@@ -844,7 +846,15 @@ Route::post('ListarControlCorteLinesOks', [ControlCorteController::class, 'Lista
 Route::post('GuardarDetalleControlCorte', [ControlCorteController::class, 'GuardarDetalleControlCorte'])->middleware('auth');
 Route::post('GuardarCortadorControlCorte', [ControlCorteController::class, 'GuardarCortadorControlCorte'])->middleware('auth');
 
+//Rutas para control troquelado
+Route::get('control-troquelado', [ControlTroqueladoController::class, 'index'])->middleware('auth')->name('control-troquelado');
+Route::post('ListarControlTroquelado', [ControlTroqueladoController::class, 'ListarControlTroquelado'])->middleware('auth');
+Route::post('MostrarControlTroquelado', [ControlTroqueladoController::class, 'MostrarControlTroquelado'])->middleware('auth');
+Route::post('GuardarTroqueladorControlTroquelado', [ControlTroqueladoController::class, 'GuardarTroqueladorControlTroquelado'])->middleware('auth');
+Route::post('GuardarDetalleControlTroquelado', [ControlTroqueladoController::class, 'GuardarDetalleControlTroquelado'])->middleware('auth');
+Route::get('actualizar-troquelado', [ControlTroqueladoController::class, 'generarTroqueladoDesdeCorte'])->middleware('auth');
 
 // Notificaciones
 Route::post('NuevaNotificacion', [NotificacionesController::class, 'NuevaNotificacion'])->middleware('auth');
 Route::post('ObtenerNotificacionesUsuario', [NotificacionesController::class, 'ObtenerNotificacionesUsuario'])->middleware('auth');
+

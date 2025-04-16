@@ -181,7 +181,7 @@
 								</div>
 							</div>
 							<div class="col-3 align-content-center text-end">
-								<button type="button" class="btn btn-secondary btn-label waves-effect right waves-light" v-show="countSeleccionados > 0 && mostrarBtnAsignarCortador && (tipoUser == 'supervisor_corte' || tipoUser == 'admin')" @click="AbriModalAsignarCortador">
+								<button type="button" class="btn btn-secondary btn-label waves-effect right waves-light" v-show="countSeleccionados > 0 && mostrarBtnAsignarCortador && (tipoUser == 'supervisor_corte' || tipoUser == 'admin')" @click="AbrirModalAsignarCortador">
 									<span class="badge bg-danger me-2">@{{countSeleccionados}}</span>
 									<i class="ri-arrow-right-s-line label-icon align-middle fs-16 ms-2"></i>
 									Asignar Cortador

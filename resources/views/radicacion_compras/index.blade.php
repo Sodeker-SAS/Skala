@@ -16,7 +16,6 @@
                     </div>
                     <div class="card-body">
                         <div class="row mb-3" style="margin: 1%">
-                        
                         <div class="row" style="margin: 1%">
                             <div class="col-12 mb-3">
                                 <label class="form-label" for="">Subir Archivos</label>
@@ -1048,44 +1047,55 @@
                 </div>
 
                 {{-- Filtros para ajustar --}}
-                <div class="card-body border-bottom-dashed border-bottom">
+                <div class="card-body border-bottom-dashed border-bottom px-1 pb-0" id="filtros-compras">
                     <div class="row g-2">
-                        <div class="col-xl-3 col-md-6">
+                        <div class="col-lg-2 col-md-6 mb-3">
                             <div class="search-box">
                                 <input type="text" id="txt_busqueda_datatable" @keyup="busquedaTable()" placeholder="Buscar" class="form-control search">
                                 <i class="ri-search-line search-icon"></i>
                             </div>
                         </div>
-                        <div class="col-xl-3 col-md-3">
+                        <div class="col-lg-2 col-md-6 mb-3">
                             <div class="input-group">
                                 <span id="basic-addon1" class="input-group-text"><i class="ri-calendar-2-line"></i></span>
-                                <input id="text_rango_fechas" type="text" data-provider="flatpickr" data-date-format="d M, Y" data-range-date="true" placeholder="Seleccione fecha" aria-describedby="basic-addon1" readonly="readonly" class="form-control flatpickr-input" data-default-date="30 Nov 2023 to 22 Dec 2023">
+                                <input id="txt_rango_fechas" type="text" data-provider="flatpickr" data-date-format="d M, Y" data-range-date="true" placeholder="Seleccione fecha" aria-describedby="basic-addon1" readonly="readonly" class="form-control flatpickr-input">
                             </div>
                         </div>
-                        <div class="col-xl-2 col-md-3" style="text-align: right;">
-                            <select id="sel_tipo_filtro" class="form-control">
-                                <option value="100">Seleccione Tipo</option>
+                        <div class="col-lg-2 col-md-4 mb-3">
+                            <select id="sel_tipo_filtro" class="form-control select2Filtro">
+                                <option value="todos">Seleccione Tipo</option>
+                                {{-- <option value="todos">Todos</option> --}}
                                 <option value="1">Fabricación</option>
                                 <option value="2">Requisición</option>
                                 <option value="3">Reposición</option>
                                 <option value="4">Suministros</option>
-                                <option value="">Todos</option>
+                                <option value="5">Mantenimiento</option>
                             </select>
                         </div>
-                        <div class="col-xl-2 col-md-3" style="text-align: right;">
-                            <select id="sel_estado_filtro" class="form-control">
-                                <option value="100">Seleccione Formato</option>
+                        <div class="col-lg-2 col-md-4 mb-3">
+                            <select id="sel_formato_filtro" class="form-control select2Filtro">
+                                <option value="todos">Seleccione Formato</option>
+                                {{-- <option value="todos">Todos</option> --}}
                                 <option value="1">Accesorios</option>
                                 <option value="2">Perfiles</option>
                                 <option value="3">Vidrios</option>
                                 <option value="4">Paneles</option>
                             </select>
                         </div>
-                        <div class="col-xl-1 col-md-4" style="text-align: right;">
-                            <button class="btn btn-success w-100"><i class="fa-solid fa-filter"></i>&nbsp;Filtrar</button>
+                        <div class="col-lg-2 col-md-4 mb-3">
+                            <select id="sel_estado_formato_filtro" class="form-control select2Filtro" :disabled="idTipoFiltro == 'todos'">
+                                <option value="todos">Estado Formato</option>
+                                {{-- <option value="todos">Todos</option> --}}
+                                <option value="1">Sin Definir</option>
+                                <option value="2">Pendiente</option>
+                                <option value="3">Terminado</option>
+                            </select>
                         </div>
-                        <div class="col-xl-1 col-md-2" style="text-align: right;">
-                            <button title="Limpiar" class="btn btn-info w-100">
+                        <div class="col-lg-1 col-md-2" style="text-align: right;">
+                            <button class="btn btn-success w-100"  data-toggle="tooltip" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Filtrar" data-bs-original-title="Filtrar" @click="Listar()"><i class="fa-solid fa-filter"></i>&nbsp;Filtrar</button>
+                        </div>
+                        <div class="col-lg-1 col-md-2" style="text-align: right;">
+                            <button data-toggle="tooltip" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Limpiar" data-bs-original-title="Limpiar Filtros" class="btn btn-info w-100" @click="LimpiarFiltros()">
                                 <i class="fas fa-rotate"></i>
                             </button>
                         </div>
@@ -2560,6 +2570,7 @@
     <script src="{{ URL::asset('build/libs/flatpickr/flatpickr.min.js') }}"></script>
     <script src="/js/global.js"></script>
     {{-- <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script> --}}
+    <script src="/js/radicacion_compras/tools.js?v=<?php echo date('YmdHis'); ?>"></script>
     <script src="/js/radicacion_compras/radicacion.js?v=<?php echo date('YmdHis'); ?>"></script>
     <script src="/js/radicacion/tools.js?v=<?php echo date('YmdHis'); ?>"></script>
     <script src="/js/chats/componentes/comp-card-main-chats.js?v=<?php echo date('YmdHis'); ?>"></script> 

@@ -211,6 +211,13 @@
                                             </a>
                                         </li>
                                     @endif
+                                    @if(Auth::user()->hasRole('admin'))
+                                        <li class="nav-item">
+                                            <a class="nav-link k" href="control-troquelado">
+                                                Control Troquelado
+                                            </a>
+                                        </li>
+                                    @endif
                                 </ul>
                             </div>
                         </li>
