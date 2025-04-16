@@ -261,7 +261,8 @@ var vue_ingenierias = new Vue({
                                         this.EnvioCorreoResponsableRevisarIngenieria(
                                             destinatariosArray,
                                             asunto,
-                                            consecutivo
+                                            consecutivo,
+                                            id
                                         );
 
                                         setTimeout(() => {
@@ -577,6 +578,16 @@ var vue_ingenierias = new Vue({
                         var descripcion=`Asignación radicado ${consecutivo}.`;
                         vue_global.CrearMensajeSmsGlobal(destinatariosArray,descripcion);
 
+
+                        let tipoNotificacion = 'alerta';
+                        let tituloNotificacion = 'Radicado Asignado';
+                        let mensajeNotificacion = `Se le ha asignado el radicado ${consecutivo}.`;
+                        let modulo = 'ingenieria';
+                        let idRegistro = idRadicado;
+
+                        vue_global.nueva_notificacion(tipoNotificacion, tituloNotificacion, mensajeNotificacion, modulo, destinatariosArray, idRegistro );
+                        
+
                         setTimeout(() => {
                             $("#pendientes_a").removeClass("active show");
                             $("#no_aprobados_a").removeClass("active show");
@@ -814,7 +825,8 @@ var vue_ingenierias = new Vue({
                                         this.EnvioCorreoOKIngenieria(
                                             destinatariosArray,
                                             asunto,
-                                            consecutivo
+                                            consecutivo,
+                                            id
                                         );
                                         this.ActualizarRadicadoCompras(id);
                                         this.$nextTick(() => {
@@ -1179,6 +1191,15 @@ var vue_ingenierias = new Vue({
 
                         var descripcion=`Radicado ${consecutivo} aprobado -ingeniería.`;
                         vue_global.CrearMensajeSmsGlobal(destinatarios,descripcion);
+
+                        let tipoNotificacion = 'alerta';
+                        let tituloNotificacion = 'Ok ingenieria';
+                        let mensajeNotificacion = `Se ha aprobado el radicado ${consecutivo} por ingenieria.`;
+                        let modulo = 'ingenieria';
+                        let idRegistro = id;
+
+                        vue_global.nueva_notificacion(tipoNotificacion, tituloNotificacion, mensajeNotificacion, modulo, destinatarios, idRegistro );
+                        
                     }
                     // }
                 },
@@ -1529,7 +1550,8 @@ var vue_ingenierias = new Vue({
         EnvioCorreoResponsableRevisarIngenieria(
             destinatariosArray,
             asunto,
-            radicado
+            radicado,
+            idRadicado
         ) {
             var CuerpoMensaje = `<p>Queremos informarte que tienes la responsabilidad de aprobar el radicado ${radicado} en el módulo de ingeniería.</p>`;
             vue_global.enviar_correo_estandar(
@@ -1541,10 +1563,17 @@ var vue_ingenierias = new Vue({
             var descripcion=`Aprobar radicado ${radicado}  -ingeniería.`;
             vue_global.CrearMensajeSmsGlobal(destinatariosArray,descripcion);
 
+            let tipoNotificacion = 'alerta';
+            let tituloNotificacion = 'Responsable radicado';
+            let mensajeNotificacion = `Se ha asignado el radicado ${radicado} para su revisión.`;
+            let modulo = 'ingenieria';
+            let idRegistro = idRadicado;
 
+            vue_global.nueva_notificacion(tipoNotificacion, tituloNotificacion, mensajeNotificacion, modulo, destinatariosArray, idRegistro );
+            
         },
 
-        EnvioCorreoOKIngenieria(destinatariosArray, asunto, radicado) {
+        EnvioCorreoOKIngenieria(destinatariosArray, asunto, radicado, idRadicado) {
             var CuerpoMensaje = `<p>Te informamos que se ha aprobado el radicado ${radicado} en el módulo de ingeniería.</p>`;
             vue_global.enviar_correo_estandar(
                 destinatariosArray,
@@ -1553,6 +1582,15 @@ var vue_ingenierias = new Vue({
             );
             var descripcion=`Aprobado radicado ${radicado}  -ingeniería.`;
             vue_global.CrearMensajeSmsGlobal(destinatariosArray,descripcion);
+
+            let tipoNotificacion = 'alerta';
+            let tituloNotificacion = 'Ok ingenieria';
+            let mensajeNotificacion = `Se ha aprobado el radicado ${radicado} por ingenieria.`;
+            let modulo = 'ingenieria';
+            let idRegistro = idRadicado;
+
+            vue_global.nueva_notificacion(tipoNotificacion, tituloNotificacion, mensajeNotificacion, modulo, destinatariosArray, idRegistro );
+            
         },
         formatearFecha(fecha) {
             const opciones = {
@@ -1586,6 +1624,15 @@ var vue_ingenierias = new Vue({
 
                         var descripcion=`ok ingenieria radicado ${consecutivo}  -ingeniería.`;
                         vue_global.CrearMensajeSmsGlobal(destinatarios,descripcion);
+
+                        let tipoNotificacion = 'alerta';
+                        let tituloNotificacion = 'Ok ingenieria';
+                        let mensajeNotificacion = `Se ha aprobado el radicado ${consecutivo} por ingenieria.`;
+                        let modulo = 'ingenieria';
+                        let idRegistro = id;
+
+                        vue_global.nueva_notificacion(tipoNotificacion, tituloNotificacion, mensajeNotificacion, modulo, destinatarios, idRegistro );
+                        
 
                     }
                 },
@@ -1921,6 +1968,7 @@ var vue_ingenierias = new Vue({
             vue_global.ajax_peticion("ActualizarRadicadoCompras", registro, [
                 (respuesta) => {
                     if (respuesta.Tipo == "success") {
+                        let consecutivoRadicado = respuesta.consecutivoRadicado;
                         var correosResponsables = respuesta.correosResponsables;
                         var asunto = respuesta.asunto;
                         var cuerpoHmtl = respuesta.cuerpoHmtl;
@@ -1932,7 +1980,16 @@ var vue_ingenierias = new Vue({
 
                         var descripcion=`${asunto}  -ingeniería.`;
                         vue_global.CrearMensajeSmsGlobal(correosResponsables,descripcion);
+                        
 
+                        let tipoNotificacion = 'alerta';
+                        let tituloNotificacion = 'Nuevo radicado - compras';
+                        let mensajeNotificacion = `Se ha creado un nuevo radicado ${consecutivoRadicado} para compras.`;
+                        let modulo = 'ingenieria';
+                        let idRegistro = idRadicado;
+
+                        vue_global.nueva_notificacion(tipoNotificacion, tituloNotificacion, mensajeNotificacion, modulo, correosResponsables, idRegistro );
+                        
                     }
                 },
             ]);
@@ -2060,6 +2117,14 @@ var vue_ingenierias = new Vue({
 
                             var descripcion=`Actualizado consolidado, radicado ${codigoRadicado}  -ingeniería.`;
                             vue_global.CrearMensajeSmsGlobal(destinatariosArray,descripcion);
+
+                            let tipoNotificacion = 'alerta';
+                            let tituloNotificacion = 'Actualización consolidado';
+                            let mensajeNotificacion = `Se ha actualizado el consolidado de ${nombre_consolidado} correspondiente al radicado ${codigoRadicado}.`;
+                            let modulo = 'ingenieria';
+                            let idRegistro = this.registroRadicadoData.idRadicado;
+
+                            vue_global.nueva_notificacion(tipoNotificacion, tituloNotificacion, mensajeNotificacion, modulo, destinatariosArray, idRegistro );
 
                             this.filtrarAdjunto(tipo_documento);
                             this.listaAdjuntosNuevos = [];

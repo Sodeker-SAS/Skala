@@ -226,7 +226,9 @@ class radicacionController extends Controller{
                         "nombreTercero"=>$nombreTercero,
                         "nombreObra"=>$nombreObra,
                         "idContrato"=>$datos->idContrato,
-                        "idRadicacion"=>$datos->id];
+                        "idRadicacion"=>$datos->id,
+                        "consecutivoRadicado"=>$radicaciones->consecutivo,
+                    ];
         } catch(\Throwable $th) {
             $mensaje = ["Titulo"=>"Error",
                         "Respuesta"=>"No se actualizó el registro de manera correcta",
@@ -2189,7 +2191,7 @@ class radicacionController extends Controller{
                     //busca el radicado
                     $radicacion = DB::table('radicaciones')
                         ->where('id', $idRadicado)
-                        ->select('id','idTipo',)
+                        ->select('id','idTipo', 'consecutivo')
                         ->first();
 
                     //verifica si el radicado es de tipo 2
@@ -2248,7 +2250,14 @@ class radicacionController extends Controller{
                             }
                         }
                     }
-                $mensaje = ["Titulo" => "Éxito", "Respuesta" => "Se actualizo el estado correctamente", "Tipo" => "success", "confirmaciones" => $confirmaciones,"envio"=>$datos -> enviado];
+                $mensaje = [
+                    "Titulo" => "Éxito", 
+                    "Respuesta" => "Se actualizo el estado correctamente", 
+                    "Tipo" => "success", 
+                    "confirmaciones" => $confirmaciones,
+                    "envio"=>$datos -> enviado,
+                    "consecutivoRadicado"=>$radicacion->consecutivo,
+                ];
             } else {
                 $mensaje = ["Titulo" => "Error", "Respuesta" => "El radicado no ha sido aprobado por el area comercial", "Tipo" => "error"];
             }

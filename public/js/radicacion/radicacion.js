@@ -712,19 +712,28 @@ var vue_radicacion = new Vue({
                     if (respuesta.Tipo == "success") {
                         this.registroRadicado.id = respuesta.idRadicacion;
                         this.registroRadicado.idContrato = respuesta.idContrato;
+                        let consecutivoRadicado = respuesta.consecutivoRadicado;
 
 
                         this.$nextTick(() => {
 
+                            var destinatariosArray = respuesta.arrayCorreos;
+                            var nombreTercero = respuesta.nombreTercero;
+                            var nombreObra = respuesta.nombreObra;
+                            var asunto = "Creación Radicado";
 
                             if (this.registroRadicado.tipo != "actualizar" && this.registroRadicado.idTipo == 1) {
+                                this.EnvioCorreoCreacionRadicado(destinatariosArray, asunto, nombreTercero, nombreObra, consecutivoRadicado);
+                            }
 
-                                var destinatariosArray = respuesta.arrayCorreos;
-                                var nombreTercero = respuesta.nombreTercero;
-                                var nombreObra = respuesta.nombreObra;
-                                var asunto = "Creación Radicado";
+                            if (this.registroRadicado.tipo != "actualizar") {
+                                let tipoNotificacion = 'alerta';
+                                let tituloNotificacion = 'Nuevo Radicado';
+                                let mensajeNotificacion = `Se creo un nuevo radicado con el consecutivo ${consecutivoRadicado} para la obra ${nombreObra}`;
+                                let modulo = 'radicado';
+                                let idRegistro = this.registroRadicado.id;
 
-                                this.EnvioCorreoCreacionRadicado(destinatariosArray, asunto, nombreTercero, nombreObra);
+                                vue_global.nueva_notificacion(tipoNotificacion, tituloNotificacion, mensajeNotificacion, modulo, destinatariosArray, idRegistro);
                             }
 
                             this.volverMain();
@@ -2555,7 +2564,7 @@ var vue_radicacion = new Vue({
                                 });
                                 if (respuesta.Tipo == "success") {
                                     this.Listar(null);
-                                    this.Mostrar();
+                                    // this.Mostrar();
                                     // $("#btn_ok_tecnico").css("display", "none");
                                     this.registroRadicadoData.estado = 1;
                                     const meses = {
@@ -2598,8 +2607,10 @@ var vue_radicacion = new Vue({
 
                                     this.EnvioCorreoRoleCompras("oktecnico");
 
+                                    let consecutivoRadicado = respuesta.consecutivoRadicado;
+
                                     if (respuesta.envio == 2) {
-                                        this.ActualizarRadicadoCompras(id);
+                                        this.ActualizarRadicadoCompras(id, consecutivoRadicado);
                                     }
                                 }
                             },
@@ -2818,6 +2829,13 @@ var vue_radicacion = new Vue({
                                 nombreCrea,
                                 comentario
                             );
+
+                            // let tipoNotificacion = 'alerta';
+                            // let tituloNotificacion = 'Nuevo seguimiento';
+                            // let mensajeNotificacion = `Se creo un nuevo radicado con el consecutivo ${consecutivoRadicado} para la obra ${nombreObra}`;
+                            // let modulo = 'radicado';
+
+                            // vue_global.nueva_notificacion(tipoNotificacion, tituloNotificacion, mensajeNotificacion, modulo, destinatariosArray);
 
                             //this.vaciarCamposSeguimiento();
                             $("#ModalSeguimientos").modal("hide");
@@ -3243,14 +3261,17 @@ var vue_radicacion = new Vue({
 
                 var asunto = "";
                 var estado = "";
+                let tituloNotificacion = "";
                 switch (lugar) {
                     case "oktecnico":
                         asunto = `Ok tecnico en el radicado ${radicado}`;
                         estado = "Ok tecnico";
+                        tituloNotificacion = `Ok tecnico ${radicado}`;
                         break;
                     case "comercial":
                         estado = "Ok tecnico";
                         asunto = `Ok comercial en el radicado ${radicado}`;
+                        tituloNotificacion = `Ok comercial ${radicado}`;
                         break;
 
                     default:
@@ -3272,8 +3293,15 @@ var vue_radicacion = new Vue({
 
                 var descripcion = `Cambio de estado radicado ${radicado}. Cliente: ${nombreTercero}, Obra: ${nombreObra}, Tipo : ${tipo}.`;
                 vue_global.CrearMensajeSmsGlobal(destinatariosArray, descripcion);
-            } catch (error) {
 
+                let tipoNotificacion = 'alerta';
+                let mensajeNotificacion = `Cambio de estado radicado ${radicado} a ${estado}.`;
+                let modulo = 'radicado';
+                let idRegistro = this.registroRadicado.id;
+
+                vue_global.nueva_notificacion(tipoNotificacion, tituloNotificacion, mensajeNotificacion, modulo, arrayCorreosRoleCompras, idRegistro);
+            } catch (error) {
+                console.error("Error en EnvioCorreoRoleCompras:", error);
             }
         },
 
@@ -3742,7 +3770,7 @@ var vue_radicacion = new Vue({
                 });
         },
 
-        ActualizarRadicadoCompras(idRadicado) {
+        ActualizarRadicadoCompras(idRadicado, consecutivoRadicado) {
             var registro = {
                 id: idRadicado,
             };
@@ -3761,6 +3789,14 @@ var vue_radicacion = new Vue({
                             );
                             // var descripcion=`Nuevo seguimiento ${codigoContrato}. Cliente: ${nombreTercero}`;
                             vue_global.CrearMensajeSmsGlobal(destinatariosArray, asunto);
+
+                            let tipoNotificacion = 'alerta';
+                            let tituloNotificacion = asunto;
+                            let mensajeNotificacion = `Se ha habilitado el radicado ${consecutivoRadicado} para gestionar.`;
+                            let modulo = 'radicado';
+
+                            vue_global.nueva_notificacion(tipoNotificacion, tituloNotificacion, mensajeNotificacion, modulo, destinatariosArray);
+                            
                         }
 
                     }

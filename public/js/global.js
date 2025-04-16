@@ -250,8 +250,9 @@ var vue_global = new Vue({
             // Juntar la parte entera y la decimal con el separador decimal
             return parts.join(decimalSeparator);
         },
+
         enviar_correo_estandar(destinatariosArray, asunto, CuerpoMensaje) {
-            console.log("Envío de Correo Estándar");
+            
             // Obtén el host actual
             const currentHost = window.location.host;
             // Define el nombre de la imagen (puedes cambiarlo según tus necesidades)
@@ -314,15 +315,26 @@ var vue_global = new Vue({
                 </body>
                 </html>`,
             };
-            // // Realiza la petición AJAX para enviar el correo
-            // this.ajax_peticion("enviarCorreoJuridica", registroCorreo, [
-            //     (respuesta) => {
-
-            //     },
-            // ]);
 
             this.ajax_peticion("sendMail", registroCorreo, [(respuesta) => {}]);
         },
+
+        nueva_notificacion(tipo, titulo, mensaje, modulo, destinatarios, idRegistro = null) {
+            let datos = {
+                tipo: tipo,
+                titulo: titulo,
+                mensaje: mensaje,
+                modulo: modulo,
+                destinatarios: destinatarios,
+                idRegistro: idRegistro
+            };
+            this.ajax_peticion("NuevaNotificacion", datos, [
+                (respuesta) => {
+                    console.log(respuesta);
+                },
+            ]);
+        },
+
         mostrar_archivo_frame(rutaUrl, extension) {
             if (
                 extension == "dwg" ||
@@ -582,6 +594,8 @@ var vue_global = new Vue({
             return config_flatpickr;
         },
         CrearMensajeSmsGlobal(destinatarios, mensaje) {
+            return;
+
             let url = "crearMensajeSmsGlobal";
             console.log("Envío de Correo Estándar");
 

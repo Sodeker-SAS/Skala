@@ -51,6 +51,7 @@ use App\Http\Controllers\MenuIngresoPersonalController;
 use App\Http\Controllers\ControlPinturaController;
 use App\Http\Controllers\ControlCorteController;
 use App\Http\Controllers\ControlTroqueladoController;
+use App\Http\Controllers\NotificacionesController;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Artisan;
@@ -852,3 +853,8 @@ Route::post('MostrarControlTroquelado', [ControlTroqueladoController::class, 'Mo
 Route::post('GuardarTroqueladorControlTroquelado', [ControlTroqueladoController::class, 'GuardarTroqueladorControlTroquelado'])->middleware('auth');
 Route::post('GuardarDetalleControlTroquelado', [ControlTroqueladoController::class, 'GuardarDetalleControlTroquelado'])->middleware('auth');
 Route::get('actualizar-troquelado', [ControlTroqueladoController::class, 'generarTroqueladoDesdeCorte'])->middleware('auth');
+
+// Notificaciones
+Route::post('NuevaNotificacion', [NotificacionesController::class, 'NuevaNotificacion'])->middleware('auth');
+Route::post('ObtenerNotificacionesUsuario', [NotificacionesController::class, 'ObtenerNotificacionesUsuario'])->middleware('auth');
+

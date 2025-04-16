@@ -172,36 +172,29 @@ Vue.component("comp-seguimiento", {
                                     this.registroSeguimiento.id
                             ).modal("hide");
                             let Modulo = localStorage.getItem("modulo");
+                            let datoNotificacion = '';
                             this.Listar(Modulo);
                             switch (Modulo) {
                                 case "ingenieria":
                                     Modulo = "ingeniería";
+                                    datoNotificacion = this.consecutivo;
                                     break;
                                 case "contratos":
                                     Modulo = "contrato";
+                                    datoNotificacion = this.nombreObra;
                                     break;
                                 case "radicaciones":
                                     Modulo = "radicado";
+                                    datoNotificacion = this.consecutivo;
                                     break;
                             }
-                            let asunto =
-                                "Nueva respuesta al seguimiento  en " + Modulo;
-                            let destinatariosArray =
-                                respuesta.arrayCorreosContratos;
+
+                            let asunto = "Nueva respuesta al seguimiento  en " + Modulo;
+                            let destinatariosArray = respuesta.arrayCorreosContratos;
                             let cuerpoMensaje = respuesta.cuerpoMensaje;
                             let cuerpoMensajeSms = respuesta.cuerpoMensajeSms;
-                            // destinatariosArray = [
-                            //     "heynerlbr@gmail.com",
-                            //     "derinjos2436@hotmail.com",
-                            // ];
-                            // this.EnvioCorreoSeguimientoChats(
-                            //     destinatariosArray,
-                            //     asunto,
-                            //     codigoContrato,
-                            //     nombreCrea
-                            // );
-                            let comentario =
-                                this.registroSeguimiento.comentario;
+                            
+                            let comentario = this.registroSeguimiento.comentario;
                             vue_global.enviar_correo_estandar(
                                 destinatariosArray,
                                 asunto,
@@ -213,6 +206,16 @@ Vue.component("comp-seguimiento", {
                                 destinatariosArray,
                                 descripcion
                             );
+
+                            // nueva notificacion
+                            let tipoNotificacion = 'seguimiento';
+                            let tituloNotificacion = `Respuesta seguimiento`;
+                            let mensajeNotificacion = `Se ha creado una nueva respuesta al seguimiento en ${Modulo}: ${datoNotificacion}`;
+                            let modulo = Modulo;
+                            let idRegistro = this.registroSeguimiento.idRegistro;
+
+                            vue_global.nueva_notificacion(tipoNotificacion, tituloNotificacion, mensajeNotificacion, modulo, destinatariosArray, idRegistro);
+                            
                         } else {
                             Swal.fire({
                                 icon: respuesta.Tipo,

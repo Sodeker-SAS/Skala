@@ -8,6 +8,7 @@
 <script src="{{ URL::asset('build/libs/glightbox/js/glightbox.min.js') }}"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
-<script src="/js/topbar.js?v=<?php echo date('YmdHis'); ?>"></script>
+<script src="/js/topbar/componentes/comp-topbar.js"></script>
+<script src="/js/topbar/topbar.js"></script>
 @yield('js')
 @yield('script-bottom')
