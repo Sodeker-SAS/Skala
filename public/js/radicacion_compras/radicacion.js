@@ -1,4 +1,4 @@
-var vue_radicacion = new Vue({
+var vue_radicacion_compras = new Vue({
     el: "#app",
     data: {
         //Objeto agregado por error de "extension"
@@ -27,8 +27,8 @@ var vue_radicacion = new Vue({
         arrayAlmacen: {
             id: "",
             idCompras: "",
-            almacen: ""
-        }, 
+            almacen: "",
+        },
 
         vidriosSAP: [],
         seguimientos: [],
@@ -207,8 +207,9 @@ var vue_radicacion = new Vue({
             accesorios: "",
             perfiles: "",
             vidrios: "",
-            paneles: ""
-        }
+            paneles: "",
+        },
+        idTipoFiltro: "todos",
     },
     methods: {
         EnvioCorreoRespuesta(
@@ -386,13 +387,80 @@ var vue_radicacion = new Vue({
                 },
             });
             this.updateAutoComplete();
-            this.autoCompleteJS.input.addEventListener("selection", this.handleAutoCompleteSelection);
+            this.autoCompleteJS.input.addEventListener(
+                "selection",
+                this.handleAutoCompleteSelection
+            );
         },
         delay(ms) {
             return new Promise((resolve) => setTimeout(resolve, ms));
         },
+        ConvertirRangoFechas(fechaRango) {
+            console.log(fechaRango);
+            let rangoFechas = {
+                fechaInicio: "",
+                fechaFin: "",
+            };
+            if (!fechaRango) {
+                return rangoFechas;
+            }
+            let fechas = fechaRango.split(" to ");
+            fechas.forEach((fecha, index) => {
+                let meses = {
+                    Jan: "01",
+                    Feb: "02",
+                    Mar: "03",
+                    Apr: "04",
+                    May: "05",
+                    Jun: "06",
+                    Jul: "07",
+                    Aug: "08",
+                    Sep: "09",
+                    Oct: "10",
+                    Nov: "11",
+                    Dec: "12",
+                };
+
+                let partes = fecha.split(" ");
+                let dia = partes[0].padStart(2, "0");
+                let mes = meses[partes[1].replace(",", "")];
+                let año = partes[2];
+
+                if (index == 0) {
+                    rangoFechas.fechaInicio = `${año}-${mes}-${dia}`;
+                } else {
+                    rangoFechas.fechaFin = `${año}-${mes}-${dia}`;
+                }
+            });
+
+            return rangoFechas;
+        },
         Listar() {
-            vue_global.ajax_peticion("ListarRadicadosCompras", null, [
+            let idTipo = $("#sel_tipo_filtro").val();
+            let formato = $("#sel_formato_filtro").val();
+            let fechas = $("#txt_rango_fechas").val();
+            let estado_formato = $("#sel_estado_formato_filtro").val();
+            let rangoFechas = this.ConvertirRangoFechas(fechas);
+            if (!rangoFechas.fechaFin) {
+                rangoFechas.fechaFin = rangoFechas.fechaInicio;
+            }
+            let registro = {
+                fechaInicio: rangoFechas.fechaInicio
+                    ? rangoFechas.fechaInicio
+                    : "",
+                fechaFin: rangoFechas.fechaFin ? rangoFechas.fechaFin : "",
+                idTipo: idTipo ? idTipo : "",
+                formato: formato ? formato : "",
+                estado_formato: estado_formato ? estado_formato : "",
+            };
+            this.radicaciones = [];
+            this.radicacionesold = [];
+            //destruir la tabla
+            if ($.fn.dataTable.isDataTable("#table_radicaciones")) {
+                let table = $("#table_radicaciones").DataTable();
+                table.destroy();
+            }
+            vue_global.ajax_peticion("ListarRadicadosCompras", registro, [
                 (respuesta) => {
                     if (respuesta.Tipo == "success") {
                         this.idUsuario = respuesta.idUsuario;
@@ -418,12 +486,16 @@ var vue_radicacion = new Vue({
         AbrirModalAlmacenes() {
             this.MostrarUsuariosAlmacen();
             $("#modal_almacenes").modal("show");
-            $(".select2-almacen").prop('disabled', true).trigger('change.select2');
+            $(".select2-almacen")
+                .prop("disabled", true)
+                .trigger("change.select2");
             $("#btn-editar-almacen").show();
             $("#btn-guardar-almacen").hide();
         },
         EditarModalAlmacenes() {
-            $(".select2-almacen").prop('disabled', false).trigger('change.select2');
+            $(".select2-almacen")
+                .prop("disabled", false)
+                .trigger("change.select2");
             $("#btn-editar-almacen").hide();
             $("#btn-guardar-almacen").show();
         },
@@ -469,46 +541,57 @@ var vue_radicacion = new Vue({
                         const paneles = $("#sel_almacen_paneles").val();
                         this.registroAlmacen.paneles = paneles;
 
-                        vue_global.ajax_peticion("ActualizarUsuariosAlmacen", this.registroAlmacen,
-                        [
-                            (respuesta) => {
-                                Swal.fire({
-                                    icon: respuesta.Tipo,
-                                    title: respuesta.Titulo,
-                                    text: respuesta.Respuesta,
-                                    timer: 1500,
-                                });
-                                if (respuesta.Tipo == "success") {
-                                    $("#modal_almacenes").modal("hide");
-                                }
-                            },
-                        ]);
+                        vue_global.ajax_peticion(
+                            "ActualizarUsuariosAlmacen",
+                            this.registroAlmacen,
+                            [
+                                (respuesta) => {
+                                    Swal.fire({
+                                        icon: respuesta.Tipo,
+                                        title: respuesta.Titulo,
+                                        text: respuesta.Respuesta,
+                                        timer: 1500,
+                                    });
+                                    if (respuesta.Tipo == "success") {
+                                        $("#modal_almacenes").modal("hide");
+                                    }
+                                },
+                            ]
+                        );
                     }
                 });
         },
-        MostrarUsuariosAlmacen(){
+        MostrarUsuariosAlmacen() {
             vue_global.ajax_peticion("MostrarUsuariosAlmacen", null, [
                 (respuesta) => {
                     // console.log(respuesta);
                     const usuariosAlmacen = respuesta.usuarios_almacen;
-                    $("#sel_almacen_accesorios").val(usuariosAlmacen.id_user_accesorios).trigger("change");
-                    $("#sel_almacen_perfiles").val(usuariosAlmacen.id_user_perfiles).trigger("change");
-                    $("#sel_almacen_vidrios").val(usuariosAlmacen.id_user_vidrios).trigger("change");
-                    $("#sel_almacen_paneles").val(usuariosAlmacen.id_user_paneles).trigger("change");
+                    $("#sel_almacen_accesorios")
+                        .val(usuariosAlmacen.id_user_accesorios)
+                        .trigger("change");
+                    $("#sel_almacen_perfiles")
+                        .val(usuariosAlmacen.id_user_perfiles)
+                        .trigger("change");
+                    $("#sel_almacen_vidrios")
+                        .val(usuariosAlmacen.id_user_vidrios)
+                        .trigger("change");
+                    $("#sel_almacen_paneles")
+                        .val(usuariosAlmacen.id_user_paneles)
+                        .trigger("change");
                 },
             ]);
         },
 
-        EnviarAlmacen(evento,id,idCompras) {
+        EnviarAlmacen(evento, id, idCompras) {
             const self = this;
-            const idBoton = evento.target.id.split('-');
+            const idBoton = evento.target.id.split("-");
             // console.log('btn: ',idBoton[2]);
             // console.log('compras: ', idCompras);
 
             const registro = {
                 id: id,
                 idCompras: idCompras,
-                almacen: idBoton[2]
+                almacen: idBoton[2],
             };
 
             const swalWithBootstrapButtons = Swal.mixin({
@@ -531,8 +614,7 @@ var vue_radicacion = new Vue({
                 })
                 .then((result) => {
                     if (result.isConfirmed) {
-                        vue_global.ajax_peticion("EnviarAlmacen", registro,
-                        [
+                        vue_global.ajax_peticion("EnviarAlmacen", registro, [
                             (respuesta) => {
                                 Swal.fire({
                                     icon: respuesta.Tipo,
@@ -549,23 +631,25 @@ var vue_radicacion = new Vue({
                     }
                 });
         },
-        OkAlmacen(evento,id,idCompras) {
-            const idBoton = evento.target.id.split('-');
+        OkAlmacen(evento, id, idCompras) {
+            const idBoton = evento.target.id.split("-");
             this.arrayAlmacen.almacen = idBoton[2];
             this.arrayAlmacen.id = id;
             this.arrayAlmacen.idCompras = idCompras;
-            
+
             $("#modal_ok_almacen").modal("show");
-        }, 
+        },
         GenerarOkAlmacen() {
             const registro = {
                 id: this.arrayAlmacen.id,
                 idCompras: this.arrayAlmacen.idCompras,
-                almacen: this.arrayAlmacen.almacen
+                almacen: this.arrayAlmacen.almacen,
             };
 
             vue_global.ajax_archivos_multiples_peticion(
-                "GenerarOkAlmacen","file_ordenes",registro,
+                "GenerarOkAlmacen",
+                "file_ordenes",
+                registro,
                 [
                     (respuesta) => {
                         Swal.fire({
@@ -780,11 +864,12 @@ var vue_radicacion = new Vue({
                     this.perfiles = respuesta.perfiles;
                     this.vidriosSAP = respuesta.vidrios;
                     this.acabados = respuesta.acabados;
-                    this.referencia_paneles_DB = respuesta.referencia_paneles_DB;
+                    this.referencia_paneles_DB =
+                        respuesta.referencia_paneles_DB;
                 },
             ]);
         },
-        
+
         ActualizarItemsContrato() {
             this.$refs.compItemsContratosRadicados.forEach((comp) => {
                 // console.log('comp', comp.radioTipoPago, comp.item.idItemContrato);
@@ -1071,7 +1156,7 @@ var vue_radicacion = new Vue({
                 mesOkIngenieria: "",
                 mesOkTecnico: "",
             }),
-            $("#txt_a_seguimientos").removeClass("active show");
+                $("#txt_a_seguimientos").removeClass("active show");
             $("#txt_a_adjuntos").removeClass("active show");
             $("#project-activities").removeClass("fade active show");
             $("#project-documents").removeClass("fade active show");
@@ -1132,10 +1217,14 @@ var vue_radicacion = new Vue({
 
                     const idCompras = respuesta.radicadoData.idCompras;
                     self.registroRadicado.idCompras = idCompras;
-                    self.registroRadicado.existeAccesorios = respuesta.radicadoData.existeAccesorios;
-                    self.registroRadicado.existePerfiles = respuesta.radicadoData.existePerfiles;
-                    self.registroRadicado.existeVidrios = respuesta.radicadoData.existeVidrios;
-                    self.registroRadicado.existePaneles = respuesta.radicadoData.existePaneles;
+                    self.registroRadicado.existeAccesorios =
+                        respuesta.radicadoData.existeAccesorios;
+                    self.registroRadicado.existePerfiles =
+                        respuesta.radicadoData.existePerfiles;
+                    self.registroRadicado.existeVidrios =
+                        respuesta.radicadoData.existeVidrios;
+                    self.registroRadicado.existePaneles =
+                        respuesta.radicadoData.existePaneles;
 
                     const gestionCompras = respuesta.radicado.gestion_compras;
                     self.registroRadicado.gestionCompras = gestionCompras;
@@ -1145,9 +1234,12 @@ var vue_radicacion = new Vue({
                     self.registroRadicado.idMedido = idMedido;
                     self.registroRadicado.idTipo = idTipo;
                     self.registroRadicado.idAsesor = idAsesor;
-                    self.registroRadicado.valorRadicado = respuesta.radicado.valorRadicado;
-                    self.registroRadicado.totalPlanos = respuesta.radicado.totalPlanos;
-                    self.registroRadicado.observaciones = respuesta.radicado.observaciones;
+                    self.registroRadicado.valorRadicado =
+                        respuesta.radicado.valorRadicado;
+                    self.registroRadicado.totalPlanos =
+                        respuesta.radicado.totalPlanos;
+                    self.registroRadicado.observaciones =
+                        respuesta.radicado.observaciones;
 
                     // Formatea las fechas que se visualizaran en la card CONFIRMACIONES
                     // Se convierten los numeros del mes a texto
@@ -2052,7 +2144,8 @@ var vue_radicacion = new Vue({
             };
             vue_global.ajax_peticion("ListarVidriosPanelesRadicado", registro, [
                 (respuesta) => {
-                    this.VidriosPanelesRadicados = respuesta.VidriosPanelesRadicados;
+                    this.VidriosPanelesRadicados =
+                        respuesta.VidriosPanelesRadicados;
                     vue_global.ajax_datatable_peticion("table_vidrios");
                 },
             ]);
@@ -2379,7 +2472,7 @@ var vue_radicacion = new Vue({
             // console.log("scroll");
         },
 
-        GenerarOkCompras(id) { 
+        GenerarOkCompras(id) {
             var registro = {
                 id: id,
             };
@@ -3122,7 +3215,7 @@ var vue_radicacion = new Vue({
                 ]
             );
         },
-        eliminarArchivoModuloRadicado(id, tabla) { 
+        eliminarArchivoModuloRadicado(id, tabla) {
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
                     confirmButton: "btn btn-success",
@@ -3131,7 +3224,7 @@ var vue_radicacion = new Vue({
                 buttonsStyling: false,
             });
             swalWithBootstrapButtons
-                .fire({ 
+                .fire({
                     title: "¿Está seguro que desea eliminar este registro?",
                     text: "El registro se eliminara permanentemente",
                     icon: "warning",
@@ -3321,9 +3414,7 @@ var vue_radicacion = new Vue({
             });
         },
 
-        EnviarRadicadoAlmacen(){
-
-
+        EnviarRadicadoAlmacen() {
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
                     confirmButton: "btn btn-success",
@@ -3346,26 +3437,43 @@ var vue_radicacion = new Vue({
                     if (result.isConfirmed) {
                         var registro = {
                             idRadicado: this.registroRadicado.id,
-                            almacen: this.TipoUser == 'comprasVidrioPaneles' ? 'vidrioPaneles' : 'accesoriosPerfiles'
+                            almacen:
+                                this.TipoUser == "comprasVidrioPaneles"
+                                    ? "vidrioPaneles"
+                                    : "accesoriosPerfiles",
                         };
 
-                        vue_global.ajax_peticion("EnviarRadicadoAlmacen", registro, [
-                            (respuesta) => {
-                                if (respuesta.Tipo == "success") {
-                                    Swal.fire({
-                                        icon: respuesta.Tipo,
-                                        title: respuesta.Titulo,
-                                        text: respuesta.Respuesta,
-                                        timer: 1500,
-                                    });
-                                    this.volverMain();
-                                    this.Listar();
-                                }
-                            },
-                        ]);
+                        vue_global.ajax_peticion(
+                            "EnviarRadicadoAlmacen",
+                            registro,
+                            [
+                                (respuesta) => {
+                                    if (respuesta.Tipo == "success") {
+                                        Swal.fire({
+                                            icon: respuesta.Tipo,
+                                            title: respuesta.Titulo,
+                                            text: respuesta.Respuesta,
+                                            timer: 1500,
+                                        });
+                                        this.volverMain();
+                                        this.Listar();
+                                    }
+                                },
+                            ]
+                        );
                     }
                 });
-        }
+        },
+        LimpiarFiltros() {
+            $("#sel_tipo_filtro").val("todos").trigger("change");
+            $("#sel_formato_filtro").val("todos").trigger("change");
+            $("#sel_estado_formato_filtro").val("todos").trigger("change");
+            $("#txt_rango_fechas").val("");
+            $("#txt_busqueda_datatable").val("");
+            this.Listar();
+            // this.radicaciones = this.radicacionesold;
+            // vue_global.ajax_datatable_peticion("table_radicaciones");
+        },
     },
     /**
      * Mounted es lo PRIMERO que ocurre cuando se carga la pagina
@@ -3407,6 +3515,9 @@ var vue_radicacion = new Vue({
         // Almacenes
         $(".select2-almacen").select2({
             dropdownParent: $("#modal_almacenes"),
+        });
+        $(".select2Filtro").select2({
+            dropdownParent: $("#filtros-compras"),
         });
 
         // $(".select2").select2();

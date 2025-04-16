@@ -606,6 +606,9 @@ class BaseOrdenesProduccionController extends Controller {
             if ($ordenProduccion->actividad == 2 || $ordenProduccion->actividad == 1) {
                 $ordenProduccion->actividad = 3;
             }
+            if ($ordenProduccion->fecha_inicio_troquelado == "" || $ordenProduccion->fecha_inicio_troquelado == null) {
+                $ordenProduccion->fecha_inicio_troquelado = $datos->fechaInicio;
+            }
             $ordenProduccion->id_usuario_modifica = $idUsuarioCrea;
             $ordenProduccion->updated_at = $created_at;
             $ordenProduccion->save();
