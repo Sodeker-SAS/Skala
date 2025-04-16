@@ -653,6 +653,14 @@ var vue_radicacion = new Vue({
                         "enviarCorreoJuridica",
                         registroCorreo
                     );
+
+                let tipoNotificacion = 'alerta';
+                let tituloNotificacion = `Actulización radicado ${radicado}`;
+                let mensajeNotificacion = `Se realizó una actualización en el estado del radicado ${radicado}`;
+                let modulo = 'radicado';
+
+                vue_global.nueva_notificacion(tipoNotificacion, tituloNotificacion, mensajeNotificacion, modulo, destinatariosArray);
+                
             } catch (error) {}
         },
 
@@ -869,10 +877,16 @@ var vue_radicacion = new Vue({
             // } else {
             vue_global.ajax_peticion("enviarCorreoJuridica", registroCorreo, [
                 (respuesta) => {
-                    // console.log(respuesta);
+
+                    let tipoNotificacion = 'alerta';
+                    let tituloNotificacion = `Nuevo radicado ${nombreObra}`;
+                    let mensajeNotificacion = `Se realizó un nuevo radicado ${nombreObra}`;
+                    let modulo = 'radicado';
+
+                    vue_global.nueva_notificacion(tipoNotificacion, tituloNotificacion, mensajeNotificacion, modulo, destinatariosArray);
+                    
                 },
             ]);
-            // }
         },
         obtenerDatosIniciales() {
             vue_global.ajax_peticion("obtenerDatosInicialesRadicado", null, [
