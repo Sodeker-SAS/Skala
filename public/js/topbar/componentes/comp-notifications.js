@@ -1,4 +1,4 @@
-Vue.component("comp-topbar", {
+Vue.component("comp-notifications", {
   data: function () {
     return {
 
