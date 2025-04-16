@@ -763,7 +763,8 @@
                             </div>
                             <div class="col-1 d-flex align-items-center py-2" @click="MostrarControl(item.id,'Ver','pc')">
                                 <span class="text-uppercase my-2 badge bg-success" v-show="item.orden_corte == 2">Generada</span>
-                                <span class=" text-uppercase my-2 badge " :class="item.orden_corte == 1 ? 'bg-warning' : ' bg-light text-dark'" v-show="item.orden_corte != 2">Pendiente</span>
+                                <span class=" text-uppercase my-2 badge bg-warning" v-show="item.orden_corte == 1">Pendiente</span>
+                                <span class=" text-uppercase my-2 badge bg-light text-dark" v-show="item.orden_corte != 1 && item.orden_corte != 2">Sin Enviar</span>
                             </div>
                             <!-- Botones de Acción -->
                             <div class="col-1 align-items-center py-2" v-show="tipoUser == 'almacen_aluminio' || tipoUser == 'asistenteproduccion' || tipoUser == 'admin'">
