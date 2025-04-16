@@ -1477,6 +1477,13 @@ var vue_contratos = new Vue({
                             vue_global.enviar_correo_estandar(destinatariosArray, asunto, CuerpoMensaje);
                             var descripcion=`Creación nuevo cliente : ${nombreCliente}.`;
                             vue_global.CrearMensajeSmsGlobal(destinatariosArray,descripcion);
+
+                            let tipoNotificacion = 'alerta';
+                            let tituloNotificacion = 'Nuevo cliente';
+                            let mensajeNotificacion = `Se ha creado un nuevo cliente: ${nombreCliente} - ${identificacion}`;
+                            let modulo = 'contrato';
+
+                            vue_global.nueva_notificacion(tipoNotificacion, tituloNotificacion, mensajeNotificacion, modulo, destinatariosArray);
                         }
                         this.terceros = respuesta.terceros;
                         $("#ModalTercero").modal("hide");
@@ -3730,6 +3737,15 @@ var vue_contratos = new Vue({
             );
             var descripcion=`Se creó contrato, cliente : ${nombreTercero}, obra : ${nombreObra}.`;
             vue_global.CrearMensajeSmsGlobal(destinatariosArray,descripcion);
+
+            // nueva notificacion
+            let tipoNotificacion = 'alerta';
+            let tituloNotificacion = 'Nuevo Contrato';
+            let mensajeNotificacion = `Se ha creado un nuevo contrato: ${nombreObra} - ${nombreTercero}`;
+            let modulo = 'contrato';
+            let idRegistro = this.registro.id;
+
+            vue_global.nueva_notificacion(tipoNotificacion, tituloNotificacion, mensajeNotificacion, modulo, destinatariosArray, idRegistro);
         },
         EnvioCorreoAprobacionContrato(
             destinatariosArray, 
@@ -3747,6 +3763,16 @@ var vue_contratos = new Vue({
             );
             var descripcion=`En el contrato se realizó un cambio, cliente: ${nombreTercero}, obra : ${nombreObra}.`;
             vue_global.CrearMensajeSmsGlobal(destinatariosArray,descripcion);
+
+
+            // nueva notificacion
+            let tipoNotificacion = 'alerta';
+            let tituloNotificacion = 'Cambios Contrato';
+            let mensajeNotificacion = `Se ha cambiado el estado del contrato: ${nombreObra} - ${nombreTercero}`;
+            let modulo = 'contrato';
+            let idRegistro = this.registro.id;
+
+            vue_global.nueva_notificacion(tipoNotificacion, tituloNotificacion, mensajeNotificacion, modulo, destinatariosArray, idRegistro);
         },
         ColocarOkJuridica(id) {
             const swalWithBootstrapButtons = Swal.mixin({
@@ -3830,6 +3856,16 @@ var vue_contratos = new Vue({
             );
             var descripcion=`Nuevo seguimiento en el contrato: ${codigoContrato}.`;
             vue_global.CrearMensajeSmsGlobal(destinatariosArray,descripcion);
+
+            // nueva notificacion
+            let tipoNotificacion = 'seguimiento';
+            let tituloNotificacion = `Nuevo seguimiento contrato`;
+            let mensajeNotificacion = `Se ha creado un nuevo seguimiento en el contrato: ${codigoContrato}`;
+            let modulo = 'contrato';
+            let idRegistro = this.registro.id;
+
+            vue_global.nueva_notificacion(tipoNotificacion, tituloNotificacion, mensajeNotificacion, modulo, destinatariosArray, idRegistro);
+            
         },
         EnvioCorreoAprobadoContrato(
             destinatariosArray,
@@ -3849,6 +3885,16 @@ var vue_contratos = new Vue({
             );
             var descripcion=`Se aprobó el contrato: ${codigoContrato}.`;
             vue_global.CrearMensajeSmsGlobal(destinatariosArray,descripcion);
+
+            // nueva notificacion
+            let tipoNotificacion = 'alerta';
+            let tituloNotificacion = `Aprobación contrato`;
+            let mensajeNotificacion = `Se ha aprobado el contrato: ${codigoContrato} - ${nombreObra}`;
+            let modulo = 'contrato';
+            let idRegistro = this.registro.id;
+
+            vue_global.nueva_notificacion(tipoNotificacion, tituloNotificacion, mensajeNotificacion, modulo, destinatariosArray, idRegistro);
+            
         },
         verificarFechaCercana(
             fechaInicio,
@@ -4295,6 +4341,7 @@ var vue_contratos = new Vue({
                 (respuesta) => {
                     this.AbrirModalAprobacionCliente();
                     if (respuesta.Tipo == "success") {
+
                         let destinatariosArray = respuesta.destinatariosArray;
                         let nombreObra = respuesta.nombreObra;
                         let codigoObra = this.registro.radicado;
@@ -4303,6 +4350,17 @@ var vue_contratos = new Vue({
                         vue_global.enviar_correo_estandar(destinatariosArray, asunto, CuerpoMensaje);
                         var descripcion=`Modificación Cotización, ${codigoObra},nombre obra: ${nombreObra}.`;
                         vue_global.CrearMensajeSmsGlobal(destinatariosArray,descripcion);
+
+                        // nueva notificacion
+                        let tipoNotificacion = 'alerta';
+                        let tituloNotificacion = `Modificación Cotización`;
+                        let mensajeNotificacion = `Se ha realizado una modificación en la cotización del contrato: ${codigoObra} - ${nombreObra}`;
+                        let modulo = 'contrato';
+                        let idRegistro = this.registro.id;
+
+                        vue_global.nueva_notificacion(tipoNotificacion, tituloNotificacion, mensajeNotificacion, modulo, destinatariosArray, idRegistro);
+                        
+
                         this.ListarProductosContratos(4);
                         this.mostrarTotalesContrato();
                     }
@@ -4560,6 +4618,15 @@ var vue_contratos = new Vue({
                 );
                 var descripcion=`Actualización formato alistamiento,Cliente: ${nombreTercero}, Obra: ${nombreObra}, radicado: ${radicado}.`;
                 vue_global.CrearMensajeSmsGlobal(destinatariosArray,descripcion);
+
+                // nueva notificacion
+                let tipoNotificacion = 'alerta';
+                let tituloNotificacion = `Actualización formato alistamiento`;
+                let mensajeNotificacion = `Se ha realizado una actualización del formato de alistamiento del contrato: ${radicado} - ${nombreObra}`;
+                let modulo = 'contrato';
+                let idRegistro = this.registro.id;
+
+                vue_global.nueva_notificacion(tipoNotificacion, tituloNotificacion, mensajeNotificacion, modulo, destinatariosArray, idRegistro);
             } catch (error) {}
         },
         AbrirModalTiempo() {

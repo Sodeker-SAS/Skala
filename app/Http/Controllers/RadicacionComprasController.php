@@ -606,7 +606,7 @@ class RadicacionComprasController extends Controller
                 $cuerpoHmtl="<p>Se ha habilitado un nuevo radicado en el sistema. Se puede proceder con la gestión de materiales necesaria para este radicado.</p>";
             }
 
-            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"La gestión en almacén se ha finalizado correctamente.","Tipo"=>"success","correosResponsables"=>$correosResponsables,"asunto"=>$asunto,"cuerpoHmtl"=>$cuerpoHmtl];
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"La gestión en almacén se ha finalizado correctamente.","Tipo"=>"success","correosResponsables"=>$correosResponsables,"asunto"=>$asunto,"cuerpoHmtl"=>$cuerpoHmtl, "consecutivoRadicado"=>$consecutivo];
         } catch (\Throwable $th) {
             // throw $th;
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contacte con al administrador del sistema.","Tipo"=>"error"];
