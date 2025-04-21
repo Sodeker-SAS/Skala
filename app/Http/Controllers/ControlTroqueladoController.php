@@ -202,24 +202,26 @@ class ControlTroqueladoController extends Controller
                 // dd($estadosCorte);
 
             if ($estadosTroquelado->isNotEmpty()) {
+                // Convertimos todos los valores a enteros (null será 0)
+                $estadosTroquelado = $estadosTroquelado->map(fn($estado) => (int) $estado);
                 if ($estadosTroquelado->every(fn($estado) => $estado == 2)) {
-                    // Todos tienen control_troquelado = 2 → estado = 3
+                    // Todos son 2 (nulls convertidos a 0 evitarán esta condición)
                     control_troquelado::where('id_radicado', $id_radicado)
                         ->update([
                             'estado' => 3,
                             'id_usuario_modifica' => Auth::user()->id,
-                            'updated_at' => date('Y-m-d H:i:s')
+                            'updated_at' => now()
                         ]);
                 } elseif ($estadosTroquelado->contains(1) || $estadosTroquelado->contains(2)) {
-                    // Al menos uno tiene control_troquelado = 1 → estado = 2
+                    // Al menos uno es 1 o 2 → estado = 2
                     control_troquelado::where('id_radicado', $id_radicado)
                         ->update([
                             'estado' => 2,
                             'id_usuario_modifica' => Auth::user()->id,
-                            'updated_at' => date('Y-m-d H:i:s')
+                            'updated_at' => now()
                         ]);
                 }
-                // Si no todos son 2 y ninguno es 1 → no hacer nada
+                // Si no todos son 2 y ninguno es 1 o 2 → no hacer nada
             }
 
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardo el registro de manera correcta","Tipo"=>"success"];
