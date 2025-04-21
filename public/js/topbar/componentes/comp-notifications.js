@@ -71,6 +71,16 @@ Vue.component("comp-notifications", {
       return `${day} ${monthName}, ${year} ${hoursStr}:${minutes} ${ampm}`;
     },
 
+    MostrarRegistro(id) {
+      // Llamar a tu función AJAX con el ID
+      // this.$root.idCompartido = id;
+      window.localStorage.setItem("idCompartido", id);
+      // window.location.href = `/radicacion`;
+      this.$nextTick(() => {
+        window.open("/radicacion", "_blank");
+      });
+    },
+
   },
   computed: {
 
@@ -130,7 +140,7 @@ Vue.component("comp-notifications", {
                       <div class="simplebar-content" style="padding: 0px 8px 0px 0px;">
 
 
-                        <div class="text-reset notification-item d-block dropdown-item position-relative" :class="[ notificacion.read_at == null ? 'alert-primary alert-border-left' : '' ]" v-for="notificacion in notificaciones">
+                        <div class="text-reset notification-item d-block dropdown-item position-relative" :class="[ notificacion.read_at == null ? 'alert-primary alert-border-left' : '' ]" v-for="notificacion in notificaciones" @click="MostrarRegistro(notificacion.data.id_registro)">
                           <div class="d-flex">
                             <div class="avatar-xs me-3 flex-shrink-0">
                               <span class="avatar-title bg-soft-info text-info rounded-circle fs-16" v-if="notificacion.data.tipo == 'seguimiento'">
