@@ -4710,7 +4710,8 @@ class ContratosController extends Controller
                 users.name as asesor,
                 SUM(contratos_lines.campo16) as totalAreaContratada,
                 DATE(contratos.fechaCrea) as fechaCreacion,
-                COALESCE(SUBSTRING(radicaciones_primero.consecutivo, -3), "000") as consecutivo_radicado
+                COALESCE(SUBSTRING(radicaciones_primero.consecutivo, -3), "000") as consecutivo_radicado,
+                contratos_totales.sub_total_2 as valor_antes_iva
             ')
             ->leftJoin('terceros', 'terceros.id', '=', 'contratos.idCliente')
             ->leftJoin('obras', 'obras.id', '=', 'contratos.idObra')
@@ -5031,6 +5032,7 @@ class ContratosController extends Controller
                                     'cantidadContratada' => $linea->campo14,
                                     'areaContratada' => $linea->campo16,
                                     'valorTotal' => $valorTotal,
+                                    'valorContratado' => $linea->campo20,
                                     'totalAreaRadicada' => $suma->totalArea,
                                     'totalCantidadRadicada' => $suma->totalCantidad,
                                     'tipoLiquidacion' => $linea->tipoLiquidacion,
@@ -5050,6 +5052,7 @@ class ContratosController extends Controller
                                     'cantidadContratada' => $linea->campo14,
                                     'areaContratada' => $linea->campo16,
                                     'valorTotal' => $valorTotal,
+                                    'valorContratado' => $linea->campo20,
                                     'totalAreaRadicada' => $linea->campo16,
                                     'totalCantidadRadicada' => $suma->totalCantidad,
                                     'tipoLiquidacion' => $linea->tipoLiquidacion,
@@ -5068,6 +5071,7 @@ class ContratosController extends Controller
                                     'cantidadContratada' => $linea->campo14,
                                     'areaContratada' => $linea->campo16,
                                     'valorTotal' => 0,
+                                    'valorContratado' => $linea->campo20,
                                     'totalAreaRadicada' => 0,
                                     'totalCantidadRadicada' => 0,
                                     'tipoLiquidacion' => $linea->tipoLiquidacion,
@@ -5088,6 +5092,7 @@ class ContratosController extends Controller
                         'cantidadContratada' => $linea->campo14,
                         'areaContratada' => $linea->campo16,
                         'valorTotal' => 0,
+                        'valorContratado' => $linea->campo20,
                         'totalAreaRadicada' => 0,
                         'totalCantidadRadicada' => 0,
                         'tipoLiquidacion' => $linea->tipoLiquidacion,

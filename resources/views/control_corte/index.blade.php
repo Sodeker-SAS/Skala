@@ -474,7 +474,7 @@
 													<strong   v-if="item.estado_corte == 2 || (tipoUser != 'supervisor_corte' && tipoUser != 'admin')">@{{item.nombre_cortador}}</strong>
 												</div>
 												<div class="d-flex align-items-center">
-													Estado: <span class="badge bg-soft-warning text-warning ms-2" v-show="!item.estado_corte || item.estado_corte == 1">Pendiente</span>
+													Estado: <span class="badge bg-soft-warning text-warning ms-2" v-show="!item.estado_corte || item.estado_corte == 0 || item.estado_corte == 1">Pendiente</span>
 													<span class="badge bg-soft-success text-success ms-2" v-show="item.estado_corte == 2">Finalizado</span>
 												</div>
 											</div>

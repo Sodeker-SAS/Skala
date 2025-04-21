@@ -186,7 +186,7 @@ class RadicacionComprasController extends Controller
                     if (isset($columnasFormato[$formato])) {
                         $columna = $columnasFormato[$formato];
                         // Solo aplicar filtro general si el formato es diferente de 0
-                        if ($formato != 1) {
+                        if ($estado_formato!= 1 ) {
                             $query->whereIn($columna, [1, 2, 3, 4]);
                         }
                         // Filtro por estado_formato si está definido y es válido

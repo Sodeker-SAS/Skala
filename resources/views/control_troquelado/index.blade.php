@@ -253,7 +253,7 @@
 							<div class="col-2 py-2">
 								<div class="row">
 									<div class="col-2 d-flex  justify-content-center px-0">
-										<div class="form-check mt-0">
+										<div class="form-check mt-0" v-show="item.estado_corte == 2">
 											<input class="form-check-input check-tamano" v-model="item.seleccionado" type="checkbox" @change="SeleccionarOrden()">
 										</div>
 									</div>
@@ -269,7 +269,7 @@
 								{{-- <p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="item.cantidad_perfiles_total - item.total_cortado" ></p> --}}
 							</div>
 							<div class="col-3 py-2">
-								<div v-if="item.estado_troquelado != 2 && (tipoUser == 'supervisor_troquelado' || tipoUser == 'admin')">
+								<div v-if="item.estado_troquelado != 2 && (tipoUser == 'supervisor_troquelado' || tipoUser == 'admin') && item.estado_corte == 2">
 									<select :id="'sel_troquelador'+item.id" class="form-control select2Troquelado" multiple="multiple" >
 										<option :value="operario.id" v-for="operario in operariosTroquelado" v-text="operario.name"></option>
 									</select>
@@ -277,8 +277,9 @@
 								<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-text="item.nombre_troquelador ? item.nombre_troquelador : 'SIN DEFINIR'" v-if="item.estado_troquelado == 2 || (tipoUser != 'supervisor_troquelado' && tipoUser != 'admin')"></p>
 							</div>
 							<div class="col-1 text-center py-2">
-								<span class="badge bg-soft-warning text-warning" v-show="!item.estado_troquelado || item.estado_troquelado == 1">Pendiente</span>
-								<span class="badge bg-soft-success text-success" v-show="item.estado_troquelado == 2">Finalizado</span>
+								<span class="badge bg-soft-warning text-warning" v-show="(!item.estado_troquelado || item.estado_troquelado == 0 || item.estado_troquelado == 1) && item.estado_corte == 2">Pendiente</span>
+								<span class="badge bg-soft-success text-success" v-show="item.estado_troquelado == 2 && item.estado_corte == 2">Finalizado</span>
+								<span class="badge bg-soft-dark text-dark" v-show="item.estado_corte != 2">Pendiente En Corte</span>
 							</div>
 							<div class="col-2 py-2 text-center">
 								<button class="btn btn-soft-danger btn-sm mt-0 me-1" @click="AbrirOffcanvasTroquelado(item,'parcial')"
@@ -470,24 +471,28 @@
 												{{-- Código Orden: @{{item.orden_produccion}}<br> --}}
 												<div class="d-flex justify-content-between align-items-center">
 													<div>
-														Código Orden: <strong>@{{item.orden_produccion}}</strong>
+														Código Orden: <strong>@{{item.orden_produccion}}</strong> <br>
+														{{-- estado Corte: <strong>@{{item.estado_corte}}</strong> --}}
 													</div>
-													<div class="form-check mt-0">
+													<div class="form-check mt-0" v-show="item.estado_corte == 2">
 														<input class="form-check-input input-check check-tamano"  v-model="item.seleccionado" type="checkbox" @change="SeleccionarOrden()" type="checkbox">
 													</div>
 												</div>
-												Troquelador/es:<br>
-												<div class="mt-1 mb-2">
-													<div v-if="item.estado_troquelado != 2 && (tipoUser == 'supervisor_troquelado' || tipoUser == 'admin')">
-														<select :id="'sel_troquelador'+item.id" class="form-control select2Troquelado mt-2" multiple="multiple">
-															<option :value="operario.id" v-for="operario in operariosTroquelado" v-text="operario.name"></option>
-														</select>
+												<span v-show="item.estado_corte == 2">
+													Troquelador/es:<br>
+													<div class="mt-1 mb-2">
+														<div v-if="item.estado_troquelado != 2 && (tipoUser == 'supervisor_troquelado' || tipoUser == 'admin')">
+															<select :id="'sel_troquelador'+item.id" class="form-control select2Troquelado mt-2" multiple="multiple">
+																<option :value="operario.id" v-for="operario in operariosTroquelado" v-text="operario.name"></option>
+															</select>
+														</div>
+														<strong   v-if="item.estado_troquelado == 2 || (tipoUser != 'supervisor_troquelado' && tipoUser != 'admin')">@{{item.nombre_troquelador}}</strong>
 													</div>
-													<strong   v-if="item.estado_troquelado == 2 || (tipoUser != 'supervisor_troquelado' && tipoUser != 'admin')">@{{item.nombre_troquelador}}</strong>
-												</div>
+												</span>
 												<div class="d-flex align-items-center">
-													Estado: <span class="badge bg-soft-warning text-warning ms-2" v-show="!item.estado_troquelado || item.estado_troquelado == 1">Pendiente</span>
-													<span class="badge bg-soft-success text-success ms-2" v-show="item.estado_troquelado == 2">Finalizado</span>
+													Estado: <span class="badge bg-soft-warning text-warning ms-2" v-show="(!item.estado_troquelado || item.estado_troquelado == 0 || item.estado_troquelado == 1) && item.estado_corte == 2">Pendiente</span>
+													<span class="badge bg-soft-success text-success ms-2" v-show="item.estado_troquelado == 2 && item.estado_corte == 2">Finalizado</span>
+													<span class="badge bg-soft-dark text-dark ms-2" v-show="item.estado_corte != 2">Pendiente En Corte</span>
 												</div>
 											</div>
 											<div class="row" style="margin-left: 0px;">

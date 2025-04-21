@@ -115,6 +115,7 @@ Vue.component("comp-control-troquelado", {
                                         this.Cancelar();
                                         this.orden.estado_troquelado =
                                             this.estado;
+                                        vue_control_troquelado.ListarControlTroquelado();
                                     }
                                 },
                             ]

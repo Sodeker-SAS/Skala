@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\control_corte;
 use App\Models\ordenes_produccion_corte;
 use App\Models\ordenes_produccion_radicados;
+use App\Models\control_troquelado;
 
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -168,7 +169,49 @@ class ControlCorteController extends Controller
                     ->whereNotNull('orden_produccion')
                     ->pluck('estado_corte');
 
+
                 if ($estadosCorte->isNotEmpty()) {
+
+                    if ($estadosCorte->contains(2)) {
+                        // Generar orden de troquelado si no existe
+                        $existe = control_troquelado::where('id_radicado', $id_radicado)->exists();
+                        if (!$existe) {
+                            // Buscar una orden de corte cualquiera con ese id_radicado
+                            $corte = control_corte::where('id_radicado', $id_radicado)->orderBy('id')->first();
+                            $control = control_troquelado::orderBy('id', 'desc')->first();
+                            $consecutivo = $control ? (int)$control->consecutivo + 1 : 1;
+                            $consecutivo = str_pad($consecutivo, 3, "0", STR_PAD_LEFT);
+
+                            // Verificar estado_troquelado de las órdenes de producción relacionadas
+                            $radicadosTroquelado = DB::table('ordenes_produccion_radicados')
+                                ->where('id_radicado', $id_radicado)
+                                ->whereNotNull('orden_produccion')
+                                ->pluck('estado_troquelado');
+
+                            $estado_troquelado = 1; // Valor por defecto
+
+                            if ($radicadosTroquelado->every(fn($estado) => $estado == 2)) {
+                                $estado_troquelado = 3;
+                            } elseif ($radicadosTroquelado->contains(1) || $radicadosTroquelado->contains(2)) {
+                                $estado_troquelado = 2;
+                            } elseif ($radicadosTroquelado->every(fn($estado) => is_null($estado))) {
+                                $estado_troquelado = 1;
+                            }
+                            control_troquelado::create([
+                                'consecutivo'         => $consecutivo,
+                                'fecha'               => now(),
+                                'id_control_corte'    => $corte->id,
+                                'id_radicado'         => $id_radicado,
+                                'estado'              => $estado_troquelado,
+                                'id_usuario_crea'     => Auth::user()->id,
+                                'created_at'          => now(),
+                                'updated_at'          => now(),
+                            ]);
+                        }
+                    }
+
+
+
                     if ($estadosCorte->every(fn($estado) => $estado == 2)) {
                         $nuevoEstado = 3;
                     } elseif ($estadosCorte->contains(1) || $estadosCorte->contains(2)) {
@@ -316,8 +359,8 @@ class ControlCorteController extends Controller
                         'ordenes_produccion_radicados.cantidad_perfiles_total'
                     )
                     ->orderByRaw('
-                        CASE 
-                            WHEN ordenes_produccion_radicados.estado_corte IS NULL THEN 0
+                        CASE
+                            WHEN ordenes_produccion_radicados.estado_corte IS NULL OR ordenes_produccion_radicados.estado_corte = 0 THEN 0
                             WHEN ordenes_produccion_radicados.estado_corte = 1 THEN 0
                             WHEN ordenes_produccion_radicados.estado_corte = 2 THEN 1
                             ELSE 2
@@ -415,8 +458,47 @@ class ControlCorteController extends Controller
                 $ordenProduccion->updated_at = date('Y-m-d H:i:s');
                 $ordenProduccion->save();
 
+
                 // Verificar y actualizar estado en control_corte
                 $id_radicado = $ordenProduccion->id_radicado;
+
+                if ($orden->estado_corte == 2) {
+                    //generar orden de troquelado si no existe
+                    $existe = control_troquelado::where('id_radicado', $id_radicado)->exists();
+                    if (!$existe) {
+                        // Buscar una orden de corte cualquiera con ese id_radicado
+                        $corte = control_corte::where('id_radicado', $id_radicado)->orderBy('id')->first();
+                        $control = control_troquelado::orderBy('id', 'desc')->first();
+                        $consecutivo = $control ? (int)$control->consecutivo + 1 : 1;
+                        $consecutivo = str_pad($consecutivo, 3, "0", STR_PAD_LEFT);
+
+                        // Verificar estado_troquelado de las órdenes de producción relacionadas
+                        $radicados = DB::table('ordenes_produccion_radicados')
+                            ->where('id_radicado', $id_radicado)
+                            ->whereNotNull('orden_produccion')
+                            ->pluck('estado_troquelado');
+
+                        $estado_troquelado = 1; // Valor por defecto
+
+                        if ($radicados->every(fn($estado) => $estado == 2)) {
+                            $estado_troquelado = 3;
+                        } elseif ($radicados->contains(1) || $radicados->contains(2)) {
+                            $estado_troquelado = 2;
+                        } elseif ($radicados->every(fn($estado) => is_null($estado))) {
+                            $estado_troquelado = 1;
+                        }
+                        control_troquelado::create([
+                            'consecutivo'         => $consecutivo,
+                            'fecha'               => now(),
+                            'id_control_corte'    => $corte->id,
+                            'id_radicado'         => $id_radicado,
+                            'estado'              => $estado_troquelado,
+                            'id_usuario_crea'     => Auth::user()->id,
+                            'created_at'          => now(),
+                            'updated_at'          => now(),
+                        ]);
+                    }
+                }
 
                 $estadosCorte = DB::table('ordenes_produccion_radicados')
                     ->where('id_radicado', $id_radicado)

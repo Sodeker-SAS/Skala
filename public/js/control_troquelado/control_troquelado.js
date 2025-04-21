@@ -38,7 +38,7 @@ let vue_control_troquelado = new Vue({
                 /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
                     navigator.userAgent
                 );
-            this.isMobile = true;
+            this.isMobile = isMobile;
         },
         ObtenerRolUsuario() {
             vue_global.ajax_peticion("ObtenerRolUsuario", null, [
@@ -145,19 +145,23 @@ let vue_control_troquelado = new Vue({
             return vue_global.convertirFechaMostrar(fecha);
         },
         SeleccionarOrden() {
-            // Verificar si todos están seleccionados
+            // Filtrar solo los que tienen estado_corte igual a 2
+            const ordenesFiltradas = this.ordenes_produccion_radicados.filter(
+                (item) => item.estado_corte == 2
+            );
+            // Verificar si todos los filtrados están seleccionados
             const todosSeleccionados =
-                this.ordenes_produccion_radicados.length > 0 &&
-                this.ordenes_produccion_radicados.every(
-                    (item) => item.seleccionado
-                );
-
+                ordenesFiltradas.length > 0 &&
+                ordenesFiltradas.every((item) => item.seleccionado);
             this.todos_seleccionados = todosSeleccionados;
         },
         SeleccionarTodos() {
             this.$nextTick(() => {
                 for (const item of this.ordenes_produccion_radicados) {
-                    item.seleccionado = this.todos_seleccionados;
+                    item.seleccionado =
+                        item.estado_corte == 2
+                            ? this.todos_seleccionados
+                            : false;
                 }
             });
         },

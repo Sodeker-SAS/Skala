@@ -76,8 +76,10 @@ class ControlTroqueladoController extends Controller
                         // DB::raw('COALESCE(SUM(ordenes_produccion_troquelado.total_cortes), 0) as total_cortado'),
                         'ordenes_produccion_radicados.ids_troqueladores as ids_troqueladores_radicado',
                         'ordenes_produccion_radicados.fecha_inicio_troquelado',
+                        'ordenes_produccion_radicados.estado_corte',
                     )
                     ->where('ordenes_produccion_radicados.id_radicado', $id_radicado)
+                    // ->where('ordenes_produccion_radicados.estado_corte', 2)
                     ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
                     // ->where('ordenes_produccion_radicados.estado', 2)
                     ->groupBy(
@@ -85,14 +87,28 @@ class ControlTroqueladoController extends Controller
                         'ordenes_produccion_radicados.orden_produccion',
                         'ordenes_produccion_radicados.cantidad_perfiles_total'
                     )
+                    // ->orderByRaw('
+                    //     CASE
+                    //         WHEN ordenes_produccion_radicados.estado_troquelado IS NULL THEN 0
+                    //         WHEN ordenes_produccion_radicados.estado_troquelado = 1 THEN 0
+                    //         WHEN ordenes_produccion_radicados.estado_troquelado = 2 THEN 1
+                    //         ELSE 2
+                    //     END
+                    // ')
                     ->orderByRaw('
                         CASE
-                            WHEN ordenes_produccion_radicados.estado_troquelado IS NULL THEN 0
+                            WHEN ordenes_produccion_radicados.estado_troquelado IS NULL OR ordenes_produccion_radicados.estado_troquelado = 0 THEN 0
                             WHEN ordenes_produccion_radicados.estado_troquelado = 1 THEN 0
-                            WHEN ordenes_produccion_radicados.estado_troquelado = 2 THEN 1
+                            WHEN ordenes_produccion_radicados.estado_troquelado = 2 THEN 2
+                            ELSE 3
+                        END,
+                        CASE
+                            WHEN (ordenes_produccion_radicados.estado_troquelado IS NULL OR ordenes_produccion_radicados.estado_troquelado IN (0, 1)) AND ordenes_produccion_radicados.estado_corte != 2 THEN 0
+                            WHEN (ordenes_produccion_radicados.estado_troquelado IS NULL OR ordenes_produccion_radicados.estado_troquelado IN (0, 1)) AND ordenes_produccion_radicados.estado_corte = 2 THEN 1
                             ELSE 2
                         END
                     ')
+
                     ->get()
                     ->map(function ($item) {
                         $item->seleccionado = false;
@@ -186,24 +202,26 @@ class ControlTroqueladoController extends Controller
                 // dd($estadosCorte);
 
             if ($estadosTroquelado->isNotEmpty()) {
+                // Convertimos todos los valores a enteros (null será 0)
+                $estadosTroquelado = $estadosTroquelado->map(fn($estado) => (int) $estado);
                 if ($estadosTroquelado->every(fn($estado) => $estado == 2)) {
-                    // Todos tienen control_troquelado = 2 → estado = 3
+                    // Todos son 2 (nulls convertidos a 0 evitarán esta condición)
                     control_troquelado::where('id_radicado', $id_radicado)
                         ->update([
                             'estado' => 3,
                             'id_usuario_modifica' => Auth::user()->id,
-                            'updated_at' => date('Y-m-d H:i:s')
+                            'updated_at' => now()
                         ]);
                 } elseif ($estadosTroquelado->contains(1) || $estadosTroquelado->contains(2)) {
-                    // Al menos uno tiene control_troquelado = 1 → estado = 2
+                    // Al menos uno es 1 o 2 → estado = 2
                     control_troquelado::where('id_radicado', $id_radicado)
                         ->update([
                             'estado' => 2,
                             'id_usuario_modifica' => Auth::user()->id,
-                            'updated_at' => date('Y-m-d H:i:s')
+                            'updated_at' => now()
                         ]);
                 }
-                // Si no todos son 2 y ninguno es 1 → no hacer nada
+                // Si no todos son 2 y ninguno es 1 o 2 → no hacer nada
             }
 
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardo el registro de manera correcta","Tipo"=>"success"];
@@ -235,7 +253,6 @@ class ControlTroqueladoController extends Controller
         foreach ($ordenesAgrupadas as $orden) {
             // Validar si ya existe en control_troquelado un registro con ese id_radicado
             $existe = control_troquelado::where('id_radicado', $orden->id_radicado)->exists();
-
             if (!$existe) {
                 // Buscar una orden de corte cualquiera con ese id_radicado
                 $corte = control_corte::where('id_radicado', $orden->id_radicado)->orderBy('id')->first();

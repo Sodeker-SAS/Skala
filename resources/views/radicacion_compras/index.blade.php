@@ -1050,20 +1050,23 @@
                 <div class="card-body border-bottom-dashed border-bottom px-1 pb-0" id="filtros-compras">
                     <div class="row g-2">
                         <div class="col-lg-2 col-md-6 mb-3">
+                            <label class="form-label">Buscar</label>
                             <div class="search-box">
                                 <input type="text" id="txt_busqueda_datatable" @keyup="busquedaTable()" placeholder="Buscar" class="form-control search">
                                 <i class="ri-search-line search-icon"></i>
                             </div>
                         </div>
                         <div class="col-lg-2 col-md-6 mb-3">
+                            <label class="form-label">Fecha</label>
                             <div class="input-group">
                                 <span id="basic-addon1" class="input-group-text"><i class="ri-calendar-2-line"></i></span>
                                 <input id="txt_rango_fechas" type="text" data-provider="flatpickr" data-date-format="d M, Y" data-range-date="true" placeholder="Seleccione fecha" aria-describedby="basic-addon1" readonly="readonly" class="form-control flatpickr-input">
                             </div>
                         </div>
                         <div class="col-lg-2 col-md-4 mb-3">
+                            <label class="form-label">Tipo</label>
                             <select id="sel_tipo_filtro" class="form-control select2Filtro">
-                                <option value="todos">Seleccione Tipo</option>
+                                <option value="todos">Todos</option>
                                 {{-- <option value="todos">Todos</option> --}}
                                 <option value="1">Fabricación</option>
                                 <option value="2">Requisición</option>
@@ -1073,8 +1076,9 @@
                             </select>
                         </div>
                         <div class="col-lg-2 col-md-4 mb-3">
+                            <label class="form-label">Formato</label>
                             <select id="sel_formato_filtro" class="form-control select2Filtro">
-                                <option value="todos">Seleccione Formato</option>
+                                <option value="todos">Todos</option>
                                 {{-- <option value="todos">Todos</option> --}}
                                 <option value="1">Accesorios</option>
                                 <option value="2">Perfiles</option>
@@ -1083,8 +1087,9 @@
                             </select>
                         </div>
                         <div class="col-lg-2 col-md-4 mb-3">
+                            <label class="form-label">Estado Formato</label>
                             <select id="sel_estado_formato_filtro" class="form-control select2Filtro" :disabled="idTipoFiltro == 'todos'">
-                                <option value="todos">Estado Formato</option>
+                                <option value="todos">Todos</option>
                                 {{-- <option value="todos">Todos</option> --}}
                                 <option value="1">Sin Definir</option>
                                 <option value="2">Pendiente</option>
@@ -1092,9 +1097,11 @@
                             </select>
                         </div>
                         <div class="col-lg-1 col-md-2" style="text-align: right;">
+                            <label class="form-label" style="margin-bottom: 1.3rem;"></label>
                             <button class="btn btn-success w-100"  data-toggle="tooltip" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Filtrar" data-bs-original-title="Filtrar" @click="Listar()"><i class="fa-solid fa-filter"></i>&nbsp;Filtrar</button>
                         </div>
                         <div class="col-lg-1 col-md-2" style="text-align: right;">
+                            <label class="form-label" style="margin-bottom: 1.3rem;"></label>
                             <button data-toggle="tooltip" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Limpiar" data-bs-original-title="Limpiar Filtros" class="btn btn-info w-100" @click="LimpiarFiltros()">
                                 <i class="fas fa-rotate"></i>
                             </button>

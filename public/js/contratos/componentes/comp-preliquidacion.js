@@ -9,14 +9,18 @@ Vue.component("comp-preliquidacion", {
     methods: {
         ObtenerPreliquidacion() {
             var registro = {
-                idContrato: vue_contratos.registro.id
-            }
+                idContrato: vue_contratos.registro.id,
+            };
 
             vue_global.ajax_peticion("ObtenerPreliquidacion", registro, [
                 (respuesta) => {
                     if (respuesta.Tipo == "success") {
                         this.preliquidacion = respuesta.preliquidacion;
-                        vue_global.ajax_datatable_peticion("table_resumen_obra", 1000, true);
+                        vue_global.ajax_datatable_peticion(
+                            "table_resumen_obra",
+                            1000,
+                            true
+                        );
                     }
                 },
             ]);
@@ -37,14 +41,14 @@ Vue.component("comp-preliquidacion", {
         MostrarRadicadosXItems(idContratoLine) {
             console.log(idContratoLine);
             let registro = {
-                "idContratoLine": idContratoLine
-            }
+                idContratoLine: idContratoLine,
+            };
             this.radicados = [];
             vue_global.ajax_peticion("MostrarRadicadosXItems", registro, [
                 (respuesta) => {
                     this.radicados = respuesta.radicados;
                     $("#modal_ver_radicados").modal("show");
-                }
+                },
             ]);
         },
         MostrarRadicado(id, accion, estado) {
@@ -63,32 +67,31 @@ Vue.component("comp-preliquidacion", {
         },
         CambiarTipoRadicadoContrato(idContratoLine, tipo) {
             let registro = {
-                "idContratoLine": idContratoLine,
-                "tipo": tipo
-            }
+                idContratoLine: idContratoLine,
+                tipo: tipo,
+            };
             vue_global.ajax_peticion("CambiarTipoRadicadoContrato", registro, [
                 (respuesta) => {
                     if (respuesta.Tipo == "success") {
                         //busque eb el array de preliquidacion el item y cambie el tipo de radicado
-                        let item = this.preliquidacion.find(x => x.idContratoLine == idContratoLine);
+                        let item = this.preliquidacion.find(
+                            (x) => x.idContratoLine == idContratoLine
+                        );
                         item.radicacion_metro_cuadrado = tipo;
                     }
-                }
+                },
             ]);
-        }
+        },
     },
-    computed: {
-    },
-    props: [
-        "tipoUser"
-    ],
+    computed: {},
+    props: ["tipoUser"],
     mounted() {
         this.ObtenerPreliquidacion();
         setTimeout(() => {
             this.codigoObra = vue_contratos.registro.radicado;
         }, 1000);
     },
-    template: /*vue-html*/`
+    template: /*vue-html*/ `
         <div>
 
             <div class="card">
@@ -122,7 +125,8 @@ Vue.component("comp-preliquidacion", {
                                     <th scope="col">Cant. Radicada</th>
                                     <th scope="col">Área Radicada</th>
                                     <th scope="col" v-show="tipoUser=='admin' || tipoUser=='asistentecomercial'">Área Real Radicada</th>
-                                    <th scope="col">Valor Total</th>
+                                    <th scope="col">Valor Radicado</th>
+                                    <th scope="col">Valor Contratado</th>
                                     <th scope="col">Tipo Liq.</th>
                                     <th scope="col">Tipo rad.</th>
                                     <th scope="col">Saldo M2.</th>
@@ -145,6 +149,7 @@ Vue.component("comp-preliquidacion", {
                                     <td v-text="redondearADosDecimales(item.totalAreaRadicada)"></td>
                                     <td v-text="redondearADosDecimales(item.areaRealRadicada)" v-show="tipoUser=='admin' || tipoUser=='asistentecomercial'"></td>
                                     <td v-text="FormatoNumero(item.valorTotal)"></td>
+                                    <td v-text="FormatoNumero(item.valorContratado)"></td>
                                     <td v-if="item.tipoLiquidacion==1">$/m2</td>
                                     <td v-else-if="item.tipoLiquidacion==2">$/Unit</td>
                                     <td v-else>N/A</td>
