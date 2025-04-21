@@ -4710,7 +4710,8 @@ class ContratosController extends Controller
                 users.name as asesor,
                 SUM(contratos_lines.campo16) as totalAreaContratada,
                 DATE(contratos.fechaCrea) as fechaCreacion,
-                COALESCE(SUBSTRING(radicaciones_primero.consecutivo, -3), "000") as consecutivo_radicado
+                COALESCE(SUBSTRING(radicaciones_primero.consecutivo, -3), "000") as consecutivo_radicado,
+                contratos_totales.sub_total_2 as valor_antes_iva
             ')
             ->leftJoin('terceros', 'terceros.id', '=', 'contratos.idCliente')
             ->leftJoin('obras', 'obras.id', '=', 'contratos.idObra')
