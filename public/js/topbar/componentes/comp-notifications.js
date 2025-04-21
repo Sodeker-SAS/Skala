@@ -1,10 +1,75 @@
 Vue.component("comp-notifications", {
   data: function () {
     return {
+      cantidadSinLeer: 0,
+      cantidadSinLeerTipo: 0,
+      tipoNotificacion: 'todo',
+      
 
+      dropdownToggle: false,
+      notificaciones: [],
     };
   },
   methods: {
+    ObtenerCantidadNotificaciones() {
+
+      vue_global.ajax_peticion("ObtenerCantidadNotificaciones", null, [
+        (respuesta) => {
+          this.cantidadSinLeer = respuesta.cantidad;
+        }
+      ])
+    },
+
+    ObtenerNotificacionesUsuario(tipo) {
+      const registro = {
+        tipo: tipo,
+      };
+
+      vue_global.ajax_peticion("ObtenerNotificacionesUsuario", registro, [
+        (respuesta) => {
+          if (respuesta.status == "success") {
+            this.notificaciones = respuesta.notificaciones;
+            this.tipoNotificacion = tipo;
+            this.cantidadSinLeerTipo = respuesta.cantidad_no_leidas; 
+          }
+        }
+      ])
+    },
+
+    AbrirDropdown() {
+      this.dropdownToggle = !this.dropdownToggle;
+      
+      if (this.dropdownToggle) {
+        this.ObtenerNotificacionesUsuario('todo');
+      }
+    },
+
+    formatDate12hSpanish(isoString) {
+      // 1) Limpiar microsegundos
+      const cleanISOString = isoString.replace(/\.\d+Z$/, 'Z');
+      const date = new Date(cleanISOString);
+    
+      // 2) Día y año
+      const day   = date.getDate();
+      const year  = date.getFullYear();
+    
+      // 3) Nombre del mes en español
+      const meses = [
+        'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+        'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+      ];
+      const monthName = meses[date.getMonth()];
+    
+      // 4) Hora en 12 h con AM/PM
+      let hours = date.getHours();
+      const minutes = String(date.getMinutes()).padStart(2, '0');
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12 || 12;
+      const hoursStr = String(hours).padStart(2, '0');
+    
+      // 5) Ensamblar
+      return `${day} ${monthName}, ${year} ${hoursStr}:${minutes} ${ampm}`;
+    },
 
   },
   computed: {
@@ -14,255 +79,111 @@ Vue.component("comp-notifications", {
 
   ],
   mounted() {
-
+    this.interval = setInterval(this.ObtenerCantidadNotificaciones, 3000);
   },
   template: /* vue-html */`
-  <div class="dropdown topbar-head-dropdown ms-1 header-item" id="notificationDropdown">
-    <button type="button" class="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle" id="page-header-notifications-dropdown" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-haspopup="true" aria-expanded="true">
-      <i class="bx bx-bell fs-22"></i>
-      <span class="position-absolute topbar-badge fs-10 translate-middle badge rounded-pill bg-danger">3 <span class="visually-hidden">unread messages</span>
-      </span>
-    </button>
-    <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end p-0" aria-labelledby="page-header-notifications-dropdown" style="position: absolute; inset: 0px 0px auto auto; margin: 0px; transform: translate3d(0px, 57.7778px, 0px); width: 400px" data-popper-placement="bottom-end">
-      <div class="dropdown-head bg-primary bg-pattern rounded-top">
-        <div class="p-3">
-          <div class="row align-items-center">
-            <div class="col">
-              <h6 class="m-0 fs-16 fw-semibold text-white"> Notifications </h6>
-            </div>
-            <div class="col-auto dropdown-tabs">
-              <span class="badge bg-light text-body fs-13"> 4 New</span>
+    <div class="dropdown topbar-head-dropdown ms-1 header-item" id="notificationDropdown">
+
+      <button type="button" class="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle" id="page-header-notifications-dropdown" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-haspopup="true" aria-expanded="true" @click="AbrirDropdown()">
+        <i class="bx bx-bell fs-22"></i>
+        <span class="position-absolute topbar-badge fs-10 translate-middle badge rounded-pill bg-danger">{{ cantidadSinLeer }}
+          <span class="visually-hidden"></span>
+        </span>
+      </button>
+
+      <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end p-0" aria-labelledby="page-header-notifications-dropdown" style="position: absolute; inset: 0px 0px auto auto; margin: 0px; transform: translate3d(0px, 57.7778px, 0px); width: 400px" data-popper-placement="bottom-end">
+        <div class="dropdown-head bg-primary rounded-top">
+          <div class="p-3">
+            <div class="row align-items-center">
+              <div class="col">
+                <h6 class="m-0 fs-16 fw-semibold text-white"> Notificaciones </h6>
+              </div>
+              <div class="col-auto dropdown-tabs">
+                <span class="badge bg-light text-body fs-13" @click="ObtenerNotificacionesUsuario()">{{ cantidadSinLeer }} Nuevos</span>
+              </div>
             </div>
           </div>
+          <div class="px-2 pt-2">
+            <ul class="nav nav-tabs dropdown-tabs nav-tabs-custom" data-dropdown-tabs="true" id="notificationItemsTab" role="tablist">
+              <li class="nav-item waves-effect waves-light" role="presentation">
+                <a class="nav-link" :class="[ tipoNotificacion == 'todo' ? 'active' : '' ]" @click="ObtenerNotificacionesUsuario('todo')"> Todo ({{ cantidadSinLeer }}) </a>
+              </li>
+              <li class="nav-item waves-effect waves-light" role="presentation">
+                <a class="nav-link" :class="[ tipoNotificacion == 'seguimiento' ? 'active' : '' ]" @click="ObtenerNotificacionesUsuario('seguimiento')"> Seguimientos ({{ cantidadSinLeerTipo }})</a>
+              </li>
+              <li class="nav-item waves-effect waves-light" role="presentation">
+                <a class="nav-link" :class="[ tipoNotificacion == 'alerta' ? 'active' : '' ]" @click="ObtenerNotificacionesUsuario('alerta')"> Alertas ({{ cantidadSinLeerTipo }})</a>
+              </li>
+            </ul>
+          </div>
         </div>
-        <div class="px-2 pt-2">
-          <ul class="nav nav-tabs dropdown-tabs nav-tabs-custom" data-dropdown-tabs="true" id="notificationItemsTab" role="tablist">
-            <li class="nav-item waves-effect waves-light" role="presentation">
-              <a class="nav-link active" data-bs-toggle="tab" href="#all-noti-tab" role="tab" aria-selected="true"> Todo (4) </a>
-            </li>
-            <li class="nav-item waves-effect waves-light" role="presentation">
-              <a class="nav-link" data-bs-toggle="tab" href="#messages-tab" role="tab" aria-selected="false" tabindex="-1"> Seguimientos </a>
-            </li>
-            <li class="nav-item waves-effect waves-light" role="presentation">
-              <a class="nav-link" data-bs-toggle="tab" href="#alerts-tab" role="tab" aria-selected="false" tabindex="-1"> Alertas </a>
-            </li>
-          </ul>
-        </div>
-      </div>
-      <div class="tab-content position-relative" id="notificationItemsTabContent">
-        <div class="tab-pane fade show active py-2 ps-2" id="all-noti-tab" role="tabpanel">
-          <div data-simplebar="init" style="max-height: 300px;" class="pe-2 simplebar-scrollable-y">
-            <div class="simplebar-wrapper" style="margin: 0px -8px 0px 0px;">
-              <div class="simplebar-height-auto-observer-wrapper">
-                <div class="simplebar-height-auto-observer"></div>
-              </div>
-              <div class="simplebar-mask">
-                <div class="simplebar-offset" style="right: 0px; bottom: 0px;">
-                  <div class="simplebar-content-wrapper" tabindex="0" role="region" aria-label="scrollable content" style="height: auto; overflow: hidden scroll;">
-                    <div class="simplebar-content" style="padding: 0px 8px 0px 0px;">
-                      <div class="text-reset notification-item d-block dropdown-item position-relative">
-                        <div class="d-flex">
-                          <div class="avatar-xs me-3 flex-shrink-0">
-                            <span class="avatar-title bg-soft-info text-info rounded-circle fs-16">
-                              <i class="bx bx-message-square-dots"></i>
-                            </span>
-                          </div>
-                          <div class="flex-grow-1">
-                            <a href="#!" class="stretched-link">
-                              <h6 class="mt-0 mb-2 lh-base">Your <b>Elite</b> author Graphic Optimization <span class="text-secondary">reward</span> is ready! </h6>
-                            </a>
-                            <p class="mb-0 fs-11 fw-medium text-uppercase text-muted">
-                              <span>
-                                <i class="mdi mdi-clock-outline"></i> Just 30 sec ago </span>
-                            </p>
-                          </div>
-                          <div class="px-2 fs-15">
-                            <div class="form-check notification-check">
-                              <input class="form-check-input" type="checkbox" value="" id="all-notification-check01">
-                              <label class="form-check-label" for="all-notification-check01"></label>
+        <div class="tab-content position-relative">
+          <div class="tab-pane fade show active py-2 ps-2">
+            <div data-simplebar="init" style="max-height: 300px;" class="pe-2 simplebar-scrollable-y">
+              <div class="simplebar-wrapper" style="margin: 0px -8px 0px 0px;">
+                <div class="simplebar-height-auto-observer-wrapper">
+                  <div class="simplebar-height-auto-observer"></div>
+                </div>
+                <div class="simplebar-mask">
+                  <div class="simplebar-offset" style="right: 0px; bottom: 0px;">
+                    <div class="simplebar-content-wrapper" tabindex="0" role="region" aria-label="scrollable content" style="height: auto; overflow: hidden scroll;">
+                      <div class="simplebar-content" style="padding: 0px 8px 0px 0px;">
+
+
+                        <div class="text-reset notification-item d-block dropdown-item position-relative" :class="[ notificacion.read_at == null ? 'alert-primary alert-border-left' : '' ]" v-for="notificacion in notificaciones">
+                          <div class="d-flex">
+                            <div class="avatar-xs me-3 flex-shrink-0">
+                              <span class="avatar-title bg-soft-info text-info rounded-circle fs-16" v-if="notificacion.data.tipo == 'seguimiento'">
+                                <i class="bx bx-message-square-dots"></i>
+                              </span>
+                              <span class="avatar-title bg-soft-danger text-danger rounded-circle fs-16" v-if="notificacion.data.tipo == 'alerta'">
+                                <i class="ri  ri-error-warning-line"></i>
+                              </span>
                             </div>
+                            <div class="flex-grow-1">
+                              <a href="#!" class="stretched-link">
+                                <h6 class="mt-0 mb-2 lh-base">{{ notificacion.data.mensaje }}</h6>
+                              </a>
+                              <p class="mb-0 fs-11 fw-medium text-uppercase text-muted">
+                                <span>
+                                  <i class="mdi mdi-clock-outline"></i> {{ formatDate12hSpanish(notificacion.created_at) }} </span>
+                              </p>
+                            </div>
+                            <!-- <div class="px-2 fs-15">
+                              <div class="form-check notification-check">
+                                <input class="form-check-input" type="checkbox" value="" id="all-notification-check01">
+                                <label class="form-check-label" for="all-notification-check01"></label>
+                              </div>
+                            </div> -->
                           </div>
                         </div>
-                      </div>
-        
-                      <div class="text-reset notification-item d-block dropdown-item position-relative">
-                        <div class="d-flex">
-                          <div class="avatar-xs me-3 flex-shrink-0">
-                            <span class="avatar-title bg-soft-danger text-danger rounded-circle fs-16">
-                              <i class="ri  ri-error-warning-line"></i>
-                            </span>
-                          </div>
-                          <div class="flex-grow-1">
-                            <a href="#!" class="stretched-link">
-                              <h6 class="mt-0 mb-2 fs-13 lh-base">You have received <b class="text-success">20</b> new messages in the conversation </h6>
-                            </a>
-                            <p class="mb-0 fs-11 fw-medium text-uppercase text-muted">
-                              <span>
-                                <i class="mdi mdi-clock-outline"></i> 2 hrs ago </span>
-                            </p>
-                          </div>
-                          <div class="px-2 fs-15">
-                            <div class="form-check notification-check">
-                              <input class="form-check-input" type="checkbox" value="" id="all-notification-check03">
-                              <label class="form-check-label" for="all-notification-check03"></label>
-                            </div>
-                          </div>
+
+                        <div class="my-3 text-center view-all" style="display: block;">
+                          <button type="button" class="btn btn-soft-success waves-effect waves-light">Ver todas  <i class="ri-arrow-right-line align-middle"></i>
+                          </button>
                         </div>
-                      </div>
-                      <div class="my-3 text-center view-all" style="display: block;">
-                        <button type="button" class="btn btn-soft-success waves-effect waves-light">View All Notifications <i class="ri-arrow-right-line align-middle"></i>
-                        </button>
                       </div>
                     </div>
                   </div>
                 </div>
+                <div class="simplebar-placeholder" style="width: 312px; height: 512px;"></div>
               </div>
-              <div class="simplebar-placeholder" style="width: 312px; height: 512px;"></div>
-            </div>
-            <div class="simplebar-track simplebar-horizontal" style="visibility: hidden;">
-              <div class="simplebar-scrollbar" style="width: 0px; display: none;"></div>
-            </div>
-            <div class="simplebar-track simplebar-vertical" style="visibility: visible;">
-              <div class="simplebar-scrollbar" style="height: 175px; display: block; transform: translate3d(0px, 0px, 0px);"></div>
+              <div class="simplebar-track simplebar-horizontal" style="visibility: hidden;">
+                <div class="simplebar-scrollbar" style="width: 0px; display: none;"></div>
+              </div>
+              <div class="simplebar-track simplebar-vertical" style="visibility: visible;">
+                <div class="simplebar-scrollbar" style="height: 175px; display: block; transform: translate3d(0px, 0px, 0px);"></div>
+              </div>
             </div>
           </div>
-        </div>
-        <div class="tab-pane fade py-2 ps-2" id="messages-tab" role="tabpanel" aria-labelledby="messages-tab">
-          <div data-simplebar="init" style="max-height: 300px;" class="pe-2">
-            <div class="simplebar-wrapper" style="margin: 0px -8px 0px 0px;">
-              <div class="simplebar-height-auto-observer-wrapper">
-                <div class="simplebar-height-auto-observer"></div>
-              </div>
-              <div class="simplebar-mask">
-                <div class="simplebar-offset" style="right: 0px; bottom: 0px;">
-                  <div class="simplebar-content-wrapper" tabindex="0" role="region" aria-label="scrollable content" style="height: auto; overflow: hidden;">
-                    <div class="simplebar-content" style="padding: 0px 8px 0px 0px;">
-                      <div class="text-reset notification-item d-block dropdown-item">
-                        <div class="d-flex">
-                          <img src="assets/images/users/avatar-3.jpg" class="me-3 rounded-circle avatar-xs" alt="user-pic">
-                          <div class="flex-grow-1">
-                            <a href="#!" class="stretched-link">
-                              <h6 class="mt-0 mb-1 fs-13 fw-semibold">James Lemire</h6>
-                            </a>
-                            <div class="fs-13 text-muted">
-                              <p class="mb-1">We talked about a project on linkedin.</p>
-                            </div>
-                            <p class="mb-0 fs-11 fw-medium text-uppercase text-muted">
-                              <span>
-                                <i class="mdi mdi-clock-outline"></i> 30 min ago </span>
-                            </p>
-                          </div>
-                          <div class="px-2 fs-15">
-                            <div class="form-check notification-check">
-                              <input class="form-check-input" type="checkbox" value="" id="messages-notification-check01">
-                              <label class="form-check-label" for="messages-notification-check01"></label>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="text-reset notification-item d-block dropdown-item">
-                        <div class="d-flex">
-                          <img src="assets/images/users/avatar-2.jpg" class="me-3 rounded-circle avatar-xs" alt="user-pic">
-                          <div class="flex-grow-1">
-                            <a href="#!" class="stretched-link">
-                              <h6 class="mt-0 mb-1 fs-13 fw-semibold">Angela Bernier</h6>
-                            </a>
-                            <div class="fs-13 text-muted">
-                              <p class="mb-1">Answered to your comment on the cash flow forecast's graph 🔔.</p>
-                            </div>
-                            <p class="mb-0 fs-11 fw-medium text-uppercase text-muted">
-                              <span>
-                                <i class="mdi mdi-clock-outline"></i> 2 hrs ago </span>
-                            </p>
-                          </div>
-                          <div class="px-2 fs-15">
-                            <div class="form-check notification-check">
-                              <input class="form-check-input" type="checkbox" value="" id="messages-notification-check02">
-                              <label class="form-check-label" for="messages-notification-check02"></label>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="text-reset notification-item d-block dropdown-item">
-                        <div class="d-flex">
-                          <img src="assets/images/users/avatar-6.jpg" class="me-3 rounded-circle avatar-xs" alt="user-pic">
-                          <div class="flex-grow-1">
-                            <a href="#!" class="stretched-link">
-                              <h6 class="mt-0 mb-1 fs-13 fw-semibold">Kenneth Brown</h6>
-                            </a>
-                            <div class="fs-13 text-muted">
-                              <p class="mb-1">Mentionned you in his comment on 📃 invoice #12501. </p>
-                            </div>
-                            <p class="mb-0 fs-11 fw-medium text-uppercase text-muted">
-                              <span>
-                                <i class="mdi mdi-clock-outline"></i> 10 hrs ago </span>
-                            </p>
-                          </div>
-                          <div class="px-2 fs-15">
-                            <div class="form-check notification-check">
-                              <input class="form-check-input" type="checkbox" value="" id="messages-notification-check03">
-                              <label class="form-check-label" for="messages-notification-check03"></label>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="text-reset notification-item d-block dropdown-item">
-                        <div class="d-flex">
-                          <img src="assets/images/users/avatar-8.jpg" class="me-3 rounded-circle avatar-xs" alt="user-pic">
-                          <div class="flex-grow-1">
-                            <a href="#!" class="stretched-link">
-                              <h6 class="mt-0 mb-1 fs-13 fw-semibold">Maureen Gibson</h6>
-                            </a>
-                            <div class="fs-13 text-muted">
-                              <p class="mb-1">We talked about a project on linkedin.</p>
-                            </div>
-                            <p class="mb-0 fs-11 fw-medium text-uppercase text-muted">
-                              <span>
-                                <i class="mdi mdi-clock-outline"></i> 3 days ago </span>
-                            </p>
-                          </div>
-                          <div class="px-2 fs-15">
-                            <div class="form-check notification-check">
-                              <input class="form-check-input" type="checkbox" value="" id="messages-notification-check04">
-                              <label class="form-check-label" for="messages-notification-check04"></label>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="my-3 text-center view-all" style="display: block;">
-                        <button type="button" class="btn btn-soft-success waves-effect waves-light">View All Messages <i class="ri-arrow-right-line align-middle"></i>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="simplebar-placeholder" style="width: 0px; height: 0px;"></div>
+          
+          <div class="notification-actions" id="notification-actions">
+            <div class="d-flex text-muted justify-content-center"> Select <div id="select-content" class="text-body fw-semibold px-1">0</div> Result <button type="button" class="btn btn-link link-danger p-0 ms-3" data-bs-toggle="modal" data-bs-target="#removeNotificationModal">Remove</button>
             </div>
-            <div class="simplebar-track simplebar-horizontal" style="visibility: hidden;">
-              <div class="simplebar-scrollbar" style="width: 0px; display: none;"></div>
-            </div>
-            <div class="simplebar-track simplebar-vertical" style="visibility: hidden;">
-              <div class="simplebar-scrollbar" style="height: 0px; display: none;"></div>
-            </div>
-          </div>
-        </div>
-        <div class="tab-pane fade p-4" id="alerts-tab" role="tabpanel" aria-labelledby="alerts-tab">
-          <div class="empty-notification-elem">
-            <div class="w-25 w-sm-50 pt-3 mx-auto">
-              <img src="assets/images/svg/bell.svg" class="img-fluid" alt="user-pic">
-            </div>
-            <div class="text-center pb-5 mt-2">
-              <h6 class="fs-18 fw-semibold lh-base">Hey! You have no any notifications </h6>
-            </div>
-          </div>
-        </div>
-        <div class="notification-actions" id="notification-actions">
-          <div class="d-flex text-muted justify-content-center"> Select <div id="select-content" class="text-body fw-semibold px-1">0</div> Result <button type="button" class="btn btn-link link-danger p-0 ms-3" data-bs-toggle="modal" data-bs-target="#removeNotificationModal">Remove</button>
           </div>
         </div>
       </div>
+      
     </div>
-  </div>
   `,
 });
