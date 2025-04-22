@@ -992,9 +992,7 @@ var vue_radicacion_compras = new Vue({
             };
             vue_global.ajax_peticion("ObtenerClienteContrato", registro, [
                 (respuesta) => {
-                    // if (respuesta.Tipo == "success") {
-                    //     this.contratos = respuesta.contratos;
-                    // }
+
                     $("#sel_tercero")
                         .val(respuesta.contrato.idCliente)
                         .trigger("change");
@@ -1014,8 +1012,7 @@ var vue_radicacion_compras = new Vue({
                     this.registroRadicado.idCliente = idCliente;
 
                     this.TraerInformacionFactura(idContrato);
-                    // console.warn(respuesta.contrato.idUsuarioCrea);
-                    // console.error(respuesta.contrato.idLinea);
+
                 },
             ]);
         },
@@ -3533,97 +3530,6 @@ var vue_radicacion_compras = new Vue({
         $(".select2Filtro").select2({
             dropdownParent: $("#filtros-compras"),
         });
-
-        // $(".select2").select2();
-        // document.querySelector("#titulo_rad").scrollIntoView({
-        //     behavior: "smooth",
-        // });
-
-        // this.$on("nuevo-registro-area", this.guardarSaldosM2);
-        // this.autoCompleteJS = new autoComplete({
-        //     data: {
-        //         src: async () => {
-        //             try {
-        //                 // Loading placeholder text
-        //                 document
-        //                     .getElementById("autoComplete")
-        //                     .setAttribute("placeholder", "Loading...");
-        //                 // Fetch External Data Source
-        //                 const source = await fetch(
-        //                     "https://skala.sodeker.com/ListarContratosApi"
-        //                 );
-        //                 const data = await source.json();
-        //                 // Post Loading placeholder text
-        //                 document
-        //                     .getElementById("autoComplete")
-        //                     .setAttribute(
-        //                         "placeholder",
-        //                         this.autoCompleteJS.placeHolder
-        //                     );
-        //                 // Returns Fetched data
-        //                 return data;
-        //             } catch (error) {
-        //                 console.error(error);
-        //                 return [];
-        //             }
-        //         },
-        //         keys: ["id", "descripcion"],
-        //         cache: true,
-        //         filter: (list) => {
-        //             // Filter duplicates
-        //             // in case of multiple data keys usage
-        //             const filteredResults = Array.from(
-        //                 new Set(list.map((value) => value.match))
-        //             ).map((food) => {
-        //                 return list.find((value) => value.match === food);
-        //             });
-        //             return filteredResults;
-        //         },
-        //     },
-        //     placeHolder: "Buscar cliente",
-        //     resultsList: {
-        //         element: (list, data) => {
-        //             const info = document.createElement("p");
-        //             if (data.results.length > 0) {
-        //                 info.innerHTML = `Mostrando <strong>${data.results.length}</strong> fuera de <strong>${data.matches.length}</strong> resultados`;
-        //             } else {
-        //                 info.innerHTML = `Encontrado <strong>${data.matches.length}</strong> resultados coincidentes para <strong>"${data.query}"</strong>`;
-        //             }
-        //             list.prepend(info);
-        //         },
-        //         noResults: true,
-        //         maxResults: 15,
-        //         tabSelect: true,
-        //     },
-        //     resultItem: {
-        //         element: (item, data) => {
-        //             item.style =
-        //                 "display: flex; justify-content: space-between;";
-        //             // Modify Results Item Content
-        //             item.innerHTML = `
-        //             <span style="text-overflow: ellipsis; white-space: nowrap; overflow: hidden;">
-        //                 ${data.match}
-        //             </span>
-        //             <span style="display: flex; align-items: center; font-size: 13px; font-weight: 100; text-transform: uppercase; color: rgba(0,0,0,.2);">
-        //                 ${data.key}
-        //             </span>`;
-        //         },
-        //         highlight: true,
-        //     },
-        //     events: {
-        //         input: {
-        //             focus: () => {
-        //                 if (this.autoCompleteJS.input.value.length)
-        //                     this.autoCompleteJS.start();
-        //             },
-        //         },
-        //     },
-        // });
-        // this.updateAutoComplete();
-        // this.autoCompleteJS.input.addEventListener(
-        //     "selection",
-        //     this.handleAutoCompleteSelection
-        // );
 
         this.$nextTick(() => {
             if (window.localStorage.getItem("idCompartido") !== null) {

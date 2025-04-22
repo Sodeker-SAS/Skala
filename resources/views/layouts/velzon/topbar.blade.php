@@ -340,7 +340,7 @@
                 </div> --}}
                 @endif
 
-                <comp-topbar></comp-topbar>
+                <comp-notifications></comp-notifications>
 
                 @if(Auth::check())
                     <div class="dropdown ms-sm-3 header-item topbar-user">
