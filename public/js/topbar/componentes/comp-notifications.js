@@ -129,7 +129,7 @@ Vue.component("comp-notifications", {
 
       <button type="button" class="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle" id="page-header-notifications-dropdown" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-haspopup="true" aria-expanded="true" @click="AbrirDropdown()">
         <i class="bx bx-bell fs-22"></i>
-        <span class="position-absolute topbar-badge fs-10 translate-middle badge rounded-pill bg-danger">{{ cantidadSinLeer }}
+        <span class="position-absolute topbar-badge fs-10 translate-middle badge rounded-pill bg-danger" v-if="cantidadSinLeer > 0" >{{ cantidadSinLeer }}
           <span class="visually-hidden"></span>
         </span>
       </button>
@@ -192,19 +192,13 @@ Vue.component("comp-notifications", {
                                   <i class="mdi mdi-clock-outline"></i> {{ formatDate12hSpanish(notificacion.created_at) }} </span>
                               </p>
                             </div>
-                            <!-- <div class="px-2 fs-15">
-                              <div class="form-check notification-check">
-                                <input class="form-check-input" type="checkbox" value="" id="all-notification-check01">
-                                <label class="form-check-label" for="all-notification-check01"></label>
-                              </div>
-                            </div> -->
                           </div>
                         </div>
 
-                        <div class="my-3 text-center view-all" style="display: block;">
+                        <!-- <div class="my-3 text-center view-all" style="display: block;">
                           <button type="button" class="btn btn-soft-success waves-effect waves-light">Ver todas  <i class="ri-arrow-right-line align-middle"></i>
                           </button>
-                        </div>
+                        </div> -->
                       </div>
                     </div>
                   </div>
