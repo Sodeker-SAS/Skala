@@ -124,7 +124,7 @@ Vue.component("card-main-chats", {
                             let datoNotificacion = '';
                             switch (Modulo) {
                                 case "ingenieria":
-                                    Modulo = "ingeniería";
+                                    Modulo = "ingenieria";
                                     datoNotificacion = this.consecutivo;
                                     break;
                                 case "contratos":

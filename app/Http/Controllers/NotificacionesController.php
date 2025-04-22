@@ -119,5 +119,36 @@ class NotificacionesController extends Controller
         }
     }
 
+    public function MarcarNotificacionLeida(Request $request) {
+        try {
+            $datos = json_decode(request('data'));
+
+            $id = $datos->id;
+
+            $user = Auth::user();
+            $notificacion = $user->notifications()->where('id', $id)->first();
+            if ($notificacion) {
+                $notificacion->markAsRead();
+                return response()->json([
+                    'status' => 'success',
+                    'message' => 'Notificación marcada como leída',
+                    'notificacion' => $notificacion
+                ]);
+            } else {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Notificación no encontrada'
+                ]);
+            }
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Error al marcar la notificación como leída',
+                'error' => $th->getMessage()
+            ]);
+        }
+    }
+
 
 }

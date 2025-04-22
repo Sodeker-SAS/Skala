@@ -71,14 +71,47 @@ Vue.component("comp-notifications", {
       return `${day} ${monthName}, ${year} ${hoursStr}:${minutes} ${ampm}`;
     },
 
-    MostrarRegistro(id) {
-      // Llamar a tu función AJAX con el ID
-      // this.$root.idCompartido = id;
-      window.localStorage.setItem("idCompartido", id);
-      // window.location.href = `/radicacion`;
-      this.$nextTick(() => {
-        window.open("/radicacion", "_blank");
-      });
+    MostrarRegistro(idNotificacion, idRegistro) {
+
+      const registro = {
+        id: idNotificacion,
+      };
+
+      vue_global.ajax_peticion("MarcarNotificacionLeida", registro , [
+        (respuesta) => {
+          if (respuesta.status == "success") {
+
+            // actualizar read_at
+            this.notificaciones = this.notificaciones.map((notificacion) => {
+              if (notificacion.id === idNotificacion) {
+                return {
+                  ...notificacion,
+                  read_at: respuesta.notificacion.read_at,
+                };
+              }
+              return notificacion;
+            });
+
+            const modulo = respuesta.notificacion.data.modulo;
+            let url = '/';
+
+            if (modulo == 'contrato') {
+              url = '/contratos';
+            }else if (modulo == 'radicado') {
+              url = '/radicacion';
+            }else if (modulo == 'ingenieria') {
+              url = '/ingenierias';
+            }
+
+            // Llamar a tu función AJAX con el ID
+            window.localStorage.setItem("idCompartido", idRegistro);
+            console.log("ID compartido:", idRegistro);
+            console.log("URL:", url);
+            
+            window.open(url, "_blank");
+          }
+        }
+      ]);
     },
 
   },
@@ -119,10 +152,10 @@ Vue.component("comp-notifications", {
                 <a class="nav-link" :class="[ tipoNotificacion == 'todo' ? 'active' : '' ]" @click="ObtenerNotificacionesUsuario('todo')"> Todo ({{ cantidadSinLeer }}) </a>
               </li>
               <li class="nav-item waves-effect waves-light" role="presentation">
-                <a class="nav-link" :class="[ tipoNotificacion == 'seguimiento' ? 'active' : '' ]" @click="ObtenerNotificacionesUsuario('seguimiento')"> Seguimientos ({{ cantidadSinLeerTipo }})</a>
+                <a class="nav-link" :class="[ tipoNotificacion == 'seguimiento' ? 'active' : '' ]" @click="ObtenerNotificacionesUsuario('seguimiento')"> Seguimientos</a>
               </li>
               <li class="nav-item waves-effect waves-light" role="presentation">
-                <a class="nav-link" :class="[ tipoNotificacion == 'alerta' ? 'active' : '' ]" @click="ObtenerNotificacionesUsuario('alerta')"> Alertas ({{ cantidadSinLeerTipo }})</a>
+                <a class="nav-link" :class="[ tipoNotificacion == 'alerta' ? 'active' : '' ]" @click="ObtenerNotificacionesUsuario('alerta')"> Alertas</a>
               </li>
             </ul>
           </div>
@@ -140,7 +173,7 @@ Vue.component("comp-notifications", {
                       <div class="simplebar-content" style="padding: 0px 8px 0px 0px;">
 
 
-                        <div class="text-reset notification-item d-block dropdown-item position-relative" :class="[ notificacion.read_at == null ? 'alert-primary alert-border-left' : '' ]" v-for="notificacion in notificaciones" @click="MostrarRegistro(notificacion.data.id_registro)">
+                        <div class="text-reset notification-item d-block dropdown-item position-relative" :class="[ notificacion.read_at == null ? 'alert-primary alert-border-left' : '' ]" v-for="notificacion in notificaciones" @click="MostrarRegistro(notificacion.id, notificacion.data.id_registro)">
                           <div class="d-flex">
                             <div class="avatar-xs me-3 flex-shrink-0">
                               <span class="avatar-title bg-soft-info text-info rounded-circle fs-16" v-if="notificacion.data.tipo == 'seguimiento'">
