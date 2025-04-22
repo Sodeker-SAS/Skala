@@ -47,3 +47,6 @@ public_html/hot
 
 # Ignorar todos los sql
 *.sql
+
+._*
+.DS_Store
