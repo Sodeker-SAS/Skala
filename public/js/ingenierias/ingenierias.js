@@ -1193,8 +1193,8 @@ var vue_ingenierias = new Vue({
                         vue_global.CrearMensajeSmsGlobal(destinatarios,descripcion);
 
                         let tipoNotificacion = 'alerta';
-                        let tituloNotificacion = 'Ok ingenieria';
-                        let mensajeNotificacion = `Se ha aprobado el radicado ${consecutivo} por ingenieria.`;
+                        let tituloNotificacion = 'Radicado Finalizado';
+                        let mensajeNotificacion = `El radicado ${consecutivo} ha sido marcado como finalizado en ingenieria.`;
                         let modulo = 'ingenieria';
                         let idRegistro = id;
 
