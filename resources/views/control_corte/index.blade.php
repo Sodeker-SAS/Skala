@@ -423,7 +423,7 @@
 									</button>
 								</div>
 								<div v-show="countSeleccionados > 0 && mostrarBtnAsignarCortador && (tipoUser == 'supervisor_corte' || tipoUser == 'admin')">
-									<button type="button" class="btn btn-secondary btn-label waves-effect right waves-light d-flex align-items-center" @click="AbriModalAsignarCortador">
+									<button type="button" class="btn btn-secondary btn-label waves-effect right waves-light d-flex align-items-center" @click="AbrirModalAsignarCortador">
 										<span class="badge bg-danger me-2">@{{countSeleccionados}}</span>
 										<i class="ri-arrow-right-s-line label-icon align-middle fs-16 ms-2"></i>
 										Asignar Cortador
