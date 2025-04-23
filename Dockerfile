@@ -34,6 +34,9 @@ RUN apt-get update && apt-get install -y \
 # Instalar Composer
 RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
 
+# Crear comando personalizado para correr el servidor
+RUN echo 'php artisan serve --host=0.0.0.0 --port=8000' > /usr/local/bin/serve && chmod +x /usr/local/bin/serve
+
 # Establecer el directorio de trabajo
 WORKDIR /var/www/html
 
