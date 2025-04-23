@@ -1774,16 +1774,24 @@ class ContratosController extends Controller
             $totalCotizacionInicial = $totalCotizacionInicial - ($totalCotizacionInicial * $porcentajeDescuento / 100);
             
 
-            // total items adicionales
             $totalAdicionales = DB::table('contratos_lines')
-                            ->select(DB::raw('SUM(campo20) as total'))
-                            ->where('idContrato', '=', $idContrato)
-                            ->where('estado', '=', 1)
-                            ->where('is_cotizacion_inicial', '<>', 1)
-                            ->first();
+                                ->selectRaw('
+                                    SUM(campo20) as total_base,
+                                    SUM(campo20 * (porcentaje_descuento / 100)) as total_descuento
+                                ')
+                                ->where('idContrato', '=', $idContrato)
+                                ->where('estado', '=', 1)
+                                ->where('is_cotizacion_inicial', '<>', 1)
+                                ->first();
 
-            $totalAdicionales = $totalAdicionales->total + ($totalAdicionales->total * $totalPorcentajeAIU / 100);
-            $totalAdicionales = $totalAdicionales - ($totalAdicionales * $porcentajeDescuento / 100);
+            $base = $totalAdicionales->total_base ?? 0;
+            $descuento = $totalAdicionales->total_descuento ?? 0;
+
+            // Aplica AIU al total base
+            $totalConAIU = ($base * $totalPorcentajeAIU / 100);
+
+            // Resta el descuento total
+            $totalAdicionales = ($base + $totalConAIU) - $descuento;
 
             // Calcular porcentaje de adicionales respecto al total de la cotización inicial
             $porcentajeAdicionales = ($totalCotizacionInicial != 0) ? ($totalAdicionales / $totalCotizacionInicial) * 100 : 0;
