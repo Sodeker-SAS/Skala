@@ -1787,11 +1787,12 @@ class ContratosController extends Controller
             $base = $totalAdicionales->total_base ?? 0;
             $descuento = $totalAdicionales->total_descuento ?? 0;
 
-            // Aplica AIU al total base
-            $totalConAIU = ($base * $totalPorcentajeAIU / 100);
+            $subtotal = $base - $descuento;
 
+            // Aplica AIU al total base
+            $totalConAIU = ($subtotal * $totalPorcentajeAIU / 100);
             // Resta el descuento total
-            $totalAdicionales = ($base + $totalConAIU) - $descuento;
+            $totalAdicionales = ($base - $descuento) + $totalConAIU;
 
             // Calcular porcentaje de adicionales respecto al total de la cotización inicial
             $porcentajeAdicionales = ($totalCotizacionInicial != 0) ? ($totalAdicionales / $totalCotizacionInicial) * 100 : 0;
