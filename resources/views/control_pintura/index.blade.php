@@ -326,6 +326,7 @@
                         </div>
                         <div class="flex-shrink-0 ms-auto">
                             <div class="d-flex gap-2 flex-wrap">
+                                <button class="btn btn-sm btn-soft-danger d-flex align-items-center"  v-if="btnMostrar != 'Ver' && registro.estado == 1 && tipoUser != 'pintura' && tipoUser != 'supervisor_pintura' && totalSeleccionadoDetalles > 0" @click="EliminarDetallesSeleccionados()"><i class="ri-delete-bin-6-line"></i>&nbsp;Eliminar <span class="badge bg-danger ms-2">@{{totalSeleccionadoDetalles}}</span></button>
                                 <button class="btn btn-sm btn-success" @click="AbrirModalRadicados()" v-show="btnMostrar != 'Ver'" ><i class="fas fa-plus"></i>&nbsp;Agregar</button>
                                 <button class="btn btn-sm btn-success d-flex align-items-center"
                                     v-if="btnMostrar == 'Ver' &&
@@ -347,10 +348,15 @@
                             <div class="row border-bottom mx-1 px-0">
                                 <div class="col-2 mt-2 pb-2 pt-2 align-items-center sticky-column" style="left: 0">
                                     <div class="row">
-                                        <div class="col-4 ps-1 text-center">
+                                        <div class="col-2" v-if="registro.estado == 1 && btnMostrar != 'Ver' && tipoUser != 'pintura' && tipoUser != 'supervisor_pintura'">
+                                            <div class="form-check mt-0">
+                                                <input class="form-check-input check-tamano" type="checkbox" v-model="todos_detalles_seleccionado" @change="SeleccionarTodosDetalles()">
+                                            </div>
+                                        </div>
+                                        <div class="px-0 text-center" :class="registro.estado == 1 && btnMostrar != 'Ver' && tipoUser != 'pintura' && tipoUser != 'supervisor_pintura' ? 'col-3 align-items-center' : 'col-4'">
                                             <h6>Cod. Orden</h6>
                                         </div>
-                                        <div class="col-8">
+                                        <div :class="registro.estado == 1 && btnMostrar != 'Ver' && tipoUser != 'pintura' && tipoUser != 'supervisor_pintura' ? 'col-7' : 'col-8'">
                                             <h6>Radicado</h6>
                                         </div>
                                     </div>
@@ -421,11 +427,16 @@
                             <div class="row border-bottom card-radicado mx-1 px-0" v-for="(item,index) in control_pintura_lines" >
                                 <div class="col-2 sticky-column py-2 mb-1"  style="left: 0">
                                     <div class="row">
-                                        <div class="col-4 ps-1 pe-1">
+                                        <div class="col-2 d-flex align-items-center" v-if="registro.estado == 1 && btnMostrar != 'Ver' && tipoUser != 'pintura' && tipoUser != 'supervisor_pintura'">
+                                            <div class="form-check mt-0">
+                                                <input class="form-check-input check-tamano" type="checkbox" v-model="item.seleccionado" @change="SeleccionarDetalle()">
+                                            </div>
+                                        </div>
+                                        <div class="px-0 " :class="registro.estado == 1 && btnMostrar != 'Ver' && tipoUser != 'pintura' && tipoUser != 'supervisor_pintura' ? 'col-3 align-items-center' : 'col-4'">
                                             <input type="text" class="form-control form-control-sm text-center mt-1 text-uppercase" v-model="item.codigo_orden" v-show="btnMostrar != 'Ver'">
                                             <p class="text-muted text-truncate fs-12 text-center mt-2 mb-0 text-uppercase px-0" v-text="item.codigo_orden" v-show="btnMostrar == 'Ver'" ></p>
                                         </div>
-                                        <div class="col-8">
+                                        <div :class="registro.estado == 1 && btnMostrar != 'Ver' && tipoUser != 'pintura' && tipoUser != 'supervisor_pintura' ? 'col-7' : 'col-8'">
                                             <div class="d-flex flex-grow-1 overflow-hidden">
                                                 <div>
                                                     <h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" style="cursor: pointer" v-text="item.consecutivo_radicado" @click="(item.estado_pintura == 2 && tipoUser == 'supervisor_pintura')|| (item.estado_almacen == 2 && tipoUser == 'almacen_aluminio') ? AbrirCanvasControlPintura(item.id) : null">-- consecutivo radicado --</h5>
@@ -497,7 +508,7 @@
                                             <p class="text-muted text-truncate fs-12 text-center mt-2 mb-0 text-uppercase px-0" v-text="item.codigo_sap"></p>
                                         </div>
                                         <div class="col-4 ">
-                                            <button class="btn btn-soft-success btn-sm" title="Duplicar" v-show="btnMostrar != 'Ver'" @click="DuplicarReferenciaOrden(index)"><i class="ri-checkbox-multiple-blank-line"></i></button>
+                                            <button class="btn btn-soft-success btn-sm mt-1" title="Duplicar" v-show="btnMostrar != 'Ver'" @click="DuplicarReferenciaOrden(index)"><i class="ri-checkbox-multiple-blank-line"></i></button>
                                             <button class="btn btn-soft-danger btn-sm mt-1" title="Eliminar" @click="EliminarControlDetallado(index)" v-show="btnMostrar != 'Ver'"><i class="ri-delete-bin-6-line"></i></button>
                                             <span v-show="btnMostrar == 'Ver'" class="badge border mt-2 mb-0" :class="estadosActividadClass[!item.estado_recibe_pintura ? 'creado' : item.estado_recibe_pintura == 1 ? 'en_proceso' : 'finalizado']" title="Recibe Pintura">RP</span>
                                             <span v-show="btnMostrar == 'Ver'" class="badge border mt-2 mb-0" :class="estadosActividadClass[!item.estado_pintura ? 'creado' : item.estado_pintura == 1 ? 'en_proceso' : 'finalizado']" title="En Pintura">PT</span>

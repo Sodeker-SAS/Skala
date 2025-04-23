@@ -67,6 +67,7 @@ var vue_control_pintura = new Vue({
         fecha_ultima_actualizacion: "",
         isMobile: false,
         mostrarFiltros: false,
+        todos_detalles_seleccionado: false,
     },
     methods: {
         AbrirModalRadicados() {
@@ -486,6 +487,7 @@ var vue_control_pintura = new Vue({
                                                     item.codigo_acabado,
                                                 id_requerimiento_aluminio:
                                                     id_requerimiento_aluminio,
+                                                seleccionado: false,
                                             });
                                         }
                                     }
@@ -556,8 +558,10 @@ var vue_control_pintura = new Vue({
             $("#vista-principal-pc").css("display", "none");
             $("#vista-crecion").css("display", "");
             this.btnMostrar = "Nuevo";
+
             this.AbrirModalRadicados();
             this.guardando = false;
+            this.todos_detalles_seleccionado = false;
         },
 
         Volver() {
@@ -1122,6 +1126,7 @@ var vue_control_pintura = new Vue({
             this.VaciarCampos();
             this.btnMostrar = accion;
             this.guardando = false;
+            this.todos_detalles_seleccionado = false;
             let encabezado = this.control_pintura_agrupado.find(
                 (item) => item.id == id_control_pintura
             );
@@ -3453,6 +3458,51 @@ var vue_control_pintura = new Vue({
                     this.control_pintura_agrupadoold;
             }
         },
+        SeleccionarTodosDetalles() {
+            this.control_pintura_lines.forEach((item) => {
+                item.seleccionado = this.todos_detalles_seleccionado;
+            });
+        },
+        SeleccionarDetalle() {
+            // Verificar si todos están seleccionados
+            const todosSeleccionados = this.control_pintura_lines.every(
+                (line) => line.seleccionado
+            );
+            this.todos_detalles_seleccionado = todosSeleccionados;
+        },
+        EliminarDetallesSeleccionados() {
+            //mostrar alerta
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+
+            swalWithBootstrapButtons
+                .fire({
+                    title: "!Alerta!",
+                    text: "¿Está seguro que desea eliminar los detalles seleccionados?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    confirmButtonText: "Sí, eliminar!",
+                    cancelButtonText: "No, cancelar!",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        //eliminar del array this.control_pintura_lines los qeu esten seleccionados
+                        this.control_pintura_lines =
+                            this.control_pintura_lines.filter(
+                                (item) => !item.seleccionado
+                            );
+                        //reiniciar el check
+                        this.todos_detalles_seleccionado = false;
+                    }
+                });
+        },
     },
     created() {
         $("#layout-wrapper").css("display", "");
@@ -3475,6 +3525,11 @@ var vue_control_pintura = new Vue({
                     (parseFloat(item.total_recibe_pintura) || 0) -
                     (parseFloat(item.total_entregado_pintura) || 0);
                 return total + (cantidadPendiente > 0 ? cantidadPendiente : 0);
+            }, 0);
+        },
+        totalSeleccionadoDetalles() {
+            return this.control_pintura_lines.reduce((total, item) => {
+                return item.seleccionado ? total + 1 : total;
             }, 0);
         },
     },
