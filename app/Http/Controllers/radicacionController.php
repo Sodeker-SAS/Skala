@@ -2195,7 +2195,7 @@ class radicacionController extends Controller{
                         ->first();
 
                     //verifica si el radicado es de tipo 2
-                    if ($radicacion && $radicacion->idTipo == 2) {
+                    if ($radicacion && ($radicacion->idTipo == 2 || $radicacion->idTipo == 3)) {
                         //busca los perfiles del radicado
                         $perfiles_radicaciones = DB::table('perfiles_radicaciones')
                             ->join('perfiles', 'perfiles_radicaciones.referencia', '=', 'perfiles.id')
