@@ -582,6 +582,8 @@ class radicacionesProduccionesController extends Controller
                 if ($datos->idTipo != null) {
                     $query->where('radicaciones.idTipo','=',$datos->idTipo);
                 }
+                //traer los ultimos 500 registros
+                $query->orderBy('radicaciones.id', 'desc')->limit(1000);
                 $radicaciones = $query->get();
                 // $sumaMetros=$radicaciones->sum('valorRadicadox');
                 // $sumaArea=$radicaciones->sum('sum_of_area');
@@ -605,6 +607,7 @@ class radicacionesProduccionesController extends Controller
                 "contadorRegistros"=>$contadorRegistros
             ];
         } catch (\Exception $e) {
+            dd($e);
             $mensaje = [
                 "Titulo"=>"Error","Respuesta"=>"Algo salió mal contacte con el administrador","Tipo"=>"error",
                 "radicaciones" => $radicaciones, "idUsuario" => $idUsuario,
