@@ -412,6 +412,7 @@ class ControlPinturaController extends Controller
                         ->where('id_control_pintura', $item->id_control_pintura)
                         ->where('id_radicado', $item->id_radicado)
                         ->exists();
+                    $item->seleccionado = false; // Agrega el campo seleccionado con valor false
                     return $item;
                 });
 
@@ -542,6 +543,7 @@ class ControlPinturaController extends Controller
             // Asignar referencias solo a los registros con id_requerimiento_aluminio_perfil = 286
             $control_pintura_lines->transform(function ($item) use ($referencias_perfiles) {
                 $item->referencias_perfiles = ($item->id_requerimiento_aluminio_perfil == 286) ? $referencias_perfiles : null;
+                $item->seleccionado = false; // Campo adicional por defecto
                 return $item;
             });
 
