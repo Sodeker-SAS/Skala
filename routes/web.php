@@ -869,3 +869,6 @@ Route::post('MarcarNotificacionLeida', [NotificacionesController::class, 'Marcar
 
 // Cotizaciones
 Route::get('cotizaciones', [CotizacionesController::class, 'index'])->middleware('auth')->name('cotizaciones');
+
+
+Route::get('/downloadFileFromNas', [SynologyController::class,'downloadFileFromNas'])->middleware('auth');

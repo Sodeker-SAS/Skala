@@ -29,11 +29,7 @@ return [
     */
 
     'disks' => [
-
-        // 'local' => [
-        //     'driver' => 'local',
-        //     'root' => storage_path('app'),
-        // ],
+        
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
@@ -47,8 +43,6 @@ return [
                     'private' => 0777,
                 ],
             ],
-            // 'url' => env('APP_URL').'/storage',
-            // 'visibility' => 'public', 
         ],
 
         'imagenes' => [
@@ -64,9 +58,6 @@ return [
                     'private' => 0777,
                 ],
             ],
-        
-            // 'url' => env('APP_URL').'/storage',
-            // 'visibility' => 'public', 
         ],
 
         'documentos' => [
@@ -82,8 +73,6 @@ return [
                     'private' => 0777,
                 ],
             ],
-            // 'url' => env('APP_URL').'/storage',
-            // 'visibility' => 'public', 
         ],
 
         'public' => [
@@ -103,31 +92,15 @@ return [
             ],
         ],
 
-        // 's3' => [
-        //     'driver' => 's3',
-        //     'key' => env('AWS_ACCESS_KEY_ID'),
-        //     'secret' => env('AWS_SECRET_ACCESS_KEY'),
-        //     'region' => env('AWS_DEFAULT_REGION'),
-        //     'bucket' => env('AWS_BUCKET'),
-        //      'url' => env('AWS_URL',''),
-        //     'endpoint' => env('AWS_ENDPOINT',''),
-        //     'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
-
-        //     'certificate_authority' => public_path('certificado/AmazonRootCA1.pem'),
-        // ],
-
         's3' => [ 
             'driver' => 's3',
             'key' => 'AKIAXU5MOV4ZMOCFZSXP',
             'secret' => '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',
             'region' => 'us-east-2',
             'bucket' => 'ventanarfiles',
-            //  'url' => env('AWS_URL',''),
-            // 'endpoint' => env('AWS_ENDPOINT',''),
-            'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
-
-            // 'certificate_authority' => public_path('certificado/AmazonRootCA1.pem'),
+            'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false)
         ],
+
         'Cotizacion' => [
             'driver' => 'local',
             'root' => storage_path('app/cotizacion'),
@@ -143,17 +116,6 @@ return [
                 ],
             ],
         ],
-
-        // 'synology_ftp' => [
-        //     'driver'   => 'sftp',
-        //     'host'     => '172.16.100.219',
-        //     'username' => 'sodeker',
-        //     'password' => 'Donde_Guardo.32', 
-        //     'root'     => '/',
-        //     'passive'  => true,
-        //     'port'     => 22,
-        //     'ssl'      => false,
-        // ],
 
         'nas' => [
             'driver' => 'sftp',

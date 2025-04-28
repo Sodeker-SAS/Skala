@@ -29,27 +29,6 @@ class SynologyController extends Controller
         }
     }
     public function RetrieveAnt () {
-        // try {
-        //     $curl = curl_init("https://sodeker.ddns.net:5001/");
-        //     curl_setopt_array($curl, array(
-        //         CURLOPT_URL => 'https://sodeker.ddns.net:5001/webapi/query.cgi?api=SYNO.API.Info&version=1&method=query&query=all',
-        //         CURLOPT_RETURNTRANSFER => true,
-        //         CURLOPT_ENCODING => '',
-        //         CURLOPT_MAXREDIRS => 10,
-        //         CURLOPT_TIMEOUT => 0,
-        //         CURLOPT_FOLLOWLOCATION => true,
-        //         CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-        //         CURLOPT_CUSTOMREQUEST => 'GET',
-        //         CURLOPT_HTTPHEADER => array(
-        //             'Accept: application/json',
-        //             'Cookie: did=zfnLc8K6znucIAEo9ihqFpISPOENsd5sOGE55jvzAssOS2hvuxmg00aIJ137MZiM3HhxGrcUt7zs6-tIbt1u6Q; id=D5IL0qgU-hs9iWFuq17f6rWGuMMedFS1It51YYhPtv0qYKegO2T_hBkNOh8zsVQ6x4lVEGLTOda4zgPteJTQ4s'
-        //         ),
-        //     ));
-        //     $response = curl_exec($curl);
-        //     curl_close($curl);
-        // } catch (\Throwable $th) {
-        //     $response = ['Titulo'=>'error','token'=> $th];
-        // }
         $url = "https://sodeker.ddns.net:5001/webapi/query.cgi?api=SYNO.API.Info&version=1&method=query&query=all";
         $json = file_get_contents($url);
         $response = json_decode($json, true);
@@ -340,40 +319,7 @@ class SynologyController extends Controller
             return response()->json(['error' => 'Error al procesar la solicitud'], 200);
         }
     }
-    // public function descargarDocumentoNas(Request $request, $id)
-    // {
-    //     try {
-    //         // Buscar el registro en la base de datos usando el ID proporcionado
-    //         $adjunto = terceros_adjuntos::find($id);
-    //         if (!$adjunto || !$adjunto->url_nas) {
-    //             return response()->json(['error' => 'Documento no encontrado'], 404);
-    //         }
-    //         // Obtener la ruta del archivo en el NAS
-    //         $nasFilePath = $adjunto->url_nas;
-    //         // Verificar si el archivo existe en el NAS
-    //         if (Storage::disk('nasServer')->exists($nasFilePath)) {
-    //             // Obtener el contenido del archivo desde el NAS
-    //             $fileContent = Storage::disk('nasServer')->get($nasFilePath);
-    //             // Obtener el tipo MIME del archivo
-    //             $mimeType = Storage::disk('nasServer')->mimeType($nasFilePath);
-    //             // Definir un nombre para el archivo descargado
-    //             $nombre = $adjunto->nombre;
-    //             $downloadFileName = $nombre . '_' . Str::random(10) . '.' . pathinfo($nasFilePath, PATHINFO_EXTENSION);
-    //             // Devolver el archivo directamente para descarga
-    //             // return response($fileContent)
-    //             //     ->header('Content-Type', $mimeType)
-    //             //     ->header('Content-Disposition', 'attachment; filename="' . $downloadFileName . '"');
-    //             return response($fileContent)
-    //                 ->header('Content-Type', $mimeType)
-    //                 ->header('Content-Disposition', 'inline; filename="' . $downloadFileName . '"');
-    //         } else {
-    //             return response()->json(['error' => 'Archivo no encontrado en el NAS'], 404);
-    //         }
-    //     } catch (\Throwable $th) {
-    //         // Manejo de errores
-    //         return response()->json(['error' => 'Error al procesar la solicitud'], 500);
-    //     }
-    // }
+
     public function enviarAllArchivosContratosNas()
     {
         try {
@@ -660,6 +606,47 @@ class SynologyController extends Controller
             }
         }
         return true; // Retornar true indicando que la función se ejecutó correctamente
+    }
+
+
+
+    // ==============================================
+
+    public function downloadFileFromNas()
+    {
+        // 1) Ruta remota dentro de tu SFTP (tal como la tienes en tu disk 'nas')
+        $remote = 'Contratos/2360/COT_27641_C._UIS_PISO_2-_SKALA_(FINAL)-577604297_1729863231-968728383_1745600103.xlsx';
+
+        // 2) Intentamos leer desde SFTP
+        try {
+            $content = Storage::disk('nas')->get($remote);
+        } catch (\Throwable $e) {
+            abort(404, "No se pudo leer el archivo en NAS: {$e->getMessage()}");
+        }
+
+        // 3) Preparamos ruta local absoluta
+        $dir       = storage_path('app/temp');
+        $filename  = 'test.xlsx';
+        $fullLocal = $dir . DIRECTORY_SEPARATOR . $filename;
+
+        // 4) Creamos carpeta si no existe
+        if (! is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+
+        // 5) Guardamos el fichero localmente
+        file_put_contents($fullLocal, $content);
+
+        // 6) Verificamos que realmente exista antes de enviarlo
+        if (! file_exists($fullLocal)) {
+            abort(500, "El archivo local no se creó: {$fullLocal}");
+        }
+
+        // 7) Lo devolvemos inline
+        return response()->file($fullLocal, [
+            'Content-Type'        => mime_content_type($fullLocal),
+            'Content-Disposition' => "inline; filename=\"{$filename}\"",
+        ]);
     }
 
 

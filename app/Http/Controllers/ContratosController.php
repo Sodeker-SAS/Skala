@@ -4278,10 +4278,7 @@ class ContratosController extends Controller
                     ->delete();
                     $registrosActualizar = DB::table('contratos_lines')->where('idContrato', $idContrato)->select('campo20')->get();
                     $valorsumado = $registrosActualizar->sum('campo20');
-                    // $registroTotal=contratos_totales::where('idContrato', $idContrato);
-                    // $registroTotal->subTotal= $valorsumado;
-                    // $registroTotal->precio_total= $valorsumado;
-                    // $registroTotal->save();
+
                     $registroTotal = contratos_totales::where('idContrato', $idContrato)->first();
                     // Verifica si se encontró el registro antes de intentar guardarlo
                     if ($registroTotal) {
@@ -4302,20 +4299,6 @@ class ContratosController extends Controller
                 $nuevosProductos = contratos_lines::where('idAdjuntoCotizacion', $id_contratos_adjuntos)->get();
 
                 $this->ActualizarValoresTotalesTiempoReal($idContrato);
-
-                // $idAdjuntoCotizacionInicial = contratos_adjuntos::where('idContrato', $idContrato)->where('tipo_documento', 0)->first()->id;
-                // $costoDirectoCotizacionInicial = contratos_lines::where('idAdjuntoCotizacion', $idAdjuntoCotizacionInicial)->where('estado', 1)->sum('campo20');
-
-                // $idsAdjuntosCotizacionesNuevas = contratos_adjuntos::where('idContrato', $idContrato)->where('tipo_documento', 0)->where('origen', 1)->pluck('id');
-
-                // $costoDirectoCotizacionesNuevas = contratos_lines::whereIn('idAdjuntoCotizacion', $idsAdjuntosCotizacionesNuevas)->where('estado', 1)->sum('campo20');
-
-                // // Verificar que el costo directo de la nueva cotización no supere el 10% del costo directo de la cotización inicial
-                // if ($costoDirectoCotizacionesNuevas > $costoDirectoCotizacionInicial * 0.1) {
-                //     $superaCostoDirecto = true;
-                // }else {
-                //     $superaCostoDirecto = false;
-                // }
 
                 $costoDirectoCotizacionInicial = contratos_lines::where('idContrato', $idContrato)->where('is_cotizacion_inicial', 1)->where('estado', 1)->sum('campo20');
                 $costoDirectoCotizacionesNuevas = contratos_lines::where('idContrato', $idContrato)->where('is_cotizacion_inicial', '!=', 1)->where('estado', 1)->sum('campo20');
@@ -4476,6 +4459,7 @@ class ContratosController extends Controller
     public function aprobarCambios(){
         return view('contratos.aprobacionCliente');
     }
+
     public function ImportarProductosApu(Request $request) {
         try {
             if ($request->hasFile('fileDato')) {
@@ -4579,6 +4563,131 @@ class ContratosController extends Controller
         }
         return json_encode($mensaje); 
     }
+
+    public function PruebaSubirArchivoNas(Request $request)
+    {
+        try {
+            if (! $request->hasFile('fileDato')) {
+                return response()->json([
+                    "Titulo"   => "Alerta",
+                    "Respuesta"=> "Seleccione archivo para continuar",
+                    "Tipo"     => "info"
+                ]);
+            }
+
+            // Decodificar datos enviados
+            $datos       = json_decode($request->data);
+            $idContrato  = $datos->id;
+            $formato     = $datos->formato_cotizacion;
+            $file        = $request->file('fileDato');
+            $original   = $file->getClientOriginalName();
+            $baseName   = pathinfo($original, PATHINFO_FILENAME);
+            $baseName   = $this->quitarAcentos($baseName);
+            $extension  = $file->getClientOriginalExtension();
+            $sizeMb     = round($file->getSize() / 1048576, 2);
+            $filename   = str_replace(' ', '_', $baseName)
+                        . '-' . rand() . '_' . time() . '.' . $extension;
+
+            // ───────────────────────────────────────────
+            // 1) SUBIDA DIRECTA AL NAS
+            // ───────────────────────────────────────────
+            // 'documentos/{idContrato}' será la carpeta en tu NAS
+            $pathEnNas = Storage::disk('nas')
+                ->putFileAs("Contratos/{$idContrato}", $file, $filename);
+
+            // ───────────────────────────────────────────
+            // 2) Registrar en la base de datos
+            // ───────────────────────────────────────────
+            $registroAdjunto = contratos_adjuntos::create([
+                'nombre'         => $baseName,
+                'url'            => $pathEnNas,         // ruta NAS (sin host)
+                'extension'      => strtolower($extension),
+                'idContrato'     => $idContrato,
+                'tamanomb'       => $sizeMb,
+                'tipo_documento' => 0,
+                'idUsuarioCrea'  => Auth::id(),
+                'fechaCrea'      => date('Y-m-d'),
+            ]);
+
+            // ───────────────────────────────────────────
+            // 3) Importar el Excel usando el mismo archivo
+            // ───────────────────────────────────────────
+            Excel::import(
+                new ProductosApuImport(
+                    $idContrato,
+                    $datos->idLinea,
+                    0,
+                    $registroAdjunto->id
+                ),
+                $file
+            );
+
+            // ───────────────────────────────────────────
+            // 4) Si viene opción 'reemplazar', borra registros previos
+            // ───────────────────────────────────────────
+            if (isset($datos->opcion) && $datos->opcion === 'reemplazar') {
+                contratos_lines::where('idContrato', $idContrato)->delete();
+                contratos_adjuntos::where('idContrato', $idContrato)
+                    ->where('tipo_documento', 0)->delete();
+            }
+
+            // ───────────────────────────────────────────
+            // 5) Manejo de 'tiene_formula' en sesión
+            // ───────────────────────────────────────────
+            if ($request->session()->pull('tiene_formula', false)) {
+                $ItemswithFormula = $request->session()->pull('ItemswithFormula');
+
+                contratos_lines::where('idContrato', $idContrato)
+                    ->whereBetween('created_at', [
+                        Carbon::now()->subMinutes(5),
+                        Carbon::now()
+                    ])->delete();
+
+                $sumado = contratos_lines::where('idContrato', $idContrato)
+                    ->sum('campo20');
+
+                if ($registroTotal = contratos_totales::where('idContrato', $idContrato)->first()) {
+                    $registroTotal->update([
+                        'subTotal'     => $sumado,
+                        'precio_total' => $sumado,
+                        'sub_total'    => 0,
+                        'sub_total_2'  => 0,
+                    ]);
+                }
+
+                return response()->json([
+                    "Titulo"   => "Información",
+                    "Respuesta"=> strval($ItemswithFormula),
+                    "Tipo"     => "info"
+                ]);
+            }
+
+            // ───────────────────────────────────────────
+            // 6) Actualizar líneas con formato y bandera inicial
+            // ───────────────────────────────────────────
+            contratos_lines::where('idContrato', $idContrato)
+                ->update([
+                    'formato_cotizacion'    => $formato,
+                    'is_cotizacion_inicial'=> 1
+                ]);
+
+            return response()->json([
+                "Titulo"   => "Éxito",
+                "Respuesta"=> "Se generó la consulta con éxito",
+                "Tipo"     => "success"
+            ]);
+
+        } catch (\Throwable $th) {
+            \Log::error("Error ImportarProductosApu: ".$th->getMessage());
+            return response()->json([
+                "Titulo"   => "Error",
+                "Respuesta"=> "Algo salió mal, contacte al administrador",
+                "Tipo"     => "error"
+            ]);
+        }
+    }
+
+
     public function getCorreosCompras() {
         $arrayCorreos=[];
         try {
