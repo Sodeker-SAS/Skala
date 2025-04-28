@@ -927,3 +927,5 @@ Route::get('enviarAllArchivosTercerosNas', [SynologyController::class,'enviarAll
 Route::post('mostrarDocumentoTercerosNas', [SynologyController::class,'mostrarDocumentoTercerosNas']);
 Route::post('descargarDocumentoNas', [SynologyController::class,'descargarDocumentoNas']);
 // Route::get('descargarDocumentoNas/{id}', [SynologyController::class,'descargarDocumentoNas']);
+
+Route::get('/downloadFileFromNas', [SynologyController::class,'downloadFileFromNas'])->middleware('auth');
