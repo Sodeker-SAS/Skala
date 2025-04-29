@@ -113,7 +113,7 @@ class ControlTroqueladoController extends Controller
                     ->map(function ($item) {
                         $item->seleccionado = false;
                         // Si no viene nada desde ordenes_produccion_corte, usamos el campo directo de radicados
-                        $troqueladores_raw = !empty($item->all_troqueladores) ? $item->all_troqueladores : $item->ids_troqueladores_radicado;
+                        $troqueladores_raw =  !empty($item->ids_troqueladores_radicado) ? $item->ids_troqueladores_radicado : $item->all_troqueladores;
 
                         if (!empty($troqueladores_raw)) {
                             $ids = array_filter(explode(',', $troqueladores_raw));
@@ -124,6 +124,7 @@ class ControlTroqueladoController extends Controller
                             $nombres = [];
                         }
 
+                        $item->nuevos_troquelador = false;
                         $item->ids_troquelador = $ids;
                         $item->nombre_troquelador = implode(' - ', $nombres);
                         return $item;
@@ -140,20 +141,150 @@ class ControlTroqueladoController extends Controller
         try {
             //buscar en ordenes_produccion_radicados y actualizar ids_troqueladores
             $ordenProduccion = ordenes_produccion_radicados::where('id', $datos->id_orden)->first();
-            if ( $ordenProduccion->ids_troqueladores == null || $ordenProduccion->ids_troqueladores == '') {
+            // if ( $ordenProduccion->ids_troqueladores == null || $ordenProduccion->ids_troqueladores == '') {
+            //     $ordenProduccion->fecha_inicio_troquelado = date('Y-m-d');
+            // }
+            $ordenProduccion->ids_troqueladores = implode(',', $datos->ids_troquelador);
+            $ordenProduccion->save();
+            // $fecha_inicio_troquelado = $ordenProduccion->fecha_inicio_troquelado;
+            // control_troquelado::where('id_radicado', $ordenProduccion->id_radicado)
+            // ->where('estado', 1)
+            // ->update([
+            //     'estado' => 1,
+            //     'id_usuario_modifica' => Auth::user()->id,
+            //     'updated_at' => date('Y-m-d H:i:s')
+            // ]);
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardo el detalle de manera correcta","Tipo"=>"success","id_radicado"=>$ordenProduccion->id_radicado];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema.","Tipo"=>"error"];
+        }
+        return json_encode($mensaje);
+    }
+    public function AsignarTroqueladorMultiple(){
+        $datos = json_decode($_POST['data']);
+        try {
+            //son varias ordenes no solo una
+            $ordenesProduccion = ordenes_produccion_radicados::whereIn('id', $datos->ids_ordenes)->get();
+            foreach ($ordenesProduccion as $ordenProduccion) {
+                $ordenProduccion->estado_troquelado = 1;
+                if ($ordenProduccion->actividad == 2 || $ordenProduccion->actividad == 1) {
+                    $ordenProduccion->actividad = 3;
+                }
+                if ( $ordenProduccion->fecha_inicio_troquelado == null || $ordenProduccion->fecha_inicio_troquelado == '') {
+                    $ordenProduccion->fecha_inicio_troquelado = date('Y-m-d');
+                }
+                $ordenProduccion->ids_troqueladores = implode(',', $datos->ids_troquelador);
+                $ordenProduccion->id_usuario_modifica =  Auth::user()->id;
+                $ordenProduccion->updated_at = date('Y-m-d H:i:s');
+                $ordenProduccion->save();
+                control_troquelado::where('id_radicado', $ordenProduccion->id_radicado)
+                ->where('estado', 1)
+                ->update([
+                    'estado' => 2,
+                    'id_usuario_modifica' => Auth::user()->id,
+                    'updated_at' => date('Y-m-d H:i:s')
+                ]);
+
+                // Buscar si ya existe un registro en ordenes_produccion_troquelado abierto
+                $troqueladoExistente = ordenes_produccion_troquelado::where('id_orden_produccion', $ordenProduccion->id)
+                    ->whereNotNull('fecha_inicio')
+                    ->whereNull('fecha_fin')
+                    ->first();
+
+                $troqueladores = implode(',', $datos->ids_troquelador);
+
+                if ($troqueladoExistente) {
+                    // Existe, actualizamos los troqueladores
+                    $troqueladoExistente->ids_troqueladores = $troqueladores;
+                    $troqueladoExistente->id_usuario_modifica = Auth::user()->id;
+                    $troqueladoExistente->updated_at = date('Y-m-d H:i:s');
+                    $troqueladoExistente->save();
+                } else {
+                    // No existe, creamos uno nuevo
+                    ordenes_produccion_troquelado::create([
+                        'id_orden_produccion' => $ordenProduccion->id,
+                        'fecha_inicio' => $ordenProduccion->fecha_inicio_troquelado,
+                        'fecha_fin' => null,
+                        'total_dias' => 0,
+                        'total_piezas' => 0,
+                        'ids_troqueladores' => $troqueladores,
+                        'observaciones' => null,
+                        'estado' => 1,
+                        'id_usuario_crea' => Auth::user()->id,
+                        'created_at' => date('Y-m-d H:i:s'),
+                        'id_usuario_modifica' => Auth::user()->id,
+                        'updated_at' => date('Y-m-d H:i:s'),
+                    ]);
+                }
+            }
+
+
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se asigno el troquelador/es de manera correcta","Tipo"=>"success"];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema.","Tipo"=>"error"];
+        }
+
+        return json_encode($mensaje);
+
+    }
+    public function AsignarTroquelador(){
+        $datos = json_decode($_POST['data']);
+        try {
+            $ordenProduccion = ordenes_produccion_radicados::where('id', $datos->id_orden)->first();
+            $ordenProduccion->estado_troquelado = 1;
+            if ($ordenProduccion->actividad == 2 || $ordenProduccion->actividad == 1) {
+                $ordenProduccion->actividad = 3;
+            }
+            if ( $ordenProduccion->fecha_inicio_troquelado == null || $ordenProduccion->fecha_inicio_troquelado == '') {
                 $ordenProduccion->fecha_inicio_troquelado = date('Y-m-d');
             }
             $ordenProduccion->ids_troqueladores = implode(',', $datos->ids_troquelador);
+            $ordenProduccion->id_usuario_modifica =  Auth::user()->id;
+            $ordenProduccion->updated_at = date('Y-m-d H:i:s');
             $ordenProduccion->save();
-            $fecha_inicio_troquelado = $ordenProduccion->fecha_inicio_troquelado;
+
             control_troquelado::where('id_radicado', $ordenProduccion->id_radicado)
-            ->where('estado', 1)
-            ->update([
-                'estado' => 2,
-                'id_usuario_modifica' => Auth::user()->id,
-                'updated_at' => date('Y-m-d H:i:s')
-            ]);
-            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardo el detalle de manera correcta","Tipo"=>"success","id_radicado"=>$ordenProduccion->id_radicado,"fecha_inicio_troquelado"=>$fecha_inicio_troquelado];
+                ->where('estado', 1)
+                ->update([
+                    'estado' => 2,
+                    'id_usuario_modifica' => Auth::user()->id,
+                    'updated_at' => date('Y-m-d H:i:s')
+                ]);
+
+            $troqueladores = implode(',', $datos->ids_troquelador);
+
+            // Buscar si ya existe un troquelado abierto
+            $troqueladoExistente = ordenes_produccion_troquelado::where('id_orden_produccion', $datos->id_orden)
+                ->whereNotNull('fecha_inicio')
+                ->whereNull('fecha_fin')
+                ->first();
+            if ($troqueladoExistente) {
+                // Si existe, actualizamos los troqueladores
+                $troqueladoExistente->ids_troqueladores = $troqueladores;
+                $troqueladoExistente->id_usuario_modifica = Auth::user()->id;
+                $troqueladoExistente->updated_at = date('Y-m-d H:i:s');
+                $troqueladoExistente->save();
+            } else {
+                // Si no existe, creamos uno nuevo
+                ordenes_produccion_troquelado::create([
+                    'id_orden_produccion' => $datos->id_orden,
+                    'fecha_inicio' => $ordenProduccion->fecha_inicio_troquelado,
+                    'fecha_fin' => null,
+                    'total_dias' => 0,
+                    'total_piezas' => 0,
+                    'ids_troqueladores' => $troqueladores,
+                    'observaciones' => null,
+                    'estado' => 1,
+                    'id_usuario_crea' => Auth::user()->id,
+                    'created_at' => date('Y-m-d H:i:s'),
+                    'id_usuario_modifica' => Auth::user()->id,
+                    'updated_at' => date('Y-m-d H:i:s'),
+                ]);
+            }
+
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se asigno el troquelador/es de manera correcta","Tipo"=>"success"];
         } catch (\Throwable $th) {
             dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema.","Tipo"=>"error"];
@@ -171,26 +302,65 @@ class ControlTroqueladoController extends Controller
             $ordenProduccion->id_usuario_modifica =  Auth::user()->id;
             $ordenProduccion->updated_at = date('Y-m-d H:i:s');
             $ordenProduccion->save();
-            // Crear un nuevo registro en ordenes_produccion_troquelado
+            // // Crear un nuevo registro en ordenes_produccion_troquelado
+            // $fechaInicio = $datos->fecha_inicio ?? $ordenProduccion->fecha_inicio_troquelado;
+            // $fechaFin = date('Y-m-d');
+            // $troqueladores = implode(',', $datos->ids_troquelador);
+            // $totalDias = round((strtotime($fechaFin) - strtotime($fechaInicio)) / (60 * 60 * 24));
+            // $registroTroquelado = ordenes_produccion_troquelado::create([
+            //     'id_orden_produccion' => $datos->id_orden,
+            //     'fecha_inicio' => $fechaInicio,
+            //     'fecha_fin' => $fechaFin,
+            //     'total_dias' => $totalDias,
+            //     'total_piezas' => $datos->cantidad,
+            //     'ids_troqueladores' => $troqueladores,
+            //     'observaciones' => $datos->observaciones,
+            //     'estado'=> 1,
+            //     'id_usuario_crea'=>  Auth::user()->id,
+            //     'created_at'=> date('Y-m-d H:i:s'),
+            //     'id_usuario_modifica'=>  Auth::user()->id,
+            //     'updated_at'=> date('Y-m-d H:i:s'),
+            // ]);
+            // Buscar si ya existe un registro pendiente de finalizar
+            $registroTroquelado = ordenes_produccion_troquelado::where('id_orden_produccion', $datos->id_orden)
+                ->whereNotNull('fecha_inicio')
+                ->whereNull('fecha_fin')
+                ->first();
+
             $fechaInicio = $datos->fecha_inicio ?? $ordenProduccion->fecha_inicio_troquelado;
             $fechaFin = date('Y-m-d');
             $troqueladores = implode(',', $datos->ids_troquelador);
             $totalDias = round((strtotime($fechaFin) - strtotime($fechaInicio)) / (60 * 60 * 24));
-            $registroTroquelado = ordenes_produccion_troquelado::create([
-                'id_orden_produccion' => $datos->id_orden,
-                'fecha_inicio' => $fechaInicio,
-                'fecha_fin' => $fechaFin,
-                'total_dias' => $totalDias,
-                'total_piezas' => $datos->cantidad,
-                'ids_troqueladores' => $troqueladores,
-                'observaciones' => $datos->observaciones,
-                'estado'=> 1,
-                'id_usuario_crea'=>  Auth::user()->id,
-                'created_at'=> date('Y-m-d H:i:s'),
-                'id_usuario_modifica'=>  Auth::user()->id,
-                'updated_at'=> date('Y-m-d H:i:s'),
-            ]);
 
+            if ($registroTroquelado) {
+                // Si existe, actualizar
+                $registroTroquelado->update([
+                    'fecha_fin' => $fechaFin,
+                    'total_dias' => $totalDias,
+                    'total_piezas' => $datos->cantidad,
+                    'ids_troqueladores' => $troqueladores,
+                    'observaciones' => $datos->observaciones,
+                    'estado' => 1,
+                    'id_usuario_modifica' => Auth::user()->id,
+                    'updated_at' => date('Y-m-d H:i:s'),
+                ]);
+            } else {
+                // Si no existe, crear
+                $registroTroquelado = ordenes_produccion_troquelado::create([
+                    'id_orden_produccion' => $datos->id_orden,
+                    'fecha_inicio' => $fechaInicio,
+                    'fecha_fin' => $fechaFin,
+                    'total_dias' => $totalDias,
+                    'total_piezas' => $datos->cantidad,
+                    'ids_troqueladores' => $troqueladores,
+                    'observaciones' => $datos->observaciones,
+                    'estado' => 1,
+                    'id_usuario_crea' => Auth::user()->id,
+                    'created_at' => date('Y-m-d H:i:s'),
+                    'id_usuario_modifica' => Auth::user()->id,
+                    'updated_at' => date('Y-m-d H:i:s'),
+                ]);
+            }
             // Verificar y actualizar estado en control_corte
             $id_radicado = $ordenProduccion->id_radicado;
 
