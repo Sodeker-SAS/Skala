@@ -192,6 +192,9 @@ class radicacionesProduccionesController extends Controller
                 case 'noaprobado':
                     $consultaDinamica->whereIn('radicaciones.estado',[6]);
                 break;
+                case 'todos':
+                    $consultaDinamica->orderBy('radicaciones.id', 'desc')->limit(1000);
+                break;
                 default:
                     # code...
                 break;
@@ -202,8 +205,11 @@ class radicacionesProduccionesController extends Controller
                 $consultaDinamica->where('radicaciones.estado', '=', '9');
             }
             $radicaciones=$consultaDinamica->get(); 
-            $sumaMetros=$radicaciones->sum('valorRadicadox');
-            $sumaArea=$radicaciones->sum('sum_of_area');
+            // $sumaMetros=$radicaciones->sum('valorRadicadox');
+            // $sumaArea=$radicaciones->sum('sum_of_area');
+            $sumaMetros = $radicaciones->sum(fn($item) => (float) $item->valorRadicadox);
+            $sumaArea = $radicaciones->sum(fn($item) => (float) $item->sum_of_area);
+
             $contadorRegistros=$radicaciones->count('id');
             $mensaje = [
                 "Titulo"=>"Éxito","Respuesta"=>"Se realizó la consulta de manera correcta","Tipo"=>"success",
@@ -213,6 +219,7 @@ class radicacionesProduccionesController extends Controller
                 "contadorRegistros"=>$contadorRegistros
             ];
         } catch (\Throwable $th) {
+            dd($th);
             $mensaje = [
                 "Titulo"=>"Error","Respuesta"=>"Algo salió mal contacte con el administrador","Tipo"=>"error",
                 "radicaciones" => $radicaciones, "idUsuario" => $idUsuario,
@@ -370,6 +377,7 @@ class radicacionesProduccionesController extends Controller
             $idUsuario = Auth::user()->id;
             $datos->estado = $datos->estado ?? '';
             $datos->tipo = $datos->tipo ?? '';
+            $datos->consecutivo = $datos->consecutivo ?? '';
             $inicioMes = date('Y-m-01');
             $finMes = date('Y-m-t');
             if ($datos->fechaInicio=='') {
@@ -380,15 +388,18 @@ class radicacionesProduccionesController extends Controller
             }
             $datos->fechaInicio = $datos->fechaInicio ?? $inicioMes;
             $datos->fechaFin = $datos->fechaFin ?? $finMes;
-            if (empty($datos->estado) || $datos->estado == '100') {
+            if (empty($datos->estado) || $datos->estado == 'todos') {
                 $datos->estado = '';
             }
-            if (empty($datos->tipo) || $datos->tipo == '100') {
+            if (empty($datos->tipo) || $datos->tipo == 'todos') {
                 $datos->tipo = '';
             }
             if (empty($datos->fechaInicio) || empty($datos->fechaFin)) {
                 $datos->fechaInicio = '';
                 $datos->fechaFin = '';
+            }
+            if (empty($datos->consecutivo)) {
+                $datos->consecutivo = '';
             }
             $ruta = '';
             if ($Tipouser == 'admin' || $Tipouser == 'liderproduccion') {
@@ -422,73 +433,78 @@ class radicacionesProduccionesController extends Controller
                     ->leftJoin('users as asesor', 'asesor.id', '=', 'radicaciones.idAsesor')
                     ->leftJoin('users as medido', 'medido.id', '=', 'radicaciones.idMedido')
                     ->leftJoin('tipos_radicados', 'tipos_radicados.id', '=', 'radicaciones.idTipo');
-                switch (true) {
-                    case ($datos->estado && $datos->tipo && $datos->fechaInicio && $datos->fechaFin):
-                        $ruta = 1;
-                        if ($datos->estado == 'todos' && $datos->tipo == 'todos') {
+                     // Si consecutivo viene lleno, SOLO filtra por consecutivo
+                if (!empty($datos->consecutivo)) {
+                    $consultaDinamica->where('radicaciones.consecutivo', 'like', '%' . $datos->consecutivo . '%');
+                } else {
+                    switch (true) {
+                        case ($datos->estado && $datos->tipo && $datos->fechaInicio && $datos->fechaFin):
+                            $ruta = 1;
+                            if ($datos->estado == 'todos' && $datos->tipo == 'todos') {
+                                $consultaDinamica->whereBetween('radicaciones.fechaCrea', [$datos->fechaInicio, $datos->fechaFin]);
+                            } elseif ($datos->estado == 'todos') {
+                                $consultaDinamica->where('radicaciones.idTipo', '=', $datos->tipo)
+                                    ->whereBetween('radicaciones.fechaCrea', [$datos->fechaInicio, $datos->fechaFin]);
+                            } elseif ($datos->tipo == 'todos') {
+                                $consultaDinamica->where('radicaciones.estado', '=', $datos->estado)
+                                    ->whereBetween('radicaciones.fechaCrea', [$datos->fechaInicio, $datos->fechaFin]);
+                            } else {
+                                $consultaDinamica->where('radicaciones.estado', '=', $datos->estado)
+                                    ->where('radicaciones.idTipo', '=', $datos->tipo)
+                                    ->whereBetween('radicaciones.fechaCrea', [$datos->fechaInicio, $datos->fechaFin]);
+                            }
+                            break;
+                        case ($datos->estado && !$datos->tipo && $datos->fechaInicio && $datos->fechaFin):
+                            $ruta = 2;
+                            if ($datos->estado == 'todos') {
+                                $consultaDinamica->whereBetween('radicaciones.fechaCrea', [$datos->fechaInicio, $datos->fechaFin]);
+                            } else {
+                                $consultaDinamica->where('radicaciones.estado', '=', $datos->estado)
+                                    ->whereBetween('radicaciones.fechaCrea', [$datos->fechaInicio, $datos->fechaFin]);
+                            }
+                            break;
+                        case (!$datos->estado && $datos->tipo && $datos->fechaInicio && $datos->fechaFin):
+                            $ruta = 3;
+                            if ($datos->tipo == 'todos') {
+                                $consultaDinamica->whereBetween('radicaciones.fechaCrea', [$datos->fechaInicio, $datos->fechaFin]);
+                            } else {
+                                $consultaDinamica->where('radicaciones.idTipo', '=', $datos->tipo)
+                                    ->whereBetween('radicaciones.fechaCrea', [$datos->fechaInicio, $datos->fechaFin]);
+                            }
+                            break;
+                        case (!$datos->estado && !$datos->tipo && $datos->fechaInicio && $datos->fechaFin):
+                            $ruta = 4;
                             $consultaDinamica->whereBetween('radicaciones.fechaCrea', [$datos->fechaInicio, $datos->fechaFin]);
-                        } elseif ($datos->estado == 'todos') {
-                            $consultaDinamica->where('radicaciones.idTipo', '=', $datos->tipo)
-                                ->whereBetween('radicaciones.fechaCrea', [$datos->fechaInicio, $datos->fechaFin]);
-                        } elseif ($datos->tipo == 'todos') {
-                            $consultaDinamica->where('radicaciones.estado', '=', $datos->estado)
-                                ->whereBetween('radicaciones.fechaCrea', [$datos->fechaInicio, $datos->fechaFin]);
-                        } else {
-                            $consultaDinamica->where('radicaciones.estado', '=', $datos->estado)
-                                ->where('radicaciones.idTipo', '=', $datos->tipo)
-                                ->whereBetween('radicaciones.fechaCrea', [$datos->fechaInicio, $datos->fechaFin]);
-                        }
-                        break;
-                    case ($datos->estado && !$datos->tipo && $datos->fechaInicio && $datos->fechaFin):
-                        $ruta = 2;
-                        if ($datos->estado == 'todos') {
-                            $consultaDinamica->whereBetween('radicaciones.fechaCrea', [$datos->fechaInicio, $datos->fechaFin]);
-                        } else {
-                            $consultaDinamica->where('radicaciones.estado', '=', $datos->estado)
-                                ->whereBetween('radicaciones.fechaCrea', [$datos->fechaInicio, $datos->fechaFin]);
-                        }
-                        break;
-                    case (!$datos->estado && $datos->tipo && $datos->fechaInicio && $datos->fechaFin):
-                        $ruta = 3;
-                        if ($datos->tipo == 'todos') {
-                            $consultaDinamica->whereBetween('radicaciones.fechaCrea', [$datos->fechaInicio, $datos->fechaFin]);
-                        } else {
-                            $consultaDinamica->where('radicaciones.idTipo', '=', $datos->tipo)
-                                ->whereBetween('radicaciones.fechaCrea', [$datos->fechaInicio, $datos->fechaFin]);
-                        }
-                        break;
-                    case (!$datos->estado && !$datos->tipo && $datos->fechaInicio && $datos->fechaFin):
-                        $ruta = 4;
-                        $consultaDinamica->whereBetween('radicaciones.fechaCrea', [$datos->fechaInicio, $datos->fechaFin]);
-                        break;
-                    case ($datos->estado && $datos->tipo && !$datos->fechaInicio && !$datos->fechaFin):
-                        $ruta = 6;
-                        if ($datos->estado == 'todos' && $datos->tipo == 'todos') {
-                            // No conditions needed
-                        } elseif ($datos->estado != 'todos' && $datos->tipo == 'todos') {
-                            $consultaDinamica->where('radicaciones.estado', '=', $datos->estado);
-                        } elseif ($datos->estado == 'todos' && $datos->tipo != 'todos') {
-                            $consultaDinamica->where('radicaciones.idTipo', '=', $datos->tipo);
-                        } else {
-                            $consultaDinamica->where('radicaciones.estado', '=', $datos->estado)
-                                ->where('radicaciones.idTipo', '=', $datos->tipo);
-                        }
-                        break;
-                    case (!$datos->estado && $datos->tipo && !$datos->fechaInicio && !$datos->fechaFin):
-                        $ruta = 7;
-                        if ($datos->tipo != 'todos') {
-                            $consultaDinamica->where('radicaciones.idTipo', '=', $datos->tipo);
-                        }
-                        break;
-                    case ($datos->estado && !$datos->tipo && !$datos->fechaInicio && !$datos->fechaFin):
-                        $ruta = 8;
-                        if ($datos->estado != 'todos') {
-                            $consultaDinamica->where('radicaciones.estado', '=', $datos->estado);
-                        }
-                        break;
-                    default:
-                        $ruta = 5;
-                        break;
+                            break;
+                        case ($datos->estado && $datos->tipo && !$datos->fechaInicio && !$datos->fechaFin):
+                            $ruta = 6;
+                            if ($datos->estado == 'todos' && $datos->tipo == 'todos') {
+                                // No conditions needed
+                            } elseif ($datos->estado != 'todos' && $datos->tipo == 'todos') {
+                                $consultaDinamica->where('radicaciones.estado', '=', $datos->estado);
+                            } elseif ($datos->estado == 'todos' && $datos->tipo != 'todos') {
+                                $consultaDinamica->where('radicaciones.idTipo', '=', $datos->tipo);
+                            } else {
+                                $consultaDinamica->where('radicaciones.estado', '=', $datos->estado)
+                                    ->where('radicaciones.idTipo', '=', $datos->tipo);
+                            }
+                            break;
+                        case (!$datos->estado && $datos->tipo && !$datos->fechaInicio && !$datos->fechaFin):
+                            $ruta = 7;
+                            if ($datos->tipo != 'todos') {
+                                $consultaDinamica->where('radicaciones.idTipo', '=', $datos->tipo);
+                            }
+                            break;
+                        case ($datos->estado && !$datos->tipo && !$datos->fechaInicio && !$datos->fechaFin):
+                            $ruta = 8;
+                            if ($datos->estado != 'todos') {
+                                $consultaDinamica->where('radicaciones.estado', '=', $datos->estado);
+                            }
+                            break;
+                        default:
+                            $ruta = 5;
+                            break;
+                    }
                 }
                 $consultaDinamica->whereNotNull('radicaciones.idCliente')
                     ->where('radicaciones.idCliente', '<>', 241);
@@ -537,7 +553,7 @@ class radicacionesProduccionesController extends Controller
         $radicaciones="";
         $sumaMetros=0;
         $sumaArea=0;
-        $contadorRegistros=0; 
+        $contadorRegistros=0;
         try {
             $Tipouser = Auth::user()->roles->first()->name;
             // dd($Tipouser);
