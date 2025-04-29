@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\CorreoController;
 use App\Http\Controllers\pusherController;
+use App\Http\Controllers\SynologyController ;
 use App\Models\contratos;
 use App\Models\obras;
 use App\Models\terceros;
@@ -4564,129 +4565,6 @@ class ContratosController extends Controller
         return json_encode($mensaje); 
     }
 
-    public function PruebaSubirArchivoNas(Request $request)
-    {
-        try {
-            if (! $request->hasFile('fileDato')) {
-                return response()->json([
-                    "Titulo"   => "Alerta",
-                    "Respuesta"=> "Seleccione archivo para continuar",
-                    "Tipo"     => "info"
-                ]);
-            }
-
-            // Decodificar datos enviados
-            $datos       = json_decode($request->data);
-            $idContrato  = $datos->id;
-            $formato     = $datos->formato_cotizacion;
-            $file        = $request->file('fileDato');
-            $original   = $file->getClientOriginalName();
-            $baseName   = pathinfo($original, PATHINFO_FILENAME);
-            $baseName   = $this->quitarAcentos($baseName);
-            $extension  = $file->getClientOriginalExtension();
-            $sizeMb     = round($file->getSize() / 1048576, 2);
-            $filename   = str_replace(' ', '_', $baseName)
-                        . '-' . rand() . '_' . time() . '.' . $extension;
-
-            // ───────────────────────────────────────────
-            // 1) SUBIDA DIRECTA AL NAS
-            // ───────────────────────────────────────────
-            // 'documentos/{idContrato}' será la carpeta en tu NAS
-            $pathEnNas = Storage::disk('nas')
-                ->putFileAs("Contratos/{$idContrato}", $file, $filename);
-
-            // ───────────────────────────────────────────
-            // 2) Registrar en la base de datos
-            // ───────────────────────────────────────────
-            $registroAdjunto = contratos_adjuntos::create([
-                'nombre'         => $baseName,
-                'url'            => $pathEnNas,         // ruta NAS (sin host)
-                'extension'      => strtolower($extension),
-                'idContrato'     => $idContrato,
-                'tamanomb'       => $sizeMb,
-                'tipo_documento' => 0,
-                'idUsuarioCrea'  => Auth::id(),
-                'fechaCrea'      => date('Y-m-d'),
-            ]);
-
-            // ───────────────────────────────────────────
-            // 3) Importar el Excel usando el mismo archivo
-            // ───────────────────────────────────────────
-            Excel::import(
-                new ProductosApuImport(
-                    $idContrato,
-                    $datos->idLinea,
-                    0,
-                    $registroAdjunto->id
-                ),
-                $file
-            );
-
-            // ───────────────────────────────────────────
-            // 4) Si viene opción 'reemplazar', borra registros previos
-            // ───────────────────────────────────────────
-            if (isset($datos->opcion) && $datos->opcion === 'reemplazar') {
-                contratos_lines::where('idContrato', $idContrato)->delete();
-                contratos_adjuntos::where('idContrato', $idContrato)
-                    ->where('tipo_documento', 0)->delete();
-            }
-
-            // ───────────────────────────────────────────
-            // 5) Manejo de 'tiene_formula' en sesión
-            // ───────────────────────────────────────────
-            if ($request->session()->pull('tiene_formula', false)) {
-                $ItemswithFormula = $request->session()->pull('ItemswithFormula');
-
-                contratos_lines::where('idContrato', $idContrato)
-                    ->whereBetween('created_at', [
-                        Carbon::now()->subMinutes(5),
-                        Carbon::now()
-                    ])->delete();
-
-                $sumado = contratos_lines::where('idContrato', $idContrato)
-                    ->sum('campo20');
-
-                if ($registroTotal = contratos_totales::where('idContrato', $idContrato)->first()) {
-                    $registroTotal->update([
-                        'subTotal'     => $sumado,
-                        'precio_total' => $sumado,
-                        'sub_total'    => 0,
-                        'sub_total_2'  => 0,
-                    ]);
-                }
-
-                return response()->json([
-                    "Titulo"   => "Información",
-                    "Respuesta"=> strval($ItemswithFormula),
-                    "Tipo"     => "info"
-                ]);
-            }
-
-            // ───────────────────────────────────────────
-            // 6) Actualizar líneas con formato y bandera inicial
-            // ───────────────────────────────────────────
-            contratos_lines::where('idContrato', $idContrato)
-                ->update([
-                    'formato_cotizacion'    => $formato,
-                    'is_cotizacion_inicial'=> 1
-                ]);
-
-            return response()->json([
-                "Titulo"   => "Éxito",
-                "Respuesta"=> "Se generó la consulta con éxito",
-                "Tipo"     => "success"
-            ]);
-
-        } catch (\Throwable $th) {
-            \Log::error("Error ImportarProductosApu: ".$th->getMessage());
-            return response()->json([
-                "Titulo"   => "Error",
-                "Respuesta"=> "Algo salió mal, contacte al administrador",
-                "Tipo"     => "error"
-            ]);
-        }
-    }
-
 
     public function getCorreosCompras() {
         $arrayCorreos=[];
@@ -5593,6 +5471,141 @@ class ContratosController extends Controller
 
         return json_encode($mensaje);
 
+    }
+
+
+    // ===================================
+    // ========== FUNCIONES DE EXPORTACION ==============
+    // ===================================
+
+    public function enviarDocumentoNas(Request $request)
+    {
+        try {
+            if (! $request->hasFile('fileDato')) {
+                return response()->json([
+                    "Titulo"   => "Alerta",
+                    "Respuesta"=> "Seleccione archivo para continuar",
+                    "Tipo"     => "info"
+                ]);
+            }
+
+            // Decodificar datos enviados
+            $datos       = json_decode($request->data);
+            // $idContrato  = $datos->id;
+            // $formato     = $datos->formato_cotizacion;
+            $file        = $request->file('fileDato');
+            $original   = $file->getClientOriginalName();
+            $baseName   = pathinfo($original, PATHINFO_FILENAME);
+            $baseName   = $this->quitarAcentos($baseName);
+            $extension  = $file->getClientOriginalExtension();
+            $sizeMb     = round($file->getSize() / 1048576, 2);
+            $filename   = str_replace(' ', '_', $baseName)
+                        . '-' . rand() . '_' . time() . '.' . $extension;
+
+            $synology = new SynologyController();
+
+            $synology->enviarDocumentoNas($file, $filename);
+
+            dd('fin');
+            
+            // ───────────────────────────────────────────
+            // 1) SUBIDA DIRECTA AL NAS
+            // ───────────────────────────────────────────
+            // 'documentos/{idContrato}' será la carpeta en tu NAS
+            $pathEnNas = Storage::disk('nas')
+                ->putFileAs("Contratos/{$idContrato}", $file, $filename);
+
+            // ───────────────────────────────────────────
+            // 2) Registrar en la base de datos
+            // ───────────────────────────────────────────
+            $registroAdjunto = contratos_adjuntos::create([
+                'nombre'         => $baseName,
+                'url'            => $pathEnNas,         // ruta NAS (sin host)
+                'extension'      => strtolower($extension),
+                'idContrato'     => $idContrato,
+                'tamanomb'       => $sizeMb,
+                'tipo_documento' => 0,
+                'idUsuarioCrea'  => Auth::id(),
+                'fechaCrea'      => date('Y-m-d'),
+            ]);
+
+            // ───────────────────────────────────────────
+            // 3) Importar el Excel usando el mismo archivo
+            // ───────────────────────────────────────────
+            Excel::import(
+                new ProductosApuImport(
+                    $idContrato,
+                    $datos->idLinea,
+                    0,
+                    $registroAdjunto->id
+                ),
+                $file
+            );
+
+            // ───────────────────────────────────────────
+            // 4) Si viene opción 'reemplazar', borra registros previos
+            // ───────────────────────────────────────────
+            if (isset($datos->opcion) && $datos->opcion === 'reemplazar') {
+                contratos_lines::where('idContrato', $idContrato)->delete();
+                contratos_adjuntos::where('idContrato', $idContrato)
+                    ->where('tipo_documento', 0)->delete();
+            }
+
+            // ───────────────────────────────────────────
+            // 5) Manejo de 'tiene_formula' en sesión
+            // ───────────────────────────────────────────
+            if ($request->session()->pull('tiene_formula', false)) {
+                $ItemswithFormula = $request->session()->pull('ItemswithFormula');
+
+                contratos_lines::where('idContrato', $idContrato)
+                    ->whereBetween('created_at', [
+                        Carbon::now()->subMinutes(5),
+                        Carbon::now()
+                    ])->delete();
+
+                $sumado = contratos_lines::where('idContrato', $idContrato)
+                    ->sum('campo20');
+
+                if ($registroTotal = contratos_totales::where('idContrato', $idContrato)->first()) {
+                    $registroTotal->update([
+                        'subTotal'     => $sumado,
+                        'precio_total' => $sumado,
+                        'sub_total'    => 0,
+                        'sub_total_2'  => 0,
+                    ]);
+                }
+
+                return response()->json([
+                    "Titulo"   => "Información",
+                    "Respuesta"=> strval($ItemswithFormula),
+                    "Tipo"     => "info"
+                ]);
+            }
+
+            // ───────────────────────────────────────────
+            // 6) Actualizar líneas con formato y bandera inicial
+            // ───────────────────────────────────────────
+            contratos_lines::where('idContrato', $idContrato)
+                ->update([
+                    'formato_cotizacion'    => $formato,
+                    'is_cotizacion_inicial'=> 1
+                ]);
+
+            return response()->json([
+                "Titulo"   => "Éxito",
+                "Respuesta"=> "Se generó la consulta con éxito",
+                "Tipo"     => "success"
+            ]);
+
+        } catch (\Throwable $th) {
+            \Log::error("Error ImportarProductosApu: ".$th->getMessage());
+            return response()->json([
+                "Titulo"   => "Error",
+                "Respuesta"=> "Algo salió mal, contacte al administrador",
+                "Tipo"     => "error",
+                "error"    => $th->getMessage()
+            ]);
+        }
     }
 
 

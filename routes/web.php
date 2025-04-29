@@ -590,13 +590,6 @@ Route::post('ListarRespuestasAdjuntosChatsVisualizar', [chatsController::class, 
 Route::get('migracionChatsContratos',[chatsController::class,'migracionChatsContratos'])->middleware('auth');
 Route::get('migracionChatsRadicaciones',[chatsController::class,'migracionChatsRadicaciones'])->middleware('auth');
 
-Route::get('registro/{id}/{modulo}', [SynologyController::class,'showDetail'])->middleware('auth');
-Route::get('listarArchivosSy', [SynologyController::class,'listarArchivos'])->middleware('auth');
-Route::get('obtenerTokenSyncnology', [SynologyController::class,'obtenerTokenSyncnology']);
-Route::get('retrieve', [SynologyController::class,'Retrieve']);
-Route::get('enviarAllArchivosTercerosNas', [SynologyController::class,'enviarAllArchivosTercerosNas']);
-Route::post('mostrarDocumentoTercerosNas', [SynologyController::class,'mostrarDocumentoTercerosNas']);
-Route::get('descargarDocumentoNas/{id}', [SynologyController::class,'descargarDocumentoNas']);
 
 Route::get('pruebaMapa/{array}', [rolesController::class,'pruebaMapa']);
 
@@ -871,4 +864,16 @@ Route::post('MarcarNotificacionLeida', [NotificacionesController::class, 'Marcar
 Route::get('cotizaciones', [CotizacionesController::class, 'index'])->middleware('auth')->name('cotizaciones');
 
 
+// Pruebas synology
 Route::get('/downloadFileFromNas', [SynologyController::class,'downloadFileFromNas'])->middleware('auth');
+Route::get('synology', [SynologyController::class,'index'])->middleware('auth');
+Route::post('enviarDocumentoNas', [ContratosController::class,'enviarDocumentoNas'])->middleware('auth');
+
+Route::get('registro/{id}/{modulo}', [SynologyController::class,'showDetail'])->middleware('auth');
+Route::get('listarArchivosSy', [SynologyController::class,'listarArchivos'])->middleware('auth');
+Route::get('obtenerTokenSyncnology', [SynologyController::class,'obtenerTokenSyncnology']);
+Route::get('retrieve', [SynologyController::class,'Retrieve']);
+Route::get('enviarAllArchivosTercerosNas', [SynologyController::class,'enviarAllArchivosTercerosNas']);
+Route::post('mostrarDocumentoTercerosNas', [SynologyController::class,'mostrarDocumentoTercerosNas']);
+Route::post('descargarDocumentoNas', [SynologyController::class,'descargarDocumentoNas']);
+// Route::get('descargarDocumentoNas/{id}', [SynologyController::class,'descargarDocumentoNas']);

@@ -4,6 +4,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use App\Models\terceros;
 use App\Models\obras;
 use App\Models\User;
@@ -11,9 +12,17 @@ use App\Models\contratos;
 use App\Models\contratos_participantes;
 use App\Models\terceros_adjuntos;
 use App\Http\Controllers\FileTransferController;
+use App\Services\NasStorageService;
 use Carbon\Carbon;
 class TercerosController extends Controller
 {
+    protected NasStorageService $nas;
+
+    public function __construct(NasStorageService $nas)
+    {
+        $this->nas = $nas;
+    }
+    
     public function index()
     {
         return view('terceros.index');
@@ -245,102 +254,170 @@ class TercerosController extends Controller
         }
         return json_encode($mensaje);
     }
-    public function guardarArchivoTercero(Request $request)
-    {
-        $request = Request::capture(); // Captura la instancia de la solicitud actual
-        $host = $request->getHost();
-        $hostWithProtocol = $request->getSchemeAndHttpHost();
-        // dd($hostWithProtocol);
-        try {
-            // $urlbucket='https://ventanarfiles.s3.us-east-2.amazonaws.com/';
-            $string = $request->data;
-            $datos = json_decode($string);
-            if ($request->hasFile('fileDato')) {
-                $nombreCompletoArchvio = $request->file('fileDato')->getClientOriginalName();
-                //cargar archivo a amazon s3
-                $file = $request->file('fileDato');                
-                // $paths3 = Storage::disk('s3')->put('uploads', $file, 'public');                
-                $nombreDelArchivo = pathinfo($nombreCompletoArchvio, \PATHINFO_FILENAME);
-                $nombreDelArchivo=$this->quitarAcentos($nombreDelArchivo);
-                $extension = $request->file('fileDato')->getClientOriginalExtension();
-                $tamañoEnBytes = $file->getSize();
-                $tamañoEnMegas = $tamañoEnBytes / 1048576;
-                $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
-                $path = $request->file('fileDato')->storeAs('documentos', $compPic1);
-                $parteUrl=$hostWithProtocol.'/storage/documentos/';
-                terceros_adjuntos::create([
-                    'nombre'=>$datos->nombre,
-                    'url'=> $parteUrl.$compPic1,
-                    'extension'=>$extension,
-                    'idTercero'=>$datos->idTercero,
-                    'fechaVigencia'=>$datos->fecha,
-                    'conFecha'=>$datos->confecha,
-                    'tamanomb'=>round($tamañoEnMegas, 2),
-                    'temporal'=>1,
-                ]);
-                // Genera las rutas del archivo local y remoto
-                $localFilePath = storage_path('app') . '/documentos/' . $compPic1; // Ajusta esta ruta según la estructura de tu proyecto
-                $remoteFilePath = '/Skala/' . $compPic1; // Ajusta esta ruta según tus necesidades en Synology
-                $fileController= new FileTransferController();
-                $fileConect=$fileController->transferToSynology($request,$localFilePath,$remoteFilePath);
+    // public function guardarArchivoTercero(Request $request)
+    // {
+    //     $request = Request::capture(); // Captura la instancia de la solicitud actual
+    //     $host = $request->getHost();
+    //     $hostWithProtocol = $request->getSchemeAndHttpHost();
+    //     // dd($hostWithProtocol);
+    //     try {
+    //         // $urlbucket='https://ventanarfiles.s3.us-east-2.amazonaws.com/';
+    //         $string = $request->data;
+    //         $datos = json_decode($string);
+    //         if ($request->hasFile('fileDato')) {
+    //             $nombreCompletoArchvio = $request->file('fileDato')->getClientOriginalName();
+    //             //cargar archivo a amazon s3
+    //             $file = $request->file('fileDato');                
+    //             // $paths3 = Storage::disk('s3')->put('uploads', $file, 'public');                
+    //             $nombreDelArchivo = pathinfo($nombreCompletoArchvio, \PATHINFO_FILENAME);
+    //             $nombreDelArchivo=$this->quitarAcentos($nombreDelArchivo);
+    //             $extension = $request->file('fileDato')->getClientOriginalExtension();
+    //             $tamañoEnBytes = $file->getSize();
+    //             $tamañoEnMegas = $tamañoEnBytes / 1048576;
+    //             $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
+    //             $path = $request->file('fileDato')->storeAs('documentos', $compPic1);
+    //             $parteUrl=$hostWithProtocol.'/storage/documentos/';
+    //             terceros_adjuntos::create([
+    //                 'nombre'=>$datos->nombre,
+    //                 'url'=> $parteUrl.$compPic1,
+    //                 'extension'=>$extension,
+    //                 'idTercero'=>$datos->idTercero,
+    //                 'fechaVigencia'=>$datos->fecha,
+    //                 'conFecha'=>$datos->confecha,
+    //                 'tamanomb'=>round($tamañoEnMegas, 2),
+    //                 'temporal'=>1,
+    //             ]);
+    //             // Genera las rutas del archivo local y remoto
+    //             $localFilePath = storage_path('app') . '/documentos/' . $compPic1; // Ajusta esta ruta según la estructura de tu proyecto
+    //             $remoteFilePath = '/Skala/' . $compPic1; // Ajusta esta ruta según tus necesidades en Synology
+    //             $fileController= new FileTransferController();
+    //             $fileConect=$fileController->transferToSynology($request,$localFilePath,$remoteFilePath);
 
-                // dd($fileConect);
-                $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se cargo el archivo de manera correcta","Tipo"=>"success","fileConect"=>$fileConect]; 
-            } else if ($request->hasFile('file')) {
-                    $nombreCompletoArchvio = $request->file('file')->getClientOriginalName();
-                    //cargar archivo a amazon s3
-                    $file = $request->file('file');
-                    // $paths3 = Storage::disk('s3')->put('uploads', $file, 'public');
-                    $nombreDelArchivo = pathinfo($nombreCompletoArchvio, \PATHINFO_FILENAME);
-                    $nombreDelArchivo=$this->quitarAcentos($nombreDelArchivo);
-                    $extension = $request->file('file')->getClientOriginalExtension();
-                    $tamañoEnBytes = $file->getSize();
-                    $tamañoEnMegas = $tamañoEnBytes / 1048576;
-                    $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
-                    $path = $request->file('file')->storeAs('documentos', $compPic1);
-                    $parteUrl=$hostWithProtocol.'/storage/documentos/';
-                    terceros_adjuntos::create([
-                        'nombre'=>$nombreDelArchivo,
-                        'url'=> $parteUrl.$compPic1,
-                        'extension'=>$extension,
-                        'idTercero'=>$datos->idTercero,
-                        // 'fechaVigencia'=>$datos->fecha,
-                        // 'conFecha'=>$datos->confecha,
-                        'tamanomb'=>round($tamañoEnMegas, 2),
-                        'temporal'=>$datos->temporal,
-                    ]);
-                      // Genera las rutas del archivo local y remoto
-                    //   storage_path('app') .
-                // $localFilePath =  'storage/documentos/' . $compPic1; // Ajusta esta ruta según la estructura de tu proyecto
-                // $remoteFilePath = '/Skala/' . $compPic1; // Ajusta esta ruta según tus necesidades en Synology
+    //             // dd($fileConect);
+    //             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se cargo el archivo de manera correcta","Tipo"=>"success","fileConect"=>$fileConect]; 
+    //         } else if ($request->hasFile('file')) {
+    //                 $nombreCompletoArchvio = $request->file('file')->getClientOriginalName();
+    //                 //cargar archivo a amazon s3
+    //                 $file = $request->file('file');
+    //                 // $paths3 = Storage::disk('s3')->put('uploads', $file, 'public');
+    //                 $nombreDelArchivo = pathinfo($nombreCompletoArchvio, \PATHINFO_FILENAME);
+    //                 $nombreDelArchivo=$this->quitarAcentos($nombreDelArchivo);
+    //                 $extension = $request->file('file')->getClientOriginalExtension();
+    //                 $tamañoEnBytes = $file->getSize();
+    //                 $tamañoEnMegas = $tamañoEnBytes / 1048576;
+    //                 $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
+    //                 $path = $request->file('file')->storeAs('documentos', $compPic1);
+    //                 $parteUrl=$hostWithProtocol.'/storage/documentos/';
+    //                 terceros_adjuntos::create([
+    //                     'nombre'=>$nombreDelArchivo,
+    //                     'url'=> $parteUrl.$compPic1,
+    //                     'extension'=>$extension,
+    //                     'idTercero'=>$datos->idTercero,
+    //                     // 'fechaVigencia'=>$datos->fecha,
+    //                     // 'conFecha'=>$datos->confecha,
+    //                     'tamanomb'=>round($tamañoEnMegas, 2),
+    //                     'temporal'=>$datos->temporal,
+    //                 ]);
+    //                   // Genera las rutas del archivo local y remoto
+    //                 //   storage_path('app') .
+    //             // $localFilePath =  'storage/documentos/' . $compPic1; // Ajusta esta ruta según la estructura de tu proyecto
+    //             // $remoteFilePath = '/Skala/' . $compPic1; // Ajusta esta ruta según tus necesidades en Synology
 
-                //  // Validar y almacenar el archivo localmente
-                // $localFilePath = $request->file('file')->store('documentos');
-                // // Definir la ruta remota en Synology donde deseas guardar el archivo
-                // $remoteFilePath = '/Skala/' . $request->file('file')->getClientOriginalName();
+    //             //  // Validar y almacenar el archivo localmente
+    //             // $localFilePath = $request->file('file')->store('documentos');
+    //             // // Definir la ruta remota en Synology donde deseas guardar el archivo
+    //             // $remoteFilePath = '/Skala/' . $request->file('file')->getClientOriginalName();
 
 
-                $localFilePath = $file->getPathname(); // Obtener la ruta local del archivo
-                $remoteFilePath = '/Skala/' . $file->getClientOriginalName(); // Ruta remota en Synology
+    //             $localFilePath = $file->getPathname(); // Obtener la ruta local del archivo
+    //             $remoteFilePath = '/Skala/' . $file->getClientOriginalName(); // Ruta remota en Synology
 
                 
 
 
-                $fileController= new FileTransferController();
-                // $fileConect=$fileController->transferToSynology($request,$file,$remoteFilePath);
-                $fileConect=$fileController->transferToSynology($request,$localFilePath, $remoteFilePath);
-                // dd($fileConect);
-                    $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se cargo el archivo de manera correcta","Tipo"=>"success","fileConect2"=>$fileConect]; 
-            } else {
-                $mensaje = ["Titulo"=>"Alerta","Respuesta"=>"Por favor seleccione un archivo","Tipo"=>"warning"]; 
-            }
-            // $usuarios->logo = 'storage/documentos/' . $compPic1;
-        } catch (\Throwable $th) {
+    //             $fileController= new FileTransferController();
+    //             // $fileConect=$fileController->transferToSynology($request,$file,$remoteFilePath);
+    //             $fileConect=$fileController->transferToSynology($request,$localFilePath, $remoteFilePath);
+    //             // dd($fileConect);
+    //                 $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se cargo el archivo de manera correcta","Tipo"=>"success","fileConect2"=>$fileConect]; 
+    //         } else {
+    //             $mensaje = ["Titulo"=>"Alerta","Respuesta"=>"Por favor seleccione un archivo","Tipo"=>"warning"]; 
+    //         }
+    //         // $usuarios->logo = 'storage/documentos/' . $compPic1;
+    //     } catch (\Throwable $th) {
             
-            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema","Tipo"=>"error"]; 
+    //         $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema","Tipo"=>"error"]; 
+    //     }
+    //     return json_encode($mensaje);
+    // }
+
+    public function guardarArchivoTercero(Request $request) {
+
+        $hostWithProtocol = $request->getSchemeAndHttpHost();
+
+        try {
+
+            $request->validate([
+                'file' => 'required|file',
+                'data' => 'required|string',
+            ]);
+
+            $string = $request->data;
+            $datos = json_decode($string);
+            $id_tercero = $datos->idTercero;
+
+            if ($request->hasFile('file')) {
+                $nombreCompletoArchivo = $request->file('file')->getClientOriginalName();
+                $file = $request->file('file');
+
+                $nombreDelArchivo = pathinfo($nombreCompletoArchivo, PATHINFO_FILENAME);
+                $nombreDelArchivo = $this->quitarAcentos($nombreDelArchivo);
+                $extension = $file->getClientOriginalExtension();
+                $tamañoEnBytes = $file->getSize();
+                $tamañoEnMegas = $tamañoEnBytes / 1048576;
+
+                $path = 'Terceros/' . $id_tercero . '/' ;
+
+                // Llamada al servicio (lanza ValidationException o RuntimeException)
+                $urlNas = $this->nas->upload($path, $file);
+
+                terceros_adjuntos::create([
+                    'nombre'         => $nombreDelArchivo,
+                    'url'            => null,
+                    'extension'      => $extension,
+                    'idTercero'      => $id_tercero,
+                    'fechaVigencia'  => date('Y-m-d'),
+                    'conFecha'       => 1,
+                    'tamanomb'       => round($tamañoEnMegas, 2),
+                    'temporal'       => 1,
+                    'url_nas'       => $urlNas,
+                ]);
+
+                $mensaje = [
+                    "Titulo"    => "Éxito",
+                    "Respuesta" => "Se cargó el archivo de manera correcta",
+                    "Tipo"      => "success"
+                ];
+            } else {
+                $mensaje = [
+                    "Titulo"    => "Alerta",
+                    "Respuesta" => "Por favor seleccione un archivo",
+                    "Tipo"      => "warning"
+                ];
+            }
+        } catch (\Throwable $th) {
+            $mensaje = [
+                "Titulo"    => "Error",
+                "Respuesta" => "Algo salió mal, contacte al administrador del sistema",
+                "Tipo"      => "error",
+                "Error"     => $th->getMessage()
+            ];
         }
-        return json_encode($mensaje);
+
+        return response()->json($mensaje);
     }
+
+
     public function ListarArchivosTerceros() {
         $datos=json_decode($_POST['data']);
         $listarAdjuntos="";
