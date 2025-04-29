@@ -22,7 +22,7 @@ class TercerosController extends Controller
     {
         $this->nas = $nas;
     }
-    
+
     public function index()
     {
         return view('terceros.index');
@@ -254,169 +254,6 @@ class TercerosController extends Controller
         }
         return json_encode($mensaje);
     }
-    // public function guardarArchivoTercero(Request $request)
-    // {
-    //     $request = Request::capture(); // Captura la instancia de la solicitud actual
-    //     $host = $request->getHost();
-    //     $hostWithProtocol = $request->getSchemeAndHttpHost();
-    //     // dd($hostWithProtocol);
-    //     try {
-    //         // $urlbucket='https://ventanarfiles.s3.us-east-2.amazonaws.com/';
-    //         $string = $request->data;
-    //         $datos = json_decode($string);
-    //         if ($request->hasFile('fileDato')) {
-    //             $nombreCompletoArchvio = $request->file('fileDato')->getClientOriginalName();
-    //             //cargar archivo a amazon s3
-    //             $file = $request->file('fileDato');                
-    //             // $paths3 = Storage::disk('s3')->put('uploads', $file, 'public');                
-    //             $nombreDelArchivo = pathinfo($nombreCompletoArchvio, \PATHINFO_FILENAME);
-    //             $nombreDelArchivo=$this->quitarAcentos($nombreDelArchivo);
-    //             $extension = $request->file('fileDato')->getClientOriginalExtension();
-    //             $tamañoEnBytes = $file->getSize();
-    //             $tamañoEnMegas = $tamañoEnBytes / 1048576;
-    //             $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
-    //             $path = $request->file('fileDato')->storeAs('documentos', $compPic1);
-    //             $parteUrl=$hostWithProtocol.'/storage/documentos/';
-    //             terceros_adjuntos::create([
-    //                 'nombre'=>$datos->nombre,
-    //                 'url'=> $parteUrl.$compPic1,
-    //                 'extension'=>$extension,
-    //                 'idTercero'=>$datos->idTercero,
-    //                 'fechaVigencia'=>$datos->fecha,
-    //                 'conFecha'=>$datos->confecha,
-    //                 'tamanomb'=>round($tamañoEnMegas, 2),
-    //                 'temporal'=>1,
-    //             ]);
-    //             // Genera las rutas del archivo local y remoto
-    //             $localFilePath = storage_path('app') . '/documentos/' . $compPic1; // Ajusta esta ruta según la estructura de tu proyecto
-    //             $remoteFilePath = '/Skala/' . $compPic1; // Ajusta esta ruta según tus necesidades en Synology
-    //             $fileController= new FileTransferController();
-    //             $fileConect=$fileController->transferToSynology($request,$localFilePath,$remoteFilePath);
-
-    //             // dd($fileConect);
-    //             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se cargo el archivo de manera correcta","Tipo"=>"success","fileConect"=>$fileConect]; 
-    //         } else if ($request->hasFile('file')) {
-    //                 $nombreCompletoArchvio = $request->file('file')->getClientOriginalName();
-    //                 //cargar archivo a amazon s3
-    //                 $file = $request->file('file');
-    //                 // $paths3 = Storage::disk('s3')->put('uploads', $file, 'public');
-    //                 $nombreDelArchivo = pathinfo($nombreCompletoArchvio, \PATHINFO_FILENAME);
-    //                 $nombreDelArchivo=$this->quitarAcentos($nombreDelArchivo);
-    //                 $extension = $request->file('file')->getClientOriginalExtension();
-    //                 $tamañoEnBytes = $file->getSize();
-    //                 $tamañoEnMegas = $tamañoEnBytes / 1048576;
-    //                 $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
-    //                 $path = $request->file('file')->storeAs('documentos', $compPic1);
-    //                 $parteUrl=$hostWithProtocol.'/storage/documentos/';
-    //                 terceros_adjuntos::create([
-    //                     'nombre'=>$nombreDelArchivo,
-    //                     'url'=> $parteUrl.$compPic1,
-    //                     'extension'=>$extension,
-    //                     'idTercero'=>$datos->idTercero,
-    //                     // 'fechaVigencia'=>$datos->fecha,
-    //                     // 'conFecha'=>$datos->confecha,
-    //                     'tamanomb'=>round($tamañoEnMegas, 2),
-    //                     'temporal'=>$datos->temporal,
-    //                 ]);
-    //                   // Genera las rutas del archivo local y remoto
-    //                 //   storage_path('app') .
-    //             // $localFilePath =  'storage/documentos/' . $compPic1; // Ajusta esta ruta según la estructura de tu proyecto
-    //             // $remoteFilePath = '/Skala/' . $compPic1; // Ajusta esta ruta según tus necesidades en Synology
-
-    //             //  // Validar y almacenar el archivo localmente
-    //             // $localFilePath = $request->file('file')->store('documentos');
-    //             // // Definir la ruta remota en Synology donde deseas guardar el archivo
-    //             // $remoteFilePath = '/Skala/' . $request->file('file')->getClientOriginalName();
-
-
-    //             $localFilePath = $file->getPathname(); // Obtener la ruta local del archivo
-    //             $remoteFilePath = '/Skala/' . $file->getClientOriginalName(); // Ruta remota en Synology
-
-                
-
-
-    //             $fileController= new FileTransferController();
-    //             // $fileConect=$fileController->transferToSynology($request,$file,$remoteFilePath);
-    //             $fileConect=$fileController->transferToSynology($request,$localFilePath, $remoteFilePath);
-    //             // dd($fileConect);
-    //                 $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se cargo el archivo de manera correcta","Tipo"=>"success","fileConect2"=>$fileConect]; 
-    //         } else {
-    //             $mensaje = ["Titulo"=>"Alerta","Respuesta"=>"Por favor seleccione un archivo","Tipo"=>"warning"]; 
-    //         }
-    //         // $usuarios->logo = 'storage/documentos/' . $compPic1;
-    //     } catch (\Throwable $th) {
-            
-    //         $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema","Tipo"=>"error"]; 
-    //     }
-    //     return json_encode($mensaje);
-    // }
-
-    public function guardarArchivoTercero(Request $request) {
-
-        $hostWithProtocol = $request->getSchemeAndHttpHost();
-
-        try {
-
-            $request->validate([
-                'file' => 'required|file',
-                'data' => 'required|string',
-            ]);
-
-            $string = $request->data;
-            $datos = json_decode($string);
-            $id_tercero = $datos->idTercero;
-
-            if ($request->hasFile('file')) {
-                $nombreCompletoArchivo = $request->file('file')->getClientOriginalName();
-                $file = $request->file('file');
-
-                $nombreDelArchivo = pathinfo($nombreCompletoArchivo, PATHINFO_FILENAME);
-                $nombreDelArchivo = $this->quitarAcentos($nombreDelArchivo);
-                $extension = $file->getClientOriginalExtension();
-                $tamañoEnBytes = $file->getSize();
-                $tamañoEnMegas = $tamañoEnBytes / 1048576;
-
-                $path = 'Terceros/' . $id_tercero . '/' ;
-
-                // Llamada al servicio (lanza ValidationException o RuntimeException)
-                $urlNas = $this->nas->upload($path, $file);
-
-                terceros_adjuntos::create([
-                    'nombre'         => $nombreDelArchivo,
-                    'url'            => null,
-                    'extension'      => $extension,
-                    'idTercero'      => $id_tercero,
-                    'fechaVigencia'  => date('Y-m-d'),
-                    'conFecha'       => 1,
-                    'tamanomb'       => round($tamañoEnMegas, 2),
-                    'temporal'       => 1,
-                    'url_nas'       => $urlNas,
-                ]);
-
-                $mensaje = [
-                    "Titulo"    => "Éxito",
-                    "Respuesta" => "Se cargó el archivo de manera correcta",
-                    "Tipo"      => "success"
-                ];
-            } else {
-                $mensaje = [
-                    "Titulo"    => "Alerta",
-                    "Respuesta" => "Por favor seleccione un archivo",
-                    "Tipo"      => "warning"
-                ];
-            }
-        } catch (\Throwable $th) {
-            $mensaje = [
-                "Titulo"    => "Error",
-                "Respuesta" => "Algo salió mal, contacte al administrador del sistema",
-                "Tipo"      => "error",
-                "Error"     => $th->getMessage()
-            ];
-        }
-
-        return response()->json($mensaje);
-    }
-
 
     public function ListarArchivosTerceros() {
         $datos=json_decode($_POST['data']);
@@ -474,17 +311,7 @@ class TercerosController extends Controller
         }
         return json_encode($mensaje);
     }
-    public function EliminarAdjunto(){
-        $datos=json_decode($_POST['data']);
-        try{
-            $flight = terceros_adjuntos::find($datos->id);
-            $flight->delete();
-            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se eliminó el registro de manera correcta","Tipo"=>"success"]; 
-        }catch(\Exception $e){
-            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contacte con al administrador del sistema.","Tipo"=>"error"]; 
-        }
-        return json_encode($mensaje);
-    }
+
     public function MostrarInformacionArchivo()
     {
         $datos=json_decode($_POST['data']);
@@ -1192,6 +1019,134 @@ class TercerosController extends Controller
         }catch(\Exception $e){
             // dd($e);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contacte con al administrador del sistema.","Tipo"=>"error"];
+        }
+        return json_encode($mensaje);
+    }
+
+    public function guardarArchivoTercero(Request $request) {
+
+        $hostWithProtocol = $request->getSchemeAndHttpHost();
+
+        try {
+
+            $request->validate([
+                'file' => 'required|file',
+                'data' => 'required|string',
+            ]);
+
+            $string = $request->data;
+            $datos = json_decode($string);
+            $id_tercero = $datos->idTercero;
+
+            if ($request->hasFile('file')) {
+                $nombreCompletoArchivo = $request->file('file')->getClientOriginalName();
+                $file = $request->file('file');
+
+                $nombreDelArchivo = pathinfo($nombreCompletoArchivo, PATHINFO_FILENAME);
+                $nombreDelArchivo = $this->quitarAcentos($nombreDelArchivo);
+                $extension = $file->getClientOriginalExtension();
+                $tamañoEnBytes = $file->getSize();
+                $tamañoEnMegas = $tamañoEnBytes / 1048576;
+
+                $path = 'Terceros/' . $id_tercero . '/' ;
+
+                // Llamada al servicio (lanza ValidationException o RuntimeException)
+                $urlNas = $this->nas->upload($path, $file);
+
+                terceros_adjuntos::create([
+                    'nombre'         => $nombreDelArchivo,
+                    'url'            => null,
+                    'extension'      => $extension,
+                    'idTercero'      => $id_tercero,
+                    'fechaVigencia'  => date('Y-m-d'),
+                    'conFecha'       => 1,
+                    'tamanomb'       => round($tamañoEnMegas, 2),
+                    'temporal'       => 1,
+                    'url_nas'       => $urlNas,
+                ]);
+
+                $mensaje = [
+                    "Titulo"    => "Éxito",
+                    "Respuesta" => "Se cargó el archivo de manera correcta",
+                    "Tipo"      => "success"
+                ];
+            } else {
+                $mensaje = [
+                    "Titulo"    => "Alerta",
+                    "Respuesta" => "Por favor seleccione un archivo",
+                    "Tipo"      => "warning"
+                ];
+            }
+        } catch (\Throwable $th) {
+            $mensaje = [
+                "Titulo"    => "Error",
+                "Respuesta" => "Algo salió mal, contacte al administrador del sistema",
+                "Tipo"      => "error",
+                "Error"     => $th->getMessage()
+            ];
+        }
+
+        return response()->json($mensaje);
+    }
+
+    public function MostrarArchivoNas() {
+        $datos=json_decode($_POST['data']);
+
+        try {
+            $adjunto = terceros_adjuntos::find($datos->id);
+
+            $url_local = $adjunto->url;
+
+            if ($url_local != null) {
+
+                $url = $url_local;
+
+            }else {
+                $url_nas = $adjunto->url_nas;
+                
+                $download_nas = $this->nas->download($url_nas);
+                $url = $download_nas->original['url'];
+    
+                $adjunto->url = $url;
+                $adjunto->save();
+            }
+
+            return response()->json([
+                'success' => true,
+                'adjunto' => $url,
+                'extension' => $adjunto->extension,
+            ]);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al descargar el archivo desde NAS',
+                'error' => $th->getMessage(),
+            ]);
+        }
+    }
+
+    public function EliminarAdjunto(){
+        $datos=json_decode($_POST['data']);
+        try{
+            $flight = terceros_adjuntos::find($datos->id);
+            $url = $flight->url_nas;
+
+            if ($url != null) {
+                $this->nas->delete($url);
+            }else {
+                return response()->json([
+                    'status' => 'success',
+                    'message' => 'Archivo eliminado correctamente',
+                    'data' => $archivoInfo ?? null
+                ], 400);
+                
+            }
+
+            $flight->delete();
+
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se eliminó el archivo de manera correcta","Tipo"=>"success"];
+        }catch(\Exception $e){
+            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contacte con al administrador del sistema.","Tipo"=>"error"]; 
         }
         return json_encode($mensaje);
     }

@@ -1215,44 +1215,44 @@ var vue_terceros = new Vue({
         //     $("#frame_vale").attr("src", $viewer + rutaUrl);
         //     $("#iframeModal").modal("show");
         // },
-        MostrarArchivo(rutaUrl, extension) {
-            // Verificar si es un archivo de imagen
-            var esImagen = /\.(png|jpg|jpeg|gif|bmp|ico|svg|webp)$/i.test(
-                rutaUrl
-            );
+        // MostrarArchivo(rutaUrl, extension) {
+        //     // Verificar si es un archivo de imagen
+        //     var esImagen = /\.(png|jpg|jpeg|gif|bmp|ico|svg|webp)$/i.test(
+        //         rutaUrl
+        //     );
 
-            var esOffice = /\.(doc|docx|xls|xlsx|ppt|pptx)$/i.test(extension);
-            // URL del visor de PDF de Google Docs
-            var visorPdf = "https://docs.google.com/viewer?url=";
-            // Si es una imagen o un archivo PDF, mostrarlo en el modal
-            if (esImagen) {
-                // Construir la URL completa
-                var urlCompleta = rutaUrl;
-                // var urlCompleta = "https://gofile.me/7iqzo/U7XXYeryJ";
-                // var urlCompleta = "190.0.27.6/Skala/29-1024x896-1506774890_1700587614.jpg";
-                // Establecer la URL en el iframe
-                $("#frame_vale").attr("src", urlCompleta);
-                $("#iframeModal").modal("show");
-            } else if (esOffice) {
-                // Construir la URL completa
-                // var urlCompleta = visorPdf + rutaUrl;
-                var urlCompleta =
-                    visorPdf + "https://gofile.me/7iqzo/9jxdGtty4";
-                // Establecer la URL en el iframe
-                $("#frame_vale").attr("src", urlCompleta);
-                $("#iframeModal").modal("show");
-            } else if (extension.toLowerCase() === "pdf") {
-                $("#frame_vale").attr("src", rutaUrl);
-                $("#iframeModal").modal("show");
-            } else {
-                // Archivo no compatible, mostrar un mensaje de error
-                Swal.fire({
-                    icon: "error",
-                    title: "Error",
-                    text: "El tipo de archivo no es compatible.",
-                });
-            }
-        },
+        //     var esOffice = /\.(doc|docx|xls|xlsx|ppt|pptx)$/i.test(extension);
+        //     // URL del visor de PDF de Google Docs
+        //     var visorPdf = "https://docs.google.com/viewer?url=";
+        //     // Si es una imagen o un archivo PDF, mostrarlo en el modal
+        //     if (esImagen) {
+        //         // Construir la URL completa
+        //         var urlCompleta = rutaUrl;
+        //         // var urlCompleta = "https://gofile.me/7iqzo/U7XXYeryJ";
+        //         // var urlCompleta = "190.0.27.6/Skala/29-1024x896-1506774890_1700587614.jpg";
+        //         // Establecer la URL en el iframe
+        //         $("#frame_vale").attr("src", urlCompleta);
+        //         $("#iframeModal").modal("show");
+        //     } else if (esOffice) {
+        //         // Construir la URL completa
+        //         // var urlCompleta = visorPdf + rutaUrl;
+        //         var urlCompleta =
+        //             visorPdf + "https://gofile.me/7iqzo/9jxdGtty4";
+        //         // Establecer la URL en el iframe
+        //         $("#frame_vale").attr("src", urlCompleta);
+        //         $("#iframeModal").modal("show");
+        //     } else if (extension.toLowerCase() === "pdf") {
+        //         $("#frame_vale").attr("src", rutaUrl);
+        //         $("#iframeModal").modal("show");
+        //     } else {
+        //         // Archivo no compatible, mostrar un mensaje de error
+        //         Swal.fire({
+        //             icon: "error",
+        //             title: "Error",
+        //             text: "El tipo de archivo no es compatible.",
+        //         });
+        //     }
+        // },
 
         ShowLoding() {
             Swal.fire({
@@ -1269,77 +1269,17 @@ var vue_terceros = new Vue({
             Swal.close(); // Cerrar la alerta
         },
        
-        MostrarArchivoNas(id, extension) {
-            // Preparar los datos que se enviarán en la petición
-            const registro = { id: id };
-        
-            // Obtener el protocolo y dominio actual
-            const baseUrl = `${window.location.protocol}//${window.location.host}`;
-        
-            // Realizar la petición AJAX
-            this.ShowLoding();
-            vue_global.ajax_peticion("mostrarDocumentoTercerosNas", registro, [
+        MostrarArchivo(id) {
+            console.log("buscando archivo nas");
+            
+            const registro = {
+                id: id
+            };
+
+            vue_global.ajax_peticion("MostrarArchivoNas", registro, [
                 (respuesta) => {
-
-                    console.log(respuesta);
-
-                    
-                    
-                    if (!respuesta.url) {
-                        Swal.fire({
-                            icon: "info",
-                            title: "alerta",
-                            text:respuesta.error,
-                        });
-                        return false;
-                    }
-                    // Asumiendo que 'respuesta' es un objeto que contiene 'url' como parte del JSON retornado por el servidor
-                    var rutaUrl = respuesta.url;
-        
-                    // Verificar si es un archivo de imagen
-                    var esImagen = /\.(png|jpg|jpeg|gif|bmp|ico|svg|webp)$/i.test(rutaUrl);
-        
-                    // Verificar si es un archivo de Office (Word, Excel, PowerPoint)
-                    var esOffice = /\.(doc|docx|xls|xlsx|ppt|pptx)$/i.test(extension);
-        
-                    // URL del visor de PDF de Google Docs
-                    var visorPdf = "https://docs.google.com/viewer?url=";
-        
-                    // Verificar si la URL de la respuesta es válida
-                    if (rutaUrl) {
-                        // Completar la URL si es relativa
-                        if (!rutaUrl.startsWith('http')) {
-                            rutaUrl =  rutaUrl;
-                        }
-        
-                        // Si es una imagen o un archivo PDF, mostrarlo en el modal
-                        if (esImagen) {
-                            // Establecer la URL en el iframe
-                            $("#frame_vale").attr("src", rutaUrl);
-                            $("#iframeModal").modal("show");
-                        } else if (esOffice) {
-                            // Usar el visor de Google Docs para archivos de Office
-                            var urlCompleta = visorPdf + encodeURIComponent(rutaUrl);
-                            $("#frame_vale").attr("src", urlCompleta);
-                            $("#iframeModal").modal("show");
-                        } else if (extension.toLowerCase() === "pdf") {
-                            $("#frame_vale").attr("src", rutaUrl);
-                            $("#iframeModal").modal("show");
-                        } else {
-                            // Archivo no compatible, mostrar un mensaje de error
-                            Swal.fire({
-                                icon: "error",
-                                title: "Error",
-                                text: "El tipo de archivo no es compatible.",
-                            });
-                        }
-                        this.CloseLoading();
-                    } else {
-                        Swal.fire({
-                            icon: "error",
-                            title: "Error",
-                            text: "No se pudo obtener la URL del archivo.",
-                        });
+                    if (respuesta.success == true) {
+                        vue_global.mostrar_archivo_frame_v2(respuesta.adjunto, respuesta.extension)
                     }
                 }
             ]);

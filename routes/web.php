@@ -868,6 +868,9 @@ Route::get('cotizaciones', [CotizacionesController::class, 'index'])->middleware
 Route::get('/downloadFileFromNas', [SynologyController::class,'downloadFileFromNas'])->middleware('auth');
 Route::get('synology', [SynologyController::class,'index'])->middleware('auth');
 Route::post('enviarDocumentoNas', [ContratosController::class,'enviarDocumentoNas'])->middleware('auth');
+Route::post('MostrarArchivoNas', [TercerosController::class,'MostrarArchivoNas'])->middleware('auth');
+Route::get('deleteNas', [TercerosController::class,'deleteNas'])->middleware('auth');
+// ======
 
 Route::get('registro/{id}/{modulo}', [SynologyController::class,'showDetail'])->middleware('auth');
 Route::get('listarArchivosSy', [SynologyController::class,'listarArchivos'])->middleware('auth');

@@ -16,10 +16,10 @@ class NasStorageService
     protected int $maxSize = 25 * 1024 * 1024;
 
     /**
-     * Extensiones permitidas
+     * Extensiones de archivos permitidas
      */
     protected array $allowedExtensions = [
-      'xls', 'pdf', 'xlsx', 'png', 'doc', 'docx', 'eml', 'jpeg', 'dwg', 'msg', 'jpg', 'heic', 'xlsm', 'crdownload', 'jfif', 'tif', 'rtf', 'mc3', 'txt', 'dxf', '7z', 'rar', 'zip',
+      'xls', 'pdf', 'xlsx', 'png','PNG', 'doc', 'docx', 'eml', 'jpeg', 'dwg', 'msg', 'jpg', 'heic', 'xlsm', 'crdownload', 'jfif', 'tif', 'rtf', 'mc3', 'txt', 'dxf', '7z', 'rar', 'zip',
     ];  
 
     /**
@@ -66,17 +66,22 @@ class NasStorageService
         }
     }
 
+    /**
+     * Descarga un archivo del NAS y lo guarda localmente.
+     *
+     * @param  string  $path Ruta del archivo en el NAS
+     * @return \Illuminate\Http\JsonResponse
+     */
+
     public function download(string $path)
     {
         try {
-            
-            // 1) Ruta remota dentro de tu SFTP (tal como la tienes en tu disk 'nas')
-            $path = 'Contratos/2360/Parcial_Java_Sistema_de_Informacion_Proyecto_Segundo_Corte_(3)-1747487501_1745877770.pptx';
-            $extension = pathinfo($path, PATHINFO_EXTENSION);
+            $file = $path;
+            $extension = pathinfo($file, PATHINFO_EXTENSION);
     
             // 2) Intentamos leer desde SFTP
             try {
-                $content = Storage::disk('nas')->get($path);
+                $content = Storage::disk('nas')->get($file);
             } catch (\Throwable $e) {
                 abort(404, "No se pudo leer el archivo en NAS: {$e->getMessage()}");
             }
@@ -112,4 +117,50 @@ class NasStorageService
             return response()->json(['error' => 'Error al procesar la solicitud'], 500);
         }
     }
+
+
+    /**
+     * Elimina un archivo del NAS.
+     *
+     * @param  string  $path Ruta del archivo en el NAS
+     * @return array
+     */
+
+    public function delete(string $path)
+    {
+        try {
+            if (empty($path)) {
+                return [
+                    'status' => 'error',
+                    'message' => 'La ruta del archivo está vacía.'
+                ];
+            }
+
+            if (!Storage::disk('nas')->exists($path)) {
+                return [
+                    'status' => 'warning',
+                    'message' => 'El archivo no existe en el NAS.'
+                ];
+            }
+
+            // Eliminar el archivo del NAS
+            Storage::disk('nas')->delete($path);
+
+            return [
+                'status' => 'success',
+                'message' => 'Archivo eliminado correctamente del NAS.'
+            ];
+
+        } catch (\Throwable $th) {
+            // Opcional: loguea el error para seguimiento
+            Log::error('Error al eliminar archivo NAS: ' . $th->getMessage());
+
+            return [
+                'status' => 'error',
+                'message' => 'Error al eliminar el archivo.',
+                'error' => $th->getMessage()
+            ];
+        }
+    }
+
 }

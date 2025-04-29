@@ -291,14 +291,9 @@
                                         </div>
                                         <div class="flex-shrink-0 ms-2">
                                             <div class="d-flex gap-1">
-                                                <a :href='role.url' target="_blank" rel="noopener noreferrer">
-                                                    <button type="button" class="btn btn-sm btn-icon text-muted fs-18">
+                                                <a href='#' @click="MostrarArchivo(role.id)">
+                                                    <button type="button" class="btn btn-sm btn-icon text-info fs-18">
                                                         <i class="ri-eye-2-line"></i>
-                                                    </button>
-                                                </a>
-                                                <a href='#' v-show="idActual==2" @click="descargarDocumentoNas(role.id)"  rel="noopener noreferrer">
-                                                    <button type="button" class="btn btn-sm btn-icon text-danger text-muted fs-18">
-                                                        <i class="ri-eye-2-line text-danger"></i>
                                                     </button>
                                                 </a>
                                                 <div class="dropdown">
@@ -307,20 +302,20 @@
                                                     </button>
                                                     <ul class="dropdown-menu">
                                                         <li>
-                                                            <a class="dropdown-item" @click="MostrarArchivo(role.url,role.extension)" href="#">
+                                                            <a class="dropdown-item" @click="MostrarArchivo(role.id)" href="#">
                                                                 <i class="ri-eye-fill align-bottom me-2 text-muted"></i>Ver
                                                             </a>
                                                         </li>
                                                         <li v-show="idActual==2">
-                                                            <a class="dropdown-item" @click="MostrarArchivoNas(role.id,role.extension)" href="#">
+                                                            <a class="dropdown-item" @click="MostrarArchivo(role.id)" href="#">
                                                                 <i class="ri-eye-fill align-bottom me-2 text-muted"></i>Ver nas
                                                             </a>
                                                         </li>
-                                                        <li>
+                                                        {{-- <li>
                                                             <a class="dropdown-item" @click="MostrarInformacionArchivo(role.id)">
                                                                 <i class="ri-pencil-fill align-bottom me-2 text-muted"></i>Editar
                                                             </a>
-                                                        </li>
+                                                        </li> --}}
                                                         <li>
                                                             <a class="dropdown-item" @click="EliminarAdjunto(role.id)">
                                                                 <i class="ri-delete-bin-fill align-bottom me-2 text-muted"></i>Eliminar
@@ -491,7 +486,7 @@
                             </button>
                         </div>
                         <div class="modal-body">
-                            <iframe id="frame_vale" src="" frameborder="0" style="width:100% !important;height: 625px;"></iframe>
+                            <iframe id="frame_vale" src="" frameborder="0" style="width:100% !important;height: 100%;"></iframe>
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cerrar</button>
