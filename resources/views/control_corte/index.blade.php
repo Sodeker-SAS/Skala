@@ -137,7 +137,7 @@
 				</div>
 			</div>
 			<div id="listado-control-corte-lines"style="display:none;">
-				<div class="card mb-1">
+				<div class="card mb-1" style="position: sticky; top: 0; z-index: 11;">
 					<div class="card-body">
 						<div class="row">
 							<div class="col-2 align-content-center">
@@ -181,7 +181,7 @@
 								</div>
 							</div>
 							<div class="col-3 align-content-center text-end">
-								<button type="button" class="btn btn-secondary btn-label waves-effect right waves-light" v-show="countSeleccionados > 0 && mostrarBtnAsignarCortador && (tipoUser == 'supervisor_corte' || tipoUser == 'admin')" @click="AbrirModalAsignarCortador">
+								<button type="button" class="btn btn-secondary btn-label waves-effect right waves-light" v-show="countSeleccionados > 0 && mostrarBtnAsignarCortador && (tipoUser == 'supervisor_corte' || tipoUser == 'troquelador' || tipoUser == 'admin')" @click="AbrirModalAsignarCortador">
 									<span class="badge bg-danger me-2">@{{countSeleccionados}}</span>
 									<i class="ri-arrow-right-s-line label-icon align-middle fs-16 ms-2"></i>
 									Asignar Cortador
@@ -190,11 +190,11 @@
 						</div>
 					</div>
 				</div>
-				<div class="card">
-					<div class="card-header border-bottom-dashed">
+				<div class="card" >
+					<div class="card-header border-bottom-dashed"  style="position: sticky; top: 0; z-index: 10;">
 						<div class="d-flex align-items-center">
 							<h3 class="card-title mb-0 flex-grow-1" >Ordenes Producción</h3>
-							<div class="flex-shrink-0 ms-auto" v-show="countSeleccionados > 0 && mostrarBtnCortado && (tipoUser == 'supervisor_corte' || tipoUser == 'admin')">
+							<div class="flex-shrink-0 ms-auto" v-show="countSeleccionados > 0 && mostrarBtnCortado && (tipoUser == 'supervisor_corte' ||  tipoUser == 'troquelador' || tipoUser == 'admin')">
 								<button class="btn btn-sm btn-success d-flex align-items-center" @click="GuardarMultiplesDetallesControlCorte()">
 									<span class="badge bg-danger me-2">@{{countSeleccionados}}</span>
 									<i class="ri-check-fill fs-15"></i>
@@ -204,7 +204,7 @@
                         </div>
 					</div>
 					<div class="card-body px-1 py-0">
-						<div class="row border-bottom mx-1 px-0 ">
+						<div class="row border-bottom mx-1 px-0"  style="position: sticky; top: 0; z-index: 9;">
 							<div class="col-2 mt-2 pb-2 pt-2" style="left: 0">
 								<div class="row">
 									<div class="col-2 d-flex align-items-center justify-content-center px-0">
@@ -217,10 +217,13 @@
 									</div>
 								</div>
 							</div>
+							<div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
+                                <h6 class="mb-0">Estructura</h6>
+                            </div>
                             <div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
                                 <h6 class="mb-0">Cantidad Perfiles</h6>
                             </div>
-                            <div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
+                            <div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
                                 <h6 class="mb-0">Faltantes</h6>
                             </div>
                             <div class="col-3 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
@@ -233,48 +236,53 @@
                                 <h6 class="mb-0">Acciones</h6>
                             </div>
                         </div>
-						<div class="row border-bottom  d-flex align-items-center card-radicado mx-1 px-0" v-for="(item, index) in ordenes_produccion_radicados">
-							<div class="col-2 py-2">
-								<div class="row">
-									<div class="col-2 d-flex  justify-content-center px-0">
-										<div class="form-check mt-0">
-											<input class="form-check-input check-tamano" v-model="item.seleccionado" type="checkbox" @change="SeleccionarOrden()">
+						<div style="max-height: 78vh; overflow-y: auto;">
+							<div class="row border-bottom  d-flex align-items-center card-radicado mx-1 px-0" v-for="(item, index) in ordenes_produccion_radicados" >
+								<div class="col-2 py-2">
+									<div class="row">
+										<div class="col-2 d-flex  justify-content-center px-0">
+											<div class="form-check mt-0">
+												<input class="form-check-input check-tamano" v-model="item.seleccionado" type="checkbox" @change="SeleccionarOrden()">
+											</div>
+										</div>
+										<div class="col-10 d-flexr">
+											<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.orden_produccion" ></p>
 										</div>
 									</div>
-									<div class="col-10 d-flexr">
-										<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.orden_produccion" ></p>
+								</div>
+								<div class="col-1 py-2 text-center">
+									<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="completarConCeros(item.numero_estructura)" ></p>
+								</div>
+								<div class="col-2 py-2 text-center">
+									<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="item.cantidad_perfiles_total" ></p>
+								</div>
+								<div class="col-1 py-2 text-center">
+									<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="item.cantidad_perfiles_total - item.total_cortado" ></p>
+								</div>
+								<div class="col-3 py-2">
+									<div v-if="item.estado_corte != 2 && (tipoUser == 'supervisor_corte' ||  tipoUser == 'troquelador' || tipoUser == 'admin')">
+										<select :id="'sel_cortador'+item.id" class="form-control select2Corte" multiple="multiple" >
+											<option :value="operario.id" v-for="operario in operariosCorte" v-text="operario.name"></option>
+										</select>
 									</div>
+									<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-text="item.nombre_cortador ? item.nombre_cortador : 'SIN DEFINIR'" v-if="item.estado_corte == 2 || (tipoUser != 'supervisor_corte' &&  tipoUser != 'troquelador' && tipoUser != 'admin')"></p>
+								</div>
+								<div class="col-1 text-center py-2">
+									<span class="badge bg-soft-warning text-warning" v-show="!item.estado_corte || item.estado_corte == 1">Pendiente</span>
+									<span class="badge bg-soft-success text-success" v-show="item.estado_corte == 2">Finalizado</span>
+								</div>
+								<div class="col-2 py-2 text-center">
+									<button class="btn btn-soft-danger btn-sm mt-0 me-1" @click="AbrirOffcanvasRecibirParcialesCorte(item)"
+									v-show="item.estado_corte != 2 && item.ids_cortador.length > 0 && (tipoUser == 'supervisor_corte' ||  tipoUser == 'troquelador' || tipoUser == 'admin')"
+									>
+										<i class="ri-close-fill fs-15"></i>
+									</button>
+									<button class="btn btn-soft-success btn-sm mt-0" @click="GuardarDetalleControlCorte(item)" v-show="item.estado_corte != 2 && item.ids_cortador.length > 0 && (tipoUser == 'supervisor_corte' ||  tipoUser == 'troquelador' || tipoUser == 'admin')">
+										<i class="ri-check-fill fs-15"></i>
+									</button>
 								</div>
 							</div>
-							<div class="col-2 py-2 text-center">
-								<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="item.cantidad_perfiles_total" ></p>
-							</div>
-							<div class="col-2 py-2 text-center">
-								<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="item.cantidad_perfiles_total - item.total_cortado" ></p>
-							</div>
-							<div class="col-3 py-2">
-								<div v-if="item.estado_corte != 2 && (tipoUser == 'supervisor_corte' || tipoUser == 'admin')">
-									<select :id="'sel_cortador'+item.id" class="form-control select2Corte" multiple="multiple" >
-										<option :value="operario.id" v-for="operario in operariosCorte" v-text="operario.name"></option>
-									</select>
-								</div>
-								<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-text="item.nombre_cortador ? item.nombre_cortador : 'SIN DEFINIR'" v-if="item.estado_corte == 2 || (tipoUser != 'supervisor_corte' && tipoUser != 'admin')"></p>
-							</div>
-							<div class="col-1 text-center py-2">
-								<span class="badge bg-soft-warning text-warning" v-show="!item.estado_corte || item.estado_corte == 1">Pendiente</span>
-								<span class="badge bg-soft-success text-success" v-show="item.estado_corte == 2">Finalizado</span>
-							</div>
-							<div class="col-2 py-2 text-center">
-								<button class="btn btn-soft-danger btn-sm mt-0 me-1" @click="AbrirOffcanvasRecibirParcialesCorte(item)"
-								v-show="item.estado_corte != 2 && item.ids_cortador.length > 0 && (tipoUser == 'supervisor_corte' || tipoUser == 'admin')"
-								>
-									<i class="ri-close-fill fs-15"></i>
-								</button>
-								<button class="btn btn-soft-success btn-sm mt-0" @click="GuardarDetalleControlCorte(item)" v-show="item.estado_corte != 2 && item.ids_cortador.length > 0 && (tipoUser == 'supervisor_corte' || tipoUser == 'admin')">
-									<i class="ri-check-fill fs-15"></i>
-								</button>
-							</div>
-                        </div>
+						</div>
 					</div>
 					<div class="card-footer">
 						<div class="align-items-center justify-content-between row text-center text-sm-start">
@@ -396,7 +404,7 @@
 				</div>
 			</div>
 			<div id="listado-control-corte-lines-movil" style="display:none;">
-				<div class="row">
+				<div class="row" style="position: sticky; top: 0; z-index: 11;">
 					<div class="col-12 px-1">
 						<div class="card mb-1">
 							<div class="card-header p-1">
@@ -411,18 +419,18 @@
 						</div>
 					</div>
 				</div>
-				<div class="row" v-show="countSeleccionados > 0 && (mostrarBtnCortado || mostrarBtnAsignarCortador)">
+				<div class="row" v-show="countSeleccionados > 0 && (mostrarBtnCortado || mostrarBtnAsignarCortador)" style="position: sticky; top: 0; z-index: 10;">
 					<div class="col-12 px-1 mt-2">
 						<div class="card mb-1">
 							<div class="card-header p-2 d-flex justify-content-end align-items-center gap-2">
-								<div v-show="countSeleccionados > 0 && mostrarBtnCortado && (tipoUser == 'supervisor_corte' || tipoUser == 'admin')" @click="GuardarMultiplesDetallesControlCorte">
+								<div v-show="countSeleccionados > 0 && mostrarBtnCortado && (tipoUser == 'supervisor_corte' ||  tipoUser == 'troquelador' || tipoUser == 'admin')" @click="GuardarMultiplesDetallesControlCorte">
 									<button class="btn btn-sm btn-success d-flex align-items-center">
 										<span class="badge bg-danger me-2 my-1">@{{countSeleccionados}}</span>
 										<i class="ri-check-fill fs-15"></i>
 										&nbsp; Cortado
 									</button>
 								</div>
-								<div v-show="countSeleccionados > 0 && mostrarBtnAsignarCortador && (tipoUser == 'supervisor_corte' || tipoUser == 'admin')">
+								<div v-show="countSeleccionados > 0 && mostrarBtnAsignarCortador && (tipoUser == 'supervisor_corte'||  tipoUser == 'troquelador' || tipoUser == 'admin')">
 									<button type="button" class="btn btn-secondary btn-label waves-effect right waves-light d-flex align-items-center" @click="AbrirModalAsignarCortador">
 										<span class="badge bg-danger me-2">@{{countSeleccionados}}</span>
 										<i class="ri-arrow-right-s-line label-icon align-middle fs-16 ms-2"></i>
@@ -437,7 +445,7 @@
 					<div class="col-12 px-1">
 						<div class="accordion lefticon-accordion custom-icon custom-accordionwithicon accordion-border-box " :class="getClasRadicado()" id="accordionBordered">
 							<div class="accordion-item shadow mt-2 mx-0">
-								<h2 class="accordion-header" id="accordionborderedExample2">
+								<h2 class="accordion-header" id="accordionborderedExample2" style="position: sticky; top: 0; z-index: 9;">
 									<button class="accordion-button" type="button" data-bs-toggle="collapse" aria-expanded="true" aria-controls="accor_borderedExamplecollapse2">
 										<div>
 											Radicado: @{{registro.consecutivo_radicado}} <br>
@@ -448,7 +456,7 @@
 										</div>
 									</button>
 								</h2>
-								<div  class="accordion-collapse collapse show" aria-labelledby="accordionborderedExample2" data-bs-parent="#accordionBordered">
+								<div  class="accordion-collapse collapse show" aria-labelledby="accordionborderedExample2" data-bs-parent="#accordionBordered" style="max-height: 78vh; overflow-y: auto;">
 									<div class="accordion-body" >
 										<div v-for="(item, index) in ordenes_produccion_radicados"  :key="index" >
 											<div class="mb-3">
@@ -461,17 +469,18 @@
 														<input class="form-check-input input-check check-tamano"  v-model="item.seleccionado" type="checkbox" @change="SeleccionarOrden()" type="checkbox">
 													</div>
 												</div>
+												Estructura: @{{ completarConCeros(item.numero_estructura) }}<br>
 												Cantidad Perfiles: <strong>@{{item.cantidad_perfiles_total}}</strong><br>
 												Cortado: <strong>@{{item.total_cortado}}</strong><br>
 												Faltantes: <strong>@{{item.cantidad_perfiles_total - item.total_cortado}}</strong><br>
 												Cortador/es:<br>
 												<div class="mt-1 mb-2">
-													<div v-if="item.estado_corte != 2 && (tipoUser == 'supervisor_corte' || tipoUser == 'admin')">
+													<div v-if="item.estado_corte != 2 && (tipoUser == 'supervisor_corte' || tipoUser == 'troquelador' || tipoUser == 'admin')">
 														<select :id="'sel_cortador'+item.id" class="form-control select2Corte mt-2" multiple="multiple">
 															<option :value="operario.id" v-for="operario in operariosCorte" v-text="operario.name"></option>
 														</select>
 													</div>
-													<strong   v-if="item.estado_corte == 2 || (tipoUser != 'supervisor_corte' && tipoUser != 'admin')">@{{item.nombre_cortador}}</strong>
+													<strong   v-if="item.estado_corte == 2 || (tipoUser != 'supervisor_corte' &&  tipoUser != 'troquelador' && tipoUser != 'admin')">@{{item.nombre_cortador}}</strong>
 												</div>
 												<div class="d-flex align-items-center">
 													Estado: <span class="badge bg-soft-warning text-warning ms-2" v-show="!item.estado_corte || item.estado_corte == 0 || item.estado_corte == 1">Pendiente</span>
@@ -481,12 +490,12 @@
 											<div class="row" style="margin-left: 0px;">
 												<div class="col-6 px-1">
 													<button class="btn btn-soft-danger mt-0 w-100 " @click="AbrirOffcanvasRecibirParcialesCorte(item)"
-													v-show="item.estado_corte != 2 && item.ids_cortador.length > 0 && (tipoUser == 'supervisor_corte' || tipoUser == 'admin')">
+													v-show="item.estado_corte != 2 && item.ids_cortador.length > 0 && (tipoUser == 'supervisor_corte' || tipoUser == 'troquelador' || tipoUser == 'admin')">
 														<i class="ri-close-fill fs-18" ></i>
 													</button>
 												</div>
 												<div class="col-6 px-1">
-													<button class="btn btn-soft-success mt-0 w-100" @click="GuardarDetalleControlCorte(item)" v-show="item.estado_corte != 2 && item.ids_cortador.length > 0 && (tipoUser == 'supervisor_corte' || tipoUser == 'admin')">
+													<button class="btn btn-soft-success mt-0 w-100" @click="GuardarDetalleControlCorte(item)" v-show="item.estado_corte != 2 && item.ids_cortador.length > 0 && (tipoUser == 'supervisor_corte' || tipoUser == 'troquelador' || tipoUser == 'admin')">
 														<i class="ri-check-fill fs-18"></i>
 													</button>
 												</div>

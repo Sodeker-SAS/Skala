@@ -504,6 +504,13 @@ let vue_control_corte = new Vue({
                 ]
             );
         },
+        completarConCeros(numero) {
+            if (!numero) {
+                return "000";
+            } else {
+                return numero.toString().padStart(3, "0");
+            }
+        },
     },
     computed: {
         countSeleccionados() {

@@ -69,6 +69,7 @@ class ControlTroqueladoController extends Controller
                     ->leftJoin('ordenes_produccion_troquelado', 'ordenes_produccion_radicados.id', '=', 'ordenes_produccion_troquelado.id_orden_produccion')
                     ->select(
                         'ordenes_produccion_radicados.id',
+                        'ordenes_produccion_radicados.numero_estructura',
                         'ordenes_produccion_radicados.orden_produccion',
                         'ordenes_produccion_radicados.cantidad_perfiles_total',
                         'ordenes_produccion_radicados.estado_troquelado',

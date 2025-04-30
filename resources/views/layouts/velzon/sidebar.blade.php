@@ -204,7 +204,7 @@
                                         </li>
                                     @endif
                                     @if(Auth::user()->hasRole('admin') || Auth::user()->hasRole('supervisor_corte') ||
-                                    Auth::user()->hasRole('corte')  || Auth::user()->hasRole('asistenteproduccion') || Auth::user()->hasRole('liderproduccion'))
+                                    Auth::user()->hasRole('corte')  || Auth::user()->hasRole('asistenteproduccion') || Auth::user()->hasRole('liderproduccion') || Auth::user()->hasRole('troquelador'))
                                         <li class="nav-item">
                                             <a class="nav-link k" href="control-corte">
                                                 Control Corte

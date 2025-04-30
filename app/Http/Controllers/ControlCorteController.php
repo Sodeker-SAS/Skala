@@ -343,6 +343,7 @@ class ControlCorteController extends Controller
                     ->leftJoin('ordenes_produccion_corte', 'ordenes_produccion_radicados.id', '=', 'ordenes_produccion_corte.id_orden_produccion')
                     ->select(
                         'ordenes_produccion_radicados.id',
+                        'ordenes_produccion_radicados.numero_estructura',
                         'ordenes_produccion_radicados.orden_produccion',
                         'ordenes_produccion_radicados.cantidad_perfiles_total',
                         'ordenes_produccion_radicados.estado_corte',
