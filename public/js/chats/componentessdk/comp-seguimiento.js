@@ -34,31 +34,35 @@ Vue.component("comp-seguimiento", {
             let año = fecha.getFullYear();
             return `${dia} ${mes}, ${año}`;
         },
-        MostrarAdjunto(rutaUrl, extension) {
-            if (
-                ["jpg", "jpeg", "png", "svg", "gif"].includes(
-                    extension.toLowerCase()
-                )
-            ) {
-                document.getElementById(
-                    "visualizador_de_imagen"
-                ).style.display = "block";
-                document.getElementById(
-                    "fondo_visualizador_de_imagen"
-                ).style.display = "block";
-                document
-                    .querySelector("#visualizador_de_imagen .lb-image")
-                    .setAttribute("src", rutaUrl);
-                document.querySelector(".lb-dataContainer").style.display =
-                    "block";
-            } else {
-                // nombreModal='modal_archivos';
-                vue_global.mostrar_archivo_frame_v2(
-                    rutaUrl,
-                    extension,
-                    "iframeModalSeg"
-                );
-            }
+
+        MostrarArchivo(tipoVisualizacion, tipoSeguimiento, id) {
+            /**
+             * @description: Esta funcion se encarga de mostrar el archivo en un iframe o descargarlo
+             * @param {string} tipoVisualizacion - Indica si se va a mostrar o descargar el archivo
+             * @param {string} tipoSeguimiento - Indica si es un seguimiento o una respuesta
+             * @param {string} id - Id del archivo
+             */
+            
+            const registro = {
+                id: id,
+                tipo_seguimiento: tipoSeguimiento,
+            };
+
+            vue_global.ajax_peticion("MostrarArchivoSeguimiento", registro, [
+                (respuesta) => {
+                    if (respuesta.status == 'success') {
+
+                        if (tipoVisualizacion == "mostrar") {
+                            vue_global.mostrar_archivo_frame_v2(respuesta.adjunto, respuesta.extension)
+                        }else if(tipoVisualizacion == "descargar") {
+                            window.open(respuesta.adjunto, '_blank');
+                        }
+
+                        let Modulo = localStorage.getItem("modulo");
+                        this.Listar(Modulo);
+                    }
+                }
+            ]);
         },
 
         CerrarVisualizador() {
@@ -143,9 +147,9 @@ Vue.component("comp-seguimiento", {
         },
 
         GuardarRespuestaChats() {
+            
             let self = this;
-            this.registroSeguimiento.id_seguimiento =
-                this.registroSeguimiento.id;
+            this.registroSeguimiento.id_seguimiento = this.registroSeguimiento.id;
             this.registroSeguimiento.modulo = localStorage.getItem("modulo");
             let file_imagen = "file_imagen_" + this.registroSeguimiento.id;
 
@@ -309,7 +313,7 @@ Vue.component("comp-seguimiento", {
                                     <i class=" ri-mail-line text-info fs-17" v-else-if="item_adjunto.extension === 'msg'"></i>
                                     <i class="ri-file-unknown-fill fs-17" v-else></i>
                                 </div>
-                                <div class="flex-grow-1 ms-2" @click="MostrarAdjunto(item_adjunto.url,item_adjunto.extension)"> 
+                                <div class="flex-grow-1 ms-2" @click="MostrarArchivo('mostrar', 'seguimiento', item_adjunto.id)"> 
                                     <h6 class="text-truncate" style="max-width: 180px;">
                                     <a href="javascript:void(0);" class="stretched-link" v-text="item_adjunto.nombre">Business Template - UI/UX design</a>
                                     </h6>
@@ -317,7 +321,7 @@ Vue.component("comp-seguimiento", {
                                 </div>
                             </div>
                             <div class="dropdown text-end" style="margin: -30px 20px -30px -30px; z-index: 900;">
-                                <a style="cursor: pointer"  :href='item_adjunto.url' download target="_blank" rel="noopener noreferrer"  aria-expanded="false" class="text-muted"><i class="ri-download-fill"></i></a> 
+                                <a style="cursor: pointer"  @click="MostrarArchivo('descargar', 'seguimiento', item_adjunto.id)"  aria-expanded="false" class="text-muted"><i class="ri-download-fill"></i></a> 
                             </div>
                         </div>
                     </div>
@@ -371,7 +375,7 @@ Vue.component("comp-seguimiento", {
                                                     <i class=" ri-mail-line text-info fs-17" v-else-if="item_adjunto_respuesta.extension === 'msg'"></i>
                                                     <i class="ri-file-unknown-fill fs-17" v-else></i>
                                                 </div>
-                                                <div class="flex-grow-1 ms-2" @click="MostrarAdjunto(item_adjunto_respuesta.url,item_adjunto_respuesta.extension)"> 
+                                                <div class="flex-grow-1 ms-2" @click="MostrarArchivo('mostrar', 'respuesta', item_adjunto_respuesta.id)"> 
                                                     <h6 class="text-truncate" style="max-width: 180px;">
                                                     <a href="javascript:void(0);" class="stretched-link" v-text="item_adjunto_respuesta.nombre">Business Template - UI/UX design</a>
                                                     </h6>
@@ -379,7 +383,7 @@ Vue.component("comp-seguimiento", {
                                                 </div>
                                             </div>
                                             <div class="dropdown text-end" style="margin: -30px 20px -30px -30px; z-index: 900;">
-                                                <a style="cursor: pointer"  :href='item_adjunto_respuesta.url' download target="_blank" rel="noopener noreferrer" aria-expanded="false" class="text-muted"><i class="ri-download-fill"></i></a> 
+                                                <a style="cursor: pointer" @click="MostrarArchivo('descargar', 'respuesta', item_adjunto_respuesta.id)" rel="noopener noreferrer" aria-expanded="false" class="text-muted"><i class="ri-download-fill"></i></a> 
                                             </div>
                                         </div>
                                     </div>

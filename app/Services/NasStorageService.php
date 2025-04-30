@@ -8,6 +8,9 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Str;
 
+use App\Models\contratos;
+use App\Models\radicaciones;
+
 class NasStorageService
 {
     /**
@@ -22,6 +25,31 @@ class NasStorageService
       'xls', 'pdf', 'xlsx', 'png','PNG', 'doc', 'docx', 'eml', 'jpeg', 'dwg', 'msg', 'jpg', 'heic', 'xlsm', 'crdownload', 'jfif', 'tif', 'rtf', 'mc3', 'txt', 'dxf', '7z', 'rar', 'zip',
     ];  
 
+    public function obtenerPathNas(string $tipo_archivo, $id_registro): string {
+        try {
+            if ( $tipo_archivo == 'Terceros' ) {
+                $id_tercero = $id_registro;
+
+                $path = "Terceros/{$id_registro}/";
+            }
+            else if ( $tipo_archivo == 'seguimiento-contrato' ) {
+                $id_contrato = $id_registro;
+
+                $path = "Contratos/{$id_registro}/Seguimientos/";
+            }
+            else if ( $tipo_archivo == 'seguimiento-radicado' ) {
+                $id_contrato = radicaciones::find($id_registro)->idContrato;
+                $id_radicado = $id_registro;
+
+                $path = "Contratos/{$id_contrato}/Radicados/{$id_radicado}/Seguimientos/";
+            }
+
+            return $path;
+        } catch (\Throwable $th) {
+            //throw $th;
+        }
+    }
+
     /**
      * Sube un archivo al NAS validando tamaño, extensión y nombre.
      *
@@ -33,7 +61,7 @@ class NasStorageService
      * @throws ValidationException     Si falla la validación de tamaño o extensión
      * @throws \RuntimeException       Si falla la subida
      */
-    public function upload(string $path, UploadedFile $file): string
+    public function upload(UploadedFile $file, string $tipo_archivo, $id_registro): string
     {
         // 1) Validación con Validator
         $validator = Validator::make(
@@ -50,6 +78,9 @@ class NasStorageService
         // 3) Sanitizar nombre (quita acentos, espacios, caracteres inválidos)
         $filenameBase = Str::random(40) . '-' . now()->format('Ymd');
         $safeName = "{$filenameBase}.{$ext}";
+
+        // 4) Crear ruta en NAS
+        $path = $this->obtenerPathNas($tipo_archivo, $id_registro);
 
         // 4) Prevenir path traversal
         $path = trim($path, '/');

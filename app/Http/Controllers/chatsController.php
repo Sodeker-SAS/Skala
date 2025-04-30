@@ -11,9 +11,17 @@ use App\Models\contratos;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
+use App\Services\NasStorageService;
 use Carbon\Carbon;
 class chatsController extends Controller
 { 
+    protected NasStorageService $nas;
+
+    public function __construct(NasStorageService $nas)
+    {
+        $this->nas = $nas;
+    }
+
     public function pruebasChats()
     {
         return view('pruebah.index');
@@ -91,32 +99,39 @@ class chatsController extends Controller
                 $files = $request->file('files');
                 foreach ($files as $file) {
 
+                    $nombreCompletoArchivo = $file->getClientOriginalName();
 
-
-                    $nombreCompletoArchvio = $file->getClientOriginalName();
-                    // $nombreCompletoArchvio = $request->file('fileDato')->getClientOriginalName();
-                    //cargar archivo a amazon s3
-                    // $file = $request->file('fileDato');
-                    // $paths3 = Storage::disk('s3')->put('uploads', $file, 'public');
-                    $nombreDelArchivo = pathinfo($nombreCompletoArchvio, \PATHINFO_FILENAME);
-                    $nombreDelArchivo= $this->quitarAcentos($nombreDelArchivo);
+                    $nombreDelArchivo = pathinfo($nombreCompletoArchivo, PATHINFO_FILENAME);
+                    $nombreDelArchivo = $this->quitarAcentos($nombreDelArchivo);
                     $extension = $file->getClientOriginalExtension();
-                    // $extension = $request->file('fileDato')->getClientOriginalExtension();
                     $tamañoEnBytes = $file->getSize();
                     $tamañoEnMegas = $tamañoEnBytes / 1048576;
-                    $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
-                    // $path = $request->file('fileDato')->storeAs('imagenes', $compPic1);
-                    $path =  $file->storeAs('documentos/seguimientos', $compPic1);
-                    $parteUrl= $hostWithProtocol.'/storage/documentos/seguimientos/';
+
+
+                    // ===================== 
+                    // SUBIR ARCHIVO A NAS SERVER - SYNOLOGY
+                    if ($datos->modulo == 'contratos') {
+                        $tipo_archivo = 'seguimiento-contrato';
+                    }else if($datos->modulo == 'radicaciones' || $datos->modulo == 'ingenieria'){
+                        $tipo_archivo = 'seguimiento-radicado';
+                    }
+
+                    $id_registro = $datos->idRegistro;
+
+                    // Llamada al servicio (lanza ValidationException o RuntimeException)
+                    $urlNas = $this->nas->upload($file, $tipo_archivo, $id_registro);
+                    // =======================
+
                     if (!isset($datos->fecha)) {
                         $datos->fecha=null;
                     }
                     chats_seguimientos_adjuntos::create([
                         'nombre'=>$nombreDelArchivo,
-                        'url'=> $parteUrl.$compPic1,
+                        'url'=> null,
                         'extension'=>$extension,
                         'tamanomb'=>round($tamañoEnMegas, 2),
-                        'idSeguimiento'=> $idSeguimiento
+                        'idSeguimiento'=> $idSeguimiento,
+                        'url_nas' => $urlNas
                     ]); 
             }
         }
@@ -201,29 +216,36 @@ class chatsController extends Controller
                     $files = $request->file('files');
                     foreach ($files as $file) {
                             $nombreCompletoArchvio = $file->getClientOriginalName();
-                            // $nombreCompletoArchvio = $request->file('fileDato')->getClientOriginalName();
-                            //cargar archivo a amazon s3
-                            // $file = $request->file('fileDato');
-                            // $paths3 = Storage::disk('s3')->put('uploads', $file, 'public');
+
                             $nombreDelArchivo = pathinfo($nombreCompletoArchvio, \PATHINFO_FILENAME);
                             $nombreDelArchivo= $this->quitarAcentos($nombreDelArchivo);
                             $extension = $file->getClientOriginalExtension();
                             // $extension = $request->file('fileDato')->getClientOriginalExtension();
                             $tamañoEnBytes = $file->getSize();
                             $tamañoEnMegas = $tamañoEnBytes / 1048576;
-                            $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
-                            $path = $file->storeAs('documentos/seguimientos/respuestas/', $compPic1);
-                            // $path = $request->file('fileDato')->storeAs('imagenes', $compPic1);
-                            $parteUrl= $hostWithProtocol.'/storage/documentos/seguimientos/respuestas/'; 
-                            if (!isset($datos->fecha)) {
-                                $datos->fecha=null;
+
+                            // ===================== 
+                            // SUBIR ARCHIVO A NAS SERVER - SYNOLOGY
+                            if ($datos->modulo == 'contratos') {
+                                $tipo_archivo = 'seguimiento-contrato';
+                            }else if($datos->modulo == 'radicaciones' || $datos->modulo == 'ingenieria'){
+                                $tipo_archivo = 'seguimiento-radicado';
                             }
+
+                            $seguimiento = chats_seguimientos::find($datos->id_seguimiento);
+                            $id_registro = $seguimiento->idRegistro;
+
+                            // Llamada al servicio (lanza ValidationException o RuntimeException)
+                            $urlNas = $this->nas->upload($file, $tipo_archivo, $id_registro);
+                            // =======================
+
                             chats_respuestas_adjuntos::create([
                                 'nombre'=>$nombreDelArchivo, 
-                                'url'=> $parteUrl.$compPic1,
+                                'url'=> null,
                                 'extension'=>$extension,
                                 'tamanomb'=>round($tamañoEnMegas, 2),
-                                'idRespuesta'=> $IdRespuesta
+                                'idRespuesta'=> $IdRespuesta,
+                                'url_nas' => $urlNas
                             ]);
                 }
             }
@@ -763,5 +785,48 @@ class chatsController extends Controller
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema","Tipo"=>"error","destinatariosArray"=>$destinatariosArray];
         }
         return json_encode($mensaje);
+    }
+
+    public function MostrarArchivoSeguimiento() {
+        $datos = json_decode($_POST['data']);
+
+        try {
+
+            $tipo = $datos->tipo_seguimiento;
+
+            if ($tipo == 'seguimiento') {
+                $adjunto_seguimiento = chats_seguimientos_adjuntos::find($datos->id);
+            }else if ($tipo == 'respuesta') {
+                $adjunto_seguimiento = chats_respuestas_adjuntos::find($datos->id);
+            }
+
+            $url_local = $adjunto_seguimiento->url;
+
+            if ($url_local != null) {
+
+                $url = $url_local;
+
+            }else {
+                $url_nas = $adjunto_seguimiento->url_nas;
+
+                $download_nas = $this->nas->download($url_nas);
+                $url = $download_nas->original['url'];
+    
+                $adjunto_seguimiento->url = $url;
+                $adjunto_seguimiento->save();
+            }
+
+            return response()->json([
+                'status' => 'success',
+                'adjunto' => $url,
+                'extension' => $adjunto_seguimiento->extension,
+            ]);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Error al mostrar el archivo',
+                'error' => $th->getMessage(),
+            ]);
+        }
     }
 }

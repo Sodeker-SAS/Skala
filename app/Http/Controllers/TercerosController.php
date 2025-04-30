@@ -1048,11 +1048,15 @@ class TercerosController extends Controller
                 $tamañoEnBytes = $file->getSize();
                 $tamañoEnMegas = $tamañoEnBytes / 1048576;
 
-                $path = 'Terceros/' . $id_tercero . '/' ;
+                // ================
+                // Guardar el archivo en el servidor
+                $tipo_archivo = 'Terceros';
+                $id_registro = $id_tercero;
 
-                // Llamada al servicio (lanza ValidationException o RuntimeException)
-                $urlNas = $this->nas->upload($path, $file);
-
+                // Llamada al servicio para enviar el archivo al nas
+                $urlNas = $this->nas->upload($file, $tipo_archivo, $id_registro);
+                // ================
+            
                 terceros_adjuntos::create([
                     'nombre'         => $nombreDelArchivo,
                     'url'            => null,
@@ -1089,7 +1093,7 @@ class TercerosController extends Controller
         return response()->json($mensaje);
     }
 
-    public function MostrarArchivoNas() {
+    public function MostrarArchivoTercero() {
         $datos=json_decode($_POST['data']);
 
         try {

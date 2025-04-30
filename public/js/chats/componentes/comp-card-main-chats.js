@@ -349,134 +349,119 @@ Vue.component("card-main-chats", {
     //         <label class="form-check-label" for="flexSwitchCheckRightDisabled">Para el cliente</label>
     //     </div>
     // </div>
-    template: /* vue-html */ `<div class="card">
-                <div class="row mb-3 p-3"> 
-                    <div class="col-xs-6 col-sm-6	col-md-6 col-lg-64" >
-                                            <h4 class="card-title mb-0 flex-grow-1">Seguimientos</h4>
+    template: /* vue-html */ `
+    <div class="card">
+        <div class="row mb-3 p-3">
+            <div class="col-xs-6 col-sm-6	col-md-6 col-lg-64">
+                <h4 class="card-title mb-0 flex-grow-1">Seguimientos</h4>
+            </div>
+            <div class="col-xs-6 col-sm-6	col-md-6 col-lg-64  text-end">
+                <button class="btn btn-sm btn-success" @click="Nuevo()">
+                    <i class="fas fa-plus"></i>&nbsp;Nuevo </button>
+            </div>
+        </div>
+        <!-- <div class="row ">
+            <card-seguimientos-chats v-for="post in seguimientos" v-if="false" v-bind:key="post.id" v-bind:idui="post.id" v-bind:fec="post.fechaCrea" v-bind:creador="post.creador" v-bind:descripcion="post.descripcion" v-bind:ext="post.extension" v-bind:idcli="post.idCliente" v-bind:idcon="post.idContrato" v-bind:idres="post.idResponsable" v-bind:idusercrea="post.idUsuarioCrea" v-bind:nomcli="post.nombreCliente" v-bind:parcli="post.paraCliente" v-bind:respo="post.responsable" v-bind:tiposeg="post.tipoSeguimiento" v-bind:url="post.url" v-bind:check="post.respondio"></card-seguimientos-chats>
+        </div> -->
+        <div class="modal fade" :id="'ModalSeguimientos'+idSeguimientoUI" tabindex="-1" aria-labelledby="exampleModalgridLabel">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold" id="exampleModalgridLabel">Seguimiento</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
-                    <div class="col-xs-6 col-sm-6	col-md-6 col-lg-64  text-end">
-                        <button class="btn btn-sm btn-success" @click="Nuevo()"><i class="fas fa-plus"></i>&nbsp;Nuevo</button>
-                    </div>               
-                </div>
-                <div class="row ">
-                    <card-seguimientos-chats v-for="post in seguimientos" v-if="false" 
-                        v-bind:key = "post.id" 
-                        v-bind:idui = "post.id" 
-                        v-bind:fec="post.fechaCrea" 
-                        v-bind:creador = "post.creador"  
-                        v-bind:descripcion = "post.descripcion" 
-                        v-bind:ext = "post.extension"
-                        v-bind:idcli = "post.idCliente"
-                        v-bind:idcon = "post.idContrato"
-                        v-bind:idres = "post.idResponsable"
-                        v-bind:idusercrea = "post.idUsuarioCrea" 
-                        v-bind:nomcli = "post.nombreCliente"
-                        v-bind:parcli = "post.paraCliente"
-                        v-bind:respo = "post.responsable"
-                        v-bind:tiposeg = "post.tipoSeguimiento"
-                        v-bind:url="post.url"
-                        v-bind:check = "post.respondio">
-                    </card-seguimientos-chats>
-                </div>
-                <div class="modal fade" :id="'ModalSeguimientos'+idSeguimientoUI" tabindex="-1" aria-labelledby="exampleModalgridLabel">
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title fw-bold" id="exampleModalgridLabel">Seguimiento</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                        </div>
-                        <div class="modal-body" style="overflow-y: auto; max-height: 700px; overflow-x: hidden; scrollbar-width: thin;"> 
-                            <form action="javascript:void(0);">
-                                <div class="row g-3">
-                                    <div class="col-md-12">
-                                        <div>
-                                            <label  class="form-label">Tipo Seguimiento</label>
-                                            <select :id="'sel_tipo_seguimiento'+idSeguimientoUI" class=" select2SeguimientoChat " style="width: 100%;">
-                                                <option value="0">Seleccione...</option>
-                                                <option value="1">Comentario</option>
-                                                <option value="2">Compromiso</option>
-                                                <option value="3">Tareas</option>
-                                            </select>
-                                        </div>
-                                    </div><!--end col-->
-                                    <div class="col-md-12">
+                    <div class="modal-body" style="overflow-y: auto; max-height: 700px; overflow-x: hidden; scrollbar-width: thin;">
+                        <form action="javascript:void(0);">
+                            <div class="row g-3">
+                                <div class="col-md-12">
+                                    <div>
+                                        <label class="form-label">Tipo Seguimiento</label>
+                                        <select :id="'sel_tipo_seguimiento'+idSeguimientoUI" class=" select2SeguimientoChat " style="width: 100%;">
+                                            <option value="0">Seleccione...</option>
+                                            <option value="1">Comentario</option>
+                                            <option value="2">Compromiso</option>
+                                            <option value="3">Tareas</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <!--end col-->
+                                <div class="col-md-12">
                                     <div class="form-check form-switch form-switch-success mb-2" v-if="registroSeguimiento.tipoSeguimiento != 2 && registroSeguimiento.tipoSeguimiento != 3">
                                         <input class="form-check-input" type="checkbox" role="switch" :id="'flexSwitchCheckRightDisabled'+idSeguimientoUI" checked="" v-model="registroSeguimiento.paraCliente">
                                         <label class="form-check-label" :for="'flexSwitchCheckRightDisabled'+idSeguimientoUI">Para el cliente</label>
                                     </div>
                                 </div>
-                                    <div class="col-md-12" id="sel_responsable" v-show="registroSeguimiento.tipoSeguimiento != 1">
+                                <div class="col-md-12" id="sel_responsable" v-show="registroSeguimiento.tipoSeguimiento != 1">
+                                    <div>
+                                        <label class="form-label">Responsable</label>
+                                        <select :id="'sel_responsable_seguimiento'+idSeguimientoUI" class="select2SeguimientoChat" style="width: 100%;">
+                                            <option value="0">Seleccione...</option>
+                                            <option v-for="role in usuarios" :value="role.id">
+                                                {{ role.name }}
+                                            </option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div>
+                                        <label for="" class="form-label">Descripción</label>
+                                        <textarea id="txt_seguimiento_descripcion" class="form-control" v-model="registroSeguimiento.descripcion" style="height: auto"></textarea>
+                                    </div>
+                                </div>
+                                <div v-if="registroSeguimiento.tipoSeguimiento == 3">
+                                    <div class="col-md-12 pb">
                                         <div>
-                                            <label  class="form-label">Responsable</label>
-                                            <select :id="'sel_responsable_seguimiento'+idSeguimientoUI" class="select2SeguimientoChat" style="width: 100%;">
-                                                <option value="0">Seleccione...</option>
-                                                <option v-for="role in usuarios" :value="role.id">
-                                                    {{ role.name }} 
-                                                </option>
-                                            </select> 
-                                        </div>
-                                    </div> 
-                                    <div class="col-md-12">
-                                        <div>
-                                            <label for="" class="form-label">Descripción</label>
-                                                <textarea id="txt_seguimiento_descripcion" class="form-control" v-model="registroSeguimiento.descripcion" style="height: auto"></textarea>
+                                            <label for="" class="form-label">Tareas</label>
                                         </div>
                                     </div>
-
-                                    <div v-if="registroSeguimiento.tipoSeguimiento == 3">
-                                        <div class="col-md-12 pb">
-                                            <div>
-                                                <label for="" class="form-label">Tareas</label>
-                                            </div>
+                                    <div class="align-items-center justify-content-between d-flex my-0 pb-3">
+                                        <div class="col-md-9 me-4">
+                                            <textarea type="text" class="form-control" id="txt_actividad_seguimiento" placeholder="Ingresar Actividad"></textarea>
                                         </div>
-                                        <div class="align-items-center justify-content-between d-flex my-0 pb-3"> 
-                                            <div class="col-md-9 me-4">
-                                                <textarea type="text" class="form-control" id="txt_actividad_seguimiento" placeholder="Ingresar Actividad"></textarea>
-                                            </div>
-                                            <div class="col-md-3">
-                                                <button type="button" class="btn btn-sm btn-soft-success" @click="AgregarTareasSeguimiento()"><i class="ri-add-line align-middle me-1"></i>Agregar</button>
-                                            </div>
+                                        <div class="col-md-3">
+                                            <button type="button" class="btn btn-sm btn-soft-success" @click="AgregarTareasSeguimiento()">
+                                                <i class="ri-add-line align-middle me-1"></i>Agregar </button>
                                         </div>
-                                        <div class="col-md-12 pb-3">
-                                            <div class="simplebar-content" style="padding: 0px;" v-for="(item_activiades_seguimiento, index) in registroSeguimiento.actividades_seguimiento">
-                                                <ul class="list-group list-group-flush border-dashed px-3">
-                                                    <li class="list-group-item ps-0 py-2">
-                                                        <div class="d-flex align-items-start">
-                                                            <!--<div class="form-check ps-0 flex-sharink-0">
-                                                                <input type="checkbox" class="form-check-input ms-0" id="check_estado" @change="MarcarTareaCompleta(index)">
-                                                            </div>-->
-                                                            <div class="flex-grow-1">
-                                                                <label class="form-check-label mb-0 ps-2 text-uppercase text-muted" for="task_one" v-text="item_activiades_seguimiento.descripcion">Descripcion de la actividad</label>
-                                                            </div>
-                                                            <div class="flex-shrink-0 ms-2">
-                                                                <a title="Eliminar" class="link-danger" style="margin-inline: 5px; cursor: pointer;" @click="EliminarTarea(index)"><i class="ri-delete-bin-6-line align-middle fs-16"></i></a>
-                                                            </div>
+                                    </div>
+                                    <div class="col-md-12 pb-3">
+                                        <div class="simplebar-content" style="padding: 0px;" v-for="(item_activiades_seguimiento, index) in registroSeguimiento.actividades_seguimiento">
+                                            <ul class="list-group list-group-flush border-dashed px-3">
+                                                <li class="list-group-item ps-0 py-2">
+                                                    <div class="d-flex align-items-start">
+                                                        <!--<div class="form-check ps-0 flex-sharink-0"><input type="checkbox" class="form-check-input ms-0" id="check_estado" @change="MarcarTareaCompleta(index)"></div>-->
+                                                        <div class="flex-grow-1">
+                                                            <label class="form-check-label mb-0 ps-2 text-uppercase text-muted" for="task_one" v-text="item_activiades_seguimiento.descripcion">Descripcion de la actividad</label>
                                                         </div>
-                                                    </li>
-                                                </ul>
-                                            </div>
+                                                        <div class="flex-shrink-0 ms-2">
+                                                            <a title="Eliminar" class="link-danger" style="margin-inline: 5px; cursor: pointer;" @click="EliminarTarea(index)">
+                                                                <i class="ri-delete-bin-6-line align-middle fs-16"></i>
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                </li>
+                                            </ul>
                                         </div>
                                     </div>
-
-
-                                    <div class="col-md-12">
-                                        <label for="" class="form-label">Archivo (opcional)</label>
-                                        <input type="file" :id="'file_imagen_seguimiento'+this.idSeguimientoUI" :name="'file_imagen_seguimiento'+this.idSeguimientoUI" class=" form-control" accept=".pdf, image/*, .doc, .docx, .xls, .xlsx, .dwg, .dxf"  name="files[]"  multiple  />
-
-                                    </div>
-                                </div><!--end row-->
-                            </form>
-                        </div>
-                        <div class="modal-footer border-top-dashed" style="text-align: right">
-                            <button class="btn btn-sm btn-success" @click="GuardarSeguimientoChats()"  v-if="botonMostrarSeguimiento=='Nuevo'"><i class="fas fa-save"></i>&nbsp;Guardar</button>
-                        <button class="btn btn-sm btn-success" @click="ActualizarSeguimientoContrato()" v-if="botonMostrarSeguimiento=='Mostrar'"><i
-                                class="fas fa-save"></i>&nbsp;Actualizar</button>
-                            <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cerrar</button>
-                        </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <label for="" class="form-label">Archivo (opcional)</label>
+                                    <input type="file" :id="'file_imagen_seguimiento'+this.idSeguimientoUI" :name="'file_imagen_seguimiento'+this.idSeguimientoUI" class=" form-control" accept=".pdf, image/*, .doc, .docx, .xls, .xlsx, .dwg, .dxf" name="files[]" multiple />
+                                </div>
+                            </div>
+                            <!--end row-->
+                        </form>
+                    </div>
+                    <div class="modal-footer border-top-dashed" style="text-align: right">
+                        <button class="btn btn-sm btn-success" @click="GuardarSeguimientoChats()" v-if="botonMostrarSeguimiento=='Nuevo'">
+                            <i class="fas fa-save"></i>&nbsp;Guardar </button>
+                        <button class="btn btn-sm btn-success" @click="ActualizarSeguimientoContrato()" v-if="botonMostrarSeguimiento=='Mostrar'">
+                            <i class="fas fa-save"></i>&nbsp;Actualizar </button>
+                        <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cerrar</button>
                     </div>
                 </div>
             </div>
-            <div class="modal fade" id="iframeModal_global" tabindex="-1" role="dialog" aria-labelledby="iframeModalTitle" aria-hidden="true" style="width: 100% !important; ">
+        </div>
+        <div class="modal fade" id="iframeModal_global" tabindex="-1" role="dialog" aria-labelledby="iframeModalTitle" aria-hidden="true" style="width: 100% !important; ">
             <div class="modal-dialog modal-fullscreen" role="document">
                 <div class="modal-content">
                     <div class="modal-header">
@@ -486,8 +471,7 @@ Vue.component("card-main-chats", {
                         </button>
                     </div>
                     <div class="modal-body">
-                        <iframe id="frame_vale_global" src="" frameborder="0" 
-                            style="width:100% !important;height: 100%;"></iframe>
+                        <iframe id="frame_vale_global" src="" frameborder="0" style="width:100% !important;height: 100%;"></iframe>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-sm btn-default" data-bs-dismiss="modal">Cerrar</button>
@@ -497,17 +481,9 @@ Vue.component("card-main-chats", {
         </div>
         <div class="profile-timeline">
             <div id="todayExample" class="accordion accordion-flush">
-
-     
-                <comp-seguimiento 
-                    v-for="post in seguimientos"
-                    :seguimiento = "post"
-                    @ListarSeguimientosChats="ListarSeguimientosChats"
-                    :consecutivo ="consecutivo"
-                    :nombreObra ="nombreObra"
-                    :key="post.id"
-                ></comp-seguimiento>
+                <comp-seguimiento v-for="post in seguimientos" :seguimiento="post" @ListarSeguimientosChats="ListarSeguimientosChats" :consecutivo="consecutivo" :nombreObra="nombreObra" :key="post.id"></comp-seguimiento>
             </div>
         </div>
-    </div>`,
+    </div>
+    `,
 });
