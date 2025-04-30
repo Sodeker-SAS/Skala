@@ -2978,15 +2978,11 @@ var vue_radicacion = new Vue({
                 this.informacionFactura.porcentaje_imprevistos +
                 this.informacionFactura.porcentaje_utilidad;
 
-            // let descuentos = this.informacionFactura.porcentaje_descuento;
-            // let descuentos = 0;
+            // PRIMERO se aplica el descuento al total de los items
+            suma = suma - descuento;
 
+            // Luego se aplica el AIU
             suma = suma + (suma * aiu) / 100;
-
-            // let monto_descuento = (descuentos / 100) * suma;
-            let monto_descuento = descuento;
-
-            suma = suma - monto_descuento;
 
             this.registroRadicado.valorRadicadoTotal = this.formatear_numeros(suma);
             this.registroRadicadoData.valorRadicadoTotal = this.formatear_numeros(suma);
