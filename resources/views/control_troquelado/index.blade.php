@@ -166,7 +166,7 @@
 									</div>
 								</div>
 							</div>
-							<div class="align-content-center" :class="(countSeleccionados > 0 && mostrarBtnAsignarTroquelador && (tipoUser == 'supervisor_troquelado' || tipoUser == 'admin')) ? 'col-2' : 'col-3'">
+							<div class="align-content-center" :class="(countSeleccionados > 0 && mostrarBtnAsignarTroquelador && (tipoUser == 'troquelador' || tipoUser == 'admin')) ? 'col-2' : 'col-3'">
 								<div class="row">
 									<div class="col-12">
 										<h6 class="mb-0">Fecha Creación:</h6>
@@ -176,7 +176,7 @@
 									</div>
 								</div>
 							</div>
-							<div class="align-content-center" :class="(countSeleccionados > 0 && mostrarBtnAsignarTroquelador && (tipoUser == 'supervisor_troquelado' || tipoUser == 'admin')) ? 'col-2' : 'col-3'">
+							<div class="align-content-center" :class="(countSeleccionados > 0 && mostrarBtnAsignarTroquelador && (tipoUser == 'troquelador' || tipoUser == 'admin')) ? 'col-2' : 'col-3'">
 								<div class="row">
 									<div class="col-12">
 										<h6 class="mb-0">Radicado:</h6>
@@ -186,7 +186,7 @@
 									</div>
 								</div>
 							</div>
-							<div class="col-3 align-content-center" :class="(countSeleccionados > 0 && mostrarBtnAsignarTroquelador && (tipoUser == 'supervisor_troquelado' || tipoUser == 'admin')) ? 'col-3' : 'col-4'">
+							<div class="col-3 align-content-center" :class="(countSeleccionados > 0 && mostrarBtnAsignarTroquelador && (tipoUser == 'troquelador' || tipoUser == 'admin')) ? 'col-3' : 'col-4'">
 								<div class="row">
 									<div class="col-12">
 										<h6 class="mb-0">Obra:</h6>
@@ -196,8 +196,8 @@
 									</div>
 								</div>
 							</div>
-							<div class="col-3 align-content-center text-end" v-if="countSeleccionados > 0 && mostrarBtnAsignarTroquelador && (tipoUser == 'supervisor_troquelado' || tipoUser == 'admin')">
-								<button type="button" class="btn btn-secondary btn-label waves-effect right waves-light" v-show="countSeleccionados > 0 && mostrarBtnAsignarTroquelador && (tipoUser == 'supervisor_troquelado' || tipoUser == 'admin')" @click="AbrirModalAsignarTroquelador()">
+							<div class="col-3 align-content-center text-end" v-if="countSeleccionados > 0 && mostrarBtnAsignarTroquelador && (tipoUser == 'troquelador' || tipoUser == 'admin')">
+								<button type="button" class="btn btn-secondary btn-label waves-effect right waves-light" v-show="countSeleccionados > 0 && mostrarBtnAsignarTroquelador && (tipoUser == 'troquelador' || tipoUser == 'admin')" @click="AbrirModalAsignarTroquelador()">
 									<span class="badge bg-danger me-2">@{{countSeleccionados}}</span>
 									<i class="ri-arrow-right-s-line label-icon align-middle fs-16 ms-2"></i>
 									Asignar Troquelador
@@ -210,7 +210,7 @@
 					<div class="card-header border-bottom-dashed">
 						<div class="d-flex align-items-center">
 							<h3 class="card-title mb-0 flex-grow-1" >Ordenes Producción</h3>
-							{{-- <div class="flex-shrink-0 ms-auto" v-show="countSeleccionados > 0 && mostrarBtnCortado && (tipoUser == 'supervisor_troquelado' || tipoUser == 'admin')">
+							{{-- <div class="flex-shrink-0 ms-auto" v-show="countSeleccionados > 0 && mostrarBtnCortado && (tipoUser == 'troquelador' || tipoUser == 'admin')">
 								<button class="btn btn-sm btn-success d-flex align-items-center" @click="GuardarMultiplesDetallesControlTroquelado()">
 									<span class="badge bg-danger me-2">@{{countSeleccionados}}</span>
 									<i class="ri-check-fill fs-15"></i>
@@ -269,12 +269,12 @@
 								{{-- <p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="item.cantidad_perfiles_total - item.total_cortado" ></p> --}}
 							</div>
 							<div class="col-3 py-2">
-								<div v-if="item.estado_troquelado != 2 && (tipoUser == 'supervisor_troquelado' || tipoUser == 'admin') && item.estado_corte == 2">
+								<div v-if="item.estado_troquelado != 2 && (tipoUser == 'troquelador' || tipoUser == 'admin') && item.estado_corte == 2">
 									<select :id="'sel_troquelador'+item.id" class="form-control select2Troquelado" multiple="multiple" >
 										<option :value="operario.id" v-for="operario in operariosTroquelado" v-text="operario.name"></option>
 									</select>
 								</div>
-								<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-text="item.nombre_troquelador ? item.nombre_troquelador : 'SIN DEFINIR'" v-if="item.estado_troquelado == 2 || (tipoUser != 'supervisor_troquelado' && tipoUser != 'admin')"></p>
+								<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-text="item.nombre_troquelador ? item.nombre_troquelador : 'SIN DEFINIR'" v-if="item.estado_troquelado == 2 || (tipoUser != 'troquelador' && tipoUser != 'admin')"></p>
 							</div>
 							<div class="col-1 text-center py-2">
 								<span class="badge bg-soft-warning text-warning" v-show="(!item.estado_troquelado || item.estado_troquelado == 0 || item.estado_troquelado == 1) && item.estado_corte == 2">Pendiente</span>
@@ -283,14 +283,14 @@
 							</div>
 							<div class="col-2 py-2 text-center">
 								<button class="btn btn-soft-danger btn-sm mt-0 me-1" @click="AbrirOffcanvasTroquelado(item,'parcial')"
-								v-show="item.estado_troquelado == 1 && !item.nuevos_troquelador && item.ids_troquelador.length > 0 && (tipoUser == 'supervisor_troquelado' || tipoUser == 'admin')"
+								v-show="item.estado_troquelado == 1 && !item.nuevos_troquelador && item.ids_troquelador.length > 0 && (tipoUser == 'troquelador' || tipoUser == 'admin')"
 								>
 									<i class="ri-close-fill fs-15"></i>
 								</button>
-								<button class="btn btn-soft-success btn-sm mt-0" @click="AbrirOffcanvasTroquelado(item,'finalizar')" v-show="item.estado_troquelado == 1 && !item.nuevos_troquelador && item.ids_troquelador.length > 0 && (tipoUser == 'supervisor_troquelado' || tipoUser == 'admin')">
+								<button class="btn btn-soft-success btn-sm mt-0" @click="AbrirOffcanvasTroquelado(item,'finalizar')" v-show="item.estado_troquelado == 1 && !item.nuevos_troquelador && item.ids_troquelador.length > 0 && (tipoUser == 'troquelador' || tipoUser == 'admin')">
 									<i class="ri-check-fill fs-15"></i>
 								</button>
-								<button class="btn btn-soft-success btn-sm mt-0" @click="AsignarTroquelador(item.id)" v-show="(!item.estado_troquelado || item.nuevos_troquelador) && item.ids_troquelador.length > 0 && (tipoUser == 'supervisor_troquelado' || tipoUser == 'admin')">
+								<button class="btn btn-soft-success btn-sm mt-0" @click="AsignarTroquelador(item.id)" v-show="(!item.estado_troquelado || item.nuevos_troquelador) && item.ids_troquelador.length > 0 && (tipoUser == 'troquelador' || tipoUser == 'admin')">
 									Asignar Troquelador/es
 								</button>
 							</div>
@@ -434,14 +434,14 @@
 					<div class="col-12 px-1 mt-2">
 						<div class="card mb-1">
 							<div class="card-header p-2 d-flex justify-content-end align-items-center gap-2">
-								{{-- <div v-show="countSeleccionados > 0 && mostrarBtnCortado && (tipoUser == 'supervisor_troquelado' || tipoUser == 'admin')" @click="GuardarMultiplesDetallesControltroquelado">
+								{{-- <div v-show="countSeleccionados > 0 && mostrarBtnCortado && (tipoUser == 'troquelador' || tipoUser == 'admin')" @click="GuardarMultiplesDetallesControltroquelado">
 									<button class="btn btn-sm btn-success d-flex align-items-center">
 										<span class="badge bg-danger me-2 my-1">@{{countSeleccionados}}</span>
 										<i class="ri-check-fill fs-15"></i>
 										&nbsp; Cortado
 									</button>
 								</div> --}}
-								<div v-show="countSeleccionados > 0 && mostrarBtnAsignarTroquelador && (tipoUser == 'supervisor_troquelado' || tipoUser == 'admin')">
+								<div v-show="countSeleccionados > 0 && mostrarBtnAsignarTroquelador && (tipoUser == 'troquelador' || tipoUser == 'admin')">
 									<button type="button" class="btn btn-secondary btn-label waves-effect right waves-light d-flex align-items-center" @click="AbrirModalAsignarTroquelador">
 										<span class="badge bg-danger me-2">@{{countSeleccionados}}</span>
 										<i class="ri-arrow-right-s-line label-icon align-middle fs-16 ms-2"></i>
@@ -484,12 +484,12 @@
 												<span v-show="item.estado_corte == 2">
 													Troquelador/es:<br>
 													<div class="mt-1 mb-2">
-														<div v-if="item.estado_troquelado != 2 && (tipoUser == 'supervisor_troquelado' || tipoUser == 'admin')">
+														<div v-if="item.estado_troquelado != 2 && (tipoUser == 'troquelador' || tipoUser == 'admin')">
 															<select :id="'sel_troquelador'+item.id" class="form-control select2Troquelado mt-2" multiple="multiple">
 																<option :value="operario.id" v-for="operario in operariosTroquelado" v-text="operario.name"></option>
 															</select>
 														</div>
-														<strong   v-if="item.estado_troquelado == 2 || (tipoUser != 'supervisor_troquelado' && tipoUser != 'admin')">@{{item.nombre_troquelador}}</strong>
+														<strong   v-if="item.estado_troquelado == 2 || (tipoUser != 'troquelador' && tipoUser != 'admin')">@{{item.nombre_troquelador}}</strong>
 													</div>
 												</span>
 												<div class="d-flex align-items-center">
@@ -499,17 +499,17 @@
 												</div>
 											</div>
 											<div class="row" style="margin-left: 0px;">
-												<div class="col-6 px-1" v-show="item.estado_troquelado == 1 && !item.nuevos_troquelador && item.ids_troquelador.length > 0 && (tipoUser == 'supervisor_troquelado' || tipoUser == 'admin')">
+												<div class="col-6 px-1" v-show="item.estado_troquelado == 1 && !item.nuevos_troquelador && item.ids_troquelador.length > 0 && (tipoUser == 'troquelador' || tipoUser == 'admin')">
 													<button class="btn btn-soft-danger mt-0 w-100 " @click="AbrirOffcanvasTroquelado(item,'parcial')">
 														<i class="ri-close-fill fs-18" ></i>
 													</button>
 												</div>
-												<div class="col-6 px-1" v-show="item.estado_troquelado == 1 && !item.nuevos_troquelador && item.ids_troquelador.length > 0 && (tipoUser == 'supervisor_troquelado' || tipoUser == 'admin')">
+												<div class="col-6 px-1" v-show="item.estado_troquelado == 1 && !item.nuevos_troquelador && item.ids_troquelador.length > 0 && (tipoUser == 'troquelador' || tipoUser == 'admin')">
 													<button class="btn btn-soft-success mt-0 w-100" @click="AbrirOffcanvasTroquelado(item,'finalizar')">
 														<i class="ri-check-fill fs-18"></i>
 													</button>
 												</div>
-												<div class="col-12" v-show="(!item.estado_troquelado || item.nuevos_troquelador) && item.ids_troquelador.length > 0 && (tipoUser == 'supervisor_troquelado' || tipoUser == 'admin')">
+												<div class="col-12" v-show="(!item.estado_troquelado || item.nuevos_troquelador) && item.ids_troquelador.length > 0 && (tipoUser == 'troquelador' || tipoUser == 'admin')">
 													<button class="btn btn-soft-success btn-sm mt-0 w-100 py-2 fs-15" @click="AsignarTroquelador(item.id)" >
 														Asignar Troquelador/es
 													</button>
