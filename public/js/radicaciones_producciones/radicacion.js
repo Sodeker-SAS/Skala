@@ -515,9 +515,9 @@ var vue_radicacion = new Vue({
                         });
                         $(".filtrox").prop("disabled", false);
 
-                        if (this.TipoUser == "asistenteproduccion") {
-                            $(".filtrox").prop("disabled", true);
-                        }
+                        // if (this.TipoUser == "asistenteproduccion") {
+                        //     $(".filtrox").prop("disabled", true);
+                        // }
                     }
                 },
             ]);

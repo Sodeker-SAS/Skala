@@ -698,7 +698,7 @@
                     <div class="row g-2">
                         <div class="col-xl-2 col-md-6">
                             <label class="form-label">Código Radicado</label>
-                            <input type="number" class="form-control" placeholder="Código Radicado" id="txt_codigo_radicado">
+                            <input type="number" class="form-control" placeholder="Código Radicado" id="txt_codigo_radicado" @keyup.enter="obtenerFiltrosMultiples()">
                         </div>
                         <div class="col-xl-3 col-md-3">
                             <label class="form-label">Fecha</label>
