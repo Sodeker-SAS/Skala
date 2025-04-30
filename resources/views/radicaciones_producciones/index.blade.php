@@ -666,7 +666,7 @@
                     </div>
                 </div>
             </div>
-            <div class="row align-items-center mb-2 g-3">
+            {{-- <div class="row align-items-center mb-2 g-3">
                 <div class="col-sm-3">
                     <div class="flex-grow-1">
                         <h5 class="mb-0">Listado de Radicados</h5>
@@ -681,39 +681,50 @@
                     </div>
                 </div>
                 <!--end col-->
-            </div>
+            </div> --}}
             <div class="card">
-                <div class="card-body border-bottom-dashed border-bottom">
+                <div class="card-header border-bottom-dashed">
+                    <div class="d-flex align-items-center">
+                        <h3 class="card-title mb-0 flex-grow-1" id="titulo_rad">Listado de Radicados</h3>
+                        <div class="flex-shrink-0">
+                            <button class="btn btn-soft-success" @click="guardarIdsParaExportar()">
+                                <i class="fas fa-file-excel"></i>&nbsp;Exportar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body border-bottom-dashed border-bottom" id="filtros">
                     {{-- <button @click="pruebax()" v-show="TipoUser=='admin'">prueba</button> --}}
                     <div class="row g-2">
-                        <div class="col-xl-3 col-md-6">
-                            <div class="search-box">
-                                <input type="text" class="form-control search" id="txt_busqueda_datatable"
-                                    placeholder="Buscar" @keyup="busquedaTable()">
-                                <i class="ri-search-line search-icon"></i>
-                            </div>
+                        <div class="col-xl-2 col-md-6">
+                            <label class="form-label">Código Radicado</label>
+                            <input type="number" class="form-control" placeholder="Código Radicado" id="txt_codigo_radicado">
                         </div>
                         <div class="col-xl-3 col-md-3">
+                            <label class="form-label">Fecha</label>
                             <div class="input-group">
                                 <span class="input-group-text" id="basic-addon1"><i class="ri-calendar-2-line"></i></span>
                                 <input id="text_rango_fechas" type="text" class="form-control flatpickr-input filtrox" data-provider="flatpickr" data-date-format="d M, Y" data-range-date="true" placeholder="Seleccione fecha" id="range-datepicker" aria-describedby="basic-addon1" readonly="readonly">
                             </div>
                         </div>
-                        <div class="col-xl-2 col-md-3 " style="text-align: right;">
+                        <div class="col-xl-3 col-md-3 ">
                             {{-- @change="Listar(seleccionadoTipo)" --}}
-                            <select class="form-control filtrox" v-model="registroFiltro.tipo" id="sel_tipo_filtro" >
-                                <option value="100">Seleccione Tipo</option>
+                            <label class="form-label">Tipo</label>
+                            <select class="form-control filtrox select2Filtro" id="sel_tipo_filtro" >
+                                <option value="todos">Todos</option>
+                                {{-- <option value="100">Seleccione...</option> --}}
                                 <option value="1">Fabricación</option>
                                 <option value="2">Requisición</option>
                                 <option value="3">Reposición</option>
                                 <option value="4">Suministros</option>
-                                <option value="">Todos</option>
                             </select>
                         </div>
-                        <div class="col-xl-2 col-md-3" style="text-align: right;">
+                        <div class="col-xl-2 col-md-3">
                             {{-- @change="listarPorEstado(seleccionadoEstado)" --}}
-                            <select class="form-control filtrox" v-model="registroFiltro.estado" id="sel_estado_filtro">
-                                <option value="100">Seleccione Estado</option>
+                            <label class="form-label">Estado</label>
+                            <select class="form-control filtrox select2Filtro" id="sel_estado_filtro">
+                                {{-- <option value="100">Seleccione Estado</option> --}}
+                                <option value="todos">Todos</option>
                                 <option value="0">Pendiente radicación</option>
                                 <option value="1">Ok técnico</option>
                                 <option value="2">Programados</option>
@@ -723,44 +734,54 @@
                                 <option value="8">Finalizado</option>
                                 <option value="4">Aprobado</option>
                                 <option value="6">No Aprobado</option>
-                                <option value="todos">Todos</option>
                             </select>
                         </div>
                         <div class="col-xl-1 col-md-4" style="text-align: right;">
+                            <label class="form-label" style="margin-bottom: 1.3rem;"></label>
                             <button class="btn btn-success w-100 filtrox" @click="obtenerFiltrosMultiples()"><i class="fa-solid fa-filter"></i>&nbsp;Filtrar</button>
                         </div>
                         <div class="col-xl-1 col-md-2" style="text-align: right;">
+                            <label class="form-label" style="margin-bottom: 1.3rem;"></label>
                             <button class="btn btn-info w-100" @click="Listar(null)" title="Limpiar"><i class="fas fa-rotate"></i></button>
                         </div>
                     </div>
                 </div>
-                <div class="row">
-                    <div class="col-md-12">
-                        <ul role="tablist" class="nav nav-tabs nav-tabs-custom nav-success mb-3" v-show="TipoUser != 'asistenteproduccion'">
-                            <li @click="obtenerRegistrosPorModuloFiltro('todos')" role="presentation" class="nav-item">
-                                <a data-bs-toggle="tab" id="todos" href="#home1" role="tab" aria-selected="false" tabindex="-1" class="nav-link All py-3 nav_opcion">
-                                    <i class="ri-time-line me-1 align-bottom"></i>&nbsp;Todos &nbsp;
-                                </a>
-                            </li>
-                            <li @click="obtenerRegistrosPorModuloFiltro('radicacion')" role="presentation" class="nav-item">
-                                <a data-bs-toggle="tab" id="home2" href="#home1" role="tab" aria-selected="false" tabindex="-1" class="nav-link All py-3 nav_opcion">
-                                    <i class="ri-time-line me-1 align-bottom"></i>&nbsp;Radicación&nbsp;
-                                </a>
-                            </li>
-                            <li @click="obtenerRegistrosPorModuloFiltro('ingenieria')" role="presentation" class="nav-item">
-                                <a data-bs-toggle="tab" id="home3" href="#home3" role="tab" aria-selected="false" tabindex="-1" class="nav-link All py-3 nav_opcion" aria-labelledby="#home3">
-                                    <i class="ri-time-line me-1 align-bottom"></i>&nbsp;Ingeniería&nbsp;
-                                </a>
-                            </li>
-                            <li @click="obtenerRegistrosPorModuloFiltro('enplanta')"  role="presentation" class="nav-item">
-                                <a data-bs-toggle="tab" id="Delivered" href="#delivered" role="tab" aria-selected="false" tabindex="-1" class="nav-link py-3 Delivered nav_opcion">
-                                    <i class="ri-thumb-up-line me-1 align-bottom"></i>&nbsp;En planta&nbsp;
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
                 <div style="padding: 1%;">
+                    <div class="row mt-1 mb-2">
+                        <div class="col-8 pe-0">
+                            <ul role="tablist" class="nav nav-tabs nav-tabs-custom nav-success mb-3" v-show="TipoUser != 'asistenteproduccion'">
+                                <li  role="presentation" class="nav-item">
+                                    <a data-bs-toggle="tab" id="todos" href="#home1" role="tab" aria-selected="false" tabindex="-1" class="nav-link All py-3 nav_opcion" :class="moduloActivo == 'todos' ? 'active' : ''" @click="obtenerRegistrosPorModuloFiltro('todos')">
+                                        <i class="ri-time-line me-1 align-bottom"></i>&nbsp;Todos &nbsp;
+                                    </a>
+                                </li>
+                                <li role="presentation" class="nav-item">
+                                    <a data-bs-toggle="tab" id="home2" href="#home1" role="tab" aria-selected="false" tabindex="-1" class="nav-link All py-3 nav_opcion" :class="moduloActivo == 'radicacion' ? 'active' : ''"  @click="obtenerRegistrosPorModuloFiltro('radicacion')">
+                                        <i class="ri-time-line me-1 align-bottom"></i>&nbsp;Radicación&nbsp;
+                                    </a>
+                                </li>
+                                <li  role="presentation" class="nav-item">
+                                    <a data-bs-toggle="tab" id="home3" href="#home3" role="tab" aria-selected="false" tabindex="-1" class="nav-link All py-3 nav_opcion" aria-labelledby="#home3" :class="moduloActivo == 'ingenieria' ? 'active' : ''" @click="obtenerRegistrosPorModuloFiltro('ingenieria')">
+                                        <i class="ri-time-line me-1 align-bottom"></i>&nbsp;Ingeniería&nbsp;
+                                    </a>
+                                </li>
+                                <li  role="presentation" class="nav-item">
+                                    <a data-bs-toggle="tab" id="Delivered" href="#delivered" role="tab" aria-selected="false" tabindex="-1" class="nav-link py-3 Delivered nav_opcion" :class="moduloActivo == 'enplanta' ? 'active' : ''" @click="obtenerRegistrosPorModuloFiltro('enplanta')" >
+                                        <i class="ri-thumb-up-line me-1 align-bottom"></i>&nbsp;En planta&nbsp;
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-4 ps-0 d-flex align-items-center justify-content-end">
+                            <div class="border-bottom w-100 mb-2" style="padding-bottom: .3rem !important;">
+                                <div class="search-box">
+                                    <input type="text" class="form-control search" id="txt_busqueda_datatable"
+                                        placeholder="Buscar" @keyup="busquedaTable()">
+                                    <i class="ri-search-line search-icon"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                     <div v-if="cargandoLista == 0" hidden>
                         <div class="card d-flex justify-content-center align-items-center">
                             <lord-icon

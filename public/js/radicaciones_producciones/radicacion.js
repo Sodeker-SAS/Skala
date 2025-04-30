@@ -16,7 +16,7 @@ var vue_radicacion = new Vue({
         adjuntosClientesContrato: [],
         adjuntosContrato: [],
         adjuntos: [],
-        adjuntosRadicado: [], 
+        adjuntosRadicado: [],
         itemsContratos: [],
         itemsContratosRadicados: [],
         accesoriosRadicados: [],
@@ -29,7 +29,7 @@ var vue_radicacion = new Vue({
         confirmaciones: [],
         perfiles: [],
         listarAdjuntosIngenierias: [],
-        accesorios: [], 
+        accesorios: [],
         acabados: [],
         tiposRadicados: [],
         lineasIngenieria: [],
@@ -201,6 +201,7 @@ var vue_radicacion = new Vue({
         BtnMostrarOrdenCarpeta: false,
         BtnMostrarRemisionCarpeta: false,
         idOrdenCarpeta: "",
+        moduloActivo: "todos",
     },
     methods: {
         guardarIdsParaExportar() {
@@ -216,10 +217,16 @@ var vue_radicacion = new Vue({
             ]);
         },
         obtenerRegistrosPorModuloFiltro(modulo) {
-            // if ($.fn.dataTable.isDataTable("#table_radicaciones")) {
-            //     var table = $("#table_radicaciones").DataTable();
-            //     table.destroy();
-            // }
+            if ($.fn.dataTable.isDataTable("#table_radicaciones")) {
+                var table = $("#table_radicaciones").DataTable();
+                table.destroy();
+            }
+            this.moduloActivo = modulo;
+            this.radicaciones = [];
+            this.radicacionesold = [];
+            this.show_cantidad = "";
+            this.show_metros = "";
+            this.show_valor = "";
             var registro = {
                 modulo: modulo,
             };
@@ -253,11 +260,12 @@ var vue_radicacion = new Vue({
                                 this.arrayids = ids;
                                 $("#text_rango_fechas").val("");
                                 $("#sel_tipo_filtro")
-                                    .val(100)
+                                    .val("todos")
                                     .trigger("change");
                                 $("#sel_estado_filtro")
-                                    .val(100)
+                                    .val("todos")
                                     .trigger("change");
+                                $("#txt_codigo_radicado").val("");
                             });
                         }
                     },
@@ -273,12 +281,12 @@ var vue_radicacion = new Vue({
         },
         showLoading() {
             Swal.fire({
-                title: 'Cargando',
-                text: 'Por favor, espere...',
+                title: "Cargando",
+                text: "Por favor, espere...",
                 allowOutsideClick: false,
                 didOpen: () => {
                     Swal.showLoading();
-                }
+                },
             });
         },
         hideLoading() {
@@ -287,6 +295,9 @@ var vue_radicacion = new Vue({
         obtenerFiltrosMultiples() {
             // alert("llega");
             var rango = $("#text_rango_fechas").val();
+            let tipo = $("#sel_tipo_filtro").val();
+            let estado = $("#sel_estado_filtro").val();
+            let consecutivo = $("#txt_codigo_radicado").val();
             if (rango != "") {
                 const fechasSeparadas = rango.split(" to ");
                 if (fechasSeparadas.length == 1) {
@@ -327,7 +338,13 @@ var vue_radicacion = new Vue({
                 this.registroFiltro.fechaInicio = "";
                 this.registroFiltro.fechaFin = "";
             }
-            var registro = this.registroFiltro;
+            let registro = {
+                fechaInicio: this.registroFiltro.fechaInicio,
+                fechaFin: this.registroFiltro.fechaFin,
+                tipo: tipo,
+                estado: estado,
+                consecutivo: consecutivo,
+            };
 
             this.showLoading();
             // return false;
@@ -488,8 +505,13 @@ var vue_radicacion = new Vue({
                             );
                             this.arrayids = ids;
                             $("#text_rango_fechas").val("");
-                            $("#sel_tipo_filtro").val(100).trigger("change");
-                            $("#sel_estado_filtro").val(100).trigger("change");
+                            $("#sel_tipo_filtro")
+                                .val("todos")
+                                .trigger("change");
+                            $("#sel_estado_filtro")
+                                .val("todos")
+                                .trigger("change");
+                            $("#txt_codigo_radicado").val("");
                         });
                         $(".filtrox").prop("disabled", false);
 
@@ -1790,18 +1812,22 @@ var vue_radicacion = new Vue({
                 });
         },
 
-        eliminarArchivoModuloRadicado(id, tipo){
+        eliminarArchivoModuloRadicado(id, tipo) {
             let registro = {
                 id: id,
             };
 
-            vue_global.ajax_peticion("EliminarArchivoModuloRadicadoRemision", registro, [
-                (respuesta) => {
-                    if (respuesta.Tipo == "success") {
-                        this.ListarArchivosContrato(9);
-                    }
-                }
-            ]);
+            vue_global.ajax_peticion(
+                "EliminarArchivoModuloRadicadoRemision",
+                registro,
+                [
+                    (respuesta) => {
+                        if (respuesta.Tipo == "success") {
+                            this.ListarArchivosContrato(9);
+                        }
+                    },
+                ]
+            );
         },
         pruebax() {
             var myHeaders = new Headers();
@@ -1879,6 +1905,9 @@ var vue_radicacion = new Vue({
         });
         $(".select2vidrio").select2({
             dropdownParent: $("#ModalVidrios"),
+        });
+        $(".select2Filtro").select2({
+            dropdownParent: $("#filtros"),
         });
 
         this.autoCompleteJS = new autoComplete({

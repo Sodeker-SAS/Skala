@@ -147,7 +147,7 @@ let vue_control_troquelado = new Vue({
         SeleccionarOrden() {
             // Filtrar solo los que tienen estado_corte igual a 2
             const ordenesFiltradas = this.ordenes_produccion_radicados.filter(
-                (item) => item.estado_corte == 2
+                (item) => item.estado_corte == 2 && item.estado_troquelado != 2
             );
             // Verificar si todos los filtrados están seleccionados
             const todosSeleccionados =
@@ -159,7 +159,7 @@ let vue_control_troquelado = new Vue({
             this.$nextTick(() => {
                 for (const item of this.ordenes_produccion_radicados) {
                     item.seleccionado =
-                        item.estado_corte == 2
+                        item.estado_corte == 2 && item.estado_troquelado != 2
                             ? this.todos_seleccionados
                             : false;
                 }
@@ -261,7 +261,8 @@ let vue_control_troquelado = new Vue({
                 (nuevos != anteriores && idsArray.length > 0) ||
                 (anteriores.length > 0 && idsArray.length == 0)
             ) {
-                this.GuardarTroqueladorControlTroquelado(idsArray, id_orden);
+                //     this.GuardarTroqueladorControlTroquelado(idsArray, id_orden);
+                orden.nuevos_troquelador = true;
             }
         },
         GuardarTroqueladorControlTroquelado(ids_troquelador, id_orden) {
@@ -274,30 +275,30 @@ let vue_control_troquelado = new Vue({
                 registro,
                 [
                     (respuesta) => {
-                        let fecha_inicio_troquelado =
-                            respuesta.fecha_inicio_troquelado;
-                        //busca la orden y actualizar la fecha_inicio_troquelado
-                        let orden = this.ordenes_produccion_radicados.find(
-                            (orden) => orden.id == id_orden
-                        );
-                        if (orden) {
-                            orden.fecha_inicio_troquelado =
-                                fecha_inicio_troquelado;
-                        }
-                        let id_radicado = respuesta.id_radicado;
+                        // let fecha_inicio_troquelado =
+                        //     respuesta.fecha_inicio_troquelado;
+                        // //busca la orden y actualizar la fecha_inicio_troquelado
+                        // let orden = this.ordenes_produccion_radicados.find(
+                        //     (orden) => orden.id == id_orden
+                        // );
+                        // if (orden) {
+                        //     orden.fecha_inicio_troquelado =
+                        //         fecha_inicio_troquelado;
+                        // }
+                        // let id_radicado = respuesta.id_radicado;
 
-                        if (id_radicado) {
-                            // Filtrar todos los registros que tengan el mismo id_radicado y estado igual a 1
-                            let controles = this.control_troquelado.filter(
-                                (item) =>
-                                    item.id_radicado == id_radicado &&
-                                    item.estado == 1
-                            );
-                            // Actualizar el estado de cada uno a 2
-                            controles.forEach((item) => {
-                                item.estado = 2;
-                            });
-                        }
+                        // if (id_radicado) {
+                        //     // Filtrar todos los registros que tengan el mismo id_radicado y estado igual a 1
+                        //     let controles = this.control_troquelado.filter(
+                        //         (item) =>
+                        //             item.id_radicado == id_radicado &&
+                        //             item.estado == 1
+                        //     );
+                        //     // Actualizar el estado de cada uno a 2
+                        //     controles.forEach((item) => {
+                        //         item.estado = 1;
+                        //     });
+                        // }
                         this.CambiarNav("en_proceso");
                         // Swal.fire({
                         //     icon: respuesta.Tipo,
@@ -337,16 +338,15 @@ let vue_control_troquelado = new Vue({
                 $("#modalAsignarTroquelador").modal("show");
             });
         },
-        AsignarTroquelador() {
+        AsignarTroqueladorMultiple() {
             let ids_troquelador = $("#sel_asignar_troquelador").val();
             if (ids_troquelador.length == 0) {
                 Swal.fire({
                     icon: "warning",
                     title: "¡Alerta!",
                     text: "Debe seleccionar un troquelador",
-                    timer: 1000,
                 });
-                return;
+                return false;
             }
             //mostrar alerta
             const swalWithBootstrapButtons = Swal.mixin({
@@ -359,7 +359,7 @@ let vue_control_troquelado = new Vue({
             swalWithBootstrapButtons
                 .fire({
                     title: "!Alerta!",
-                    text: "¿Está seguro de asignar el troquelador?",
+                    text: "¿Está seguro de asignar el troquelador/es?",
                     icon: "warning",
                     showCancelButton: true,
                     showCloseButton: true,
@@ -369,20 +369,51 @@ let vue_control_troquelado = new Vue({
                 })
                 .then((result) => {
                     if (result.isConfirmed) {
-                        //tomar las ordenes seleccionar buscarlar en ordenes_produccion_radicados y asignarle los ids_cortador
-                        for (const item of this
-                            .ordenes_produccion_radicados_seleccionadas) {
-                            // $("#sel_troquelador" + item.id)
-                            //     .val("")
-                            //     .trigger("change");
-                            $("#sel_troquelador" + item.id)
-                                .val(ids_troquelador)
-                                .trigger("change");
-                        }
-
-                        //cerrar el modal
-                        $("#modalAsignarTroquelador").modal("hide");
-                        this.ordenes_produccion_radicados_seleccionadas = [];
+                        //array con los ids_ordenes
+                        let ids_ordenes =
+                            this.ordenes_produccion_radicados_seleccionadas.map(
+                                (item) => item.id
+                            );
+                        let registro = {
+                            ids_troquelador: ids_troquelador,
+                            ids_ordenes: ids_ordenes,
+                        };
+                        vue_global.ajax_peticion(
+                            "AsignarTroqueladorMultiple",
+                            registro,
+                            [
+                                (respuesta) => {
+                                    Swal.fire({
+                                        icon: respuesta.Tipo,
+                                        title: respuesta.Titulo,
+                                        text: respuesta.Respuesta,
+                                        timer: 1500,
+                                    });
+                                    if (respuesta.Tipo == "success") {
+                                        //tomar las ordenes seleccionar buscarlar en ordenes_produccion_radicados y asignarle los ids_cortador
+                                        for (const id of ids_ordenes) {
+                                            $("#sel_troquelador" + id)
+                                                .val(ids_troquelador)
+                                                .trigger("change");
+                                            let orden =
+                                                this.ordenes_produccion_radicados.find(
+                                                    (orden) => orden.id == id
+                                                );
+                                            if (orden) {
+                                                orden.estado_troquelado = 1;
+                                                orden.nuevos_troquelador = false;
+                                            }
+                                        }
+                                        //cerrar el modal
+                                        $("#modalAsignarTroquelador").modal(
+                                            "hide"
+                                        );
+                                        this.ordenes_produccion_radicados_seleccionadas =
+                                            [];
+                                    }
+                                },
+                            ]
+                        );
                     }
                 });
         },
@@ -408,6 +439,70 @@ let vue_control_troquelado = new Vue({
             }
 
             return "accordion-warning";
+        },
+        AsignarTroquelador(id_orden) {
+            //validar que tenga ids_troquelador
+            let orden = this.ordenes_produccion_radicados.find(
+                (orden) => orden.id == id_orden
+            );
+            if (!orden) return;
+            let ids_troquelador = orden.ids_troquelador;
+            if (ids_troquelador.length == 0) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "¡Alerta!",
+                    text: "Debe seleccionar un troquelador",
+                    timer: 1000,
+                });
+                return;
+            }
+            //mostrar alerta
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+
+            swalWithBootstrapButtons
+                .fire({
+                    title: "!Alerta!",
+                    text: "¿Está seguro de asignar troquelador/es?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    confirmButtonText: "Sí, asginar",
+                    cancelButtonText: "No, cancelar",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        let registro = {
+                            id_orden: id_orden,
+                            ids_troquelador: ids_troquelador,
+                        };
+                        vue_global.ajax_peticion(
+                            "AsignarTroquelador",
+                            registro,
+                            [
+                                (respuesta) => {
+                                    orden.estado_troquelado = 1;
+                                    orden.nuevos_troquelador = false;
+                                    console.log(orden);
+                                    this.ListarControlTroquelado();
+                                    this.CambiarNav("en_proceso");
+                                    Swal.fire({
+                                        icon: respuesta.Tipo,
+                                        title: respuesta.Titulo,
+                                        text: respuesta.Respuesta,
+                                        timer: 1500,
+                                    });
+                                },
+                            ]
+                        );
+                    }
+                });
         },
     },
     computed: {

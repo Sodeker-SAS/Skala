@@ -253,7 +253,7 @@
 							<div class="col-2 py-2">
 								<div class="row">
 									<div class="col-2 d-flex  justify-content-center px-0">
-										<div class="form-check mt-0" v-show="item.estado_corte == 2">
+										<div class="form-check mt-0" v-show="item.estado_corte == 2 && item.estado_troquelado != 2">
 											<input class="form-check-input check-tamano" v-model="item.seleccionado" type="checkbox" @change="SeleccionarOrden()">
 										</div>
 									</div>
@@ -283,12 +283,15 @@
 							</div>
 							<div class="col-2 py-2 text-center">
 								<button class="btn btn-soft-danger btn-sm mt-0 me-1" @click="AbrirOffcanvasTroquelado(item,'parcial')"
-								v-show="item.estado_troquelado != 2 && item.ids_troquelador.length > 0 && (tipoUser == 'supervisor_troquelado' || tipoUser == 'admin')"
+								v-show="item.estado_troquelado == 1 && !item.nuevos_troquelador && item.ids_troquelador.length > 0 && (tipoUser == 'supervisor_troquelado' || tipoUser == 'admin')"
 								>
 									<i class="ri-close-fill fs-15"></i>
 								</button>
-								<button class="btn btn-soft-success btn-sm mt-0" @click="AbrirOffcanvasTroquelado(item,'finalizar')" v-show="item.estado_troquelado != 2 && item.ids_troquelador.length > 0 && (tipoUser == 'supervisor_troquelado' || tipoUser == 'admin')">
+								<button class="btn btn-soft-success btn-sm mt-0" @click="AbrirOffcanvasTroquelado(item,'finalizar')" v-show="item.estado_troquelado == 1 && !item.nuevos_troquelador && item.ids_troquelador.length > 0 && (tipoUser == 'supervisor_troquelado' || tipoUser == 'admin')">
 									<i class="ri-check-fill fs-15"></i>
+								</button>
+								<button class="btn btn-soft-success btn-sm mt-0" @click="AsignarTroquelador(item.id)" v-show="(!item.estado_troquelado || item.nuevos_troquelador) && item.ids_troquelador.length > 0 && (tipoUser == 'supervisor_troquelado' || tipoUser == 'admin')">
+									Asignar Troquelador/es
 								</button>
 							</div>
                         </div>
@@ -474,7 +477,7 @@
 														Código Orden: <strong>@{{item.orden_produccion}}</strong> <br>
 														{{-- estado Corte: <strong>@{{item.estado_corte}}</strong> --}}
 													</div>
-													<div class="form-check mt-0" v-show="item.estado_corte == 2">
+													<div class="form-check mt-0" v-show="item.estado_corte == 2 && item.estado_troquelado != 2">
 														<input class="form-check-input input-check check-tamano"  v-model="item.seleccionado" type="checkbox" @change="SeleccionarOrden()" type="checkbox">
 													</div>
 												</div>
@@ -496,15 +499,19 @@
 												</div>
 											</div>
 											<div class="row" style="margin-left: 0px;">
-												<div class="col-6 px-1">
-													<button class="btn btn-soft-danger mt-0 w-100 " @click="AbrirOffcanvasTroquelado(item,'parcial')"
-													v-show="item.estado_troquelado != 2 && item.ids_troquelador.length > 0 && (tipoUser == 'supervisor_troquelado' || tipoUser == 'admin')">
+												<div class="col-6 px-1" v-show="item.estado_troquelado == 1 && !item.nuevos_troquelador && item.ids_troquelador.length > 0 && (tipoUser == 'supervisor_troquelado' || tipoUser == 'admin')">
+													<button class="btn btn-soft-danger mt-0 w-100 " @click="AbrirOffcanvasTroquelado(item,'parcial')">
 														<i class="ri-close-fill fs-18" ></i>
 													</button>
 												</div>
-												<div class="col-6 px-1">
-													<button class="btn btn-soft-success mt-0 w-100" @click="AbrirOffcanvasTroquelado(item,'finalizar')"  v-show="item.estado_troquelado != 2 && item.ids_troquelador.length > 0 && (tipoUser == 'supervisor_troquelado' || tipoUser == 'admin')">
+												<div class="col-6 px-1" v-show="item.estado_troquelado == 1 && !item.nuevos_troquelador && item.ids_troquelador.length > 0 && (tipoUser == 'supervisor_troquelado' || tipoUser == 'admin')">
+													<button class="btn btn-soft-success mt-0 w-100" @click="AbrirOffcanvasTroquelado(item,'finalizar')">
 														<i class="ri-check-fill fs-18"></i>
+													</button>
+												</div>
+												<div class="col-12" v-show="(!item.estado_troquelado || item.nuevos_troquelador) && item.ids_troquelador.length > 0 && (tipoUser == 'supervisor_troquelado' || tipoUser == 'admin')">
+													<button class="btn btn-soft-success btn-sm mt-0 w-100 py-2 fs-15" @click="AsignarTroquelador(item.id)" >
+														Asignar Troquelador/es
 													</button>
 												</div>
 											</div>
@@ -562,7 +569,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cerrar</button>
-                        <button type="button" class="btn btn-success btn-sm" @click="AsignarTroquelador">Guardar</button>
+                        <button type="button" class="btn btn-success btn-sm" @click="AsignarTroqueladorMultiple">Asignar</button>
                     </div>
                 </div>
             </div>

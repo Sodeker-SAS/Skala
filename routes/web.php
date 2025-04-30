@@ -852,6 +852,8 @@ Route::post('ListarControlTroquelado', [ControlTroqueladoController::class, 'Lis
 Route::post('MostrarControlTroquelado', [ControlTroqueladoController::class, 'MostrarControlTroquelado'])->middleware('auth');
 Route::post('GuardarTroqueladorControlTroquelado', [ControlTroqueladoController::class, 'GuardarTroqueladorControlTroquelado'])->middleware('auth');
 Route::post('GuardarDetalleControlTroquelado', [ControlTroqueladoController::class, 'GuardarDetalleControlTroquelado'])->middleware('auth');
+Route::post('AsignarTroquelador', [ControlTroqueladoController::class, 'AsignarTroquelador'])->middleware('auth');
+Route::post('AsignarTroqueladorMultiple', [ControlTroqueladoController::class, 'AsignarTroqueladorMultiple'])->middleware('auth');
 Route::get('actualizar-troquelado', [ControlTroqueladoController::class, 'generarTroqueladoDesdeCorte'])->middleware('auth');
 
 // Notificaciones

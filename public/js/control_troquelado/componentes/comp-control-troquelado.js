@@ -27,10 +27,26 @@ Vue.component("comp-control-troquelado", {
                 (respuesta) => {
                     this.ordenes_produccion_troquelado =
                         respuesta.listaRegistros;
+                    // Condición inicial
                     if (respuesta.listaRegistros.length == 0) {
                         this.mostrarFormulario = true;
                     } else {
-                        this.mostrarFormulario = false;
+                        // Verificar si hay algún registro que tenga fecha_inicio diferente de null y fecha_fin igual a null
+                        const registroIncompleto =
+                            this.ordenes_produccion_troquelado.some(
+                                (registro) => {
+                                    return (
+                                        registro.fecha_inicio != null &&
+                                        registro.fecha_fin == null
+                                    );
+                                }
+                            );
+
+                        if (registroIncompleto) {
+                            this.mostrarFormulario = true;
+                        } else {
+                            this.mostrarFormulario = false;
+                        }
                     }
                 },
             ]);
@@ -144,6 +160,16 @@ Vue.component("comp-control-troquelado", {
                 !this.estado || this.estado == 1 ? "en_proceso" : "finalizado"
             ];
         },
+        mostrarCancelar() {
+            return (
+                this.ordenes_produccion_troquelado.length > 0 &&
+                this.ordenes_produccion_troquelado.some(
+                    (registro) =>
+                        registro.fecha_inicio != null &&
+                        registro.fecha_fin != null
+                )
+            );
+        },
     },
     props: ["orden", "fecha", "accion"], //Todo lo que se envia desde el index
     mounted() {
@@ -209,7 +235,7 @@ Vue.component("comp-control-troquelado", {
 							</div>
 							<div class="row mt-2">
 								<div style="text-align: right;">
-									<button class="btn btn-sm btn-danger" @click="Cancelar()" v-if="ordenes_produccion_troquelado.length > 0">Cancelar</button>
+									<button class="btn btn-sm btn-danger" @click="Cancelar()" v-if="mostrarCancelar">Cancelar</button>
 									<button class="btn btn-sm " :class="accion == 'finalizar' ? 'btn-success':'btn-info'" @click="GuardarDetalleControlTroquelado()" v-if="tipo == 'nuevo'">Guardar</button>
 									<!--<button class="btn btn-sm btn-success" @click="ActualizarDetalleControlCorte()" v-if="tipo == 'editar'">Actualizar</button>-->
 								</div>
