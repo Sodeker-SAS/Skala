@@ -211,7 +211,8 @@
                                             </a>
                                         </li>
                                     @endif
-                                    @if(Auth::user()->hasRole('admin'))
+                                    @if(Auth::user()->hasRole('admin') || Auth::user()->hasRole('troquelador') ||
+                                    Auth::user()->hasRole('asistenteproduccion') || Auth::user()->hasRole('liderproduccion'))
                                         <li class="nav-item">
                                             <a class="nav-link k" href="control-troquelado">
                                                 Control Troquelado
