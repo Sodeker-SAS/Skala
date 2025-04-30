@@ -139,7 +139,7 @@ class radicacionesProduccionesController extends Controller
     }
     public function obtenerRegistrosPorModuloFiltro() {
         $datos = json_decode($_POST['data']);
-        $radicaciones="";
+        $radicaciones=[];
         $sumaMetros=0;
         $sumaArea=0;
         $contadorRegistros=0;
@@ -402,7 +402,7 @@ class radicacionesProduccionesController extends Controller
                 $datos->consecutivo = '';
             }
             $ruta = '';
-            if ($Tipouser == 'admin' || $Tipouser == 'liderproduccion') {
+            if ($Tipouser == 'admin' || $Tipouser == 'liderproduccion' || $Tipouser == 'asistenteproduccion' || $Tipouser == 'auxiliarlogistico' || $Tipouser == 'direccionCalidad') {
                 $consultaDinamica = DB::table('radicaciones')
                     ->selectRaw('
                         radicaciones.fechaCrea,
@@ -550,7 +550,7 @@ class radicacionesProduccionesController extends Controller
     }
     public function Listar() {
         $datos = json_decode($_POST['data']);
-        $radicaciones="";
+        $radicaciones=[];
         $sumaMetros=0;
         $sumaArea=0;
         $contadorRegistros=0;

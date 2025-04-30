@@ -365,12 +365,15 @@ var vue_radicacion = new Vue({
                                 "table_radicaciones"
                             );
                             this.$nextTick(() => {
-                                let ids = this.radicaciones.map(
-                                    (objeto) => objeto.id
-                                );
+                                let ids = Array.isArray(this.radicaciones)
+                                    ? this.radicaciones.map(
+                                          (objeto) => objeto.id
+                                      )
+                                    : [];
                                 this.arrayids = ids;
                                 this.hideLoading();
                             });
+
                             // if (
                             //     this.radicaciones.length > 0 ||
                             //     this.radicaciones.length == 0
