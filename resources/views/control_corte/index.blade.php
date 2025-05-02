@@ -272,13 +272,18 @@
 									<span class="badge bg-soft-success text-success" v-show="item.estado_corte == 2">Finalizado</span>
 								</div>
 								<div class="col-2 py-2 text-center">
-									<button class="btn btn-soft-danger btn-sm mt-0 me-1" @click="AbrirOffcanvasRecibirParcialesCorte(item)"
+									<button class="btn btn-soft-danger btn-sm mt-0 me-1" @click="AbrirOffcanvasRecibirParcialesCorte(item,'editar')"
 									v-show="item.estado_corte != 2 && item.ids_cortador.length > 0 && (tipoUser == 'supervisor_corte' ||  tipoUser == 'troquelador' || tipoUser == 'admin')"
 									>
 										<i class="ri-close-fill fs-15"></i>
 									</button>
 									<button class="btn btn-soft-success btn-sm mt-0" @click="GuardarDetalleControlCorte(item)" v-show="item.estado_corte != 2 && item.ids_cortador.length > 0 && (tipoUser == 'supervisor_corte' ||  tipoUser == 'troquelador' || tipoUser == 'admin')">
 										<i class="ri-check-fill fs-15"></i>
+									</button>
+									<button class="btn btn-soft-dark btn-sm mt-0 me-1" @click="AbrirOffcanvasRecibirParcialesCorte(item,'ver')"
+									v-show="item.estado_corte == 2"
+									>
+									<i class="ri-eye-line fs-15"></i>
 									</button>
 								</div>
 							</div>
@@ -489,7 +494,7 @@
 											</div>
 											<div class="row" style="margin-left: 0px;">
 												<div class="col-6 px-1">
-													<button class="btn btn-soft-danger mt-0 w-100 " @click="AbrirOffcanvasRecibirParcialesCorte(item)"
+													<button class="btn btn-soft-danger mt-0 w-100 " @click="AbrirOffcanvasRecibirParcialesCorte(item,'editar')"
 													v-show="item.estado_corte != 2 && item.ids_cortador.length > 0 && (tipoUser == 'supervisor_corte' || tipoUser == 'troquelador' || tipoUser == 'admin')">
 														<i class="ri-close-fill fs-18" ></i>
 													</button>
@@ -497,6 +502,11 @@
 												<div class="col-6 px-1">
 													<button class="btn btn-soft-success mt-0 w-100" @click="GuardarDetalleControlCorte(item)" v-show="item.estado_corte != 2 && item.ids_cortador.length > 0 && (tipoUser == 'supervisor_corte' || tipoUser == 'troquelador' || tipoUser == 'admin')">
 														<i class="ri-check-fill fs-18"></i>
+													</button>
+												</div>
+												<div class="col-12" v-show="item.estado_corte == 2">
+													<button class="btn btn-soft-dark btn-sm mt-0 w-100" @click="AbrirOffcanvasRecibirParcialesCorte(item,'ver')" >
+														<i class="ri-eye-line fs-18"></i>
 													</button>
 												</div>
 											</div>
@@ -526,6 +536,7 @@
 					v-if="mostrarComponente"
 					:orden="registroDetalleLine"
 					:fecha="registro.fecha"
+					:tipo-accion="tipo"
 				></comp-parciales-corte>
 			</div>
 			<div class="offcanvas-footer border-top">

@@ -31,6 +31,7 @@ let vue_control_troquelado = new Vue({
         isMobile: false,
         todos_seleccionados: false,
         mostrarComponente: false,
+        tipo: "",
     },
     methods: {
         esDispositivoMovil() {
@@ -425,12 +426,13 @@ let vue_control_troquelado = new Vue({
                     }
                 });
         },
-        AbrirOffcanvasTroquelado(item, accion) {
+        AbrirOffcanvasTroquelado(item, accion, tipo) {
             this.mostrarComponente = false;
             this.registroDetalleLine = item;
             this.accion = "";
             this.$nextTick(() => {
                 this.accion = accion;
+                this.tipo = tipo;
                 this.mostrarComponente = true;
                 $("#canvasControlTroquelado").offcanvas("show");
             });

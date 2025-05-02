@@ -283,13 +283,16 @@
 									<span class="badge bg-soft-dark text-dark" v-show="item.estado_corte != 2">Pendiente En Corte</span>
 								</div>
 								<div class="col-2 py-2 text-center">
-									<button class="btn btn-soft-danger btn-sm mt-0 me-1" @click="AbrirOffcanvasTroquelado(item,'parcial')"
+									<button class="btn btn-soft-danger btn-sm mt-0 me-1" @click="AbrirOffcanvasTroquelado(item,'parcial', 'editar')"
 									v-show="item.estado_troquelado == 1 && !item.nuevos_troquelador && item.ids_troquelador.length > 0 && (tipoUser == 'troquelador' || tipoUser == 'admin')"
 									>
 										<i class="ri-close-fill fs-15"></i>
 									</button>
-									<button class="btn btn-soft-success btn-sm mt-0" @click="AbrirOffcanvasTroquelado(item,'finalizar')" v-show="item.estado_troquelado == 1 && !item.nuevos_troquelador && item.ids_troquelador.length > 0 && (tipoUser == 'troquelador' || tipoUser == 'admin')">
+									<button class="btn btn-soft-success btn-sm mt-0" @click="AbrirOffcanvasTroquelado(item,'finalizar','editar')" v-show="item.estado_troquelado == 1 && !item.nuevos_troquelador && item.ids_troquelador.length > 0 && (tipoUser == 'troquelador' || tipoUser == 'admin')">
 										<i class="ri-check-fill fs-15"></i>
+									</button>
+									<button class="btn btn-soft-dark btn-sm mt-0" @click="AbrirOffcanvasTroquelado(item,'ver','ver')" v-show="item.estado_troquelado == 2">
+										<i class="ri-eye-line fs-15"></i>
 									</button>
 									<button class="btn btn-soft-success btn-sm mt-0" @click="AsignarTroquelador(item.id)" v-show="(!item.estado_troquelado || item.nuevos_troquelador) && item.ids_troquelador.length > 0 && (tipoUser == 'troquelador' || tipoUser == 'admin')">
 										Asignar Troquelador/es
@@ -503,18 +506,23 @@
 											</div>
 											<div class="row" style="margin-left: 0px;">
 												<div class="col-6 px-1" v-show="item.estado_troquelado == 1 && !item.nuevos_troquelador && item.ids_troquelador.length > 0 && (tipoUser == 'troquelador' || tipoUser == 'admin')">
-													<button class="btn btn-soft-danger mt-0 w-100 " @click="AbrirOffcanvasTroquelado(item,'parcial')">
+													<button class="btn btn-soft-danger mt-0 w-100 " @click="AbrirOffcanvasTroquelado(item,'parcial','editar')">
 														<i class="ri-close-fill fs-18" ></i>
 													</button>
 												</div>
 												<div class="col-6 px-1" v-show="item.estado_troquelado == 1 && !item.nuevos_troquelador && item.ids_troquelador.length > 0 && (tipoUser == 'troquelador' || tipoUser == 'admin')">
-													<button class="btn btn-soft-success mt-0 w-100" @click="AbrirOffcanvasTroquelado(item,'finalizar')">
+													<button class="btn btn-soft-success mt-0 w-100" @click="AbrirOffcanvasTroquelado(item,'finalizar','editar')">
 														<i class="ri-check-fill fs-18"></i>
 													</button>
 												</div>
 												<div class="col-12" v-show="(!item.estado_troquelado || item.nuevos_troquelador) && item.ids_troquelador.length > 0 && (tipoUser == 'troquelador' || tipoUser == 'admin')">
 													<button class="btn btn-soft-success btn-sm mt-0 w-100 py-2 fs-15" @click="AsignarTroquelador(item.id)" >
 														Asignar Troquelador/es
+													</button>
+												</div>
+												<div class="col-12" v-show="item.estado_troquelado == 2">
+													<button class="btn btn-soft-dark btn-sm mt-0 w-100 " @click="AbrirOffcanvasTroquelado(item,'ver','ver')" >
+														<i class="ri-eye-line fs-18"></i>
 													</button>
 												</div>
 											</div>
@@ -590,6 +598,7 @@
 					:orden="registroDetalleLine"
 					:fecha="registroDetalleLine.fecha_inicio_troquelado"
 					:accion="accion"
+					:tipo-accion="tipo"
 				></comp-control-troquelado>
 			</div>
 			<div class="offcanvas-footer border-top">

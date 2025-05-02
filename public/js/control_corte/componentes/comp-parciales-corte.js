@@ -285,13 +285,15 @@ Vue.component("comp-parciales-corte", {
     computed: {
         estadoComp() {
             return this.estadosActividadClass[
-                !this.estado ? "en_proceso" : "finalizado"
+                this.estado != 2 ? "en_proceso" : "finalizado"
             ];
         },
     },
-    props: ["orden", "fecha"], //Todo lo que se envia desde el index
+    props: ["orden", "fecha", "tipoAccion"], //Todo lo que se envia desde el index
     mounted() {
         this.Listar();
+
+        this.estado = this.orden.estado_corte;
     },
     template: /* vue-html */ `
 	<div class="accordion custom-accordionwithicon mb-3" :id="'accordionWithicon_parciales' + orden.id">
@@ -400,7 +402,7 @@ Vue.component("comp-parciales-corte", {
 							</div>
 						</div>
 					</div>
-					<div style="text-align: right;" class="me-2" v-if="mostrarFormulario == false">
+					<div style="text-align: right;" class="me-2" v-if="mostrarFormulario == false && tipoAccion != 'ver'">
 						<button class="btn btn-sm btn-success"  @click="Nuevo()">+ Nuevo</button>
 					</div>
 				</div>

@@ -40,6 +40,7 @@ let vue_control_corte = new Vue({
         isMobile: false,
         mostrarFiltros: false,
         tipoUser: "",
+        tipo: "",
     },
     methods: {
         ListarControlCorte() {
@@ -138,10 +139,11 @@ let vue_control_corte = new Vue({
         FormatearNumeroMostrar(numero) {
             return vue_global.FormatearNumeroMostrar(numero);
         },
-        AbrirOffcanvasRecibirParcialesCorte(item) {
+        AbrirOffcanvasRecibirParcialesCorte(item, tipo) {
             this.mostrarComponente = false;
             this.registroDetalleLine = item;
             this.$nextTick(() => {
+                this.tipo = tipo;
                 this.mostrarComponente = true;
                 $("#canvasControlCorte").offcanvas("show");
             });
