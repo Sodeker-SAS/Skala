@@ -905,12 +905,12 @@
                                                 </button>
                                                 <ul class="dropdown-menu">
                                                     <li>
-                                                        <a style="cursor: pointer" class="dropdown-item" :href='role.url' target="_blank" rel="noopener noreferrer">
+                                                        <a style="cursor: pointer" class="dropdown-item" rel="noopener noreferrer" @click="MostrarArchivo('descargar', 'contrato', role.id)">
                                                             <i class="ri-window-fill align-bottom me-2 text-muted"></i>Descargar
                                                         </a>
                                                     </li>
                                                     <li>
-                                                        <a style="cursor: pointer" class="dropdown-item" @click="MostrarArchivoContrato(role.url,role.extension)">
+                                                        <a style="cursor: pointer" class="dropdown-item" @click="MostrarArchivo('mostrar', 'contrato', role.id)">
                                                             <i class="ri-eye-fill align-bottom me-2 text-muted"></i>Ver
                                                         </a>
                                                     </li>
@@ -986,12 +986,12 @@
                                                 </button>
                                                 <ul class="dropdown-menu">
                                                     <li>
-                                                        <a style="cursor: pointer" class="dropdown-item" :href='role.url' target="_blank" rel="noopener noreferrer">
+                                                        <a style="cursor: pointer" class="dropdown-item" @click="MostrarArchivo('descargar', 'contrato', role.id)">
                                                             <i class="ri-window-fill align-bottom me-2 text-muted"></i>Descargar
                                                         </a>
                                                     </li>
                                                     <li>
-                                                        <a style="cursor: pointer" class="dropdown-item" @click="MostrarArchivoContrato(role.url,role.extension)" >
+                                                        <a style="cursor: pointer" class="dropdown-item" @click="MostrarArchivo('mostrar', 'contrato', role.id)" >
                                                             <i class="ri-eye-fill align-bottom me-2 text-muted"></i>Ver
                                                         </a>
                                                     </li>
@@ -1067,10 +1067,10 @@
                                                 </button>
                                                 <ul class="dropdown-menu">
                                                     <li>
-                                                        <a style="cursor: pointer" class="dropdown-item" :href='role.url' target="_blank" rel="noopener noreferrer"><i class="ri-window-fill align-bottom me-2 text-muted"></i>Descargar</a>
+                                                        <a style="cursor: pointer" class="dropdown-item" @click="MostrarArchivo('descargar', 'tercero', role.id)" ><i class="ri-window-fill align-bottom me-2 text-muted"></i>Descargar</a>
                                                     </li>
                                                     <li>
-                                                        <a style="cursor: pointer" class="dropdown-item" @click="MostrarArchivoContrato(role.url,role.extension)" ><i class="ri-eye-fill align-bottom me-2 text-muted"></i>Ver</a>
+                                                        <a style="cursor: pointer" class="dropdown-item" @click="MostrarArchivo('mostrar', 'tercero', role.id)" ><i class="ri-eye-fill align-bottom me-2 text-muted"></i>Ver</a>
                                                     </li>
                                                     <li>
                                                         <a style="cursor: pointer" v-show="role.temporal==0" class="dropdown-item" @click="EliminarAdjuntoCliente(role.id)" ><i class="ri-delete-bin-fill align-bottom me-2 text-muted"></i>Eliminar</a>
@@ -3112,7 +3112,7 @@
                                                                                     </div>
                                                                                 </div>
                                                                                 <div class="ms-3 flex-grow-1">
-                                                                                    <h5 class="fs-14 mb-0"><a @click="MostrarArchivoContrato(item.url,item.extension)"  href="javascript:void(0)"
+                                                                                    <h5 class="fs-14 mb-0"><a @click="MostrarArchivo('mostrar', 'tercero', item.id)"  href="javascript:void(0)"
                                                                                             class="text-dark">@{{item.nombre}}</a>
                                                                                     </h5>
                                                                                 </div>
@@ -3123,8 +3123,8 @@
                                                                         <td>@{{convertirFecha(item.fechaCrea) }}</td>
                                                                         <td>
                                                                             <div class="dropdown">
-                                                                                <i class="ri-eye-fill align-bottom me-2 text-muted" @click="MostrarArchivoContrato(item.url,item.extension)"></i> 
-                                                                                <a :href="item.url" target="_blank" rel="noopener noreferrer"><i class="ri-window-fill" ></i></a>
+                                                                                <i class="ri-eye-fill align-bottom me-2 text-muted" @click="MostrarArchivo('mostrar', 'tercero', item.id)"></i> 
+                                                                                <a href="#!" @click="MostrarArchivo('descargar', 'tercero', item.id)"><i class="ri-window-fill" ></i></a>
                                                                                 <input type="checkbox" class="align-middle" :value="item" v-model="ArchivosSeleccionados" v-show="selMultipleArchivos">
                                                                             </div>
                                                                         </td>
@@ -3152,7 +3152,7 @@
                                                                                     </div>
                                                                                 </div>
                                                                                 <div class="ms-3 flex-grow-1">
-                                                                                    <h5 class="fs-14 mb-0"><a  @click="MostrarArchivoContrato(item.url,item.extension)" href="javascript:void(0)"
+                                                                                    <h5 class="fs-14 mb-0"><a  @click="MostrarArchivo('mostrar', 'contrato', item.id)" href="javascript:void(0)"
                                                                                             class="text-dark">@{{item.nombre}}</a>
                                                                                     </h5>
                                                                                     <span v-show="item.tipo_documento!=null">
@@ -3170,8 +3170,8 @@
                                                                         <td>@{{convertirFecha(item.fechaCrea) }}</td>
                                                                         <td>
                                                                             <div class="dropdown">
-                                                                                <a href="#" @click="MostrarArchivoContrato(item.url,item.extension)"><i class="ri-eye-fill align-bottom me-2 text-muted"></i></a>
-                                                                                <a :href="item.url" target="_blank" rel="noopener noreferrer"><i class="ri-window-fill align-bottom me-2 text-muted"></i></a>
+                                                                                <a href="#" @click="MostrarArchivo('mostrar', 'contrato', item.id)"><i class="ri-eye-fill align-bottom me-2 text-muted"></i></a>
+                                                                                <a href="#!" @click="MostrarArchivo('descargar', 'contrato', item.id)"><i class="ri-window-fill align-bottom me-2 text-muted"></i></a>
                                                                                 <input type="checkbox" class="align-middle" :value="item" v-model="ArchivosSeleccionados" v-show="selMultipleArchivos">
                                                                             </div>
                                                                         </td>
@@ -3199,7 +3199,7 @@
                                                                                 </div>
                                                                                 <div class="ms-3 flex-grow-1">
                                                                                     <h5 class="fs-14 mb-0">
-                                                                                        <a  @click="MostrarArchivoContrato(item.url,item.extension)" href="javascript:void(0)" class="text-dark">@{{item.nombre}}</a>
+                                                                                        <a   @click="MostrarArchivo('mostrar', 'contrato', item.id)" href="javascript:void(0)" class="text-dark">@{{item.nombre}}</a>
                                                                                     </h5>
                                                                                     <span v-show="item.tipo_documento!=null">
                                                                                         <span class="badge bg-success-subtle text-success" v-if="item.tipo_documento==0">Cotización</span>
@@ -3215,8 +3215,8 @@
                                                                         <td>@{{convertirFecha(item.fechaCrea) }}</td>
                                                                         <td>
                                                                             <div class="dropdown">
-                                                                                <a  href="#" @click="MostrarArchivoContrato(item.url,item.extension)"><i class="ri-eye-fill align-bottom me-2 text-muted" ></i></a>
-                                                                                <a :href="item.url" target="_blank" rel="noopener noreferrer"><i class="ri-window-fill align-bottom me-2 text-muted" ></i></a>
+                                                                                <a  href="#" @click="MostrarArchivo('mostrar', 'contrato', item.id)"><i class="ri-eye-fill align-bottom me-2 text-muted" ></i></a>
+                                                                                <a href="#!"  @click="MostrarArchivo('descargar', 'contrato', item.id)"><i class="ri-window-fill align-bottom me-2 text-muted" ></i></a>
                                                                                 <a href="#" @click="EliminarAdjuntoContrato(item.id)"><i class="ri-delete-bin-6-line align-bottom me-2 text-muted" v-if="Tipouser == 'presupuestos' || Tipouser == 'admin'"></i></a>
                                                                                 <input type="checkbox" class="align-middle" :value="item" v-model="ArchivosSeleccionados" v-show="selMultipleArchivos">
                                                                             </div>
@@ -3827,7 +3827,7 @@
             <div class="modal-dialog">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title" id="exampleModalgridLabel">Alistamiento</h5>
+                        <h5 class="modal-title" id="exampleModalgridLabel">Alistamiento ar</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">

@@ -1049,7 +1049,7 @@ class TercerosController extends Controller
                 $tamañoEnMegas = $tamañoEnBytes / 1048576;
 
                 // ================
-                // Guardar el archivo en el servidor
+                // Guardar el archivo en el servidor synology
                 $tipo_archivo = 'Terceros';
                 $id_registro = $id_tercero;
 

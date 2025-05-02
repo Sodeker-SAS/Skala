@@ -43,9 +43,17 @@ use Carbon\Carbon;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\Services\NasStorageService;
 
 class ContratosController extends Controller
 { 
+    protected NasStorageService $nas;
+
+    public function __construct(NasStorageService $nas)
+    {
+        $this->nas = $nas;
+    }
+
     public function index()
     {
         return view('contratos.index');
@@ -754,9 +762,20 @@ class ContratosController extends Controller
                 $extension = $request->file('fileDato')->getClientOriginalExtension();
                 $tamañoEnBytes = $file->getSize();
                 $tamañoEnMegas = $tamañoEnBytes / 1048576;
-                $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
-                $path = $request->file('fileDato')->storeAs('documentos/'.$datos->idContrato.'/', $compPic1);
-                $parteUrl= $hostWithProtocol.'/storage/documentos/'.$datos->idContrato.'/';
+
+                // ================
+                // Guardar el archivo en el servidor synology
+                $tipo_archivo = 'Contratos';
+                $id_registro = $datos->id;
+
+                // Llamada al servicio para enviar el archivo al nas
+                $urlNas = $this->nas->upload($file, $tipo_archivo, $id_registro);
+                // ================
+
+                // $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
+                // $path = $request->file('fileDato')->storeAs('documentos/'.$datos->idContrato.'/', $compPic1);
+                // $parteUrl= $hostWithProtocol.'/storage/documentos/'.$datos->idContrato.'/';
+
                 if (!isset($datos->fecha)) {
                     $datos->fecha=null;
                 }
@@ -764,7 +783,7 @@ class ContratosController extends Controller
                 $fecha = date("Y-m-d");
                 contratos_adjuntos::create([
                     'nombre'=>$datos->nombre,
-                    'url'=> $parteUrl.$compPic1,
+                    'url'=> null,
                     'extension'=>strtolower($extension),
                     'idContrato'=>$datos->idContrato,
                     'fechaVigencia'=>$datos->fecha,
@@ -772,7 +791,9 @@ class ContratosController extends Controller
                     'tamanomb'=>round($tamañoEnMegas, 2),
                     'tipo_documento'=>3,
                     'idUsuarioCrea'=>$IdUsuarioCrea,
-                    'fechaCrea'=>$fecha
+                    'fechaCrea'=>$fecha,
+                    'url_nas' => $urlNas,
+                    'is_enviado_nas' => 1,
                 ]);
                 $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se cargó el archivo de manera correcta","Tipo"=>"success"];
             } else if ($request->hasFile('file')) {
@@ -785,14 +806,26 @@ class ContratosController extends Controller
                 $extension = $request->file('file')->getClientOriginalExtension();
                 $tamañoEnBytes = $file->getSize();
                 $tamañoEnMegas = $tamañoEnBytes / 1048576;
-                $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
-                $path = $request->file('file')->storeAs('documentos/'.$datos->id.'/', $compPic1);
-                $parteUrl= $hostWithProtocol.'/storage/documentos/'.$datos->id.'/';
+
+                // ================
+                // Guardar el archivo en el servidor synology
+                $tipo_archivo = 'Contratos';
+                $id_registro = $datos->id;
+
+                // Llamada al servicio para enviar el archivo al nas
+                $urlNas = $this->nas->upload($file, $tipo_archivo, $id_registro);
+                // ================
+
+
+                // $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
+                // $path = $request->file('file')->storeAs('documentos/'.$datos->id.'/', $compPic1);
+                // $parteUrl= $hostWithProtocol.'/storage/documentos/'.$datos->id.'/';
+
                 $IdUsuarioCrea = Auth::user()->id;
                 $fecha = date("Y-m-d");
                 contratos_adjuntos::create([
                     'nombre'=>$nombreDelArchivo,
-                    'url'=> $parteUrl.$compPic1,
+                    'url'=> null,
                     'extension'=>strtolower($extension),
                     'idContrato'=>$datos->id,
                     // 'fechaVigencia'=>$datos->fecha, 
@@ -800,8 +833,9 @@ class ContratosController extends Controller
                     'tamanomb'=>round($tamañoEnMegas, 2),
                     'tipo_documento'=>3,
                     'idUsuarioCrea'=>$IdUsuarioCrea,
-                    'fechaCrea'=>$fecha
-                    // 'temporal'=>$datos->temporal
+                    'fechaCrea'=>$fecha,
+                    'url_nas' => $urlNas,
+                    'is_enviado_nas' => 1,
                 ]);
                 $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se cargó el archivo de manera correcta","Tipo"=>"success"];
             }else{
@@ -809,7 +843,7 @@ class ContratosController extends Controller
             }
             // $usuarios->logo = 'storage/documentos/' . $compPic1;
         } catch (\Throwable $th) {
-            //dd($th);
+            // dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema","Tipo"=>"error"];
         }
         return json_encode($mensaje);
@@ -1013,20 +1047,34 @@ class ContratosController extends Controller
                 $extension = $request->file('fileDato')->getClientOriginalExtension();
                 $tamañoEnBytes = $file->getSize();
                 $tamañoEnMegas = $tamañoEnBytes / 1048576;
-                $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
-                $path = $request->file('fileDato')->storeAs('documentos/'.$datos->idContrato.'/', $compPic1);
-                $parteUrl= $hostWithProtocol.'/storage/documentos/'.$datos->idContrato.'/';
+
+                // ================
+                // Guardar el archivo en el servidor synology
+                $tipo_archivo = 'Contratos';
+                $id_registro = $datos->idContrato;
+
+                // Llamada al servicio para enviar el archivo al nas
+                $urlNas = $this->nas->upload($file, $tipo_archivo, $id_registro);
+                // ================
+
+
+                // $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
+                // $path = $request->file('fileDato')->storeAs('documentos/'.$datos->idContrato.'/', $compPic1);
+                // $parteUrl= $hostWithProtocol.'/storage/documentos/'.$datos->idContrato.'/';
+
                 $IdUsuarioCrea = Auth::user()->id;
                 $fecha = date("Y-m-d");
                 contratos_adjuntos::create([
                     'nombre'=>$nombreDelArchivo,
-                    'url'=> $parteUrl.$compPic1,
+                    'url'=> null,
                     'extension'=>strtolower($extension),
                     'tamanomb'=>round($tamañoEnMegas, 2),
                     'idContrato' => $datos -> idContrato,
                     'tipo_documento' => 5,
                     'idUsuarioCrea'=>$IdUsuarioCrea,
-                    'fechaCrea'=>$fecha
+                    'fechaCrea'=>$fecha,
+                    'url_nas' => $urlNas,
+                    'is_enviado_nas' => 1,
                 ]);
             }
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardó de manera correctamente ","Tipo"=>"success"];
@@ -1301,20 +1349,35 @@ class ContratosController extends Controller
                 $extension = $request->file('fileDato')->getClientOriginalExtension();
                 $tamañoEnBytes = $file->getSize();
                 $tamañoEnMegas = $tamañoEnBytes / 1048576;
-                $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
-                $path = $request->file('fileDato')->storeAs('documentos/'.$idContrato.'/', $compPic1);
-                $parteUrl= $hostWithProtocol.'/storage/documentos/'.$idContrato.'/';
+
+                // ================
+                // Guardar el archivo en el servidor synology
+                $tipo_archivo = 'Contratos';
+                $id_registro = $idContrato;
+
+                // Llamada al servicio para enviar el archivo al nas
+                $urlNas = $this->nas->upload($file, $tipo_archivo, $id_registro);
+                // ================
+
+
+
+                // $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
+                // $path = $request->file('fileDato')->storeAs('documentos/'.$idContrato.'/', $compPic1);
+                // $parteUrl= $hostWithProtocol.'/storage/documentos/'.$idContrato.'/';
+
                 $IdUsuarioCrea = Auth::user()->id;
                 $fecha = date("Y-m-d");
                 $registroAdjuntoContrato=contratos_adjuntos::create([
                     'nombre'=>$nombreDelArchivo,
-                    'url'=> $parteUrl.$compPic1,
+                    'url'=> null,
                     'extension'=>strtolower($extension),
                     'idContrato'=>$idContrato,
                     'tamanomb'=>round($tamañoEnMegas, 2),
                     'tipo_documento'=>0,
                     'idUsuarioCrea'=>$IdUsuarioCrea,
-                    'fechaCrea'=>$fecha
+                    'fechaCrea'=>$fecha,
+                    'url_nas' => $urlNas,
+                    'is_enviado_nas' => 1,
                 ]);
 
                 
@@ -1375,37 +1438,37 @@ class ContratosController extends Controller
                         $tipoBeneficio=$datos->tipo_beneficio;
                         $porcentajeBeneficio=$datos->porcentaje;
                         if ($tieneBeneficio==true && $porcentajeBeneficio!="" ) {
-                                ///este codigo es para actualizar el procentaje si envian un campo tributario
-                                    // $porcentajetributario=0;
-                                    // // 90
-                                    // // 9.82335
-                                    if ($porcentajeBeneficio!="" && $porcentajeBeneficio!=null ) {
-                                        $registrosParaCambioTributario=DB::table('contratos_lines')
-                                                                    ->select('id')
-                                                                    ->where('idContrato','=',$idContrato)
-                                                                    ->where('estado',1)
-                                                                    ->get();
-                                        if (count($registrosParaCambioTributario) > 0) {
-                                            foreach ($registrosParaCambioTributario as $key ) {
-                                                $idBuscar=$key->id;
-                                                $sqrow=contratos_lines::find($idBuscar);
-                                                $valor =$sqrow->precioUnitarioOriginal;
-                                                $campo14 =$sqrow->cantidadOriginal;
-                                                $campo16 =$sqrow->areaOriginal;
-                                                if ($campo16 == 0 || $campo16 == null) {
-                                                    $campo16 = 1;
-                                                }; 
-                                                $campo18=  round($this->calcularPorcentaje($valor,$porcentajeBeneficio));
-                                                $sqrow->campo18=round($campo18);
-                                                $campo20=$campo18*floatval($campo14);
-                                                $sqrow->campo20=$campo20;
-                                                $sqrow->campo22=round($campo20/floatval($campo16));
-                                                $reg->updated_at=$fechaTime;
-                                                $sqrow->save();
-                                            }
-                                        }
+                            ///este codigo es para actualizar el procentaje si envian un campo tributario
+                            // $porcentajetributario=0;
+                            // // 90
+                            // // 9.82335
+                            if ($porcentajeBeneficio!="" && $porcentajeBeneficio!=null ) {
+                                $registrosParaCambioTributario=DB::table('contratos_lines')
+                                                            ->select('id')
+                                                            ->where('idContrato','=',$idContrato)
+                                                            ->where('estado',1)
+                                                            ->get();
+                                if (count($registrosParaCambioTributario) > 0) {
+                                    foreach ($registrosParaCambioTributario as $key ) {
+                                        $idBuscar=$key->id;
+                                        $sqrow=contratos_lines::find($idBuscar);
+                                        $valor =$sqrow->precioUnitarioOriginal;
+                                        $campo14 =$sqrow->cantidadOriginal;
+                                        $campo16 =$sqrow->areaOriginal;
+                                        if ($campo16 == 0 || $campo16 == null) {
+                                            $campo16 = 1;
+                                        }; 
+                                        $campo18=  round($this->calcularPorcentaje($valor,$porcentajeBeneficio));
+                                        $sqrow->campo18=round($campo18);
+                                        $campo20=$campo18*floatval($campo14);
+                                        $sqrow->campo20=$campo20;
+                                        $sqrow->campo22=round($campo20/floatval($campo16));
+                                        $reg->updated_at=$fechaTime;
+                                        $sqrow->save();
                                     }
-                                //aqui tenermina el codigo tributario
+                                }
+                            }
+                            //aqui tenermina el codigo tributario
                         }
                         }
                     }
@@ -3453,9 +3516,22 @@ class ContratosController extends Controller
                 $extension = $request->file('fileDato')->getClientOriginalExtension();
                 $tamañoEnBytes = $file->getSize();
                 $tamañoEnMegas = $tamañoEnBytes / 1048576;
-                $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
-                $path = $request->file('fileDato')->storeAs('documentos/'.$datos->idContrato.'/', $compPic1);
-                $parteUrl= $hostWithProtocol.'/storage/documentos/'.$datos->idContrato.'/';
+
+                // ================
+                // Guardar el archivo en el servidor synology
+                $tipo_archivo = 'Contratos';
+                $id_registro = $datos->id;
+
+                // Llamada al servicio para enviar el archivo al nas
+                $urlNas = $this->nas->upload($file, $tipo_archivo, $id_registro);
+                // ================
+
+
+                // $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
+                // $path = $request->file('fileDato')->storeAs('documentos/'.$datos->idContrato.'/', $compPic1);
+                // $parteUrl= $hostWithProtocol.'/storage/documentos/'.$datos->idContrato.'/';
+
+
                 if (!isset($datos->fecha)) {
                     $datos->fecha=null;
                 }
@@ -3463,15 +3539,17 @@ class ContratosController extends Controller
                 $fecha = date("Y-m-d");
                 contratos_adjuntos::create([
                     'nombre'=>$datos->nombre,
-                    'url'=> $parteUrl.$compPic1,
+                    'url'=> null,
                     'extension'=>strtolower($extension),
-                    'idContrato'=>$datos->idContrato,
+                    'idContrato'=>$datos->id,
                     'fechaVigencia'=>$datos->fecha,
                     'conFecha'=>$datos->confecha,
                     'tamanomb'=>round($tamañoEnMegas, 2),
                     'tipo_documento'=>4,
                     'idUsuarioCrea'=>$IdUsuarioCrea,
-                    'fechaCrea'=>$fecha
+                    'fechaCrea'=>$fecha,
+                    'url_nas'=>$urlNas,
+                    'is_enviado_nas' => 1,
                 ]);
                 $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se cargó el archivo de manera correcta","Tipo"=>"success"];
             }else if ($request->hasFile('file')){
@@ -3484,23 +3562,33 @@ class ContratosController extends Controller
                 $extension = $request->file('file')->getClientOriginalExtension();
                 $tamañoEnBytes = $file->getSize();
                 $tamañoEnMegas = $tamañoEnBytes / 1048576;
-                $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
-                $path = $request->file('file')->storeAs('documentos/' .$datos->id.'/', $compPic1);
-                $parteUrl= $hostWithProtocol.'/storage/documentos/' .$datos->id.'/';
+
+                // ================
+                // Guardar el archivo en el servidor synology
+                $tipo_archivo = 'Contratos';
+                $id_registro = $datos->id;
+
+                // Llamada al servicio para enviar el archivo al nas
+                $urlNas = $this->nas->upload($file, $tipo_archivo, $id_registro);
+                // ================
+
+
+                // $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
+                // $path = $request->file('file')->storeAs('documentos/' .$datos->id.'/', $compPic1);
+                // $parteUrl= $hostWithProtocol.'/storage/documentos/' .$datos->id.'/';
                 $IdUsuarioCrea = Auth::user()->id;
                 $fecha = date("Y-m-d");
                 contratos_adjuntos::create([
                     'nombre'=>$nombreDelArchivo,
-                    'url'=> $parteUrl.$compPic1,
+                    'url'=> null,
                     'extension'=>strtolower($extension),
                     'idContrato'=>$datos->id,
-                    // 'fechaVigencia'=>$datos->fecha,
-                    // 'conFecha'=>$datos->confecha,
                     'tamanomb'=>round($tamañoEnMegas, 2),
                     'tipo_documento'=>4,
                     'idUsuarioCrea'=>$IdUsuarioCrea,
-                    'fechaCrea'=>$fecha
-                    // 'temporal'=>$datos->temporal
+                    'fechaCrea'=>$fecha,
+                    'url_nas'=>$urlNas,
+                    'is_enviado_nas' => 1,
                 ]);
                 $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se cargó el archivo de manera correcta","Tipo"=>"success"];
             }else{
@@ -3926,21 +4014,35 @@ class ContratosController extends Controller
                 $extension = $request->file('fileDato')->getClientOriginalExtension();
                 $tamañoEnBytes = $file->getSize();
                 $tamañoEnMegas = $tamañoEnBytes / 1048576;
-                $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
-                $path = $request->file('fileDato')->storeAs('documentos/'.$idContrato.'/', $compPic1);
-                $parteUrl= $hostWithProtocol.'/storage/documentos/'.$idContrato.'/';
+
+                // ================
+                // Guardar el archivo en el servidor synology
+                $tipo_archivo = 'Contratos';
+                $id_registro = $idContrato;
+
+                // Llamada al servicio para enviar el archivo al nas
+                $urlNas = $this->nas->upload($file, $tipo_archivo, $id_registro);
+                // ================
+
+
+                // $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
+                // $path = $request->file('fileDato')->storeAs('documentos/'.$idContrato.'/', $compPic1);
+                // $parteUrl= $hostWithProtocol.'/storage/documentos/'.$idContrato.'/';
+
                 $IdUsuarioCrea = Auth::user()->id;
                 $fecha = date("Y-m-d");
                 $registroAdjuntoContrato=contratos_adjuntos::create([
                     'nombre'=>$nombreDelArchivo,
-                    'url'=> $parteUrl.$compPic1,
+                    'url'=> null,
                     'extension'=>strtolower($extension),
                     'idContrato'=>$idContrato,
                     'tamanomb'=>round($tamañoEnMegas, 2),
                     'tipo_documento'=> 0,
                     'idUsuarioCrea'=>$IdUsuarioCrea,
                     'fechaCrea'=>$fecha,
-                    'origen' => 1
+                    'origen' => 1,
+                    'url_nas'=>$urlNas,
+                    'is_enviado_nas' => 1,
                 ]);
                 $id_contratos_adjuntos=$registroAdjuntoContrato->id;
                 //fin Guardar Excel
@@ -4227,9 +4329,21 @@ class ContratosController extends Controller
                 $extension = $request->file('fileDato')->getClientOriginalExtension();
                 $tamañoEnBytes = $file->getSize();
                 $tamañoEnMegas = $tamañoEnBytes / 1048576;
-                $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
-                $path = $request->file('fileDato')->storeAs('documentos/'.$idContrato.'/', $compPic1);
-                $parteUrl= $hostWithProtocol.'/storage/documentos/'.$idContrato.'/';
+
+                // ================
+                // Guardar el archivo en el servidor synology
+                $tipo_archivo = 'Contratos';
+                $id_registro = $datos->id;
+
+                // Llamada al servicio para enviar el archivo al nas
+                $urlNas = $this->nas->upload($file, $tipo_archivo, $id_registro);
+                // ================
+
+
+                // $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
+                // $path = $request->file('fileDato')->storeAs('documentos/'.$idContrato.'/', $compPic1);
+                // $parteUrl= $hostWithProtocol.'/storage/documentos/'.$idContrato.'/';
+
                 $IdUsuarioCrea = Auth::user()->id;
                 $fecha = date("Y-m-d");
 
@@ -4248,14 +4362,16 @@ class ContratosController extends Controller
                 }
                 $registroAdjuntoContrato=contratos_adjuntos::create([
                     'nombre'=>$nombreDelArchivo,
-                    'url'=> $parteUrl.$compPic1,
+                    'url'=> null,
                     'extension'=>strtolower($extension),
                     'idContrato'=>$idContrato,
                     'tamanomb'=>round($tamañoEnMegas, 2),
                     'tipo_documento'=>0,
                     'idUsuarioCrea'=>$IdUsuarioCrea,
                     'fechaCrea'=>$fecha,
-                    'origen' => 1
+                    'origen' => 1,
+                    'url_nas'=>$urlNas,
+                    'is_enviado_nas' => 1,
                 ]);
                 // dd($registroAdjuntoContrato);
                 $linea=$datos->idLinea;
@@ -4479,11 +4595,24 @@ class ContratosController extends Controller
                 $extension = $request->file('fileDato')->getClientOriginalExtension();
                 $tamañoEnBytes = $file->getSize();
                 $tamañoEnMegas = $tamañoEnBytes / 1048576;
-                $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
-                $path = $request->file('fileDato')->storeAs('documentos/'.$idContrato.'/', $compPic1);
-                $parteUrl= $hostWithProtocol.'/storage/documentos/'.$idContrato.'/';
+
+                // ================
+                // Guardar el archivo en el servidor synology
+                $tipo_archivo = 'Contratos';
+                $id_registro = $idContrato;
+
+                // Llamada al servicio para enviar el archivo al nas
+                $urlNas = $this->nas->upload($file, $tipo_archivo, $id_registro);
+                // ================
+
+
+                // $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
+                // $path = $request->file('fileDato')->storeAs('documentos/'.$idContrato.'/', $compPic1);
+                // $parteUrl= $hostWithProtocol.'/storage/documentos/'.$idContrato.'/';
+
                 $IdUsuarioCrea = Auth::user()->id;
                 $fecha = date("Y-m-d");
+
                 if (isset($datos->opcion)) {
                     $opcion = $datos->opcion;
                     // //dd($opcion);
@@ -4496,16 +4625,20 @@ class ContratosController extends Controller
                 }else {
                     $opcion ="no";
                 }
+
                 $registroAdjuntoContrato=contratos_adjuntos::create([
                     'nombre'=>$nombreDelArchivo,
-                    'url'=> $parteUrl.$compPic1,
+                    'url'=> null,
                     'extension'=>strtolower($extension),
                     'idContrato'=>$idContrato,
                     'tamanomb'=>round($tamañoEnMegas, 2),
                     'tipo_documento'=>0,
                     'idUsuarioCrea'=>$IdUsuarioCrea,
-                    'fechaCrea'=>$fecha
+                    'fechaCrea'=>$fecha,
+                    'url_nas' => $urlNas,
+                    'is_enviado_nas' => 1,
                 ]);
+
                 // dd($registroAdjuntoContrato);
                 $linea=$datos->idLinea;
                 $opcion=0;
@@ -5471,6 +5604,53 @@ class ContratosController extends Controller
 
         return json_encode($mensaje);
 
+    }
+
+    public function MostrarArchivoContrato() {
+        $datos = json_decode($_POST['data']);
+
+        try {
+            $id_adjunto = $datos->id;
+            $tipo_adjunto = $datos->tipo_archivo;
+
+            // dd($id_adjunto, $tipo_adjunto);
+
+            if ($tipo_adjunto == 'contrato') {
+                $adjunto = contratos_adjuntos::find($id_adjunto);
+            }
+            else if ($tipo_adjunto == 'tercero') {
+                $adjunto = terceros_adjuntos::find($id_adjunto);
+            }
+
+            $url_local = $adjunto->url;
+
+            if ($url_local != null) {
+
+                $url = $url_local;
+
+            }else {
+                $url_nas = $adjunto->url_nas;
+
+                $download_nas = $this->nas->download($url_nas);
+                $url = $download_nas->original['url'];
+    
+                $adjunto->url = $url;
+                $adjunto->save();
+            }
+
+            return response()->json([
+                'status' => 'success',
+                'adjunto' => $url,
+                'extension' => $adjunto->extension,
+            ]);
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Error al mostrar el archivo',
+                'error' => $th->getMessage(),
+            ]);
+        }
     }
 
 

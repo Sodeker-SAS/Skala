@@ -177,6 +177,7 @@ Route::get('ContratosLinesExport',[ContratosController::class,'ContratosLinesExp
 Route::post('ObtenerIdsExportarPreliquidacion',[ContratosController::class,'ObtenerIdsExportarPreliquidacion'])->middleware('auth');
 Route::post('ObtenerIdsExportarPreliquidacionPrueba',[ContratosController::class,'ObtenerIdsExportarPreliquidacionPrueba'])->middleware('auth');
 Route::post('CambiarTipoRadicadoContrato',[ContratosController::class,'CambiarTipoRadicadoContrato'])->middleware('auth');
+Route::post('MostrarArchivoContrato', [ContratosController::class,'MostrarArchivoContrato'])->middleware('auth');
 
 
 // Archivos contratos

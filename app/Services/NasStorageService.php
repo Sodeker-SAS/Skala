@@ -32,6 +32,11 @@ class NasStorageService
 
                 $path = "Terceros/{$id_registro}/";
             }
+            else if ( $tipo_archivo == 'Contratos' ) {
+                $id_contrato = $id_registro;
+
+                $path = "Contratos/{$id_registro}/";
+            }
             else if ( $tipo_archivo == 'seguimiento-contrato' ) {
                 $id_contrato = $id_registro;
 
