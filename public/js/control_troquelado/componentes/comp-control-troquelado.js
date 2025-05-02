@@ -171,7 +171,7 @@ Vue.component("comp-control-troquelado", {
             );
         },
     },
-    props: ["orden", "fecha", "accion"], //Todo lo que se envia desde el index
+    props: ["orden", "fecha", "accion", "tipoAccion"], //Todo lo que se envia desde el index
     mounted() {
         this.Listar();
         this.estado = this.orden.estado_troquelado;
@@ -242,8 +242,8 @@ Vue.component("comp-control-troquelado", {
 							</div>
 						</div>
 					</div>
-					<div style="text-align: right;" class="me-2" v-if="mostrarFormulario == false && this.estado != 2">
-						<button class="btn btn-sm btn-success"  @click="Nuevo()">+ Nuevo</button>
+					<div style="text-align: right;" class="me-2" v-if="mostrarFormulario == false && this.estado != 2 && this.tipoAccion != 'ver'">
+						<button class="btn btn-sm btn-success"  @click="Nuevo()" >+ Nuevo</button>
 					</div>
 				</div>
 			</div>

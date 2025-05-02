@@ -31,6 +31,7 @@ let vue_control_troquelado = new Vue({
         isMobile: false,
         todos_seleccionados: false,
         mostrarComponente: false,
+        tipo: "",
     },
     methods: {
         esDispositivoMovil() {
@@ -39,6 +40,14 @@ let vue_control_troquelado = new Vue({
                     navigator.userAgent
                 );
             this.isMobile = isMobile;
+            if (this.isMobile) {
+                const pageContent = document.querySelector(".page-content");
+                if (pageContent) {
+                    pageContent.style.paddingLeft = "1px";
+                    pageContent.style.paddingRight = "1px";
+                    pageContent.style.paddingTop = "80px";
+                }
+            }
         },
         ObtenerRolUsuario() {
             vue_global.ajax_peticion("ObtenerRolUsuario", null, [
@@ -417,12 +426,13 @@ let vue_control_troquelado = new Vue({
                     }
                 });
         },
-        AbrirOffcanvasTroquelado(item, accion) {
+        AbrirOffcanvasTroquelado(item, accion, tipo) {
             this.mostrarComponente = false;
             this.registroDetalleLine = item;
             this.accion = "";
             this.$nextTick(() => {
                 this.accion = accion;
+                this.tipo = tipo;
                 this.mostrarComponente = true;
                 $("#canvasControlTroquelado").offcanvas("show");
             });
@@ -503,6 +513,13 @@ let vue_control_troquelado = new Vue({
                         );
                     }
                 });
+        },
+        completarConCeros(numero) {
+            if (!numero) {
+                return "000";
+            } else {
+                return numero.toString().padStart(3, "0");
+            }
         },
     },
     computed: {
