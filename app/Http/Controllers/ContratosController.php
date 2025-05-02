@@ -960,7 +960,25 @@ class ContratosController extends Controller
                     return json_encode($mensaje);
                 }
                 $idContrato = $flight -> idContrato;
+
+                // ================
+                // Eliminar archivo de nas Synology
+                $url = $flight->url_nas;
+
+                if ($url != null) {
+                    $this->nas->delete($url);
+                }else {
+                    return response()->json([
+                        'status' => 'success',
+                        'message' => 'Archivo eliminado correctamente',
+                        'data' => $archivoInfo ?? null
+                    ], 400);
+                    
+                }
+                // ================
+
                 $flight->delete();
+                
                 // Si el documento es una cotizacion
                 // &&  $datos->botonMostrar=='Nuevo'
                 if ($tipo_documento == 0 ) {
@@ -970,25 +988,6 @@ class ContratosController extends Controller
                     foreach($registros as $registro) {
                         $registro->delete();
                     }
-                }
-                // Buscar la posición de '/documentos/'
-                $position = strpos($compPic1, '/documentos/');
-                // Si no se encuentra '/documentos/', retornar null
-                if ($position === false) {
-                    return null;
-                }
-                // Sumar la longitud de '/documentos/' para obtener la posición de inicio del substring
-                $startPosition = $position + strlen('/documentos/');
-                // Retornar el substring a partir de la posición de inicio
-                $resultado = substr($compPic1, $startPosition);
-                
-                $directorio = 'documentos/';
-                $archivoAEliminar = $directorio . $resultado;
-                
-                // Verifica si el archivo existe en el directorio antes de intentar eliminarlo
-                if (Storage::exists($archivoAEliminar)) {
-                    // Elimina el archivo
-                    Storage::delete($archivoAEliminar);
                 }
 
                 $this->ActualizarValoresTotalesTiempoReal($idContrato);
