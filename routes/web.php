@@ -862,3 +862,11 @@ Route::post('ObtenerNotificacionesUsuario', [NotificacionesController::class, 'O
 Route::post('ObtenerCantidadNotificaciones', [NotificacionesController::class, 'ObtenerCantidadNotificaciones'])->middleware('auth');
 Route::post('MarcarNotificacionLeida', [NotificacionesController::class, 'MarcarNotificacionLeida'])->middleware('auth');
 
+
+
+
+
+
+
+// Pruebas totales
+Route::get('BuscarDiferenciasTotalesRadicados', [radicacionController::class, 'BuscarDiferenciasTotalesRadicados'])->middleware('auth');

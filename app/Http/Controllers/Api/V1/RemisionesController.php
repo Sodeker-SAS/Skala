@@ -69,6 +69,7 @@ class RemisionesController extends Controller {
             ->leftJoin('contratos_lines as cl', 'ri.idItemContrato', '=', 'cl.id')
             ->where('rl.id_remision', $id)
             ->select(
+                'opr.id as idOrdenProduccion',
                 'opr.numero_estructura',
                 'opr.orden_produccion',
                 'opr.color_aluminio',

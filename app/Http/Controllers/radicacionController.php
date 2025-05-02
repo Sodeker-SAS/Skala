@@ -3719,4 +3719,84 @@ function getInformacionRadicado() {
         }
         return json_encode($mensaje);
     }
+
+    public function BuscarDiferenciasTotalesRadicados() {
+        try {
+            $radicados = radicaciones::where('estado', '!=', 6)->get();
+
+            $diferencias = [];
+
+            foreach ($radicados as $radicado) {
+                $id_radicado = $radicado->id;
+                $id_contrato = $radicado->idContrato;
+                
+                $totales_contrato = contratos_totales::where('idContrato', $id_contrato)->first();
+
+                $porcentaje_administracion = $totales_contrato->porcentaje_administracion ?? 0;
+                $porcentaje_imprevistos = $totales_contrato->porcentaje_imprevistos ?? 0;
+                $porcentaje_utilidad = $totales_contrato->porcentaje_utilidad ?? 0;
+
+                $porcentaje_aui = floatval($porcentaje_administracion) + floatval($porcentaje_imprevistos) + floatval($porcentaje_utilidad);
+
+
+                $items_radicado = radicaciones_items::where('idRadicacion', $id_radicado)->where('estadoItem', 1)->get();
+
+                $valor_radicado = 0;
+
+                foreach ($items_radicado as $item) {
+                    $id_item_contrato = $item->idItemContrato;
+
+                    $item_contrato = contratos_lines::where('id', $id_item_contrato)->first();
+
+                    if ($item_contrato !== null) {
+
+                        $tipo_liquidacion = $item_contrato->tipoLiquidacion;
+                        $porcentaje_descuento = $item_contrato->porcentaje_descuento ?? 0;
+
+                        if ($tipo_liquidacion == 1) {
+                            $valor_item = $item->valorxM2;
+                        }else if ($tipo_liquidacion == 2) {
+                            $valor_item = $item->valorxCantidad;
+                        }else {
+                            $valor_item = $item->valorxCantidad;
+                        }
+
+                        $valor_aiu = $valor_item * ($porcentaje_aui / 100);
+                        $valor_item = $valor_item + $valor_aiu;
+                        $valor_descuento = $valor_item * ($porcentaje_descuento / 100);
+                        $valor_item = $valor_item - $valor_descuento;
+                        
+                        $valor_radicado += $valor_item;
+                    }
+
+                }
+
+                $total_radicado = $radicado->valor_radicado_total;
+
+                $diferencia = (float) $valor_radicado - (float) $total_radicado;
+
+                if ((abs($diferencia) > 20000 || abs($diferencia) < -20000) && $radicado->idTipo == 1) {
+                    $diferencias[] = [
+                        'idRadicado'     => $id_radicado,
+                        'consecutivo'    => $radicado->consecutivo,
+                        'valorRadicado'  => (float) $valor_radicado,
+                        'totalRadicado_db'  => (float) $total_radicado,
+                        'diferencia'     => number_format($diferencia, 2, ',', '.')
+                    ];
+                }
+
+
+            }
+
+            return response()->json([
+                'status' => 'success',
+                'total' => count($diferencias),
+                'diferencias' => $diferencias,
+                
+            ]);
+
+        } catch (\Throwable $th) {
+            dd($th);
+        }
+    }
 }
