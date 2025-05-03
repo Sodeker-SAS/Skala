@@ -80,6 +80,7 @@ class RemisionesController extends Controller {
                 'opr.descripcion',
                 'ps.descripcion as sistema_produccion',
                 'opr.cantidad_estructuras',
+                'opr.estado',
                 'cl.campo6 as referenciaItem'
             )
             ->get();
@@ -88,6 +89,14 @@ class RemisionesController extends Controller {
             'status' => 'success',
             'remision' => $remision,
             'detalles' => $detalles
+        ]);
+    }
+
+    public function recibirOrdenProduccion($idOrden) {
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Orden de producción recibida correctamente.',
+            'ordenId' => $idOrden
         ]);
     }
     
