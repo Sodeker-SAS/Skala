@@ -5,6 +5,9 @@ namespace App\Http\Controllers\api\V1;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+
+use App\Models\remisiones_lines;
 
 class RemisionesController extends Controller {
 
@@ -69,6 +72,7 @@ class RemisionesController extends Controller {
             ->leftJoin('contratos_lines as cl', 'ri.idItemContrato', '=', 'cl.id')
             ->where('rl.id_remision', $id)
             ->select(
+                'rl.id as idRemisionLine',
                 'opr.id as idOrdenProduccion',
                 'opr.numero_estructura',
                 'opr.orden_produccion',
@@ -79,8 +83,9 @@ class RemisionesController extends Controller {
                 'opr.ubicacion',
                 'opr.descripcion',
                 'ps.descripcion as sistema_produccion',
-                'opr.cantidad_estructuras',
-                'opr.estado',
+                'rl.cantidad as cantidad_estructuras',
+                'opr.estado as estadoOrdenProduccion',
+                'rl.estado',
                 'cl.campo6 as referenciaItem'
             )
             ->get();
@@ -92,12 +97,48 @@ class RemisionesController extends Controller {
         ]);
     }
 
-    public function recibirOrdenProduccion($idOrden) {
-        return response()->json([
-            'status' => 'success',
-            'message' => 'Orden de producción recibida correctamente.',
-            'ordenId' => $idOrden
-        ]);
+    public function recibirOrdenProduccion(Request $request)
+    {
+
+        try {
+            // traer toda la data {}
+            $payload = $request->all(); 
+    
+            // traer la data individual
+            $id_orden_produccion       = $request->input('ordenId'); 
+            $id_remision_line  = $request->input('remisionLineId');
+    
+            $remision_line = remisiones_lines::find($id_remision_line);
+    
+            if ($remision_line) {
+                $remision_line->estado = 3;
+                $remision_line->id_usuario_modifica = Auth::id();
+                $remision_line->updated_at = date('Y-m-d H:i:s');
+                $remision_line->save();
+            } else {
+                return response()->json([
+                    'status'  => 'error',
+                    'message' => 'No se encontró la línea de remisión.'
+                ], 404);
+            }
+            
+        
+            return response()->json([
+                'status'  => 'success',
+                'message' => 'Orden de producción recibida correctamente.',
+                'ordenId' => $id_orden_produccion,
+                'remisionLineId' => $id_remision_line,
+                'payload' => $payload,
+                'auth' => Auth::id()    
+            ]);
+            
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Error al recibir la orden de producción: ' . $th->getMessage()
+            ], 500);
+        }
     }
+    
     
 }
