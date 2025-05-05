@@ -139,6 +139,31 @@ class RemisionesController extends Controller {
             ], 500);
         }
     }
+
+    public function recibirRemisionLine(Request $request, $tipo) {
+
+        try {
+            $id_orden_produccion = $request->input('idOrdenProduccion'); 
+            $id_remision_line  = $request->input('idRemisionLine');
+            $cantidad = $request->input('cantidad');
+            $observaciones = $request->input('observaciones');
+    
+            $remision_line = remisiones_lines::find($id_remision_line);
+    
+            if ($tipo == 'parcial') {
+                
+            }
+        } catch (\Throwable $th) {
+            //throw $th;
+        }
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Recibir Remision Line',
+            'tipo' => $tipo,
+            'data' => $request->all()
+        ]);
+        
+    }
     
     
 }
