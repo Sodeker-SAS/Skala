@@ -5,94 +5,92 @@
 @stop
 @section('content')
     <div  id="app">
-        <div id="pagina_principal">
-
-            <div class="card">
-                    <div class="card-header border-bottom-dashed">
-                        <div class="d-flex align-items-center">
-                            <h3 class="card-title mb-0 flex-grow-1">Sistemas</h3>
-                            <div class="flex-shrink-0">
-                                <div class="d-flex gap-2 flex-wrap">
-                                    <button class="btn btn-success btn-sm" @click="Nuevo()"><i class="fas fa-plus"></i>&nbsp;Nuevo</button>
-                                </div>
+        <!-- modal -->
+        <div class="modal fade" id="modal_sistemas" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-md">
+                <div class="modal-content">
+                    <div class="modal-header bg-light p-3">
+                        <h5 class="modal-title" id="exampleModalLabel">Sistema</h5>
+                        <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close" @click="CerrarModal()"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <div class="mb-3">
+                                <label class="form-label">Descripción</label>
+                                <input type="text" v-model="registroSistemas.descripcion" class="form-control accion" placeholder="Ingrese Descripción">
                             </div>
+                            <!-- <div class="mb-3">
+                                <label class="form-label" for="">Estado</label>
+                                <select class="form-control" name="" id="select_estado">
+                                    <option value="1">Activo</option>
+                                    <option value="0">Inactivo</option>
+                                </select>
+                            </div> -->
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Adjunto</label>
+                            <input type="file" id="archivo_sistemas" name="archivo_sistemas" class="dropify form-control" data-default-file accept=".xls,.xlsx,.xlsm,.pdf" />
                         </div>
                     </div>
-                    <div class="card-body border-bottom-dashed border-bottom">
-                        <form>
-                            <div class="row g-3">
-                                <div class="col-12">
-                                    <div class="search-box">
-                                        <input type="text" class="form-control search" id="txt_busqueda_datatable" placeholder="Buscar" @keyup="busquedaTable()">
-                                        <i class="ri-search-line search-icon"></i>
-                                    </div>
-                                </div>
-
-                            </div>
-                            <!--end row-->
-                        </form>
-                    </div>
-
-                    <div style="padding: 1%; ">
-                        <table class="table nowrap dataTable mb-0" style="border-collapse: collapse; border-spacing: 0; width: 100%;visibility:hidden;"   id="table_lineas">
-                            <thead class="thead-light text-muted">
-                                <th >Código</th>
-                                <th>Nombre</th>
-                                <th class="all"> Acciones</th>
-                            </thead>
-                            <tbody>
-                            <tr v-for="reg in sistemas">
-                                <td>@{{reg.id}}</td>
-                                <td>@{{reg.descripcion}}</td>
-                            
-                                <td>
-
-                                    <a class="link-primary" @click="Mostrar(reg.id,'ver')" href="#!" style="margin-inline: 5px"><i class="ri-eye-line align-middle fs-16"></i></a>
-                                    <a class="link-primary" @click="Mostrar(reg.id,'editar')" href="#!" style="margin-inline: 5px"><i class="ri-pencil-line align-middle fs-16"></i></a>
-                                    <a class="link-danger" @click="Eliminar(reg.id)" href="#!" style="margin-inline: 5px"><i class="ri-delete-bin-6-line align-middle fs-16"></i></a>
-                                
-                                </td>
-                            </tr>
-                            </tbody>
-                        </table>
-                    </div>
-            </div> 
-            <!-- modal -->
-            <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-                <div class="modal-dialog modal-xl">
-                    <div class="modal-content">
-                        <div class="modal-header bg-light p-3">
-                            <h5 class="modal-title" id="exampleModalLabel">Sistema</h5>
-                            <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close" @click="CerrarModal()"></button>
-                        </div>
-                        <div class="modal-body">
-                            <div class="form-group">
-                                <div class="mb-3">
-                                    <label class="form-label" for="">Descripción</label>
-                                    <input type="text" v-model="registro.descripcion" class="form-control accion">
-
-                                </div>
-
-                                <div class="mb-3">
-                                    <label class="form-label" for="">Estado</label>
-                                    <select class="form-control" name="" id="select_estado">
-                                        <option value="1">Activo</option>
-                                        <option value="0">Inactivo</option>
-                                    </select>
-                                    
-                                </div>
-                            </div>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-success btn-sm"  @click="Crear()" v-if="botonMostrar=='Nuevo'">Guardar</button>
-                            <button id="btn_actualizar" type="button" class="btn btn-success btn-sm" @click="Actualizar()" v-else>Actualizar</button>
-                            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal" @click="CerrarModal()">Cerrar</button>
-                        </div>
+                    <div class="modal-footer">
+                        <button v-if="btnMostrar != 'ver' && btnMostrar != 'editar'" type="button" class="btn btn-success btn-sm"  @click="GuardarSistema()">Guardar</button>
+                        <button v-if="btnMostrar == 'editar'" id="btn_actualizar" type="button" class="btn btn-success btn-sm" @click="ActualizarSistema()">Actualizar</button>
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal" @click="CerrarModal()">Cerrar</button>
                     </div>
                 </div>
             </div>
         </div>
-            <!-- fin modal -->
+        <div class="card">
+            <div class="card-header border-bottom-dashed">
+                <div class="d-flex align-items-center">
+                    <h3 class="card-title mb-0 flex-grow-1">Sistemas</h3>
+                    <div class="flex-shrink-0">
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button class="btn btn-success btn-sm" @click="Nuevo()"><i class="fas fa-plus"></i>&nbsp;Nuevo</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body border-bottom-dashed border-bottom">
+                <form>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <div class="search-box">
+                                <input type="text" class="form-control search" id="txt_busqueda_sistema" placeholder="Buscar" @input="BuscarSistema()">
+                                <i class="ri-search-line search-icon"></i>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div style="padding: 1%;" id="sistemas">
+                <div id="table_sistemas" class="table-responsive">
+                    <table id="tabla_sistemas" class="table table-hover table-sm nowrap dataTable mb-0 table-striped" style="border-collapse: collapse; border-spacing: 0px; width: 100%;">
+                        <thead class = "text-muted bg-light">
+                            <tr>
+                                <th scope="col">Código</th>
+                                <th scope="col">Descripción</th>
+                                <th scope="col">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="item in sistemas">
+                                <td class="text-uppercase text-info" v-text="item.id" ></td>
+                                <td class="text-uppercase" v-text="item.descripcion" ></td>
+                                <td>
+                                    <div class="hstack gap-3 fs-15">
+                                        <a class="link-primary" @click="MostrarSistema(item.id, 'ver')"><i class=" ri-eye-line" style="cursor: pointer;"></i></a>
+                                        <a class="link-primary" @click="MostrarSistema(item.id, 'editar')"><i class=" ri-pencil-line" style="cursor: pointer;"></i></a>
+                                        <a class="link-danger" @click="EliminarSistema(item.id)"><i class="ri-delete-bin-5-line" style="cursor: pointer;"></i></a>
+                                        <!-- <a v-if="item.estado!=0" class="link-danger" @click="CambiarEstadoProcesos(item.id)"><i class="ri-close-circle-line" style="cursor: pointer;"></i></a> -->
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
     </div>
 @stop
 @section('css')   

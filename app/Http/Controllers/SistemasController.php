@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use App\Models\sistemas;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+
 
 date_default_timezone_set('America/Bogota');
 
@@ -15,76 +17,146 @@ class SistemasController extends Controller
     {
         return view('sistemas.index');
     }
-
-
     
     public function Listar() {
-        $sistemas="";
+        $sistemas = DB::table('sistemas')->get();
         try{
-            $sistemas=  sistemas::get();
-            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"la informaci&oacuten satisfatoria","Tipo"=>"success","sistemas"=>$sistemas]; 
+            $mensaje = [
+                "Titulo" => "Éxito", "Respuesta" => "Se listó correctamente", "Tipo" => "success", "sistemas" => $sistemas
+            ]; 
         }catch(\Exception $e){
-            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contacte con al administrador del sistema.","Tipo"=>"error","sistemas"=>$sistemas]; 
+            $mensaje = [
+                "Titulo" => "Error", "Respuesta" => "Algo salio mal contacte con al administrador del sistema.", "Tipo" => "error", "sistemas" => $sistemas
+            ]; 
         }
         return json_encode($mensaje);       
     }
 
+    public function quitarAcentos($texto) {
+        $acentos = [
+            'á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u',
+            'Á' => 'A', 'É' => 'E', 'Í' => 'I', 'Ó' => 'O', 'Ú' => 'U',
+            'à' => 'a', 'è' => 'e', 'ì' => 'i', 'ò' => 'o', 'ù' => 'u',
+            'À' => 'A', 'È' => 'E', 'Ì' => 'I', 'Ò' => 'O', 'Ù' => 'U',
+            'ñ' => 'n', 'Ñ' => 'N','#' => ''
+        ];
+        return strtr($texto, $acentos);
+    }
 
-    public function Eliminar(){
-        $datos=json_decode($_POST['data']);
-        try{
-            $flight = sistemas::find($datos->id);
-            $flight->delete();
-            
-            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se eliminó el registro de manera correcta","Tipo"=>"success"]; 
-        }catch(\Exception $e){
-            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contacte con al administrador del sistema.","Tipo"=>"error"]; 
+    public function Guardar(Request $request){
+        try {
+            $request = Request::capture();
+            $host = $request->getHost();
+            $hostWithProtocol = $request->getSchemeAndHttpHost();
+            $string = $request->data;
+            $datos = json_decode($string);
+            if ($request->hasFile('fileDato')) {
+                // dd('entro');
+                $file = $request->file('fileDato');
+                $extension = $file->getClientOriginalExtension();
+                $tamañoEnBytes = $file->getSize();
+                $tamañoEnMegas = $tamañoEnBytes / 1048576;
+                $nombreCompletoArchivo = $file->getClientOriginalName();
+                $nombreDelArchivo = pathinfo($nombreCompletoArchivo, \PATHINFO_FILENAME);
+                $nombreDelArchivo = $this->quitarAcentos($nombreDelArchivo);
+                $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
+                $IdUsuarioCrea = Auth::user()->id;
+                $sistema = new sistemas();
+                // $sistema->nombre = $nombreDelArchivo;
+                $sistema->descripcion = $datos->descripcion;
+                $sistema->nombre_adjunto = $nombreCompletoArchivo;
+
+                // Primero, guarda el registro en la base de datos para obtener su ID
+                $sistema->id_usuario_crea = $IdUsuarioCrea;
+                $sistema->id_usuario_modifica = $IdUsuarioCrea;
+                $sistema->created_at = date('Y-m-d H:i:s');
+                $sistema->updated_at = date('Y-m-d H:i:s');
+                $sistema->save();
+
+                // Ahora que tienes el ID del registro, lo puedes incluir en la ruta
+                $rutaCarpeta = '/documentos/AdjuntosSistemas/' . $sistema->id;
+
+                // Verifica si la carpeta existe, si no, la crea
+                if (!Storage::exists($rutaCarpeta)) {
+                    Storage::makeDirectory($rutaCarpeta);
+                }
+
+                // Guarda el archivo en la ruta definida
+                $path = $file->storeAs($rutaCarpeta, $compPic1);
+
+                // Genera la URL del archivo
+                $urlArchivo = $hostWithProtocol . '/storage/' . $path;
+                // Actualiza el registro con la URL del archivo y otros detalles
+                $sistema->url_adjunto = $urlArchivo;
+                // $sistema->extension = strtolower($extension);
+                // $sistema->tamanomb = round($tamañoEnMegas, 2);
+                $sistema->save();
+            }
+            $mensaje = [
+                "titulo"=>"Éxito", "mensaje"=>"Se guardo el registro correctamente", "tipo"=>"success"
+            ];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = [
+                "titulo"=>"Error", "mensaje"=>"No se guardo el registro correctamente", "tipo"=>"error"
+            ];
         }
         return json_encode($mensaje);
     }
 
-
-    public function Crear(){
-        $datos=json_decode($_POST['data']);
-        $idUsuarioCrea = Auth::user()->id;
-        $fechaCrea = date('Y-m-d H:i:s');
-        try{         
-            $sistema = sistemas::create([
-                'descripcion'=>$datos->descripcion,
-                'estado' => $datos->estado,     
-                'id_usuario_crea'=> $idusuariocrea,
-                'created'
-            ]);               
-
-            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se creó el registro de manera correcta","Tipo"=>"success"]; 
-        }catch(\Exception $e){
-            $mensaje = ["Titulo"=>"Error","Respuesta"=>"No se creó el registro de manera correcta","Tipo"=>"error"]; 
-        }
-        return json_encode($mensaje);
-    }
-
-    
     public function Mostrar(){
         $datos=json_decode($_POST['data']);
-        $linea="";
-        try{
-            $linea=lineas::find($datos->id);                      
-            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se creó el registro de manera correcta","Tipo"=>"success","linea" => $linea]; 
-        }catch(\Exception $e){
-            $mensaje = ["Titulo"=>"Error","Respuesta"=>"No se creó el registro de manera correcta","Tipo"=>"error","linea" => $linea]; 
+        try {
+            $sistema = sistemas::find($datos->id);
+            $mensaje = [
+                "titulo"=>"Éxito", "mensaje"=>"La respuesta ha sido correcta", "tipo"=>"success", "sistema" => $sistema
+            ];
+        } catch (\Throwable $th) {
+            $mensaje = [
+                "titulo"=>"Error", "mensaje"=>"La respuesta NO ha sido correcta", "tipo"=>"error", "sistema" => $sistema
+            ];
         }
         return json_encode($mensaje);
     }
 
     public function Actualizar(){
         $datos=json_decode($_POST['data']);
-        try{
-            $linea=lineas::find($datos->id);  
-            $linea->descripcion=$datos->descripcion;                            
-            $linea->save();             
-            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se actualizó el registro de manera correcta","Tipo"=>"success"]; 
-        }catch(\Exception $e){
-            $mensaje = ["Titulo"=>"Error","Respuesta"=>"No se actualizó el registro de manera correcta","Tipo"=>"error"]; 
+        $userId = auth()->id(); //
+        try {
+            $sistema = sistemas::find($datos->id);
+            $sistema->descripcion = $datos->descripcion;
+            $sistema->adjunto = $datos->adjunto;
+            // $sistema->estado = $datos->estado;
+            $sistema->id_usuario_crea = $userId;
+            $sistema->id_usuario_modifica = $userId;
+            $sistema->updated_at = date('Y-m-d H:i:s');
+            $sistema->created_at = date('Y-m-d H:i:s');;
+            $sistema->save();
+            $mensaje = [
+                "titulo"=>"Éxito", "mensaje"=>"Se ha actualizado correctamente", "tipo"=>"success"
+            ];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = [
+                "titulo"=>"Error", "mensaje"=>"No se ha actualizado correctamente", "tipo"=>"error"
+            ];
+        }
+        return json_encode($mensaje);
+    }
+
+    public function Eliminar(){
+        $datos = json_decode($_POST['data']);
+        try {
+            $sistema = sistemas::find($datos->id);
+            $sistema->delete();
+            $mensaje = [
+                "titulo"=>"Éxito", "mensaje"=>"Se ha eliminado correctamente", "tipo"=>"success"
+            ];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = [
+                "titulo"=>"Error", "mensaje"=>"Algo salió mal, contactese con el administrador del sistema", "tipo"=>"error"
+            ];
         }
         return json_encode($mensaje);
     }
