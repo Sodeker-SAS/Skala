@@ -53,13 +53,27 @@ Vue.component("comp-seguimiento", {
                     if (respuesta.status == 'success') {
 
                         if (tipoVisualizacion == "mostrar") {
-                            vue_global.mostrar_archivo_frame_v2(respuesta.adjunto, respuesta.extension)
+                            if (
+                                ["jpg", "jpeg", "png", "svg", "gif"].includes(
+                                    respuesta.extension.toLowerCase()
+                                )
+                            ) {
+                                document.getElementById("visualizador_de_imagen").style.display = "block";
+                                document.getElementById("fondo_visualizador_de_imagen").style.display = "block";
+                                document
+                                    .querySelector("#visualizador_de_imagen .lb-image")
+                                    .setAttribute("src", respuesta.adjunto);
+                                document.querySelector(".lb-dataContainer").style.display = "block";
+                            } else {
+                                vue_global.mostrar_archivo_frame_v2(respuesta.adjunto, respuesta.extension)
+                            }
                         }else if(tipoVisualizacion == "descargar") {
                             window.open(respuesta.adjunto, '_blank');
                         }
 
-                        let Modulo = localStorage.getItem("modulo");
-                        this.Listar(Modulo);
+                        if (tipoSeguimiento == 'seguimiento') {
+                            this.seguimiento.adjuntos.find(item => item.id == id).url = respuesta.adjunto;
+                        }
                     }
                 }
             ]);

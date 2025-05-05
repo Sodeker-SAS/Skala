@@ -43,8 +43,21 @@ use Illuminate\Support\Facades\Response;
 use App\Http\Controllers\RadicacionComprasController;
 use App\Http\Controllers\MaestrasReferenciasContratosVidriosController;
 use Carbon\Carbon;
+use App\Services\NasStorageService;
+
 date_default_timezone_set('America/Bogota');
+
+
 class radicacionController extends Controller{
+
+    protected NasStorageService $nas;
+
+    public function __construct(NasStorageService $nas)
+    {
+        $this->nas = $nas;
+    }
+
+
     public function index() {
         return view('radicacion.index');
     }
@@ -697,21 +710,32 @@ class radicacionController extends Controller{
                 $extension = $request->file('fileDato')->getClientOriginalExtension();
                 $tamañoEnBytes = $file->getSize();
                 $tamañoEnMegas = $tamañoEnBytes / 1048576;
-                $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
-                $path = $request->file('fileDato')->storeAs('documentos', $compPic1);
-                $parteUrl= $hostWithProtocol.'/storage/documentos/';
+
+                // ================
+                // Guardar el archivo en el servidor synology
+                $tipo_archivo = 'Radicados';
+                $id_registro = $datos->id;
+
+                // Llamada al servicio para enviar el archivo al nas
+                $urlNas = $this->nas->upload($file, $tipo_archivo, $id_registro);
+                // ================
+
+                // $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
+                // $path = $request->file('fileDato')->storeAs('documentos', $compPic1);
+                // $parteUrl= $hostWithProtocol.'/storage/documentos/';
                 $fecha=date('Y-m-d');
                 if (!isset($datos->nombre)) {
                     $datos->nombre=$nombreDelArchivo;
                 }
                 radicaciones_adjuntos::create([
                     'nombre'=>$datos->nombre,
-                    'url'=> $parteUrl.$compPic1,
+                    'url'=> null,
                     'extension'=>strtolower($extension),
                     'idRadicacion'=>$datos->id,
                     'fechaVigencia'=>$fecha,
                     // 'conFecha'=>$datos->confecha,
                     'tamanomb'=>round($tamañoEnMegas, 2),
+                    'url_nas' => $urlNas,
                 ]);
                 $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se cargó el archivo de manera correcta","Tipo"=>"success"]; 
             } else if ($request->hasFile('file')) {
@@ -724,18 +748,30 @@ class radicacionController extends Controller{
                 $extension = $request->file('file')->getClientOriginalExtension();
                 $tamañoEnBytes = $file->getSize();
                 $tamañoEnMegas = $tamañoEnBytes / 1048576;
-                $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
-                $path = $request->file('file')->storeAs('documentos', $compPic1);
-                $parteUrl= $hostWithProtocol.'/storage/documentos/';
-                // dd($datos->id);
+
+                // ================
+                // Guardar el archivo en el servidor synology
+                $tipo_archivo = 'Radicados';
+                $id_registro = $datos->id;
+
+                // Llamada al servicio para enviar el archivo al nas
+                $urlNas = $this->nas->upload($file, $tipo_archivo, $id_registro);
+                // ================
+
+
+                // $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
+                // $path = $request->file('file')->storeAs('documentos', $compPic1);
+                // $parteUrl= $hostWithProtocol.'/storage/documentos/';
+
                 radicaciones_adjuntos::create([
                     'nombre'=>$nombreDelArchivo,
-                    'url'=> $parteUrl.$compPic1,
+                    'url'=> null,
                     'extension'=>strtolower($extension),
                     'idRadicacion'=>$datos->id,
                     // 'fechaVigencia'=>$datos->fecha,
                     // 'conFecha'=>$datos->confecha,
                     'tamanomb'=>round($tamañoEnMegas, 2),
+                    'url_nas' => $urlNas,
                 ]);
                 $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se cargó el archivo de manera correcta","Tipo"=>"success"];
             } else {

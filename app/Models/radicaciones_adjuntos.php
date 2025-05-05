@@ -16,7 +16,8 @@ class radicaciones_adjuntos extends Model
         'fechaVigencia',
         'conFecha',
         'tamanomb',
-        'tipoDocumento'                  
+        'tipoDocumento',
+        'url_nas',                 
     ];
 
     public $timestamps = false;

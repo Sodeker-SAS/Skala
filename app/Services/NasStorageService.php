@@ -46,7 +46,12 @@ class NasStorageService
                 $id_contrato = radicaciones::find($id_registro)->idContrato;
                 $id_radicado = $id_registro;
 
-                $path = "Contratos/{$id_contrato}/Radicados/{$id_radicado}/Seguimientos/";
+                $path = "Radicados/{$id_radicado}/Seguimientos/";
+            }
+            else if ( $tipo_archivo == 'Radicados' ) {
+                $id_radicado = $id_registro;
+
+                $path = "Radicados/{$id_radicado}/";
             }
 
             return $path;
