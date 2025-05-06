@@ -3,12 +3,14 @@ var vue_lineas = new Vue({
     data: {
         sistemas: [],
         sistemasold: [],
+        adjuntos_sistemas: [],
         registroSistemas: {
             id: "",
             descripcion: "",
             estado: 0
         },
         btnMostrar: "",
+        editarAdjunto: false,
     },
     methods: {
         vaciarCampos() {
@@ -16,12 +18,14 @@ var vue_lineas = new Vue({
             this.registroSistemas.descripcion = "";
             // this.registroSistemas.estado = 0
             $(".accion").prop("disabled", false);
+            $("#archivo_sistemas").val("")
         },
         Nuevo() {
             console.log('Abrir Modal');
             this.btnMostrar = "nuevo";
             this.vaciarCampos();
             $("#modal_sistemas").modal("show");
+            this.editarAdjunto = true;
         },
         IniciarTabla(idtabla) {
             vue_global.ajax_datatable_peticion(idtabla);
@@ -44,8 +48,8 @@ var vue_lineas = new Vue({
         },
         GuardarSistema(){
             Swal.fire({
-                title: "¿Está seguro que desea guardar este registro?",
-                text: "El registro tomará los cambios",
+                title: "¡Alerta!",
+                text: "¿Está seguro que desea guardar este registro?",
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#3085d6',
@@ -66,7 +70,6 @@ var vue_lineas = new Vue({
                     let adjunto = 0;
                     let registro = {
                         "descripcion": this.registroSistemas.descripcion,
-                        "adjunto": adjunto,
                         // "estado": estado,
                     }
                     vue_global.ajax_archivo_peticion('GuardarSistemas', 'archivo_sistemas', registro, [
@@ -87,6 +90,18 @@ var vue_lineas = new Vue({
                 }
             });
         },
+        ObtenerExtension(nombreArchivo) {
+            const partes = nombreArchivo.split('.');
+            if (partes.length > 1) {
+                return partes.pop().toLowerCase(); // Devuelve la última parte, sin el punto
+            }
+            return ''; // No tiene extensión
+        },
+        MostrarArchivoSistema(rutaUrl, nombre) {
+            let extension = this.ObtenerExtension(nombre);
+            $('#modal_sistemas').modal('hide');
+            vue_global.mostrar_archivo_frame_v2(rutaUrl, extension);
+        },
         MostrarSistema(id, tipo){
             this.registroSistemas.id = id;
             let registro ={
@@ -96,6 +111,20 @@ var vue_lineas = new Vue({
                 (respuesta)=>{
                     $("#modal_sistemas").modal("show");    //Abre modal
                     this.registroSistemas.descripcion = respuesta.sistema.descripcion;
+                    console.log(respuesta);
+                    this.adjuntos_sistemas = respuesta.adjuntos;
+                    this.editarAdjunto = false;
+                    
+                     // Mostrar enlace del archivo si existe
+                    // const contenedorArchivo = document.getElementById("archivo_link");
+                    // if (respuesta.sistema.url_adjunto) {
+                    //     contenedorArchivo.innerHTML = `
+                    //         <a href="${respuesta.sistema.url_adjunto}" target="_blank">
+                    //             Ver archivo actual (${respuesta.sistema.nombre_adjunto})
+                    //         </a>`;
+                    // } else {
+                    //     contenedorArchivo.innerHTML = `No hay archivo adjunto`;
+                    // }
                     // this.registroSistemas.estado = respuesta.procesos.estado == 1 ? true : false;
                     if (tipo == "ver") {
                         this.btnMostrar = "ver";
@@ -109,8 +138,8 @@ var vue_lineas = new Vue({
         },
         ActualizarSistema(){
             Swal.fire({ //Alerta
-                title: "¿Está seguro que desea actualizar este registro?",
-                text: "El registro tomará los cambios",
+                title: "¡Alerta!",
+                text: "¿Está seguro que desea actualizar este registro?",
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#3085d6',
@@ -132,10 +161,10 @@ var vue_lineas = new Vue({
                     let registro= {
                         "id": this.registroSistemas.id,
                         "descripcion": this.registroSistemas.descripcion,
-                        "adjunto": adjunto,
+                        // "adjunto": adjunto,
                         // "estado": estado,
                     };
-                    vue_global.ajax_peticion('ActualizarSistemas', registro, [
+                    vue_global.ajax_archivo_peticion('ActualizarSistemas', 'archivo_sistemas', registro, [
                         (respuesta)=>{
                             Swal.fire({
                                 icon: respuesta.tipo,
@@ -153,10 +182,10 @@ var vue_lineas = new Vue({
                 }
             });
         },
-        EliminarSistema(id){
+        EliminarSistema(id, url_adjunto){
             Swal.fire({
-                title: "¿Está seguro que desea eliminar este registro?",
-                text: "El registro se eliminará",
+                title: "¡Alerta!",
+                text: "¿Está seguro que desea eliminar este registro?",
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#3085d6',
@@ -166,7 +195,8 @@ var vue_lineas = new Vue({
             }).then((result) => {
                 if (result.isConfirmed) {
                     let registro= {
-                        'id': id
+                        'id': id,
+                        'url_adjunto': url_adjunto
                     }
                     vue_global.ajax_peticion('EliminarSistemas', registro, [
                         (respuesta)=>{
@@ -213,11 +243,47 @@ var vue_lineas = new Vue({
             this.sistemas = personasFiltradas;
             this.IniciarTabla("tabla_sistemas");
         },
+        CambiarPdf(){
+            this.editarAdjunto = true;
+        },
+        EliminarArchivoAdjunto(id, url_adjunto){
+            Swal.fire({
+                title: "¡Alerta!",
+                text: "¿Está seguro que desea eliminar este adjunto?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Sí, eliminar!',
+                cancelButtonText: 'Cancelar'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    let registro= {
+                        'id': id,
+                        'url_adjunto': url_adjunto
+                    }
+                    vue_global.ajax_peticion('ELiminarAdjuntoSistemas', registro, [
+                        (respuesta)=>{
+                            Swal.fire({
+                                icon: respuesta.tipo,
+                                title: respuesta.titulo,
+                                text: respuesta.mensaje,
+                                timer: 1000
+                            });
+                            if (respuesta.tipo == 'success') {
+                                this.Listar();
+                                this.adjuntos_sistemas = [];
+                            }
+                        }
+                    ]);
+                }
+            })
+        },
     },
 
     mounted() {
         $("#layout-wrapper").css("display", "")
-        $("#cargando-skala").css("display", "none")
+        $("#cargando-skala").css("display", "none")    
         this.Listar();
     },
 });
