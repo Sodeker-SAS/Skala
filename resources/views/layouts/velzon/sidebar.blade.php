@@ -277,7 +277,7 @@
                                         <a href="tipologias" class="nav-link">Tipologias</a>
                                     </li>
                                     <li class="nav-item">
-                                        <a href="programacionProduccion" class="nav-link">Precios</a>
+                                        <a href="precios-tipologias" class="nav-link">Precios</a>
                                     </li>
                                 </ul>
                             </div>
