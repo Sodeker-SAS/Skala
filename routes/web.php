@@ -52,6 +52,7 @@ use App\Http\Controllers\ControlPinturaController;
 use App\Http\Controllers\ControlCorteController;
 use App\Http\Controllers\ControlTroqueladoController;
 use App\Http\Controllers\NotificacionesController;
+use App\Http\Controllers\CotizacionesController;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Artisan;
@@ -364,6 +365,7 @@ Route::post('ListarInformacionRadicado', [radicacionController::class, 'ListarIn
 Route::post('ObtenerDatosExportarRadicados', [radicacionController::class, 'ObtenerDatosExportarRadicados'])->middleware('auth');
 Route::get('RadicadosExport',[radicacionController::class,'RadicadosExport'])->middleware('auth');
 Route::post('EliminarArchivoModuloRadicadoRemision',[radicacionController::class,'EliminarArchivoModuloRadicadoRemision'])->middleware('auth');
+Route::get('BuscarDiferenciasTotalesRadicados', [radicacionController::class, 'BuscarDiferenciasTotalesRadicados'])->middleware('auth');
 
 // Aprobar-Anular Radicados
 Route::post('GenerarOkComercial', [radicacionController::class,'GenerarOkComercial'])->middleware('auth');
@@ -863,10 +865,7 @@ Route::post('ObtenerCantidadNotificaciones', [NotificacionesController::class, '
 Route::post('MarcarNotificacionLeida', [NotificacionesController::class, 'MarcarNotificacionLeida'])->middleware('auth');
 
 
+// ============= COTIZADOR ==============
 
-
-
-
-
-// Pruebas totales
-Route::get('BuscarDiferenciasTotalesRadicados', [radicacionController::class, 'BuscarDiferenciasTotalesRadicados'])->middleware('auth');
+// Cotizaciones
+Route::get('cotizaciones', [CotizacionesController::class, 'index'])->middleware('auth')->name('cotizaciones');
