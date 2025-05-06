@@ -152,6 +152,7 @@
                         Auth::user()->hasRole('cortador') ||
                         Auth::user()->hasRole('corte') ||
                         Auth::user()->hasRole('compras') ||
+                        Auth::user()->hasRole('supervisor_metalmecanica') ||
                         Auth::user()->hasRole('almacen_aluminio'))
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="#sidebarApps2" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarApps">
@@ -169,6 +170,7 @@
                                     </li>
                                     @endif
                                     @if(!Auth::user()->hasRole('supervisor_pintura') &&
+                                        !Auth::user()->hasRole('supervisor_metalmecanica') &&
                                         !Auth::user()->hasRole('pintura') &&
                                         !Auth::user()->hasRole('supervisor_corte') &&
                                         !Auth::user()->hasRole('cortador') &&
