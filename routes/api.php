@@ -61,6 +61,5 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/v1/get-ordenes-produccion-finalizadas', [OrdenesProduccionController::class, 'getFinalizadas']);
     Route::get('/v1/get-remisiones', [RemisionesController::class, 'getRemisiones']);
     Route::get('/v1/get-detalles-remision/{id}', [RemisionesController::class, 'getDetallesRemision']);
-    // Route::post('/v1/remisiones/recibir-total', [RemisionesController::class, 'recibirOrdenProduccion']);
-    Route::post('/v1/remisiones/recibir/{tipo}', [RemisionesController::class, 'recibirRemisionLine']);
+    Route::post('/v1/remisiones/recibir', [RemisionesController::class, 'recibirRemisionLine']);
 });
