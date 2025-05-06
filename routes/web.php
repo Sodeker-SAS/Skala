@@ -56,6 +56,8 @@ use App\Http\Controllers\CotizacionesController;
 use App\Http\Controllers\MaterialesController;
 use App\Http\Controllers\TipologiaController;
 
+use App\Http\Controllers\PreciosTipologiasController;
+
 // --------
 
 use Illuminate\Support\Facades\Http;
@@ -872,6 +874,11 @@ Route::post('NuevaNotificacion', [NotificacionesController::class, 'NuevaNotific
 Route::post('ObtenerNotificacionesUsuario', [NotificacionesController::class, 'ObtenerNotificacionesUsuario'])->middleware('auth');
 Route::post('ObtenerCantidadNotificaciones', [NotificacionesController::class, 'ObtenerCantidadNotificaciones'])->middleware('auth');
 Route::post('MarcarNotificacionLeida', [NotificacionesController::class, 'MarcarNotificacionLeida'])->middleware('auth');
+
+//Precios Tipologias
+Route::get('precios-tipologias', [PreciosTipologiasController::class,'index'])->middleware('auth');
+Route::post('ListarPreciosTipologias', [PreciosTipologiasController::class,'ListarPreciosTipologias'])->middleware('auth');
+Route::post('ImportarPreciosTipologias', [PreciosTipologiasController::class,'ImportarPreciosTipologias'])->middleware('auth');
 
 //Materiales
 Route::get('materiales', [MaterialesController::class, 'index'])->middleware('auth')->name(',materiales');
