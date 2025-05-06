@@ -264,14 +264,13 @@
                             <a class="nav-link menu-link" href="#cotizador" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarApps">
                                 <i class="ri ri-currency-line"></i> <span>Cotizador</span>
                             </a>
-
                             <div class="collapse menu-dropdown" id="cotizador">
                                 <ul class="nav nav-sm flex-column">
                                     <li class="nav-item">
                                         <a href="programacionProduccion" class="nav-link">Materiales</a>
                                     </li>
                                     <li class="nav-item">
-                                        <a href="programacionProduccion" class="nav-link">Sistemas</a>
+                                        <a href="sistemas" class="nav-link">Sistemas</a>
                                     </li>
                                     <li class="nav-item">
                                         <a href="programacionProduccion" class="nav-link">Tipologias</a>

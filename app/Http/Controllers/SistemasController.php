@@ -48,8 +48,19 @@ class SistemasController extends Controller
             $request = Request::capture();
             $host = $request->getHost();
             $hostWithProtocol = $request->getSchemeAndHttpHost();
+            $IdUsuarioCrea = Auth::user()->id;
             $string = $request->data;
             $datos = json_decode($string);
+
+            $sistema = new sistemas();
+            // $sistema->nombre = $nombreDelArchivo;
+            $sistema->descripcion = $datos->descripcion;
+            $sistema->id_usuario_crea = $IdUsuarioCrea;
+            $sistema->id_usuario_modifica = $IdUsuarioCrea;
+            $sistema->created_at = date('Y-m-d H:i:s');
+            $sistema->updated_at = date('Y-m-d H:i:s');
+            $sistema->save();
+
             if ($request->hasFile('fileDato')) {
                 // dd('entro');
                 $file = $request->file('fileDato');
@@ -60,19 +71,7 @@ class SistemasController extends Controller
                 $nombreDelArchivo = pathinfo($nombreCompletoArchivo, \PATHINFO_FILENAME);
                 $nombreDelArchivo = $this->quitarAcentos($nombreDelArchivo);
                 $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
-                $IdUsuarioCrea = Auth::user()->id;
-                $sistema = new sistemas();
-                // $sistema->nombre = $nombreDelArchivo;
-                $sistema->descripcion = $datos->descripcion;
-                $sistema->nombre_adjunto = $nombreCompletoArchivo;
-
-                // Primero, guarda el registro en la base de datos para obtener su ID
-                $sistema->id_usuario_crea = $IdUsuarioCrea;
-                $sistema->id_usuario_modifica = $IdUsuarioCrea;
-                $sistema->created_at = date('Y-m-d H:i:s');
-                $sistema->updated_at = date('Y-m-d H:i:s');
-                $sistema->save();
-
+                
                 // Ahora que tienes el ID del registro, lo puedes incluir en la ruta
                 $rutaCarpeta = '/documentos/AdjuntosSistemas/' . $sistema->id;
 
@@ -87,11 +86,13 @@ class SistemasController extends Controller
                 // Genera la URL del archivo
                 $urlArchivo = $hostWithProtocol . '/storage/' . $path;
                 // Actualiza el registro con la URL del archivo y otros detalles
+                $sistema->nombre_adjunto = $nombreCompletoArchivo;
                 $sistema->url_adjunto = $urlArchivo;
                 // $sistema->extension = strtolower($extension);
                 // $sistema->tamanomb = round($tamañoEnMegas, 2);
                 $sistema->save();
             }
+            // dd('pasó');
             $mensaje = [
                 "titulo"=>"Éxito", "mensaje"=>"Se guardo el registro correctamente", "tipo"=>"success"
             ];
@@ -104,12 +105,29 @@ class SistemasController extends Controller
         return json_encode($mensaje);
     }
 
+    public function obtenerExtension($nombreArchivo) {
+        $extension = pathinfo($nombreArchivo, PATHINFO_EXTENSION);
+        return strtolower($extension);
+    }
+    
+
     public function Mostrar(){
         $datos=json_decode($_POST['data']);
         try {
             $sistema = sistemas::find($datos->id);
+            $extension = $this->obtenerExtension($sistema->nombre_adjunto);
+            $adjuntos = [];
+            if ($sistema->nombre_adjunto && $sistema->url_adjunto) {
+                $adjuntos[] = [
+                    "id_registro" => $sistema->id,
+                    "nombre_adjunto" => $sistema->nombre_adjunto,
+                    "url_adjunto" => $sistema->url_adjunto,
+                    "extension" => $extension,
+                ];
+            }
+            // dd($sistema, $adjuntos);
             $mensaje = [
-                "titulo"=>"Éxito", "mensaje"=>"La respuesta ha sido correcta", "tipo"=>"success", "sistema" => $sistema
+                "titulo"=>"Éxito", "mensaje"=>"La respuesta ha sido correcta", "tipo"=>"success", "sistema" => $sistema, "adjuntos" => $adjuntos
             ];
         } catch (\Throwable $th) {
             $mensaje = [
@@ -119,36 +137,93 @@ class SistemasController extends Controller
         return json_encode($mensaje);
     }
 
-    public function Actualizar(){
-        $datos=json_decode($_POST['data']);
-        $userId = auth()->id(); //
+    public function Actualizar(Request $request)
+    {
         try {
+            $request = Request::capture();
+            $hostWithProtocol = $request->getSchemeAndHttpHost();
+            $string = $request->data;
+            $datos = json_decode($string);
+            $userId = auth()->id();
+            // dd($datos->id);
             $sistema = sistemas::find($datos->id);
+
             $sistema->descripcion = $datos->descripcion;
-            $sistema->adjunto = $datos->adjunto;
-            // $sistema->estado = $datos->estado;
-            $sistema->id_usuario_crea = $userId;
             $sistema->id_usuario_modifica = $userId;
             $sistema->updated_at = date('Y-m-d H:i:s');
-            $sistema->created_at = date('Y-m-d H:i:s');;
+
+            if ($request->hasFile('fileDato')) {
+                $file = $request->file('fileDato');
+                $extension = $file->getClientOriginalExtension();
+                $nombreCompletoArchivo = $file->getClientOriginalName();
+                $nombreDelArchivo = pathinfo($nombreCompletoArchivo, PATHINFO_FILENAME);
+                $nombreDelArchivo = $this->quitarAcentos($nombreDelArchivo);
+                $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
+
+                $rutaCarpeta = '/documentos/AdjuntosSistemas/' . $sistema->id;
+                if (!Storage::exists($rutaCarpeta)) {
+                    Storage::makeDirectory($rutaCarpeta);
+                }
+
+                $path = $file->storeAs($rutaCarpeta, $compPic1);
+                $urlArchivo = $hostWithProtocol . '/storage/' . $path;
+
+                $sistema->nombre_adjunto = $nombreCompletoArchivo;
+                $sistema->url_adjunto = $urlArchivo;
+            }
+
             $sistema->save();
+
             $mensaje = [
-                "titulo"=>"Éxito", "mensaje"=>"Se ha actualizado correctamente", "tipo"=>"success"
+                "titulo" => "Éxito", "mensaje" => "Se ha actualizado correctamente", "tipo" => "success"
             ];
         } catch (\Throwable $th) {
             dd($th);
             $mensaje = [
-                "titulo"=>"Error", "mensaje"=>"No se ha actualizado correctamente", "tipo"=>"error"
+                "titulo" => "Error", "mensaje" => "No se ha actualizado correctamente", "tipo" => "error"
             ];
         }
-        return json_encode($mensaje);
+
+        return response()->json($mensaje);
     }
 
     public function Eliminar(){
         $datos = json_decode($_POST['data']);
         try {
+            $rutaArchivo = $datos->url_adjunto;
+            $parteDespuesDelDominio = parse_url($rutaArchivo, PHP_URL_PATH);
+            $rutaRelativa = str_replace('/storage', '', $parteDespuesDelDominio);
+            if (Storage::exists($rutaRelativa)) {
+                Storage::delete($rutaRelativa);
+            }
             $sistema = sistemas::find($datos->id);
             $sistema->delete();
+            $mensaje = [
+                "titulo"=>"Éxito", "mensaje"=>"Se ha eliminado correctamente", "tipo"=>"success"
+            ];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = [
+                "titulo"=>"Error", "mensaje"=>"Algo salió mal, contactese con el administrador del sistema", "tipo"=>"error"
+            ];
+        }
+        return json_encode($mensaje);
+    }
+
+    public function ELiminarAdjuntoSistemas(){
+        $datos = json_decode($_POST['data']);
+        // dd($datos);
+        try {
+            $sistema = sistemas::find($datos->id);
+            $sistema->url_adjunto = null;
+            $sistema->nombre_adjunto = null;
+            $sistema->save();
+            $rutaArchivo = $datos->url_adjunto;
+            $parteDespuesDelDominio = parse_url($rutaArchivo, PHP_URL_PATH);
+            $rutaRelativa = str_replace('/storage', '', $parteDespuesDelDominio);
+            if (Storage::exists($rutaRelativa)) {
+                Storage::delete($rutaRelativa);
+            }
             $mensaje = [
                 "titulo"=>"Éxito", "mensaje"=>"Se ha eliminado correctamente", "tipo"=>"success"
             ];
