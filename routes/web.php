@@ -54,6 +54,7 @@ use App\Http\Controllers\ControlTroqueladoController;
 use App\Http\Controllers\NotificacionesController;
 use App\Http\Controllers\CotizacionesController;
 use App\Http\Controllers\MaterialesController;
+use App\Http\Controllers\TipologiaController;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Artisan;
@@ -877,6 +878,13 @@ Route::post('ImportarMateriales', [MaterialesController::class,'ImportarMaterial
 Route::post('ActualizarMaterial', [MaterialesController::class, 'ActualizarMaterial'])->middleware('auth');
 
 // ============= COTIZADOR ==============
+//Tipologías
+Route::get('tipologias', [TipologiaController::class, 'index'])->middleware('auth');
+Route::post('ListarTipologias', [TipologiaController::class, 'Listar'])->middleware('auth');
+Route::post('GuardarTipologia', [TipologiaController::class, 'Guardar'])->middleware('auth');
+Route::post('ActualizarTipologia', [TipologiaController::class, 'Actualizar'])->middleware('auth');
+Route::post('MostrarTipologia', [TipologiaController::class, 'Mostrar'])->middleware('auth');
+Route::post('EliminarTipologia', [TipologiaController::class, 'Eliminar'])->middleware('auth');
 
 // Cotizaciones
 Route::get('cotizaciones', [CotizacionesController::class, 'index'])->middleware('auth')->name('cotizaciones');
