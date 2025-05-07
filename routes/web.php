@@ -610,7 +610,12 @@ Route::get('codigosDian', [AccesoriosController::class,'codigoDianDataImportJson
 
 //sistemas
 Route::get('sistemas', [SistemasController::class,'index'])->middleware('auth');
-Route::post('CrearSistemas', [SistemasController::class, 'Crear'])->middleware('auth');
+Route::post('ListarSistema', [SistemasController::class, 'Listar'])->middleware('auth');
+Route::post('GuardarSistemas', [SistemasController::class, 'Guardar'])->middleware('auth');
+Route::post('MostrarSistemas', [SistemasController::class, 'Mostrar'])->middleware('auth');
+Route::post('ActualizarSistemas', [SistemasController::class, 'Actualizar'])->middleware('auth');
+Route::post('EliminarSistemas', [SistemasController::class, 'Eliminar'])->middleware('auth');
+Route::post('ELiminarAdjuntoSistemas', [SistemasController::class, 'ELiminarAdjuntoSistemas'])->middleware('auth');
 
 //precios instalaciones unidades
 Route::resource('unidades-medidas', PreciosInstalacionesUnidadesMedidasController::class)->middleware('auth');
