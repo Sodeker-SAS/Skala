@@ -275,7 +275,7 @@
                                         <a href="sistemas" class="nav-link">Sistemas</a>
                                     </li>
                                     <li class="nav-item">
-                                        <a href="programacionProduccion" class="nav-link">Tipologias</a>
+                                        <a href="tipologias" class="nav-link">Tipologias</a>
                                     </li>
                                     <li class="nav-item">
                                         <a href="programacionProduccion" class="nav-link">Precios</a>
