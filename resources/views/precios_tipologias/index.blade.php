@@ -13,8 +13,8 @@
                             <h3 class="card-title mb-0 flex-grow-1">Precios Tipologías</h3>
                             <div class="flex-shrink-0">
                                 <div class="d-flex gap-2 flex-wrap">
-                                    <button class="btn btn-info btn-sm d-flex align-items-center" @click="AbrirModalImportar()"><i class="ri-file-upload-line"></i>&nbsp;Importar</button>
-                                    <button class="btn btn-success btn-sm"><i class="fas fa-plus"></i>&nbsp;Nuevo</button>
+                                    {{-- <button class="btn btn-info btn-sm d-flex align-items-center" @click="AbrirModalImportar()"><i class="ri-file-upload-line"></i>&nbsp;Importar</button> --}}
+                                    <button class="btn btn-success btn-sm" @click="AbrirModalImportar()"><i class="fas fa-plus"></i>&nbsp;Nuevo</button>
                                 </div>
                             </div>
                         </div>
@@ -37,31 +37,32 @@
                         <table class="table nowrap dataTable mb-0" style="border-collapse: collapse; border-spacing: 0; width: 100%;" id="tabla-precios-tipologias">
                             <thead class="thead-light text-muted">
                                 <th>Código</th>
-                                <th>Tipología</th>
                                 <th>Sistema</th>
+                                <th>Tipología</th>
                                 <th>Largo</th>
-                                <th>Ancho</th>
+                                <th>Alto</th>
                                 <th class="all"> Acciones</th>
                             </thead>
                             <tbody>
-								{{-- <tr v-for="reg in sistemas">
-									<td>@{{reg.id}}</td>
-									<td>@{{reg.descripcion}}</td>
-
+								<tr v-for="item in precios_tipologias">
+									<td>@{{item.id}}</td>
+									<td>@{{item.nombre_sistema}}</td>
+									<td>@{{item.nombre_tipologia}}</td>
+                                    <td>@{{item.minimo_largo}} mm - @{{item.maximo_alto}} mm</td>
+                                    <td>@{{item.minimo_alto}} mm - @{{item.maximo_largo}} mm</td>
 									<td>
-
-										<a class="link-primary" @click="Mostrar(reg.id,'ver')" href="#!" style="margin-inline: 5px"><i class="ri-eye-line align-middle fs-16"></i></a>
-										<a class="link-primary" @click="Mostrar(reg.id,'editar')" href="#!" style="margin-inline: 5px"><i class="ri-pencil-line align-middle fs-16"></i></a>
-										<a class="link-danger" @click="Eliminar(reg.id)" href="#!" style="margin-inline: 5px"><i class="ri-delete-bin-6-line align-middle fs-16"></i></a>
+										<a class="link-primary" style="margin-inline: 5px; cursor:pointer;" @click="MostrarPrecioTipologia(item.id,'ver')"><i class="ri-eye-line align-middle fs-16"></i></a>
+										{{-- <a class="link-primary" style="margin-inline: 5px"><i class="ri-pencil-line align-middle fs-16"></i></a>
+										<a class="link-danger" style="margin-inline: 5px"><i class="ri-delete-bin-6-line align-middle fs-16"></i></a> --}}
 									</td>
-								</tr> --}}
+								</tr>
                             </tbody>
                         </table>
                     </div>
             </div>
 
 			<div class="modal fade" id="modal-importar" tabindex="-1" role="dialog" aria-labelledby="modal-importar" aria-hidden="true" style="width: 100% !important; ">
-				<div class="modal-dialog modal-lg">
+				<div class="modal-dialog" :class="btnMostrar == 'ver' ? 'modal-xl' : 'modal-lg'">
 					<div class="modal-content">
 						<div class="modal-header pb-3 bg-light">
 							<h5 class="modal-title">Precios Tipologías</h5>
@@ -71,45 +72,96 @@
                             <div class="row">
                                 <div class="col-6 mb-3">
                                     <Label class="form-label">Sistema</Label>
-                                    <select class="form-control select2" id="sel_sistema" style="width: 100%;">
+                                    <select class="form-control select2" id="sel_sistema" style="width: 100%;" :disabled="btnMostrar == 'ver'">
                                         <option value="0">Seleccione...</option>
+                                        <option v-for="sistema in sistemas" :value="sistema.id" v-text="sistema.descripcion"></option>
                                     </select>
                                 </div>
                                 <div class="col-6 mb-3">
                                     <label class="form-label">Tipología</label>
-                                    <select class="form-control select2" id="sel_tipologia" style="width: 100%;">
+                                    <select class="form-control select2" id="sel_tipologia" style="width: 100%;" :disabled="btnMostrar == 'ver'">
                                         <option value="0">Seleccione...</option>
+                                        <option v-for="tipologia in tipologias" :value="tipologia.id" v-text="tipologia.descripcion"></option>
                                     </select>
                                 </div>
                             </div>
                             <div class="row">
                                 <div class="col-3 mb-3">
-                                    <label class="form-label">Mínimo Largo</label>
-                                    <input type="text" class="form-control" v-model="registro.minimo_largo" placeholder="Mínimo Largo">
+                                    <label class="form-label">Mínimo Largo <span class="text-muted">(mm)</span></label>
+                                    <input type="number" class="form-control" v-model="registro.minimo_largo" placeholder="Mínimo Largo" :disabled="btnMostrar == 'ver'">
                                 </div>
                                 <div class="col-3 mb-3">
-                                    <label class="form-label">Máximo Largo</label>
-                                    <input type="text" class="form-control" v-model="registro.maximo_largo" placeholder="Máximo Largo">
+                                    <label class="form-label">Máximo Largo <span class="text-muted">(mm)</span></label>
+                                    <input type="number" class="form-control" v-model="registro.maximo_largo" placeholder="Máximo Largo" :disabled="btnMostrar == 'ver'">
                                 </div>
                                 <div class="col-3 mb-3">
-                                    <label class="form-label">Mínimo Alto</label>
-                                    <input type="text" class="form-control" v-model="registro.minimo_alto" placeholder="Mínimo Alto">
+                                    <label class="form-label">Mínimo Alto <span class="text-muted">(mm)</span></label>
+                                    <input type="number" class="form-control" v-model="registro.minimo_alto" placeholder="Mínimo Alto" :disabled="btnMostrar == 'ver'">
                                 </div>
                                 <div class="col-3 mb-3">
-                                    <label class="form-label">Máximo Alto</label>
-                                    <input type="text" class="form-control" v-model="registro.maximo_alto" placeholder="Máximo Alto">
+                                    <label class="form-label">Máximo Alto <span class="text-muted">(mm)</span></label>
+                                    <input type="number" class="form-control" v-model="registro.maximo_alto" placeholder="Máximo Alto" :disabled="btnMostrar == 'ver'">
                                 </div>
                             </div>
-                            <div class="row">
+                            <div class="row" v-show="btnMostrar != 'ver'">
                                 <div class="col-12 mb-3">
                                     <label class="form-label">Adjunto</label>
                                     <input type="file" id="file_archivo_precios_tipologias" name="file_archivo" class="dropify form-control" data-default-file accept=".xls,.xlsx,.xlsm" />
                                 </div>
                             </div>
+                            <div class="row " v-show="btnMostrar == 'ver'">
+                                <div class="col-12 mb-3">
+                                    {{-- <div class="table-responsive">
+                                        <table class="table nowrap dataTable mb-0" style="border-collapse: collapse; border-spacing: 0; width: 100%;" id="tabla-precios-tipologias">
+                                            <thead class="thead-light text-muted">
+                                                <th></th>
+                                                <th v-for="largo in largosUnicos" :key="largo">@{{ largo }}</th>
+                                            </thead>
+                                            <tbody>
+                                                <tr v-for="alto in altosUnicos" :key="alto">
+                                                    <td><h6>@{{ alto }}</h6></td>
+                                                    <td v-for="largo in largosUnicos" :key="largo">
+                                                        @{{ mapaPrecios[alto] && mapaPrecios[alto][largo] ? mapaPrecios[alto][largo] : '-' }}
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div> --}}
+                                    <div class="table-responsive" style="overflow: auto; max-height: 500px; position: relative;">
+                                        <table class="table nowrap dataTable mb-0" id="tabla-precios-tipologias"
+                                            style="border-collapse: collapse; border-spacing: 0; width: 100%;">
+                                            <thead class="thead-light text-muted">
+                                                <tr>
+                                                    <th
+                                                        style="position: sticky; top: 0; left: 0; z-index: 11; background: #f8f9fa; border: 1px solid #dee2e6; padding: 8px; text-align: center; white-space: nowrap;">
+                                                    </th>
+                                                    <th v-for="largo in largosUnicos" :key="largo"
+                                                        style="position: sticky; top: 0; z-index: 10; background: #f8f9fa; border: 1px solid #dee2e6; padding: 8px; text-align: center; white-space: nowrap;">
+                                                        @{{ FormatearNumeroMostrar(largo) }}
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr v-for="alto in altosUnicos" :key="alto">
+                                                    <td
+                                                        class="text-muted"
+                                                        style="position: sticky; left: 0; z-index: 9;font-weight: bold; background: rgb(248, 249, 250);border: 1px solid rgb(222, 226, 230);padding: 8px; text-align: center; white-space: nowrap;">
+                                                        @{{ FormatearNumeroMostrar(alto) }}
+                                                    </td>
+                                                    <td v-for="largo in largosUnicos" :key="largo"
+                                                        style="border: 1px solid #dee2e6; padding: 8px; text-align: center;">
+                                                        @{{ mapaPrecios[alto] && mapaPrecios[alto][largo] ? FormatearNumeroMostrar(mapaPrecios[alto][largo]) : '0,00' }}
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
 						</div>
 						<div class="modal-footer">
 							<button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancelar</button>
-							<button type="button" class="btn btn-success btn-sm" @click="ImportarPreciosTipologias()">Guardar</button>
+							<button type="button" class="btn btn-success btn-sm" v-show="btnMostrar != 'ver'" @click="ImportarPreciosTipologias()">Guardar</button>
 						</div>
 					</div>
 				</div>
