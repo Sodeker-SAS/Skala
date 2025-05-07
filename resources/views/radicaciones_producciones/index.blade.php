@@ -748,8 +748,8 @@
                 </div>
                 <div style="padding: 1%;">
                     <div class="row mt-1 mb-2">
-                        <div class="col-8 pe-0">
-                            <ul role="tablist" class="nav nav-tabs nav-tabs-custom nav-success mb-3" v-show="TipoUser != 'asistenteproduccion'">
+                        <div class="col-8 pe-0"  v-show="TipoUser != 'asistenteproduccion' && TipoUser != 'supervisor_metalmecanica' ">
+                            <ul role="tablist" class="nav nav-tabs nav-tabs-custom nav-success mb-3">
                                 <li  role="presentation" class="nav-item">
                                     <a data-bs-toggle="tab" id="todos" href="#home1" role="tab" aria-selected="false" tabindex="-1" class="nav-link All py-3 nav_opcion" :class="moduloActivo == 'todos' ? 'active' : ''" @click="obtenerRegistrosPorModuloFiltro('todos')">
                                         <i class="ri-time-line me-1 align-bottom"></i>&nbsp;Todos &nbsp;
@@ -772,7 +772,7 @@
                                 </li>
                             </ul>
                         </div>
-                        <div class="col-4 ps-0 d-flex align-items-center justify-content-end">
+                        <div class=" d-flex align-items-center justify-content-end" :class="(TipoUser == 'asistenteproduccion' || TipoUser == 'supervisor_metalmecanica') ? 'col-12' : 'col-4 ps-0'">
                             <div class="border-bottom w-100 mb-2" style="padding-bottom: .3rem !important;">
                                 <div class="search-box">
                                     <input type="text" class="form-control search" id="txt_busqueda_datatable"
