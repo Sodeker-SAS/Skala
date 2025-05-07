@@ -61,18 +61,55 @@
             </div>
 
 			<div class="modal fade" id="modal-importar" tabindex="-1" role="dialog" aria-labelledby="modal-importar" aria-hidden="true" style="width: 100% !important; ">
-				<div class="modal-dialog">
+				<div class="modal-dialog modal-lg">
 					<div class="modal-content">
 						<div class="modal-header pb-3 bg-light">
-							<h5 class="modal-title">Importar Precios Tipologías</h5>
+							<h5 class="modal-title">Precios Tipologías</h5>
 							<button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 						</div>
-						<div class="modal-body text-center">
-							<input type="file" id="file_archivo_precios_tipologias" name="file_archivo" class="dropify form-control" data-default-file accept=".xls,.xlsx,.xlsm" />
+						<div class="modal-body">
+                            <div class="row">
+                                <div class="col-6 mb-3">
+                                    <Label class="form-label">Sistema</Label>
+                                    <select class="form-control select2" id="sel_sistema" style="width: 100%;">
+                                        <option value="0">Seleccione...</option>
+                                    </select>
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <label class="form-label">Tipología</label>
+                                    <select class="form-control select2" id="sel_tipologia" style="width: 100%;">
+                                        <option value="0">Seleccione...</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-3 mb-3">
+                                    <label class="form-label">Mínimo Largo</label>
+                                    <input type="text" class="form-control" v-model="registro.minimo_largo" placeholder="Mínimo Largo">
+                                </div>
+                                <div class="col-3 mb-3">
+                                    <label class="form-label">Máximo Largo</label>
+                                    <input type="text" class="form-control" v-model="registro.maximo_largo" placeholder="Máximo Largo">
+                                </div>
+                                <div class="col-3 mb-3">
+                                    <label class="form-label">Mínimo Alto</label>
+                                    <input type="text" class="form-control" v-model="registro.minimo_alto" placeholder="Mínimo Alto">
+                                </div>
+                                <div class="col-3 mb-3">
+                                    <label class="form-label">Máximo Alto</label>
+                                    <input type="text" class="form-control" v-model="registro.maximo_alto" placeholder="Máximo Alto">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12 mb-3">
+                                    <label class="form-label">Adjunto</label>
+                                    <input type="file" id="file_archivo_precios_tipologias" name="file_archivo" class="dropify form-control" data-default-file accept=".xls,.xlsx,.xlsm" />
+                                </div>
+                            </div>
 						</div>
 						<div class="modal-footer">
 							<button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancelar</button>
-							<button type="button" class="btn btn-success btn-sm" @click="ImportarPreciosTipologias()">Subir</button>
+							<button type="button" class="btn btn-success btn-sm" @click="ImportarPreciosTipologias()">Guardar</button>
 						</div>
 					</div>
 				</div>
