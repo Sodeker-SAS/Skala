@@ -56,6 +56,8 @@ use App\Http\Controllers\CotizacionesController;
 use App\Http\Controllers\MaterialesController;
 use App\Http\Controllers\TipologiaController;
 
+use App\Http\Controllers\PreciosTipologiasController;
+
 // --------
 
 use Illuminate\Support\Facades\Http;
@@ -890,6 +892,12 @@ Route::post('GuardarTipologia', [TipologiaController::class, 'Guardar'])->middle
 Route::post('ActualizarTipologia', [TipologiaController::class, 'Actualizar'])->middleware('auth');
 Route::post('MostrarTipologia', [TipologiaController::class, 'Mostrar'])->middleware('auth');
 Route::post('EliminarTipologia', [TipologiaController::class, 'Eliminar'])->middleware('auth');
+
+//Precios Tipologias
+Route::get('precios-tipologias', [PreciosTipologiasController::class,'index'])->middleware('auth');
+Route::post('ListarPreciosTipologias', [PreciosTipologiasController::class,'ListarPreciosTipologias'])->middleware('auth');
+Route::post('ImportarPreciosTipologias', [PreciosTipologiasController::class,'ImportarPreciosTipologias'])->middleware('auth');
+Route::post('MostrarPrecioTipologia', [PreciosTipologiasController::class,'MostrarPrecioTipologia'])->middleware('auth');
 
 // Cotizaciones
 Route::get('cotizaciones', [CotizacionesController::class, 'index'])->middleware('auth')->name('cotizaciones');
