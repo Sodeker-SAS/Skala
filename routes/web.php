@@ -53,6 +53,7 @@ use App\Http\Controllers\ControlCorteController;
 use App\Http\Controllers\ControlTroqueladoController;
 use App\Http\Controllers\NotificacionesController;
 use App\Http\Controllers\CotizacionesController;
+use App\Http\Controllers\MaterialesController;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Artisan;
@@ -864,6 +865,14 @@ Route::post('ObtenerNotificacionesUsuario', [NotificacionesController::class, 'O
 Route::post('ObtenerCantidadNotificaciones', [NotificacionesController::class, 'ObtenerCantidadNotificaciones'])->middleware('auth');
 Route::post('MarcarNotificacionLeida', [NotificacionesController::class, 'MarcarNotificacionLeida'])->middleware('auth');
 
+//Materiales
+Route::get('materiales', [MaterialesController::class, 'index'])->middleware('auth')->name(',materiales');
+Route::post('ListarMateriales', [MaterialesController::class, 'ListarMateriales'])->middleware('auth');
+Route::post('MostrarMaterial', [MaterialesController::class, 'MostrarMaterial'])->middleware('auth');
+Route::post('CrearMaterial', [MaterialesController::class, 'CrearMaterial'])->middleware('auth');
+Route::post('EliminarMaterial', [MaterialesController::class, 'EliminarMaterial'])->middleware('auth');
+Route::post('ImportarMateriales', [MaterialesController::class,'ImportarMateriales'])->middleware('auth');
+Route::post('ActualizarMaterial', [MaterialesController::class, 'ActualizarMaterial'])->middleware('auth');
 
 // ============= COTIZADOR ==============
 
