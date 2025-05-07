@@ -11,8 +11,10 @@ class sistemas extends Model
 
     protected $fillable = [
         'descripcion',
-        'estado',
+        'nombre_adjunto',
+        'url_adjunto',
         'id_usuario_crea',
+        'id_usuario_modifica',
         'created_at',
         'updated_at'
     ];

@@ -152,6 +152,7 @@
                         Auth::user()->hasRole('cortador') ||
                         Auth::user()->hasRole('corte') ||
                         Auth::user()->hasRole('compras') ||
+                        Auth::user()->hasRole('supervisor_metalmecanica') ||
                         Auth::user()->hasRole('almacen_aluminio'))
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="#sidebarApps2" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarApps">
@@ -169,6 +170,7 @@
                                     </li>
                                     @endif
                                     @if(!Auth::user()->hasRole('supervisor_pintura') &&
+                                        !Auth::user()->hasRole('supervisor_metalmecanica') &&
                                         !Auth::user()->hasRole('pintura') &&
                                         !Auth::user()->hasRole('supervisor_corte') &&
                                         !Auth::user()->hasRole('cortador') &&
@@ -264,17 +266,16 @@
                             <a class="nav-link menu-link" href="#cotizador" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarApps">
                                 <i class="ri ri-currency-line"></i> <span>Cotizador</span>
                             </a>
-
                             <div class="collapse menu-dropdown" id="cotizador">
                                 <ul class="nav nav-sm flex-column">
                                     <li class="nav-item">
                                         <a href="programacionProduccion" class="nav-link">Materiales</a>
                                     </li>
                                     <li class="nav-item">
-                                        <a href="programacionProduccion" class="nav-link">Sistemas</a>
+                                        <a href="sistemas" class="nav-link">Sistemas</a>
                                     </li>
                                     <li class="nav-item">
-                                        <a href="programacionProduccion" class="nav-link">Tipologias</a>
+                                        <a href="tipologias" class="nav-link">Tipologias</a>
                                     </li>
                                     <li class="nav-item">
                                         <a href="programacionProduccion" class="nav-link">Precios</a>
