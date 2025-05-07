@@ -53,7 +53,7 @@ use App\Http\Controllers\ControlCorteController;
 use App\Http\Controllers\ControlTroqueladoController;
 use App\Http\Controllers\NotificacionesController;
 use App\Http\Controllers\CotizacionesController;
-
+// --------
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Artisan;
 //
