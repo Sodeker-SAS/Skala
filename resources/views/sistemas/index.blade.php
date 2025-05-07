@@ -104,7 +104,7 @@
                                                         <li v-show="btnMostrar == 'editar'" class="dropdown-divider"></li>
                                                         <li>
                                                             <a class="dropdown-item" v-show="btnMostrar == 'editar'" @click="EliminarArchivoAdjunto(role.id_registro, role.url_adjunto)">
-                                                                <i class="ri-eye-fill me-2 align-bottom text-muted"></i>Eliminar
+                                                                <i class="ri-delete-bin-5-line me-2 align-bottom text-muted"></i>Eliminar
                                                             </a>
                                                         </li>
                                                     </ul>
@@ -182,13 +182,6 @@
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" /> 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/dropify/0.2.2/css/dropify.min.css" />
-
-<script>
-    .d-none {
-      display: none;
-    }
-</script>
-
 @stop
 @section('js')
 <script src="{{ URL::asset('build/libs/prismjs/prism.js') }}"></script>
