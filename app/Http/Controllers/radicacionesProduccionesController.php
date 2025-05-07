@@ -402,7 +402,7 @@ class radicacionesProduccionesController extends Controller
                 $datos->consecutivo = '';
             }
             $ruta = '';
-            if ($Tipouser == 'admin' || $Tipouser == 'liderproduccion' || $Tipouser == 'asistenteproduccion' || $Tipouser == 'auxiliarlogistico' || $Tipouser == 'direccionCalidad') {
+            if ($Tipouser == 'admin' || $Tipouser == 'liderproduccion' || $Tipouser == 'asistenteproduccion' || $Tipouser == 'auxiliarlogistico' || $Tipouser == 'direccionCalidad' || $Tipouser == 'supervisor_metalmecanica') {
                 $consultaDinamica = DB::table('radicaciones')
                     ->selectRaw('
                         radicaciones.fechaCrea,
@@ -558,7 +558,7 @@ class radicacionesProduccionesController extends Controller
             $Tipouser = Auth::user()->roles->first()->name;
             // dd($Tipouser);
             $idUsuario= Auth::user()->id;
-            if ($Tipouser == 'admin' || $Tipouser == 'liderproduccion' || $Tipouser == 'asistenteproduccion' || $Tipouser == 'auxiliarlogistico' || $Tipouser == 'direccionCalidad' ) {
+            if ($Tipouser == 'admin' || $Tipouser == 'liderproduccion' || $Tipouser == 'asistenteproduccion' || $Tipouser == 'auxiliarlogistico' || $Tipouser == 'direccionCalidad' || $Tipouser == 'supervisor_metalmecanica') {
                 $query = DB::table('radicaciones')
                             ->selectRaw('
                                 radicaciones.fechaCrea,
