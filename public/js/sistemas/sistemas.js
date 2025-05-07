@@ -47,15 +47,22 @@ var vue_lineas = new Vue({
             ] )
         },
         GuardarSistema(){
-            Swal.fire({
-                title: "¡Alerta!",
-                text: "¿Está seguro que desea guardar este registro?",
-                icon: 'warning',
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+            swalWithBootstrapButtons.fire({
+                title: "¿Está seguro que desea guardar este registro?",
+                text: "El registro se guardará",
+                icon: "warning",
                 showCancelButton: true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText: 'Sí, guardar!',
-                cancelButtonText: 'Cancelar'
+                showCloseButton: true,
+                confirmButtonText: "Sí, guardar!",
+                cancelButtonText: "Cancelar",
+                reverseButtons: true,
             }).then((result) => {
                 if (result.isConfirmed) {
                     // let estado = this.registro.estado ? 1 : 0;
@@ -137,15 +144,22 @@ var vue_lineas = new Vue({
             ])
         },
         ActualizarSistema(){
-            Swal.fire({ //Alerta
-                title: "¡Alerta!",
-                text: "¿Está seguro que desea actualizar este registro?",
-                icon: 'warning',
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+            swalWithBootstrapButtons.fire({
+                title: "¿Está seguro que desea actualizar este registro?",
+                text: "El registro tomará los cambios",
+                icon: "warning",
                 showCancelButton: true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText: 'Sí, actualizar!',
-                cancelButtonText: 'Cancelar'
+                showCloseButton: true,
+                confirmButtonText: "Sí, actualizar!",
+                cancelButtonText: "Cancelar",
+                reverseButtons: true,
             }).then((result) => {
                 if (result.isConfirmed) {
                     // let estado = this.registro.estado == 1 ? true : false;
@@ -183,15 +197,22 @@ var vue_lineas = new Vue({
             });
         },
         EliminarSistema(id, url_adjunto){
-            Swal.fire({
-                title: "¡Alerta!",
-                text: "¿Está seguro que desea eliminar este registro?",
-                icon: 'warning',
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+            swalWithBootstrapButtons.fire({
+                title: "¿Está seguro que desea eliminar este registro?",
+                text: "El registro se eliminará permanentemente",
+                icon: "warning",
                 showCancelButton: true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText: 'Sí, eliminar!',
-                cancelButtonText: 'Cancelar'
+                showCloseButton: true,
+                confirmButtonText: "Sí, eliminar!",
+                cancelButtonText: "Cancelar",
+                reverseButtons: true,
             }).then((result) => {
                 if (result.isConfirmed) {
                     let registro= {
@@ -247,15 +268,22 @@ var vue_lineas = new Vue({
             this.editarAdjunto = true;
         },
         EliminarArchivoAdjunto(id, url_adjunto){
-            Swal.fire({
-                title: "¡Alerta!",
-                text: "¿Está seguro que desea eliminar este adjunto?",
-                icon: 'warning',
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+            swalWithBootstrapButtons.fire({
+                title: "¿Está seguro que desea eliminar este adjunto?",
+                text: "El adjunto se eliminará permanentemente",
+                icon: "warning",
                 showCancelButton: true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText: 'Sí, eliminar!',
-                cancelButtonText: 'Cancelar'
+                showCloseButton: true,
+                confirmButtonText: "Sí, eliminar!",
+                cancelButtonText: "Cancelar",
+                reverseButtons: true, // Opcional: cambia el orden de los botones
             }).then((result) => {
                 if (result.isConfirmed) {
                     let registro= {
