@@ -5,7 +5,7 @@
 @stop
 @section('content')
 <div id="app" style="padding: 0%;" class="">
-  <div id="pagina_principal" style="display: none">
+  <div id="pagina_principal" style="display: block">
 
     <div class="row h-100" id="indicadores-estados">
       <div class="col-lg-3 col-md-6">
@@ -302,7 +302,7 @@
 
 
 
-  <div class="container-fluid">
+  <div class="container-fluid" style="display: none">
     <!-- start page title -->
     <div class="row">
       <div class="col-12">
@@ -324,7 +324,46 @@
 
       <div class="col-lg-9">
 
-        <div id="info-general-cotizacion" style="display: none">
+        {{-- <div class="card">
+          <div class="card-body">
+            <div class="wizard">
+              <div class="step completed">
+                <i class="ri ri-checkbox-circle-fill"></i>
+                <span>Información general</span>
+              </div>
+            
+              <div class="connector"></div>
+            
+              <div class="step completed">
+                <i class="ri ri-checkbox-circle-fill"></i>
+                <span>Arma tu cotización</span>
+              </div>
+            
+              <div class="connector"></div>
+            
+              <div class="step current">
+                <i class="ri ri-cube-line"></i>
+                <span>Recursos e instalación</span>
+              </div>
+            
+              <div class="connector"></div>
+            
+              <div class="step upcoming">
+                <i class="ri ri-credit-card-line"></i>
+                <span>Parametros Cotización</span>
+              </div>
+            
+              <div class="connector"></div>
+            
+              <div class="step upcoming">
+                <i class="ri ri-menu-2-line"></i>
+                <span>Finalizar</span>
+              </div>
+            </div>
+          </div>
+        </div> --}}
+
+        <div id="info-general-cotizacion" style="display: block">
           <div class="card mb-0">
             <div class="card-header">
               <h5 class="card-title mb-0">Información general</h5>
@@ -398,11 +437,15 @@
           </div>
         </div>
 
-        <div id="items-cotizacion">
+        <div id="items-cotizacion" style="display: none">
           <div class="card mb-2">
-            <div class="card-header">
-              <h5 class="card-title mb-0">Items</h5>
+            <div class="card-header py-2">
+              <div class="d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">Items</h5>
+                <button type="button" class="btn btn-sm btn-outline-success waves-effect waves-light"> <i class="ri ri-add-line fs-15 align-middle"></i>Nuevo</button>
+              </div>
             </div>
+            
           </div>
 
           {{-- ACCORDION --}}
@@ -502,8 +545,117 @@
                   :aria-labelledby="'headingOne' + index"
                   data-bs-parent="#accordionExample"
                 >
-                  <div class="accordion-body ms-2 ps-5">
-                    texto prueba
+                {{-- style="border-top: solid 1px rgb(224, 224, 224)" --}}
+                  <div class="accordion-body">
+                    <div class="alert alert-light text-reset border rounded-2 m-0 mt-1 d-flex align-items-center" role="alert">
+                      <i class="ri ri-stack-line fs-16"></i>
+                      <div class="flex-grow-1 text-reset ms-2">
+                          <b>Composición</b>
+                      </div>
+                      <div class="flex-shrink-0">
+                          <a href="#!" class="text-success text-decoration-underline"><b>Agregar</b></a>
+                      </div>
+                    </div>
+
+                    <div class="detalles pt-3 ps-4">
+
+                      <div class="row border-bottom">
+                        <div class="col">
+                          <h6>Articulo</h6>
+                        </div>
+                        <div class="col">
+                          <h6>Tipologia</h6>
+                        </div>
+                        <div class="col">
+                          <h6>Cantidad</h6>
+                        </div>
+                        <div class="col">
+                          <h6>L x H</h6>
+                        </div>
+                        
+                        <div class="col">
+                          <h6>M2 Unit</h6>
+                        </div>
+                        <div class="col">
+                          <h6>M2 total</h6>
+                        </div>
+                        <div class="col">
+                          <h6>Unidad</h6>
+                        </div>
+                        <div class="col">
+                          <h6>$/Unid</h6>
+                        </div>
+                        <div class="col">
+                          <h6>$/Total</h6>
+                        </div>
+                      </div>
+
+                      <div class="row mt-2 text-muted">
+                        <div class="col">
+                          <span>VENTANA TORINO</span>
+                        </div>
+                        <div class="col">
+                          <span>OX</span>
+                        </div>
+                        <div class="col">
+                          <span>1</span>
+                        </div>
+                        <div class="col">
+                          <span>1.210 x 1.225</span>
+                        </div>
+                        
+                        <div class="col">
+                          <span>1,4822</span>
+                        </div>
+                        <div class="col">
+                          <span>1,4822</span>
+                        </div>
+                        <div class="col">
+                          <span>UND</span>
+                        </div>
+                        <div class="col">
+                          <span>$ 226.285,00</span>
+                        </div>
+                        <div class="col">
+                          <span>$ 226.285,00</span>
+                        </div>
+                      </div>
+
+                      <div class="row mt-2 text-muted">
+                        <div class="col">
+                          <span>VENTANA TORINO</span>
+                        </div>
+                        <div class="col">
+                          <span>OX</span>
+                        </div>
+                        <div class="col">
+                          <span>1</span>
+                        </div>
+                        <div class="col">
+                          <span>1.210 x 1.225</span>
+                        </div>
+                        
+                        <div class="col">
+                          <span>1,4822</span>
+                        </div>
+                        <div class="col">
+                          <span>1,4822</span>
+                        </div>
+                        <div class="col">
+                          <span>UND</span>
+                        </div>
+                        <div class="col">
+                          <span>$ 226.285,00</span>
+                        </div>
+                        <div class="col">
+                          <span>$ 226.285,00</span>
+                        </div>
+                      </div>
+
+
+
+                    </div>
+
                   </div>
                 </div>
               </div>
@@ -513,7 +665,7 @@
 
         </div>
 
-        <div class="card" id="card-botones">
+        <div class="card" id="card-botones" style="display: block">
           <div class="card-body">
             <div class="d-flex align-items-start gap-3">
               <button type="button" class="btn btn-light btn-label previestab" data-previous="steparrow-gen-info-tab"><i class="ri-arrow-left-line label-icon align-middle fs-16 me-2"></i>Anterior</button>
@@ -524,7 +676,7 @@
 
       </div>
       <!-- end col -->
-      <div class="col-lg-3">
+      <div class="col-lg-3" style="display: block">
         <div class="card">
           <div class="card-header">
             <h5 class="card-title mb-0">Pasos</h5>
@@ -931,6 +1083,50 @@
 
 
   </style>
+
+
+<style>
+  .wizard {
+    display: flex;
+    align-items: center;
+    font-family: Arial, sans-serif;
+  }
+  .wizard .step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .wizard .step + .connector {
+    flex: 1;
+    height: 1px;
+    background: #ccc;
+    margin: 0 12px;
+  }
+  .wizard .step i {
+    font-size: 24px;
+    line-height: 1;
+  }
+  .wizard .step span {
+    margin-top: 4px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  /* Estados */
+  .wizard .step.completed i,
+  .wizard .step.completed span {
+    color: #28a745;
+  }
+  .wizard .step.current i,
+  .wizard .step.current span {
+    color: #6c63ff;
+  }
+  .wizard .step.upcoming i,
+  .wizard .step.upcoming span {
+    color: #6c757d;
+  }
+</style>
 @stop
 @section('js')
   <script src="{{ URL::asset('build/libs/@tarekraafat/autocomplete.js/autoComplete.min.js') }}"></script>
