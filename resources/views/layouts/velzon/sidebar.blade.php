@@ -170,7 +170,6 @@
                                     </li>
                                     @endif
                                     @if(!Auth::user()->hasRole('supervisor_pintura') &&
-                                        !Auth::user()->hasRole('supervisor_metalmecanica') &&
                                         !Auth::user()->hasRole('pintura') &&
                                         !Auth::user()->hasRole('supervisor_corte') &&
                                         !Auth::user()->hasRole('cortador') &&
