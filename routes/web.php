@@ -886,12 +886,12 @@ Route::post('ActualizarMaterial', [MaterialesController::class, 'ActualizarMater
 
 // ============= COTIZADOR ==============
 //Tipologías
-Route::get('tipologias', [TipologiaController::class, 'index'])->middleware('auth');
-Route::post('ListarTipologias', [TipologiaController::class, 'Listar'])->middleware('auth');
-Route::post('GuardarTipologia', [TipologiaController::class, 'Guardar'])->middleware('auth');
-Route::post('ActualizarTipologia', [TipologiaController::class, 'Actualizar'])->middleware('auth');
-Route::post('MostrarTipologia', [TipologiaController::class, 'Mostrar'])->middleware('auth');
-Route::post('EliminarTipologia', [TipologiaController::class, 'Eliminar'])->middleware('auth');
+// Route::get('tipologias', [TipologiaController::class, 'index'])->middleware('auth');
+// Route::post('ListarTipologias', [TipologiaController::class, 'Listar'])->middleware('auth');
+// Route::post('GuardarTipologia', [TipologiaController::class, 'Guardar'])->middleware('auth');
+// Route::post('ActualizarTipologia', [TipologiaController::class, 'Actualizar'])->middleware('auth');
+// Route::post('MostrarTipologia', [TipologiaController::class, 'Mostrar'])->middleware('auth');
+// Route::post('EliminarTipologia', [TipologiaController::class, 'Eliminar'])->middleware('auth');
 
 //Precios Tipologias
 Route::get('precios-tipologias', [PreciosTipologiasController::class,'index'])->middleware('auth');
