@@ -5,7 +5,7 @@
 @stop
 @section('content')
 <div id="app" style="padding: 0%;" class="">
-  <div id="pagina_principal" style="display: block">
+  <div id="pagina_principal" style="display: none">
 
     <div class="row h-100" id="indicadores-estados">
       <div class="col-lg-3 col-md-6">
@@ -302,7 +302,7 @@
 
 
 
-  <div class="container-fluid" style="display: none">
+  <div class="container-fluid" style="display: block">
     <!-- start page title -->
     <div class="row">
       <div class="col-12">
@@ -324,47 +324,49 @@
 
       <div class="col-lg-9">
 
-        {{-- <div class="card">
+        <div class="card mb-1">
           <div class="card-body">
             <div class="wizard">
               <div class="step completed">
-                <i class="ri ri-checkbox-circle-fill"></i>
+                <i class="ri ri-checkbox-circle-fill fs-17"></i>
                 <span>Información general</span>
               </div>
             
               <div class="connector"></div>
             
               <div class="step completed">
-                <i class="ri ri-checkbox-circle-fill"></i>
+                <i class="ri ri-checkbox-circle-fill fs-17"></i>
                 <span>Arma tu cotización</span>
               </div>
             
               <div class="connector"></div>
             
-              <div class="step current">
-                <i class="ri ri-cube-line"></i>
+              <div class="step current text-muted">
+                <i class="ri ri-menu-add-fill fs-17"></i>
                 <span>Recursos e instalación</span>
               </div>
             
               <div class="connector"></div>
             
-              <div class="step upcoming">
-                <i class="ri ri-credit-card-line"></i>
+              <div class="step upcoming text-muted">
+                <i class="ri ri-file-list-2-line fs-17"></i>
                 <span>Parametros Cotización</span>
               </div>
             
               <div class="connector"></div>
             
-              <div class="step upcoming">
-                <i class="ri ri-menu-2-line"></i>
+              <div class="step upcoming text-muted">
+                <i class="ri ri-checkbox-circle-line fs-17"></i>
                 <span>Finalizar</span>
               </div>
             </div>
           </div>
-        </div> --}}
+        </div>
 
         <div id="info-general-cotizacion" style="display: block">
-          <div class="card mb-0">
+
+
+          <div class="card mb-0" style="display: none">
             <div class="card-header">
               <h5 class="card-title mb-0">Información general</h5>
             </div>
@@ -435,6 +437,332 @@
               
             </div>
           </div>
+
+
+          <div class="card mt-2 mb-3">
+            <div class="card-body p-2" style="margin-inline: 0px !important;">
+              <div class="accordion-item border-0">
+                <h2 class="accordion-header" id="headingOne">
+                  <!-- Use DIV instead of A, and give it the accordion-button class -->
+                  <div
+                    class="accordion-button p-2 shadow-none collapsed"
+                    role="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#collapseOne"
+                    aria-expanded="false"
+                    aria-controls="collapseOne"
+                  >
+                    <h5 class="card-title mb-0">Información general</h5>
+                  </div>
+                </h2>
+          
+                <div
+                  id="collapseOne"
+                  class="accordion-collapse collapse"
+                  aria-labelledby="headingOne"
+                  data-bs-parent="#accordionExample"
+                >
+                {{-- style="border-top: solid 1px rgb(224, 224, 224)" --}}
+                  <div class="accordion-body p-3">
+                    <div>
+                      <div class="row">
+                        <div class="col-6">
+                          <div class="mb-3">
+                            <label class="form-label" for="project-title-input">Cliente</label>
+                            <input type="text" class="form-control" id="project-title-input" placeholder="Enter project title">
+                          </div>
+                        </div>
+                        <div class="col-6">
+                          <div class="mb-3">
+                            <label class="form-label" for="project-title-input">Obra</label>
+                            <input type="text" class="form-control" id="project-title-input" placeholder="Enter project title">
+                          </div>
+                        </div>
+                      </div>
+          
+                      <div class="row">
+                        <div class="col-6">
+                          <div class="mb-3">
+                            <label class="form-label" for="project-title-input">Clasificación cotización</label>
+                            <select class="form-select" id="project-title-input">
+                              <option selected>Seleccione...</option>
+                              <option value="1">Proyecto Nuevo</option>
+                              <option value="2">Exportación</option>
+                              <option value="3">Recotización</option>
+                              <option value="4">Adicional</option>
+                            </select>
+                          </div>
+                        </div>
+                        <div class="col-6">
+                          <div class="mb-3">
+                            <label class="form-label" for="project-title-input">Clasificación obra</label>
+                            <select class="form-select" id="project-title-input">
+                              <option selected>Seleccione...</option>
+                              <option value="1">Institucional</option>
+                              <option value="2">Vivienda</option>
+                            </select>
+                          </div>
+                        </div>
+                      </div>
+          
+                      <div class="row">
+                        <div class="col-6">
+                          <div class="mb-3">
+                            <label class="form-label" for="project-title-input">Fecha estimada contratación</label>
+                            <input type="date" class="form-control" id="project-title-input" placeholder="Enter project title">
+                          </div>
+                        </div>
+                        <div class="col-6">
+                          <div class="mb-3">
+                            <label class="form-label" for="project-title-input">Fecha estimada instalación</label>
+                            <input type="date" class="form-control" id="project-title-input" placeholder="Enter project title">
+                          </div>
+                        </div>
+                      </div>
+          
+                      <div class="row">
+                        <div class="col-12">
+                          <div class="mb-3">
+                            <label class="form-label" for="project-title-input">Observaciones</label>
+                            <textarea class="form-control" id="project-title-input" rows="3" placeholder="Enter project title"></textarea>
+                          </div>
+                        </div>
+                      </div>
+                      
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mb-2">
+            <div class="card-header py-2">
+              <div class="d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">Items</h5>
+                <button type="button" class="btn btn-sm btn-outline-success waves-effect waves-light"> <i class="ri ri-add-line fs-15 align-middle"></i>Nuevo</button>
+              </div>
+            </div>
+            
+          </div>
+
+          <div class="card mb-2" v-for="(item, index) in items">
+            <div class="card-body p-2" style="margin-inline: 0px !important;">
+              <div class="accordion-item border-0">
+                <h2 class="accordion-header" :id="'headingOne' + index">
+                  <!-- Use DIV instead of A, and give it the accordion-button class -->
+                  <div
+                    class="accordion-button p-2 shadow-none collapsed"
+                    role="button"
+                    data-bs-toggle="collapse"
+                    :data-bs-target="'#collapseOne' + index"
+                    aria-expanded="false"
+                    :aria-controls="'collapseOne' + index"
+                  >
+                    <div class="row align-items-center g-3 w-100">
+                      <div class="col-auto">
+                        <div class="avatar-sm p-1 py-2 h-auto bg-light rounded-3 border">
+                          <div class="text-center">
+                            <h5 class="mb-0">@{{ item.item }}</h5>
+                            <div class="text-muted">Item</div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="col">
+                        <div class="row">
+                          <div class="col">
+                            <h5 class="mt-0 mb-1 fs-13">
+                              <span class="text-reset">Ref:</span>
+                              <a href="#" class="text-muted fs-14 mb-0">@{{ item.ref }}</a>
+                            </h5>
+                          </div>
+                          <div class="col-4">
+                            <h5 class="mt-0 mb-1 fs-13">
+                              <span class="text-reset">Cant:</span>
+                              <a href="#" class="text-muted fs-14 mb-0">@{{ item.cantidad }}</a>
+                            </h5>
+                          </div>
+                        </div>
+                        <div class="row">
+                          <div class="col">
+                            <div class="row">
+                              <div class="col">
+                                <h5 class="mt-0 mb-1 fs-13">
+                                  <span class="text-reset">L:</span>
+                                  <a href="#" class="text-muted fs-14 mb-0">@{{ item.largo }}</a>
+                                </h5>
+                              </div>
+                              <div class="col">
+                                <h5 class="mt-0 mb-1 fs-13">
+                                  <span class="text-reset">H:</span>
+                                  <a href="#" class="text-muted fs-14 mb-0">@{{ item.alto }}</a>
+                                </h5>
+                              </div>
+                            </div>
+                          </div>
+                          <div class="col-4">
+                            <h5 class="mt-0 mb-1 fs-13">
+                              <span class="text-reset">Area:</span>
+                              <a href="#" class="text-muted fs-14 mb-0">@{{ item.area }}</a>
+                            </h5>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="col">
+                        <h5 class="mt-0 mb-1 fs-13">
+                          <span class="text-reset">Ubicación:</span>
+                          <a href="#" class="text-muted fs-14 mb-0">@{{ item.ubicacion }}</a>
+                        </h5>
+                        <h5 class="mt-0 mb-1 fs-13">
+                          <span class="text-reset">Valor Unit:</span>
+                          <a href="#" class="text-muted fs-14 mb-0">$ @{{ item.valor_unit }}</a>
+                        </h5>
+                      </div>
+                      <div class="col">
+                        <h5 class="mt-0 mb-1 fs-13">
+                          <span class="text-reset">Serie:</span>
+                          <a href="#" class="text-muted fs-14 mb-0">@{{ item.serie }}</a>
+                        </h5>
+                        <h5 class="mt-0 mb-1 fs-13">
+                          <span class="text-reset">Valor total:</span>
+                          <a href="#" class="text-muted fs-14 mb-0">$ @{{ item.valor_total }}</a>
+                        </h5>
+                      </div>
+                      <div class="col-auto px-4">
+                        <i class="ri ri-arrow-down-s-line fs-18"></i>
+                      </div>
+                    </div>
+                    <!-- === Fin de tu ROW personalizado === -->
+                  </div>
+                </h2>
+          
+                <div
+                  :id="'collapseOne' + index "
+                  class="accordion-collapse collapse"
+                  :aria-labelledby="'headingOne' + index"
+                  data-bs-parent="#accordionExample"
+                >
+                {{-- style="border-top: solid 1px rgb(224, 224, 224)" --}}
+                  <div class="accordion-body">
+                    <div class="alert alert-light text-reset border rounded-2 m-0 mt-1 d-flex align-items-center" role="alert">
+                      <i class="ri ri-stack-line fs-16"></i>
+                      <div class="flex-grow-1 text-reset ms-2">
+                          <b>Composición</b>
+                      </div>
+                      <div class="flex-shrink-0">
+                          <a href="#!" class="text-success text-decoration-underline"><b>Agregar</b></a>
+                      </div>
+                    </div>
+
+                    <div class="detalles pt-3 ps-4">
+
+                      <div class="row border-bottom">
+                        <div class="col">
+                          <h6>Articulo</h6>
+                        </div>
+                        <div class="col">
+                          <h6>Tipologia</h6>
+                        </div>
+                        <div class="col">
+                          <h6>Cantidad</h6>
+                        </div>
+                        <div class="col">
+                          <h6>L x H</h6>
+                        </div>
+                        
+                        <div class="col">
+                          <h6>M2 Unit</h6>
+                        </div>
+                        <div class="col">
+                          <h6>M2 total</h6>
+                        </div>
+                        <div class="col">
+                          <h6>Unidad</h6>
+                        </div>
+                        <div class="col">
+                          <h6>$/Unid</h6>
+                        </div>
+                        <div class="col">
+                          <h6>$/Total</h6>
+                        </div>
+                      </div>
+
+                      <div class="row mt-2 text-muted">
+                        <div class="col">
+                          <span>VENTANA TORINO</span>
+                        </div>
+                        <div class="col">
+                          <span>OX</span>
+                        </div>
+                        <div class="col">
+                          <span>1</span>
+                        </div>
+                        <div class="col">
+                          <span>1.210 x 1.225</span>
+                        </div>
+                        
+                        <div class="col">
+                          <span>1,4822</span>
+                        </div>
+                        <div class="col">
+                          <span>1,4822</span>
+                        </div>
+                        <div class="col">
+                          <span>UND</span>
+                        </div>
+                        <div class="col">
+                          <span>$ 226.285,00</span>
+                        </div>
+                        <div class="col">
+                          <span>$ 226.285,00</span>
+                        </div>
+                      </div>
+
+                      <div class="row mt-2 text-muted">
+                        <div class="col">
+                          <span>VENTANA TORINO</span>
+                        </div>
+                        <div class="col">
+                          <span>OX</span>
+                        </div>
+                        <div class="col">
+                          <span>1</span>
+                        </div>
+                        <div class="col">
+                          <span>1.210 x 1.225</span>
+                        </div>
+                        
+                        <div class="col">
+                          <span>1,4822</span>
+                        </div>
+                        <div class="col">
+                          <span>1,4822</span>
+                        </div>
+                        <div class="col">
+                          <span>UND</span>
+                        </div>
+                        <div class="col">
+                          <span>$ 226.285,00</span>
+                        </div>
+                        <div class="col">
+                          <span>$ 226.285,00</span>
+                        </div>
+                      </div>
+
+
+
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+
+
         </div>
 
         <div id="items-cotizacion" style="display: none">
@@ -1110,18 +1438,18 @@
   .wizard .step span {
     margin-top: 4px;
     font-size: 14px;
-    font-weight: 600;
+    /* font-weight: 600; */
   }
 
   /* Estados */
   .wizard .step.completed i,
   .wizard .step.completed span {
-    color: #28a745;
+    color: #0ab39c;
   }
-  .wizard .step.current i,
+  /* .wizard .step.current i,
   .wizard .step.current span {
     color: #6c63ff;
-  }
+  } */
   .wizard .step.upcoming i,
   .wizard .step.upcoming span {
     color: #6c757d;
