@@ -56,11 +56,10 @@ var vue_plantillas = new Vue({
             let numericValue = parseFloat(rawValue.replace(",", "."));
             if (numericValue > 100) {
                 Swal.fire({ //Alerta al usuario del delete
+                    icon: 'warning',
                     title: "¡Alerta!",
                     text: "El valor no puede ser mayor a 100%",
-                    icon: 'warning',
-                    confirmButtonColor: '#3085d6',
-                    confirmButtonText: 'Ok',
+                    timer: 2000,
                 });
                 // Asignar el valor máximo permitido
                 const valorMaximo = "";
