@@ -1410,20 +1410,25 @@
 
 
 <style>
-  /* Quita el padding del <td> mientras esté en modo edición */
-  td.editing {
-    padding: 0;
+  body { padding: 2rem; }
+  table { position: relative; } /* para referencia si quisieras posicionar relativo al table */
+  td.editing { /* opcional: distinguir la celda en edición */
+    background: #f8f9fa;
   }
-  td.editing input {
-    border: none;
-    padding: 8px;
-    width: 100%;
-    height: 100%;
-    box-sizing: border-box;
+  .floating-input {
+    position: absolute;
+    z-index: 1000;
+    width: 240px;             /* ancho fijo que desees */
+    padding: 4px 8px;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
   }
-  td.editing input:focus {
+  .floating-input:focus {
     outline: none;
-    background-color: #f0f8ff;
+    border-color: #66afe9;
+    box-shadow: 0 0 4px rgba(102,175,233,0.6);
   }
 </style>
 @stop
@@ -1451,60 +1456,76 @@
   <script src="/js/cotizaciones/cotizaciones.js"></script>
 
   <script>
-    document.addEventListener('click', function(evt) {
-      // Si ya hay un editor abierto en otra celda, lo cerramos primero
-      const openTd = document.querySelector('td.editing');
-      if (openTd && !openTd.contains(evt.target)) {
-        commitEdit(openTd);
+    let activeTd = null;
+    let origText = '';
+
+    document.querySelectorAll('td.editable').forEach(td => {
+      td.addEventListener('click', e => {
+        e.stopPropagation();
+        // Si ya hay un input abierto, cerrarlo primero
+        if (activeTd) commitEdit();
+
+        startEdit(td);
+      });
+    });
+
+    document.addEventListener('click', e => {
+      if (activeTd && !e.target.classList.contains('floating-input')) {
+        commitEdit();
       }
-
-      // Si clicaste en una <td class="editable">, iniciamos la edición
-      const td = evt.target.closest('td.editable');
-      if (!td) return;
-      if (td.classList.contains('editing')) return; // ya en edición
-
-      startEdit(td);
     });
 
     function startEdit(td) {
+      activeTd = td;
+      origText = td.textContent.trim();
       td.classList.add('editing');
-      const text = td.textContent.trim();
-      td.textContent = ''; // limpia contenido
+
+      const rect = td.getBoundingClientRect();
       const input = document.createElement('input');
       input.type = 'text';
-      input.value = text;
-      td.appendChild(input);
+      input.value = origText;
+      input.className = 'floating-input';
+
+      // posición absoluta respecto al viewport
+      input.style.top  = (window.scrollY + rect.top) + 'px';
+      input.style.left = (window.scrollX + rect.left) + 'px';
+
+      document.body.appendChild(input);
       input.focus();
 
-      // Cuando pierda foco, guardamos
-      input.addEventListener('blur', () => commitEdit(td));
-      // O al pulsar Enter
+      // eventos de finalización
+      input.addEventListener('blur', commitEdit);
       input.addEventListener('keydown', e => {
         if (e.key === 'Enter') {
-          commitEdit(td);
+          commitEdit();
         }
-        // opcional: Esc para cancelar
         if (e.key === 'Escape') {
-          cancelEdit(td, text);
+          cancelEdit();
         }
       });
     }
 
-    function commitEdit(td) {
-      const input = td.querySelector('input');
-      if (!input) return;
-      const newValue = input.value.trim() || ''; 
-      td.removeChild(input);
-      td.textContent = newValue;
-      td.classList.remove('editing');
+    function commitEdit() {
+      if (!activeTd) return;
+      const input = document.querySelector('.floating-input');
+      const newValue = input.value.trim();
+      // reemplaza texto en la celda
+      activeTd.textContent = newValue !== '' ? newValue : origText;
+      cleanup();
     }
 
-    function cancelEdit(td, original) {
-      const input = td.querySelector('input');
-      if (!input) return;
-      td.removeChild(input);
-      td.textContent = original;
-      td.classList.remove('editing');
+    function cancelEdit() {
+      if (!activeTd) return;
+      activeTd.textContent = origText;
+      cleanup();
+    }
+
+    function cleanup() {
+      const input = document.querySelector('.floating-input');
+      if (input) document.body.removeChild(input);
+      activeTd.classList.remove('editing');
+      activeTd = null;
+      origText = '';
     }
   </script>
 
