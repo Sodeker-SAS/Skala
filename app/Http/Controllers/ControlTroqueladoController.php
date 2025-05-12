@@ -78,25 +78,20 @@ class ControlTroqueladoController extends Controller
                         'ordenes_produccion_radicados.ids_troqueladores as ids_troqueladores_radicado',
                         'ordenes_produccion_radicados.fecha_inicio_troquelado',
                         'ordenes_produccion_radicados.estado_corte',
+                        'ordenes_produccion_radicados.actividad',
                     )
                     ->where('ordenes_produccion_radicados.id_radicado', $id_radicado)
-                    // ->where('ordenes_produccion_radicados.estado_corte', 2)
                     ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
-                    // ->where('ordenes_produccion_radicados.estado', 2)
                     ->groupBy(
                         'ordenes_produccion_radicados.id',
                         'ordenes_produccion_radicados.orden_produccion',
                         'ordenes_produccion_radicados.cantidad_perfiles_total'
                     )
-                    // ->orderByRaw('
-                    //     CASE
-                    //         WHEN ordenes_produccion_radicados.estado_troquelado IS NULL THEN 0
-                    //         WHEN ordenes_produccion_radicados.estado_troquelado = 1 THEN 0
-                    //         WHEN ordenes_produccion_radicados.estado_troquelado = 2 THEN 1
-                    //         ELSE 2
-                    //     END
-                    // ')
                     ->orderByRaw('
+                        CASE
+                            WHEN ordenes_produccion_radicados.actividad = 0 THEN 0
+                            ELSE 1
+                        END,
                         CASE
                             WHEN ordenes_produccion_radicados.estado_troquelado IS NULL OR ordenes_produccion_radicados.estado_troquelado = 0 THEN 0
                             WHEN ordenes_produccion_radicados.estado_troquelado = 1 THEN 0
@@ -368,6 +363,7 @@ class ControlTroqueladoController extends Controller
             $estadosTroquelado = DB::table('ordenes_produccion_radicados')
                 ->where('id_radicado', $id_radicado)
                 ->whereNotNull('orden_produccion')
+                ->where('actividad', '!=', 0)
                 // ->where('estado', 2)
                 ->pluck('estado_troquelado');
                 // dd($estadosCorte);
@@ -409,6 +405,7 @@ class ControlTroqueladoController extends Controller
         $radicadosValidos = DB::table('ordenes_produccion_radicados')
             ->whereNotNull('orden_produccion')
             ->where('estado_corte', 2)
+            ->where('actividad', '!=', 0)
             ->distinct()
             ->pluck('id_radicado');
 
@@ -435,6 +432,7 @@ class ControlTroqueladoController extends Controller
                 $radicados = DB::table('ordenes_produccion_radicados')
                     ->where('id_radicado', $orden->id_radicado)
                     ->whereNotNull('orden_produccion')
+                    ->where('actividad', '!=', 0)
                     ->pluck('estado_troquelado');
 
                 $estado_troquelado = 1; // Valor por defecto

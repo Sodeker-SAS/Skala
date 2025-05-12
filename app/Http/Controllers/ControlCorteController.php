@@ -19,81 +19,6 @@ class ControlCorteController extends Controller
     {
         return view('control_corte.index');
     }
-
-    // public function GenerarOrdenCorte(){
-    //     $datos = json_decode($_POST['data']);
-    //     dd($datos);
-    //     try {
-
-    //         $control_pintura_lines = DB::table('control_pintura_lines')
-    //             ->select('control_pintura_lines.*')
-    //             ->whereIn('control_pintura_lines.id_control_pintura', $datos->ids_control_pintura)
-    //             ->get();
-
-    //         // Agrupar por combinación id_control_pintura - id_radicado
-    //         $grupos = $control_pintura_lines->groupBy(function ($item) {
-    //             return $item->id_control_pintura . '-' . $item->id_radicado;
-    //         });
-
-    //         foreach ($grupos as $grupo) {
-    //             $first = $grupo->first();
-    //             $id_control_pintura = $first->id_control_pintura;
-    //             $id_radicado = $first->id_radicado;
-
-    //             $control = control_corte::where('estado', '!=', 0)->orderBy('id', 'desc')->first();
-    //             $consecutivo = $control ? (int)$control->consecutivo + 1 : 1;
-    //             $consecutivo = str_pad($consecutivo, 3, "0", STR_PAD_LEFT);
-
-    //             $fechaActual = date('Y-m-d');
-    //             $fechaHoraActual = date('Y-m-d H:i:s');
-
-    //             $control_corte = new control_corte();
-    //             $control_corte->id_control_pintura = $id_control_pintura;
-    //             $control_corte->id_radicado = $id_radicado;
-    //             $control_corte->consecutivo = $consecutivo;
-    //             $control_corte->fecha = $fechaActual;
-    //             $control_corte->estado = 1;
-    //             $control_corte->id_usuario_crea = Auth::user()->id;
-    //             $control_corte->id_usuario_modifica = Auth::user()->id;
-    //             $control_corte->created_at = $fechaHoraActual;
-    //             $control_corte->updated_at = $fechaHoraActual;
-    //             $control_corte->save();
-
-    //             $estadosCorte = DB::table('ordenes_produccion_radicados')
-    //                 ->where('id_radicado', $id_radicado)
-    //                 // ->where('estado', 2)
-    //                 ->whereNotNull('orden_produccion')
-    //                 ->pluck('estado_corte');
-
-    //             if ($estadosCorte->isNotEmpty()) {
-    //                 if ($estadosCorte->every(fn($estado) => $estado == 2)) {
-    //                     $nuevoEstado = 3;
-    //                 } elseif ($estadosCorte->contains(1) || $estadosCorte->contains(2)) {
-    //                     $nuevoEstado = 2;
-    //                 } else {
-    //                     $nuevoEstado = null;
-    //                 }
-
-    //                 if (!is_null($nuevoEstado)) {
-    //                     control_corte::where('id_radicado', $id_radicado)
-    //                         ->update([
-    //                             'estado' => $nuevoEstado,
-    //                             'id_usuario_modifica' => Auth::user()->id,
-    //                             'updated_at' => $fechaHoraActual
-    //                         ]);
-    //                 }
-    //             }
-    //         }
-
-
-
-    //         $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se genero la orden de manera correcta","Tipo"=>"success"];
-    //     } catch (\Throwable $th) {
-    //         dd($th);
-    //         $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema.","Tipo"=>"error"];
-    //     }
-    //     return json_encode($mensaje);
-    // }
     public function GenerarOrdenCorte()
     {
         $datos = json_decode($_POST['data']);
@@ -167,6 +92,7 @@ class ControlCorteController extends Controller
                 $estadosCorte = DB::table('ordenes_produccion_radicados')
                     ->where('id_radicado', $id_radicado)
                     ->whereNotNull('orden_produccion')
+                    ->where('actividad', '!=', 0)
                     ->pluck('estado_corte');
 
 
@@ -186,6 +112,7 @@ class ControlCorteController extends Controller
                             $radicadosTroquelado = DB::table('ordenes_produccion_radicados')
                                 ->where('id_radicado', $id_radicado)
                                 ->whereNotNull('orden_produccion')
+                                ->where('actividad', '!=', 0)
                                 ->pluck('estado_troquelado');
 
                             $estado_troquelado = 1; // Valor por defecto
@@ -228,6 +155,16 @@ class ControlCorteController extends Controller
                                 'updated_at' => $fechaHoraActual
                             ]);
                     }
+
+                    //buscar en ordenes_produccion_radicados y actualizar la actividad si es igual a 1
+                    DB::table('ordenes_produccion_radicados')
+                    ->where('id_radicado', $id_radicado)
+                    ->where('actividad', 1)
+                    ->update([
+                        'actividad' => 2,
+                        'id_usuario_modifica' => $id_usuario,
+                        'updated_at' => $fechaHoraActual,
+                    ]);
                 }
             }
 
@@ -350,9 +287,11 @@ class ControlCorteController extends Controller
                         DB::raw('GROUP_CONCAT(DISTINCT ordenes_produccion_corte.ids_cortadores SEPARATOR ",") as all_cortadores'),
                         DB::raw('COALESCE(SUM(ordenes_produccion_corte.total_cortes), 0) as total_cortado'),
                         'ordenes_produccion_radicados.ids_cortadores as ids_cortadores_radicado',
+                        'ordenes_produccion_radicados.actividad'
                     )
                     ->where('ordenes_produccion_radicados.id_radicado', $id_radicado)
                     ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
+                    // ->where('ordenes_produccion_radicados.estado', '!=', 0)
                     // ->where('ordenes_produccion_radicados.estado', 2)
                     ->groupBy(
                         'ordenes_produccion_radicados.id',
@@ -360,6 +299,10 @@ class ControlCorteController extends Controller
                         'ordenes_produccion_radicados.cantidad_perfiles_total'
                     )
                     ->orderByRaw('
+                        CASE
+                            WHEN ordenes_produccion_radicados.actividad = 0 THEN 0
+                            ELSE 1
+                        END,
                         CASE
                             WHEN ordenes_produccion_radicados.estado_corte IS NULL OR ordenes_produccion_radicados.estado_corte = 0 THEN 0
                             WHEN ordenes_produccion_radicados.estado_corte = 1 THEN 0
@@ -477,6 +420,7 @@ class ControlCorteController extends Controller
                         $radicados = DB::table('ordenes_produccion_radicados')
                             ->where('id_radicado', $id_radicado)
                             ->whereNotNull('orden_produccion')
+                            ->where('actividad', '!=', 0)
                             ->pluck('estado_troquelado');
 
                         $estado_troquelado = 1; // Valor por defecto
@@ -500,34 +444,33 @@ class ControlCorteController extends Controller
                         ]);
                     }
                 }
+            }
+            $estadosCorte = DB::table('ordenes_produccion_radicados')
+                ->where('id_radicado', $id_radicado)
+                ->whereNotNull('orden_produccion')
+                ->where('actividad', '!=', 0)
+                // ->where('estado', 2)
+                ->pluck('estado_corte');
 
-                $estadosCorte = DB::table('ordenes_produccion_radicados')
-                    ->where('id_radicado', $id_radicado)
-                    ->whereNotNull('orden_produccion')
-                    // ->where('estado', 2)
-                    ->pluck('estado_corte');
-
-                if ($estadosCorte->isNotEmpty()) {
-                    if ($estadosCorte->every(fn($estado) => $estado == 2)) {
-                        // Todos tienen estado_corte = 2 → estado = 3
-                        control_corte::where('id_radicado', $id_radicado)
-                            ->update([
-                                'estado' => 3,
-                                'id_usuario_modifica' => Auth::user()->id,
-                                'updated_at' => date('Y-m-d H:i:s')
-                            ]);
-                    } elseif ($estadosCorte->contains(1) || $estadosCorte->contains(2)) {
-                        // Al menos uno tiene estado_corte = 1 → estado = 2
-                        control_corte::where('id_radicado', $id_radicado)
-                            ->update([
-                                'estado' => 2,
-                                'id_usuario_modifica' => Auth::user()->id,
-                                'updated_at' => date('Y-m-d H:i:s')
-                            ]);
-                    }
-                    // Si no todos son 2 y ninguno es 1 → no hacer nada
+            if ($estadosCorte->isNotEmpty()) {
+                if ($estadosCorte->every(fn($estado) => $estado == 2)) {
+                    // Todos tienen estado_corte = 2 → estado = 3
+                    control_corte::where('id_radicado', $id_radicado)
+                        ->update([
+                            'estado' => 3,
+                            'id_usuario_modifica' => Auth::user()->id,
+                            'updated_at' => date('Y-m-d H:i:s')
+                        ]);
+                } elseif ($estadosCorte->contains(1) || $estadosCorte->contains(2)) {
+                    // Al menos uno tiene estado_corte = 1 → estado = 2
+                    control_corte::where('id_radicado', $id_radicado)
+                        ->update([
+                            'estado' => 2,
+                            'id_usuario_modifica' => Auth::user()->id,
+                            'updated_at' => date('Y-m-d H:i:s')
+                        ]);
                 }
-
+                // Si no todos son 2 y ninguno es 1 → no hacer nada
             }
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardo el detalle de manera correcta","Tipo"=>"success"];
         } catch (\Throwable $th) {

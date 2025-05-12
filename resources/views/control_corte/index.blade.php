@@ -242,7 +242,7 @@
 									<div class="row">
 										<div class="col-2 d-flex  justify-content-center px-0">
 											<div class="form-check mt-0">
-												<input class="form-check-input check-tamano" v-model="item.seleccionado" type="checkbox" @change="SeleccionarOrden()">
+												<input class="form-check-input check-tamano" v-model="item.seleccionado" type="checkbox" @change="SeleccionarOrden()" v-if="item.estado_corte != 2 && item.actividad != 0">
 											</div>
 										</div>
 										<div class="col-10 d-flexr">
@@ -260,7 +260,7 @@
 									<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="item.cantidad_perfiles_total - item.total_cortado" ></p>
 								</div>
 								<div class="col-3 py-2">
-									<div v-if="item.estado_corte != 2 && (tipoUser == 'supervisor_corte' ||  tipoUser == 'troquelador' || tipoUser == 'admin')">
+									<div v-if="item.estado_corte != 2 && (tipoUser == 'supervisor_corte' ||  tipoUser == 'troquelador' || tipoUser == 'admin') && item.actividad != 0">
 										<select :id="'sel_cortador'+item.id" class="form-control select2Corte" multiple="multiple" >
 											<option :value="operario.id" v-for="operario in operariosCorte" v-text="operario.name"></option>
 										</select>
@@ -268,16 +268,17 @@
 									<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-text="item.nombre_cortador ? item.nombre_cortador : 'SIN DEFINIR'" v-if="item.estado_corte == 2 || (tipoUser != 'supervisor_corte' &&  tipoUser != 'troquelador' && tipoUser != 'admin')"></p>
 								</div>
 								<div class="col-1 text-center py-2">
-									<span class="badge bg-soft-warning text-warning" v-show="!item.estado_corte || item.estado_corte == 1">Pendiente</span>
-									<span class="badge bg-soft-success text-success" v-show="item.estado_corte == 2">Finalizado</span>
+									<span class="badge bg-soft-warning text-warning" v-show="(!item.estado_corte || item.estado_corte == 0 || item.estado_corte == 1) && item.actividad != 0">Pendiente</span>
+									<span class="badge bg-soft-success text-success" v-show="item.estado_corte == 2 && item.actividad != 0">Finalizado</span>
+									<span class="badge bg-soft-danger text-danger" v-show="item.actividad == 0">Anulado</span>
 								</div>
 								<div class="col-2 py-2 text-center">
 									<button class="btn btn-soft-danger btn-sm mt-0 me-1" @click="AbrirOffcanvasRecibirParcialesCorte(item,'editar')"
-									v-show="item.estado_corte != 2 && item.ids_cortador.length > 0 && (tipoUser == 'supervisor_corte' ||  tipoUser == 'troquelador' || tipoUser == 'admin')"
+									v-show="item.estado_corte != 2 && item.ids_cortador.length > 0 && (tipoUser == 'supervisor_corte' ||  tipoUser == 'troquelador' || tipoUser == 'admin') && item.actividad != 0"
 									>
 										<i class="ri-close-fill fs-15"></i>
 									</button>
-									<button class="btn btn-soft-success btn-sm mt-0" @click="GuardarDetalleControlCorte(item)" v-show="item.estado_corte != 2 && item.ids_cortador.length > 0 && (tipoUser == 'supervisor_corte' ||  tipoUser == 'troquelador' || tipoUser == 'admin')">
+									<button class="btn btn-soft-success btn-sm mt-0" @click="GuardarDetalleControlCorte(item)" v-show="item.estado_corte != 2 && item.ids_cortador.length > 0 && (tipoUser == 'supervisor_corte' ||  tipoUser == 'troquelador' || tipoUser == 'admin') && item.actividad != 0">
 										<i class="ri-check-fill fs-15"></i>
 									</button>
 									<button class="btn btn-soft-dark btn-sm mt-0 me-1" @click="AbrirOffcanvasRecibirParcialesCorte(item,'ver')"
@@ -471,7 +472,7 @@
 														Código Orden: @{{item.orden_produccion}}
 													</div>
 													<div class="form-check mt-0">
-														<input class="form-check-input input-check check-tamano"  v-model="item.seleccionado" type="checkbox" @change="SeleccionarOrden()" type="checkbox">
+														<input class="form-check-input input-check check-tamano"  v-model="item.seleccionado" type="checkbox" @change="SeleccionarOrden()" type="checkbox" v-show="item.estado_corte != 2 && item.actividad != 0">
 													</div>
 												</div>
 												Estructura: @{{ completarConCeros(item.numero_estructura) }}<br>
@@ -480,7 +481,7 @@
 												Faltantes: <strong>@{{item.cantidad_perfiles_total - item.total_cortado}}</strong><br>
 												Cortador/es:<br>
 												<div class="mt-1 mb-2">
-													<div v-if="item.estado_corte != 2 && (tipoUser == 'supervisor_corte' || tipoUser == 'troquelador' || tipoUser == 'admin')">
+													<div v-if="item.estado_corte != 2 && (tipoUser == 'supervisor_corte' || tipoUser == 'troquelador' || tipoUser == 'admin') && item.actividad != 0">
 														<select :id="'sel_cortador'+item.id" class="form-control select2Corte mt-2" multiple="multiple">
 															<option :value="operario.id" v-for="operario in operariosCorte" v-text="operario.name"></option>
 														</select>
@@ -488,19 +489,20 @@
 													<strong   v-if="item.estado_corte == 2 || (tipoUser != 'supervisor_corte' &&  tipoUser != 'troquelador' && tipoUser != 'admin')">@{{item.nombre_cortador}}</strong>
 												</div>
 												<div class="d-flex align-items-center">
-													Estado: <span class="badge bg-soft-warning text-warning ms-2" v-show="!item.estado_corte || item.estado_corte == 0 || item.estado_corte == 1">Pendiente</span>
-													<span class="badge bg-soft-success text-success ms-2" v-show="item.estado_corte == 2">Finalizado</span>
+													Estado: <span class="badge bg-soft-warning text-warning ms-2" v-show="(!item.estado_corte || item.estado_corte == 0 || item.estado_corte == 1) && item.actividad != 0">Pendiente</span>
+													<span class="badge bg-soft-success text-success ms-2" v-show="item.estado_corte == 2 && item.actividad != 0">Finalizado</span>
+													<span class="badge bg-soft-danger text-danger ms-2" v-show="item.actividad == 0">Anulado</span>
 												</div>
 											</div>
 											<div class="row" style="margin-left: 0px;">
 												<div class="col-6 px-1">
 													<button class="btn btn-soft-danger mt-0 w-100 " @click="AbrirOffcanvasRecibirParcialesCorte(item,'editar')"
-													v-show="item.estado_corte != 2 && item.ids_cortador.length > 0 && (tipoUser == 'supervisor_corte' || tipoUser == 'troquelador' || tipoUser == 'admin')">
+													v-show="item.estado_corte != 2 && item.ids_cortador.length > 0 && (tipoUser == 'supervisor_corte' || tipoUser == 'troquelador' || tipoUser == 'admin') && item.actividad != 0">
 														<i class="ri-close-fill fs-18" ></i>
 													</button>
 												</div>
 												<div class="col-6 px-1">
-													<button class="btn btn-soft-success mt-0 w-100" @click="GuardarDetalleControlCorte(item)" v-show="item.estado_corte != 2 && item.ids_cortador.length > 0 && (tipoUser == 'supervisor_corte' || tipoUser == 'troquelador' || tipoUser == 'admin')">
+													<button class="btn btn-soft-success mt-0 w-100" @click="GuardarDetalleControlCorte(item)" v-show="item.estado_corte != 2 && item.ids_cortador.length > 0 && (tipoUser == 'supervisor_corte' || tipoUser == 'troquelador' || tipoUser == 'admin') && item.actividad != 0">
 														<i class="ri-check-fill fs-18"></i>
 													</button>
 												</div>
