@@ -324,7 +324,7 @@
 
       <div class="col-lg-9">
 
-        <div class="card mb-1">
+        {{-- <div class="card mb-1">
           <div class="card-body">
             <div class="wizard">
               <div class="step completed">
@@ -361,15 +361,19 @@
               </div>
             </div>
           </div>
-        </div>
+        </div> --}}
 
         <div id="info-general-cotizacion" style="display: block">
 
 
           <div class="card mb-0" style="display: none">
-            <div class="card-header">
-              <h5 class="card-title mb-0">Información general</h5>
+            <div class="card-header py-2">
+              <div class="d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">Información general</h5>
+                <button type="button" class="btn btn-sm btn-outline-success waves-effect waves-light"> <i class="ri ri-add-line fs-15 align-middle"></i>Nuevo</button>
+              </div>
             </div>
+
             <div class="card-body pb-0">
               <div class="row">
                 <div class="col-6">
@@ -440,20 +444,22 @@
 
 
           <div class="card mt-2 mb-3">
-            <div class="card-body p-2" style="margin-inline: 0px !important;">
+            <div class="card-body p-0" style="margin-inline: 0px !important;">
               <div class="accordion-item border-0">
-                <h2 class="accordion-header" id="headingOne">
+                <h2 class="accordion-header border-bottom" id="headingOne">
                   <!-- Use DIV instead of A, and give it the accordion-button class -->
-                  <div
-                    class="accordion-button p-2 shadow-none collapsed"
-                    role="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#collapseOne"
-                    aria-expanded="false"
-                    aria-controls="collapseOne"
-                  >
-                    <h5 class="card-title mb-0">Información general</h5>
+                  <div class="d-flex align-items-center p-2 shadow-none collapsed p-3" 
+                      role="button" 
+                      data-bs-toggle="collapse" 
+                      data-bs-target="#collapseOne" 
+                      aria-expanded="false" 
+                      aria-controls="collapseOne">
+                    <i class="ri ri-file-list-2-line fs-16 text-primary me-2"></i>
+                    <h5 class="card-title mb-0 flex-fill">Información general</h5>
+
+                    <i class="ri ri-arrow-down-s-line fs-18 ms-auto"></i>
                   </div>
+
                 </h2>
           
                 <div
@@ -539,9 +545,10 @@
 
           <div class="card mb-2">
             <div class="card-header py-2">
-              <div class="d-flex justify-content-between align-items-center">
+              <div class="d-flex align-items-center">
+                <i class="ri ri-stack-line fs-16 text-primary me-2"></i>
                 <h5 class="card-title mb-0">Items</h5>
-                <button type="button" class="btn btn-sm btn-outline-success waves-effect waves-light"> <i class="ri ri-add-line fs-15 align-middle"></i>Nuevo</button>
+                <button type="button" class="btn btn-sm btn-outline-success waves-effect waves-light ms-auto"> <i class="ri ri-add-line fs-15 align-middle"></i>Nuevo</button>
               </div>
             </div>
             
@@ -655,7 +662,7 @@
                       </div>
                     </div>
 
-                    <div class="detalles pt-3 ps-4">
+                    <div class="detalles pt-3 ps-4" style="display: none">
 
                       <div class="row border-bottom">
                         <div class="col">
@@ -753,6 +760,61 @@
 
 
                     </div>
+
+                    <!-- Bordered Tables -->
+                    {{-- <table class="table table-bordered table-nowrap">
+                      <thead>
+                        <tr>
+                            <th scope="col">Articulo</th>
+                            <th scope="col">Tipologia</th>
+                            <th scope="col">Cantidad</th>
+                            <th scope="col">Medidas</th>
+                            <th scope="col">M2 Unit</th>
+                            <th scope="col">M2 Total</th>
+                            <th scope="col">Unidad</th>
+                            <th scope="col">$/Unit</th>
+                            <th scope="col">$/Total</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                          <tr>
+                            <td>VENTANA TORINO</td>
+                            <td>OXO</td>
+                            <td>99</td>
+                            <td>99.999 x 99.999</td>
+                            <td>99</td>
+                            <td>999</td>
+                            <td>UND</td>
+                            <td>$ 999.999.999,99</td>
+                            <td>$ 999.999.999,99</td>
+                          </tr>
+                      </tbody>
+                    </table> --}}
+
+                    <table class="table table-bordered table-nowrap">
+                      <thead>
+                        <tr>
+                          <th>Articulo</th><th>Tipologia</th><th>Cantidad</th>
+                          <th>Medidas</th><th>M2 Unit</th><th>M2 Total</th>
+                          <th>Unidad</th><th>$/Unit</th><th>$/Total</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td class="editable">VENTANA TORINO</td>
+                          <td class="editable">OXO</td>
+                          <td class="editable">99</td>
+                          <td class="editable">99.999 x 99.999</td>
+                          <td class="editable">99</td>
+                          <td class="editable">999</td>
+                          <td class="editable">UND</td>
+                          <td class="editable">$ 999.999.999,99</td>
+                          <td class="editable">$ 999.999.999,99</td>
+                        </tr>
+                      </tbody>
+                    </table>
+
+
 
                   </div>
                 </div>
@@ -1005,7 +1067,7 @@
       </div>
       <!-- end col -->
       <div class="col-lg-3" style="display: block">
-        <div class="card">
+        {{-- <div class="card">
           <div class="card-header">
             <h5 class="card-title mb-0">Pasos</h5>
           </div>
@@ -1109,105 +1171,15 @@
 
           </div>
           <!-- end card body -->
-        </div>
+        </div> --}}
         <!-- end card -->
         <div class="card">
           <div class="card-header">
             <h5 class="card-title mb-0">Totales</h5>
           </div>
           <div class="card-body" style="margin-inline: 0px !important;">
-
-            {{-- 
-            
-            <div class="d-flex align-items-center mb-3">
-              <div class="avatar-sm flex-shrink-0">
-                <span class="avatar-title bg-light text-success rounded-circle shadow fs-3">
-                  <i class="ri-money-dollar-circle-fill align-middle" style="font-size: 25px;"></i>
-                </span>
-              </div>
-              <div class="flex-gow-1 ms-3">
-                <h5 class="fs-14 my-1 fw-medium">
-                  <a href="apps-ecommerce-seller-details.html" class="text-reset">Base disponible</a>
-                </h5>
-                <span class="text-muted fs-15">$ 999.999.999.999,99</span>
-              </div>
-            </div>
-
-            <div class="d-flex align-items-center mb-3">
-              <div class="avatar-sm flex-shrink-0">
-                <span class="avatar-title bg-light text-success rounded-circle shadow fs-3">
-                  <i class="ri-money-dollar-circle-fill align-middle" style="font-size: 25px;"></i>
-                </span>
-              </div>
-              <div class="flex-gow-1 ms-3">
-                <h5 class="fs-14 my-1 fw-medium">
-                  <a href="apps-ecommerce-seller-details.html" class="text-reset">Base disponible</a>
-                </h5>
-                <span class="text-muted fs-15">$ 999.999.999.999,99</span>
-              </div>
-            </div>
-
-            <div class="d-flex align-items-center mb-3">
-              <div class="avatar-sm flex-shrink-0">
-                <span class="avatar-title bg-light text-success rounded-circle shadow fs-3">
-                  <i class="ri-money-dollar-circle-fill align-middle" style="font-size: 25px;"></i>
-                </span>
-              </div>
-              <div class="flex-gow-1 ms-3">
-                <h5 class="fs-14 my-1 fw-medium">
-                  <a href="apps-ecommerce-seller-details.html" class="text-reset">Base disponible</a>
-                </h5>
-                <span class="text-muted fs-15">$ 999.999.999.999,99</span>
-              </div>
-            </div>
-
-            <div class="d-flex align-items-center mb-3">
-              <div class="avatar-sm flex-shrink-0">
-                <span class="avatar-title bg-light text-success rounded-circle shadow fs-3">
-                  <i class="ri-money-dollar-circle-fill align-middle" style="font-size: 25px;"></i>
-                </span>
-              </div>
-              <div class="flex-gow-1 ms-3">
-                <h5 class="fs-14 my-1 fw-medium">
-                  <a href="apps-ecommerce-seller-details.html" class="text-reset">Base disponible</a>
-                </h5>
-                <span class="text-muted fs-15">$ 999.999.999.999,99</span>
-              </div>
-            </div>
-
-            <div class="d-flex align-items-center mb-3">
-              <div class="avatar-sm flex-shrink-0">
-                <span class="avatar-title bg-light text-success rounded-circle shadow fs-3">
-                  <i class="ri-money-dollar-circle-fill align-middle" style="font-size: 25px;"></i>
-                </span>
-              </div>
-              <div class="flex-gow-1 ms-3">
-                <h5 class="fs-14 my-1 fw-medium">
-                  <a href="apps-ecommerce-seller-details.html" class="text-reset">Base disponible</a>
-                </h5>
-                <span class="text-muted fs-15">$ 999.999.999.999,99</span>
-              </div>
-            </div>
-            
-            --}}
-
-            {{-- <div class="d-flex align-items-center mb-3"><div class="avatar-xs flex-shrink-0"><span class="avatar-title bg-light text-success rounded-circle shadow fs-3"><i class="ri-money-dollar-circle-fill align-middle" style="font-size: 25px;"></i></span></div> <div class="flex-gow-1 ms-3"><h5 class="fs-13 my-1 fw-medium"><a href="apps-ecommerce-seller-details.html" class="text-reset">Base disponible</a></h5> <span class="text-muted fs-13">$ 999.999.999.999,99</span></div></div>
-
-            <div class="d-flex align-items-center mb-3"><div class="avatar-xs flex-shrink-0"><span class="avatar-title bg-light text-success rounded-circle shadow fs-3"><i class="ri-money-dollar-circle-fill align-middle" style="font-size: 25px;"></i></span></div> <div class="flex-gow-1 ms-3"><h5 class="fs-13 my-1 fw-medium"><a href="apps-ecommerce-seller-details.html" class="text-reset">Base disponible</a></h5> <span class="text-muted fs-13">$ 999.999.999.999,99</span></div></div>
-
-            <div class="d-flex align-items-center mb-3"><div class="avatar-xs flex-shrink-0"><span class="avatar-title bg-light text-success rounded-circle shadow fs-3"><i class="ri-money-dollar-circle-fill align-middle" style="font-size: 25px;"></i></span></div> <div class="flex-gow-1 ms-3"><h5 class="fs-13 my-1 fw-medium"><a href="apps-ecommerce-seller-details.html" class="text-reset">Base disponible</a></h5> <span class="text-muted fs-13">$ 999.999.999.999,99</span></div></div>
-
-            <div class="d-flex align-items-center mb-3"><div class="avatar-xs flex-shrink-0"><span class="avatar-title bg-light text-success rounded-circle shadow fs-3"><i class="ri-money-dollar-circle-fill align-middle" style="font-size: 25px;"></i></span></div> <div class="flex-gow-1 ms-3"><h5 class="fs-13 my-1 fw-medium"><a href="apps-ecommerce-seller-details.html" class="text-reset">Base disponible</a></h5> <span class="text-muted fs-13">$ 999.999.999.999,99</span></div></div>
-
-            <div class="d-flex align-items-center mb-3"><div class="avatar-xs flex-shrink-0"><span class="avatar-title bg-light text-success rounded-circle shadow fs-3"><i class="ri-money-dollar-circle-fill align-middle" style="font-size: 25px;"></i></span></div> <div class="flex-gow-1 ms-3"><h5 class="fs-13 my-1 fw-medium"><a href="apps-ecommerce-seller-details.html" class="text-reset">Base disponible</a></h5> <span class="text-muted fs-13">$ 999.999.999.999,99</span></div></div> --}}
-
             <div class="list-group-item px-0">
               <div class="d-flex py-2 border-bottom">
-                {{-- <div class="flex-shrink-0 avatar-xs">
-                  <span class="avatar-title bg-light p-1 rounded-circle">
-                    <i class="ri-money-dollar-circle-fill align-middle text-success" style="font-size: 25px;"></i>
-                  </span>
-                </div> --}}
                 <div class="flex-grow-1 ms-2">
                   <h6 class="mb-1">Base disponible</h6>
                   <p class="fs-12 mb-0 text-muted">40 Items</p>
@@ -1218,11 +1190,6 @@
               </div>
 
               <div class="d-flex py-2 border-bottom">
-                {{-- <div class="flex-shrink-0 avatar-xs">
-                  <span class="avatar-title bg-soft-danger p-1 rounded-circle">
-                    <i class="ri-price-tag-3-line align-middle text-danger" style="font-size: 20px;"></i>
-                  </span>
-                </div> --}}
                 <div class="flex-grow-1 ms-2">
                   <h6 class="mb-1">Descuento</h6>
                   <p class="fs-12 mb-0 text-muted">10 %</p>
@@ -1233,11 +1200,6 @@
               </div>
 
               <div class="d-flex py-2 border-bottom">
-                {{-- <div class="flex-shrink-0 avatar-xs">
-                  <span class="avatar-title bg-light p-1 rounded-circle">
-                    <i class=" ri-percent-line align-middle text-info" style="font-size: 20px;"></i>
-                  </span>
-                </div> --}}
                 <div class="flex-grow-1 ms-2">
                   <h6 class="mb-1">AIU</h6>
                   <p class="fs-12 mb-0 text-muted">20 %</p>
@@ -1248,11 +1210,6 @@
               </div>
 
               <div class="d-flex py-2 border-bottom">
-                {{-- <div class="flex-shrink-0 avatar-xs">
-                  <span class="avatar-title bg-light p-1 rounded-circle">
-                    <i class=" ri-percent-line align-middle text-info" style="font-size: 20px;"></i>
-                  </span>
-                </div> --}}
                 <div class="flex-grow-1 ms-2">
                   <h6 class="mb-1">Iva</h6>
                   <p class="fs-12 mb-0 text-muted">Pleno 19%</p>
@@ -1263,11 +1220,6 @@
               </div>
 
               <div class="d-flex py-2 border-bottom">
-                {{-- <div class="flex-shrink-0 avatar-xs">
-                  <span class="avatar-title bg-light p-1 rounded-circle">
-                    <i class="ri-money-dollar-circle-fill align-middle text-success" style="font-size: 25px;"></i>
-                  </span>
-                </div> --}}
                 <div class="flex-grow-1 ms-2">
                   <h6 class="mb-1">Total</h6>
                   <p class="fs-12 mb-0 text-muted">100%</p>
@@ -1455,6 +1407,25 @@
     color: #6c757d;
   }
 </style>
+
+
+<style>
+  /* Quita el padding del <td> mientras esté en modo edición */
+  td.editing {
+    padding: 0;
+  }
+  td.editing input {
+    border: none;
+    padding: 8px;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+  }
+  td.editing input:focus {
+    outline: none;
+    background-color: #f0f8ff;
+  }
+</style>
 @stop
 @section('js')
   <script src="{{ URL::asset('build/libs/@tarekraafat/autocomplete.js/autoComplete.min.js') }}"></script>
@@ -1479,6 +1450,62 @@
 
   <script src="/js/cotizaciones/cotizaciones.js"></script>
 
+  <script>
+    document.addEventListener('click', function(evt) {
+      // Si ya hay un editor abierto en otra celda, lo cerramos primero
+      const openTd = document.querySelector('td.editing');
+      if (openTd && !openTd.contains(evt.target)) {
+        commitEdit(openTd);
+      }
 
+      // Si clicaste en una <td class="editable">, iniciamos la edición
+      const td = evt.target.closest('td.editable');
+      if (!td) return;
+      if (td.classList.contains('editing')) return; // ya en edición
+
+      startEdit(td);
+    });
+
+    function startEdit(td) {
+      td.classList.add('editing');
+      const text = td.textContent.trim();
+      td.textContent = ''; // limpia contenido
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.value = text;
+      td.appendChild(input);
+      input.focus();
+
+      // Cuando pierda foco, guardamos
+      input.addEventListener('blur', () => commitEdit(td));
+      // O al pulsar Enter
+      input.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          commitEdit(td);
+        }
+        // opcional: Esc para cancelar
+        if (e.key === 'Escape') {
+          cancelEdit(td, text);
+        }
+      });
+    }
+
+    function commitEdit(td) {
+      const input = td.querySelector('input');
+      if (!input) return;
+      const newValue = input.value.trim() || ''; 
+      td.removeChild(input);
+      td.textContent = newValue;
+      td.classList.remove('editing');
+    }
+
+    function cancelEdit(td, original) {
+      const input = td.querySelector('input');
+      if (!input) return;
+      td.removeChild(input);
+      td.textContent = original;
+      td.classList.remove('editing');
+    }
+  </script>
 
 @stop
