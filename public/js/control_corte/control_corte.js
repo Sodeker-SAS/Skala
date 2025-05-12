@@ -58,7 +58,10 @@ let vue_control_corte = new Vue({
         SeleccionarTodos() {
             this.$nextTick(() => {
                 for (const item of this.ordenes_produccion_radicados) {
-                    item.seleccionado = this.todos_seleccionados;
+                    item.seleccionado =
+                        item.estado_corte != 2 && item.actividad != 0
+                            ? this.todos_seleccionados
+                            : false;
                 }
             });
         },
@@ -100,7 +103,10 @@ let vue_control_corte = new Vue({
                     //mostrar el div con el detalle
                     this.$nextTick(() => {
                         for (const orden of this.ordenes_produccion_radicados) {
-                            if (orden.estado_corte != 2) {
+                            if (
+                                orden.estado_corte != 2 &&
+                                orden.actividad != 0
+                            ) {
                                 $("#sel_cortador" + orden.id)
                                     .val(orden.ids_cortador)
                                     .trigger("change");
@@ -446,11 +452,9 @@ let vue_control_corte = new Vue({
             }
         },
         getClasRadicado() {
-            //necesitoque busque en this.ordenes_produccion_radicados y me devuelva la clase
-            //aegun las siguientes condiciones, si todos los estadoi_corte estan en 2, devolvera accordion-success,
             //pero si esta en null y o en 1 devolver warning
             let estado = this.ordenes_produccion_radicados.every(
-                (item) => item.estado_corte == 2
+                (item) => item.estado_corte == 2 || item.actividad == 0
             );
             if (estado) {
                 return "accordion-success";
