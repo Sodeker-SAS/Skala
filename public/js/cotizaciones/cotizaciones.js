@@ -13,7 +13,8 @@ var vue_cotizaciones = new Vue({
         valor_unit: '1,00',
         valor_total: '29.879.720,30',
         ubicacion: 'PV29 (PISO 2)',
-        serie: 'TUBO+U,VITRINAS,VARIOS'
+        serie: 'TUBO+U,VITRINAS,VARIOS',
+        tipo: 'info'
       },
       {
         item: '02',
@@ -25,7 +26,8 @@ var vue_cotizaciones = new Vue({
         valor_unit: '1,00',
         valor_total: '29.879.720,30',
         ubicacion: 'PV29 (PISO 2)',
-        serie: 'TUBO+U,VITRINAS,VARIOS'
+        serie: 'TUBO+U,VITRINAS,VARIOS',
+        tipo: 'warning'
       },
       {
         item: '03',
@@ -37,7 +39,8 @@ var vue_cotizaciones = new Vue({
         valor_unit: '1,00',
         valor_total: '29.879.720,30',
         ubicacion: 'PV29 (PISO 2)',
-        serie: 'TUBO+U,VITRINAS,VARIOS'
+        serie: 'TUBO+U,VITRINAS,VARIOS',
+        tipo: 'light'
       },
       {
         item: '04',
@@ -49,7 +52,8 @@ var vue_cotizaciones = new Vue({
         valor_unit: '1,00',
         valor_total: '29.879.720,30',
         ubicacion: 'PV29 (PISO 2)',
-        serie: 'TUBO+U,VITRINAS,VARIOS'
+        serie: 'TUBO+U,VITRINAS,VARIOS',
+        tipo: 'light'
       },
       {
         item: '01',
@@ -61,7 +65,8 @@ var vue_cotizaciones = new Vue({
         valor_unit: '1,00',
         valor_total: '29.879.720,30',
         ubicacion: 'PV29 (PISO 2)',
-        serie: 'TUBO+U,VITRINAS,VARIOS'
+        serie: 'TUBO+U,VITRINAS,VARIOS',
+        tipo: 'info'
       },
 
     ]
