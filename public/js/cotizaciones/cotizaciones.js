@@ -16,7 +16,7 @@ var vue_cotizaciones = new Vue({
         serie: 'TUBO+U,VITRINAS,VARIOS'
       },
       {
-        item: '01',
+        item: '02',
         ref: 'PV29 - Piso 2',
         largo: '35.300',
         alto: '1.000',
@@ -28,7 +28,7 @@ var vue_cotizaciones = new Vue({
         serie: 'TUBO+U,VITRINAS,VARIOS'
       },
       {
-        item: '01',
+        item: '03',
         ref: 'PV29 - Piso 2',
         largo: '35.300',
         alto: '1.000',
@@ -40,7 +40,7 @@ var vue_cotizaciones = new Vue({
         serie: 'TUBO+U,VITRINAS,VARIOS'
       },
       {
-        item: '01',
+        item: '04',
         ref: 'PV29 - Piso 2',
         largo: '35.300',
         alto: '1.000',
