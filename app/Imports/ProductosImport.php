@@ -740,6 +740,7 @@ class ProductosImport implements ToCollection, WithStartRow
         $todaInformacion8=[];
 
         foreach ($manoObraEstructurada as $key) {
+            dd($key);
             $registro_contrato = contratos_lines::where('idContrato', $this->idContrato)
                 ->where('campo2', $key['Item'])
                 ->where('campo6', $key['tipo'])
@@ -747,11 +748,12 @@ class ProductosImport implements ToCollection, WithStartRow
                 ->first();
 
             if ($registro_contrato) {
-                $registro_contrato->id_item_sap_mano_obra = $key['cod_sap'];
-                $registro_contrato->save();
+                $id_item_contrato = $registro_contrato->id;
             }
 
         }
+
+        dd($manoObraEstructurada);
         
         } catch (\Throwable $th) {
             Log::error('Error in ProductosImport: ' . $th);
