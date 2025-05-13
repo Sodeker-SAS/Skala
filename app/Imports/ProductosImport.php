@@ -7,6 +7,9 @@ use App\Models\json_productos;
 use App\Models\contratos;
 use App\Models\contratos_lines;
 use App\Models\contratos_totales;
+use App\Models\precios_instalaciones;
+use App\Models\precios_instalaciones_sap_items;
+use App\Models\mano_obra_liquidaciones;
 use PhpOffice\PhpSpreadsheet\Cell\Cell;
 use PhpOffice\PhpSpreadsheet\Cell\DataType; 
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -15,6 +18,9 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use stdClass;
+
+date_default_timezone_set('America/Bogota');
+
 class ProductosImport implements ToCollection, WithStartRow
 {
     protected $idContrato;
@@ -740,7 +746,7 @@ class ProductosImport implements ToCollection, WithStartRow
         $todaInformacion8=[];
 
         foreach ($manoObraEstructurada as $key) {
-            dd($key);
+            // dd($key);
             $registro_contrato = contratos_lines::where('idContrato', $this->idContrato)
                 ->where('campo2', $key['Item'])
                 ->where('campo6', $key['tipo'])
@@ -750,8 +756,34 @@ class ProductosImport implements ToCollection, WithStartRow
             if ($registro_contrato) {
                 $id_item_contrato = $registro_contrato->id;
             }
-
         }
+
+        $contrato = contratos::where('id', $this->idContrato)->first();
+        $idMunicipio = $contrato->idMunicipio;
+
+        $precios_instalaciones = precios_instalaciones::where('estado', 1)
+        ->where('ids_municipios', 'like', '%"'.$idMunicipio.'"%')
+        ->get();
+
+        $precios_instalaciones_sap = precios_instalaciones_sap_items::where('item', $manoObraEstructurada->cod_sap);
+
+        
+
+        $userId = Auth()->id();
+        $mano_obra_liquidacion = new mano_obra_liquidaciones();
+        $mano_obra_liquidacion->id_contrato = $this->idContrato;
+        $mano_obra_liquidacion->id_item_contrato = $id_item_contrato;
+        $mano_obra_liquidacion->id_precio_sap = ;
+        $mano_obra_liquidacion->valor = ;
+        $mano_obra_liquidacion->descripcion = $manoObraEstructurada->Descripcion;
+        $mano_obra_liquidacion->estado = 1;
+        $mano_obra_liquidacion->id_usuario_crea = $userId;
+        $mano_obra_liquidacion->id_usuario_modifica = $userId;
+        $mano_obra_liquidacion->created_at = date('Y-m-d H:i:s');;
+        $mano_obra_liquidacion->updated_at = date('Y-m-d H:i:s');;
+
+        
+
 
         dd($manoObraEstructurada);
         
