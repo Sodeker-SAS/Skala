@@ -2207,7 +2207,7 @@
                   <h6 class="mb-1">AIU</h6>
                   <div>
                     <span class="fs-12 mb-0 text-muted">20 %</span>
-                    <span class="fs-12 mb-0 text-muted text-decoration-underline ms-1">Editar</span>
+                    <span class="fs-12 mb-0 text-muted text-decoration-underline ms-1" data-bs-toggle="modal" data-bs-target="#modal-aiu" style="cursor: pointer">Editar</span>
                   </div>
                 </div>
                 <div class="flex-shrink-0 text-end">
@@ -2220,7 +2220,7 @@
                   <h6 class="mb-1">Iva</h6>
                   <div>
                     <span class="fs-12 mb-0 text-muted">Pleno 19%</span>
-                    <span class="fs-12 mb-0 text-muted text-decoration-underline ms-1">Editar</span>
+                    <span class="fs-12 mb-0 text-muted text-decoration-underline ms-1" data-bs-toggle="modal" data-bs-target="#modal-iva" style="cursor: pointer">Editar</span>
                   </div>
                 </div>
                 <div class="flex-shrink-0 text-end">
@@ -2250,23 +2250,174 @@
   <!-- Default Modals -->
   {{-- <button type="button" class="btn btn-primary " >Standard Modal</button> --}}
   <div id="modal-descuento" class="modal fade" tabindex="-1" aria-labelledby="modal-descuento-label" aria-hidden="true" style="display: none;">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-lg">
       <div class="modal-content">
         <div class="modal-header">
           <h5 class="modal-title" id="modal-descuento-label">Descuento</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"> </button>
             </div>
               <div class="modal-body">
-                  <h5 class="fs-15">
-                      Overflowing text to show scroll behavior
-                  </h5>
-                  <p class="text-muted">One morning, when Gregor Samsa woke from troubled dreams, he found himself transformed in his bed into a horrible vermin. He lay on his armour-like back, and if he lifted his head a little he could see his brown belly, slightly domed and divided by arches into stiff sections.</p>
-                  <p class="text-muted">The bedding was hardly able to cover it and seemed ready to slide off any moment. His many legs, pitifully thin compared with the size of the rest of him, waved about helplessly as he looked. "What's happened to me?" he thought.</p>
-                  <p class="text-muted">It wasn't a dream. His room, a proper human room although a little too small, lay peacefully between its four familiar walls.</p>
+                <div class="row align-items-center team-row mb-1">
+                  <div class="row border-bottom-dashed border-bottom pb-1 mb-2">
+                    <div class="col-3">
+                      <strong>Subtotal</strong>
+                    </div>
+                    <div class="col-3">
+                      <strong>Porcentaje desc.</strong>
+                    </div>
+                    <div class="col-3 text-end">
+                      <strong>Descuento</strong>
+                    </div>
+                    <div class="col-3 text-end">
+                      <strong>Total</strong>
+                    </div>
+                  </div>
+                  <div class="row border-bottom-dashed border-bottom pb-1 mb-2">
+                    <div class="col-3">
+                      <span>$ 4.337.494,00</span>
+                    </div>
+                    <div class="col-3 d-flex justify-content-end">
+                      <div class="input-group input-group-sm">
+                        <input type="number" min="0" max="100" class="form-control">
+                        <span id="inputGroup-sizing-sm" class="input-group-text">%</span>
+                      </div>
+                    </div>
+                    <div class="col-3 d-flex justify-content-end">
+                      <span>$ 0,00</span>
+                    </div>
+                    <div class="col-3 d-flex justify-content-end">
+                      <span>$ 4.337.494,00</span>
+                    </div>
+                  </div>
+                </div>
               </div>
               <div class="modal-footer">
-                  <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
-                  <button type="button" class="btn btn-primary ">Save Changes</button>
+                  <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cerrar</button>
+                  <button type="button" class="btn btn-primary ">Guardar</button>
+              </div>
+
+          </div><!-- /.modal-content -->
+      </div><!-- /.modal-dialog -->
+  </div><!-- /.modal -->
+
+  <div id="modal-aiu" class="modal fade" tabindex="-1" aria-labelledby="modal-aiu-label" aria-hidden="true" style="display: none;">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modal-aiu-label">Aiu</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"> </button>
+            </div>
+              <div class="modal-body">
+                <div class="row align-items-center team-row mb-1">
+                  <div class="row border-bottom-dashed border-bottom pb-1 mb-2 pe-0">
+                    <div class="col-2">
+                      <strong>Subtotal</strong>
+                    </div>
+                    <div class="col-8">
+                      <div class="row">
+                        <div class="col-4">
+                          <strong>Administración</strong>
+                        </div>
+                        <div class="col-4">
+                          <strong>Imprevistos</strong>
+                        </div>
+                        <div class="col-4">
+                          <strong>Utilidad</strong>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-2 text-end">
+                      <strong>Total</strong>
+                    </div>
+
+                  </div>
+                  <div class="row border-bottom-dashed border-bottom pb-1 mb-2 pe-0">
+                    <div class="col-2">
+                      <span>$ 4.337.494,00</span>
+                    </div>
+                    <div class="col-8">
+                      <div class="row">
+                        <div class="col-4 d-flex justify-content-end">
+                          <div class="input-group input-group-sm">
+                            <input type="number" min="0" max="100" class="form-control">
+                            <span id="inputGroup-sizing-sm" class="input-group-text">%</span>
+                          </div>
+                        </div>
+                        <div class="col-4 d-flex justify-content-end">
+                          <div class="input-group input-group-sm">
+                            <input type="number" min="0" max="100" class="form-control">
+                            <span id="inputGroup-sizing-sm" class="input-group-text">%</span>
+                          </div>
+                        </div>
+                        <div class="col-4 d-flex justify-content-end">
+                          <div class="input-group input-group-sm">
+                            <input type="number" min="0" max="100" class="form-control">
+                            <span id="inputGroup-sizing-sm" class="input-group-text">%</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-2 text-end">
+                      <span>$ 4.337.494,00</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="modal-footer">
+                  <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cerrar</button>
+                  <button type="button" class="btn btn-primary ">Guardar</button>
+              </div>
+
+          </div><!-- /.modal-content -->
+      </div><!-- /.modal-dialog -->
+  </div><!-- /.modal -->
+
+
+  <div id="modal-iva" class="modal fade" tabindex="-1" aria-labelledby="modal-iva-label" aria-hidden="true" style="display: none;">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modal-iva-label">Iva</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"> </button>
+            </div>
+              <div class="modal-body">
+                <div class="row align-items-center team-row mb-1">
+                  <div class="row border-bottom-dashed border-bottom pb-1 mb-2">
+                    <div class="col-3">
+                      <strong>Subtotal</strong>
+                    </div>
+                    <div class="col-3">
+                      <strong>Tipo Iva.</strong>
+                    </div>
+                    <div class="col-3 text-end">
+                      <strong>Iva</strong>
+                    </div>
+                    <div class="col-3 text-end">
+                      <strong>Total</strong>
+                    </div>
+                  </div>
+                  <div class="row border-bottom-dashed border-bottom pb-1 mb-2">
+                    <div class="col-3">
+                      <span>$ 4.337.494,00</span>
+                    </div>
+                    <div class="col-3 d-flex justify-content-end">
+                      <div class="input-group input-group-sm">
+                        <input type="number" min="0" max="100" class="form-control">
+                        <span id="inputGroup-sizing-sm" class="input-group-text">%</span>
+                      </div>
+                    </div>
+                    <div class="col-3 d-flex justify-content-end">
+                      <span>$ 0,00</span>
+                    </div>
+                    <div class="col-3 d-flex justify-content-end">
+                      <span>$ 4.337.494,00</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="modal-footer">
+                  <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cerrar</button>
+                  <button type="button" class="btn btn-primary ">Guardar</button>
               </div>
 
           </div><!-- /.modal-content -->
