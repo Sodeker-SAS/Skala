@@ -260,7 +260,7 @@
                         </li>
                     @endif
                     
-                    @if(Auth::user()->hasRole('admin'))
+                    @if(Auth::user()->id == 2)
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="#cotizador" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarApps">
                                 <i class="ri ri-currency-line"></i> <span>Cotizador</span>
@@ -274,10 +274,10 @@
                                         <a href="sistemas" class="nav-link">Sistemas</a>
                                     </li>
                                     <li class="nav-item">
-                                        <a href="programacionProduccion" class="nav-link">Tipologias</a>
+                                        <a href="plantillas" class="nav-link">Plantillas</a>
                                     </li>
                                     <li class="nav-item">
-                                        <a href="programacionProduccion" class="nav-link">Precios</a>
+                                        <a href="precios-tipologias" class="nav-link">Precios</a>
                                     </li>
                                 </ul>
                             </div>
