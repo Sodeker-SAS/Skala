@@ -53,6 +53,13 @@ use App\Http\Controllers\ControlCorteController;
 use App\Http\Controllers\ControlTroqueladoController;
 use App\Http\Controllers\NotificacionesController;
 use App\Http\Controllers\CotizacionesController;
+use App\Http\Controllers\MaterialesController;
+use App\Http\Controllers\TipologiaController;
+use App\Http\Controllers\PlantillaController;
+
+use App\Http\Controllers\PreciosTipologiasController;
+
+// --------
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Artisan;
@@ -869,8 +876,37 @@ Route::post('ObtenerNotificacionesUsuario', [NotificacionesController::class, 'O
 Route::post('ObtenerCantidadNotificaciones', [NotificacionesController::class, 'ObtenerCantidadNotificaciones'])->middleware('auth');
 Route::post('MarcarNotificacionLeida', [NotificacionesController::class, 'MarcarNotificacionLeida'])->middleware('auth');
 
+//Materiales
+Route::get('materiales', [MaterialesController::class, 'index'])->middleware('auth')->name(',materiales');
+Route::post('ListarMateriales', [MaterialesController::class, 'ListarMateriales'])->middleware('auth');
+Route::post('MostrarMaterial', [MaterialesController::class, 'MostrarMaterial'])->middleware('auth');
+Route::post('CrearMaterial', [MaterialesController::class, 'CrearMaterial'])->middleware('auth');
+Route::post('EliminarMaterial', [MaterialesController::class, 'EliminarMaterial'])->middleware('auth');
+Route::post('ImportarMateriales', [MaterialesController::class,'ImportarMateriales'])->middleware('auth');
+Route::post('ActualizarMaterial', [MaterialesController::class, 'ActualizarMaterial'])->middleware('auth');
 
 // ============= COTIZADOR ==============
+//Tipologías
+// Route::get('tipologias', [TipologiaController::class, 'index'])->middleware('auth');
+// Route::post('ListarTipologias', [TipologiaController::class, 'Listar'])->middleware('auth');
+// Route::post('GuardarTipologia', [TipologiaController::class, 'Guardar'])->middleware('auth');
+// Route::post('ActualizarTipologia', [TipologiaController::class, 'Actualizar'])->middleware('auth');
+// Route::post('MostrarTipologia', [TipologiaController::class, 'Mostrar'])->middleware('auth');
+// Route::post('EliminarTipologia', [TipologiaController::class, 'Eliminar'])->middleware('auth');
+
+//Precios Tipologias
+Route::get('precios-tipologias', [PreciosTipologiasController::class,'index'])->middleware('auth');
+Route::post('ListarPreciosTipologias', [PreciosTipologiasController::class,'ListarPreciosTipologias'])->middleware('auth');
+Route::post('ImportarPreciosTipologias', [PreciosTipologiasController::class,'ImportarPreciosTipologias'])->middleware('auth');
+Route::post('MostrarPrecioTipologia', [PreciosTipologiasController::class,'MostrarPrecioTipologia'])->middleware('auth');
+
+//Plantillas
+Route::get('plantillas', [PlantillaController::class,'index'])->middleware('auth');
+Route::post('ListarPlantillas', [PlantillaController::class,'Listar'])->middleware('auth');
+Route::post('GuardarPlantilla', [PlantillaController::class,'Guardar'])->middleware('auth');
+Route::post('MostrarPlantilla', [PlantillaController::class,'Mostrar'])->middleware('auth');
+Route::post('ActualizarPlantilla', [PlantillaController::class,'Actualizar'])->middleware('auth');
+Route::post('EliminarPlantilla', [PlantillaController::class,'Eliminar'])->middleware('auth');
 
 // Cotizaciones
 Route::get('cotizaciones', [CotizacionesController::class, 'index'])->middleware('auth')->name('cotizaciones');
