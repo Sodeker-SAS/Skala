@@ -170,7 +170,6 @@
                                     </li>
                                     @endif
                                     @if(!Auth::user()->hasRole('supervisor_pintura') &&
-                                        !Auth::user()->hasRole('supervisor_metalmecanica') &&
                                         !Auth::user()->hasRole('pintura') &&
                                         !Auth::user()->hasRole('supervisor_corte') &&
                                         !Auth::user()->hasRole('cortador') &&
@@ -275,10 +274,10 @@
                                         <a href="sistemas" class="nav-link">Sistemas</a>
                                     </li>
                                     <li class="nav-item">
-                                        <a href="plantillas" class="nav-link">Plantillas</a>
+                                        <a href="programacionProduccion" class="nav-link">Tipologias</a>
                                     </li>
                                     <li class="nav-item">
-                                        <a href="precios-tipologias" class="nav-link">Precios</a>
+                                        <a href="programacionProduccion" class="nav-link">Precios</a>
                                     </li>
                                 </ul>
                             </div>

@@ -168,7 +168,9 @@ let vue_control_troquelado = new Vue({
             this.$nextTick(() => {
                 for (const item of this.ordenes_produccion_radicados) {
                     item.seleccionado =
-                        item.estado_corte == 2 && item.estado_troquelado != 2
+                        item.estado_corte == 2 &&
+                        item.estado_troquelado != 2 &&
+                        item.actividad != 0
                             ? this.todos_seleccionados
                             : false;
                 }
@@ -442,7 +444,7 @@ let vue_control_troquelado = new Vue({
             //aegun las siguientes condiciones, si todos los estadoi_corte estan en 2, devolvera accordion-success,
             //pero si esta en null y o en 1 devolver warning
             let estado = this.ordenes_produccion_radicados.every(
-                (item) => item.estado_troquelado == 2
+                (item) => item.estado_troquelado == 2 || item.actividad == 0
             );
             if (estado) {
                 return "accordion-success";
