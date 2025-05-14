@@ -229,6 +229,7 @@ var vue_contratos = new Vue({
 
         preliquidacionManoObra: [], // lista de items de la liquidacion mano obra.
         descuentosContrato: [], // lista de descuentos del contrato.
+        modalManoObraLiquidacion: false,
     },
     methods: {
         handleRadioChange() {},
@@ -4046,19 +4047,23 @@ var vue_contratos = new Vue({
         },
 
         AbrirModalPreliquidacionManoObra() {
+            this.modalManoObraLiquidacion = false;
+            this.$nextTick(() => {
+                this.modalManoObraLiquidacion = true;
+            });
             $("#modal_pre_liquidacion_mano_obra").modal("show");
 
-            const registro = {
-                idContrato: this.registro.id,
-            }
+            // const registro = {
+            //     idContrato: this.registro.id,
+            // }
 
-            vue_global.ajax_peticion("ListarManoObraContrato", registro, [
-                (respuesta) => {
-                    if (respuesta.Tipo == 'success') {
-                        this.preliquidacionManoObra = respuesta.mano_obra;
-                    }
-                }
-            ]);
+            // vue_global.ajax_peticion("ListarManoObraContrato", registro, [
+            //     (respuesta) => {
+            //         if (respuesta.Tipo == 'success') {
+            //             this.preliquidacionManoObra = respuesta.mano_obra;
+            //         }
+            //     }
+            // ]);
         },
 
         SeleccionarItemsContratos() {

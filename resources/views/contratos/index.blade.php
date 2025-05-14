@@ -3970,7 +3970,7 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @click="cerrarModalAjustes()"></button>
                     </div>
                     <div class="modal-body">
-                        <table id="table_preliquidacion" class="table table-hover table-sm nowrap dataTable mb-0 table-striped">
+                        <!-- <table id="table_preliquidacion" class="table table-hover table-sm nowrap dataTable mb-0 table-striped">
                             <thead class="text-muted table-lightel table-hover">
                                 <tr>
                                     <th>Referencia</th>
@@ -4001,7 +4001,14 @@
                                     <td class="text-end mx-4" v-text="formatear_numeros(item.valor_total)">$ 1.114.032,00</td>
                                 </tr>
                             </tbody>
-                        </table>
+                        </table> --> 
+                        <div v-if="modalManoObraLiquidacion == true">
+                            <comp-mano-obra-liquidaciones
+                                :id-obra = "registro.id"
+                                ref = "compManoObraLiquidaciones"
+                            >
+                            </comp-mano-obra-liquidaciones>
+                        </div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cerrar</button>
@@ -4224,6 +4231,8 @@
     <script src="/js/contratos/componentes/comp-items-contrato-editar.js?v=<?php echo date('YmdHis'); ?>"></script>
     <script src="/js/contratos/componentes/comp-items-contrato-seleccionar.js?v=<?php echo date('YmdHis'); ?>"></script>
     <script src="/js/contratos/componentes/comp-cotizacion-descuentos.js?v=<?php echo date('YmdHis'); ?>"></script>
+
+    <script src="/js/contratos/componentes/comp-mano-obra-liquidaciones.js"></script>
 
     <script src="/js/contratos/tools.js?v=<?php echo date('YmdHis'); ?>"></script>
 

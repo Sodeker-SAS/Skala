@@ -8,6 +8,7 @@ use App\Models\contratos;
 use App\Models\contratos_lines;
 use App\Models\contratos_totales;
 use App\Models\precios_instalaciones;
+use App\Models\precios_instalaciones_lines;
 use App\Models\precios_instalaciones_sap_items;
 use App\Models\mano_obra_liquidaciones;
 use PhpOffice\PhpSpreadsheet\Cell\Cell;
@@ -745,6 +746,19 @@ class ProductosImport implements ToCollection, WithStartRow
         $todaInformacion7=[];
         $todaInformacion8=[];
 
+        $userId = Auth()->id();
+        $contrato = contratos::where('id', $this->idContrato)->first();
+        $idMunicipio = $contrato->idMunicipio;
+        // dd($manoObraEstructurada);
+        // dd($contrato, $manoObraEstructurada);
+        // Buscar la lista de precios que contenga ese municipio
+        $lista_precios = precios_instalaciones::where('estado', 1)->get()
+            ->filter(function ($item) use ($idMunicipio) {
+                $municipios = json_decode($item->ids_municipios);
+                return in_array($idMunicipio, $municipios);
+            })
+            ->first();
+        // dd($lista_precios);
         foreach ($manoObraEstructurada as $key) {
             // dd($key);
             $registro_contrato = contratos_lines::where('idContrato', $this->idContrato)
@@ -753,41 +767,43 @@ class ProductosImport implements ToCollection, WithStartRow
                 ->where('estado', 1)
                 ->first();
 
+            $id_item_contrato = null;
             if ($registro_contrato) {
                 $id_item_contrato = $registro_contrato->id;
+            } else {
+                continue;
             }
+            // $id_item_contrato = $registro_contrato->id;
+            $producto_sap = precios_instalaciones_sap_items::where('item', $key['cod_sap'])->first();
+            // dd($producto_sap);
+            // 3. Buscar el valor en precios_instalaciones_lines
+            // dd($lista_precios->id, $producto_sap->id);
+            
+            $linea_precio = precios_instalaciones_lines::where('id_precios_instalaciones', $lista_precios->id)
+                ->where('id_item_sap', $producto_sap->id)
+                ->first();
+            // dd($linea_precio);k
+            $mano_obra_liquidacion = new mano_obra_liquidaciones();
+            $mano_obra_liquidacion->id_contrato = $this->idContrato;
+            $mano_obra_liquidacion->id_item_contrato = $id_item_contrato;
+            $mano_obra_liquidacion->id_precio_sap = $linea_precio->id;
+            $mano_obra_liquidacion->valor = $linea_precio->valor;
+            $mano_obra_liquidacion->descripcion = $key['Descripcion'];
+            $mano_obra_liquidacion->estado = 1;
+            $mano_obra_liquidacion->id_usuario_crea = $userId;
+            $mano_obra_liquidacion->id_usuario_modifica = $userId;
+            $mano_obra_liquidacion->created_at = date('Y-m-d H:i:s');
+            $mano_obra_liquidacion->updated_at = date('Y-m-d H:i:s');
+            $mano_obra_liquidacion->save();
         }
+        // dd('Pasó', $manoObraEstructurada);
 
-        $contrato = contratos::where('id', $this->idContrato)->first();
-        $idMunicipio = $contrato->idMunicipio;
-
-        $precios_instalaciones = precios_instalaciones::where('estado', 1)
-        ->where('ids_municipios', 'like', '%"'.$idMunicipio.'"%')
-        ->get();
-
-        $precios_instalaciones_sap = precios_instalaciones_sap_items::where('item', $manoObraEstructurada->cod_sap);
-
-        
-
-        $userId = Auth()->id();
-        $mano_obra_liquidacion = new mano_obra_liquidaciones();
-        $mano_obra_liquidacion->id_contrato = $this->idContrato;
-        $mano_obra_liquidacion->id_item_contrato = $id_item_contrato;
-        $mano_obra_liquidacion->id_precio_sap = ;
-        $mano_obra_liquidacion->valor = ;
-        $mano_obra_liquidacion->descripcion = $manoObraEstructurada->Descripcion;
-        $mano_obra_liquidacion->estado = 1;
-        $mano_obra_liquidacion->id_usuario_crea = $userId;
-        $mano_obra_liquidacion->id_usuario_modifica = $userId;
-        $mano_obra_liquidacion->created_at = date('Y-m-d H:i:s');;
-        $mano_obra_liquidacion->updated_at = date('Y-m-d H:i:s');;
-
-        
-
-
-        dd($manoObraEstructurada);
-        
+        // $precios_instalaciones = precios_instalaciones::where('estado', 1)
+        // ->where('ids_municipios', 'like', '%"'.$idMunicipio.'"%')
+        // ->get();
+        // $id_lista_precios = $precios_instalaciones->id;
         } catch (\Throwable $th) {
+            dd($th);
             Log::error('Error in ProductosImport: ' . $th);
         }
     }
