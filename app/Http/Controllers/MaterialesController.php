@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Maatwebsite\Excel\Facades\Excel;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 use Illuminate\Support\Facades\Auth;
 
 // use App\Models\accesorios; 
@@ -26,6 +28,7 @@ class MaterialesController extends Controller
         try {
             $perfiles = DB::table('perfiles')
                         ->select([
+                            'perfiles.id',
                             'perfiles.codigo',
                             'perfiles.descripcion',
                             'perfiles.referencia',
@@ -35,6 +38,7 @@ class MaterialesController extends Controller
                         ->get();
             $vidrios = DB::table('vidrios_paneles')
                         ->select([
+                            'id',
                             'codigo',
                             'tratamiento',
                             'descripcion',
@@ -57,6 +61,7 @@ class MaterialesController extends Controller
                             ->get();
             $acabados = DB::table('acabados')
                         ->select([
+                            'id',
                             'codigo',
                             'descripcion',
                             'tratamiento_fppro',
@@ -90,115 +95,354 @@ class MaterialesController extends Controller
         return json_encode($mensaje);
     }
 
-    public function DataImportJson()
-    { 
-        // Ruta al archivo JSON
-        $jsonFilePath = public_path('/imports/accesorios.json');
-        // Leer el contenido del archivo JSON
-        $jsonData = file_get_contents($jsonFilePath);
-        // Convertir el contenido JSON en un array
-        // $data = json_decode($jsonData, true);
-        $arrayJson = json_decode($jsonData, true);
-        $arrayJson = array_values($arrayJson);
-            // dd($arrayJson);
-        // echo '<pre>'
-        $contador = 0;
+    public function ImportarMateriales(Request $request)
+    {
+        $mensaje = "";
 
-        foreach ($arrayJson as $key) {
-
-            $serie = isset($key['SERIE']) ? $key['SERIE'] : null;
-            $cat = isset($key['CATEGORIA']) ? $key['CATEGORIA'] : null;
-            $codigo = isset($key['SAP']) ? $key['SAP'] : null;
-            $desc = isset($key['DESCRIPCION']) ? $key['DESCRIPCION'] : null;
-            $ref = isset($key['CODIGO']) ? $key['CODIGO'] : null;
-            $und = isset($key['UNIDAD']) ? $key['UNIDAD'] : null;
-            $precio = isset($key['PRECIO']) ? $key['PRECIO'] : 0;
-            $fecha = isset($key['FECHA']) ? $key['FECHA'] : null;
-
-            $series = DB::table('series')
-                            ->where('descripcion', 'LIKE', '%' . $serie . '%')
-                            ->get();
-            // dd($series);
-            $id_serie = count($series) > 0 ? $series[0]->id : 0;
-
-            $categorias = DB::table('accesorios_categorias')
-                            ->where('descripcion', 'LIKE', '%' . $cat . '%')
-                            ->get();
-            // dd($categorias);
-            $id_cat = count($categorias) > 0 ? $categorias[0]->id : 0;
-
-            $unidades = DB::table('unidades')
-                            ->where('codigo', 'LIKE', '%' . $und . '%')
-                            ->get();
-            // dd($unidades);
-            $id_unidad = count($unidades) > 0 ? $unidades[0]->id : 0;
-
-            accesorios::updateOrCreate(
-                [
-                    'codigo'=>$codigo,
-                ],
-                [
-                    'codigo'=>$codigo,
-                    'descripcion'=>$desc,
-                    'referencia'=>$ref,
-                    'id_serie'=>$id_serie,
-                    'id_categoria'=>$id_cat,
-                    'id_unidad'=>$id_unidad,
-                    'precio_und'=>$precio,
-                    'ultima_compra'=>$fecha
-                ]
-            ); 
-            
-            // accesorios::create([
-            //     'codigo'=>$codigo,
-            //     'descripcion'=>$desc,
-            //     'referencia'=>$ref,
-            //     'id_serie'=>$id_serie,
-            //     'id_categoria'=>$id_cat,
-            //     'id_unidad'=>$id_unidad,
-            //     'precio_und'=>$precio
-            // ]);
-
-            $contador++;
+        function limpiarMoneda($valor) {
+            $limpio = str_replace(['$', ',', ' '], '', $valor);
+            return floatval($limpio);
         }
 
-        return 'Count->'.$contador;
-    }
-    public function codigoDianDataImportJson()
-    {
-        // Ruta al archivo JSON
-        $jsonFilePath = public_path('/imports/accesorios.json');
-        // Leer el contenido del archivo JSON
-        $jsonData = file_get_contents($jsonFilePath);
-        // Convertir el contenido JSON en un array
-        // $data = json_decode($jsonData, true);
-        $arrayJson = json_decode($jsonData, true);
-        dd($arrayJson);
-        $arrayJson = array_values($arrayJson);
-            // dd($arrayJson);
-        // echo '<pre>'
-        $contador = 0;
+        function limpiarTexto($texto) {
+            return mb_convert_encoding($texto, 'UTF-8', 'UTF-8');
+        }
+    
+        try {
+            $archivo = $request->file('archivo');
+            $checkPerfiles = $request->input('perfiles');
+            $checkVidrios = $request->input('vidrios');
+            $checkAccesorios = $request->input('accesorios');
+            $checkAcabados = $request->input('acabados');
+            $checkTodos = $request->input('todos');
 
+            if (!$archivo) {
+                throw new \Exception("No se recibió el archivo.");
+            }
+    
+            $spreadsheet = IOFactory::load($archivo->getRealPath());
+            // dd($spreadsheet);
+    
+            $hojasValidas = ['perfiles', 'accesorios', 'acabados', 'vidrios'];
+    
+            foreach ($spreadsheet->getSheetNames() as $nombreHoja) {
+                $nombreLimpio = strtolower(trim($nombreHoja));
+    
+                if (!in_array($nombreLimpio, $hojasValidas)) {
+                    continue;
+                }
+    
+                $hoja = $spreadsheet->getSheetByName($nombreHoja);
+                $datos = $hoja->toArray(null, true, true, false);
+                // dd($nombreLimpio, $datos);
+    
+                // if (count($datos) < 2) continue 2;
+    
+                $encabezado = $datos[0];
+                unset($datos[0]);
+                // dd($datos);
+    
+                foreach ($datos as $fila) {
+                    switch ($nombreLimpio) {
+                        case 'perfiles':
+                            if ($checkPerfiles == 1 || ($checkPerfiles == 0 && $checkTodos == 1)) {
+                                $codigo = trim($fila[4] ?? '');
+                                $descripcion = trim($fila[3] ?? '');
+                                $referencia = trim($fila[2] ?? '');
+                                $nombreSerie = trim($fila[0] ?? '');
+                                $kg = trim($fila[7] ?? '');
+                                $perimetro = trim($fila[8] ?? '');
+                                $metro_crudo = limpiarMoneda($fila[9] ?? 0);
+                                $precio_und = limpiarMoneda($fila[10] ?? 0);
+                                $metro_aluminio = limpiarMoneda($fila[11] ?? 0);
+                                $ultima_compra = trim($fila[12] ?? '');
+                                // Buscar el id de la serie
+                                $idSerie = DB::table('series')->where('descripcion', $nombreSerie)->value('id');
+    
+                                if (!$idSerie) {
+                                    $idSerie = DB::table('series')->insertGetId([
+                                        'descripcion' => $nombreSerie,
+                                    ]);
+                                }
         
+                                $existente = DB::table('perfiles')->where('codigo', $codigo)->first();
+        
+                                $nuevo = [
+                                    'codigo' => $codigo,
+                                    'descripcion' => $descripcion,
+                                    'referencia' => $referencia,
+                                    'id_serie' => $idSerie,
+                                    'kg' => $kg,
+                                    'perimetro' => $perimetro,
+                                    'metro_crudo' => $metro_crudo,
+                                    'precio_und' => $precio_und,
+                                    'metro_aluminio' => $metro_aluminio,
+                                    'ultima_compra' => $ultima_compra,
+                                ];
+    
+                                if (!$existente) {
+                                    // No existe, insertar
+                                    DB::table('perfiles')->insert($nuevo);
+                                } else {
+                                    // Convertir a array para comparar
+                                    $existenteArray = (array)$existente;
+                            
+                                    // Verificar si hay algún cambio
+                                    $diferente = false;
+                                    foreach ($nuevo as $clave => $valor) {
+                                        if ($existenteArray[$clave] != $valor) {
+                                            $diferente = true;
+                                            break;
+                                        }
+                                    }
+                            
+                                    if ($diferente) {
+                                        DB::table('perfiles')->where('codigo', $codigo)->update($nuevo);
+                                    }
+                                }
+                                break;
+                            } else{
+                                continue 2;
+                            }
+                        case 'accesorios':
+                            if ($checkAccesorios == 1 || ($checkAccesorios == 0 && $checkTodos == 1)) {
+                                $codigo = trim($fila[5] ?? '');
+                                $descripcion = limpiarTexto(trim($fila[3] ?? ''));
+                                $referencia = trim($fila[2] ?? '');
+                                $nombreSerie = trim($fila[0] ?? '');
+                                $nombreCategoria = trim($fila[1] ?? '');
+                                $nombreUnidad = trim($fila[4] ?? '');
+                                $precio_und = limpiarMoneda($fila[7] ?? 0);
+                                // $precio_und = floatval($fila[7] ?? 0);
+                                // $ultima_compra = trim($fila[8] ?? '');
+                                $ultima_compra = limpiarTexto(trim($fila[8] ?? ''));
+    
+        
+                                // if (empty($codigo) || empty($nombreSerie)) continue 2;
+        
+                                // Buscar el id de la serie
+                                $idSerie = DB::table('series')->where('descripcion', $nombreSerie)->value('id');
+                                $idCategoria = DB::table('accesorios_categorias')->where('descripcion', $nombreCategoria)->value('id');
+                                $idUnidad = DB::table('unidades')->where('codigo', $nombreUnidad)->value('id');
+    
+                                if (!$idSerie) {
+                                    $idSerie = DB::table('series')->insertGetId([
+                                        'descripcion' => $nombreSerie,
+                                    ]);
+                                }
+                                if (!$idCategoria) {
+                                    $idCategoria = DB::table('accesorios_categorias')->insertGetId([
+                                        'descripcion' => $nombreCategoria,
+                                    ]);
+                                }
+                                if (!$idUnidad) {
+                                    $idUnidad = DB::table('unidades')->insertGetId([
+                                        'codigo' => $nombreUnidad,
+                                    ]);
+                                }
+        
+                                $existente = DB::table('accesorios')->where('codigo', $codigo)->first();
+        
+                                $nuevo = [
+                                    'codigo' => $codigo,
+                                    'descripcion' => $descripcion,
+                                    'referencia' => $referencia,
+                                    'id_serie' => $idSerie,
+                                    'id_categoria' => $idCategoria,
+                                    'id_unidad' => $idUnidad,
+                                    'precio_und' => $precio_und,
+                                    'ultima_compra' => $ultima_compra,
+                                ];
+                                if (!$existente) {
+                                    // No existe, insertar
+                                    DB::table('accesorios')->insert($nuevo);
+                                } else {
+                                    // Convertir a array para comparar
+                                    $existenteArray = (array)$existente;
+                            
+                                    // Verificar si hay algún cambio
+                                    $diferente = false;
+                                    foreach ($nuevo as $clave => $valor) {
+                                        if ($existenteArray[$clave] != $valor) {
+                                            $diferente = true;
+                                            break;
+                                        }
+                                    }
+                            
+                                    if ($diferente) {
+                                        DB::table('accesorios')->where('codigo', $codigo)->update($nuevo);
+                                    }
+                                }
+                                break;
+                            }else{
+                                continue 2;
+                            }
+                        case 'acabados':
+                            if ($checkAcabados == 1 || ($checkAcabados == 0 && $checkTodos == 1)) {
+                                $codigo = trim($fila[1] ?? '');
+                                $descripcion = trim($fila[2] ?? '');
+                                $tratamiento_fppro = trim($fila[0] ?? '');
+                                $observaciones = trim($fila[3] ?? '');
+                                $proveedor = trim($fila[4] ?? '');
+                                $codigo_proveedor = trim($fila[5] ?? '');
+                                $tipo = trim($fila[6] ?? '');
+    
+                                $existente = DB::table('acabados')->where('codigo', $codigo)->first();
+        
+                                $nuevo = [
+                                    'codigo' => $codigo,
+                                    'descripcion' => $descripcion,
+                                    'tratamiento_fppro' => $tratamiento_fppro,
+                                    'observaciones' => $observaciones,
+                                    'proveedor' => $proveedor,
+                                    'codigo_proveedor' => $codigo_proveedor,
+                                    'tipo' => $tipo,
+                                ];
+                                if (!$existente) {
+                                    // No existe, insertar
+                                    DB::table('acabados')->insert($nuevo);
+                                } else {
+                                    // Convertir a array para comparar
+                                    $existenteArray = (array)$existente;
+                            
+                                    // Verificar si hay algún cambio
+                                    $diferente = false;
+                                    foreach ($nuevo as $clave => $valor) {
+                                        if ($existenteArray[$clave] != $valor) {
+                                            $diferente = true;
+                                            break;
+                                        }
+                                    }
+                            
+                                    if ($diferente) {
+                                        DB::table('acabados')->where('codigo', $codigo)->update($nuevo);
+                                    }
+                                }
+                                break;
+                            } else {
+                                continue 2;
+                            }
+                        case 'vidrios':
+                            if($checkVidrios == 1 || ($checkVidrios == 0 && $checkTodos == 1)){
+                                $codigo = trim($fila[0] ?? '');
+                                $tratamiento = trim($fila[1] ?? '');
+                                $color = trim($fila[2] ?? '');
+                                $descripcion = trim($fila[3] ?? '');
+                                // $tipo = trim($fila[3] ?? '');
+                                $valorM2 = limpiarMoneda($fila[4] ?? 0);
+                                $ruptura = trim($fila[5] ?? '');
+                                $variacion = trim($fila[6] ?? '');
+    
+                                $existente = DB::table('vidrios_paneles')->where('codigo', $codigo)->first();
+        
+                                $nuevo = [
+                                    'codigo' => $codigo,
+                                    'tratamiento' => $tratamiento,
+                                    'color' => $color,
+                                    'descripcion' => $descripcion,
+                                    'valorM2' => $valorM2,
+                                    'ruptura' => $ruptura,
+                                    'variacion' => $variacion,
+                                ];
+                                if (!$existente) {
+                                    // No existe, insertar
+                                    DB::table('vidrios_paneles')->insert($nuevo);
+                                } else {
+                                    // Convertir a array para comparar
+                                    $existenteArray = (array)$existente;
+                            
+                                    // Verificar si hay algún cambio
+                                    $diferente = false;
+                                    foreach ($nuevo as $clave => $valor) {
+                                        if ($existenteArray[$clave] != $valor) {
+                                            $diferente = true;
+                                            break;
+                                        }
+                                    }
+                            
+                                    if ($diferente) {
+                                        DB::table('vidrios_paneles')->where('codigo', $codigo)->update($nuevo);
+                                    }
+                                }
+                                // Repite lógica con su propia relación si la hay
+                                break;
+                            } else{
+                                continue 2;
+                            }
+                    }
+                }
+            }
+    
+            $mensaje = [
+                "Titulo" => "Éxito",
+                "Respuesta" => "Importación completada.",
+                "Tipo" => "success"
+            ];
+        } catch (\Exception $e) {
+            $mensaje = [
+                "Titulo" => "Error",
+                "Respuesta" => "Error al importar: " . $e->getMessage(),
+                "Tipo" => "error"
+            ];
+        }
+    
+        return response()->json($mensaje);
+    }
+    public function MostrarPerfil(){
+        $datos = json_decode($_POST['data']);
+        $perfil = "";
+        try {
+            $perfil = DB::table('perfiles')
+                        ->select('perfiles.*', 'series.descripcion AS serie')
+                        ->leftJoin('series', 'series.id', '=', 'perfiles.id_serie')
+                        ->where('perfiles.id', $datos)
+                        ->first();
+            $mensaje = [
+                "Titulo"=>"Éxito",
+                "Respuesta"=>"la informaci&oacuten satisfatoria",
+                "Tipo"=>"success",
+                "perfil"=>$perfil,
+
+            ];
+
+        } catch (\Exception $e) {
+            $mensaje = [
+                "Titulo"=>"Error",
+                "Respuesta"=>"Algo salio mal contacte con al administrador del sistema.",
+                "Tipo"=>"error",
+                "perfil"=>$perfil,
+            ];
+        }
+
+        return json_encode($mensaje);
     }
 
-    public function ImportarMateriales(Request $request) {
-        dd($request->all());    
-    }
+    public function MostrarVidrio(){
+        $datos = json_decode($_POST['data']);
+        // dd($datos);
+        $vidrio = "";
+        try {
+            $vidrio = DB::table('vidrios_paneles')
+                        ->select('vidrios_paneles.*')
+                        ->where('vidrios_paneles.id', $datos)
+                        ->first();
+            $mensaje = [
+                "Titulo"=>"Éxito",
+                "Respuesta"=>"la informaci&oacuten satisfatoria",
+                "Tipo"=>"success",
+                "vidrio"=>$vidrio,
 
-    // $mensaje = "";
-    // $contador = 0;
-    // $file = $request->file('file');
-    // if ($file) {
-    //     $path = $file->storeAs('imports', 'accesorios.json');
-    //     $mensaje = $this->DataImportJson();
-    //     // $mensaje = $this->codigoDianDataImportJson();
-    // } else {
-    //     $mensaje = [
-    //         "Titulo"=>"Error",
-    //         "Respuesta"=>"No se ha podido importar el archivo.",
-    //         "Tipo"=>"error",
-    //     ];
-    // }
-    // return json_encode($mensaje);
+            ];
+
+        } catch (\Exception $e) {
+            $mensaje = [
+                "Titulo"=>"Error",
+                "Respuesta"=>"Algo salio mal contacte con al administrador del sistema.",
+                "Tipo"=>"error",
+                "vidrio"=>$vidrio,
+            ];
+        }
+
+        return json_encode($mensaje);
+    }
 }
