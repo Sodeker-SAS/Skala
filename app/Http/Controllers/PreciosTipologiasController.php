@@ -23,7 +23,7 @@ class PreciosTipologiasController extends Controller
         try {
             $precios_tipologias = DB::table('precios_tipologias')
                 ->leftJoin('sistemas', 'precios_tipologias.id_sistema', '=', 'sistemas.id')
-                ->leftJoin('tipologias', 'precios_tipologias.id_tipologia', '=', 'tipologias.id')
+                ->leftJoin('sistemas_tipologias', 'precios_tipologias.id_tipologia', '=', 'sistemas_tipologias.id')
                 ->select(
                     'precios_tipologias.id',
                     'precios_tipologias.id_tipologia',
@@ -33,7 +33,7 @@ class PreciosTipologiasController extends Controller
                     'precios_tipologias.minimo_alto',
                     'precios_tipologias.maximo_alto',
                     'sistemas.descripcion as nombre_sistema',
-                    'tipologias.descripcion as nombre_tipologia',
+                    'sistemas_tipologias.descripcion as nombre_tipologia',
                 )
                 ->get();
 
