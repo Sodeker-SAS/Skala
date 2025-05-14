@@ -13,8 +13,6 @@ services:
             - db
         environment:
             - PHP_OPCACHE_VALIDATE_TIMESTAMPS=0
-        networks:
-            - app-network
 
     db:
         image: mysql:8.0
@@ -60,8 +58,6 @@ services:
             - db
         volumes:
             - ./phpmyadmin.config.ini:/usr/local/etc/php/conf.d/phpmyadmin.config.ini
-networks:
-    app-network:
-        driver: bridge
+
 volumes:
     db_data:
