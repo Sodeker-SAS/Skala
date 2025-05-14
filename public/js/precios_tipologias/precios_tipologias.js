@@ -185,13 +185,6 @@ var vue_precios_tipologias = new Vue({
                 },
             ]);
         },
-        ListarTipologias() {
-            vue_global.ajax_peticion("ListarTipologias", null, [
-                (respuesta) => {
-                    this.tipologias = respuesta.tipologias;
-                },
-            ]);
-        },
         MostrarPrecioTipologia(id, tipo) {
             let registro = {
                 id: id,
@@ -199,6 +192,9 @@ var vue_precios_tipologias = new Vue({
             this.btnMostrar = tipo;
             vue_global.ajax_peticion("MostrarPrecioTipologia", registro, [
                 (respuesta) => {
+                    $("#sel_sistema")
+                        .val(respuesta.precio_tipologia.id_sistema)
+                        .trigger("change");
                     this.registro = respuesta.precio_tipologia;
                     this.precios_tipologias_lines =
                         respuesta.precios_tipologias_lines;
@@ -221,13 +217,12 @@ var vue_precios_tipologias = new Vue({
                         }
                         this.mapaPrecios[item.alto][item.largo] = item.precio;
                     });
-                    $("#sel_tipologia")
-                        .val(respuesta.precio_tipologia.id_tipologia)
-                        .trigger("change");
-                    $("#sel_sistema")
-                        .val(respuesta.precio_tipologia.id_sistema)
-                        .trigger("change");
-                    $("#modal-importar").modal("show");
+                    this.$nextTick(() => {
+                        $("#sel_tipologia")
+                            .val(respuesta.precio_tipologia.id_tipologia)
+                            .trigger("change");
+                        $("#modal-importar").modal("show");
+                    });
                 },
             ]);
         },
@@ -247,13 +242,60 @@ var vue_precios_tipologias = new Vue({
         hideLoading() {
             Swal.close();
         },
+        FiltrarTipologias(id_sistema) {
+            this.registro.id_sistema = id_sistema;
+            //Buscar el sistema y dentro del sistema buscar el array de sistemas_tipologias y llenar el array6 de tipologias
+            let sistema = this.sistemas.find((s) => s.id == id_sistema);
+            if (sistema) {
+                this.tipologias = sistema.sistemas_tipologias;
+            } else {
+                this.tipologias = [];
+            }
+            this.$nextTick(() => {
+                //Limpiar el select de tipologias
+                $("#sel_tipologia").val("0").trigger("change");
+                //Destruir del select2 de tipologias y volverlo a inicializar
+                $("#sel_tipologia").select2("destroy");
+                $("#sel_tipologia").select2({
+                    dropdownParent: $("#modal-importar"),
+                });
+            });
+        },
+        BuscarPreciosTipologias() {
+            let dato = $("#txt_busqueda_datatable").val().toLowerCase();
+            if (dato == "") {
+                this.precios_tipologias = this.precios_tipologiasold;
+                this.InicializarTabla("tabla-precios-tipologias");
+                return false;
+            }
+            if (this.precios_tipologiasold.length == 0) {
+                this.precios_tipologiasold = this.precios_tipologias;
+            }
+            let personas = this.precios_tipologiasold;
+            let personasFiltradas = $.grep(personas, function (persona) {
+                for (let propiedad in persona) {
+                    if (persona[propiedad] != null) {
+                        if (
+                            persona[propiedad]
+                                .toString()
+                                .toLowerCase()
+                                .indexOf(dato) !== -1
+                        ) {
+                            return true;
+                        }
+                    }
+                }
+                return false;
+            });
+            this.precios_tipologias = personasFiltradas;
+            this.InicializarTabla("tabla-precios-tipologias");
+        },
     },
     mounted() {
         $("#layout-wrapper").css("display", "");
         $("#cargando-skala").css("display", "none");
         this.ListarPreciosTipologias();
         this.ListarSistemas();
-        this.ListarTipologias();
         $(".select2").select2({
             dropdownParent: $("#modal-importar"),
         });

@@ -20,8 +20,16 @@ class SistemasController extends Controller
     }
     
     public function Listar() {
-        $sistemas = DB::table('sistemas')->get();
+        $sistemas = [];
         try{
+            $sistemas = DB::table('sistemas')->get();
+
+            foreach ($sistemas as $sistema) {
+                $sistema->sistemas_tipologias = DB::table('sistemas_tipologias')
+                    ->where('id_sistema', $sistema->id)
+                    ->get();
+            }
+
             $mensaje = [
                 "Titulo" => "Éxito", "Respuesta" => "Se listó correctamente", "Tipo" => "success", "sistemas" => $sistemas
             ]; 
