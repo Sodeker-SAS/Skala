@@ -24,7 +24,7 @@
                             <div class="row g-3">
                                 <div class="col-12">
                                     <div class="search-box">
-                                        <input type="text" class="form-control search" id="txt_busqueda_datatable" placeholder="Buscar">
+                                        <input type="text" class="form-control search" id="txt_busqueda_datatable" placeholder="Buscar" @keyup="BuscarPreciosTipologias()">
                                         <i class="ri-search-line search-icon"></i>
                                     </div>
                                 </div>
@@ -79,7 +79,7 @@
                                 </div>
                                 <div class="col-6 mb-3">
                                     <label class="form-label">Tipología</label>
-                                    <select class="form-control select2" id="sel_tipologia" style="width: 100%;" :disabled="btnMostrar == 'ver'">
+                                    <select class="form-control select2" id="sel_tipologia" style="width: 100%;" :disabled="btnMostrar == 'ver' || (registro.id_sistema == '' ||registro.id_sistema == null || registro.id_sistema == 0)">
                                         <option value="0">Seleccione...</option>
                                         <option v-for="tipologia in tipologias" :value="tipologia.id" v-text="tipologia.descripcion"></option>
                                     </select>
@@ -187,5 +187,6 @@
 	<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
 	<script src="/js/global.js"></script>
+    <script src="/js/precios_tipologias/tools.js"></script>
 	<script src="/js/precios_tipologias/precios_tipologias.js"></script>
 @stop
