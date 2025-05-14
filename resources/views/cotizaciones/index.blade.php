@@ -1174,10 +1174,11 @@
             <div class="card mb-2" v-for="(item, index) in items">
               <div class="card-body p-2" style="margin-inline: 0px !important;">
                 <div class="accordion-item border-0">
-                  <h2 class="accordion-header" :id="'headingOne' + index">
+                  <h2 class="accordion-header d-flex" :id="'headingOne' + index">
                     <!-- Use DIV instead of A, and give it the accordion-button class -->
+                    <i class="mdi mdi-drag fs-22 pt-3 text-muted drag-handle" style="cursor: grab;"></i>
                     <div
-                      class="accordion-button p-2 shadow-none collapsed ps-0"
+                      class="accordion-button p-2 shadow-none collapsed"
                       role="button"
                       data-bs-toggle="collapse"
                       :data-bs-target="'#collapseOne' + index"
@@ -1186,11 +1187,11 @@
                     >
                       <div class="row align-items-center g-3 w-100">
                         <div class="col-auto d-flex ps-0">
-                          <i class="mdi mdi-drag fs-22 pt-2 text-muted drag-handle" style="cursor: grab;"></i>
-                          <div class="avatar-sm p-1 py-2 h-auto bg-light rounded-3 border">
+                          {{-- <i class="mdi mdi-drag fs-22 pt-2 text-muted drag-handle" style="cursor: grab;"></i> --}}
+                          <div class="avatar-sm p-1 py-2 h-auto rounded-3 border" :class="'bg-soft-' + item.tipo + ' border-' + item.tipo ">
                             <div class="text-center">
-                              <h5 class="mb-0">@{{ item.item }}</h5>
-                              <div class="text-muted">Item</div>
+                              <h5 class="mb-0" :class="'text-' + item.tipo">@{{ item.item }}</h5>
+                              <div  :class="'text-' + item.tipo">Item</div>
                             </div>
                           </div>
                         </div>
@@ -1297,7 +1298,128 @@
                             </tr>
                           </thead>
                           <tbody>
-    
+
+                            <tr>
+                              <td class="priority-cell">VENTANA TORINO
+                                <div class="priority-dropdown">
+                                  <input type="text" placeholder="Buscar una opción…" />
+                                  <div class="header">Selecciona o crea una opción</div>
+                                  <ul>
+                                    <li data-value="VENTANA TORINO"><span class="dot" style="background:#d4edda"></span><span class="label">VENTANA TORINO</span></li>
+                                    <li data-value="FACHADA CW50"><span class="dot" style="background:#fff3cd"></span><span class="label">FACHADA CW50</span></li>
+                                    <li data-value="VENTANA TOSCANA"><span class="dot" style="background:#f8d7da"></span><span class="label">VENTANA TOSCANA</span></li>
+                                    <li data-value="VENTANA TORINO"><span class="dot" style="background:#d4edda"></span><span class="label">VENTANA TORINO</span></li>
+                                    <li data-value="FACHADA CW50"><span class="dot" style="background:#fff3cd"></span><span class="label">FACHADA CW50</span></li>
+                                    <li data-value="VENTANA TOSCANA"><span class="dot" style="background:#f8d7da"></span><span class="label">VENTANA TOSCANA</span></li>
+                                    <li data-value="VENTANA TORINO"><span class="dot" style="background:#d4edda"></span><span class="label">VENTANA TORINO</span></li>
+                                    <li data-value="FACHADA CW50"><span class="dot" style="background:#fff3cd"></span><span class="label">FACHADA CW50</span></li>
+                                    <li data-value="VENTANA TOSCANA"><span class="dot" style="background:#f8d7da"></span><span class="label">VENTANA TOSCANA</span></li>
+                                    <li data-value="VENTANA TORINO"><span class="dot" style="background:#d4edda"></span><span class="label">VENTANA TORINO</span></li>
+                                    <li data-value="FACHADA CW50"><span class="dot" style="background:#fff3cd"></span><span class="label">FACHADA CW50</span></li>
+                                    <li data-value="VENTANA TOSCANA"><span class="dot" style="background:#f8d7da"></span><span class="label">VENTANA TOSCANA</span></li>
+                                    <li data-value="VENTANA TORINO"><span class="dot" style="background:#d4edda"></span><span class="label">VENTANA TORINO</span></li>
+                                    <li data-value="FACHADA CW50"><span class="dot" style="background:#fff3cd"></span><span class="label">FACHADA CW50</span></li>
+                                    <li data-value="VENTANA TOSCANA"><span class="dot" style="background:#f8d7da"></span><span class="label">VENTANA TOSCANA</span></li>
+                                    <li data-value="VENTANA TORINO"><span class="dot" style="background:#d4edda"></span><span class="label">VENTANA TORINO</span></li>
+                                    <li data-value="FACHADA CW50"><span class="dot" style="background:#fff3cd"></span><span class="label">FACHADA CW50</span></li>
+                                    <li data-value="VENTANA TOSCANA"><span class="dot" style="background:#f8d7da"></span><span class="label">VENTANA TOSCANA</span></li>
+                                    <li data-value="VENTANA TORINO"><span class="dot" style="background:#d4edda"></span><span class="label">VENTANA TORINO</span></li>
+                                    <li data-value="FACHADA CW50"><span class="dot" style="background:#fff3cd"></span><span class="label">FACHADA CW50</span></li>
+                                    <li data-value="VENTANA TOSCANA"><span class="dot" style="background:#f8d7da"></span><span class="label">VENTANA TOSCANA</span></li>
+                                    <li data-value="VENTANA TORINO"><span class="dot" style="background:#d4edda"></span><span class="label">VENTANA TORINO</span></li>
+                                    <li data-value="FACHADA CW50"><span class="dot" style="background:#fff3cd"></span><span class="label">FACHADA CW50</span></li>
+                                    <li data-value="VENTANA TOSCANA"><span class="dot" style="background:#f8d7da"></span><span class="label">VENTANA TOSCANA</span></li>
+                                    <li data-value="VENTANA TORINO"><span class="dot" style="background:#d4edda"></span><span class="label">VENTANA TORINO</span></li>
+                                    <li data-value="FACHADA CW50"><span class="dot" style="background:#fff3cd"></span><span class="label">FACHADA CW50</span></li>
+                                    <li data-value="VENTANA TOSCANA"><span class="dot" style="background:#f8d7da"></span><span class="label">VENTANA TOSCANA</span></li>
+                                  </ul>
+                                </div>
+                              </td>
+                              <td class="priority-cell">OX
+                                <div class="priority-dropdown">
+                                  <input type="text" placeholder="Buscar una opción…" />
+                                  <div class="header">Selecciona una opción</div>
+                                  <ul>
+                                    <li data-value="OX"><span class="label">OX</span></li>
+                                    <li data-value="XO"><span class="label">XO</span></li>
+                                    <li data-value="OXO"><span class="label">OXO</span></li>
+                                    <li data-value="OX"><span class="label">OX</span></li>
+                                    <li data-value="XO"><span class="label">XO</span></li>
+                                    <li data-value="OXO"><span class="label">OXO</span></li>
+                                    <li data-value="OX"><span class="label">OX</span></li>
+                                    <li data-value="XO"><span class="label">XO</span></li>
+                                    <li data-value="OXO"><span class="label">OXO</span></li>
+                                    <li data-value="OX"><span class="label">OX</span></li>
+                                    <li data-value="XO"><span class="label">XO</span></li>
+                                    <li data-value="OXO"><span class="label">OXO</span></li>
+                                    <li data-value="OX"><span class="label">OX</span></li>
+                                    <li data-value="XO"><span class="label">XO</span></li>
+                                    <li data-value="OXO"><span class="label">OXO</span></li>
+                                    <li data-value="OX"><span class="label">OX</span></li>
+                                    <li data-value="XO"><span class="label">XO</span></li>
+                                    <li data-value="OXO"><span class="label">OXO</span></li>
+                                    <li data-value="OX"><span class="label">OX</span></li>
+                                    <li data-value="XO"><span class="label">XO</span></li>
+                                    <li data-value="OXO"><span class="label">OXO</span></li>
+                                    <li data-value="OX"><span class="label">OX</span></li>
+                                    <li data-value="XO"><span class="label">XO</span></li>
+                                    <li data-value="OXO"><span class="label">OXO</span></li>
+                                  </ul>
+                                </div>
+                              </td>
+                              <td class="editable">99</td>
+                              <td class="editable">99.999</td>
+                              <td class="editable">99.999</td>
+                              <td class="editable">999</td>
+                              <td class="editable">UND</td>
+                              <td class="editable">$ 999.999.999,99</td>
+                              <td class="editable">Notas</td>
+                              <td class="py-0">
+                                <div class="hstack gap-3 fs-15">
+                                  <a href="javascript:void(0);" class="link-primary"><i class="ri-settings-4-line"></i></a>
+                                  <a href="javascript:void(0);" class="link-danger"><i class="ri-delete-bin-5-line"></i></a>
+                                </div>
+                              </td>
+                            </tr>
+
+                            <tr>
+                              <td class="priority-cell">VENTANA TORINO
+                                <div class="priority-dropdown">
+                                  <input type="text" placeholder="Buscar una opción…" />
+                                  <div class="header">Selecciona o crea una opción</div>
+                                  <ul>
+                                    <li data-value="VENTANA TORINO"><span class="dot" style="background:#d4edda"></span><span class="label">VENTANA TORINO</span></li>
+                                    <li data-value="FACHADA CW50"><span class="dot" style="background:#fff3cd"></span><span class="label">FACHADA CW50</span></li>
+                                    <li data-value="VENTANA TOSCANA"><span class="dot" style="background:#f8d7da"></span><span class="label">VENTANA TOSCANA</span></li>
+                                  </ul>
+                                </div>
+                              </td>
+                              <td class="priority-cell">OX
+                                <div class="priority-dropdown">
+                                  <input type="text" placeholder="Buscar una opción…" />
+                                  <div class="header">Selecciona o crea una opción</div>
+                                  <ul>
+                                    <li data-value="OX"><span class="label">OX</span></li>
+                                    <li data-value="XO"><span class="label">XO</span></li>
+                                    <li data-value="OXO"><span class="label">OXO</span></li>
+                                  </ul>
+                                </div>
+                              </td>
+                              <td class="editable">99</td>
+                              <td class="editable">99.999</td>
+                              <td class="editable">99.999</td>
+                              <td class="editable">999</td>
+                              <td class="editable">UND</td>
+                              <td class="editable">$ 999.999.999,99</td>
+                              <td class="editable">Notas</td>
+                              <td class="py-0">
+                                <div class="hstack gap-3 fs-15">
+                                  <a href="javascript:void(0);" class="link-primary"><i class="ri-settings-4-line"></i></a>
+                                  <a href="javascript:void(0);" class="link-danger"><i class="ri-delete-bin-5-line"></i></a>
+                                </div>
+                              </td>
+                            </tr>
+
                             <tr>
                               <td class="priority-cell">VENTANA TORINO
                                 <div class="priority-dropdown">
@@ -1374,6 +1496,43 @@
                               </td>
                             </tr>
 
+                            <tr>
+                              <td class="priority-cell">VENTANA TORINO
+                                <div class="priority-dropdown">
+                                  <input type="text" placeholder="Buscar una opción…" />
+                                  <div class="header">Selecciona o crea una opción</div>
+                                  <ul>
+                                    <li data-value="VENTANA TORINO"><span class="dot" style="background:#d4edda"></span><span class="label">VENTANA TORINO</span></li>
+                                    <li data-value="FACHADA CW50"><span class="dot" style="background:#fff3cd"></span><span class="label">FACHADA CW50</span></li>
+                                    <li data-value="VENTANA TOSCANA"><span class="dot" style="background:#f8d7da"></span><span class="label">VENTANA TOSCANA</span></li>
+                                  </ul>
+                                </div>
+                              </td>
+                              <td class="priority-cell">OX
+                                <div class="priority-dropdown">
+                                  <input type="text" placeholder="Buscar una opción…" />
+                                  <div class="header">Selecciona o crea una opción</div>
+                                  <ul>
+                                    <li data-value="OX"><span class="label">OX</span></li>
+                                    <li data-value="XO"><span class="label">XO</span></li>
+                                    <li data-value="OXO"><span class="label">OXO</span></li>
+                                  </ul>
+                                </div>
+                              </td>
+                              <td class="editable">99</td>
+                              <td class="editable">99.999</td>
+                              <td class="editable">99.999</td>
+                              <td class="editable">999</td>
+                              <td class="editable">UND</td>
+                              <td class="editable">$ 999.999.999,99</td>
+                              <td class="editable">Notas</td>
+                              <td class="py-0">
+                                <div class="hstack gap-3 fs-15">
+                                  <a href="javascript:void(0);" class="link-primary"><i class="ri-settings-4-line"></i></a>
+                                  <a href="javascript:void(0);" class="link-danger"><i class="ri-delete-bin-5-line"></i></a>
+                                </div>
+                              </td>
+                            </tr>
 
                             <tr>
                               <td class="priority-cell">VENTANA TORINO
@@ -1413,6 +1572,43 @@
                               </td>
                             </tr>
 
+                            <tr>
+                              <td class="priority-cell">VENTANA TORINO
+                                <div class="priority-dropdown">
+                                  <input type="text" placeholder="Buscar una opción…" />
+                                  <div class="header">Selecciona o crea una opción</div>
+                                  <ul>
+                                    <li data-value="VENTANA TORINO"><span class="dot" style="background:#d4edda"></span><span class="label">VENTANA TORINO</span></li>
+                                    <li data-value="FACHADA CW50"><span class="dot" style="background:#fff3cd"></span><span class="label">FACHADA CW50</span></li>
+                                    <li data-value="VENTANA TOSCANA"><span class="dot" style="background:#f8d7da"></span><span class="label">VENTANA TOSCANA</span></li>
+                                  </ul>
+                                </div>
+                              </td>
+                              <td class="priority-cell">OX
+                                <div class="priority-dropdown">
+                                  <input type="text" placeholder="Buscar una opción…" />
+                                  <div class="header">Selecciona o crea una opción</div>
+                                  <ul>
+                                    <li data-value="OX"><span class="label">OX</span></li>
+                                    <li data-value="XO"><span class="label">XO</span></li>
+                                    <li data-value="OXO"><span class="label">OXO</span></li>
+                                  </ul>
+                                </div>
+                              </td>
+                              <td class="editable">99</td>
+                              <td class="editable">99.999</td>
+                              <td class="editable">99.999</td>
+                              <td class="editable">999</td>
+                              <td class="editable">UND</td>
+                              <td class="editable">$ 999.999.999,99</td>
+                              <td class="editable">Notas</td>
+                              <td class="py-0">
+                                <div class="hstack gap-3 fs-15">
+                                  <a href="javascript:void(0);" class="link-primary"><i class="ri-settings-4-line"></i></a>
+                                  <a href="javascript:void(0);" class="link-danger"><i class="ri-delete-bin-5-line"></i></a>
+                                </div>
+                              </td>
+                            </tr>
 
                             <tr>
                               <td class="priority-cell">VENTANA TORINO
@@ -1452,6 +1648,43 @@
                               </td>
                             </tr>
 
+                            <tr>
+                              <td class="priority-cell">VENTANA TORINO
+                                <div class="priority-dropdown">
+                                  <input type="text" placeholder="Buscar una opción…" />
+                                  <div class="header">Selecciona o crea una opción</div>
+                                  <ul>
+                                    <li data-value="VENTANA TORINO"><span class="dot" style="background:#d4edda"></span><span class="label">VENTANA TORINO</span></li>
+                                    <li data-value="FACHADA CW50"><span class="dot" style="background:#fff3cd"></span><span class="label">FACHADA CW50</span></li>
+                                    <li data-value="VENTANA TOSCANA"><span class="dot" style="background:#f8d7da"></span><span class="label">VENTANA TOSCANA</span></li>
+                                  </ul>
+                                </div>
+                              </td>
+                              <td class="priority-cell">OX
+                                <div class="priority-dropdown">
+                                  <input type="text" placeholder="Buscar una opción…" />
+                                  <div class="header">Selecciona o crea una opción</div>
+                                  <ul>
+                                    <li data-value="OX"><span class="label">OX</span></li>
+                                    <li data-value="XO"><span class="label">XO</span></li>
+                                    <li data-value="OXO"><span class="label">OXO</span></li>
+                                  </ul>
+                                </div>
+                              </td>
+                              <td class="editable">99</td>
+                              <td class="editable">99.999</td>
+                              <td class="editable">99.999</td>
+                              <td class="editable">999</td>
+                              <td class="editable">UND</td>
+                              <td class="editable">$ 999.999.999,99</td>
+                              <td class="editable">Notas</td>
+                              <td class="py-0">
+                                <div class="hstack gap-3 fs-15">
+                                  <a href="javascript:void(0);" class="link-primary"><i class="ri-settings-4-line"></i></a>
+                                  <a href="javascript:void(0);" class="link-danger"><i class="ri-delete-bin-5-line"></i></a>
+                                </div>
+                              </td>
+                            </tr>
 
                             <tr>
                               <td class="priority-cell">VENTANA TORINO
@@ -1491,6 +1724,43 @@
                               </td>
                             </tr>
 
+                            <tr>
+                              <td class="priority-cell">VENTANA TORINO
+                                <div class="priority-dropdown">
+                                  <input type="text" placeholder="Buscar una opción…" />
+                                  <div class="header">Selecciona o crea una opción</div>
+                                  <ul>
+                                    <li data-value="VENTANA TORINO"><span class="dot" style="background:#d4edda"></span><span class="label">VENTANA TORINO</span></li>
+                                    <li data-value="FACHADA CW50"><span class="dot" style="background:#fff3cd"></span><span class="label">FACHADA CW50</span></li>
+                                    <li data-value="VENTANA TOSCANA"><span class="dot" style="background:#f8d7da"></span><span class="label">VENTANA TOSCANA</span></li>
+                                  </ul>
+                                </div>
+                              </td>
+                              <td class="priority-cell">OX
+                                <div class="priority-dropdown">
+                                  <input type="text" placeholder="Buscar una opción…" />
+                                  <div class="header">Selecciona o crea una opción</div>
+                                  <ul>
+                                    <li data-value="OX"><span class="label">OX</span></li>
+                                    <li data-value="XO"><span class="label">XO</span></li>
+                                    <li data-value="OXO"><span class="label">OXO</span></li>
+                                  </ul>
+                                </div>
+                              </td>
+                              <td class="editable">99</td>
+                              <td class="editable">99.999</td>
+                              <td class="editable">99.999</td>
+                              <td class="editable">999</td>
+                              <td class="editable">UND</td>
+                              <td class="editable">$ 999.999.999,99</td>
+                              <td class="editable">Notas</td>
+                              <td class="py-0">
+                                <div class="hstack gap-3 fs-15">
+                                  <a href="javascript:void(0);" class="link-primary"><i class="ri-settings-4-line"></i></a>
+                                  <a href="javascript:void(0);" class="link-danger"><i class="ri-delete-bin-5-line"></i></a>
+                                </div>
+                              </td>
+                            </tr>
 
                             <tr>
                               <td class="priority-cell">VENTANA TORINO
@@ -1530,242 +1800,6 @@
                               </td>
                             </tr>
 
-
-                            <tr>
-                              <td class="priority-cell">VENTANA TORINO
-                                <div class="priority-dropdown">
-                                  <input type="text" placeholder="Buscar una opción…" />
-                                  <div class="header">Selecciona o crea una opción</div>
-                                  <ul>
-                                    <li data-value="VENTANA TORINO"><span class="dot" style="background:#d4edda"></span><span class="label">VENTANA TORINO</span></li>
-                                    <li data-value="FACHADA CW50"><span class="dot" style="background:#fff3cd"></span><span class="label">FACHADA CW50</span></li>
-                                    <li data-value="VENTANA TOSCANA"><span class="dot" style="background:#f8d7da"></span><span class="label">VENTANA TOSCANA</span></li>
-                                  </ul>
-                                </div>
-                              </td>
-                              <td class="priority-cell">OX
-                                <div class="priority-dropdown">
-                                  <input type="text" placeholder="Buscar una opción…" />
-                                  <div class="header">Selecciona o crea una opción</div>
-                                  <ul>
-                                    <li data-value="OX"><span class="label">OX</span></li>
-                                    <li data-value="XO"><span class="label">XO</span></li>
-                                    <li data-value="OXO"><span class="label">OXO</span></li>
-                                  </ul>
-                                </div>
-                              </td>
-                              <td class="editable">99</td>
-                              <td class="editable">99.999</td>
-                              <td class="editable">99.999</td>
-                              <td class="editable">999</td>
-                              <td class="editable">UND</td>
-                              <td class="editable">$ 999.999.999,99</td>
-                              <td class="editable">Notas</td>
-                              <td class="py-0">
-                                <div class="hstack gap-3 fs-15">
-                                  <a href="javascript:void(0);" class="link-primary"><i class="ri-settings-4-line"></i></a>
-                                  <a href="javascript:void(0);" class="link-danger"><i class="ri-delete-bin-5-line"></i></a>
-                                </div>
-                              </td>
-                            </tr>
-
-
-                            <tr>
-                              <td class="priority-cell">VENTANA TORINO
-                                <div class="priority-dropdown">
-                                  <input type="text" placeholder="Buscar una opción…" />
-                                  <div class="header">Selecciona o crea una opción</div>
-                                  <ul>
-                                    <li data-value="VENTANA TORINO"><span class="dot" style="background:#d4edda"></span><span class="label">VENTANA TORINO</span></li>
-                                    <li data-value="FACHADA CW50"><span class="dot" style="background:#fff3cd"></span><span class="label">FACHADA CW50</span></li>
-                                    <li data-value="VENTANA TOSCANA"><span class="dot" style="background:#f8d7da"></span><span class="label">VENTANA TOSCANA</span></li>
-                                  </ul>
-                                </div>
-                              </td>
-                              <td class="priority-cell">OX
-                                <div class="priority-dropdown">
-                                  <input type="text" placeholder="Buscar una opción…" />
-                                  <div class="header">Selecciona o crea una opción</div>
-                                  <ul>
-                                    <li data-value="OX"><span class="label">OX</span></li>
-                                    <li data-value="XO"><span class="label">XO</span></li>
-                                    <li data-value="OXO"><span class="label">OXO</span></li>
-                                  </ul>
-                                </div>
-                              </td>
-                              <td class="editable">99</td>
-                              <td class="editable">99.999</td>
-                              <td class="editable">99.999</td>
-                              <td class="editable">999</td>
-                              <td class="editable">UND</td>
-                              <td class="editable">$ 999.999.999,99</td>
-                              <td class="editable">Notas</td>
-                              <td class="py-0">
-                                <div class="hstack gap-3 fs-15">
-                                  <a href="javascript:void(0);" class="link-primary"><i class="ri-settings-4-line"></i></a>
-                                  <a href="javascript:void(0);" class="link-danger"><i class="ri-delete-bin-5-line"></i></a>
-                                </div>
-                              </td>
-                            </tr>
-
-
-                            <tr>
-                              <td class="priority-cell">VENTANA TORINO
-                                <div class="priority-dropdown">
-                                  <input type="text" placeholder="Buscar una opción…" />
-                                  <div class="header">Selecciona o crea una opción</div>
-                                  <ul>
-                                    <li data-value="VENTANA TORINO"><span class="dot" style="background:#d4edda"></span><span class="label">VENTANA TORINO</span></li>
-                                    <li data-value="FACHADA CW50"><span class="dot" style="background:#fff3cd"></span><span class="label">FACHADA CW50</span></li>
-                                    <li data-value="VENTANA TOSCANA"><span class="dot" style="background:#f8d7da"></span><span class="label">VENTANA TOSCANA</span></li>
-                                  </ul>
-                                </div>
-                              </td>
-                              <td class="priority-cell">OX
-                                <div class="priority-dropdown">
-                                  <input type="text" placeholder="Buscar una opción…" />
-                                  <div class="header">Selecciona o crea una opción</div>
-                                  <ul>
-                                    <li data-value="OX"><span class="label">OX</span></li>
-                                    <li data-value="XO"><span class="label">XO</span></li>
-                                    <li data-value="OXO"><span class="label">OXO</span></li>
-                                  </ul>
-                                </div>
-                              </td>
-                              <td class="editable">99</td>
-                              <td class="editable">99.999</td>
-                              <td class="editable">99.999</td>
-                              <td class="editable">999</td>
-                              <td class="editable">UND</td>
-                              <td class="editable">$ 999.999.999,99</td>
-                              <td class="editable">Notas</td>
-                              <td class="py-0">
-                                <div class="hstack gap-3 fs-15">
-                                  <a href="javascript:void(0);" class="link-primary"><i class="ri-settings-4-line"></i></a>
-                                  <a href="javascript:void(0);" class="link-danger"><i class="ri-delete-bin-5-line"></i></a>
-                                </div>
-                              </td>
-                            </tr>
-
-
-                            <tr>
-                              <td class="priority-cell">VENTANA TORINO
-                                <div class="priority-dropdown">
-                                  <input type="text" placeholder="Buscar una opción…" />
-                                  <div class="header">Selecciona o crea una opción</div>
-                                  <ul>
-                                    <li data-value="VENTANA TORINO"><span class="dot" style="background:#d4edda"></span><span class="label">VENTANA TORINO</span></li>
-                                    <li data-value="FACHADA CW50"><span class="dot" style="background:#fff3cd"></span><span class="label">FACHADA CW50</span></li>
-                                    <li data-value="VENTANA TOSCANA"><span class="dot" style="background:#f8d7da"></span><span class="label">VENTANA TOSCANA</span></li>
-                                  </ul>
-                                </div>
-                              </td>
-                              <td class="priority-cell">OX
-                                <div class="priority-dropdown">
-                                  <input type="text" placeholder="Buscar una opción…" />
-                                  <div class="header">Selecciona o crea una opción</div>
-                                  <ul>
-                                    <li data-value="OX"><span class="label">OX</span></li>
-                                    <li data-value="XO"><span class="label">XO</span></li>
-                                    <li data-value="OXO"><span class="label">OXO</span></li>
-                                  </ul>
-                                </div>
-                              </td>
-                              <td class="editable">99</td>
-                              <td class="editable">99.999</td>
-                              <td class="editable">99.999</td>
-                              <td class="editable">999</td>
-                              <td class="editable">UND</td>
-                              <td class="editable">$ 999.999.999,99</td>
-                              <td class="editable">Notas</td>
-                              <td class="py-0">
-                                <div class="hstack gap-3 fs-15">
-                                  <a href="javascript:void(0);" class="link-primary"><i class="ri-settings-4-line"></i></a>
-                                  <a href="javascript:void(0);" class="link-danger"><i class="ri-delete-bin-5-line"></i></a>
-                                </div>
-                              </td>
-                            </tr>
-
-
-                            <tr>
-                              <td class="priority-cell">VENTANA TORINO
-                                <div class="priority-dropdown">
-                                  <input type="text" placeholder="Buscar una opción…" />
-                                  <div class="header">Selecciona o crea una opción</div>
-                                  <ul>
-                                    <li data-value="VENTANA TORINO"><span class="dot" style="background:#d4edda"></span><span class="label">VENTANA TORINO</span></li>
-                                    <li data-value="FACHADA CW50"><span class="dot" style="background:#fff3cd"></span><span class="label">FACHADA CW50</span></li>
-                                    <li data-value="VENTANA TOSCANA"><span class="dot" style="background:#f8d7da"></span><span class="label">VENTANA TOSCANA</span></li>
-                                  </ul>
-                                </div>
-                              </td>
-                              <td class="priority-cell">OX
-                                <div class="priority-dropdown">
-                                  <input type="text" placeholder="Buscar una opción…" />
-                                  <div class="header">Selecciona o crea una opción</div>
-                                  <ul>
-                                    <li data-value="OX"><span class="label">OX</span></li>
-                                    <li data-value="XO"><span class="label">XO</span></li>
-                                    <li data-value="OXO"><span class="label">OXO</span></li>
-                                  </ul>
-                                </div>
-                              </td>
-                              <td class="editable">99</td>
-                              <td class="editable">99.999</td>
-                              <td class="editable">99.999</td>
-                              <td class="editable">999</td>
-                              <td class="editable">UND</td>
-                              <td class="editable">$ 999.999.999,99</td>
-                              <td class="editable">Notas</td>
-                              <td class="py-0">
-                                <div class="hstack gap-3 fs-15">
-                                  <a href="javascript:void(0);" class="link-primary"><i class="ri-settings-4-line"></i></a>
-                                  <a href="javascript:void(0);" class="link-danger"><i class="ri-delete-bin-5-line"></i></a>
-                                </div>
-                              </td>
-                            </tr>
-
-
-                            <tr>
-                              <td class="priority-cell">VENTANA TORINO
-                                <div class="priority-dropdown">
-                                  <input type="text" placeholder="Buscar una opción…" />
-                                  <div class="header">Selecciona o crea una opción</div>
-                                  <ul>
-                                    <li data-value="VENTANA TORINO"><span class="dot" style="background:#d4edda"></span><span class="label">VENTANA TORINO</span></li>
-                                    <li data-value="FACHADA CW50"><span class="dot" style="background:#fff3cd"></span><span class="label">FACHADA CW50</span></li>
-                                    <li data-value="VENTANA TOSCANA"><span class="dot" style="background:#f8d7da"></span><span class="label">VENTANA TOSCANA</span></li>
-                                  </ul>
-                                </div>
-                              </td>
-                              <td class="priority-cell">OX
-                                <div class="priority-dropdown">
-                                  <input type="text" placeholder="Buscar una opción…" />
-                                  <div class="header">Selecciona o crea una opción</div>
-                                  <ul>
-                                    <li data-value="OX"><span class="label">OX</span></li>
-                                    <li data-value="XO"><span class="label">XO</span></li>
-                                    <li data-value="OXO"><span class="label">OXO</span></li>
-                                  </ul>
-                                </div>
-                              </td>
-                              <td class="editable">99</td>
-                              <td class="editable">99.999</td>
-                              <td class="editable">99.999</td>
-                              <td class="editable">999</td>
-                              <td class="editable">UND</td>
-                              <td class="editable">$ 999.999.999,99</td>
-                              <td class="editable">Notas</td>
-                              <td class="py-0">
-                                <div class="hstack gap-3 fs-15">
-                                  <a href="javascript:void(0);" class="link-primary"><i class="ri-settings-4-line"></i></a>
-                                  <a href="javascript:void(0);" class="link-danger"><i class="ri-delete-bin-5-line"></i></a>
-                                </div>
-                              </td>
-                            </tr>
-                            
-
-    
                           </tbody>
                           <tfoot style="background-color: #f1f1f173; cursor: pointer;">
                             <tr>
@@ -2158,7 +2192,10 @@
               <div class="d-flex py-2 border-bottom">
                 <div class="flex-grow-1 ms-2">
                   <h6 class="mb-1">Descuento</h6>
-                  <p class="fs-12 mb-0 text-muted">10 %</p>
+                  <div>
+                    <span class="fs-12 mb-0 text-muted">10 %</span>
+                    <span class="fs-12 mb-0 text-muted text-decoration-underline ms-1" data-bs-toggle="modal" data-bs-target="#modal-descuento" style="cursor: pointer">Editar</span>
+                  </div>
                 </div>
                 <div class="flex-shrink-0 text-end">
                   <h6 class="mb-1 mt-2"><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">$99.999.999.999,99</font></font></h6>
@@ -2168,7 +2205,10 @@
               <div class="d-flex py-2 border-bottom">
                 <div class="flex-grow-1 ms-2">
                   <h6 class="mb-1">AIU</h6>
-                  <p class="fs-12 mb-0 text-muted">20 %</p>
+                  <div>
+                    <span class="fs-12 mb-0 text-muted">20 %</span>
+                    <span class="fs-12 mb-0 text-muted text-decoration-underline ms-1" data-bs-toggle="modal" data-bs-target="#modal-aiu" style="cursor: pointer">Editar</span>
+                  </div>
                 </div>
                 <div class="flex-shrink-0 text-end">
                   <h6 class="mb-1 mt-2"><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">$199.999.999.999,00</font></font></h6>
@@ -2178,7 +2218,10 @@
               <div class="d-flex py-2 border-bottom">
                 <div class="flex-grow-1 ms-2">
                   <h6 class="mb-1">Iva</h6>
-                  <p class="fs-12 mb-0 text-muted">Pleno 19%</p>
+                  <div>
+                    <span class="fs-12 mb-0 text-muted">Pleno 19%</span>
+                    <span class="fs-12 mb-0 text-muted text-decoration-underline ms-1" data-bs-toggle="modal" data-bs-target="#modal-iva" style="cursor: pointer">Editar</span>
+                  </div>
                 </div>
                 <div class="flex-shrink-0 text-end">
                   <h6 class="mb-1 mt-2"><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">$189.999.999.999,00</font></font></h6>
@@ -2203,6 +2246,183 @@
     </div>
     <!-- end row -->
   </div>
+
+  <!-- Default Modals -->
+  {{-- <button type="button" class="btn btn-primary " >Standard Modal</button> --}}
+  <div id="modal-descuento" class="modal fade" tabindex="-1" aria-labelledby="modal-descuento-label" aria-hidden="true" style="display: none;">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modal-descuento-label">Descuento</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"> </button>
+            </div>
+              <div class="modal-body">
+                <div class="row align-items-center team-row mb-1">
+                  <div class="row border-bottom-dashed border-bottom pb-1 mb-2">
+                    <div class="col-3">
+                      <strong>Subtotal</strong>
+                    </div>
+                    <div class="col-3">
+                      <strong>Porcentaje desc.</strong>
+                    </div>
+                    <div class="col-3 text-end">
+                      <strong>Descuento</strong>
+                    </div>
+                    <div class="col-3 text-end">
+                      <strong>Total</strong>
+                    </div>
+                  </div>
+                  <div class="row border-bottom-dashed border-bottom pb-1 mb-2">
+                    <div class="col-3">
+                      <span>$ 4.337.494,00</span>
+                    </div>
+                    <div class="col-3 d-flex justify-content-end">
+                      <div class="input-group input-group-sm">
+                        <input type="number" min="0" max="100" class="form-control">
+                        <span id="inputGroup-sizing-sm" class="input-group-text">%</span>
+                      </div>
+                    </div>
+                    <div class="col-3 d-flex justify-content-end">
+                      <span>$ 0,00</span>
+                    </div>
+                    <div class="col-3 d-flex justify-content-end">
+                      <span>$ 4.337.494,00</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="modal-footer">
+                  <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cerrar</button>
+                  <button type="button" class="btn btn-primary ">Guardar</button>
+              </div>
+
+          </div><!-- /.modal-content -->
+      </div><!-- /.modal-dialog -->
+  </div><!-- /.modal -->
+
+  <div id="modal-aiu" class="modal fade" tabindex="-1" aria-labelledby="modal-aiu-label" aria-hidden="true" style="display: none;">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modal-aiu-label">Aiu</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"> </button>
+            </div>
+              <div class="modal-body">
+                <div class="row align-items-center team-row mb-1">
+                  <div class="row border-bottom-dashed border-bottom pb-1 mb-2 pe-0">
+                    <div class="col-2">
+                      <strong>Subtotal</strong>
+                    </div>
+                    <div class="col-8">
+                      <div class="row">
+                        <div class="col-4">
+                          <strong>Administración</strong>
+                        </div>
+                        <div class="col-4">
+                          <strong>Imprevistos</strong>
+                        </div>
+                        <div class="col-4">
+                          <strong>Utilidad</strong>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-2 text-end">
+                      <strong>Total</strong>
+                    </div>
+
+                  </div>
+                  <div class="row border-bottom-dashed border-bottom pb-1 mb-2 pe-0">
+                    <div class="col-2">
+                      <span>$ 4.337.494,00</span>
+                    </div>
+                    <div class="col-8">
+                      <div class="row">
+                        <div class="col-4 d-flex justify-content-end">
+                          <div class="input-group input-group-sm">
+                            <input type="number" min="0" max="100" class="form-control">
+                            <span id="inputGroup-sizing-sm" class="input-group-text">%</span>
+                          </div>
+                        </div>
+                        <div class="col-4 d-flex justify-content-end">
+                          <div class="input-group input-group-sm">
+                            <input type="number" min="0" max="100" class="form-control">
+                            <span id="inputGroup-sizing-sm" class="input-group-text">%</span>
+                          </div>
+                        </div>
+                        <div class="col-4 d-flex justify-content-end">
+                          <div class="input-group input-group-sm">
+                            <input type="number" min="0" max="100" class="form-control">
+                            <span id="inputGroup-sizing-sm" class="input-group-text">%</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-2 text-end">
+                      <span>$ 4.337.494,00</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="modal-footer">
+                  <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cerrar</button>
+                  <button type="button" class="btn btn-primary ">Guardar</button>
+              </div>
+
+          </div><!-- /.modal-content -->
+      </div><!-- /.modal-dialog -->
+  </div><!-- /.modal -->
+
+
+  <div id="modal-iva" class="modal fade" tabindex="-1" aria-labelledby="modal-iva-label" aria-hidden="true" style="display: none;">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modal-iva-label">Iva</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"> </button>
+            </div>
+              <div class="modal-body">
+                <div class="row align-items-center team-row mb-1">
+                  <div class="row border-bottom-dashed border-bottom pb-1 mb-2">
+                    <div class="col-3">
+                      <strong>Subtotal</strong>
+                    </div>
+                    <div class="col-3">
+                      <strong>Tipo Iva.</strong>
+                    </div>
+                    <div class="col-3 text-end">
+                      <strong>Iva</strong>
+                    </div>
+                    <div class="col-3 text-end">
+                      <strong>Total</strong>
+                    </div>
+                  </div>
+                  <div class="row border-bottom-dashed border-bottom pb-1 mb-2">
+                    <div class="col-3">
+                      <span>$ 4.337.494,00</span>
+                    </div>
+                    <div class="col-3 d-flex justify-content-end">
+                      <div class="input-group input-group-sm">
+                        <input type="number" min="0" max="100" class="form-control">
+                        <span id="inputGroup-sizing-sm" class="input-group-text">%</span>
+                      </div>
+                    </div>
+                    <div class="col-3 d-flex justify-content-end">
+                      <span>$ 0,00</span>
+                    </div>
+                    <div class="col-3 d-flex justify-content-end">
+                      <span>$ 4.337.494,00</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="modal-footer">
+                  <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cerrar</button>
+                  <button type="button" class="btn btn-primary ">Guardar</button>
+              </div>
+
+          </div><!-- /.modal-content -->
+      </div><!-- /.modal-dialog -->
+  </div><!-- /.modal -->
 
 </div>
 @stop
