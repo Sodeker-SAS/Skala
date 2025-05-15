@@ -882,6 +882,8 @@ Route::post('ListarMateriales', [MaterialesController::class, 'ListarMateriales'
 Route::post('MostrarMaterial', [MaterialesController::class, 'MostrarMaterial'])->middleware('auth');
 Route::post('MostrarPerfil', [MaterialesController::class, 'MostrarPerfil'])->middleware('auth');
 Route::post('MostrarVidrio', [MaterialesController::class, 'MostrarVidrio'])->middleware('auth');
+Route::post('MostrarAccesorio', [MaterialesController::class, 'MostrarAccesorio'])->middleware('auth');
+Route::post('MostrarAcabado', [MaterialesController::class, 'MostrarAcabado'])->middleware('auth');
 Route::post('CrearMaterial', [MaterialesController::class, 'CrearMaterial'])->middleware('auth');
 Route::post('EliminarMaterial', [MaterialesController::class, 'EliminarMaterial'])->middleware('auth');
 Route::post('ImportarMateriales', [MaterialesController::class,'ImportarMateriales'])->middleware('auth');

@@ -388,6 +388,7 @@ class MaterialesController extends Controller
     
         return response()->json($mensaje);
     }
+
     public function MostrarPerfil(){
         $datos = json_decode($_POST['data']);
         $perfil = "";
@@ -440,6 +441,67 @@ class MaterialesController extends Controller
                 "Respuesta"=>"Algo salio mal contacte con al administrador del sistema.",
                 "Tipo"=>"error",
                 "vidrio"=>$vidrio,
+            ];
+        }
+
+        return json_encode($mensaje);
+    }
+
+    public function MostrarAccesorio(){
+        $datos = json_decode($_POST['data']);
+        // dd($datos);
+        $accesorio = "";
+        try {
+            $accesorio = DB::table('accesorios')
+                        ->select('accesorios.*','series.descripcion as serie','accesorios_categorias.descripcion as categoria','unidades.codigo as unidad')
+                        ->leftJoin('series', 'series.id', '=', 'accesorios.id_serie')
+                        ->leftJoin('accesorios_categorias', 'accesorios_categorias.id', '=', 'accesorios.id_categoria')
+                        ->leftJoin('unidades', 'unidades.id', '=', 'accesorios.id_unidad')
+                        ->where('accesorios.id', $datos)
+                        ->first();
+            $mensaje = [
+                "Titulo"=>"Éxito",
+                "Respuesta"=>"la informaci&oacuten satisfatoria",
+                "Tipo"=>"success",
+                "accesorio"=>$accesorio,
+
+            ];
+
+        } catch (\Exception $e) {
+            $mensaje = [
+                "Titulo"=>"Error",
+                "Respuesta"=>"Algo salio mal contacte con al administrador del sistema.",
+                "Tipo"=>"error",
+                "accesorio"=>$accesorio,
+            ];
+        }
+
+        return json_encode($mensaje);
+    }
+
+    public function MostrarAcabado(){
+        $datos = json_decode($_POST['data']);
+        // dd($datos);
+        $acabado = "";
+        try {
+            $acabado = DB::table('acabados')
+                        ->select('acabados.*')
+                        ->where('acabados.id', $datos)
+                        ->first();
+            $mensaje = [
+                "Titulo"=>"Éxito",
+                "Respuesta"=>"la informaci&oacuten satisfatoria",
+                "Tipo"=>"success",
+                "acabado"=>$acabado,
+
+            ];
+
+        } catch (\Exception $e) {
+            $mensaje = [
+                "Titulo"=>"Error",
+                "Respuesta"=>"Algo salio mal contacte con al administrador del sistema.",
+                "Tipo"=>"error",
+                "acabado"=>$acabado,
             ];
         }
 
