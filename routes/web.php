@@ -747,11 +747,13 @@ Route::post('CambiarActividadOrden', [BaseOrdenesProduccionController::class, 'C
 Route::get('actualizar-ordenes-lineas', [BaseOrdenesProduccionController::class, 'ActualizarOrdenesIdsProduccionLineas'])->middleware('auth');
 
 //Liquidacion Mano Obra
-Route::get('liquidacion-mano-obra', [ManoObraLiquidacionesController::class,'index'])->middleware('auth')->name('liquidacion-mano-obra');
-Route::post('GenerarLiquidacionManoObra', [ManoObraLiquidacionesController::class,'GenerarLiquidacionManoObra'])->middleware('auth');
-Route::post('ListarContratosApiLiquidacion', [ManoObraLiquidacionesController::class,'ListarContratosApiLiquidacion'])->middleware('auth');
-Route::post('BuscarItemsContrato', [ManoObraLiquidacionesController::class,'BuscarItemsContrato'])->middleware('auth');
-Route::post('ListarLiquidacionesManoObra', [ManoObraLiquidacionesController::class,'ListarLiquidacionesManoObra'])->middleware('auth');
+// Route::get('liquidacion-mano-obra', [ManoObraLiquidacionesController::class,'index'])->middleware('auth')->name('liquidacion-mano-obra');
+// Route::post('GenerarLiquidacionManoObra', [ManoObraLiquidacionesController::class,'GenerarLiquidacionManoObra'])->middleware('auth');
+// Route::post('ListarContratosApiLiquidacion', [ManoObraLiquidacionesController::class,'ListarContratosApiLiquidacion'])->middleware('auth');
+// Route::post('BuscarItemsContrato', [ManoObraLiquidacionesController::class,'BuscarItemsContrato'])->middleware('auth');
+// Route::post('ListarLiquidacionesManoObra', [ManoObraLiquidacionesController::class,'ListarLiquidacionesManoObra'])->middleware('auth');
+Route::post('ListarManoObraLiquidaciones', [ManoObraLiquidacionesController::class,'ListarManoObraLiquidaciones'])->middleware('auth');
+Route::post('ActualizarManoObraLiquidacion', [ManoObraLiquidacionesController::class,'Actualizar'])->middleware('auth');
 
 //Remisiones
 Route::get('remisiones', [remisionesController::class,'index'])->middleware('auth');

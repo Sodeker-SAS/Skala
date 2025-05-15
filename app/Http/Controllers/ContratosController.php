@@ -1265,7 +1265,7 @@ class ContratosController extends Controller
 
         try {
             if ($request->hasFile('fileDato')) {
-                
+                // dd('entro');
                 $string = $request->data;
                 $datos = json_decode($string);
                 $idContrato= $datos->id;
@@ -1322,7 +1322,7 @@ class ContratosController extends Controller
                 //fin Guardar Excel
 
                 if ($formato_cotizacion == 2) {
-                        // //dd('llega x');
+                        // dd('llega x');
                     $rutaCarpeta = public_path('ruta');
                     if (!is_dir($rutaCarpeta)) {
                             // Definir la ruta de la carpeta
@@ -1410,7 +1410,6 @@ class ContratosController extends Controller
                     }
                 }else {
                     
-                 
                     Excel::import(new ProductosImport($idContrato,$linea,$opcion,$id_contratos_adjuntos),request()->file('fileDato'));
                 
                   
