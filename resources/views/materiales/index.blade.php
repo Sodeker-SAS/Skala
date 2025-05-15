@@ -21,38 +21,28 @@
               </div>
             </div>
             <div class="card-body d-flex flex-wrap" style="padding-bottom: 15px; padding-top: 15px;">
-  <!-- Checkbox -->
-  <div class="form-check flex-fill text-center mb-2">
-    <input class="form-check-input" type="checkbox" id="formCheckTodos" checked>
-    <label class="form-check-label" for="formCheckTodos">
-      Todos
-    </label>
-  </div>
-  <div class="form-check flex-fill text-center mb-2">
-    <input class="form-check-input" type="checkbox" id="formCheckPerfiles">
-    <label class="form-check-label" for="formCheckPerfiles">
-      Perfiles
-    </label>
-  </div>
-  <div class="form-check flex-fill text-center mb-2">
-    <input class="form-check-input" type="checkbox" id="formCheckVidrios">
-    <label class="form-check-label" for="formCheckVidrios">
-      Vidrios/Paneles
-    </label>
-  </div>
-  <div class="form-check flex-fill text-center mb-2">
-    <input class="form-check-input" type="checkbox" id="formCheckAccesorios">
-    <label class="form-check-label" for="formCheckAccesorios">
-      Accesorios
-    </label>
-  </div>
-  <div class="form-check flex-fill text-center mb-2">
-    <input class="form-check-input" type="checkbox" id="formCheckAcabados">
-    <label class="form-check-label" for="formCheckAcabados">
-      Acabados
-    </label>
-  </div>
-</div>
+              <!-- Checkbox -->
+              <div class="form-check flex-fill text-center mb-2">
+                <input class="form-check-input" type="checkbox" id="formCheckTodos" checked>
+                <label class="form-check-label" for="formCheckTodos"> Todos </label>
+              </div>
+              <div class="form-check flex-fill text-center mb-2">
+                <input class="form-check-input" type="checkbox" id="formCheckPerfiles">
+                <label class="form-check-label" for="formCheckPerfiles"> Perfiles </label>
+              </div>
+              <div class="form-check flex-fill text-center mb-2">
+                <input class="form-check-input" type="checkbox" id="formCheckVidrios">
+                <label class="form-check-label" for="formCheckVidrios"> Vidrios/Paneles </label>
+              </div>
+              <div class="form-check flex-fill text-center mb-2">
+                <input class="form-check-input" type="checkbox" id="formCheckAccesorios">
+                <label class="form-check-label" for="formCheckAccesorios"> Accesorios </label>
+              </div>
+              <div class="form-check flex-fill text-center mb-2">
+                <input class="form-check-input" type="checkbox" id="formCheckAcabados">
+                <label class="form-check-label" for="formCheckAcabados"> Acabados </label>
+              </div>
+            </div>
             <div class="card-body">
               <div class="mb-2">
                 <span class="text-muted">Agregar adjuntos del contrato</span>
@@ -70,12 +60,13 @@
               </div>
             </div>
             <div class="card-body">
-            <div class="mt-3" v-if="archivoNombre">
-              <div class="alert alert-info alert-border-left alert-dismissible fade show" role="alert">
-                <i class="ri-file-text-line me-3 align-middle"></i> <strong>Archivo agregado:</strong> @{{ archivoNombre }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+              <div class="mt-3" v-if="archivoNombre">
+                <div class="alert alert-info alert-border-left alert-dismissible fade show" role="alert">
+                  <i class="ri-file-text-line me-3 align-middle"></i>
+                  <strong>Archivo agregado:</strong> @{{ archivoNombre }}
+                  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
               </div>
-          </div>
             </div>
           </div>
         </div>
@@ -195,38 +186,38 @@
           <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close" @click="CerrarModal()"></button>
         </div>
         <div class="modal-body">
-          <div class="row">
-            <div class="col-xs-6 col-sm-6	col-md-6 col-lg-6">
-              <div class="form-group">
-                <div class="mb-3">
-                  <label class="form-label" for="">Nombre</label>
-                  <input type="text" class="form-control accion">
+        <div class="row">
+                <div class="mb-3 col-4">
+                  <label class="form-label" for="">Código</label>
+                  <input type="text" class="form-control accion" v-model="registroAccesorio.codigo" disabled>
                 </div>
-              </div>
-              <div class="form-group">
-                <div class="mb-3">
-                  <label class="form-label" for="">Dirección</label>
-                  <input type="text"  class="form-control accion">
+                <div class="mb-3 col-4">
+                  <label class="form-label" for="">Referencia</label>
+                  <input type="text"  class="form-control accion"v-model="registroAccesorio.referencia" disabled>
                 </div>
-              </div>
-              <div class="form-group">
-                <div class="mb-3">
-                  <label class="form-label" for="">Red Social 1</label>
-                  <input type="text"  class="form-control accion">
+                <div class="mb-3 col-4">
+                  <label class="form-label" for="">Serie</label>
+                  <input type="text"  class="form-control accion" v-model="registroAccesorio.serie" disabled>
                 </div>
-              </div>
-              <div class="form-group">
-                <div class="mb-3">
-                  <label class="form-label" for="">Teléfono Celular</label>
-                  <input type="text" class="form-control accion">
+                <div class="mb-3 col-12">
+                  <label class="form-label" for="">Descripción</label>
+                  <input type="text"  class="form-control accion" v-model="registroAccesorio.descripcion" disabled>
                 </div>
-              </div>
-            </div>
+                <div class="mb-3 col-4">
+                  <label class="form-label" for="">Categoria</label>
+                  <input type="text"  class="form-control accion" v-model="registroAccesorio.categoria" disabled> 
+                </div>
+                <div class="mb-3 col-4">
+                  <label class="form-label" for="">Unidad</label>
+                  <input type="text"  class="form-control accion" v-model="registroAccesorio.unidad" disabled>
+                </div>
+                  <div class="mb-3 col-4">
+                  <label class="form-label" for="">Precio Und</label>
+                  <input type="text"  class="form-control accion" v-model="registroAccesorio.precio_und" disabled>
+                </div>
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-success "  @click="Crear()" v-if="botonMostrar=='Nuevo'">Guardar</button>
-          <button id="btn_actualizar" type="button" class="btn btn-success " @click="Actualizar()" v-else>Actualizar</button>
           <button type="button" class="btn btn-secondary " data-bs-dismiss="modal" @click="CerrarModal()">Cerrar</button>
         </div>
       </div>
@@ -241,31 +232,35 @@
           <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close" @click="CerrarModal()"></button>
         </div>
         <div class="modal-body">
-          <div class="row">
-              <div class="form-group">
-                <div class="mb-3">
-                  <label class="form-label" for="">Nombre</label>
-                  <input type="text" class="form-control accion">
+        <div class="row">
+                <div class="mb-3 col-2">
+                  <label class="form-label" for="">Código</label>
+                  <input type="text" class="form-control accion" v-model="registroAcabado.codigo" disabled>
                 </div>
-              </div>
-              <div class="form-group">
-                <div class="mb-3">
-                  <label class="form-label" for="">Dirección</label>
-                  <input type="text"  class="form-control accion">
+                <div class="mb-3 col-6">
+                  <label class="form-label" for="">Descripción</label>
+                  <input type="text"  class="form-control accion"v-model="registroAcabado.descripcion" disabled>
                 </div>
-              </div>
-              <div class="form-group">
-                <div class="mb-3">
-                  <label class="form-label" for="">Red Social 1</label>
-                  <input type="text"  class="form-control accion">
+                <div class="mb-3 col-4">
+                  <label class="form-label" for="">Tratamiento Fppro</label>
+                  <input type="text"  class="form-control accion" v-model="registroAcabado.tratamiento_fppro" disabled>
                 </div>
-              </div>
-              <div class="form-group">
-                <div class="mb-3">
-                  <label class="form-label" for="">Teléfono Celular</label>
-                  <input type="text" class="form-control accion">
+                <div class="mb-3 col-12">
+                  <label class="form-label" for="">observaciones</label>
+                  <input type="text"  class="form-control accion" v-model="registroAcabado.observaciones" disabled>
                 </div>
-              </div>
+                <div class="mb-3 col-4">
+                  <label class="form-label" for="">Proveedor</label>
+                  <input type="text"  class="form-control accion" v-model="registroAcabado.proveedor" disabled> 
+                </div>
+                <div class="mb-3 col-4">
+                  <label class="form-label" for="">Codigo Proveedor</label>
+                  <input type="text"  class="form-control accion" v-model="registroAcabado.codigo_proveedor" disabled>
+                </div>
+                  <div class="mb-3 col-4">
+                  <label class="form-label" for="">Tipo</label>
+                  <input type="text"  class="form-control accion" v-model="registroAcabado.tipo" disabled>
+                </div>
           </div>
         </div>
         <div class="modal-footer">
@@ -410,7 +405,7 @@
                 <!-- <th class="all"> Acciones</th> -->
               </thead>
               <tbody>
-                <tr v-for="accesorio in accesorios">
+                <tr v-for="accesorio in accesorios" @click="SeleccionarAccesorio(accesorio.id)" style="cursor: pointer;">
                   <td>
                     <strong class="text-info" v-text="accesorio.codigo"></strong>
                   </td>
@@ -455,7 +450,7 @@
                 <!-- <th class="all"> Acciones</th> -->
               </thead>
               <tbody>
-                <tr v-for="acabado in acabados">
+                <tr v-for="acabado in acabados" @click="SeleccionarAcabado(acabado.id)" style="cursor: pointer;">
                   <td>
                     <strong class="text-info" v-text="acabado.codigo"></strong>
                   </td>
