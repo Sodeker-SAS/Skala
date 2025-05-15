@@ -61,6 +61,18 @@ var vue_materiales = new Vue({
         },
     },
     methods: {
+        formatearMoneda(valor) {
+            if (valor == null || valor === '') return '';
+            
+            const numero = Number(valor);
+            return numero.toLocaleString('en-US', {
+              style: 'currency',
+              currency: 'USD',
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2
+            });
+          },
+          
         busquedaTable() {
             let tabla = this.tablaSeleccionada;
             var dato = $("#txt_busqueda_datatable").val().toLowerCase();
