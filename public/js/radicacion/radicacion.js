@@ -3922,6 +3922,32 @@ var vue_radicacion = new Vue({
                 },
             ]);
         },
+
+        MostrarArchivo(tipoVisualizacion, id) {
+            /**
+             * @description: Esta funcion se encarga de mostrar el archivo en un iframe o descargarlo
+             * @param {string} tipoVisualizacion - Indica si se va a mostrar o descargar el archivo
+             * @param {string} tipoArchivo - Indica si es un archivo de: |contrato|tercero|
+             * @param {string} id - Id del archivo
+             */
+            
+            const registro = {
+                id: id
+            };
+
+            vue_global.ajax_peticion("MostrarArchivoRadicado", registro, [
+                (respuesta) => {
+                    if (respuesta.status == 'success') {
+
+                        if (tipoVisualizacion == "mostrar") {
+                            vue_global.mostrar_archivo_frame_v2(respuesta.adjunto, respuesta.extension)
+                        }else if(tipoVisualizacion == "descargar") {
+                            window.open(respuesta.adjunto, '_blank');
+                        }
+                    }
+                }
+            ]);
+        },
     },
     /**
      * Mounted es lo PRIMERO que ocurre cuando se carga la pagina

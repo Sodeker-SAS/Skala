@@ -1273,22 +1273,29 @@ class radicacionController extends Controller{
                     $extension = $file->getClientOriginalExtension();
                     $tamañoEnBytes = $file->getSize();
                     $tamañoEnMegas = $tamañoEnBytes / 1048576;
-                    $nombreAlmacenado = str_replace(' ', '_', $nombreArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
-                    // Almacenar en el sistema de archivos (puedes cambiar 'documentos' por tu directorio deseado)
-                    $file->storeAs('documentos', $nombreAlmacenado);
-                    $parteUrl = $hostWithProtocol . '/storage/documentos/';
+
+                    // ================
+                    // Guardar el archivo en el servidor synology
+                    $tipo_archivo = 'Radicados';
+                    $id_registro = $datos->idRadicacion;
+
+                    // Llamada al servicio para enviar el archivo al nas
+                    $urlNas = $this->nas->upload($file, $tipo_archivo, $id_registro);
+                    // ================
+
                     $fecha = date('Y-m-d');
                     if (!isset($datos->nombre)) {
                         $datos->nombre = $nombreArchivo;
                     }
                     $registroAdjunto=radicaciones_adjuntos::create([
                         'nombre' => $nombreArchivo,
-                        'url' => $parteUrl . $nombreAlmacenado,
+                        'url' => null,
                         'extension' => strtolower($extension),
                         'idRadicacion' => $datos->idRadicacion,
                         'fechaVigencia' => $fecha,
                         'tamanomb' => round($tamañoEnMegas, 2),
-                        'tipoDocumento' => 5
+                        'tipoDocumento' => 5,
+                        'url_nas' => $urlNas
                     ]);
                     accesorios_radicados_adjuntos::create([
                         'id_accesorio' =>   $registroAccesorio->id,
@@ -1425,22 +1432,29 @@ class radicacionController extends Controller{
                     $extension = $file->getClientOriginalExtension();
                     $tamañoEnBytes = $file->getSize();
                     $tamañoEnMegas = $tamañoEnBytes / 1048576;
-                    $nombreAlmacenado = str_replace(' ', '_', $nombreArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
-                    // Almacenar en el sistema de archivos (puedes cambiar 'documentos' por tu directorio deseado)
-                    $file->storeAs('documentos', $nombreAlmacenado);
-                    $parteUrl = $hostWithProtocol . '/storage/documentos/';
+
+                     // ================
+                    // Guardar el archivo en el servidor synology
+                    $tipo_archivo = 'Radicados';
+                    $id_registro = $datos->idRadicacion;
+
+                    // Llamada al servicio para enviar el archivo al nas
+                    $urlNas = $this->nas->upload($file, $tipo_archivo, $id_registro);
+                    // ================
+
                     $fecha = date('Y-m-d');
                     if (!isset($datos->nombre)) {
                         $datos->nombre = $nombreArchivo;
                     }
                     $registroAdjunto=radicaciones_adjuntos::create([
                         'nombre' => $nombreArchivo,
-                        'url' => $parteUrl . $nombreAlmacenado,
+                        'url' => null,
                         'extension' => strtolower($extension),
                         'idRadicacion' => $datos->idRadicacion,
                         'fechaVigencia' => $fecha,
                         'tamanomb' => round($tamañoEnMegas, 2),
-                        'tipoDocumento' => 6
+                        'tipoDocumento' => 6,
+                        'url_nas' => $urlNas
                     ]);
                     perfiles_radicaciones_adjuntos::create([
                         'id_perfil' =>   $registroPerfil->id,
@@ -1601,10 +1615,16 @@ class radicacionController extends Controller{
                     $extension = $file->getClientOriginalExtension();
                     $tamañoEnBytes = $file->getSize();
                     $tamañoEnMegas = $tamañoEnBytes / 1048576;
-                    $nombreAlmacenado = str_replace(' ', '_', $nombreArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
-                    // Almacenar en el sistema de archivos (puedes cambiar 'documentos' por tu directorio deseado)
-                    $file->storeAs('documentos', $nombreAlmacenado);
-                    $parteUrl = $hostWithProtocol . '/storage/documentos/';
+
+                    // ================
+                    // Guardar el archivo en el servidor synology
+                    $tipo_archivo = 'Radicados';
+                    $id_registro = $datos->idRadicacion;
+
+                    // Llamada al servicio para enviar el archivo al nas
+                    $urlNas = $this->nas->upload($file, $tipo_archivo, $id_registro);
+                    // ================
+
                     $fecha = date('Y-m-d');
                     if (!isset($datos->nombre)) {
                         $datos->nombre = $nombreArchivo;
@@ -1619,12 +1639,13 @@ class radicacionController extends Controller{
                     }
                     $registroAdjunto=radicaciones_adjuntos::create([
                         'nombre' => $nombreArchivo,
-                        'url' => $parteUrl . $nombreAlmacenado,
+                        'url' => null,
                         'extension' => strtolower($extension),
                         'idRadicacion' => $datos->idRadicacion,
                         'fechaVigencia' => $fecha,
                         'tamanomb' => round($tamañoEnMegas, 2),
-                        'tipoDocumento' => $tipoDocumento
+                        'tipoDocumento' => $tipoDocumento,
+                        'url_nas' => $urlNas
                     ]);
                     if ($datos->tipo_opcion=='1') {
                         vidrios_radicaciones_adjuntos::create([
@@ -3833,6 +3854,43 @@ function getInformacionRadicado() {
 
         } catch (\Throwable $th) {
             dd($th);
+        }
+    }
+
+    public function MostrarArchivoRadicado() {
+        try {
+            $datos = json_decode($_POST['data']);
+            $id_adjunto = $datos -> id;
+            $adjunto = radicaciones_adjuntos::find($id_adjunto);
+
+            $url_local = $adjunto->url;
+
+            if ($url_local != null) {
+
+                $url = $url_local;
+
+            }else {
+                $url_nas = $adjunto->url_nas;
+
+                $download_nas = $this->nas->download($url_nas);
+                $url = $download_nas->original['url'];
+    
+                $adjunto->url = $url;
+                $adjunto->save();
+            }
+            
+            return response()->json([
+                'status' => 'success',
+                'adjunto' => $url,
+                'extension' => $adjunto->extension,
+            ]);
+        } catch (\Throwable $th) {
+            //throw $th;
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Error al mostrar el archivo',
+                'error' => $th->getMessage(),
+            ]);
         }
     }
 }

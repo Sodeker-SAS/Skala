@@ -134,6 +134,7 @@
                 </div>
             </div> 
         </div>
+
         <div class="modal fade" id="ModalAccesorios" tabindex="-1" aria-labelledby="ModalAccesoriosLabel">
             <div class="modal-dialog modal-xl">
                 <div class="modal-content">
@@ -214,7 +215,7 @@
                                         </div>
                                     </div>
                                     <div class="flex-grow-1 overflow-hidden">
-                                        <h5 class="fs-13 mb-1"><a href="#" @click="MostrarArchivoContrato(role.url,role.extension)" class="text-body text-truncate d-block">@{{role.nombre}}</a></h5>
+                                        <h5 class="fs-13 mb-1"><a href="#" @click="MostrarArchivo('mostrar', role.id )" class="text-body text-truncate d-block">@{{role.nombre}}</a></h5>
                                         <div><span v-if="role.tamanomb!=null" > @{{role.tamanomb}}MB </span>  <span v-else>1MB</span></div>
                                     </div>
                                     <div class="flex-shrink-0 ms-2">
@@ -227,11 +228,11 @@
                                                 </a>
                                                 <ul class="dropdown-menu dropdown-menu-end">
                                                     <li>
-                                                        <a class="dropdown-item" @click="MostrarArchivoContrato(role.url,role.extension)">
+                                                        <a class="dropdown-item" @click="MostrarArchivo('mostrar', role.id )">
                                                             <i class="ri-eye-fill me-2 align-bottom text-muted"></i>Ver
                                                         </a>
                                                     </li>
-                                                    <li ><a class="dropdown-item" :href='role.url' target="_blank" rel="noopener noreferrer" ><i class="ri-download-2-fill me-2 align-bottom text-muted"></i>Descargar</a>
+                                                    <li ><a class="dropdown-item" href="#" @click="MostrarArchivo('descargar', role.id )"><i class="ri-download-2-fill me-2 align-bottom text-muted"></i>Descargar</a>
                                                     </li>
                                                     <li class="dropdown-divider"></li>
                                                     <li>
@@ -256,6 +257,7 @@
                 </div>
             </div>
         </div>
+
         <div class="modal fade" id="ModalPerfiles" tabindex="-1" aria-labelledby="ModalPerfilesLabel">
             <div class="modal-dialog modal-xl">
                 <div class="modal-content">
@@ -338,7 +340,7 @@
                                         </div>
                                     </div>
                                     <div class="flex-grow-1 overflow-hidden">
-                                        <h5 class="fs-13 mb-1"><a href="#" @click="MostrarArchivoContrato(role.url,role.extension)" class="text-body text-truncate d-block">@{{role.nombre}}</a></h5>
+                                        <h5 class="fs-13 mb-1"><a href="#" @click="MostrarArchivo('mostrar', role.id )" class="text-body text-truncate d-block">@{{role.nombre}}</a></h5>
                                         <div><span v-if="role.tamanomb!=null" > @{{role.tamanomb}}MB </span>  <span v-else>1MB</span></div>
                                     </div>
                                     <div class="flex-shrink-0 ms-2">
@@ -351,11 +353,11 @@
                                                 </a>
                                                 <ul class="dropdown-menu dropdown-menu-end">
                                                     <li>
-                                                        <a class="dropdown-item" @click="MostrarArchivoContrato(role.url,role.extension)">
+                                                        <a class="dropdown-item" @click="MostrarArchivo('mostrar', role.id )">
                                                             <i class="ri-eye-fill me-2 align-bottom text-muted"></i>Ver
                                                         </a>
                                                     </li>
-                                                    <li ><a class="dropdown-item" :href='role.url' target="_blank" rel="noopener noreferrer" ><i class="ri-download-2-fill me-2 align-bottom text-muted"></i>Descargar</a>
+                                                    <li ><a class="dropdown-item" href='#' @click="MostrarArchivo('descargar', role.id )"><i class="ri-download-2-fill me-2 align-bottom text-muted"></i>Descargar</a>
                                                     </li>
                                                     <li class="dropdown-divider"></li>
                                                     <li>
@@ -382,6 +384,7 @@
                 </div>
             </div>
         </div>
+
         <div class="modal fade" id="ModalVidrios" tabindex="-1" aria-labelledby="ModalVidriosLabel">
             <div class="modal-dialog modal-xl">
                 <div class="modal-content">
@@ -477,7 +480,7 @@
                                             </div>
                                         </div>
                                         <div class="flex-grow-1 overflow-hidden">
-                                            <h5 class="fs-13 mb-1"><a href="#" @click="MostrarArchivoContrato(role.url,role.extension)" class="text-body text-truncate d-block">@{{role.nombre}}</a></h5>
+                                            <h5 class="fs-13 mb-1"><a href="#" @click="MostrarArchivo('mostrar', role.id )" class="text-body text-truncate d-block">@{{role.nombre}}</a></h5>
                                             <div><span v-if="role.tamanomb!=null" > @{{role.tamanomb}}MB </span>  <span v-else>1MB</span></div>
                                         </div>
                                         <div class="flex-shrink-0 ms-2">
@@ -490,11 +493,11 @@
                                                     </a>
                                                     <ul class="dropdown-menu dropdown-menu-end">
                                                         <li>
-                                                            <a class="dropdown-item" @click="MostrarArchivoContrato(role.url,role.extension)">
+                                                            <a class="dropdown-item" @click="MostrarArchivo('mostrar', role.id )">
                                                                 <i class="ri-eye-fill me-2 align-bottom text-muted"></i>Ver
                                                             </a>
                                                         </li>
-                                                        <li ><a class="dropdown-item" :href='role.url' target="_blank" rel="noopener noreferrer" ><i class="ri-download-2-fill me-2 align-bottom text-muted"></i>Descargar</a>
+                                                        <li ><a class="dropdown-item" href='#' @click="MostrarArchivo('descargar', role.id )"><i class="ri-download-2-fill me-2 align-bottom text-muted"></i>Descargar</a>
                                                         </li>
                                                         <li class="dropdown-divider"></li>
                                                         <li>
@@ -522,6 +525,7 @@
                 </div>
             </div>
         </div>
+
         <div class="modal fade" id="ModalPaneles" tabindex="-1" aria-labelledby="ModalPanelesLabel">
             <div class="modal-dialog modal-xl">
                 <div class="modal-content">
@@ -625,7 +629,7 @@
                                             </div>
                                         </div>
                                         <div class="flex-grow-1 overflow-hidden">
-                                            <h5 class="fs-13 mb-1"><a href="#" @click="MostrarArchivoContrato(role.url,role.extension)" class="text-body text-truncate d-block">@{{role.nombre}}</a></h5>
+                                            <h5 class="fs-13 mb-1"><a href="#" @click="MostrarArchivo('mostrar', role.id )" class="text-body text-truncate d-block">@{{role.nombre}}</a></h5>
                                             <div><span v-if="role.tamanomb!=null" > @{{role.tamanomb}}MB </span>  <span v-else>1MB</span></div>
                                         </div>
                                         <div class="flex-shrink-0 ms-2">
@@ -638,11 +642,11 @@
                                                     </a>
                                                     <ul class="dropdown-menu dropdown-menu-end">
                                                         <li>
-                                                            <a class="dropdown-item" @click="MostrarArchivoContrato(role.url,role.extension)">
+                                                            <a class="dropdown-item" @click="MostrarArchivo('mostrar', role.id )">
                                                                 <i class="ri-eye-fill me-2 align-bottom text-muted"></i>Ver
                                                             </a>
                                                         </li>
-                                                        <li ><a class="dropdown-item" :href='role.url' target="_blank" rel="noopener noreferrer" ><i class="ri-download-2-fill me-2 align-bottom text-muted"></i>Descargar</a>
+                                                        <li ><a class="dropdown-item" href='#' @click="MostrarArchivo('descargar', role.id )" ><i class="ri-download-2-fill me-2 align-bottom text-muted"></i>Descargar</a>
                                                         </li>
                                                         <li class="dropdown-divider"></li>
                                                         <li>
@@ -669,6 +673,7 @@
                 </div>
             </div>
         </div>
+
         <div class="modal fade" id="modal_items" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="staticBackdropLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-scrollable modal-xl">
                 <div class="modal-content">
@@ -700,6 +705,7 @@
                 </div>
             </div>
         </div>
+
         <div class="modal fade" id="modal_items_seleccionar" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="staticBackdropLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-scrollable modal-fullscreen">
                 <div class="modal-content">
@@ -754,6 +760,7 @@
                 </div>
             </div>
         </div>
+
         <div class="modal fade" id="modal_cargar_cotizacion" tabindex="-1" aria-labelledby="modal_cargar_cotizacionLabel">
             <div class="modal-dialog modal-dialog-scrollable modal-fullscreen">
                 <div class="modal-content">
@@ -828,6 +835,7 @@
                 </div>
             </div>
         </div>
+
         <div class="modal fade" id="----" tabindex="-1" aria-labelledby="exampleModalgridLabel">
             <div class="modal-dialog ">
                 <div class="modal-content">
@@ -856,6 +864,7 @@
                 </div>
             </div>
         </div>
+        
         <div class="modal fade" id="ModalSeguimientos" tabindex="-1" aria-labelledby="exampleModalgridLabel">
             <div class="modal-dialog ">
                 <div class="modal-content">
@@ -1184,7 +1193,10 @@
                                     <div class="input-group">
                                         <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
                                             <div class="autoComplete_wrapper" style="width: 100% !important;">
-                                                <input id="autoComplete" type="text" tabindex="1" style="width: 100% !important;">
+                                                <input id="autoComplete" type="text" tabindex="1" style="width: 100% !important;" autocomplete="off"
+                                                autocorrect="off"
+                                                autocapitalize="off"
+                                                spellcheck="false">
                                             </div>
                                         </div>
                                     </div>
@@ -1653,7 +1665,7 @@
                                             </div>
                                         </div>
                                         <div class="flex-grow-1 overflow-hidden">
-                                            <h5 class="fs-13 mb-1"><a href="#" class="text-body text-truncate d-block">@{{role.nombre}}</a></h5>
+                                            <h5 class="fs-13 mb-1"><a href="#" class="text-body text-truncate d-block" @click="MostrarArchivo('mostrar', role.id)" >@{{role.nombre}}</a></h5>
                                             <div><span v-if="role.tamanomb!=null" > @{{role.tamanomb}}MB </span>  <span v-else>1MB</span></div>
                                         </div>
                                         <div class="flex-shrink-0 ms-2">
@@ -1665,12 +1677,12 @@
                                                     </button>
                                                     <ul class="dropdown-menu">
                                                         <li>
-                                                            <a class="dropdown-item" @click="MostrarArchivoContrato(role.url,role.extension)" href="#">
+                                                            <a class="dropdown-item" @click="MostrarArchivo('mostrar', role.id)" href="#">
                                                                 <i class="ri-eye-fill align-bottom me-2 text-muted"></i>Ver
                                                             </a>
                                                         </li>
                                                         <li>
-                                                            <a class="dropdown-item" :href='role.url' target="_blank" rel="noopener noreferrer">
+                                                            <a class="dropdown-item" href='#' @click="MostrarArchivo('descargar', role.id)">
                                                                 <i class="fas fa-download align-bottom me-2 text-muted"></i>Descargar
                                                             </a>
                                                         </li>
