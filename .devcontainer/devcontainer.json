@@ -1,0 +1,16 @@
+{
+  "name": "Laravel with Docker",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/var/www/html",
+  "forwardPorts": [8000, 5173, 5174, 8080],
+  "postCreateCommand": "composer install && npm install && php artisan migrate",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "xdebug.php-pack",
+        "esbenp.prettier-vscode"
+      ]
+    }
+  }
+}
