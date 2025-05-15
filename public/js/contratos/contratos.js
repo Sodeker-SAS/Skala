@@ -4065,7 +4065,12 @@ var vue_contratos = new Vue({
             //     }
             // ]);
         },
-
+        CerrarModalPreLiquidacionManoObra(){
+            $("#modal_pre_liquidacion_mano_obra").modal("hide");
+        },
+        ActualizarManoObraLiquidacion(){
+            this.$refs.compManoObraLiquidaciones.ActualizarManoObraLiquidacion();
+        },
         SeleccionarItemsContratos() {
             this.BucarItemsSeleccionados();
         },

@@ -384,8 +384,8 @@
 
                         <div class="row mb-3" v-show="estadoBtnCambioColorParcial">
                             <label for="iconInput" class="form-label mt-3">Items Cotización</label>
+                            <!-- v-bind:key = "post.id" -->
                             <comp-items-contrato-seleccionar v-for="post in productos"
-                                v-bind:key = "post.id"
                                 v-bind:item=post
                                 v-bind:idui="post.id"
                                 ref = "compItemContratoSeleccionar"
@@ -4012,6 +4012,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cerrar</button>
+                        <button class="btn btn-sm btn-success" @click="ActualizarManoObraLiquidacion()" >Guardar</button>
                     </div>
                 </div>
             </div>

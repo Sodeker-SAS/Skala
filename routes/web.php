@@ -753,6 +753,7 @@ Route::get('actualizar-ordenes-lineas', [BaseOrdenesProduccionController::class,
 // Route::post('BuscarItemsContrato', [ManoObraLiquidacionesController::class,'BuscarItemsContrato'])->middleware('auth');
 // Route::post('ListarLiquidacionesManoObra', [ManoObraLiquidacionesController::class,'ListarLiquidacionesManoObra'])->middleware('auth');
 Route::post('ListarManoObraLiquidaciones', [ManoObraLiquidacionesController::class,'ListarManoObraLiquidaciones'])->middleware('auth');
+Route::post('ActualizarManoObraLiquidacion', [ManoObraLiquidacionesController::class,'Actualizar'])->middleware('auth');
 
 //Remisiones
 Route::get('remisiones', [remisionesController::class,'index'])->middleware('auth');
