@@ -3923,7 +3923,7 @@ var vue_radicacion = new Vue({
             ]);
         },
 
-        MostrarArchivo(tipoVisualizacion, id) {
+        MostrarArchivo(url, tipoVisualizacion) {
             /**
              * @description: Esta funcion se encarga de mostrar el archivo en un iframe o descargarlo
              * @param {string} tipoVisualizacion - Indica si se va a mostrar o descargar el archivo
@@ -3932,7 +3932,7 @@ var vue_radicacion = new Vue({
              */
             
             const registro = {
-                id: id
+                url: url,
             };
 
             vue_global.ajax_peticion("MostrarArchivoRadicado", registro, [

@@ -3860,29 +3860,17 @@ function getInformacionRadicado() {
     public function MostrarArchivoRadicado() {
         try {
             $datos = json_decode($_POST['data']);
-            $id_adjunto = $datos -> id;
-            $adjunto = radicaciones_adjuntos::find($id_adjunto);
+            $url = $datos -> url;
 
-            $url_local = $adjunto->url;
+            $download_nas = $this->nas->download($url);
+            $url_nas = $download_nas->original['url'];
 
-            if ($url_local != null) {
-
-                $url = $url_local;
-
-            }else {
-                $url_nas = $adjunto->url_nas;
-
-                $download_nas = $this->nas->download($url_nas);
-                $url = $download_nas->original['url'];
-    
-                $adjunto->url = $url;
-                $adjunto->save();
-            }
+            $extension = pathinfo($url_nas, PATHINFO_EXTENSION);
             
             return response()->json([
                 'status' => 'success',
-                'adjunto' => $url,
-                'extension' => $adjunto->extension,
+                'adjunto' => $url_nas,
+                'extension' => $extension,
             ]);
         } catch (\Throwable $th) {
             //throw $th;

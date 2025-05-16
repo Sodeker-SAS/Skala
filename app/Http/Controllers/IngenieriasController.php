@@ -36,6 +36,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 //modelo de contol de pintura
 use App\Models\control_pintura_lines;
 use App\Models\control_pintura;
+use App\Services\NasStorageService;
 
 
 date_default_timezone_set('America/Bogota');
@@ -46,6 +47,13 @@ class IngenieriasController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
+    protected NasStorageService $nas;
+
+    public function __construct(NasStorageService $nas)
+    {
+        $this->nas = $nas;
+    }
+
     public function index()
     {
         return view('ingenierias.index');
@@ -1164,10 +1172,22 @@ class IngenieriasController extends Controller
                 $nombreDelArchivo = $globalController->quitarAcentos($nombreDelArchivo);
                 $extension = $request->file('fileDato')->getClientOriginalExtension();
                 $tamañoEnBytes = $file->getSize();
-                $tamañoEnMegas = $tamañoEnBytes / 1048576;
-                $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
-                $path = $request->file('fileDato')->storeAs('documentos', $compPic1);
-                $parteUrl= $hostWithProtocol.'/storage/documentos/';
+                
+                // ================
+                // Guardar el archivo en el servidor synology
+                if ($datos->tipo_documento == 2) {
+                    $tipo_archivo = 'Planos';
+                }
+                $id_registro = $datos->id;
+
+                // Llamada al servicio para enviar el archivo al nas
+                $urlNas = $this->nas->upload($file, $tipo_archivo, $id_registro);
+                // ================
+
+                // $tamañoEnMegas = $tamañoEnBytes / 1048576;
+                // $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
+                // $path = $request->file('fileDato')->storeAs('documentos', $compPic1);
+                // $parteUrl= $hostWithProtocol.'/storage/documentos/';
                 $fecha=date('Y-m-d');
                 if (!isset($datos->nombre)) {
                     $datos->nombre=$nombreDelArchivo;

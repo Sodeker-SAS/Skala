@@ -2845,7 +2845,7 @@
                                                                                     </div>
                                                                                     <div class="ms-3 flex-grow-1">
                                                                                         <h5 class="fs-14 mb-0">
-                                                                                            <a href="javascript:void(0)" class="text-dark" @click="MostrarArchivoContrato(item.url,item.extension)">@{{item.nombre}}</a>
+                                                                                            <a href="javascript:void(0)" class="text-dark" @click="MostrarArchivo(item.url_nas,'mostrar')">@{{item.nombre}}</a>
                                                                                         </h5>
                                                                                     </div>
                                                                                 </div>
