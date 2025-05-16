@@ -532,6 +532,7 @@ class ContratosController extends Controller
         $datos=json_decode($_POST['data']);
         $municipio="";
         $idMunicipio="0";
+        $idContrato = $datos->idContrato;
         try{
             $municipio=DB::table('obras')
                 ->select('idMunicipio', 'id_pais')
@@ -540,6 +541,13 @@ class ContratosController extends Controller
             if (count($municipio) > 0 ) {
                 $idMunicipio=$municipio[0]->idMunicipio;
                 $idPais = $municipio[0]->id_pais;
+            }
+
+            $contrato = contratos::find($idContrato);
+            if ($contrato) {
+                $contrato->idMunicipio = $idMunicipio;
+                $contrato->id_pais = $idPais;
+                $contrato->save();
             }
             // dd([$idMunicipio, $idPais]);
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se consulto  de manera correcta","Tipo"=>"success","idMunicipio"=>$idMunicipio, 'idPais' => $idPais];

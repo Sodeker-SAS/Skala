@@ -778,6 +778,8 @@ class ProductosImport implements ToCollection, WithStartRow
             // dd($producto_sap);
             // 3. Buscar el valor en precios_instalaciones_lines
             // dd($lista_precios->id, $producto_sap->id);
+
+            // dd($lista_precios);
             
             $linea_precio = precios_instalaciones_lines::where('id_precios_instalaciones', $lista_precios->id)
                 ->where('id_item_sap', $producto_sap->id)

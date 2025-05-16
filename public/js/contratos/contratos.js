@@ -1403,6 +1403,7 @@ var vue_contratos = new Vue({
             }
             var registro = {
                 idObra: idObra,
+                idContrato: this.registro.id
             };
             vue_global.ajax_peticion(
                 "obtenerMunicipioObrasContratos",
