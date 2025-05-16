@@ -1,19 +1,78 @@
 var vue_materiales = new Vue({
     el: "#app",
     data: {
+        archivoNombre: null,
         tablaSeleccionada:"1",
         perfiles: [],
+        perfilesMain: [],
         perfilesOld: [],
         vidrios: [],
+        vidriosMain: [],
         vidriosOld: [],
         accesorios:  [],
+        accesoriosMain:  [],
         accesoriosOld:  [],
         acabados: [],
+        acabadosMain: [],
         acabadosOld: [],
         adjuntos: [],
         registro:[],
+        registroPerfil:{
+            codigo:"",
+            referencia:"",
+            serie:"",
+            descripcion:"",
+            kg:"",
+            perimetro:"",
+            metro_crudo:"",
+            precio_und:"",
+            metro_aluminio:"",
+        },
+
+        registroVidrio:{
+            codigo:"",
+            tratamiento:"",
+            descripcion:"" ,
+            color:"",
+            tipo:"",
+            valorM2:"",
+            ruptura:"",
+            variacion:"",
+        },
+
+        registroAccesorio:{
+            codigo:"",
+            descripcion:"" ,
+            referencia:"",
+            serie:"",
+            categoria:"",
+            unidad:"",
+            precio_und:"",
+        },
+
+        registroAcabado:{
+            codigo:"",
+            descripcion:"" ,
+            tratamiento_fppro:"",
+            observaciones:"",
+            proveedor:"",
+            codigo_proveedor:"",
+            tipo:"",
+        },
     },
     methods: {
+        formatearMoneda(valor) {
+            if (valor == null || valor === '') return '';
+            
+            const numero = Number(valor);
+            return numero.toLocaleString('en-US', {
+              style: 'currency',
+              currency: 'USD',
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2
+            });
+          },
+          
         busquedaTable() {
             let tabla = this.tablaSeleccionada;
             var dato = $("#txt_busqueda_datatable").val().toLowerCase();
@@ -138,6 +197,7 @@ var vue_materiales = new Vue({
 
         
         ListarPerfiles(){
+            this.perfiles = this.perfilesMain;
             this.tablaSeleccionada = "1";
             $("#txt_busqueda_datatable").val("").trigger("change");
             $("#tab_perfiles").css("display", "block");
@@ -156,7 +216,9 @@ var vue_materiales = new Vue({
                 );
             });
         },
+
         ListarVidrios(){
+            this.vidrios = this.vidriosMain;
             this.tablaSeleccionada = "2";
 
             $("#txt_busqueda_datatable").val("").trigger("change");
@@ -176,7 +238,9 @@ var vue_materiales = new Vue({
                 );
             });
         },
+
         ListarAccesorios(){
+            this.accesorios = this.accesoriosMain;
             this.tablaSeleccionada = "3";
             $("#txt_busqueda_datatable").val("").trigger("change");
             $("#tab_perfiles").css("display", "none");
@@ -195,7 +259,9 @@ var vue_materiales = new Vue({
                 );
             });
         },
+
         ListarAcabados(){
+            this.acabados = this.acabadosMain;
             this.tablaSeleccionada = "4";
             $("#txt_busqueda_datatable").val("").trigger("change");
             $("#tab_perfiles").css("display", "none");
@@ -223,6 +289,11 @@ var vue_materiales = new Vue({
                     this.vidrios = respuesta.vidrios;
                     this.accesorios = respuesta.accesorios;
                     this.acabados = respuesta.acabados;
+
+                    this.perfilesMain = respuesta.perfiles;
+                    this.vidriosMain = respuesta.vidrios;
+                    this.accesoriosMain = respuesta.accesorios;
+                    this.acabadosMain = respuesta.acabados;
                     if (
                         this.perfiles.length > 0 ||
                         this.perfiles.length == 0 ||
@@ -242,6 +313,7 @@ var vue_materiales = new Vue({
                 },
             ]);
         },
+
         AbrirModal(){
             $("#exampleModalImportar").modal("show");
             this.inicializarDropzone();
@@ -255,28 +327,186 @@ var vue_materiales = new Vue({
             }
           
             const myDropzone = new Dropzone(dropzoneElement, {
-              url: "/ruta/dummy", // No se usa si no estás subiendo en ese momento
-              autoProcessQueue: false, // si no quieres subir inmediatamente
-              addRemoveLinks: true,
+              url: "/ruta/dummy", // No se usa si no estás subiendo aquí
+              autoProcessQueue: false,
+              addRemoveLinks: false,
               dictDefaultMessage: "Arrastra los archivos o haz clic aquí",
+              previewsContainer: false,
               init: function () {
                 this.on("addedfile", (file) => {
+                  this.vueInstance.registro = file; // guardamos el archivo
+                  this.vueInstance.archivoNombre = file.name;
                   console.log("Archivo agregado:", file.name);
-                  this.registro = file // Agrega el archivo al array
                 });
               }
             });
-            this.ListarArchivosContrato(); // Llama a la función para listar archivos
-          },
+          
+            // Guardar referencia al componente Vue
+            myDropzone.vueInstance = this;
+        },
 
         ListarArchivosContrato() {
-            console.log(this.registro);
+            const file = this.registro;
+          
+            if (!file) {
+              console.warn("No hay archivo seleccionado");
+              return;
+            }
+          
+            const formData = new FormData();
+            formData.append("archivo", file);
+
+            formData.append("perfiles", document.getElementById("formCheckPerfiles").checked ? "1" : "0");
+            formData.append("vidrios", document.getElementById("formCheckVidrios").checked ? "1" : "0");
+            formData.append("accesorios", document.getElementById("formCheckAccesorios").checked ? "1" : "0");
+            formData.append("acabados", document.getElementById("formCheckAcabados").checked ? "1" : "0");
+            formData.append("todos", document.getElementById("formCheckTodos").checked ? "1" : "0");
+
+          
+            Swal.fire({
+                title: 'Cargando...',
+                text: 'Espere mientras se procesa el archivo',
+                allowOutsideClick: false,
+                didOpen: () => {
+                  Swal.showLoading();
+                }
+              });
+            fetch("/ImportarMateriales", {
+              method: "POST",
+              body: formData,
+              headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+              }
+            })
+            .then(response => response.json())
+            .then(data => {
+                Swal.close(); // Cerrar el spinner
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Exito',
+                    text: 'Datos importados correctamente',
+                  });
+                this.Listar();
+            })
+            .catch(error => {
+                Swal.close(); // Cerrar el spinner
+                Swal.fire({
+                  icon: 'error',
+                  title: 'Error',
+                  text: 'Hubo un problema al subir el archivo'
+                });
+            });
+        },
+
+        EliminarArchivo() {
+            this.registro = null;
+            this.archivoNombre = null;
+            if (this.dropzone && this.dropzone.files.length) {
+              this.dropzone.removeAllFiles(true); // Elimina todos los archivos internamente de Dropzone
+            }
+        },
+        SeleccionarPerfil(id){
+            this.registroPerfil.codigo = ""
+            this.registroPerfil.referencia=""
+            this.registroPerfil.serie= ""
+            this.registroPerfil.descripcion="" 
+            this.registroPerfil.kg=""
+            this.registroPerfil.perimetro= ""
+            this.registroPerfil.metro_crudo= ""
+            this.registroPerfil.precio_und= ""
+            this.registroPerfil.metro_aluminio= ""
+            console.log(id);
             
-            let registro = this.registro;
-            vue_global.ajax_peticion("ImportarMateriales", registro, [
+            $("#exampleModalPerfiles").modal("show");
+            vue_global.ajax_peticion("MostrarPerfil", id, [
+                (respuesta) => {
+                    this.registroPerfil.codigo = respuesta.perfil.codigo;
+                    this.registroPerfil.referencia= respuesta.perfil.referencia;
+                    this.registroPerfil.serie= respuesta.perfil.serie;
+                    this.registroPerfil.descripcion= respuesta.perfil.descripcion;
+                    this.registroPerfil.kg= respuesta.perfil.kg;
+                    this.registroPerfil.perimetro= respuesta.perfil.perimetro;
+                    this.registroPerfil.metro_crudo= respuesta.perfil.metro_crudo;
+                    this.registroPerfil.precio_und= respuesta.perfil.precio_und;
+                    this.registroPerfil.metro_aluminio= respuesta.perfil.metro_aluminio;    
+                },
+            ]);
+
+        },
+        SeleccionarVidrio(id){
+            this.registroVidrio.codigo = ""
+            this.registroVidrio.tratamiento=""
+            this.registroVidrio.descripcion="" 
+            this.registroVidrio.color=""
+            this.registroVidrio.tipo= ""
+            this.registroVidrio.valorM2= ""
+            this.registroVidrio.ruptura= ""
+            this.registroVidrio.variacion= ""
+            console.log(id);
+            
+            $("#exampleModalVidrios").modal("show");
+            vue_global.ajax_peticion("MostrarVidrio", id, [
                 (respuesta) => {
                     console.log(respuesta);
                     
+                    this.registroVidrio.codigo = respuesta.vidrio.codigo;
+                    this.registroVidrio.tratamiento= respuesta.vidrio.tratamiento;
+                    // this.registroVidrio.serie= respuesta.vidrio.serie;
+                    this.registroVidrio.descripcion= respuesta.vidrio.descripcion;
+                    this.registroVidrio.color= respuesta.vidrio.color;
+                    this.registroVidrio.tipo= respuesta.vidrio.tipo;
+                    this.registroVidrio.valorM2= respuesta.vidrio.valorM2;
+                    this.registroVidrio.ruptura= respuesta.vidrio.ruptura;
+                    this.registroVidrio.variacion= respuesta.vidrio.variacion;    
+                },
+            ]);
+        },
+
+        SeleccionarAccesorio(id){
+            this.registroAccesorio.codigo = ""
+            this.registroAccesorio.descripcion="" 
+            this.registroAccesorio.referencia=""
+            this.registroAccesorio.serie=""
+            this.registroAccesorio.categoria= ""
+            this.registroAccesorio.unidad= ""
+            this.registroAccesorio.precio_und= ""
+            console.log(id);
+            
+            $("#exampleModalAccesorios").modal("show");
+            vue_global.ajax_peticion("MostrarAccesorio", id, [
+                (respuesta) => {
+                    console.log(respuesta);
+                    this.registroAccesorio.codigo = respuesta.accesorio.codigo;
+                    this.registroAccesorio.descripcion=respuesta.accesorio.descripcion;
+                    this.registroAccesorio.referencia=respuesta.accesorio.referencia;
+                    this.registroAccesorio.serie=respuesta.accesorio.serie;
+                    this.registroAccesorio.categoria= respuesta.accesorio.categoria;
+                    this.registroAccesorio.unidad= respuesta.accesorio.unidad;
+                    this.registroAccesorio.precio_und=respuesta.accesorio.precio_und;
+                },
+            ]);
+        },
+        SeleccionarAcabado(id){
+            this.registroAcabado.codigo = ""
+            this.registroAcabado.descripcion="" 
+            this.registroAcabado.tratamiento_fppro=""
+            this.registroAcabado.observaciones=""
+            this.registroAcabado.proveedor= ""
+            this.registroAcabado.codigo_proveedor= ""
+            this.registroAcabado.tipo= ""
+            console.log(id);
+            
+            $("#exampleModalAcabados").modal("show");
+            vue_global.ajax_peticion("MostrarAcabado", id, [
+                (respuesta) => {
+                    console.log(respuesta);
+                    this.registroAcabado.codigo = respuesta.acabado.codigo;
+                    this.registroAcabado.descripcion=respuesta.acabado.descripcion;
+                    this.registroAcabado.tratamiento_fppro=respuesta.acabado.tratamiento_fppro;
+                    this.registroAcabado.observaciones=respuesta.acabado.observaciones;
+                    this.registroAcabado.proveedor=respuesta.acabado.proveedor;
+                    this.registroAcabado.codigo_proveedor= respuesta.acabado.codigo_proveedor;
+                    this.registroAcabado.tipo=respuesta.acabado.tipo;
                 },
             ]);
         },

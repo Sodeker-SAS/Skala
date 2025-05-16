@@ -7,17 +7,40 @@
 @section('content')
 <div id="app" style="padding: 1%;">
   <div class="modal fade" id="exampleModalImportar" tabindex="-1" aria-labelledby="exampleModalImportar" aria-hidden="true">
-    <div class="modal-dialog modal-xl">
+    <div class="modal-dialog modal-lg">
       <div class="modal-content">
         <div class="modal-header">
           <h5 class="modal-title" id="exampleModalImportar">Importar Materiales</h5>
           <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close" @click="CerrarModal()"></button>
         </div>
         <div class="modal-body">
-          <div class="card">
-            <div class="card-header">
+          <div>
+            <div class="card-header border-bottom-dashed" style="padding-bottom: 15px;">
               <div class="d-flex align-items-center">
-                <h5 class="card-title mb-0 flex-grow-1 mb-1 mt-1">Aagregar Adjunto</h5>
+                <h5 class="card-title mb-0 flex-grow-1 mb-1 mt-1">Agregar Adjunto</h5>
+              </div>
+            </div>
+            <div class="card-body d-flex flex-wrap" style="padding-bottom: 15px; padding-top: 15px;">
+              <!-- Checkbox -->
+              <div class="form-check flex-fill text-center mb-2">
+                <input class="form-check-input" type="checkbox" id="formCheckTodos" checked>
+                <label class="form-check-label" for="formCheckTodos"> Todos </label>
+              </div>
+              <div class="form-check flex-fill text-center mb-2">
+                <input class="form-check-input" type="checkbox" id="formCheckPerfiles">
+                <label class="form-check-label" for="formCheckPerfiles"> Perfiles </label>
+              </div>
+              <div class="form-check flex-fill text-center mb-2">
+                <input class="form-check-input" type="checkbox" id="formCheckVidrios">
+                <label class="form-check-label" for="formCheckVidrios"> Vidrios/Paneles </label>
+              </div>
+              <div class="form-check flex-fill text-center mb-2">
+                <input class="form-check-input" type="checkbox" id="formCheckAccesorios">
+                <label class="form-check-label" for="formCheckAccesorios"> Accesorios </label>
+              </div>
+              <div class="form-check flex-fill text-center mb-2">
+                <input class="form-check-input" type="checkbox" id="formCheckAcabados">
+                <label class="form-check-label" for="formCheckAcabados"> Acabados </label>
               </div>
             </div>
             <div class="card-body">
@@ -37,88 +60,24 @@
               </div>
             </div>
             <div class="card-body">
-              <div class="vstack gap-2  mt-3">
-                <div class="border rounded border-dashed p-2" v-for="role in adjuntos" >
-                  <div class="d-flex align-items-center">
-                    <div class="flex-shrink-0 me-3">
-                      <div class="avatar-sm">
-                        <div class="avatar-title bg-light text-secondary rounded fs-24">
-                          <i class="ri-file-pdf-fill" v-if="role.extension === 'pdf'" style="color: red;"></i>
-                          <i class="ri-video-line" v-else-if="role.extension === 'mp4'" style="color: yellow;"></i>
-                          <i class="ri-file-excel-fill" v-else-if="role.extension === 'xlxs' || role.extension === 'xls' || role.extension === 'xlsm' " style="color: green;"></i>
-                          <i class="ri-folder-fill" v-else-if="role.extension === 'docx'" style="color: blue;"></i>
-                          <i class="ri-image-2-fill" v-else-if="role.extension === 'png' || role.extension === 'jpg'" style="color: blue;"></i>
-                          <i class="ri-folder-zip-line" v-else-if="role.extension === 'zip'" style="color: blue;"></i>
-                          <i class="ri-file-ppt-fill" v-else-if="role.extension === 'ppt' || role.extension === 'pptx'" style="color: orange;"></i>
-                          <i class="ri-file-word-fill" v-else-if="role.extension === 'doc'" style="color: blue;"></i>
-                          <i class="ri-file-excel-fill" v-else-if="role.extension === 'xlsx'" style="color: green;"></i>
-                          <i class="ri-file-text-fill" v-else-if="role.extension === 'txt'"></i>
-                          <i class="ri-file-download-line" v-else-if="role.extension === 'dwg'"></i>
-                          <i class="ri-mail-send-line" v-else-if="role.extension === 'msg'"></i>
-                          <i class="ri-file-unknown-fill" v-else></i> 
-                        </div>
-                      </div>
-                    </div>
-                    <div class="flex-grow-1 overflow-hidden">
-                      <h5 class="fs-13 mb-1"><a href="javascript:void(0)" class="text-body text-truncate d-block" :title="role.nombre">@{{role.nombre}}</a></h5>
-                      <div><span v-if="role.tamanomb!=null" > @{{role.tamanomb}}MB </span>  <span v-else>1MB</span></div>
-                    </div>
-                    <div class="flex-shrink-0 ms-2">
-                      <div class="d-flex gap-1">
-                        <div class="dropdown">
-                          <button class="btn btn-sm btn-icon text-muted  fs-18 dropdown" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class=" ri-more-2-line"></i>
-                          </button>
-                          <ul class="dropdown-menu">
-                            <li>
-                              <a style="cursor: pointer" class="dropdown-item" :href='role.url' target="_blank" rel="noopener noreferrer">
-                                <i class="ri-window-fill align-bottom me-2 text-muted"></i>Descargar
-                              </a>
-                            </li>
-                            <li>
-                              <a style="cursor: pointer" class="dropdown-item">
-                                <i class="ri-eye-fill align-bottom me-2 text-muted"></i>Ver
-                              </a>
-                            </li>
-                            <li>
-                              <a style="cursor: pointer" class="dropdown-item" >
-                                <i class="ri-delete-bin-fill align-bottom me-2 text-muted"></i>Eliminar
-                              </a>
-                            </li>
-                          </ul>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+              <div class="mt-3" v-if="archivoNombre">
+                <div class="alert alert-info alert-border-left alert-dismissible fade show" role="alert">
+                  <i class="ri-file-text-line me-3 align-middle"></i>
+                  <strong>Archivo agregado:</strong> @{{ archivoNombre }}
+                  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
               </div>
             </div>
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-success ">Guardar</button>
+          <button type="button" class="btn btn-success " @click="ListarArchivosContrato()">Importar</button>
           <button type="button" class="btn btn-secondary " data-bs-dismiss="modal" @click="CerrarModal()">Cerrar</button>
         </div>
       </div>
     </div>
   </div>
-  <!-- <div class="modal fade" id="exampleModalAdjuntos" tabindex="-1" aria-labelledby="exampleModalAdjuntos" aria-hidden="true">
-    <div class="modal-dialog modal-xl">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title" id="exampleModalAdjuntos">Adjuntos</h5>
-          <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close" @click="CerrarModal()"></button>
-        </div>
-        <div class="modal-body">
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-success "  @click="Crear()" v-if="botonMostrar=='Nuevo'">Guardar</button>
-          <button id="btn_actualizar" type="button" class="btn btn-success " @click="Actualizar()" v-else>Actualizar</button>
-          <button type="button" class="btn btn-secondary " data-bs-dismiss="modal" @click="CerrarModal()">Cerrar</button>
-        </div>
-      </div>
-    </div>
-  </div> -->
+
   <div class="modal fade" id="exampleModalPerfiles" tabindex="-1" aria-labelledby="exampleModalPerfiles" aria-hidden="true">
     <div class="modal-dialog modal-xl">
       <div class="modal-content">
@@ -127,91 +86,99 @@
           <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close" @click="CerrarModal()"></button>
         </div>
         <div class="modal-body">
-          <div class="row">
-            <div>
-              <div class="form-group">
-                <div class="mb-3 col-6">
+        <div class="row">
+                <div class="mb-3 col-4">
                   <label class="form-label" for="">Código</label>
-                  <input type="text" class="form-control accion">
+                  <input type="text" class="form-control accion" v-model="registroPerfil.codigo" disabled>
                 </div>
-              </div>
-              <div class="form-group">
-                <div class="mb-3 col-6">
-                  <label class="form-label" for="">Descripción</label>
-                  <input type="text"  class="form-control accion">
-                </div>
-              </div>
-              <div class="form-group">
-                <div class="mb-3 col-6">
+                <div class="mb-3 col-4">
                   <label class="form-label" for="">Referencia</label>
-                  <input type="text"  class="form-control accion">
+                  <input type="text"  class="form-control accion" v-model="registroPerfil.referencia" disabled>
                 </div>
-              </div>
-              <div class="form-group ">
-                <div class="mb-3 col-6">
+                <div class="mb-3 col-4">
                   <label class="form-label" for="">Serie</label>
-                  <select id="sel_tipo_iva" class="form-select">
-                    <option selected="">Seleccione...</option>
-                    <option value="1">IVA Ventas del 19%</option>
-                  </select>
+                  <input type="text"  class="form-control accion" v-model="registroPerfil.serie" disabled>
                 </div>
-              </div>
-            </div>
+                <div class="mb-3 col-12">
+                  <label class="form-label" for="">Descripción</label>
+                  <input type="text"  class="form-control accion"v-model="registroPerfil.descripcion" disabled>
+                </div>
+                <div class="mb-3 col-6">
+                  <label class="form-label" for="">Kg</label>
+                  <input type="text"  class="form-control accion" v-model="registroPerfil.kg" disabled>
+                </div>
+                <div class="mb-3 col-6">
+                  <label class="form-label" for="">Perimetro</label>
+                  <input type="text"  class="form-control accion" v-model="registroPerfil.perimetro" disabled> 
+                </div>
+                <div class="mb-3 col-4">
+                  <label class="form-label" for="">$ Metro Crudo</label>
+                  <input type="text"  class="form-control accion" :value="formatearMoneda(registroPerfil.metro_crudo)" disabled>
+                </div>
+                  <div class="mb-3 col-4">
+                  <label class="form-label" for="">Precio Und</label>
+                  <input type="text"  class="form-control accion" :value="formatearMoneda(registroPerfil.precio_und)" disabled>
+                </div>
+                <div class="mb-3 col-4">
+                  <label class="form-label" for="">$ Metro Aluminio</label>
+                  <input type="text"  class="form-control accion" :value="formatearMoneda(registroPerfil.metro_aluminio)" disabled>
+                </div>
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-success "  @click="Crear()" v-if="botonMostrar=='Nuevo'">Guardar</button>
-          <button id="btn_actualizar" type="button" class="btn btn-success " @click="Actualizar()" v-else>Actualizar</button>
           <button type="button" class="btn btn-secondary " data-bs-dismiss="modal" @click="CerrarModal()">Cerrar</button>
         </div>
       </div>
     </div>
   </div>
+
   <div class="modal fade" id="exampleModalVidrios" tabindex="-1" aria-labelledby="exampleModalVidrios" aria-hidden="true">
     <div class="modal-dialog modal-xl">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title" id="exampleModalVidrios">Vidrios - Perfiles</h5>
+          <h5 class="modal-title" id="exampleModalVidrios">Vidrios - Paneles</h5>
           <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close" @click="CerrarModal()"></button>
         </div>
         <div class="modal-body">
-          <div class="row">
-            <div class="col-xs-6 col-sm-6	col-md-6 col-lg-6">
-              <div class="form-group">
-                <div class="mb-3">
-                  <label class="form-label" for="">Nombre</label>
-                  <input type="text" class="form-control accion">
+        <div class="row">
+                <div class="mb-3 col-4">
+                  <label class="form-label" for="">Código</label>
+                  <input type="text" class="form-control accion" v-model="registroVidrio.codigo" disabled>
                 </div>
-              </div>
-              <div class="form-group">
-                <div class="mb-3">
-                  <label class="form-label" for="">Dirección</label>
-                  <input type="text"  class="form-control accion">
+                <div class="mb-3 col-4">
+                  <label class="form-label" for="">Tratamiento</label>
+                  <input type="text"  class="form-control accion" v-model="registroVidrio.tratamiento" disabled>
                 </div>
-              </div>
-              <div class="form-group">
-                <div class="mb-3">
-                  <label class="form-label" for="">Red Social 1</label>
-                  <input type="text"  class="form-control accion">
+                <div class="mb-3 col-4">
+                  <label class="form-label" for="">Color</label>
+                  <input type="text"  class="form-control accion"v-model="registroVidrio.color" disabled>
                 </div>
-              </div>
-              <div class="form-group">
-                <div class="mb-3">
-                  <label class="form-label" for="">Teléfono Celular</label>
-                  <input type="text" class="form-control accion">
+                <div class="mb-3 col-12">
+                  <label class="form-label" for="">Descripción</label>
+                  <input type="text"  class="form-control accion" v-model="registroVidrio.descripcion" disabled>
                 </div>
-              </div>
-            </div>
+                <div class="mb-3 col-4">
+                  <label class="form-label" for="">Valor M2</label>
+                  <input type="text"  class="form-control accion"
+                  :value="formatearMoneda(registroVidrio.valorM2)" disabled> 
+                </div>
+                <div class="mb-3 col-4">
+                  <label class="form-label" for="">Ruptura</label>
+                  <input type="text"  class="form-control accion" v-model="registroVidrio.ruptura" disabled>
+                </div>
+                  <div class="mb-3 col-4">
+                  <label class="form-label" for="">Variacion</label>
+                  <input type="text"  class="form-control accion" v-model="registroVidrio.variacion" disabled>
+                </div>
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-success "  @click="Crear()" v-if="botonMostrar=='Nuevo'">Guardar</button>
-          <button id="btn_actualizar" type="button" class="btn btn-success " @click="Actualizar()" v-else>Actualizar</button>
           <button type="button" class="btn btn-secondary " data-bs-dismiss="modal" @click="CerrarModal()">Cerrar</button>
         </div>
       </div>
     </div>
   </div>
+
   <div class="modal fade" id="exampleModalAccesorios" tabindex="-1" aria-labelledby="exampleModalAccesorios" aria-hidden="true">
     <div class="modal-dialog modal-xl">
       <div class="modal-content">
@@ -220,43 +187,45 @@
           <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close" @click="CerrarModal()"></button>
         </div>
         <div class="modal-body">
-          <div class="row">
-            <div class="col-xs-6 col-sm-6	col-md-6 col-lg-6">
-              <div class="form-group">
-                <div class="mb-3">
-                  <label class="form-label" for="">Nombre</label>
-                  <input type="text" class="form-control accion">
+        <div class="row">
+                <div class="mb-3 col-4">
+                  <label class="form-label" for="">Código</label>
+                  <input type="text" class="form-control accion" v-model="registroAccesorio.codigo" disabled>
                 </div>
-              </div>
-              <div class="form-group">
-                <div class="mb-3">
-                  <label class="form-label" for="">Dirección</label>
-                  <input type="text"  class="form-control accion">
+                <div class="mb-3 col-4">
+                  <label class="form-label" for="">Referencia</label>
+                  <input type="text"  class="form-control accion"v-model="registroAccesorio.referencia" disabled>
                 </div>
-              </div>
-              <div class="form-group">
-                <div class="mb-3">
-                  <label class="form-label" for="">Red Social 1</label>
-                  <input type="text"  class="form-control accion">
+                <div class="mb-3 col-4">
+                  <label class="form-label" for="">Serie</label>
+                  <input type="text"  class="form-control accion" v-model="registroAccesorio.serie" disabled>
                 </div>
-              </div>
-              <div class="form-group">
-                <div class="mb-3">
-                  <label class="form-label" for="">Teléfono Celular</label>
-                  <input type="text" class="form-control accion">
+                <div class="mb-3 col-12">
+                  <label class="form-label" for="">Descripción</label>
+                  <input type="text"  class="form-control accion" v-model="registroAccesorio.descripcion" disabled>
                 </div>
-              </div>
-            </div>
+                <div class="mb-3 col-4">
+                  <label class="form-label" for="">Categoria</label>
+                  <input type="text"  class="form-control accion" v-model="registroAccesorio.categoria" disabled> 
+                </div>
+                <div class="mb-3 col-4">
+                  <label class="form-label" for="">Unidad</label>
+                  <input type="text"  class="form-control accion" v-model="registroAccesorio.unidad" disabled>
+                </div>
+                  <div class="mb-3 col-4">
+                  <label class="form-label" for="">Precio Und</label>
+                  <input type="text"  class="form-control accion"
+                  :value="formatearMoneda(registroAccesorio.precio_und)" disabled>
+                </div>
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-success "  @click="Crear()" v-if="botonMostrar=='Nuevo'">Guardar</button>
-          <button id="btn_actualizar" type="button" class="btn btn-success " @click="Actualizar()" v-else>Actualizar</button>
           <button type="button" class="btn btn-secondary " data-bs-dismiss="modal" @click="CerrarModal()">Cerrar</button>
         </div>
       </div>
     </div>
   </div>
+
   <div class="modal fade" id="exampleModalAcabados" tabindex="-1" aria-labelledby="exampleModalAcabados" aria-hidden="true">
     <div class="modal-dialog modal-xl">
       <div class="modal-content">
@@ -265,88 +234,93 @@
           <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close" @click="CerrarModal()"></button>
         </div>
         <div class="modal-body">
-          <div class="row">
-            <div class="col-xs-6 col-sm-6	col-md-6 col-lg-6">
-              <div class="form-group">
-                <div class="mb-3">
-                  <label class="form-label" for="">Nombre</label>
-                  <input type="text" class="form-control accion">
+        <div class="row">
+                <div class="mb-3 col-2">
+                  <label class="form-label" for="">Código</label>
+                  <input type="text" class="form-control accion" v-model="registroAcabado.codigo" disabled>
                 </div>
-              </div>
-              <div class="form-group">
-                <div class="mb-3">
-                  <label class="form-label" for="">Dirección</label>
-                  <input type="text"  class="form-control accion">
+                <div class="mb-3 col-6">
+                  <label class="form-label" for="">Descripción</label>
+                  <input type="text"  class="form-control accion"v-model="registroAcabado.descripcion" disabled>
                 </div>
-              </div>
-              <div class="form-group">
-                <div class="mb-3">
-                  <label class="form-label" for="">Red Social 1</label>
-                  <input type="text"  class="form-control accion">
+                <div class="mb-3 col-4">
+                  <label class="form-label" for="">Tratamiento Fppro</label>
+                  <input type="text"  class="form-control accion" v-model="registroAcabado.tratamiento_fppro" disabled>
                 </div>
-              </div>
-              <div class="form-group">
-                <div class="mb-3">
-                  <label class="form-label" for="">Teléfono Celular</label>
-                  <input type="text" class="form-control accion">
+                <div class="mb-3 col-12">
+                  <label class="form-label" for="">observaciones</label>
+                  <input type="text"  class="form-control accion" v-model="registroAcabado.observaciones" disabled>
                 </div>
-              </div>
-            </div>
+                <div class="mb-3 col-4">
+                  <label class="form-label" for="">Proveedor</label>
+                  <input type="text"  class="form-control accion" v-model="registroAcabado.proveedor" disabled> 
+                </div>
+                <div class="mb-3 col-4">
+                  <label class="form-label" for="">Codigo Proveedor</label>
+                  <input type="text"  class="form-control accion" v-model="registroAcabado.codigo_proveedor" disabled>
+                </div>
+                  <div class="mb-3 col-4">
+                  <label class="form-label" for="">Tipo</label>
+                  <input type="text"  class="form-control accion" v-model="registroAcabado.tipo" disabled>
+                </div>
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-success "  @click="Crear()" v-if="botonMostrar=='Nuevo'">Guardar</button>
-          <button id="btn_actualizar" type="button" class="btn btn-success " @click="Actualizar()" v-else>Actualizar</button>
           <button type="button" class="btn btn-secondary " data-bs-dismiss="modal" @click="CerrarModal()">Cerrar</button>
         </div>
       </div>
     </div>
   </div>
+
       <div id="pagina_principal">
         <div class="card" id="div_main">
           <div class="card-header border-bottom-dashed">
-            <div class="d-flex align-items-center">
+            <div class="d-flex align-items-center border-bottom border-bottom-dashed" style="padding-bottom:15px;">
               <h3 class="card-title mb-0 flex-grow-1">Materiales</h3>
-              <div class="flex-shrink-0">
-                <div class="d-flex gap-2 flex-wrap">
-                  <button class="btn btn-sm btn-success" @click="AbrirModal()">
-                    <i class="fas fa-plus"></i>&nbsp;Importar </button>
+            </div>
+            <div class="row">
+            <div class="col-10" style="padding-top: 15px;">
+                  <div class="search-box">
+                    <input type="text" class="form-control search" id="txt_busqueda_datatable" placeholder="Buscar" @keyup="busquedaTable()">
+                    <i class="ri-search-line search-icon"></i>
+                  </div>
+                </div>
+                <div class="col-2">
+                <div class="d-flex gap-2 flex-wrap" style="justify-content: end; padding-top: 15px;">
+                  <button style="height: 35px; width: 70%;" class="btn btn-sm btn-success" @click="AbrirModal()">
+                    <i class="fas fa-plus" ></i>&nbsp;Importar </button>
                 </div>
               </div>
+
             </div>
+
           </div>
           <div class="card-body border-bottom border-bottom" style="padding-bottom: 0;">
             <form>
               <div class="row g-3" style="margin-bottom: -17px;">
                 <div class="col-6">
-                  <ul class="nav nav-tabs nav-tabs-custom nav-info nav-justified mb-3" role="tablist" style="height: 50px;">
+                  <ul class="nav nav-tabs nav-tabs-custom nav-info nav-justified mb-3" role="tablist">
                     <li class="nav-item" role="presentation">
-                      <a class="nav-link active" data-bs-toggle="tab" href="#home1" role="tab" aria-selected="true" style="height: 50px;" @click="ListarPerfiles()">
-                        Perfiles
+                      <a class="nav-link active" data-bs-toggle="tab" href="#home1" role="tab" aria-selected="true" @click="ListarPerfiles()">
+                      <i class="ri-file-list-2-line" ></i> Perfiles
                       </a>
                     </li>
                     <li class="nav-item" role="presentation">
-                      <a class="nav-link" data-bs-toggle="tab" href="#profile1" role="tab" aria-selected="false" tabindex="-1" style="height: 50px;" @click="ListarVidrios()">
-                        Vidrios - Paneles
+                      <a class="nav-link" data-bs-toggle="tab" href="#profile1" role="tab" aria-selected="false" style="width: 170px;" tabindex="-1"@click="ListarVidrios()">
+                      <i class="ri-file-list-2-line" ></i> Vidrios - Paneles
                       </a>
                     </li>
                     <li class="nav-item" role="presentation">
-                      <a class="nav-link" data-bs-toggle="tab" href="#messages1" role="tab" aria-selected="false" tabindex="-1" style="height: 50px;" @click="ListarAccesorios()">
-                        Accesorios
+                      <a class="nav-link" data-bs-toggle="tab" href="#messages1" role="tab" aria-selected="false" tabindex="-1"  @click="ListarAccesorios()">
+                      <i class="ri-file-list-2-line" ></i>  Accesorios
                       </a>
                     </li>
                     <li class="nav-item" role="presentation">
-                      <a class="nav-link" data-bs-toggle="tab" href="#settings1" role="tab" aria-selected="false" tabindex="-1" style="height: 50px;" @click="ListarAcabados()">
-                        Acabados
+                      <a class="nav-link" data-bs-toggle="tab" href="#settings1" role="tab" aria-selected="false" tabindex="-1" @click="ListarAcabados()">
+                      <i class="ri-file-list-2-line" ></i>  Acabados
                       </a>
                     </li>
                   </ul>
-                </div>
-                <div class="col-6">
-                  <div class="search-box">
-                    <input type="text" class="form-control search" id="txt_busqueda_datatable" placeholder="Buscar" @keyup="busquedaTable()">
-                    <i class="ri-search-line search-icon"></i>
-                  </div>
                 </div>
                 <!--end col-->
               </div>
@@ -360,13 +334,11 @@
                 <th>Descripción</th>
                 <th>Referencia</th>
                 <th>Serie</th>
-                <th class="all"> Acciones</th>
               </thead>
               <tbody>
-                <tr v-for="perfil in perfiles">
+                <tr v-for="perfil in perfiles" @click="SeleccionarPerfil(perfil.id)" style="cursor: pointer;">
                   <td>
                     <strong class="text-info" v-text="perfil.codigo"></strong>
-                  </td>
                   <td v-text="perfil.descripcion"></td>
                   <td>
                     <span class="text-uppercase" v-text="perfil.referencia"></span>
@@ -374,14 +346,14 @@
                   <td>
                     <span class="text-uppercase" v-text="perfil.serie"></span>
                   </td>
-                  <td>
+                  <!-- <td>
                     <a class="link-primary" href="#!" data-bs-toggle="modal" data-bs-target="#exampleModalPerfiles" style="margin-inline: 5px">
                       <i class="ri-pencil-line align-middle fs-16"></i>
                     </a>
                     <a class="link-danger" href="#!" style="margin-inline: 5px">
                       <i class="ri-delete-bin-6-line align-middle fs-16"></i>
                     </a>
-                  </td>
+                  </td> -->
                 </tr>
               </tbody>
             </table>
@@ -394,10 +366,10 @@
                 <th>Tratamiento</th>
                 <th>Descripción</th>
                 <th>Tipo</th>
-                <th class="all"> Acciones</th>
+                <!-- <th class="all"> Acciones</th> -->
               </thead>
               <tbody>
-                <tr v-for="vidrio in vidrios">
+                <tr v-for="vidrio in vidrios" @click="SeleccionarVidrio(vidrio.id)" style="cursor: pointer;">
                   <td>
                     <strong class="text-info" v-text="vidrio.codigo"></strong>
                   </td>
@@ -408,14 +380,14 @@
                   <td>
                     <span class="text-uppercase" v-text="vidrio.tipo"></span>
                   </td>
-                  <td>
+                  <!-- <td>
                   <a class="link-primary" href="#!" data-bs-toggle="modal" data-bs-target="#exampleModalVidrios" style="margin-inline: 5px">
                       <i class="ri-pencil-line align-middle fs-16"></i>
                     </a>
                     <a class="link-danger" href="#!" style="margin-inline: 5px">
                       <i class="ri-delete-bin-6-line align-middle fs-16"></i>
                     </a>
-                  </td>
+                  </td> -->
                 </tr>
               </tbody>
             </table>
@@ -430,10 +402,10 @@
                 <th>Serie</th>
                 <th>Categoría</th>
                 <th>Unidad</th>
-                <th class="all"> Acciones</th>
+                <!-- <th class="all"> Acciones</th> -->
               </thead>
               <tbody>
-                <tr v-for="accesorio in accesorios">
+                <tr v-for="accesorio in accesorios" @click="SeleccionarAccesorio(accesorio.id)" style="cursor: pointer;">
                   <td>
                     <strong class="text-info" v-text="accesorio.codigo"></strong>
                   </td>
@@ -454,14 +426,14 @@
 									<span class="badge badge-soft-success" v-if="role.estado==1">Activo</span>
 									<span class="badge badge-soft-warning" v-else>Pendiente</span>
 								</td>  --}}
-                  <td>
+                  <!-- <td>
                   <a class="link-primary" href="#!" data-bs-toggle="modal" data-bs-target="#exampleModalAccesorios" style="margin-inline: 5px">
                       <i class="ri-pencil-line align-middle fs-16"></i>
                     </a>
                     <a class="link-danger" href="#!" style="margin-inline: 5px">
                       <i class="ri-delete-bin-6-line align-middle fs-16"></i>
                     </a>
-                  </td>
+                  </td> -->
                 </tr>
               </tbody>
             </table>
@@ -475,10 +447,10 @@
                 <th>Tratamiento</th>
                 <th>observaciones</th>
                 <th>Tipo</th>
-                <th class="all"> Acciones</th>
+                <!-- <th class="all"> Acciones</th> -->
               </thead>
               <tbody>
-                <tr v-for="acabado in acabados">
+                <tr v-for="acabado in acabados" @click="SeleccionarAcabado(acabado.id)" style="cursor: pointer;">
                   <td>
                     <strong class="text-info" v-text="acabado.codigo"></strong>
                   </td>
@@ -492,14 +464,14 @@
                   <td>
                     <span class="text-uppercase" v-text="acabado.tipo"></span>
                   </td>
-                  <td>
+                  <!-- <td>
                   <a class="link-primary" href="#!" data-bs-toggle="modal" data-bs-target="#exampleModalAcabados" style="margin-inline: 5px">
                       <i class="ri-pencil-line align-middle fs-16"></i>
                     </a>
                     <a class="link-danger" href="#!" style="margin-inline: 5px">
                       <i class="ri-delete-bin-6-line align-middle fs-16"></i>
                     </a>
-                  </td>
+                  </td> -->
                 </tr>
               </tbody>
             </table>
@@ -530,6 +502,33 @@
 <script src="/js/global.js"></script>
 <script src="/js/materiales/materiales.js?v=<?php echo date('YmdHis'); ?>"></script>
 <script src="https://unpkg.com/dropzone@5/dist/min/dropzone.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const checkTodos = document.getElementById("formCheckTodos");
+  const otherChecks = [
+    document.getElementById("formCheckPerfiles"),
+    document.getElementById("formCheckVidrios"),
+    document.getElementById("formCheckAccesorios"),
+    document.getElementById("formCheckAcabados")
+  ];
+
+  // Cuando se marca "Todos", desmarcar los otros
+  checkTodos.addEventListener("change", function () {
+    if (this.checked) {
+      otherChecks.forEach(cb => cb.checked = false);
+    }
+  });
+
+  // Cuando se marca cualquier otro, desmarcar "Todos"
+  otherChecks.forEach(cb => {
+    cb.addEventListener("change", function () {
+      if (this.checked) {
+        checkTodos.checked = false;
+      }
+    });
+  });
+});
+</script>
 <!-- <script src="">
   $(document).ready(function () {
     var dropzonex = new Dropzone(".dropzoneAdjunto", {
