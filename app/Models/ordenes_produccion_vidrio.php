@@ -15,6 +15,7 @@ class ordenes_produccion_vidrio extends Model
         'fecha_inicio',
         'fecha_fin',
         'total_dias',
+        'cantidad',
         'observaciones',
         'estado',
         'id_usuario_crea',
