@@ -6,16 +6,17 @@ Vue.component("comp-mano-obra-liquidaciones", {
             registroManoObraLiquidacion: {
                 valor: "",
             },
-            bandera: false,
+            bandera: true,
         };
     },
     methods: {
         Listar() {
             this.respuestasAdjuntos = [];
             var registro = {
-                idObra: this.idObra,
+                idContrato: this.idContrato,
             };
             this.bandera = true;
+            this.manoObraLiquidaciones = [];
             vue_global.ajax_peticion("ListarManoObraLiquidaciones", registro, [
                 (respuesta) => {
                         this.listaPrecios = respuesta.listaPrecios;
@@ -30,7 +31,10 @@ Vue.component("comp-mano-obra-liquidaciones", {
                                     "#table_preliquidacion"
                                 ),
                             });
-                            this.bandera = false;
+                            // this.$nextTick(()=>{
+
+                                this.bandera = false;
+                            // });
                         });
                     },
                 ]
@@ -44,6 +48,14 @@ Vue.component("comp-mano-obra-liquidaciones", {
             
             let listaPrecio = this.listaPrecios.find(item => item.id == id_lista_precio);
             let manoObra = this.manoObraLiquidaciones.find(item => item.id == id_mano_obra);
+
+            console.log(this.manoObraLiquidaciones, manoObra);
+            
+
+            if (!manoObra) {
+                console.warn(`No se encontró manoObra con id ${id_mano_obra}`);
+                return;
+            }
         
             let m2_total = listaPrecio && !isNaN(parseFloat(listaPrecio.valor)) ? parseFloat(listaPrecio.valor) : 0;
             let precio = manoObra && !isNaN(parseFloat(manoObra.m2_total)) ? parseFloat(manoObra.m2_total) : 0;
@@ -100,7 +112,7 @@ Vue.component("comp-mano-obra-liquidaciones", {
                 .then((result) => {
                 if (result.isConfirmed) {
                     let registro= {
-                        "idObra": this.idObra,
+                        "idContrato": this.idContrato,
                         "manoObraLiquidacion": this.manoObraLiquidaciones,
                     };
                     vue_global.ajax_peticion('ActualizarManoObraLiquidacion', registro, [
@@ -140,24 +152,40 @@ Vue.component("comp-mano-obra-liquidaciones", {
         },
     },
     props: [
-        "idObra", //id
+        "idContrato", //id
     ],
     mounted() {
-        console.log('idObra: ', this.idObra);
+        console.log('idContrato: ', this.idContrato);
+        console.log('mounted',this.bandera);
+        
         this.Listar();
-        this.$nextTick(() => {
+        // this.$nextTick(() => {
             
-        });
-        let self = this;
-        $(document).on("change", '[id^="sel_lista_precio_"]', function () {
-            let selectId = this.id;
-            let id_lista_precio = $(this).val();
-            let id_mano_obra = selectId.replace("sel_lista_precio_", "");
-            console.log(id_lista_precio,id_mano_obra);
-            if (!self.bandera) {
-                self.CalcularValor(id_lista_precio, id_mano_obra);
+        // });
+        // let self = this;
+        // $(document).on("change", '[id^="sel_lista_precio_"]', function () {
+        //     let selectId = this.id;
+        //     let id_lista_precio = $(this).val();
+        //     let id_mano_obra = selectId.replace("sel_lista_precio_", "");
+        //     console.log(id_lista_precio,id_mano_obra);
+        //     console.log(self.bandera);
+        //     if (!self.bandera) {
+                
+        //         self.CalcularValor(id_lista_precio, id_mano_obra);
+        //     }
+        //     // vue_control_troquelado.ObtenerDatosXTroquelador(id_orden, ids_troquelador);
+        // });
+        $(document).on("change", '[id^="sel_lista_precio_"]', (e) => {
+            const selectId = e.target.id;
+            const id_lista_precio = $(e.target).val();
+            const id_mano_obra = selectId.replace("sel_lista_precio_", "");
+    
+            console.log(id_lista_precio, id_mano_obra);
+            console.log(this.bandera);
+    
+            if (!this.bandera) {
+                this.CalcularValor(id_lista_precio, id_mano_obra);
             }
-            // vue_control_troquelado.ObtenerDatosXTroquelador(id_orden, ids_troquelador);
         });
         
     },
@@ -172,8 +200,8 @@ Vue.component("comp-mano-obra-liquidaciones", {
                     <th>M2</th>
                     <th>Cant</th> 
                     <th>M2 total</th>
-                    <th class="text-end mx-4" >Lista precio</th>
-                    <th class="text-end mx-4" >Valor</th>
+                    <th>Lista precio</th>
+                    <th class="text-end mx-4">Valor</th>
                 </tr>
             </thead> 
             <tbody class="list form-check-all">
@@ -190,12 +218,14 @@ Vue.component("comp-mano-obra-liquidaciones", {
                     <td v-text="FormatearNumeroMostrar(item.cantidad)"></td>
                     <td v-text="FormatearNumeroMostrar(item.m2_total)"></td>
                     <td>
+                        <!--  <p v-text="item.id_lista_precio"></p> -->
                         <select class="form-control select2ManoObra" style="width: 100%;" :id="'sel_lista_precio_'+item.id">
                             <option value=""></option>
                             <option v-for="listaPrecio in listaPrecios" :value="listaPrecio.id" v-text="listaPrecio.codigo"></option>
                         </select>
                     </td>
                     <td class="text-end mx-4">
+                        <!--  <p v-text="FormatearNumeroMostrar(item.valor)"></p> -->
                         <input type="text" :id="'valor_'+item.id" class="form-control text-end" @input="formatInputMiles($event, registroManoObraLiquidacion, 'valor', true)">
                     </td>
                 </tr>

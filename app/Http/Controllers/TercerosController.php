@@ -29,19 +29,22 @@ class TercerosController extends Controller
             $Tipouser = Auth::user()->roles->first()->name;
             $idActual = Auth::user()->id;
             $terceros =  DB::table('terceros')
+                        ->leftJoin('users', 'terceros.idUsuarioCrea', 'users.id')
                         ->select([
-                            'id',
-                            'identificacion',
-                            'dv',
-                            'nombres',
-                            'apellidos',
-                            'estado',
-                            'check_sagrilaft',
-                            'razon_social',
-                            'nombre_contacto',
-                            'tipoIdentificacion',
-                            'telefono'])
-                        ->where('identificacion','<>',null)
+                            'terceros.id',
+                            'terceros.identificacion',
+                            'terceros.dv',
+                            'terceros.nombres',
+                            'terceros.apellidos',
+                            'terceros.estado',
+                            'terceros.check_sagrilaft',
+                            'terceros.razon_social',
+                            'terceros.nombre_contacto',
+                            'terceros.tipoIdentificacion',
+                            'terceros.telefono',
+                            'users.name as usuario_crea'
+                            ])
+                        ->where('terceros.identificacion','<>',null)
                         ->get();
             // foreach ($terceros as $key ) {
             //     $reg=terceros::find($key->id);
@@ -73,6 +76,7 @@ class TercerosController extends Controller
             "Tipouser"=> $Tipouser,
             "idActual"=>$idActual];
         } catch(\Exception $e){
+            // dd($e);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contacte con al administrador del sistema.","Tipo"=>"error","terceros"=>$terceros,"municipios"=>$municipios,"tiposIdentificacion"=>$tiposIdentificacion,
             "Tipouser"=> $Tipouser,
             "idActual"=>$idActual]; 
