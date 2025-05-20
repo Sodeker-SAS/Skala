@@ -10,6 +10,11 @@ var vue_control_pintura = new Vue({
         radicados_seleccionados: [],
         requerimiento_aluminio_perfiles: [],
         requerimiento_aluminios: [],
+        ordenes_pintura_con_radicados: [],
+        ordenes_pintura_con_radicadosold: [],
+        radicados_orden_corte: [],
+        radicados_orden_corteold: [],
+        radicados_filtro: [],
         todos_check: false,
         cantidad_seleccionados: 0,
         mostrarSeleccionados: false,
@@ -68,6 +73,8 @@ var vue_control_pintura = new Vue({
         isMobile: false,
         mostrarFiltros: false,
         todos_detalles_seleccionado: false,
+        conOrdenPintura: true,
+        todos_seleccionados_orden_corte: false,
     },
     methods: {
         AbrirModalRadicados() {
@@ -3214,12 +3221,17 @@ var vue_control_pintura = new Vue({
                             registro,
                             [
                                 (respuesta) => {
-                                    Swal.fire({
+                                    let opcionesSwal = {
                                         icon: respuesta.Tipo,
                                         title: respuesta.Titulo,
                                         text: respuesta.Respuesta,
-                                        timer: 1500,
-                                    });
+                                    };
+                                    if (respuesta.Tipo == "success") {
+                                        opcionesSwal.timer = 1500;
+                                    }
+                                    console.log(opcionesSwal);
+
+                                    Swal.fire(opcionesSwal);
                                     if (respuesta.Tipo == "success") {
                                         // Marcar como true las órdenes de corte generadas
                                         // this.control_pintura_agrupado.forEach(
@@ -3380,6 +3392,14 @@ var vue_control_pintura = new Vue({
                     navigator.userAgent
                 );
             this.isMobile = isMobile;
+            if (this.isMobile) {
+                const pageContent = document.querySelector(".page-content");
+                if (pageContent) {
+                    pageContent.style.paddingLeft = "1px";
+                    pageContent.style.paddingRight = "1px";
+                    pageContent.style.paddingTop = "80px";
+                }
+            }
         },
         MostrarFiltros() {
             this.mostrarFiltros = !this.mostrarFiltros;
@@ -3502,6 +3522,169 @@ var vue_control_pintura = new Vue({
                         this.todos_detalles_seleccionado = false;
                     }
                 });
+        },
+        AbrirModalGenerarOrdenCorte() {
+            this.ordenes_pintura_con_radicados = [];
+            this.ordenes_pintura_con_radicadosold = [];
+            this.radicados_orden_corte = [];
+            this.radicados_orden_corteold = [];
+            this.radicados_filtro = [];
+
+            vue_global.ajax_peticion("ObtenerDatosInicialesOrdenCorte", null, [
+                (respuesta) => {
+                    this.ordenes_pintura_con_radicados =
+                        respuesta.ordenes_pintura || [];
+                    this.ordenes_pintura_con_radicadosold =
+                        respuesta.ordenes_pintura || [];
+                    this.radicados_orden_corteold = respuesta.radicados || [];
+
+                    const hayRadicados =
+                        this.radicados_orden_corteold.length > 0;
+
+                    this.conOrdenPintura = hayRadicados;
+
+                    this.radicados_orden_corte =
+                        this.radicados_orden_corteold.filter(
+                            (item) => item.existeOrdenPintura == hayRadicados
+                        );
+
+                    this.radicados_filtro = this.radicados_orden_corte;
+                    $("#modal_generar_orden_corte").modal("show");
+                    $("#sel_obra_orden_corte").select2({
+                        dropdownParent: $("#modal_generar_orden_corte"),
+                    });
+                },
+            ]);
+        },
+        CambiarTabOrdenCorte(valor) {
+            this.conOrdenPintura = valor;
+            this.radicados_orden_corte = [];
+            this.radicados_filtro = [];
+
+            //necesito qeu filtre por existeOrdenPintura segun el valor de this.conOrdenPintura
+            this.radicados_orden_corte = this.radicados_orden_corteold.filter(
+                (item) => item.existeOrdenPintura == valor
+            );
+
+            this.radicados_filtro = this.radicados_orden_corte;
+            //destruir y inicializar el select
+            $("#sel_obra_orden_corte").select2("destroy");
+            $("#sel_obra_orden_corte").select2({
+                dropdownParent: $("#modal_generar_orden_corte"),
+            });
+        },
+        SeleccionarTodosRadicadosOrdenCorte() {
+            this.radicados_orden_corte.forEach((item) => {
+                item.seleccionado = this.todos_seleccionados_orden_corte;
+            });
+        },
+        SeleccionarRadicadoOrdenCorte(item) {
+            // item.seleccionado = !item.seleccionado; // Cambia el estado directamente en el objeto
+            // Verificar si todos los elementos tienen check en true
+            this.$nextTick(() => {
+                this.todos_seleccionados_orden_corte =
+                    this.radicados_orden_corte.every(
+                        (item) => item.seleccionado
+                    );
+            });
+        },
+        SeleccionarRadicadoOrdenPintura(item) {
+            this.$nextTick(() => {
+                console.log("Radicado seleccionado:", item);
+
+                // Buscar la orden de pintura correspondiente por id_control_pintura
+                let control_pintura = this.ordenes_pintura_con_radicados.find(
+                    (orden) => orden.id == item.id_control_pintura
+                );
+
+                console.log("Orden encontrada:", control_pintura);
+
+                if (control_pintura) {
+                    // Verificar si todos los radicados están seleccionados
+                    const todosSeleccionados = control_pintura.radicados.every(
+                        (radicado) => radicado.seleccionado == true
+                    );
+
+                    // Asignar el estado a todos_seleccionados
+                    control_pintura.todos_seleccionados = todosSeleccionados;
+
+                    console.log("¿Todos seleccionados?:", todosSeleccionados);
+                }
+            });
+        },
+
+        SeleccionarTodosRadicadosOrdenPintura(item) {
+            this.$nextTick(() => {
+                console.log("Cambio en checkbox general de la orden:", item);
+
+                // Buscar la orden de pintura correspondiente por id
+                let control_pintura = this.ordenes_pintura_con_radicados.find(
+                    (orden) => orden.id == item.id
+                );
+
+                console.log(
+                    "Orden encontrada para seleccionar todos:",
+                    control_pintura
+                );
+
+                if (control_pintura) {
+                    // Cambiar el estado de todos los radicados
+                    control_pintura.radicados.forEach((radicado) => {
+                        radicado.seleccionado = item.todos_seleccionados;
+                    });
+
+                    console.log(
+                        "Estado de radicados después de selección:",
+                        control_pintura.radicados
+                    );
+                }
+            });
+        },
+        FiltrarRadicadosOrdenCorte() {
+            let consecutivo_radicado = $("#txt_radicado_orden_corte")
+                .val()
+                .trim();
+            let id_radicado = $("#sel_obra_orden_corte").val();
+
+            if (this.conOrdenPintura) {
+                // Filtrar órdenes que contengan al menos un radicado coincidente
+                this.ordenes_pintura_con_radicados =
+                    this.ordenes_pintura_con_radicadosold.filter((orden) => {
+                        return orden.radicados.some((rad) => {
+                            const matchConsecutivo =
+                                !consecutivo_radicado ||
+                                rad.consecutivo
+                                    .toLowerCase()
+                                    .includes(
+                                        consecutivo_radicado.toLowerCase()
+                                    );
+                            const matchIdRadicado =
+                                !id_radicado ||
+                                id_radicado == 0 ||
+                                rad.id.toString() == id_radicado.toString();
+                            return matchConsecutivo && matchIdRadicado;
+                        });
+                    });
+            } else {
+                this.radicados_orden_corte =
+                    this.radicados_orden_corteold.filter((item) => {
+                        if (item.existeOrdenPintura != false) return false;
+
+                        const matchConsecutivo =
+                            !consecutivo_radicado ||
+                            item.consecutivo_radicado
+                                .toLowerCase()
+                                .includes(consecutivo_radicado.toLowerCase());
+
+                        const matchIdRadicado =
+                            !id_radicado ||
+                            id_radicado == 0 ||
+                            item.id_radicado.toString() ==
+                                id_radicado.toString();
+
+                        return matchConsecutivo && matchIdRadicado;
+                    });
+            }
         },
     },
     created() {

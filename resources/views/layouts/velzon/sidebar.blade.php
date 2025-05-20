@@ -220,6 +220,14 @@
                                             </a>
                                         </li>
                                     @endif
+                                    @if(Auth::user()->hasRole('admin'))
+                                        <li class="nav-item">
+                                            <a href="control-vidrio" class="nav-link">Control Vidrio</a>
+                                        </li>
+                                        <li class="nav-item">
+                                            <a href="control-ensamble" class="nav-link">Control Ensamble</a>
+                                        </li>
+                                    @endif
                                 </ul>
                             </div>
                         </li>
@@ -274,10 +282,10 @@
                                         <a href="sistemas" class="nav-link">Sistemas</a>
                                     </li>
                                     <li class="nav-item">
-                                        <a href="plantillas" class="nav-link">Plantillas</a>
+                                        <a href="programacionProduccion" class="nav-link">Tipologias</a>
                                     </li>
                                     <li class="nav-item">
-                                        <a href="precios-tipologias" class="nav-link">Precios</a>
+                                        <a href="programacionProduccion" class="nav-link">Precios</a>
                                     </li>
                                 </ul>
                             </div>
