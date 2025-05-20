@@ -7,6 +7,10 @@ use App\Models\json_productos;
 use App\Models\contratos;
 use App\Models\contratos_lines;
 use App\Models\contratos_totales;
+use App\Models\precios_instalaciones;
+use App\Models\precios_instalaciones_lines;
+use App\Models\precios_instalaciones_sap_items;
+use App\Models\mano_obra_liquidaciones;
 use PhpOffice\PhpSpreadsheet\Cell\Cell;
 use PhpOffice\PhpSpreadsheet\Cell\DataType; 
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -15,6 +19,9 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use stdClass;
+
+date_default_timezone_set('America/Bogota');
+
 class ProductosImport implements ToCollection, WithStartRow
 {
     protected $idContrato;
@@ -739,21 +746,68 @@ class ProductosImport implements ToCollection, WithStartRow
         $todaInformacion7=[];
         $todaInformacion8=[];
 
+        $userId = Auth()->id();
+        $contrato = contratos::where('id', $this->idContrato)->first();
+        $idMunicipio = $contrato->idMunicipio;
+        // dd($manoObraEstructurada);
+        // dd($contrato, $manoObraEstructurada);
+        // Buscar la lista de precios que contenga ese municipio
+        $lista_precios = precios_instalaciones::where('estado', 1)->get()
+            ->filter(function ($item) use ($idMunicipio) {
+                $municipios = json_decode($item->ids_municipios);
+                return in_array($idMunicipio, $municipios);
+            })
+            ->first();
+        // dd($lista_precios);
         foreach ($manoObraEstructurada as $key) {
+            // dd($key);
             $registro_contrato = contratos_lines::where('idContrato', $this->idContrato)
                 ->where('campo2', $key['Item'])
                 ->where('campo6', $key['tipo'])
                 ->where('estado', 1)
                 ->first();
 
+            $id_item_contrato = null;
             if ($registro_contrato) {
-                $registro_contrato->id_item_sap_mano_obra = $key['cod_sap'];
-                $registro_contrato->save();
+                $id_item_contrato = $registro_contrato->id;
+            } else {
+                continue;
             }
+            // $id_item_contrato = $registro_contrato->id;
+            $producto_sap = precios_instalaciones_sap_items::where('item', $key['cod_sap'])->first();
+            // dd($producto_sap);
+            // 3. Buscar el valor en precios_instalaciones_lines
+            // dd($lista_precios->id, $producto_sap->id);
 
+            // dd($lista_precios);
+            
+            $linea_precio = precios_instalaciones_lines::where('id_precios_instalaciones', $lista_precios->id)
+                ->where('id_item_sap', $producto_sap->id)
+                ->first();
+
+            $valor = (float)$linea_precio->valor * (float)$registro_contrato->campo16;
+            // dd($valor, $registro_contrato);
+            $mano_obra_liquidacion = new mano_obra_liquidaciones();
+            $mano_obra_liquidacion->id_contrato = $this->idContrato;
+            $mano_obra_liquidacion->id_item_contrato = $id_item_contrato;
+            $mano_obra_liquidacion->id_precio_sap = $linea_precio->id;
+            $mano_obra_liquidacion->valor = $valor;
+            $mano_obra_liquidacion->descripcion = $key['Descripcion'];
+            $mano_obra_liquidacion->estado = 1;
+            $mano_obra_liquidacion->id_usuario_crea = $userId;
+            $mano_obra_liquidacion->id_usuario_modifica = $userId;
+            $mano_obra_liquidacion->created_at = date('Y-m-d H:i:s');
+            $mano_obra_liquidacion->updated_at = date('Y-m-d H:i:s');
+            $mano_obra_liquidacion->save();
         }
-        
+        // dd('Pasó', $manoObraEstructurada);
+
+        // $precios_instalaciones = precios_instalaciones::where('estado', 1)
+        // ->where('ids_municipios', 'like', '%"'.$idMunicipio.'"%')
+        // ->get();
+        // $id_lista_precios = $precios_instalaciones->id;
         } catch (\Throwable $th) {
+            dd($th);
             Log::error('Error in ProductosImport: ' . $th);
         }
     }

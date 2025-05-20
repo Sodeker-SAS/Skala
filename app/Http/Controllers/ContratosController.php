@@ -532,6 +532,7 @@ class ContratosController extends Controller
         $datos=json_decode($_POST['data']);
         $municipio="";
         $idMunicipio="0";
+        $idContrato = $datos->idContrato;
         try{
             $municipio=DB::table('obras')
                 ->select('idMunicipio', 'id_pais')
@@ -540,6 +541,13 @@ class ContratosController extends Controller
             if (count($municipio) > 0 ) {
                 $idMunicipio=$municipio[0]->idMunicipio;
                 $idPais = $municipio[0]->id_pais;
+            }
+
+            $contrato = contratos::find($idContrato);
+            if ($contrato) {
+                $contrato->idMunicipio = $idMunicipio;
+                $contrato->id_pais = $idPais;
+                $contrato->save();
             }
             // dd([$idMunicipio, $idPais]);
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se consulto  de manera correcta","Tipo"=>"success","idMunicipio"=>$idMunicipio, 'idPais' => $idPais];
@@ -1265,7 +1273,7 @@ class ContratosController extends Controller
 
         try {
             if ($request->hasFile('fileDato')) {
-                
+                // dd('entro');
                 $string = $request->data;
                 $datos = json_decode($string);
                 $idContrato= $datos->id;
@@ -1322,7 +1330,7 @@ class ContratosController extends Controller
                 //fin Guardar Excel
 
                 if ($formato_cotizacion == 2) {
-                        // //dd('llega x');
+                        // dd('llega x');
                     $rutaCarpeta = public_path('ruta');
                     if (!is_dir($rutaCarpeta)) {
                             // Definir la ruta de la carpeta
@@ -1410,7 +1418,6 @@ class ContratosController extends Controller
                     }
                 }else {
                     
-                 
                     Excel::import(new ProductosImport($idContrato,$linea,$opcion,$id_contratos_adjuntos),request()->file('fileDato'));
                 
                   

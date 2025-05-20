@@ -14,8 +14,10 @@ class mano_obra_liquidaciones extends Model
     protected $fillable = [
         'id', 
         'id_contrato', 
-        'consecutivo', 
+        'id_item_contrato', 
+        'id_precio_sap', 
         'valor', 
+        'descripcion', 
         'estado', 
         'created_at', 
         'id_usuario_crea', 
