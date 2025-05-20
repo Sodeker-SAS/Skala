@@ -67,7 +67,7 @@
                                                     <div class="row">
                                                         <div class="col-2 d-flex align-items-center justify-content-center">
                                                             <div class="form-check  mt-1 ms-2">
-                                                                <input type="checkbox" id="Checkbox" class="form-check-input fs-17" v-model="radicado.seleccionado" @change="ActualizarEstadoSeleccionados(item)">
+                                                                <input type="checkbox" id="Checkbox" class="form-check-input fs-17" v-model="radicado.seleccionado"  @change="ActualizarEstadoSeleccionados(item)">
                                                             </div>
                                                         </div>
                                                         <div class="col-10 d-flex align-items-center justify-content-center">
@@ -237,7 +237,7 @@
                         <h5 class="modal-title">Orden Corte</h5>
                         <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
-                    <div class="modal-body">
+                    <div class="modal-body" style="max-height: 500px; overflow-y: auto;">
                         <h6 class="fs-14">Seleccione cómo desea generar la orden de corte:</h6>
                         <div class="d-flex mb-3">
                             <div class="flex-grow-1">
@@ -293,7 +293,7 @@
                                                     <div class="d-flex flex-wrap align-items-center w-100 gap-3">
                                                         <div class="ms-1">
                                                             <div class="form-check mt-1 ms-2">
-                                                                <input type="checkbox" id="Checkbox" class="form-check-input fs-17" v-model="item.todos_seleccionados" @input="SeleccionarTodosRadicadosOrdenPintura(item)">
+                                                                <input type="checkbox" id="Checkbox" class="form-check-input fs-17" v-model="item.todos_seleccionados" @change="SeleccionarTodosRadicadosOrdenPintura(item)">
                                                             </div>
                                                         </div>
                                                         <!-- Consecutivo radicado -->
@@ -303,7 +303,7 @@
                                                         </div>
                                                         <!-- Fecha -->
                                                         <div class="mx-auto">
-                                                            <h5 class="fs-13 text-truncate mb-1 text-center" v-text="item.fecha">19 May 2025</h5>
+                                                            <h5 class="fs-13 text-truncate mb-1 text-center" v-text="convertirFecha(item.fecha)">19 May 2025</h5>
                                                             <p class="text-muted mb-0 text-center">Fecha</p>
                                                         </div>
                                                         <!-- Nombre -->
@@ -335,7 +335,7 @@
                                                             <div class="row">
                                                                 <div class="col-2 d-flex align-items-center justify-content-center">
                                                                     <div class="form-check ms-2">
-                                                                        <input type="checkbox" id="Checkbox" class="form-check-input fs-17" v-model="radicado.seleccionado" @hange="SeleccionarRadicadoOrdenPintura(radicado)" >
+                                                                        <input type="checkbox" id="Checkbox" class="form-check-input fs-17" v-model="radicado.seleccionado" @change="SeleccionarRadicadoOrdenPintura(radicado)" >
                                                                     </div>
                                                                 </div>
                                                                 <div class="col-10 d-flex align-items-center justify-content-center">
@@ -360,7 +360,7 @@
                                     <div class="row">
                                         <div class="col-2 d-flex align-items-center justify-content-center">
                                             <div class="form-check mt-1 ms-2">
-                                                <input type="checkbox" id="Checkbox" class="form-check-input fs-17" @hange="SeleccionarTodosRadicadosOrdenCorte()" v-model="todos_seleccionados_orden_corte">
+                                                <input type="checkbox" id="Checkbox" class="form-check-input fs-17" @change="SeleccionarTodosRadicadosOrdenCorte()" v-model="todos_seleccionados_orden_corte">
                                             </div>
                                         </div>
                                         <div class="col-10">
@@ -377,7 +377,7 @@
                                     <div class="row">
                                         <div class="col-2 d-flex align-items-center justify-content-center">
                                             <div class="form-check ms-2">
-                                                <input type="checkbox" id="Checkbox" class="form-check-input fs-17" v-model="item.seleccionado" @hange="SeleccionarRadicadoOrdenCorte(item)">
+                                                <input type="checkbox" id="Checkbox" class="form-check-input fs-17" v-model="item.seleccionado" @change="SeleccionarRadicadoOrdenCorte(item)">
                                             </div>
                                         </div>
                                         <div class="col-10 d-flex align-items-center justify-content-center">
@@ -393,7 +393,7 @@
                     </div>
                     <div class="modal-footer border border-top p-3">
                         <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="button" class="btn btn-success btn-sm">Generar Orden Corte</button>
+                        <button type="button" class="btn btn-success btn-sm" @click="GenerarOrdenCorteRadicados()">Generar Orden Corte</button>
                     </div>
                 </div>
             </div>
