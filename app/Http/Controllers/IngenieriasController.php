@@ -33,6 +33,7 @@ use App\Http\Controllers\RadicacionComprasController;
 use Illuminate\Support\Facades\Log;
 
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Shared\Date;
 //modelo de contol de pintura
 use App\Models\control_pintura_lines;
 use App\Models\control_pintura;
@@ -1210,186 +1211,10 @@ class IngenieriasController extends Controller
                 $nombreCompletoArchivo = $file->getClientOriginalName();
                 $nombreDelArchivo = pathinfo($nombreCompletoArchivo, \PATHINFO_FILENAME);
 
-                $consecutivo_radicado = DB::table('radicaciones')->where('id', $datos->id_radicacion)->value('consecutivo');
-                // Generar orden de AutoCAD
-                $nombreTrim = trim($nombreDelArchivo);
-                $consecutivoTrim = trim($consecutivo_radicado);
+                // Funciones de leer lso excel si cumple con los parametros
+                $this->procesarExcelConsolidadoPerfiles($file, $datos, $idActual);
+                $this->procesarExcelConsolidadoCristal($file, $datos, $idActual);
 
-                // Extraer solo los números al inicio del nombre del archivo
-                preg_match('/^\d+/', $nombreTrim, $matches);
-
-                $numeroExtraido = !empty($matches) ? $matches[0] : ''; // Obtener los números o cadena vacía
-                // dd($numeroExtraido);
-
-                // Extensiones permitidas de Excel
-                $extensionesExcel = ['xls', 'xlsx', 'xlsm', 'xlsb', 'xltx', 'xltm', 'xlam'];
-
-                // Validar si la extensión del archivo es una de las permitidas de Excel
-                if (
-                    in_array($extension, $extensionesExcel) && // Verifica que sea Excel
-                    ($datos->tipo_documento == 6) && // Verifica tipo de documento
-                    (str_contains($consecutivoTrim, $numeroExtraido) || str_ends_with($consecutivoTrim, $numeroExtraido)) // Compara con el consecutivo
-                ) {
-                    $spreadsheet = IOFactory::load($file->getPathname());
-                    $nombreHojaEspecifica = "CONSOLIDADO DE PERFILES";
-                    $hoja = $spreadsheet->getSheetByName($nombreHojaEspecifica);
-
-                    if (!$hoja) {
-                        return response()->json([
-                            "Titulo" => "Error",
-                            "Respuesta" => "No se encontró la hoja: " . $nombreHojaEspecifica,
-                            "Tipo" => "error"
-                        ], 400);
-                    }
-
-                    $informacion_excel = $hoja->toArray(null, true, true, true);
-                    $encabezadosBuscados = ["REFERENCIA FPPRO", "LONGITUD", "CANTIDAD", "ACABADO"];
-                    $columnas = [];
-
-                    foreach ($informacion_excel as $filaNumero => $fila) {
-                        foreach ($fila as $columna => $valor) {
-                            if (in_array(trim($valor), $encabezadosBuscados)) {
-                                $columnas[trim($valor)] = $columna;
-                            }
-                        }
-                        if (count($columnas) == count($encabezadosBuscados)) {
-                            $filaEncabezado = $filaNumero;
-                            break;
-                        }
-                    }
-
-                    if (count($columnas) != count($encabezadosBuscados)) {
-                        return response()->json([
-                            "Titulo" => "Error",
-                            "Respuesta" => "No se encontraron todos los encabezados requeridos en la hoja: " . $nombreHojaEspecifica,
-                            "Tipo" => "error"
-                        ], 400);
-                    }
-
-                    // $fecha = date('Y-m-d');
-                    // $hora = date('H:i');
-                    // $nombre_usuario = auth()->user()->name;
-
-                    // $control_pintura = new control_pintura();
-                    // $control_pintura->fecha = $fecha;
-                    // $control_pintura->consecutivo = "Sin Definir";
-                    // $control_pintura->hora = $hora;
-                    // $control_pintura->estado = 4;
-                    // $control_pintura->is_autocad = 1;
-                    // $control_pintura->id_usuario_crea = null;
-                    // $control_pintura->id_usuario_modifica = auth()->user()->id;
-                    // $control_pintura->created_at = date('Y-m-d H:i:s');
-                    // $control_pintura->updated_at = date('Y-m-d H:i:s');
-                    // $control_pintura->save();
-
-                    foreach ($informacion_excel as $filaNumero => $fila) {
-                        if ($filaNumero > $filaEncabezado) {
-                            $referencia = $fila[$columnas["REFERENCIA FPPRO"]] ?? null;
-                            $longitud = $fila[$columnas["LONGITUD"]] ?? null;
-                            $cantidad = $fila[$columnas["CANTIDAD"]] ?? null;
-                            $acabado = $fila[$columnas["ACABADO"]] ?? null;
-
-                            if (!is_null($referencia) && trim($referencia) != '') {
-                                if (trim($referencia)  == "#N/D") {
-                                    $referencia = "Sin Definir";
-                                }
-                                $perfiles = DB::table('perfiles')->where('referencia', trim($referencia))->first();
-                                $serie = $perfiles ? DB::table('series')->where('id', $perfiles->id_serie)->value('descripcion') : null;
-
-                                $requerimiento_aluminio_perfil = DB::table('requerimiento_aluminio_perfiles')->updateOrInsert(
-                                    [
-                                        'codigo' => trim($referencia)
-                                    ],
-                                    [
-                                        'alias' => $perfiles->codigo ?? null,
-                                        'serie' => $serie,
-                                        'id_usuario_crea' => $idActual,
-                                        'updated_at' => date('Y-m-d H:i:s'),
-                                    ]
-                                );
-
-                                $requerimiento_aluminio_perfil = DB::table('requerimiento_aluminio_perfiles')
-                                    ->where('codigo', trim($referencia))
-                                    ->first();
-
-                                DB::table('requerimiento_aluminio')->updateOrInsert(
-                                    [
-                                        'id_radicado' => $datos->id_radicacion,
-                                        'id_requerimiento_aluminio_perfil' => $requerimiento_aluminio_perfil->id
-                                    ],
-                                    [
-                                        'cantidad' => $cantidad,
-                                        'acabado' => $acabado,
-                                        'longitud' => $longitud,
-                                        'id_usuario_crea' => $idActual,
-                                        'created_at' => DB::raw('IFNULL(created_at, NOW())'), // Mantiene created_at si ya existe
-                                        'updated_at' => date('Y-m-d H:i:s'),
-                                        'origen' => 2,
-                                    ]
-                                );
-
-                                // $acabado_inicial = DB::table('acabados')
-                                //     ->select('id')
-                                //     ->where('tratamiento_fppro', 'LIKE', '%crudo%')
-                                //     ->orderBy('id', 'ASC')
-                                //     ->first();
-
-                                // $codigo_acabado = DB::table('acabados')
-                                //     ->where('tratamiento_fppro', trim($acabado))
-                                //     ->value('codigo');
-
-                                // $radicado = DB::table('radicaciones')
-                                //     ->leftjoin('contratos', 'contratos.id', '=', 'radicaciones.idContrato')
-                                //     ->leftjoin('obras', 'obras.id', '=', 'contratos.idObra')
-                                //     ->where('radicaciones.id', $datos->id_radicacion)
-                                //     ->select('radicaciones.consecutivo as consecutivo_radicado', 'obras.nombre as nombre_obra')
-                                //     ->first();
-
-                                // // Verifica si encontró un resultado antes de acceder al ID
-                                // $id_acabado_inicial = $acabado_inicial->id ?? null;
-                                // $perimetro = $perfiles->perimetro ?? 0;
-                                // $kg = $perfiles->kg ?? 0;
-
-                                // // Cálculos con valores válidos y 2 decimales
-                                // $metros_lineales = $this->formatNumber((($longitud ?? 0) / 1000) * ($cantidad ?? 0));
-                                // $m2_total = $this->formatNumber(($perimetro / 1000) * $metros_lineales);
-                                // $kg_total = $this->formatNumber($kg * $metros_lineales);
-
-
-                                // // Código SAP solo si existen alias y código_acabado
-                                // $codigo_sap = (!empty($requerimiento_aluminio_perfil->alias) && !empty($codigo_acabado))
-                                //     ? $requerimiento_aluminio_perfil->alias . $longitud . $codigo_acabado
-                                //     : '';
-
-                                // $control_pintura_line = new control_pintura_lines();
-                                // $control_pintura_line->id_control_pintura = $control_pintura->id;
-                                // $control_pintura_line->id_radicado = $datos->id_radicacion;
-                                // $control_pintura_line->codigo_orden = null;
-                                // $control_pintura_line->id_requerimiento_aluminio_perfil = $requerimiento_aluminio_perfil->id;
-                                // $control_pintura_line->acabado_requerido = $acabado;
-                                // $control_pintura_line->id_acabado_inicial = $id_acabado_inicial;
-                                // $control_pintura_line->medida = $longitud;
-                                // $control_pintura_line->cantidad_alistada = $cantidad;
-                                // $control_pintura_line->metros_lineales = $metros_lineales;
-                                // $control_pintura_line->m2_total = $m2_total;
-                                // $control_pintura_line->kg_total = $kg_total;
-                                // $control_pintura_line->observaciones = null;
-                                // $control_pintura_line->codigo_sap = $codigo_sap;
-                                // $control_pintura_line->kg = $kg;
-                                // $control_pintura_line->perimetro = $perimetro;
-                                // $control_pintura_line->codigo_acabado = $codigo_acabado;
-                                // $control_pintura_line->estado_recibe_pintura = null;
-                                // $control_pintura_line->estado_pintura = null;
-                                // $control_pintura_line->estado_almacen = null;
-                                // $control_pintura_line->id_usuario_crea = auth()->user()->id;
-                                // $control_pintura_line->id_usuario_modifica = auth()->user()->id;
-                                // $control_pintura_line->created_at = date('Y-m-d H:i:s');
-                                // $control_pintura_line->updated_at = date('Y-m-d H:i:s');
-                                // $control_pintura_line->save();
-                            }
-                        }
-                    }
-                }
                 $nombreDelArchivo = $this->quitarAcentos($nombreDelArchivo);
                 $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
                 $path = $file->storeAs('documentos', $compPic1);
@@ -1412,6 +1237,251 @@ class IngenieriasController extends Controller
             }
             return json_encode($mensaje);
     }
+    private function procesarExcelConsolidadoPerfiles($file, $datos, $idActual)
+    {
+        $consecutivo_radicado = DB::table('radicaciones')->where('id', $datos->id_radicacion)->value('consecutivo');
+        $nombreDelArchivo = pathinfo($file->getClientOriginalName(), \PATHINFO_FILENAME);
+        $nombreTrim = trim($nombreDelArchivo);
+        $consecutivoTrim = trim($consecutivo_radicado);
+
+        preg_match('/^\d+/', $nombreTrim, $matches);
+        $numeroExtraido = !empty($matches) ? $matches[0] : '';
+
+        $extension = $file->getClientOriginalExtension();
+        $extensionesExcel = ['xls', 'xlsx', 'xlsm', 'xlsb', 'xltx', 'xltm', 'xlam'];
+
+        if (
+            in_array($extension, $extensionesExcel) &&
+            ($datos->tipo_documento == 6) &&
+            (str_contains($consecutivoTrim, $numeroExtraido) || str_ends_with($consecutivoTrim, $numeroExtraido))
+        ) {
+            $spreadsheet = IOFactory::load($file->getPathname());
+            $nombreHojaEspecifica = "CONSOLIDADO DE PERFILES";
+            $hoja = $spreadsheet->getSheetByName($nombreHojaEspecifica);
+
+            $procesar = false;
+            $informacion_excel = [];
+            $columnas = [];
+            $filaEncabezado = null;
+
+            if ($hoja) {
+                $informacion_excel = $hoja->toArray(null, true, true, true);
+                $encabezadosBuscados = ["REFERENCIA FPPRO", "LONGITUD", "CANTIDAD", "ACABADO"];
+
+                foreach ($informacion_excel as $filaNumero => $fila) {
+                    foreach ($fila as $columna => $valor) {
+                        if (in_array(trim($valor), $encabezadosBuscados)) {
+                            $columnas[trim($valor)] = $columna;
+                        }
+                    }
+                    if (count($columnas) == count($encabezadosBuscados)) {
+                        $filaEncabezado = $filaNumero;
+                        $procesar = true;
+                        break;
+                    }
+                }
+            }
+
+            if ($procesar) {
+                foreach ($informacion_excel as $filaNumero => $fila) {
+                    if ($filaNumero > $filaEncabezado) {
+                        $referencia = $fila[$columnas["REFERENCIA FPPRO"]] ?? null;
+                        $longitud = $fila[$columnas["LONGITUD"]] ?? null;
+                        $cantidad = $fila[$columnas["CANTIDAD"]] ?? null;
+                        $acabado = $fila[$columnas["ACABADO"]] ?? null;
+
+                        if (!is_null($referencia) && trim($referencia) != '') {
+                            if (trim($referencia) == "#N/D") {
+                                $referencia = "Sin Definir";
+                            }
+
+                            $perfiles = DB::table('perfiles')->where('referencia', trim($referencia))->first();
+                            $serie = $perfiles ? DB::table('series')->where('id', $perfiles->id_serie)->value('descripcion') : null;
+
+                            DB::table('requerimiento_aluminio_perfiles')->updateOrInsert(
+                                ['codigo' => trim($referencia)],
+                                [
+                                    'alias' => $perfiles->codigo ?? null,
+                                    'serie' => $serie,
+                                    'id_usuario_crea' => $idActual,
+                                    'updated_at' => now(),
+                                ]
+                            );
+
+                            $requerimiento_aluminio_perfil = DB::table('requerimiento_aluminio_perfiles')
+                                ->where('codigo', trim($referencia))
+                                ->first();
+
+                            DB::table('requerimiento_aluminio')->updateOrInsert(
+                                [
+                                    'id_radicado' => $datos->id_radicacion,
+                                    'id_requerimiento_aluminio_perfil' => $requerimiento_aluminio_perfil->id
+                                ],
+                                [
+                                    'cantidad' => $cantidad,
+                                    'acabado' => $acabado,
+                                    'longitud' => $longitud,
+                                    'id_usuario_crea' => $idActual,
+                                    'created_at' => DB::raw('IFNULL(created_at, NOW())'),
+                                    'updated_at' => now(),
+                                    'origen' => 2,
+                                ]
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+    private function procesarExcelConsolidadoCristal($file, $datos, $idActual) {
+        $nombreDelArchivo = pathinfo($file->getClientOriginalName(), \PATHINFO_FILENAME);
+        $nombreTrim = trim($nombreDelArchivo);
+
+        preg_match('/^\d+/', $nombreTrim, $matches);
+        $numeroExtraido = !empty($matches) ? $matches[0] : '';
+
+        $extension = $file->getClientOriginalExtension();
+        $extensionesExcel = ['xls', 'xlsx', 'xlsm', 'xlsb', 'xltx', 'xltm', 'xlam'];
+
+        $spreadsheet = IOFactory::load($file->getPathname());
+        $nombreHojaEspecifica = "LISTADO VIDRIO";
+        $hoja = $spreadsheet->getSheetByName($nombreHojaEspecifica);
+
+        if (in_array($extension, $extensionesExcel) && $datos->tipo_documento == 7 && $hoja) {
+            $informacion_excel = $hoja->toArray(null, true, true, true);
+
+            $aliasEncabezados = [
+                "composicion"        => ["COMPOSICION"],
+                "color"              => ["COLOR"],
+                "esp"                => ["ESP"],
+                "cantidad"           => ["CANT.", "CANT"],
+                "ancho"              => ["ANCHO"],
+                "alto"               => ["ALTO"],
+                "dt"                 => ["DT", "DT."],
+                "bp_a"               => ["BP(A)", "BP(A)."],
+                "bp_h"               => ["BP(H)", "BP(H)."],
+                "bp"                 => ["BP", "BPB"],
+                "ch"                 => ["CH.", "CH"],
+                "per"                => ["PER.", "PER"],
+                "boq"                => ["BOQ.", "BOQ"],
+                "orden_produccion"   => ["# OP"],
+                "metros_cuadrados"   => ["MTS²"],
+                "despacho"           => ["DESPACHO"],
+                "fecha_entrega"      => ["FECHA ENTREGA", "FECHA E"],
+                "codigo_barras"      => ["CODIGO DE BARRAS"]
+            ];
+
+            $columnas = [];
+            $filaEncabezado = null;
+
+            $minimosRequeridos = ceil(count($aliasEncabezados) * 0.6);
+
+            foreach ($informacion_excel as $filaNumero => $fila) {
+                $coincidencias = [];
+
+                foreach ($fila as $columna => $valor) {
+                    $valorLimpio = strtoupper(trim(rtrim($valor, '.')));
+
+                    foreach ($aliasEncabezados as $claveLogica => $variantes) {
+                        foreach ($variantes as $alias) {
+                            if ($valorLimpio == strtoupper($alias)) {
+                                $coincidencias[$claveLogica] = $columna;
+                                break 2;
+                            }
+                        }
+                    }
+                }
+
+                if (count($coincidencias) >= $minimosRequeridos) {
+                    $columnas = $coincidencias;
+                    $filaEncabezado = $filaNumero;
+                    break;
+                }
+            }
+
+            if (!is_null($filaEncabezado)) {
+                foreach ($informacion_excel as $filaNumero => $fila) {
+                    if ($filaNumero > $filaEncabezado) {
+                        $registro = [];
+
+                        foreach ($aliasEncabezados as $key => $_) {
+                            $col = $columnas[$key] ?? null;
+                            $registro[$key] = $col ? ($fila[$col] ?? null) : null;
+                        }
+
+                        if (is_null($registro["cantidad"]) || is_null($registro["metros_cuadrados"])) {
+                            continue;
+                        }
+
+                        $opProcesada = null;
+                        $idOrdenProduccion = null;
+
+                        if (!is_null($registro["orden_produccion"])) {
+                            $opProcesada = trim($registro["orden_produccion"]);
+                        } elseif (!is_null($registro["codigo_barras"])) {
+                            $partes = explode('.', $registro["codigo_barras"]);
+                            $parteNumerica = ltrim($partes[0] ?? '', '0');
+                            $opProcesada = $parteNumerica;
+                        }
+
+                        if (!is_null($opProcesada)) {
+                            $opBuscada = DB::table('ordenes_produccion_radicados')
+                                ->where('orden_produccion', 'like', '%' . $opProcesada . '%')
+                                ->where('id_radicado', $datos->id_radicacion)
+                                ->value('id');
+
+                            $idOrdenProduccion = $opBuscada ?? null;
+                        }
+
+                        $fechaEntrega = null;
+                        if (!is_null($registro["fecha_entrega"])) {
+                            try {
+                                if (is_numeric($registro["fecha_entrega"])) {
+                                    $fechaEntrega = Date::excelToDateTimeObject($registro["fecha_entrega"])->format('Y-m-d');
+                                } else {
+                                    $raw = trim(str_replace(['.', '-'], '/', $registro["fecha_entrega"]));
+                                    $timestamp = strtotime($raw);
+                                    $fechaEntrega = $timestamp ? Carbon::createFromTimestamp($timestamp)->format('Y-m-d') : Carbon::parse($raw)->format('Y-m-d');
+                                }
+                            } catch (\Exception $e) {
+                                $fechaEntrega = null;
+                            }
+                        }
+
+                        DB::table('consolidado_vidrios')->insert([
+                            'id_radicado'         => $datos->id_radicacion,
+                            'id_orden_produccion' => $idOrdenProduccion,
+                            'composicion'         => $registro["composicion"],
+                            'color'               => $registro["color"],
+                            'esp'                 => $registro["esp"],
+                            'cantidad'            => (int) $registro["cantidad"],
+                            'ancho'               => (int) $registro["ancho"],
+                            'alto'                => (int) $registro["alto"],
+                            'dt'                  => $registro["dt"],
+                            'bp_a'                => $registro["bp_a"],
+                            'bp_h'                => $registro["bp_h"],
+                            'bp'                  => $registro["bp"],
+                            'ch'                  => $registro["ch"],
+                            'per'                 => $registro["per"],
+                            'boq'                 => $registro["boq"],
+                            'orden_produccion'    => $opProcesada,
+                            'metros_cuadrados'    => $registro["metros_cuadrados"],
+                            'despacho'            => $registro["despacho"],
+                            'fecha_entrega'       => $fechaEntrega,
+                            'codigo_barras'       => $registro["codigo_barras"],
+                            'estado'              => 1,
+                            'id_usuario_crea'     => $idActual,
+                            'id_usuario_modifica' => $idActual,
+                            'created_at'          => now(),
+                            'updated_at'          => now()
+                        ]);
+                    }
+                }
+            }
+        }
+    }
+
+
     private function formatNumber($number) {
         return fmod($number, 1) == 0 ? (int)$number : number_format($number, 2, '.', '');
     }

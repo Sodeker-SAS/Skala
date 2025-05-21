@@ -63,20 +63,20 @@ Vue.component("comp-parciales-corte", {
                     item.cantidad_perfiles_total || 0
                 );
                 let cantidad_cortada = parseFloat(item.total_cortado || 0);
-                let cantidad_faltante = cantidad_total - cantidad_cortada;
+                let cantidad_pendiente = cantidad_total - cantidad_cortada;
 
-                if (cantidad_recibida > cantidad_faltante) {
+                if (cantidad_recibida > cantidad_pendiente) {
                     Swal.fire({
                         icon: "warning",
                         title: "Alerta",
-                        text: "La cantidad recibida no puede ser mayor a la cantidad faltante",
+                        text: "La cantidad recibida no puede ser mayor a la cantidad pendiente",
                         timer: 1000,
                     });
                     return false;
                 }
 
                 if (
-                    cantidad_recibida < cantidad_faltante &&
+                    cantidad_recibida < cantidad_pendiente &&
                     (observaciones == "" || observaciones == null)
                 ) {
                     Swal.fire({
@@ -205,20 +205,20 @@ Vue.component("comp-parciales-corte", {
                 let cantidad_cortada = parseFloat(item.total_cortado || 0);
                 cantidad_cortada = cantidad_cortada + cantidad;
                 console.log("Cantidad cortada:", cantidad_cortada);
-                let cantidad_faltante = cantidad_total - cantidad_cortada;
+                let cantidad_pendiente = cantidad_total - cantidad_cortada;
 
-                if (cantidad_recibida > cantidad_faltante) {
+                if (cantidad_recibida > cantidad_pendiente) {
                     Swal.fire({
                         icon: "warning",
                         title: "Alerta",
-                        text: "La cantidad recibida no puede ser mayor a la cantidad faltante",
+                        text: "La cantidad recibida no puede ser mayor a la cantidad pendiente",
                         timer: 1000,
                     });
                     return false;
                 }
 
                 if (
-                    cantidad_recibida < cantidad_faltante &&
+                    cantidad_recibida < cantidad_pendiente &&
                     (observaciones == "" || observaciones == null)
                 ) {
                     Swal.fire({
@@ -324,7 +324,7 @@ Vue.component("comp-parciales-corte", {
 								<div class="col-4">
 									<div class="p-2 border border-dashed border-start-0">
 										<h6 class="mb-1"><span class="counter-value" v-text="orden.cantidad_perfiles_total - orden.total_cortado"></span></h6>
-										<p class="text-muted mb-0">Faltantes</p>
+										<p class="text-muted mb-0">Pendiente</p>
 									</div>
 								</div>
 							</div>
@@ -376,7 +376,7 @@ Vue.component("comp-parciales-corte", {
 							<div class="col-4">
 								<div class="p-2 border border-dashed border-start-0">
 									<h6 class="mb-1"><span class="counter-value" v-text="orden.cantidad_perfiles_total - orden.total_cortado" ></span></h6>
-									<p class="text-muted mb-0">Faltantes</p>
+									<p class="text-muted mb-0">Pendiente</p>
 								</div>
 							</div>
 						</div>
