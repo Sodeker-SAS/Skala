@@ -56,10 +56,9 @@ var vm = new Vue({
     valorSeleccionadoVehiculo: "",
     valorSeleccionadoConductor: "",
     botonMostrar: "",
+    registroFechas: {},
   },
   methods: {
-
-
     vaciarCampos() {
       this.remisionesLines = [];
       this.registro.id = "";
@@ -267,54 +266,120 @@ var vm = new Vue({
 		},
 
 		// LISTAR REMISIONES //
-    Listar() {
+    // Listar() {
+    //   this.remisiones = [];
+    //   this.remisionesold = [];
+    //   if ($.fn.dataTable.isDataTable("#table_remisiones")) {
+    //     var table = $("#table_remisiones").DataTable();
+    //     table.destroy();
+    //   }
+    //   vue_global.ajax_peticion("ListarRemisiones", null, [
+    //     (respuesta) => {
+    //       this.remisiones = respuesta.remisiones;
+    //       this.remisionesold = respuesta.remisiones;
+    //       this.tipos_vehiculos = respuesta.tipos_vehiculos;
+    //       this.$nextTick(() => {
+    //         $("#table_remisiones").dataTable({
+    //           searching: false,
+    //           destroy: true,
+    //           bLengthChange: false,
+    //           bInfo: false,
+    //           bFilter: true,
+    //           language: {
+    //             decimal: "",
+    //             emptyTable: "No hay información",
+    //             info: "Mostrando _START_ a _END_ de _TOTAL_ Entradas",
+    //             infoEmpty: "Mostrando 0 to 0 of 0 Entradas",
+    //             infoFiltered: "(Filtrado de _MAX_ total entradas)",
+    //             infoPostFix: "",
+    //             thousands: ",",
+    //             lengthMenu: "Mostrar _MENU_ Entradas",
+    //             loadingRecords: "Cargando...",
+    //             processing: "Procesando...",
+    //             search: "Buscar:",
+    //             zeroRecords: "Sin resultados encontrados",
+    //             paginate: {
+    //               first: "Primero",
+    //               last: "Ultimo",
+    //               next: "Siguiente",
+    //               previous: "Anterior",
+    //             },
+    //           },
+    //         });
+    //       });
+    //       setTimeout(() => {
+    //         $("#layout-wrapper").css("display", "");
+    //         $("#cargando-skala").css("display", "none");
+    //       }, 1000);
+    //     },
+    //   ]);
+    // },
+    Listar(){
+      console.log('Está entrando...');
+      
       this.remisiones = [];
       this.remisionesold = [];
       if ($.fn.dataTable.isDataTable("#table_remisiones")) {
-        var table = $("#table_remisiones").DataTable();
-        table.destroy();
+          let table = $("#table_remisiones").DataTable();
+          table.destroy();
       }
-      vue_global.ajax_peticion("ListarRemisiones", null, [
-        (respuesta) => {
-          this.remisiones = respuesta.remisiones;
-          this.remisionesold = respuesta.remisiones;
-          this.tipos_vehiculos = respuesta.tipos_vehiculos;
-          this.$nextTick(() => {
-            $("#table_remisiones").dataTable({
-              searching: false,
-              destroy: true,
-              bLengthChange: false,
-              bInfo: false,
-              bFilter: true,
-              language: {
-                decimal: "",
-                emptyTable: "No hay información",
-                info: "Mostrando _START_ a _END_ de _TOTAL_ Entradas",
-                infoEmpty: "Mostrando 0 to 0 of 0 Entradas",
-                infoFiltered: "(Filtrado de _MAX_ total entradas)",
-                infoPostFix: "",
-                thousands: ",",
-                lengthMenu: "Mostrar _MENU_ Entradas",
-                loadingRecords: "Cargando...",
-                processing: "Procesando...",
-                search: "Buscar:",
-                zeroRecords: "Sin resultados encontrados",
-                paginate: {
-                  first: "Primero",
-                  last: "Ultimo",
-                  next: "Siguiente",
-                  previous: "Anterior",
-                },
-              },
-            });
-          });
-          setTimeout(() => {
-            $("#layout-wrapper").css("display", "");
-            $("#cargando-skala").css("display", "none");
-          }, 1000);
-        },
-      ]);
+      let fechas = this.ConvertirFechaFiltro(this.fechas);
+      registro = {
+        "fechaInicio": fechas.fechaInicio,
+        "fechaFin": fechas.fechaFin == '' ? fechas.fechaInicio: fechas.fechaFin,
+      };
+      this.remisiones = [];
+          vue_global.ajax_peticion("ListarRemisiones", registro, [    //url, parametros(id), respuesta
+              (respuesta)=>{
+                this.remisiones = respuesta.remisiones;
+                this.remisionesold = respuesta.remisiones;
+                this.tipos_vehiculos = respuesta.tipos_vehiculos;
+                this.IniciarTabla('table_contratos');
+                // this.$nextTick(() => {
+                //   vue_global.ajax_datatable_peticion("table_contratos");
+                // });
+                setTimeout(() => {
+                  $("#layout-wrapper").css("display", "");
+                  $("#cargando-skala").css("display", "none");
+                }, 1000);
+              }
+          ] )
     },
+
+    IniciarTabla(idtabla) {
+      vue_global.ajax_datatable_peticion(idtabla);
+    },
+
+    ConvertirFechaFiltro(fechaRango) {
+      if (!fechaRango) {
+          return {
+              fechaInicio: "",
+              fechaFin: ""
+          };
+      } else {
+          let fechas = fechaRango.split(' to ');
+      let rangoFechas = {
+          fechaInicio: "",
+          fechaFin: ""
+      };
+      fechas.forEach((fecha, index) => {
+          let meses = {
+              Ene: '01', Feb: '02', Mar: '03', Abr: '04', May: '05', Jun: '06',
+              Jul: '07', Ago: '08', Sep: '09', Oct: '10', Nov: '11', Dic: '12'
+          };
+          let partes = fecha.split(' ');
+          let dia = partes[0].padStart(2, '0');
+          let mes = meses[partes[1].replace(',', '')];
+          let año = partes[2];
+          if (index == 0) {
+              rangoFechas.fechaInicio = `${año}-${mes}-${dia}`;
+          } else {
+              rangoFechas.fechaFin = `${año}-${mes}-${dia}`;
+          }
+      });
+      return rangoFechas;
+      }
+  },
 
 		// LISTAR LINES REMISIONES //
     ListarLines() {
@@ -402,17 +467,17 @@ var vm = new Vue({
 							});
 							$("#pagina_crear_remision").css("display", "");
 							$("#pagina_principal").css("display", "none");
-							this.$nextTick(() => {
-								flatpickr(".selector", {
-									altInput: true,
-									altFormat: "F j, Y",
-									dateFormat: "Y-m-d",
-									locale: "es",
-									onReady: (selectedDates, dateStr, instance) => {
-										instance.altInput.classList.add("custom-flatpickr-input");
-									}
-								});
-							});
+							// this.$nextTick(() => {
+							// 	flatpickr(".selector", {
+							// 		altInput: true,
+							// 		altFormat: "F j, Y",
+							// 		dateFormat: "Y-m-d",
+							// 		locale: "es",
+							// 		onReady: (selectedDates, dateStr, instance) => {
+							// 			instance.altInput.classList.add("custom-flatpickr-input");
+							// 		}
+							// 	});
+							// });
               this.esModoEdicion = 1;
               this.ListarContratosOpciones();
               this.ListarTransportadorasOpciones();
@@ -449,17 +514,17 @@ var vm = new Vue({
                 "background-color": "#eff2f7",
                 "opacity": "1"
             });
-							this.$nextTick(() => {
-								flatpickr(".selector", {
-									altInput: true,
-									altFormat: "F j, Y",
-									dateFormat: "Y-m-d",
-									locale: "es",
-									onReady: (selectedDates, dateStr, instance) => {
-										instance.altInput.classList.add("custom-flatpickr-input");
-									}
-								});
-							});
+							// this.$nextTick(() => {
+							// 	flatpickr(".selector", {
+							// 		altInput: true,
+							// 		altFormat: "F j, Y",
+							// 		dateFormat: "Y-m-d",
+							// 		locale: "es",
+							// 		onReady: (selectedDates, dateStr, instance) => {
+							// 			instance.altInput.classList.add("custom-flatpickr-input");
+							// 		}
+							// 	});
+							// });
 							var cleave = new Cleave('#valorRemision', {
 								numeral: true,
 								numeralThousandsGroupStyle: 'thousand',
@@ -600,6 +665,73 @@ var vm = new Vue({
       this.iniciarTabla("table_remisiones");
     },
 
+    Filtrar(dato) {
+      this.contratos = [];
+      if (dato == "CREADO") {
+          this.contratos = this.contratosold.filter((objeto) => {
+              return (
+                  objeto.estado == "CREADO" &&
+                  objeto.ok_contratacion != 1 &&
+                  objeto.ok_juridica != 1
+              );
+          });
+      } else if (dato == "ANULADO") {
+          this.contratos = this.contratosold.filter(
+              (objeto) => objeto.estado == "ANULADO"
+          );
+      } else if (dato == "PENDIENTE") {
+          this.contratos = this.contratosold.filter((objeto) => {
+              return (
+                  objeto.ok_contratacion == 1 &&
+                  objeto.ok_juridica != 1 &&
+                  objeto.estado != "ANULADO"
+              );
+          });
+      } else if (dato == "APROBADO") {
+          this.contratos = this.contratosold.filter(
+              (objeto) => objeto.estado == "RADICADO"
+          );
+      } else if (dato == "VERIFICADO") {
+          this.contratos = this.contratosold.filter((objeto) => {
+              return (
+                  objeto.ok_contratacion == 1 &&
+                  objeto.ok_juridica == 1 &&
+                  objeto.estado == "CREADO"
+              );
+          });
+      } else if (dato == "FINALIZADO") {
+          this.contratos = this.contratosold.filter(
+              (objeto) => objeto.estado == "FINALIZADO"
+          );
+      } else {
+          this.contratos = this.contratosold;
+      }
+      vue_global.ajax_datatable_peticion("table_contratos");
+  },
+
+    FiltrarXEstado(id_estado) {
+      this.id_estado = id_estado;
+      this.remisiones = [];
+      const estadoTitulos = {
+          12: "TCL",
+          // 13: "Extracción",
+          13: "Despacho",
+          // 14: "Alimentación",
+          14: "Producción",
+          15: "Indirecto",
+      };
+      this.tituloProceso = procesoTitulos[this.id_estado] || "";
+      if (id_estado == 'todos' || id_estado == 0) {
+          this.produccion = this.produccionold;
+          this.produccionProceso = this.produccionold;
+      }
+      else {
+              this.remisiones = this.produccionold.filter(produccion => produccion.id_estado == id_estado);
+              this.produccionProceso = this.produccion;
+      }
+      this.IniciarTabla('table_produccion');
+    },
+
 		// DATOS EN EL INPUT BUSCADOR //
     busquedaTable() {
       var dato = $("#txt_busqueda_datatable").val().toLowerCase();
@@ -694,17 +826,17 @@ var vm = new Vue({
       });
       $("#pagina_crear_remision").css("display", "");
       $("#pagina_principal").css("display", "none");
-      this.$nextTick(() => {
-        flatpickr(".selector", {
-          altInput: true,
-          altFormat: "F j, Y",
-          dateFormat: "Y-m-d",
-          locale: "es",
-          onReady: (selectedDates, dateStr, instance) => {
-            instance.altInput.classList.add("custom-flatpickr-input");
-          }
-        });
-      });
+      // this.$nextTick(() => {
+      //   flatpickr(".selector", {
+      //     altInput: true,
+      //     altFormat: "F j, Y",
+      //     dateFormat: "Y-m-d",
+      //     locale: "es",
+      //     onReady: (selectedDates, dateStr, instance) => {
+      //       instance.altInput.classList.add("custom-flatpickr-input");
+      //     }
+      //   });
+      // });
     },
 
 		// CAMBIAR A LA VISTA PRINCIPAL AL CANCELAR //
@@ -1485,17 +1617,37 @@ var vm = new Vue({
         },
       ]);
     },
+    ObtenerFechaMounted() {
+      let now = new Date();
+      // Obtener el primer y último día del mes actual
+      let firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+      let lastDayOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+      // Función personalizada para formatear la fecha
+      function formatDate(date) {
+          const day = date.getDate().toString().padStart(2, '0'); // Asegura que el día siempre sea de 2 dígitos
+          const monthNames = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+          const month = monthNames[date.getMonth()]; // Obtiene el nombre del mes abreviado
+          const year = date.getFullYear();
+          return `${day} ${month} ${year}`;
+      }
+      // Formatear el primer y último día del mes usando la función personalizada
+      let formattedFirstDay = formatDate(firstDayOfMonth);
+      let formattedLastDay = formatDate(lastDayOfMonth);
+      // Devolver el rango de fechas
+      return `${formattedFirstDay} to ${formattedLastDay}`;
+  },
   },
 
   mounted() {
-    flatpickr("#text_rango_fechas", {
-      mode: "range",
-      dateFormat: "Y-m-d",
+  //   flatpickr("#text_rango_fechas", {
+  //     mode: "range",
+  //     dateFormat: "Y-m-d",
       
-      onChange: (selectedDates, dateStr) => {
-          this.fechas = dateStr;
-      },
-  });
+  //     onChange: (selectedDates, dateStr) => {
+  //         this.fechas = dateStr;
+  //     },
+  // });
+  this.fechas = this.ObtenerFechaMounted();
     $(".select2TipoVehiculo").select2({
       dropdownParent: $("#exampleModalVehiculo"),
     });
