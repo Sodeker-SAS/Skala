@@ -14,6 +14,8 @@ var vue_control_pintura = new Vue({
         ordenes_pintura_con_radicadosold: [],
         radicados_orden_corte: [],
         radicados_orden_corteold: [],
+        control_corte: [],
+        control_corteold: [],
         radicados_filtro: [],
         todos_check: false,
         cantidad_seleccionados: 0,
@@ -31,7 +33,6 @@ var vue_control_pintura = new Vue({
         control_pintura_agrupadoold: [],
         control_pintura_detallado: [],
         seleccionados_con_radicados: [],
-        radicados_en_corte_sin_pintura: [],
         btnMostrar: "",
         registroDetalle: {
             acabado_inicial: "",
@@ -1072,14 +1073,11 @@ var vue_control_pintura = new Vue({
         ListarControlPinturaAgrupado() {
             this.control_pintura_agrupado = [];
             this.control_pintura_agrupadoold = [];
-            this.radicados_en_corte_sin_pintura = [];
             this.todos_check_agrupado = false;
             vue_global.ajax_peticion("ListarControlPinturaAgrupado", null, [
                 (respuesta) => {
                     this.control_pintura_agrupado =
                         respuesta.control_pintura_agrupado;
-                    this.radicados_en_corte_sin_pintura =
-                        respuesta.radicados_en_corte_sin_pintura;
                     this.control_pintura_agrupadoold =
                         respuesta.control_pintura_agrupado;
                     if (
@@ -3004,6 +3002,10 @@ var vue_control_pintura = new Vue({
                             (item) => item.estado == 4
                         );
                     break;
+
+                case "corte":
+                    this.control_corte = this.control_corteold;
+                    break;
             }
             this.control_pintura_agrupado.forEach((item) => {
                 item.check = false;
@@ -3236,8 +3238,9 @@ var vue_control_pintura = new Vue({
 
                                     Swal.fire(opcionesSwal);
                                     if (respuesta.Tipo == "success") {
-                                        this.ListarControlPinturaDetallado();
+                                        // this.ListarControlPinturaDetallado();
                                         this.ListarControlPinturaAgrupado();
+                                        this.ListarControlCorte();
                                         $("#modal_generar_orden_corte").modal(
                                             "hide"
                                         );
@@ -3362,76 +3365,85 @@ var vue_control_pintura = new Vue({
             $("#sel_obra").val("todos").trigger("change");
             $("#txt_cod_rad_filtro").val("");
         },
+        // FiltrarOrdenesPintura() {
+        //     let id_radicado = $("#sel_obra").val();
+        //     let acabado_requerido =
+        //         $("#sel_acabado_requerido").val()?.toLowerCase().trim() ||
+        //         "todos";
+        //     let consecutivo_radicado =
+        //         $("#txt_cod_rad_filtro").val()?.toLowerCase().trim() || "";
+        //     this.estadoActivo = "todos";
+        //     if (
+        //         (id_radicado && id_radicado != "todos") ||
+        //         consecutivo_radicado != "" ||
+        //         acabado_requerido != "todos"
+        //     ) {
+        //         let registro = {
+        //             id_radicado: id_radicado,
+        //             acabado_requerido: acabado_requerido,
+        //             consecutivo_radicado: consecutivo_radicado,
+        //         };
+        //         vue_global.ajax_peticion("FiltrarOrdenesPintura", registro, [
+        //             (respuesta) => {
+        //                 this.control_pintura_agrupado =
+        //                     respuesta.control_pintura_agrupado;
+        //             },
+        //         ]);
+        //     } else {
+        //         this.control_pintura_agrupado =
+        //             this.control_pintura_agrupadoold;
+        //     }
+        // },
         FiltrarOrdenesPintura() {
             let id_radicado = $("#sel_obra").val();
+            let consecutivo_radicado =
+                $("#txt_cod_rad_filtro").val()?.toLowerCase().trim() || "";
             let acabado_requerido =
                 $("#sel_acabado_requerido").val()?.toLowerCase().trim() ||
                 "todos";
-            let consecutivo_radicado =
-                $("#txt_cod_rad_filtro").val()?.toLowerCase().trim() || "";
-            this.estadoActivo = "todos";
-            if (
-                (id_radicado && id_radicado != "todos") ||
-                consecutivo_radicado != "" ||
-                acabado_requerido != "todos"
-            ) {
-                let registro = {
-                    id_radicado: id_radicado,
-                    acabado_requerido: acabado_requerido,
-                    consecutivo_radicado: consecutivo_radicado,
-                };
-                vue_global.ajax_peticion("FiltrarOrdenesPintura", registro, [
-                    (respuesta) => {
-                        this.control_pintura_agrupado =
-                            respuesta.control_pintura_agrupado;
-                    },
-                ]);
-                // let ids_control_pintura = this.control_pintura_detallado
-                //     .filter((item) => {
-                //         let consecutivoItem =
-                //             item.consecutivo_radicado?.toLowerCase().trim() ||
-                //             "";
-                //         let idRadicadoItem = item.id_radicado
-                //             ?.toString()
-                //             .trim();
-                //         let acabadoItem =
-                //             item.acabado_requerido?.toLowerCase().trim() || "";
 
-                //         let coincidenciaConsecutivo =
-                //             consecutivo_radicado == "" ||
-                //             consecutivoItem.includes(consecutivo_radicado);
+            // this.estadoActivo = this.estadoActivo || "todos";
 
-                //         let coincidenciaRadicado =
-                //             !id_radicado ||
-                //             id_radicado == "todos" ||
-                //             idRadicadoItem == id_radicado.toString().trim();
-
-                //         let coincidenciaAcabado =
-                //             acabado_requerido == "todos" ||
-                //             acabadoItem.includes(acabado_requerido);
-
-                //         return (
-                //             coincidenciaConsecutivo &&
-                //             coincidenciaRadicado &&
-                //             coincidenciaAcabado
-                //         );
-                //     })
-                //     .map((item) => item.id_control_pintura);
-
-                // this.control_pintura_agrupado =
-                //     this.control_pintura_agrupadoold.filter((item) =>
-                //         ids_control_pintura.includes(item.id)
-                //     );
-
-                // this.estadoActivo = "todos";
-
-                // // Reiniciar el estado de 'check'
-                // this.control_pintura_agrupado.forEach((item) => {
-                //     item.check = false;
-                // });
+            if (this.estadoActivo == "corte") {
+                // Filtrado local sobre control_corteold
+                this.control_corte = this.control_corteold.filter((item) => {
+                    let matchRadicado =
+                        id_radicado === "todos" ||
+                        item.id_radicado == id_radicado;
+                    let matchConsecutivo =
+                        consecutivo_radicado === "" ||
+                        item.consecutivo_radicado
+                            ?.toLowerCase()
+                            .includes(consecutivo_radicado);
+                    return matchRadicado && matchConsecutivo;
+                });
             } else {
-                this.control_pintura_agrupado =
-                    this.control_pintura_agrupadoold;
+                // Filtrado remoto por AJAX
+                this.estadoActivo = "todos";
+                if (
+                    (id_radicado && id_radicado != "todos") ||
+                    consecutivo_radicado != "" ||
+                    acabado_requerido != "todos"
+                ) {
+                    let registro = {
+                        id_radicado: id_radicado,
+                        acabado_requerido: acabado_requerido,
+                        consecutivo_radicado: consecutivo_radicado,
+                    };
+                    vue_global.ajax_peticion(
+                        "FiltrarOrdenesPintura",
+                        registro,
+                        [
+                            (respuesta) => {
+                                this.control_pintura_agrupado =
+                                    respuesta.control_pintura_agrupado;
+                            },
+                        ]
+                    );
+                } else {
+                    this.control_pintura_agrupado =
+                        this.control_pintura_agrupadoold;
+                }
             }
         },
         SeleccionarTodosDetalles() {
@@ -3720,6 +3732,14 @@ var vue_control_pintura = new Vue({
             $("#txt_radicado_orden_corte").val("");
             $("#sel_obra_orden_corte").val(0).trigger("change");
         },
+        ListarControlCorte() {
+            vue_global.ajax_peticion("ListarControlCorte", null, [
+                (respuesta) => {
+                    this.control_corte = respuesta.control_corte;
+                    this.control_corteold = respuesta.control_corte;
+                },
+            ]);
+        },
     },
     created() {
         $("#layout-wrapper").css("display", "");
@@ -3757,6 +3777,7 @@ var vue_control_pintura = new Vue({
         this.ListarFechaUltimaActualizacion();
         this.ObtenerRolUsuario();
         this.ListarControlPinturaAgrupado();
+        this.ListarControlCorte();
         this.CambiarVista("agrupado");
         this.ListarRadicadosControlPintura();
         this.$nextTick(() => {
