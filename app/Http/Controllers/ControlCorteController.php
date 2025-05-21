@@ -250,6 +250,7 @@ class ControlCorteController extends Controller
                 ->join('radicaciones', 'control_corte.id_radicado', '=', 'radicaciones.id')
                 ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
                 ->join('obras', 'contratos.idObra', '=', 'obras.id')
+                ->leftJoin('control_pintura', 'control_corte.id_control_pintura', '=', 'control_pintura.id')
                 ->select(
                     DB::raw('MIN(control_corte.id) as id'), // o MAX si prefieres
                     'control_corte.id_radicado',
@@ -257,7 +258,9 @@ class ControlCorteController extends Controller
                     'obras.nombre as nombre_obra',
                     'radicaciones.consecutivo as consecutivo_radicado',
                     'control_corte.fecha',
-                    'control_corte.consecutivo'
+                    'control_corte.consecutivo',
+                    'control_pintura.consecutivo as orden_pintura',
+
                 )
                 ->groupBy('control_corte.id_radicado', 'control_corte.estado', 'obras.nombre', 'radicaciones.consecutivo')
                 ->get();
