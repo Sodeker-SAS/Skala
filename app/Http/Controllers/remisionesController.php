@@ -14,6 +14,12 @@ class remisionesController extends Controller
     }
     public function Listar()
     {
+        dd($_POST);
+
+        $datos = json_decode($_POST['data']);
+        // dd($datos);
+        $fechaInicio = isset($datos->fechaInicio) ? $datos->fechaInicio . ' 00:00:00' : null;
+        $fechaFin = isset($datos->fechaFin) ? $datos->fechaFin . ' 23:59:59' : null;
         $remisiones = "";
         $contratos = "";
         $ciudades = "";
@@ -21,24 +27,24 @@ class remisionesController extends Controller
         $vehiculos = "";
         $tipos_vehiculos = "";
         try {
-            $remisiones = DB::table('remisiones')
-                            ->select('remisiones.*','ciudades_dian.nombre_depto as departamento','obras.nombre as obra','contratos.id as contrato','municipios.municipio as municipio','departamentos.departamento as departamento')
-                            ->leftJoin('ciudades_dian', 'remisiones.ciudad', '=', 'ciudades_dian.id')
-                            ->leftJoin('contratos', 'contratos.id', '=', 'remisiones.id_contrato')
-                            ->leftJoin('municipios','municipios.id_municipio','=','contratos.idMunicipio')
-                            ->leftJoin('departamentos','departamentos.id_departamento','=','municipios.departamento_id')
-                            ->leftJoin('obras', 'obras.id', '=', 'contratos.idObra')
-                            ->get();
-            $contratos = DB::table('contratos')
-                            ->get();
-            $ciudades = DB::table('ciudades_dian') 
-                            ->get();
-            $conductores = DB::table('conductores')
-                            ->get();
-            $vehiculos = DB::table('vehiculos')
-                            ->get();
-            $tipos_vehiculos = DB::table('tipos_vehiculos')
-                            ->get();
+            $query = DB::table('remisiones')
+                    ->leftJoin('ciudades_dian', 'remisiones.ciudad', '=', 'ciudades_dian.id')
+                    ->leftJoin('contratos', 'contratos.id', '=', 'remisiones.id_contrato')
+                    ->leftJoin('municipios','municipios.id_municipio','=','contratos.idMunicipio')
+                    ->leftJoin('departamentos','departamentos.id_departamento','=','municipios.departamento_id')
+                    ->leftJoin('obras', 'obras.id', '=', 'contratos.idObra')
+                    ->select('remisiones.*','ciudades_dian.nombre_depto as departamento','obras.nombre as obra','contratos.id as contrato','municipios.municipio as municipio','departamentos.departamento as departamento');
+                    if ($fechaInicio && $fechaFin) {
+                        $query->whereBetween('movimientos.fecha', [$fechaInicio, $fechaFin]);
+                    }
+            $query->get();
+            $remisiones = $query;
+
+            $contratos = DB::table('contratos')->get();
+            $ciudades = DB::table('ciudades_dian') ->get();
+            $conductores = DB::table('conductores')->get();
+            $vehiculos = DB::table('vehiculos')->get();
+            $tipos_vehiculos = DB::table('tipos_vehiculos')->get();
             $mensaje = ["Titulo" => "Éxito", "Respuesta" => "la informaci&oacuten satisfatoria", "Tipo" => "success", "remisiones" => $remisiones,"contratos" => $contratos,"ciudades" => $ciudades,"conductores" => $conductores,"vehiculos" => $vehiculos,"tipos_vehiculos" => $tipos_vehiculos];
         } catch (\Exception $e) {
             dd($e);

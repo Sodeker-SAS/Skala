@@ -130,58 +130,89 @@ Listado Remisiones
                         </div>
                         <div class="col-3">
                             <div class="input-group">
+                                <input type="text" id="rango_fechas" class="form-control flatpickr-input active text-uppercase" placeholder="Seleccione Fecha" v-model="fechas">
+                                <div class="input-group-text bg-primary border-primary text-white fs-15" style="cursor: pointer;" @click="FiltrarRadicadosPorFecha()">
+                                    <i class="mdi mdi-calendar-search"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- <div class="col-3">
+                            <div class="input-group">
                                 <input placeholder="buscar por fecha" type="text" id="text_rango_fechas" data-provider="flatpickr" data-range-date="true" data-date-format="d M, Y" data-deafult-date="" readonly="readonly" class="form-control border-0 dash-filter-picker shadow flatpickr-input active" v-model="fechas">
                                 <div class="input-group-text bg-primary border-primary text-white" style="cursor: pointer;" @click="FiltrarRadicadosPorFecha()">
                                     <i class="mdi mdi-calendar-search"></i>
                                 </div>
                             </div>
-                        </div>
+                        </div> -->
                         <!--end col-->
                     </div>
-                    <!--end row-->
                 </form>
             </div>
             <div style="padding: 1%;">
-                <table class="table nowrap dataTable mb-0" style="border-collapse: collapse; border-spacing: 0; width: 100%; visibility:hidden" id="table_remisiones">
-                    <thead class="text-muted table-light">
-                        <th>Código</th>
-                        <th>Obra</th>
-                        <th>Fecha</th>
-                        <th>Ciudad</th>
-                        <th>Estado</th>
-                        <th class="text-center"> Acciones</th>
-                    </thead>
-                    <tbody>
-                        <tr v-for="user in remisiones">
-                            <td class="fw-bold">@{{user.codigo}} </td>
-                            <td>@{{user.obra}} </td>
-                            <td>@{{ formatDate(user.fecha) }}</td>
-                            <!-- <td>@{{ user.fecha }}</td> -->
-                            <td>@{{user.municipio}}-@{{user.departamento}}</td>
-                            <td>
-                                <span v-if="user.estado === 1" class="badge bg-primary">Borrador</span>
-                                <span v-else class="badge bg-success">Creado</span>
-                            </td>
-                            <td  class="text-center">
-                            <div class="btn-group dropstart">
-                                <i data-bs-toggle="dropdown" aria-expanded="false" class=" ri-more-2-fill align-middle fs-16"></i>
-                                <ul class="dropdown-menu">
-                                    <li class="link-primary" @click="Mostrar(user.id,'ver')" title="Editar" href="#!" style="margin-inline: 5px; cursor:pointer;">
-                                    <i class="ri-eye-line align-middle fs-16"></i>&nbsp; Ver</li>
-                                    <li v-if="user.estado === 1" class="link-primary" @click="Mostrar(user.id,'editar')" title="Editar" href="#!" style="margin-inline: 5px; cursor:pointer;">
-                                    <i class="ri-pencil-line align-middle fs-16"></i>&nbsp; Editar</li>
-                                    <li v-if="user.estado === 1" class="link-primary" @click="CambiarEstado(user.id)" title="Cambiar" href="#!" style="margin-inline: 5px; cursor:pointer;">
-                                    <i class=" ri-check-fill align-middle fs-16"></i>&nbsp; Cambiar Estado</li>
-                                    <li  @click="descargarPDF(user.id)" class="link-primary" style="margin-inline: 5px; cursor:pointer;">
-                                    <i class="ri-file-text-line align-middle fs-16"></i>&nbsp; Exportar PDF</li>
-                                    <li class="link-danger" @click="Eliminar(user.id)" style="margin-inline: 5px; cursor:pointer;">
-                                    <i class="ri-delete-bin-6-line align-middle fs-16"></i>&nbsp; Eliminar</li>
-                                </ul>
-                            </div>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+                <ul class="nav nav-tabs nav-tabs-custom nav-success mb-3" role="tablist">
+                    <li class="nav-item" role="presentation" @click="Filtrar('TODOS')"> 
+                        <a class="nav-link All py-3 active show" data-bs-toggle="tab" id="All" href="#home1" role="tab" aria-selected="false" tabindex="-1">
+                            <i class="ri-apps-2-line me-1 align-bottom"></i> Todos
+                        </a>
+                    </li>
+                    <li class="nav-item" role="presentation"  @click="Filtrar('CREADO')">
+                        <a class="nav-link py-3 Delivered" data-bs-toggle="tab" id="Delivered" href="#delivered" role="tab" aria-selected="false" tabindex="-1">
+                            <i class="ri-add-circle-line me-1 align-bottom"></i> Creado
+                            <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="contratosCreados" v-if="contratosCreados > 0"> ---- CONTADOR PENDIENTE ------</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" role="presentation"  @click="Filtrar('PENDIENTE')">
+                        <a class="nav-link py-3 Delivered" data-bs-toggle="tab" id="Delivered" href="#delivered" role="tab" aria-selected="false" tabindex="-1">
+                            <i class="ri-time-line me-1 align-bottom"></i> Pendiente
+                            <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="contratosPendiente" v-if="contratosPendiente > 0"> ---- CONTADOR PENDIENTE ------</span>
+                        </a>
+                    </li>
+                </ul>
+                <div class="table-responsive">
+                    <!-- <table class="table nowrap dataTable mb-0" style="border-collapse: collapse; border-spacing: 0; width: 100%; visibility:hidden" id="table_remisiones"> -->
+                    <table id="table_remisiones" class="table table-hover table-sm nowrap dataTable mb-0 table-striped">
+                        <thead class="text-muted table-light">
+                            <th>Código</th>
+                            <th>Obra</th>
+                            <th>Fecha</th>
+                            <th>Ciudad</th>
+                            <th>Estado</th>
+                            <th class="text-center"> Acciones</th>
+                        </thead>
+                        <tbody class="list form-check-all">
+                            <tr v-for="user in remisiones">
+                                <td class="fw-bold">@{{user.codigo}} </td>
+                                <td>@{{user.obra}} </td>
+                                <td>@{{ formatDate(user.fecha) }}</td>
+                                <!-- <td>@{{ user.fecha }}</td> -->
+                                <td>@{{user.municipio}}-@{{user.departamento}}</td>
+                                <td>
+                                    <span class="badge badge-soft-info" v-if="user.estado == 1">Borrador</span>
+                                    <span class="badge badge-soft-success" v-else>Creado</span>
+                                    <!-- <span v-if="user.estado === 1" class="badge bg-primary">Borrador</span>
+                                    <span v-else class="badge bg-success">Creado</span> -->
+                                </td>
+                                <td  class="text-center">
+                                <div class="btn-group dropstart">
+                                    <i data-bs-toggle="dropdown" aria-expanded="false" class=" ri-more-2-fill align-middle fs-16" style="cursor: pointer;"></i>
+                                    <ul class="dropdown-menu">
+                                        <li class="link-primary" @click="Mostrar(user.id,'ver')" title="Editar" href="#!" style="margin-inline: 5px; cursor:pointer;">
+                                        <i class="ri-eye-line align-middle fs-16"></i>&nbsp; Ver</li>
+                                        <li v-if="user.estado === 1" class="link-primary" @click="Mostrar(user.id,'editar')" title="Editar" href="#!" style="margin-inline: 5px; cursor:pointer;">
+                                        <i class="ri-pencil-line align-middle fs-16"></i>&nbsp; Editar</li>
+                                        <li v-if="user.estado === 1" class="link-primary" @click="CambiarEstado(user.id)" title="Cambiar" href="#!" style="margin-inline: 5px; cursor:pointer;">
+                                        <i class=" ri-check-fill align-middle fs-16"></i>&nbsp; Cambiar Estado</li>
+                                        <li  @click="descargarPDF(user.id)" class="link-primary" style="margin-inline: 5px; cursor:pointer;">
+                                        <i class="ri-file-text-line align-middle fs-16"></i>&nbsp; Exportar PDF</li>
+                                        <li class="link-danger" @click="Eliminar(user.id)" style="margin-inline: 5px; cursor:pointer;">
+                                        <i class="ri-delete-bin-6-line align-middle fs-16"></i>&nbsp; Eliminar</li>
+                                    </ul>
+                                </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>
@@ -377,7 +408,7 @@ Listado Remisiones
 @stop 
 @section('css')
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
-<link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/airbnb.css">
+<!-- <link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/airbnb.css"> -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tarekraafat/autocomplete.js@10.2.9/dist/css/autoComplete.02.min.css">
 <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
@@ -389,9 +420,9 @@ Listado Remisiones
         cursor: pointer;
     }
 
-    .flatpickr-months {
+    /* .flatpickr-months {
         background-color: #92beff;
-    }
+    } */
 
     .autoComplete_wrapper>ul>li mark {
         background-color: transparent;
@@ -479,8 +510,8 @@ Listado Remisiones
 <!-- <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script> -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.21.1/axios.js" integrity="sha512-otOZr2EcknK9a5aa3BbMR9XOjYKtxxscwyRHN6zmdXuRfJ5uApkHB7cz1laWk2g8RKLzV9qv/fl3RPwfCuoxHQ==" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@tarekraafat/autocomplete.js@10.2.9/dist/autoComplete.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
+<!-- <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script> -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.5.3/jspdf.debug.js" integrity="sha384-NaWTHo/8YCBYJ59830LTz/P4aQZK1sS0SneOgAvhsIl3zBu8r9RevNg5lHCHAuQ/" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
 
@@ -494,9 +525,9 @@ Listado Remisiones
 <script src="{{ URL::asset('build/js/app.js') }}"></script>
 <script src="/js/global.js"></script>
 {{-- <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script> --}}
-<script src="/js/remisiones/remisiones.js?v=
-									
-																				<?php echo date('YmdHis'); ?>">
+<script src="/js/remisiones/tools.js"></script>
+<script src="/js/remisiones/remisiones.js?v=<?php echo date('YmdHis'); ?>">
+
 </script>
 <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
 {{-- <script src="{{ URL::asset('build/js/pages/select2.init.js')}}"></script> --}} @stop
