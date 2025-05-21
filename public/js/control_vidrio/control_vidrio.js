@@ -5,6 +5,7 @@ let vue_control_vidrio = new Vue({
         control_vidrioold: [],
         obras: [],
         ordenes_produccion_radicados: [],
+        ordenes_produccion_radicadosold: [],
         btnMostrar: "",
         isMobile: false,
         mostrarFiltros: false,
@@ -133,10 +134,13 @@ let vue_control_vidrio = new Vue({
                 (control) => control.id == id
             );
             this.ordenes_produccion_radicados = [];
+            this.ordenes_produccion_radicadosold = [];
             vue_global.ajax_peticion("MostrarControlVidrio", registro, [
                 (respuesta) => {
                     this.btnMostrar = "Ver";
                     this.ordenes_produccion_radicados =
+                        respuesta.ordenes_produccion_radicados;
+                    this.ordenes_produccion_radicadosold =
                         respuesta.ordenes_produccion_radicados;
                     //mostrar el div con el detalle
                     this.$nextTick(() => {
@@ -425,10 +429,126 @@ let vue_control_vidrio = new Vue({
                     }
                 });
         },
+
+        Buscar() {
+            let dato = $("#txt_busqueda_datatable").val().toLowerCase().trim();
+            console.log("Dato ingresado:", dato);
+
+            if (dato === "") {
+                this.ordenes_produccion_radicados =
+                    this.ordenes_produccion_radicadosold;
+                console.log("Dato vacío, restaurando datos originales");
+                return;
+            }
+
+            // Intentar convertir el dato a número si es posible (solo reemplazamos coma por punto)
+            let numeroDato = parseFloat(dato.replace(",", "."));
+            let esNumeroDato = !isNaN(numeroDato);
+            console.log(
+                "¿Es número el dato?",
+                esNumeroDato,
+                "Número detectado:",
+                numeroDato
+            );
+
+            // Copia de seguridad si aún no existe
+            if (this.ordenes_produccion_radicadosold.length === 0) {
+                this.ordenes_produccion_radicadosold = JSON.parse(
+                    JSON.stringify(this.ordenes_produccion_radicados)
+                );
+            }
+
+            const registros = this.ordenes_produccion_radicadosold;
+
+            const filtrados = registros.filter((registro, index) => {
+                const buscarEnObjeto = (obj) => {
+                    for (let key in obj) {
+                        let valor = obj[key];
+
+                        if (valor != null && typeof valor !== "object") {
+                            let valorStr = valor.toString().toLowerCase();
+                            let valorNum = parseFloat(valor);
+                            let esNumeroValor = !isNaN(valorNum);
+
+                            console.log(
+                                `Registro ${index} - Campo ${key}:`,
+                                valor
+                            );
+
+                            // Comparación por texto
+                            if (valorStr.includes(dato)) {
+                                console.log(
+                                    `→ Coincidencia por texto en campo ${key}`
+                                );
+                                return true;
+                            }
+
+                            // Comparación por número (si ambos son numéricos)
+                            if (
+                                esNumeroDato &&
+                                esNumeroValor &&
+                                Math.abs(valorNum - numeroDato) < 0.0001
+                            ) {
+                                console.log(
+                                    `→ Coincidencia por número en campo ${key}`
+                                );
+                                return true;
+                            }
+                        } else if (Array.isArray(valor)) {
+                            for (let item of valor) {
+                                if (
+                                    typeof item === "object" &&
+                                    buscarEnObjeto(item)
+                                ) {
+                                    return true;
+                                }
+                            }
+                        }
+                    }
+                    return false;
+                };
+
+                return buscarEnObjeto(registro);
+            });
+
+            console.log("Filtrados:", filtrados);
+            this.ordenes_produccion_radicados = filtrados;
+        },
+
+        hayCambiosDeValores(arr1, arr2) {
+            if (arr1.length != arr2.length) return false; // Si cambia la longitud, no actualiza
+            for (let i = 0; i < arr1.length; i++) {
+                const keys = Object.keys(arr1[i]);
+                for (let key of keys) {
+                    if (arr1[i][key] != arr2[i]?.[key]) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        },
     },
     created() {
         $("#layout-wrapper").css("display", "");
         $("#cargando-skala").css("display", "none");
+    },
+    watch: {
+        ordenes_produccion_radicados: {
+            handler(newVal, oldVal) {
+                if (
+                    this.hayCambiosDeValores(
+                        newVal,
+                        this.ordenes_produccion_radicadosold
+                    )
+                ) {
+                    this.ordenes_produccion_radicadosold = JSON.parse(
+                        JSON.stringify(newVal)
+                    );
+                }
+            },
+            deep: true,
+            immediate: false,
+        },
     },
     computed: {
         countSeleccionados() {
