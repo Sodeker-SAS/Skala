@@ -489,9 +489,9 @@
 								<h5 class="text-center my-2">Control Vidrio</h5>
 							</div>
 						</div>
-						<div class="card mb-1">
+						<div class="card mb-1" v-if="countSeleccionados > 0">
 							<div class="card-header p-2">
-								<button class="btn btn-sm btn-success d-flex align-items-center ms-auto" @click="FinalizarVidrioMultiple()" v-if="countSeleccionados > 0">
+								<button class="btn btn-sm btn-success d-flex align-items-center ms-auto" @click="FinalizarVidrioMultiple()" >
 									<span class="badge bg-danger me-2 my-1">@{{countSeleccionados}}</span>
 									<i class="ri-check-fill fs-15"></i>
 									&nbsp; Finalizar Vidrio
@@ -505,7 +505,15 @@
 								</div>
 							</div>
 							<div class="card-body px-1" >
-								
+								<div clas="row">
+									<div class="col-12 mb-3">
+										{{-- <label class="form-label">Buscar</label> --}}
+										<div class="search-box">
+											<input type="text" class="form-control search" id="txt_busqueda_datatable" placeholder="Buscar" @keyup="Buscar()">
+											<i class="ri-search-line search-icon"></i>
+										</div>
+									</div>
+								</div>
 								<div class="accordion lefticon-accordion custom-accordionwithicon" style="max-height: 78vh; overflow-y: auto;" id="accordionWithicon">
 									<div class="accordion" id="accordionWithicon">
 										<div class="accordion-item shadow alert-border-left" :class="getClassOrden(orden)" v-for="orden in ordenes_produccion_radicados">

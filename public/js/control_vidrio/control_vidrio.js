@@ -297,7 +297,7 @@ let vue_control_vidrio = new Vue({
                 /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
                     navigator.userAgent
                 );
-            this.isMobile = isMobile;
+            this.isMobile = true;
             if (this.isMobile) {
                 const pageContent = document.querySelector(".page-content");
                 if (pageContent) {
@@ -442,7 +442,9 @@ let vue_control_vidrio = new Vue({
             }
 
             // Intentar convertir el dato a número si es posible (solo reemplazamos coma por punto)
-            let numeroDato = parseFloat(dato.replace(",", "."));
+            let numeroDato = parseFloat(
+                dato.replace(".", "").replace(",", ".")
+            );
             let esNumeroDato = !isNaN(numeroDato);
             console.log(
                 "¿Es número el dato?",
@@ -467,7 +469,9 @@ let vue_control_vidrio = new Vue({
 
                         if (valor != null && typeof valor !== "object") {
                             let valorStr = valor.toString().toLowerCase();
-                            let valorNum = parseFloat(valor);
+                            let valorNum = parseFloat(
+                                valor.toString().replace(",", ".")
+                            );
                             let esNumeroValor = !isNaN(valorNum);
 
                             console.log(
@@ -475,7 +479,7 @@ let vue_control_vidrio = new Vue({
                                 valor
                             );
 
-                            // Comparación por texto
+                            // Comparación por texto (parcial)
                             if (valorStr.includes(dato)) {
                                 console.log(
                                     `→ Coincidencia por texto en campo ${key}`
@@ -483,16 +487,16 @@ let vue_control_vidrio = new Vue({
                                 return true;
                             }
 
-                            // Comparación por número (si ambos son numéricos)
-                            if (
-                                esNumeroDato &&
-                                esNumeroValor &&
-                                Math.abs(valorNum - numeroDato) < 0.0001
-                            ) {
-                                console.log(
-                                    `→ Coincidencia por número en campo ${key}`
-                                );
-                                return true;
+                            // Comparación por número (parcial)
+                            if (esNumeroDato && esNumeroValor) {
+                                let numeroStr = numeroDato.toString();
+                                let valorNumStr = valorNum.toString();
+                                if (valorNumStr.includes(numeroStr)) {
+                                    console.log(
+                                        `→ Coincidencia parcial por número en campo ${key}`
+                                    );
+                                    return true;
+                                }
                             }
                         } else if (Array.isArray(valor)) {
                             for (let item of valor) {
