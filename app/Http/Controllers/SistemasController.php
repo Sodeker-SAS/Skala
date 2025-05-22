@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\sistemas;
-use App\Models\sistemas_tipologias;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -20,16 +19,8 @@ class SistemasController extends Controller
     }
     
     public function Listar() {
-        $sistemas = [];
+        $sistemas = DB::table('sistemas')->get();
         try{
-            $sistemas = DB::table('sistemas')->get();
-
-            foreach ($sistemas as $sistema) {
-                $sistema->sistemas_tipologias = DB::table('sistemas_tipologias')
-                    ->where('id_sistema', $sistema->id)
-                    ->get();
-            }
-
             $mensaje = [
                 "Titulo" => "Éxito", "Respuesta" => "Se listó correctamente", "Tipo" => "success", "sistemas" => $sistemas
             ]; 
@@ -60,8 +51,6 @@ class SistemasController extends Controller
             $IdUsuarioCrea = Auth::user()->id;
             $string = $request->data;
             $datos = json_decode($string);
-            $tipologias = $datos->tipologias ?? [];
-            // dd($datos);
 
             $sistema = new sistemas();
             // $sistema->nombre = $nombreDelArchivo;
@@ -103,19 +92,7 @@ class SistemasController extends Controller
                 // $sistema->tamanomb = round($tamañoEnMegas, 2);
                 $sistema->save();
             }
-
-            if (count($tipologias) > 0) {
-                foreach ($tipologias as $tipologia) {
-                    $sistemas_tipologia = new sistemas_tipologias();
-                    $sistemas_tipologia->id_sistema = $sistema->id;
-                    $sistemas_tipologia->descripcion = $tipologia->descripcion;
-                    $sistemas_tipologia->id_usuario_crea = $IdUsuarioCrea;
-                    $sistemas_tipologia->id_usuario_modifica = $IdUsuarioCrea;
-                    $sistemas_tipologia->created_at = date('Y-m-d H:i:s');
-                    $sistemas_tipologia->updated_at = date('Y-m-d H:i:s');
-                    $sistemas_tipologia->save();
-                }
-            }
+            // dd('pasó');
             $mensaje = [
                 "titulo"=>"Éxito", "mensaje"=>"Se guardo el registro correctamente", "tipo"=>"success"
             ];
@@ -133,16 +110,11 @@ class SistemasController extends Controller
         return strtolower($extension);
     }
     
+
     public function Mostrar(){
-        $datos = json_decode($_POST['data']);
+        $datos=json_decode($_POST['data']);
         try {
             $sistema = sistemas::find($datos->id);
-            $tipologias = sistemas_tipologias::where('id_sistema', $datos->id)->get();
-                // ->map(function ($item) {
-                //     $item->guardar = true;
-                //     return $item;
-                // })
-                // ->toArray();
             $extension = $this->obtenerExtension($sistema->nombre_adjunto);
             $adjuntos = [];
             if ($sistema->nombre_adjunto && $sistema->url_adjunto) {
@@ -155,10 +127,9 @@ class SistemasController extends Controller
             }
             // dd($sistema, $adjuntos);
             $mensaje = [
-                "titulo"=>"Éxito", "mensaje"=>"La respuesta ha sido correcta", "tipo"=>"success", "sistema" => $sistema, "adjuntos" => $adjuntos, "tipologias" => $tipologias
+                "titulo"=>"Éxito", "mensaje"=>"La respuesta ha sido correcta", "tipo"=>"success", "sistema" => $sistema, "adjuntos" => $adjuntos
             ];
         } catch (\Throwable $th) {
-            dd($th);
             $mensaje = [
                 "titulo"=>"Error", "mensaje"=>"La respuesta NO ha sido correcta", "tipo"=>"error", "sistema" => $sistema
             ];
@@ -166,13 +137,13 @@ class SistemasController extends Controller
         return json_encode($mensaje);
     }
 
-    public function Actualizar(Request $request){
+    public function Actualizar(Request $request)
+    {
         try {
             $request = Request::capture();
             $hostWithProtocol = $request->getSchemeAndHttpHost();
             $string = $request->data;
             $datos = json_decode($string);
-            $tipologias = $datos->tipologias ?? [];
             $userId = auth()->id();
             // dd($datos->id);
             $sistema = sistemas::find($datos->id);
@@ -200,20 +171,9 @@ class SistemasController extends Controller
                 $sistema->nombre_adjunto = $nombreCompletoArchivo;
                 $sistema->url_adjunto = $urlArchivo;
             }
+
             $sistema->save();
-            sistemas_tipologias::where('id_sistema', $sistema->id)->delete();
-            if (count($tipologias) > 0) {
-                foreach ($tipologias as $tipologia) {
-                    $sistemas_tipologia = new sistemas_tipologias();
-                    $sistemas_tipologia->id_sistema = $sistema->id;
-                    $sistemas_tipologia->descripcion = $tipologia->descripcion;
-                    $sistemas_tipologia->id_usuario_crea = $userId;
-                    $sistemas_tipologia->id_usuario_modifica = $userId;
-                    $sistemas_tipologia->created_at = date('Y-m-d H:i:s');
-                    $sistemas_tipologia->updated_at = date('Y-m-d H:i:s');
-                    $sistemas_tipologia->save();
-                }
-            }
+
             $mensaje = [
                 "titulo" => "Éxito", "mensaje" => "Se ha actualizado correctamente", "tipo" => "success"
             ];
@@ -237,7 +197,6 @@ class SistemasController extends Controller
                 Storage::delete($rutaRelativa);
             }
             $sistema = sistemas::find($datos->id);
-            sistemas_tipologias::where('id_sistema', $sistema->id)->delete();
             $sistema->delete();
             $mensaje = [
                 "titulo"=>"Éxito", "mensaje"=>"Se ha eliminado correctamente", "tipo"=>"success"
