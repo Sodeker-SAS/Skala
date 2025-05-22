@@ -269,7 +269,7 @@
 								</div>
 								<div class="col-2 py-2 text-center">
 									<input type="text" class="form-control text-center" placeholder="$" :id="'txt_liquidacion_ensamble'+item.id" v-show="item.estado_ensamble != 2 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin') && item.estado_troquelado == 2 && item.actividad != 0">
-									<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(item.valor_liquidacion_ensamble)" v-show="item.estado_ensamble == 2 || (tipoUser != 'supervisor_ensamble' && tipoUser != 'ensamble' && tipoUser != 'admin') || item.actividad == 0"></p>
+									<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0" v-text="'$'+FormatearNumeroMostrar(item.valor_liquidacion_ensamble)" v-show="item.estado_ensamble == 2 || (tipoUser != 'supervisor_ensamble' && tipoUser != 'ensamble' && tipoUser != 'admin') || item.actividad == 0"></p>
 								</div>
 								<div class="col-3 py-2">
 									<div v-if="item.estado_ensamble != 2 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin') && item.estado_troquelado == 2 && item.actividad != 0">
@@ -493,6 +493,11 @@
 												</div>
 												<h6 class="text-muted">Estructura:  <span class="text-dark">@{{completarConCeros(item.numero_estructura)}}</span></h6>
 												<span v-show="item.estado_troquelado == 2 && item.actividad != 0">
+													<h6 class="text-muted">Liquidación:</h6>
+													<div class="mt-1 mb-2">
+														<input type="text" class="form-control" placeholder="$" :id="'txt_liquidacion_ensamble'+item.id" v-show="item.estado_ensamble != 2 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin') && item.estado_troquelado == 2 && item.actividad != 0">
+														<p class="text-muted text-truncate fs-12 py-1 mb-2 text-uppercase px-0" v-text="'$'+FormatearNumeroMostrar(item.valor_liquidacion_ensamble)" v-show="item.estado_ensamble == 2 || (tipoUser != 'supervisor_ensamble' && tipoUser != 'ensamble' && tipoUser != 'admin') || item.actividad == 0"></p>
+													</div>
 													<h6 class="text-muted">Ensamblador/es:</h6>
 													<div class="mt-1 mb-2">
 															<div v-if="item.estado_ensamble != 2 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin') && item.estado_troquelado == 2 && item.actividad != 0">

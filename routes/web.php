@@ -877,6 +877,7 @@ Route::post('GuardarDetalleControlVidrio', [ControlVidrioController::class, 'Gua
 Route::post('ListarDetallesVidrio', [ControlVidrioController::class, 'ListarDetallesVidrio'])->middleware('auth');
 Route::post('MostrarDetalleVidrio', [ControlVidrioController::class, 'MostrarDetalleVidrio'])->middleware('auth');
 Route::post('FinalizarVidrioMultiple', [ControlVidrioController::class, 'FinalizarVidrioMultiple'])->middleware('auth');
+Route::post('AsignarResponsableVidrio', [ControlVidrioController::class, 'AsignarResponsableVidrio'])->middleware('auth');
 
 //Rutas Control Ensamble
 Route::get('control-ensamble', [ControlEnsambleController::class, 'index'])->middleware('auth')->name('control-ensamble');

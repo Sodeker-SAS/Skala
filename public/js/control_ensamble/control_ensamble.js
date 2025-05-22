@@ -292,8 +292,8 @@ let vue_control_ensamble = new Vue({
                     icon: "warning",
                     showCancelButton: true,
                     showCloseButton: true,
-                    confirmButtonText: "Sí, asginar",
                     cancelButtonText: "No, cancelar",
+                    confirmButtonText: "Sí, asginar",
                     reverseButtons: true,
                 })
                 .then((result) => {
@@ -481,8 +481,13 @@ let vue_control_ensamble = new Vue({
 
             // Validar y preparar las órdenes con su liquidación
             let ordenes_a_enviar = [];
-            for (const orden of this
-                .ordenes_produccion_radicados_seleccionadas) {
+
+            let ordenes_seleccionadas =
+                this.ordenes_produccion_radicados_seleccionadas.filter(
+                    (orden) => orden.seleccionado
+                );
+
+            for (const orden of ordenes_seleccionadas) {
                 let valor_liquidacion_ensamble = $(
                     "#txt_liquidacion_ensamble" + orden.id
                 ).val();
@@ -501,8 +506,11 @@ let vue_control_ensamble = new Vue({
                     .replace(/,/g, ".");
 
                 let numero_liquidacion = parseFloat(valor_liquidacion_ensamble);
+
+                // Guardar en orden para posible uso adicional
                 orden.valor_liquidacion_ensamble = numero_liquidacion;
 
+                // Agregar a la lista final
                 ordenes_a_enviar.push({
                     id: orden.id,
                     valor_liquidacion_ensamble: numero_liquidacion,
@@ -525,8 +533,8 @@ let vue_control_ensamble = new Vue({
                     icon: "warning",
                     showCancelButton: true,
                     showCloseButton: true,
-                    confirmButtonText: "Sí, asignar",
                     cancelButtonText: "No, cancelar",
+                    confirmButtonText: "Sí, asignar",
                     reverseButtons: true,
                 })
                 .then((result) => {
@@ -654,31 +662,33 @@ let vue_control_ensamble = new Vue({
                 .replace(/\./g, "") // Elimina puntos
                 .replace(/,/g, "."); // Reemplaza coma por punto
             let numero_liquidacion = parseFloat(valor_liquidacion_ensamble); // Convierte a número
-            //mostrar alerta
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
-                    confirmButton: "btn btn-success",
-                    cancelButton: "btn btn-danger",
+                    confirmButton: "btn btn-success", // Verde - Calidad
+                    denyButton: "btn btn-info", // Azul - Silicona
+                    cancelButton: "btn btn-danger me-2", // Rojo - Cancelar
                 },
                 buttonsStyling: false,
             });
             swalWithBootstrapButtons
                 .fire({
                     title: "!Alerta!",
-                    text: "¿Está seguro de finalizar ensamble?",
+                    text: "¿Está seguro de finalizar y enviar la orden?",
                     icon: "warning",
                     showCancelButton: true,
-                    showCloseButton: true,
-                    confirmButtonText: "Sí, finalizar",
-                    cancelButtonText: "No, cancelar",
+                    showDenyButton: true,
+                    confirmButtonText: "Sí, Enviar a Calidad",
+                    denyButtonText: "Sí, Enviar a Silicona",
+                    cancelButtonText: "Cancelar",
                     reverseButtons: true,
                 })
                 .then((result) => {
-                    if (result.isConfirmed) {
+                    if (result.isConfirmed || result.isDenied) {
                         let registro = {
                             id_orden: id_orden,
                             ids_ensamblador: ids_ensamblador,
                             valor_liquidacion_ensamble: numero_liquidacion,
+                            actividad: result.isConfirmed ? 9 : 7,
                         };
                         vue_global.ajax_peticion(
                             "FinalizarEnsamble",
@@ -726,43 +736,80 @@ let vue_control_ensamble = new Vue({
             );
         },
         FinalizarEnsambleMultiple() {
-            //tomar los ids de las ordenes seleccionada y guardar en ids_ordenes
-            let ids_ordenes = this.ordenes_produccion_radicados
-                .filter((item) => item.seleccionado)
-                .map((item) => item.id);
-            //mostrar una alerta que diga esta seguro de finalizar cantidad de ordenes seleccionadas
+            // Validar y preparar las órdenes con su liquidación
+            let ordenes_a_enviar = [];
+
+            let ordenes_seleccionadas =
+                this.ordenes_produccion_radicados.filter(
+                    (orden) => orden.seleccionado
+                );
+
+            for (const orden of ordenes_seleccionadas) {
+                let valor_liquidacion_ensamble = $(
+                    "#txt_liquidacion_ensamble" + orden.id
+                ).val();
+
+                if (valor_liquidacion_ensamble == "") {
+                    Swal.fire({
+                        icon: "warning",
+                        title: "¡Alerta!",
+                        text: `Debe ingresar el valor de liquidación para la orden ${orden.orden_produccion}`,
+                    });
+                    return;
+                }
+
+                valor_liquidacion_ensamble = String(valor_liquidacion_ensamble)
+                    .replace(/\./g, "")
+                    .replace(/,/g, ".");
+
+                let numero_liquidacion = parseFloat(valor_liquidacion_ensamble);
+
+                // Guardar en orden para posible uso adicional
+                orden.valor_liquidacion_ensamble = numero_liquidacion;
+
+                // Agregar a la lista final
+                ordenes_a_enviar.push({
+                    id: orden.id,
+                    valor_liquidacion_ensamble: numero_liquidacion,
+                });
+            }
+
+            // Mostrar confirmación
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
-                    confirmButton: "btn btn-success",
-                    cancelButton: "btn btn-danger",
+                    confirmButton: "btn btn-success", // Verde - Calidad
+                    denyButton: "btn btn-info", // Azul - Silicona
+                    cancelButton: "btn btn-danger me-2", // Rojo - Cancelar
                 },
                 buttonsStyling: false,
             });
             swalWithBootstrapButtons
                 .fire({
                     title: "!Alerta!",
-                    text: `¿Está seguro de finalizar las ${ids_ordenes.length} ordenes seleccionadas?`,
+                    text: `¿Está seguro de finalizar y enviar las ${ordenes_a_enviar.length} órdenes seleccionadas?`,
                     icon: "warning",
                     showCancelButton: true,
-                    showCloseButton: true,
-                    confirmButtonText: "Sí, finalizar",
-                    cancelButtonText: "No, cancelar",
+                    showDenyButton: true,
+                    confirmButtonText: "Sí, Enviar a Calidad",
+                    denyButtonText: "Sí, Enviar a Silicona",
+                    cancelButtonText: "Cancelar",
                     reverseButtons: true,
                 })
                 .then((result) => {
-                    if (result.isConfirmed) {
+                    if (result.isConfirmed || result.isDenied) {
                         let registro = {
-                            ids_ordenes: ids_ordenes,
+                            ordenes: ordenes_a_enviar,
+                            actividad: result.isConfirmed ? 9 : 7,
                         };
                         vue_global.ajax_peticion(
                             "FinalizarEnsambleMultiple",
                             registro,
                             [
                                 (respuesta) => {
-                                    for (const id of ids_ordenes) {
+                                    for (const item of ordenes_a_enviar) {
                                         let orden =
                                             this.ordenes_produccion_radicados.find(
-                                                (orden) => orden.id == id
+                                                (o) => o.id == item.id
                                             );
                                         if (orden) {
                                             orden.estado_ensamble = 2;
