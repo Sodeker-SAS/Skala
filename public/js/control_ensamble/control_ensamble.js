@@ -11,7 +11,6 @@ let vue_control_ensamble = new Vue({
         },
         control_ensamble: [],
         control_ensambleold: [],
-        operariosEnsamble: [],
         ordenes_produccion_radicados: [],
         ordenes_produccion_radicados_seleccionadas: [],
         obras: [],
@@ -22,7 +21,6 @@ let vue_control_ensamble = new Vue({
         isMobile: false,
         todos_seleccionados: false,
         mostrarComponente: false,
-        debounceGuardarObservaciones: null,
     },
     methods: {
         esDispositivoMovil() {
@@ -30,7 +28,7 @@ let vue_control_ensamble = new Vue({
                 /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
                     navigator.userAgent
                 );
-            this.isMobile = true;
+            this.isMobile = isMobile;
             if (this.isMobile) {
                 const pageContent = document.querySelector(".page-content");
                 if (pageContent) {
@@ -158,9 +156,7 @@ let vue_control_ensamble = new Vue({
             this.$nextTick(() => {
                 for (const item of this.ordenes_produccion_radicados) {
                     item.seleccionado =
-                        item.estado_troquelado == 2 &&
-                        item.estado_ensamble != 2 &&
-                        item.actividad != 0
+                        item.estado_troquelado == 2 && item.estado_ensamble != 2
                             ? this.todos_seleccionados
                             : false;
                 }
@@ -234,7 +230,7 @@ let vue_control_ensamble = new Vue({
                 },
             ]);
         },
-        AsignarEnsamblador(id_orden) {
+        AsignarEnsambaldor(id_orden) {
             //validar que tenga ids_ensamblador
             let orden = this.ordenes_produccion_radicados.find(
                 (orden) => orden.id == id_orden
@@ -283,7 +279,7 @@ let vue_control_ensamble = new Vue({
                                 (respuesta) => {
                                     orden.estado_ensamble = 1;
                                     orden.nuevos_ensamblador = false;
-                                    this.ListarControlEnsamble();
+                                    this.ListarControlTroquelado();
                                     this.CambiarNav("en_proceso");
                                     Swal.fire({
                                         icon: respuesta.Tipo,
@@ -304,322 +300,10 @@ let vue_control_ensamble = new Vue({
                 return numero.toString().padStart(3, "0");
             }
         },
-        AbrirModalAsignarEnsamblador() {
-            // 1. Filtrar solo los seleccionados
-            this.ordenes_produccion_radicados_seleccionadas =
-                this.ordenes_produccion_radicados.filter(
-                    (item) => item.seleccionado
-                );
-
-            // 2. Asegurar que ids_ensamblador sea array (por si acaso)
-            this.ordenes_produccion_radicados_seleccionadas.sort((a, b) => {
-                let aLength = Array.isArray(a.ids_ensamblador)
-                    ? a.ids_ensamblador.length
-                    : 0;
-                let bLength = Array.isArray(b.ids_ensamblador)
-                    ? b.ids_ensamblador.length
-                    : 0;
-                return bLength - aLength; // Descendente
-            });
-
-            $("#sel_asignar_ensamblador").val("").trigger("change");
-
-            // 3. Mostrar el modal y aplicar select2
-            this.$nextTick(() => {
-                $("#sel_asignar_ensamblador").select2({
-                    dropdownParent: $("#modalAsignarEnsamblador"),
-                });
-                $("#modalAsignarEnsamblador").modal("show");
-            });
-        },
-        AsignarEnsambladorMultiple() {
-            let ids_ensamblador = $("#sel_asignar_ensamblador").val();
-            if (ids_ensamblador.length == 0) {
-                Swal.fire({
-                    icon: "warning",
-                    title: "¡Alerta!",
-                    text: "Debe seleccionar un ensamblador",
-                });
-                return false;
-            }
-            //mostrar alerta
-            const swalWithBootstrapButtons = Swal.mixin({
-                customClass: {
-                    confirmButton: "btn btn-success",
-                    cancelButton: "btn btn-danger",
-                },
-                buttonsStyling: false,
-            });
-            swalWithBootstrapButtons
-                .fire({
-                    title: "!Alerta!",
-                    text: "¿Está seguro de asignar el ensamblador/es?",
-                    icon: "warning",
-                    showCancelButton: true,
-                    showCloseButton: true,
-                    confirmButtonText: "Sí, asignar",
-                    cancelButtonText: "No, cancelar",
-                    reverseButtons: true,
-                })
-                .then((result) => {
-                    if (result.isConfirmed) {
-                        //array con los ids_ordenes
-                        let ids_ordenes =
-                            this.ordenes_produccion_radicados_seleccionadas.map(
-                                (item) => item.id
-                            );
-                        let registro = {
-                            ids_ensamblador: ids_ensamblador,
-                            ids_ordenes: ids_ordenes,
-                        };
-                        vue_global.ajax_peticion(
-                            "AsignarEnsambladorMultiple",
-                            registro,
-                            [
-                                (respuesta) => {
-                                    Swal.fire({
-                                        icon: respuesta.Tipo,
-                                        title: respuesta.Titulo,
-                                        text: respuesta.Respuesta,
-                                        timer: 1500,
-                                    });
-                                    if (respuesta.Tipo == "success") {
-                                        //tomar las ordenes seleccionar buscarlar en ordenes_produccion_radicados y asignarle los ids_cortador
-                                        for (const id of ids_ordenes) {
-                                            $("#sel_ensamblador" + id)
-                                                .val(ids_ensamblador)
-                                                .trigger("change");
-                                            let orden =
-                                                this.ordenes_produccion_radicados.find(
-                                                    (orden) => orden.id == id
-                                                );
-                                            if (orden) {
-                                                orden.estado_ensamble = 1;
-                                                orden.nuevos_ensamblador = false;
-                                            }
-                                        }
-                                        //cerrar el modal
-
-                                        $("#modalAsignarEnsamblador").modal(
-                                            "hide"
-                                        );
-                                        this.ListarControlEnsamble();
-                                        this.CambiarNav("en_proceso");
-                                        this.ordenes_produccion_radicados_seleccionadas =
-                                            [];
-                                    }
-                                },
-                            ]
-                        );
-                    }
-                });
-        },
-        GuardarEnsambladorControlEnsamble(ids_ensamblador, id_orden) {
-            let registro = {
-                ids_ensamblador: ids_ensamblador,
-                id_orden: id_orden,
-            };
-            vue_global.ajax_peticion(
-                "GuardarEnsambladorControlEnsamble",
-                registro,
-                [
-                    (respuesta) => {
-                        this.CambiarNav("en_proceso");
-                    },
-                ]
-            );
-        },
-        ObtenerDatosXEnsamblador(id_orden, ids_ensamblador) {
-            let orden = this.ordenes_produccion_radicados.find(
-                (orden) => orden.id == id_orden
-            );
-            if (!orden) return;
-
-            let idsArray = ids_ensamblador
-                .map((id) => parseInt(id))
-                .filter(Boolean);
-            let idsAnteriores = Array.isArray(orden.ids_ensamblador)
-                ? orden.ids_ensamblador
-                : [];
-
-            let nuevos = [...idsArray].sort().join(",");
-            let anteriores = [...idsAnteriores].sort().join(",");
-
-            orden.ids_ensamblador = idsArray;
-
-            let nombres = this.operariosEnsamble
-                .filter((ensamblador) => idsArray.includes(ensamblador.id))
-                .map((ensamblador) => ensamblador.name);
-
-            orden.nombre_ensamblador = nombres.join(" - ");
-
-            if (
-                (nuevos != anteriores && idsArray.length > 0) ||
-                (anteriores.length > 0 && idsArray.length == 0)
-            ) {
-                orden.nuevos_ensamblador = true;
-            }
-        },
-        FinalizarEnsamble(id_orden) {
-            let orden = this.ordenes_produccion_radicados.find(
-                (orden) => orden.id == id_orden
-            );
-            if (!orden) return;
-            let ids_ensamblador = orden.ids_ensamblador;
-            if (ids_ensamblador.length == 0) {
-                Swal.fire({
-                    icon: "warning",
-                    title: "¡Alerta!",
-                    text: "Debe seleccionar un ensamblador",
-                });
-                return;
-            }
-            //mostrar alerta
-            const swalWithBootstrapButtons = Swal.mixin({
-                customClass: {
-                    confirmButton: "btn btn-success",
-                    cancelButton: "btn btn-danger",
-                },
-                buttonsStyling: false,
-            });
-            swalWithBootstrapButtons
-                .fire({
-                    title: "!Alerta!",
-                    text: "¿Está seguro de finalizar ensamble?",
-                    icon: "warning",
-                    showCancelButton: true,
-                    showCloseButton: true,
-                    confirmButtonText: "Sí, finalizar",
-                    cancelButtonText: "No, cancelar",
-                    reverseButtons: true,
-                })
-                .then((result) => {
-                    if (result.isConfirmed) {
-                        let registro = {
-                            id_orden: id_orden,
-                            ids_ensamblador: ids_ensamblador,
-                        };
-                        vue_global.ajax_peticion(
-                            "FinalizarEnsamble",
-                            registro,
-                            [
-                                (respuesta) => {
-                                    orden.estado_ensamble = 2;
-                                    orden.nuevos_ensamblador = false;
-                                    this.ListarControlEnsamble();
-                                    this.CambiarNav("en_proceso");
-                                    Swal.fire({
-                                        icon: respuesta.Tipo,
-                                        title: respuesta.Titulo,
-                                        text: respuesta.Respuesta,
-                                        timer: 1500,
-                                    });
-                                },
-                            ]
-                        );
-                    }
-                });
-        },
-        GuardarObservaciones(orden) {
-            console.log(orden);
-            let registro = {
-                id_orden: orden.id,
-                observaciones: orden.observaciones,
-            };
-            vue_global.ajax_peticion(
-                "GuardarObservacionesControlEnsamble",
-                registro,
-                [
-                    (respuesta) => {
-                        // this.CambiarNav("en_proceso");
-                        // Swal.fire({
-                        //     icon: respuesta.Tipo,
-                        //     title: respuesta.Titulo,
-                        //     text: respuesta.Respuesta,
-                        //     timer: 1500,
-                        // });
-                    },
-                ]
-            );
-        },
-        FinalizarEnsambleMultiple() {
-            //tomar los ids de las ordenes seleccionada y guardar en ids_ordenes
-            let ids_ordenes = this.ordenes_produccion_radicados
-                .filter((item) => item.seleccionado)
-                .map((item) => item.id);
-            //mostrar una alerta que diga esta seguro de finalizar cantidad de ordenes seleccionadas
-            const swalWithBootstrapButtons = Swal.mixin({
-                customClass: {
-                    confirmButton: "btn btn-success",
-                    cancelButton: "btn btn-danger",
-                },
-                buttonsStyling: false,
-            });
-            swalWithBootstrapButtons
-                .fire({
-                    title: "!Alerta!",
-                    text: `¿Está seguro de finalizar las ${ids_ordenes.length} ordenes seleccionadas?`,
-                    icon: "warning",
-                    showCancelButton: true,
-                    showCloseButton: true,
-                    confirmButtonText: "Sí, finalizar",
-                    cancelButtonText: "No, cancelar",
-                    reverseButtons: true,
-                })
-                .then((result) => {
-                    if (result.isConfirmed) {
-                        let registro = {
-                            ids_ordenes: ids_ordenes,
-                        };
-                        vue_global.ajax_peticion(
-                            "FinalizarEnsambleMultiple",
-                            registro,
-                            [
-                                (respuesta) => {
-                                    for (const id of ids_ordenes) {
-                                        let orden =
-                                            this.ordenes_produccion_radicados.find(
-                                                (orden) => orden.id == id
-                                            );
-                                        if (orden) {
-                                            orden.estado_ensamble = 2;
-                                        }
-                                    }
-                                    this.ListarControlEnsamble();
-                                    this.CambiarNav("en_proceso");
-                                    Swal.fire({
-                                        icon: respuesta.Tipo,
-                                        title: respuesta.Titulo,
-                                        text: respuesta.Respuesta,
-                                        timer: 1500,
-                                    });
-                                },
-                            ]
-                        );
-                    }
-                });
-        },
-        getClasRadicado() {
-            //necesitoque busque en this.ordenes_produccion_radicados y me devuelva la clase
-            //aegun las siguientes condiciones, si todos los estadoi_corte estan en 2, devolvera accordion-success,
-            //pero si esta en null y o en 1 devolver warning
-            let estado = this.ordenes_produccion_radicados.every(
-                (item) => item.estado_ensamble == 2 || item.actividad == 0
-            );
-            if (estado) {
-                return "accordion-success";
-            }
-
-            return "accordion-warning";
-        },
     },
     created() {
         $("#layout-wrapper").css("display", "");
         $("#cargando-skala").css("display", "none");
-        this.debounceGuardarObservaciones = _.debounce(
-            this.GuardarObservaciones,
-            800
-        );
     },
     computed: {
         countSeleccionados() {
@@ -627,7 +311,7 @@ let vue_control_ensamble = new Vue({
                 (item) => item.seleccionado
             ).length;
         },
-        mostrarBtnAsignarEnsamblador() {
+        mostrarBtnAsignarTroquelador() {
             // Filtrar los seleccionados
             let seleccionados = this.ordenes_produccion_radicados.filter(
                 (item) => item.seleccionado
@@ -643,26 +327,6 @@ let vue_control_ensamble = new Vue({
             );
             // Mostrar solo si todos tienen ensamble Y ninguno está en estado 2
             return !algunoTieneEstadoEnsamble2;
-        },
-        mostrarBtnEnsamblado() {
-            // Filtrar los seleccionados
-            let seleccionados = this.ordenes_produccion_radicados.filter(
-                (item) => item.seleccionado
-            );
-
-            if (seleccionados.length === 0) {
-                return false; // No hay seleccionados
-            }
-
-            // Verificar si todos cumplen las 3 condiciones
-            let todosCumplen = seleccionados.every(
-                (item) =>
-                    item.ids_ensamblador.length > 0 &&
-                    item.estado_ensamble == 1 &&
-                    item.nuevos_ensamblador != true
-            );
-
-            return todosCumplen;
         },
     },
     mounted() {
