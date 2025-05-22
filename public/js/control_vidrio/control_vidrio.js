@@ -239,12 +239,12 @@ let vue_control_vidrio = new Vue({
                 })
                 .then((result) => {
                     if (result.isConfirmed) {
-                        let pendiente =
+                        let faltante =
                             parseInt(item.cantidad) -
                             parseInt(item.total_vidrio);
                         let registro = {
                             id_consolidado_vidrio: item.id,
-                            cantidad: pendiente,
+                            cantidad: faltante,
                             estado: 2,
                             fecha_inicio: this.registro.fecha,
                         };
@@ -257,26 +257,11 @@ let vue_control_vidrio = new Vue({
                                         icon: respuesta.Tipo,
                                         title: respuesta.Titulo,
                                         text: respuesta.Respuesta,
-                                        timer: 1500,
+                                        timer: 2000,
                                     });
                                     if (respuesta.Tipo == "success") {
-                                        item.total_vidrio += pendiente;
+                                        item.total_vidrio += faltante;
                                         item.estado = 2;
-                                        item.seleccionado = false;
-
-                                        // Buscar el item.id_orden_produccion
-                                        let orden =
-                                            this.ordenes_produccion_radicados.find(
-                                                (o) =>
-                                                    o.id ==
-                                                    item.id_orden_produccion
-                                            );
-
-                                        if (orden) {
-                                            orden.estado_vidrio =
-                                                respuesta.nuevoEstado;
-                                        }
-
                                         this.ListarControlVidrio();
                                     }
                                 },
@@ -303,146 +288,10 @@ let vue_control_vidrio = new Vue({
                 }
             }
         },
-        getClassOrden(item) {
-            let estado = parseInt(item.estado_vidrio);
-
-            switch (estado) {
-                case 1:
-                    return "alert-warning";
-                    break;
-                case 2:
-                    return "alert-success";
-                    break;
-                default:
-                    return "alert-light"; // O simplemente una cadena vacía ""
-                    break;
-            }
-        },
-        ActualizarEstadoOrden(id_orden, estado) {
-            let orden = this.ordenes_produccion_radicados.find(
-                (o) => o.id == id_orden
-            );
-            if (orden) {
-                orden.estado_vidrio = estado;
-            }
-        },
-        FinalizarVidrioMultiple() {
-            const swalWithBootstrapButtons = Swal.mixin({
-                customClass: {
-                    confirmButton: "btn btn-success",
-                    cancelButton: "btn btn-danger",
-                },
-                buttonsStyling: false,
-            });
-            //necesito que el mensaje de la alerta diga cuántos registros de consolidado_vidrio hay seleccionados
-            let count = this.countSeleccionados;
-            swalWithBootstrapButtons
-                .fire({
-                    title: "!Alerta!",
-                    text:
-                        "¿Está seguro de finalizar " +
-                        count +
-                        " referencias seleccionadas?",
-                    icon: "warning",
-                    showCancelButton: true,
-                    showCloseButton: true,
-                    confirmButtonText: "Sí, finalizar",
-                    cancelButtonText: "No, cancelar",
-                    reverseButtons: true,
-                })
-                .then((result) => {
-                    if (result.isConfirmed) {
-                        let registros = [];
-                        this.ordenes_produccion_radicados.forEach((orden) => {
-                            orden.consolidado_vidrios.forEach((item) => {
-                                if (item.seleccionado) {
-                                    let pendiente =
-                                        parseInt(item.cantidad) -
-                                        parseInt(item.total_vidrio);
-                                    registros.push({
-                                        id_consolidado_vidrio: item.id,
-                                        cantidad: pendiente,
-                                        estado: 2,
-                                        fecha_inicio: this.registro.fecha,
-                                    });
-                                }
-                            });
-                        });
-                        vue_global.ajax_peticion(
-                            "FinalizarVidrioMultiple",
-                            { registros },
-                            [
-                                (respuesta) => {
-                                    Swal.fire({
-                                        icon: respuesta.Tipo,
-                                        title: respuesta.Titulo,
-                                        text: respuesta.Respuesta,
-                                        timer: 1500,
-                                    });
-                                    if (respuesta.Tipo == "success") {
-                                        this.ListarControlVidrio();
-                                        //actualizarle el estado a los consolidados_vidrios que se procesaron y el total_vidrio para eso hacerlo con los datos de registro
-                                        registros.forEach((registro) => {
-                                            this.ordenes_produccion_radicados.forEach(
-                                                (orden) => {
-                                                    orden.consolidado_vidrios.forEach(
-                                                        (item) => {
-                                                            if (
-                                                                item.id ==
-                                                                registro.id_consolidado_vidrio
-                                                            ) {
-                                                                item.estado =
-                                                                    registro.estado;
-                                                                item.total_vidrio +=
-                                                                    registro.cantidad;
-                                                                item.seleccionado = false;
-                                                            }
-                                                        }
-                                                    );
-                                                }
-                                            );
-                                        });
-
-                                        respuesta.OrdenesModificadas.forEach(
-                                            (ordenModificada) => {
-                                                this.ordenes_produccion_radicados.forEach(
-                                                    (orden) => {
-                                                        if (
-                                                            orden.id ==
-                                                            ordenModificada.id_orden
-                                                        ) {
-                                                            orden.estado_vidrio =
-                                                                ordenModificada.estado_vidrio;
-                                                        }
-                                                    }
-                                                );
-                                            }
-                                        );
-                                    }
-                                },
-                            ]
-                        );
-                    }
-                });
-        },
     },
     created() {
         $("#layout-wrapper").css("display", "");
         $("#cargando-skala").css("display", "none");
-    },
-    computed: {
-        countSeleccionados() {
-            //necesito qeu verique cuantos registros de consolidado_vidrio hay seleccionados
-            let count = 0;
-            this.ordenes_produccion_radicados.forEach((orden) => {
-                orden.consolidado_vidrios.forEach((item) => {
-                    if (item.seleccionado) {
-                        count++;
-                    }
-                });
-            });
-            return count;
-        },
     },
     mounted() {
         this.esDispositivoMovil();

@@ -237,7 +237,7 @@
                                 <h6 class="mb-0">Estructura</h6>
                             </div>
                             <div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
-                                {{-- <h6 class="mb-0">Pendiente</h6> --}}
+                                {{-- <h6 class="mb-0">Faltantes</h6> --}}
                             </div>
                             <div class="col-5 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
                                 <h6 class="mb-0">Troquelador/es</h6>
