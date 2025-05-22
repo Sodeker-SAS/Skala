@@ -274,10 +274,10 @@
                                         <a href="sistemas" class="nav-link">Sistemas</a>
                                     </li>
                                     <li class="nav-item">
-                                        <a href="programacionProduccion" class="nav-link">Tipologias</a>
+                                        <a href="plantillas" class="nav-link">Plantillas</a>
                                     </li>
                                     <li class="nav-item">
-                                        <a href="programacionProduccion" class="nav-link">Precios</a>
+                                        <a href="precios-tipologias" class="nav-link">Precios</a>
                                     </li>
                                 </ul>
                             </div>
