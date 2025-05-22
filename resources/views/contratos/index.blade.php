@@ -3967,7 +3967,7 @@
                 <div class="modal-content">
                     <div class="modal-header bg-soft-danger p-3">
                         <h5 class="modal-title" id="exampleModalgridLabel">Preliquidación mano obra</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @click="CerrarModalPreLiquidacionManoObra()"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @click="cerrarModalAjustes()"></button>
                     </div>
                     <div class="modal-body">
                         <!-- <table id="table_preliquidacion" class="table table-hover table-sm nowrap dataTable mb-0 table-striped">
@@ -4002,18 +4002,17 @@
                                 </tr>
                             </tbody>
                         </table> --> 
-                        <!-- <div v-if="modalManoObraLiquidacion == true"> -->
+                        <div v-if="modalManoObraLiquidacion == true">
                             <comp-mano-obra-liquidaciones
-                                v-if="modalManoObraLiquidacion"
-                                :id-contrato = "registro.id"
+                                :id-obra = "registro.id"
                                 ref = "compManoObraLiquidaciones"
                             >
                             </comp-mano-obra-liquidaciones>
-                        <!-- </div> -->
+                        </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal" @click="CerrarModalPreLiquidacionManoObra">Cerrar</button>
-                        <button class="btn btn-sm btn-success" @click="ActualizarManoObraLiquidacion()" >Actualizar</button>
+                        <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cerrar</button>
+                        <button class="btn btn-sm btn-success" @click="ActualizarManoObraLiquidacion()" >Guardar</button>
                     </div>
                 </div>
             </div>

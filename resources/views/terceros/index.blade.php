@@ -53,7 +53,6 @@
                             <th>Código</th>
                             <th>Identificación</th>
                             <th class="all">Cliente</th>
-                            <th class="all">Creador</th>
                             <th>Estado</th>
                             <th v-if="Tipouser=='admin' || Tipouser=='direccionCalidad'">Sagrilaft</th>
                             <th class="all"> Acciones</th>
@@ -71,10 +70,6 @@
                                 <i class="mdi mdi-account-alert-outline fs-16 text-danger" title="Información pendiente" v-if="role.telefono == null || role.telefono == '' || role.estadoTercero== 0"></i>
                                 <span class="text-uppercase" v-if="role.tipoIdentificacion != 6 && role.tipoIdentificacion != 8 && role.tipoIdentificacion != 9 " :class="{'text-danger' : !role.telefono || role.estado == '0'}">@{{role.nombres}} @{{role.apellidos}}</span>
                                 <span class="text-uppercase" v-else :class="{'text-danger' : !role.telefono || role.estado == '0'}">@{{ role.razon_social }}</span>
-                            </td>
-                            <td>
-                                <!-- <span class="text-uppercase">@{{role.usuario_crea}}</span> -->
-                                <span class="text-uppercase" v-text="role.usuario_crea ? role.usuario_crea.toUpperCase() : 'SIN DEFINIR'"></span>
                             </td>
                             <td @click="Mostrar(role.id,'ver')">
                                 <span class="badge badge-soft-success" v-if="role.estado==1">Activo</span>

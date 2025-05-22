@@ -43,8 +43,6 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
-date_default_timezone_set('America/Bogota');
-
 class ContratosController extends Controller
 { 
     public function index()
@@ -634,8 +632,6 @@ class ContratosController extends Controller
         $idCreacion="";
         $idsRolDireccionCalidad = [];
         $destinatariosArray = [];
-        $fecha = date("Y-m-d");
-        $userId = auth()->id();
         try {
             $existe=DB::table('terceros')
                     ->where('identificacion','=',$datos->identificacion)
@@ -668,9 +664,6 @@ class ContratosController extends Controller
                     'estado'=>0,
                     'nombreCompletoBusqueda' =>$datos->nombres.' '.$datos->apellidos.' '.$datos -> razonSocial.' '.$datos->identificacion,
                     'dv' => $datos -> dv,
-                    'fechaCrea' => $fecha,
-                    'idUsuarioCrea' => $userId,
-                    'created_at' => date('Y-m-d H:i:s'),
                 ]);
                 if ($tercero) {
                     // $idCreacion = terceros::all()->last();
