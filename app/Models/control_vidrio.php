@@ -9,6 +9,8 @@ class control_vidrio extends Model
 {
     use HasFactory;
 
+    protected $table = 'control_vidrio'; // Nombre de la tabla en la BD
+
     protected $fillable = [
         'id_control_troquelado',
         'id_radicado',

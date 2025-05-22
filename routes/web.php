@@ -54,6 +54,7 @@ use App\Http\Controllers\ControlTroqueladoController;
 use App\Http\Controllers\NotificacionesController;
 use App\Http\Controllers\CotizacionesController;
 use App\Http\Controllers\ControlVidrioController;
+use App\Http\Controllers\ControlEnsambleController;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Artisan;
@@ -872,6 +873,12 @@ Route::get('control-vidrio', [ControlVidrioController::class, 'index'])->middlew
 Route::post('ListarControlVidrio', [ControlVidrioController::class, 'ListarControlVidrio'])->middleware('auth');
 Route::post('MostrarControlVidrio', [ControlVidrioController::class, 'MostrarControlVidrio'])->middleware('auth');
 
+//Rutas Control Ensamble
+Route::get('control-ensamble', [ControlEnsambleController::class, 'index'])->middleware('auth')->name('control-ensamble');
+Route::post('ListarControlEnsamble', [ControlEnsambleController::class, 'ListarControlEnsamble'])->middleware('auth');
+Route::post('MostrarControlEnsamble', [ControlEnsambleController::class, 'MostrarControlEnsamble'])->middleware('auth');
+Route::post('GuardarEnsambladroControlEnsamble', [ControlEnsambleController::class, 'GuardarEnsambladroControlEnsamble'])->middleware('auth');
+Route::post('GuardarDetalleControlEnsamble', [ControlEnsambleController::class, 'GuardarDetalleControlEnsamble'])->middleware('auth');
 //=========FIN CONTROL PRODUCCION=========
 // Notificaciones
 Route::post('NuevaNotificacion', [NotificacionesController::class, 'NuevaNotificacion'])->middleware('auth');
