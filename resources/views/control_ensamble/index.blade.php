@@ -210,6 +210,11 @@
 					<div class="card-header border-bottom-dashed" style="position: sticky; top: 0; z-index: 10;">
 						<div class="d-flex align-items-center">
 							<h3 class="card-title mb-0 flex-grow-1" >Ordenes Producción</h3>
+							<button class="btn btn-sm btn-success d-flex align-items-center" @click="FinalizarEnsambleMultiple()" v-if="countSeleccionados > 0 && mostrarBtnEnsamblado && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin')">
+								<span class="badge bg-danger me-2 my-1">@{{countSeleccionados}}</span>
+								<i class="ri-check-fill fs-15"></i>
+								&nbsp; Ensamblado
+							</button>
                         </div>
 					</div>
 					<div class="card-body px-1 py-0">
@@ -229,10 +234,11 @@
                             <div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
                                 <h6 class="mb-0">Estructura</h6>
                             </div>
-                            <div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
-                            </div>
-                            <div class="col-5 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
-                                <h6 class="mb-0">Ensamblador/es</h6>
+							<div class="col-4 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
+								<h6 class="mb-0">Ensamblador/es</h6>
+							</div>
+                            <div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
+								<h6 class="mb-0">Observaciones</h6>
                             </div>
                             <div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
                                 <h6 class="mb-0">Estado</h6>
@@ -241,12 +247,12 @@
                                 <h6 class="mb-0">Acciones</h6>
                             </div>
                         </div>
-						<div class="">
+						<div class="max-height-class">
 							<div class="row border-bottom  d-flex align-items-center card-radicado mx-1 px-0" v-for="(item, index) in ordenes_produccion_radicados">
 								<div class="col-2 py-2">
 									<div class="row">
 										<div class="col-2 d-flex  justify-content-center px-0">
-											<div class="form-check mt-0" v-show="item.estado_troquelado == 2 && item.estado_ensamble != 2">
+											<div class="form-check mt-0" v-show="item.estado_troquelado == 2 && item.estado_ensamble != 2 && item.actividad != 0">
 												<input class="form-check-input check-tamano" v-model="item.seleccionado" type="checkbox" @change="SeleccionarOrden()">
 											</div>
 										</div>
@@ -258,23 +264,36 @@
 								<div class="col-1 py-2 text-center">
 									<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="completarConCeros(item.numero_estructura)" ></p>
 								</div>
-								<div class="col-1 py-2 text-center">
-								</div>
-								<div class="col-5 py-2">
-									<div v-if="item.estado_ensamble != 2 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin') && item.estado_troquelado == 2">
+								<div class="col-4 py-2">
+									<div v-if="item.estado_ensamble != 2 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin') && item.estado_troquelado == 2 && item.actividad != 0">
 										<select :id="'sel_ensamblador'+item.id" class="form-control select2Ensamble" multiple="multiple" >
 											<option :value="operario.id" v-for="operario in operariosEnsamble" v-text="operario.name"></option>
 										</select>
 									</div>
-									<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-text="item.nombre_ensamblador ? item.nombre_ensamblador : 'SIN DEFINIR'" v-if="item.estado_ensamble == 2 || (tipoUser != 'supervisor_ensamble' && tipoUser != 'ensamble' && tipoUser != 'admin')"></p>
-								</div>
-								<div class="col-1 text-center py-2">
-									<span class="badge bg-soft-warning text-warning" v-show="(!item.estado_ensamble || item.estado_ensamble == 0 || item.estado_ensamble == 1) && item.estado_troquelado == 2">Pendiente</span>
-									<span class="badge bg-soft-success text-success" v-show="item.estado_ensamble == 2 && item.estado_troquelado == 2">Finalizado</span>
-									<span class="badge bg-soft-dark text-dark" v-show="item.estado_troquelado != 2">Pendiente En Troquelado</span>
+									<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-text="item.nombre_ensamblador ? item.nombre_ensamblador : 'SIN DEFINIR'" v-if="item.estado_ensamble == 2 || (tipoUser != 'supervisor_ensamble' && tipoUser != 'ensamble' && tipoUser != 'admin') || item.actividad == 0"></p>
 								</div>
 								<div class="col-2 py-2 text-center">
-									<button class="btn btn-soft-success btn-sm mt-0" v-show="item.estado_ensamble == 1 && !item.nuevos_ensamblador && item.ids_ensamblador.length > 0 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin')">
+									<textarea
+										class="form-control"
+										v-model="item.observaciones"
+										v-if="item.estado_ensamble != 2 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin') && item.estado_troquelado == 2 && item.actividad != 0"
+										:disabled="!item.estado_ensamble"
+										@keyup="debounceGuardarObservaciones(item)"
+										@blur="GuardarObservaciones(item)"
+										rows="1"
+										style="height: 38px;"
+									></textarea>
+
+									<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0" v-text="item.observaciones ? item.observaciones : ''" v-if="item.estado_ensamble == 2 || (tipoUser != 'supervisor_ensamble' && tipoUser != 'ensamble' && tipoUser != 'admin') || item.actividad == 0"></p>
+								</div>
+								<div class="col-1 text-center py-2">
+									<span class="badge bg-soft-warning text-warning" v-show="(!item.estado_ensamble || item.estado_ensamble == 0 || item.estado_ensamble == 1) && item.estado_troquelado == 2 && item.actividad != 0">Pendiente</span>
+									<span class="badge bg-soft-success text-success" v-show="item.estado_ensamble == 2 && item.estado_troquelado == 2 && item.actividad != 0">Finalizado</span>
+									<span class="badge bg-soft-dark text-dark" v-show="item.estado_troquelado != 2 && item.actividad != 0">Pendiente En Troquelado</span>
+									<span class="badge bg-soft-danger text-danger" v-show="item.actividad == 0">Anulado</span>
+								</div>
+								<div class="col-2 py-2 text-center">
+									<button class="btn btn-soft-success btn-sm mt-0" @click="FinalizarEnsamble(item.id)" v-show="item.estado_ensamble == 1 && !item.nuevos_ensamblador && item.ids_ensamblador.length > 0 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin')">
 										<i class="ri-check-fill fs-15"></i>
 									</button>
 									<button class="btn btn-soft-success btn-sm mt-0" @click="AsignarEnsamblador(item.id)" v-show="(!item.estado_ensamble || item.nuevos_ensamblador) && item.ids_ensamblador.length > 0 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin')">
@@ -296,8 +315,8 @@
 				</div>
 			</div>
         </div>
-		{{-- <div id="vista-principal-movil" v-if="isMobile">
-			<div id="listado-control-troquelado-movil">
+		<div id="vista-principal-movil" v-if="isMobile">
+			<div id="listado-control-ensamble-movil">
 				<div class="row" style="position: sticky; top: 0; z-index: 11;">
 					<div class="col-12 px-1">
 						<div class="card mb-1" id="card-movil">
@@ -307,13 +326,13 @@
 										<button type="button" @click="CambiarNav('creado')"
 											:class="['btn btn-sm rounded-pill btn-light waves-effect', { activeBtnFinalizado: estadoActivo == 'creado' }]">
 											Creado
-											<span class="badge bg-danger ms-1 rounded-pill my-1" v-text="control_troqueladoold.filter((item) => item.estado == 1).length"></span>
+											<span class="badge bg-danger ms-1 rounded-pill my-1" v-text="control_ensambleold.filter((item) => item.estado == 1).length"></span>
 										</button>
 
 										<button type="button" @click="CambiarNav('en_proceso')"
 											:class="['btn btn-sm rounded-pill btn-light waves-effect', { activeBtnFinalizado: estadoActivo == 'en_proceso' }]">
 											En Proceso
-											<span class="badge bg-danger ms-1 rounded-pill my-1" v-text="control_troqueladoold.filter((item) => item.estado == 2).length"></span>
+											<span class="badge bg-danger ms-1 rounded-pill my-1" v-text="control_ensambleold.filter((item) => item.estado == 2).length"></span>
 										</button>
 
 										<button type="button" @click="CambiarNav('finalizado')"
@@ -377,7 +396,7 @@
 										</div>
 									</div>
 									<div style="max-height: 78vh; overflow-y: auto;">
-										<div class="row border-bottom card-radicado mx-0 px-0" v-for="item in control_troquelado" @click="MostrarControlTroquelado(item.id,'movil')" style="cursor: pointer;">
+										<div class="row border-bottom card-radicado mx-0 px-0" v-for="item in control_ensamble" @click="MostrarControlEnsamble(item.id,'movil')" style="cursor: pointer;">
 											<div class="col-6 py-2 px-2">
 												<div class="d-flex flex-grow-1 overflow-hidden">
 													<div>
@@ -402,7 +421,7 @@
 					</div>
 				</div>
 			</div>
-			<div id="listado-control-troquelado-lines-movil" style="display:none;">
+			<div id="listado-control-ensamble-lines-movil" style="display:none;">
 				<div class="row" style="position: sticky; top: 0; z-index: 11;">
 					<div class="col-12 px-1">
 						<div class="card mb-1">
@@ -411,7 +430,7 @@
 									<i class="ri ri-arrow-left-s-line fs-20"></i>
 									<span class="ms-1">Volver</span>
 								</a>
-								<h5 class="text-center my-2">Control Troquelado</h5>
+								<h5 class="text-center my-2">Control Ensamble</h5>
 							</div>
 						</div>
 					</div>
@@ -420,8 +439,15 @@
 					<div class="col-12 px-1 mt-2">
 						<div class="card mb-1">
 							<div class="card-header p-2 d-flex justify-content-end align-items-center gap-2">
+								<div v-if="countSeleccionados > 0 && mostrarBtnEnsamblado && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin')">
+									<button class="btn btn-sm btn-success d-flex align-items-center" @click="FinalizarEnsambleMultiple()" >
+										<span class="badge bg-danger me-2 my-1">@{{countSeleccionados}}</span>
+										<i class="ri-check-fill fs-15"></i>
+										&nbsp; Ensamblado
+									</button>
+								</div>
 								<div v-show="countSeleccionados > 0 && mostrarBtnAsignarEnsamblador && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin')">
-									<button type="button" class="btn btn-secondary btn-label waves-effect right waves-light d-flex align-items-center" @click="AbrirModalAsignarEnsamblador">
+									<button type="button" class="btn btn-secondary btn-label waves-effect right waves-light"  @click="AbrirModalAsignarEnsamblador()">
 										<span class="badge bg-danger me-2">@{{countSeleccionados}}</span>
 										<i class="ri-arrow-right-s-line label-icon align-middle fs-16 ms-2"></i>
 										Asignar Ensamblador
@@ -446,7 +472,7 @@
 										</div>
 									</button>
 								</h2>
-								<div  class="accordion-collapse collapse show" aria-labelledby="accordionborderedExample2" data-bs-parent="#accordionBordered" style="max-height: 78vh; overflow-y: auto;">
+								<div  class="accordion-collapse collapse show " aria-labelledby="accordionborderedExample2" data-bs-parent="#accordionBordered" style="max-height: 78vh; overflow-y: auto;">
 									<div class="accordion-body" >
 										<div v-for="(item, index) in ordenes_produccion_radicados"  :key="index">
 											<div class="mb-3">
@@ -454,47 +480,50 @@
 													<div>
 														Código Orden: <strong>@{{item.orden_produccion}}</strong> <br>
 													</div>
-													<div class="form-check mt-0" v-show="item.estado_troquelado == 2 && item.estado_ensamble != 2">
+													<div class="form-check mt-0" v-show="item.estado_troquelado == 2 && item.estado_ensamble != 2 && item.actividad != 0">
 														<input class="form-check-input input-check check-tamano"  v-model="item.seleccionado" type="checkbox" @change="SeleccionarOrden()" type="checkbox">
 													</div>
 												</div>
 												Estructura:  <strong>@{{completarConCeros(item.numero_estructura)}}</strong><br>
-												<span v-show="item.estado_troquelado == 2">
+												<span v-show="item.estado_troquelado == 2 && item.actividad != 0">
 													Ensamblador/es:<br>
 													<div class="mt-1 mb-2">
-														<div v-if="item.estado_ensamble != 2 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin')">
-															<select :id="'sel_troquelador'+item.id" class="form-control select2Troquelado mt-2" multiple="multiple">
-																<option :value="operario.id" v-for="operario in operariosTroquelado" v-text="operario.name"></option>
-															</select>
-														</div>
-														<strong   v-if="item.estado_ensamble == 2 || (tipoUser != 'supervisor_ensamble' && tipoUser != 'ensamble' && tipoUser != 'admin')">@{{item.nombre_troquelador}}</strong>
+															<div v-if="item.estado_ensamble != 2 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin') && item.estado_troquelado == 2 && item.actividad != 0">
+																<select :id="'sel_ensamblador'+item.id" class="form-control select2Ensamble" multiple="multiple" >
+																	<option :value="operario.id" v-for="operario in operariosEnsamble" v-text="operario.name"></option>
+																</select>
+															</div>
+														<strong v-text="item.nombre_ensamblador ? item.nombre_ensamblador : 'SIN DEFINIR'" v-if="item.estado_ensamble == 2 || (tipoUser != 'supervisor_ensamble' && tipoUser != 'ensamble' && tipoUser != 'admin') || item.actividad == 0"></strong>
+													</div>
+													Observaciones:<br>
+													<div class="mt-1 mb-2">
+														<textarea
+															class="form-control"
+															v-model="item.observaciones"
+															v-if="item.estado_ensamble != 2 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin') && item.estado_troquelado == 2 && item.actividad != 0"
+															:disabled="!item.estado_ensamble"
+															@keyup="debounceGuardarObservaciones(item)"
+															@blur="GuardarObservaciones(item)"
+															rows="1"
+															style="height: 38px;"
+														></textarea>
+														<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0" v-text="item.observaciones ? item.observaciones : ''" v-if="item.estado_ensamble == 2 || (tipoUser != 'supervisor_ensamble' && tipoUser != 'ensamble' && tipoUser != 'admin') || item.actividad == 0"></p>
 													</div>
 												</span>
 												<div class="d-flex align-items-center">
-													Estado: <span class="badge bg-soft-warning text-warning ms-2" v-show="(!item.estado_ensamble || item.estado_ensamble == 0 || item.estado_ensamble == 1) && item.estado_troquelado == 2">Pendiente</span>
-													<span class="badge bg-soft-success text-success ms-2" v-show="item.estado_ensamble == 2 && item.estado_troquelado == 2">Finalizado</span>
-													<span class="badge bg-soft-dark text-dark ms-2" v-show="item.estado_troquelado != 2">Pendiente En Corte</span>
+													Estado: <span class="badge bg-soft-warning text-warning ms-2" v-show="(!item.estado_ensamble || item.estado_ensamble == 0 || item.estado_ensamble == 1) && item.estado_troquelado == 2 && item.actividad != 0">Pendiente</span>
+													<span class="badge bg-soft-success text-success ms-2" v-show="item.estado_ensamble == 2 && item.estado_troquelado == 2 && item.actividad != 0">Finalizado</span>
+													<span class="badge bg-soft-dark text-dark ms-2" v-show="item.estado_troquelado != 2 && item.actividad != 0">Pendiente En Troquelado</span>
+													<span class="badge bg-soft-danger text-danger ms-2" v-show="item.actividad == 0">Anulado</span>
 												</div>
 											</div>
 											<div class="row" style="margin-left: 0px;">
-												<div class="col-6 px-1" v-show="item.estado_ensamble == 1 && !item.nuevos_troquelador && item.ids_ensamblador.length > 0 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin')">
-													<button class="btn btn-soft-danger mt-0 w-100 " @click="AbrirOffcanvasTroquelado(item,'parcial','editar')">
-														<i class="ri-close-fill fs-18" ></i>
+												<div class="col-12 px-1" >
+													<button class="btn btn-soft-success btn-sm mt-0  py-2 w-100" @click="FinalizarEnsamble(item.id)" v-show="item.estado_ensamble == 1 && !item.nuevos_ensamblador && item.ids_ensamblador.length > 0 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin')">
+														<i class="ri-check-fill fs-22"></i>
 													</button>
-												</div>
-												<div class="col-6 px-1" v-show="item.estado_ensamble == 1 && !item.nuevos_troquelador && item.ids_ensamblador.length > 0 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin')">
-													<button class="btn btn-soft-success mt-0 w-100" @click="AbrirOffcanvasTroquelado(item,'finalizar','editar')">
-														<i class="ri-check-fill fs-18"></i>
-													</button>
-												</div>
-												<div class="col-12" v-show="(!item.estado_ensamble || item.nuevos_troquelador) && item.ids_ensamblador.length > 0 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin')">
-													<button class="btn btn-soft-success btn-sm mt-0 w-100 py-2 fs-15" @click="AsignarEnsamblador(item.id)" >
+													<button class="btn btn-soft-success btn-sm mt-0 py-2 fs-14 w-100" @click="AsignarEnsamblador(item.id)" v-show="(!item.estado_ensamble || item.nuevos_ensamblador) && item.ids_ensamblador.length > 0 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin')">
 														Asignar Ensamblador/es
-													</button>
-												</div>
-												<div class="col-12" v-show="item.estado_ensamble == 2">
-													<button class="btn btn-soft-dark btn-sm mt-0 w-100 " @click="AbrirOffcanvasTroquelado(item,'ver','ver')" >
-														<i class="ri-eye-line fs-18"></i>
 													</button>
 												</div>
 											</div>
@@ -508,8 +537,8 @@
 					</div>
 				</div>
 			</div>
-		</div> --}}
-		{{-- <div  class="modal fade" id="modalAsignarEnsamblador" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+		</div>
+		<div  class="modal fade" id="modalAsignarEnsamblador" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-lg">
                 <div class="modal-content">
                     <div class="modal-header pb-3 bg-light">
@@ -520,8 +549,8 @@
 						<div class="row">
 							<div class="col-12 mb-3 px-3">
 								<h6>Seleccionar Ensamblador/es</h6>
-								<select class="form-control select2" multiple="multiple" id="sel_asignar_troquelador">
-									<option :value="operario.id" v-for="operario in operariosTroquelado" v-text="operario.name"></option>
+								<select class="form-control select2" multiple="multiple" id="sel_asignar_ensamblador">
+									<option :value="operario.id" v-for="operario in operariosEnsamble" v-text="operario.name"></option>
 								</select>
 							</div>
 						</div>
@@ -539,7 +568,7 @@
 									<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="item.orden_produccion" ></p>
 								</div>
 								<div class="col-8 py-2 text-center">
-									<p class=" text-truncate fs-12  mb-0 text-uppercase px-0" :class="item.nombre_troquelador ? 'text-secondary' : 'text-muted'" v-text="item.nombre_troquelador ? item.nombre_troquelador : 'SIN DEFINIR'" ></p>
+									<p class=" text-truncate fs-12  mb-0 text-uppercase px-0" :class="item.nombre_ensamblador ? 'text-secondary' : 'text-muted'" v-text="item.nombre_ensamblador ? item.nombre_ensamblador : 'SIN DEFINIR'" ></p>
 								</div>
 							</div>
                         </div>
@@ -550,7 +579,7 @@
                     </div>
                 </div>
             </div>
-        </div> --}}
+        </div>
 		{{-- <div tabindex="-1" id="canvasControlTroquelado" aria-labelledby="offcanvasRightLabel" class="offcanvas offcanvas-end" data-bs-scroll="true" aria-modal="true" role="dialog" data-bs-backdrop="static" data-bs-keyboard="false">
 			<div class="offcanvas-header bg-light">
 				<div class="d-flex w-100 d-flex align-items-center justify-content-start">
@@ -633,12 +662,13 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.5.3/jspdf.debug.js" integrity="sha384-NaWTHo/8YCBYJ59830LTz/P4aQZK1sS0SneOgAvhsIl3zBu8r9RevNg5lHCHAuQ/" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js"></script>
 
 
 <script src="{{ URL::asset('build/js/app.js') }}"></script>
 <script src="/js/global.js"></script>
-{{-- <script src="/js/control_ensamble/componentes/comp-control-ensamble.js?v=<?php echo date('YmdHis'); ?>"></script>
-<script src="/js/control_ensamble/tools.js?v=<?php echo date('YmdHis'); ?>"></script> --}}
+{{-- <script src="/js/control_ensamble/componentes/comp-control-ensamble.js?v=<?php echo date('YmdHis'); ?>"></script> --}}
+<script src="/js/control_ensamble/tools.js?v=<?php echo date('YmdHis'); ?>"></script>
 <script src="/js/control_ensamble/control_ensamble.js?v=<?php echo date('YmdHis'); ?>"></script>
 @stop
 
