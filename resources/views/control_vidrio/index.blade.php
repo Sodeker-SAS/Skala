@@ -680,9 +680,94 @@
 									</div>
 								</div>
 							</div>
+							{{-- <div class="card-footer">
+								<div class="align-items-center justify-content-between row text-center text-sm-start">
+									<div class="col-sm d-flex">
+										<div class="text-muted">
+											Mostrando <span class="fw-semibold">0</span> Resultados
+										</div>
+									</div>
+								</div>
+							</div> --}}
 						</div>
 					</div>
 				</div>
+				{{--<div class="row"  >
+					<div class="col-12 px-1">
+						<div class="accordion lefticon-accordion custom-icon custom-accordionwithicon accordion-border-box " :class="getClasRadicado()" id="accordionBordered">
+							<div class="accordion-item shadow mt-2 mx-0">
+								<h2 class="accordion-header" id="accordionborderedExample2" style="position: sticky; top: 0; z-index: 9;">
+									<button class="accordion-button" type="button" data-bs-toggle="collapse" aria-expanded="true" aria-controls="accor_borderedExamplecollapse2">
+										<div>
+											Radicado: @{{registro.consecutivo_radicado}} <br>
+											@{{ registro.nombre_obra }}
+										</div>
+										<div class="form-check mt-0 ms-auto">
+											<input class="form-check-input input-check check-tamano" @change="SeleccionarTodos()" v-model="todos_seleccionados" type="checkbox">
+										</div>
+									</button>
+								</h2>
+								<div  class="accordion-collapse collapse show" aria-labelledby="accordionborderedExample2" data-bs-parent="#accordionBordered" style="max-height: 78vh; overflow-y: auto;">
+									<div class="accordion-body" >
+										<div v-for="(item, index) in ordenes_produccion_radicados"  :key="index">
+											<div class="mb-3">
+												<div class="d-flex justify-content-between align-items-center">
+													<div>
+														Código Orden: <strong>@{{item.orden_produccion}}</strong> <br>
+													</div>
+													<div class="form-check mt-0" v-show="item.estado_corte == 2 && item.estado_troquelado != 2">
+														<input class="form-check-input input-check check-tamano"  v-model="item.seleccionado" type="checkbox" @change="SeleccionarOrden()" type="checkbox">
+													</div>
+												</div>
+												Estructura:  <strong>@{{completarConCeros(item.numero_estructura)}}</strong><br>
+												<span v-show="item.estado_corte == 2">
+													Troquelador/es:<br>
+													<div class="mt-1 mb-2">
+														<div v-if="item.estado_troquelado != 2 && (tipoUser == 'troquelador' || tipoUser == 'admin')">
+															<select :id="'sel_troquelador'+item.id" class="form-control select2Troquelado mt-2" multiple="multiple">
+																<option :value="operario.id" v-for="operario in operariosTroquelado" v-text="operario.name"></option>
+															</select>
+														</div>
+														<strong   v-if="item.estado_troquelado == 2 || (tipoUser != 'troquelador' && tipoUser != 'admin')">@{{item.nombre_troquelador}}</strong>
+													</div>
+												</span>
+												<div class="d-flex align-items-center">
+													Estado: <span class="badge bg-soft-warning text-warning ms-2" v-show="(!item.estado_troquelado || item.estado_troquelado == 0 || item.estado_troquelado == 1) && item.estado_corte == 2">Pendiente</span>
+													<span class="badge bg-soft-success text-success ms-2" v-show="item.estado_troquelado == 2 && item.estado_corte == 2">Finalizado</span>
+													<span class="badge bg-soft-dark text-dark ms-2" v-show="item.estado_corte != 2">Pendiente En Corte</span>
+												</div>
+											</div>
+											<div class="row" style="margin-left: 0px;">
+												<div class="col-6 px-1" v-show="item.estado_troquelado == 1 && !item.nuevos_troquelador && item.ids_troquelador.length > 0 && (tipoUser == 'troquelador' || tipoUser == 'admin')">
+													<button class="btn btn-soft-danger mt-0 w-100 " @click="AbrirOffcanvasTroquelado(item,'parcial','editar')">
+														<i class="ri-close-fill fs-18" ></i>
+													</button>
+												</div>
+												<div class="col-6 px-1" v-show="item.estado_troquelado == 1 && !item.nuevos_troquelador && item.ids_troquelador.length > 0 && (tipoUser == 'troquelador' || tipoUser == 'admin')">
+													<button class="btn btn-soft-success mt-0 w-100" @click="AbrirOffcanvasTroquelado(item,'finalizar','editar')">
+														<i class="ri-check-fill fs-18"></i>
+													</button>
+												</div>
+												<div class="col-12" v-show="(!item.estado_troquelado || item.nuevos_troquelador) && item.ids_troquelador.length > 0 && (tipoUser == 'troquelador' || tipoUser == 'admin')">
+													<button class="btn btn-soft-success btn-sm mt-0 w-100 py-2 fs-15" @click="AsignarTroquelador(item.id)" >
+														Asignar Troquelador/es
+													</button>
+												</div>
+												<div class="col-12" v-show="item.estado_troquelado == 2">
+													<button class="btn btn-soft-dark btn-sm mt-0 w-100 " @click="AbrirOffcanvasTroquelado(item,'ver','ver')" >
+														<i class="ri-eye-line fs-18"></i>
+													</button>
+												</div>
+											</div>
+											<hr>
+										</div>
+
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div> --}}
 			</div>
 		</div>
 		<div tabindex="-1" id="canvasControlVidrio" aria-labelledby="offcanvasRightLabel" class="offcanvas offcanvas-end" data-bs-scroll="true" aria-modal="true" role="dialog" data-bs-backdrop="static" data-bs-keyboard="false">

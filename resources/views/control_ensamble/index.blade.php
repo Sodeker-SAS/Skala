@@ -478,15 +478,15 @@
 											<div class="mb-3">
 												<div class="d-flex justify-content-between align-items-center">
 													<div>
-														<h6 class="text-muted">Código Orden:  <span class="text-dark">@{{item.orden_produccion}}</span></h6>
+														Código Orden: <strong>@{{item.orden_produccion}}</strong> <br>
 													</div>
 													<div class="form-check mt-0" v-show="item.estado_troquelado == 2 && item.estado_ensamble != 2 && item.actividad != 0">
 														<input class="form-check-input input-check check-tamano"  v-model="item.seleccionado" type="checkbox" @change="SeleccionarOrden()" type="checkbox">
 													</div>
 												</div>
-												<h6 class="text-muted">Estructura:  <span class="text-dark">@{{completarConCeros(item.numero_estructura)}}</span></h6>
+												Estructura:  <strong>@{{completarConCeros(item.numero_estructura)}}</strong><br>
 												<span v-show="item.estado_troquelado == 2 && item.actividad != 0">
-													<h6 class="text-muted">Ensamblador/es:</h6>
+													Ensamblador/es:<br>
 													<div class="mt-1 mb-2">
 															<div v-if="item.estado_ensamble != 2 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin') && item.estado_troquelado == 2 && item.actividad != 0">
 																<select :id="'sel_ensamblador'+item.id" class="form-control select2Ensamble" multiple="multiple" >
@@ -495,10 +495,10 @@
 															</div>
 														<strong v-text="item.nombre_ensamblador ? item.nombre_ensamblador : 'SIN DEFINIR'" v-if="item.estado_ensamble == 2 || (tipoUser != 'supervisor_ensamble' && tipoUser != 'ensamble' && tipoUser != 'admin') || item.actividad == 0"></strong>
 													</div>
-													<h6 class="text-muted mb-0">Observaciones:</h6>
-													<div class="">
+													Observaciones:<br>
+													<div class="mt-1 mb-2">
 														<textarea
-															class="form-control my-2"
+															class="form-control"
 															v-model="item.observaciones"
 															v-if="item.estado_ensamble != 2 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin') && item.estado_troquelado == 2 && item.actividad != 0"
 															:disabled="!item.estado_ensamble"
@@ -507,14 +507,14 @@
 															rows="1"
 															style="height: 38px;"
 														></textarea>
-														<p class="text-muted text-truncate fs-12 py-1 mb-2 text-uppercase px-0" v-text="item.observaciones ? item.observaciones : ''" v-if="item.estado_ensamble == 2 || (tipoUser != 'supervisor_ensamble' && tipoUser != 'ensamble' && tipoUser != 'admin') || item.actividad == 0"></p>
+														<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0" v-text="item.observaciones ? item.observaciones : ''" v-if="item.estado_ensamble == 2 || (tipoUser != 'supervisor_ensamble' && tipoUser != 'ensamble' && tipoUser != 'admin') || item.actividad == 0"></p>
 													</div>
 												</span>
 												<div class="d-flex align-items-center">
-													<h6 class="text-muted">Estado:</h6> <span class="badge bg-soft-warning text-warning ms-2 mb-1" v-show="(!item.estado_ensamble || item.estado_ensamble == 0 || item.estado_ensamble == 1) && item.estado_troquelado == 2 && item.actividad != 0">Pendiente</span>
-													<span class="badge bg-soft-success text-success ms-2 mb-1" v-show="item.estado_ensamble == 2 && item.estado_troquelado == 2 && item.actividad != 0">Finalizado</span>
-													<span class="badge bg-soft-dark text-dark ms-2 mb-1" v-show="item.estado_troquelado != 2 && item.actividad != 0">Pendiente En Troquelado</span>
-													<span class="badge bg-soft-danger text-danger ms-2 mb-1" v-show="item.actividad == 0">Anulado</span>
+													Estado: <span class="badge bg-soft-warning text-warning ms-2" v-show="(!item.estado_ensamble || item.estado_ensamble == 0 || item.estado_ensamble == 1) && item.estado_troquelado == 2 && item.actividad != 0">Pendiente</span>
+													<span class="badge bg-soft-success text-success ms-2" v-show="item.estado_ensamble == 2 && item.estado_troquelado == 2 && item.actividad != 0">Finalizado</span>
+													<span class="badge bg-soft-dark text-dark ms-2" v-show="item.estado_troquelado != 2 && item.actividad != 0">Pendiente En Troquelado</span>
+													<span class="badge bg-soft-danger text-danger ms-2" v-show="item.actividad == 0">Anulado</span>
 												</div>
 											</div>
 											<div class="row" style="margin-left: 0px;">

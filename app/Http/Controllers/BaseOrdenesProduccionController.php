@@ -19,7 +19,6 @@ use App\Models\radicaciones_pintura_detalles;
 use App\Models\ordenes_produccion_radicados_adjuntos_importados;
 use App\Models\ordenes_produccion_calidad;
 use App\Models\control_troquelado;
-use App\Models\control_ensamble;
 //modelo de control_corte
 use App\Models\control_corte;
 
@@ -906,37 +905,6 @@ class BaseOrdenesProduccionController extends Controller {
                 $ordenProduccion->updated_at = $created_at;
                 $ordenProduccion->save();
 
-                // Verificar y actualizar estado en control_corte
-                $id_radicado = $ordenProduccion->id_radicado;
-
-                $estadosEnsamble = DB::table('ordenes_produccion_radicados')
-                    ->where('id_radicado', $id_radicado)
-                    ->whereNotNull('orden_produccion')
-                    ->where('actividad', '!=', 0)
-                    ->pluck('estado_ensamble');
-
-                if ($estadosEnsamble->isNotEmpty()) {
-                    // Convertimos todos los valores a enteros (null será 0)
-                    $estadosEnsamble = $estadosEnsamble->map(fn($estado) => (int) $estado);
-                    if ($estadosEnsamble->every(fn($estado) => $estado == 2)) {
-                        // Todos son 2 (nulls convertidos a 0 evitarán esta condición)
-                        control_ensamble::where('id_radicado', $id_radicado)
-                            ->update([
-                                'estado' => 3,
-                                'id_usuario_modifica' => Auth::user()->id,
-                                'updated_at' => now()
-                            ]);
-                    } elseif ($estadosEnsamble->contains(1) || $estadosEnsamble->contains(2)) {
-                        // Al menos uno es 1 o 2 → estado = 2
-                        control_ensamble::where('id_radicado', $id_radicado)
-                            ->update([
-                                'estado' => 2,
-                                'id_usuario_modifica' => Auth::user()->id,
-                                'updated_at' => now()
-                            ]);
-                    }
-                }
-
             }else{
                 $numeroRandom = rand(1000, 9999);
                 foreach ($datos->ordenes as $orden) {
@@ -987,37 +955,6 @@ class BaseOrdenesProduccionController extends Controller {
 
                     $registroEnsamble->identificadorLista = $numeroRandom;
                     $todosDetalllesOrdenesGuardados[] = $registroEnsamble;
-
-                    // Verificar y actualizar estado en control_corte
-                    $id_radicado = $ordenProduccion->id_radicado;
-
-                    $estadosEnsamble = DB::table('ordenes_produccion_radicados')
-                        ->where('id_radicado', $id_radicado)
-                        ->whereNotNull('orden_produccion')
-                        ->where('actividad', '!=', 0)
-                        ->pluck('estado_ensamble');
-
-                    if ($estadosEnsamble->isNotEmpty()) {
-                        // Convertimos todos los valores a enteros (null será 0)
-                        $estadosEnsamble = $estadosEnsamble->map(fn($estado) => (int) $estado);
-                        if ($estadosEnsamble->every(fn($estado) => $estado == 2)) {
-                            // Todos son 2 (nulls convertidos a 0 evitarán esta condición)
-                            control_ensamble::where('id_radicado', $id_radicado)
-                                ->update([
-                                    'estado' => 3,
-                                    'id_usuario_modifica' => Auth::user()->id,
-                                    'updated_at' => now()
-                                ]);
-                        } elseif ($estadosEnsamble->contains(1) || $estadosEnsamble->contains(2)) {
-                            // Al menos uno es 1 o 2 → estado = 2
-                            control_ensamble::where('id_radicado', $id_radicado)
-                                ->update([
-                                    'estado' => 2,
-                                    'id_usuario_modifica' => Auth::user()->id,
-                                    'updated_at' => now()
-                                ]);
-                        }
-                    }
                 }
                 $detallesOrdenesGuardados= $registroEnsamble;
                 $idsUsuarios = explode(',', $detallesOrdenesGuardados->ids_ensambladores);
@@ -1222,37 +1159,6 @@ class BaseOrdenesProduccionController extends Controller {
                 $ordenProduccion->id_usuario_modifica = Auth::user()->id;
                 $ordenProduccion->updated_at = date('Y-m-d H:i:s');
                 $ordenProduccion->save();
-
-                // Verificar y actualizar estado en control_corte
-                $id_radicado = $ordenProduccion->id_radicado;
-
-                $estadosEnsamble = DB::table('ordenes_produccion_radicados')
-                    ->where('id_radicado', $id_radicado)
-                    ->whereNotNull('orden_produccion')
-                    ->where('actividad', '!=', 0)
-                    ->pluck('estado_ensamble');
-
-                if ($estadosEnsamble->isNotEmpty()) {
-                    // Convertimos todos los valores a enteros (null será 0)
-                    $estadosEnsamble = $estadosEnsamble->map(fn($estado) => (int) $estado);
-                    if ($estadosEnsamble->every(fn($estado) => $estado == 2)) {
-                        // Todos son 2 (nulls convertidos a 0 evitarán esta condición)
-                        control_ensamble::where('id_radicado', $id_radicado)
-                            ->update([
-                                'estado' => 3,
-                                'id_usuario_modifica' => Auth::user()->id,
-                                'updated_at' => now()
-                            ]);
-                    } elseif ($estadosEnsamble->contains(1) || $estadosEnsamble->contains(2)) {
-                        // Al menos uno es 1 o 2 → estado = 2
-                        control_ensamble::where('id_radicado', $id_radicado)
-                            ->update([
-                                'estado' => 2,
-                                'id_usuario_modifica' => Auth::user()->id,
-                                'updated_at' => now()
-                            ]);
-                    }
-                }
             }
 
             $mensaje = [
@@ -3560,23 +3466,6 @@ class BaseOrdenesProduccionController extends Controller {
                 $ordenProduccion->updated_at = date('Y-m-d H:i:s');
                 $ordenProduccion->save();
 
-                $consolidadoVidrios = DB::table('consolidado_vidrios')
-                    ->where('orden_produccion', 'like', '%' . $key->orden_produccion . '%')
-                    ->whereNull('id_orden_produccion')
-                    ->get();
-
-                if ($consolidadoVidrios->count() > 0) {
-                    foreach ($consolidadoVidrios as $consolidado) {
-                        DB::table('consolidado_vidrios')
-                            ->where('id', $consolidado->id)
-                            ->update([
-                                'id_orden_produccion' => $ordenProduccion->id,
-                                'id_usuario_modifica' => Auth::id(),
-                                'updated_at' => now()
-                            ]);
-                    }
-                }
-
                 $registro = radicaciones_pintura::updateOrCreate(
                     ['id_radicado' => $key->id_radicado],
                     [
@@ -3590,7 +3479,7 @@ class BaseOrdenesProduccionController extends Controller {
 
                 //necesito que busque el id_radicado en radicaciones y actualice el campo de estado si es diferente a 9
                 $radicacion = radicaciones::find($key->id_radicado);
-                if ($radicacion->estado == 4) {
+                if ($radicacion->estado != 9) {
                     $radicacion->estado = 9;
                     $radicacion->id_usuario_modifica = Auth::user()->id;
                     $radicacion->updated_at = date('Y-m-d H:i:s');
