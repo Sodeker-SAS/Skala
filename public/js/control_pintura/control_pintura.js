@@ -3686,14 +3686,6 @@ var vue_control_pintura = new Vue({
                     });
             }
         },
-        GenerarOrdenCorteRadicados() {
-            // let ids_control_pintura = [];
-            // if (this.conOrdenPintura) {
-            //     //necesito que busque dentro de this.ordenes_pintura_con_radicados los radicados que esten seleccionados
-            // } else {
-            // }
-            // this.GenerarOrdenCorte(ids_control_pintura, "seleccionados");
-        },
     },
     created() {
         $("#layout-wrapper").css("display", "");
