@@ -36,7 +36,7 @@
                         <div class="form-group">
                             <div class="mb-3">
                                 <label class="form-label">Descripción</label>
-                                <input type="text" v-model="registroSistemas.descripcion" class="form-control accion" placeholder="Ingrese Descripción">
+                                <input type="text" v-model="registroSistemas.descripcion" class="form-control accion" placeholder="Ingrese Descripción" :disabled="btnMostrar == 'ver'">
                             </div>
                             <!-- <div class="mb-3">
                                 <label class="form-label" for="">Estado</label>
@@ -46,12 +46,12 @@
                                 </select>
                             </div> -->
                         </div>
-                        <div class="col-12">
+                        <div class="col-12 mb-3">
                             <label class="form-label">Adjunto</label>
-                            <input v-if="editarAdjunto == true || (adjuntos_sistemas.length == 0 && btnMostrar != 'ver')" type="file" id="archivo_sistemas" name="archivo_sistemas" class="form-control accion mb-3" data-default-file accept=".pdf"/>
+                            <input v-show="editarAdjunto == true || (adjuntos_sistemas.length == 0 && btnMostrar != 'ver')" type="file" id="archivo_sistemas" name="archivo_sistemas" class="form-control accion mb-3" data-default-file accept=".pdf"/>
                             <p class="text-muted" v-show="adjuntos_sistemas.length == 0 && btnMostrar == 'ver'">Sin Adjunto</p>
                             <!-- <div id="archivo_link" class="mt-2"></div> -->
-                            <div v-if="(btnMostrar == 'ver' || btnMostrar == 'editar') && editarAdjunto == false" class="vstack gap-2 mt-0" v-show="adjuntos_sistemas.length > 0 " >
+                            <div class="vstack gap-2 mt-0" v-show="((btnMostrar == 'ver' || btnMostrar == 'editar') && editarAdjunto == false) && adjuntos_sistemas.length > 0" >
                                 <div class="border rounded border-dashed p-2" v-for="role in adjuntos_sistemas">
                                     <div class="d-flex align-items-center">
                                         <div class="flex-shrink-0 me-3">
@@ -114,6 +114,37 @@
                                     </div>
                                 </div>
                             </div>
+                        </div>
+                        <div class="col-12 d-flex justify-content-between align-items-stretch w-100 mb-2">
+                            <div class="col-9 d-flex align-items-center mt-0">
+                                <label class="form-label mb-0">Tipología</label>
+                            </div>
+                            <div class="col-3 d-flex align-items-end justify-content-end mt-0">
+                                <button v-show="btnMostrar != 'ver'" type="button" class="btn btn-sm btn-soft-success" @click="AgregarFila()"><i class="bx bx-plus"></i>&nbsp;Agregar</button>
+                            </div>
+                        </div>
+                        <p v-show="registroSistemas.tipologias.length == 0 && btnMostrar == 'ver'" class="text-muted" >Sin Tipología</p>
+                        <div v-show="registroSistemas.tipologias.length != 0" class="table-responsive" style="max-height: 37vh; overflow-y: auto;">
+                            <table id="tabla_entrega" class="table table-hover table-sm nowrap dataTable mb-0 table-striped" style="border-collapse: collapse; border-spacing: 0px; width: 100%;">
+                                <thead class="text-muted bg-light">
+                                    <tr class="bg-light">
+                                        <th scope="col" class="col">Descripción</th>
+                                        <th v-if="btnMostrar != 'ver'" scope="col" class="col">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="item in registroSistemas.tipologias" :key="item.id">
+                                        <td class="col">
+                                            <input type="text" :id="'descripcion-' + item.id" class="form-control accion" placeholder="Ingrese Descripción">
+                                        </td>
+                                        <td v-if="btnMostrar != 'ver'" class="col" style="width: 5px; text-align: center; vertical-align: middle;">
+                                            <!-- <button v-show="item.guardar == false" class="btn btn-soft-success btn-sm" style="margin-left: 10px;" @click="GuardarLineSistema(item.id)"><i class="ri-check-line "></i></button>
+                                            <button v-show="item.guardar == true && btnMostrar != 'ver'" class="btn btn-soft-success btn-sm" style="margin-left: 10px; display: none;" @click="EditarLineSistema(item.id)"><i class="ri-pencil-line "></i></button> -->
+                                            <button v-show="btnMostrar != 'ver'" class="btn btn-soft-danger btn-sm"  @click="EliminarFila(item.id)"><i class="ri-delete-bin-6-line "></i></button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
                     </div>
                     <div class="modal-footer">
