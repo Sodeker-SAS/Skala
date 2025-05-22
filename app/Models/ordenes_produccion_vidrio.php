@@ -11,14 +11,12 @@ class ordenes_produccion_vidrio extends Model
     protected $table = 'ordenes_produccion_vidrio';
 
     protected $fillable = [
-        'id_tipologia',
-        'id_sistema',
-        'minimo_largo',
-        'maximo_largo',
-        'minimo_alto',
-        'maximo_alto',
-        'nombre_adjunto',
-        'url_adjunto',
+        'id_consolidado_vidrio',
+        'fecha_inicio',
+        'fecha_fin',
+        'total_dias',
+        'cantidad',
+        'observaciones',
         'estado',
         'id_usuario_crea',
         'id_usuario_modifica',
