@@ -1768,12 +1768,20 @@ class ContratosController extends Controller
             $parametrosContractuales = DB::table('contratos_totales')
                             ->where('idContrato', '=', $idContrato)
                             ->first();
-            
-            $porcentajeDescuento = $parametrosContractuales->porcentaje_descuento;
-            $porcentajeAdministracion = $parametrosContractuales->porcentaje_administracion;
-            $porcentajeImprevistos = $parametrosContractuales->porcentaje_imprevistos;
-            $porcentajeUtilidad = $parametrosContractuales->porcentaje_utilidad;
+
+            if ($parametrosContractuales != null) {
+                $porcentajeDescuento = $parametrosContractuales->porcentaje_descuento;
+                $porcentajeAdministracion = $parametrosContractuales->porcentaje_administracion;
+                $porcentajeImprevistos = $parametrosContractuales->porcentaje_imprevistos;
+                $porcentajeUtilidad = $parametrosContractuales->porcentaje_utilidad;
+            }else {
+                $porcentajeDescuento = 0;
+                $porcentajeAdministracion = 0;
+                $porcentajeImprevistos = 0;
+                $porcentajeUtilidad = 0;
+            }
             $totalPorcentajeAIU = $porcentajeAdministracion + $porcentajeImprevistos + $porcentajeUtilidad;
+            
 
 
             // total cotizacion inicial
