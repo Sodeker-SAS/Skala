@@ -877,8 +877,12 @@ Route::post('MostrarControlVidrio', [ControlVidrioController::class, 'MostrarCon
 Route::get('control-ensamble', [ControlEnsambleController::class, 'index'])->middleware('auth')->name('control-ensamble');
 Route::post('ListarControlEnsamble', [ControlEnsambleController::class, 'ListarControlEnsamble'])->middleware('auth');
 Route::post('MostrarControlEnsamble', [ControlEnsambleController::class, 'MostrarControlEnsamble'])->middleware('auth');
-Route::post('GuardarEnsambladroControlEnsamble', [ControlEnsambleController::class, 'GuardarEnsambladroControlEnsamble'])->middleware('auth');
-Route::post('GuardarDetalleControlEnsamble', [ControlEnsambleController::class, 'GuardarDetalleControlEnsamble'])->middleware('auth');
+Route::post('AsignarEnsambladorMultiple', [ControlEnsambleController::class, 'AsignarEnsambladorMultiple'])->middleware('auth');
+Route::post('AsignarEnsamblador', [ControlEnsambleController::class, 'AsignarEnsamblador'])->middleware('auth');
+Route::post('FinalizarEnsamble', [ControlEnsambleController::class, 'FinalizarEnsamble'])->middleware('auth');
+Route::post('GuardarObservacionesControlEnsamble', [ControlEnsambleController::class, 'GuardarObservacionesControlEnsamble'])->middleware('auth');
+Route::post('FinalizarEnsambleMultiple', [ControlEnsambleController::class, 'FinalizarEnsambleMultiple'])->middleware('auth');
+
 //=========FIN CONTROL PRODUCCION=========
 // Notificaciones
 Route::post('NuevaNotificacion', [NotificacionesController::class, 'NuevaNotificacion'])->middleware('auth');
