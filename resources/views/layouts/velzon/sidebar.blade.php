@@ -220,11 +220,6 @@
                                             </a>
                                         </li>
                                     @endif
-                                    @if(Auth::user()->hasRole('admin'))
-                                        <li class="nav-item">
-                                            <a href="control-vidrio" class="nav-link">Control Vidrio</a>
-                                        </li>
-                                    @endif
                                 </ul>
                             </div>
                         </li>
