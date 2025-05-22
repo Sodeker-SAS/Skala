@@ -21,8 +21,18 @@ class ControlVidrioController extends Controller
                 ->join('radicaciones', 'control_vidrio.id_radicado', '=', 'radicaciones.id')
                 ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
                 ->join('obras', 'contratos.idObra', '=', 'obras.id')
+                ->whereExists(function ($query) {
+                    $query->select(DB::raw(1))
+                        ->from('ordenes_produccion_radicados as opr')
+                        ->whereColumn('opr.id_radicado', 'control_vidrio.id_radicado')
+                        ->whereExists(function ($q2) {
+                            $q2->select(DB::raw(1))
+                                ->from('consolidado_vidrios as cv')
+                                ->whereColumn('cv.id_orden_produccion', 'opr.id');
+                        });
+                })
                 ->select(
-                    DB::raw('MIN(control_vidrio.id) as id'), // o MAX si prefieres
+                    DB::raw('MIN(control_vidrio.id) as id'),
                     'control_vidrio.id_radicado',
                     'control_vidrio.estado',
                     'obras.nombre as nombre_obra',
@@ -30,22 +40,15 @@ class ControlVidrioController extends Controller
                     'control_vidrio.fecha',
                     'control_vidrio.consecutivo'
                 )
-                ->groupBy('control_vidrio.id_radicado', 'control_vidrio.estado', 'obras.nombre', 'radicaciones.consecutivo')
+                ->groupBy(
+                    'control_vidrio.id_radicado',
+                    'control_vidrio.estado',
+                    'obras.nombre',
+                    'radicaciones.consecutivo',
+                    'control_vidrio.fecha',
+                    'control_vidrio.consecutivo'
+                )
                 ->get();
-
-            // $operariosvidrio = DB::table('users')
-            //     ->select('id', 'name')
-            //     ->whereIn('id', function($query) {
-            //         $query->select('user_id')
-            //             ->from('role_user')
-            //             ->where('role_id', 41);
-            //     })
-            //     ->orWhereIn('id', function($query) {
-            //         $query->select('user_id')
-            //             ->from('role_user')
-            //             ->where('role_id', 42);
-            //     })
-            //     ->get();
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control vidrio de manera correcta","Tipo"=>"success","control_vidrio"=>$control_vidrio];
         } catch (\Throwable $th) {
             dd($th);
@@ -53,55 +56,119 @@ class ControlVidrioController extends Controller
         }
         return json_encode($mensaje);
     }
-    public function MostrarControlVidrio(){
+    // public function MostrarControlVidrio(){
+    //     $datos = json_decode($_POST['data']);
+    //     try {
+    //             $id_radicado = DB::table('control_vidrio')
+    //                 ->select('control_vidrio.id_radicado')
+    //                 ->where('control_vidrio.id', $datos->id)
+    //                 ->value('id_radicado');
+
+    //             // 1. Obtener todas las OPEs relacionadas al radicado
+    //             $ordenes_produccion_radicados = DB::table('ordenes_produccion_radicados')
+    //                 ->select('id', 'numero_estructura', 'orden_produccion','estado_vidrio')
+    //                 ->where('id_radicado', $id_radicado)
+    //                 ->whereNotNull('orden_produccion')
+    //                 ->get()
+    //                 ->map(function ($item) {
+    //                     $item->todos_seleccionados = false;
+    //                     $item->consolidado_vidrios = [];
+    //                     return $item;
+    //                 });
+
+    //                 // 2. Obtener todos los consolidados para esas OPEs
+    //                 $consolidados = DB::table('consolidado_vidrios')
+    //                 ->whereIn('id_orden_produccion', $ordenes_produccion_radicados->pluck('id'))
+    //                 ->get()
+    //                 ->map(function ($consolidado) {
+    //                     // 3. Sumar la cantidad de sus registros en ordenes_produccion_vidrio
+    //                     $cantidad_total = DB::table('ordenes_produccion_vidrio')
+    //                         ->where('id_consolidado_vidrio', $consolidado->id)
+    //                         ->sum(DB::raw('IFNULL(cantidad, 0)')); // Sumar cantidades, reemplazar nulls por 0
+
+    //                     $consolidado->seleccionado = false;
+    //                     $consolidado->total_vidrio = (int) $cantidad_total;
+
+    //                     return $consolidado;
+    //                 })
+    //                 ->groupBy('id_orden_produccion'); // Agrupar por OPE
+
+    //             // 4. Asignar a cada OPE su grupo de consolidados
+    //             $ordenes_produccion_radicados->transform(function ($item) use ($consolidados) {
+    //                 $item->consolidado_vidrios = $consolidados[$item->id] ?? collect();
+    //                 return $item;
+    //             });
+    //         $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control corte de manera correcta","Tipo"=>"success","ordenes_produccion_radicados"=>$ordenes_produccion_radicados];
+    //     } catch (\Throwable $th) {
+    //         dd($th);
+    //         $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema.","Tipo"=>"error"];
+    //     }
+    //     return json_encode($mensaje);
+    // }
+    public function MostrarControlVidrio()
+    {
         $datos = json_decode($_POST['data']);
+
         try {
-                $id_radicado = DB::table('control_vidrio')
-                    ->select('control_vidrio.id_radicado')
-                    ->where('control_vidrio.id', $datos->id)
-                    ->value('id_radicado');
+            $id_radicado = DB::table('control_vidrio')
+                ->where('id', $datos->id)
+                ->value('id_radicado');
 
-                // 1. Obtener todas las OPEs relacionadas al radicado
-                $ordenes_produccion_radicados = DB::table('ordenes_produccion_radicados')
-                    ->select('id', 'numero_estructura', 'orden_produccion','estado_vidrio')
-                    ->where('id_radicado', $id_radicado)
-                    ->whereNotNull('orden_produccion')
-                    ->get()
-                    ->map(function ($item) {
-                        $item->todos_seleccionados = false;
-                        $item->consolidado_vidrios = [];
-                        return $item;
-                    });
-
-                    // 2. Obtener todos los consolidados para esas OPEs
-                    $consolidados = DB::table('consolidado_vidrios')
-                    ->whereIn('id_orden_produccion', $ordenes_produccion_radicados->pluck('id'))
-                    ->get()
-                    ->map(function ($consolidado) {
-                        // 3. Sumar la cantidad de sus registros en ordenes_produccion_vidrio
-                        $cantidad_total = DB::table('ordenes_produccion_vidrio')
-                            ->where('id_consolidado_vidrio', $consolidado->id)
-                            ->sum(DB::raw('IFNULL(cantidad, 0)')); // Sumar cantidades, reemplazar nulls por 0
-
-                        $consolidado->seleccionado = false;
-                        $consolidado->total_vidrio = (int) $cantidad_total;
-
-                        return $consolidado;
-                    })
-                    ->groupBy('id_orden_produccion'); // Agrupar por OPE
-
-                // 4. Asignar a cada OPE su grupo de consolidados
-                $ordenes_produccion_radicados->transform(function ($item) use ($consolidados) {
-                    $item->consolidado_vidrios = $consolidados[$item->id] ?? collect();
+            // 1. Obtener todas las OPEs relacionadas al radicado
+            $ordenes_produccion_radicados = DB::table('ordenes_produccion_radicados')
+                ->select('id', 'numero_estructura', 'orden_produccion', 'estado_vidrio')
+                ->where('id_radicado', $id_radicado)
+                ->whereNotNull('orden_produccion')
+                ->get()
+                ->map(function ($item) {
+                    $item->todos_seleccionados = false;
+                    $item->consolidado_vidrios = [];
                     return $item;
                 });
-            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control corte de manera correcta","Tipo"=>"success","ordenes_produccion_radicados"=>$ordenes_produccion_radicados];
+
+            // 2. Obtener todos los consolidados para esas OPEs
+            $consolidados = DB::table('consolidado_vidrios')
+                ->whereIn('id_orden_produccion', $ordenes_produccion_radicados->pluck('id'))
+                ->get()
+                ->map(function ($consolidado) {
+                    // 3. Sumar la cantidad de sus registros en ordenes_produccion_vidrio
+                    $cantidad_total = DB::table('ordenes_produccion_vidrio')
+                        ->where('id_consolidado_vidrio', $consolidado->id)
+                        ->sum(DB::raw('IFNULL(cantidad, 0)'));
+
+                    $consolidado->seleccionado = false;
+                    $consolidado->total_vidrio = (int) $cantidad_total;
+
+                    return $consolidado;
+                })
+                ->groupBy('id_orden_produccion');
+
+            // 5. Asignar a cada OPE su grupo de consolidados
+            $ordenes_produccion_radicados = $ordenes_produccion_radicados->filter(function ($item) use ($consolidados) {
+                return isset($consolidados[$item->id]) && $consolidados[$item->id]->count() > 0;
+            })->map(function ($item) use ($consolidados) {
+                $item->consolidado_vidrios = $consolidados[$item->id];
+                return $item;
+            })->values(); // Reindexar colección
+
+            $mensaje = [
+                "Titulo" => "Éxito",
+                "Respuesta" => "Se listó control corte de manera correcta",
+                "Tipo" => "success",
+                "ordenes_produccion_radicados" => $ordenes_produccion_radicados
+            ];
         } catch (\Throwable $th) {
             dd($th);
-            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema.","Tipo"=>"error"];
+            $mensaje = [
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salió mal, contáctese con el administrador del sistema.",
+                "Tipo" => "error"
+            ];
         }
+
         return json_encode($mensaje);
     }
+
     public function GuardarDetalleControlVidrio(){
         $datos = json_decode($_POST['data']);
         try {
@@ -149,11 +216,16 @@ class ControlVidrioController extends Controller
             }
 
             //necesito que busque en ordenes_produccion_radicados donde la actividad sea diferente a 0 y verifique si el estado_vidrio es 2
-            $ordenesProduccion = DB::table('ordenes_produccion_radicados')
-                ->where('id_radicado', $consolidado->id_radicado)
-                ->whereNotNull('orden_produccion')
-                ->where('actividad', '!=', 0)
-                ->pluck('estado_vidrio');
+            $ordenesProduccion = DB::table('ordenes_produccion_radicados as opr')
+                ->where('opr.id_radicado', $consolidado->id_radicado)
+                ->whereNotNull('opr.orden_produccion')
+                ->where('opr.actividad', '!=', 0)
+                ->whereExists(function ($query) {
+                    $query->select(DB::raw(1))
+                        ->from('consolidado_vidrios as cv')
+                        ->whereColumn('cv.id_orden_produccion', 'opr.id');
+                })
+                ->pluck('opr.estado_vidrio');
 
             if ($ordenesProduccion->isNotEmpty()) {
                 $estadoControlVidrio = $ordenesProduccion->every(fn($estado) => $estado == 2) ? 3 : 2;
@@ -161,9 +233,6 @@ class ControlVidrioController extends Controller
                     ->where('id_radicado', $consolidado->id_radicado)
                     ->update(['estado' => $estadoControlVidrio]);
             }
-
-
-
 
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardó el control de vidrio correctamente.","Tipo"=>"success", "nuevoEstado" => $nuevoEstado];
         } catch (\Throwable $th) {
@@ -271,11 +340,16 @@ class ControlVidrioController extends Controller
                 }
 
                 // Verificar y actualizar estado del control_vidrio
-                $ordenesProduccion = DB::table('ordenes_produccion_radicados')
-                    ->where('id_radicado', $consolidado->id_radicado)
-                    ->whereNotNull('orden_produccion')
-                    ->where('actividad', '!=', 0)
-                    ->pluck('estado_vidrio');
+                $ordenesProduccion = DB::table('ordenes_produccion_radicados as opr')
+                    ->where('opr.id_radicado', $consolidado->id_radicado)
+                    ->whereNotNull('opr.orden_produccion')
+                    ->where('opr.actividad', '!=', 0)
+                    ->whereExists(function ($query) {
+                        $query->select(DB::raw(1))
+                            ->from('consolidado_vidrios as cv')
+                            ->whereColumn('cv.id_orden_produccion', 'opr.id');
+                    })
+                    ->pluck('opr.estado_vidrio');
 
                 if ($ordenesProduccion->isNotEmpty()) {
                     $estadoControlVidrio = $ordenesProduccion->every(fn($estado) => $estado == 2) ? 3 : 2;

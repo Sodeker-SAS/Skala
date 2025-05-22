@@ -1350,29 +1350,44 @@ class IngenieriasController extends Controller
         if (in_array($extension, $extensionesExcel) && $datos->tipo_documento == 7 && $hoja) {
             $informacion_excel = $hoja->toArray(null, true, true, true);
 
-            $encabezadosBuscados = [
-                "COMPOSICION", "COLOR", "ESP", "CANT.", "ANCHO", "ALTO", "DT",
-                "BP(A)", "BP(H)", "BP", "CH.", "PER.", "BOQ.", "# OP", "MTS²",
-                "DESPACHO", "FECHA ENTREGA", "CODIGO DE BARRAS"
+            $aliasEncabezados = [
+                "composicion"        => ["COMPOSICION"],
+                "color"              => ["COLOR"],
+                "esp"                => ["ESP"],
+                "cantidad"           => ["CANT.", "CANT"],
+                "ancho"              => ["ANCHO"],
+                "alto"               => ["ALTO"],
+                "dt"                 => ["DT", "DT."],
+                "bp_a"               => ["BP(A)", "BP(A)."],
+                "bp_h"               => ["BP(H)", "BP(H)."],
+                "bp"                 => ["BP", "BPB"],
+                "ch"                 => ["CH.", "CH"],
+                "per"                => ["PER.", "PER"],
+                "boq"                => ["BOQ.", "BOQ"],
+                "orden_produccion"   => ["# OP"],
+                "metros_cuadrados"   => ["MTS²"],
+                "despacho"           => ["DESPACHO"],
+                "fecha_entrega"      => ["FECHA ENTREGA", "FECHA E"],
+                "codigo_barras"      => ["CODIGO DE BARRAS"]
             ];
 
             $columnas = [];
             $filaEncabezado = null;
 
-            $porcentajeMinimo = 0.6;
-            $totalEncabezados = count($encabezadosBuscados);
-            $minimosRequeridos = ceil($totalEncabezados * $porcentajeMinimo);
+            $minimosRequeridos = ceil(count($aliasEncabezados) * 0.6);
 
             foreach ($informacion_excel as $filaNumero => $fila) {
                 $coincidencias = [];
 
                 foreach ($fila as $columna => $valor) {
-                    $valorLimpio = rtrim(trim(strtoupper($valor)), '.'); // Quitar punto final
-                    foreach ($encabezadosBuscados as $encabezado) {
-                        $encabezadoLimpio = rtrim(trim(strtoupper($encabezado)), '.');
-                        if ($valorLimpio === $encabezadoLimpio) {
-                            $coincidencias[$encabezado] = $columna; // Usa clave original
-                            break;
+                    $valorLimpio = strtoupper(trim(rtrim($valor, '.')));
+
+                    foreach ($aliasEncabezados as $claveLogica => $variantes) {
+                        foreach ($variantes as $alias) {
+                            if ($valorLimpio == strtoupper($alias)) {
+                                $coincidencias[$claveLogica] = $columna;
+                                break 2;
+                            }
                         }
                     }
                 }
@@ -1389,24 +1404,22 @@ class IngenieriasController extends Controller
                     if ($filaNumero > $filaEncabezado) {
                         $registro = [];
 
-                        foreach ($encabezadosBuscados as $key) {
+                        foreach ($aliasEncabezados as $key => $_) {
                             $col = $columnas[$key] ?? null;
                             $registro[$key] = $col ? ($fila[$col] ?? null) : null;
                         }
 
-                        if (is_null($registro["CANT."]) || is_null($registro["MTS²"])) {
+                        if (is_null($registro["cantidad"]) || is_null($registro["metros_cuadrados"])) {
                             continue;
                         }
 
-                        $ordenProduccionExcel = $registro["# OP"] ?? null;
-                        $codigoBarras = $registro["CODIGO DE BARRAS"];
                         $opProcesada = null;
                         $idOrdenProduccion = null;
 
-                        if (!is_null($ordenProduccionExcel)) {
-                            $opProcesada = trim($ordenProduccionExcel);
-                        } elseif (!is_null($codigoBarras)) {
-                            $partes = explode('.', $codigoBarras);
+                        if (!is_null($registro["orden_produccion"])) {
+                            $opProcesada = trim($registro["orden_produccion"]);
+                        } elseif (!is_null($registro["codigo_barras"])) {
+                            $partes = explode('.', $registro["codigo_barras"]);
                             $parteNumerica = ltrim($partes[0] ?? '', '0');
                             $opProcesada = $parteNumerica;
                         }
@@ -1420,22 +1433,15 @@ class IngenieriasController extends Controller
                             $idOrdenProduccion = $opBuscada ?? null;
                         }
 
-                        $fechaEntregaRaw = $registro["FECHA ENTREGA"];
                         $fechaEntrega = null;
-
-                        if (!is_null($fechaEntregaRaw)) {
+                        if (!is_null($registro["fecha_entrega"])) {
                             try {
-                                if (is_numeric($fechaEntregaRaw)) {
-                                    $fechaEntrega = Date::excelToDateTimeObject($fechaEntregaRaw)->format('Y-m-d');
+                                if (is_numeric($registro["fecha_entrega"])) {
+                                    $fechaEntrega = Date::excelToDateTimeObject($registro["fecha_entrega"])->format('Y-m-d');
                                 } else {
-                                    $raw = trim(str_replace(['.', '-'], '/', $fechaEntregaRaw));
+                                    $raw = trim(str_replace(['.', '-'], '/', $registro["fecha_entrega"]));
                                     $timestamp = strtotime($raw);
-
-                                    if ($timestamp != false) {
-                                        $fechaEntrega = Carbon::createFromTimestamp($timestamp)->format('Y-m-d');
-                                    } else {
-                                        $fechaEntrega = Carbon::parse($raw)->format('Y-m-d');
-                                    }
+                                    $fechaEntrega = $timestamp ? Carbon::createFromTimestamp($timestamp)->format('Y-m-d') : Carbon::parse($raw)->format('Y-m-d');
                                 }
                             } catch (\Exception $e) {
                                 $fechaEntrega = null;
@@ -1445,24 +1451,24 @@ class IngenieriasController extends Controller
                         DB::table('consolidado_vidrios')->insert([
                             'id_radicado'         => $datos->id_radicacion,
                             'id_orden_produccion' => $idOrdenProduccion,
-                            'composicion'         => $registro["COMPOSICION"],
-                            'color'               => $registro["COLOR"],
-                            'esp'                 => $registro["ESP"],
-                            'cantidad'            => (int) $registro["CANT."],
-                            'ancho'               => (int) $registro["ANCHO"],
-                            'alto'                => (int) $registro["ALTO"],
-                            'dt'                  => $registro["DT"],
-                            'bp_a'                => $registro["BP(A)"],
-                            'bp_h'                => $registro["BP(H)"],
-                            'bp'                  => $registro["BP"],
-                            'ch'                  => $registro["CH."],
-                            'per'                 => $registro["PER."],
-                            'boq'                 => $registro["BOQ."],
+                            'composicion'         => $registro["composicion"],
+                            'color'               => $registro["color"],
+                            'esp'                 => $registro["esp"],
+                            'cantidad'            => (int) $registro["cantidad"],
+                            'ancho'               => (int) $registro["ancho"],
+                            'alto'                => (int) $registro["alto"],
+                            'dt'                  => $registro["dt"],
+                            'bp_a'                => $registro["bp_a"],
+                            'bp_h'                => $registro["bp_h"],
+                            'bp'                  => $registro["bp"],
+                            'ch'                  => $registro["ch"],
+                            'per'                 => $registro["per"],
+                            'boq'                 => $registro["boq"],
                             'orden_produccion'    => $opProcesada,
-                            'metros_cuadrados'    => $registro["MTS²"],
-                            'despacho'            => $registro["DESPACHO"],
+                            'metros_cuadrados'    => $registro["metros_cuadrados"],
+                            'despacho'            => $registro["despacho"],
                             'fecha_entrega'       => $fechaEntrega,
-                            'codigo_barras'       => $registro["CODIGO DE BARRAS"],
+                            'codigo_barras'       => $registro["codigo_barras"],
                             'estado'              => 1,
                             'id_usuario_crea'     => $idActual,
                             'id_usuario_modifica' => $idActual,

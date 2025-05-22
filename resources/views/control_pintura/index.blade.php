@@ -641,10 +641,10 @@
                     </div>
                     <div class="col-6 px-0">
                         <div class="row">
-                            <div class="col-6 py-3 px-0 d-flex align-items-center">
+                            <div class="col-5 py-3 px-0 d-flex align-items-center">
                                 <p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0 d-flex align-items-center"><i class="ri-file-upload-line fs-13"></i>&nbsp;Ultima Actualización: @{{formatearFecha(fecha_ultima_actualizacion)}}</p>
                             </div>
-                            <div class="col-6 py-2 mt-1 ps-0 d-flex align-items-center justify-content-center flex-wrap">
+                            <div class="col-7 py-2 mt-1 ps-0 d-flex align-items-center justify-content-center flex-wrap">
                                 <div class="btn-group shadow me-2">
                                     <button type="button" class="btn btn-sm btn-primary shadow-none" @click="MostrarFiltros()" ><i class=" ri-filter-line me-1 align-bottom"></i></button>
                                     <button type="button" class="btn btn-sm btn-primary shadow-none dropdown-toggle dropdown-toggle-split"  data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></button>
@@ -902,23 +902,42 @@
                                             <div class="accordion-body" >
                                                 <div v-for="(item, index) in radicado.control_pintura_lines"  :key="index" >
                                                     <div class="mb-2">
-                                                        Código Orden: <span :class="getBadgeClass(item)" class="my-2" v-show="item.codigo_orden"><strong>@{{item.codigo_orden}}</strong></span> <br>
+                                                    <h6 class="text-muted">Código Orden: <span :class="getBadgeClass(item)" class="my-2" v-show="item.codigo_orden"><strong>@{{item.codigo_orden}}</strong></span></h6>
                                                         <div :style="item.codigo_orden ? 'margin-top: -10px;' : ''">
-                                                        Ref: <strong>@{{ item.referencia_perfil }}</strong><br>
-                                                        Acabado Inicial: @{{item.acabado_inicial}}<br>
-                                                        Acabado Requerido: @{{item.acabado_requerido}}<br>
-                                                        Código SAP: @{{item.codigo_sap}}<br>
-                                                        Medida: @{{item.medida}}mm<br>
-                                                        Cantidad: <strong>@{{item.cantidad_alistada}}</strong><br>
-                                                        <!-- <span v-if="tipoUser == 'almacen_aluminio'">
-                                                            Enviada: @{{cantidadEnviada(item)}}<br>
-                                                        </span> -->
-                                                        <span v-if="navDetallesOrden == 'recibe_pintura'">
-                                                            Pendiente: <span :class="getBadgeClass(item)" style="font-size: 11px !important;" ><strong>@{{cantidadMostrar(item)}}</strong></span><br>
-                                                        </span>
-                                                        <span v-if="navDetallesOrden == 'en_pintura'">
-                                                            Cantidad En Pintura : <span :class="getBadgeClass(item)" style="font-size: 11px !important;" ><strong>@{{item.total_recibe_pintura - item.total_entregado_pintura}}</strong></span><br>
-                                                        </span>
+                                                        <div class="px-2">
+                                                            <div class="row">
+                                                                <div class="col-6 px-1">
+                                                                    <h6 class="text-muted">Ref: <span class="text-dark">@{{item.referencia_perfil}}</span></h6>
+                                                                </div>
+                                                                <div class="col-6 px-1">
+                                                                    <h6 class="text-muted">Acabado Inicial: <span class="text-dark">@{{item.acabado_inicial}}</span></h6>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="col-6 px-1">
+                                                                    <h6 class="text-muted">Acabado Requerido: <span class="text-dark">@{{item.acabado_requerido}}</span></h6>
+                                                                </div>
+                                                                <div class="col-6 px-1">
+                                                                    <h6 class="text-muted">Código SAP: <span class="text-dark">@{{item.codigo_sap}}</span></h6>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="col-6 px-1">
+                                                                    <h6 class="text-muted">Medida: <span class="text-dark">@{{item.medida}}</span></h6>
+                                                                </div>
+                                                                <div class="col-6 px-1">
+                                                                    <h6 class="text-muted">Cantidad: <span class="text-dark">@{{item.cantidad_alistada}}</span></h6>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="col-6 px-1" v-if="navDetallesOrden == 'recibe_pintura'">
+                                                                    <h6 class="text-muted">Pendiente: <span :class="getBadgeClass(item)" style="font-size: 11px !important;" ><strong>@{{cantidadMostrar(item)}}</strong></span></h6>
+                                                                </div>
+                                                                <div class="col-6 px-1" v-if="navDetallesOrden == 'en_pintura'">
+                                                                    <h6 class="text-muted">Cantidad En Pintura: <span :class="getBadgeClass(item)" style="font-size: 11px !important;" ><strong>@{{item.total_recibe_pintura - item.total_entregado_pintura}}</strong></span></h6>
+                                                                </div>
+                                                            </div>
+                                                        </div>
                                                     </div>
 
                                                     </div>
