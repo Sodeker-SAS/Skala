@@ -641,7 +641,7 @@ let vue_control_vidrio = new Vue({
                 .then((result) => {
                     if (result.isConfirmed) {
                         let registro = {
-                            id_responsables: ids_responsables,
+                            ids_responsables: ids_responsables,
                             id_consolidado_vidrio: this.registroControl.id,
                         };
                         vue_global.ajax_peticion(
@@ -671,7 +671,7 @@ let vue_control_vidrio = new Vue({
                                                         this.registroControl.id
                                                 );
                                         consolidado_vidrio.ids_responsables =
-                                            respuesta.ids_responsables;
+                                            ids_responsables;
                                         //para el nombre debe buscar el id en operariosVidrio por cada id_responsable y llenar el campo nombres_responsables cada uno seprado por -
                                         let nombres_responsables = "";
                                         ids_responsables.forEach((id) => {
