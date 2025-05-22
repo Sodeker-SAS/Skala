@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Models\control_troquelado;
 use App\Models\control_corte;
+use App\Models\control_ensamble;
 use App\Models\User;
 use App\Models\ordenes_produccion_radicados;
 use App\Models\ordenes_produccion_troquelado;
@@ -298,25 +299,6 @@ class ControlTroqueladoController extends Controller
             $ordenProduccion->id_usuario_modifica =  Auth::user()->id;
             $ordenProduccion->updated_at = date('Y-m-d H:i:s');
             $ordenProduccion->save();
-            // // Crear un nuevo registro en ordenes_produccion_troquelado
-            // $fechaInicio = $datos->fecha_inicio ?? $ordenProduccion->fecha_inicio_troquelado;
-            // $fechaFin = date('Y-m-d');
-            // $troqueladores = implode(',', $datos->ids_troquelador);
-            // $totalDias = round((strtotime($fechaFin) - strtotime($fechaInicio)) / (60 * 60 * 24));
-            // $registroTroquelado = ordenes_produccion_troquelado::create([
-            //     'id_orden_produccion' => $datos->id_orden,
-            //     'fecha_inicio' => $fechaInicio,
-            //     'fecha_fin' => $fechaFin,
-            //     'total_dias' => $totalDias,
-            //     'total_piezas' => $datos->cantidad,
-            //     'ids_troqueladores' => $troqueladores,
-            //     'observaciones' => $datos->observaciones,
-            //     'estado'=> 1,
-            //     'id_usuario_crea'=>  Auth::user()->id,
-            //     'created_at'=> date('Y-m-d H:i:s'),
-            //     'id_usuario_modifica'=>  Auth::user()->id,
-            //     'updated_at'=> date('Y-m-d H:i:s'),
-            // ]);
             // Buscar si ya existe un registro pendiente de finalizar
             $registroTroquelado = ordenes_produccion_troquelado::where('id_orden_produccion', $datos->id_orden)
                 ->whereNotNull('fecha_inicio')
@@ -369,6 +351,43 @@ class ControlTroqueladoController extends Controller
                 // dd($estadosCorte);
 
             if ($estadosTroquelado->isNotEmpty()) {
+                if ($estadosTroquelado->contains(2)) {
+                    // Generar orden de ensamble si no existe
+                    $existe = control_ensamble::where('id_radicado', $id_radicado)->exists();
+                    if (!$existe) {
+                        // Buscar una orden de troquelado cualquiera con ese id_radicado
+                        $troquelado = control_troquelado::where('id_radicado', $id_radicado)->orderBy('id')->first();
+                        $control = control_ensamble::orderBy('id', 'desc')->first();
+                        $consecutivo = $control ? (int)$control->consecutivo + 1 : 1;
+                        $consecutivo = str_pad($consecutivo, 3, "0", STR_PAD_LEFT);
+
+                        // Verificar estado_troquelado de las órdenes de producción relacionadas
+                        $radicadosEnsamble = DB::table('ordenes_produccion_radicados')
+                            ->where('id_radicado', $id_radicado)
+                            ->whereNotNull('orden_produccion')
+                            ->pluck('estado_ensamble');
+
+                        $estado_ensamble = 1; // Valor por defecto
+
+                        if ($radicadosEnsamble->every(fn($estado) => $estado == 2)) {
+                            $estado_ensamble = 3;
+                        } elseif ($radicadosEnsamble->contains(1) || $radicadosEnsamble->contains(2)) {
+                            $estado_ensamble = 2;
+                        } elseif ($radicadosEnsamble->every(fn($estado) => is_null($estado))) {
+                            $estado_ensamble = 1;
+                        }
+                        control_ensamble::create([
+                            'consecutivo'         => $consecutivo,
+                            'fecha'               => now(),
+                            'id_control_troquelado'    => $troquelado->id,
+                            'id_radicado'         => $id_radicado,
+                            'estado'              => $estado_ensamble,
+                            'id_usuario_crea'     => Auth::user()->id,
+                            'created_at'          => now(),
+                            'updated_at'          => now(),
+                        ]);
+                    }
+                }
                 // Convertimos todos los valores a enteros (null será 0)
                 $estadosTroquelado = $estadosTroquelado->map(fn($estado) => (int) $estado);
                 if ($estadosTroquelado->every(fn($estado) => $estado == 2)) {
