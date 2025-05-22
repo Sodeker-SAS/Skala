@@ -54,78 +54,78 @@
       color: #aaa;
     }
     .modal-header {
-      background-color: #f3f6f9 !important;
-      padding-bottom: 10px !important;
+        background-color: #f3f6f9 !important;
+        padding-bottom: 10px !important;
     }
     i {
-      margin: 0px !important;
-      padding: 0px !important;
+        margin: 0px !important;
+        padding: 0px !important;
     }
     #sel_registro_idObra {
-      border-radius: 1px 0 0 1px !important;
+        border-radius: 1px 0 0 1px !important;
     }
     .card-body {
-      margin-left: 10px !important;
-      margin-right: 10px !important;
+        margin-left: 10px !important;
+        margin-right: 10px !important;
     }
     .user-chat{
-      background: none !important;
+        background: none !important;
     }
     .autoComplete_wrapper>input {
-      /* display: block; */
-      /* width: 100%; */
-      height: auto;
-      padding: 0.5rem 0.9rem;
-      font-size: .875rem;
-      font-weight: 400;
-      line-height: 1.5;
-      color: var(--vz-body-color);
-      background-color: var(--vz-input-bg);
-      background-clip: padding-box;
-      border: 1px solid var(--vz-input-border);
-      border-radius: 0.25rem;
-      background-image: none;
+        /* display: block; */
+        /* width: 100%; */
+        height: auto;
+        padding: 0.5rem 0.9rem;
+        font-size: .875rem;
+        font-weight: 400;
+        line-height: 1.5;
+        color: var(--vz-body-color);
+        background-color: var(--vz-input-bg);
+        background-clip: padding-box;
+        border: 1px solid var(--vz-input-border);
+        border-radius: 0.25rem;
+        background-image: none;
     }
     .autoComplete_wrapper > input:hover { 
-      /* color: rgba(255, 122, 122, 0.8); 
-        */
-      color: black;
-      transition: all 0.3s ease;
-      -webkit-transition: all -webkit-transform 0.3s ease;
+        /* color: rgba(255, 122, 122, 0.8); 
+          */
+        color: black;
+        transition: all 0.3s ease;
+        -webkit-transition: all -webkit-transform 0.3s ease;
     }
     .autoComplete_wrapper {
-      display: contents !important;
-      position: relative !important; 
+        display: contents !important;
+        position: relative !important; 
     }
     .folder-body:hover{
-      background-color: #e6eff7
+        background-color: #e6eff7
     }
     .iconorespuesta{   
-      font-size: 2em;
-      position: absolute;
+        font-size: 2em;
+        position: absolute;
     }
     .scrollable-col {
-      max-height: calc(100vh - 200px); /* Puedes ajustar este valor según tus necesidades */
-      overflow-y: auto;
+        max-height: calc(100vh - 200px); /* Puedes ajustar este valor según tus necesidades */
+        overflow-y: auto;
     }
     .centered-text {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 100%;
-      color: gray;
-      font-size: 24px; /* Puedes ajustar el tamaño según lo necesites */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        color: gray;
+        font-size: 24px; /* Puedes ajustar el tamaño según lo necesites */
     }
 
     .folder,.subfolder {
-      list-style: none; /* Elimina las viñetas de los elementos li */
-      padding: 0; /* Elimina el relleno predeterminado de la lista */
+        list-style: none; /* Elimina las viñetas de los elementos li */
+        padding: 0; /* Elimina el relleno predeterminado de la lista */
     }
 
     .scrollable-table {
-      max-height: 300px;
-      overflow-y: auto;
-      display: block;
+        max-height: 300px;
+        overflow-y: auto;
+        display: block;
     }
 
     .page-content {
