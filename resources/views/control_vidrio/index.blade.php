@@ -234,6 +234,11 @@
 													<h5 class="fs-13 text-truncate mb-1 text-center" v-text="completarConCeros(orden.numero_estructura)"></h5>
 													<p class="text-muted mb-0 text-center">Estructura</p>
 												</div>
+												<div class="mx-auto">
+													<h5 class="fs-13 text-truncate mb-1 text-center" v-text="FormatearNumeroMostrar(CalcularTotalMetros(orden))"></h5>
+													<p class="text-muted mb-0 text-center">Total Mts²</p>
+												</div>
+
 											</div>
 										</button>
 									</h2>
@@ -253,39 +258,49 @@
 													</div>
 												</div>
 												<div class="col-2 text-center pb-2 px-1">
-													<h4 class="fs-13 my-1 ">Color</h4>
+													<div class="row">
+														<div class="col-8 d-flex align-items-center justify-content-center">
+															<h4 class="fs-13 my-1 ">Color</h4>
+														</div>
+														<div class="col-4 d-flex align-items-center justify-content-center">
+															<h4 class="fs-13 my-1">Esp</h4>
+														</div>
+													</div>
+												</div>
+												<div class="col-4 text-center pb-2 px-1">
+													<div class="row">
+														<div class="col-2 d-flex align-items-center justify-content-center">
+															<h4 class="fs-13 my-1">Cant.</h4>
+														</div>
+														<div class="col-2 d-flex align-items-center justify-content-center">
+															<h4 class="fs-13 my-1">Pendiente</h4>
+														</div>
+														<div class="col-2 d-flex align-items-center justify-content-center">
+															<h4 class="fs-13 my-1">Ancho</h4>
+														</div>
+														<div class="col-2 d-flex align-items-center justify-content-center">
+															<h4 class="fs-13 my-1">Alto</h4>
+														</div>
+														<div class="col-2 d-flex align-items-center justify-content-center">
+															<h4 class="fs-13 my-1">DT</h4>
+														</div>
+														<div class="col-2 d-flex align-items-center justify-content-center">
+															<h4 class="fs-13 my-1">Mts²</h4>
+														</div>
+													</div>
 												</div>
 												<div class="col-3 text-center pb-2 px-1">
 													<div class="row">
-														<div class="col-3 d-flex align-items-center justify-content-center">
-															<h4 class="fs-13 my-1">Esp</h4>
+														<div class="col-4 d-flex align-items-center justify-content-center px-1">
+															<h4 class="fs-13 my-1">Despacho</h4>
 														</div>
-														<div class="col-3 d-flex align-items-center justify-content-center">
-															<h4 class="fs-13 my-1">Cant.</h4>
+														<div class="col-5 d-flex align-items-center justify-content-center px-1">
+															<h4 class="fs-13 my-1">Fecha Entrega</h4>
 														</div>
-														<div class="col-3 d-flex align-items-center justify-content-center">
-															<h4 class="fs-13 my-1">Pendiente</h4>
-														</div>
-														<div class="col-3 d-flex align-items-center justify-content-center">
-															<h4 class="fs-13 my-1">Ancho</h4>
+														<div class="col-3 d-flex align-items-center justify-content-center px-1">
+															<h4 class="fs-13 my-1">Estado</h4>
 														</div>
 													</div>
-												</div>
-												<div class="col-1 text-center pb-2 px-1">
-													<div class="row">
-														<div class="col-6 d-flex align-items-center justify-content-center">
-															<h4 class="fs-13 my-1">Alto</h4>
-														</div>
-														<div class="col-6 d-flex align-items-center justify-content-center">
-															<h4 class="fs-13 my-1 ">Mts²</h4>
-														</div>
-													</div>
-												</div>
-												<div class="col-1 text-center pb-2 px-1">
-													<h4 class="fs-13 my-1 ">Despacho</h4>
-												</div>
-												<div class="col-1 text-center pb-2 px-1">
-													<h4 class="fs-13 my-1 ">Fecha Entrega</h4>
 												</div>
 												<div class="col-1 text-center pb-2 px-1">
 													<h4 class="fs-13 my-1">Acciones</h4>
@@ -304,44 +319,54 @@
 														</div>
 													</div>
 												</div>
-												<div class="col-2 d-flex align-items-center justify-content-center px-1">
-													<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" v-text="item.color"></p>
-												</div>
-												<div class="col-3  align-items-center px-1">
+												<div class="col-2  align-items-center px-1">
 													<div class="row ">
-														<div class="col-3 d-flex align-items-center justify-content-center px-1">
+														<div class="col-8 d-flex align-items-center justify-content-center px-1">
+															<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" v-text="item.color" data-toggle="tooltip" data-bs-toggle="tooltip" data-bs-placement="top" :aria-label="item.color" :data-bs-original-title="item.color"></p>
+														</div>
+														<div class="col-4 d-flex align-items-center justify-content-center px-1">
 															<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" v-text="item.esp"></p>
 														</div>
-														<div class="col-3 d-flex align-items-center justify-content-center px-1">
+													</div>
+												</div>
+												<div class="col-4  align-items-center px-1">
+													<div class="row ">
+														<div class="col-2 d-flex align-items-center justify-content-center px-1">
 															<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(item.cantidad)"></p>
 														</div>
-														<div class="col-3 d-flex align-items-center justify-content-center px-1">
+														<div class="col-2 d-flex align-items-center justify-content-center px-1">
 															<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(item.cantidad - item.total_vidrio)"></p>
 														</div>
-														<div class="col-3 d-flex align-items-center justify-content-center px-1">
+														<div class="col-2 d-flex align-items-center justify-content-center px-1">
 															<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(item.ancho)"></p>
 														</div>
-													</div>
-												</div>
-												<div class="col-1 align-items-center px-1">
-													<div class="row">
-														<div class="col-6 d-flex align-items-center justify-content-center px-1">
+														<div class="col-2 d-flex align-items-center justify-content-center px-1">
 															<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(item.alto)"></p>
 														</div>
-														<div class="col-6 d-flex align-items-center justify-content-center px-1">
-															<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(item.metros_cuadrados)"></p>
+														<div class="col-2 d-flex align-items-center justify-content-center px-1">
+															<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(item.dt)"></p>
+														</div>
+														<div class="col-2 d-flex align-items-center justify-content-center px-1">
+															<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0"
+																v-text="FormatearNumeroMostrar(item.metros_cuadrados)"></p>
 														</div>
 													</div>
 												</div>
-												<div class="col-1 d-flex align-items-center justify-content-center px-1">
-													<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" v-text="item.despacho"></p>
-												</div>
-												<div class="col-1 d-flex align-items-center justify-content-center px-1">
-													<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" v-text="convertirFechaMostrar(item.fecha_entrega)"></p>
-												</div>
-												<div class="col-1 d-flex align-items-center justify-content-center px-1">
-													<span class="badge bg-soft-warning my-2  text-warning" v-show="item.estado != 2">Pendiente</span>
-													<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 2">Finalizado</span>
+												<div class="col-3 align-items-center px-1">
+													<div class="row">
+														<div class="col-4 d-flex align-items-center justify-content-center px-1">
+															<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0"
+																v-text="item.despacho"></p>
+														</div>
+														<div class="col-5 d-flex align-items-center justify-content-center px-1">
+															<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0"
+																v-text="convertirFechaMostrar(item.fecha_entrega)"></p>
+														</div>
+														<div class="col-3 d-flex align-items-center justify-content-center px-1">
+															<span class="badge bg-soft-warning my-2  text-warning" v-show="item.estado != 2">Pendiente</span>
+															<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 2">Finalizado</span>
+														</div>
+													</div>
 												</div>
 												<div class="col-1 d-flex align-items-center justify-content-center px-1">
 													<button class="btn btn-soft-danger btn-sm mt-0 me-2" v-show="item.estado != 2" data-bs-toggle="tooltip" data-bs-placement="top" title="Parcial"  @click="AbrirCanvasControlVidrio(item,orden.orden_produccion)">

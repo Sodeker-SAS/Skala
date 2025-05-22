@@ -226,15 +226,18 @@
 											<input class="form-check-input check-tamano" @change="SeleccionarTodos()" v-model="todos_seleccionados" type="checkbox">
 										</div>
 									</div>
-									<div class="col-10 d-flex align-items-center">
+									<div class="col-7 d-flex align-items-center">
 										<h6 class="mb-0">Código Orden</h6>
+									</div>
+									<div class="col-3 d-flex align-items-center justify-content-center px-1">
+										<h6 class="mb-0">Est.</h6>
 									</div>
 								</div>
 							</div>
-                            <div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
-                                <h6 class="mb-0">Estructura</h6>
+                            <div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
+                                <h6 class="mb-0">Liquidación</h6>
                             </div>
-							<div class="col-4 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
+							<div class="col-3 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
 								<h6 class="mb-0">Ensamblador/es</h6>
 							</div>
                             <div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
@@ -256,15 +259,19 @@
 												<input class="form-check-input check-tamano" v-model="item.seleccionado" type="checkbox" @change="SeleccionarOrden()">
 											</div>
 										</div>
-										<div class="col-10 d-flexr">
+										<div class="col-7 d-flex px-1">
 											<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.orden_produccion" ></p>
+										</div>
+										<div class="col-3 d-flex align-items-center justify-content-center px-1">
+											<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="completarConCeros(item.numero_estructura)" ></p>
 										</div>
 									</div>
 								</div>
-								<div class="col-1 py-2 text-center">
-									<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="completarConCeros(item.numero_estructura)" ></p>
+								<div class="col-2 py-2 text-center">
+									<input type="text" class="form-control text-center" placeholder="$" :id="'txt_liquidacion_ensamble'+item.id" v-show="item.estado_ensamble != 2 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin') && item.estado_troquelado == 2 && item.actividad != 0">
+									<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(item.valor_liquidacion_ensamble)" v-show="item.estado_ensamble == 2 || (tipoUser != 'supervisor_ensamble' && tipoUser != 'ensamble' && tipoUser != 'admin') || item.actividad == 0"></p>
 								</div>
-								<div class="col-4 py-2">
+								<div class="col-3 py-2">
 									<div v-if="item.estado_ensamble != 2 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin') && item.estado_troquelado == 2 && item.actividad != 0">
 										<select :id="'sel_ensamblador'+item.id" class="form-control select2Ensamble" multiple="multiple" >
 											<option :value="operario.id" v-for="operario in operariosEnsamble" v-text="operario.name"></option>
@@ -283,7 +290,6 @@
 										rows="1"
 										style="height: 38px;"
 									></textarea>
-
 									<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0" v-text="item.observaciones ? item.observaciones : ''" v-if="item.estado_ensamble == 2 || (tipoUser != 'supervisor_ensamble' && tipoUser != 'ensamble' && tipoUser != 'admin') || item.actividad == 0"></p>
 								</div>
 								<div class="col-1 text-center py-2">
@@ -303,6 +309,7 @@
 							</div>
 						</div>
 					</div>
+
 					<div class="card-footer">
 						<div class="align-items-center justify-content-between row text-center text-sm-start">
 							<div class="col-sm d-flex">
@@ -528,8 +535,7 @@
 												</div>
 											</div>
 											<hr>
-										</div>
-
+										</div> 
 									</div>
 								</div>
 							</div>
@@ -640,6 +646,7 @@
 			.max-height-class {
 				max-height: 54vh !important;
 				overflow-y: auto !important;
+				scrollbar-width: thin; /* Firefox */
 			}
 		}
 
@@ -647,6 +654,7 @@
 			.max-height-class {
 				max-height: 43vh !important;
 				overflow-y: auto !important;
+				scrollbar-width: thin; /* Firefox */
 			}
 		}
 	</style>
@@ -663,6 +671,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/cleave.js@1.6.0/dist/cleave.min.js"></script>
+
 
 
 <script src="{{ URL::asset('build/js/app.js') }}"></script>
