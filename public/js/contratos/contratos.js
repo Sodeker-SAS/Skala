@@ -4048,10 +4048,11 @@ var vue_contratos = new Vue({
         },
 
         AbrirModalPreliquidacionManoObra() {
+            this.modalManoObraLiquidacion = false;
             this.$nextTick(() => {
                 this.modalManoObraLiquidacion = true;
-                $("#modal_pre_liquidacion_mano_obra").modal("show");
             });
+            $("#modal_pre_liquidacion_mano_obra").modal("show");
 
             // const registro = {
             //     idContrato: this.registro.id,
@@ -4066,7 +4067,6 @@ var vue_contratos = new Vue({
             // ]);
         },
         CerrarModalPreLiquidacionManoObra(){
-            this.modalManoObraLiquidacion = false;
             $("#modal_pre_liquidacion_mano_obra").modal("hide");
         },
         ActualizarManoObraLiquidacion(){
