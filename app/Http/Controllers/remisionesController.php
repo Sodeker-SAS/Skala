@@ -17,9 +17,14 @@ class remisionesController extends Controller
         $datos = json_decode($_POST['data']);
         $tipoUser = Auth::user()->roles->first()->id;
         try {
-            $radicado = DB::table('radicaciones')->where('consecutivo', $datos->consecutivo_radicado)->first();
+            $ordenes_produccion_radicados = DB::table('ordenes_produccion_radicados')
+            ->where('actividad', 6)
+            ->orWhere('actividad', 13)
+            ->get();
+
+
+            // $radicado = DB::table('radicaciones')->where('consecutivo', $datos->consecutivo_radicado)->first();
             // dd($radicado);
-            $ordenes_produccion_radicados = DB::table('ordenes_produccion_radicados')->where('id_radicado', $radicado->id)->get();
             // dd($ordenes_produccion_radicados);
             $mensaje = [
                 "Titulo" => "Éxito", "Respuesta"=> "Se listo control corte de manera correcta", "Tipo"=> "success", "ordenes_produccion_radicados" => $ordenes_produccion_radicados,
