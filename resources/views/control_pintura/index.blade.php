@@ -386,7 +386,7 @@
                                             <h6 class="text-center">Cantidad</h6>
                                         </div>
                                         <div class="col-2" v-show="btnMostrar == 'Ver' && navDetallesOrden != 'en_pintura'">
-                                            <h6 class="text-center">Faltantes</h6>
+                                            <h6 class="text-center">Pendiente</h6>
                                         </div>
                                         <div class="col-4"  v-show="navDetallesOrden == 'en_pintura'">
                                             <h6 class="text-center">Cantidad En Pintura</h6>
@@ -914,7 +914,7 @@
                                                             Enviada: @{{cantidadEnviada(item)}}<br>
                                                         </span> -->
                                                         <span v-if="navDetallesOrden == 'recibe_pintura'">
-                                                            Faltantes: <span :class="getBadgeClass(item)" style="font-size: 11px !important;" ><strong>@{{cantidadMostrar(item)}}</strong></span><br>
+                                                            Pendiente: <span :class="getBadgeClass(item)" style="font-size: 11px !important;" ><strong>@{{cantidadMostrar(item)}}</strong></span><br>
                                                         </span>
                                                         <span v-if="navDetallesOrden == 'en_pintura'">
                                                             Cantidad En Pintura : <span :class="getBadgeClass(item)" style="font-size: 11px !important;" ><strong>@{{item.total_recibe_pintura - item.total_entregado_pintura}}</strong></span><br>
