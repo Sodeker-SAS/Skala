@@ -714,43 +714,5 @@ var vue_global = new Vue({
             // Retornar la fecha en el formato "DD MMM YYYY"
             return `${parseInt(dia, 10)} ${mesAbreviado} ${anio}`;
         },
-        formatInputMiles(event, object, field, decimal = true) {
-            // console.log(event);
-            // console.log(object);
-            // console.log(field);
-            const inputElement = event.target;
-            // Obtén el valor ingresado y reemplaza todo lo que no sea un número o coma
-            let value = inputElement.value.replace(/[^0-9,]/g, "");
-            // Asegúrate de que haya como máximo un separador decimal (coma)
-            if (decimal) {
-                let parts = value.split(",");
-                if (parts.length > 2) {
-                    value = parts[0] + "," + parts[1].slice(0, 2); // Limita a cinco decimales
-                }
-            } else {
-                value = value.replace(/[^0-9]/g, ""); // Remover cualquier carácter no numérico
-            }
-
-            // Ahora inicializamos Cleave.js para formatear el valor
-            const cleaveInstance = new Cleave(inputElement, {
-                numeral: true,
-                numeralDecimalMark: ",",   // Usamos coma como separador decimal
-                delimiter: ".",            // Usamos punto como separador de miles
-                numeralThousandsGroupStyle: "thousand", // Miles con puntos
-                numeralDecimalScale: 2, // <-- Esta línea permite hasta 5 decimales
-            });
-
-            // Establecer el valor crudo (sin formato visual)
-            cleaveInstance.setRawValue(value);
-
-            // Actualiza el modelo con el valor crudo
-            object[field] = cleaveInstance.getRawValue();
-
-            // Actualiza el campo de entrada con el valor formateado
-            inputElement.value = cleaveInstance.getFormattedValue();
-
-            console.log(`Valor formateado: ${cleaveInstance.getFormattedValue()}`);
-            console.log(`Valor crudo: ${cleaveInstance.getRawValue()}`);
-        },
     },
 });
