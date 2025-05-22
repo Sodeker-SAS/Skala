@@ -1774,11 +1774,14 @@ class ContratosController extends Controller
                 $porcentajeAdministracion = $parametrosContractuales->porcentaje_administracion;
                 $porcentajeImprevistos = $parametrosContractuales->porcentaje_imprevistos;
                 $porcentajeUtilidad = $parametrosContractuales->porcentaje_utilidad;
+
+                $totalDescuento = $parametrosContractuales->descuento;
             }else {
                 $porcentajeDescuento = 0;
                 $porcentajeAdministracion = 0;
                 $porcentajeImprevistos = 0;
                 $porcentajeUtilidad = 0;
+                $totalDescuento = 0;
             }
             $totalPorcentajeAIU = $porcentajeAdministracion + $porcentajeImprevistos + $porcentajeUtilidad;
             
@@ -1793,7 +1796,7 @@ class ContratosController extends Controller
                             ->first();
             
             $totalCotizacionInicial = $totalCotizacionInicial->total + ($totalCotizacionInicial->total * $totalPorcentajeAIU / 100);
-            $totalCotizacionInicial = $totalCotizacionInicial - ($totalCotizacionInicial * $porcentajeDescuento / 100);
+            $totalCotizacionInicial = $totalCotizacionInicial - $totalDescuento;
             
 
             $totalAdicionales = DB::table('contratos_lines')
