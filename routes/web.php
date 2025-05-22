@@ -847,7 +847,6 @@ Route::get('GeneraExcelControlPinturaMultiple', [ControlPinturaController::class
 Route::post('ObtenerDatosXReferenciaPerfil', [ControlPinturaController::class, 'ObtenerDatosXReferenciaPerfil'])->middleware('auth');
 Route::post('ListarFechaUltimaActualizacion', [ControlPinturaController::class, 'ListarFechaUltimaActualizacion'])->middleware('auth');
 Route::post('FiltrarOrdenesPintura', [ControlPinturaController::class, 'FiltrarOrdenesPintura'])->middleware('auth');
-Route::post('ObtenerDatosInicialesOrdenCorte', [ControlPinturaController::class, 'ObtenerDatosInicialesOrdenCorte'])->middleware('auth');
 
 //Rutas para control corte
 Route::get('control-corte', [ControlCorteController::class, 'index'])->middleware('auth')->name('control-corte');
