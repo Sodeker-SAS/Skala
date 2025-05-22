@@ -6,11 +6,13 @@ let vue_control_vidrio = new Vue({
         obras: [],
         ordenes_produccion_radicados: [],
         ordenes_produccion_radicadosold: [],
+        operariosVidrio: [],
         btnMostrar: "",
         isMobile: false,
         mostrarFiltros: false,
         estadoActivo: "creado",
         mostrarComponente: false,
+        accion: "",
         registro: {
             nombre_obra: "",
             consecutivo_radicado: "",
@@ -24,6 +26,28 @@ let vue_control_vidrio = new Vue({
             cantidad: "",
             orden_produccion: "",
             id_orden: "",
+            id: "",
+            composicion: "",
+            color: "",
+            esp: "",
+            cantidad: "",
+            ancho: "",
+            alto: "",
+            dt: "",
+            bp_a: "",
+            bp_h: "",
+            bp: "",
+            ch: "",
+            per: "",
+            boq: "",
+            orden_produccion: "",
+            metros_cuadrados: "",
+            despacho: "",
+            fecha_entrega: "",
+            codigo_barras: "",
+            estado: "",
+            nombres_responsables: "",
+            ids_responsables: "",
         },
     },
     methods: {
@@ -117,10 +141,12 @@ let vue_control_vidrio = new Vue({
         ListarControlVidrio() {
             this.control_vidrio = [];
             this.control_vidrioold = [];
+            this.operariosVidrio = [];
             vue_global.ajax_peticion("ListarControlVidrio", null, [
                 (respuesta) => {
                     this.control_vidrio = respuesta.control_vidrio;
                     this.control_vidrioold = respuesta.control_vidrio;
+                    this.operariosVidrio = respuesta.operariosVidrio;
                     this.CambiarNav(this.estadoActivo);
                 },
             ]);
@@ -206,21 +232,54 @@ let vue_control_vidrio = new Vue({
                 orden.todos_seleccionados = todosSeleccionados;
             }
         },
-        AbrirCanvasControlVidrio(item, orden_produccion) {
+        AbrirCanvasControlVidrio(item, orden_produccion, accion) {
             //vaciar campos registroControl
             this.registroControl = {
                 total_vidrio: "",
                 cantidad: "",
                 orden_produccion: "",
                 id_orden: "",
+                id: "",
+                composicion: "",
+                color: "",
+                esp: "",
+                cantidad: "",
+                ancho: "",
+                alto: "",
+                dt: "",
+                bp_a: "",
+                bp_h: "",
+                bp: "",
+                ch: "",
+                per: "",
+                boq: "",
+                orden_produccion: "",
+                metros_cuadrados: "",
+                despacho: "",
+                fecha_entrega: "",
+                codigo_barras: "",
+                estado: "",
+                nombres_responsables: "",
+                ids_responsables: "",
             };
+
             //llenar campos registroControl
             this.mostrarComponente = false;
+            this.accion = accion;
             this.registroControl = item;
             this.registroControl.orden_produccion = orden_produccion;
             this.$nextTick(() => {
                 this.mostrarComponente = true;
+                $("#sel_responsables")
+                    .val(this.registroControl.ids_responsables)
+                    .trigger("change");
                 $("#canvasControlVidrio").offcanvas("show");
+                if ($(".select2Vidrio").hasClass("select2-hidden-accessible")) {
+                    $(".select2Vidrio").select2("destroy");
+                }
+                $(".select2Vidrio").select2({
+                    dropdownParent: $("#canvasControlVidrio"),
+                });
             });
         },
         GuardarDetalleControlVidrio(item) {
@@ -239,8 +298,8 @@ let vue_control_vidrio = new Vue({
                     icon: "warning",
                     showCancelButton: true,
                     showCloseButton: true,
-                    confirmButtonText: "Sí, confirmar",
                     cancelButtonText: "No, cancelar",
+                    confirmButtonText: "Sí, confirmar",
                     reverseButtons: true,
                 })
                 .then((result) => {
@@ -352,8 +411,8 @@ let vue_control_vidrio = new Vue({
                     icon: "warning",
                     showCancelButton: true,
                     showCloseButton: true,
-                    confirmButtonText: "Sí, finalizar",
                     cancelButtonText: "No, cancelar",
+                    confirmButtonText: "Sí, finalizar",
                     reverseButtons: true,
                 })
                 .then((result) => {
@@ -543,6 +602,96 @@ let vue_control_vidrio = new Vue({
                 total += valor;
             });
             return total;
+        },
+        AsignarResponsableVidrio() {
+            let ids_responsables = $("#sel_responsables").val();
+            //si es igual a null o undefined no hace nada o 0 muestre una alerta de que debe seleccionar un responsable
+            if (
+                ids_responsables == null ||
+                ids_responsables == undefined ||
+                ids_responsables.length == 0
+            ) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "¡Alerta!",
+                    text: "Debe seleccionar al menos un responsable.",
+                });
+                return false;
+            }
+
+            //mostrar alerta
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+            swalWithBootstrapButtons
+                .fire({
+                    title: "!Alerta!",
+                    text: "¿Está seguro de asignar el responsable?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    cancelButtonText: "No, cancelar",
+                    confirmButtonText: "Sí, asignar",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        let registro = {
+                            id_responsables: ids_responsables,
+                            id_consolidado_vidrio: this.registroControl.id,
+                        };
+                        vue_global.ajax_peticion(
+                            "AsignarResponsableVidrio",
+                            registro,
+                            [
+                                (respuesta) => {
+                                    Swal.fire({
+                                        icon: respuesta.Tipo,
+                                        title: respuesta.Titulo,
+                                        text: respuesta.Respuesta,
+                                        timer: 1500,
+                                    });
+                                    if (respuesta.Tipo == "success") {
+                                        //buscar el consolidado_vidrio y llenar el campo ids_responsables
+                                        let consolidado_vidrio =
+                                            this.ordenes_produccion_radicados
+                                                .find(
+                                                    (orden) =>
+                                                        orden.id ==
+                                                        this.registroControl
+                                                            .id_orden_produccion
+                                                )
+                                                .consolidado_vidrios.find(
+                                                    (item) =>
+                                                        item.id ==
+                                                        this.registroControl.id
+                                                );
+                                        consolidado_vidrio.ids_responsables =
+                                            respuesta.ids_responsables;
+                                        //para el nombre debe buscar el id en operariosVidrio por cada id_responsable y llenar el campo nombres_responsables cada uno seprado por -
+                                        let nombres_responsables = "";
+                                        ids_responsables.forEach((id) => {
+                                            let operario =
+                                                this.operariosVidrio.find(
+                                                    (item) => item.id == id
+                                                );
+                                            if (operario) {
+                                                nombres_responsables +=
+                                                    operario.name + " - ";
+                                            }
+                                        });
+
+                                        // this.ListarControlVidrio();
+                                    }
+                                },
+                            ]
+                        );
+                    }
+                });
         },
     },
     created() {
