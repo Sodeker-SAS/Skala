@@ -3214,17 +3214,12 @@ var vue_control_pintura = new Vue({
                             registro,
                             [
                                 (respuesta) => {
-                                    let opcionesSwal = {
+                                    Swal.fire({
                                         icon: respuesta.Tipo,
                                         title: respuesta.Titulo,
                                         text: respuesta.Respuesta,
-                                    };
-                                    if (respuesta.Tipo == "success") {
-                                        opcionesSwal.timer = 1500;
-                                    }
-                                    console.log(opcionesSwal);
-
-                                    Swal.fire(opcionesSwal);
+                                        timer: 1500,
+                                    });
                                     if (respuesta.Tipo == "success") {
                                         // Marcar como true las órdenes de corte generadas
                                         // this.control_pintura_agrupado.forEach(
@@ -3385,14 +3380,6 @@ var vue_control_pintura = new Vue({
                     navigator.userAgent
                 );
             this.isMobile = isMobile;
-            if (this.isMobile) {
-                const pageContent = document.querySelector(".page-content");
-                if (pageContent) {
-                    pageContent.style.paddingLeft = "1px";
-                    pageContent.style.paddingRight = "1px";
-                    pageContent.style.paddingTop = "80px";
-                }
-            }
         },
         MostrarFiltros() {
             this.mostrarFiltros = !this.mostrarFiltros;
