@@ -29,6 +29,8 @@ class ControlCorteController extends Controller
             $id_usuario = Auth::user()->id;
             $idsControlPinturaCreados = [];
 
+            $radicadosAVerificar = collect();
+
             if ($datos->tipo == "todos") {
                 $control_pintura_lines = DB::table('control_pintura_lines')
                     ->select('control_pintura_lines.*')
@@ -39,6 +41,7 @@ class ControlCorteController extends Controller
                     return $item->id_control_pintura . '-' . $item->id_radicado;
                 });
 
+                $radicadosAVerificar = $control_pintura_lines->pluck('id_radicado')->unique();
             } else if ($datos->tipo == "seleccionados") {
                 $grupos = collect();
 
@@ -48,10 +51,33 @@ class ControlCorteController extends Controller
                         $grupo->id_control_pintura = $item->id_control_pintura;
                         $grupo->id_radicado = $radicado;
                         $grupos->push([$item->id_control_pintura . '-' . $radicado => collect([$grupo])]);
+                        $radicadosAVerificar->push($radicado);
                     }
                 }
 
                 $grupos = $grupos->collapse();
+            }
+
+            // ✅ Verificar si todos los radicados tienen al menos una orden_produccion no nula
+            $radicadosSinOrdenProduccion = DB::table('ordenes_produccion_radicados')
+                ->whereIn('id_radicado', $radicadosAVerificar)
+                ->groupBy('id_radicado')
+                ->select('id_radicado', DB::raw('SUM(CASE WHEN orden_produccion IS NOT NULL THEN 1 ELSE 0 END) as con_orden'))
+                ->get()
+                ->filter(fn($r) => $r->con_orden == 0)
+                ->pluck('id_radicado');
+
+            if ($radicadosSinOrdenProduccion->isNotEmpty()) {
+                $consecutivos = DB::table('radicaciones')
+                    ->whereIn('id', $radicadosSinOrdenProduccion)
+                    ->pluck('consecutivo')
+                    ->toArray();
+
+                return json_encode([
+                    "Tipo" => "warning",
+                    "Titulo" => "Alerta",
+                    "Respuesta" => "No se pudo generar la orden de corte. Los siguientes radicados no tienen ordenes de produccion: " . implode(', ', $consecutivos) . "."
+                ]);
             }
 
             foreach ($grupos as $grupo) {
@@ -68,7 +94,6 @@ class ControlCorteController extends Controller
                     ->exists();
 
                 if (!$yaExisteCorte) {
-                    // Generar consecutivo corte
                     $control = control_corte::where('estado', '!=', 0)->orderBy('id', 'desc')->first();
                     $consecutivo = $control ? (int)$control->consecutivo + 1 : 1;
                     $consecutivo = str_pad($consecutivo, 3, "0", STR_PAD_LEFT);
@@ -233,8 +258,6 @@ class ControlCorteController extends Controller
 
         return json_encode($mensaje);
     }
-
-
 
     public function ListarControlCorte(){
         $control_corte = [];
