@@ -53,6 +53,7 @@ use App\Http\Controllers\ControlCorteController;
 use App\Http\Controllers\ControlTroqueladoController;
 use App\Http\Controllers\NotificacionesController;
 use App\Http\Controllers\CotizacionesController;
+use App\Http\Controllers\ControlVidrioController;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Artisan;
@@ -822,6 +823,7 @@ Route::get('/ver-orden-produccion', [ContratosController::class, 'verOrdenProduc
 Route::post('crearMensajeSmsGlobal', [SmsController::class, 'crearMensajeSmsGlobal']);
 Route::get('sendEmailTestAlferth', [MailerController::class, 'sendEmailTestAlferth']);
 
+//========RUTAS CONTROL PRODUCCION=========
 //Rutas para control pintura
 Route::get('control-pintura', [ControlPinturaController::class, 'index'])->middleware('auth')->name('control-pintura');
 Route::post('ListarRadicadosControlPintura', [ControlPinturaController::class, 'ListarRadicadosControlPintura'])->middleware('auth');
@@ -865,6 +867,12 @@ Route::post('AsignarTroquelador', [ControlTroqueladoController::class, 'AsignarT
 Route::post('AsignarTroqueladorMultiple', [ControlTroqueladoController::class, 'AsignarTroqueladorMultiple'])->middleware('auth');
 Route::get('actualizar-troquelado', [ControlTroqueladoController::class, 'generarTroqueladoDesdeCorte'])->middleware('auth');
 
+//Rutas Control Vidrio
+Route::get('control-vidrio', [ControlVidrioController::class, 'index'])->middleware('auth')->name('control-vidrio');
+Route::post('ListarControlVidrio', [ControlVidrioController::class, 'ListarControlVidrio'])->middleware('auth');
+Route::post('MostrarControlVidrio', [ControlVidrioController::class, 'MostrarControlVidrio'])->middleware('auth');
+
+//=========FIN CONTROL PRODUCCION=========
 // Notificaciones
 Route::post('NuevaNotificacion', [NotificacionesController::class, 'NuevaNotificacion'])->middleware('auth');
 Route::post('ObtenerNotificacionesUsuario', [NotificacionesController::class, 'ObtenerNotificacionesUsuario'])->middleware('auth');
