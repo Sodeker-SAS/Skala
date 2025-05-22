@@ -224,9 +224,6 @@
                                         <li class="nav-item">
                                             <a href="control-vidrio" class="nav-link">Control Vidrio</a>
                                         </li>
-                                        <li class="nav-item">
-                                            <a href="control-ensamble" class="nav-link">Control Ensamble</a>
-                                        </li>
                                     @endif
                                 </ul>
                             </div>
