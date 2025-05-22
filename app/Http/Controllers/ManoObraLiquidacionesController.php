@@ -234,7 +234,7 @@ class ManoObraLiquidacionesController extends Controller {
         // dd($datos);
         try {
             $idMunicipio = DB::table('contratos')
-                        ->where('id', $datos->idObra)
+                        ->where('id', $datos->idContrato)
                         ->value('idMunicipio');
 
             $listaPrecios = precios_instalaciones::where('estado', 1)->get()
@@ -248,7 +248,7 @@ class ManoObraLiquidacionesController extends Controller {
                             ->leftJoin('contratos_lines', 'mano_obra_liquidaciones.id_item_contrato', 'contratos_lines.id')
                             ->leftJoin('precios_instalaciones_lines', 'mano_obra_liquidaciones.id_precio_sap', 'precios_instalaciones_lines.id')
                             ->leftJoin('precios_instalaciones_sap_items', 'precios_instalaciones_lines.id_item_sap', 'precios_instalaciones_sap_items.id')
-                            ->where('mano_obra_liquidaciones.id_contrato', $datos->idObra)
+                            ->where('mano_obra_liquidaciones.id_contrato', $datos->idContrato)
                             ->select('mano_obra_liquidaciones.*', 'contratos_lines.campo6 as referencia', 'contratos_lines.campo2 as item',
                             'contratos_lines.campo10 as largo', 'contratos_lines.campo12 as ancho', 'contratos_lines.campo16 as m2_total',
                             'precios_instalaciones_sap_items.id as id_lista_precio', 'precios_instalaciones_sap_items.codigo_sap as codigo_sap', 'contratos_lines.campo14 as cantidad',
@@ -278,7 +278,7 @@ class ManoObraLiquidacionesController extends Controller {
         $userId = Auth()->id();
         try {
             $idMunicipio = DB::table('contratos')
-                ->where('id', $datos->idObra)
+                ->where('id', $datos->idContrato)
                 ->value('idMunicipio');
 
             $listaPrecios = precios_instalaciones::where('estado', 1)->get()
