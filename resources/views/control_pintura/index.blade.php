@@ -230,6 +230,174 @@
                 </div>
             </div>
         </div>
+        <div class="modal fade" id="modal_generar_orden_corte" tabindex="-1" role="dialog" aria-labelledby="modal_generar_orden_corte" aria-hidden="true" style="width: 100% !important; ">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header pb-3 bg-light">
+                        <h5 class="modal-title">Orden Corte</h5>
+                        <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <h6 class="fs-14">Seleccione cómo desea generar la orden de corte:</h6>
+                        <div class="d-flex mb-3">
+                            <div class="flex-grow-1">
+                                <p class="text-muted mb-0">Puede generar la orden de corte a partir de una orden de pintura existente o directamente si la pintura no es necesaria o ya ha sido realizada.</p>
+                            </div>
+                        </div>
+                        <div clas="row">
+                            <div class="col-12 mb-3">
+                                <ul class="nav nav-pills nav-justified card-footer-tabs" role="tablist">
+                                    <li class="nav-item border rounded me-2" :class="conOrdenPintura ? 'active' : ''" @click="CambiarTabOrdenCorte(true)" role="presentation">
+                                        <a class="nav-link active" data-bs-toggle="tab" href="#bottomtabs-home" role="tab" aria-selected="true">
+                                            Con Orden Pintura
+                                        </a>
+                                    </li>
+                                    <li class="nav-item border rounded" :class="!conOrdenPintura ? 'active' : ''" @click="CambiarTabOrdenCorte(false)" role="presentation">
+                                        <a class="nav-link" data-bs-toggle="tab" href="#bottomtabs-profile" role="tab" aria-selected="false" tabindex="-1">
+                                            Sin Orden Pintura
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-4 px-2 mb-3">
+                                <label class="label-control">Radicado</label>
+                                <input type="text" placeholder="Radicado" class="form-control" id="txt_radicado_orden_corte" @keyup.enter="FiltrarRadicadosOrdenCorte()" >
+                            </div>
+                            <div class="col-8 pe-2 ps-0 mb-3">
+                                <label class="label-control">Obra</label>
+                                <div class="row">
+                                    <div class="col-10 pe-0">
+                                        <select id="sel_obra_orden_corte" class="form-control"  @keyup.enter="FiltrarRadicadosOrdenCorte()">
+                                            <option value="0">Todos</option>
+                                            <option :value="item.id_radicado" v-for="item in radicados_filtro" v-text="item.consecutivo_radicado +' - '+item.nombre_obra">-- nombre obra --</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-2 px-1 d-flex justify-content-center">
+                                        <button type="button" class="btn btn-primary px-1" @click="FiltrarRadicadosOrdenCorte()">
+                                            <i class="ri-search-line mx-2 align-bottom"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row" v-if="conOrdenPintura">
+                            <div class="col-12">
+                                <div class="accordion custom-accordionwithicon" id="accordionWithicon">
+                                    <div class="accordion" id="accordionWithicon">
+                                        <div class="accordion-item shadow" v-for="item in ordenes_pintura_con_radicados">
+                                            <!-- Encabezado del grupo -->
+                                            <h2 class="accordion-header alert-light alert-border-left">
+                                                <button class="accordion-button py-2 ps-2" type="button" data-bs-toggle="collapse" data-bs-target="#collapse" aria-expanded="false" aria-controls="collapse">
+                                                    <div class="d-flex flex-wrap align-items-center w-100 gap-3">
+                                                        <div class="ms-1">
+                                                            <div class="form-check mt-1 ms-2">
+                                                                <input type="checkbox" id="Checkbox" class="form-check-input fs-17" v-model="item.todos_seleccionados" @input="SeleccionarTodosRadicadosOrdenPintura(item)">
+                                                            </div>
+                                                        </div>
+                                                        <!-- Consecutivo radicado -->
+                                                        <div class="mx-auto">
+                                                            <h5 class="fs-13 text-truncate mb-1 text-center text-info" v-text="item.consecutivo">001</h5>
+                                                            <p class="text-muted mb-0 text-center">Consecutivo</p>
+                                                        </div>
+                                                        <!-- Fecha -->
+                                                        <div class="mx-auto">
+                                                            <h5 class="fs-13 text-truncate mb-1 text-center" v-text="item.fecha">19 May 2025</h5>
+                                                            <p class="text-muted mb-0 text-center">Fecha</p>
+                                                        </div>
+                                                        <!-- Nombre -->
+                                                        <div class="mx-auto">
+                                                            <h5 class="fs-13 text-truncate mb-1 text-center" v-text="item.nombre_elaboro" >ADMINISTRADOR SODEKER</h5>
+                                                            <p class="text-muted mb-0 text-center">Elaboro</p>
+                                                        </div>
+                                                    </div>
+                                                </button>
+                                            </h2>
+                                            <div class="accordion-collapse collapse show" id="collapse2" aria-labelledby="headingOne" data-bs-parent="#accordionWithicon">
+                                                <div class="accordion-body p-2">
+                                                    <div class="row border-bottom card-radicado mx-2">
+                                                        <div class="col-4 align-items-center text-center pb-1 px-1">
+                                                            <div class="row">
+                                                                <div class="col-2 d-flex align-items-center justify-content-center">
+                                                                </div>
+                                                                <div class="col-10">
+                                                                    <h4 class="fs-13 my-1">Radicado</h4>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-8 align-items-center text-center pb-1">
+                                                            <h4 class="fs-13 my-1 ">Obra</h4>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row border-bottom card-radicado mx-2 px-0" v-for="radicado in item.radicados" >
+                                                        <div class="col-4 align-items-center text-center p-1 my-1">
+                                                            <div class="row">
+                                                                <div class="col-2 d-flex align-items-center justify-content-center">
+                                                                    <div class="form-check ms-2">
+                                                                        <input type="checkbox" id="Checkbox" class="form-check-input fs-17" v-model="radicado.seleccionado" @hange="SeleccionarRadicadoOrdenPintura(radicado)" >
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-10 d-flex align-items-center justify-content-center">
+                                                                    <h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" v-text="radicado.consecutivo"></h5>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-8 px-1 d-flex align-items-center justify-content-center">
+                                                            <p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="radicado.nombre_obra"></p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div v-if="!conOrdenPintura">
+                            <div class="row border-bottom card-radicado mx-2">
+                                <div class="col-4 align-items-center text-center pb-1 px-1">
+                                    <div class="row">
+                                        <div class="col-2 d-flex align-items-center justify-content-center">
+                                            <div class="form-check mt-1 ms-2">
+                                                <input type="checkbox" id="Checkbox" class="form-check-input fs-17" @hange="SeleccionarTodosRadicadosOrdenCorte()" v-model="todos_seleccionados_orden_corte">
+                                            </div>
+                                        </div>
+                                        <div class="col-10">
+                                            <h4 class="fs-13 my-1">Radicado</h4>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-8 align-items-center text-center pb-1">
+                                    <h4 class="fs-13 my-1 ">Obra</h4>
+                                </div>
+                            </div>
+                            <div class="row border-bottom card-radicado mx-2 px-0" v-for="item in radicados_orden_corte">
+                                <div class="col-4 align-items-center text-center p-1 my-1">
+                                    <div class="row">
+                                        <div class="col-2 d-flex align-items-center justify-content-center">
+                                            <div class="form-check ms-2">
+                                                <input type="checkbox" id="Checkbox" class="form-check-input fs-17" v-model="item.seleccionado" @hange="SeleccionarRadicadoOrdenCorte(item)">
+                                            </div>
+                                        </div>
+                                        <div class="col-10 d-flex align-items-center justify-content-center">
+                                            <h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" v-text="item.consecutivo_radicado"></h5>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-8 px-1 d-flex align-items-center justify-content-center">
+                                    <p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="item.nombre_obra"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border border-top p-3">
+                        <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-success btn-sm">Generar Orden Corte</button>
+                    </div>
+                </div>
+            </div>
+        </div>
         <div class="modal fade" id="modal_importar_requerimiento_pinturas" tabindex="-1" role="dialog" aria-labelledby="modal_importar_requerimiento_pinturas" aria-hidden="true" style="width: 100% !important; ">
             <div class="modal-dialog">
                 <div class="modal-content">
@@ -663,9 +831,20 @@
                                 <button class="btn btn-sm btn-info me-2 d-flex align-items-center" @click="AbrirModalImportarRequerimientosAluminio()" v-if="tipoUser != 'pintura' && tipoUser != 'supervisor_pintura'">
                                     <i class="ri-file-upload-line"></i>&nbsp;Importar
                                 </button>
-                                <button class="btn btn-sm btn-success d-flex align-items-center" @click="NuevoControlPintura()" v-if="tipoUser == 'almacen_aluminio' || tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'compras'">
+                                {{-- <button class="btn btn-sm btn-success d-flex align-items-center" @click="NuevoControlPintura()" v-if="tipoUser == 'almacen_aluminio' || tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'compras'">
                                     <i class="fas fa-plus"></i>&nbsp;Nuevo
-                                </button>
+                                </button> --}}
+                                <div class="btn-group shadow" role="group" aria-label="Button group with nested dropdown"  v-if="tipoUser == 'almacen_aluminio' || tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'compras'">
+                                    <div class="btn-group" role="group">
+                                        <button id="btnGroupDrop1" type="button" class="btn btn-sm btn-success waves-effect waves-light shadow-none dropdown-toggle d-flex align-items-center" data-bs-toggle="dropdown" aria-expanded="false">
+                                            Nuevo
+                                        </button>
+                                        <ul class="dropdown-menu" aria-labelledby="btnGroupDrop1" style="">
+                                            <li><a class="dropdown-item"  @click="NuevoControlPintura()" style="cursor: pointer;">Orden Pintura</a></li>
+                                            <li><a class="dropdown-item" style="cursor: pointer;" @click="AbrirModalGenerarOrdenCorte()">Orden Corte</a></li>
+                                        </ul>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
