@@ -49,7 +49,20 @@ class ControlVidrioController extends Controller
                     'control_vidrio.consecutivo'
                 )
                 ->get();
-            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control vidrio de manera correcta","Tipo"=>"success","control_vidrio"=>$control_vidrio];
+            $operariosVidrio = DB::table('users')
+                ->select('id', 'name')
+                ->whereIn('id', function($query) {
+                    $query->select('user_id')
+                        ->from('role_user')
+                        ->where('role_id', 51);
+                })
+                // ->orWhereIn('id', function($query) {
+                //     $query->select('user_id')
+                //         ->from('role_user')
+                //         ->where('role_id', 44);
+                // })
+                ->get();
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control vidrio de manera correcta","Tipo"=>"success","control_vidrio"=>$control_vidrio,"operariosVidrio"=>$operariosVidrio];
         } catch (\Throwable $th) {
             dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema.","Tipo"=>"error"];
@@ -138,6 +151,23 @@ class ControlVidrioController extends Controller
 
                     $consolidado->seleccionado = false;
                     $consolidado->total_vidrio = (int) $cantidad_total;
+
+                    // NUEVO: Obtener los nombres de los responsables
+                    if (!empty($consolidado->ids_responsables)) {
+                        $ids_responsables = explode(',', $consolidado->ids_responsables);
+                        $ids_responsables = array_map('trim', $ids_responsables);
+
+                        // Consulta los nombres solo si hay ids
+                        $nombres_responsables = DB::table('users')
+                            ->whereIn('id', $ids_responsables)
+                            ->pluck('name')
+                            ->toArray();
+
+                        // Unir los nombres con guion
+                        $consolidado->nombres_responsables = implode(' - ', $nombres_responsables);
+                    } else {
+                        $consolidado->nombres_responsables = "";
+                    }
 
                     return $consolidado;
                 })
@@ -373,6 +403,27 @@ class ControlVidrioController extends Controller
             ];
         }
 
+        return response()->json($mensaje);
+    }
+
+    public function AsignarResponsableVidrio(){
+        $datos = json_decode($_POST['data']);
+        try {
+            $idsResponsables = implode(',', $datos->ids_responsables);
+
+            DB::table('consolidado_vidrios')
+                ->where('id', $datos->id_consolidado_vidrio)
+                ->update([
+                    'ids_responsables' => $idsResponsables,
+                    'id_usuario_modifica' => auth()->id(),   // O el ID del usuario que corresponda
+                    'updated_at' => now(),
+                ]);
+
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se asignó el responsable correctamente.","Tipo"=>"success"];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salió mal. Contacte al administrador.","Tipo"=>"error"];
+        }
         return response()->json($mensaje);
     }
 

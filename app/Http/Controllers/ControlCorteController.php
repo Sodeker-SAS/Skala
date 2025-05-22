@@ -30,42 +30,24 @@ class ControlCorteController extends Controller
             $idsControlPinturaCreados = [];
 
             $radicadosAVerificar = collect();
+            $grupos = collect();
 
-            if ($datos->tipo == "todos") {
-                $control_pintura_lines = DB::table('control_pintura_lines')
-                    ->select('control_pintura_lines.*')
-                    ->whereIn('control_pintura_lines.id_control_pintura', $datos->ids_control_pintura)
-                    ->get();
-
-                $grupos = $control_pintura_lines->groupBy(function ($item) {
-                    return $item->id_control_pintura . '-' . $item->id_radicado;
-                });
-
-                $radicadosAVerificar = $control_pintura_lines->pluck('id_radicado')->unique();
-            } else if ($datos->tipo == "seleccionados") {
-                $grupos = collect();
-
-                foreach ($datos->ids_control_pintura as $item) {
-                    foreach ($item->radicados as $radicado) {
-                        $grupo = new \stdClass();
-                        $grupo->id_control_pintura = $item->id_control_pintura;
-                        $grupo->id_radicado = $radicado;
-                        $grupos->push([$item->id_control_pintura . '-' . $radicado => collect([$grupo])]);
-                        $radicadosAVerificar->push($radicado);
-                    }
-                }
-
-                $grupos = $grupos->collapse();
+            foreach ($datos->radicados_seleccionados as $item) {
+                $grupo = new \stdClass();
+                $grupo->id_control_pintura = $item->id_control_pintura;
+                $grupo->id_radicado = $item->id_radicado;
+                $grupos->push([$item->id_control_pintura . '-' . $item->id_radicado => collect([$grupo])]);
+                $radicadosAVerificar->push($item->id_radicado);
             }
 
-            // ✅ Verificar si todos los radicados tienen al menos una orden_produccion no nula
-            $radicadosSinOrdenProduccion = DB::table('ordenes_produccion_radicados')
+            $grupos = $grupos->collapse();
+
+            $radicadosConOrdenProduccion = DB::table('ordenes_produccion_radicados')
                 ->whereIn('id_radicado', $radicadosAVerificar)
-                ->groupBy('id_radicado')
-                ->select('id_radicado', DB::raw('SUM(CASE WHEN orden_produccion IS NOT NULL THEN 1 ELSE 0 END) as con_orden'))
-                ->get()
-                ->filter(fn($r) => $r->con_orden == 0)
-                ->pluck('id_radicado');
+                ->pluck('id_radicado')
+                ->unique();
+
+            $radicadosSinOrdenProduccion = $radicadosAVerificar->diff($radicadosConOrdenProduccion);
 
             if ($radicadosSinOrdenProduccion->isNotEmpty()) {
                 $consecutivos = DB::table('radicaciones')
@@ -76,9 +58,11 @@ class ControlCorteController extends Controller
                 return json_encode([
                     "Tipo" => "warning",
                     "Titulo" => "Alerta",
-                    "Respuesta" => "No se pudo generar la orden de corte. Los siguientes radicados no tienen ordenes de produccion: " . implode(', ', $consecutivos) . "."
+                    "Respuesta" => "No se pudo generar la orden de corte. Los siguientes radicados no tienen órdenes de producción: " . implode(', ', $consecutivos) . "."
                 ]);
             }
+
+
 
             foreach ($grupos as $grupo) {
                 $first = $grupo->first();
@@ -266,6 +250,7 @@ class ControlCorteController extends Controller
                 ->join('radicaciones', 'control_corte.id_radicado', '=', 'radicaciones.id')
                 ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
                 ->join('obras', 'contratos.idObra', '=', 'obras.id')
+                ->leftJoin('control_pintura', 'control_corte.id_control_pintura', '=', 'control_pintura.id')
                 ->select(
                     DB::raw('MIN(control_corte.id) as id'), // o MAX si prefieres
                     'control_corte.id_radicado',
@@ -273,7 +258,9 @@ class ControlCorteController extends Controller
                     'obras.nombre as nombre_obra',
                     'radicaciones.consecutivo as consecutivo_radicado',
                     'control_corte.fecha',
-                    'control_corte.consecutivo'
+                    'control_corte.consecutivo',
+                    'control_pintura.consecutivo as orden_pintura',
+
                 )
                 ->groupBy('control_corte.id_radicado', 'control_corte.estado', 'obras.nombre', 'radicaciones.consecutivo')
                 ->get();

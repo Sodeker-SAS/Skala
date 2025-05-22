@@ -252,7 +252,6 @@ var vue_global = new Vue({
         },
 
         enviar_correo_estandar(destinatariosArray, asunto, CuerpoMensaje) {
-            
             // Obtén el host actual
             const currentHost = window.location.host;
             // Define el nombre de la imagen (puedes cambiarlo según tus necesidades)
@@ -319,14 +318,21 @@ var vue_global = new Vue({
             this.ajax_peticion("sendMail", registroCorreo, [(respuesta) => {}]);
         },
 
-        nueva_notificacion(tipo, titulo, mensaje, modulo, destinatarios, idRegistro = null) {
+        nueva_notificacion(
+            tipo,
+            titulo,
+            mensaje,
+            modulo,
+            destinatarios,
+            idRegistro = null
+        ) {
             let datos = {
                 tipo: tipo,
                 titulo: titulo,
                 mensaje: mensaje,
                 modulo: modulo,
                 destinatarios: destinatarios,
-                idRegistro: idRegistro
+                idRegistro: idRegistro,
             };
             this.ajax_peticion("NuevaNotificacion", datos, [
                 (respuesta) => {
@@ -684,6 +690,14 @@ var vue_global = new Vue({
             }
 
             return partes[0]; // Si los decimales son 0, solo mostrar la parte entera
+        },
+        numeralFormatting(input_element) {
+            new Cleave(input_element, {
+                numeral: true,
+                numeralDecimalMark: ",",
+                delimiter: ".",
+                numeralThousandsGroupStyle: "thousand",
+            });
         },
         convertirFechaMostrar(fechaISO) {
             if (!fechaISO) {

@@ -76,6 +76,7 @@ class ControlEnsambleController extends Controller
                         // 'ordenes_produccion_radicados.fecha_inicio_ensamble',
                         'ordenes_produccion_radicados.estado_troquelado',
                         'ordenes_produccion_radicados.actividad',
+                        'ordenes_produccion_radicados.valor_liquidacion_ensamble',
                         //necesito la observacion de ordenes_produccion_ensamble
                         'ordenes_produccion_ensamble.observaciones',
 
@@ -141,34 +142,126 @@ class ControlEnsambleController extends Controller
         }
         return json_encode($mensaje);
     }
+    // public function AsignarEnsambladorMultiple()
+    // {
+    //     $datos = json_decode($_POST['data']);
+
+    //     try {
+    //         // Se procesan varias órdenes de producción
+    //         $ordenesProduccion = ordenes_produccion_radicados::whereIn('id', $datos->ids_ordenes)->get();
+
+    //         foreach ($ordenesProduccion as $ordenProduccion) {
+    //             $ordenProduccion->estado_ensamble = 1;
+
+    //             if (in_array($ordenProduccion->actividad, [1, 2, 3])) {
+    //                 $ordenProduccion->actividad = 4;
+    //             }
+
+    //             if ($ordenProduccion->fecha_liquidacion_ensamble == null || $ordenProduccion->fecha_liquidacion_ensamble == '') {
+    //                 $ordenProduccion->fecha_liquidacion_ensamble = date('Y-m-d');
+    //             }
+    //             $ordenProduccion->valor_liquidacion_ensamble = $datos->valor_liquidacion_ensamble;
+    //             $ordenProduccion->estado_liquidacion_ensamble = 2;
+
+    //             $ordenProduccion->id_usuario_modifica = Auth::user()->id;
+    //             $ordenProduccion->updated_at = now();
+    //             $ordenProduccion->save();
+
+
+    //             $id_radicado = $ordenProduccion->id_radicado;
+    //             // Verificar si ya existe un ensamble abierto para esta orden
+    //             $ensambleExistente = ordenes_produccion_ensamble::where('id_orden_produccion', $ordenProduccion->id)
+    //                 ->whereNotNull('fecha_inicio')
+    //                 ->whereNull('fecha_fin')
+    //                 ->first();
+
+    //             $ensambladores = implode(',', $datos->ids_ensamblador); // nombre correcto para ensambladores
+
+    //             if ($ensambleExistente) {
+    //                 // Ya existe, se actualizan los ensambladores
+    //                 $ensambleExistente->ids_ensambladores = $ensambladores;
+    //                 $ensambleExistente->id_usuario_modifica = Auth::user()->id;
+    //                 $ensambleExistente->updated_at = now();
+    //                 $ensambleExistente->save();
+    //             } else {
+    //                 // No existe, se crea un nuevo registro de ensamble
+    //                 ordenes_produccion_ensamble::create([
+    //                     'id_orden_produccion' => $ordenProduccion->id,
+    //                     'fecha_inicio' => date('Y-m-d'),
+    //                     'fecha_fin' => null,
+    //                     'total_dias' => 0,
+    //                     'total_piezas' => 0,
+    //                     'ids_ensambladores' => $ensambladores,
+    //                     'estado' => 1,
+    //                     'id_usuario_crea' => Auth::user()->id,
+    //                     'created_at' => now(),
+    //                     'id_usuario_modifica' => Auth::user()->id,
+    //                     'updated_at' => now(),
+    //                 ]);
+    //             }
+    //         }
+    //         // Se actualiza el estado en control_ensamble si aplica
+    //         control_ensamble::where('id_radicado', $id_radicado)
+    //         ->where('estado', 1)
+    //         ->update([
+    //             'estado' => 2,
+    //             'id_usuario_modifica' => Auth::user()->id,
+    //             'updated_at' => now()
+    //         ]);
+    //         $mensaje = [
+    //             "Titulo" => "Éxito",
+    //             "Respuesta" => "Se asignó el/los ensamblador/es de manera correcta.",
+    //             "Tipo" => "success"
+    //         ];
+    //     } catch (\Throwable $th) {
+    //         dd($th); // Puedes comentar esto en producción
+    //         $mensaje = [
+    //             "Titulo" => "Error",
+    //             "Respuesta" => "Algo salió mal. Contáctese con el administrador del sistema.",
+    //             "Tipo" => "error"
+    //         ];
+    //     }
+    //     return json_encode($mensaje);
+    // }
     public function AsignarEnsambladorMultiple()
     {
         $datos = json_decode($_POST['data']);
 
         try {
-            // Se procesan varias órdenes de producción
-            $ordenesProduccion = ordenes_produccion_radicados::whereIn('id', $datos->ids_ordenes)->get();
+            // Recorremos cada orden con su respectivo valor de liquidación
+            foreach ($datos->ordenes as $ordenData) {
+                $ordenProduccion = ordenes_produccion_radicados::find($ordenData->id);
 
-            foreach ($ordenesProduccion as $ordenProduccion) {
+                if (!$ordenProduccion) {
+                    continue; // Saltar si no se encuentra la orden
+                }
+
                 $ordenProduccion->estado_ensamble = 1;
 
                 if (in_array($ordenProduccion->actividad, [1, 2, 3])) {
                     $ordenProduccion->actividad = 4;
                 }
 
+                if (empty($ordenProduccion->fecha_liquidacion_ensamble)) {
+                    $ordenProduccion->fecha_liquidacion_ensamble = date('Y-m-d');
+                }
+
+                $ordenProduccion->valor_liquidacion_ensamble = $ordenData->valor_liquidacion_ensamble;
+                $ordenProduccion->estado_liquidacion_ensamble = 2;
+
                 $ordenProduccion->id_usuario_modifica = Auth::user()->id;
                 $ordenProduccion->updated_at = now();
                 $ordenProduccion->save();
 
-
                 $id_radicado = $ordenProduccion->id_radicado;
+
                 // Verificar si ya existe un ensamble abierto para esta orden
                 $ensambleExistente = ordenes_produccion_ensamble::where('id_orden_produccion', $ordenProduccion->id)
                     ->whereNotNull('fecha_inicio')
                     ->whereNull('fecha_fin')
                     ->first();
 
-                $ensambladores = implode(',', $datos->ids_ensamblador); // nombre correcto para ensambladores
+                $ensambladores = implode(',', $datos->ids_ensamblador);
 
                 if ($ensambleExistente) {
                     // Ya existe, se actualizan los ensambladores
@@ -193,33 +286,40 @@ class ControlEnsambleController extends Controller
                     ]);
                 }
             }
-            // Se actualiza el estado en control_ensamble si aplica
-            control_ensamble::where('id_radicado', $id_radicado)
-            ->where('estado', 1)
-            ->update([
-                'estado' => 2,
-                'id_usuario_modifica' => Auth::user()->id,
-                'updated_at' => now()
-            ]);
+
+            // Actualizar estado en control_ensamble (último id_radicado procesado)
+            if (isset($id_radicado)) {
+                control_ensamble::where('id_radicado', $id_radicado)
+                    ->where('estado', 1)
+                    ->update([
+                        'estado' => 2,
+                        'id_usuario_modifica' => Auth::user()->id,
+                        'updated_at' => now()
+                    ]);
+            }
+
             $mensaje = [
                 "Titulo" => "Éxito",
                 "Respuesta" => "Se asignó el/los ensamblador/es de manera correcta.",
                 "Tipo" => "success"
             ];
         } catch (\Throwable $th) {
-            dd($th); // Puedes comentar esto en producción
+            // dd($th); // Puedes descomentar esto para debug
             $mensaje = [
                 "Titulo" => "Error",
                 "Respuesta" => "Algo salió mal. Contáctese con el administrador del sistema.",
                 "Tipo" => "error"
             ];
         }
+
         return json_encode($mensaje);
     }
+
     public function AsignarEnsamblador()
     {
         $datos = json_decode($_POST['data']);
 
+        // dd($datos);
         try {
             // Obtener la orden de producción
             $ordenProduccion = ordenes_produccion_radicados::where('id', $datos->id_orden)->first();
@@ -228,6 +328,12 @@ class ControlEnsambleController extends Controller
             if (in_array($ordenProduccion->actividad, [1, 2, 3])) {
                 $ordenProduccion->actividad = 4;
             }
+            if ($ordenProduccion->fecha_liquidacion_ensamble == null || $ordenProduccion->fecha_liquidacion_ensamble == '') {
+                $ordenProduccion->fecha_liquidacion_ensamble = date('Y-m-d');
+            }
+
+            $ordenProduccion->valor_liquidacion_ensamble = $datos->valor_liquidacion_ensamble;
+            $ordenProduccion->estado_liquidacion_ensamble = 2;
 
             $ensambladores = implode(',', $datos->ids_ensamblador);
             $ordenProduccion->id_usuario_modifica = Auth::user()->id;
@@ -294,8 +400,13 @@ class ControlEnsambleController extends Controller
             $ordenProduccion->estado_ensamble = 2;
             //cambiar la actividad a 5 solo si es igual a 1 o 2 o 3 o 4
             if (in_array($ordenProduccion->actividad, [1, 2, 3, 4])) {
-                $ordenProduccion->actividad = 9;
+                $ordenProduccion->actividad = $datos->actividad;
             }
+            if ($ordenProduccion->fecha_liquidacion_ensamble == null || $ordenProduccion->fecha_liquidacion_ensamble == '') {
+                $ordenProduccion->fecha_liquidacion_ensamble = date('Y-m-d');
+            }
+            $ordenProduccion->valor_liquidacion_ensamble = $datos->valor_liquidacion_ensamble;
+            $ordenProduccion->estado_liquidacion_ensamble = 2;
             $ordenProduccion->id_usuario_modifica = Auth::user()->id;
             $ordenProduccion->updated_at = now();
             $ordenProduccion->save();
@@ -410,65 +521,148 @@ class ControlEnsambleController extends Controller
         }
         return json_encode($mensaje);
     }
-    public function FinalizarEnsambleMultiple(){
-        $datos = json_decode($_POST['data']);
-        try {
-            // Se procesan varias órdenes de producción
-            $ordenesProduccion = ordenes_produccion_radicados::whereIn('id', $datos->ids_ordenes)->get();
+    // public function FinalizarEnsambleMultiple(){
+    //     $datos = json_decode($_POST['data']);
+    //     try {
+    //         // Se procesan varias órdenes de producción
+    //         $ordenesProduccion = ordenes_produccion_radicados::whereIn('id', $datos->ids_ordenes)->get();
 
-            foreach ($ordenesProduccion as $ordenProduccion) {
+    //         foreach ($ordenesProduccion as $ordenProduccion) {
+    //             $ordenProduccion->estado_ensamble = 2;
+
+    //             if (in_array($ordenProduccion->actividad, [1, 2, 3, 4])) {
+    //                 $ordenProduccion->actividad = 9;
+    //             }
+    //             if ($ordenProduccion->fecha_liquidacion_ensamble == null || $ordenProduccion->fecha_liquidacion_ensamble == '') {
+    //                 $ordenProduccion->fecha_liquidacion_ensamble = date('Y-m-d');
+    //             }
+    //             $ordenProduccion->valor_liquidacion_ensamble = $datos->valor_liquidacion_ensamble;
+    //             $ordenProduccion->estado_liquidacion_ensamble = 2;
+
+    //             $ordenProduccion->id_usuario_modifica = Auth::user()->id;
+    //             $ordenProduccion->updated_at = now();
+    //             $ordenProduccion->save();
+    //             $id_radicado = $ordenProduccion->id_radicado;
+    //         }
+    //         $estadosEnsamble = DB::table('ordenes_produccion_radicados')
+    //             ->where('id_radicado', $id_radicado)
+    //             ->whereNotNull('orden_produccion')
+    //             ->where('actividad', '!=', 0)
+    //             ->pluck('estado_ensamble');
+
+    //         if ($estadosEnsamble->isNotEmpty()) {
+    //             // Convertimos todos los valores a enteros (null será 0)
+    //             $estadosEnsamble = $estadosEnsamble->map(fn($estado) => (int) $estado);
+    //             if ($estadosEnsamble->every(fn($estado) => $estado == 2)) {
+    //                 // Todos son 2 (nulls convertidos a 0 evitarán esta condición)
+    //                 control_ensamble::where('id_radicado', $id_radicado)
+    //                     ->update([
+    //                         'estado' => 3,
+    //                         'id_usuario_modifica' => Auth::user()->id,
+    //                         'updated_at' => now()
+    //                     ]);
+    //             } elseif ($estadosEnsamble->contains(1) || $estadosEnsamble->contains(2)) {
+    //                 // Al menos uno es 1 o 2 → estado = 2
+    //                 control_ensamble::where('id_radicado', $id_radicado)
+    //                     ->update([
+    //                         'estado' => 2,
+    //                         'id_usuario_modifica' => Auth::user()->id,
+    //                         'updated_at' => now()
+    //                     ]);
+    //             }
+    //         }
+    //         $mensaje = [
+    //             "Titulo" => "Éxito",
+    //             "Respuesta" => "Se finalizó el ensamble de manera correcta",
+    //             "Tipo" => "success"
+    //         ];
+    //     } catch (\Throwable $th) {
+    //         dd($th);
+    //         $mensaje = [
+    //             "Titulo" => "Error",
+    //             "Respuesta" => "Algo salió mal. Contáctese con el administrador del sistema.",
+    //             "Tipo" => "error"
+    //         ];
+    //     }
+    //     return json_encode($mensaje);
+    // }
+    public function FinalizarEnsambleMultiple()
+    {
+        $datos = json_decode($_POST['data']);
+
+        try {
+            foreach ($datos->ordenes as $ordenData) {
+                $ordenProduccion = ordenes_produccion_radicados::find($ordenData->id);
+
+                if (!$ordenProduccion) {
+                    continue; // O puedes lanzar un error si prefieres
+                }
+
                 $ordenProduccion->estado_ensamble = 2;
 
                 if (in_array($ordenProduccion->actividad, [1, 2, 3, 4])) {
-                    $ordenProduccion->actividad = 9;
+                    $ordenProduccion->actividad = $datos->actividad;
                 }
 
+                if (empty($ordenProduccion->fecha_liquidacion_ensamble)) {
+                    $ordenProduccion->fecha_liquidacion_ensamble = date('Y-m-d');
+                }
+
+                $ordenProduccion->valor_liquidacion_ensamble = $ordenData->valor_liquidacion_ensamble;
+                $ordenProduccion->estado_liquidacion_ensamble = 2;
                 $ordenProduccion->id_usuario_modifica = Auth::user()->id;
                 $ordenProduccion->updated_at = now();
                 $ordenProduccion->save();
+
+                // Guardamos el último id_radicado para usarlo después
                 $id_radicado = $ordenProduccion->id_radicado;
             }
-            $estadosEnsamble = DB::table('ordenes_produccion_radicados')
-                ->where('id_radicado', $id_radicado)
-                ->whereNotNull('orden_produccion')
-                ->where('actividad', '!=', 0)
-                ->pluck('estado_ensamble');
 
-            if ($estadosEnsamble->isNotEmpty()) {
-                // Convertimos todos los valores a enteros (null será 0)
-                $estadosEnsamble = $estadosEnsamble->map(fn($estado) => (int) $estado);
-                if ($estadosEnsamble->every(fn($estado) => $estado == 2)) {
-                    // Todos son 2 (nulls convertidos a 0 evitarán esta condición)
-                    control_ensamble::where('id_radicado', $id_radicado)
-                        ->update([
-                            'estado' => 3,
-                            'id_usuario_modifica' => Auth::user()->id,
-                            'updated_at' => now()
-                        ]);
-                } elseif ($estadosEnsamble->contains(1) || $estadosEnsamble->contains(2)) {
-                    // Al menos uno es 1 o 2 → estado = 2
-                    control_ensamble::where('id_radicado', $id_radicado)
-                        ->update([
-                            'estado' => 2,
-                            'id_usuario_modifica' => Auth::user()->id,
-                            'updated_at' => now()
-                        ]);
+            // Verificar si todas las órdenes asociadas al radicado ya terminaron el ensamble
+            if (isset($id_radicado)) {
+                $estadosEnsamble = DB::table('ordenes_produccion_radicados')
+                    ->where('id_radicado', $id_radicado)
+                    ->whereNotNull('orden_produccion')
+                    ->where('actividad', '!=', 0)
+                    ->pluck('estado_ensamble');
+
+                if ($estadosEnsamble->isNotEmpty()) {
+                    $estadosEnsamble = $estadosEnsamble->map(fn($estado) => (int) $estado);
+
+                    if ($estadosEnsamble->every(fn($estado) => $estado === 2)) {
+                        control_ensamble::where('id_radicado', $id_radicado)
+                            ->update([
+                                'estado' => 3,
+                                'id_usuario_modifica' => Auth::user()->id,
+                                'updated_at' => now()
+                            ]);
+                    } elseif ($estadosEnsamble->contains(1) || $estadosEnsamble->contains(2)) {
+                        control_ensamble::where('id_radicado', $id_radicado)
+                            ->update([
+                                'estado' => 2,
+                                'id_usuario_modifica' => Auth::user()->id,
+                                'updated_at' => now()
+                            ]);
+                    }
                 }
             }
+
             $mensaje = [
                 "Titulo" => "Éxito",
                 "Respuesta" => "Se finalizó el ensamble de manera correcta",
                 "Tipo" => "success"
             ];
         } catch (\Throwable $th) {
-            dd($th);
+            dd($th); // Quitar en producción
             $mensaje = [
                 "Titulo" => "Error",
                 "Respuesta" => "Algo salió mal. Contáctese con el administrador del sistema.",
                 "Tipo" => "error"
             ];
         }
+
         return json_encode($mensaje);
     }
+
 
 }
