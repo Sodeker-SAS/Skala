@@ -63,7 +63,7 @@ class ControlVidrioController extends Controller
 
                 // 1. Obtener todas las OPEs relacionadas al radicado
                 $ordenes_produccion_radicados = DB::table('ordenes_produccion_radicados')
-                    ->select('id', 'numero_estructura', 'orden_produccion','estado_vidrio')
+                    ->select('id', 'numero_estructura', 'orden_produccion', 'cantidad_perfiles_total')
                     ->where('id_radicado', $id_radicado)
                     ->whereNotNull('orden_produccion')
                     ->get()
@@ -115,8 +115,8 @@ class ControlVidrioController extends Controller
                 'fecha_inicio' => $fechaInicio,
                 'fecha_fin' => $fechaFin,
                 'total_dias' => $totalDias,
-                'cantidad' => $datos->cantidad,
-                'observaciones' => $datos->observaciones ?? null,
+                'total_piezas' => $datos->cantidad,
+                'observaciones' => null,
                 'estado' => 1,
                 'id_usuario_crea' => Auth::user()->id,
                 'created_at' => now(),
@@ -165,140 +165,11 @@ class ControlVidrioController extends Controller
 
 
 
-            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardó el control de vidrio correctamente.","Tipo"=>"success", "nuevoEstado" => $nuevoEstado];
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardó el control de vidrio correctamente.","Tipo"=>"success"];
         } catch (\Throwable $th) {
             // Log::error($th); // mejor que dd en producción
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salió mal. Contacte al administrador.","Tipo"=>"error"];
         }
-        return response()->json($mensaje);
-    }
-
-    public function ListarDetallesVidrio(){
-        $datos = json_decode($_POST['data']);
-        $ordenes_produccion_vidrio = [];
-        try {
-            $ordenes_produccion_vidrio = DB::table('ordenes_produccion_vidrio')
-                ->where('id_consolidado_vidrio', $datos->id_consolidado_vidrio)
-                ->get();
-
-            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listaron los detalles de vidrio correctamente.","Tipo"=>"success","ordenes_produccion_vidrio"=>$ordenes_produccion_vidrio];
-        } catch (\Throwable $th) {
-            // Log::error($th); // mejor que dd en producción
-            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salió mal. Contacte al administrador.","Tipo"=>"error"];
-        }
-        return response()->json($mensaje);
-    }
-    public function MostrarDetalleVidrio(){
-        $datos = json_decode($_POST['data']);
-        $registroControl = "";
-        try {
-            $registroControl = DB::table('ordenes_produccion_vidrio')
-                ->where('id', $datos->id)
-                ->first();
-
-            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listaron los detalles de vidrio correctamente.","Tipo"=>"success","registroControl"=>$registroControl];
-        } catch (\Throwable $th) {
-            // Log::error($th); // mejor que dd en producción
-            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salió mal. Contacte al administrador.","Tipo"=>"error"];
-        }
-        return response()->json($mensaje);
-    }
-    public function FinalizarVidrioMultiple()
-    {
-        $datos = json_decode($_POST['data']); // o request()->input('data');
-
-        $ordenesModificadas = []; // Para guardar objetos con id_orden y estado_vidrio
-
-        try {
-            foreach ($datos->registros as $registro) {
-                $fechaInicio = $registro->fecha_inicio;
-                $fechaFin = date('Y-m-d');
-                $totalDias = round((strtotime($fechaFin) - strtotime($fechaInicio)) / (60 * 60 * 24));
-
-                // Guardar registro en ordenes_produccion_vidrio
-                $registroVidrio = ordenes_produccion_vidrio::create([
-                    'id_consolidado_vidrio' => $registro->id_consolidado_vidrio,
-                    'fecha_inicio' => $fechaInicio,
-                    'fecha_fin' => $fechaFin,
-                    'total_dias' => $totalDias,
-                    'cantidad' => $registro->cantidad,
-                    'observaciones' => $registro->observaciones ?? null,
-                    'estado' => $registro->estado,
-                    'id_usuario_crea' => Auth::user()->id,
-                    'created_at' => now(),
-                    'id_usuario_modifica' => Auth::user()->id,
-                    'updated_at' => now(),
-                ]);
-
-                // Obtener consolidado antes de actualizar
-                $consolidado = DB::table('consolidado_vidrios')
-                    ->where('id', $registro->id_consolidado_vidrio)
-                    ->first();
-
-                // Actualizar estado del consolidado
-                DB::table('consolidado_vidrios')
-                    ->where('id', $registro->id_consolidado_vidrio)
-                    ->update(['estado' => $registro->estado]);
-
-                // Verificar estado de todos los consolidados de la OPE
-                $estadoConsolidados = DB::table('consolidado_vidrios')
-                    ->where('id_orden_produccion', $consolidado->id_orden_produccion)
-                    ->pluck('estado');
-
-                if ($estadoConsolidados->isNotEmpty()) {
-                    $estadoConsolidados = $estadoConsolidados->map(fn($estado) => (int) $estado);
-                    $nuevoEstado = $estadoConsolidados->every(fn($estado) => $estado == 2) ? 2 : 1;
-
-                    DB::table('ordenes_produccion_radicados')
-                        ->where('id', $consolidado->id_orden_produccion)
-                        ->update(['estado_vidrio' => $nuevoEstado]);
-
-                    // Buscar si ya existe la orden en el array
-                    $yaExiste = false;
-                    foreach ($ordenesModificadas as &$orden) {
-                        if ($orden['id_orden'] == $consolidado->id_orden_produccion) {
-                            $orden['estado_vidrio'] = $nuevoEstado; // actualizar si ya existe
-                            $yaExiste = true;
-                            break;
-                        }
-                    }
-                    if (!$yaExiste) {
-                        $ordenesModificadas[] = [
-                            'id_orden' => $consolidado->id_orden_produccion,
-                            'estado_vidrio' => $nuevoEstado,
-                        ];
-                    }
-                }
-
-                // Verificar y actualizar estado del control_vidrio
-                $ordenesProduccion = DB::table('ordenes_produccion_radicados')
-                    ->where('id_radicado', $consolidado->id_radicado)
-                    ->whereNotNull('orden_produccion')
-                    ->where('actividad', '!=', 0)
-                    ->pluck('estado_vidrio');
-
-                if ($ordenesProduccion->isNotEmpty()) {
-                    $estadoControlVidrio = $ordenesProduccion->every(fn($estado) => $estado == 2) ? 3 : 2;
-                    DB::table('control_vidrio')
-                        ->where('id_radicado', $consolidado->id_radicado)
-                        ->update(['estado' => $estadoControlVidrio]);
-                }
-            }
-
-            $mensaje = [
-                "Titulo" => "Éxito",
-                "Respuesta" => "Se finalizó correctamente.",
-                "Tipo" => "success",
-                "OrdenesModificadas" => $ordenesModificadas
-            ];
-        } catch (\Throwable $th) {
-            $mensaje = [
-                "Titulo" => "Error",
-                "Respuesta" => "Algo salió mal. Contacte al administrador.",
-                "Tipo" => "error"
-            ];
-        }
-
         return response()->json($mensaje);
     }
 

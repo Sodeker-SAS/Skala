@@ -58,14 +58,13 @@ Vue.component("comp-control-vidrio", {
                 });
                 return false;
             }
-            let pendiente =
-                parseInt(this.referencia.cantidad) -
-                parseInt(this.referencia.total_vidrio);
-            if (parseInt(this.registroControl.cantidad) > pendiente) {
+            let faltante =
+                this.referencia.cantidad - this.referencia.total_vidrio;
+            if (this.registroControl.cantidad > faltante) {
                 Swal.fire({
                     icon: "warning",
                     title: "¡Alerta!",
-                    text: "La cantidad ingresada no puede ser mayor a la cantidad pendiente",
+                    text: "La cantidad ingresada no puede ser mayor a la cantidad faltante",
                 });
                 return false;
             }
@@ -90,11 +89,21 @@ Vue.component("comp-control-vidrio", {
                 })
                 .then((result) => {
                     if (result.isConfirmed) {
-                        let total_vidrio =
-                            parseInt(this.referencia.total_vidrio) +
-                            parseInt(this.registroControl.cantidad);
+                        this.ordenes_produccion_vidrio.push({
+                            id: this.ordenes_produccion_vidrio.length + 1,
+                            fecha_inicio: this.fecha,
+                            fecha_fin: "",
+                            cantidad: this.registroControl.cantidad,
+                            observaciones: this.registroControl.observaciones,
+                        });
+
+                        this.referencia.total_vidrio += parseInt(
+                            this.registroControl.cantidad
+                        );
+
                         if (
-                            total_vidrio == parseInt(this.referencia.cantidad)
+                            this.referencia.total_vidrio ==
+                            this.referencia.cantidad
                         ) {
                             this.estado = 2;
                             this.referencia.estado = 2;
@@ -102,75 +111,31 @@ Vue.component("comp-control-vidrio", {
                             this.estado = 1;
                             this.referencia.estado = 1;
                         }
-                        let registro = {
-                            id_consolidado_vidrio: this.referencia.id,
-                            cantidad: parseInt(this.registroControl.cantidad),
-                            estado: this.estado,
-                            fecha_inicio: this.fecha,
-                            observaciones: this.registroControl.observaciones,
-                        };
-                        vue_global.ajax_peticion(
-                            "GuardarDetalleControlVidrio",
-                            registro,
-                            [
-                                (respuesta) => {
-                                    Swal.fire({
-                                        icon: respuesta.Tipo,
-                                        title: respuesta.Titulo,
-                                        text: respuesta.Respuesta,
-                                        timer: 1500,
-                                    });
-                                    if (respuesta.Tipo == "success") {
-                                        this.referencia.total_vidrio +=
-                                            parseInt(
-                                                this.registroControl.cantidad
-                                            );
-
-                                        vue_control_vidrio.ActualizarEstadoOrden(
-                                            this.referencia.id_orden_produccion,
-                                            respuesta.nuevoEstado
-                                        );
-                                        vue_control_vidrio.ListarControlVidrio();
-                                        this.mostrarFormulario = false;
-                                        this.ListarDetallesVidrio();
-                                    }
-                                },
-                            ]
-                        );
+                        Swal.fire({
+                            icon: "success",
+                            title: "¡Éxito!",
+                            text: "Registro guardado correctamente",
+                            timer: 1500,
+                        });
+                        this.mostrarFormulario = false;
                     }
                 });
         },
         MostrarDetalleVidrio(id, tipo) {
             this.LimpiarCampos();
             this.tipo = tipo;
-            let registro = {
-                id: id,
-            };
-            vue_global.ajax_peticion("MostrarDetalleVidrio", registro, [
-                (respuesta) => {
-                    this.registroControl = respuesta.registroControl;
-                    this.mostrarFormulario = true;
-                },
-            ]);
-        },
-        ListarDetallesVidrio() {
-            let registro = {
-                id_consolidado_vidrio: this.referencia.id,
-            };
-            this.ordenes_produccion_vidrio = [];
-
-            vue_global.ajax_peticion("ListarDetallesVidrio", registro, [
-                (respuesta) => {
-                    this.ordenes_produccion_vidrio =
-                        respuesta.ordenes_produccion_vidrio;
-                    if (
-                        !Array.isArray(respuesta.ordenes_produccion_vidrio) ||
-                        respuesta.ordenes_produccion_vidrio.length == 0
-                    ) {
-                        this.mostrarFormulario = true;
-                    }
-                },
-            ]);
+            this.$nextTick(() => {
+                //buscar en this.ordenes_produccion_vidrio el id
+                let item = this.ordenes_produccion_vidrio.find(
+                    (item) => item.id == id
+                );
+                if (item) {
+                    this.registroControl.id = item.id;
+                    this.registroControl.cantidad = item.cantidad;
+                    this.registroControl.observaciones = item.observaciones;
+                }
+                this.mostrarFormulario = true;
+            });
         },
     },
     props: ["referencia", "fecha"], //Todo lo que se envia desde el index
@@ -181,14 +146,12 @@ Vue.component("comp-control-vidrio", {
             ];
         },
         mostrarCancelar() {
-            return (
-                Array.isArray(this.ordenes_produccion_vidrio) &&
-                this.ordenes_produccion_vidrio.length > 0
-            );
+            return this.ordenes_produccion_vidrio.length > 0;
         },
     },
     mounted() {
-        this.ListarDetallesVidrio();
+        this.mostrarFormulario =
+            this.ordenes_produccion_vidrio.length > 0 ? false : true;
         this.estado = this.referencia.estado;
     },
     template: /* vue-html */ `
@@ -220,7 +183,7 @@ Vue.component("comp-control-vidrio", {
 									<div class="col-4">
 										<div class="p-2 border border-dashed border-start-0">
 											<h6 class="mb-1"><span class="counter-value" v-text="referencia.cantidad - referencia.total_vidrio"></span></h6>
-											<p class="text-muted mb-0">Pendiente</p>
+											<p class="text-muted mb-0">Faltantes</p>
 										</div>
 									</div>
 								</div>
@@ -273,7 +236,7 @@ Vue.component("comp-control-vidrio", {
 								<div class="col-4">
 									<div class="p-2 border border-dashed border-start-0">
 										<h6 class="mb-1"><span class="counter-value" v-text="referencia.cantidad - referencia.total_vidrio"></span></h6>
-										<p class="text-muted mb-0">Pendiente</p>
+										<p class="text-muted mb-0">Faltantes</p>
 									</div>
 								</div>
 							</div>
