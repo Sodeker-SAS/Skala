@@ -18,23 +18,14 @@ var vue_remisiones = new Vue({
   },
   methods: {
     ListarRadicados(){
-        vue_global.ajax_peticion("ListarLugares", null, [    //url, parametros(id), respuesta
+      this.radicados = [];
+      this.radicadosold = [];
+        vue_global.ajax_peticion("ListarOrdenesProduccionRadicados", null, [    //url, parametros(id), respuesta
             (respuesta)=>{
                 this.radicados = respuesta.radicados;
                 this.radicadosold = respuesta.radicadosold;
             }
         ])
-    },
-    ListarControlTroquelado() {
-      this.radicados = [];
-      this.radicadosold = [];
-      vue_global.ajax_peticion("ListarControlTroquelado", null, [
-          (respuesta) => {
-              this.radicados = respuesta.control_troquelado;
-              this.radicadosold = respuesta.control_troquelado;
-              // this.operariosTroquelado = respuesta.operariosTroquelado;
-          },
-      ]);
     },
     CambiarNav(nav) {
       this.estadoActivo = nav;
@@ -127,6 +118,6 @@ var vue_remisiones = new Vue({
   },
   mounted() {
     this.CambiarNav('todos');
-    this.ListarControlTroquelado();
+    this.ListarRadicados();
     },
   });
