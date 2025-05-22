@@ -409,7 +409,7 @@ class ControlVidrioController extends Controller
     public function AsignarResponsableVidrio(){
         $datos = json_decode($_POST['data']);
         try {
-            $idsResponsables = implode(',', $datos->id_responsables);
+            $idsResponsables = implode(',', $datos->ids_responsables);
 
             DB::table('consolidado_vidrios')
                 ->where('id', $datos->id_consolidado_vidrio)

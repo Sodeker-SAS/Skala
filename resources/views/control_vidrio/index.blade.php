@@ -962,13 +962,15 @@
 			.max-height-class {
 				max-height: 54vh !important;
 				overflow-y: auto !important;
+				scrollbar-width: thin; /* Firefox */
 			}
 		}
 
 		@media (max-height: 829px) {
 			.max-height-class {
-				max-height: 43vh !important;
+				max-height: 41vh !important;
 				overflow-y: auto !important;
+				scrollbar-width: thin; /* Firefox */
 			}
 		}
 
