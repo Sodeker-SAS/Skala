@@ -208,7 +208,7 @@
 					<div class="card-body px-1 py-2" >
 						<div class="accordion custom-accordionwithicon max-height-class" id="accordionWithicon">
                             <div class="accordion" id="accordionWithicon">
-                                <div class="accordion-item shadow" v-for="orden in ordenes_produccion_radicados">
+                                <div class="accordion-item shadow" v-for="orden in ordenes_produccion_radicados_agrupados">
                                     <h2 class="accordion-header alert-light alert-border-left">
                                         <button class="accordion-button py-2" type="button" data-bs-toggle="collapse" data-bs-target="#collapse" aria-expanded="false" aria-controls="collapse">
                                             <div class="d-flex flex-wrap align-items-center w-100 gap-3">
@@ -230,7 +230,7 @@
                                                     <div class="row">
                                                         <div class="col-2 d-flex align-items-center justify-content-center">
                                                             <div class="form-check mt-1 ms-2">
-                                                                <input type="checkbox" id="Checkbox" class="form-check-input fs-17" v-model="orden.todos_seleccionados" @change="SeleccionarTodosOrden(orden.id)" v-show="orden.consolidado_vidrios.some(ref => ref.estado != 2)" >
+                                                                <input type="checkbox" id="Checkbox" class="form-check-input fs-17" v-show="orden.referencias_vidrios.some(ref => ref.estado != 2)" >
                                                             </div>
                                                         </div>
                                                         <div class="col-10">
@@ -250,22 +250,15 @@
 															<h4 class="fs-13 my-1">Cant.</h4>
 														</div>
 														<div class="col-3 d-flex align-items-center justify-content-center">
-															<h4 class="fs-13 my-1">Faltantes</h4>
+															<h4 class="fs-13 my-1">Ancho</h4>
 														</div>
 														<div class="col-3 d-flex align-items-center justify-content-center">
-															<h4 class="fs-13 my-1">Ancho</h4>
+															<h4 class="fs-13 my-1">Alto</h4>
 														</div>
 													</div>
 												</div>
 												<div class="col-1 text-center pb-2 px-1">
-													<div class="row">
-														<div class="col-6 d-flex align-items-center justify-content-center">
-															<h4 class="fs-13 my-1">Alto</h4>
-														</div>
-														<div class="col-6 d-flex align-items-center justify-content-center">
-															<h4 class="fs-13 my-1 ">Mts²</h4>
-														</div>
-													</div>
+                                                    <h4 class="fs-13 my-1 ">Mts²</h4>
                                                 </div>
 												<div class="col-1 text-center pb-2 px-1">
                                                     <h4 class="fs-13 my-1 ">Despacho</h4>
@@ -277,12 +270,12 @@
 													<h4 class="fs-13 my-1">Acciones</h4>
 												</div>
                                             </div>
-											<div class="row border-bottom card-radicado mx-2 px-0 align-items-center" v-for="item in orden.consolidado_vidrios">
+											<div class="row border-bottom card-radicado mx-2 px-0 align-items-center" v-for="item in orden.referencias_vidrios">
 												<div class="col-2 align-items-center text-center py-2 px-1">
 													<div class="row">
 														<div class="col-2 d-flex align-items-center justify-content-center">
 															<div class="form-check mt-1 ms-2">
-																<input type="checkbox" id="Checkbox" class="form-check-input fs-17" v-model="item.seleccionado" v-show="item.estado != 2" @change="SeleccionarDetalleOrden(orden.id)">
+																<input type="checkbox" id="Checkbox" class="form-check-input fs-17" v-show="item.estado != 2">
 															</div>
 														</div>
 														<div class="col-10 d-flex align-items-center justify-content-center">
@@ -302,22 +295,15 @@
 															<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(item.cantidad)"></p>
 														</div>
 														<div class="col-3 d-flex align-items-center justify-content-center px-1">
-															<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(item.cantidad - item.total_vidrio)"></p>
+															<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(item.ancho)"></p>
 														</div>
 														<div class="col-3 d-flex align-items-center justify-content-center px-1">
-															<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(item.ancho)"></p>
+															<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(item.alto)"></p>
 														</div>
 													</div>
 												</div>
-												<div class="col-1 align-items-center px-1">
-													<div class="row">
-														<div class="col-6 d-flex align-items-center justify-content-center px-1">
-															<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(item.alto)"></p>
-														</div>
-														<div class="col-6 d-flex align-items-center justify-content-center px-1">
-															<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(item.metros_cuadrados)"></p>
-														</div>
-													</div>
+												<div class="col-1 d-flex align-items-center justify-content-center px-1">
+													<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(item.metros_cuadrados)"></p>
 												</div>
 												<div class="col-1 d-flex align-items-center justify-content-center px-1">
 													<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" v-text="item.despacho"></p>
@@ -579,7 +565,7 @@
 											</h2>
 											<div class="accordion-collapse collapse show" :id="'collapse'+orden.id" aria-labelledby="headingOne" data-bs-parent="#accordionWithicon">
 												<div class="accordion-body px-2">
-													<div v-for="(item, index) in orden.consolidado_vidrios"  :key="index">
+													<div v-for="(item, index) in orden.referencias_vidrios"  :key="index">
 														<div class="mb-3">
 															<div class="d-flex justify-content-between align-items-center">
 																<div>

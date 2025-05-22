@@ -12,7 +12,7 @@ class control_vidrio extends Model
     protected $table = 'control_vidrio'; // Nombre de la tabla en la BD
 
     protected $fillable = [
-        'id_control_pintura',
+        'id_control_troquelado',
         'id_radicado',
         'fecha',
         'consecutivo',
