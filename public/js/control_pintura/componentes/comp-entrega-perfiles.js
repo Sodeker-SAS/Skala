@@ -1,87 +1,82 @@
 Vue.component("comp-entrega-perfiles", {
-    data: function () {
-        return {
-            cantidadRecibida: 0,
-            mostrarFormulario: false,
-            fecha: new Date().toLocaleDateString(),
-            controlesPinturasLinesFirmas: [],
-            estadosActividadClass: {
-                creado: "alert-light alert-border-left",
-                en_proceso: "alert-warning alert-border-left",
-                finalizado: "alert-success alert-border-left",
-            },
-            estado: null,
-            registroControl: {
-                cantidad_recibida: "",
-                observacion: "",
-            },
-            iconAcordion: "bx bxs-color-fill",
-        };
-    },
+    data:
+        function () {
+            return {
+                cantidadRecibida: 0,
+                mostrarFormulario: false,
+                fecha: new Date().toLocaleDateString(),
+                controlesPinturasLinesFirmas: [],
+                estadosActividadClass: {
+                    creado: "alert-light alert-border-left",
+                    en_proceso: "alert-warning alert-border-left",
+                    finalizado: "alert-success alert-border-left",
+                },
+                estado: null,
+                registroControl: {
+                    cantidad_recibida: "",
+                    observacion: "",
+                },
+                iconAcordion: "bx bxs-color-fill",
+            };
+        },
     methods: {
         Listar() {
             let registro = {
                 id_control_pintura_line: this.detalle.id,
                 id_proceso: this.idProceso,
             };
-            vue_global.ajax_peticion(
-                "ListarControlesPinturasLinesFirmas",
-                registro,
-                [
-                    (respuesta) => {
-                        this.controlesPinturasLinesFirmas =
-                            respuesta.controles_pinturas_lines_firmas;
-                        if (this.controlesPinturasLinesFirmas.length == 0) {
-                            this.mostrarFormulario = true;
-                        } else {
-                            this.mostrarFormulario = false;
-                        }
-                    },
-                ]
-            );
+            vue_global.ajax_peticion('ListarControlesPinturasLinesFirmas', registro, [
+                (respuesta) => {
+                    this.controlesPinturasLinesFirmas = respuesta.controles_pinturas_lines_firmas;
+                    if (this.controlesPinturasLinesFirmas.length == 0) {
+                        this.mostrarFormulario = true;
+                    } else {
+                        this.mostrarFormulario = false;
+                    }
+                }
+            ]);
         },
 
         GuardarEntregaPerfil() {
             let cantidad_recibida = this.registroControl.cantidad_recibida;
-            let cantidad_pendiente = this.CalcularCantidadFaltante();
+            let cantidad_faltante = this.CalcularCantidadFaltante();
             let observacion = this.registroControl.observacion;
             if (cantidad_recibida == "") {
                 Swal.fire({
                     icon: "warning",
                     title: "¡Alerta!",
-                    text: "Por favor, Ingrese Cantidad Recibir",
+                    text: "Por favor, Ingrese Cantidad Recibir"
                 });
                 return false;
             }
-            if (cantidad_recibida > cantidad_pendiente) {
+            if (cantidad_recibida > cantidad_faltante) {
                 Swal.fire({
                     icon: "warning",
                     title: "¡Alerta!",
-                    text: "La cantidad a recibir no puede ser mayor a la cantidad pendiente",
+                    text: "La cantidad a recibir no puede ser mayor a la cantidad faltante"
                 });
                 return false;
             }
-            if (cantidad_recibida < cantidad_pendiente) {
+            if (cantidad_recibida < cantidad_faltante) {
                 if (observacion == "") {
                     Swal.fire({
                         icon: "warning",
                         title: "¡Alerta!",
-                        text: "Por favor, Ingrese Observación",
+                        text: "Por favor, Ingrese Observación"
                     });
                     return false;
                 }
             }
             let estado = null;
             if (this.idProceso == 1) {
-                if (cantidad_recibida == cantidad_pendiente) {
+                if (cantidad_recibida == cantidad_faltante) {
                     estado = 2;
                 } else {
                     estado = 1;
                 }
             } else {
                 let cantidad = this.CalcularPerfilesRecibidos();
-                let total_recibida =
-                    parseInt(cantidad_recibida) + parseInt(cantidad);
+                let total_recibida = parseInt(cantidad_recibida) + parseInt(cantidad);
                 if (this.detalle.cantidad_alistada == total_recibida) {
                     estado = 2;
                 } else {
@@ -109,43 +104,31 @@ Vue.component("comp-entrega-perfiles", {
                 .then((result) => {
                     if (result.isConfirmed) {
                         this.estado = estado;
-                        vue_control_pintura.CambiarEstado(
-                            this.idProceso,
-                            this.detalle.id,
-                            estado
-                        );
+                        vue_control_pintura.CambiarEstado(this.idProceso, this.detalle.id, estado);
                         let registro = {
-                            id_control_pintura_line: this.detalle.id,
-                            cantidad_recibida: cantidad_recibida,
-                            observacion: observacion,
-                            estado: estado,
-                            id_proceso: this.idProceso,
+                            "id_control_pintura_line": this.detalle.id,
+                            "cantidad_recibida": cantidad_recibida,
+                            "observacion": observacion,
+                            "estado": estado,
+                            "id_proceso": this.idProceso,
                         };
-                        vue_global.ajax_peticion(
-                            "GuardarEntregaPerfil",
-                            registro,
-                            [
-                                (respuesta) => {
-                                    Swal.fire({
-                                        icon: respuesta.Tipo,
-                                        title: respuesta.Titulo,
-                                        text: respuesta.Respuesta,
-                                        timer: 1000,
-                                    });
-                                    if (respuesta.Tipo == "success") {
-                                        this.Listar();
-                                        vue_control_pintura.ListarControlPinturaAgrupado();
-                                        // if (this.idProceso == 1) {
-                                        vue_control_pintura.ActualizarDatosDetalle(
-                                            this.detalle.id,
-                                            cantidad_recibida,
-                                            this.idProceso
-                                        );
-                                        // }
-                                    }
-                                },
-                            ]
-                        );
+                        vue_global.ajax_peticion('GuardarEntregaPerfil', registro, [
+                            (respuesta) => {
+                                Swal.fire({
+                                    icon: respuesta.Tipo,
+                                    title: respuesta.Titulo,
+                                    text: respuesta.Respuesta,
+                                    timer: 1000,
+                                });
+                                if (respuesta.Tipo == "success") {
+                                    this.Listar();
+                                    vue_control_pintura.ListarControlPinturaAgrupado();
+                                    // if (this.idProceso == 1) {
+                                    vue_control_pintura.ActualizarDatosDetalle(this.detalle.id, cantidad_recibida, this.idProceso);
+                                    // }
+                                }
+                            }
+                        ]);
                     }
                 });
         },
@@ -154,20 +137,7 @@ Vue.component("comp-entrega-perfiles", {
                 return "";
             }
             // Definir los nombres abreviados de los meses en español
-            const meses = [
-                "ENE",
-                "FEB",
-                "MAR",
-                "ABR",
-                "MAY",
-                "JUN",
-                "JUL",
-                "AGO",
-                "SEP",
-                "OCT",
-                "NOV",
-                "DIC",
-            ];
+            const meses = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];
 
             // Dividir la fecha en partes (año, mes, día)
             const [anio, mes, dia] = fechaISO.split("-");
@@ -193,17 +163,11 @@ Vue.component("comp-entrega-perfiles", {
         CalcularCantidadFaltante() {
             let cantidadFaltante = 0;
             if (this.idProceso == 1) {
-                cantidadFaltante =
-                    this.detalle.cantidad_alistada -
-                    this.CalcularPerfilesRecibidos();
-            } else if (this.idProceso == 2) {
-                cantidadFaltante =
-                    this.detalle.total_recibe_pintura -
-                    this.CalcularPerfilesRecibidos();
-            } else {
-                cantidadFaltante =
-                    this.detalle.total_entregado_pintura -
-                    this.CalcularPerfilesRecibidos();
+                cantidadFaltante = this.detalle.cantidad_alistada - this.CalcularPerfilesRecibidos();
+            }else if (this.idProceso == 2) {
+                cantidadFaltante = this.detalle.total_recibe_pintura - this.CalcularPerfilesRecibidos();
+            }else {
+                cantidadFaltante = this.detalle.total_entregado_pintura - this.CalcularPerfilesRecibidos();
             }
             return cantidadFaltante;
         },
@@ -211,17 +175,11 @@ Vue.component("comp-entrega-perfiles", {
             this.mostrarFormulario = false;
             this.registroControl.cantidad_recibida = "";
             this.registroControl.observacion = "";
-        },
+        }
     },
     computed: {
         estadoComp() {
-            return this.estadosActividadClass[
-                !this.estado
-                    ? "creado"
-                    : this.estado == 1
-                    ? "en_proceso"
-                    : "finalizado"
-            ];
+            return this.estadosActividadClass[!this.estado ? 'creado' : this.estado == 1 ? 'en_proceso' : 'finalizado']
         },
     },
     props: ["nombreAcordion", "idProceso", "detalle"], //Todo lo que se envia desde el index
@@ -233,7 +191,7 @@ Vue.component("comp-entrega-perfiles", {
         } else if (this.idProceso == 2) {
             this.estado = this.detalle.estado_pintura;
             this.iconAcordion = "bx bxs-color-fill";
-        } else {
+        }else{
             this.estado = this.detalle.estado_almacen;
             this.iconAcordion = "bx bx-package";
         }
@@ -268,7 +226,7 @@ Vue.component("comp-entrega-perfiles", {
                                 <div class="col-4">
                                     <div class="p-2 border border-dashed border-start-0">
                                         <h6 class="mb-1"><span class="counter-value" v-text="CalcularCantidadFaltante()"></span></h6>
-                                        <p class="text-muted mb-0">Pendiente</p>
+                                        <p class="text-muted mb-0">Faltantes</p>
                                     </div>
                                 </div>
                             </div>
@@ -318,7 +276,7 @@ Vue.component("comp-entrega-perfiles", {
                             <div class="col-4">
                                 <div class="p-2 border border-dashed border-start-0">
                                     <h6 class="mb-1"><span class="counter-value" v-text="CalcularCantidadFaltante()"></span></h6>
-                                    <p class="text-muted mb-0">Pendiente</p>
+                                    <p class="text-muted mb-0">Faltantes</p>
                                 </div>
                             </div>
                         </div>
