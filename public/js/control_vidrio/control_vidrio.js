@@ -185,11 +185,13 @@ let vue_control_vidrio = new Vue({
         },
         SeleccionarTodosOrden(id_orden) {
             const orden = this.ordenes_produccion_radicados.find(
-                (o) => o.id === id_orden
+                (o) => o.id == id_orden
             );
             if (orden) {
                 orden.consolidado_vidrios.forEach((item) => {
-                    item.seleccionado = orden.todos_seleccionados;
+                    if (item.estado != 2) {
+                        item.seleccionado = orden.todos_seleccionados;
+                    }
                 });
             }
         },
@@ -297,7 +299,7 @@ let vue_control_vidrio = new Vue({
                 /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
                     navigator.userAgent
                 );
-            this.isMobile = true;
+            this.isMobile = isMobile;
             if (this.isMobile) {
                 const pageContent = document.querySelector(".page-content");
                 if (pageContent) {
@@ -530,6 +532,17 @@ let vue_control_vidrio = new Vue({
                 }
             }
             return false;
+        },
+        CalcularTotalMetros(orden) {
+            let total = 0;
+            orden.consolidado_vidrios.forEach((item) => {
+                let valor = parseFloat(item.metros_cuadrados);
+                if (isNaN(valor)) {
+                    valor = 0;
+                }
+                total += valor;
+            });
+            return total;
         },
     },
     created() {
