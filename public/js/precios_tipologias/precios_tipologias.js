@@ -16,10 +16,8 @@ var vue_precios_tipologias = new Vue({
             maximo_alto: "",
             minimo_largo: "",
             maximo_largo: "",
-            observaciones: "",
         },
         btnMostrar: "",
-        hoveredCell: { row: null, col: null },
     },
     methods: {
         AbrirModalImportar() {
@@ -35,7 +33,6 @@ var vue_precios_tipologias = new Vue({
                 maximo_alto: "",
                 minimo_largo: "",
                 maximo_largo: "",
-                observaciones: "",
             };
             this.precios_tipologias_lines = [];
             $("#file_archivo_precios_tipologias").val("");
@@ -156,7 +153,6 @@ var vue_precios_tipologias = new Vue({
                             maximo_alto,
                             minimo_largo,
                             maximo_largo,
-                            observaciones: this.registro.observaciones,
                         };
                         this.showLoading();
 
