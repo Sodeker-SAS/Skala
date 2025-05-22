@@ -1359,13 +1359,26 @@ class IngenieriasController extends Controller
             $columnas = [];
             $filaEncabezado = null;
 
+            $porcentajeMinimo = 0.6;
+            $totalEncabezados = count($encabezadosBuscados);
+            $minimosRequeridos = ceil($totalEncabezados * $porcentajeMinimo);
+
             foreach ($informacion_excel as $filaNumero => $fila) {
+                $coincidencias = [];
+
                 foreach ($fila as $columna => $valor) {
-                    if (in_array($valor, $encabezadosBuscados)) {
-                        $columnas[$valor] = $columna;
+                    $valorLimpio = rtrim(trim(strtoupper($valor)), '.'); // Quitar punto final
+                    foreach ($encabezadosBuscados as $encabezado) {
+                        $encabezadoLimpio = rtrim(trim(strtoupper($encabezado)), '.');
+                        if ($valorLimpio === $encabezadoLimpio) {
+                            $coincidencias[$encabezado] = $columna; // Usa clave original
+                            break;
+                        }
                     }
                 }
-                if (count($columnas) == count($encabezadosBuscados)) {
+
+                if (count($coincidencias) >= $minimosRequeridos) {
+                    $columnas = $coincidencias;
                     $filaEncabezado = $filaNumero;
                     break;
                 }
@@ -1381,13 +1394,11 @@ class IngenieriasController extends Controller
                             $registro[$key] = $col ? ($fila[$col] ?? null) : null;
                         }
 
-                        // Validar que cantidad y metros cuadrados no estén vacíos
                         if (is_null($registro["CANT."]) || is_null($registro["MTS²"])) {
-                            continue; // Saltar fila
+                            continue;
                         }
 
-                        // Determinar orden_produccion y buscar id
-                        $ordenProduccionExcel = $registro["# OP"];
+                        $ordenProduccionExcel = $registro["# OP"] ?? null;
                         $codigoBarras = $registro["CODIGO DE BARRAS"];
                         $opProcesada = null;
                         $idOrdenProduccion = null;
@@ -1409,7 +1420,6 @@ class IngenieriasController extends Controller
                             $idOrdenProduccion = $opBuscada ?? null;
                         }
 
-                        // Normalizar fecha entrega
                         $fechaEntregaRaw = $registro["FECHA ENTREGA"];
                         $fechaEntrega = null;
 
@@ -1418,14 +1428,20 @@ class IngenieriasController extends Controller
                                 if (is_numeric($fechaEntregaRaw)) {
                                     $fechaEntrega = Date::excelToDateTimeObject($fechaEntregaRaw)->format('Y-m-d');
                                 } else {
-                                    $fechaEntrega = \Carbon\Carbon::parse(str_replace(['/', '.'], '-', trim($fechaEntregaRaw)))->format('Y-m-d');
+                                    $raw = trim(str_replace(['.', '-'], '/', $fechaEntregaRaw));
+                                    $timestamp = strtotime($raw);
+
+                                    if ($timestamp != false) {
+                                        $fechaEntrega = Carbon::createFromTimestamp($timestamp)->format('Y-m-d');
+                                    } else {
+                                        $fechaEntrega = Carbon::parse($raw)->format('Y-m-d');
+                                    }
                                 }
                             } catch (\Exception $e) {
                                 $fechaEntrega = null;
                             }
                         }
 
-                        // Insertar en la tabla
                         DB::table('consolidado_vidrios')->insert([
                             'id_radicado'         => $datos->id_radicacion,
                             'id_orden_produccion' => $idOrdenProduccion,
@@ -1447,6 +1463,7 @@ class IngenieriasController extends Controller
                             'despacho'            => $registro["DESPACHO"],
                             'fecha_entrega'       => $fechaEntrega,
                             'codigo_barras'       => $registro["CODIGO DE BARRAS"],
+                            'estado'              => 1,
                             'id_usuario_crea'     => $idActual,
                             'id_usuario_modifica' => $idActual,
                             'created_at'          => now(),
