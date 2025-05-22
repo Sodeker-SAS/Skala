@@ -5,93 +5,10 @@ let vue_control_vidrio = new Vue({
         control_vidrioold: [],
         obras: [],
         ordenes_produccion_radicados: [],
-        ordenes_produccion_radicados_agrupados: [
-            {
-                id: 1,
-                orden_produccion: "502510100008",
-                numero_estructura: "1",
-                estado_vidrio: null,
-                referencias_vidrios: [
-                    {
-                        id: 1,
-                        id_orden: 1,
-                        composicion:
-                            "LAMINADO CRUDO 3MM INC + PVB 0.38 INC + 3MM INC",
-                        color: "",
-                        esp: "33PVB038",
-                        cantidad: "1",
-                        ancho: "478",
-                        alto: "1373",
-                        metros_cuadrados: "0.66",
-                        despacho: "OBRA",
-                        fecha_entrega: "2025-04-19",
-                        estado: 1,
-                        total_vidrio: 0,
-                    },
-                    {
-                        id: 2,
-                        id_orden: 1,
-                        composicion:
-                            "LAMINADO CRUDO 3MM INC + PVB 0.38 INC + 3MM INC",
-                        color: "",
-                        esp: "33PVB038",
-                        cantidad: "2",
-                        ancho: "478",
-                        alto: "1373",
-                        metros_cuadrados: "0.66",
-                        despacho: "OBRA",
-                        fecha_entrega: "2025-04-19",
-                        estado: 1,
-                        total_vidrio: 0,
-                    },
-                ],
-            },
-            {
-                id: 2,
-                orden_produccion: "502511200004",
-                numero_estructura: "14",
-                estado_vidrio: null,
-                referencias_vidrios: [
-                    {
-                        id: 3,
-                        id_orden: 2,
-                        composicion:
-                            "LAMINADO CRUDO 3MM INC + PVB 0.38 INC + 3MM INC",
-                        color: "",
-                        esp: "33PVB038",
-                        cantidad: "13",
-                        ancho: "478",
-                        alto: "1373",
-                        metros_cuadrados: "0.66",
-                        despacho: "OBRA",
-                        fecha_entrega: "2025-04-19",
-                        estado: 1,
-                        total_vidrio: 0,
-                    },
-                    {
-                        id: 4,
-                        id_orden: 2,
-                        composicion:
-                            "LAMINADO CRUDO 3MM INC + PVB 0.38 INC + 3MM INC",
-                        color: "",
-                        esp: "33PVB038",
-                        cantidad: "13",
-                        ancho: "501",
-                        alto: "451",
-                        metros_cuadrados: "2.94",
-                        despacho: "OBRA",
-                        fecha_entrega: "2025-04-19",
-                        estado: 1,
-                        total_vidrio: 0,
-                    },
-                ],
-            },
-        ],
         btnMostrar: "",
         isMobile: false,
         mostrarFiltros: false,
         estadoActivo: "creado",
-        todos_seleccionados: false,
         mostrarComponente: false,
         registro: {
             nombre_obra: "",
@@ -218,7 +135,6 @@ let vue_control_vidrio = new Vue({
             this.ordenes_produccion_radicados = [];
             vue_global.ajax_peticion("MostrarControlVidrio", registro, [
                 (respuesta) => {
-                    this.todos_seleccionados = false;
                     this.btnMostrar = "Ver";
                     this.ordenes_produccion_radicados =
                         respuesta.ordenes_produccion_radicados;
@@ -263,21 +179,26 @@ let vue_control_vidrio = new Vue({
                 return numero.toString().padStart(3, "0");
             }
         },
-        SeleccionarOrden() {
-            // Filtrar solo los que tienen estado_corte igual a 2
-            const ordenesFiltradas = this.ordenes_produccion_radicados;
-            // Verificar si todos los filtrados están seleccionados
-            const todosSeleccionados =
-                ordenesFiltradas.length > 0 &&
-                ordenesFiltradas.every((item) => item.seleccionado);
-            this.todos_seleccionados = todosSeleccionados;
+        SeleccionarTodosOrden(id_orden) {
+            const orden = this.ordenes_produccion_radicados.find(
+                (o) => o.id === id_orden
+            );
+            if (orden) {
+                orden.consolidado_vidrios.forEach((item) => {
+                    item.seleccionado = orden.todos_seleccionados;
+                });
+            }
         },
-        SeleccionarTodos() {
-            this.$nextTick(() => {
-                for (const item of this.ordenes_produccion_radicados) {
-                    item.seleccionado = this.todos_seleccionados;
-                }
-            });
+        SeleccionarDetalleOrden(id_orden) {
+            const orden = this.ordenes_produccion_radicados.find(
+                (o) => o.id === id_orden
+            );
+            if (orden) {
+                const todosSeleccionados = orden.consolidado_vidrios.every(
+                    (item) => item.seleccionado
+                );
+                orden.todos_seleccionados = todosSeleccionados;
+            }
         },
         AbrirCanvasControlVidrio(item, orden_produccion) {
             //vaciar campos registroControl
@@ -318,24 +239,34 @@ let vue_control_vidrio = new Vue({
                 })
                 .then((result) => {
                     if (result.isConfirmed) {
-                        let faltante = item.cantidad - item.total_vidrio;
-                        item.total_vidrio += faltante;
-                        item.estado = 2;
-                        //con el id_orden buscar en this.ordenes_produccion_radicados_agrupados y cambiar el estado_vidrio a 2
-                        let id_orden = item.id_orden;
-                        let orden =
-                            this.ordenes_produccion_radicados_agrupados.find(
-                                (orden) => orden.id == id_orden
-                            );
-                        if (orden) {
-                            orden.estado_vidrio = 2;
-                        }
-                        Swal.fire({
-                            icon: "success",
-                            title: "¡Éxito!",
-                            text: "Registro confirmado correctamente",
-                            timer: 1500,
-                        });
+                        let faltante =
+                            parseInt(item.cantidad) -
+                            parseInt(item.total_vidrio);
+                        let registro = {
+                            id_consolidado_vidrio: item.id,
+                            cantidad: faltante,
+                            estado: 2,
+                            fecha_inicio: this.registro.fecha,
+                        };
+                        vue_global.ajax_peticion(
+                            "GuardarDetalleControlVidrio",
+                            registro,
+                            [
+                                (respuesta) => {
+                                    Swal.fire({
+                                        icon: respuesta.Tipo,
+                                        title: respuesta.Titulo,
+                                        text: respuesta.Respuesta,
+                                        timer: 2000,
+                                    });
+                                    if (respuesta.Tipo == "success") {
+                                        item.total_vidrio += faltante;
+                                        item.estado = 2;
+                                        this.ListarControlVidrio();
+                                    }
+                                },
+                            ]
+                        );
                     }
                 });
         },
@@ -347,7 +278,7 @@ let vue_control_vidrio = new Vue({
                 /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
                     navigator.userAgent
                 );
-            this.isMobile = true;
+            this.isMobile = isMobile;
             if (this.isMobile) {
                 const pageContent = document.querySelector(".page-content");
                 if (pageContent) {

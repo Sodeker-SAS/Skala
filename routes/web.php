@@ -872,6 +872,7 @@ Route::get('actualizar-troquelado', [ControlTroqueladoController::class, 'genera
 Route::get('control-vidrio', [ControlVidrioController::class, 'index'])->middleware('auth')->name('control-vidrio');
 Route::post('ListarControlVidrio', [ControlVidrioController::class, 'ListarControlVidrio'])->middleware('auth');
 Route::post('MostrarControlVidrio', [ControlVidrioController::class, 'MostrarControlVidrio'])->middleware('auth');
+Route::post('GuardarDetalleControlVidrio', [ControlVidrioController::class, 'GuardarDetalleControlVidrio'])->middleware('auth');
 
 //Rutas Control Ensamble
 Route::get('control-ensamble', [ControlEnsambleController::class, 'index'])->middleware('auth')->name('control-ensamble');
