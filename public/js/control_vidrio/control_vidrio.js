@@ -493,105 +493,285 @@ let vue_control_vidrio = new Vue({
 
         Buscar() {
             let dato = $("#txt_busqueda_datatable").val().toLowerCase().trim();
-            console.log("Dato ingresado:", dato);
+            console.log("🔍 Iniciando búsqueda con dato:", dato);
 
             if (dato === "") {
+                console.log("📭 Búsqueda vacía, restaurando datos originales");
                 this.ordenes_produccion_radicados =
                     this.ordenes_produccion_radicadosold;
-                console.log("Dato vacío, restaurando datos originales");
-                return;
+                return false;
             }
 
-            // Intentar convertir el dato a número si es posible (solo reemplazamos coma por punto)
-            let numeroDato = parseFloat(
-                dato.replace(".", "").replace(",", ".")
+            // Solo consideramos número si la cadena es completamente numérica (con punto o coma)
+            const datoNumClean = dato.replace(",", ".");
+            const esNumeroDato = /^\d+(\.\d+)?$/.test(datoNumClean);
+            console.log("  • esNumeroDato =", esNumeroDato, datoNumClean);
+
+            const camposPermitidos = [
+                "composicion",
+                "color",
+                "esp",
+                "cantidad",
+                "ancho",
+                "alto",
+                "dt",
+                "metros_cuadrados",
+                "despacho",
+                "fecha_entrega",
+                "estado",
+            ];
+
+            const registros = JSON.parse(
+                JSON.stringify(this.ordenes_produccion_radicadosold)
             );
-            let esNumeroDato = !isNaN(numeroDato);
-            console.log(
-                "¿Es número el dato?",
-                esNumeroDato,
-                "Número detectado:",
-                numeroDato
-            );
 
-            // Copia de seguridad si aún no existe
-            if (this.ordenes_produccion_radicadosold.length === 0) {
-                this.ordenes_produccion_radicadosold = JSON.parse(
-                    JSON.stringify(this.ordenes_produccion_radicados)
-                );
-            }
+            const filtrados = registros
+                .map((registro, idx) => {
+                    console.log(
+                        `\n➡️ Registro [${idx}] id=${
+                            registro.id || "(sin id)"
+                        }:`
+                    );
 
-            const registros = this.ordenes_produccion_radicadosold;
-
-            const filtrados = registros.filter((registro, index) => {
-                const buscarEnObjeto = (obj) => {
-                    for (let key in obj) {
-                        let valor = obj[key];
-
-                        if (valor != null && typeof valor !== "object") {
-                            let valorStr = valor.toString().toLowerCase();
-                            let valorNum = parseFloat(
-                                valor.toString().replace(",", ".")
-                            );
-                            let esNumeroValor = !isNaN(valorNum);
-
-                            console.log(
-                                `Registro ${index} - Campo ${key}:`,
-                                valor
-                            );
-
-                            // Comparación por texto (parcial)
-                            if (valorStr.includes(dato)) {
-                                console.log(
-                                    `→ Coincidencia por texto en campo ${key}`
-                                );
-                                return true;
-                            }
-
-                            // Comparación por número (parcial)
-                            if (esNumeroDato && esNumeroValor) {
-                                let numeroStr = numeroDato.toString();
-                                let valorNumStr = valorNum.toString();
-                                if (valorNumStr.includes(numeroStr)) {
-                                    console.log(
-                                        `→ Coincidencia parcial por número en campo ${key}`
-                                    );
-                                    return true;
-                                }
-                            }
-                        } else if (Array.isArray(valor)) {
-                            for (let item of valor) {
-                                if (
-                                    typeof item === "object" &&
-                                    buscarEnObjeto(item)
-                                ) {
-                                    return true;
-                                }
-                            }
-                        }
+                    let coincidenciaRegistro = false;
+                    const ne = registro.numero_estructura
+                        ?.toString()
+                        .toLowerCase();
+                    const op = registro.orden_produccion
+                        ?.toString()
+                        .toLowerCase();
+                    if (ne && ne.includes(dato)) {
+                        console.log("    ✔ nº_estructura coincide:", ne);
+                        coincidenciaRegistro = true;
                     }
-                    return false;
-                };
+                    if (op && op.includes(dato)) {
+                        console.log("    ✔ orden_produccion coincide:", op);
+                        coincidenciaRegistro = true;
+                    }
 
-                return buscarEnObjeto(registro);
-            });
+                    const consolidadosFiltrados =
+                        registro.consolidado_vidrios.filter((item, j) => {
+                            return Object.entries(item).some(([key, valor]) => {
+                                if (!camposPermitidos.includes(key))
+                                    return false;
+                                if (valor == null || typeof valor === "object")
+                                    return false;
 
-            console.log("Filtrados:", filtrados);
+                                const valorStr = valor.toString().toLowerCase();
+                                let match = false;
+
+                                switch (key) {
+                                    case "fecha_entrega":
+                                        const f = new Date(valor);
+                                        const formatos = [
+                                            f.toISOString().slice(0, 10),
+                                            f
+                                                .toLocaleDateString("en-GB", {
+                                                    day: "2-digit",
+                                                    month: "short",
+                                                    year: "numeric",
+                                                })
+                                                .toLowerCase(),
+                                        ];
+                                        match = formatos.some((fmt) =>
+                                            fmt.includes(dato)
+                                        );
+                                        console.log(
+                                            `    [item ${j}] fecha_entrega: formatos=${formatos}`,
+                                            "->",
+                                            match
+                                        );
+                                        break;
+
+                                    case "estado":
+                                        if ("pendiente".startsWith(dato)) {
+                                            match =
+                                                valor === null || valor === 1;
+                                        } else if (
+                                            "finalizado".startsWith(dato)
+                                        ) {
+                                            match = valor === 2;
+                                        }
+                                        console.log(
+                                            `    [item ${j}] estado="${valor}" startsWith "${dato}" ->`,
+                                            match
+                                        );
+                                        break;
+
+                                    default:
+                                        if (valorStr.includes(dato)) {
+                                            match = true;
+                                            console.log(
+                                                `    [item ${j}] ${key} texto coincide:`,
+                                                valorStr
+                                            );
+                                        } else if (esNumeroDato) {
+                                            const vNum = parseFloat(
+                                                valorStr.replace(",", ".")
+                                            );
+                                            match =
+                                                !isNaN(vNum) &&
+                                                vNum
+                                                    .toString()
+                                                    .includes(datoNumClean);
+                                            if (match)
+                                                console.log(
+                                                    `    [item ${j}] ${key} numérico coincide:`,
+                                                    vNum
+                                                );
+                                        }
+                                }
+                                return match;
+                            });
+                        });
+
+                    if (consolidadosFiltrados.length > 0) {
+                        console.log(
+                            `    ✔ consolidados_filtrados:`,
+                            consolidadosFiltrados.length,
+                            "items"
+                        );
+                        return {
+                            ...registro,
+                            consolidado_vidrios: consolidadosFiltrados,
+                        };
+                    }
+
+                    if (coincidenciaRegistro) {
+                        console.log(
+                            "    ✔ coincidencia a nivel de registro (estructura/orden)"
+                        );
+                        return registro;
+                    }
+
+                    console.log("    ✖ no hay coincidencias, se descarta");
+                    return null;
+                })
+                .filter((r) => r != null);
+
+            console.log(
+                "\n🏁 Filtrados totales:",
+                filtrados.length,
+                "registros"
+            );
             this.ordenes_produccion_radicados = filtrados;
         },
 
+        // Buscar() {
+        //     let dato = $("#txt_busqueda_datatable").val().toLowerCase().trim();
+        //     if (dato == "") {
+        //         console.log("vacio");
+
+        //         this.ordenes_produccion_radicados =
+        //             this.ordenes_produccion_radicadosold;
+        //         return false;
+        //     }
+
+        //     let numeroDato = parseFloat(
+        //         dato.replace(".", "").replace(",", ".")
+        //     );
+        //     let esNumeroDato = !isNaN(numeroDato);
+
+        //     // if (this.ordenes_produccion_radicadosold.length == 0) {
+        //     //     this.ordenes_produccion_radicadosold = JSON.parse(
+        //     //         JSON.stringify(this.ordenes_produccion_radicados)
+        //     //     );
+        //     // }
+
+        //     // const registros = this.ordenes_produccion_radicadosold;
+        //     //registro sea un copia de ordenes_produccion_radicadosold
+        //     const registros = JSON.parse(
+        //         JSON.stringify(this.ordenes_produccion_radicadosold)
+        //     );
+
+        //     const filtrados = registros
+        //         .map((registro) => {
+        //             const consolidadosFiltrados =
+        //                 registro.consolidado_vidrios.filter((item) => {
+        //                     return Object.entries(item).some(([key, valor]) => {
+        //                         if (valor == null || typeof valor == "object")
+        //                             return false;
+
+        //                         const valorStr = valor.toString().toLowerCase();
+
+        //                         // Coincidencia textual
+        //                         if (valorStr.includes(dato)) return true;
+
+        //                         // Coincidencia numérica parcial
+        //                         if (esNumeroDato) {
+        //                             let valorNum = parseFloat(
+        //                                 valor.toString().replace(",", ".")
+        //                             );
+        //                             if (!isNaN(valorNum)) {
+        //                                 return valorNum
+        //                                     .toString()
+        //                                     .includes(numeroDato.toString());
+        //                             }
+        //                         }
+
+        //                         return false;
+        //                     });
+        //                 });
+
+        //             if (consolidadosFiltrados.length > 0) {
+        //                 return {
+        //                     ...registro,
+        //                     consolidado_vidrios: consolidadosFiltrados,
+        //                 };
+        //             }
+
+        //             return null;
+        //         })
+        //         .filter((registro) => registro != null);
+
+        //     this.ordenes_produccion_radicados = filtrados;
+        // },
+
         hayCambiosDeValores(arr1, arr2) {
-            if (arr1.length != arr2.length) return false; // Si cambia la longitud, no actualiza
-            for (let i = 0; i < arr1.length; i++) {
-                const keys = Object.keys(arr1[i]);
-                for (let key of keys) {
-                    if (arr1[i][key] != arr2[i]?.[key]) {
+            // Convertimos arr2 a un mapa por id para acceso rápido
+            const mapaOld = {};
+            arr2.forEach((item) => {
+                mapaOld[item.id] = item;
+            });
+
+            for (let nuevo of arr1) {
+                const original = mapaOld[nuevo.id];
+                if (!original) {
+                    // El nuevo item no existía en el original (no eliminar, pero es cambio)
+                    return true;
+                }
+
+                // Comparar todas las propiedades excepto consolidado_vidrios
+                for (let key of Object.keys(nuevo)) {
+                    if (key === "consolidado_vidrios") continue;
+                    if (nuevo[key] !== original[key]) {
                         return true;
                     }
                 }
+
+                // Comparar consolidado_vidrios por id
+                const consNew = nuevo.consolidado_vidrios || [];
+                const consOld = original.consolidado_vidrios || [];
+
+                const mapaConsOld = {};
+                consOld.forEach((c) => {
+                    mapaConsOld[c.id] = c;
+                });
+
+                for (let cNew of consNew) {
+                    const cOld = mapaConsOld[cNew.id];
+                    if (!cOld) continue; // No eliminamos, solo ignoramos
+                    for (let key of Object.keys(cNew)) {
+                        if (cNew[key] !== cOld[key]) {
+                            return true;
+                        }
+                    }
+                }
             }
-            return false;
+
+            return false; // No hay cambios relevantes
         },
+
         CalcularTotalMetros(orden) {
             let total = 0;
             orden.consolidado_vidrios.forEach((item) => {
@@ -713,7 +893,6 @@ let vue_control_vidrio = new Vue({
                 }
             },
             deep: true,
-            immediate: false,
         },
     },
     computed: {
@@ -728,6 +907,20 @@ let vue_control_vidrio = new Vue({
                 });
             });
             return count;
+        },
+        mostrarBtnFinalizar() {
+            for (let orden of this.ordenes_produccion_radicados) {
+                for (let item of orden.consolidado_vidrios) {
+                    if (
+                        item.seleccionado &&
+                        (!item.ids_responsables ||
+                            item.ids_responsables.length == 0)
+                    ) {
+                        return false; // al menos uno no tiene responsables
+                    }
+                }
+            }
+            return true; // todos los seleccionados tienen al menos un responsable
         },
     },
     mounted() {

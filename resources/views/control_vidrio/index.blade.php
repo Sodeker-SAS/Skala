@@ -176,7 +176,7 @@
 									</div>
 								</div>
 							</div>
-							<div class="align-content-center col-3">
+							<div class="align-content-center col-2">
 								<div class="row">
 									<div class="col-12">
 										<h6 class="mb-0">Radicado:</h6>
@@ -186,7 +186,7 @@
 									</div>
 								</div>
 							</div>
-							<div class="col-3 align-content-center col-4">
+							<div class="col-4 align-content-center">
 								<div class="row">
 									<div class="col-12">
 										<h6 class="mb-0">Obra:</h6>
@@ -195,6 +195,19 @@
 										<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="registro.nombre_obra"></p>
 									</div>
 								</div>
+							</div>
+							<div class="col-1 align-content-center">
+								<div class="btn-group shadow" role="group" aria-label="Button group with nested dropdown" >
+                                    <div class="btn-group" role="group">
+                                        <button id="btnGroupDrop1" type="button" class="btn btn-sm btn-primary waves-effect waves-light shadow-none dropdown-toggle d-flex align-items-center" data-bs-toggle="dropdown" aria-expanded="false">
+                                            Exportar
+                                        </button>
+                                        <ul class="dropdown-menu" aria-labelledby="btnGroupDrop1" style="">
+                                            <li><a class="dropdown-item" style="cursor: pointer;"><i class="ri-file-pdf-line me-2"></i>PDF</a></li>
+                                            <li><a class="dropdown-item" style="cursor: pointer;"><i class="ri-file-excel-line me-2"></i>Excel</a></li>
+                                        </ul>
+                                    </div>
+                                </div>
 							</div>
 						</div>
 					</div>
@@ -518,7 +531,7 @@
 						</div>
 						<div class="card mb-1" v-if="countSeleccionados > 0">
 							<div class="card-header p-2">
-								<div>
+								<div v-if="mostrarBtnFinalizar">
 									<button class="btn btn-sm btn-success d-flex align-items-center ms-auto" @click="FinalizarVidrioMultiple()" >
 										<span class="badge bg-danger me-2 my-1">@{{countSeleccionados}}</span>
 										<i class="ri-check-fill fs-15"></i>
@@ -538,6 +551,17 @@
 							<div class="card-header border border-bottom-dashed" style="position: sticky; top: 0; z-index: 10;">
 								<div class="d-flex align-items-center">
 									<h3 class="card-title mb-0 flex-grow-1" >Ordenes Producción</h3>
+									<div class="btn-group shadow" role="group" aria-label="Button group with nested dropdown" >
+										<div class="btn-group" role="group">
+											<button id="btnGroupDrop1" type="button" class="btn btn-sm btn-success waves-effect waves-light shadow-none dropdown-toggle d-flex align-items-center" data-bs-toggle="dropdown" aria-expanded="false">
+												Generar
+											</button>
+											<ul class="dropdown-menu" aria-labelledby="btnGroupDrop1" style="">
+												<li><a class="dropdown-item" style="cursor: pointer;">Generar PDF</a></li>
+												<li><a class="dropdown-item" style="cursor: pointer;" >Generar Excel</a></li>
+											</ul>
+										</div>
+									</div>
 								</div>
 							</div>
 							<div class="card-body px-1" >
