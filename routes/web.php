@@ -752,7 +752,8 @@ Route::post('ActualizarManoObraLiquidacion', [ManoObraLiquidacionesController::c
 
 //Remisiones
 Route::get('remisiones', [remisionesController::class,'index'])->middleware('auth');
-Route::post('ListarOrdenesProduccionRadicados', [remisionesController::class,'Listar'])->middleware('auth');
+Route::post('ListarRadicadosRemisiones', [remisionesController::class,'ListarRadicadosRemisiones'])->middleware('auth');
+Route::post('ListarOrdenesProduccionRadicados', [remisionesController::class,'ListarOrdenesProduccionRadicados'])->middleware('auth');
 // Route::post('ListarRemisiones', [remisionesController::class,'Listar'])->middleware('auth');
 Route::post('EliminarRemision', [remisionesController::class,'Eliminar'])->middleware('auth');
 Route::post('CrearRemision', [remisionesController::class,'GuardarId'])->middleware('auth');

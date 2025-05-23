@@ -7,10 +7,10 @@ var vue_remisiones = new Vue({
     radicadosold: [],
     obras: [],
     ordenes_produccion_radicados: [],
+    ordenes_produccion_radicadosold: [],
     fechas: "",
     mostrarFiltros: false,
     todos_seleccionados: false,
-    countSeleccionados: 0,
     registroRadicado: {
 
     },
@@ -20,10 +20,13 @@ var vue_remisiones = new Vue({
     ListarRadicados(){
       this.radicados = [];
       this.radicadosold = [];
-        vue_global.ajax_peticion("ListarOrdenesProduccionRadicados", null, [    //url, parametros(id), respuesta
+      this.ordenes_produccion_radicados = [];
+        vue_global.ajax_peticion("ListarRadicadosRemisiones", null, [    //url, parametros(id), respuesta
             (respuesta)=>{
+                this.tipoUser = respuesta.tipoUser;
                 this.radicados = respuesta.radicados;
-                this.radicadosold = respuesta.radicadosold;
+                this.radicadosold = respuesta.radicados;
+                // this.ordenes_produccion_radicados = respuesta.ordenes_produccion_radicados;
             }
         ])
     },
@@ -35,14 +38,14 @@ var vue_remisiones = new Vue({
               //     (item) => item.estado == 2
               // );
               break;
-          case "creado":
+          case "enPlanta":
               this.radicados = this.radicadosold.filter(
-                  (item) => item.estado == 1
+                (item) => item.estado == 1
               );
               break;
-          case "finalizado":
+          case "despachado":
               this.radicados = this.radicadosold.filter(
-                  (item) => item.estado == 3
+                  (item) => item.estado == 2
               );
               break;
           case "todos":
@@ -56,21 +59,21 @@ var vue_remisiones = new Vue({
     convertirFechaMostrar(fecha) {
       return vue_global.convertirFechaMostrar(fecha);
     },
-    MostrarOrdenesProduccion(consecutivo_radicado) {
+    MostrarOrdenesProduccion(codigo_radicado) {
       let registro = {
-        consecutivo_radicado: consecutivo_radicado,
+        codigo_radicado: codigo_radicado,
       };
       //buscar en this.control_troquelado y llenar this.registro con un find o filter
       this.registroRadicado = this.radicados.find(
-          (radicado) => radicado.consecutivo_radicado == consecutivo_radicado
+          (radicado) => radicado.codigo_radicado == codigo_radicado
       );
       this.ordenes_produccion_radicados = [];
       vue_global.ajax_peticion("ListarOrdenesProduccionRadicados", registro, [
         (respuesta) => {
-          this.tipoUser = respuesta.tipoUser
           this.todos_seleccionados = false;
           this.btnMostrar = "Ver";
           this.ordenes_produccion_radicados = respuesta.ordenes_produccion_radicados;
+          this.ordenes_produccion_radicadosold = respuesta.ordenes_produccion_radicados;
           this.$nextTick(() => {
             $("#listado-radicados").css(
                 "display", "none"
@@ -91,8 +94,6 @@ var vue_remisiones = new Vue({
       this.$nextTick(() => {
           for (const item of this.ordenes_produccion_radicados) {
               item.seleccionado =
-                  item.estado_corte == 2 &&
-                  item.estado_troquelado != 2 &&
                   item.actividad != 0
                       ? this.todos_seleccionados
                       : false;
@@ -101,13 +102,13 @@ var vue_remisiones = new Vue({
     },
     SeleccionarOrden() {
       // Filtrar solo los que tienen estado_corte igual a 2
-      const ordenesFiltradas = this.ordenes_produccion_radicados.filter(
-          (item) => item.estado_corte == 2 && item.estado_troquelado != 2
-      );
+      // const ordenesFiltradas = this.ordenes_produccion_radicados.filter(
+      //     (item) => item.estado_corte == 2 && item.estado_troquelado != 2
+      // );
       // Verificar si todos los filtrados están seleccionados
       const todosSeleccionados =
-          ordenesFiltradas.length > 0 &&
-          ordenesFiltradas.every((item) => item.seleccionado);
+        this.ordenes_produccion_radicados.length > 0 &&
+        this.ordenes_produccion_radicados.every((item) => item.seleccionado);
       this.todos_seleccionados = todosSeleccionados;
     },
     Volver() {
@@ -115,6 +116,56 @@ var vue_remisiones = new Vue({
       $("#listado-radicados").css("display", "");
       $("#listado-ordenes-produccion-radicados").css("display", "none");
     },
+    CerrarModalDespacho(){
+      // this.ordenes_produccion_radicados = this.ordenes_produccion_radicadosold;
+      $('#exampleModalDespacho').modal('hide');
+    },
+    AbrirModalDespachos(){
+      this.ordenes_produccion_radicadosold = this.ordenes_produccion_radicados.filter((op) => op.seleccionado == true)
+      .map(op => ({
+        ...op,
+        editar: false
+      }));
+      $('#exampleModalDespacho').modal('show');
+    },
+    completarConCeros(numero) {
+      if (!numero) {
+          return "000";
+      } else {
+          return numero.toString().padStart(3, "0");
+      }
+    },
+    EditarRemision(id) {
+      const remision = this.ordenes_produccion_radicadosold.find(op => op.id == id);
+      remision.editar = true;
+      console.log('Remisión: ', remision);
+      // Habilitar campos para edición
+      $('#cantidad_estructuras').val(remision.cantidad_estructuras);
+      $('#observacion').val(remision.observacion);
+      // $('#peso_bruto-' + id).prop("disabled", false);
+      // $('#ley-' + id).prop("disabled", false);
+      // $('#puros-' + id).prop("disabled", true); // Puros sigue deshabilitado porque se calcula automáticamente
+    },
+    GuardarLineRemision(id){
+      const remision = this.ordenes_produccion_radicadosold.find(op => op.id == id);
+      let cantidad_estructura = $('#cantidad_estructuras').val();
+      let observacion = $('#observacion').val();
+      remision.cantidad_estructuras = cantidad_estructura;
+      remision.observacion = observacion;
+      remision.editar = false;
+    },
+  },
+  computed: {
+    countSeleccionados() {
+      if (this.ordenes_produccion_radicados && this.ordenes_produccion_radicados.length > 0) {
+        
+        return this.ordenes_produccion_radicados.filter(
+            (item) => item.seleccionado
+        ).length;
+      }else{
+        return 0;
+      }
+    }
   },
   mounted() {
     this.CambiarNav('todos');
