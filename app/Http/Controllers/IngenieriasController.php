@@ -39,6 +39,12 @@ use PhpOffice\PhpSpreadsheet\Reader\Exception as ReaderException;
 use App\Models\control_pintura_lines;
 use App\Models\control_pintura;
 
+use PhpOffice\PhpSpreadsheet\Reader\Xlsx;
+use PhpOffice\PhpSpreadsheet\Reader\Xls;
+use PhpOffice\PhpSpreadsheet\Reader\Csv;
+use App\Models\IngenieriasAdjuntos;
+use Illuminate\Support\Facades\Storage;
+
 
 date_default_timezone_set('America/Bogota');
 class IngenieriasController extends Controller 
@@ -1201,81 +1207,93 @@ class IngenieriasController extends Controller
     public function guardarArchivoIngenieria(Request $request)
     {
         try {
-            // Host y protocolo
             $hostWithProtocol = $request->getSchemeAndHttpHost();
-
-            // Decodificar datos JSON enviados
             $datos = json_decode($request->data);
 
-            if ($request->hasFile('fileDato')) {
-                // Archivo y metadatos
-                $file = $request->file('fileDato');
-                $originalName = $file->getClientOriginalName();
-                $filenameWithoutExt = pathinfo($originalName, PATHINFO_FILENAME);
-
-                // Quitar acentos y normalizar nombre
-                $globalController = new GlobalController();
-                $filenameWithoutExt = $globalController->quitarAcentos($filenameWithoutExt);
-
-                $extension = strtolower($file->getClientOriginalExtension());
-                $sizeMb = $file->getSize() / 1048576;
-                $storedName = str_replace(' ', '_', $filenameWithoutExt)
-                    . '-' . rand() . '_' . time() . '.' . $extension;
-
-                // Guardar en storage/app/documentos
-                $path = $file->storeAs('documentos', $storedName);
-
-                // URL pública
-                $url = $hostWithProtocol . '/storage/documentos/' . $storedName;
-
-                // Asignar nombre si no viene
-                if (!isset($datos->nombre)) {
-                    $datos->nombre = $filenameWithoutExt;
-                }
-
-                // Crear registro en BD
-                IngenieriasAdjuntos::create([
-                    'nombre'           => $datos->nombre,
-                    'url'              => $url,
-                    'extension'        => $extension,
-                    'tamanomb'         => round($sizeMb, 2),
-                    'tipo_documento'   => $datos->tipo_documento,
-                    'id_radicacion'    => $datos->id_radicacion,
-                    'id_usuario_crea'  => Auth::id(),
-                    'fecha_crea'       => date('Y-m-d'),
-                ]);
-
-                // Leer con PhpSpreadsheet
-                $fullPath = storage_path('app/' . $path);
-                $format = IOFactory::identify($fullPath);
-                $reader = IOFactory::createReader($format);
-                $spreadsheet = $reader->load($fullPath);
-                $sheet = $spreadsheet->getActiveSheet();
-                $rows = $sheet->toArray();
-
-                // TODO: procesar $rows según tu lógica
-
-                $mensaje = [
-                    'Titulo'    => 'Éxito',
-                    'Respuesta' => 'Se cargó y procesó el archivo correctamente',
-                    'Tipo'      => 'success',
-                ];
-            } else {
-                $mensaje = [
+            // Validar que venga archivo
+            if (! $request->hasFile('fileDato')) {
+                return response()->json([
                     'Titulo'    => 'Alerta',
                     'Respuesta' => 'Por favor seleccione un archivo',
                     'Tipo'      => 'warning',
-                ];
+                ]);
             }
+
+            $file = $request->file('fileDato');
+            $extension = strtolower($file->getClientOriginalExtension());
+            $originalName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+
+            // Validar extensiones permitidas
+            if (! in_array($extension, ['xlsx', 'xls', 'csv'])) {
+                return response()->json([
+                    'Titulo'    => 'Error',
+                    'Respuesta' => "Extensión no soportada: {$extension}",
+                    'Tipo'      => 'error',
+                ]);
+            }
+
+            // Normalizar y generar nombre de almacenamiento
+            $globalController = new GlobalController();
+            $safeName = str_replace(' ', '_', $globalController->quitarAcentos($originalName));
+            $storedName = "{$safeName}-" . rand() . "_" . time() . ".{$extension}";
+            $path = $file->storeAs('documentos', $storedName);
+
+            // Guardar registro en BD
+            $url = $hostWithProtocol . '/storage/documentos/' . $storedName;
+            $datos->nombre = $datos->nombre ?? $originalName;
+            ingenierias_adjuntos::create([
+                'nombre'           => $datos->nombre,
+                'url'              => $url,
+                'extension'        => $extension,
+                'tamanomb'         => round($file->getSize() / 1048576, 2),
+                'tipo_documento'   => $datos->tipo_documento,
+                'id_radicacion'    => $datos->id_radicacion,
+                'id_usuario_crea'  => Auth::id(),
+                'fecha_crea'       => date('Y-m-d'),
+            ]);
+
+            // Leer con PhpSpreadsheet según extensión
+            $fullPath = storage_path('app/' . $path);
+            if (! is_file($fullPath) || filesize($fullPath) === 0) {
+                throw new \Exception('El archivo guardado está vacío o no existe en disco.');
+            }
+
+            switch ($extension) {
+                case 'xlsx':
+                    $reader = new Xlsx();
+                    break;
+                case 'xls':
+                    $reader = new Xls();
+                    break;
+                case 'csv':
+                    $reader = (new Csv())->setDelimiter(',')->setEnclosure('"')->setSheetIndex(0);
+                    break;
+            }
+
+            $spreadsheet = $reader->load($fullPath);
+            $sheet = $spreadsheet->getActiveSheet();
+            $rows = $sheet->toArray();
+
+            // TODO: procesar $rows según tu lógica
+
+            return response()->json([
+                'Titulo'    => 'Éxito',
+                'Respuesta' => 'Se cargó y procesó el archivo correctamente',
+                'Tipo'      => 'success',
+            ]);
+        } catch (ReaderException $e) {
+            return response()->json([
+                'Titulo'    => 'Error al leer',
+                'Respuesta' => 'Error de lectura: ' . $e->getMessage(),
+                'Tipo'      => 'error',
+            ]);
         } catch (\Throwable $th) {
-            $mensaje = [
+            return response()->json([
                 'Titulo'    => 'Error',
                 'Respuesta' => 'Algo salió mal: ' . $th->getMessage(),
                 'Tipo'      => 'error',
-            ];
+            ]);
         }
-
-        return response()->json($mensaje);
     }
 
     public function GuardarArchivosIngenieria(Request $request){
