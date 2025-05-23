@@ -1220,8 +1220,8 @@ class IngenieriasController extends Controller
                 $nombreDelArchivo = pathinfo($nombreCompletoArchivo, \PATHINFO_FILENAME);
 
                 // Funciones de leer lso excel si cumple con los parametros
-                // $this->procesarExcelConsolidadoPerfiles($file, $datos, $idActual);
-                // $this->procesarExcelConsolidadoCristal($file, $datos, $idActual);
+                $this->procesarExcelConsolidadoPerfiles($file, $datos, $idActual);
+                $this->procesarExcelConsolidadoCristal($file, $datos, $idActual);
 
                 $nombreDelArchivo = $this->quitarAcentos($nombreDelArchivo);
                 $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
@@ -1342,14 +1342,19 @@ class IngenieriasController extends Controller
         }
     }
     private function procesarExcelConsolidadoCristal($file, $datos, $idActual) {
+        $extension = strtolower($file->getClientOriginalExtension());
+        $extensionesExcel = ['xls', 'xlsx', 'xlsm', 'xlsb', 'xltx', 'xltm', 'xlam'];
+        // Solo continuar si es un archivo Excel válido
+        if (!in_array($extension, $extensionesExcel)) {
+            return; // simplemente no lo procesa
+        }
         $nombreDelArchivo = pathinfo($file->getClientOriginalName(), \PATHINFO_FILENAME);
         $nombreTrim = trim($nombreDelArchivo);
-
         preg_match('/^\d+/', $nombreTrim, $matches);
         $numeroExtraido = !empty($matches) ? $matches[0] : '';
 
-        $extension = $file->getClientOriginalExtension();
-        $extensionesExcel = ['xls', 'xlsx', 'xlsm', 'xlsb', 'xltx', 'xltm', 'xlam'];
+        // $extension = $file->getClientOriginalExtension();
+        // $extensionesExcel = ['xls', 'xlsx', 'xlsm', 'xlsb', 'xltx', 'xltm', 'xlam'];
 
         $spreadsheet = IOFactory::load($file->getPathname());
         $nombreHojaEspecifica = "LISTADO VIDRIO";

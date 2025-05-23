@@ -667,7 +667,7 @@ Route::post('GuardarDetalleCorte', [BaseOrdenesProduccionController::class,'Guar
 Route::post('ListarDetallesCorte', [BaseOrdenesProduccionController::class,'ListarDetallesCorte'])->middleware('auth');
 Route::post('MostrarDetalleCorte', [BaseOrdenesProduccionController::class,'MostrarDetalleCorte'])->middleware('auth');
 Route::post('FinalizarCorte', [BaseOrdenesProduccionController::class,'FinalizarCorte'])->middleware('auth');
-Route::post('FinalizarEnsamble', [BaseOrdenesProduccionController::class,'FinalizarEnsamble'])->middleware('auth');
+Route::post('FinalizarEnsambleOrden', [BaseOrdenesProduccionController::class,'FinalizarEnsamble'])->middleware('auth');
 Route::post('FinalizarTroquelado', [BaseOrdenesProduccionController::class,'FinalizarTroquelado'])->middleware('auth');
 Route::post('AnularDetalleCorte', [BaseOrdenesProduccionController::class,'AnularDetalleCorte'])->middleware('auth');
 Route::post('AnularDetalleEnsamble', [BaseOrdenesProduccionController::class,'AnularDetalleEnsamble'])->middleware('auth');
