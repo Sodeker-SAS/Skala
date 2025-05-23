@@ -694,3 +694,4 @@ Vue.component("comp-registro-ensamble", {
 </div>
 `,
 });
+
