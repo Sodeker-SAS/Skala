@@ -3023,6 +3023,7 @@ var vue_radicacion = new Vue({
             
                     let valor_descuento_item = comp.item.porcentaje_descuento;
                     let total = (valor_descuento_item / 100) * Number(comp.valorItemxCantidad);
+                    descuento += total;
                     
                     suma += total;
                 }
