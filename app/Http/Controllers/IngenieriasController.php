@@ -34,6 +34,7 @@ use Illuminate\Support\Facades\Log;
 
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
+use PhpOffice\PhpSpreadsheet\Reader\Exception as ReaderException;
 //modelo de contol de pintura
 use App\Models\control_pintura_lines;
 use App\Models\control_pintura;
