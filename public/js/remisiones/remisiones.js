@@ -15,8 +15,25 @@ var vue_remisiones = new Vue({
 
     },
     tipoUser: "",
+    isMobile: false,
   },
   methods: {
+    esDispositivoMovil() {
+      let isMobile =
+          /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+              navigator.userAgent
+          );
+      isMobile = true;
+      this.isMobile = isMobile;
+      if (this.isMobile) {
+          const pageContent = document.querySelector(".page-content");
+          if (pageContent) {
+              pageContent.style.paddingLeft = "1px";
+              pageContent.style.paddingRight = "1px";
+              pageContent.style.paddingTop = "80px";
+          }
+      }
+    },
     ListarRadicados(){
       this.radicados = [];
       this.radicadosold = [];
@@ -59,11 +76,10 @@ var vue_remisiones = new Vue({
     convertirFechaMostrar(fecha) {
       return vue_global.convertirFechaMostrar(fecha);
     },
-    MostrarOrdenesProduccion(codigo_radicado) {
+    MostrarOrdenesProduccion(codigo_radicado, tipo) {
       let registro = {
         codigo_radicado: codigo_radicado,
       };
-      //buscar en this.control_troquelado y llenar this.registro con un find o filter
       this.registroRadicado = this.radicados.find(
           (radicado) => radicado.codigo_radicado == codigo_radicado
       );
@@ -75,12 +91,21 @@ var vue_remisiones = new Vue({
           this.ordenes_produccion_radicados = respuesta.ordenes_produccion_radicados;
           this.ordenes_produccion_radicadosold = respuesta.ordenes_produccion_radicados;
           this.$nextTick(() => {
-            $("#listado-radicados").css(
-                "display", "none"
-            );
-            $("#listado-ordenes-produccion-radicados").css(
-                "display", ""
-            );
+            if (tipo == 'pc') {
+              $("#listado-radicados").css(
+                  "display", "none"
+              );
+              $("#listado-ordenes-produccion-radicados").css(
+                  "display", ""
+              );
+            } else {
+              $("#remisiones-movil").css(
+                  "display", "none"
+              );
+              $("#listado-ordenes-produccion-radicados-movil").css(
+                  "display", ""
+              );
+            }
             // $(".select2Troquelado").select2({
             //     dropdownParent: $(
             //         "#listado-control-troquelado-lines"
@@ -111,10 +136,15 @@ var vue_remisiones = new Vue({
         this.ordenes_produccion_radicados.every((item) => item.seleccionado);
       this.todos_seleccionados = todosSeleccionados;
     },
-    Volver() {
+    Volver(tipo) {
       this.btnMostrar = "";
-      $("#listado-radicados").css("display", "");
-      $("#listado-ordenes-produccion-radicados").css("display", "none");
+      if (tipo == 'pc') {
+        $("#listado-radicados").css("display", "");
+        $("#listado-ordenes-produccion-radicados").css("display", "none");
+      } else {
+        $("#remisiones-movil").css("display", "");
+        $("#listado-ordenes-produccion-radicados-movil").css("display", "none");
+      }
     },
     CerrarModalDespacho(){
       // this.ordenes_produccion_radicados = this.ordenes_produccion_radicadosold;
@@ -127,6 +157,9 @@ var vue_remisiones = new Vue({
         editar: false
       }));
       $('#exampleModalDespacho').modal('show');
+      // this.$nextTick(() => {
+      //   this.FormatoNumeroMiles();
+      // });
     },
     completarConCeros(numero) {
       if (!numero) {
@@ -135,24 +168,32 @@ var vue_remisiones = new Vue({
           return numero.toString().padStart(3, "0");
       }
     },
-    EditarRemision(id) {
-      const remision = this.ordenes_produccion_radicadosold.find(op => op.id == id);
-      remision.editar = true;
-      console.log('Remisión: ', remision);
-      // Habilitar campos para edición
-      $('#cantidad_estructuras').val(remision.cantidad_estructuras);
-      $('#observacion').val(remision.observacion);
-      // $('#peso_bruto-' + id).prop("disabled", false);
-      // $('#ley-' + id).prop("disabled", false);
-      // $('#puros-' + id).prop("disabled", true); // Puros sigue deshabilitado porque se calcula automáticamente
+    EditarRemision(op) {
+      op.editar = true;
+      $('#cantidad_estructuras' + op.id).val(op.cantidad_estructuras);
     },
-    GuardarLineRemision(id){
-      const remision = this.ordenes_produccion_radicadosold.find(op => op.id == id);
-      let cantidad_estructura = $('#cantidad_estructuras').val();
-      let observacion = $('#observacion').val();
-      remision.cantidad_estructuras = cantidad_estructura;
-      remision.observacion = observacion;
-      remision.editar = false;
+    GuardarLineRemision(op){
+      let cantidad_estructura = $('#cantidad_estructuras' + op.id).val();
+      op.cantidad_estructuras = cantidad_estructura;
+      op.editar = false;
+    },
+    FormatoNumeroMiles(id){
+        document.querySelectorAll('#cantidad_estructuras' + id).forEach(input => {
+            if (input.cleave) {
+                input.cleave.destroy();
+            }
+        });
+        vue_global.numeralFormatting('#cantidad_estructuras' + id);
+    },
+    getClasRadicado() {
+      // let estado = this.ordenes_produccion_radicados.every(
+      //     (item) => item.estado_troquelado == 2 || item.actividad == 0
+      // );
+      // if (estado) {
+      //     return "accordion-success";
+      // }
+
+      return "accordion-warning";
     },
   },
   computed: {
@@ -170,5 +211,8 @@ var vue_remisiones = new Vue({
   mounted() {
     this.CambiarNav('todos');
     this.ListarRadicados();
+    this.$nextTick(() => {
+      this.esDispositivoMovil();
+    });
     },
   });

@@ -80,6 +80,7 @@ class remisionesController extends Controller
                             ->whereIn('ordenes_produccion_radicados.actividad', [6, 13])
                             ->where('ordenes_produccion_radicados.id_radicado', $radicado->id)
                             ->select(
+                                'ordenes_produccion_radicados.id as id',
                                 'ordenes_produccion_radicados.orden_produccion as orden_produccion',
                                 'ordenes_produccion_radicados.numero_estructura as numero_estructura',
                                 'ordenes_produccion_radicados.descripcion as descripcion',
@@ -92,7 +93,7 @@ class remisionesController extends Controller
                                 return $item;
                             });
             $mensaje = [
-                "Titulo" => "Éxito", "Respuesta"=> "Se listaron OPs∫ de manera correcta", "Tipo"=> "success", "ordenes_produccion_radicados" => $ordenes_produccion_radicados,
+                "Titulo" => "Éxito", "Respuesta"=> "Se listaron OPs de manera correcta", "Tipo"=> "success", "ordenes_produccion_radicados" => $ordenes_produccion_radicados,
             ];
         } catch (\Throwable $th) {
             dd($th);
