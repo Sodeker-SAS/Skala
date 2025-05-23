@@ -1153,147 +1153,55 @@ class IngenieriasController extends Controller
         }
         return json_encode($mensaje); 
     }
-    // public function guardarArchivoIngenieria(Request $request)
-    // {
-    //     try {
-    //         $request = Request::capture(); // Captura la instancia de la solicitud actual
-    //         $host = $request->getHost();
-    //         $hostWithProtocol = $request->getSchemeAndHttpHost();
-    //         // $urlbucket='https://ventanarfiles.s3.us-east-2.amazonaws.com/';
-    //         $string = $request->data;
-    //         $datos = json_decode($string);
-    //         if ($request->hasFile('fileDato')) {
-    //             $nombreCompletoArchvio = $request->file('fileDato')->getClientOriginalName(); 
-    //             //cargar archivo a amazon s3
-    //             $file = $request->file('fileDato');
-    //             // $paths3 = Storage::disk('s3')->put('uploads', $file, 'public');
-    //             $nombreDelArchivo = pathinfo($nombreCompletoArchvio, \PATHINFO_FILENAME);
-    //             $globalController = new globalController();
-    //             $nombreDelArchivo = $globalController->quitarAcentos($nombreDelArchivo);
-    //             $extension = $request->file('fileDato')->getClientOriginalExtension();
-    //             $tamañoEnBytes = $file->getSize();
-    //             $tamañoEnMegas = $tamañoEnBytes / 1048576;
-    //             $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
-    //             $path = $request->file('fileDato')->storeAs('documentos', $compPic1);
-    //             $parteUrl= $hostWithProtocol.'/storage/documentos/';
-    //             $fecha=date('Y-m-d');
-    //             if (!isset($datos->nombre)) {
-    //                 $datos->nombre=$nombreDelArchivo;
-    //             }
-    //             $idActual = Auth::user()->id;
-    //             $fechaCrea=date('Y-m-d');
-    //             ingenierias_adjuntos::create([
-    //                 'nombre'=>$nombreDelArchivo,
-    //                 'url'=>$parteUrl.$compPic1,
-    //                 'extension'=>strtolower($extension),
-    //                 'tamanomb'=>round($tamañoEnMegas, 2),
-    //                 'tipo_documento'=>$datos->tipo_documento,
-    //                 'id_radicacion'=>$datos->id_radicacion,
-    //                 'id_usuario_crea'=>$idActual,
-    //                 'fecha_crea'=>$fechaCrea
-    //             ]);
-    //             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se cargó el archivo de manera correcta","Tipo"=>"success"]; 
-    //         }else{
-    //             $mensaje = ["Titulo"=>"Alerta","Respuesta"=>"Por favor seleccione un archivo","Tipo"=>"warning"]; 
-    //         }
-    //         // $usuarios->logo = 'storage/imagenes/' . $compPic1;
-    //     } catch (\Throwable $th) {
-    //         //  dd($th);
-    //         $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema","Tipo"=>"error"]; 
-    //     }
-    //     return json_encode($mensaje);
-    // }
-
     public function guardarArchivoIngenieria(Request $request)
     {
         try {
+            $request = Request::capture(); // Captura la instancia de la solicitud actual
+            $host = $request->getHost();
             $hostWithProtocol = $request->getSchemeAndHttpHost();
-            $datos = json_decode($request->data);
-
-            // Validar que venga archivo
-            if (! $request->hasFile('fileDato')) {
-                return response()->json([
-                    'Titulo'    => 'Alerta',
-                    'Respuesta' => 'Por favor seleccione un archivo',
-                    'Tipo'      => 'warning',
+            // $urlbucket='https://ventanarfiles.s3.us-east-2.amazonaws.com/';
+            $string = $request->data;
+            $datos = json_decode($string);
+            if ($request->hasFile('fileDato')) {
+                $nombreCompletoArchvio = $request->file('fileDato')->getClientOriginalName(); 
+                //cargar archivo a amazon s3
+                $file = $request->file('fileDato');
+                // $paths3 = Storage::disk('s3')->put('uploads', $file, 'public');
+                $nombreDelArchivo = pathinfo($nombreCompletoArchvio, \PATHINFO_FILENAME);
+                $globalController = new globalController();
+                $nombreDelArchivo = $globalController->quitarAcentos($nombreDelArchivo);
+                $extension = $request->file('fileDato')->getClientOriginalExtension();
+                $tamañoEnBytes = $file->getSize();
+                $tamañoEnMegas = $tamañoEnBytes / 1048576;
+                $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
+                $path = $request->file('fileDato')->storeAs('documentos', $compPic1);
+                $parteUrl= $hostWithProtocol.'/storage/documentos/';
+                $fecha=date('Y-m-d');
+                if (!isset($datos->nombre)) {
+                    $datos->nombre=$nombreDelArchivo;
+                }
+                $idActual = Auth::user()->id;
+                $fechaCrea=date('Y-m-d');
+                ingenierias_adjuntos::create([
+                    'nombre'=>$nombreDelArchivo,
+                    'url'=>$parteUrl.$compPic1,
+                    'extension'=>strtolower($extension),
+                    'tamanomb'=>round($tamañoEnMegas, 2),
+                    'tipo_documento'=>$datos->tipo_documento,
+                    'id_radicacion'=>$datos->id_radicacion,
+                    'id_usuario_crea'=>$idActual,
+                    'fecha_crea'=>$fechaCrea
                 ]);
+                $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se cargó el archivo de manera correcta","Tipo"=>"success"]; 
+            }else{
+                $mensaje = ["Titulo"=>"Alerta","Respuesta"=>"Por favor seleccione un archivo","Tipo"=>"warning"]; 
             }
-
-            $file = $request->file('fileDato');
-            $extension = strtolower($file->getClientOriginalExtension());
-            $originalName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
-
-            // Validar extensiones permitidas
-            if (! in_array($extension, ['xlsx', 'xls', 'csv'])) {
-                return response()->json([
-                    'Titulo'    => 'Error',
-                    'Respuesta' => "Extensión no soportada: {$extension}",
-                    'Tipo'      => 'error',
-                ]);
-            }
-
-            // Normalizar y generar nombre de almacenamiento
-            $globalController = new GlobalController();
-            $safeName = str_replace(' ', '_', $globalController->quitarAcentos($originalName));
-            $storedName = "{$safeName}-" . rand() . "_" . time() . ".{$extension}";
-            $path = $file->storeAs('documentos', $storedName);
-
-            // Guardar registro en BD
-            $url = $hostWithProtocol . '/storage/documentos/' . $storedName;
-            $datos->nombre = $datos->nombre ?? $originalName;
-            ingenierias_adjuntos::create([
-                'nombre'           => $datos->nombre,
-                'url'              => $url,
-                'extension'        => $extension,
-                'tamanomb'         => round($file->getSize() / 1048576, 2),
-                'tipo_documento'   => $datos->tipo_documento,
-                'id_radicacion'    => $datos->id_radicacion,
-                'id_usuario_crea'  => Auth::id(),
-                'fecha_crea'       => date('Y-m-d'),
-            ]);
-
-            // Leer con PhpSpreadsheet según extensión
-            $fullPath = storage_path('app/' . $path);
-            if (! is_file($fullPath) || filesize($fullPath) === 0) {
-                throw new \Exception('El archivo guardado está vacío o no existe en disco.');
-            }
-
-            switch ($extension) {
-                case 'xlsx':
-                    $reader = new Xlsx();
-                    break;
-                case 'xls':
-                    $reader = new Xls();
-                    break;
-                case 'csv':
-                    $reader = (new Csv())->setDelimiter(',')->setEnclosure('"')->setSheetIndex(0);
-                    break;
-            }
-
-            $spreadsheet = $reader->load($fullPath);
-            $sheet = $spreadsheet->getActiveSheet();
-            $rows = $sheet->toArray();
-
-            // TODO: procesar $rows según tu lógica
-
-            return response()->json([
-                'Titulo'    => 'Éxito',
-                'Respuesta' => 'Se cargó y procesó el archivo correctamente',
-                'Tipo'      => 'success',
-            ]);
-        } catch (ReaderException $e) {
-            return response()->json([
-                'Titulo'    => 'Error al leer',
-                'Respuesta' => 'Error de lectura: ' . $e->getMessage(),
-                'Tipo'      => 'error',
-            ]);
+            // $usuarios->logo = 'storage/imagenes/' . $compPic1;
         } catch (\Throwable $th) {
-            return response()->json([
-                'Titulo'    => 'Error',
-                'Respuesta' => 'Algo salió mal: ' . $th->getMessage(),
-                'Tipo'      => 'error',
-            ]);
+            //  dd($th);
+            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema","Tipo"=>"error"]; 
         }
+        return json_encode($mensaje);
     }
 
     public function GuardarArchivosIngenieria(Request $request){
@@ -1312,8 +1220,8 @@ class IngenieriasController extends Controller
                 $nombreDelArchivo = pathinfo($nombreCompletoArchivo, \PATHINFO_FILENAME);
 
                 // Funciones de leer lso excel si cumple con los parametros
-                $this->procesarExcelConsolidadoPerfiles($file, $datos, $idActual);
-                $this->procesarExcelConsolidadoCristal($file, $datos, $idActual);
+                // $this->procesarExcelConsolidadoPerfiles($file, $datos, $idActual);
+                // $this->procesarExcelConsolidadoCristal($file, $datos, $idActual);
 
                 $nombreDelArchivo = $this->quitarAcentos($nombreDelArchivo);
                 $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
