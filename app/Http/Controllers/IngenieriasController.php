@@ -1220,8 +1220,8 @@ class IngenieriasController extends Controller
                 $nombreDelArchivo = pathinfo($nombreCompletoArchivo, \PATHINFO_FILENAME);
 
                 // Funciones de leer lso excel si cumple con los parametros
-                $this->procesarExcelConsolidadoPerfiles($file, $datos, $idActual);
-                $this->procesarExcelConsolidadoCristal($file, $datos, $idActual);
+                // $this->procesarExcelConsolidadoPerfiles($file, $datos, $idActual);
+                // $this->procesarExcelConsolidadoCristal($file, $datos, $idActual);
 
                 $nombreDelArchivo = $this->quitarAcentos($nombreDelArchivo);
                 $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
