@@ -334,17 +334,17 @@ var vm = new Vue({
               });
               $("#pagina_crear_remision").css("display", "");
               $("#pagina_principal").css("display", "none");
-              this.$nextTick(() => {
-                flatpickr(".selector", {
-                  altInput: true,
-                  altFormat: "F j, Y",
-                  dateFormat: "Y-m-d",
-                  locale: "es",
-                  onReady: (selectedDates, dateStr, instance) => {
-                    instance.altInput.classList.add("custom-flatpickr-input");
-                  }
-                });
-              });
+              // this.$nextTick(() => {
+              //   flatpickr(".selector", {
+              //     altInput: true,
+              //     altFormat: "F j, Y",
+              //     dateFormat: "Y-m-d",
+              //     locale: "es",
+              //     onReady: (selectedDates, dateStr, instance) => {
+              //       instance.altInput.classList.add("custom-flatpickr-input");
+              //     }
+              //   });
+              // });
               this.esModoEdicion = 1;
               this.ListarContratosOpciones();
               this.ListarTransportadorasOpciones();
@@ -376,17 +376,17 @@ var vm = new Vue({
                 "background-color": "#eff2f7",
                 "opacity": "1"
               });
-              this.$nextTick(() => {
-                flatpickr(".selector", {
-                  altInput: true,
-                  altFormat: "F j, Y",
-                  dateFormat: "Y-m-d",
-                  locale: "es",
-                  onReady: (selectedDates, dateStr, instance) => {
-                    instance.altInput.classList.add("custom-flatpickr-input");
-                  }
-                });
-              });
+              // this.$nextTick(() => {
+              //   flatpickr(".selector", {
+              //     altInput: true,
+              //     altFormat: "F j, Y",
+              //     dateFormat: "Y-m-d",
+              //     locale: "es",
+              //     onReady: (selectedDates, dateStr, instance) => {
+              //       instance.altInput.classList.add("custom-flatpickr-input");
+              //     }
+              //   });
+              // });
               var cleave = new Cleave('#valorRemision', {
                 numeral: true,
                 numeralThousandsGroupStyle: 'thousand',
@@ -619,17 +619,17 @@ var vm = new Vue({
       });
       $("#pagina_crear_remision").css("display", "");
       $("#pagina_principal").css("display", "none");
-      this.$nextTick(() => {
-        flatpickr(".selector", {
-          altInput: true,
-          altFormat: "F j, Y",
-          dateFormat: "Y-m-d",
-          locale: "es",
-          onReady: (selectedDates, dateStr, instance) => {
-            instance.altInput.classList.add("custom-flatpickr-input");
-          }
-        });
-      });
+      // this.$nextTick(() => {
+      //   flatpickr(".selector", {
+      //     altInput: true,
+      //     altFormat: "F j, Y",
+      //     dateFormat: "Y-m-d",
+      //     locale: "es",
+      //     onReady: (selectedDates, dateStr, instance) => {
+      //       instance.altInput.classList.add("custom-flatpickr-input");
+      //     }
+      //   });
+      // });
     },
 
     // CAMBIAR A LA VISTA PRINCIPAL AL CANCELAR //
@@ -1401,14 +1401,14 @@ var vm = new Vue({
   },
 
   mounted() {
-    flatpickr("#text_rango_fechas", {
-      mode: "range",
-      dateFormat: "Y-m-d",
+    // flatpickr("#text_rango_fechas", {
+    //   mode: "range",
+    //   dateFormat: "Y-m-d",
 
-      onChange: (selectedDates, dateStr) => {
-        this.fechas = dateStr;
-      },
-    });
+    //   onChange: (selectedDates, dateStr) => {
+    //     this.fechas = dateStr;
+    //   },
+    // });
     $(".select2TipoVehiculo").select2({
       dropdownParent: $("#exampleModalVehiculo"),
     });
