@@ -1,5 +1,5 @@
-Vue.component("comp-items", {
-  name: "comp-items",
+Vue.component("comp-cotizacion-items", {
+  name: "comp-cotizacion-items",
   data: function () {
     return {
       items: [
@@ -129,11 +129,127 @@ Vue.component("comp-items", {
     };
   },
   methods: {
+    initInputs() {
+      let activeTd = null;
+      let origText = '';
 
+      document.querySelectorAll('td.editable').forEach(td => {
+        td.addEventListener('click', e => {
+          e.stopPropagation();
+          // Si ya hay un input abierto, cerrarlo primero
+          if (activeTd) commitEdit();
+
+          startEdit(td);
+        });
+      });
+
+      document.addEventListener('click', e => {
+        if (activeTd && !e.target.classList.contains('floating-input')) {
+          commitEdit();
+        }
+      });
+
+      function startEdit(td) {
+        activeTd = td;
+        origText = td.textContent.trim();
+        td.classList.add('editing');
+
+        const rect = td.getBoundingClientRect();
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.value = origText;
+        input.className = 'floating-input';
+
+        // posición absoluta respecto al viewport
+        input.style.top  = (window.scrollY + rect.top) + 'px';
+        input.style.left = (window.scrollX + rect.left) + 'px';
+
+        document.body.appendChild(input);
+        input.focus();
+
+        // eventos de finalización
+        input.addEventListener('blur', commitEdit);
+        input.addEventListener('keydown', e => {
+          if (e.key === 'Enter') {
+            commitEdit();
+          }
+          if (e.key === 'Escape') {
+            cancelEdit();
+          }
+        });
+      }
+
+      function commitEdit() {
+        if (!activeTd) return;
+        const input = document.querySelector('.floating-input');
+        const newValue = input.value.trim();
+        // reemplaza texto en la celda
+        activeTd.textContent = newValue !== '' ? newValue : origText;
+        cleanup();
+      }
+
+      function cancelEdit() {
+        if (!activeTd) return;
+        activeTd.textContent = origText;
+        cleanup();
+      }
+
+      function cleanup() {
+        const input = document.querySelector('.floating-input');
+        if (input) document.body.removeChild(input);
+        activeTd.classList.remove('editing');
+        activeTd = null;
+        origText = '';
+      }
+
+
+
+
+       // SOLO para celdas .priority-cell
+      document.querySelectorAll('td.priority-cell').forEach(td => {
+        const dd = td.querySelector('.priority-dropdown');
+        const input = dd.querySelector('input');
+        const items = dd.querySelectorAll('li');
+
+        td.addEventListener('click', e => {
+          e.stopPropagation();
+          // cerrar cualquier otro
+          document.querySelectorAll('.priority-dropdown.show').forEach(d => d.classList.remove('show'));
+          dd.classList.toggle('show');
+          input.value = '';
+          filterItems('');
+          input.focus();
+        });
+
+        input.addEventListener('input', ()=> filterItems(input.value));
+
+        function filterItems(text) {
+          const q = text.trim().toLowerCase();
+          items.forEach(li => {
+            const lbl = li.querySelector('.label').textContent.toLowerCase();
+            li.classList.toggle('hidden', !lbl.includes(q));
+          });
+        }
+
+        items.forEach(li => li.addEventListener('click', ()=>{
+          td.firstChild.textContent = li.dataset.value;
+          dd.classList.remove('show');
+        }));
+      });
+
+      // cerrar al clicar fuera (solo afecta dropdowns de .priority-cell)
+      document.addEventListener('click', e => {
+        if (!e.target.closest('td.priority-cell')) {
+          document.querySelectorAll('td.priority-cell .priority-dropdown.show').forEach(dd => dd.classList.remove('show'));
+        }
+      });
+
+    },
   },
   computed: {},
   props: [],
   mounted() {
+    this.initInputs();
     Vue.component('draggable', window['vuedraggable'])
   },
   template: /* vue-html */ `
@@ -277,7 +393,7 @@ Vue.component("comp-items", {
                       </thead>
                       <tbody>
 
-                        <comp-item-line v-for="(detalle, index) in item.detalles" :key="index" :detalle="detalle"></comp-item-line>
+                        <comp-cotizacion-item-line v-for="(detalle, index) in item.detalles" :key="index" :detalle="detalle" />
 
                       </tbody>
                       <tfoot style="background-color: #f1f1f173; cursor: pointer;" click="agregarDetalle(item)">

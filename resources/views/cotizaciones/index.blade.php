@@ -6,7 +6,7 @@
 @section('content')
 <div id="app" style="padding: 0%;" class="">
 
-  <div id="pagina_principal" style="display: none">
+  <div id="pagina_principal" style="display: block">
 
     <div class="row h-100" id="indicadores-estados">
       <div class="col-lg-3 col-md-6">
@@ -425,6 +425,93 @@
       padding-inline: 0px !important;
     }
   </style>
+
+  <style>
+    td.editing { /* opcional: distinguir la celda en edición */
+      background: #f8f9fa;
+    }
+    .floating-input {
+      position: absolute;
+      z-index: 1000;
+      width: 240px;             /* ancho fijo que desees */
+      height: 40px; 
+      padding: 4px 8px;
+      font-size: 14px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    .floating-input:focus {
+      outline: none;
+      border-color: #bbbbbb;
+      box-shadow: 0 0 4px rgba(196, 196, 196, 0.6);
+    }
+  </style>
+
+
+
+  <style>
+    /* --- SOLO para el campo .priority-cell --- */
+    .priority-cell {
+      position: relative;
+      cursor: pointer;
+      overflow: visible;
+    }
+
+    .priority-cell .priority-dropdown {
+      display: none;
+      position: absolute;
+      top: 100%; left: 0;
+      width: 220px;
+      background: #fff;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      margin-top: 4px;
+      z-index: 10;
+    }
+    .priority-cell .priority-dropdown.show { display: block; }
+
+    /* Input*/
+    .priority-cell .priority-dropdown input {
+      width:100%; box-sizing:border-box;
+      border:none; border-bottom:1px solid #eee;
+      padding:8px; font-size:14px;
+    }
+    .priority-cell .priority-dropdown input:focus {
+      outline:none; background:#f9f9f9;
+    }
+
+    /* Cabecera */
+    .priority-cell .priority-dropdown .header {
+      font-size:12px; padding:6px 8px;
+      border-bottom:1px solid #eee; color:#666;
+    }
+
+    /* Opciones */
+    .priority-cell .priority-dropdown ul {
+      list-style:none; margin:0; padding:0;
+      max-height:160px; overflow-y:auto;
+    }
+    .priority-cell .priority-dropdown li {
+      display:flex; align-items:center;
+      padding:6px 8px; cursor:pointer;
+    }
+    .priority-cell .priority-dropdown li:hover {
+      background:#f2f8ff;
+    }
+    .priority-cell .priority-dropdown li .dot {
+      width:10px; height:10px; border-radius:50%;
+      margin-right:8px; flex-shrink:0;
+    }
+    .priority-cell .priority-dropdown li .label {
+      font-size:14px; color:#333;
+    }
+    .priority-cell .priority-dropdown li.hidden {
+      display:none;
+    }
+
+  </style>
 @stop
 @section('js')
   <script src="{{ URL::asset('build/libs/@tarekraafat/autocomplete.js/autoComplete.min.js') }}"></script>
@@ -438,6 +525,12 @@
   <script src="https://code.jquery.com/jquery-3.6.4.js" integrity="sha256-a9jBBRygX1Bh5lt8GZjXDzyOB+bWve9EiO7tROUtj/E="
   crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
+  
+  <!-- 2. SortableJS (requisito de vuedraggable) -->
+  <script src="https://unpkg.com/sortablejs@1.14.0/Sortable.min.js"></script>
+  <!-- 3. Vue Draggable v2.x para Vue2 -->
+  <script src="https://unpkg.com/vuedraggable@2.24.3/dist/vuedraggable.umd.min.js"></script> 
+
   <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.21.1/axios.js"
   integrity="sha512-otOZr2EcknK9a5aa3BbMR9XOjYKtxxscwyRHN6zmdXuRfJ5uApkHB7cz1laWk2g8RKLzV9qv/fl3RPwfCuoxHQ=="
   crossorigin="anonymous"></script>
@@ -448,11 +541,12 @@
   <script src="/js/global.js"></script>
   <script src="{{ mix('js/app.js') }}"></script>
 
-  <script src="/js/cotizaciones/componentes/comp-cotizacion.js"></script>
-  <script src="/js/cotizaciones/componentes/comp-form-info-general.js"></script>
-  <script src="/js/cotizaciones/componentes/comp-item-cotizacion.js"></script>
-  <script src="/js/cotizaciones/componentes/comp-item-line.js"></script>
+  <script src="/js/cotizaciones/componentes/comp-cotizacion-form-info-general.js"></script>
+  <script src="/js/cotizaciones/componentes/comp-cotizacion-item-line.js"></script>
+  <script src="/js/cotizaciones/componentes/comp-cotizacion-items.js"></script>
   <script src="/js/cotizaciones/componentes/comp-items.js"></script>
+  <script src="/js/cotizaciones/componentes/comp-cotizacion.js"></script>
+  <script src="/js/cotizaciones/componentes/comp-lista-cotizaciones.js"></script>
   <script src="/js/cotizaciones/cotizaciones.js"></script>
 
   <script>

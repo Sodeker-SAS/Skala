@@ -1,4 +1,4 @@
-Vue.component("comp-item-line", {
+Vue.component("comp-cotizacion-item-line", {
   name: "comp-item-line",
   data: function () {
     return {
