@@ -130,7 +130,7 @@ Vue.component("comp-cotizacion", {
     this.initInputs();
   },
   template: /* vue-html */ `
-    <div class="container-fluid px-0" id="cotizacion">
+    <div class="container-fluid px-0">
     
       <div class="row">
         <div class="col-12">
@@ -156,7 +156,7 @@ Vue.component("comp-cotizacion", {
           <div class="card" id="card-botones" >
             <div class="card-body">
               <div class="d-flex align-items-start gap-3">
-                <button type="button" class="btn btn-success btn-label right ms-auto nexttab nexttab" data-nexttab="pills-experience-tab" @click="FinalizarCotizacion()">
+                <button type="button" class="btn btn-success btn-label right ms-auto nexttab nexttab" data-nexttab="pills-experience-tab">
                   <i class="ri-arrow-right-line label-icon align-middle fs-16 ms-2"></i>Finalizar
                 </button>
               </div>
