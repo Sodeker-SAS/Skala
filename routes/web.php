@@ -53,13 +53,8 @@ use App\Http\Controllers\ControlCorteController;
 use App\Http\Controllers\ControlTroqueladoController;
 use App\Http\Controllers\NotificacionesController;
 use App\Http\Controllers\CotizacionesController;
-use App\Http\Controllers\MaterialesController;
-use App\Http\Controllers\TipologiaController;
-use App\Http\Controllers\PlantillaController;
-
-use App\Http\Controllers\PreciosTipologiasController;
-
-// --------
+use App\Http\Controllers\ControlVidrioController;
+use App\Http\Controllers\ControlEnsambleController;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Artisan;
@@ -829,6 +824,7 @@ Route::get('/ver-orden-produccion', [ContratosController::class, 'verOrdenProduc
 Route::post('crearMensajeSmsGlobal', [SmsController::class, 'crearMensajeSmsGlobal']);
 Route::get('sendEmailTestAlferth', [MailerController::class, 'sendEmailTestAlferth']);
 
+//========RUTAS CONTROL PRODUCCION=========
 //Rutas para control pintura
 Route::get('control-pintura', [ControlPinturaController::class, 'index'])->middleware('auth')->name('control-pintura');
 Route::post('ListarRadicadosControlPintura', [ControlPinturaController::class, 'ListarRadicadosControlPintura'])->middleware('auth');
@@ -851,6 +847,7 @@ Route::get('GeneraExcelControlPinturaMultiple', [ControlPinturaController::class
 Route::post('ObtenerDatosXReferenciaPerfil', [ControlPinturaController::class, 'ObtenerDatosXReferenciaPerfil'])->middleware('auth');
 Route::post('ListarFechaUltimaActualizacion', [ControlPinturaController::class, 'ListarFechaUltimaActualizacion'])->middleware('auth');
 Route::post('FiltrarOrdenesPintura', [ControlPinturaController::class, 'FiltrarOrdenesPintura'])->middleware('auth');
+Route::post('ObtenerDatosInicialesOrdenCorte', [ControlPinturaController::class, 'ObtenerDatosInicialesOrdenCorte'])->middleware('auth');
 
 //Rutas para control corte
 Route::get('control-corte', [ControlCorteController::class, 'index'])->middleware('auth')->name('control-corte');
@@ -872,6 +869,26 @@ Route::post('AsignarTroquelador', [ControlTroqueladoController::class, 'AsignarT
 Route::post('AsignarTroqueladorMultiple', [ControlTroqueladoController::class, 'AsignarTroqueladorMultiple'])->middleware('auth');
 Route::get('actualizar-troquelado', [ControlTroqueladoController::class, 'generarTroqueladoDesdeCorte'])->middleware('auth');
 
+//Rutas Control Vidrio
+Route::get('control-vidrio', [ControlVidrioController::class, 'index'])->middleware('auth')->name('control-vidrio');
+Route::post('ListarControlVidrio', [ControlVidrioController::class, 'ListarControlVidrio'])->middleware('auth');
+Route::post('MostrarControlVidrio', [ControlVidrioController::class, 'MostrarControlVidrio'])->middleware('auth');
+Route::post('GuardarDetalleControlVidrio', [ControlVidrioController::class, 'GuardarDetalleControlVidrio'])->middleware('auth');
+Route::post('ListarDetallesVidrio', [ControlVidrioController::class, 'ListarDetallesVidrio'])->middleware('auth');
+Route::post('MostrarDetalleVidrio', [ControlVidrioController::class, 'MostrarDetalleVidrio'])->middleware('auth');
+Route::post('FinalizarVidrioMultiple', [ControlVidrioController::class, 'FinalizarVidrioMultiple'])->middleware('auth');
+
+//Rutas Control Ensamble
+Route::get('control-ensamble', [ControlEnsambleController::class, 'index'])->middleware('auth')->name('control-ensamble');
+Route::post('ListarControlEnsamble', [ControlEnsambleController::class, 'ListarControlEnsamble'])->middleware('auth');
+Route::post('MostrarControlEnsamble', [ControlEnsambleController::class, 'MostrarControlEnsamble'])->middleware('auth');
+Route::post('AsignarEnsambladorMultiple', [ControlEnsambleController::class, 'AsignarEnsambladorMultiple'])->middleware('auth');
+Route::post('AsignarEnsamblador', [ControlEnsambleController::class, 'AsignarEnsamblador'])->middleware('auth');
+Route::post('FinalizarEnsamble', [ControlEnsambleController::class, 'FinalizarEnsamble'])->middleware('auth');
+Route::post('GuardarObservacionesControlEnsamble', [ControlEnsambleController::class, 'GuardarObservacionesControlEnsamble'])->middleware('auth');
+Route::post('FinalizarEnsambleMultiple', [ControlEnsambleController::class, 'FinalizarEnsambleMultiple'])->middleware('auth');
+
+//=========FIN CONTROL PRODUCCION=========
 // Notificaciones
 Route::post('NuevaNotificacion', [NotificacionesController::class, 'NuevaNotificacion'])->middleware('auth');
 Route::post('ObtenerNotificacionesUsuario', [NotificacionesController::class, 'ObtenerNotificacionesUsuario'])->middleware('auth');
@@ -892,27 +909,6 @@ Route::post('ImportarMateriales', [MaterialesController::class,'ImportarMaterial
 Route::post('ActualizarMaterial', [MaterialesController::class, 'ActualizarMaterial'])->middleware('auth');
 
 // ============= COTIZADOR ==============
-//Tipologías
-// Route::get('tipologias', [TipologiaController::class, 'index'])->middleware('auth');
-// Route::post('ListarTipologias', [TipologiaController::class, 'Listar'])->middleware('auth');
-// Route::post('GuardarTipologia', [TipologiaController::class, 'Guardar'])->middleware('auth');
-// Route::post('ActualizarTipologia', [TipologiaController::class, 'Actualizar'])->middleware('auth');
-// Route::post('MostrarTipologia', [TipologiaController::class, 'Mostrar'])->middleware('auth');
-// Route::post('EliminarTipologia', [TipologiaController::class, 'Eliminar'])->middleware('auth');
-
-//Precios Tipologias
-Route::get('precios-tipologias', [PreciosTipologiasController::class,'index'])->middleware('auth');
-Route::post('ListarPreciosTipologias', [PreciosTipologiasController::class,'ListarPreciosTipologias'])->middleware('auth');
-Route::post('ImportarPreciosTipologias', [PreciosTipologiasController::class,'ImportarPreciosTipologias'])->middleware('auth');
-Route::post('MostrarPrecioTipologia', [PreciosTipologiasController::class,'MostrarPrecioTipologia'])->middleware('auth');
-
-//Plantillas
-Route::get('plantillas', [PlantillaController::class,'index'])->middleware('auth');
-Route::post('ListarPlantillas', [PlantillaController::class,'Listar'])->middleware('auth');
-Route::post('GuardarPlantilla', [PlantillaController::class,'Guardar'])->middleware('auth');
-Route::post('MostrarPlantilla', [PlantillaController::class,'Mostrar'])->middleware('auth');
-Route::post('ActualizarPlantilla', [PlantillaController::class,'Actualizar'])->middleware('auth');
-Route::post('EliminarPlantilla', [PlantillaController::class,'Eliminar'])->middleware('auth');
 
 // Cotizaciones
 Route::get('cotizaciones', [CotizacionesController::class, 'index'])->middleware('auth')->name('cotizaciones');

@@ -331,6 +331,6 @@ var vue_cotizaciones = new Vue({
     $("#layout-wrapper").css("display", "");
     $("#cargando-skala").css("display", "none");
 
-    this.initInputs();
+    // this.initInputs();
   },
 });
