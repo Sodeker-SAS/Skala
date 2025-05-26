@@ -147,13 +147,13 @@ class ControlCorteController extends Controller
 
                             control_troquelado::create([
                                 'consecutivo'         => $consecutivo,
-                                'fecha'               => now(),
+                                'fecha'               => date('Y-m-d'),
                                 'id_control_corte'    => $corte->id,
                                 'id_radicado'         => $id_radicado,
                                 'estado'              => $estado_troquelado,
                                 'id_usuario_crea'     => $id_usuario,
-                                'created_at'          => now(),
-                                'updated_at'          => now(),
+                                'created_at'          => date('Y-m-d H:i:s'),
+                                'updated_at'          =>  date('Y-m-d H:i:s'),
                             ]);
                         }
                     }
@@ -451,13 +451,13 @@ class ControlCorteController extends Controller
                         }
                         control_troquelado::create([
                             'consecutivo'         => $consecutivo,
-                            'fecha'               => now(),
+                            'fecha'               => date('Y-m-d'),
                             'id_control_corte'    => $corte->id,
                             'id_radicado'         => $id_radicado,
                             'estado'              => $estado_troquelado,
                             'id_usuario_crea'     => Auth::user()->id,
-                            'created_at'          => now(),
-                            'updated_at'          => now(),
+                            'created_at'          => date('Y-m-d H:i:s'),
+                            'updated_at'          => date('Y-m-d H:i:s'),
                         ]);
                     }
                 }

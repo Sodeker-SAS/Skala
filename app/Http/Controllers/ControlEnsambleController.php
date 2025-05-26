@@ -164,7 +164,7 @@ class ControlEnsambleController extends Controller
     //             $ordenProduccion->estado_liquidacion_ensamble = 2;
 
     //             $ordenProduccion->id_usuario_modifica = Auth::user()->id;
-    //             $ordenProduccion->updated_at = now();
+    //             $ordenProduccion->updated_at = date('Y-m-d H:i:s');
     //             $ordenProduccion->save();
 
 
@@ -181,7 +181,7 @@ class ControlEnsambleController extends Controller
     //                 // Ya existe, se actualizan los ensambladores
     //                 $ensambleExistente->ids_ensambladores = $ensambladores;
     //                 $ensambleExistente->id_usuario_modifica = Auth::user()->id;
-    //                 $ensambleExistente->updated_at = now();
+    //                 $ensambleExistente->updated_at = date('Y-m-d H:i:s');
     //                 $ensambleExistente->save();
     //             } else {
     //                 // No existe, se crea un nuevo registro de ensamble
@@ -194,9 +194,9 @@ class ControlEnsambleController extends Controller
     //                     'ids_ensambladores' => $ensambladores,
     //                     'estado' => 1,
     //                     'id_usuario_crea' => Auth::user()->id,
-    //                     'created_at' => now(),
+    //                     'created_at' => date('Y-m-d H:i:s'),
     //                     'id_usuario_modifica' => Auth::user()->id,
-    //                     'updated_at' => now(),
+    //                     'updated_at' => date('Y-m-d H:i:s'),
     //                 ]);
     //             }
     //         }
@@ -206,7 +206,7 @@ class ControlEnsambleController extends Controller
     //         ->update([
     //             'estado' => 2,
     //             'id_usuario_modifica' => Auth::user()->id,
-    //             'updated_at' => now()
+    //             'updated_at' => date('Y-m-d H:i:s')
     //         ]);
     //         $mensaje = [
     //             "Titulo" => "Éxito",
@@ -250,7 +250,7 @@ class ControlEnsambleController extends Controller
                 $ordenProduccion->estado_liquidacion_ensamble = 2;
 
                 $ordenProduccion->id_usuario_modifica = Auth::user()->id;
-                $ordenProduccion->updated_at = now();
+                $ordenProduccion->updated_at = date('Y-m-d H:i:s');
                 $ordenProduccion->save();
 
                 $id_radicado = $ordenProduccion->id_radicado;
@@ -267,7 +267,7 @@ class ControlEnsambleController extends Controller
                     // Ya existe, se actualizan los ensambladores
                     $ensambleExistente->ids_ensambladores = $ensambladores;
                     $ensambleExistente->id_usuario_modifica = Auth::user()->id;
-                    $ensambleExistente->updated_at = now();
+                    $ensambleExistente->updated_at = date('Y-m-d H:i:s');
                     $ensambleExistente->save();
                 } else {
                     // No existe, se crea un nuevo registro de ensamble
@@ -280,9 +280,9 @@ class ControlEnsambleController extends Controller
                         'ids_ensambladores' => $ensambladores,
                         'estado' => 1,
                         'id_usuario_crea' => Auth::user()->id,
-                        'created_at' => now(),
+                        'created_at' => date('Y-m-d H:i:s'),
                         'id_usuario_modifica' => Auth::user()->id,
-                        'updated_at' => now(),
+                        'updated_at' => date('Y-m-d H:i:s'),
                     ]);
                 }
             }
@@ -294,7 +294,7 @@ class ControlEnsambleController extends Controller
                     ->update([
                         'estado' => 2,
                         'id_usuario_modifica' => Auth::user()->id,
-                        'updated_at' => now()
+                        'updated_at' => date('Y-m-d H:i:s')
                     ]);
             }
 
@@ -337,7 +337,7 @@ class ControlEnsambleController extends Controller
 
             $ensambladores = implode(',', $datos->ids_ensamblador);
             $ordenProduccion->id_usuario_modifica = Auth::user()->id;
-            $ordenProduccion->updated_at = now();
+            $ordenProduccion->updated_at = date('Y-m-d H:i:s');
             $ordenProduccion->save();
 
             // Actualizar estado en control_ensamble si aplica (puede omitirse si no es relevante en este flujo)
@@ -346,7 +346,7 @@ class ControlEnsambleController extends Controller
                 ->update([
                     'estado' => 2,
                     'id_usuario_modifica' => Auth::user()->id,
-                    'updated_at' => now()
+                    'updated_at' => date('Y-m-d H:i:s')
                 ]);
 
             // Buscar si ya existe un registro de ensamble abierto
@@ -359,7 +359,7 @@ class ControlEnsambleController extends Controller
                 // Ya existe, actualizar ensambladores
                 $ensambleExistente->ids_ensambladores = $ensambladores;
                 $ensambleExistente->id_usuario_modifica = Auth::user()->id;
-                $ensambleExistente->updated_at = now();
+                $ensambleExistente->updated_at = date('Y-m-d H:i:s');
                 $ensambleExistente->save();
             } else {
                 // No existe, crear nuevo registro
@@ -371,9 +371,9 @@ class ControlEnsambleController extends Controller
                     'ids_ensambladores' => $ensambladores,
                     'estado' => 1,
                     'id_usuario_crea' => Auth::user()->id,
-                    'created_at' => now(),
+                    'created_at' => date('Y-m-d H:i:s'),
                     'id_usuario_modifica' => Auth::user()->id,
-                    'updated_at' => now(),
+                    'updated_at' => date('Y-m-d H:i:s'),
                 ]);
             }
 
@@ -408,7 +408,7 @@ class ControlEnsambleController extends Controller
             $ordenProduccion->valor_liquidacion_ensamble = $datos->valor_liquidacion_ensamble;
             $ordenProduccion->estado_liquidacion_ensamble = 2;
             $ordenProduccion->id_usuario_modifica = Auth::user()->id;
-            $ordenProduccion->updated_at = now();
+            $ordenProduccion->updated_at = date('Y-m-d H:i:s');
             $ordenProduccion->save();
 
             // Actualizar el estado en control_ensamble
@@ -417,7 +417,7 @@ class ControlEnsambleController extends Controller
             //     ->update([
             //         'estado' => 3,
             //         'id_usuario_modifica' => Auth::user()->id,
-            //         'updated_at' => now()
+            //         'updated_at' => date('Y-m-d H:i:s')
             //     ]);
 
             // Obtener los ensambladores
@@ -437,7 +437,7 @@ class ControlEnsambleController extends Controller
                 $ensambleExistente->fecha_fin = $fechaFin;
                 $ensambleExistente->ids_ensambladores = $ensambladores;
                 $ensambleExistente->id_usuario_modifica = Auth::user()->id;
-                $ensambleExistente->updated_at = now();
+                $ensambleExistente->updated_at = date('Y-m-d H:i:s');
                 $ensambleExistente->save();
             } else {
                 // No existe, crear nuevo registro
@@ -449,9 +449,9 @@ class ControlEnsambleController extends Controller
                     'ids_ensambladores' => $ensambladores,
                     'estado' => 1,
                     'id_usuario_crea' => Auth::user()->id,
-                    'created_at' => now(),
+                    'created_at' => date('Y-m-d H:i:s'),
                     'id_usuario_modifica' => Auth::user()->id,
-                    'updated_at' => now(),
+                    'updated_at' => date('Y-m-d H:i:s'),
                 ]);
             }
 
@@ -473,7 +473,7 @@ class ControlEnsambleController extends Controller
                         ->update([
                             'estado' => 3,
                             'id_usuario_modifica' => Auth::user()->id,
-                            'updated_at' => now()
+                            'updated_at' => date('Y-m-d H:i:s')
                         ]);
                 } elseif ($estadosEnsamble->contains(1) || $estadosEnsamble->contains(2)) {
                     // Al menos uno es 1 o 2 → estado = 2
@@ -481,7 +481,7 @@ class ControlEnsambleController extends Controller
                         ->update([
                             'estado' => 2,
                             'id_usuario_modifica' => Auth::user()->id,
-                            'updated_at' => now()
+                            'updated_at' => date('Y-m-d H:i:s')
                         ]);
                 }
             }
@@ -511,7 +511,7 @@ class ControlEnsambleController extends Controller
             if ($ordenProduccion) {
                 $ordenProduccion->observaciones = $datos->observaciones;
                 $ordenProduccion->id_usuario_modifica = Auth::user()->id;
-                $ordenProduccion->updated_at = now();
+                $ordenProduccion->updated_at = date('Y-m-d H:i:s');
                 $ordenProduccion->save();
             }
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardo el registro de manera correcta","Tipo"=>"success"];
@@ -540,7 +540,7 @@ class ControlEnsambleController extends Controller
     //             $ordenProduccion->estado_liquidacion_ensamble = 2;
 
     //             $ordenProduccion->id_usuario_modifica = Auth::user()->id;
-    //             $ordenProduccion->updated_at = now();
+    //             $ordenProduccion->updated_at = date('Y-m-d H:i:s');
     //             $ordenProduccion->save();
     //             $id_radicado = $ordenProduccion->id_radicado;
     //         }
@@ -559,7 +559,7 @@ class ControlEnsambleController extends Controller
     //                     ->update([
     //                         'estado' => 3,
     //                         'id_usuario_modifica' => Auth::user()->id,
-    //                         'updated_at' => now()
+    //                         'updated_at' => date('Y-m-d H:i:s')
     //                     ]);
     //             } elseif ($estadosEnsamble->contains(1) || $estadosEnsamble->contains(2)) {
     //                 // Al menos uno es 1 o 2 → estado = 2
@@ -567,7 +567,7 @@ class ControlEnsambleController extends Controller
     //                     ->update([
     //                         'estado' => 2,
     //                         'id_usuario_modifica' => Auth::user()->id,
-    //                         'updated_at' => now()
+    //                         'updated_at' => date('Y-m-d H:i:s')
     //                     ]);
     //             }
     //         }
@@ -611,7 +611,7 @@ class ControlEnsambleController extends Controller
                 $ordenProduccion->valor_liquidacion_ensamble = $ordenData->valor_liquidacion_ensamble;
                 $ordenProduccion->estado_liquidacion_ensamble = 2;
                 $ordenProduccion->id_usuario_modifica = Auth::user()->id;
-                $ordenProduccion->updated_at = now();
+                $ordenProduccion->updated_at = date('Y-m-d H:i:s');
                 $ordenProduccion->save();
 
                 // Guardamos el último id_radicado para usarlo después
@@ -634,14 +634,14 @@ class ControlEnsambleController extends Controller
                             ->update([
                                 'estado' => 3,
                                 'id_usuario_modifica' => Auth::user()->id,
-                                'updated_at' => now()
+                                'updated_at' => date('Y-m-d H:i:s')
                             ]);
                     } elseif ($estadosEnsamble->contains(1) || $estadosEnsamble->contains(2)) {
                         control_ensamble::where('id_radicado', $id_radicado)
                             ->update([
                                 'estado' => 2,
                                 'id_usuario_modifica' => Auth::user()->id,
-                                'updated_at' => now()
+                                'updated_at' => date('Y-m-d H:i:s')
                             ]);
                     }
                 }
