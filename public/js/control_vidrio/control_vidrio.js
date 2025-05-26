@@ -13,6 +13,7 @@ let vue_control_vidrio = new Vue({
         mostrarFiltros: false,
         estadoActivo: "creado",
         mostrarComponente: false,
+        buscando: false,
         accion: "",
         registro: {
             nombre_obra: "",
@@ -305,6 +306,7 @@ let vue_control_vidrio = new Vue({
                 })
                 .then((result) => {
                     if (result.isConfirmed) {
+                        this.buscando = false;
                         let pendiente =
                             parseInt(item.cantidad) -
                             parseInt(item.total_vidrio);
@@ -495,6 +497,7 @@ let vue_control_vidrio = new Vue({
         Buscar() {
             let dato = $("#txt_busqueda_datatable").val().toLowerCase().trim();
             console.log("🔍 Iniciando búsqueda con dato:", dato);
+            this.buscando = true;
 
             if (dato == "") {
                 console.log("📭 Búsqueda vacía, restaurando datos originales");
@@ -657,78 +660,7 @@ let vue_control_vidrio = new Vue({
             this.ordenes_produccion_radicados = filtrados;
         },
 
-        // Buscar() {
-        //     let dato = $("#txt_busqueda_datatable").val().toLowerCase().trim();
-        //     if (dato == "") {
-        //         console.log("vacio");
-
-        //         this.ordenes_produccion_radicados =
-        //             this.ordenes_produccion_radicadosold;
-        //         return false;
-        //     }
-
-        //     let numeroDato = parseFloat(
-        //         dato.replace(".", "").replace(",", ".")
-        //     );
-        //     let esNumeroDato = !isNaN(numeroDato);
-
-        //     // if (this.ordenes_produccion_radicadosold.length == 0) {
-        //     //     this.ordenes_produccion_radicadosold = JSON.parse(
-        //     //         JSON.stringify(this.ordenes_produccion_radicados)
-        //     //     );
-        //     // }
-
-        //     // const registros = this.ordenes_produccion_radicadosold;
-        //     //registro sea un copia de ordenes_produccion_radicadosold
-        //     const registros = JSON.parse(
-        //         JSON.stringify(this.ordenes_produccion_radicadosold)
-        //     );
-
-        //     const filtrados = registros
-        //         .map((registro) => {
-        //             const consolidadosFiltrados =
-        //                 registro.consolidado_vidrios.filter((item) => {
-        //                     return Object.entries(item).some(([key, valor]) => {
-        //                         if (valor == null || typeof valor == "object")
-        //                             return false;
-
-        //                         const valorStr = valor.toString().toLowerCase();
-
-        //                         // Coincidencia textual
-        //                         if (valorStr.includes(dato)) return true;
-
-        //                         // Coincidencia numérica parcial
-        //                         if (esNumeroDato) {
-        //                             let valorNum = parseFloat(
-        //                                 valor.toString().replace(",", ".")
-        //                             );
-        //                             if (!isNaN(valorNum)) {
-        //                                 return valorNum
-        //                                     .toString()
-        //                                     .includes(numeroDato.toString());
-        //                             }
-        //                         }
-
-        //                         return false;
-        //                     });
-        //                 });
-
-        //             if (consolidadosFiltrados.length > 0) {
-        //                 return {
-        //                     ...registro,
-        //                     consolidado_vidrios: consolidadosFiltrados,
-        //                 };
-        //             }
-
-        //             return null;
-        //         })
-        //         .filter((registro) => registro != null);
-
-        //     this.ordenes_produccion_radicados = filtrados;
-        // },
-
         hayCambiosDeValores(arr1, arr2) {
-            // Convertimos arr2 a un mapa por id para acceso rápido
             const mapaOld = {};
             arr2.forEach((item) => {
                 mapaOld[item.id] = item;
@@ -736,20 +668,16 @@ let vue_control_vidrio = new Vue({
 
             for (let nuevo of arr1) {
                 const original = mapaOld[nuevo.id];
-                if (!original) {
-                    // El nuevo item no existía en el original (no eliminar, pero es cambio)
-                    return true;
-                }
+                if (!original) continue; // Si es nuevo, lo ignoramos
 
-                // Comparar todas las propiedades excepto consolidado_vidrios
                 for (let key of Object.keys(nuevo)) {
                     if (key == "consolidado_vidrios") continue;
                     if (nuevo[key] != original[key]) {
-                        return true;
+                        return true; // cambio en propiedad
                     }
                 }
 
-                // Comparar consolidado_vidrios por id
+                // Comparar consolidado_vidrios
                 const consNew = nuevo.consolidado_vidrios || [];
                 const consOld = original.consolidado_vidrios || [];
 
@@ -760,10 +688,10 @@ let vue_control_vidrio = new Vue({
 
                 for (let cNew of consNew) {
                     const cOld = mapaConsOld[cNew.id];
-                    if (!cOld) continue; // No eliminamos, solo ignoramos
+                    if (!cOld) continue; // si es nuevo, lo ignoramos
                     for (let key of Object.keys(cNew)) {
                         if (cNew[key] != cOld[key]) {
-                            return true;
+                            return true; // cambio en propiedad anidada
                         }
                     }
                 }
@@ -771,7 +699,6 @@ let vue_control_vidrio = new Vue({
 
             return false; // No hay cambios relevantes
         },
-
         CalcularTotalMetros(orden) {
             let total = 0;
             orden.consolidado_vidrios.forEach((item) => {
@@ -820,6 +747,7 @@ let vue_control_vidrio = new Vue({
                 })
                 .then((result) => {
                     if (result.isConfirmed) {
+                        this.buscando = false;
                         let registro = {
                             ids_responsables: ids_responsables,
                             id_consolidado_vidrio: this.registroControl.id,
@@ -953,6 +881,7 @@ let vue_control_vidrio = new Vue({
                 .then((result) => {
                     if (result.isConfirmed) {
                         let registros = [];
+                        this.buscando = false;
 
                         this.ordenes_produccion_radicados_seleccionados.forEach(
                             (orden) => {
@@ -1057,15 +986,27 @@ let vue_control_vidrio = new Vue({
     watch: {
         ordenes_produccion_radicados: {
             handler(newVal, oldVal) {
+                if (this.buscando) return;
+
                 if (
                     this.hayCambiosDeValores(
                         newVal,
                         this.ordenes_produccion_radicadosold
                     )
                 ) {
-                    this.ordenes_produccion_radicadosold = JSON.parse(
-                        JSON.stringify(newVal)
-                    );
+                    // Actualizar solo los campos de registros existentes (sin agregar ni quitar)
+                    const mapaNew = {};
+                    newVal.forEach((item) => {
+                        mapaNew[item.id] = item;
+                    });
+
+                    this.ordenes_produccion_radicadosold =
+                        this.ordenes_produccion_radicadosold.map((itemOld) => {
+                            const itemNew = mapaNew[itemOld.id];
+                            if (!itemNew) return itemOld; // si no está en newVal, no tocarlo
+
+                            return JSON.parse(JSON.stringify(itemNew)); // actualizar con los datos nuevos
+                        });
                 }
             },
             deep: true,
