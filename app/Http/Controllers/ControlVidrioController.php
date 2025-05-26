@@ -139,39 +139,84 @@ class ControlVidrioController extends Controller
                     return $item;
                 });
 
-            // 2. Obtener todos los consolidados para esas OPEs
+            // // 2. Obtener todos los consolidados para esas OPEs
+            // $consolidados = DB::table('consolidado_vidrios')
+            // ->whereIn('id_orden_produccion', $ordenes_produccion_radicados->pluck('id'))
+            // ->get()
+            // ->map(function ($consolidado) {
+            //     // 3. Sumar la cantidad de sus registros en ordenes_produccion_vidrio
+            //     $cantidad_total = DB::table('ordenes_produccion_vidrio')
+            //         ->where('id_consolidado_vidrio', $consolidado->id)
+            //         ->sum(DB::raw('IFNULL(cantidad, 0)'));
+
+            //     $consolidado->seleccionado = false;
+            //     $consolidado->total_vidrio = (int) $cantidad_total;
+
+            //     // NUEVO: Obtener los nombres de los responsables
+            //     if (!empty($consolidado->ids_responsables)) {
+            //         $ids_responsables = array_filter(
+            //             array_map('trim', explode(',', $consolidado->ids_responsables)),
+            //             fn($id) => is_numeric($id)
+            //         );
+
+            //         if (!empty($ids_responsables)) {
+            //             $nombres_responsables = DB::table('users')
+            //                 ->whereIn('id', $ids_responsables)
+            //                 ->pluck('name')
+            //                 ->toArray();
+            //                 $consolidado->nombres_responsables = implode(' - ', $nombres_responsables);
+            //         } else {
+            //             $consolidado->nombres_responsables = '';
+            //         }
+            //     } else {
+            //         $consolidado->nombres_responsables = '';
+            //     }
+
+
+            //     return $consolidado;
+            // })
+            // ->groupBy('id_orden_produccion');
             $consolidados = DB::table('consolidado_vidrios')
-                ->whereIn('id_orden_produccion', $ordenes_produccion_radicados->pluck('id'))
-                ->get()
-                ->map(function ($consolidado) {
-                    // 3. Sumar la cantidad de sus registros en ordenes_produccion_vidrio
-                    $cantidad_total = DB::table('ordenes_produccion_vidrio')
-                        ->where('id_consolidado_vidrio', $consolidado->id)
-                        ->sum(DB::raw('IFNULL(cantidad, 0)'));
+            ->whereIn('id_orden_produccion', $ordenes_produccion_radicados->pluck('id'))
+            ->get()
+            ->map(function ($consolidado) {
+                // Sumar cantidad total de vidrio
+                $cantidad_total = DB::table('ordenes_produccion_vidrio')
+                    ->where('id_consolidado_vidrio', $consolidado->id)
+                    ->sum(DB::raw('IFNULL(cantidad, 0)'));
 
-                    $consolidado->seleccionado = false;
-                    $consolidado->total_vidrio = (int) $cantidad_total;
+                $consolidado->seleccionado = false;
+                $consolidado->total_vidrio = (int) $cantidad_total;
 
-                    // NUEVO: Obtener los nombres de los responsables
-                    if (!empty($consolidado->ids_responsables)) {
-                        $ids_responsables = explode(',', $consolidado->ids_responsables);
-                        $ids_responsables = array_map('trim', $ids_responsables);
+                // Convertir ids_responsables a array numérico
+                $ids_responsables = [];
+                if (!empty($consolidado->ids_responsables)) {
+                    $ids_responsables = array_filter(
+                        array_map('trim', explode(',', $consolidado->ids_responsables)),
+                        fn($id) => is_numeric($id)
+                    );
+                }
 
-                        // Consulta los nombres solo si hay ids
-                        $nombres_responsables = DB::table('users')
-                            ->whereIn('id', $ids_responsables)
-                            ->pluck('name')
-                            ->toArray();
+                // Asignar como array
+                $consolidado->ids_responsables = $ids_responsables;
 
-                        // Unir los nombres con guion
-                        $consolidado->nombres_responsables = implode(' - ', $nombres_responsables);
-                    } else {
-                        $consolidado->nombres_responsables = "";
-                    }
+                // Obtener nombres si hay IDs válidos
+                if (!empty($ids_responsables)) {
+                    $nombres_responsables = DB::table('users')
+                        ->whereIn('id', $ids_responsables)
+                        ->pluck('name')
+                        ->toArray();
 
-                    return $consolidado;
-                })
-                ->groupBy('id_orden_produccion');
+                    $consolidado->nombres_responsables = implode(' - ', $nombres_responsables);
+                } else {
+                    $consolidado->nombres_responsables = '';
+                }
+
+                return $consolidado;
+            })
+            ->groupBy('id_orden_produccion');
+
+
 
             // 5. Asignar a cada OPE su grupo de consolidados
             $ordenes_produccion_radicados = $ordenes_produccion_radicados->filter(function ($item) use ($consolidados) {
@@ -216,9 +261,9 @@ class ControlVidrioController extends Controller
                 'observaciones' => $datos->observaciones ?? null,
                 'estado' => 1,
                 'id_usuario_crea' => Auth::user()->id,
-                'created_at' => now(),
+                'created_at' =>  date('Y-m-d H:i:s'),
                 'id_usuario_modifica' => Auth::user()->id,
-                'updated_at' => now(),
+                'updated_at' => date('Y-m-d H:i:s'),
             ]);
 
             // Obtener consolidado antes de actualizar
@@ -324,9 +369,9 @@ class ControlVidrioController extends Controller
                     'observaciones' => $registro->observaciones ?? null,
                     'estado' => $registro->estado,
                     'id_usuario_crea' => Auth::user()->id,
-                    'created_at' => now(),
+                    'created_at' =>  date('Y-m-d H:i:s'),
                     'id_usuario_modifica' => Auth::user()->id,
-                    'updated_at' => now(),
+                    'updated_at' =>  date('Y-m-d H:i:s'),
                 ]);
 
                 // Obtener consolidado antes de actualizar
@@ -416,10 +461,32 @@ class ControlVidrioController extends Controller
                 ->update([
                     'ids_responsables' => $idsResponsables,
                     'id_usuario_modifica' => auth()->id(),   // O el ID del usuario que corresponda
-                    'updated_at' => now(),
+                    'updated_at' =>  date('Y-m-d H:i:s'),
                 ]);
 
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se asignó el responsable correctamente.","Tipo"=>"success"];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salió mal. Contacte al administrador.","Tipo"=>"error"];
+        }
+        return response()->json($mensaje);
+    }
+    public function AsignarResponsablesMultiplesVidrio(){
+        $datos = json_decode($_POST['data']);
+        try {
+            foreach ($datos->registros as $registro) {
+                $idsResponsables = implode(',', $registro->ids_responsables);
+
+                DB::table('consolidado_vidrios')
+                    ->where('id', $registro->id_consolidado_vidrio)
+                    ->update([
+                        'ids_responsables' => $idsResponsables,
+                        'id_usuario_modifica' => auth()->id(),   // O el ID del usuario que corresponda
+                        'updated_at' =>  date('Y-m-d H:i:s'),
+                    ]);
+            }
+
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se asignaron los responsables correctamente.","Tipo"=>"success"];
         } catch (\Throwable $th) {
             dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salió mal. Contacte al administrador.","Tipo"=>"error"];
