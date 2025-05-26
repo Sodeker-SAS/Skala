@@ -6,6 +6,7 @@ let vue_control_vidrio = new Vue({
         obras: [],
         ordenes_produccion_radicados: [],
         ordenes_produccion_radicadosold: [],
+        ordenes_produccion_radicados_seleccionados: [],
         operariosVidrio: [],
         btnMostrar: "",
         isMobile: false,
@@ -223,7 +224,7 @@ let vue_control_vidrio = new Vue({
         },
         SeleccionarDetalleOrden(id_orden) {
             const orden = this.ordenes_produccion_radicados.find(
-                (o) => o.id === id_orden
+                (o) => o.id == id_orden
             );
             if (orden) {
                 const todosSeleccionados = orden.consolidado_vidrios.every(
@@ -495,7 +496,7 @@ let vue_control_vidrio = new Vue({
             let dato = $("#txt_busqueda_datatable").val().toLowerCase().trim();
             console.log("🔍 Iniciando búsqueda con dato:", dato);
 
-            if (dato === "") {
+            if (dato == "") {
                 console.log("📭 Búsqueda vacía, restaurando datos originales");
                 this.ordenes_produccion_radicados =
                     this.ordenes_produccion_radicadosold;
@@ -554,7 +555,7 @@ let vue_control_vidrio = new Vue({
                             return Object.entries(item).some(([key, valor]) => {
                                 if (!camposPermitidos.includes(key))
                                     return false;
-                                if (valor == null || typeof valor === "object")
+                                if (valor == null || typeof valor == "object")
                                     return false;
 
                                 const valorStr = valor.toString().toLowerCase();
@@ -585,12 +586,11 @@ let vue_control_vidrio = new Vue({
 
                                     case "estado":
                                         if ("pendiente".startsWith(dato)) {
-                                            match =
-                                                valor === null || valor === 1;
+                                            match = valor == null || valor == 1;
                                         } else if (
                                             "finalizado".startsWith(dato)
                                         ) {
-                                            match = valor === 2;
+                                            match = valor == 2;
                                         }
                                         console.log(
                                             `    [item ${j}] estado="${valor}" startsWith "${dato}" ->`,
@@ -743,8 +743,8 @@ let vue_control_vidrio = new Vue({
 
                 // Comparar todas las propiedades excepto consolidado_vidrios
                 for (let key of Object.keys(nuevo)) {
-                    if (key === "consolidado_vidrios") continue;
-                    if (nuevo[key] !== original[key]) {
+                    if (key == "consolidado_vidrios") continue;
+                    if (nuevo[key] != original[key]) {
                         return true;
                     }
                 }
@@ -762,7 +762,7 @@ let vue_control_vidrio = new Vue({
                     const cOld = mapaConsOld[cNew.id];
                     if (!cOld) continue; // No eliminamos, solo ignoramos
                     for (let key of Object.keys(cNew)) {
-                        if (cNew[key] !== cOld[key]) {
+                        if (cNew[key] != cOld[key]) {
                             return true;
                         }
                     }
@@ -866,6 +866,182 @@ let vue_control_vidrio = new Vue({
                                         });
 
                                         // this.ListarControlVidrio();
+                                    }
+                                },
+                            ]
+                        );
+                    }
+                });
+        },
+        AbrirModalAsignarResponsable() {
+            // Construir arreglo de órdenes con detalles seleccionados
+            this.ordenes_produccion_radicados_seleccionados =
+                this.ordenes_produccion_radicados
+                    .map((orden) => {
+                        const seleccionados = orden.consolidado_vidrios.filter(
+                            (item) => item.seleccionado
+                        );
+                        if (seleccionados.length > 0) {
+                            return {
+                                ...orden,
+                                consolidado_vidrios: seleccionados,
+                            };
+                        }
+                        return null;
+                    })
+                    .filter((orden) => orden != null); // Eliminar órdenes sin seleccionados
+
+            // Validar si hay seleccionados
+            if (this.ordenes_produccion_radicados_seleccionados.length == 0) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "¡Alerta!",
+                    text: "Debe seleccionar al menos una referencia de vidrio.",
+                });
+                return false;
+            }
+
+            this.$nextTick(() => {
+                $("#modalAsignarResponsable").modal("show");
+
+                const $select = $("#sel_responsables_vidrio");
+
+                // Destruir select2 si ya fue inicializado
+                if ($select.hasClass("select2-hidden-accessible")) {
+                    $select.select2("destroy");
+                }
+
+                // Inicializar select2 dentro del modal
+                $select.select2({
+                    dropdownParent: $("#modalAsignarResponsable"),
+                });
+            });
+        },
+        AsignarResponsablesMultiplesVidrio() {
+            let ids_responsables = $("#sel_responsables_vidrio").val();
+
+            // Validar que haya al menos un responsable seleccionado
+            if (!ids_responsables || ids_responsables.length == 0) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "¡Alerta!",
+                    text: "Debe seleccionar al menos un responsable.",
+                });
+                return false;
+            }
+
+            // Confirmación con Swal
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+
+            swalWithBootstrapButtons
+                .fire({
+                    title: "¡Alerta!",
+                    text: "¿Está seguro de asignar el responsable?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    cancelButtonText: "No, cancelar",
+                    confirmButtonText: "Sí, asignar",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        let registros = [];
+
+                        this.ordenes_produccion_radicados_seleccionados.forEach(
+                            (orden) => {
+                                orden.consolidado_vidrios.forEach((item) => {
+                                    registros.push({
+                                        ids_responsables,
+                                        id_consolidado_vidrio: item.id,
+                                    });
+                                });
+                            }
+                        );
+
+                        vue_global.ajax_peticion(
+                            "AsignarResponsablesMultiplesVidrio",
+                            { registros },
+                            [
+                                (respuesta) => {
+                                    Swal.fire({
+                                        icon: respuesta.Tipo,
+                                        title: respuesta.Titulo,
+                                        text: respuesta.Respuesta,
+                                        timer: 1500,
+                                    });
+
+                                    if (respuesta.Tipo == "success") {
+                                        // Actualizar los responsables en los ítems originales
+                                        this.ordenes_produccion_radicados_seleccionados.forEach(
+                                            (ordenSel) => {
+                                                ordenSel.consolidado_vidrios.forEach(
+                                                    (itemSel) => {
+                                                        const ordenOriginal =
+                                                            this.ordenes_produccion_radicados.find(
+                                                                (orden) =>
+                                                                    orden.id ==
+                                                                    itemSel.id_orden_produccion
+                                                            );
+
+                                                        if (ordenOriginal) {
+                                                            const itemOriginal =
+                                                                ordenOriginal.consolidado_vidrios.find(
+                                                                    (item) =>
+                                                                        item.id ==
+                                                                        itemSel.id
+                                                                );
+
+                                                            if (itemOriginal) {
+                                                                itemOriginal.ids_responsables =
+                                                                    ids_responsables;
+
+                                                                // Generar nombres de responsables
+                                                                itemOriginal.nombres_responsables =
+                                                                    ids_responsables
+                                                                        .map(
+                                                                            (
+                                                                                id
+                                                                            ) => {
+                                                                                const operario =
+                                                                                    this.operariosVidrio.find(
+                                                                                        (
+                                                                                            op
+                                                                                        ) =>
+                                                                                            op.id ==
+                                                                                            id
+                                                                                    );
+                                                                                return operario
+                                                                                    ? operario.name
+                                                                                    : "";
+                                                                            }
+                                                                        )
+                                                                        .filter(
+                                                                            (
+                                                                                name
+                                                                            ) =>
+                                                                                name !=
+                                                                                ""
+                                                                        )
+                                                                        .join(
+                                                                            " - "
+                                                                        );
+                                                            }
+                                                        }
+                                                    }
+                                                );
+                                            }
+                                        );
+
+                                        $("#modalAsignarResponsable").modal(
+                                            "hide"
+                                        );
                                     }
                                 },
                             ]

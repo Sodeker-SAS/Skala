@@ -706,7 +706,7 @@ class ControlPinturaController extends Controller
                             'cantidad_restante' => $cantidad_restante,
                             'acabado' => $acabado,
                             'longitud' => $longitud,
-                            'updated_at' => now(),
+                            'updated_at' => date('Y-m-d H:i:s'),
                             'created_at' => DB::raw('IFNULL(created_at, NOW())'), // Mantiene created_at si ya existe
                             'id_usuario_crea' => auth()->user()->id,
                             'origen' => 1,

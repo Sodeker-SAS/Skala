@@ -378,13 +378,13 @@ class ControlTroqueladoController extends Controller
                         }
                         control_ensamble::create([
                             'consecutivo'         => $consecutivo,
-                            'fecha'               => now(),
+                            'fecha'               =>  date('Y-m-d'),
                             'id_control_troquelado'    => $troquelado->id,
                             'id_radicado'         => $id_radicado,
                             'estado'              => $estado_ensamble,
                             'id_usuario_crea'     => Auth::user()->id,
-                            'created_at'          => now(),
-                            'updated_at'          => now(),
+                            'created_at'          =>  date('Y-m-d H:i:s'),
+                            'updated_at'          =>  date('Y-m-d H:i:s'),
                         ]);
                     }
                 }
@@ -396,7 +396,7 @@ class ControlTroqueladoController extends Controller
                         ->update([
                             'estado' => 3,
                             'id_usuario_modifica' => Auth::user()->id,
-                            'updated_at' => now()
+                            'updated_at' =>  date('Y-m-d H:i:s')
                         ]);
                 } elseif ($estadosTroquelado->contains(1) || $estadosTroquelado->contains(2)) {
                     // Al menos uno es 1 o 2 → estado = 2
@@ -404,7 +404,7 @@ class ControlTroqueladoController extends Controller
                         ->update([
                             'estado' => 2,
                             'id_usuario_modifica' => Auth::user()->id,
-                            'updated_at' => now()
+                            'updated_at' =>  date('Y-m-d H:i:s')
                         ]);
                 }
                 // Si no todos son 2 y ninguno es 1 o 2 → no hacer nada
@@ -466,13 +466,13 @@ class ControlTroqueladoController extends Controller
 
                 control_troquelado::create([
                     'consecutivo'         => $consecutivo,
-                    'fecha'               => now(),
+                    'fecha'               => date('Y-m-d'),
                     'id_control_corte'    => $corte->id,
                     'id_radicado'         => $orden->id_radicado,
                     'estado'              => $estado_troquelado,
                     'id_usuario_crea'     => Auth::user()->id,
-                    'created_at'          => now(),
-                    'updated_at'          => now(),
+                    'created_at'          => date('Y-m-d H:i:s'),
+                    'updated_at'          => date('Y-m-d H:i:s'),
                 ]);
 
                 $contador++;
