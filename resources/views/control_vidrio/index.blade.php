@@ -216,11 +216,17 @@
 					<div class="card-header border-bottom-dashed" style="position: sticky; top: 0; z-index: 10;">
 						<div class="d-flex align-items-center">
 							<h3 class="card-title mb-0 flex-grow-1" >Ordenes Producción</h3>
-							<button class="btn btn-sm btn-success d-flex align-items-center ms-auto" @click="FinalizarVidrioMultiple()" v-if="countSeleccionados > 0">
+							<button class="btn btn-sm btn-success d-flex align-items-center ms-auto me-3" @click="FinalizarVidrioMultiple()" v-if="countSeleccionados > 0 && mostrarBtnFinalizar">
 								<span class="badge bg-danger me-2 my-1">@{{countSeleccionados}}</span>
 								<i class="ri-check-fill fs-15"></i>
 								&nbsp; Finalizar Vidrio
 							</button>
+							<button type="button" class="btn btn-secondary btn-label waves-effect right waves-light" v-if="countSeleccionados > 0" @click="AbrirModalAsignarResponsable()" >
+								<span class="badge bg-danger me-2">@{{countSeleccionados}}</span>
+								<i class="ri-arrow-right-s-line label-icon align-middle fs-16 ms-2"></i>
+								Asignar Responsable/s
+							</button>
+
                         </div>
 					</div>
 					<div class="card-body px-1 py-2" >
@@ -693,60 +699,141 @@
 			</div>
 			<div class="offcanvas-body px-3">
 				<h6 class="text-muted mb-2 text-uppercase fw-semibold" v-if="accion != 'parcial'">Información General</h6>
-				<div class="table-responsive" v-if="accion != 'parcial'">
-					<table class="table mb-3">
-						<tbody>
-							<tr>
-								<th>Composición:</th>
-								<td colspan="3" class="text-end" v-text="registroControl.composicion"></td>
-							</tr>
-							<tr>
-								<th style="width: 25%">Color:</th>
-								<td style="width: 25%" class=" text-uppercase" v-text="registroControl.color"></td>
-								<th style="width: 25%">Esp:</th>
-								<td style="width: 25%" class="text-end text-uppercase" v-text="registroControl.esp"></td>
-							</tr>
-							<tr>
-								<th style="width: 25%">Cant.:</th>
-								<td style="width: 25%" class=" text-uppercase" v-text="registroControl.cantidad"></td>
-								<th style="width: 25%">Pendiente:</th>
-								<td style="width: 25%" class="text-end text-uppercase" v-text="registroControl.cantidad - registroControl.total_vidrio"></td>
-							</tr>
-							<tr>
-								<th style="width: 25%">Ancho:</th>
-								<td style="width: 25%" class=" text-uppercase" v-text="registroControl.ancho"></td>
-								<th style="width: 25%">Alto:</th>
-								<td style="width: 25%" class="text-end text-uppercase" v-text="registroControl.alto"></td>
-							</tr>
-							<tr>
-								<th style="width: 25%">DT:</th>
-								<td style="width: 25%" class=" text-uppercase" v-text="registroControl.dt"></td>
-								<th style="width: 25%">Mts²:</th>
-								<td style="width: 25%" class="text-end text-uppercase" v-text="registroControl.metros_cuadrados"></td>
-							</tr>
-							<tr>
-								<th style="width: 25%">Despacho:</th>
-								<td style="width: 25%" class=" text-uppercase" v-text="registroControl.despacho"></td>
-								<th style="width: 10%">Fecha:</th>
-								<td style="width: 40%" class="text-end text-uppercase px-0" v-text="convertirFechaMostrar(registroControl.fecha_entrega)"></td>
-							</tr>
-							<tr>
-								<td colspan="4">
-									<h6 class="mb-1" style="font-weight: 600;">Responsable/s:</h6>
-									<div  v-if="registroControl.estado != 2">
-										<select id="sel_responsables" class="form-control select2Vidrio" multiple="multiple" >
-											<option :value="operario.id" v-for="operario in operariosVidrio" v-text="operario.name"></option>
-										</select>
-										<button class="btn btn-soft-success btn-sm mt-2 py-2 fs-14 w-100" @click="AsignarResponsableVidrio()">
-											Asignar Responsable/s
-										</button>
-									</div>
-									<p class="text-muted text-truncate fs-14 mb-3 text-uppercase px-0" v-text="registroControl.nombres_responsables" v-if="registroControl.estado == 2"></p>
-								</td>
-							</tr>
-						</tbody>
-					</table>
+				<div class="row" v-if="accion != 'parcial'">
+					<div class="col-12 border-bottom mb-2 px-2">
+						<div class="row align-items-start">
+							<div class="col-6">
+								<h6 class="mb-1" style="font-weight: 600;">Composición:</h6>
+							</div>
+							<div class="col-6">
+								<p class="text-end text-wrap text-muted mb-1" v-text="registroControl.composicion"></p>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-6 border-bottom mb-2 px-2">
+						<div class="row align-items-start">
+							<div class="col-6">
+								<h6 class="mb-1" style="font-weight: 600;">Color:</h6>
+							</div>
+							<div class="col-6 text-end">
+								<p class="text-uppercase text-wrap text-muted mb-1" v-text="registroControl.color"></p>
+							</div>
+						</div>
+					</div>
+					<div class="col-6 border-bottom mb-2 px-2">
+						<div class="row align-items-start">
+							<div class="col-6">
+								<h6 class="mb-1" style="font-weight: 600;">Esp:</h6>
+							</div>
+							<div class="col-6 text-end">
+								<p class="text-uppercase text-wrap text-muted mb-1" v-text="registroControl.esp"></p>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-6 border-bottom mb-2 px-2">
+						<div class="row align-items-start">
+							<div class="col-6">
+								<h6 class="mb-1" style="font-weight: 600;">Cant.:</h6>
+							</div>
+							<div class="col-6 text-end">
+								<p class="text-uppercase text-wrap text-muted mb-1" v-text="registroControl.cantidad"></p>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-6 border-bottom mb-2 px-2">
+						<div class="row align-items-start">
+							<div class="col-6">
+								<h6 class="mb-1" style="font-weight: 600;">Pendiente:</h6>
+							</div>
+							<div class="col-6 text-end">
+								<p class="text-uppercase text-wrap text-muted mb-1" v-text="registroControl.cantidad - registroControl.total_vidrio"></p>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-6 border-bottom mb-2 px-2">
+						<div class="row align-items-start">
+							<div class="col-6">
+								<h6 class="mb-1" style="font-weight: 600;">Ancho:</h6>
+							</div>
+							<div class="col-6 text-end">
+								<p class="text-uppercase text-wrap text-muted mb-1" v-text="registroControl.ancho"></p>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-6 border-bottom mb-2 px-2">
+						<div class="row align-items-start">
+							<div class="col-6">
+								<h6 class="mb-1" style="font-weight: 600;">Alto:</h6>
+							</div>
+							<div class="col-6 text-end">
+								<p class="text-uppercase text-wrap text-muted mb-1" v-text="registroControl.alto"></p>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-6 border-bottom mb-2 px-2">
+						<div class="row align-items-start">
+							<div class="col-6">
+								<h6 class="mb-1" style="font-weight: 600;">DT:</h6>
+							</div>
+							<div class="col-6 text-end">
+								<p class="text-uppercase text-wrap text-muted mb-1" v-text="registroControl.dt"></p>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-6 border-bottom mb-2 px-2">
+						<div class="row align-items-start">
+							<div class="col-6">
+								<h6 class="mb-1" style="font-weight: 600;">Mts²:</h6>
+							</div>
+							<div class="col-6 text-end">
+								<p class="text-uppercase text-wrap text-muted mb-1" v-text="registroControl.metros_cuadrados"></p>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-6 border-bottom mb-2 px-2">
+						<div class="row align-items-start">
+							<div class="col-6">
+								<h6 class="mb-1" style="font-weight: 600;">Fecha:</h6>
+							</div>
+							<div class="col-6 text-end">
+								<p class="text-uppercase text-wrap text-muted mb-1" v-text="convertirFechaMostrar(registroControl.fecha_entrega)"></p>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-6 border-bottom mb-2 px-2">
+						<div class="row align-items-start">
+							<div class="col-6">
+								<h6 class="mb-1" style="font-weight: 600;">Despacho:</h6>
+							</div>
+							<div class="col-6 text-end">
+								<p class="text-uppercase text-wrap text-muted mb-1" v-text="registroControl.despacho"></p>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 border-bottom mb-3  px-2">
+						<h6 class="mb-2" style="font-weight: 600;">Responsable/s:</h6>
+						<div v-if="registroControl.estado != 2">
+							<select id="sel_responsables" class="form-control select2Vidrio" multiple="multiple">
+								<option :value="operario.id" v-for="operario in operariosVidrio" v-text="operario.name"></option>
+							</select>
+							<button class="btn btn-soft-success btn-sm mt-2 py-2 fs-14 w-100" @click="AsignarResponsableVidrio()">
+								Asignar Responsable/s
+							</button>
+						</div>
+						<p class="text-muted fs-13 mb-1 text-uppercase px-0" v-if="registroControl.estado == 2" v-text="registroControl.nombres_responsables"></p>
+					</div>
 				</div>
+
 				<comp-control-vidrio
 				v-if="mostrarComponente && accion != 'responsable'"
 				:referencia="registroControl"
@@ -770,14 +857,14 @@
 						<div class="row">
 							<div class="col-12 mb-3 px-3">
 								<h6>Seleccionar Responsable/s</h6>
-								<select id="sel_responsables_vidrio" class="form-control select2Vidrio" multiple="multiple" >
+								<select id="sel_responsables_vidrio" class="form-control " multiple="multiple" >
 									<option :value="operario.id" v-for="operario in operariosVidrio" v-text="operario.name"></option>
 								</select>
 							</div>
 						</div>
-						{{-- <div class="accordion custom-accordionwithicon max-height-class" >
+						<div class="accordion custom-accordionwithicon max-height-class" >
 							<div class="accordion" id="accordionWithicon" >
-								<div class="accordion-item shadow alert-border-left" :class="getClassOrden(orden)" v-for="orden in ordenes_produccion_radicados" >
+								<div class="accordion-item shadow alert-border-left" :class="getClassOrden(orden)" v-for="orden in ordenes_produccion_radicados_seleccionados" >
 									<h2 class="accordion-header "  id="accordionWithicon">
 										<button class="accordion-button py-2" type="button" data-bs-toggle="collapse" data-bs-target="#collapse" aria-expanded="false" aria-controls="collapse">
 											<div class="d-flex flex-wrap align-items-center w-100 gap-3">
@@ -793,156 +880,43 @@
 													<h5 class="fs-13 text-truncate mb-1 text-center" v-text="FormatearNumeroMostrar(CalcularTotalMetros(orden))"></h5>
 													<p class="text-muted mb-0 text-center">Total Mts²</p>
 												</div>
-
 											</div>
 										</button>
 									</h2>
 									<div class="accordion-collapse collapse show" :id="'collapse'+orden.id" aria-labelledby="headingOne" data-bs-parent="#accordionWithicon">
-										<div class="accordion-body px-2">
-											<div class="row border-bottom card-radicado mx-2">
-												<div class="col-2 align-items-center text-center pb-2 px-1">
-													<div class="row">
-														<div class="col-2 d-flex align-items-center justify-content-center">
-															<div class="form-check mt-1 ms-2">
-																<input type="checkbox" id="Checkbox" class="form-check-input fs-17" v-model="orden.todos_seleccionados" @change="SeleccionarTodosOrden(orden.id)" v-show="orden.consolidado_vidrios.some(ref => ref.estado != 2)" >
-															</div>
-														</div>
-														<div class="col-10">
-															<h4 class="fs-13 my-1">Composición</h4>
-														</div>
-													</div>
+										<div class="accordion-body p-2">
+											<div class="row border-bottom card-radicado mx-1">
+												<div class="col-4 text-center pb-2 px-1">
+													<h4 class="fs-13 my-1">Composición</h4>
 												</div>
 												<div class="col-2 text-center pb-2 px-1">
-													<div class="row">
-														<div class="col-8 d-flex align-items-center justify-content-center">
-															<h4 class="fs-13 my-1 ">Color</h4>
-														</div>
-														<div class="col-4 d-flex align-items-center justify-content-center">
-															<h4 class="fs-13 my-1">Esp</h4>
-														</div>
-													</div>
+													<h4 class="fs-13 my-1 ">Color</h4>
 												</div>
-												<div class="col-4 text-center pb-2 px-1">
-													<div class="row">
-														<div class="col-2 d-flex align-items-center justify-content-center">
-															<h4 class="fs-13 my-1">Cant.</h4>
-														</div>
-														<div class="col-2 d-flex align-items-center justify-content-center">
-															<h4 class="fs-13 my-1">Pendiente</h4>
-														</div>
-														<div class="col-2 d-flex align-items-center justify-content-center">
-															<h4 class="fs-13 my-1">Ancho</h4>
-														</div>
-														<div class="col-2 d-flex align-items-center justify-content-center">
-															<h4 class="fs-13 my-1">Alto</h4>
-														</div>
-														<div class="col-2 d-flex align-items-center justify-content-center">
-															<h4 class="fs-13 my-1">DT</h4>
-														</div>
-														<div class="col-2 d-flex align-items-center justify-content-center">
-															<h4 class="fs-13 my-1">Mts²</h4>
-														</div>
-													</div>
-												</div>
-												<div class="col-3 text-center pb-2 px-1">
-													<div class="row">
-														<div class="col-4 d-flex align-items-center justify-content-center px-1">
-															<h4 class="fs-13 my-1">Despacho</h4>
-														</div>
-														<div class="col-5 d-flex align-items-center justify-content-center px-1">
-															<h4 class="fs-13 my-1">Fecha Entrega</h4>
-														</div>
-														<div class="col-3 d-flex align-items-center justify-content-center px-1">
-															<h4 class="fs-13 my-1">Estado</h4>
-														</div>
-													</div>
-												</div>
-												<div class="col-1 text-center pb-2 px-1">
-													<h4 class="fs-13 my-1">Acciones</h4>
+												<div class="col-6 text-center pb-2 px-1">
+													<h4 class="fs-13 my-1 ">Responsable/s</h4>
 												</div>
 											</div>
-											<div class="row border-bottom card-radicado mx-2 px-0 align-items-center" v-for="item in orden.consolidado_vidrios">
-												<div class="col-2 align-items-center text-center py-2 px-1">
-													<div class="row">
-														<div class="col-2 d-flex align-items-center justify-content-center">
-															<div class="form-check mt-1 ms-2">
-																<input type="checkbox" id="Checkbox" class="form-check-input fs-17"  v-model="item.seleccionado" v-show="item.estado != 2" @change="SeleccionarDetalleOrden(orden.id)">
-															</div>
-														</div>
-														<div class="col-10 d-flex align-items-center justify-content-center">
-															<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" v-text="item.composicion"  data-toggle="tooltip" data-bs-toggle="tooltip" data-bs-placement="top" :aria-label="item.composicion" :data-bs-original-title="item.composicion"></p>
-														</div>
-													</div>
+											<div class="row border-bottom card-radicado mx-1 px-0" v-for="item in orden.consolidado_vidrios">
+												<div class="col-4 text-center py-2">
+													<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" v-text="item.composicion"  ></p>
 												</div>
-												<div class="col-2  align-items-center px-1">
-													<div class="row ">
-														<div class="col-8 d-flex align-items-center justify-content-center px-1">
-															<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" v-text="item.color" data-toggle="tooltip" data-bs-toggle="tooltip" data-bs-placement="top" :aria-label="item.color" :data-bs-original-title="item.color"></p>
-														</div>
-														<div class="col-4 d-flex align-items-center justify-content-center px-1">
-															<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" v-text="item.esp"></p>
-														</div>
-													</div>
+												<div class="col-2 text-center py-2">
+													<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" v-text="item.color" ></p>
 												</div>
-												<div class="col-4  align-items-center px-1">
-													<div class="row ">
-														<div class="col-2 d-flex align-items-center justify-content-center px-1">
-															<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(item.cantidad)"></p>
-														</div>
-														<div class="col-2 d-flex align-items-center justify-content-center px-1">
-															<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(item.cantidad - item.total_vidrio)"></p>
-														</div>
-														<div class="col-2 d-flex align-items-center justify-content-center px-1">
-															<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(item.ancho)"></p>
-														</div>
-														<div class="col-2 d-flex align-items-center justify-content-center px-1">
-															<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(item.alto)"></p>
-														</div>
-														<div class="col-2 d-flex align-items-center justify-content-center px-1">
-															<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(item.dt)"></p>
-														</div>
-														<div class="col-2 d-flex align-items-center justify-content-center px-1">
-															<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0"
-																v-text="FormatearNumeroMostrar(item.metros_cuadrados)"></p>
-														</div>
-													</div>
-												</div>
-												<div class="col-3 align-items-center px-1">
-													<div class="row">
-														<div class="col-4 d-flex align-items-center justify-content-center px-1">
-															<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0"
-																v-text="item.despacho"></p>
-														</div>
-														<div class="col-5 d-flex align-items-center justify-content-center px-1">
-															<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0"
-																v-text="convertirFechaMostrar(item.fecha_entrega)"></p>
-														</div>
-														<div class="col-3 d-flex align-items-center justify-content-center px-1">
-															<span class="badge bg-soft-warning my-2  text-warning" v-show="item.estado != 2">Pendiente</span>
-															<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 2">Finalizado</span>
-														</div>
-													</div>
-												</div>
-												<div class="col-1 d-flex align-items-center justify-content-center px-1">
-													<button class="btn btn-soft-danger btn-sm mt-0 me-2" v-show="item.estado != 2" data-bs-toggle="tooltip" data-bs-placement="top" title="Parcial"  @click="AbrirCanvasControlVidrio(item,orden.orden_produccion)">
-														<i class="ri-close-fill fs-15"></i>
-													</button>
-													<button class="btn btn-soft-success btn-sm mt-0" v-show="item.estado != 2" data-bs-toggle="tooltip" data-bs-placement="top" title="Pendiente" @click="GuardarDetalleControlVidrio(item)">
-														<i class="ri-check-fill fs-15"></i>
-													</button>
-													<button class="btn btn-soft-dark btn-sm" v-show="item.estado == 2" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver" @click="AbrirCanvasControlVidrio(item,orden.orden_produccion)"><i class="ri-eye-line fs-13"></i></button>
+												<div class="col-6 text-center py-2">
+													<p class=" text-truncate fs-12 mb-0 text-uppercase px-0" :class="item.nombres_responsables ? 'text-secondary' : 'text-muted'" v-text="item.nombres_responsables ? item.nombres_responsables : 'SIN DEFINIR' " ></p>
 												</div>
 											</div>
 										</div>
 									</div>
 								</div>
 							</div>
-						</div> --}}
+						</div>
 
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cerrar</button>
-                        <button type="button" class="btn btn-success btn-sm" >Asignar</button>
+                        <button type="button" class="btn btn-success btn-sm" @click="AsignarResponsablesMultiplesVidrio()">Asignar</button>
                     </div>
                 </div>
             </div>
@@ -984,7 +958,7 @@
 
 		@media (min-height: 830px) {
 			.max-height-class {
-				max-height: 54vh !important;
+				max-height: 48vh !important;
 				overflow-y: auto !important;
 				scrollbar-width: thin; /* Firefox */
 			}
@@ -992,7 +966,7 @@
 
 		@media (max-height: 829px) {
 			.max-height-class {
-				max-height: 41vh !important;
+				max-height: 36vh !important;
 				overflow-y: auto !important;
 				scrollbar-width: thin; /* Firefox */
 			}
