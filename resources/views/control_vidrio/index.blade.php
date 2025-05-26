@@ -711,26 +711,26 @@
 						</div>
 					</div>
 
-					<div class="col-6 border-bottom mb-2 px-2">
-						<div class="row align-items-start">
-							<div class="col-6">
-								<h6 class="mb-1" style="font-weight: 600;">Color:</h6>
-							</div>
-							<div class="col-6 text-end">
-								<p class="text-uppercase text-wrap text-muted mb-1" v-text="registroControl.color"></p>
-							</div>
-						</div>
-					</div>
-					<div class="col-6 border-bottom mb-2 px-2">
-						<div class="row align-items-start">
-							<div class="col-6">
-								<h6 class="mb-1" style="font-weight: 600;">Esp:</h6>
-							</div>
-							<div class="col-6 text-end">
-								<p class="text-uppercase text-wrap text-muted mb-1" v-text="registroControl.esp"></p>
+						<div class="col-6 border-bottom mb-2 px-2">
+							<div class="row align-items-start">
+								<div class="col-6">
+									<h6 class="mb-1" style="font-weight: 600;">Color:</h6>
+								</div>
+								<div class="col-6 text-end">
+									<p class="text-uppercase  text-truncate text-wrap text-muted mb-1" v-text="registroControl.color"></p>
+								</div>
 							</div>
 						</div>
-					</div>
+						<div class="col-6 border-bottom mb-2 px-2">
+							<div class="row align-items-start">
+								<div class="col-6">
+									<h6 class="mb-1" style="font-weight: 600;">Esp:</h6>
+								</div>
+								<div class="col-6 text-end">
+									<p class="text-uppercase text-wrap text-muted mb-1" v-text="registroControl.esp"></p>
+								</div>
+							</div>
+						</div>
 
 					<div class="col-6 border-bottom mb-2 px-2">
 						<div class="row align-items-start">
