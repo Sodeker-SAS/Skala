@@ -254,7 +254,7 @@
 								<div class="col-2 py-2">
 									<div class="row">
 										<div class="col-2 d-flex  justify-content-center px-0">
-											<div class="form-check mt-0" v-show="item.estado_corte == 2 && item.estado_troquelado != 2 && item.actividad != 0">
+											<div class="form-check mt-0" v-show="item.habilitadoTroquelado && item.estado_troquelado != 2 && item.actividad != 0">
 												<input class="form-check-input check-tamano" v-model="item.seleccionado" type="checkbox" @change="SeleccionarOrden()">
 											</div>
 										</div>
@@ -270,7 +270,7 @@
 									{{-- <p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="item.cantidad_perfiles_total - item.total_cortado" ></p> --}}
 								</div>
 								<div class="col-5 py-2">
-									<div v-if="item.estado_troquelado != 2 && (tipoUser == 'troquelador' || tipoUser == 'admin') && item.estado_corte == 2 && item.actividad != 0">
+									<div v-if="item.estado_troquelado != 2 && (tipoUser == 'troquelador' || tipoUser == 'admin') && item.habilitadoTroquelado && item.actividad != 0">
 										<select :id="'sel_troquelador'+item.id" class="form-control select2Troquelado" multiple="multiple" >
 											<option :value="operario.id" v-for="operario in operariosTroquelado" v-text="operario.name"></option>
 										</select>
@@ -278,9 +278,9 @@
 									<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-text="item.nombre_troquelador ? item.nombre_troquelador : 'SIN DEFINIR'" v-if="item.estado_troquelado == 2 || (tipoUser != 'troquelador' && tipoUser != 'admin')"></p>
 								</div>
 								<div class="col-1 text-center py-2">
-									<span class="badge bg-soft-warning text-warning" v-show="(!item.estado_troquelado || item.estado_troquelado == 0 || item.estado_troquelado == 1) && item.estado_corte == 2 && item.actividad != 0">Pendiente</span>
-									<span class="badge bg-soft-success text-success" v-show="item.estado_troquelado == 2 && item.estado_corte == 2 && item.actividad != 0">Finalizado</span>
-									<span class="badge bg-soft-dark text-dark" v-show="item.estado_corte != 2 && item.actividad != 0">Pendiente En Corte</span>
+									<span class="badge bg-soft-warning text-warning" v-show="(!item.estado_troquelado || item.estado_troquelado == 0 || item.estado_troquelado == 1) && item.habilitadoTroquelado && item.actividad != 0">Pendiente</span>
+									<span class="badge bg-soft-success text-success" v-show="item.estado_troquelado == 2 && item.habilitadoTroquelado && item.actividad != 0">Finalizado</span>
+									<span class="badge bg-soft-dark text-dark" v-show="!item.habilitadoTroquelado && item.actividad != 0">Pendiente En Corte</span>
 									<span class="badge bg-soft-danger text-danger" v-show="item.actividad == 0">Anulado</span>
 								</div>
 								<div class="col-2 py-2 text-center">
@@ -481,15 +481,15 @@
 												<div class="d-flex justify-content-between align-items-center">
 													<div>
 														<h6 class="text-muted">Código Orden:  <span class="text-dark">@{{item.orden_produccion}}</span></h6>
-														{{-- estado Corte: <strong>@{{item.estado_corte}}</strong> --}}
+														{{-- estado Corte: <strong>@{{item.habilitadoTroquelado}}</strong> --}}
 													</div>
-													<div class="form-check mt-0" v-show="item.estado_corte == 2 && item.estado_troquelado != 2 && item.actividad != 0">
+													<div class="form-check mt-0" v-show="item.habilitadoTroquelado && item.estado_troquelado != 2 && item.actividad != 0">
 														<input class="form-check-input input-check check-tamano"  v-model="item.seleccionado" type="checkbox" @change="SeleccionarOrden()" type="checkbox">
 													</div>
 												</div>
 												<h6 class="text-muted">Estructura:   <span class="text-dark">@{{completarConCeros(item.numero_estructura)}}</span></h6>
 												{{-- <h6 class="text-muted">Cantidad Perfiles:   <span class="text-dark">@{{item.cantidad_perfiles_total - item.total_cortado}}</span></h6> --}}
-												<span v-show="item.estado_corte == 2">
+												<span v-show="item.habilitadoTroquelado">
 													<h6 class="text-muted">Troquelador/es:</h6>
 													<div class="mt-1 mb-2">
 														<div v-if="item.estado_troquelado != 2 && (tipoUser == 'troquelador' || tipoUser == 'admin') && item.actividad != 0">
@@ -501,9 +501,9 @@
 													</div>
 												</span>
 												<div class="d-flex align-items-center">
-													<h6 class="text-muted">Estado:</h6> <span class="badge bg-soft-warning text-warning ms-2 mb-1" v-show="(!item.estado_troquelado || item.estado_troquelado == 0 || item.estado_troquelado == 1) && item.estado_corte == 2 && item.actividad != 0">Pendiente</span>
-													<span class="badge bg-soft-success text-success ms-2 mb-1" v-show="item.estado_troquelado == 2 && item.estado_corte == 2 && item.actividad != 0">Finalizado</span>
-													<span class="badge bg-soft-dark text-dark ms-2 mb-1" v-show="item.estado_corte != 2 && item.actividad != 0">Pendiente En Corte</span>
+													<h6 class="text-muted">Estado:</h6> <span class="badge bg-soft-warning text-warning ms-2 mb-1" v-show="(!item.estado_troquelado || item.estado_troquelado == 0 || item.estado_troquelado == 1) && item.habilitadoTroquelado && item.actividad != 0">Pendiente</span>
+													<span class="badge bg-soft-success text-success ms-2 mb-1" v-show="item.estado_troquelado == 2 && item.habilitadoTroquelado && item.actividad != 0">Finalizado</span>
+													<span class="badge bg-soft-dark text-dark ms-2 mb-1" v-show="!item.habilitadoTroquelado && item.actividad != 0">Pendiente En Corte</span>
 													<span class="badge bg-soft-danger text-danger ms-2 mb-1" v-show="item.actividad == 0">Anulado</span>
 												</div>
 											</div>
