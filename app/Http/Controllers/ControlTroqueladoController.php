@@ -75,7 +75,6 @@ class ControlTroqueladoController extends Controller
                         'ordenes_produccion_radicados.cantidad_perfiles_total',
                         'ordenes_produccion_radicados.estado_troquelado',
                         DB::raw('GROUP_CONCAT(DISTINCT ordenes_produccion_troquelado.ids_troqueladores SEPARATOR ",") as all_troqueladores'),
-                        // DB::raw('COALESCE(SUM(ordenes_produccion_troquelado.total_cortes), 0) as total_cortado'),
                         'ordenes_produccion_radicados.ids_troqueladores as ids_troqueladores_radicado',
                         'ordenes_produccion_radicados.fecha_inicio_troquelado',
                         'ordenes_produccion_radicados.estado_corte',
@@ -124,6 +123,13 @@ class ControlTroqueladoController extends Controller
                         $item->nuevos_troquelador = false;
                         $item->ids_troquelador = $ids;
                         $item->nombre_troquelador = implode(' - ', $nombres);
+                        // Evaluar habilitadoTroquelado
+                        $hasFechaFin = DB::table('ordenes_produccion_corte')
+                            ->where('id_orden_produccion', $item->id)
+                            ->whereNotNull('fecha_fin')
+                            ->exists();
+
+                        $item->habilitadoTroquelado = $item->estado_corte == 2 || $hasFechaFin;
                         return $item;
                     });
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control corte de manera correcta","Tipo"=>"success","ordenes_produccion_radicados"=>$ordenes_produccion_radicados];
@@ -351,7 +357,7 @@ class ControlTroqueladoController extends Controller
                 // dd($estadosCorte);
 
             if ($estadosTroquelado->isNotEmpty()) {
-                if ($estadosTroquelado->contains(2)) {
+                // if ($estadosTroquelado->contains(2)) {
                     // Generar orden de ensamble si no existe
                     $existe = control_ensamble::where('id_radicado', $id_radicado)->exists();
                     if (!$existe) {
@@ -378,16 +384,16 @@ class ControlTroqueladoController extends Controller
                         }
                         control_ensamble::create([
                             'consecutivo'         => $consecutivo,
-                            'fecha'               => now(),
+                            'fecha'               =>  date('Y-m-d'),
                             'id_control_troquelado'    => $troquelado->id,
                             'id_radicado'         => $id_radicado,
                             'estado'              => $estado_ensamble,
                             'id_usuario_crea'     => Auth::user()->id,
-                            'created_at'          => now(),
-                            'updated_at'          => now(),
+                            'created_at'          =>  date('Y-m-d H:i:s'),
+                            'updated_at'          =>  date('Y-m-d H:i:s'),
                         ]);
                     }
-                }
+                // }
                 // Convertimos todos los valores a enteros (null será 0)
                 $estadosTroquelado = $estadosTroquelado->map(fn($estado) => (int) $estado);
                 if ($estadosTroquelado->every(fn($estado) => $estado == 2)) {
@@ -396,7 +402,7 @@ class ControlTroqueladoController extends Controller
                         ->update([
                             'estado' => 3,
                             'id_usuario_modifica' => Auth::user()->id,
-                            'updated_at' => now()
+                            'updated_at' =>  date('Y-m-d H:i:s')
                         ]);
                 } elseif ($estadosTroquelado->contains(1) || $estadosTroquelado->contains(2)) {
                     // Al menos uno es 1 o 2 → estado = 2
@@ -404,7 +410,7 @@ class ControlTroqueladoController extends Controller
                         ->update([
                             'estado' => 2,
                             'id_usuario_modifica' => Auth::user()->id,
-                            'updated_at' => now()
+                            'updated_at' =>  date('Y-m-d H:i:s')
                         ]);
                 }
                 // Si no todos son 2 y ninguno es 1 o 2 → no hacer nada
@@ -466,13 +472,13 @@ class ControlTroqueladoController extends Controller
 
                 control_troquelado::create([
                     'consecutivo'         => $consecutivo,
-                    'fecha'               => now(),
+                    'fecha'               => date('Y-m-d'),
                     'id_control_corte'    => $corte->id,
                     'id_radicado'         => $orden->id_radicado,
                     'estado'              => $estado_troquelado,
                     'id_usuario_crea'     => Auth::user()->id,
-                    'created_at'          => now(),
-                    'updated_at'          => now(),
+                    'created_at'          => date('Y-m-d H:i:s'),
+                    'updated_at'          => date('Y-m-d H:i:s'),
                 ]);
 
                 $contador++;

@@ -7,6 +7,26 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Models\control_vidrio;
 use App\Models\ordenes_produccion_vidrio;
+use ZipArchive;
+use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Support\Facades\Storage;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use PhpOffice\PhpSpreadsheet\Chart\Chart;
+use PhpOffice\PhpSpreadsheet\Chart\DataSeries;
+use PhpOffice\PhpSpreadsheet\Chart\DataSeriesValues;
+use PhpOffice\PhpSpreadsheet\Chart\Layout;
+use PhpOffice\PhpSpreadsheet\Chart\Legend;
+use PhpOffice\PhpSpreadsheet\Worksheet\Drawing;
+use PhpOffice\PhpSpreadsheet\Chart\PlotArea;
+use PhpOffice\PhpSpreadsheet\Chart\Title;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Font;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+
 date_default_timezone_set('America/Bogota');
 class ControlVidrioController extends Controller
 {
@@ -28,6 +48,7 @@ class ControlVidrioController extends Controller
                         ->whereExists(function ($q2) {
                             $q2->select(DB::raw(1))
                                 ->from('consolidado_vidrios as cv')
+                                ->where('cv.tipo_orden', 1) // Asegurarse de que sea tipo 1
                                 ->whereColumn('cv.id_orden_produccion', 'opr.id');
                         });
                 })
@@ -139,39 +160,85 @@ class ControlVidrioController extends Controller
                     return $item;
                 });
 
-            // 2. Obtener todos los consolidados para esas OPEs
+            // // 2. Obtener todos los consolidados para esas OPEs
+            // $consolidados = DB::table('consolidado_vidrios')
+            // ->whereIn('id_orden_produccion', $ordenes_produccion_radicados->pluck('id'))
+            // ->get()
+            // ->map(function ($consolidado) {
+            //     // 3. Sumar la cantidad de sus registros en ordenes_produccion_vidrio
+            //     $cantidad_total = DB::table('ordenes_produccion_vidrio')
+            //         ->where('id_consolidado_vidrio', $consolidado->id)
+            //         ->sum(DB::raw('IFNULL(cantidad, 0)'));
+
+            //     $consolidado->seleccionado = false;
+            //     $consolidado->total_vidrio = (int) $cantidad_total;
+
+            //     // NUEVO: Obtener los nombres de los responsables
+            //     if (!empty($consolidado->ids_responsables)) {
+            //         $ids_responsables = array_filter(
+            //             array_map('trim', explode(',', $consolidado->ids_responsables)),
+            //             fn($id) => is_numeric($id)
+            //         );
+
+            //         if (!empty($ids_responsables)) {
+            //             $nombres_responsables = DB::table('users')
+            //                 ->whereIn('id', $ids_responsables)
+            //                 ->pluck('name')
+            //                 ->toArray();
+            //                 $consolidado->nombres_responsables = implode(' - ', $nombres_responsables);
+            //         } else {
+            //             $consolidado->nombres_responsables = '';
+            //         }
+            //     } else {
+            //         $consolidado->nombres_responsables = '';
+            //     }
+
+
+            //     return $consolidado;
+            // })
+            // ->groupBy('id_orden_produccion');
             $consolidados = DB::table('consolidado_vidrios')
-                ->whereIn('id_orden_produccion', $ordenes_produccion_radicados->pluck('id'))
-                ->get()
-                ->map(function ($consolidado) {
-                    // 3. Sumar la cantidad de sus registros en ordenes_produccion_vidrio
-                    $cantidad_total = DB::table('ordenes_produccion_vidrio')
-                        ->where('id_consolidado_vidrio', $consolidado->id)
-                        ->sum(DB::raw('IFNULL(cantidad, 0)'));
+            ->whereIn('id_orden_produccion', $ordenes_produccion_radicados->pluck('id'))
+            ->where('tipo_orden',1)
+            ->get()
+            ->map(function ($consolidado) {
+                // Sumar cantidad total de vidrio
+                $cantidad_total = DB::table('ordenes_produccion_vidrio')
+                    ->where('id_consolidado_vidrio', $consolidado->id)
+                    ->sum(DB::raw('IFNULL(cantidad, 0)'));
 
-                    $consolidado->seleccionado = false;
-                    $consolidado->total_vidrio = (int) $cantidad_total;
+                $consolidado->seleccionado = false;
+                $consolidado->total_vidrio = (int) $cantidad_total;
 
-                    // NUEVO: Obtener los nombres de los responsables
-                    if (!empty($consolidado->ids_responsables)) {
-                        $ids_responsables = explode(',', $consolidado->ids_responsables);
-                        $ids_responsables = array_map('trim', $ids_responsables);
+                // Convertir ids_responsables a array numérico
+                $ids_responsables = [];
+                if (!empty($consolidado->ids_responsables)) {
+                    $ids_responsables = array_filter(
+                        array_map('trim', explode(',', $consolidado->ids_responsables)),
+                        fn($id) => is_numeric($id)
+                    );
+                }
 
-                        // Consulta los nombres solo si hay ids
-                        $nombres_responsables = DB::table('users')
-                            ->whereIn('id', $ids_responsables)
-                            ->pluck('name')
-                            ->toArray();
+                // Asignar como array
+                $consolidado->ids_responsables = $ids_responsables;
 
-                        // Unir los nombres con guion
-                        $consolidado->nombres_responsables = implode(' - ', $nombres_responsables);
-                    } else {
-                        $consolidado->nombres_responsables = "";
-                    }
+                // Obtener nombres si hay IDs válidos
+                if (!empty($ids_responsables)) {
+                    $nombres_responsables = DB::table('users')
+                        ->whereIn('id', $ids_responsables)
+                        ->pluck('name')
+                        ->toArray();
 
-                    return $consolidado;
-                })
-                ->groupBy('id_orden_produccion');
+                    $consolidado->nombres_responsables = implode(' - ', $nombres_responsables);
+                } else {
+                    $consolidado->nombres_responsables = '';
+                }
+
+                return $consolidado;
+            })
+            ->groupBy('id_orden_produccion');
+
+
 
             // 5. Asignar a cada OPE su grupo de consolidados
             $ordenes_produccion_radicados = $ordenes_produccion_radicados->filter(function ($item) use ($consolidados) {
@@ -216,24 +283,27 @@ class ControlVidrioController extends Controller
                 'observaciones' => $datos->observaciones ?? null,
                 'estado' => 1,
                 'id_usuario_crea' => Auth::user()->id,
-                'created_at' => now(),
+                'created_at' =>  date('Y-m-d H:i:s'),
                 'id_usuario_modifica' => Auth::user()->id,
-                'updated_at' => now(),
+                'updated_at' => date('Y-m-d H:i:s'),
             ]);
 
             // Obtener consolidado antes de actualizar
             $consolidado = DB::table('consolidado_vidrios')
                 ->where('id', $datos->id_consolidado_vidrio)
+                ->where('tipo_orden', 1) // Asegurarse de que sea tipo 1
                 ->first();
 
             // Actualizar estado del consolidado
             DB::table('consolidado_vidrios')
                 ->where('id', $datos->id_consolidado_vidrio)
+                ->where('tipo_orden', 1) // Asegurarse de que sea tipo 1
                 ->update(['estado' => $datos->estado]);
 
             // Verificar estado de todos los consolidados de la OPE
             $estadoConsolidados = DB::table('consolidado_vidrios')
                 ->where('id_orden_produccion', $consolidado->id_orden_produccion)
+                ->where('tipo_orden', 1) // Asegurarse de que sea tipo 1
                 ->pluck('estado');
 
             if ($estadoConsolidados->isNotEmpty()) {
@@ -253,6 +323,7 @@ class ControlVidrioController extends Controller
                 ->whereExists(function ($query) {
                     $query->select(DB::raw(1))
                         ->from('consolidado_vidrios as cv')
+                        ->where('cv.tipo_orden', 1) // Asegurarse de que sea tipo 1
                         ->whereColumn('cv.id_orden_produccion', 'opr.id');
                 })
                 ->pluck('opr.estado_vidrio');
@@ -261,6 +332,7 @@ class ControlVidrioController extends Controller
                 $estadoControlVidrio = $ordenesProduccion->every(fn($estado) => $estado == 2) ? 3 : 2;
                 DB::table('control_vidrio')
                     ->where('id_radicado', $consolidado->id_radicado)
+                    ->where('tipo_orden', 1) // Asegurarse de que sea tipo 1
                     ->update(['estado' => $estadoControlVidrio]);
             }
 
@@ -324,9 +396,9 @@ class ControlVidrioController extends Controller
                     'observaciones' => $registro->observaciones ?? null,
                     'estado' => $registro->estado,
                     'id_usuario_crea' => Auth::user()->id,
-                    'created_at' => now(),
+                    'created_at' =>  date('Y-m-d H:i:s'),
                     'id_usuario_modifica' => Auth::user()->id,
-                    'updated_at' => now(),
+                    'updated_at' =>  date('Y-m-d H:i:s'),
                 ]);
 
                 // Obtener consolidado antes de actualizar
@@ -337,11 +409,13 @@ class ControlVidrioController extends Controller
                 // Actualizar estado del consolidado
                 DB::table('consolidado_vidrios')
                     ->where('id', $registro->id_consolidado_vidrio)
+                    ->where('tipo_orden', 1) // Asegurarse de que sea tipo 1
                     ->update(['estado' => $registro->estado]);
 
                 // Verificar estado de todos los consolidados de la OPE
                 $estadoConsolidados = DB::table('consolidado_vidrios')
                     ->where('id_orden_produccion', $consolidado->id_orden_produccion)
+                    ->where('tipo_orden', 1) // Asegurarse de que sea tipo 1
                     ->pluck('estado');
 
                 if ($estadoConsolidados->isNotEmpty()) {
@@ -377,6 +451,7 @@ class ControlVidrioController extends Controller
                     ->whereExists(function ($query) {
                         $query->select(DB::raw(1))
                             ->from('consolidado_vidrios as cv')
+                            ->where('cv.tipo_orden', 1) // Asegurarse de que sea tipo 1
                             ->whereColumn('cv.id_orden_produccion', 'opr.id');
                     })
                     ->pluck('opr.estado_vidrio');
@@ -413,10 +488,11 @@ class ControlVidrioController extends Controller
 
             DB::table('consolidado_vidrios')
                 ->where('id', $datos->id_consolidado_vidrio)
+                ->where('tipo_orden', 1) // Asegurarse de que sea tipo 1
                 ->update([
                     'ids_responsables' => $idsResponsables,
                     'id_usuario_modifica' => auth()->id(),   // O el ID del usuario que corresponda
-                    'updated_at' => now(),
+                    'updated_at' =>  date('Y-m-d H:i:s'),
                 ]);
 
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se asignó el responsable correctamente.","Tipo"=>"success"];
@@ -425,6 +501,431 @@ class ControlVidrioController extends Controller
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salió mal. Contacte al administrador.","Tipo"=>"error"];
         }
         return response()->json($mensaje);
+    }
+    public function AsignarResponsablesMultiplesVidrio(){
+        $datos = json_decode($_POST['data']);
+        try {
+            foreach ($datos->registros as $registro) {
+                $idsResponsables = implode(',', $registro->ids_responsables);
+
+                DB::table('consolidado_vidrios')
+                    ->where('id', $registro->id_consolidado_vidrio)
+                    ->where('tipo_orden', 1) // Asegurarse de que sea tipo 1
+                    ->update([
+                        'ids_responsables' => $idsResponsables,
+                        'id_usuario_modifica' => auth()->id(),   // O el ID del usuario que corresponda
+                        'updated_at' =>  date('Y-m-d H:i:s'),
+                    ]);
+            }
+
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se asignaron los responsables correctamente.","Tipo"=>"success"];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salió mal. Contacte al administrador.","Tipo"=>"error"];
+        }
+        return response()->json($mensaje);
+    }
+
+        public function GenerarExcelControlVidrio()
+    {
+        $ids = explode(',', request()->query('ids'));
+
+        $spreadsheet = new Spreadsheet();
+        $spreadsheet->removeSheetByIndex(0);
+
+
+            // ->map(function ($consolidado) {
+            //     // Sumar cantidad total de vidrio
+            //     $cantidad_total = DB::table('ordenes_produccion_vidrio')
+            //         ->where('id_consolidado_vidrio', $consolidado->id)
+            //         ->sum(DB::raw('IFNULL(cantidad, 0)'));
+
+            //     $consolidado->seleccionado = false;
+            //     $consolidado->total_vidrio = (int) $cantidad_total;
+
+            //     // Convertir ids_responsables a array numérico
+            //     $ids_responsables = [];
+            //     if (!empty($consolidado->ids_responsables)) {
+            //         $ids_responsables = array_filter(
+            //             array_map('trim', explode(',', $consolidado->ids_responsables)),
+            //             fn($id) => is_numeric($id)
+            //         );
+            //     }
+
+            //     // Asignar como array
+            //     $consolidado->ids_responsables = $ids_responsables;
+
+            //     // Obtener nombres si hay IDs válidos
+            //     if (!empty($ids_responsables)) {
+            //         $nombres_responsables = DB::table('users')
+            //             ->whereIn('id', $ids_responsables)
+            //             ->pluck('name')
+            //             ->toArray();
+
+            //         $consolidado->nombres_responsables = implode(' - ', $nombres_responsables);
+            //     } else {
+            //         $consolidado->nombres_responsables = '';
+            //     }
+
+            //     return $consolidado;
+            // })
+            // ->groupBy('id_orden_produccion');
+
+
+
+            // // 5. Asignar a cada OPE su grupo de consolidados
+            // $ordenes_produccion_radicados = $ordenes_produccion_radicados->filter(function ($item) use ($consolidados) {
+            //     return isset($consolidados[$item->id]) && $consolidados[$item->id]->count() > 0;
+            // })->map(function ($item) use ($consolidados) {
+            //     $item->consolidado_vidrios = $consolidados[$item->id];
+            //     return $item;
+            // })->values(); // Reindexar colección
+
+        foreach ($ids as $id) {
+
+            $control_vidrio = DB::table('control_vidrio')
+                ->join('radicaciones', 'control_vidrio.id_radicado', '=', 'radicaciones.id')
+                ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
+                ->join('obras', 'contratos.idObra', '=', 'obras.id')
+                ->select(
+                    DB::raw('MIN(control_vidrio.id) as id'),
+                    'control_vidrio.id_radicado',
+                    'control_vidrio.estado',
+                    'obras.nombre as nombre_obra',
+                    'radicaciones.consecutivo as consecutivo_radicado',
+                    'control_vidrio.fecha',
+                    'control_vidrio.consecutivo'
+                )
+                ->where('control_vidrio.id', $id)
+                ->get();
+
+            $id_radicado = DB::table('control_vidrio')
+                ->where('id', $id)
+                ->value('id_radicado');
+
+            $ordenes_produccion_radicados = DB::table('ordenes_produccion_radicados')
+                ->select('id', 'numero_estructura', 'orden_produccion', 'estado_vidrio')
+                ->where('id_radicado', $id_radicado)
+                ->whereNotNull('orden_produccion')
+                ->get();
+
+            $consolidados = DB::table('consolidado_vidrios')
+                ->whereIn('id_orden_produccion', $ordenes_produccion_radicados->pluck('id'))
+                ->get();
+
+            if ($consolidados->isEmpty()) {
+                continue; 
+            }
+
+
+
+            $consecutivo = $control_vidrio[0]->consecutivo;
+            $nombre_obra = $control_vidrio[0]->nombre_obra;
+            $fecha = $control_vidrio[0]->fecha;
+            $consecutivo_radicado = $control_vidrio[0]->consecutivo_radicado;
+            // dd($control_pintura);
+
+            // Crear una hoja nueva
+            $sheet = $spreadsheet->createSheet();
+            $sheet->setTitle($consecutivo);
+
+            $totalCantidad = $consolidados->sum('cantidad');
+            $totalCantidadFormateado = number_format($totalCantidad, 2, ',', '.');
+            $totalAncho= $consolidados->sum('ancho');
+            $totalAnchoFormateado = number_format($totalAncho, 2, ',', '.');
+            $totalAlto = $consolidados->sum('alto');
+            $totalAltoFormateado = number_format($totalAlto, 2, ',', '.');
+            $totalM2Total = $consolidados->sum(function ($item) {
+                return (float) $item->metros_cuadrados;
+            });
+            $totalM2TotalFormateado = number_format($totalM2Total, 2, ',', '.');
+
+            $drawing = new Drawing();
+            $drawing->setName('Logo');
+            $drawing->setDescription('Ventanar Logo');
+            $drawing->setPath(public_path('build/images/ventanar_logo_2.png')); 
+            $drawing->setHeight(60); 
+            $drawing->setCoordinates('A1'); 
+            $drawing->setWorksheet($sheet);
+            $sheet->mergeCells("A1:B1");
+            $sheet->mergeCells("C1:L1");
+            $sheet->mergeCells("A2:C2");
+            $sheet->mergeCells("E2:G2");
+            $sheet->mergeCells("H2:K2");
+            $sheet->mergeCells("L2:M2");
+            $sheet->mergeCells("A3:M3");
+            $sheet->setCellValue(
+                "C1",
+                "CONTROL VIDRIO  "
+            );
+            $sheet->getStyle("A1")->applyFromArray([
+                "font" => [
+                    "bold" => true,
+                    "size" => 16,
+                ],
+                "alignment" => [
+                    "horizontal" =>
+                        \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
+                    "vertical" =>
+                        \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                ],
+            ]);
+
+            $sheet
+                ->getStyle("A1")
+                ->getFill()
+                ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID);
+            $sheet
+                ->getStyle("A1")
+                ->getFill()
+                ->getStartColor()
+                ->setRGB("F2F2F2");
+            $sheet
+                ->getStyle("A1:M1")
+                ->getBorders()
+                ->getAllBorders()
+                ->setBorderStyle(
+                    \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN
+                );
+            $sheet->getStyle("C1")->applyFromArray([
+                "font" => [
+                    "bold" => true,
+                    "size" => 16,
+                ],
+                "alignment" => [
+                    "horizontal" =>
+                        \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
+                    "vertical" =>
+                        \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                ],
+            ]);
+
+            $sheet
+                ->getStyle("C1:M1")
+                ->getFill()
+                ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID);
+            $sheet
+                ->getStyle("C1:M1")
+                ->getFill()
+                ->getStartColor()
+                ->setRGB("F2F2F2");
+            $sheet
+                ->getStyle("C1:M1")
+                ->getBorders()
+                ->getAllBorders()
+                ->setBorderStyle(
+                    \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN
+                );
+            // Ajustar altura de la fila del título
+            $sheet->getRowDimension("1")->setRowHeight(40);
+            $sheet->setCellValue("M1", "CODIGO: F-DES-003\nVERSIÓN: 05\nFECHA: 15-11-2022");
+            $sheet->getStyle("M1")->getAlignment()->setWrapText(true);
+            $sheet->getStyle("M1")->getFont()->setBold(true)->setSize(9);
+            $sheet->getStyle("M1")->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_RIGHT);
+            $sheet->setCellValue("A2", "CONSECUTIVO: $consecutivo");
+            $sheet->setCellValue("E2", "FECHA CREACIÓN: $fecha");
+            $sheet->setCellValue("H2", "RADICADO: $consecutivo_radicado");
+            $sheet->setCellValue("M2", "OBRA: $nombre_obra");
+
+            $sheet->getStyle("A2")->applyFromArray([
+                "font" => [
+                    "bold" => true,
+                    "size" => 12,
+                ],
+                "alignment" => [
+                    "vertical" =>
+                        \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                ],
+            ]);
+            $sheet->getStyle("E2")->applyFromArray([
+                "font" => [
+                    "bold" => true,
+                    "size" => 12,
+                ],
+                "alignment" => [
+                    "vertical" =>
+                        \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                ],
+            ]);
+            $sheet->getStyle("H2")->applyFromArray([
+                "font" => [
+                    "bold" => true,
+                    "size" => 12,
+                ],
+                "alignment" => [
+                    "vertical" =>
+                        \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                ],
+            ]);
+            $sheet->getStyle("M2")->applyFromArray([
+                "font" => [
+                    "bold" => true,
+                    "size" => 12,
+                ],
+                "alignment" => [
+                    "vertical" =>
+                        \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                ],
+            ]);
+            $sheet
+            ->getStyle("A2:M2")
+            ->getBorders()
+            ->getAllBorders()
+            ->setBorderStyle(
+                \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN
+            );
+            $sheet->getRowDimension("2")->setRowHeight(20);
+
+            $sheet->setCellValue(
+                "A3",
+                "ORDENES PRODUCCIÓN"
+            );
+
+            $sheet->getStyle("A3")->applyFromArray([
+                "font" => [
+                    "bold" => true,
+                    "size" => 12,
+                ],
+                "alignment" => [
+                    "horizontal" =>
+                        \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
+                    "vertical" =>
+                        \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                ],
+            ]);
+
+            $sheet
+                ->getStyle("A3")
+                ->getFill()
+                ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID);
+            $sheet
+                ->getStyle("A3")
+                ->getFill()
+                ->getStartColor()
+                ->setRGB("F2F2F2");
+            $sheet
+                ->getStyle("A3:M3")
+                ->getBorders()
+                ->getAllBorders()
+                ->setBorderStyle(
+                    \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN
+                );
+            // Ajustar altura de la fila del título
+            $sheet->getRowDimension("3")->setRowHeight(25);
+
+            // Establecer los encabezados
+            $sheet->setCellValue("A4", "Codigo Orden");
+            $sheet->setCellValue("B4", "Composición");
+            $sheet->setCellValue("C4", "Color");
+            $sheet->setCellValue("D4", "Cantidad");
+            $sheet->setCellValue("E4", "Ancho");
+            $sheet->setCellValue("F4", "Alto");
+            $sheet->setCellValue("G4", "Metros Cuadrados");
+            $sheet->setCellValue("H4", "Espesor");
+            $sheet->setCellValue("I4", "DT");
+            $sheet->setCellValue("J4", "Despacho");
+            $sheet->setCellValue("K4", "Fecha");
+            $sheet->setCellValue("L4", "Codigo de Barras");
+
+            $sheet->getColumnDimension("A")->setWidth(30);
+            $sheet->getColumnDimension("B")->setWidth(80);
+            $sheet->getColumnDimension("C")->setWidth(20);
+            $sheet->getColumnDimension("D")->setWidth(15);
+            $sheet->getColumnDimension("E")->setWidth(15);
+            $sheet->getColumnDimension("F")->setWidth(15);
+            $sheet->getColumnDimension("G")->setWidth(15);
+            $sheet->getColumnDimension("H")->setWidth(20);
+            $sheet->getColumnDimension("I")->setWidth(15);
+            $sheet->getColumnDimension("J")->setWidth(20);
+            $sheet->getColumnDimension("K")->setWidth(15);
+            $sheet->getColumnDimension("L")->setWidth(15);
+
+            $sheet
+                ->getStyle("A4:M4")
+                ->getFont()
+                ->setBold(true);
+            $sheet
+                ->getStyle("A4:M4")
+                ->getFill()
+                ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
+                ->getStartColor()
+                ->setRGB("CCFFCC");
+            $sheet
+                ->getStyle("A4:M4")
+                ->getBorders()
+                ->getAllBorders()
+                ->setBorderStyle(
+                    \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN
+                );
+            $sheet->getRowDimension(4)->setRowHeight(15);
+            $row = 5;
+            $index =0;
+            $valorEscrito = false;
+            foreach ($consolidados as $dato) {
+                $sheet->setCellValueExplicit("A" . $row, $dato->orden_produccion, DataType::TYPE_STRING);
+                $sheet->setCellValue("B" . $row, $dato->composicion);
+                $sheet->setCellValue("C" . $row, $dato->color);
+                $sheet->setCellValue("D" . $row, $dato->cantidad);
+                $sheet->setCellValue("E" . $row, $dato->ancho);
+                $sheet->setCellValue("F" . $row, $dato->alto);
+                $sheet->setCellValue("G" . $row, $dato->metros_cuadrados);
+                $sheet->setCellValue("H" . $row, $dato->esp);
+                $sheet->setCellValue("I" . $row, $dato->dt);
+                $sheet->setCellValue("J" . $row, $dato->despacho);
+                $sheet->setCellValue("K" . $row, $dato->fecha_entrega);
+                $sheet->setCellValueExplicit("L" . $row, $dato->codigo_barras, DataType::TYPE_STRING);
+                // Aplicar bordes y alineación
+                foreach (["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M"] as $col) {
+                    $sheet->getStyle($col . $row)->getBorders()->getAllBorders()
+                        ->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
+                    $sheet->getStyle($col . $row)->getAlignment()
+                        ->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
+                }
+                // Colorear filas alternadas
+                if ($index % 2 == 0) {
+                    $sheet->getStyle("A" . $row . ":M" . $row)->getFill()
+                        ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
+                        ->getStartColor()->setRGB("F2F2F2");
+                } else {
+                    $sheet->getStyle("A" . $row . ":M" . $row)->getFill()
+                        ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
+                        ->getStartColor()->setRGB("FFFFFF");
+                }
+
+                $row++;
+                $index++;
+            }
+
+            // Agregar la fila final con datos en H, I, K, L, M
+            $sheet->setCellValue("C" . $row, "TOTAL");
+            $sheet->setCellValue("D" . $row, $totalCantidadFormateado); // Cambia con el valor deseado
+            $sheet->setCellValue("E" . $row, $totalAnchoFormateado);
+            $sheet->setCellValue("F" . $row, $totalAltoFormateado);
+            $sheet->setCellValue("G" . $row, $totalM2TotalFormateado);
+            // $sheet->setCellValue("L" . $row, $totalKgFormateado);
+
+            // Aplicar bordes y alineación solo en H, I, K, L, M
+            foreach (["C","D", "E", "F", "G"] as $col) {
+                $sheet->getStyle($col . $row)->getBorders()->getAllBorders()
+                ->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
+                $sheet->getStyle($col . $row)->getAlignment()
+                ->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
+            }
+
+            // Aplicar color de fondo solo a H, I, K, L, M
+            $sheet->getStyle("C" . $row . ":G" . $row)->getFill()
+                ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
+                ->getStartColor()->setRGB("D9EAD3");
+
+        }
+        $date = date('Y-m-d');
+        // Guardar archivo y descargar
+        $writer = new Xlsx($spreadsheet);
+        $fileName = "control_pintura{$date}.xlsx";
+        $filePath = storage_path("app/public/{$fileName}");
+        $writer->save($filePath);
+
+        return response()->download($filePath)->deleteFileAfterSend(true);
     }
 
 }

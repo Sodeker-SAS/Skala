@@ -1447,17 +1447,35 @@ class IngenieriasController extends Controller
                         }
 
                         $fechaEntrega = null;
+
                         if (!is_null($registro["fecha_entrega"])) {
                             try {
-                                if (is_numeric($registro["fecha_entrega"])) {
-                                    $fechaEntrega = Date::excelToDateTimeObject($registro["fecha_entrega"])->format('Y-m-d');
+                                $raw = trim($registro["fecha_entrega"]);
+                                // Si es numérico, puede ser fecha Excel
+                                if (is_numeric($raw)) {
+                                    $fechaEntrega = Date::excelToDateTimeObject($raw)->format('Y-m-d');
                                 } else {
-                                    $raw = trim(str_replace(['.', '-'], '/', $registro["fecha_entrega"]));
-                                    $timestamp = strtotime($raw);
-                                    $fechaEntrega = $timestamp ? Carbon::createFromTimestamp($timestamp)->format('Y-m-d') : Carbon::parse($raw)->format('Y-m-d');
+                                    // Reemplazar posibles separadores no estándar
+                                    $raw = str_replace(['.', '-'], '/', $raw);
+
+                                    // Parsear con formato específico d/m/Y
+                                    $fechaEntrega = Carbon::createFromFormat('d/m/Y', $raw)->format('Y-m-d');
                                 }
                             } catch (\Exception $e) {
-                                $fechaEntrega = null;
+                                $fechaEntrega = null; // Si falla, dejamos en null
+                            }
+                        }
+
+                        // Determinar tipo_orden en base a la composición
+                        $tipo_orden = null;
+
+                        if (!empty($registro["composicion"])) {
+                            $composicion = strtolower($registro["composicion"]);
+
+                            if (strpos($composicion, 'crudo') !== false) {
+                                if (strpos($composicion, 'laminado') !== false || strpos($composicion, 'incoloro') !== false) {
+                                    $tipo_orden = 1;
+                                }
                             }
                         }
 
@@ -1483,6 +1501,7 @@ class IngenieriasController extends Controller
                             'fecha_entrega'       => $fechaEntrega,
                             'codigo_barras'       => $registro["codigo_barras"],
                             'estado'              => 1,
+                            'tipo_orden' => $tipo_orden,
                             'id_usuario_crea'     => $idActual,
                             'id_usuario_modifica' => $idActual,
                             'created_at'          => now(),

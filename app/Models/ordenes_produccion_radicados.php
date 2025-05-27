@@ -51,6 +51,7 @@ class ordenes_produccion_radicados extends Model
         'ids_cortadores',
         'ids_troqueladores',
         'fecha_inicio_troquelado',
+        'fecha_inicio_ensamble',
         'ids_produccion_lineas',
         'is_contrato',
         'import',

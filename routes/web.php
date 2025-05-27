@@ -752,7 +752,8 @@ Route::post('ActualizarManoObraLiquidacion', [ManoObraLiquidacionesController::c
 
 //Remisiones
 Route::get('remisiones', [remisionesController::class,'index'])->middleware('auth');
-Route::post('ListarRemisiones', [remisionesController::class,'Listar'])->middleware('auth');
+Route::post('ListarOrdenesProduccionRadicados', [remisionesController::class,'Listar'])->middleware('auth');
+// Route::post('ListarRemisiones', [remisionesController::class,'Listar'])->middleware('auth');
 Route::post('EliminarRemision', [remisionesController::class,'Eliminar'])->middleware('auth');
 Route::post('CrearRemision', [remisionesController::class,'GuardarId'])->middleware('auth');
 Route::post('CrearRemisionConDatos', [remisionesController::class,'Guardar'])->middleware('auth');
@@ -878,16 +879,20 @@ Route::post('ListarDetallesVidrio', [ControlVidrioController::class, 'ListarDeta
 Route::post('MostrarDetalleVidrio', [ControlVidrioController::class, 'MostrarDetalleVidrio'])->middleware('auth');
 Route::post('FinalizarVidrioMultiple', [ControlVidrioController::class, 'FinalizarVidrioMultiple'])->middleware('auth');
 Route::post('AsignarResponsableVidrio', [ControlVidrioController::class, 'AsignarResponsableVidrio'])->middleware('auth');
+Route::post('AsignarResponsablesMultiplesVidrio', [ControlVidrioController::class, 'AsignarResponsablesMultiplesVidrio'])->middleware('auth');
+Route::get('GenerarExcelControlVidrio', [ControlVidrioController::class, 'GenerarExcelControlVidrio'])->middleware('auth');
+
 
 //Rutas Control Ensamble
 Route::get('control-ensamble', [ControlEnsambleController::class, 'index'])->middleware('auth')->name('control-ensamble');
 Route::post('ListarControlEnsamble', [ControlEnsambleController::class, 'ListarControlEnsamble'])->middleware('auth');
 Route::post('MostrarControlEnsamble', [ControlEnsambleController::class, 'MostrarControlEnsamble'])->middleware('auth');
 Route::post('AsignarEnsambladorMultiple', [ControlEnsambleController::class, 'AsignarEnsambladorMultiple'])->middleware('auth');
-Route::post('AsignarEnsamblador', [ControlEnsambleController::class, 'AsignarEnsamblador'])->middleware('auth');
+Route::post('AsignarResponsableEnsamble', [ControlEnsambleController::class, 'AsignarResponsableEnsamble'])->middleware('auth');
 Route::post('FinalizarEnsamble', [ControlEnsambleController::class, 'FinalizarEnsamble'])->middleware('auth');
 Route::post('GuardarObservacionesControlEnsamble', [ControlEnsambleController::class, 'GuardarObservacionesControlEnsamble'])->middleware('auth');
 Route::post('FinalizarEnsambleMultiple', [ControlEnsambleController::class, 'FinalizarEnsambleMultiple'])->middleware('auth');
+Route::get('actualizar-ensamble', [ControlEnsambleController::class, 'ActualizarEnsamble'])->middleware('auth');
 
 //=========FIN CONTROL PRODUCCION=========
 // Notificaciones

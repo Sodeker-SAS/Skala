@@ -147,13 +147,13 @@ class ControlCorteController extends Controller
 
                             control_troquelado::create([
                                 'consecutivo'         => $consecutivo,
-                                'fecha'               => now(),
+                                'fecha'               => date('Y-m-d'),
                                 'id_control_corte'    => $corte->id,
                                 'id_radicado'         => $id_radicado,
                                 'estado'              => $estado_troquelado,
                                 'id_usuario_crea'     => $id_usuario,
-                                'created_at'          => now(),
-                                'updated_at'          => now(),
+                                'created_at'          => date('Y-m-d H:i:s'),
+                                'updated_at'          =>  date('Y-m-d H:i:s'),
                             ]);
                         }
                     }
@@ -423,7 +423,7 @@ class ControlCorteController extends Controller
                 // Verificar y actualizar estado en control_corte
                 $id_radicado = $ordenProduccion->id_radicado;
 
-                if ($orden->estado_corte == 2) {
+                // if ($orden->estado_corte == 2) {
                     //generar orden de troquelado si no existe
                     $existe = control_troquelado::where('id_radicado', $id_radicado)->exists();
                     if (!$existe) {
@@ -451,16 +451,16 @@ class ControlCorteController extends Controller
                         }
                         control_troquelado::create([
                             'consecutivo'         => $consecutivo,
-                            'fecha'               => now(),
+                            'fecha'               => date('Y-m-d'),
                             'id_control_corte'    => $corte->id,
                             'id_radicado'         => $id_radicado,
                             'estado'              => $estado_troquelado,
                             'id_usuario_crea'     => Auth::user()->id,
-                            'created_at'          => now(),
-                            'updated_at'          => now(),
+                            'created_at'          => date('Y-m-d H:i:s'),
+                            'updated_at'          => date('Y-m-d H:i:s'),
                         ]);
                     }
-                }
+                // }
             }
             $estadosCorte = DB::table('ordenes_produccion_radicados')
                 ->where('id_radicado', $id_radicado)

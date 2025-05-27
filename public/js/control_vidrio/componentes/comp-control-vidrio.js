@@ -90,6 +90,7 @@ Vue.component("comp-control-vidrio", {
                 })
                 .then((result) => {
                     if (result.isConfirmed) {
+                        vue_control_vidrio.buscando = false;
                         let total_vidrio =
                             parseInt(this.referencia.total_vidrio) +
                             parseInt(this.registroControl.cantidad);
