@@ -773,24 +773,26 @@ class ProductosImport implements ToCollection, WithStartRow
             } else {
                 continue;
             }
-            // $id_item_contrato = $registro_contrato->id;
-            $producto_sap = precios_instalaciones_sap_items::where('item', $key['cod_sap'])->first();
-            // dd($producto_sap);
-            // 3. Buscar el valor en precios_instalaciones_lines
-            // dd($lista_precios->id, $producto_sap->id);
 
+            $producto_sap = precios_instalaciones_sap_items::where('item', $key['cod_sap'])->first();
+            if (!$producto_sap) {
+                $linea_precio_id = null;
+                $valor = 0;
+            }else {
+                $linea_precio = precios_instalaciones_lines::where('id_precios_instalaciones', $lista_precios->id)
+                    ->where('id_item_sap', $producto_sap->id)
+                    ->first();
+                $linea_precio_id = $linea_precio->id ?? null;
+                $valor = (float)$linea_precio->valor * (float)$registro_contrato->campo16;
+            }
             // dd($lista_precios);
             
-            $linea_precio = precios_instalaciones_lines::where('id_precios_instalaciones', $lista_precios->id)
-                ->where('id_item_sap', $producto_sap->id)
-                ->first();
 
-            $valor = (float)$linea_precio->valor * (float)$registro_contrato->campo16;
             // dd($valor, $registro_contrato);
             $mano_obra_liquidacion = new mano_obra_liquidaciones();
             $mano_obra_liquidacion->id_contrato = $this->idContrato;
             $mano_obra_liquidacion->id_item_contrato = $id_item_contrato;
-            $mano_obra_liquidacion->id_precio_sap = $linea_precio->id;
+            $mano_obra_liquidacion->id_precio_sap = $linea_precio_id;
             $mano_obra_liquidacion->valor = $valor;
             $mano_obra_liquidacion->descripcion = $key['Descripcion'];
             $mano_obra_liquidacion->estado = 1;
