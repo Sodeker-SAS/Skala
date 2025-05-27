@@ -67,6 +67,7 @@
 							</div>
 						</div>
 						<div class="col-2 d-flex align-items-center justify-content-end pe-4">
+							<!-- <button @click="GenerarExcelControlVidrio()" type="button" class="btn  btn-primary shadow-none" ><i class="ri-filter-line align-bottom fs-14"></i> Exportar</button> -->
 							<button type="button" class="btn  btn-primary shadow-none" @click="MostrarFiltros()"><i class="ri-filter-line align-bottom fs-14"></i></button>
 						</div>
 					</div>
@@ -122,7 +123,7 @@
 									<div class="row">
 										<div class="col-2 px-0 d-flex align-items-center justify-content-center">
 											<div class="form-check mt-0">
-												<input class="form-check-input check-tamano" type="checkbox" >
+												<input class="form-check-input check-tamano" type="checkbox" :value="item.id"  v-model="idsSeleccionados" @click.stop>
 											</div>
 										</div>
 										<div class="col-10 align-items-center" style="cursor: pointer;">
@@ -203,8 +204,8 @@
                                             Exportar
                                         </button>
                                         <ul class="dropdown-menu" aria-labelledby="btnGroupDrop1" style="">
-                                            <li><a class="dropdown-item" style="cursor: pointer;"><i class="ri-file-pdf-line me-2"></i>PDF</a></li>
-                                            <li><a class="dropdown-item" style="cursor: pointer;"><i class="ri-file-excel-line me-2"></i>Excel</a></li>
+                                            <li @click="DescargarPDFVidrios()"><a class="dropdown-item" style="cursor: pointer;"><i class="ri-file-pdf-line me-2"></i>PDF</a></li>
+                                            <li @click="GenerarExcelControlVidrio()"><a class="dropdown-item" style="cursor: pointer;" ><i class="ri-file-excel-line me-2"></i>Excel</a></li>
                                         </ul>
                                     </div>
                                 </div>
