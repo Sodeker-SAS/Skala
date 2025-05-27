@@ -98,7 +98,8 @@ class ContratosController extends Controller
                 ->leftJoin('municipios AS M', 'M.id_municipio', '=', 'C.idMunicipio')
                 ->leftJoin('paises AS P', 'P.id', '=', 'C.id_pais')
                 ->where($campo, $operador, $condicion)
-                ->where('C.estado', '=', 'RADICADO')
+                // ->where('C.estado', '=', 'RADICADO')
+                ->whereIn('C.estado', ['RADICADO', 'FINALIZADO'])
                 ->where('C.idCliente', '!=', 241)
                 ->orderBy('C.updated_at', 'asc')
                 ->get();
