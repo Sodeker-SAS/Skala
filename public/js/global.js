@@ -691,14 +691,33 @@ var vue_global = new Vue({
 
             return partes[0]; // Si los decimales son 0, solo mostrar la parte entera
         },
-        numeralFormatting(input_element) {
-            new Cleave(input_element, {
-                numeral: true,
-                numeralDecimalMark: ",",
-                delimiter: ".",
-                numeralThousandsGroupStyle: "thousand",
+        // numeralFormatting(input_element) {
+        //     new Cleave(input_element, {
+        //         numeral: true,
+        //         numeralDecimalMark: ",",
+        //         delimiter: ".",
+        //         numeralThousandsGroupStyle: "thousand",
+        //     });
+        // },
+        numeralFormatting(input_selector) {
+            const elements = document.querySelectorAll(input_selector);
+
+            elements.forEach((el) => {
+                // Si ya hay una instancia de Cleave, destruirla
+                if (el.cleave) {
+                    el.cleave.destroy();
+                }
+
+                // Crear nueva instancia de Cleave y asociarla al elemento
+                el.cleave = new Cleave(el, {
+                    numeral: true,
+                    numeralDecimalMark: ",",
+                    delimiter: ".",
+                    numeralThousandsGroupStyle: "thousand",
+                });
             });
         },
+
         convertirFechaMostrar(fechaISO) {
             if (!fechaISO) {
                 return "";
