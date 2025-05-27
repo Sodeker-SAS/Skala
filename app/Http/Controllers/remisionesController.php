@@ -103,4 +103,30 @@ class remisionesController extends Controller
         }
         return json_encode($mensaje);
     }
+
+    public function ListarOrdenesProduccionRadicadosFiltro(){
+        try {
+            $obras = DB::table('radicaciones')
+                    ->leftJoin('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
+                    ->leftJoin('obras', 'contratos.idObra', '=', 'obras.id')
+                    ->leftJoin('ordenes_produccion_radicados', 'ordenes_produccion_radicados.id_radicado', '=', 'radicaciones.id')
+                    ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
+                    ->select(
+                        'radicaciones.id as id',
+                        'radicaciones.consecutivo as consecutivo',
+                        'obras.nombre as nombre_obra'
+                    )
+                    ->groupBy('radicaciones.id', 'radicaciones.consecutivo', 'obras.nombre')
+                    ->get();
+            $mensaje = [
+                "Titulo" => "Éxito", "Respuesta"=> "Se listaron Radicados de manera correcta", "Tipo"=> "success", "obras" => $obras,
+            ];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = [
+                "Titulo" => "Error", "Respuesta" => "Algo salio mal contactese con el administrador del sistema.", "Tipo" => "error"
+            ];
+        }
+        return json_encode($mensaje);
+    }
 }

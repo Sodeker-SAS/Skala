@@ -5,17 +5,17 @@ var vue_remisiones = new Vue({
     estadoActivo: "",
     radicados: [],
     radicadosold: [],
+    radicadosFiltrados: [],
     obras: [],
     ordenes_produccion_radicados: [],
     ordenes_produccion_radicadosold: [],
     fechas: "",
     mostrarFiltros: false,
     todos_seleccionados: false,
-    registroRadicado: {
-
-    },
+    registroRadicado: {},
     tipoUser: "",
     isMobile: false,
+    modalPc: true,
   },
   methods: {
     esDispositivoMovil() {
@@ -132,8 +132,8 @@ var vue_remisiones = new Vue({
       // );
       // Verificar si todos los filtrados están seleccionados
       const todosSeleccionados =
-        this.ordenes_produccion_radicados.length > 0 &&
-        this.ordenes_produccion_radicados.every((item) => item.seleccionado);
+      this.ordenes_produccion_radicados.length > 0 &&
+      this.ordenes_produccion_radicados.every((item) => item.seleccionado);
       this.todos_seleccionados = todosSeleccionados;
     },
     Volver(tipo) {
@@ -146,20 +146,26 @@ var vue_remisiones = new Vue({
         $("#listado-ordenes-produccion-radicados-movil").css("display", "none");
       }
     },
-    CerrarModalDespacho(){
+    CerrarModalRemision(){
       // this.ordenes_produccion_radicados = this.ordenes_produccion_radicadosold;
-      $('#exampleModalDespacho').modal('hide');
+      $('#exampleModalRemision').modal('hide');
     },
-    AbrirModalDespachos(){
+    AbrirModalRemision(tipo){
       this.ordenes_produccion_radicadosold = this.ordenes_produccion_radicados.filter((op) => op.seleccionado == true)
-      .map(op => ({
-        ...op,
-        editar: false
-      }));
-      $('#exampleModalDespacho').modal('show');
-      // this.$nextTick(() => {
-      //   this.FormatoNumeroMiles();
-      // });
+      if (tipo == 'pc') {
+        this.modalPc = true;
+        console.log('Entra PC');
+      } else {
+        this.modalPc = false;
+        console.log('Entra Movil');
+      }
+      $('#exampleModalRemision').modal('show');
+      this.$nextTick(() => {
+          this.ordenes_produccion_radicadosold.forEach((item) => {
+            const idInput = "#cantidad_estructuras" + item.id;
+            $(idInput).val(item.cantidad_estructuras);
+          });
+      });
     },
     completarConCeros(numero) {
       if (!numero) {
@@ -195,6 +201,52 @@ var vue_remisiones = new Vue({
 
       return "accordion-warning";
     },
+    ListarDatosFiltro() {
+      vue_global.ajax_peticion(
+          "ListarOrdenesProduccionRadicadosFiltro", null,
+          [
+              (respuesta) => {
+                  this.obras = respuesta.obras;
+              },
+          ]
+      );
+    },
+    FiltrarRadicados() {
+      let consecutivo_radicado = $("#txt_cod_rad_filtro").val()?.toLowerCase() || "";
+      let consecutivo = $("#sel_obra").val();
+      if ((consecutivo && consecutivo != "todos") || consecutivo_radicado != "") {
+        this.radicados = this.radicadosold.filter((item) => {
+          let cumpleIdRadicado = consecutivo && consecutivo != "todos"
+            ? item.codigo_radicado == consecutivo
+            : true;
+    
+          let cumpleConsecutivo = consecutivo_radicado != ""
+            ? item.codigo_radicado?.toLowerCase().includes(consecutivo_radicado)
+            : true;
+          return cumpleIdRadicado && cumpleConsecutivo;
+        });
+      } else {
+        this.radicados = this.radicadosold;
+      }
+    },
+    FiltrarRadicadosPc() {
+      let consecutivo_radicado = $("#txt_cod_rad_filtro_pc").val()?.toLowerCase() || "";
+      let consecutivo = $("#sel_obra_pc").val();
+      if ((consecutivo && consecutivo != "todos") || consecutivo_radicado != "") {
+        this.radicados = this.radicadosold.filter((item) => {
+          let cumpleIdRadicado = consecutivo && consecutivo != "todos"
+            ? item.codigo_radicado == consecutivo
+            : true;
+    
+          let cumpleConsecutivo = consecutivo_radicado != ""
+            ? item.codigo_radicado?.toLowerCase().includes(consecutivo_radicado)
+            : true;
+          return cumpleIdRadicado && cumpleConsecutivo;
+        });
+      } else {
+        this.radicados = this.radicadosold;
+      }
+    },
   },
   computed: {
     countSeleccionados() {
@@ -211,8 +263,14 @@ var vue_remisiones = new Vue({
   mounted() {
     this.CambiarNav('todos');
     this.ListarRadicados();
+    this.ListarDatosFiltro();
+    this.esDispositivoMovil();
     this.$nextTick(() => {
-      this.esDispositivoMovil();
+      $(".select2Filtro").select2({
+          // dropdownParent: $(
+          //     "#filtros"
+          // ),
+      });
     });
     },
   });
