@@ -15,7 +15,7 @@ class ordenes_produccion_ensamble_responsables extends Model
         'fecha_inicio',
         'fecha_fin',
         'total_dias',
-        'cantidad_piezas',
+        'cantidad_unidades',
         'valor_liquidacion',
         'id_usuario_crea',
         'id_usuario_modifica',

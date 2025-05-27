@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\control_ensamble;
 use App\Models\ordenes_produccion_radicados;
 use App\Models\ordenes_produccion_ensamble;
+use App\Models\control_troquelado;
 use App\Models\ordenes_produccion_ensamble_responsables;
 use App\Models\User;
 date_default_timezone_set('America/Bogota');
@@ -69,7 +70,7 @@ class ControlEnsambleController extends Controller
                         'ordenes_produccion_radicados.id',
                         'ordenes_produccion_radicados.numero_estructura',
                         'ordenes_produccion_radicados.orden_produccion',
-                        'ordenes_produccion_radicados.cantidad_perfiles_total',
+                        'ordenes_produccion_radicados.cantidad_estructuras',
                         'ordenes_produccion_radicados.estado_ensamble',
                         'ordenes_produccion_radicados.estado_troquelado',
                         'ordenes_produccion_radicados.actividad',
@@ -81,7 +82,7 @@ class ControlEnsambleController extends Controller
                     ->groupBy(
                         'ordenes_produccion_radicados.id',
                         'ordenes_produccion_radicados.orden_produccion',
-                        'ordenes_produccion_radicados.cantidad_perfiles_total'
+                        'ordenes_produccion_radicados.cantidad_estructuras'
                     )
                     ->orderByRaw("
                         CASE
@@ -121,12 +122,19 @@ class ControlEnsambleController extends Controller
                                 'ordenes_produccion_ensamble_responsables.id_responsable',
                                 'users.name as nombre_responsable',
                                 'ordenes_produccion_ensamble_responsables.valor_liquidacion',
-                                'ordenes_produccion_ensamble_responsables.cantidad_piezas',
+                                'ordenes_produccion_ensamble_responsables.cantidad_unidades',
                             )
                             ->where('ordenes_produccion_ensamble_responsables.id_orden_produccion', $item->id)
                             ->get();
 
                         $item->responsables = $responsables;
+                        // Evaluar habilitadoTroquelado
+                        $hasFechaFin = DB::table('ordenes_produccion_troquelado')
+                            ->where('id_orden_produccion', $item->id)
+                            ->whereNotNull('fecha_fin')
+                            ->exists();
+
+                        $item->habilitadoEnsamble = $item->estado_troquelado == 2 || $hasFechaFin;
 
                         // Concatenar los nombres con guion
                         $item->nombres_responsables = $responsables
@@ -141,87 +149,6 @@ class ControlEnsambleController extends Controller
         }
         return json_encode($mensaje);
     }
-    // public function AsignarEnsambladorMultiple()
-    // {
-    //     $datos = json_decode($_POST['data']);
-
-    //     try {
-    //         // Se procesan varias órdenes de producción
-    //         $ordenesProduccion = ordenes_produccion_radicados::whereIn('id', $datos->ids_ordenes)->get();
-
-    //         foreach ($ordenesProduccion as $ordenProduccion) {
-    //             $ordenProduccion->estado_ensamble = 1;
-
-    //             if (in_array($ordenProduccion->actividad, [1, 2, 3])) {
-    //                 $ordenProduccion->actividad = 4;
-    //             }
-
-    //             if ($ordenProduccion->fecha_liquidacion_ensamble == null || $ordenProduccion->fecha_liquidacion_ensamble == '') {
-    //                 $ordenProduccion->fecha_liquidacion_ensamble = date('Y-m-d');
-    //             }
-    //             $ordenProduccion->valor_liquidacion_ensamble = $datos->valor_liquidacion_ensamble;
-    //             $ordenProduccion->estado_liquidacion_ensamble = 2;
-
-    //             $ordenProduccion->id_usuario_modifica = Auth::user()->id;
-    //             $ordenProduccion->updated_at = date('Y-m-d H:i:s');
-    //             $ordenProduccion->save();
-
-
-    //             $id_radicado = $ordenProduccion->id_radicado;
-    //             // Verificar si ya existe un ensamble abierto para esta orden
-    //             $ensambleExistente = ordenes_produccion_ensamble::where('id_orden_produccion', $ordenProduccion->id)
-    //                 ->whereNotNull('fecha_inicio')
-    //                 ->whereNull('fecha_fin')
-    //                 ->first();
-
-    //             $ensambladores = implode(',', $datos->ids_ensamblador); // nombre correcto para ensambladores
-
-    //             if ($ensambleExistente) {
-    //                 // Ya existe, se actualizan los ensambladores
-    //                 $ensambleExistente->ids_ensambladores = $ensambladores;
-    //                 $ensambleExistente->id_usuario_modifica = Auth::user()->id;
-    //                 $ensambleExistente->updated_at = date('Y-m-d H:i:s');
-    //                 $ensambleExistente->save();
-    //             } else {
-    //                 // No existe, se crea un nuevo registro de ensamble
-    //                 ordenes_produccion_ensamble::create([
-    //                     'id_orden_produccion' => $ordenProduccion->id,
-    //                     'fecha_inicio' => date('Y-m-d'),
-    //                     'fecha_fin' => null,
-    //                     'total_dias' => 0,
-    //                     'total_piezas' => 0,
-    //                     'ids_ensambladores' => $ensambladores,
-    //                     'estado' => 1,
-    //                     'id_usuario_crea' => Auth::user()->id,
-    //                     'created_at' => date('Y-m-d H:i:s'),
-    //                     'id_usuario_modifica' => Auth::user()->id,
-    //                     'updated_at' => date('Y-m-d H:i:s'),
-    //                 ]);
-    //             }
-    //         }
-    //         // Se actualiza el estado en control_ensamble si aplica
-    //         control_ensamble::where('id_radicado', $id_radicado)
-    //         ->where('estado', 1)
-    //         ->update([
-    //             'estado' => 2,
-    //             'id_usuario_modifica' => Auth::user()->id,
-    //             'updated_at' => date('Y-m-d H:i:s')
-    //         ]);
-    //         $mensaje = [
-    //             "Titulo" => "Éxito",
-    //             "Respuesta" => "Se asignó el/los ensamblador/es de manera correcta.",
-    //             "Tipo" => "success"
-    //         ];
-    //     } catch (\Throwable $th) {
-    //         dd($th); // Puedes comentar esto en producción
-    //         $mensaje = [
-    //             "Titulo" => "Error",
-    //             "Respuesta" => "Algo salió mal. Contáctese con el administrador del sistema.",
-    //             "Tipo" => "error"
-    //         ];
-    //     }
-    //     return json_encode($mensaje);
-    // }
     public function AsignarEnsambladorMultiple()
     {
         $datos = json_decode($_POST['data']);
@@ -275,7 +202,7 @@ class ControlEnsambleController extends Controller
                         'fecha_inicio' => date('Y-m-d'),
                         'fecha_fin' => null,
                         'total_dias' => 0,
-                        'total_piezas' => 0,
+                        'total_unidades' => 0,
                         'ids_ensambladores' => $ensambladores,
                         'estado' => 1,
                         'id_usuario_crea' => Auth::user()->id,
@@ -364,7 +291,7 @@ class ControlEnsambleController extends Controller
                     'ordenes_produccion_ensamble_responsables.id_responsable',
                     'users.name as nombre_responsable',
                     'ordenes_produccion_ensamble_responsables.valor_liquidacion',
-                    'ordenes_produccion_ensamble_responsables.cantidad_piezas',
+                    'ordenes_produccion_ensamble_responsables.cantidad_unidades',
                 )
                 ->get();
 
@@ -413,14 +340,14 @@ class ControlEnsambleController extends Controller
             $ordenProduccion->updated_at = date('Y-m-d H:i:s');
             $ordenProduccion->save();
 
-            //recorrer $datos->responsables buscar por el id del registro y actualizar cantidad_piezas, fecha_fin y total de dias 
+            //recorrer $datos->responsables buscar por el id del registro y actualizar cantidad_unidades, fecha_fin y total de dias 
             foreach ($datos->responsables as $responsable) {
                 $responsableEnsamble = ordenes_produccion_ensamble_responsables::where('id', $responsable->id)
                     ->where('id_orden_produccion', $datos->id_orden)
                     ->first();
 
                 if ($responsableEnsamble) {
-                    $responsableEnsamble->cantidad_piezas = $responsable->cantidad_piezas;
+                    $responsableEnsamble->cantidad_unidades = $responsable->cantidad_unidades;
                     $responsableEnsamble->fecha_fin = date('Y-m-d');
                     $responsableEnsamble->total_dias = (strtotime(date('Y-m-d')) - strtotime($responsableEnsamble->fecha_inicio)) / (60 * 60 * 24);
                     $responsableEnsamble->id_usuario_modifica = Auth::user()->id;
@@ -436,13 +363,33 @@ class ControlEnsambleController extends Controller
                     'ordenes_produccion_ensamble_responsables.id_responsable',
                     'users.name as nombre_responsable',
                     'ordenes_produccion_ensamble_responsables.valor_liquidacion',
-                    'ordenes_produccion_ensamble_responsables.cantidad_piezas',
+                    'ordenes_produccion_ensamble_responsables.cantidad_unidades',
                 )
                 ->get();
 
             $nombres_responsables = $responsables
                 ->pluck('nombre_responsable')
                 ->implode(' - ');
+
+            //necesito los ids_responsables separadospor coma
+            $ids_responsables = $responsables
+                ->pluck('id_responsable')
+                ->implode(',');
+
+            //necesito que cree un registro en ordenes_produccion_ensamble
+            $registroEnsamble = ordenes_produccion_ensamble::create([
+                'id_orden_produccion' => $datos->id_orden,
+                'fecha_inicio' => $responsables[0]->fecha_inicio ?? date('Y-m-d'),
+                'fecha_fin' => $responsables[0]->fecha_fin ?? date('Y-m-d'),
+                'total_dias' => $responsables[0]->total_dias ?? 0,
+                'ids_ensambladores' => $ids_responsables,
+                'observaciones' => null,
+                'estado'=> 1,
+                'id_usuario_crea'=> Auth::user()->id,
+                'created_at'=> date('Y-m-d H:i:s'),
+                'id_usuario_modifica'=> Auth::user()->id,
+                'updated_at'=> date('Y-m-d H:i:s'),
+            ]);
 
             // Verificar y actualizar estado en control_corte
             $id_radicado = $ordenProduccion->id_radicado;
@@ -585,6 +532,76 @@ class ControlEnsambleController extends Controller
             ];
         }
 
+        return json_encode($mensaje);
+    }
+    public function ActualizarEnsamble(){
+        try {
+            $ids_radicados = control_troquelado::whereIn('estado', [2, 3])
+            ->pluck('id_radicado')
+            ->toArray();
+
+            foreach ($ids_radicados as $id_radicado) {
+                $ordenes_produccion_radicados = ordenes_produccion_radicados::where('id_radicado', $id_radicado)
+                    ->whereNotNull('orden_produccion')
+                    ->where('actividad', '!=', 0)
+                    ->get();
+
+                $tieneTroqueladoCompletado = false;
+
+                foreach ($ordenes_produccion_radicados as $orden) {
+                    if ($orden->estado_troquelado == 2) {
+                        $tieneTroqueladoCompletado = true;
+                        break;
+                    }
+
+                    $existeFechaFin = DB::table('ordenes_produccion_troquelado')
+                        ->where('id_orden_produccion', $orden->id)
+                        ->whereNotNull('fecha_fin')
+                        ->exists();
+
+                    if ($existeFechaFin) {
+                        $tieneTroqueladoCompletado = true;
+                        break;
+                    }
+                }
+
+                $troquelado = control_troquelado::where('id_radicado', $id_radicado)->orderBy('id')->first();
+                $control = control_ensamble::orderBy('id', 'desc')->first();
+                $consecutivo = $control ? (int)$control->consecutivo + 1 : 1;
+                $consecutivo = str_pad($consecutivo, 3, "0", STR_PAD_LEFT);
+
+                // Verificar estado_troquelado de las órdenes de producción relacionadas
+                $radicadosEnsamble = DB::table('ordenes_produccion_radicados')
+                    ->where('id_radicado', $id_radicado)
+                    ->whereNotNull('orden_produccion')
+                    ->pluck('estado_ensamble');
+
+                $estado_ensamble = 1; // Valor por defecto
+
+                if ($radicadosEnsamble->every(fn($estado) => $estado == 2)) {
+                    $estado_ensamble = 3;
+                } elseif ($radicadosEnsamble->contains(1) || $radicadosEnsamble->contains(2)) {
+                    $estado_ensamble = 2;
+                } elseif ($radicadosEnsamble->every(fn($estado) => is_null($estado))) {
+                    $estado_ensamble = 1;
+                }
+
+                control_ensamble::create([
+                    'consecutivo'         => $consecutivo,
+                    'fecha'               =>  date('Y-m-d'),
+                    'id_control_troquelado'    => $troquelado->id,
+                    'id_radicado'         => $id_radicado,
+                    'estado'              => $estado_ensamble,
+                    'id_usuario_crea'     => Auth::user()->id,
+                    'created_at'          =>  date('Y-m-d H:i:s'),
+                    'updated_at'          =>  date('Y-m-d H:i:s'),
+                ]);
+            }
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se actualizó el control de ensamble de manera correcta","Tipo"=>"success"];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema.","Tipo"=>"error"];
+        }
         return json_encode($mensaje);
     }
 

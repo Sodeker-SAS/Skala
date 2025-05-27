@@ -3538,7 +3538,7 @@ class BaseOrdenesProduccionController extends Controller {
                 $ordenProduccion->id_radicado = $key->id_radicado;
                 $ordenProduccion->id_contrato = $key->id_contrato;
                 $ordenProduccion->id_item_radicado = $key->id_item_radicado;
-                $ordenProduccion->numero_estructura = $key->numero_estructura;
+                $ordenProduccion->numero_estructura = isset($key->numero_estructura) ? (int) $key->numero_estructura : null;
                 $ordenProduccion->orden_produccion = $key->orden_produccion;
                 $ordenProduccion->largo = $key->largo;
                 $ordenProduccion->alto = $key->alto;

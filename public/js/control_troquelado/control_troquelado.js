@@ -154,9 +154,10 @@ let vue_control_troquelado = new Vue({
             return vue_global.convertirFechaMostrar(fecha);
         },
         SeleccionarOrden() {
-            // Filtrar solo los que tienen estado_corte igual a 2
+            // Filtrar solo los que tienen habilitadoTroquelado igual a 2
             const ordenesFiltradas = this.ordenes_produccion_radicados.filter(
-                (item) => item.estado_corte == 2 && item.estado_troquelado != 2
+                (item) =>
+                    item.habilitadoTroquelado && item.estado_troquelado != 2
             );
             // Verificar si todos los filtrados están seleccionados
             const todosSeleccionados =
@@ -168,7 +169,7 @@ let vue_control_troquelado = new Vue({
             this.$nextTick(() => {
                 for (const item of this.ordenes_produccion_radicados) {
                     item.seleccionado =
-                        item.estado_corte == 2 &&
+                        item.habilitadoTroquelado &&
                         item.estado_troquelado != 2 &&
                         item.actividad != 0
                             ? this.todos_seleccionados
