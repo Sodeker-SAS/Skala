@@ -880,6 +880,8 @@ Route::post('MostrarDetalleVidrio', [ControlVidrioController::class, 'MostrarDet
 Route::post('FinalizarVidrioMultiple', [ControlVidrioController::class, 'FinalizarVidrioMultiple'])->middleware('auth');
 Route::post('AsignarResponsableVidrio', [ControlVidrioController::class, 'AsignarResponsableVidrio'])->middleware('auth');
 Route::post('AsignarResponsablesMultiplesVidrio', [ControlVidrioController::class, 'AsignarResponsablesMultiplesVidrio'])->middleware('auth');
+Route::get('GenerarExcelControlVidrio', [ControlVidrioController::class, 'GenerarExcelControlVidrio'])->middleware('auth');
+
 
 //Rutas Control Ensamble
 Route::get('control-ensamble', [ControlEnsambleController::class, 'index'])->middleware('auth')->name('control-ensamble');
