@@ -28,6 +28,7 @@ class ControlVidrioController extends Controller
                         ->whereExists(function ($q2) {
                             $q2->select(DB::raw(1))
                                 ->from('consolidado_vidrios as cv')
+                                ->where('cv.tipo_orden', 1) // Asegurarse de que sea tipo 1
                                 ->whereColumn('cv.id_orden_produccion', 'opr.id');
                         });
                 })
@@ -178,6 +179,7 @@ class ControlVidrioController extends Controller
             // ->groupBy('id_orden_produccion');
             $consolidados = DB::table('consolidado_vidrios')
             ->whereIn('id_orden_produccion', $ordenes_produccion_radicados->pluck('id'))
+            ->where('tipo_orden',1)
             ->get()
             ->map(function ($consolidado) {
                 // Sumar cantidad total de vidrio
@@ -269,16 +271,19 @@ class ControlVidrioController extends Controller
             // Obtener consolidado antes de actualizar
             $consolidado = DB::table('consolidado_vidrios')
                 ->where('id', $datos->id_consolidado_vidrio)
+                ->where('tipo_orden', 1) // Asegurarse de que sea tipo 1
                 ->first();
 
             // Actualizar estado del consolidado
             DB::table('consolidado_vidrios')
                 ->where('id', $datos->id_consolidado_vidrio)
+                ->where('tipo_orden', 1) // Asegurarse de que sea tipo 1
                 ->update(['estado' => $datos->estado]);
 
             // Verificar estado de todos los consolidados de la OPE
             $estadoConsolidados = DB::table('consolidado_vidrios')
                 ->where('id_orden_produccion', $consolidado->id_orden_produccion)
+                ->where('tipo_orden', 1) // Asegurarse de que sea tipo 1
                 ->pluck('estado');
 
             if ($estadoConsolidados->isNotEmpty()) {
@@ -298,6 +303,7 @@ class ControlVidrioController extends Controller
                 ->whereExists(function ($query) {
                     $query->select(DB::raw(1))
                         ->from('consolidado_vidrios as cv')
+                        ->where('cv.tipo_orden', 1) // Asegurarse de que sea tipo 1
                         ->whereColumn('cv.id_orden_produccion', 'opr.id');
                 })
                 ->pluck('opr.estado_vidrio');
@@ -306,6 +312,7 @@ class ControlVidrioController extends Controller
                 $estadoControlVidrio = $ordenesProduccion->every(fn($estado) => $estado == 2) ? 3 : 2;
                 DB::table('control_vidrio')
                     ->where('id_radicado', $consolidado->id_radicado)
+                    ->where('tipo_orden', 1) // Asegurarse de que sea tipo 1
                     ->update(['estado' => $estadoControlVidrio]);
             }
 
@@ -382,11 +389,13 @@ class ControlVidrioController extends Controller
                 // Actualizar estado del consolidado
                 DB::table('consolidado_vidrios')
                     ->where('id', $registro->id_consolidado_vidrio)
+                    ->where('tipo_orden', 1) // Asegurarse de que sea tipo 1
                     ->update(['estado' => $registro->estado]);
 
                 // Verificar estado de todos los consolidados de la OPE
                 $estadoConsolidados = DB::table('consolidado_vidrios')
                     ->where('id_orden_produccion', $consolidado->id_orden_produccion)
+                    ->where('tipo_orden', 1) // Asegurarse de que sea tipo 1
                     ->pluck('estado');
 
                 if ($estadoConsolidados->isNotEmpty()) {
@@ -422,6 +431,7 @@ class ControlVidrioController extends Controller
                     ->whereExists(function ($query) {
                         $query->select(DB::raw(1))
                             ->from('consolidado_vidrios as cv')
+                            ->where('cv.tipo_orden', 1) // Asegurarse de que sea tipo 1
                             ->whereColumn('cv.id_orden_produccion', 'opr.id');
                     })
                     ->pluck('opr.estado_vidrio');
@@ -458,6 +468,7 @@ class ControlVidrioController extends Controller
 
             DB::table('consolidado_vidrios')
                 ->where('id', $datos->id_consolidado_vidrio)
+                ->where('tipo_orden', 1) // Asegurarse de que sea tipo 1
                 ->update([
                     'ids_responsables' => $idsResponsables,
                     'id_usuario_modifica' => auth()->id(),   // O el ID del usuario que corresponda
@@ -479,6 +490,7 @@ class ControlVidrioController extends Controller
 
                 DB::table('consolidado_vidrios')
                     ->where('id', $registro->id_consolidado_vidrio)
+                    ->where('tipo_orden', 1) // Asegurarse de que sea tipo 1
                     ->update([
                         'ids_responsables' => $idsResponsables,
                         'id_usuario_modifica' => auth()->id(),   // O el ID del usuario que corresponda
