@@ -221,28 +221,28 @@
 						<div class="row border-bottom mx-1 px-0 " style="position: sticky; top: 0; z-index: 9;">
 							<div class="col-2 mt-2 pb-2 pt-2" style="left: 0">
 								<div class="row">
-									<div class="col-2 d-flex align-items-center justify-content-center px-0">
+									{{-- <div class="col-2 d-flex align-items-center justify-content-center px-0">
 										<div class="form-check mt-0">
 											<input class="form-check-input check-tamano" @change="SeleccionarTodos()" v-model="todos_seleccionados" type="checkbox">
 										</div>
-									</div>
-									<div class="col-7 d-flex align-items-center">
+									</div> --}}
+									<div class="col-8 d-flex align-items-center">
 										<h6 class="mb-0">Código Orden</h6>
 									</div>
-									<div class="col-3 d-flex align-items-center justify-content-center px-1">
+									<div class="col-4 d-flex align-items-center justify-content-center px-1">
 										<h6 class="mb-0">Est.</h6>
 									</div>
 								</div>
 							</div>
-                            <div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
+							<div class="col-1  mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
+								<h6 class="mb-0">Cantidad</h6>
+							</div>
+                            <div class="col-3 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
                                 <h6 class="mb-0">Liquidación</h6>
                             </div>
 							<div class="col-3 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
-								<h6 class="mb-0">Ensamblador/es</h6>
+								<h6 class="mb-0">Responsable/s</h6>
 							</div>
-                            <div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
-								<h6 class="mb-0">Observaciones</h6>
-                            </div>
                             <div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
                                 <h6 class="mb-0">Estado</h6>
                             </div>
@@ -254,43 +254,27 @@
 							<div class="row border-bottom  d-flex align-items-center card-radicado mx-1 px-0" v-for="(item, index) in ordenes_produccion_radicados">
 								<div class="col-2 py-2">
 									<div class="row">
-										<div class="col-2 d-flex  justify-content-center px-0">
+										{{-- <div class="col-2 d-flex  justify-content-center px-0">
 											<div class="form-check mt-0" v-show="item.estado_troquelado == 2 && item.estado_ensamble != 2 && item.actividad != 0">
 												<input class="form-check-input check-tamano" v-model="item.seleccionado" type="checkbox" @change="SeleccionarOrden()">
 											</div>
-										</div>
-										<div class="col-7 d-flex px-1">
+										</div> --}}
+										<div class="col-8 ">
 											<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.orden_produccion" ></p>
 										</div>
-										<div class="col-3 d-flex align-items-center justify-content-center px-1">
+										<div class="col-4 d-flex align-items-center justify-content-center px-1">
 											<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="completarConCeros(item.numero_estructura)" ></p>
 										</div>
 									</div>
 								</div>
-								<div class="col-2 py-2 text-center">
-									<input type="text" class="form-control text-center" placeholder="$" :id="'txt_liquidacion_ensamble'+item.id" v-show="item.estado_ensamble != 2 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin') && item.estado_troquelado == 2 && item.actividad != 0">
-									<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0" v-text="'$'+FormatearNumeroMostrar(item.valor_liquidacion_ensamble)" v-show="item.estado_ensamble == 2 || (tipoUser != 'supervisor_ensamble' && tipoUser != 'ensamble' && tipoUser != 'admin') || item.actividad == 0"></p>
+								<div class="col-1 py-2 text-center">
+									<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.cantidad_perfiles_total"></p>
+								</div>
+								<div class="col-3 py-2 text-center">
+									<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0" v-text="'$'+FormatearNumeroMostrar(item.valor_liquidacion_ensamble)"></p>
 								</div>
 								<div class="col-3 py-2">
-									<div v-if="item.estado_ensamble != 2 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin') && item.estado_troquelado == 2 && item.actividad != 0">
-										<select :id="'sel_ensamblador'+item.id" class="form-control select2Ensamble" multiple="multiple" >
-											<option :value="operario.id" v-for="operario in operariosEnsamble" v-text="operario.name"></option>
-										</select>
-									</div>
-									<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-text="item.nombre_ensamblador ? item.nombre_ensamblador : 'SIN DEFINIR'" v-if="item.estado_ensamble == 2 || (tipoUser != 'supervisor_ensamble' && tipoUser != 'ensamble' && tipoUser != 'admin') || item.actividad == 0"></p>
-								</div>
-								<div class="col-2 py-2 text-center">
-									<textarea
-										class="form-control"
-										v-model="item.observaciones"
-										v-if="item.estado_ensamble != 2 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin') && item.estado_troquelado == 2 && item.actividad != 0"
-										:disabled="!item.estado_ensamble"
-										@keyup="debounceGuardarObservaciones(item)"
-										@blur="GuardarObservaciones(item)"
-										rows="1"
-										style="height: 38px;"
-									></textarea>
-									<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0" v-text="item.observaciones ? item.observaciones : ''" v-if="item.estado_ensamble == 2 || (tipoUser != 'supervisor_ensamble' && tipoUser != 'ensamble' && tipoUser != 'admin') || item.actividad == 0"></p>
+									<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-text="item.nombres_responsables ? item.nombres_responsables : 'SIN DEFINIR'" ></p>
 								</div>
 								<div class="col-1 text-center py-2">
 									<span class="badge bg-soft-warning text-warning" v-show="(!item.estado_ensamble || item.estado_ensamble == 0 || item.estado_ensamble == 1) && item.estado_troquelado == 2 && item.actividad != 0">Pendiente</span>
@@ -299,11 +283,14 @@
 									<span class="badge bg-soft-danger text-danger" v-show="item.actividad == 0">Anulado</span>
 								</div>
 								<div class="col-2 py-2 text-center">
-									<button class="btn btn-soft-success btn-sm mt-0" @click="FinalizarEnsamble(item.id)" v-show="item.estado_ensamble == 1 && !item.nuevos_ensamblador && item.ids_ensamblador.length > 0 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin')">
+									<button class="btn btn-soft-info btn-sm me-1" @click="AbrirOffCanvasControlEnsamble(item,'responsables')" v-show="item.estado_ensamble != 2" data-bs-toggle="tooltip" data-bs-placement="top" title="Responsable">
+										<i class="ri-group-line fs-15"></i>
+									</button>
+									<button class="btn btn-soft-success btn-sm mt-0" @click="AbrirOffCanvasControlEnsamble(item,'finalizar')" v-show="item.estado_ensamble == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin')">
 										<i class="ri-check-fill fs-15"></i>
 									</button>
-									<button class="btn btn-soft-success btn-sm mt-0" @click="AsignarEnsamblador(item.id)" v-show="(!item.estado_ensamble || item.nuevos_ensamblador) && item.ids_ensamblador.length > 0 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin')">
-										Asignar Ensamblador/es
+									<button class="btn btn-soft-dark btn-sm mt-0" @click="AbrirOffCanvasControlEnsamble(item,'ver')" v-show="item.estado_ensamble == 2 || (tipoUser != 'supervisor_ensamble' && tipoUser != 'ensamble' && tipoUser != 'admin') || item.actividad == 0">
+										<i class="ri-eye-line fs-15"></i>
 									</button>
 								</div>
 							</div>
@@ -540,7 +527,7 @@
 												</div>
 											</div>
 											<hr>
-										</div> 
+										</div>
 									</div>
 								</div>
 							</div>
@@ -591,28 +578,83 @@
                 </div>
             </div>
         </div>
-		{{-- <div tabindex="-1" id="canvasControlTroquelado" aria-labelledby="offcanvasRightLabel" class="offcanvas offcanvas-end" data-bs-scroll="true" aria-modal="true" role="dialog" data-bs-backdrop="static" data-bs-keyboard="false">
+		<div tabindex="-1" id="canvasControlEnsamble" aria-labelledby="offcanvasRightLabel" class="offcanvas offcanvas-end" data-bs-scroll="true" aria-modal="true" role="dialog" data-bs-backdrop="static" data-bs-keyboard="false">
 			<div class="offcanvas-header bg-light">
 				<div class="d-flex w-100 d-flex align-items-center justify-content-start">
-					<h5 id="offcanvasRightLabel" class="m-0" v-text="'Código Orden - ' + registroDetalleLine.orden_produccion"></h5>
+					<h5 id="offcanvasRightLabel" class="m-0" v-text="'Código Orden - ' + registroOrden.orden_produccion"></h5>
 				</div>
 				<button type="button" data-bs-dismiss="offcanvas" aria-label="Close" class="btn-close text-reset"></button>
 			</div>
 			<div class="offcanvas-body px-3">
-				<comp-control-troquelado
-					v-if="mostrarComponente"
-					:orden="registroDetalleLine"
-					:fecha="registroDetalleLine.fecha_inicio_troquelado"
-					:accion="accion"
-					:tipo-accion="tipo"
-				></comp-control-troquelado>
-			</div>
-			<div class="offcanvas-footer border-top">
-				<div class=" p-2">
-					<button class="btn btn-light w-100" data-bs-dismiss="offcanvas" aria-label="Close">Cerrar</button>
+				<div class="row">
+					<div class="col-12 mb-3 px-2">
+						<h6 class="text-muted fs-14">Liquidación</h6>
+						<input class="form-control " id="txt_liquidacion_ensamble" type="text" placeholder="$" @input="CalcularLiquidacionPorResponsable()" v-show="tipo == 'responsables'">
+						<p class="text-muted text-truncate fs-14 mb-0 text-uppercase px-0" v-text="'$'+FormatearNumeroMostrar(registroOrden.valor_liquidacion_ensamble)" v-show="tipo != 'responsables'"></p>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-12 px-2">
+						<button class="btn btn-sm btn-soft-info d-flex align-items-center ms-auto mb-3" @click="AgregarResponsable()" v-if="tipo == 'responsables'"><i class="ri-add-line me-1"></i>Agregar</button>
+						<table class="table align-middle  table-centered  mb-0" v-show="tipo == 'responsables'">
+							<thead class="text-muted table-light">
+								<tr>
+									<th scope="col" style="width: 57%;">Responsable</th>
+									<th scope="col">Liquidación</th>
+									<th scope="col"></th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr v-for="(item, index) in ordenes_produccion_radicados_responsables">
+									<td class="px-1">
+										<select class="form-control select2Ensamble" :id="'sel_responsable'+ index">
+											<option value="0" disabled selected>Seleccione...</option>
+											<option :value="operario.id" v-for="operario in operariosEnsamble" v-text="operario.name"></option>
+										</select>
+									</td>
+									<td class="px-1">
+										<input class="form-control liqui-responsable" :id="'txt_valor_liquidacion_responsable'+index" type="text" placeholder="Liquidación" :disabled="!habilitarInputLiquidaccion">
+									</td>
+									<td class="px-1 text-center">
+										<button class="btn btn-soft-danger btn-sm" @click="EliminarResponsable(index)" >
+											<i class="ri-delete-bin-5-line fs-16"></i>
+										</button>
+									</td>
+								</tr>
+							</tbody>
+						</table>
+						<table class="table align-middle  table-centered  mb-0" v-show="tipo == 'finalizar' || tipo == 'ver'">
+							<thead class="text-muted table-light">
+								<tr>
+									<th scope="col" style="width: 70%;">Responsable</th>
+									<th scope="col">Piezas</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr v-for="(item, index) in ordenes_produccion_radicados_responsables">
+									<td class="px-1">
+										<div>
+											<h5 class="fs-14 my-1"><a class="text-reset" v-text="item.nombre_responsable"></a></h5>
+											<span class="text-muted" v-text="'$'+FormatearNumeroMostrar(item.valor_liquidacion)"></span>
+										</div>
+									</td>
+									<td class="px-1">
+										<input class="form-control liqui-responsable" :id="'txt_cantidad_piezas'+index" type="text" placeholder="Piezas" v-show="registroOrden.estado_ensamble != 2">
+										<p class="text-muted text-truncate fs-14 mb-0 text-uppercase px-0" v-text="item.cantidad_piezas" v-show="registroOrden.estado_ensamble == 2"></p>
+									</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
 				</div>
 			</div>
-		</div> --}}
+			<div class="offcanvas-footer border-top">
+				<div class="p-2">
+					<button class="btn btn-success w-100" @click="AsignarResponsableEnsamble()" v-show="tipo == 'responsables'">Asignar Responsable/s</button>
+					<button class="btn btn-success w-100" @click="FinalizarEnsamble()" v-show="tipo == 'finalizar' && registroOrden.estado_ensamble != 2">Finalizar</button>
+				</div>
+			</div>
+		</div>
 	</div>
 </div>
 @stop
@@ -649,7 +691,7 @@
 		}
 		@media (min-height: 830px) {
 			.max-height-class {
-				max-height: 54vh !important;
+				max-height: 50vh !important;
 				overflow-y: auto !important;
 				scrollbar-width: thin; /* Firefox */
 			}
@@ -657,7 +699,7 @@
 
 		@media (max-height: 829px) {
 			.max-height-class {
-				max-height: 43vh !important;
+				max-height: 38vh !important;
 				overflow-y: auto !important;
 				scrollbar-width: thin; /* Firefox */
 			}
