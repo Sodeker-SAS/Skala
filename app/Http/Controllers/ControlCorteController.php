@@ -423,7 +423,7 @@ class ControlCorteController extends Controller
                 // Verificar y actualizar estado en control_corte
                 $id_radicado = $ordenProduccion->id_radicado;
 
-                if ($orden->estado_corte == 2) {
+                // if ($orden->estado_corte == 2) {
                     //generar orden de troquelado si no existe
                     $existe = control_troquelado::where('id_radicado', $id_radicado)->exists();
                     if (!$existe) {
@@ -460,7 +460,7 @@ class ControlCorteController extends Controller
                             'updated_at'          => date('Y-m-d H:i:s'),
                         ]);
                     }
-                }
+                // }
             }
             $estadosCorte = DB::table('ordenes_produccion_radicados')
                 ->where('id_radicado', $id_radicado)
