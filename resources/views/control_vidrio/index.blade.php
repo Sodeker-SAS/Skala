@@ -341,7 +341,7 @@
 												</div>
 												<div class="col-2  align-items-center px-1">
 													<div class="row ">
-														<div class="col-8 d-flex align-items-center justify-content-center px-1">
+														<div class="col-8 d-flex align-items-center justify-content-center">
 															<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" v-text="item.color" data-toggle="tooltip" data-bs-toggle="tooltip" data-bs-placement="top" :aria-label="item.color" :data-bs-original-title="item.color"></p>
 														</div>
 														<div class="col-4 d-flex align-items-center justify-content-center px-1">
