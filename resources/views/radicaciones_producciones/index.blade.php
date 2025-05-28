@@ -1649,7 +1649,7 @@
                                                 <h4 class="card-title mb-0 flex-grow-1">Detalles</h4>
                                             </div>
                                             <div class="col-xs-8 col-sm-8 col-md-8 col-lg-8" style="float: left;text-align:right;">
-                                                <button style="" class="btn btn-sm btn-soft-info" @click='GenerarOkProduccion(registroRadicado.id)' v-show="registroRadicadoData.estado == '9' && (TipoUser =='admin' || TipoUser =='asistenteproduccion' || TipoUser == 'supervisor_ensamble')" >
+                                                <button style="" class="btn btn-sm btn-soft-info" @click='GenerarOkProduccion(registroRadicado.id)' v-show="registroRadicadoData.estado == '9' && (TipoUser =='admin' || TipoUser =='asistenteproduccion')" >
                                                     <i class="ri-check-line align-bottom me-2"></i>&nbsp;Ok Producción
                                                 </button>
                                             </div>
