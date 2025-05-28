@@ -748,7 +748,7 @@
                 </div>
                 <div style="padding: 1%;">
                     <div class="row mt-1 mb-2">
-                        <div class="col-8 pe-0"  v-show="TipoUser != 'asistenteproduccion' && TipoUser != 'supervisor_metalmecanica' ">
+                        <div class="col-8 pe-0"  v-show="TipoUser != 'asistenteproduccion' && TipoUser != 'supervisor_metalmecanica' && TipoUser != 'supervisor_ensamble'">
                             <ul role="tablist" class="nav nav-tabs nav-tabs-custom nav-success mb-3">
                                 <li  role="presentation" class="nav-item">
                                     <a data-bs-toggle="tab" id="todos" href="#home1" role="tab" aria-selected="false" tabindex="-1" class="nav-link All py-3 nav_opcion" :class="moduloActivo == 'todos' ? 'active' : ''" @click="obtenerRegistrosPorModuloFiltro('todos')">
@@ -772,7 +772,7 @@
                                 </li>
                             </ul>
                         </div>
-                        <div class=" d-flex align-items-center justify-content-end" :class="(TipoUser == 'asistenteproduccion' || TipoUser == 'supervisor_metalmecanica') ? 'col-12' : 'col-4 ps-0'">
+                        <div class=" d-flex align-items-center justify-content-end" :class="(TipoUser == 'asistenteproduccion' || TipoUser == 'supervisor_ensamble' || TipoUser == 'supervisor_metalmecanica') ? 'col-12' : 'col-4 ps-0'">
                             <div class="border-bottom w-100 mb-2" style="padding-bottom: .3rem !important;">
                                 <div class="search-box">
                                     <input type="text" class="form-control search" id="txt_busqueda_datatable"
@@ -1649,7 +1649,7 @@
                                                 <h4 class="card-title mb-0 flex-grow-1">Detalles</h4>
                                             </div>
                                             <div class="col-xs-8 col-sm-8 col-md-8 col-lg-8" style="float: left;text-align:right;">
-                                                <button style="" class="btn btn-sm btn-soft-info" @click='GenerarOkProduccion(registroRadicado.id)' v-show="registroRadicadoData.estado == '9' && (TipoUser =='admin' || TipoUser =='asistenteproduccion') " >
+                                                <button style="" class="btn btn-sm btn-soft-info" @click='GenerarOkProduccion(registroRadicado.id)' v-show="registroRadicadoData.estado == '9' && (TipoUser =='admin' || TipoUser =='asistenteproduccion')" >
                                                     <i class="ri-check-line align-bottom me-2"></i>&nbsp;Ok Producción
                                                 </button>
                                             </div>
@@ -1761,7 +1761,7 @@
                                                             <h5 class="mb-0 flex-grow-1">Accesorios</h5>
                                                             <div class="flex-shrink-0" v-show="accesoriosRadicados.length > 0">
                                                                 <div class="d-flex gap-2 flex-wrap">
-                                                                    <a  :href="'/AccesoriosRadicadosExport/'+registroRadicadoData.idRadicado" target="_blank" rel="noopener noreferrer"  class="btn btn-sm btn-success" v-show="TipoUser =='admin' || TipoUser =='asistenteproduccion'" >
+                                                                    <a  :href="'/AccesoriosRadicadosExport/'+registroRadicadoData.idRadicado" target="_blank" rel="noopener noreferrer"  class="btn btn-sm btn-success" v-show="TipoUser =='admin' || TipoUser =='asistenteproduccion' || TipoUser == 'supervisor_ensamble'" >
                                                                         <i class="fas fa-file-excel"></i>&nbsp;Exportar
                                                                     </a>
                                                                 </div>
