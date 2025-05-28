@@ -364,7 +364,7 @@ let vue_control_vidrio = new Vue({
                 /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
                     navigator.userAgent
                 );
-            this.isMobile = isMobile;
+            this.isMobile = true;
             if (this.isMobile) {
                 const pageContent = document.querySelector(".page-content");
                 if (pageContent) {
@@ -1209,28 +1209,34 @@ GenerarExcelControlVidrio() {
         let totalGlobalMt2 = 0;
         let filaExtra;
 
-        // 🔹 1. Generar filas de datos en HTML
-        const generarFilasHTML = () => {
-            let filas = [];
-            ordenes_produccion.forEach((orden) => {
-                if (!orden.consolidado_vidrios || orden.consolidado_vidrios.length === 0) return;
-                let subtotalEsp = 0;
-                let subtotalCantidad = 0;
-                let subtotalAncho = 0;
-                let subtotalAlto = 0;
-                let subtotalMt2 = 0;
-                orden.consolidado_vidrios.forEach((vidrio, index) => {
-                    subtotalEsp += Number(vidrio.esp || 0); 
-                    totalGlobalEsp += Number(vidrio.esp || 0); 
-                    subtotalCantidad += Number(vidrio.cantidad || 0); 
-                    totalGlobalCantidad += Number(vidrio.cantidad || 0);
-                    subtotalAncho += Number(vidrio.ancho || 0); 
-                    totalGlobalAncho += Number(vidrio.ancho || 0); 
-                    subtotalAlto += Number(vidrio.alto || 0); 
-                    totalGlobalAlto += Number(vidrio.alto || 0); 
-                    subtotalMt2 += Number(vidrio.metros_cuadrados || 0); 
-                    totalGlobalMt2 += Number(vidrio.metros_cuadrados || 0); 
-                    filas.push(`
+                // 🔹 1. Generar filas de datos en HTML
+                const generarFilasHTML = () => {
+                    let filas = [];
+                    ordenes_produccion.forEach((orden) => {
+                        if (
+                            !orden.consolidado_vidrios ||
+                            orden.consolidado_vidrios.length === 0
+                        )
+                            return;
+                        let subtotalEsp = 0;
+                        let subtotalCantidad = 0;
+                        let subtotalAncho = 0;
+                        let subtotalAlto = 0;
+                        let subtotalMt2 = 0;
+                        orden.consolidado_vidrios.forEach((vidrio, index) => {
+                            subtotalEsp += Number(vidrio.esp || 0);
+                            totalGlobalEsp += Number(vidrio.esp || 0);
+                            subtotalCantidad += Number(vidrio.cantidad || 0);
+                            totalGlobalCantidad += Number(vidrio.cantidad || 0);
+                            subtotalAncho += Number(vidrio.ancho || 0);
+                            totalGlobalAncho += Number(vidrio.ancho || 0);
+                            subtotalAlto += Number(vidrio.alto || 0);
+                            totalGlobalAlto += Number(vidrio.alto || 0);
+                            subtotalMt2 += Number(vidrio.metros_cuadrados || 0);
+                            totalGlobalMt2 += Number(
+                                vidrio.metros_cuadrados || 0
+                            );
+                            filas.push(`
                     <tr>
                         <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; border-left: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">
                             ${vidrio.orden_produccion || ""}</td>
@@ -1256,24 +1262,32 @@ GenerarExcelControlVidrio() {
                             ${vidrio.fecha_entrega || ""}</td>
                     </tr>
                     `);
-                });
-                // Fila total
-                filas.push(`
+                        });
+                        // Fila total
+                        filas.push(`
                 <tr>
                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; border-left: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px;">&nbsp;</td>
                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">TOTAL: </td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">${subtotalCantidad.toLocaleString('es-CO')}</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">${subtotalAncho.toLocaleString('es-CO')}</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">${subtotalAlto.toLocaleString('es-CO')}</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">${subtotalMt2.toLocaleString('es-CO')}</td>
+                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">${subtotalCantidad.toLocaleString(
+                        "es-CO"
+                    )}</td>
+                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">${subtotalAncho.toLocaleString(
+                        "es-CO"
+                    )}</td>
+                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">${subtotalAlto.toLocaleString(
+                        "es-CO"
+                    )}</td>
+                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">${subtotalMt2.toLocaleString(
+                        "es-CO"
+                    )}</td>
                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;"></td>
                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">&nbsp;</td>
                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">&nbsp;</td>
                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">&nbsp;</td>
                 </tr>
                 `);
-                filaExtra = `
+                        filaExtra = `
                 <tr>
                     <td style="font-size: 9px; padding: 3px; word-wrap: break-word;">&nbsp;</td>
                     <td style="font-size: 9px; padding: 3px;">&nbsp;</td>
@@ -1289,9 +1303,8 @@ GenerarExcelControlVidrio() {
                 </tr>
             `;
 
-
-                // Fila separadora
-                filas.push(`
+                        // Fila separadora
+                        filas.push(`
                 <tr>
                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; border-left: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px;">&nbsp;</td>
@@ -1306,16 +1319,16 @@ GenerarExcelControlVidrio() {
                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
                 </tr>
                 `);
-            });
+                    });
 
-            return filas;
-        };
+                    return filas;
+                };
 
-        // 🔹 2. Generar filas vacías en HTML
-        const generarFilasVaciasHTML = (cantidad) => {
-            let vacias = [];
-            for (let i = 0; i < cantidad; i++) {
-                vacias.push(`
+                // 🔹 2. Generar filas vacías en HTML
+                const generarFilasVaciasHTML = (cantidad) => {
+                    let vacias = [];
+                    for (let i = 0; i < cantidad; i++) {
+                        vacias.push(`
                 <tr>
                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; border-left: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px;">&nbsp;</td>
@@ -1330,19 +1343,23 @@ GenerarExcelControlVidrio() {
                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
                 </tr>
                 `);
-            }
-            return vacias;
-        };
+                    }
+                    return vacias;
+                };
 
-        // 🔹 3. Generar contenido de cada página
-        const generarContenidoPagina = (filasHTML, numeroPagina, totalPaginas,) => {
-            const esUltima = numeroPagina === totalPaginas;
-            console.log(numeroPagina, totalPaginas, esUltima);
-                if (esUltima) {
-                    filasHTML.push(filaExtra);
-                }
-            return `
-                <div style="${!esUltima ? 'page-break-after: always;' : ''}">
+                // 🔹 3. Generar contenido de cada página
+                const generarContenidoPagina = (
+                    filasHTML,
+                    numeroPagina,
+                    totalPaginas
+                ) => {
+                    const esUltima = numeroPagina === totalPaginas;
+                    console.log(numeroPagina, totalPaginas, esUltima);
+                    if (esUltima) {
+                        filasHTML.push(filaExtra);
+                    }
+                    return `
+                <div style="${!esUltima ? "page-break-after: always;" : ""}">
                     <div class="pagina">
                         <div style="width: 95%; display: flex; justify-content: space-between; font-size: 9px; margin-top: 20px; padding-top: 5px; align-items: center;">
                             <div style="text-align: left;">
@@ -1456,50 +1473,67 @@ GenerarExcelControlVidrio() {
                     </div>
                 </div>
             `;
-        };
+                };
 
-        // 🔹 4. Dividir las filas en páginas de 24
-        const todasFilasHTML = generarFilasHTML();
-        const paginasHTML = [];
+                // 🔹 4. Dividir las filas en páginas de 24
+                const todasFilasHTML = generarFilasHTML();
+                const paginasHTML = [];
 
-        for (let i = 0; i < todasFilasHTML.length; i += filasPorPagina) {
-            let bloqueFilas = todasFilasHTML.slice(i, i + filasPorPagina);
+                for (
+                    let i = 0;
+                    i < todasFilasHTML.length;
+                    i += filasPorPagina
+                ) {
+                    let bloqueFilas = todasFilasHTML.slice(
+                        i,
+                        i + filasPorPagina
+                    );
 
-            const faltan = filasPorPagina - bloqueFilas.length;
-            if (faltan > 0) {
-                const vaciasHTML = generarFilasVaciasHTML(faltan);
-                bloqueFilas = bloqueFilas.concat(vaciasHTML);
-            }
+                    const faltan = filasPorPagina - bloqueFilas.length;
+                    if (faltan > 0) {
+                        const vaciasHTML = generarFilasVaciasHTML(faltan);
+                        bloqueFilas = bloqueFilas.concat(vaciasHTML);
+                    }
 
-            paginasHTML.push(bloqueFilas);
-        }
+                    paginasHTML.push(bloqueFilas);
+                }
 
-        // 🔹 5. Armar todo el contenido HTML con plantilla por página
-        const contenidoHTML = paginasHTML.map((filas, index) =>
-            generarContenidoPagina(filas, index + 1, paginasHTML.length)
-        ).join("");
+                // 🔹 5. Armar todo el contenido HTML con plantilla por página
+                const contenidoHTML = paginasHTML
+                    .map((filas, index) =>
+                        generarContenidoPagina(
+                            filas,
+                            index + 1,
+                            paginasHTML.length
+                        )
+                    )
+                    .join("");
 
-        const divTemporal = document.createElement("div");
-        divTemporal.innerHTML = contenidoHTML;
+                const divTemporal = document.createElement("div");
+                divTemporal.innerHTML = contenidoHTML;
 
-        // 🔹 6. Opciones PDF
-        const opciones = {
-            margin: [5, 10, 0, 10],
-            filename: fileName,
-            image: { type: 'jpeg', quality: 0.98 },
-            html2canvas: { scale: 2 },
-            jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
-        };
+                // 🔹 6. Opciones PDF
+                const opciones = {
+                    margin: [5, 10, 0, 10],
+                    filename: fileName,
+                    image: { type: "jpeg", quality: 0.98 },
+                    html2canvas: { scale: 2 },
+                    jsPDF: {
+                        unit: "mm",
+                        format: "a4",
+                        orientation: "landscape",
+                    },
+                };
 
-        // 🔹 7. Generar el PDF
-        html2pdf()
-            .from(divTemporal)
-            .set(opciones)
-            .toPdf()
-            .get("pdf")
-            .then(function (pdf) {
-                pdf.save(fileName);
-            });
+                // 🔹 7. Generar el PDF
+                html2pdf()
+                    .from(divTemporal)
+                    .set(opciones)
+                    .toPdf()
+                    .get("pdf")
+                    .then(function (pdf) {
+                        pdf.save(fileName);
+                    });
 
         setTimeout(() => {
             resolve();
