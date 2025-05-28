@@ -283,13 +283,13 @@
 									<span class="badge bg-soft-danger text-danger" v-show="item.actividad == 0">Anulado</span>
 								</div>
 								<div class="col-2 py-2 text-center">
-									<button class="btn btn-soft-info btn-sm me-1" @click="AbrirOffCanvasControlEnsamble(item,'responsables')" v-show="item.estado_ensamble != 2  && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin')" data-bs-toggle="tooltip" data-bs-placement="top" title="Responsable">
+									<button class="btn btn-soft-info btn-sm me-1" @click="AbrirOffCanvasControlEnsamble(item,'responsables')" v-show="item.estado_ensamble != 2  && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin') && item.actividad != 0" data-bs-toggle="tooltip" data-bs-placement="top" title="Responsable">
 										<i class="ri-group-line fs-15"></i>
 									</button>
-									<button class="btn btn-soft-success btn-sm mt-0" @click="AbrirOffCanvasControlEnsamble(item,'finalizar')" v-show="item.estado_ensamble == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin')">
+									<button class="btn btn-soft-success btn-sm mt-0" @click="AbrirOffCanvasControlEnsamble(item,'finalizar')" v-show="item.estado_ensamble == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin')  && item.actividad != 0">
 										<i class="ri-check-fill fs-15"></i>
 									</button>
-									<button class="btn btn-soft-dark btn-sm mt-0" @click="AbrirOffCanvasControlEnsamble(item,'ver')" v-show="item.estado_ensamble == 2">
+									<button class="btn btn-soft-dark btn-sm mt-0" @click="AbrirOffCanvasControlEnsamble(item,'ver')" v-show="item.estado_ensamble == 2 && item.actividad != 0">
 										<i class="ri-eye-line fs-15"></i>
 									</button>
 								</div>
@@ -479,17 +479,17 @@
 												</div>
 											</div>
 											<div class="row" style="margin-left: 0px;">
-												<div :class="item.responsables.length > 0 ? 'col-6': 'col-12'" v-show="item.estado_ensamble != 2 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin')">
+												<div :class="item.responsables.length > 0 ? 'col-6': 'col-12'" v-show="item.estado_ensamble != 2 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin')  && item.actividad != 0">
 													<button class="btn btn-soft-info btn-sm me-1 w-100" @click="AbrirOffCanvasControlEnsamble(item,'responsables')"  data-bs-toggle="tooltip" data-bs-placement="top" title="Responsable">
 														<i class="ri-group-line fs-18"></i>
 													</button>
 												</div>
-												<div class="col-6"  v-show="item.estado_ensamble == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin')">
+												<div class="col-6"  v-show="item.estado_ensamble == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin')  && item.actividad != 0">
 													<button class="btn btn-soft-success btn-sm mt-0 w-100" @click="AbrirOffCanvasControlEnsamble(item,'finalizar')">
 														<i class="ri-check-fill fs-18"></i>
 													</button>
 												</div>
-												<div class="col-12"  v-show="item.estado_ensamble == 2">
+												<div class="col-12"  v-show="item.estado_ensamble == 2  && item.actividad != 0">
 													<button class="btn btn-soft-dark btn-sm mt-0 w-100" @click="AbrirOffCanvasControlEnsamble(item,'ver')">
 														<i class="ri-eye-line fs-18"></i>
 													</button>
