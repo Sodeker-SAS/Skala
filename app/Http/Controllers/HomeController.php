@@ -60,6 +60,12 @@ class HomeController extends Controller
         if ($Tipouser == 'supervisor_corte') {
             return redirect()->route('control-corte');
         }
+        if ($Tipouser == 'supervisor_troquelado' || $Tipouser == 'troquelador') {
+            return redirect()->route('control-troquelado');
+        }
+        if ($Tipouser == 'supervisor_ensamble') {
+            return redirect()->route('control-ensamble');
+        }
         return view('dashboard.index');
     }
 
