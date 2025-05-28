@@ -298,6 +298,27 @@ class ControlEnsambleController extends Controller
             $nombres_responsables = $responsables
                 ->pluck('nombre_responsable')
                 ->implode(' - ');
+
+            //necesito los ids_responsables separadospor coma
+            $ids_responsables = $responsables
+                ->pluck('id_responsable')
+                ->implode(',');
+            $registroEnsamble = ordenes_produccion_ensamble::updateOrCreate(
+                ['id_orden_produccion' => $datos->id_orden], // Condición para encontrar el registro
+                [
+                    'fecha_inicio'        => $responsables[0]->fecha_inicio ?? date('Y-m-d'),
+                    'fecha_fin'           => $responsables[0]->fecha_fin ?? null,
+                    'total_dias'          => $responsables[0]->total_dias ?? 0,
+                    'ids_ensambladores'   => $ids_responsables,
+                    'observaciones'       => null,
+                    'estado'              => 1,
+                    'id_usuario_crea'     => Auth::user()->id,
+                    'created_at'          => date('Y-m-d H:i:s'),
+                    'id_usuario_modifica' => Auth::user()->id,
+                    'updated_at'          => date('Y-m-d H:i:s'),
+                ]
+            );
+
             $id_radicado = $ordenProduccion->id_radicado;
 
             // Actualizar estado en control_ensamble (último id_radicado procesado)
@@ -377,19 +398,21 @@ class ControlEnsambleController extends Controller
                 ->implode(',');
 
             //necesito que cree un registro en ordenes_produccion_ensamble
-            $registroEnsamble = ordenes_produccion_ensamble::create([
-                'id_orden_produccion' => $datos->id_orden,
-                'fecha_inicio' => $responsables[0]->fecha_inicio ?? date('Y-m-d'),
-                'fecha_fin' => $responsables[0]->fecha_fin ?? date('Y-m-d'),
-                'total_dias' => $responsables[0]->total_dias ?? 0,
-                'ids_ensambladores' => $ids_responsables,
-                'observaciones' => null,
-                'estado'=> 1,
-                'id_usuario_crea'=> Auth::user()->id,
-                'created_at'=> date('Y-m-d H:i:s'),
-                'id_usuario_modifica'=> Auth::user()->id,
-                'updated_at'=> date('Y-m-d H:i:s'),
-            ]);
+            $registroEnsamble = ordenes_produccion_ensamble::updateOrCreate(
+                ['id_orden_produccion' => $datos->id_orden], // Condición para encontrar el registro
+                [
+                    'fecha_inicio'        => $responsables[0]->fecha_inicio ?? date('Y-m-d'),
+                    'fecha_fin'           => $responsables[0]->fecha_fin ?? null,
+                    'total_dias'          => $responsables[0]->total_dias ?? 0,
+                    'ids_ensambladores'   => $ids_responsables,
+                    'observaciones'       => null,
+                    'estado'              => 1,
+                    'id_usuario_crea'     => Auth::user()->id,
+                    'created_at'          => date('Y-m-d H:i:s'),
+                    'id_usuario_modifica' => Auth::user()->id,
+                    'updated_at'          => date('Y-m-d H:i:s'),
+                ]
+            );
 
             // Verificar y actualizar estado en control_corte
             $id_radicado = $ordenProduccion->id_radicado;
