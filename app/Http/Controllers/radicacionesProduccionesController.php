@@ -201,7 +201,7 @@ class radicacionesProduccionesController extends Controller
             }
             $consultaDinamica->where('radicaciones.idCliente','<>',null);
             $consultaDinamica->where('radicaciones.idCliente','<>',241);
-            if ($Tipouser == 'asistenteproduccion') {
+            if ($Tipouser == 'asistenteproduccion' || $Tipouser == 'supervisor_ensamble') {
                 $consultaDinamica->where('radicaciones.estado', '=', '9');
             }
             $radicaciones=$consultaDinamica->get(); 
@@ -402,7 +402,7 @@ class radicacionesProduccionesController extends Controller
                 $datos->consecutivo = '';
             }
             $ruta = '';
-            if ($Tipouser == 'admin' || $Tipouser == 'liderproduccion' || $Tipouser == 'asistenteproduccion' || $Tipouser == 'auxiliarlogistico' || $Tipouser == 'direccionCalidad' || $Tipouser == 'supervisor_metalmecanica') {
+            if ($Tipouser == 'admin' || $Tipouser == 'liderproduccion' || $Tipouser == 'asistenteproduccion' || $Tipouser == 'supervisor_ensamble' || $Tipouser == 'auxiliarlogistico' || $Tipouser == 'direccionCalidad' || $Tipouser == 'supervisor_metalmecanica') {
                 $consultaDinamica = DB::table('radicaciones')
                     ->selectRaw('
                         radicaciones.fechaCrea,
@@ -558,7 +558,7 @@ class radicacionesProduccionesController extends Controller
             $Tipouser = Auth::user()->roles->first()->name;
             // dd($Tipouser);
             $idUsuario= Auth::user()->id;
-            if ($Tipouser == 'admin' || $Tipouser == 'liderproduccion' || $Tipouser == 'asistenteproduccion' || $Tipouser == 'auxiliarlogistico' || $Tipouser == 'direccionCalidad' || $Tipouser == 'supervisor_metalmecanica') {
+            if ($Tipouser == 'admin' || $Tipouser == 'liderproduccion' || $Tipouser == 'asistenteproduccion' || $Tipouser == 'supervisor_ensamble' || $Tipouser == 'auxiliarlogistico' || $Tipouser == 'direccionCalidad' || $Tipouser == 'supervisor_metalmecanica') {
                 $query = DB::table('radicaciones')
                             ->selectRaw('
                                 radicaciones.fechaCrea,
@@ -592,7 +592,7 @@ class radicacionesProduccionesController extends Controller
                             ->leftJoin('tipos_radicados', 'tipos_radicados.id', '=', 'radicaciones.idTipo')
                             ->where('radicaciones.idCliente', '<>', null)
                             ->where('radicaciones.idCliente','<>',241);
-                if ($Tipouser == 'asistenteproduccion' || $Tipouser == 'auxiliarlogistico' || $Tipouser == 'direccionCalidad') {
+                if ($Tipouser == 'asistenteproduccion' || $Tipouser == 'supervisor_ensamble' || $Tipouser == 'auxiliarlogistico' || $Tipouser == 'direccionCalidad') {
                     $query->where('radicaciones.estado', '=', '9');
                 }
                 if ($datos->idTipo != null) {

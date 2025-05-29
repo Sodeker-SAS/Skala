@@ -254,7 +254,7 @@ class radicacionController extends Controller{
                     if ($idUsuario == 2) {
                         // dd('test');
                         $radicaciones = DB::table('radicaciones')
-                                    ->selectRaw('radicaciones.fechaCrea,radicaciones.id, 
+                                    ->selectRaw("radicaciones.fechaCrea,radicaciones.id, 
                                                 contratos.radicado, 
                                                 terceros.nombreCompletoBusqueda,
                                                 obras.nombre as obra, 
@@ -264,7 +264,11 @@ class radicacionController extends Controller{
                                                 radicaciones.consecutivo, 
                                                 radicaciones.idTipo, 
                                                 contratos.idLinea, 
-                                                radicaciones.valor_radicado_total as valorRadicado') 
+                                                radicaciones.valor_radicado_total as valorRadicado,
+                                                CASE 
+                                                    WHEN radicaciones.estado_facturacion = 1 THEN 'SI' 
+                                                    ELSE 'NO' 
+                                                END AS estadoFacturacion") 
                                     ->leftJoin('contratos', 'contratos.id', '=', 'radicaciones.idContrato')
                                     ->leftJoin('obras', 'obras.id', '=', 'contratos.idObra')
                                     ->leftJoin('terceros', 'terceros.id', '=', 'radicaciones.idCliente')
@@ -3656,7 +3660,9 @@ function getInformacionRadicado() {
         $registros = $request->session()->get('radicados');
         $radicados=json_decode($registros);
 
-        foreach ($radicados as &$radicado) { // Iterar por referencia sobre cada radicado
+        $radicados_data = [];
+
+        foreach ($radicados as $radicado) { // Iterar por referencia sobre cada radicado
             if ($radicado->idTipo == 3) {
                 // Consultar la tabla radicaciones y obtener los campos necesarios
                 $radicacion = DB::table('radicaciones')
@@ -3669,24 +3675,27 @@ function getInformacionRadicado() {
                         'responsable',
                         'cargo',
                         'quien_reporta',
+                        DB::raw('CASE WHEN estado_facturacion = 0 THEN "NO" WHEN estado_facturacion = 1 THEN "SI" ELSE NULL END as estado_facturacion')
                     )
                     ->first(); // Obtenemos un solo registro, asumiendo que la relación es 1 a 1
-
-                // Si se encuentra una radicación, añadir los datos al radicado
-                if ($radicacion) {
-                    $radicado->radicado_material_reponer = $radicacion->radicado_material_reponer;
-                    $radicado->orden_produccion = $radicacion->orden_produccion;
-                    $radicado->pedido_vidrio = $radicacion->pedido_vidrio;
-                    $radicado->descripcion_ocurrido = $radicacion->descripcion_ocurrido;
-                    $radicado->responsable = $radicacion->responsable;
-                    $radicado->cargo = $radicacion->cargo;
-                    $radicado->quien_reporta = $radicacion->quien_reporta;
-                }
+                
+                    // Si se encuentra una radicación, añadir los datos al radicado
+                    if ($radicacion) {
+                        $radicado->radicado_material_reponer = $radicacion->radicado_material_reponer;
+                        $radicado->orden_produccion = $radicacion->orden_produccion;
+                        $radicado->pedido_vidrio = $radicacion->pedido_vidrio;
+                        $radicado->descripcion_ocurrido = $radicacion->descripcion_ocurrido;
+                        $radicado->responsable = $radicacion->responsable;
+                        $radicado->cargo = $radicacion->cargo;
+                        $radicado->quien_reporta = $radicacion->quien_reporta;
+                        $radicado->estado_facturacion = $radicacion->estado_facturacion;
+                    }
+                    
             }
         }
 
 
-
+        // dd($radicados);
         $export = new RadicadosExport($radicados);
         // Invoca el método buildSpreadsheet para obtener la hoja de cálculo
         $spreadsheet = $export->buildSpreadsheet();

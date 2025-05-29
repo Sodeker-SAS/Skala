@@ -119,7 +119,8 @@ class RadicadosController extends Controller
                         END AS anulado
                     '),
                     'R.created_at AS fecha_creacion',
-                    'R.updated_at AS fecha_edicion'
+                    'R.updated_at AS fecha_edicion',
+                    'R.estado_facturacion AS is_facturado',
                 ])
                 ->leftJoin('contratos AS C', 'C.id', '=', 'R.idContrato')
                 ->leftJoin('lineas AS L', 'C.idLinea', '=', 'L.id')
