@@ -48,24 +48,24 @@ class RadicadosExport implements FromCollection {
                 $headers = [
                     'Código', 'Fecha', 'Tipo', 'Línea', 'Contrato', 'Asesor / Medido por', 
                     'Material a Reponer', 'Orden Producción', 'Pedido Vidrio', 'Descripción Ocurrido', 
-                    'Responsable', 'Cargo', 'Quien Reporta', 'Valor', 'Estado'
+                    'Responsable', 'Cargo', 'Quien Reporta', 'Valor', 'Estado', 'Facturable'
                 ];
-                $columns = range('A', 'O');
+                $columns = range('A', 'P');
             } else {
-                $headers = ['Código', 'Fecha', 'Tipo', 'Línea', 'Contrato', 'Asesor / Medido por', 'Valor', 'Estado'];
-                $columns = range('A', 'H');
+                $headers = ['Código', 'Fecha', 'Tipo', 'Línea', 'Contrato', 'Asesor / Medido por', 'Valor', 'Estado', 'Facturable'];
+                $columns = range('A', 'I');
             }
         } else {
             if ($showTipo3) {
                 $headers = [
                     'Código', 'Fecha', 'Tipo', 'Contrato', 'Asesor / Medido por', 
                     'Material a Reponer', 'Orden Producción', 'Pedido Vidrio', 'Descripción Ocurrido', 
-                    'Responsable', 'Cargo', 'Quien Reporta', 'Valor', 'Estado'
+                    'Responsable', 'Cargo', 'Quien Reporta', 'Valor', 'Estado', 'Facturable'
                 ];
-                $columns = array_merge(range('A', 'N'));
+                $columns = array_merge(range('A', 'O'));
             } else {
-                $headers = ['Código', 'Fecha', 'Tipo', 'Contrato', 'Asesor / Medido por', 'Valor', 'Estado'];
-                $columns = range('A', 'G');
+                $headers = ['Código', 'Fecha', 'Tipo', 'Contrato', 'Asesor / Medido por', 'Valor', 'Estado', 'Facturable'];
+                $columns = range('A', 'H');
             }
         }
 
@@ -209,6 +209,12 @@ class RadicadosExport implements FromCollection {
                         }
                         // Establecer el valor en la celda
                         $sheet->setCellValue($columns[$colIndex] . $row, $estado);
+                        break;
+                    case 'Facturable':
+                        // dd($item);
+                        // Verificar si el radicado es facturable
+                        $facturable = $item->estadoFacturacion;
+                        $sheet->setCellValue($columns[$colIndex] . $row, $facturable);
                         break;
                 }
                 $colIndex++; // Avanzar al siguiente índice de columna
