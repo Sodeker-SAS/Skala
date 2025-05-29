@@ -66,7 +66,20 @@
 								</ul>
 							</div>
 						</div>
-						<div class="col-2 d-flex align-items-center justify-content-end pe-4">
+						<div class="col-2 d-flex align-items-center justify-content-end pe-4" style="gap: 10px;">
+							<div>
+								<div class="btn-group shadow" role="group" aria-label="Button group with nested dropdown" >
+                                    <div class="btn-group" role="group">
+                                        <button id="btnGroupDrop2" type="button" class="btn btn-sm btn-primary waves-effect waves-light shadow-none dropdown-toggle d-flex align-items-center" data-bs-toggle="dropdown" aria-expanded="false" style="padding: 10px;">
+                                            Exportar
+                                        </button>
+                                        <ul class="dropdown-menu" aria-labelledby="btnGroupDrop2" style="">
+                                            <li @click="GenerarPdfVidrio()"><a class="dropdown-item" style="cursor: pointer;"><i class="ri-file-pdf-line me-2"></i>PDF</a></li>
+                                            <li @click="GenerarExcelControlVidrio()"><a class="dropdown-item" style="cursor: pointer;" ><i class="ri-file-excel-line me-2"></i>Excel</a></li>
+                                        </ul>
+                                    </div>
+                                </div>
+							</div>
 							<!-- <button @click="GenerarExcelControlVidrio()" type="button" class="btn  btn-primary shadow-none" ><i class="ri-filter-line align-bottom fs-14"></i> Exportar</button> -->
 							<button type="button" class="btn  btn-primary shadow-none" @click="MostrarFiltros()"><i class="ri-filter-line align-bottom fs-14"></i></button>
 						</div>
