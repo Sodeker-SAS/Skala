@@ -90,7 +90,6 @@ Vue.component("comp-control-vidrio", {
                 })
                 .then((result) => {
                     if (result.isConfirmed) {
-                        vue_control_vidrio.buscando = false;
                         let total_vidrio =
                             parseInt(this.referencia.total_vidrio) +
                             parseInt(this.registroControl.cantidad);
@@ -130,6 +129,12 @@ Vue.component("comp-control-vidrio", {
                                         vue_control_vidrio.ActualizarEstadoOrden(
                                             this.referencia.id_orden_produccion,
                                             respuesta.nuevoEstado
+                                        );
+
+                                        vue_control_vidrio.ActualizarDatosOrdenOld(
+                                            this.referencia.id_orden_produccion,
+                                            this.referencia.id,
+                                            this.referencia.total_vidrio
                                         );
                                         vue_control_vidrio.ListarControlVidrio();
                                         this.mostrarFormulario = false;
