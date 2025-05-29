@@ -22,11 +22,11 @@ Vue.component("comp-cotizacion-form-info-general", {
           <div class="accordion-item border-0">
             <h2 class="accordion-header border-bottom" id="headingOne">
 
-              <div class="d-flex align-items-center p-2 shadow-none collapsed p-3" 
+              <div class="d-flex align-items-center p-2 shadow-none p-3" 
               role="button" 
               data-bs-toggle="collapse" 
               data-bs-target="#collapseOne" 
-              aria-expanded="false" 
+              aria-expanded="true" 
               aria-controls="collapseOne">
                 <i class="ri ri-file-list-2-line fs-16 text-primary me-2"></i>
                 <h5 class="card-title mb-0 flex-fill">Información general</h5>
@@ -38,7 +38,7 @@ Vue.component("comp-cotizacion-form-info-general", {
       
             <div
               id="collapseOne"
-              class="accordion-collapse collapse"
+              class="accordion-collapse"
               aria-labelledby="headingOne"
               data-bs-parent="#accordionExample"
             >

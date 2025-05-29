@@ -6,13 +6,13 @@
 @section('content')
 <div id="app" style="padding: 0%;" class="">
 
-  <comp-lista-cotizaciones></comp-lista-cotizaciones>
+  <comp-lista-cotizaciones v-if="tipoVista == 'lista'"></comp-lista-cotizaciones>
+  <comp-cotizacion v-if="tipoVista == 'crear'"></comp-cotizacion>
 
-  
-  <comp-cotizacion></comp-cotizacion>
 </div>
 @stop
 @section('css')
+  <link rel="stylesheet" href="https://cdn.ckeditor.com/ckeditor5/45.1.0/ckeditor5.css" />
   <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
   <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
@@ -239,6 +239,7 @@
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Dropify/0.2.2/js/dropify.min.js" integrity="sha512-8QFTrG0oeOiyWo/VM9Y8kgxdlCryqhIxVeRpWSezdRRAvarxVtwLnGroJgnVW9/XBRduxO/z1GblzPrMQoeuew==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
   <script src="/js/global.js"></script>
   <script src="{{ mix('js/app.js') }}"></script>
 
@@ -248,6 +249,7 @@
   <script src="/js/cotizaciones/componentes/comp-items.js"></script>
   <script src="/js/cotizaciones/componentes/comp-lista-cotizaciones.js"></script>
   <script src="/js/cotizaciones/componentes/comp-cotizacion.js"></script>
+  <script src="/js/cotizaciones/componentes/comp-cotizacion-item.js"></script>
   <script src="/js/cotizaciones/cotizaciones.js"></script>
 
   <script>

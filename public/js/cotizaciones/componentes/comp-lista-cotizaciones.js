@@ -6,7 +6,9 @@ Vue.component("comp-lista-cotizaciones", {
     };
   },
   methods: {
-
+    NuevaCotizacion() {
+      vue_cotizaciones.tipoVista = "crear";
+    }
   },
   computed: {},
   props: [],
