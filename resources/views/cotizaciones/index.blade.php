@@ -12,6 +12,9 @@
     :tipo-vista="tipoVista"
   ></comp-cotizacion>
 
+
+  
+  <comp-cotizacion></comp-cotizacion>
 </div>
 @stop
 @section('css')
@@ -252,7 +255,9 @@
   <script src="/js/cotizaciones/componentes/comp-items.js"></script>
   <script src="/js/cotizaciones/componentes/comp-lista-cotizaciones.js"></script>
   <script src="/js/cotizaciones/componentes/comp-cotizacion.js"></script>
+
   <script src="/js/cotizaciones/componentes/comp-cotizacion-item.js"></script>
+
   <script src="/js/cotizaciones/cotizaciones.js"></script>
 
   <script>

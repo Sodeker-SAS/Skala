@@ -289,7 +289,6 @@ Vue.component("comp-cotizacion-items", {
       
     }
     
-    
   },
   computed: {},
   props: [],
@@ -356,7 +355,6 @@ Vue.component("comp-cotizacion-items", {
       </div>
       <!-- /.modal -->
 
-
       <div class="card mb-2">
         <div class="card-header py-2">
           <div class="d-flex align-items-center">
@@ -380,6 +378,7 @@ Vue.component("comp-cotizacion-items", {
           <h6 class="text-muted">No hay items agregados</h6>
         </div>
       </div>
+
     </div>
   `,
 });
