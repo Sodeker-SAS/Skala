@@ -11,14 +11,11 @@
   <comp-cotizacion v-if="tipoVista == 'crear'"
     :tipo-vista="tipoVista"
   ></comp-cotizacion>
-
-
-  
-  <comp-cotizacion></comp-cotizacion>
 </div>
 @stop
 @section('css')
   <link rel="stylesheet" href="https://cdn.ckeditor.com/ckeditor5/45.1.0/ckeditor5.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
   <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
   <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
@@ -228,15 +225,18 @@
 @stop
 @section('js')
   <script src="{{ URL::asset('build/libs/@tarekraafat/autocomplete.js/autoComplete.min.js') }}"></script>
+  
   <script src="{{ URL::asset('build/libs/dropzone/dropzone-min.js') }}"></script>
   <!-- chat init js -->
   <script src="{{ URL::asset('build/libs/@ckeditor/ckeditor5-build-classic/build/ckeditor.js') }}"></script> 
   <script src="{{ URL::asset('build/js/pages/plugins/lord-icon-2.1.0.js')}}"></script>
   <script src="{{ URL::asset('build/js/app.js')}}"></script>
-  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
   {{-- librerias externas --}}
   <script src="https://code.jquery.com/jquery-3.6.4.js" integrity="sha256-a9jBBRygX1Bh5lt8GZjXDzyOB+bWve9EiO7tROUtj/E="
   crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/flatpickr.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/l10n/es.js"></script>
+  <script src="https://unpkg.com/flatpickr/dist/plugins/jquery/flatpickr.jquery.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.21.1/axios.js"
   integrity="sha512-otOZr2EcknK9a5aa3BbMR9XOjYKtxxscwyRHN6zmdXuRfJ5uApkHB7cz1laWk2g8RKLzV9qv/fl3RPwfCuoxHQ=="
@@ -259,10 +259,4 @@
   <script src="/js/cotizaciones/componentes/comp-cotizacion-item.js"></script>
 
   <script src="/js/cotizaciones/cotizaciones.js"></script>
-
-  <script>
-    // Vue.component('draggable', window['vuedraggable'])
-
-  </script>
-
 @stop

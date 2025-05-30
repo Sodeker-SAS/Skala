@@ -15,12 +15,40 @@ Vue.component("comp-cotizacion-form-info-general", {
         clasificacionObra: '',
         fechaContratacion: '',
         fechaInstalacion: '',
-        observaciones: '',
+        notas: '',
       }
     };
   },
   methods: {
     InitFormulario() {
+      $(".select2-form-cotizacion").select2();
+
+      let self = this;
+      $("#sel-clasificacion-cotizacion").change(function () {
+        var dato = $("#sel-clasificacion-cotizacion").val();
+        self.registro.clasificacionCot = dato;
+      });
+
+      $("#sel-clasificacion-obra").change(function () {
+        var dato = $("#sel-clasificacion-obra").val();
+        self.registro.clasificacionObra = dato;
+      });
+
+      $(".flatpickr-form-cotizacion").flatpickr({
+        minDate: "today",
+        locale: {
+        firstDayOfWeek: 1,
+        weekdays: {
+          shorthand: ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'],
+          longhand: ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'],
+        },
+        months: {
+          shorthand: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
+          longhand: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'],
+        },
+        }
+      });
+      
       this.ObtenerDatosInicialesCotizacion();
     },
     
@@ -44,8 +72,8 @@ Vue.component("comp-cotizacion-form-info-general", {
 
       vue_global.ajax_peticion("obtenerObrasTerceroContratos", registro, [
         (respuesta) => {
-          this.obras = respuesta.obras;
-          this.initAutocompleteObra();
+          // this.obras = respuesta.obras;
+          this.updateObras(respuesta.obras);
         }
       ])
     },
@@ -77,7 +105,7 @@ Vue.component("comp-cotizacion-form-info-general", {
             item.style.display = "flex";
             item.style.justifyContent = "space-between";
             item.innerHTML = `
-              <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+              <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" class="text-uppercase">
                 ${data.match}
               </span>
               <small style="color:rgba(0,0,0,0.4);">
@@ -124,55 +152,77 @@ Vue.component("comp-cotizacion-form-info-general", {
 
 
     /// *** Funciones autocomplete obra
-    initAutocompleteObra() {
-      // Destruir instancia previa si existe
+    async initAutocompleteObra() {
+      // 1) Si ya existe instancia, límpiala por completo:
       if (this.autoCompleteObra) {
-        this.autoCompleteObra.destroy();
-      }
 
+        this.autoCompleteObra.input.value = "";
+        this.registro.idObra = null; // Limpia el ID de obra seleccionado
+
+        // a) borra el input y resultados
+        if (typeof this.autoCompleteObra.clearCache === 'function') {
+          this.autoCompleteObra.clearCache();     // borra la caché interna
+        }
+        // b) elimina cualquier <ul class="autoComplete_list"> que quede
+        document.querySelectorAll('.autoComplete_list').forEach(el => el.remove());
+        // c) y destruye la instancia
+        if (typeof this.autoCompleteObra.destroy === 'function') {
+          this.autoCompleteObra.destroy();
+        }
+      }
+  
+      // 2) Espera a que Vue actualice el DOM
+      await this.$nextTick();
+  
+      // 3) Crea una nueva instancia SIN caching
       this.autoCompleteObra = new autoComplete({
         selector: "#autoCompleteObra",
         data: {
-          src: () => Promise.resolve(this.obras),
-          keys: ["nombre"],
-          cache: true
+          src:   () => Promise.resolve(this.obras),
+          keys:  ["nombre"],
+          cache: false        // DESACTIVA cache para siempre leer `this.obras`
         },
         placeHolder: "Buscar obra",
         resultsList: {
           maxResults: 10,
-          noResults: true,
-          tabSelect: true
+          noResults:  true,
+          tabSelect:  true
         },
         resultItem: {
           highlight: true,
-          element: (item, data) => {
+          element:   (item, data) => {
             item.style.display = "flex";
             item.style.justifyContent = "space-between";
             item.innerHTML = `
-              <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+              <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" class="text-uppercase">
                 ${data.match}
               </span>
               <small style="color:rgba(0,0,0,0.4);">
-                ${data.value.identificacion}
-              </small>
-            `;
+                ${data.value.direccion || 'Sin dirección'}
+              </small>`;
           }
         },
         events: {
           input: {
             focus: () => {
-              if (this.autoCompleteObra.input.value.length)
+              if (this.autoCompleteObra.input.value.length) {
                 this.autoCompleteObra.start();
+              }
             }
           }
         }
       });
-
-      // Llama al evento de selección
+  
+      // 4) Enlaza el evento de selección
       this.autoCompleteObra.input.addEventListener(
         "selection",
         this.handleAutoCompleteSelectionObra
       );
+    },
+    // Cuando cambie la lista de obras:
+    async updateObras(nuevosObras) {
+      this.obras = nuevosObras;
+      await this.initAutocompleteObra();
     },
     handleAutoCompleteSelectionObra(event) {
       const feedback = event.detail;
@@ -190,12 +240,51 @@ Vue.component("comp-cotizacion-form-info-general", {
     },
     // *** Fin Funciones autocomplete obra
 
+
+
+
+    GuardarInformacionGeneralCotizacion() {
+      const registro = {
+        idCotizacion: this.idCotizacion,
+        idTercero: this.registro.idTercero,
+        idObra: this.registro.idObra,
+        clasificacionCot: this.registro.clasificacionCot,
+        clasificacionObra: this.registro.clasificacionObra,
+        fechaContratacion: this.registro.fechaContratacion,
+        fechaInstalacion: this.registro.fechaInstalacion,
+        notas: this.registro.notas,
+      }
+
+      vue_global.ajax_peticion("GuardarInformacionGeneralCotizacion", registro, [
+        (respuesta) => {
+          
+        }
+      ])
+    }
+
   },
+
   computed: {},
-  props: [],
+
+  props: [
+    "idCotizacion"
+  ],
+
   mounted() {
     this.InitFormulario();
   },
+
+  watch: {
+    registro: {
+      handler(newValue, oldValue) {
+        this.GuardarInformacionGeneralCotizacion();
+      },
+      deep: true // Importante para observar cambios en objetos anidados
+    }
+  },
+
+
+
   template: /* vue-html */ `
     <div>
 
@@ -266,22 +355,22 @@ Vue.component("comp-cotizacion-form-info-general", {
                     <div class="col-6">
                       <div class="mb-3">
                         <label class="form-label" for="project-title-input">Clasificación cotización</label>
-                        <select class="form-select" id="project-title-input">
-                          <option selected>Seleccione...</option>
-                          <option value="1">Proyecto Nuevo</option>
-                          <option value="2">Exportación</option>
-                          <option value="3">Recotización</option>
-                          <option value="4">Adicional</option>
+                        <select class="form-select select2-form-cotizacion" id="sel-clasificacion-cotizacion">
+                          <option selected>SELECCIONE...</option>
+                          <option value="1">PROYECTO NUEVO</option>
+                          <option value="2">EXPORTACIÓN</option>
+                          <option value="3">RECOTIZACIÓN</option>
+                          <option value="4">ADICIONAL</option>
                         </select>
                       </div>
                     </div>
                     <div class="col-6">
                       <div class="mb-3">
                         <label class="form-label" for="project-title-input">Clasificación obra</label>
-                        <select class="form-select" id="project-title-input">
-                          <option selected>Seleccione...</option>
-                          <option value="1">Institucional</option>
-                          <option value="2">Vivienda</option>
+                        <select class="form-select select2-form-cotizacion" id="sel-clasificacion-obra">
+                          <option selected>SELECCIONE...</option>
+                          <option value="1">INSTITUCIONAL</option>
+                          <option value="2">VIVIENDA</option>
                         </select>
                       </div>
                     </div>
@@ -290,14 +379,14 @@ Vue.component("comp-cotizacion-form-info-general", {
                   <div class="row">
                     <div class="col-6">
                       <div class="mb-3">
-                        <label class="form-label" for="project-title-input">Fecha estimada contratación</label>
-                        <input type="date" class="form-control" id="project-title-input" placeholder="Enter project title">
+                        <label class="form-label" for="form-date-contratacion">Fecha estimada contratación</label>
+                        <input type="text" class="form-control flatpickr-form-cotizacion" id="form-date-contratacion"  placeholder="Seleccione fecha" v-model="registro.fechaContratacion">
                       </div>
                     </div>
                     <div class="col-6">
                       <div class="mb-3">
-                        <label class="form-label" for="project-title-input">Fecha estimada instalación</label>
-                        <input type="date" class="form-control" id="project-title-input" placeholder="Enter project title">
+                        <label class="form-label" for="form-date-instalacion">Fecha estimada instalación</label>
+                        <input type="text" class="form-control flatpickr-form-cotizacion" id="form-date-instalacion"  placeholder="Seleccione fecha" v-model="registro.fechaInstalacion">
                       </div>
                     </div>
                   </div>
@@ -305,8 +394,8 @@ Vue.component("comp-cotizacion-form-info-general", {
                   <div class="row">
                     <div class="col-12">
                       <div class="mb-3">
-                        <label class="form-label" for="project-title-input">Observaciones</label>
-                        <textarea class="form-control" id="project-title-input" rows="3" placeholder="Enter project title"></textarea>
+                        <label class="form-label" for="txt-notas-cotizacion">Notas</label>
+                        <textarea class="form-control" id="txt-notas-cotizacion" rows="3" placeholder="Ingrese observación" v-model="registro.notas"></textarea>
                       </div>
                     </div>
                   </div>

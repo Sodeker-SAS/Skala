@@ -58,8 +58,9 @@ Vue.component("comp-cotizacion", {
       <div class="row">
         <div class="col-9">
 
-          <comp-cotizacion-form-info-general/>
-          <comp-cotizacion-items/>
+          <comp-cotizacion-form-info-general :id-cotizacion="idCotizacion" />
+          <comp-cotizacion-items :id-cotizacion="idCotizacion" />
+          
           <div class="card" id="card-botones" >
             <div class="card-body">
               <div class="d-flex align-items-start gap-3">

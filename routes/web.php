@@ -921,3 +921,5 @@ Route::post('ActualizarMaterial', [MaterialesController::class, 'ActualizarMater
 Route::get('cotizaciones', [CotizacionesController::class, 'index'])->middleware('auth')->name('cotizaciones');
 Route::post('CrearCotizacion', [CotizacionesController::class, 'CrearCotizacion'])->middleware('auth');
 Route::post('ObtenerDatosInicialesCotizacion', [CotizacionesController::class, 'ObtenerDatosInicialesCotizacion'])->middleware('auth');
+Route::post('GuardarInformacionGeneralCotizacion', [CotizacionesController::class, 'GuardarInformacionGeneralCotizacion'])->middleware('auth');
+Route::post('CrearNuevoItemCotizacion', [CotizacionesController::class, 'CrearNuevoItemCotizacion'])->middleware('auth');

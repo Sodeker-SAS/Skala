@@ -123,8 +123,23 @@ Vue.component("comp-cotizacion-item", {
       });
 
     },
+
+    formatear_numeros(numero) {
+      return vue_global.formatear_numeros(numero);
+    }
   },
-  computed: {},
+  computed: {
+    itemColor() {
+      let color = "";
+      if (this.item.estado == 0) {
+        color = 'warning';
+      }else {
+        color = 'info';
+      }
+
+      return color;
+    }
+  },
   props: ["item", "index"],
   mounted() {
     this.initInputs();
@@ -145,10 +160,10 @@ Vue.component("comp-cotizacion-item", {
           >
             <div class="row align-items-center g-3 w-100">
               <div class="col-auto d-flex ps-0">
-                <div class="avatar-sm p-1 py-2 h-auto rounded-3 border" :class="'bg-soft-' + item.tipo + ' border-' + item.tipo ">
+                <div class="avatar-sm p-1 py-2 h-auto rounded-3 border" :class="'bg-soft-' + itemColor + ' border-' + itemColor ">
                   <div class="text-center">
-                    <h5 class="mb-0" :class="'text-' + item.tipo">{{ item.item }}</h5>
-                    <div  :class="'text-' + item.tipo">Item</div>
+                    <h5 class="mb-0" :class="'text-' + itemColor">{{ index + 1 }}</h5>
+                    <div  :class="'text-' + itemColor">Item</div>
                   </div>
                 </div>
               </div>
@@ -157,7 +172,7 @@ Vue.component("comp-cotizacion-item", {
                   <div class="col">
                     <h5 class="mt-0 mb-1 fs-12 d-flex">
                       <span class="text-reset">Ref:</span>
-                      <a href="#" class="text-muted fs-12 mb-0">{{ item.ref }}</a>
+                      <a href="#" class="text-muted fs-12 mb-0 text-uppercase">{{ item.referencia }}</a>
                     </h5>
                   </div>
                   <div class="col-4">
@@ -173,13 +188,13 @@ Vue.component("comp-cotizacion-item", {
                       <div class="col">
                         <h5 class="mt-0 mb-1 fs-12">
                           <span class="text-reset">L:</span>
-                          <a href="#" class="text-muted fs-12 mb-0">{{ item.largo }}</a>
+                          <a href="#" class="text-muted fs-12 mb-0">{{ formatear_numeros(item.largo) }}</a>
                         </h5>
                       </div>
                       <div class="col">
                         <h5 class="mt-0 mb-1 fs-12">
                           <span class="text-reset">H:</span>
-                          <a href="#" class="text-muted fs-12 mb-0">{{ item.alto }}</a>
+                          <a href="#" class="text-muted fs-12 mb-0">{{ formatear_numeros(item.alto) }}</a>
                         </h5>
                       </div>
                     </div>
@@ -187,7 +202,7 @@ Vue.component("comp-cotizacion-item", {
                   <div class="col-4">
                     <h5 class="mt-0 mb-1 fs-12">
                       <span class="text-reset">Area:</span>
-                      <a href="#" class="text-muted fs-12 mb-0">{{ item.area }}</a>
+                      <a href="#" class="text-muted fs-12 mb-0">{{ formatear_numeros(item.area_total) }}</a>
                     </h5>
                   </div>
                 </div>
@@ -195,21 +210,21 @@ Vue.component("comp-cotizacion-item", {
               <div class="col">
                 <h5 class="mt-0 mb-1 fs-12">
                   <span class="text-reset">Ubicación:</span>
-                  <a href="#" class="text-muted fs-12 mb-0">{{ item.ubicacion }}</a>
+                  <a href="#" class="text-muted fs-12 mb-0 text-uppercase">{{ item.ubicacion }}</a>
                 </h5>
                 <h5 class="mt-0 mb-1 fs-12">
                   <span class="text-reset">Valor Unit:</span>
-                  <a href="#" class="text-muted fs-12 mb-0">$ {{ item.valor_unit }}</a>
+                  <a href="#" class="text-muted fs-12 mb-0">$ {{ formatear_numeros(item.valor_unit) }}</a>
                 </h5>
               </div>
               <div class="col">
                 <h5 class="mt-0 mb-1 fs-12">
                   <span class="text-reset">Serie:</span>
-                  <a href="#" class="text-muted fs-12 mb-0">{{ item.serie }}</a>
+                  <a href="#" class="text-muted fs-12 mb-0 text-uppercase">{{ item.serie }}</a>
                 </h5>
                 <h5 class="mt-0 mb-1 fs-12">
                   <span class="text-reset">Valor total:</span>
-                  <a href="#" class="text-muted fs-12 mb-0">$ {{ item.valor_total }}</a>
+                  <a href="#" class="text-muted fs-12 mb-0">$ {{ formatear_numeros(item.valor_total) }}</a>
                 </h5>
               </div>
               <div class="col-auto px-4">

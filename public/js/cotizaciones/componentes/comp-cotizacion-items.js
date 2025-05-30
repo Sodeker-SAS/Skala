@@ -1,133 +1,8 @@
-Vue.component('draggable', window.vuedraggable);
-
 Vue.component("comp-cotizacion-items", {
   name: "comp-cotizacion-items",
   data: function () {
     return {
-      items: [
-        {
-          item: '01',
-          ref: 'PV29 - Piso 2',
-          largo: '35.300',
-          alto: '1.000',
-          cantidad: '1',
-          area: '35,3',
-          valor_unit: '1,00',
-          valor_total: '29.879.720,30',
-          ubicacion: 'PV29 (PISO 2)',
-          serie: 'TUBO+U,VITRINAS,VARIOS',
-          tipo: 'info',
-          detalles: [
-            {
-              articulo: 'VENTANA TORINO',
-              tipologia: 'OX',
-              cantidad: '99',
-              largo: '1.000',
-              ancho: '1.000',
-              m2unitario: '1,00',
-              unidad: 'UND',
-              valor_total: '1.000,00',
-              notas: 'Notas',
-            },
-            
-            {
-              articulo: 'VENTANA TORINO',
-              tipologia: 'OX',
-              cantidad: '99',
-              largo: '1.000',
-              ancho: '1.000',
-              m2unitario: '1,00',
-              unidad: 'UND',
-              valor_total: '1.000,00',
-              notas: 'Notas',
-            },
-  
-            {
-              articulo: 'VENTANA TORINO',
-              tipologia: 'OX',
-              cantidad: '99',
-              largo: '1.000',
-              ancho: '1.000',
-              m2unitario: '1,00',
-              unidad: 'UND',
-              valor_total: '1.000,00',
-              notas: 'Notas',
-            },
-  
-            {
-              articulo: 'VENTANA TORINO',
-              tipologia: 'OX',
-              cantidad: '99',
-              largo: '1.000',
-              ancho: '1.000',
-              m2unitario: '1,00',
-              unidad: 'UND',
-              valor_total: '1.000,00',
-              notas: 'Notas',
-            },
-          ]
-        },
-        {
-          item: '02',
-          ref: 'PV29 - Piso 2',
-          largo: '35.300',
-          alto: '1.000',
-          cantidad: '1',
-          area: '35,3',
-          valor_unit: '1,00',
-          valor_total: '29.879.720,30',
-          ubicacion: 'PV29 (PISO 2)',
-          serie: 'TUBO+U,VITRINAS,VARIOS',
-          tipo: 'warning',
-          detalles: [
-            {
-              articulo: 'VENTANA TORINO',
-              tipologia: 'OX',
-              cantidad: '99',
-              largo: '1.000',
-              ancho: '1.000',
-              m2unitario: '1,00',
-              unidad: 'UND',
-              valor_total: '1.000,00',
-              notas: 'Notas',
-            },
-            {
-              articulo: 'VENTANA TORINO',
-              tipologia: 'OX',
-              cantidad: '99',
-              largo: '1.000',
-              ancho: '1.000',
-              m2unitario: '1,00',
-              unidad: 'UND',
-              valor_total: '1.000,00',
-              notas: 'Notas',
-            },
-            {
-              articulo: 'VENTANA TORINO',
-              tipologia: 'OX',
-              cantidad: '99',
-              largo: '1.000',
-              ancho: '1.000',
-              m2unitario: '1,00',
-              unidad: 'UND',
-              valor_total: '1.000,00',
-              notas: 'Notas',
-            },
-            {
-              articulo: 'VENTANA TORINO',
-              tipologia: 'OX',
-              cantidad: '99',
-              largo: '1.000',
-              ancho: '1.000',
-              m2unitario: '1,00',
-              unidad: 'UND',
-              valor_total: '1.000,00',
-              notas: 'Notas',
-            },
-          ]
-        },
-  
-      ],
+      items: [],
       registroNuevoItem: {
         ref: '',
         ubicacion: '',
@@ -284,14 +159,36 @@ Vue.component("comp-cotizacion-items", {
       }
     },
 
-    editordata() {
-      console.log(this.editor.getData());
+    // editordata() {
+    //   console.log(this.editor.getData());
       
+    // },
+
+    CrearNuevoItemCotizacion() {
+      const registro = {
+        idCotizacion: this.idCotizacion,
+        ref: this.registroNuevoItem.ref,
+        ubicacion: this.registroNuevoItem.ubicacion,
+        cantidad: this.registroNuevoItem.cantidad,
+        largo: this.registroNuevoItem.largo,
+        alto: this.registroNuevoItem.alto,
+        notas: this.editor ? this.editor.getData() : this.registroNuevoItem.notas
+      };
+
+      vue_global.ajax_peticion("CrearNuevoItemCotizacion", registro, [
+        (respuesta) => {
+          this.items.push(respuesta.item);
+        } 
+      ]);
     }
+
+
     
   },
   computed: {},
-  props: [],
+  props: [
+    "idCotizacion"
+  ],
   mounted() {
     this.initInputs();
     this.initEditor();
@@ -301,7 +198,6 @@ Vue.component("comp-cotizacion-items", {
   },
   template: /* vue-html */ `
     <div>
-
 
       <div id="modal-nuevo-item" class="modal fade" tabindex="-1" aria-labelledby="label-modal-nuevo-item" aria-hidden="true" style="display: none;">
         <div class="modal-dialog">
@@ -346,7 +242,7 @@ Vue.component("comp-cotizacion-items", {
             </div>
             <div class="modal-footer">
               <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
-              <button type="button" class="btn btn-primary " @click="editordata()">Guardar</button>
+              <button type="button" class="btn btn-primary " @click="CrearNuevoItemCotizacion()">Guardar</button>
             </div>
           </div>
           <!-- /.modal-content -->
