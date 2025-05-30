@@ -7,7 +7,10 @@
 <div id="app" style="padding: 0%;" class="">
 
   <comp-lista-cotizaciones v-if="tipoVista == 'lista'"></comp-lista-cotizaciones>
-  <comp-cotizacion v-if="tipoVista == 'crear'"></comp-cotizacion>
+
+  <comp-cotizacion v-if="tipoVista == 'crear'"
+    :tipo-vista="tipoVista"
+  ></comp-cotizacion>
 
 </div>
 @stop

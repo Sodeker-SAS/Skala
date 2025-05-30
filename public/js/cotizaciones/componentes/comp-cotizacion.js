@@ -2,133 +2,39 @@ Vue.component("comp-cotizacion", {
   name: "comp-cotizacion",
   data: function () {
     return {
-      
+      idCotizacion: null, // ID de la cotización actual
     };
   },
   methods: {
-    initInputs() {
-      let activeTd = null;
-      let origText = '';
+    InitCotizacion() {
 
-      document.querySelectorAll('td.editable').forEach(td => {
-        td.addEventListener('click', e => {
-          e.stopPropagation();
-          // Si ya hay un input abierto, cerrarlo primero
-          if (activeTd) commitEdit();
+      const vista = this.tipoVista;
 
-          startEdit(td);
-        });
-      });
+      if (vista == 'crear') {
+        this.CrearCotizacion();
 
-      document.addEventListener('click', e => {
-        if (activeTd && !e.target.classList.contains('floating-input')) {
-          commitEdit();
-        }
-      });
-
-      function startEdit(td) {
-        activeTd = td;
-        origText = td.textContent.trim();
-        td.classList.add('editing');
-
-        const rect = td.getBoundingClientRect();
-        const input = document.createElement('input');
-        input.type = 'text';
-        input.value = origText;
-        input.className = 'floating-input';
-
-        // posición absoluta respecto al viewport
-        input.style.top  = (window.scrollY + rect.top) + 'px';
-        input.style.left = (window.scrollX + rect.left) + 'px';
-
-        document.body.appendChild(input);
-        input.focus();
-
-        // eventos de finalización
-        input.addEventListener('blur', commitEdit);
-        input.addEventListener('keydown', e => {
-          if (e.key === 'Enter') {
-            commitEdit();
-          }
-          if (e.key === 'Escape') {
-            cancelEdit();
-          }
-        });
       }
-
-      function commitEdit() {
-        if (!activeTd) return;
-        const input = document.querySelector('.floating-input');
-        const newValue = input.value.trim();
-        // reemplaza texto en la celda
-        activeTd.textContent = newValue !== '' ? newValue : origText;
-        cleanup();
-      }
-
-      function cancelEdit() {
-        if (!activeTd) return;
-        activeTd.textContent = origText;
-        cleanup();
-      }
-
-      function cleanup() {
-        const input = document.querySelector('.floating-input');
-        if (input) document.body.removeChild(input);
-        activeTd.classList.remove('editing');
-        activeTd = null;
-        origText = '';
-      }
-
-
-
-
-       // SOLO para celdas .priority-cell
-      document.querySelectorAll('td.priority-cell').forEach(td => {
-        const dd = td.querySelector('.priority-dropdown');
-        const input = dd.querySelector('input');
-        const items = dd.querySelectorAll('li');
-
-        td.addEventListener('click', e => {
-          e.stopPropagation();
-          // cerrar cualquier otro
-          document.querySelectorAll('.priority-dropdown.show').forEach(d => d.classList.remove('show'));
-          dd.classList.toggle('show');
-          input.value = '';
-          filterItems('');
-          input.focus();
-        });
-
-        input.addEventListener('input', ()=> filterItems(input.value));
-
-        function filterItems(text) {
-          const q = text.trim().toLowerCase();
-          items.forEach(li => {
-            const lbl = li.querySelector('.label').textContent.toLowerCase();
-            li.classList.toggle('hidden', !lbl.includes(q));
-          });
-        }
-
-        items.forEach(li => li.addEventListener('click', ()=>{
-          td.firstChild.textContent = li.dataset.value;
-          dd.classList.remove('show');
-        }));
-      });
-
-      // cerrar al clicar fuera (solo afecta dropdowns de .priority-cell)
-      document.addEventListener('click', e => {
-        if (!e.target.closest('td.priority-cell')) {
-          document.querySelectorAll('td.priority-cell .priority-dropdown.show')
-            .forEach(dd => dd.classList.remove('show'));
-        }
-      });
-
     },
+
+    CrearCotizacion() {
+      vue_global.ajax_peticion("CrearCotizacion", null, [
+        (respuesta) => {
+          if (respuesta.status == 'success') {
+            this.idCotizacion = respuesta.id_cotizacion;
+          }
+        }
+      ])
+    },
+
+    
   },
   computed: {},
-  props: [],
+  props: [
+    "tipoVista"
+  ],
   mounted() {
-    this.initInputs();
-
+    // Se ejecuta cuando se monta el componente
+    this.InitCotizacion();
   },
   template: /* vue-html */ `
     <div class="container-fluid px-0">
