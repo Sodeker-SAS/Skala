@@ -3740,6 +3740,13 @@ var vue_control_pintura = new Vue({
                 },
             ]);
         },
+        
+        MostrarAdjuntosCompras(idRadicado) {
+            let url = "/radicacion-compras";
+            window.localStorage.setItem("idCompartido", idRadicado);
+            window.localStorage.setItem("moduloCompartido", "control-pintura");
+            window.open(url, "_blank");
+        },
     },
     created() {
         $("#layout-wrapper").css("display", "");

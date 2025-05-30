@@ -21,12 +21,13 @@ class ControlEnsambleController extends Controller
     public function ListarControlEnsamble(){
         $control_ensamble = [];
         try {
+            // Paso 1: Obtener los registros principales
             $control_ensamble = DB::table('control_ensamble')
                 ->join('radicaciones', 'control_ensamble.id_radicado', '=', 'radicaciones.id')
                 ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
                 ->join('obras', 'contratos.idObra', '=', 'obras.id')
                 ->select(
-                    DB::raw('MIN(control_ensamble.id) as id'), // o MAX si prefieres
+                    DB::raw('MIN(control_ensamble.id) as id'),
                     'control_ensamble.id_radicado',
                     'control_ensamble.estado',
                     'obras.nombre as nombre_obra',
@@ -34,8 +35,30 @@ class ControlEnsambleController extends Controller
                     'control_ensamble.fecha',
                     'control_ensamble.consecutivo'
                 )
-                ->groupBy('control_ensamble.id_radicado', 'control_ensamble.estado', 'obras.nombre', 'radicaciones.consecutivo')
+                ->groupBy(
+                    'control_ensamble.id_radicado',
+                    'control_ensamble.estado',
+                    'obras.nombre',
+                    'radicaciones.consecutivo',
+                    'control_ensamble.fecha',
+                    'control_ensamble.consecutivo'
+                )
                 ->get();
+
+            // Paso 2: Obtener todos los adjuntos de tipo 2 en una sola consulta
+            $idsRadicados = $control_ensamble->pluck('id_radicado')->unique()->toArray();
+
+            $adjuntos = DB::table('ingenierias_adjuntos')
+                ->where('tipo_documento', 2)
+                ->whereIn('id_radicacion', $idsRadicados)
+                ->get()
+                ->groupBy('id_radicacion');
+
+            // Paso 3: Asociar los adjuntos a cada item
+            foreach ($control_ensamble as $item) {
+                $item->adjuntos = $adjuntos[$item->id_radicado] ?? collect(); // colección vacía si no hay
+            }
+
 
             $operariosEnsamble = DB::table('users')
                 ->select('id', 'name')
