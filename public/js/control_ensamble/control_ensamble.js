@@ -8,12 +8,17 @@ let vue_control_ensamble = new Vue({
             fecha: "",
             estado: "",
             id: "",
+            adjuntos: [],
         },
+        registroOrden: {},
         control_ensamble: [],
         control_ensambleold: [],
         operariosEnsamble: [],
         ordenes_produccion_radicados: [],
+        ordenes_produccion_radicadosold: [],
         ordenes_produccion_radicados_seleccionadas: [],
+        ordenes_produccion_radicados_responsables: [],
+        adjuntosPlanosProduccion: [],
         obras: [],
         tipoUser: "",
         btnMostrar: "",
@@ -23,6 +28,8 @@ let vue_control_ensamble = new Vue({
         todos_seleccionados: false,
         mostrarComponente: false,
         debounceGuardarObservaciones: null,
+        habilitarInputLiquidaccion: false,
+        tipo: "",
     },
     methods: {
         esDispositivoMovil() {
@@ -57,6 +64,8 @@ let vue_control_ensamble = new Vue({
                     this.operariosEnsamble = respuesta.operariosEnsamble;
                     this.$nextTick(() => {
                         this.CambiarNav(this.estadoActivo);
+                        $('[data-bs-toggle="tooltip"]').tooltip("dispose");
+                        $('[data-bs-toggle="tooltip"]').tooltip();
                     });
                 },
             ]);
@@ -145,8 +154,7 @@ let vue_control_ensamble = new Vue({
         SeleccionarOrden() {
             // Filtrar solo los que tienen estado_ensamble igual a 2
             const ordenesFiltradas = this.ordenes_produccion_radicados.filter(
-                (item) =>
-                    item.estado_troquelado == 2 && item.estado_ensamble != 2
+                (item) => item.habilitadoEnsamble && item.estado_ensamble != 2
             );
             // Verificar si todos los filtrados están seleccionados
             const todosSeleccionados =
@@ -158,7 +166,7 @@ let vue_control_ensamble = new Vue({
             this.$nextTick(() => {
                 for (const item of this.ordenes_produccion_radicados) {
                     item.seleccionado =
-                        item.estado_troquelado == 2 &&
+                        item.habilitadoEnsamble &&
                         item.estado_ensamble != 2 &&
                         item.actividad != 0
                             ? this.todos_seleccionados
@@ -177,7 +185,19 @@ let vue_control_ensamble = new Vue({
                 ]
             );
         },
+        LimpiarRegistro() {
+            this.registro = {
+                nombre_obra: "",
+                consecutivo_radicado: "",
+                consecutivo: "",
+                fecha: "",
+                estado: "",
+                id: "",
+                adjuntos: [],
+            };
+        },
         MostrarControlEnsamble(id, tipo) {
+            this.LimpiarRegistro();
             let registro = {
                 id: id,
             };
@@ -186,71 +206,102 @@ let vue_control_ensamble = new Vue({
                 (control) => control.id == id
             );
             this.ordenes_produccion_radicados = [];
+            this.ordenes_produccion_radicadosold = [];
             vue_global.ajax_peticion("MostrarControlEnsamble", registro, [
                 (respuesta) => {
                     this.todos_seleccionados = false;
                     this.btnMostrar = "Ver";
                     this.ordenes_produccion_radicados =
                         respuesta.ordenes_produccion_radicados;
-                    //mostrar el div con el detalle
+
+                    this.ordenes_produccion_radicadosold =
+                        respuesta.ordenes_produccion_radicados;
+                    if (tipo == "movil") {
+                        $("#listado-control-ensamble-movil").css(
+                            "display",
+                            "none"
+                        );
+                        $("#listado-control-ensamble-lines-movil").css(
+                            "display",
+                            ""
+                        );
+                    } else {
+                        $("#listado-control-ensamble").css("display", "none");
+                        $("#listado-control-ensamble-lines").css("display", "");
+                    }
                     this.$nextTick(() => {
-                        for (const orden of this.ordenes_produccion_radicados) {
-                            if (orden.estado_ensamble != 2) {
-                                $("#sel_ensamblador" + orden.id)
-                                    .val(orden.ids_ensamblador)
-                                    .trigger("change");
-                            }
-                        }
-                        if (tipo == "movil") {
-                            $("#listado-control-ensamble-movil").css(
-                                "display",
-                                "none"
-                            );
-                            $("#listado-control-ensamble-lines-movil").css(
-                                "display",
-                                ""
-                            );
-                            $(".select2Ensamble").select2({
-                                dropdownParent: $(
-                                    "#listado-control-ensamble-lines-movil"
-                                ),
-                            });
-                        } else {
-                            $("#listado-control-ensamble").css(
-                                "display",
-                                "none"
-                            );
-                            $("#listado-control-ensamble-lines").css(
-                                "display",
-                                ""
-                            );
-                            $(".select2Ensamble").select2({
-                                dropdownParent: $(
-                                    "#listado-control-ensamble-lines"
-                                ),
-                            });
-                        }
+                        $('[data-bs-toggle="tooltip"]').tooltip("dispose");
+                        $('[data-bs-toggle="tooltip"]').tooltip();
                     });
                 },
             ]);
         },
-        AsignarEnsamblador(id_orden) {
-            //validar que tenga ids_ensamblador
-            let orden = this.ordenes_produccion_radicados.find(
-                (orden) => orden.id == id_orden
-            );
-            if (!orden) return;
-            let ids_ensamblador = orden.ids_ensamblador;
-            if (ids_ensamblador.length == 0) {
+        AsignarResponsableEnsamble() {
+            // 1. Validar y convertir el valor total de liquidación
+            let valor_liquidacion_ensamble = $(
+                "#txt_liquidacion_ensamble"
+            ).val();
+            if (valor_liquidacion_ensamble == "") {
                 Swal.fire({
                     icon: "warning",
                     title: "¡Alerta!",
-                    text: "Debe seleccionar un ensamblador",
-                    timer: 1000,
+                    text: "Debe ingresar el valor de liquidación",
                 });
-                return;
+                return false;
             }
-            //mostrar alerta
+            valor_liquidacion_ensamble = String(valor_liquidacion_ensamble)
+                .replace(/\./g, "")
+                .replace(/,/g, ".");
+            let numero_liquidacion = parseFloat(valor_liquidacion_ensamble);
+
+            // 2. Construir el array de responsables
+            const responsables = [];
+
+            for (
+                let index = 0;
+                index < this.ordenes_produccion_radicados_responsables.length;
+                index++
+            ) {
+                let item =
+                    this.ordenes_produccion_radicados_responsables[index];
+
+                let id_responsable = $("#sel_responsable" + index).val();
+                if (id_responsable == "" || id_responsable == 0) {
+                    Swal.fire({
+                        icon: "warning",
+                        title: "¡Alerta!",
+                        text: "Debe seleccionar un responsable",
+                    });
+                    return false;
+                }
+
+                let valor_liquidacion = $(
+                    "#txt_valor_liquidacion_responsable" + index
+                ).val();
+                if (valor_liquidacion == "") {
+                    Swal.fire({
+                        icon: "warning",
+                        title: "¡Alerta!",
+                        text: "Debe ingresar el valor de liquidación del responsable",
+                    });
+                    return false;
+                }
+                valor_liquidacion = String(valor_liquidacion)
+                    .replace(/\./g, "")
+                    .replace(/,/g, ".");
+
+                // Guardar los datos en el objeto del array
+                responsables.push({
+                    id_responsable: parseInt(id_responsable),
+                    valor_liquidacion: parseFloat(valor_liquidacion),
+                });
+
+                // También puedes guardar estos valores en `item` si quieres que quede en el array original
+                item.id_responsable = id_responsable;
+                item.valor_liquidacion = valor_liquidacion;
+            }
+
+            // 3. Confirmación
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
                     confirmButton: "btn btn-success",
@@ -258,39 +309,76 @@ let vue_control_ensamble = new Vue({
                 },
                 buttonsStyling: false,
             });
-
             swalWithBootstrapButtons
                 .fire({
                     title: "!Alerta!",
-                    text: "¿Está seguro de asignar ensamblador/es?",
+                    text: "¿Está seguro de asignar responsable/s?",
                     icon: "warning",
                     showCancelButton: true,
                     showCloseButton: true,
-                    confirmButtonText: "Sí, asginar",
                     cancelButtonText: "No, cancelar",
+                    confirmButtonText: "Sí, asignar",
                     reverseButtons: true,
                 })
                 .then((result) => {
                     if (result.isConfirmed) {
                         let registro = {
-                            id_orden: id_orden,
-                            ids_ensamblador: ids_ensamblador,
+                            responsables: responsables,
+                            id_orden: this.registroOrden.id,
+                            valor_liquidacion_ensamble: numero_liquidacion,
                         };
                         vue_global.ajax_peticion(
-                            "AsignarEnsamblador",
+                            "AsignarResponsableEnsamble",
                             registro,
                             [
                                 (respuesta) => {
-                                    orden.estado_ensamble = 1;
-                                    orden.nuevos_ensamblador = false;
-                                    this.ListarControlEnsamble();
-                                    this.CambiarNav("en_proceso");
                                     Swal.fire({
                                         icon: respuesta.Tipo,
                                         title: respuesta.Titulo,
                                         text: respuesta.Respuesta,
                                         timer: 1500,
                                     });
+                                    if (respuesta.Tipo == "success") {
+                                        this.ListarControlEnsamble();
+                                        this.CambiarNav("en_proceso");
+                                        //buscar en ordenes_produccion_radicados y y en responsables guardar respuesta.responsables
+                                        let orden =
+                                            this.ordenes_produccion_radicados.find(
+                                                (orden) =>
+                                                    orden.id ==
+                                                    this.registroOrden.id
+                                            );
+                                        if (orden) {
+                                            orden.responsables =
+                                                respuesta.responsables;
+                                            orden.valor_liquidacion_ensamble =
+                                                numero_liquidacion;
+                                            orden.estado_ensamble = 1;
+                                            orden.nombres_responsables =
+                                                respuesta.nombres_responsables;
+                                        }
+                                        //actualizar el old
+                                        let ordenold =
+                                            this.ordenes_produccion_radicadosold.find(
+                                                (orden) =>
+                                                    orden.id ==
+                                                    this.registroOrden.id
+                                            );
+                                        if (ordenold) {
+                                            ordenold.responsables =
+                                                respuesta.responsables;
+                                            ordenold.valor_liquidacion_ensamble =
+                                                numero_liquidacion;
+                                            ordenold.estado_ensamble = 1;
+                                            ordenold.nombres_responsables =
+                                                respuesta.nombres_responsables;
+                                        }
+
+                                        //cerrar el offcanvas
+                                        $("#canvasControlEnsamble").offcanvas(
+                                            "hide"
+                                        );
+                                    }
                                 },
                             ]
                         );
@@ -342,7 +430,46 @@ let vue_control_ensamble = new Vue({
                 });
                 return false;
             }
-            //mostrar alerta
+
+            // Validar y preparar las órdenes con su liquidación
+            let ordenes_a_enviar = [];
+
+            let ordenes_seleccionadas =
+                this.ordenes_produccion_radicados_seleccionadas.filter(
+                    (orden) => orden.seleccionado
+                );
+
+            for (const orden of ordenes_seleccionadas) {
+                let valor_liquidacion_ensamble = $(
+                    "#txt_liquidacion_ensamble" + orden.id
+                ).val();
+
+                if (valor_liquidacion_ensamble == "") {
+                    Swal.fire({
+                        icon: "warning",
+                        title: "¡Alerta!",
+                        text: `Debe ingresar el valor de liquidación para la orden ${orden.orden_produccion}`,
+                    });
+                    return;
+                }
+
+                valor_liquidacion_ensamble = String(valor_liquidacion_ensamble)
+                    .replace(/\./g, "")
+                    .replace(/,/g, ".");
+
+                let numero_liquidacion = parseFloat(valor_liquidacion_ensamble);
+
+                // Guardar en orden para posible uso adicional
+                orden.valor_liquidacion_ensamble = numero_liquidacion;
+
+                // Agregar a la lista final
+                ordenes_a_enviar.push({
+                    id: orden.id,
+                    valor_liquidacion_ensamble: numero_liquidacion,
+                });
+            }
+
+            // Confirmación con Swal
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
                     confirmButton: "btn btn-success",
@@ -350,6 +477,7 @@ let vue_control_ensamble = new Vue({
                 },
                 buttonsStyling: false,
             });
+
             swalWithBootstrapButtons
                 .fire({
                     title: "!Alerta!",
@@ -357,21 +485,17 @@ let vue_control_ensamble = new Vue({
                     icon: "warning",
                     showCancelButton: true,
                     showCloseButton: true,
-                    confirmButtonText: "Sí, asignar",
                     cancelButtonText: "No, cancelar",
+                    confirmButtonText: "Sí, asignar",
                     reverseButtons: true,
                 })
                 .then((result) => {
                     if (result.isConfirmed) {
-                        //array con los ids_ordenes
-                        let ids_ordenes =
-                            this.ordenes_produccion_radicados_seleccionadas.map(
-                                (item) => item.id
-                            );
                         let registro = {
                             ids_ensamblador: ids_ensamblador,
-                            ids_ordenes: ids_ordenes,
+                            ordenes: ordenes_a_enviar, // <-- Aquí van id + liquidación
                         };
+
                         vue_global.ajax_peticion(
                             "AsignarEnsambladorMultiple",
                             registro,
@@ -383,22 +507,22 @@ let vue_control_ensamble = new Vue({
                                         text: respuesta.Respuesta,
                                         timer: 1500,
                                     });
+
                                     if (respuesta.Tipo == "success") {
-                                        //tomar las ordenes seleccionar buscarlar en ordenes_produccion_radicados y asignarle los ids_cortador
-                                        for (const id of ids_ordenes) {
-                                            $("#sel_ensamblador" + id)
+                                        for (const ordenInfo of ordenes_a_enviar) {
+                                            $("#sel_responsable" + ordenInfo.id)
                                                 .val(ids_ensamblador)
                                                 .trigger("change");
+
                                             let orden =
                                                 this.ordenes_produccion_radicados.find(
-                                                    (orden) => orden.id == id
+                                                    (o) => o.id == ordenInfo.id
                                                 );
                                             if (orden) {
                                                 orden.estado_ensamble = 1;
                                                 orden.nuevos_ensamblador = false;
                                             }
                                         }
-                                        //cerrar el modal
 
                                         $("#modalAsignarEnsamblador").modal(
                                             "hide"
@@ -414,6 +538,7 @@ let vue_control_ensamble = new Vue({
                     }
                 });
         },
+
         GuardarEnsambladorControlEnsamble(ids_ensamblador, id_orden) {
             let registro = {
                 ids_ensamblador: ids_ensamblador,
@@ -460,60 +585,113 @@ let vue_control_ensamble = new Vue({
                 orden.nuevos_ensamblador = true;
             }
         },
-        FinalizarEnsamble(id_orden) {
-            let orden = this.ordenes_produccion_radicados.find(
-                (orden) => orden.id == id_orden
-            );
-            if (!orden) return;
-            let ids_ensamblador = orden.ids_ensamblador;
-            if (ids_ensamblador.length == 0) {
-                Swal.fire({
-                    icon: "warning",
-                    title: "¡Alerta!",
-                    text: "Debe seleccionar un ensamblador",
+        FinalizarEnsamble() {
+            const responsables = [];
+            for (
+                let index = 0;
+                index < this.ordenes_produccion_radicados_responsables.length;
+                index++
+            ) {
+                let item =
+                    this.ordenes_produccion_radicados_responsables[index];
+                let cantidad = $("#txt_cantidad_unidades" + index).val();
+
+                if (cantidad == "") {
+                    Swal.fire({
+                        icon: "warning",
+                        title: "¡Alerta!",
+                        text: "Debe ingresar la cantidad de unidades",
+                    });
+                    return false;
+                }
+
+                cantidad = String(cantidad)
+                    .replace(/\./g, "")
+                    .replace(/,/g, ".");
+
+                item.cantidad_unidades = parseFloat(cantidad);
+
+                responsables.push({
+                    id: item.id,
+                    cantidad_unidades: parseFloat(cantidad),
                 });
-                return;
             }
-            //mostrar alerta
+
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
-                    confirmButton: "btn btn-success",
-                    cancelButton: "btn btn-danger",
+                    confirmButton: "btn btn-success", // Verde - Calidad
+                    denyButton: "btn btn-info", // Azul - Silicona
+                    cancelButton: "btn btn-danger me-2", // Rojo - Cancelar
                 },
                 buttonsStyling: false,
             });
             swalWithBootstrapButtons
                 .fire({
                     title: "!Alerta!",
-                    text: "¿Está seguro de finalizar ensamble?",
+                    text: "¿Está seguro de finalizar y enviar la orden?",
                     icon: "warning",
                     showCancelButton: true,
-                    showCloseButton: true,
-                    confirmButtonText: "Sí, finalizar",
-                    cancelButtonText: "No, cancelar",
+                    showDenyButton: true,
+                    confirmButtonText: "Sí, Enviar a Calidad",
+                    denyButtonText: "Sí, Enviar a Silicona",
+                    cancelButtonText: "Cancelar",
                     reverseButtons: true,
                 })
                 .then((result) => {
-                    if (result.isConfirmed) {
+                    if (result.isConfirmed || result.isDenied) {
                         let registro = {
-                            id_orden: id_orden,
-                            ids_ensamblador: ids_ensamblador,
+                            id_orden: this.registroOrden.id,
+                            responsables: responsables,
+                            actividad: result.isConfirmed ? 9 : 7,
                         };
                         vue_global.ajax_peticion(
                             "FinalizarEnsamble",
                             registro,
                             [
                                 (respuesta) => {
-                                    orden.estado_ensamble = 2;
-                                    orden.nuevos_ensamblador = false;
-                                    this.ListarControlEnsamble();
-                                    this.CambiarNav("en_proceso");
                                     Swal.fire({
                                         icon: respuesta.Tipo,
                                         title: respuesta.Titulo,
                                         text: respuesta.Respuesta,
                                         timer: 1500,
                                     });
+                                    if (respuesta.Tipo == "success") {
+                                        this.ListarControlEnsamble();
+                                        this.CambiarNav("en_proceso");
+                                        // Actualizar la orden en la lista
+                                        let orden =
+                                            this.ordenes_produccion_radicados.find(
+                                                (o) =>
+                                                    o.id ==
+                                                    this.registroOrden.id
+                                            );
+                                        if (orden) {
+                                            orden.estado_ensamble = 2;
+                                            orden.responsables =
+                                                respuesta.responsables;
+                                            this.registroOrden.estado_ensamble = 2;
+                                            orden.nombres_responsables =
+                                                respuesta.nombres_responsables;
+                                        }
+                                        //actualizar el old
+                                        let ordenold =
+                                            this.ordenes_produccion_radicadosold.find(
+                                                (o) =>
+                                                    o.id ==
+                                                    this.registroOrden.id
+                                            );
+                                        if (ordenold) {
+                                            ordenold.estado_ensamble = 2;
+                                            ordenold.responsables =
+                                                respuesta.responsables;
+                                            ordenold.nombres_responsables =
+                                                respuesta.nombres_responsables;
+                                        }
+                                        // Cerrar el offcanvas
+                                        $("#canvasControlEnsamble").offcanvas(
+                                            "hide"
+                                        );
+                                    }
                                 },
                             ]
                         );
@@ -543,43 +721,80 @@ let vue_control_ensamble = new Vue({
             );
         },
         FinalizarEnsambleMultiple() {
-            //tomar los ids de las ordenes seleccionada y guardar en ids_ordenes
-            let ids_ordenes = this.ordenes_produccion_radicados
-                .filter((item) => item.seleccionado)
-                .map((item) => item.id);
-            //mostrar una alerta que diga esta seguro de finalizar cantidad de ordenes seleccionadas
+            // Validar y preparar las órdenes con su liquidación
+            let ordenes_a_enviar = [];
+
+            let ordenes_seleccionadas =
+                this.ordenes_produccion_radicados.filter(
+                    (orden) => orden.seleccionado
+                );
+
+            for (const orden of ordenes_seleccionadas) {
+                let valor_liquidacion_ensamble = $(
+                    "#txt_liquidacion_ensamble" + orden.id
+                ).val();
+
+                if (valor_liquidacion_ensamble == "") {
+                    Swal.fire({
+                        icon: "warning",
+                        title: "¡Alerta!",
+                        text: `Debe ingresar el valor de liquidación para la orden ${orden.orden_produccion}`,
+                    });
+                    return;
+                }
+
+                valor_liquidacion_ensamble = String(valor_liquidacion_ensamble)
+                    .replace(/\./g, "")
+                    .replace(/,/g, ".");
+
+                let numero_liquidacion = parseFloat(valor_liquidacion_ensamble);
+
+                // Guardar en orden para posible uso adicional
+                orden.valor_liquidacion_ensamble = numero_liquidacion;
+
+                // Agregar a la lista final
+                ordenes_a_enviar.push({
+                    id: orden.id,
+                    valor_liquidacion_ensamble: numero_liquidacion,
+                });
+            }
+
+            // Mostrar confirmación
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
-                    confirmButton: "btn btn-success",
-                    cancelButton: "btn btn-danger",
+                    confirmButton: "btn btn-success", // Verde - Calidad
+                    denyButton: "btn btn-info", // Azul - Silicona
+                    cancelButton: "btn btn-danger me-2", // Rojo - Cancelar
                 },
                 buttonsStyling: false,
             });
             swalWithBootstrapButtons
                 .fire({
                     title: "!Alerta!",
-                    text: `¿Está seguro de finalizar las ${ids_ordenes.length} ordenes seleccionadas?`,
+                    text: `¿Está seguro de finalizar y enviar las ${ordenes_a_enviar.length} órdenes seleccionadas?`,
                     icon: "warning",
                     showCancelButton: true,
-                    showCloseButton: true,
-                    confirmButtonText: "Sí, finalizar",
-                    cancelButtonText: "No, cancelar",
+                    showDenyButton: true,
+                    confirmButtonText: "Sí, Enviar a Calidad",
+                    denyButtonText: "Sí, Enviar a Silicona",
+                    cancelButtonText: "Cancelar",
                     reverseButtons: true,
                 })
                 .then((result) => {
-                    if (result.isConfirmed) {
+                    if (result.isConfirmed || result.isDenied) {
                         let registro = {
-                            ids_ordenes: ids_ordenes,
+                            ordenes: ordenes_a_enviar,
+                            actividad: result.isConfirmed ? 9 : 7,
                         };
                         vue_global.ajax_peticion(
                             "FinalizarEnsambleMultiple",
                             registro,
                             [
                                 (respuesta) => {
-                                    for (const id of ids_ordenes) {
+                                    for (const item of ordenes_a_enviar) {
                                         let orden =
                                             this.ordenes_produccion_radicados.find(
-                                                (orden) => orden.id == id
+                                                (o) => o.id == item.id
                                             );
                                         if (orden) {
                                             orden.estado_ensamble = 2;
@@ -612,6 +827,307 @@ let vue_control_ensamble = new Vue({
 
             return "accordion-warning";
         },
+        FormatearNumeroMostrar(numero) {
+            return vue_global.FormatearNumeroMostrar(numero);
+        },
+        AbrirOffCanvasControlEnsamble(orden, tipo) {
+            this.tipo = tipo;
+            this.ordenes_produccion_radicados_responsables = [];
+            this.ordenes_produccion_radicados_responsables = orden.responsables;
+            $("#canvasControlEnsamble").offcanvas("show");
+            $("#txt_liquidacion_ensamble").val("");
+            this.registroOrden = {};
+            this.registroOrden = orden;
+            if (this.ordenes_produccion_radicados_responsables.length == 0) {
+                this.ordenes_produccion_radicados_responsables = [];
+                this.AgregarResponsable();
+                this.$nextTick(() => {
+                    $("#sel_responsable0").val(0).trigger("change");
+                });
+            } else {
+                $(".select2Ensamble").each(function () {
+                    if ($(this).hasClass("select2-hidden-accessible")) {
+                        $(this).select2("destroy");
+                    }
+                });
+                this.$nextTick(() => {
+                    $(".select2Ensamble").select2({
+                        dropdownParent: $("#canvasControlEnsamble"),
+                    });
+                    vue_global.numeralFormatting(".liqui-responsable");
+
+                    // asignar el valo de liquidacion
+                    $("#txt_liquidacion_ensamble").val(
+                        this.FormatearNumeroMostrar(
+                            orden.valor_liquidacion_ensamble
+                        )
+                    );
+                    //recorrer el array de ordenes_produccion_radicados_responsables y con jquery asinar
+                    this.ordenes_produccion_radicados_responsables.forEach(
+                        (responsable, index) => {
+                            $("#sel_responsable" + index)
+                                .val(responsable.id_responsable)
+                                .trigger("change");
+                            $("#txt_valor_liquidacion_responsable" + index).val(
+                                this.FormatearNumeroMostrar(
+                                    responsable.valor_liquidacion
+                                )
+                            );
+                            $("#txt_cantidad_unidades" + index).val("");
+                        }
+                    );
+                    this.habilitarInputLiquidaccion = true;
+                    // this.CalcularLiquidacionPorResponsable();
+                });
+            }
+        },
+        AgregarResponsable() {
+            // 3) Agrego la nueva fila usando solo esos operariosDisponibles
+            this.ordenes_produccion_radicados_responsables.push({
+                id_responsable: "",
+                valor_liquidacion: "",
+            });
+            if ($(".select2Ensamble").hasClass("select2-hidden-accessible")) {
+                $(".select2Ensamble").select2("destroy");
+            }
+            this.$nextTick(() => {
+                $(".select2Ensamble").select2({
+                    dropdownParent: $("#canvasControlEnsamble"),
+                });
+                vue_global.numeralFormatting(".liqui-responsable");
+                this.CalcularLiquidacionPorResponsable();
+                console.log(
+                    this.ordenes_produccion_radicados_responsables.length - 1
+                );
+                $(
+                    "#sel_responsable" +
+                        this.ordenes_produccion_radicados_responsables.length -
+                        1
+                )
+                    .val(0)
+                    .trigger("change");
+            });
+        },
+
+        EliminarResponsable(index) {
+            //retorne una alerta solo hay un registro y lo quieren eliminar
+            if (this.ordenes_produccion_radicados_responsables.length == 1) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "¡Alerta!",
+                    text: "No se puede eliminar el último responsable.",
+                });
+                return false;
+            }
+
+            //mostrar alerta
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+            swalWithBootstrapButtons
+                .fire({
+                    title: "¡Alerta!",
+                    text: "¿Está seguro de eliminar este responsable?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    cancelButtonText: "No, cancelar",
+                    confirmButtonText: "Sí, eliminar",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        if (
+                            this.ordenes_produccion_radicados_responsables
+                                .length > 1
+                        ) {
+                            this.ordenes_produccion_radicados_responsables.splice(
+                                index,
+                                1
+                            );
+                        }
+                        // 3) Reinicializo select2 y recálculo liquidación
+                        $(".select2Ensamble").each(function () {
+                            if ($(this).hasClass("select2-hidden-accessible")) {
+                                $(this).select2("destroy");
+                            }
+                        });
+                        this.$nextTick(() => {
+                            this.CalcularLiquidacionPorResponsable();
+                            $(".select2Ensamble").select2({
+                                dropdownParent: $("#canvasControlEnsamble"),
+                            });
+                        });
+                    }
+                });
+        },
+        CalcularLiquidacionPorResponsable() {
+            let valor_liquidacion_ensamble = $(
+                "#txt_liquidacion_ensamble"
+            ).val();
+
+            // Si está vacío, deshabilita los inputs y limpia
+            if (
+                !valor_liquidacion_ensamble ||
+                valor_liquidacion_ensamble.trim() == ""
+            ) {
+                this.habilitarInputLiquidaccion = false;
+
+                this.ordenes_produccion_radicados_responsables.forEach(
+                    (responsable, index) => {
+                        $("#txt_valor_liquidacion_responsable" + index).val("");
+                    }
+                );
+
+                return;
+            }
+
+            // Normalizar formato
+            valor_liquidacion_ensamble = String(valor_liquidacion_ensamble)
+                .replace(/\./g, "")
+                .replace(/,/g, ".");
+
+            let numero_liquidacion = parseFloat(valor_liquidacion_ensamble);
+
+            // Si no es un número válido
+            if (isNaN(numero_liquidacion) || numero_liquidacion <= 0) {
+                this.habilitarInputLiquidaccion = false;
+
+                this.ordenes_produccion_radicados_responsables.forEach(
+                    (responsable, index) => {
+                        $("#txt_valor_liquidacion_responsable" + index).val("");
+                    }
+                );
+                return;
+            }
+
+            // ✅ En este punto la liquidación es válida
+            this.habilitarInputLiquidaccion = true;
+
+            let cantidad_responsables =
+                this.ordenes_produccion_radicados_responsables.length;
+            if (cantidad_responsables == 0) return;
+
+            let liquidacion_por_responsable = (
+                numero_liquidacion / cantidad_responsables
+            ).toFixed(2);
+
+            this.ordenes_produccion_radicados_responsables.forEach(
+                (responsable, index) => {
+                    $("#txt_valor_liquidacion_responsable" + index).val(
+                        this.FormatearNumeroMostrar(liquidacion_por_responsable)
+                    );
+                    responsable.valor_liquidacion = liquidacion_por_responsable;
+                }
+            );
+        },
+        Buscar() {
+            let dato = $("#txt_busqueda_datatable").val().toLowerCase().trim();
+
+            if (dato === "") {
+                this.ordenes_produccion_radicados =
+                    this.ordenes_produccion_radicadosold;
+                return false;
+            }
+
+            if (this.ordenes_produccion_radicadosold.length === 0) {
+                this.ordenes_produccion_radicadosold =
+                    this.ordenes_produccion_radicados;
+            }
+
+            let personas = this.ordenes_produccion_radicadosold;
+            let personasFiltradas = $.grep(personas, (persona) => {
+                for (let propiedad in persona) {
+                    if (persona[propiedad] != null) {
+                        let valor = persona[propiedad].toString().toLowerCase();
+
+                        // Verificación directa
+                        if (valor.indexOf(dato) !== -1) {
+                            return true;
+                        }
+
+                        // Caso 1: búsqueda de estructura sin importar ceros a la izquierda
+                        if (propiedad == "numero_estructura") {
+                            let valorSinCeros = valor.replace(/^0+/, "");
+                            let datoSinCeros = dato.replace(/^0+/, "");
+                            if (valorSinCeros.indexOf(datoSinCeros) !== -1) {
+                                return true;
+                            }
+                        }
+
+                        // Caso 2: búsqueda en valor_liquidacion_ensamble con formato de moneda
+                        if (propiedad == "valor_liquidacion_ensamble") {
+                            let numero = parseFloat(persona[propiedad]);
+                            if (!isNaN(numero)) {
+                                let formatoPunto = numero.toLocaleString(
+                                    "es-CO",
+                                    {
+                                        minimumFractionDigits: 0,
+                                        maximumFractionDigits: 0,
+                                    }
+                                );
+                                let formatoComaDecimal = numero.toLocaleString(
+                                    "es-CO",
+                                    {
+                                        minimumFractionDigits: 2,
+                                        maximumFractionDigits: 2,
+                                    }
+                                );
+
+                                if (
+                                    formatoPunto.indexOf(dato) !== -1 ||
+                                    formatoComaDecimal.indexOf(dato) !== -1
+                                ) {
+                                    return true;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Caso 3: búsqueda por estado (según reglas visuales)
+                let estado = "";
+                if (persona.actividad == 0) {
+                    estado = "anulado";
+                } else if (!persona.habilitadoEnsamble) {
+                    estado = "pendiente en troquelado";
+                } else if (
+                    persona.estado_ensamble == 2 &&
+                    persona.habilitadoEnsamble &&
+                    persona.actividad != 0
+                ) {
+                    estado = "finalizado";
+                } else if (
+                    (!persona.estado_ensamble ||
+                        persona.estado_ensamble == 0 ||
+                        persona.estado_ensamble == 1) &&
+                    persona.habilitadoEnsamble &&
+                    persona.actividad != 0
+                ) {
+                    estado = "pendiente";
+                }
+
+                if (estado.includes(dato)) {
+                    return true;
+                }
+
+                return false;
+            });
+
+            this.ordenes_produccion_radicados = personasFiltradas;
+        },
+        AbrirOffCanvasAdjuntos(radicado) {
+            this.LimpiarRegistro();
+            this.$nextTick(() => {
+                this.registro = radicado;
+                $("#canvasAdjuntos").offcanvas("show");
+                this.$refs.listaAdjuntos.estadoCarpeta = true; // o false, o !this.$refs.listaAdjuntos.carpetaAbierta
+            });
+        },
     },
     created() {
         $("#layout-wrapper").css("display", "");
@@ -621,56 +1137,57 @@ let vue_control_ensamble = new Vue({
             800
         );
     },
-    computed: {
-        countSeleccionados() {
-            return this.ordenes_produccion_radicados.filter(
-                (item) => item.seleccionado
-            ).length;
-        },
-        mostrarBtnAsignarEnsamblador() {
-            // Filtrar los seleccionados
-            let seleccionados = this.ordenes_produccion_radicados.filter(
-                (item) => item.seleccionado
-            );
+    // computed: {
+    //     countSeleccionados() {
+    //         return this.ordenes_produccion_radicados.filter(
+    //             (item) => item.seleccionado
+    //         ).length;
+    //     },
+    //     mostrarBtnAsignarEnsamblador() {
+    //         // Filtrar los seleccionados
+    //         let seleccionados = this.ordenes_produccion_radicados.filter(
+    //             (item) => item.seleccionado
+    //         );
 
-            if (seleccionados.length == 0) {
-                return false; // No hay seleccionados, no mostramos nada
-            }
+    //         if (seleccionados.length == 0) {
+    //             return false; // No hay seleccionados, no mostramos nada
+    //         }
 
-            // Verificar si alguno tiene estado_ensamble == 2
-            let algunoTieneEstadoEnsamble2 = seleccionados.some(
-                (item) => item.estado_ensamble == 2
-            );
-            // Mostrar solo si todos tienen ensamble Y ninguno está en estado 2
-            return !algunoTieneEstadoEnsamble2;
-        },
-        mostrarBtnEnsamblado() {
-            // Filtrar los seleccionados
-            let seleccionados = this.ordenes_produccion_radicados.filter(
-                (item) => item.seleccionado
-            );
+    //         // Verificar si alguno tiene estado_ensamble == 2
+    //         let algunoTieneEstadoEnsamble2 = seleccionados.some(
+    //             (item) => item.estado_ensamble == 2
+    //         );
+    //         // Mostrar solo si todos tienen ensamble Y ninguno está en estado 2
+    //         return !algunoTieneEstadoEnsamble2;
+    //     },
+    //     mostrarBtnEnsamblado() {
+    //         // Filtrar los seleccionados
+    //         let seleccionados = this.ordenes_produccion_radicados.filter(
+    //             (item) => item.seleccionado
+    //         );
 
-            if (seleccionados.length === 0) {
-                return false; // No hay seleccionados
-            }
+    //         if (seleccionados.length === 0) {
+    //             return false; // No hay seleccionados
+    //         }
 
-            // Verificar si todos cumplen las 3 condiciones
-            let todosCumplen = seleccionados.every(
-                (item) =>
-                    item.ids_ensamblador.length > 0 &&
-                    item.estado_ensamble == 1 &&
-                    item.nuevos_ensamblador != true
-            );
+    //         // Verificar si todos cumplen las 3 condiciones
+    //         let todosCumplen = seleccionados.every(
+    //             (item) =>
+    //                 item.ids_ensamblador.length > 0 &&
+    //                 item.estado_ensamble == 1 &&
+    //                 item.nuevos_ensamblador != true
+    //         );
 
-            return todosCumplen;
-        },
-    },
+    //         return todosCumplen;
+    //     },
+    // },
     mounted() {
         this.ObtenerRolUsuario();
         this.esDispositivoMovil();
         this.ListarControlEnsamble();
         this.ListarDatosInicialesControlEnsamble();
         this.$nextTick(() => {
+            vue_global.numeralFormatting("#txt_liquidacion_ensamble");
             $(".select2Filtro").select2({
                 dropdownParent: $("#filtros"),
             });

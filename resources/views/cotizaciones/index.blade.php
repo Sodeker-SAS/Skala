@@ -54,78 +54,78 @@
       color: #aaa;
     }
     .modal-header {
-      background-color: #f3f6f9 !important;
-      padding-bottom: 10px !important;
+        background-color: #f3f6f9 !important;
+        padding-bottom: 10px !important;
     }
     i {
-      margin: 0px !important;
-      padding: 0px !important;
+        margin: 0px !important;
+        padding: 0px !important;
     }
     #sel_registro_idObra {
-      border-radius: 1px 0 0 1px !important;
+        border-radius: 1px 0 0 1px !important;
     }
     .card-body {
-      margin-left: 10px !important;
-      margin-right: 10px !important;
+        margin-left: 10px !important;
+        margin-right: 10px !important;
     }
     .user-chat{
-      background: none !important;
+        background: none !important;
     }
     .autoComplete_wrapper>input {
-      /* display: block; */
-      /* width: 100%; */
-      height: auto;
-      padding: 0.5rem 0.9rem;
-      font-size: .875rem;
-      font-weight: 400;
-      line-height: 1.5;
-      color: var(--vz-body-color);
-      background-color: var(--vz-input-bg);
-      background-clip: padding-box;
-      border: 1px solid var(--vz-input-border);
-      border-radius: 0.25rem;
-      background-image: none;
+        /* display: block; */
+        /* width: 100%; */
+        height: auto;
+        padding: 0.5rem 0.9rem;
+        font-size: .875rem;
+        font-weight: 400;
+        line-height: 1.5;
+        color: var(--vz-body-color);
+        background-color: var(--vz-input-bg);
+        background-clip: padding-box;
+        border: 1px solid var(--vz-input-border);
+        border-radius: 0.25rem;
+        background-image: none;
     }
     .autoComplete_wrapper > input:hover { 
-      /* color: rgba(255, 122, 122, 0.8); 
-        */
-      color: black;
-      transition: all 0.3s ease;
-      -webkit-transition: all -webkit-transform 0.3s ease;
+        /* color: rgba(255, 122, 122, 0.8); 
+          */
+        color: black;
+        transition: all 0.3s ease;
+        -webkit-transition: all -webkit-transform 0.3s ease;
     }
     .autoComplete_wrapper {
-      display: contents !important;
-      position: relative !important; 
+        display: contents !important;
+        position: relative !important; 
     }
     .folder-body:hover{
-      background-color: #e6eff7
+        background-color: #e6eff7
     }
     .iconorespuesta{   
-      font-size: 2em;
-      position: absolute;
+        font-size: 2em;
+        position: absolute;
     }
     .scrollable-col {
-      max-height: calc(100vh - 200px); /* Puedes ajustar este valor según tus necesidades */
-      overflow-y: auto;
+        max-height: calc(100vh - 200px); /* Puedes ajustar este valor según tus necesidades */
+        overflow-y: auto;
     }
     .centered-text {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 100%;
-      color: gray;
-      font-size: 24px; /* Puedes ajustar el tamaño según lo necesites */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        color: gray;
+        font-size: 24px; /* Puedes ajustar el tamaño según lo necesites */
     }
 
     .folder,.subfolder {
-      list-style: none; /* Elimina las viñetas de los elementos li */
-      padding: 0; /* Elimina el relleno predeterminado de la lista */
+        list-style: none; /* Elimina las viñetas de los elementos li */
+        padding: 0; /* Elimina el relleno predeterminado de la lista */
     }
 
     .scrollable-table {
-      max-height: 300px;
-      overflow-y: auto;
-      display: block;
+        max-height: 300px;
+        overflow-y: auto;
+        display: block;
     }
 
     .page-content {
@@ -257,8 +257,123 @@
   <script src="/js/cotizaciones/cotizaciones.js"></script>
 
   <script>
-    // Vue.component('draggable', window['vuedraggable'])
+    Vue.component('draggable', window['vuedraggable'])
 
+    let activeTd = null;
+    let origText = '';
+
+    document.querySelectorAll('td.editable').forEach(td => {
+      td.addEventListener('click', e => {
+        e.stopPropagation();
+        // Si ya hay un input abierto, cerrarlo primero
+        if (activeTd) commitEdit();
+
+        startEdit(td);
+      });
+    });
+
+    document.addEventListener('click', e => {
+      if (activeTd && !e.target.classList.contains('floating-input')) {
+        commitEdit();
+      }
+    });
+
+    function startEdit(td) {
+      activeTd = td;
+      origText = td.textContent.trim();
+      td.classList.add('editing');
+
+      const rect = td.getBoundingClientRect();
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.value = origText;
+      input.className = 'floating-input';
+
+      // posición absoluta respecto al viewport
+      input.style.top  = (window.scrollY + rect.top) + 'px';
+      input.style.left = (window.scrollX + rect.left) + 'px';
+
+      document.body.appendChild(input);
+      input.focus();
+
+      // eventos de finalización
+      input.addEventListener('blur', commitEdit);
+      input.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          commitEdit();
+        }
+        if (e.key === 'Escape') {
+          cancelEdit();
+        }
+      });
+    }
+
+    function commitEdit() {
+      if (!activeTd) return;
+      const input = document.querySelector('.floating-input');
+      const newValue = input.value.trim();
+      // reemplaza texto en la celda
+      activeTd.textContent = newValue !== '' ? newValue : origText;
+      cleanup();
+    }
+
+    function cancelEdit() {
+      if (!activeTd) return;
+      activeTd.textContent = origText;
+      cleanup();
+    }
+
+    function cleanup() {
+      const input = document.querySelector('.floating-input');
+      if (input) document.body.removeChild(input);
+      activeTd.classList.remove('editing');
+      activeTd = null;
+      origText = '';
+    }
   </script>
+
+
+<script>
+  // SOLO para celdas .priority-cell
+  document.querySelectorAll('td.priority-cell').forEach(td => {
+    const dd = td.querySelector('.priority-dropdown');
+    const input = dd.querySelector('input');
+    const items = dd.querySelectorAll('li');
+
+    td.addEventListener('click', e => {
+      e.stopPropagation();
+      // cerrar cualquier otro
+      document.querySelectorAll('.priority-dropdown.show').forEach(d => d.classList.remove('show'));
+      dd.classList.toggle('show');
+      input.value = '';
+      filterItems('');
+      input.focus();
+    });
+
+    input.addEventListener('input', ()=> filterItems(input.value));
+
+    function filterItems(text) {
+      const q = text.trim().toLowerCase();
+      items.forEach(li => {
+        const lbl = li.querySelector('.label').textContent.toLowerCase();
+        li.classList.toggle('hidden', !lbl.includes(q));
+      });
+    }
+
+    items.forEach(li => li.addEventListener('click', ()=>{
+      td.firstChild.textContent = li.dataset.value;
+      dd.classList.remove('show');
+    }));
+  });
+
+  // cerrar al clicar fuera (solo afecta dropdowns de .priority-cell)
+  document.addEventListener('click', e => {
+      if (!e.target.closest('td.priority-cell')) {
+        document.querySelectorAll('td.priority-cell .priority-dropdown.show')
+          .forEach(dd => dd.classList.remove('show'));
+      }
+    });
+
+</script>
 
 @stop

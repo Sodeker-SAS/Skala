@@ -98,7 +98,8 @@ class ContratosController extends Controller
                 ->leftJoin('municipios AS M', 'M.id_municipio', '=', 'C.idMunicipio')
                 ->leftJoin('paises AS P', 'P.id', '=', 'C.id_pais')
                 ->where($campo, $operador, $condicion)
-                ->where('C.estado', '=', 'RADICADO')
+                // ->where('C.estado', '=', 'RADICADO')
+                ->whereIn('C.estado', ['RADICADO', 'FINALIZADO'])
                 ->where('C.idCliente', '!=', 241)
                 ->orderBy('C.updated_at', 'asc')
                 ->get();
@@ -150,13 +151,32 @@ class ContratosController extends Controller
                         ->where('RU.role_id', '=', '3')
                         ->first();
 
+                $participantes_contrato = DB::table('contratos_participantes AS CP')
+                        ->select([
+                            'U.identificacion',
+                            'U.name AS usuario',
+                            'R.name       AS rol'
+                        ])
+                        ->leftJoin('users AS U', 'U.id',      '=', 'CP.idUsuario')
+                        ->leftJoin('role_user AS RU', 'RU.user_id', '=', 'U.id')
+                        ->leftJoin('roles AS R',      'R.id',     '=', 'RU.role_id')
+                        ->where('CP.idContrato', $key->id)
+                        ->latest('CP.id')
+                        ->get();
+
+
                 if ($asesores_contrato) {
                     $key->asesor_identificacion = $asesores_contrato->identificacion;
                     $key->asesor_nombre = $asesores_contrato->name;
-
                 } else {
                     $key->asesor_identificacion = "";
                     $key->asesor_nombre = "";
+                }
+
+                if ($participantes_contrato->isEmpty()) {
+                    $key->participantes = [];
+                } else {
+                    $key->participantes = $participantes_contrato;
                 }
 
                 # Consulta los items del contrato

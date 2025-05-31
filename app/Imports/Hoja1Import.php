@@ -76,6 +76,7 @@ class Hoja1Import implements ToCollection,WithCustomValueBinder
                 $actualizarRegistro->idContrato=$this->idContrato;
                 $actualizarRegistro->idAdjuntoCotizacion=$this->idAdjuntoCotizacion;
                 $actualizarRegistro->idLinea=2;
+                $actualizarRegistro->tipoLiquidacion = 2;
                 $actualizarRegistro->save();
             }
             $contador++;

@@ -3002,7 +3002,8 @@ var vue_radicacion = new Vue({
             let suma = 0;
 
             this.$refs.compItemsContratosRadicados.forEach((comp) => {
-                if (comp.estado == true && comp.item.idLinea != 6) {
+                if (comp.estado == true && (comp.item.idLinea != 6 && comp.item.idLinea != 2)) {
+                    
                     if (comp.item.tipoLiquidacion == 1) {
                         let porcentajeDescuentoItem = comp.item.porcentaje_descuento;
                         let descuentoItem = (porcentajeDescuentoItem / 100) * Number(comp.valorItemxArea);
@@ -3018,9 +3019,11 @@ var vue_radicacion = new Vue({
                     }
                 }
 
-                if (comp.estado == true && comp.item.idLinea == 6) {
+                if (comp.estado == true && (comp.item.idLinea == 6 || comp.item.idLinea == 2)) {
+            
                     let valor_descuento_item = comp.item.porcentaje_descuento;
                     let total = (valor_descuento_item / 100) * Number(comp.valorItemxCantidad);
+                    descuento += total;
                     
                     suma += total;
                 }

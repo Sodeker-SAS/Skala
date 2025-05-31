@@ -130,6 +130,12 @@ Vue.component("comp-control-vidrio", {
                                             this.referencia.id_orden_produccion,
                                             respuesta.nuevoEstado
                                         );
+
+                                        vue_control_vidrio.ActualizarDatosOrdenOld(
+                                            this.referencia.id_orden_produccion,
+                                            this.referencia.id,
+                                            this.referencia.total_vidrio
+                                        );
                                         vue_control_vidrio.ListarControlVidrio();
                                         this.mostrarFormulario = false;
                                         this.ListarDetallesVidrio();

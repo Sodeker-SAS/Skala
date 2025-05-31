@@ -34,9 +34,16 @@ use Illuminate\Support\Facades\Log;
 
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
+use PhpOffice\PhpSpreadsheet\Reader\Exception as ReaderException;
 //modelo de contol de pintura
 use App\Models\control_pintura_lines;
 use App\Models\control_pintura;
+
+use PhpOffice\PhpSpreadsheet\Reader\Xlsx;
+use PhpOffice\PhpSpreadsheet\Reader\Xls;
+use PhpOffice\PhpSpreadsheet\Reader\Csv;
+use App\Models\IngenieriasAdjuntos;
+use Illuminate\Support\Facades\Storage;
 
 
 date_default_timezone_set('America/Bogota');
@@ -1196,6 +1203,7 @@ class IngenieriasController extends Controller
         }
         return json_encode($mensaje);
     }
+
     public function GuardarArchivosIngenieria(Request $request){
         $hostWithProtocol = $request->getSchemeAndHttpHost();
         $datos = json_decode($request->data);
@@ -1334,14 +1342,19 @@ class IngenieriasController extends Controller
         }
     }
     private function procesarExcelConsolidadoCristal($file, $datos, $idActual) {
+        $extension = strtolower($file->getClientOriginalExtension());
+        $extensionesExcel = ['xls', 'xlsx', 'xlsm', 'xlsb', 'xltx', 'xltm', 'xlam'];
+        // Solo continuar si es un archivo Excel válido
+        if (!in_array($extension, $extensionesExcel)) {
+            return; // simplemente no lo procesa
+        }
         $nombreDelArchivo = pathinfo($file->getClientOriginalName(), \PATHINFO_FILENAME);
         $nombreTrim = trim($nombreDelArchivo);
-
         preg_match('/^\d+/', $nombreTrim, $matches);
         $numeroExtraido = !empty($matches) ? $matches[0] : '';
 
-        $extension = $file->getClientOriginalExtension();
-        $extensionesExcel = ['xls', 'xlsx', 'xlsm', 'xlsb', 'xltx', 'xltm', 'xlam'];
+        // $extension = $file->getClientOriginalExtension();
+        // $extensionesExcel = ['xls', 'xlsx', 'xlsm', 'xlsb', 'xltx', 'xltm', 'xlam'];
 
         $spreadsheet = IOFactory::load($file->getPathname());
         $nombreHojaEspecifica = "LISTADO VIDRIO";
@@ -1434,17 +1447,35 @@ class IngenieriasController extends Controller
                         }
 
                         $fechaEntrega = null;
+
                         if (!is_null($registro["fecha_entrega"])) {
                             try {
-                                if (is_numeric($registro["fecha_entrega"])) {
-                                    $fechaEntrega = Date::excelToDateTimeObject($registro["fecha_entrega"])->format('Y-m-d');
+                                $raw = trim($registro["fecha_entrega"]);
+                                // Si es numérico, puede ser fecha Excel
+                                if (is_numeric($raw)) {
+                                    $fechaEntrega = Date::excelToDateTimeObject($raw)->format('Y-m-d');
                                 } else {
-                                    $raw = trim(str_replace(['.', '-'], '/', $registro["fecha_entrega"]));
-                                    $timestamp = strtotime($raw);
-                                    $fechaEntrega = $timestamp ? Carbon::createFromTimestamp($timestamp)->format('Y-m-d') : Carbon::parse($raw)->format('Y-m-d');
+                                    // Reemplazar posibles separadores no estándar
+                                    $raw = str_replace(['.', '-'], '/', $raw);
+
+                                    // Parsear con formato específico d/m/Y
+                                    $fechaEntrega = Carbon::createFromFormat('d/m/Y', $raw)->format('Y-m-d');
                                 }
                             } catch (\Exception $e) {
-                                $fechaEntrega = null;
+                                $fechaEntrega = null; // Si falla, dejamos en null
+                            }
+                        }
+
+                        // Determinar tipo_orden en base a la composición
+                        $tipo_orden = null;
+
+                        if (!empty($registro["composicion"])) {
+                            $composicion = strtolower($registro["composicion"]);
+
+                            if (strpos($composicion, 'crudo') !== false) {
+                                if (strpos($composicion, 'laminado') !== false || strpos($composicion, 'incoloro') !== false) {
+                                    $tipo_orden = 1;
+                                }
                             }
                         }
 
@@ -1470,6 +1501,7 @@ class IngenieriasController extends Controller
                             'fecha_entrega'       => $fechaEntrega,
                             'codigo_barras'       => $registro["codigo_barras"],
                             'estado'              => 1,
+                            'tipo_orden' => $tipo_orden,
                             'id_usuario_crea'     => $idActual,
                             'id_usuario_modifica' => $idActual,
                             'created_at'          => now(),
