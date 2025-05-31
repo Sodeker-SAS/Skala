@@ -112,16 +112,16 @@
                   <input type="text"  class="form-control accion" v-model="registroPerfil.perimetro" disabled> 
                 </div>
                 <div class="mb-3 col-4">
-                  <label class="form-label" for="">Metro Crudo</label>
-                  <input type="text"  class="form-control accion" v-model="registroPerfil.metro_crudo" disabled>
+                  <label class="form-label" for="">$ Metro Crudo</label>
+                  <input type="text"  class="form-control accion" :value="formatearMoneda(registroPerfil.metro_crudo)" disabled>
                 </div>
                   <div class="mb-3 col-4">
                   <label class="form-label" for="">Precio Und</label>
-                  <input type="text"  class="form-control accion" v-model="registroPerfil.precio_und" disabled>
+                  <input type="text"  class="form-control accion" :value="formatearMoneda(registroPerfil.precio_und)" disabled>
                 </div>
                 <div class="mb-3 col-4">
-                  <label class="form-label" for="">Metro Aluminio</label>
-                  <input type="text"  class="form-control accion" v-model="registroPerfil.metro_aluminio" disabled>
+                  <label class="form-label" for="">$ Metro Aluminio</label>
+                  <input type="text"  class="form-control accion" :value="formatearMoneda(registroPerfil.metro_aluminio)" disabled>
                 </div>
           </div>
         </div>
@@ -159,7 +159,8 @@
                 </div>
                 <div class="mb-3 col-4">
                   <label class="form-label" for="">Valor M2</label>
-                  <input type="text"  class="form-control accion" v-model="registroVidrio.valorM2" disabled> 
+                  <input type="text"  class="form-control accion"
+                  :value="formatearMoneda(registroVidrio.valorM2)" disabled> 
                 </div>
                 <div class="mb-3 col-4">
                   <label class="form-label" for="">Ruptura</label>
@@ -213,7 +214,8 @@
                 </div>
                   <div class="mb-3 col-4">
                   <label class="form-label" for="">Precio Und</label>
-                  <input type="text"  class="form-control accion" v-model="registroAccesorio.precio_und" disabled>
+                  <input type="text"  class="form-control accion"
+                  :value="formatearMoneda(registroAccesorio.precio_und)" disabled>
                 </div>
           </div>
         </div>
@@ -264,8 +266,6 @@
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-success "  @click="Crear()" v-if="botonMostrar=='Nuevo'">Guardar</button>
-          <button id="btn_actualizar" type="button" class="btn btn-success " @click="Actualizar()" v-else>Actualizar</button>
           <button type="button" class="btn btn-secondary " data-bs-dismiss="modal" @click="CerrarModal()">Cerrar</button>
         </div>
       </div>
