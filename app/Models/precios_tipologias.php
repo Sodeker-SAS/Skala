@@ -16,6 +16,7 @@ class precios_tipologias extends Model
         'maximo_largo',
         'minimo_alto',
         'maximo_alto',
+        'observaciones',
         'nombre_adjunto',
         'url_adjunto',
         'estado',
