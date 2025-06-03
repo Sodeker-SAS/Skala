@@ -61,14 +61,14 @@ var vue_precios_tipologias = new Vue({
             vue_global.ajax_datatable_peticion(id_tabla);
         },
         ImportarPreciosTipologias() {
-            let { minimo_largo, maximo_largo, minimo_alto, maximo_alto } =
-                this.registro;
+            // let { minimo_largo, maximo_largo, minimo_alto, maximo_alto } =
+            //     this.registro;
 
-            // Convertir a enteros
-            minimo_largo = parseInt(minimo_largo);
-            maximo_largo = parseInt(maximo_largo);
-            minimo_alto = parseInt(minimo_alto);
-            maximo_alto = parseInt(maximo_alto);
+            // // Convertir a enteros
+            // minimo_largo = parseInt(minimo_largo);
+            // maximo_largo = parseInt(maximo_largo);
+            // minimo_alto = parseInt(minimo_alto);
+            // maximo_alto = parseInt(maximo_alto);
             let id_tipologia = $("#sel_tipologia").val();
             let id_sistema = $("#sel_sistema").val();
             let archivo = $("#file_archivo_precios_tipologias").val();
@@ -89,39 +89,39 @@ var vue_precios_tipologias = new Vue({
             if (esVacio(id_sistema) || id_sistema == 0)
                 return mostrarAlerta("Seleccione un sistema.");
 
-            let camposNumericos = [
-                { nombre: "mínimo largo", valor: minimo_largo },
-                { nombre: "máximo largo", valor: maximo_largo },
-                { nombre: "mínimo alto", valor: minimo_alto },
-                { nombre: "máximo alto", valor: maximo_alto },
-            ];
+            // let camposNumericos = [
+            //     { nombre: "mínimo largo", valor: minimo_largo },
+            //     { nombre: "máximo largo", valor: maximo_largo },
+            //     { nombre: "mínimo alto", valor: minimo_alto },
+            //     { nombre: "máximo alto", valor: maximo_alto },
+            // ];
 
-            for (let campo of camposNumericos) {
-                if (esVacio(campo.valor))
-                    return mostrarAlerta(`Ingrese el ${campo.nombre}.`);
-                if (campo.valor < 0)
-                    return mostrarAlerta(
-                        `El ${campo.nombre} no puede ser menor a 0.`
-                    );
-            }
+            // for (let campo of camposNumericos) {
+            //     if (esVacio(campo.valor))
+            //         return mostrarAlerta(`Ingrese el ${campo.nombre}.`);
+            //     if (campo.valor < 0)
+            //         return mostrarAlerta(
+            //             `El ${campo.nombre} no puede ser menor a 0.`
+            //         );
+            // }
 
-            if (minimo_largo > maximo_largo)
-                return mostrarAlerta(
-                    "El mínimo largo no puede ser mayor al máximo largo."
-                );
-            if (minimo_alto > maximo_alto)
-                return mostrarAlerta(
-                    "El mínimo alto no puede ser mayor al máximo alto."
-                );
+            // if (minimo_largo > maximo_largo)
+            //     return mostrarAlerta(
+            //         "El mínimo largo no puede ser mayor al máximo largo."
+            //     );
+            // if (minimo_alto > maximo_alto)
+            //     return mostrarAlerta(
+            //         "El mínimo alto no puede ser mayor al máximo alto."
+            //     );
 
-            if (minimo_largo == maximo_largo)
-                return mostrarAlerta(
-                    "El mínimo largo no puede ser igual al máximo largo."
-                );
-            if (minimo_alto == maximo_alto)
-                return mostrarAlerta(
-                    "El mínimo alto no puede ser igual al máximo alto."
-                );
+            // if (minimo_largo == maximo_largo)
+            //     return mostrarAlerta(
+            //         "El mínimo largo no puede ser igual al máximo largo."
+            //     );
+            // if (minimo_alto == maximo_alto)
+            //     return mostrarAlerta(
+            //         "El mínimo alto no puede ser igual al máximo alto."
+            //     );
 
             if (esVacio(archivo))
                 return mostrarAlerta("Seleccione un archivo para importar.");
@@ -152,10 +152,6 @@ var vue_precios_tipologias = new Vue({
                         let registro = {
                             id_tipologia,
                             id_sistema,
-                            minimo_alto,
-                            maximo_alto,
-                            minimo_largo,
-                            maximo_largo,
                             observaciones: this.registro.observaciones,
                         };
                         this.showLoading();
@@ -170,6 +166,10 @@ var vue_precios_tipologias = new Vue({
                                         icon: respuesta.Tipo,
                                         title: respuesta.Titulo,
                                         text: respuesta.Respuesta,
+                                        timer:
+                                            respuesta.Tipo == "success"
+                                                ? 1500
+                                                : "",
                                     });
                                     this.hideLoading();
                                     if (respuesta.Tipo == "success") {
