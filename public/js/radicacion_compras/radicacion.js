@@ -3558,6 +3558,19 @@ var vue_radicacion_compras = new Vue({
                         const aluminioBtn =
                             document.getElementById("folder-id-6");
                         if (aluminioBtn) aluminioBtn.click();
+                        // Esperar a que el DOM actualice después del click
+                        setTimeout(() => {
+                            const folderBtn =
+                                document.getElementById("folder-id-1");
+
+                            if (folderBtn) {
+                                folderBtn.classList.remove("active");
+                                folderBtn.removeAttribute("style"); // si acaso hay estilos inline
+                                console.log(
+                                    "Le quité la clase 'active' y estilos al id folder-id-1 (post-click)"
+                                );
+                            }
+                        }, 300); // Tiempo adicional después del click
                     }
                 }, 100);
             }

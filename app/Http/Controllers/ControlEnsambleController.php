@@ -98,6 +98,7 @@ class ControlEnsambleController extends Controller
                         'ordenes_produccion_radicados.estado_troquelado',
                         'ordenes_produccion_radicados.actividad',
                         'ordenes_produccion_radicados.valor_liquidacion_ensamble',
+                        'ordenes_produccion_radicados.created_at',
 
                     )
                     ->where('ordenes_produccion_radicados.id_radicado', $id_radicado)
@@ -146,6 +147,8 @@ class ControlEnsambleController extends Controller
                                 'users.name as nombre_responsable',
                                 'ordenes_produccion_ensamble_responsables.valor_liquidacion',
                                 'ordenes_produccion_ensamble_responsables.cantidad_unidades',
+                                'ordenes_produccion_ensamble_responsables.fecha_inicio',
+                                'ordenes_produccion_ensamble_responsables.fecha_fin',
                             )
                             ->where('ordenes_produccion_ensamble_responsables.id_orden_produccion', $item->id)
                             ->get();
@@ -315,6 +318,8 @@ class ControlEnsambleController extends Controller
                     'users.name as nombre_responsable',
                     'ordenes_produccion_ensamble_responsables.valor_liquidacion',
                     'ordenes_produccion_ensamble_responsables.cantidad_unidades',
+                    'ordenes_produccion_ensamble_responsables.fecha_inicio',
+                    'ordenes_produccion_ensamble_responsables.fecha_fin',
                 )
                 ->get();
 
@@ -408,6 +413,8 @@ class ControlEnsambleController extends Controller
                     'users.name as nombre_responsable',
                     'ordenes_produccion_ensamble_responsables.valor_liquidacion',
                     'ordenes_produccion_ensamble_responsables.cantidad_unidades',
+                    'ordenes_produccion_ensamble_responsables.fecha_inicio',
+                    'ordenes_produccion_ensamble_responsables.fecha_fin',
                 )
                 ->get();
 
