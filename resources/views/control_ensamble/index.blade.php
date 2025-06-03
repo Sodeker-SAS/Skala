@@ -239,9 +239,12 @@
 								</div>
 							</div>
 							<div class="col-1  mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
+								<h6 class="mb-0">Fecha</h6>
+							</div>
+							<div class="col-1  mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
 								<h6 class="mb-0">Cantidad</h6>
 							</div>
-                            <div class="col-3 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
+                            <div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
                                 <h6 class="mb-0">Liquidación</h6>
                             </div>
 							<div class="col-3 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
@@ -267,9 +270,12 @@
 									</div>
 								</div>
 								<div class="col-1 py-2 text-center">
+									<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="convertirFechaMostrar(item.created_at)"></p>
+								</div>
+								<div class="col-1 py-2 text-center">
 									<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.cantidad_estructuras"></p>
 								</div>
-								<div class="col-3 py-2 text-center">
+								<div class="col-2 py-2 text-center">
 									<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0" v-text="'$'+FormatearNumeroMostrar(item.valor_liquidacion_ensamble)"></p>
 								</div>
 								<div class="col-3 py-2">
@@ -603,7 +609,8 @@
 						<table class="table align-middle  table-centered  mb-0" v-show="tipo == 'finalizar' || tipo == 'ver'">
 							<thead class="text-muted table-light">
 								<tr>
-									<th scope="col" style="width: 70%;">Responsable</th>
+									<th scope="col" style="width: 48%;">Responsable</th>
+									<th scope="col" style="width: 25%;" >Fechas</th>
 									<th scope="col">Unidades</th>
 								</tr>
 							</thead>
@@ -611,13 +618,20 @@
 								<tr v-for="(item, index) in ordenes_produccion_radicados_responsables">
 									<td class="px-1">
 										<div>
-											<h5 class="fs-14 my-1"><a class="text-reset" v-text="item.nombre_responsable"></a></h5>
-											<span class="text-muted" v-text="'$'+FormatearNumeroMostrar(item.valor_liquidacion)"></span>
+											<h5 class="fs-13 my-1"><a class="text-reset" v-text="item.nombre_responsable"></a></h5>
+											<span class="text-muted fs-13" v-text="'$'+FormatearNumeroMostrar(item.valor_liquidacion)"></span>
+										</div>
+									</td>
+									<td class="px-1">
+										<div>
+											{{-- <h5 class="fs-14 my-1"><a class="text-reset" v-text="item.nombre_responsable"></a></h5> --}}
+											<p class="text-muted fs-12 mb-1" v-text="convertirFechaMostrar(item.fecha_inicio)"></p>
+											<p class="text-muted fs-12 mb-1" v-text="convertirFechaMostrar(item.fecha_fin)"></p>
 										</div>
 									</td>
 									<td class="px-1">
 										<input class="form-control liqui-responsable" :id="'txt_cantidad_unidades'+index" type="text" placeholder="Unidades" v-show="registroOrden.estado_ensamble != 2">
-										<p class="text-muted text-truncate fs-14 mb-0 text-uppercase px-0" v-text="item.cantidad_unidades" v-show="registroOrden.estado_ensamble == 2"></p>
+										<p class="text-muted text-center text-truncate fs-14 mb-0 text-uppercase px-0" v-text="item.cantidad_unidades" v-show="registroOrden.estado_ensamble == 2"></p>
 									</td>
 								</tr>
 							</tbody>
