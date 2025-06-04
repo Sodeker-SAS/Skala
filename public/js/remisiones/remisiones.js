@@ -41,8 +41,7 @@ var vue_remisiones = new Vue({
           /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
               navigator.userAgent
           );
-      isMobile = true;
-      // this.isMobile = isMobile;
+      this.isMobile = isMobile;
       if (this.isMobile) {
           const pageContent = document.querySelector(".page-content");
           if (pageContent) {
@@ -164,9 +163,11 @@ var vue_remisiones = new Vue({
       switch (modulo) {
           case "radicados":
             this.CambiarNav('todos');
+            $("#radicados-pc").css("display", "");
               break;
           case "remisiones":
             this.CambiarNavRemision('todos');
+            $("#remisiones-pc").css("display", "");
               break;
           case "":
               // this.radicados = this.radicadosold;
@@ -331,8 +332,22 @@ var vue_remisiones = new Vue({
       });
       vue_global.numeralFormatting('#cantidad_estructuras' + id);
     },
-    FormatoNumeroMilesFormulario(id){
+    FormatoNumeroMilesFormulario(){
       vue_global.numeralFormatting('#valorRemision');
+    },
+    FormatearNumeroParaMostrar(numero) {
+      if (numero === null || numero === undefined || numero === "" || isNaN(numero)) {
+        return "";
+      }
+      const partes = numero.toString().split(".");
+      let parteEntera = partes[0];
+      let parteDecimal = partes[1];
+      parteEntera = parteEntera.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+      if (parteDecimal && parseInt(parteDecimal) !== 0) {
+        return `${parteEntera},${parteDecimal}`;
+      } else {
+        return parteEntera;
+      }
     },
     getClasRadicado() {
       // let estado = this.ordenes_produccion_radicados.every(
@@ -531,6 +546,7 @@ var vue_remisiones = new Vue({
                           this.moduloActivo = 'remisiones';
                           this.mostrarListadoOrdenes = false;
                           this.mostrarFormulario = true;
+                          $(".select2Filtro").select2({});
                         } else {
                           this.MostrarRemision(respuesta.id_remision, 'editar');
                           // Podemos utilizar la función de Volver
@@ -539,6 +555,7 @@ var vue_remisiones = new Vue({
                           this.moduloActivo = 'remisiones';
                           this.mostrarListadoOrdenes = false;
                           this.mostrarFormulario = true;
+                          $(".select2Filtro").select2({});
                         }
                       }
                   }
@@ -563,7 +580,8 @@ var vue_remisiones = new Vue({
             this.registroFormulario.ciudad = respuesta.remision.ciudad || "";
             this.registroFormulario.sello_seguridad = respuesta.remision.sello_seguridad || "";
             this.registroFormulario.valor = respuesta.remision.valor || "";
-            $('#valorRemision').val(respuesta.remision.valor);
+            // $('#valorRemision').val(this.FormatoNumeroMilesFormulario(respuesta.remision.valor));
+            $('#valorRemision').val(this.FormatearNumeroParaMostrar(respuesta.remision.valor));
             this.registroFormulario.observaciones = respuesta.remision.observaciones || "";
 
             this.registroFormulario.placa = respuesta.remision.placa || "";       
@@ -720,7 +738,9 @@ var vue_remisiones = new Vue({
               return false;
             }
             let fecha = this.registroFormulario.fecha;
+            // console.log('Valor: ', valor);
             valor = this.formatearNumeroDB(valor);
+            // console.log('Valor DB: ', valor);
             let registro= {
               "id": this.id_remision,
               "codigo": this.registroFormulario.codigo,
@@ -763,6 +783,7 @@ var vue_remisiones = new Vue({
       this.botonMostrar = '';
       this.esModoEdicion = 0;
       $(".accionRemision").prop("disabled", false);
+      $(".select2Filtro").select2({});
     },
   },
   computed: {

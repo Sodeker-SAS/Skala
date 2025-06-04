@@ -556,8 +556,8 @@ Listado Remisiones
 						</div>
 					</div>
 				</div>
-				</div>
-				<div id="vista-remisiones-pc" v-show="moduloActivo == 'remisiones'">
+			</div>
+			<div id="vista-remisiones-pc" v-show="moduloActivo == 'remisiones'">
 				<div id="remisiones-pc">
 					<div class="row px-2" style="position: sticky; top: 0; z-index: 11;">
 						<div class="col-12 px-1">
@@ -674,7 +674,7 @@ Listado Remisiones
 													</div>
 												</div>
 												<div class="col-1 align-items-center text-center py-2 ps-0 pe-2">
-													<p class="fs-12 text-muted text-truncate my-2 text-uppercase" :value="formatDate(item.fecha)"></p>
+													<p class="fs-12 text-muted text-truncate my-2 text-uppercase" v-text="formatDate(item.fecha)"></p>
 												</div>
 												<div class="col-2 align-items-center text-center py-2 ps-0 pe-2">
 													<p class="fs-12 text-muted text-truncate my-2 text-uppercase" v-text="item.direccion"></p>
@@ -1342,8 +1342,8 @@ Listado Remisiones
 								<div class="col-6">
 									<div class="mb-3">
 										<label class="form-label" for="">Fecha</label>
-										<input v-if="botonMostrar != 'ver'" id="fecha" type="text" class="form-control" v-model="registroFormulario.fecha" disabled/>
-										<p v-if="botonMostrar == 'ver'" class="fs-12 text-muted text-truncate my-0 text-uppercase" :value="formatDate(registroFormulario.fecha)"></p>
+										<input v-if="botonMostrar != 'ver'" id="fecha" type="text" class="form-control" :value="formatDate(registroFormulario.fecha)" disabled/>
+										<p v-if="botonMostrar == 'ver'" class="fs-12 text-muted text-truncate my-0 text-uppercase" v-text="formatDate(registroFormulario.fecha)"></p>
 									</div>
 								</div>
 							</div>
@@ -1356,15 +1356,15 @@ Listado Remisiones
 											<option v-for="contrato in contratos" :value="contrato.id" v-text="contrato.consecutivo + ' - ' + contrato.nombreCliente"></option>
 										</select>
 									</div>
-									<p v-if="botonMostrar == 'ver'" class="fs-12 text-muted text-truncate my-0 text-uppercase" v-text="registroFormulario.consecutivo + ' - ' + registroFormulario.nombre_cliente"></p>
+									<p v-show="botonMostrar == 'ver'" class="fs-12 text-muted text-truncate my-0 text-uppercase" v-text="registroFormulario.consecutivo + ' - ' + registroFormulario.nombre_cliente"></p>
 								</div>
 							</div>
 							<div class="row">
 								<div class="form-group col-12">
 									<div class="mb-3">
 										<label class="form-label" for="">Dirección Obra</label>
-										<input v-if="botonMostrar != 'ver'" id="txt_direccion" type="text" class="form-control" v-model="registroFormulario.direccion" :disabled="true">
-										<p v-if="botonMostrar == 'ver'" class="fs-12 text-muted text-truncate my-0 text-uppercase" v-text="registroFormulario.direccion"></p>
+										<input v-show="botonMostrar != 'ver'" id="txt_direccion" type="text" class="form-control" v-model="registroFormulario.direccion" :disabled="true">
+										<p v-show="botonMostrar == 'ver'" class="fs-12 text-muted text-truncate my-0 text-uppercase" v-text="registroFormulario.direccion"></p>
 									</div>
 								</div>
 							</div>
@@ -1372,8 +1372,8 @@ Listado Remisiones
 								<div class="form-group col-12">
 									<div class="mb-3">
 										<label class="form-label" for="">Ciudad Obra</label>
-										<input v-if="botonMostrar != 'ver'" id="txt_ciudad" type="text"  class="form-control" v-model="registroFormulario.ciudad" :disabled="true">
-										<p v-if="botonMostrar == 'ver'" class="fs-12 text-muted text-truncate my-0 text-uppercase" v-text="registroFormulario.ciudad"></p>
+										<input v-show="botonMostrar != 'ver'" id="txt_ciudad" type="text"  class="form-control" v-model="registroFormulario.ciudad" :disabled="true">
+										<p v-show="botonMostrar == 'ver'" class="fs-12 text-muted text-truncate my-0 text-uppercase" v-text="registroFormulario.ciudad"></p>
 									</div>
 								</div>
 							</div>
@@ -1381,8 +1381,8 @@ Listado Remisiones
 								<div class="form-group col-6">
 									<div>
 										<label class="form-label">Sello de Seguridad</label>
-										<input v-if="botonMostrar != 'ver'" v-model="registroFormulario.sello_seguridad" type="text" class="form-control accionRemision" placeholder="Ingrese Sello de Seguridad">
-										<p v-if="botonMostrar == 'ver'" class="fs-12 text-muted text-truncate my-0 text-uppercase" v-text="registroFormulario.sello_seguridad"></p>
+										<input v-show="botonMostrar != 'ver'" v-model="registroFormulario.sello_seguridad" type="text" class="form-control accionRemision" placeholder="Ingrese Sello de Seguridad">
+										<p v-show="botonMostrar == 'ver'" class="fs-12 text-muted text-truncate my-0 text-uppercase" v-text="registroFormulario.sello_seguridad"></p>
 									</div>
 								</div>
 								<div class="col-6">
@@ -1396,7 +1396,7 @@ Listado Remisiones
 											<option v-for="transportadora in transportadoras" :value="transportadora.id" v-text="transportadora.descripcion"></option>
 										</select>
 									</div>
-									<p v-if="botonMostrar == 'ver'" class="fs-12 text-muted text-truncate my-0 text-uppercase" v-text="registroFormulario.transportadora"></p>
+									<p v-show="botonMostrar == 'ver'" class="fs-12 text-muted text-truncate my-0 text-uppercase" v-text="registroFormulario.transportadora"></p>
 								</div>
 							</div>
 							<div class="row mb-3">
@@ -1411,7 +1411,7 @@ Listado Remisiones
 											<option v-for="conductor in conductores" :value="conductor.id" v-text="conductor.nombre + ' ' + conductor.apellido"></option>
 										</select>
 									</div>
-									<p v-if="botonMostrar == 'ver'" class="fs-12 text-muted text-truncate my-0 text-uppercase" v-text="registroFormulario.nombre_conductor + ' ' + registroFormulario.apellido_conductor"></p>
+									<p v-show="botonMostrar == 'ver'" class="fs-12 text-muted text-truncate my-0 text-uppercase" v-text="registroFormulario.nombre_conductor + ' ' + registroFormulario.apellido_conductor"></p>
 								</div>
 								<div class="col-6">
 									<div class="d-flex justify-content-between align-items-center">
@@ -1431,8 +1431,8 @@ Listado Remisiones
 								<div class="form-group col-12">
 									<div class="mb-3">
 										<label class="form-label">Valor</label>
-										<input v-if="botonMostrar != 'ver'" id="valorRemision" type="text" class="form-control accionRemision" placeholder="Ingrese Valor" @input="FormatoNumeroMilesFormulario()">
-										<p v-if="botonMostrar == 'ver'" class="fs-12 text-muted text-truncate my-0 text-uppercase" v-text="registroFormulario.valor"></p>
+										<input v-show="botonMostrar != 'ver'" id="valorRemision" type="text" class="form-control accionRemision" placeholder="Ingrese Valor" @input="FormatoNumeroMilesFormulario()">
+										<p v-show="botonMostrar == 'ver'" class="fs-12 text-muted text-truncate my-0 text-uppercase" v-text="FormatearNumeroParaMostrar(registroFormulario.valor)"></p>
 									</div>
 								</div>
 							</div>
