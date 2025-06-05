@@ -1222,68 +1222,53 @@ let vue_control_vidrio = new Vue({
             html2pdf().from(div).set(opciones).save();
         },
 
-        async DescargarPDFVidrios() {
-            window.scrollTo(0, 0);
-            setTimeout(() => {
-                return new Promise((resolve) => {
-                    const ordenes_produccion =
-                        this.ordenes_produccion_radicados;
-                    console.log(ordenes_produccion);
+    async DescargarPDFVidrios() {
+        console.log("DescargarPDFVidrios");
+        
+        window.scrollTo(0, 0);
+        setTimeout(() => {
+        return new Promise((resolve) => {
+        
+        const ordenes_produccion = this.ordenes_produccion_radicados;     
+        console.log(ordenes_produccion);
+        
+        let consecutivo = this.registro.consecutivo;
+        let fechaCreacion = this.registro.fecha;
+        let radicado = this.registro.consecutivo_radicado;
+        let obra = this.registro.nombre_obra;
+        const fechaHoy = new Date();
+        const fechaFormateada = fechaHoy.toISOString().split("T")[0];
+        const fileName = `Vidrios_${fechaFormateada}.pdf`;
+        const filasPorPagina = 22;
+        let totalGlobalEsp = 0;
+        let totalGlobalCantidad = 0;
+        let totalGlobalAncho = 0;
+        let totalGlobalAlto = 0;
+        let totalGlobalMt2 = 0;
+        let filaExtra;
 
-                    let consecutivo = this.registro.consecutivo;
-                    let fechaCreacion = this.registro.fecha;
-                    let radicado = this.registro.consecutivo_radicado;
-                    let obra = this.registro.nombre_obra;
-                    const fechaHoy = new Date();
-                    const fechaFormateada = fechaHoy
-                        .toISOString()
-                        .split("T")[0];
-                    const fileName = `Vidrios_${fechaFormateada}.pdf`;
-                    const filasPorPagina = 22;
-                    let totalGlobalEsp = 0;
-                    let totalGlobalCantidad = 0;
-                    let totalGlobalAncho = 0;
-                    let totalGlobalAlto = 0;
-                    let totalGlobalMt2 = 0;
-                    let filaExtra;
-
-                    // 🔹 1. Generar filas de datos en HTML
-                    const generarFilasHTML = () => {
-                        let filas = [];
-                        ordenes_produccion.forEach((orden) => {
-                            if (
-                                !orden.consolidado_vidrios ||
-                                orden.consolidado_vidrios.length === 0
-                            )
-                                return;
-                            let subtotalEsp = 0;
-                            let subtotalCantidad = 0;
-                            let subtotalAncho = 0;
-                            let subtotalAlto = 0;
-                            let subtotalMt2 = 0;
-                            orden.consolidado_vidrios.forEach(
-                                (vidrio, index) => {
-                                    subtotalEsp += Number(vidrio.esp || 0);
-                                    totalGlobalEsp += Number(vidrio.esp || 0);
-                                    subtotalCantidad += Number(
-                                        vidrio.cantidad || 0
-                                    );
-                                    totalGlobalCantidad += Number(
-                                        vidrio.cantidad || 0
-                                    );
-                                    subtotalAncho += Number(vidrio.ancho || 0);
-                                    totalGlobalAncho += Number(
-                                        vidrio.ancho || 0
-                                    );
-                                    subtotalAlto += Number(vidrio.alto || 0);
-                                    totalGlobalAlto += Number(vidrio.alto || 0);
-                                    subtotalMt2 += Number(
-                                        vidrio.metros_cuadrados || 0
-                                    );
-                                    totalGlobalMt2 += Number(
-                                        vidrio.metros_cuadrados || 0
-                                    );
-                                    filas.push(`
+        // 🔹 1. Generar filas de datos en HTML
+        const generarFilasHTML = () => {
+            let filas = [];
+            ordenes_produccion.forEach((orden) => {
+                if (!orden.consolidado_vidrios || orden.consolidado_vidrios.length === 0) return;
+                let subtotalEsp = 0;
+                let subtotalCantidad = 0;
+                let subtotalAncho = 0;
+                let subtotalAlto = 0;
+                let subtotalMt2 = 0;
+                orden.consolidado_vidrios.forEach((vidrio, index) => {
+                    subtotalEsp += Number(vidrio.esp || 0); 
+                    totalGlobalEsp += Number(vidrio.esp || 0); 
+                    subtotalCantidad += Number(vidrio.cantidad || 0); 
+                    totalGlobalCantidad += Number(vidrio.cantidad || 0);
+                    subtotalAncho += Number(vidrio.ancho || 0); 
+                    totalGlobalAncho += Number(vidrio.ancho || 0); 
+                    subtotalAlto += Number(vidrio.alto || 0); 
+                    totalGlobalAlto += Number(vidrio.alto || 0); 
+                    subtotalMt2 += Number(vidrio.metros_cuadrados || 0); 
+                    totalGlobalMt2 += Number(vidrio.metros_cuadrados || 0); 
+                    filas.push(`
 
                     <tr>
                         <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; border-left: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">
@@ -1552,15 +1537,50 @@ let vue_control_vidrio = new Vue({
                             bloqueFilas = bloqueFilas.concat(vaciasHTML);
                         }
 
-                        paginasHTML.push(bloqueFilas);
-                    }
+                const div = document.createElement("div");
+div.id = "pdf-content";
+div.style.width = "100%";
+div.style.padding = "20px";
+div.innerHTML = paginasHTML
+    .map((filas, index) => generarContenidoPagina(filas, index + 1, paginasHTML.length))
+    .join("<div style='page-break-after: always;'></div>");
 
-                    setTimeout(() => {
-                        resolve();
-                    }, 1000);
-                });
-            }, 300);
-        },
+document.body.appendChild(div);
+
+const opciones = {
+    margin: [5, 10, 0, 10],
+    filename: fileName,
+    image: {
+        type: 'jpeg',
+        quality: 0.98
+    },
+    html2canvas: {
+        scale: 2
+    },
+    jsPDF: {
+        unit: 'mm',
+        format: 'a4',
+        orientation: 'landscape'
+    }
+};
+
+html2pdf()
+    .from(div)
+    .set(opciones)
+    .save()
+    .then(() => {
+        document.body.removeChild(div); // limpiar
+        resolve(); // termina la promesa
+    });
+                
+                
+
+        setTimeout(() => {
+            resolve();
+        }, 1000);
+    });
+    }, 300);
+    },
 
         AsignarResponsablesMultiplesVidrio() {
             let ids_responsables = $("#sel_responsables_vidrio").val();
