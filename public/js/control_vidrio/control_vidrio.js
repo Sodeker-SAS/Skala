@@ -781,34 +781,62 @@ let vue_control_vidrio = new Vue({
                                         timer: 1500,
                                     });
                                     if (respuesta.Tipo == "success") {
-                                        //buscar el consolidado_vidrio y llenar el campo ids_responsables
-                                        let consolidado_vidrio =
-                                            this.ordenes_produccion_radicados
-                                                .find(
-                                                    (orden) =>
-                                                        orden.id ==
-                                                        this.registroControl
-                                                            .id_orden_produccion
-                                                )
-                                                .consolidado_vidrios.find(
+                                        // Buscar la orden de producción correspondiente
+                                        let ordenProduccion =
+                                            this.ordenes_produccion_radicados.find(
+                                                (orden) =>
+                                                    orden.id ==
+                                                    this.registroControl
+                                                        .id_orden_produccion
+                                            );
+
+                                        if (ordenProduccion) {
+                                            // Cambiar el estado_vidrio a 1 (en proceso)
+                                            ordenProduccion.estado_vidrio = 1;
+
+                                            // Buscar el consolidado_vidrio dentro de la orden
+                                            let consolidado_vidrio =
+                                                ordenProduccion.consolidado_vidrios.find(
                                                     (item) =>
                                                         item.id ==
                                                         this.registroControl.id
                                                 );
-                                        consolidado_vidrio.ids_responsables =
-                                            ids_responsables;
-                                        //para el nombre debe buscar el id en operariosVidrio por cada id_responsable y llenar el campo nombres_responsables cada uno seprado por -
-                                        let nombres_responsables = "";
-                                        ids_responsables.forEach((id) => {
-                                            let operario =
-                                                this.operariosVidrio.find(
-                                                    (item) => item.id == id
+
+                                            if (consolidado_vidrio) {
+                                                // Llenar ids_responsables
+                                                consolidado_vidrio.ids_responsables =
+                                                    ids_responsables;
+
+                                                // Llenar nombres_responsables separados por " - "
+                                                let nombres_responsables = "";
+                                                ids_responsables.forEach(
+                                                    (id) => {
+                                                        let operario =
+                                                            this.operariosVidrio.find(
+                                                                (item) =>
+                                                                    item.id ==
+                                                                    id
+                                                            );
+                                                        if (operario) {
+                                                            nombres_responsables +=
+                                                                operario.name +
+                                                                " - ";
+                                                        }
+                                                    }
                                                 );
-                                            if (operario) {
-                                                nombres_responsables +=
-                                                    operario.name + " - ";
+
+                                                // Quitar el último guion si existe
+                                                nombres_responsables =
+                                                    nombres_responsables.replace(
+                                                        / - $/,
+                                                        ""
+                                                    );
+
+                                                // Asignar al consolidado
+                                                consolidado_vidrio.nombres_responsables =
+                                                    nombres_responsables;
                                             }
-                                        });
+                                        }
 
                                         // this.ListarControlVidrio();
                                         //cerra offcanvan
@@ -1661,11 +1689,12 @@ html2pdf()
                                     });
 
                                     if (respuesta.Tipo == "success") {
-                                        // Actualizar los responsables en los ítems originales
+                                        // Actualizar los responsables y estado_vidrio en los ítems originales
                                         this.ordenes_produccion_radicados_seleccionados.forEach(
                                             (ordenSel) => {
                                                 ordenSel.consolidado_vidrios.forEach(
                                                     (itemSel) => {
+                                                        // Actualizar en ordenes_produccion_radicados
                                                         const ordenOriginal =
                                                             this.ordenes_produccion_radicados.find(
                                                                 (orden) =>
@@ -1674,6 +1703,9 @@ html2pdf()
                                                             );
 
                                                         if (ordenOriginal) {
+                                                            // Actualizar estado_vidrio SOLO en los seleccionados
+                                                            ordenOriginal.estado_vidrio = 1;
+
                                                             const itemOriginal =
                                                                 ordenOriginal.consolidado_vidrios.find(
                                                                     (item) =>
@@ -1684,8 +1716,6 @@ html2pdf()
                                                             if (itemOriginal) {
                                                                 itemOriginal.ids_responsables =
                                                                     ids_responsables;
-
-                                                                // Generar nombres de responsables
                                                                 itemOriginal.nombres_responsables =
                                                                     ids_responsables
                                                                         .map(
@@ -1727,6 +1757,9 @@ html2pdf()
                                                             );
 
                                                         if (ordenOld) {
+                                                            // También actualizar estado_vidrio aquí si es necesario
+                                                            ordenOld.estado_vidrio = 1;
+
                                                             const itemOld =
                                                                 ordenOld.consolidado_vidrios.find(
                                                                     (item) =>
@@ -1737,8 +1770,6 @@ html2pdf()
                                                             if (itemOld) {
                                                                 itemOld.ids_responsables =
                                                                     ids_responsables;
-
-                                                                // Generar nombres de responsables
                                                                 itemOld.nombres_responsables =
                                                                     ids_responsables
                                                                         .map(
