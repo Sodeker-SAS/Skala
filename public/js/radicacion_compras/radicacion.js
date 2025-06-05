@@ -738,13 +738,18 @@ var vue_radicacion_compras = new Vue({
                         registroCorreo
                     );
 
-                let tipoNotificacion = 'alerta';
+                let tipoNotificacion = "alerta";
                 let tituloNotificacion = `Actulización radicado ${radicado}`;
                 let mensajeNotificacion = `Se realizó una actualización en el estado del radicado ${radicado}`;
-                let modulo = 'radicado';
+                let modulo = "radicado";
 
-                vue_global.nueva_notificacion(tipoNotificacion, tituloNotificacion, mensajeNotificacion, modulo, destinatariosArray);
-                
+                vue_global.nueva_notificacion(
+                    tipoNotificacion,
+                    tituloNotificacion,
+                    mensajeNotificacion,
+                    modulo,
+                    destinatariosArray
+                );
             } catch (error) {}
         },
 
@@ -962,14 +967,18 @@ var vue_radicacion_compras = new Vue({
             // } else {
             vue_global.ajax_peticion("enviarCorreoJuridica", registroCorreo, [
                 (respuesta) => {
-
-                    let tipoNotificacion = 'alerta';
+                    let tipoNotificacion = "alerta";
                     let tituloNotificacion = `Nuevo radicado ${nombreObra}`;
                     let mensajeNotificacion = `Se realizó un nuevo radicado ${nombreObra}`;
-                    let modulo = 'radicado';
+                    let modulo = "radicado";
 
-                    vue_global.nueva_notificacion(tipoNotificacion, tituloNotificacion, mensajeNotificacion, modulo, destinatariosArray);
-                    
+                    vue_global.nueva_notificacion(
+                        tipoNotificacion,
+                        tituloNotificacion,
+                        mensajeNotificacion,
+                        modulo,
+                        destinatariosArray
+                    );
                 },
             ]);
         },
@@ -992,7 +1001,6 @@ var vue_radicacion_compras = new Vue({
             };
             vue_global.ajax_peticion("ObtenerClienteContrato", registro, [
                 (respuesta) => {
-
                     $("#sel_tercero")
                         .val(respuesta.contrato.idCliente)
                         .trigger("change");
@@ -1012,7 +1020,6 @@ var vue_radicacion_compras = new Vue({
                     this.registroRadicado.idCliente = idCliente;
 
                     this.TraerInformacionFactura(idContrato);
-
                 },
             ]);
         },
@@ -3535,12 +3542,36 @@ var vue_radicacion_compras = new Vue({
             if (window.localStorage.getItem("idCompartido") !== null) {
                 var id = window.localStorage.getItem("idCompartido");
                 var accion = "ver";
+                let modulo = window.localStorage.getItem("moduloCompartido");
                 console.log("soy este id" + id);
 
                 this.Mostrar(id, accion);
 
                 setTimeout(() => {
                     window.localStorage.removeItem("idCompartido");
+                    window.localStorage.removeItem("moduloCompartido");
+                    console.log("soy este modulo" + modulo);
+                    if (modulo == "control-pintura") {
+                        const adjuntoBtn =
+                            document.getElementById("txt_a_adjuntos");
+                        if (adjuntoBtn) adjuntoBtn.click();
+                        const aluminioBtn =
+                            document.getElementById("folder-id-6");
+                        if (aluminioBtn) aluminioBtn.click();
+                        // Esperar a que el DOM actualice después del click
+                        setTimeout(() => {
+                            const folderBtn =
+                                document.getElementById("folder-id-1");
+
+                            if (folderBtn) {
+                                folderBtn.classList.remove("active");
+                                folderBtn.removeAttribute("style"); // si acaso hay estilos inline
+                                console.log(
+                                    "Le quité la clase 'active' y estilos al id folder-id-1 (post-click)"
+                                );
+                            }
+                        }, 300); // Tiempo adicional después del click
+                    }
                 }, 100);
             }
         });

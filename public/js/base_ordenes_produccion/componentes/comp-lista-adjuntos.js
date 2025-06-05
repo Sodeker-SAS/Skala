@@ -1,28 +1,41 @@
 Vue.component("comp-lista-adjuntos", {
     data: function () {
         return {
-            estadoCarpeta: false
+            estadoCarpeta: false,
         };
     },
     methods: {
-        MostrarArchivo(url,extension){
-            vue_global.mostrar_archivo_frame(url,extension);
+        MostrarArchivo(url, extension, nombreArchivo) {
+            if (this.isMobile && this.modulo == "control-ensamble") {
+                // Forzar la descarga en móviles
+                const link = document.createElement("a");
+                link.href = url;
+                link.setAttribute(
+                    "download",
+                    nombreArchivo || "archivo." + extension
+                );
+                link.setAttribute("target", "_blank"); // Aumenta la compatibilidad con móviles
+                document.body.appendChild(link);
+
+                // Para ciertos navegadores móviles, es mejor usar un timeout
+                setTimeout(() => {
+                    link.click();
+                    document.body.removeChild(link);
+                }, 100);
+
+                return;
+            }
+            vue_global.mostrar_archivo_frame(url, extension);
         },
 
-        AbrirCerrarCarpeta(){
+        AbrirCerrarCarpeta() {
             this.estadoCarpeta = !this.estadoCarpeta;
-        }
+        },
     },
-    computed: {
-
-    },
-    props: [
-        "adjuntos", "nombreCarpeta"
-    ],
-    mounted() {
-
-    },
-    template: /* vue-html */`
+    computed: {},
+    props: ["adjuntos", "nombreCarpeta", "modulo", "isMobile"],
+    mounted() {},
+    template: /* vue-html */ `
     <div>
         <div class="d-flex align-items-center mt-3 p-2" :class="{'bg-light': estadoCarpeta == true}" style="border-radius: 10px; cursor: pointer" @click="AbrirCerrarCarpeta()">
             <div class="flex-shrink-0">
@@ -74,7 +87,7 @@ Vue.component("comp-lista-adjuntos", {
                                         <a style="cursor: pointer" class="dropdown-item" :href='role.url' target="_blank" rel="noopener noreferrer"><i class="ri-window-fill align-bottom me-2 text-muted"></i>Descargar</a>
                                     </li>
                                     <li>
-                                        <a style="cursor: pointer" class="dropdown-item" @click="MostrarArchivo(role.url,role.extension)" ><i class="ri-eye-fill align-bottom me-2 text-muted"></i>Ver</a>
+                                        <a style="cursor: pointer" class="dropdown-item" @click="MostrarArchivo(role.url,role.extension,role.nombre)" ><i class="ri-eye-fill align-bottom me-2 text-muted"></i>Ver</a>
                                     </li>
                                 </ul>
                             </div>

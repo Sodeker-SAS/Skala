@@ -332,13 +332,14 @@ class ControlVidrioController extends Controller
                 $estadoControlVidrio = $ordenesProduccion->every(fn($estado) => $estado == 2) ? 3 : 2;
                 DB::table('control_vidrio')
                     ->where('id_radicado', $consolidado->id_radicado)
-                    ->where('tipo_orden', 1) // Asegurarse de que sea tipo 1
+                    // ->where('tipo_orden', 1) // Asegurarse de que sea tipo 1
                     ->update(['estado' => $estadoControlVidrio]);
             }
 
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardó el control de vidrio correctamente.","Tipo"=>"success", "nuevoEstado" => $nuevoEstado];
         } catch (\Throwable $th) {
             // Log::error($th); // mejor que dd en producción
+            dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salió mal. Contacte al administrador.","Tipo"=>"error"];
         }
         return response()->json($mensaje);

@@ -110,15 +110,18 @@
 								<div class="col-3 mt-2 pb-2 pt-2  d-flex align-items-center">
 									<h6 class="mb-0">Fecha Creación</h6>
 								</div>
-								<div class="col-6 mt-2 pb-2 pt-2  d-flex align-items-center">
+								<div class="col-5 mt-2 pb-2 pt-2  d-flex align-items-center">
 									<h6 class="mb-0" >Radicado</h6>
 								</div>
 								<div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center">
 									<h6 class="mb-0">Estado</h6>
 								</div>
+								<div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
+									<h6 class="mb-0 ">Adjuntos</h6>
+								</div>
 							</div>
-							<div class="row border-bottom card-radicado mx-1 px-0" v-for="(item, index) in control_ensamble" style="cursor: pointer;" @click="MostrarControlEnsamble(item.id,'pc')">
-								<div class="col-2 sticky-column py-2">
+							<div class="row border-bottom card-radicado mx-1 px-0" v-for="(item, index) in control_ensamble" style="cursor: pointer;" >
+								<div class="col-2 sticky-column py-2" @click="MostrarControlEnsamble(item.id,'pc')">
 									<div class="row">
 										<div class="col-2 px-0 d-flex align-items-center justify-content-center">
 											<div class="form-check mt-0">
@@ -130,10 +133,10 @@
 										</div>
 									</div>
 								</div>
-								<div class="col-3 align-items-center py-2">
+								<div class="col-3 align-items-center py-2" @click="MostrarControlEnsamble(item.id,'pc')">
 									<p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="convertirFechaMostrar(item.fecha)" style="cursor:pointer;"></p>
 								</div>
-								<div class="col-6 align-items-center py-2" style="cursor:pointer;">
+								<div class="col-5 align-items-center py-2" style="cursor:pointer;" @click="MostrarControlEnsamble(item.id,'pc')">
 									<div class="d-flex flex-grow-1 overflow-hidden">
 										<div>
 											<h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" style="cursor: pointer" v-text="item.consecutivo_radicado">-- consecutivo radicado --</h5>
@@ -141,11 +144,21 @@
 										</div>
 									</div>
 								</div>
-								<div class="col-1 align-items-center py-2">
+								<div class="col-1 align-items-center py-2" @click="MostrarControlEnsamble(item.id,'pc')">
 									<span class="badge bg-soft-info my-2  text-info" v-show="item.estado == 1">Creado</span>
 									<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2">En Proceso</span>
 									<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 3">Finalizado</span>
 									<span class="badge bg-soft-dark my-2 text-dark" v-show="item.estado == 4">Borrador</span>
+								</div>
+								<div class="col-1 py-2 text-center" style="vertical-align: middle;">
+									{{-- <button type="button" class="btn btn-sm btn-light waves-effect waves-light" >
+										<i class=""></i>
+										<span class="position-absolute topbar-badge cartitem-badge fs-10 translate-middle badge rounded-pill bg-info">5</span>
+									</button> --}}
+									<button @click="AbrirOffCanvasAdjuntos(item)" type="button" class="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle shadow-none" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver Adjuntos">
+										<i class="ri-archive-line fs-18"></i>
+										<span class="position-absolute topbar-badge cartitem-badge fs-10 translate-middle badge rounded-pill bg-danger" v-text="item.adjuntos?.length || 0"></span>
+									</button>
 								</div>
 							</div>
 						</div>
@@ -196,13 +209,6 @@
 									</div>
 								</div>
 							</div>
-							{{-- <div class="col-3 align-content-center text-end" v-if="countSeleccionados > 0 && mostrarBtnAsignarEnsamblador && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin')">
-								<button type="button" class="btn btn-secondary btn-label waves-effect right waves-light" v-show="countSeleccionados > 0 && mostrarBtnAsignarEnsamblador && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin')" @click="AbrirModalAsignarEnsamblador()">
-									<span class="badge bg-danger me-2">@{{countSeleccionados}}</span>
-									<i class="ri-arrow-right-s-line label-icon align-middle fs-16 ms-2"></i>
-									Asignar Ensamblador
-								</button>
-							</div> --}}
 						</div>
 					</div>
 				</div>
@@ -210,22 +216,20 @@
 					<div class="card-header border-bottom-dashed" style="position: sticky; top: 0; z-index: 10;">
 						<div class="d-flex align-items-center">
 							<h3 class="card-title mb-0 flex-grow-1" >Ordenes Producción</h3>
-							{{-- <button class="btn btn-sm btn-success d-flex align-items-center" @click="FinalizarEnsambleMultiple()" v-if="countSeleccionados > 0 && mostrarBtnEnsamblado && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin')">
-								<span class="badge bg-danger me-2 my-1">@{{countSeleccionados}}</span>
-								<i class="ri-check-fill fs-15"></i>
-								&nbsp; Ensamblado
-							</button> --}}
                         </div>
 					</div>
 					<div class="card-body px-1 py-0">
+						<div class="row">
+							<div class="col-12 my-2">
+								<div class="search-box">
+									<input type="text" class="form-control search" id="txt_busqueda_datatable" placeholder="Buscar" @keyup="Buscar()">
+									<i class="ri-search-line search-icon"></i>
+								</div>
+							</div>
+						</div>
 						<div class="row border-bottom mx-1 px-0 " style="position: sticky; top: 0; z-index: 9;">
 							<div class="col-2 mt-2 pb-2 pt-2" style="left: 0">
 								<div class="row">
-									{{-- <div class="col-2 d-flex align-items-center justify-content-center px-0">
-										<div class="form-check mt-0">
-											<input class="form-check-input check-tamano" @change="SeleccionarTodos()" v-model="todos_seleccionados" type="checkbox">
-										</div>
-									</div> --}}
 									<div class="col-8 d-flex align-items-center">
 										<h6 class="mb-0">Código Orden</h6>
 									</div>
@@ -235,9 +239,12 @@
 								</div>
 							</div>
 							<div class="col-1  mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
+								<h6 class="mb-0">Fecha</h6>
+							</div>
+							<div class="col-1  mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
 								<h6 class="mb-0">Cantidad</h6>
 							</div>
-                            <div class="col-3 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
+                            <div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
                                 <h6 class="mb-0">Liquidación</h6>
                             </div>
 							<div class="col-3 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
@@ -254,11 +261,6 @@
 							<div class="row border-bottom  d-flex align-items-center card-radicado mx-1 px-0" v-for="(item, index) in ordenes_produccion_radicados">
 								<div class="col-2 py-2">
 									<div class="row">
-										{{-- <div class="col-2 d-flex  justify-content-center px-0">
-											<div class="form-check mt-0" v-show="item.estado_troquelado == 2 && item.estado_ensamble != 2 && item.actividad != 0">
-												<input class="form-check-input check-tamano" v-model="item.seleccionado" type="checkbox" @change="SeleccionarOrden()">
-											</div>
-										</div> --}}
 										<div class="col-8 ">
 											<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.orden_produccion" ></p>
 										</div>
@@ -268,9 +270,12 @@
 									</div>
 								</div>
 								<div class="col-1 py-2 text-center">
+									<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="convertirFechaMostrar(item.created_at)"></p>
+								</div>
+								<div class="col-1 py-2 text-center">
 									<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.cantidad_estructuras"></p>
 								</div>
-								<div class="col-3 py-2 text-center">
+								<div class="col-2 py-2 text-center">
 									<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0" v-text="'$'+FormatearNumeroMostrar(item.valor_liquidacion_ensamble)"></p>
 								</div>
 								<div class="col-3 py-2">
@@ -379,7 +384,7 @@
 							<div class="card-body px-1 pt-0">
 								<div id="tabla-ordenes-produccion" style="white-space: nowrap;">
 									<div class="row border-bottom mx-0 px-0" style="position: sticky; top: 0; z-index: 10;">
-										<div class="col-6 mt-2 pt-2 px-2">
+										<div class="col-4 mt-2 pt-2 px-2">
 											<h6>Radicado</h6>
 										</div>
 										<div class="col-3 mt-2 pt-2 text-center">
@@ -388,10 +393,13 @@
 										<div class="col-3 mt-2 pb-2 pt-2 text-center">
 											<h6>Estado</h6>
 										</div>
+										<div class="col-2 mt-2 pb-2 pt-2 text-center px-1">
+											<h6>Adjuntos</h6>
+										</div>
 									</div>
 									<div style="max-height: 78vh; overflow-y: auto;">
-										<div class="row border-bottom card-radicado mx-0 px-0" v-for="item in control_ensamble" @click="MostrarControlEnsamble(item.id,'movil')" style="cursor: pointer;">
-											<div class="col-6 py-2 px-2">
+										<div class="row border-bottom card-radicado mx-0 px-0" v-for="item in control_ensamble" style="cursor: pointer;">
+											<div class="col-4 py-2 px-2"  @click="MostrarControlEnsamble(item.id,'movil')">
 												<div class="d-flex flex-grow-1 overflow-hidden">
 													<div>
 														<h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" style="cursor: pointer" v-text="item.consecutivo_radicado">-- consecutivo radicado --</h5>
@@ -399,13 +407,19 @@
 													</div>
 												</div>
 											</div>
-											<div class="col-3 align-items-center text-center py-2  px-0">
+											<div class="col-3 align-items-center text-center py-2  px-0"  @click="MostrarControlEnsamble(item.id,'movil')">
 												<p class="fs-12 text-muted text-truncate my-2 text-uppercase" v-text="convertirFechaMostrar(item.fecha)" ></p>
 											</div>
-											<div class="col-3 align-items-center text-center py-2  px-0">
+											<div class="col-3 align-items-center text-center py-2  px-0"  @click="MostrarControlEnsamble(item.id,'movil')">
 												<span class="badge bg-soft-info my-2 text-info" v-show="item.estado == 1">Creado</span>
 												<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2">En Proceso</span>
 												<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 3">Finalizado</span>
+											</div>
+											<div class="col-2 align-items-center text-center py-2  px-0">
+												<button @click="AbrirOffCanvasAdjuntos(item)" type="button" class="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle shadow-none" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver Adjuntos">
+													<i class="ri-archive-line fs-18"></i>
+													<span class="position-absolute topbar-badge cartitem-badge fs-10 translate-middle badge rounded-pill bg-danger" v-text="item.adjuntos?.length || 0"></span>
+												</button>
 											</div>
 										</div>
 									</div>
@@ -439,11 +453,14 @@
 											Radicado: @{{registro.consecutivo_radicado}} <br>
 											@{{ registro.nombre_obra }}
 										</div>
-										{{-- <div class="form-check mt-0 ms-auto">
-											<input class="form-check-input input-check check-tamano" @change="SeleccionarTodos()" v-model="todos_seleccionados" type="checkbox">
-										</div> --}}
 									</button>
 								</h2>
+								<div class="py-2 border-bottom">
+									<div class="search-box mx-3">
+										<input type="text" class="form-control search" id="txt_busqueda_datatable" placeholder="Buscar" @keyup="Buscar()">
+										<i class="ri-search-line search-icon"></i>
+									</div>
+								</div>
 								<div  class="accordion-collapse collapse show " aria-labelledby="accordionborderedExample2" data-bs-parent="#accordionBordered" style="max-height: 78vh; overflow-y: auto;">
 									<div class="accordion-body" >
 										<div v-for="(item, index) in ordenes_produccion_radicados"  :key="index">
@@ -452,9 +469,6 @@
 													<div>
 														<h6 class="text-muted">Código Orden:  <span class="text-dark">@{{item.orden_produccion}}</span></h6>
 													</div>
-													{{-- <div class="form-check mt-0" v-show="item.estado_troquelado == 2 && item.estado_ensamble != 2 && item.actividad != 0">
-														<input class="form-check-input input-check check-tamano"  v-model="item.seleccionado" type="checkbox" @change="SeleccionarOrden()" type="checkbox">
-													</div> --}}
 												</div>
 												<div class="row">
 													<div class="col-6">
@@ -595,7 +609,8 @@
 						<table class="table align-middle  table-centered  mb-0" v-show="tipo == 'finalizar' || tipo == 'ver'">
 							<thead class="text-muted table-light">
 								<tr>
-									<th scope="col" style="width: 70%;">Responsable</th>
+									<th scope="col" style="width: 48%;">Responsable</th>
+									<th scope="col" style="width: 25%;" >Fechas</th>
 									<th scope="col">Unidades</th>
 								</tr>
 							</thead>
@@ -603,13 +618,20 @@
 								<tr v-for="(item, index) in ordenes_produccion_radicados_responsables">
 									<td class="px-1">
 										<div>
-											<h5 class="fs-14 my-1"><a class="text-reset" v-text="item.nombre_responsable"></a></h5>
-											<span class="text-muted" v-text="'$'+FormatearNumeroMostrar(item.valor_liquidacion)"></span>
+											<h5 class="fs-13 my-1"><a class="text-reset" v-text="item.nombre_responsable"></a></h5>
+											<span class="text-muted fs-13" v-text="'$'+FormatearNumeroMostrar(item.valor_liquidacion)"></span>
+										</div>
+									</td>
+									<td class="px-1">
+										<div>
+											{{-- <h5 class="fs-14 my-1"><a class="text-reset" v-text="item.nombre_responsable"></a></h5> --}}
+											<p class="text-muted fs-12 mb-1" v-text="convertirFechaMostrar(item.fecha_inicio)"></p>
+											<p class="text-muted fs-12 mb-1" v-text="convertirFechaMostrar(item.fecha_fin)"></p>
 										</div>
 									</td>
 									<td class="px-1">
 										<input class="form-control liqui-responsable" :id="'txt_cantidad_unidades'+index" type="text" placeholder="Unidades" v-show="registroOrden.estado_ensamble != 2">
-										<p class="text-muted text-truncate fs-14 mb-0 text-uppercase px-0" v-text="item.cantidad_unidades" v-show="registroOrden.estado_ensamble == 2"></p>
+										<p class="text-muted text-center text-truncate fs-14 mb-0 text-uppercase px-0" v-text="item.cantidad_unidades" v-show="registroOrden.estado_ensamble == 2"></p>
 									</td>
 								</tr>
 							</tbody>
@@ -624,6 +646,39 @@
 				</div>
 			</div>
 		</div>
+		<div class="offcanvas offcanvas-end" tabindex="-1" id="canvasAdjuntos" aria-labelledby="offcanvasRightLabel">
+            <div class="offcanvas-header bg-light">
+                <div class="d-flex w-100">
+                    <h5 id="offcanvasRightLabel m-0">Radicado -</h5>&nbsp;
+                    <h5 id="offcanvasRightLabel m-0" v-text="registro.consecutivo_radicado"></h5>
+                </div>
+                <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            </div>
+            <div class="offcanvas-body pt-0">
+                <comp-lista-adjuntos
+					:nombre-carpeta="'Planos producción'"
+					:adjuntos="registro.adjuntos"
+					:modulo="'control-ensamble'"
+					:is-mobile="isMobile"
+					ref="listaAdjuntos"
+				></comp-lista-adjuntos>
+            </div>
+        </div>
+		<div class="modal fade" id="iframeModal" tabindex="-1" role="dialog" aria-labelledby="iframeModalTitle" aria-hidden="true" style="width: 100% !important; ">
+            <div class="modal-dialog modal-fullscreen" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="iframeModalTitle">Detalles del documento</h5>
+                        <button type="button" class="btn btn-sm btn-close" data-bs-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true"></span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <iframe id="frame_vale" src="" frameborder="0" style="width:100% !important;height: 100% !important;"></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
 	</div>
 </div>
 @stop
@@ -660,7 +715,7 @@
 		}
 		@media (min-height: 830px) {
 			.max-height-class {
-				max-height: 50vh !important;
+				max-height: 45vh !important;
 				overflow-y: auto !important;
 				scrollbar-width: thin; /* Firefox */
 			}
@@ -668,7 +723,7 @@
 
 		@media (max-height: 829px) {
 			.max-height-class {
-				max-height: 38vh !important;
+				max-height: 32vh !important;
 				overflow-y: auto !important;
 				scrollbar-width: thin; /* Firefox */
 			}
@@ -688,6 +743,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/cleave.js@1.6.0/dist/cleave.min.js"></script>
+<script src="/js/base_ordenes_produccion/componentes/comp-lista-adjuntos.js"></script>
 
 
 

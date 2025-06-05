@@ -361,12 +361,12 @@
                                                                             <input type="checkbox" id="Checkbox" class="form-check-input fs-17" v-model="radicado.seleccionado" @change="SeleccionarRadicadoOrdenPintura(radicado)" >
                                                                         </div>
                                                                     </div>
-                                                                    <div class="col-10 d-flex align-items-center justify-content-center">
+                                                                    <div class="col-10 d-flex align-items-center justify-content-center" >
                                                                         <h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" v-text="radicado.consecutivo"></h5>
                                                                     </div>
                                                                 </div>
                                                             </div>
-                                                            <div class="col-8 px-1 d-flex align-items-center justify-content-center">
+                                                            <div class="col-8 px-1 d-flex align-items-center justify-content-center" >
                                                                 <p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="radicado.nombre_obra"></p>
                                                             </div>
                                                         </div>
@@ -403,12 +403,12 @@
                                                     <input type="checkbox" id="Checkbox" class="form-check-input fs-17" v-model="item.seleccionado" @change="SeleccionarRadicadoOrdenCorte(item)">
                                                 </div>
                                             </div>
-                                            <div class="col-10 d-flex align-items-center justify-content-center">
+                                            <div class="col-10 d-flex align-items-center justify-content-center" @click="MostrarAdjuntosCompras(item.id_radicado)" style="cursor:pointer;">
                                                 <h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" v-text="item.consecutivo_radicado"></h5>
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col-8 px-1 d-flex align-items-center justify-content-center">
+                                    <div class="col-8 px-1 d-flex align-items-center justify-content-center" @click="MostrarAdjuntosCompras(item.id_radicado)" style="cursor:pointer;">
                                         <p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="item.nombre_obra"></p>
                                     </div>
                                 </div>
