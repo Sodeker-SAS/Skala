@@ -1222,30 +1222,30 @@ let vue_control_vidrio = new Vue({
             html2pdf().from(div).set(opciones).save();
         },
 
-        async DescargarPDFVidrios() {
-            window.scrollTo(0, 0);
-            setTimeout(() => {
-                return new Promise((resolve) => {
-                    const ordenes_produccion =
-                        this.ordenes_produccion_radicados;
-                    console.log(ordenes_produccion);
-
-                    let consecutivo = this.registro.consecutivo;
-                    let fechaCreacion = this.registro.fecha;
-                    let radicado = this.registro.consecutivo_radicado;
-                    let obra = this.registro.nombre_obra;
-                    const fechaHoy = new Date();
-                    const fechaFormateada = fechaHoy
-                        .toISOString()
-                        .split("T")[0];
-                    const fileName = `Vidrios_${fechaFormateada}.pdf`;
-                    const filasPorPagina = 22;
-                    let totalGlobalEsp = 0;
-                    let totalGlobalCantidad = 0;
-                    let totalGlobalAncho = 0;
-                    let totalGlobalAlto = 0;
-                    let totalGlobalMt2 = 0;
-                    let filaExtra;
+    async DescargarPDFVidrios() {
+        console.log("DescargarPDFVidrios");
+        
+        window.scrollTo(0, 0);
+        setTimeout(() => {
+        return new Promise((resolve) => {
+        
+        const ordenes_produccion = this.ordenes_produccion_radicados;     
+        console.log(ordenes_produccion);
+        
+        let consecutivo = this.registro.consecutivo;
+        let fechaCreacion = this.registro.fecha;
+        let radicado = this.registro.consecutivo_radicado;
+        let obra = this.registro.nombre_obra;
+        const fechaHoy = new Date();
+        const fechaFormateada = fechaHoy.toISOString().split("T")[0];
+        const fileName = `Vidrios_${fechaFormateada}.pdf`;
+        const filasPorPagina = 22;
+        let totalGlobalEsp = 0;
+        let totalGlobalCantidad = 0;
+        let totalGlobalAncho = 0;
+        let totalGlobalAlto = 0;
+        let totalGlobalMt2 = 0;
+        let filaExtra;
 
                     // 🔹 1. Generar filas de datos en HTML
                     const generarFilasHTML = () => {
@@ -1555,12 +1555,50 @@ let vue_control_vidrio = new Vue({
                         paginasHTML.push(bloqueFilas);
                     }
 
-                    setTimeout(() => {
-                        resolve();
-                    }, 1000);
-                });
-            }, 300);
-        },
+                const div = document.createElement("div");
+div.id = "pdf-content";
+div.style.width = "100%";
+div.style.padding = "20px";
+div.innerHTML = paginasHTML
+    .map((filas, index) => generarContenidoPagina(filas, index + 1, paginasHTML.length))
+    .join("<div style='page-break-after: always;'></div>");
+
+document.body.appendChild(div);
+
+const opciones = {
+    margin: [5, 10, 0, 10],
+    filename: fileName,
+    image: {
+        type: 'jpeg',
+        quality: 0.98
+    },
+    html2canvas: {
+        scale: 2
+    },
+    jsPDF: {
+        unit: 'mm',
+        format: 'a4',
+        orientation: 'landscape'
+    }
+};
+
+html2pdf()
+    .from(div)
+    .set(opciones)
+    .save()
+    .then(() => {
+        document.body.removeChild(div); // limpiar
+        resolve(); // termina la promesa
+    });
+                
+                
+
+        setTimeout(() => {
+            resolve();
+        }, 1000);
+    });
+    }, 300);
+    },
 
         AsignarResponsablesMultiplesVidrio() {
             let ids_responsables = $("#sel_responsables_vidrio").val();

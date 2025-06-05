@@ -55,6 +55,7 @@ use App\Http\Controllers\NotificacionesController;
 use App\Http\Controllers\CotizacionesController;
 use App\Http\Controllers\ControlVidrioController;
 use App\Http\Controllers\ControlEnsambleController;
+use App\Http\Controllers\OperariosController;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Artisan;
@@ -920,6 +921,16 @@ Route::post('CrearMaterial', [MaterialesController::class, 'CrearMaterial'])->mi
 Route::post('EliminarMaterial', [MaterialesController::class, 'EliminarMaterial'])->middleware('auth');
 Route::post('ImportarMateriales', [MaterialesController::class,'ImportarMateriales'])->middleware('auth');
 Route::post('ActualizarMaterial', [MaterialesController::class, 'ActualizarMaterial'])->middleware('auth');
+
+//Materiales
+Route::get('operarios', [OperariosController::class, 'index'])->middleware('auth')->name(',operarios');
+Route::post('ListarOperarios', [OperariosController::class, 'Listar'])->middleware('auth');
+Route::post('CrearOperario', [OperariosController::class, 'Crear'])->middleware('auth');
+Route::post('CrearOperarioConCredenciales', [OperariosController::class, 'CrearOperarioConCredenciales'])->middleware('auth');
+Route::post('MostrarOperario', [OperariosController::class, 'Mostrar'])->middleware('auth');
+Route::post('ActualizarOperario', [OperariosController::class, 'Actualizar'])->middleware('auth');
+Route::post('EliminarOperario', [OperariosController::class, 'Eliminar'])->middleware('auth');
+
 
 // ============= COTIZADOR ==============
 
