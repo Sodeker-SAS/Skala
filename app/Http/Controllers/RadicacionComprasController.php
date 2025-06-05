@@ -117,6 +117,7 @@ class RadicacionComprasController extends Controller
                 $Tipouser == 'almacenPerfiles' ||
                 $Tipouser == 'almacen_aluminio' ||
                 $Tipouser == 'almacenVidrios' ||
+                $Tipouser == 'supervisor_vidrio' ||
                 $Tipouser == 'almacenPaneles') {
 
                 if($Tipouser == 'almacen') {
@@ -274,7 +275,7 @@ class RadicacionComprasController extends Controller
                     $query->where('RC.has_perfiles', '>', '0');
                 }
 
-                if ($Tipouser == 'almacenVidrios') {
+                if ($Tipouser == 'almacenVidrios' || $Tipouser == 'supervisor_vidrio') {
                     $query->where('RC.has_vidrios', '>', '0');
                 }
 
@@ -630,8 +631,11 @@ class RadicacionComprasController extends Controller
                     $query->whereIn('name', ['almacenPerfiles', 'almacen_aluminio']);
                 })->pluck('email')->toArray();
 
+                // $usersAlmacenVidrios = User::whereHas('roles', function ($query) {
+                //     $query->where('name', 'almacenVidrios');
+                // })->pluck('email')->toArray();
                 $usersAlmacenVidrios = User::whereHas('roles', function ($query) {
-                    $query->where('name', 'almacenVidrios');
+                    $query->whereIn('name', ['almacenVidrios', 'supervisor_vidrio']);
                 })->pluck('email')->toArray();
 
                 $usersAlmacenPaneles = User::whereHas('roles', function ($query) {

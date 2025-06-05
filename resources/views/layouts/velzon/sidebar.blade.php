@@ -111,7 +111,8 @@
                         Auth::user()->hasRole('almacenPerfiles') ||
                         Auth::user()->hasRole('almacen_aluminio') ||
                         Auth::user()->hasRole('almacenVidrios') ||
-                        Auth::user()->hasRole('almacenPaneles')
+                        Auth::user()->hasRole('almacenPaneles') ||
+                        Auth::user()->hasRole('supervisor_vidrio')
                         )
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="radicacion-compras">
@@ -154,7 +155,8 @@
                         Auth::user()->hasRole('compras') ||
                         Auth::user()->hasRole('supervisor_metalmecanica') ||
                         Auth::user()->hasRole('almacen_aluminio') ||
-                        Auth::user()->hasRole('supervisor_ensamble'))
+                        Auth::user()->hasRole('supervisor_ensamble') ||
+                        Auth::user()->hasRole('supervisor_vidrio'))
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="#sidebarApps2" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarApps">
                                 <i class="mdi mdi-hammer-screwdriver"></i> <span>Producción</span>
@@ -175,7 +177,9 @@
                                         !Auth::user()->hasRole('supervisor_corte') &&
                                         !Auth::user()->hasRole('cortador') &&
                                         !Auth::user()->hasRole('corte') &&
-                                        !Auth::user()->hasRole('almacen_aluminio'))
+                                        !Auth::user()->hasRole('almacen_aluminio') &&
+                                        !Auth::user()->hasRole('supervisor_vidrio')
+                                        )
                                     <li class="nav-item">
                                         <a class="nav-link k" href="radicacion_produccion">
                                             Radicados
@@ -184,7 +188,9 @@
                                     @endif
                                     @if(!Auth::user()->hasRole('compras') && !Auth::user()->hasRole('supervisor_pintura') &&
                                     !Auth::user()->hasRole('pintura') && 
-                                    !Auth::user()->hasRole('almacen_aluminio'))
+                                    !Auth::user()->hasRole('almacen_aluminio') &&
+                                    !Auth::user()->hasRole('supervisor_vidrio')
+                                    )
                                     <li class="nav-item">
                                         <a class="nav-link k" href="base-ordenes-produccion">
                                             Base ordenes
@@ -221,7 +227,8 @@
                                             </a>
                                         </li>
                                     @endif
-                                    @if(Auth::user()->hasRole('admin'))
+                                    @if(Auth::user()->hasRole('admin') || Auth::user()->hasRole('supervisor_vidrio') ||
+                                    Auth::user()->hasRole('asistenteproduccion') || Auth::user()->hasRole('liderproduccion'))
                                         <li class="nav-item">
                                             <a href="control-vidrio" class="nav-link">Control Vidrio</a>
                                         </li>
