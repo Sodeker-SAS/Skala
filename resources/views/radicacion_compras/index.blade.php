@@ -1437,7 +1437,7 @@
                                                         <i class="ri-file-text-line me-1 align-bottom"></i> Perfiles
                                                     </a>
                                                 </li>
-                                                <li class="nav-item" role="presentation" id="nav_vidrios_vista" v-if="(registroRadicadoData.idTipo == 2 || registroRadicadoData.idTipo == 3) && (TipoUser == 'compras' || TipoUser == 'almacen' || TipoUser == 'almacenVidrios')" @click="ingresarTab('vidrios')">
+                                                <li class="nav-item" role="presentation" id="nav_vidrios_vista" v-if="(registroRadicadoData.idTipo == 2 || registroRadicadoData.idTipo == 3) && (TipoUser == 'compras' || TipoUser == 'almacen' || TipoUser == 'almacenVidrios' || TipoUser == 'supervisor_vidrio' )" @click="ingresarTab('vidrios')">
                                                     <a class="nav-link py-3" data-bs-toggle="tab" href="#Vidrios_vista" role="tab" aria-selected="false" tabindex="-1">
                                                         <i class="ri-file-text-line me-1 align-bottom"></i> Vidrios
                                                     </a>
@@ -1621,7 +1621,7 @@
                                                                         </a> --}}
                                                                         <a id="btn-ok-vidrios" class="btn btn-sm btn-soft-success" target="_blank" rel="noopener noreferrer"
                                                                             @click='OkAlmacen($event,registroRadicado.id,registroRadicado.idCompras)'
-                                                                            v-show="(TipoUser == 'almacenVidrios' || TipoUser == 'compras') && registroRadicado.existeVidrios != 3"
+                                                                            v-show="(TipoUser == 'almacenVidrios' || TipoUser == 'compras' || TipoUser == 'supervisor_vidrio') && registroRadicado.existeVidrios != 3"
                                                                         >
                                                                             <i class="fas fa-paper-plane"></i>&nbsp;Ok Almacén
                                                                         </a>

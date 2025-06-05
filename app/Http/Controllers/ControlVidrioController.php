@@ -496,6 +496,33 @@ class ControlVidrioController extends Controller
                     'updated_at' =>  date('Y-m-d H:i:s'),
                 ]);
 
+            // Verificar si el consolidado tiene un id_orden_produccion
+            $consolidado = DB::table('consolidado_vidrios')
+                ->where('id', $datos->id_consolidado_vidrio)
+                ->where('tipo_orden', 1) // Asegurarse de que sea tipo 1
+                ->first();
+
+            if ($consolidado && $consolidado->id_orden_produccion) {
+                // Actualizar el estado_vidrio de la orden de producción
+                DB::table('ordenes_produccion_radicados')
+                    ->where('id', $consolidado->id_orden_produccion)
+                    ->update(['estado_vidrio' => 1]); // Asignar estado 1 (en proceso)
+
+                // Obtener el id_radicado relacionado a la orden de producción
+                $ordenProduccion = DB::table('ordenes_produccion_radicados')
+                    ->select('id_radicado')
+                    ->where('id', $consolidado->id_orden_produccion)
+                    ->first();
+
+                if ($ordenProduccion && $ordenProduccion->id_radicado) {
+                    // Actualizar el estado en control_vidrio a 2
+                    DB::table('control_vidrio')
+                        ->where('id_radicado', $ordenProduccion->id_radicado)
+                        ->update(['estado' => 2]);
+                }
+            }
+
+
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se asignó el responsable correctamente.","Tipo"=>"success"];
         } catch (\Throwable $th) {
             dd($th);
@@ -517,6 +544,31 @@ class ControlVidrioController extends Controller
                         'id_usuario_modifica' => auth()->id(),   // O el ID del usuario que corresponda
                         'updated_at' =>  date('Y-m-d H:i:s'),
                     ]);
+
+                // Verificar si el consolidado tiene un id_orden_produccion
+                $consolidado = DB::table('consolidado_vidrios')
+                    ->where('id', $registro->id_consolidado_vidrio)
+                    ->where('tipo_orden', 1) // Asegurarse de que sea tipo 1
+                    ->first();
+                if ($consolidado && $consolidado->id_orden_produccion) {
+                    // Actualizar el estado_vidrio de la orden de producción
+                    DB::table('ordenes_produccion_radicados')
+                        ->where('id', $consolidado->id_orden_produccion)
+                        ->update(['estado_vidrio' => 1]); // Asignar estado 1 (en proceso)
+
+                    // Obtener el id_radicado relacionado a la orden de producción
+                    $ordenProduccion = DB::table('ordenes_produccion_radicados')
+                        ->select('id_radicado')
+                        ->where('id', $consolidado->id_orden_produccion)
+                        ->first();
+
+                    if ($ordenProduccion && $ordenProduccion->id_radicado) {
+                        // Actualizar el estado en control_vidrio a 2
+                        DB::table('control_vidrio')
+                            ->where('id_radicado', $ordenProduccion->id_radicado)
+                            ->update(['estado' => 2]);
+                    }
+                }
             }
 
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se asignaron los responsables correctamente.","Tipo"=>"success"];

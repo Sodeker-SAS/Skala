@@ -13,6 +13,7 @@ class control_corte extends Model
     protected $fillable = [
         'id_control_pintura',
         'id_radicado',
+        'tipo_orden',
         'fecha',
         'consecutivo',
         'estado',

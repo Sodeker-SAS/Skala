@@ -3562,6 +3562,7 @@ class BaseOrdenesProduccionController extends Controller {
 
                 $consolidadoVidrios = DB::table('consolidado_vidrios')
                     ->where('orden_produccion', 'like', '%' . $key->orden_produccion . '%')
+                    ->where('tipo_orden',1)
                     ->whereNull('id_orden_produccion')
                     ->get();
 
