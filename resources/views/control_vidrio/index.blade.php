@@ -67,7 +67,7 @@
 							</div>
 						</div>
 						<div class="col-2 d-flex align-items-center justify-content-end pe-4" style="gap: 10px;">
-							<div>
+							{{-- <div>
 								<div class="btn-group shadow" role="group" aria-label="Button group with nested dropdown" >
                                     <div class="btn-group" role="group">
                                         <button id="btnGroupDrop2" type="button" class="btn btn-sm btn-primary waves-effect waves-light shadow-none dropdown-toggle d-flex align-items-center" data-bs-toggle="dropdown" aria-expanded="false" style="padding: 10px;">
@@ -79,9 +79,21 @@
                                         </ul>
                                     </div>
                                 </div>
-							</div>
+							</div> --}}
 							<!-- <button @click="GenerarExcelControlVidrio()" type="button" class="btn  btn-primary shadow-none" ><i class="ri-filter-line align-bottom fs-14"></i> Exportar</button> -->
-							<button type="button" class="btn  btn-primary shadow-none" @click="MostrarFiltros()"><i class="ri-filter-line align-bottom fs-14"></i></button>
+							{{-- <button type="button" class="btn  btn-primary shadow-none" @click="MostrarFiltros()"><i class="ri-filter-line align-bottom fs-14"></i></button> --}}
+							<div class="btn-group shadow me-2">
+								<button type="button" class="btn btn-sm btn-primary shadow-none" @click="MostrarFiltros()" ><i class=" ri-filter-line me-1 align-bottom"></i></button>
+								<button type="button" class="btn btn-sm btn-primary shadow-none dropdown-toggle dropdown-toggle-split"  data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></button>
+								<div class="dropdown-menu">
+									<a class="dropdown-item d-flex align-items-center" @click="GenerarExcelControlVidrio()" style="cursor: pointer;">
+										<i class="ri-file-excel-2-line me-1 fs-15"></i>&nbsp;Exportar Excel
+									</a>
+									<a class="dropdown-item d-flex align-items-center" @click="GenerarPdfVidrio()" style="cursor: pointer;" >
+										<i class="ri-file-pdf-line fs-15"></i>&nbsp;Generar PDF
+									</a>
+								</div>
+							</div>
 						</div>
 					</div>
 				</div>
@@ -124,11 +136,14 @@
 								<div class="col-3 mt-2 pb-2 pt-2  d-flex align-items-center">
 									<h6 class="mb-0">Fecha Creación</h6>
 								</div>
-								<div class="col-6 mt-2 pb-2 pt-2  d-flex align-items-center">
+								<div class="col-5 mt-2 pb-2 pt-2  d-flex align-items-center">
 									<h6 class="mb-0" >Radicado</h6>
 								</div>
 								<div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center">
 									<h6 class="mb-0">Estado</h6>
+								</div>
+								<div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
+									<h6 class="mb-0 ">Adjuntos</h6>
 								</div>
 							</div>
 							<div class="row border-bottom card-radicado mx-1 px-0" v-for="(item, index) in control_vidrio" @click="MostrarControlVidrio(item.id,'pc')" style="cursor: pointer;" >
@@ -147,7 +162,7 @@
 								<div class="col-3 align-items-center py-2">
 									<p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="convertirFechaMostrar(item.fecha)" style="cursor:pointer;"></p>
 								</div>
-								<div class="col-6 align-items-center py-2" style="cursor:pointer;">
+								<div class="col-5 align-items-center py-2" style="cursor:pointer;">
 									<div class="d-flex flex-grow-1 overflow-hidden">
 										<div>
 											<h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" style="cursor: pointer" v-text="item.consecutivo_radicado">-- consecutivo radicado --</h5>
@@ -160,6 +175,12 @@
 									<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2">En Proceso</span>
 									<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 3">Finalizado</span>
 									<span class="badge bg-soft-dark my-2 text-dark" v-show="item.estado == 4">Borrador</span>
+								</div>
+								<div class="col-1 py-2 text-center" style="vertical-align: middle;">
+									<button @click="AbrirOffCanvasAdjuntos(item)" type="button" class="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle shadow-none" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver Adjuntos">
+										<i class="ri-archive-line fs-18"></i>
+										<span class="position-absolute topbar-badge cartitem-badge fs-10 translate-middle badge rounded-pill bg-danger" v-text="item.adjuntos?.length || 0"></span>
+									</button>
 								</div>
 							</div>
 						</div>
@@ -503,7 +524,7 @@
 							<div class="card-body px-1 pt-0">
 								<div id="tabla-ordenes-produccion" style="white-space: nowrap;">
 									<div class="row border-bottom mx-0 px-0" style="position: sticky; top: 0; z-index: 10;">
-										<div class="col-6 mt-2 pt-2 px-2">
+										<div class="col-4 mt-2 pt-2 px-2">
 											<h6>Radicado</h6>
 										</div>
 										<div class="col-3 mt-2 pt-2 text-center">
@@ -512,10 +533,13 @@
 										<div class="col-3 mt-2 pb-2 pt-2 text-center">
 											<h6>Estado</h6>
 										</div>
+										<div class="col-2 mt-2 pb-2 pt-2 text-center px-1">
+											<h6>Adjuntos</h6>
+										</div>
 									</div>
 									<div style="max-height: 78vh; overflow-y: auto;">
 										<div class="row border-bottom card-radicado mx-0 px-0" v-for="item in control_vidrio"  @click="MostrarControlVidrio(item.id,'movil')" style="cursor: pointer;">
-											<div class="col-6 py-2 px-2">
+											<div class="col-4 py-2 px-2">
 												<div class="d-flex flex-grow-1 overflow-hidden">
 													<div>
 														<h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" style="cursor: pointer" v-text="item.consecutivo_radicado">-- consecutivo radicado --</h5>
@@ -531,6 +555,12 @@
 												<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2">En Proceso</span>
 												<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 3">Finalizado</span>
 											</div>
+										</div>
+										<div class="col-2 align-items-center text-center py-2  px-0">
+											<button @click="AbrirOffCanvasAdjuntos(item)" type="button" class="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle shadow-none" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver Adjuntos">
+												<i class="ri-archive-line fs-18"></i>
+												<span class="position-absolute topbar-badge cartitem-badge fs-10 translate-middle badge rounded-pill bg-danger" v-text="item.adjuntos?.length || 0"></span>
+											</button>
 										</div>
 									</div>
 								</div>
@@ -906,6 +936,21 @@
                     <div class="modal-footer">
                         <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cerrar</button>
                         <button type="button" class="btn btn-success btn-sm" @click="AsignarResponsablesMultiplesVidrio()">Asignar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+		<div class="modal fade" id="iframeModal" tabindex="-1" role="dialog" aria-labelledby="iframeModalTitle" aria-hidden="true" style="width: 100% !important; ">
+            <div class="modal-dialog modal-fullscreen" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="iframeModalTitle">Detalles del documento</h5>
+                        <button type="button" class="btn btn-sm btn-close" data-bs-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true"></span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <iframe id="frame_vale" src="" frameborder="0" style="width:100% !important;height: 100% !important;"></iframe>
                     </div>
                 </div>
             </div>
