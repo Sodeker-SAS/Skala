@@ -1187,6 +1187,7 @@ GenerarExcelControlVidrio() {
         },
 
     async DescargarPDFVidrios() {
+        console.log("DescargarPDFVidrios");
         
         window.scrollTo(0, 0);
         setTimeout(() => {
@@ -1493,6 +1494,44 @@ GenerarExcelControlVidrio() {
 
                     paginasHTML.push(bloqueFilas);
                 }
+
+                const div = document.createElement("div");
+div.id = "pdf-content";
+div.style.width = "100%";
+div.style.padding = "20px";
+div.innerHTML = paginasHTML
+    .map((filas, index) => generarContenidoPagina(filas, index + 1, paginasHTML.length))
+    .join("<div style='page-break-after: always;'></div>");
+
+document.body.appendChild(div);
+
+const opciones = {
+    margin: [5, 10, 0, 10],
+    filename: fileName,
+    image: {
+        type: 'jpeg',
+        quality: 0.98
+    },
+    html2canvas: {
+        scale: 2
+    },
+    jsPDF: {
+        unit: 'mm',
+        format: 'a4',
+        orientation: 'landscape'
+    }
+};
+
+html2pdf()
+    .from(div)
+    .set(opciones)
+    .save()
+    .then(() => {
+        document.body.removeChild(div); // limpiar
+        resolve(); // termina la promesa
+    });
+                
+                
 
         setTimeout(() => {
             resolve();
