@@ -1438,12 +1438,21 @@ class IngenieriasController extends Controller
                         }
 
                         if (!is_null($opProcesada)) {
-                            $opBuscada = DB::table('ordenes_produccion_radicados')
+                            // Buscar por LIKE con el valor completo
+                            $idOrdenProduccion = DB::table('ordenes_produccion_radicados')
                                 ->where('orden_produccion', 'like', '%' . $opProcesada . '%')
                                 ->where('id_radicado', $datos->id_radicacion)
                                 ->value('id');
 
-                            $idOrdenProduccion = $opBuscada ?? null;
+                            // Si no encuentra nada, recortar últimos 3 caracteres y volver a intentar
+                            if (is_null($idOrdenProduccion) && strlen($opProcesada) > 3) {
+                                $opRecortada = substr($opProcesada, 0, -3);
+
+                                $idOrdenProduccion = DB::table('ordenes_produccion_radicados')
+                                    ->where('orden_produccion', 'like', '%' . $opRecortada . '%')
+                                    ->where('id_radicado', $datos->id_radicacion)
+                                    ->value('id');
+                            }
                         }
 
                         $fechaEntrega = null;

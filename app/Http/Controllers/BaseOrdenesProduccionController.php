@@ -3560,20 +3560,52 @@ class BaseOrdenesProduccionController extends Controller {
                 $ordenProduccion->updated_at = date('Y-m-d H:i:s');
                 $ordenProduccion->save();
 
-                $consolidadoVidrios = DB::table('consolidado_vidrios')
-                    ->where('orden_produccion', 'like', '%' . $key->orden_produccion . '%')
-                    ->where('tipo_orden',1)
+                $ordenProduccion = $key; // Asumo que $key contiene la orden actual con $key->orden_produccion
+
+                // Cargar todos los consolidados sin id_orden_produccion y tipo_orden = 1
+                $consolidados = DB::table('consolidado_vidrios')
+                    ->where('tipo_orden', 1)
                     ->whereNull('id_orden_produccion')
                     ->get();
 
-                if ($consolidadoVidrios->count() > 0) {
-                    foreach ($consolidadoVidrios as $consolidado) {
+                foreach ($consolidados as $consolidado) {
+                    $opConsolidado = $consolidado->orden_produccion;
+                    $coincidenciaEncontrada = false;
+
+                    // Buscar si la orden de producción contiene la cadena original
+                    if (
+                        DB::table('ordenes_produccion_radicados')
+                            ->where('id', $ordenProduccion->id)
+                            ->where('orden_produccion', 'like', '%' . $opConsolidado . '%')
+                            ->exists()
+                    ) {
+                        $coincidenciaEncontrada = true;
+                    } else {
+                        // Intentar con versiones recortadas (hasta 3 caracteres menos)
+                        for ($i = 1; $i <= 3; $i++) {
+                            if (strlen($opConsolidado) > $i) {
+                                $opRecortado = substr($opConsolidado, 0, -$i);
+
+                                if (
+                                    DB::table('ordenes_produccion_radicados')
+                                        ->where('id', $ordenProduccion->id)
+                                        ->where('orden_produccion', 'like', '%' . $opRecortado . '%')
+                                        ->exists()
+                                ) {
+                                    $coincidenciaEncontrada = true;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    // Si hubo coincidencia, actualizar el registro
+                    if ($coincidenciaEncontrada) {
                         DB::table('consolidado_vidrios')
                             ->where('id', $consolidado->id)
                             ->update([
                                 'id_orden_produccion' => $ordenProduccion->id,
-                                'id_usuario_modifica' => Auth::id(),
-                                'updated_at' => now()
+                                'id_usuario_modifica' => Auth::user()->id,
+                                'updated_at' => date('Y-m-d H:i:s')
                             ]);
                     }
                 }
