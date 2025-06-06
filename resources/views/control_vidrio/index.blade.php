@@ -83,8 +83,8 @@
 							<!-- <button @click="GenerarExcelControlVidrio()" type="button" class="btn  btn-primary shadow-none" ><i class="ri-filter-line align-bottom fs-14"></i> Exportar</button> -->
 							{{-- <button type="button" class="btn  btn-primary shadow-none" @click="MostrarFiltros()"><i class="ri-filter-line align-bottom fs-14"></i></button> --}}
 							<div class="btn-group shadow me-2">
-								<button type="button" class="btn btn-sm btn-primary shadow-none" @click="MostrarFiltros()" ><i class=" ri-filter-line me-1 align-bottom"></i></button>
-								<button type="button" class="btn btn-sm btn-primary shadow-none dropdown-toggle dropdown-toggle-split"  data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></button>
+								<button type="button" class="btn btn-primary shadow-none" @click="MostrarFiltros()" ><i class=" ri-filter-line me-1 align-bottom"></i></button>
+								<button type="button" class="btn btn-primary shadow-none dropdown-toggle dropdown-toggle-split"  data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></button>
 								<div class="dropdown-menu">
 									<a class="dropdown-item d-flex align-items-center" @click="GenerarExcelControlVidrio()" style="cursor: pointer;">
 										<i class="ri-file-excel-2-line me-1 fs-15"></i>&nbsp;Exportar Excel
@@ -146,8 +146,8 @@
 									<h6 class="mb-0 ">Adjuntos</h6>
 								</div>
 							</div>
-							<div class="row border-bottom card-radicado mx-1 px-0" v-for="(item, index) in control_vidrio" @click="MostrarControlVidrio(item.id,'pc')" style="cursor: pointer;" >
-								<div class="col-2 sticky-column py-2">
+							<div class="row border-bottom card-radicado mx-1 px-0" v-for="(item, index) in control_vidrio"  style="cursor: pointer;" >
+								<div class="col-2 sticky-column py-2" @click="MostrarControlVidrio(item.id,'pc')">
 									<div class="row">
 										<div class="col-2 px-0 d-flex align-items-center justify-content-center">
 											<div class="form-check mt-0">
@@ -159,10 +159,10 @@
 										</div>
 									</div>
 								</div>
-								<div class="col-3 align-items-center py-2">
+								<div class="col-3 align-items-center py-2" @click="MostrarControlVidrio(item.id,'pc')">
 									<p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="convertirFechaMostrar(item.fecha)" style="cursor:pointer;"></p>
 								</div>
-								<div class="col-5 align-items-center py-2" style="cursor:pointer;">
+								<div class="col-5 align-items-center py-2" style="cursor:pointer;" @click="MostrarControlVidrio(item.id,'pc')">
 									<div class="d-flex flex-grow-1 overflow-hidden">
 										<div>
 											<h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" style="cursor: pointer" v-text="item.consecutivo_radicado">-- consecutivo radicado --</h5>
@@ -170,7 +170,7 @@
 										</div>
 									</div>
 								</div>
-								<div class="col-1 align-items-center py-2">
+								<div class="col-1 align-items-center py-2" @click="MostrarControlVidrio(item.id,'pc')">
 									<span class="badge bg-soft-info my-2  text-info" v-show="item.estado == 1">Creado</span>
 									<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2">En Proceso</span>
 									<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 3">Finalizado</span>
@@ -425,11 +425,11 @@
 													</div>
 												</div>
 												<div class="col-1 d-flex align-items-center justify-content-center px-1">
-													<button class="btn btn-soft-info btn-sm me-1" v-show="item.estado != 2" data-bs-toggle="tooltip" data-bs-placement="top" title="Responsable" @click="AbrirCanvasControlVidrio(item,orden.orden_produccion,'responsable')"><i class="ri-group-line fs-15"></i></button>
-													<button class="btn btn-soft-danger btn-sm mt-0 me-1" v-show="item.estado != 2 && item.ids_responsables && item.ids_responsables.length > 0" data-bs-toggle="tooltip" data-bs-placement="top" title="Parcial"  @click="AbrirCanvasControlVidrio(item,orden.orden_produccion,'parcial')">
+													<button class="btn btn-soft-info btn-sm me-1" v-show="item.estado != 2 && (tipoUser == 'supervisor_vidrio' || tipoUser == 'admin' ||  tipoUser == 'vidrio' )" data-bs-toggle="tooltip" data-bs-placement="top" title="Responsable" @click="AbrirCanvasControlVidrio(item,orden.orden_produccion,'responsable')"><i class="ri-group-line fs-15"></i></button>
+													<button class="btn btn-soft-danger btn-sm mt-0 me-1" v-show="item.estado != 2 && item.ids_responsables && item.ids_responsables.length > 0  && (tipoUser == 'supervisor_vidrio' || tipoUser == 'admin' ||  tipoUser == 'vidrio' )" data-bs-toggle="tooltip" data-bs-placement="top" title="Parcial"  @click="AbrirCanvasControlVidrio(item,orden.orden_produccion,'parcial')">
 														<i class="ri-close-fill fs-15"></i>
 													</button>
-													<button class="btn btn-soft-success btn-sm mt-0" v-show="item.estado != 2 && item.ids_responsables && item.ids_responsables.length > 0" data-bs-toggle="tooltip" data-bs-placement="top" title="Pendiente" @click="GuardarDetalleControlVidrio(item)">
+													<button class="btn btn-soft-success btn-sm mt-0" v-show="item.estado != 2 && item.ids_responsables && item.ids_responsables.length > 0  && (tipoUser == 'supervisor_vidrio' || tipoUser == 'admin' ||  tipoUser == 'vidrio' )" data-bs-toggle="tooltip" data-bs-placement="top" title="Pendiente" @click="GuardarDetalleControlVidrio(item)">
 														<i class="ri-check-fill fs-15"></i>
 													</button>
 													<button class="btn btn-soft-dark btn-sm" v-show="item.estado == 2" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver" @click="AbrirCanvasControlVidrio(item,orden.orden_produccion,'ver')"><i class="ri-eye-line fs-13"></i></button>
@@ -538,8 +538,8 @@
 										</div>
 									</div>
 									<div style="max-height: 78vh; overflow-y: auto;">
-										<div class="row border-bottom card-radicado mx-0 px-0" v-for="item in control_vidrio"  @click="MostrarControlVidrio(item.id,'movil')" style="cursor: pointer;">
-											<div class="col-4 py-2 px-2">
+										<div class="row border-bottom card-radicado mx-0 px-0" v-for="item in control_vidrio"  style="cursor: pointer;">
+											<div class="col-4 py-2 px-2" @click="MostrarControlVidrio(item.id,'movil')">
 												<div class="d-flex flex-grow-1 overflow-hidden">
 													<div>
 														<h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" style="cursor: pointer" v-text="item.consecutivo_radicado">-- consecutivo radicado --</h5>
@@ -547,10 +547,10 @@
 													</div>
 												</div>
 											</div>
-											<div class="col-3 align-items-center text-center py-2  px-0">
+											<div class="col-3 align-items-center text-center py-2  px-0" @click="MostrarControlVidrio(item.id,'movil')">
 												<p class="fs-12 text-muted text-truncate my-2 text-uppercase" v-text="convertirFechaMostrar(item.fecha)" ></p>
 											</div>
-											<div class="col-3 align-items-center text-center py-2  px-0">
+											<div class="col-3 align-items-center text-center py-2  px-0" @click="MostrarControlVidrio(item.id,'movil')">
 												<span class="badge bg-soft-info my-2 text-info" v-show="item.estado == 1">Creado</span>
 												<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2">En Proceso</span>
 												<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 3">Finalizado</span>
@@ -710,15 +710,15 @@
 																</div>
 															</div>
 															<div class="d-flex align-items-center">
-																<div class=" px-1" :class="item.estado != 2 && item.ids_responsables && item.ids_responsables.length > 0 ? 'col-4' : 'col-12'" v-show="item.estado != 2">
+																<div class=" px-1" :class="item.estado != 2 && item.ids_responsables && item.ids_responsables.length > 0 ? 'col-4' : 'col-12'" v-show="item.estado != 2  && (tipoUser == 'supervisor_vidrio' || tipoUser == 'admin' ||  tipoUser == 'vidrio' )">
 																	<button class="btn btn-soft-info btn-sm  w-100"  data-bs-toggle="tooltip" data-bs-placement="top" title="Responsable" @click="AbrirCanvasControlVidrio(item,orden.orden_produccion,'responsable')"><i class="ri-group-line fs-15"></i></button>
 																</div>
-																<div class="col-4 px-1"  v-show="item.estado != 2 && item.ids_responsables && item.ids_responsables.length > 0">
+																<div class="col-4 px-1"  v-show="item.estado != 2 && item.ids_responsables && item.ids_responsables.length > 0  && (tipoUser == 'supervisor_vidrio' || tipoUser == 'admin' ||  tipoUser == 'vidrio' )">
 																	<button class="btn btn-soft-danger btn-sm mt-0  w-100" data-bs-toggle="tooltip" data-bs-placement="top" title="Parcial"  @click="AbrirCanvasControlVidrio(item,orden.orden_produccion,'parcial')">
 																		<i class="ri-close-fill fs-15"></i>
 																	</button>
 																</div>
-																<div class="col-4 px-1" v-show="item.estado != 2 && item.ids_responsables && item.ids_responsables.length > 0">
+																<div class="col-4 px-1" v-show="item.estado != 2 && item.ids_responsables && item.ids_responsables.length > 0  && (tipoUser == 'supervisor_vidrio' || tipoUser == 'admin' ||  tipoUser == 'vidrio' )">
 																	<button class="btn btn-soft-success btn-sm mt-0 w-100"  data-bs-toggle="tooltip" data-bs-placement="top" title="Pendiente" @click="GuardarDetalleControlVidrio(item)">
 																		<i class="ri-check-fill fs-15"></i>
 																	</button>
@@ -940,6 +940,24 @@
                 </div>
             </div>
         </div>
+		<div class="offcanvas offcanvas-end" tabindex="-1" id="canvasAdjuntos" aria-labelledby="offcanvasRightLabel">
+            <div class="offcanvas-header bg-light">
+                <div class="d-flex w-100">
+                    <h5 id="offcanvasRightLabel m-0">Radicado -</h5>&nbsp;
+                    <h5 id="offcanvasRightLabel m-0" v-text="registro.consecutivo_radicado"></h5>
+                </div>
+                <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            </div>
+            <div class="offcanvas-body pt-0">
+                <comp-lista-adjuntos
+					:nombre-carpeta="'Planos producción'"
+					:adjuntos="registro.adjuntos"
+					:modulo="'control-ensamble'"
+					:is-mobile="isMobile"
+					ref="listaAdjuntos"
+				></comp-lista-adjuntos>
+            </div>
+        </div>
 		<div class="modal fade" id="iframeModal" tabindex="-1" role="dialog" aria-labelledby="iframeModalTitle" aria-hidden="true" style="width: 100% !important; ">
             <div class="modal-dialog modal-fullscreen" role="document">
                 <div class="modal-content">
@@ -1019,6 +1037,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.5.3/jspdf.debug.js" integrity="sha384-NaWTHo/8YCBYJ59830LTz/P4aQZK1sS0SneOgAvhsIl3zBu8r9RevNg5lHCHAuQ/" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
+<script src="/js/base_ordenes_produccion/componentes/comp-lista-adjuntos.js"></script>
 
 
 <script src="{{ URL::asset('build/js/app.js') }}"></script>

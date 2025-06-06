@@ -66,6 +66,9 @@ class HomeController extends Controller
         if ($Tipouser == 'supervisor_ensamble') {
             return redirect()->route('control-ensamble');
         }
+        if ($Tipouser == 'supervisor_vidrio') {
+            return redirect()->route('control-vidrio');
+        }
         return view('dashboard.index');
     }
 

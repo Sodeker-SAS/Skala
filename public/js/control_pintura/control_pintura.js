@@ -1089,6 +1089,27 @@ var vue_control_pintura = new Vue({
                     } else {
                         this.CambiarNav("creado");
                     }
+                    this.$nextTick(() => {
+                        if (
+                            window.localStorage.getItem("idOrdenPintura") !=
+                            null
+                        ) {
+                            var id =
+                                window.localStorage.getItem("idOrdenPintura");
+                            var accion = "Ver";
+                            console.log("soy este id" + id);
+
+                            console.log(id);
+
+                            this.MostrarControl(id, accion, "pc");
+
+                            setTimeout(() => {
+                                window.localStorage.removeItem(
+                                    "idOrdenPintura"
+                                );
+                            }, 100);
+                        }
+                    });
                 },
             ]);
         },
@@ -2970,23 +2991,21 @@ var vue_control_pintura = new Vue({
             this.estadoActivo = nav;
             this.control_pintura_agrupado = [];
             this.todos_check_agrupado = false;
+
             switch (this.estadoActivo) {
                 case "en_proceso":
-                    //buscar en this.control_pintura_agrupadoold los que esten en estado 2
                     this.control_pintura_agrupado =
                         this.control_pintura_agrupadoold.filter(
                             (item) => item.estado == 2
                         );
                     break;
                 case "creado":
-                    //buscar en this.control_pintura_agrupadoold los que esten en estado 1
                     this.control_pintura_agrupado =
                         this.control_pintura_agrupadoold.filter(
                             (item) => item.estado == 1
                         );
                     break;
                 case "finalizado":
-                    //buscar en this.control_pintura_agrupadoold los que esten en estado 3
                     this.control_pintura_agrupado =
                         this.control_pintura_agrupadoold.filter(
                             (item) => item.estado == 3
@@ -2994,7 +3013,7 @@ var vue_control_pintura = new Vue({
                     break;
                 case "todos":
                     this.control_pintura_agrupado =
-                        this.control_pintura_agrupadoold;
+                        this.control_pintura_agrupadoold.slice();
                     break;
                 case "borrador":
                     this.control_pintura_agrupado =
@@ -3002,11 +3021,16 @@ var vue_control_pintura = new Vue({
                             (item) => item.estado == 4
                         );
                     break;
-
                 case "corte":
                     this.control_corte = this.control_corteold;
                     break;
             }
+
+            // Ordenar por consecutivo numérico
+            this.control_pintura_agrupado.sort((a, b) => {
+                return parseInt(a.consecutivo) - parseInt(b.consecutivo);
+            });
+
             this.control_pintura_agrupado.forEach((item) => {
                 item.check = false;
             });
@@ -3014,6 +3038,7 @@ var vue_control_pintura = new Vue({
             $("#sel_obra").val("todos").trigger("change");
             $("#txt_cod_rad_filtro").val("");
         },
+
         // GenerarOrdenCorteMultiple() {
         //     // Obtener todos los elementos seleccionados
         //     let seleccionados = this.control_pintura_agrupado.filter(
@@ -3746,8 +3771,15 @@ var vue_control_pintura = new Vue({
             window.localStorage.setItem("moduloCompartido", "control-pintura");
             window.open(url, "_blank");
         },
+        MostrarDetallesOrdenPintura(idOrdenPintura) {
+            let url = "/control-pintura";
+            window.localStorage.setItem("idOrdenPintura", idOrdenPintura);
+            // window.localStorage.setItem("moduloCompartido", "control-pintura");
+            window.open(url, "_blank");
+        },
     },
     created() {
+        this.ListarControlPinturaAgrupado();
         $("#layout-wrapper").css("display", "");
         $("#cargando-skala").css("display", "none");
     },
@@ -3782,7 +3814,6 @@ var vue_control_pintura = new Vue({
         this.esDispositivoMovil();
         this.ListarFechaUltimaActualizacion();
         this.ObtenerRolUsuario();
-        this.ListarControlPinturaAgrupado();
         this.ListarControlCorte();
         this.CambiarVista("agrupado");
         this.ListarRadicadosControlPintura();
