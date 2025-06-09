@@ -194,6 +194,7 @@ var vue_remisiones = new Vue({
           this.botonMostrar = "Ver";
           this.ordenes_produccion_radicados = respuesta.ordenes_produccion_radicados;
           this.ordenes_produccion_radicadosold = respuesta.ordenes_produccion_radicados;
+          console.log('OPR', this.ordenes_produccion_radicadosold);
           this.$nextTick(() => {
             if (tipo == 'pc') {
               $("#radicados-pc").css(
@@ -301,11 +302,11 @@ var vue_remisiones = new Vue({
       }
       $('#exampleModalRemision').modal('show');
       this.$nextTick(() => {
-          this.ordenes_produccion_radicadosold.forEach((item) => {
-            const idInput = "#cantidad_estructuras" + item.id;
-            // $(idInput).val(item.cantidad_estructuras);
-            $(idInput).val(item.pendiente);
-          });
+        this.ordenes_produccion_radicadosold.forEach((item) => {
+          const idInput = "#cantidad_estructuras" + item.id;
+          // $(idInput).val(item.cantidad_estructuras);
+          $(idInput).val(item.pendiente);
+        });
       });
     },
     completarConCeros(numero) {
@@ -324,13 +325,23 @@ var vue_remisiones = new Vue({
       op.cantidad_estructuras = cantidad_estructura;
       op.editar = false;
     },
-    FormatoNumeroMiles(id){
-      document.querySelectorAll('#cantidad_estructuras' + id).forEach(input => {
-          if (input.cleave) {
-              input.cleave.destroy();
-          }
+    FormatoNumeroMiles(item){
+      document.querySelectorAll('#cantidad_estructuras' + item.id).forEach(input => {
+        if (input.cleave) {
+            input.cleave.destroy();
+        }
+        let valorSeleccionado = $(input).val();
+        // console.log('Pendiente', item.pendiente, valorSeleccionado);
+        if (item.pendiente < valorSeleccionado) {
+          Swal.fire({
+            title: "¡Alerta!",
+            text: "El valor despachado no puede ser mayor al pendiente",
+            icon: 'warning',
+          });
+          $(input).val("");
+        }
       });
-      vue_global.numeralFormatting('#cantidad_estructuras' + id);
+      vue_global.numeralFormatting('#cantidad_estructuras' + item.id);
     },
     FormatoNumeroMilesFormulario(){
       vue_global.numeralFormatting('#valorRemision');
@@ -405,6 +416,27 @@ var vue_remisiones = new Vue({
         this.radicados = this.radicadosold;
       }
     },
+    FiltrarRemisionesPc() {
+      let textoFiltro = $("#txt_cod_rem_filtro").val()?.toLowerCase() || "";
+      let seleccionObra = $("#sel_obra_remision").val();
+    
+      if ((seleccionObra && seleccionObra != "todos") || textoFiltro != "") {
+        this.remisiones = this.remisionesold.filter((item) => {
+          // Verifica si el item coincide con la obra seleccionada
+          let cumpleObra = seleccionObra && seleccionObra != "todos"
+            ? item.nombre_obra == seleccionObra
+            : true;
+          // Verifica si el código de remisión contiene el texto buscado
+          let cumpleBusquedaTexto = textoFiltro != ""
+            ? item.codigo?.toString().toLowerCase().includes(textoFiltro)
+            : true;
+    
+          return cumpleObra && cumpleBusquedaTexto;
+        });
+      } else {
+        this.remisiones = this.remisionesold;
+      }
+    },       
     formatDate(dateString) {
       // Validar si es null, vacío, tiene un formato incorrecto o es "0000-00-00"
       if (
@@ -595,7 +627,7 @@ var vue_remisiones = new Vue({
             $('#sel_conductor').val(respuesta.remision.id_conductor ?? 0).trigger('change');
             $('#sel_vehiculo').val(respuesta.remision.id_placa ?? 0).trigger('change');
             $('#sel_contrato').val(respuesta.remision.id_contrato ?? 0).trigger('change');
-            this.codigo_remision = respuesta.remision.codigo ?? 'Sin Código';
+            this.codigo_remision = respuesta.remision.codigo ?? 'SIN DEFINIR';
             if (tipo == "ver") {
               this.ListarRemisionesLines(id);
               this.botonMostrar = "ver";
@@ -755,6 +787,7 @@ var vue_remisiones = new Vue({
               "valor": valor,
               "observaciones": this.registroFormulario.observaciones,
               "estado": 2,
+              "remisiones_lines": this.remisionesLines,
             };
             vue_global.ajax_peticion('ActualizarRemision', registro, [
                 (respuesta)=>{

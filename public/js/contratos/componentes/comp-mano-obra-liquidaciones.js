@@ -44,14 +44,13 @@ Vue.component("comp-mano-obra-liquidaciones", {
             return vue_global.formatear_numeros(numero);
         },
         CalcularValor(id_lista_precio, id_mano_obra) {
-            console.log(id_lista_precio);
+            console.log('Calcular Valor: ', id_lista_precio, id_mano_obra);
             
             let listaPrecio = this.listaPrecios.find(item => item.id == id_lista_precio);
             let manoObra = this.manoObraLiquidaciones.find(item => item.id == id_mano_obra);
 
             console.log(this.manoObraLiquidaciones, manoObra);
             
-
             if (!manoObra) {
                 console.warn(`No se encontró manoObra con id ${id_mano_obra}`);
                 return;
@@ -180,7 +179,7 @@ Vue.component("comp-mano-obra-liquidaciones", {
             const id_lista_precio = $(e.target).val();
             const id_mano_obra = selectId.replace("sel_lista_precio_", "");
     
-            console.log(id_lista_precio, id_mano_obra);
+            console.log('id_mano_obra: ', id_lista_precio, id_mano_obra);
             console.log(this.bandera);
     
             if (!this.bandera) {

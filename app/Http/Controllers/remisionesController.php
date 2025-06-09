@@ -22,8 +22,12 @@ class remisionesController extends Controller
                         ->leftJoin('vehiculos', 'remisiones.id_placa', 'vehiculos.id')
                         ->leftJoin('contratos', 'remisiones.id_contrato', 'contratos.id')
                         ->leftJoin('obras', 'contratos.idObra', 'obras.id')
+                        // ->leftJoin('radicaciones', 'contratos.id', '=', 'radicaciones.idContrato')
                         ->select('remisiones.*', 'transportadoras.descripcion as transportadora', 'conductores.nombre as nombre_conductor',
-                        'conductores.apellido as apellido_conductor', 'vehiculos.descripcion as placa', 'obras.nombre as nombre_obra')
+                        'conductores.apellido as apellido_conductor', 'vehiculos.descripcion as placa', 'obras.nombre as nombre_obra', 
+                        // 'radicaciones.consecutivo as codigo_radicado'
+                        )
+                        ->orderBy('remisiones.created_at', 'desc')
                         ->get();
             $mensaje = [
                 "Titulo" => "Éxito", "Respuesta"=> "Se listaron Remisiones de manera correcta", "Tipo"=> "success", "remisiones" => $remisiones
@@ -95,7 +99,6 @@ class remisionesController extends Controller
         $tipoUser = Auth::user()->roles->first()->id;
         try {
             $radicado = DB::table('radicaciones')->where('consecutivo', $datos->codigo_radicado)->first();
-
             $ordenes_produccion_radicados = DB::table('ordenes_produccion_radicados')
                             ->join('radicaciones', 'ordenes_produccion_radicados.id_radicado', '=', 'radicaciones.id')
                             ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
@@ -104,6 +107,7 @@ class remisionesController extends Controller
                             ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
                             ->whereIn('ordenes_produccion_radicados.actividad', [6, 13])
                             ->where('ordenes_produccion_radicados.id_radicado', $radicado->id)
+                            // ->where('ordenes_produccion_radicados.orden_produccion', 421997)
                             ->select(
                                 'ordenes_produccion_radicados.id as id',
                                 'ordenes_produccion_radicados.orden_produccion as orden_produccion',
@@ -116,17 +120,16 @@ class remisionesController extends Controller
                                 // 'ordenes_produccion_radicados.observacion as observacion'
                             )
                             ->get()
-                            // dd($ordenes_produccion_radicados);
+                            
                             ->map(function ($item) {
-                                // Calcular la cantidad despachada para esta orden
-                                $cantidad_despachada = DB::table('ordenes_produccion_despachos')
-                                ->where('id_orden_produccion', $item->id)
-                                ->sum('cantidad');
-
-                                // $cantidad_entregada = DB::table('remisiones_lines')
+                                // Calcular la cantidad despachada para esta orden de la tabla de ordenes_produccion_despachos
+                                // $cantidad_despachada = DB::table('ordenes_produccion_despachos')
                                 // ->where('id_orden_produccion', $item->id)
                                 // ->sum('cantidad');
-
+                                // Ahora se calcula con remisiones_lines
+                                $cantidad_despachada = DB::table('remisiones_lines')
+                                ->where('id_orden_produccion', $item->id)
+                                ->sum('cantidad');
                                 // Calcular el pendiente
                                 $item->pendiente = $item->cantidad_estructuras - $cantidad_despachada;
                                 $item->entregado =  $cantidad_despachada;
@@ -205,18 +208,17 @@ class remisionesController extends Controller
                 $linea->descripcion = $item->descripcion;
                 $linea->cantidad = $item->cantidad; // o $item->cantidad si corresponde
                 $linea->observacion = $item->observacion ?? null;
-                $linea->estado = 1;
+                $linea->estado = 1; //El estado que toma es En Planta
                 $remision->id_usuario_crea = $userId;
                 $remision->id_usuario_modifica = $userId;
                 $linea->created_at = date('Y-m-d H:i:s');
                 $linea->updated_at = date('Y-m-d H:i:s');
                 $linea->save();
-
-                $orden_produccion_despacho = ordenes_produccion_despachos::where('id_orden_produccion', $item->id)->first(); //SI no existe?
-                // dd($orden_produccion_despacho);
-                $cantidad_opd = $orden_produccion_despacho->cantidad;
-                $orden_produccion_despacho->cantidad = $cantidad_opd + $item->cantidad;
-                $orden_produccion_despacho->save();
+                //Acá busco en la tabla OPD para actualizar la cantidad a medida de la cantidad que viene en los lines
+                // $orden_produccion_despacho = ordenes_produccion_despachos::where('id_orden_produccion', $item->id)->first(); //SI no existe?
+                // $cantidad_opd = $orden_produccion_despacho->cantidad;
+                // $orden_produccion_despacho->cantidad = $cantidad_opd + $item->cantidad;
+                // $orden_produccion_despacho->save();
             }
             $mensaje = [
                 "titulo"=>"Éxito", "mensaje"=>"Se guardó el registro correctamente", "tipo"=>"success", "id_remision" => $remision->id
@@ -277,6 +279,8 @@ class remisionesController extends Controller
         $userId = Auth()->id();
         // dd($datos);
         try {
+            // $orden_produccion = ordenes_produccion_radicados::where('orden_produccion', $datos->remisiones_lines->)->first();
+
             $remision = remisiones::find($datos->id);
             $remision->codigo = $datos->codigo;
             $remision->id_contrato = $datos->id_contrato;
@@ -293,6 +297,35 @@ class remisionesController extends Controller
             $remision->id_usuario_modifica = $userId;
             $remision->updated_at = date('Y-m-d H:i:s');
             $remision->save();
+            
+            foreach ($datos->remisiones_lines as $item) {
+                // Buscar si ya existe un despacho con ese id_orden_produccion
+                $orden_produccion_despacho = ordenes_produccion_despachos::where('id_orden_produccion', $item->id_orden_produccion)->first();
+            
+                if ($orden_produccion_despacho) {
+                    // Ya existe, actualizar campos necesarios
+                    $orden_produccion_despacho->cantidad = $item->cantidad;
+                    $orden_produccion_despacho->fecha = $datos->fecha;
+                    $orden_produccion_despacho->id_usuario_modifica = $userId;
+                    $orden_produccion_despacho->updated_at = date('Y-m-d H:i:s');
+                } else {
+                    // No existe, crear nuevo
+                    $orden_produccion_despacho = new ordenes_produccion_despachos();
+                    $orden_produccion_despacho->id_orden_produccion = $item->id_orden_produccion;
+                    $orden_produccion_despacho->fecha = $datos->fecha;
+                    $orden_produccion_despacho->numero_remision = null;
+                    $orden_produccion_despacho->cantidad = $item->cantidad;
+                    $orden_produccion_despacho->observaciones = null;
+                    $orden_produccion_despacho->estado = 1;
+                    $orden_produccion_despacho->multiple = null;
+                    $orden_produccion_despacho->id_usuario_crea = $userId;
+                    $orden_produccion_despacho->id_usuario_modifica = $userId;
+                    $orden_produccion_despacho->created_at = date('Y-m-d H:i:s');
+                    $orden_produccion_despacho->updated_at = date('Y-m-d H:i:s');
+                }
+                $orden_produccion_despacho->save();
+            }
+            
             $mensaje = [
                 "titulo"=>"Éxito", "mensaje"=>"Se ha actualizado correctamente", "tipo"=>"success"
             ];
@@ -311,7 +344,8 @@ class remisionesController extends Controller
             $remisiones_lines = DB::table('remisiones_lines')
                         ->leftJoin('ordenes_produccion_radicados', 'remisiones_lines.id_orden_produccion', 'ordenes_produccion_radicados.id')
                         ->where('remisiones_lines.id_remision', $datos->id_remision)
-                        ->select('remisiones_lines.descripcion', 'remisiones_lines.cantidad', 'remisiones_lines.observacion', 'remisiones_lines.estado', 'ordenes_produccion_radicados.orden_produccion as orden_produccion')
+                        ->select('remisiones_lines.descripcion', 'remisiones_lines.cantidad', 'remisiones_lines.observacion', 'remisiones_lines.estado', 'ordenes_produccion_radicados.orden_produccion as orden_produccion',
+                        'remisiones_lines.id_orden_produccion')
                         ->get();
             $mensaje = [
                 "Titulo" => "Éxito", "Respuesta"=> "Se listaron Remisiones Lines de manera correcta", "Tipo"=> "success", "remisiones_lines" => $remisiones_lines

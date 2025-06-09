@@ -80,7 +80,7 @@ Listado Remisiones
 									</div>
 									<div class="col-1 py-2">
 										<!-- <p v-show="item.editar == false" class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-text="(item.cantidad_estructuras) ? (item.cantidad_estructuras) : 'SIN DEFINIR'"></p> -->
-										<input type="text" :id="'cantidad_estructuras'+ item.id" class="form-control" @input="FormatoNumeroMiles(item.id)">
+										<input type="text" :id="'cantidad_estructuras'+ item.id" class="form-control" @input="FormatoNumeroMiles(item)">
 									</div>
 									<div class="col-3 text-center py-2">
 										<!-- <p v-show="item.editar == false" class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-text="item.observacion ? item.observacion : 'SIN OBSERVACIÓN'"></p> -->
@@ -564,20 +564,20 @@ Listado Remisiones
 							<div class="card mb-1 px-3 py-3 pb-0" id="filtros_movil" v-show="mostrarFiltros">
 								<div class="row">
 									<div class="col-6 col-md-5 mb-3">
-										<label class="label-control">Cod radicado</label>
-										<input type="number" id="txt_cod_rad_filtro" class="form-control" placeholder="Código radicado" @keyup.enter="FiltrarRadicados()">
+										<label class="label-control">Cod Remisión</label>
+										<input type="number" id="txt_cod_rem_filtro" class="form-control" placeholder="Código Remisión" @keyup.enter="FiltrarRemisionesPc()">
 									</div>
 									<div class="col-6 col-md-7">
 										<div class="row">
 											<div class="col-11 pe-0 ps-0">
 												<label class="label-control">Obra</label>
-												<select id="sel_obra" class="form-control select2Filtro" @keyup.enter="FiltrarRadicados()" >
+												<select id="sel_obra_remision" class="form-control select2Filtro" @keyup.enter="FiltrarRemisionesPc()" >
 													<option  value="todos">Todos</option>
-													<option :value="item.consecutivo" v-for="item in obras" v-text="item.consecutivo + ' - ' +item.nombre_obra"></option>
+													<option :value="item.nombre_obra" v-for="item in obras" v-text="item.consecutivo + ' - ' +item.nombre_obra"></option>
 												</select>
 											</div>
 											<div class="col-1 pe-0 mt-auto text-end pe-3">
-												<button type="button" class="btn btn-primary " @click="FiltrarRadicados()">
+												<button type="button" class="btn btn-primary " @click="FiltrarRemisionesPc()">
 													<i class="ri-search-line fs-14 align-bottom"></i>
 												</button>
 											</div>
@@ -668,7 +668,7 @@ Listado Remisiones
 												<div class="col-2 py-2 ps-2 pe-2">
 													<div class="d-flex flex-grow-1 overflow-hidden">
 														<div>
-															<h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" style="cursor: pointer" v-text="item.codigo">-- Código Remisión --</h5>
+															<h5 class="fs-13 text-truncate mb-0" :class="item.codigo ? 'text-info' : 'text-muted'" style="cursor: pointer" v-text="item.codigo ? item.codigo : 'SIN DEFINIR'">-- Código Remisión --</h5>
 															<p class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="item.nombre_obra" >-- nombre obra --</p>
 														</div>
 													</div>
@@ -1136,7 +1136,6 @@ Listado Remisiones
 					</div>
 				</div>
 			</div>
-
 			<div id="vista-remisiones-movil" v-show="moduloActivo == 'remisiones'">
 				<div id="remisiones-movil">
 					<div class="row" style="position: sticky; top: 0; z-index: 11;">
