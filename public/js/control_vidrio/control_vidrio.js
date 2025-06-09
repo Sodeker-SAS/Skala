@@ -10,6 +10,7 @@ let vue_control_vidrio = new Vue({
         ordenes_produccion_radicados_seleccionados: [],
         operariosVidrio: [],
         btnMostrar: "",
+        tipoUser: "",
         isMobile: false,
         mostrarFiltros: false,
         estadoActivo: "creado",
@@ -76,27 +77,37 @@ let vue_control_vidrio = new Vue({
                 this.control_vidrioold = []; // prevenir errores
             }
 
+            let filtrado = [];
+
             switch (this.estadoActivo) {
                 case "en_proceso":
-                    this.control_vidrio = this.control_vidrioold.filter(
+                    filtrado = this.control_vidrioold.filter(
                         (item) => item.estado == 2
                     );
                     break;
                 case "creado":
-                    this.control_vidrio = this.control_vidrioold.filter(
+                    filtrado = this.control_vidrioold.filter(
                         (item) => item.estado == 1
                     );
                     break;
                 case "finalizado":
-                    this.control_vidrio = this.control_vidrioold.filter(
+                    filtrado = this.control_vidrioold.filter(
                         (item) => item.estado == 3
                     );
                     break;
                 case "todos":
-                    this.control_vidrio = this.control_vidrioold;
+                    filtrado = this.control_vidrioold.slice(); // copiar todo
                     break;
             }
+
+            // Ordenar por consecutivo numéricamente
+            filtrado.sort((a, b) => {
+                return parseInt(a.consecutivo) - parseInt(b.consecutivo);
+            });
+
+            this.control_vidrio = filtrado;
         },
+
         MostrarFiltros() {
             this.mostrarFiltros = !this.mostrarFiltros;
         },
@@ -105,15 +116,19 @@ let vue_control_vidrio = new Vue({
             let consecutivo_radicado =
                 $("#txt_cod_rad_filtro").val()?.toLowerCase() || "";
             this.estadoActivo = "todos";
+
+            let resultado = [];
+
             if (
                 (id_radicado && id_radicado != "todos") ||
                 consecutivo_radicado != ""
             ) {
-                this.control_vidrio = this.control_vidrioold.filter((item) => {
+                resultado = this.control_vidrioold.filter((item) => {
                     let cumpleIdRadicado =
                         id_radicado && id_radicado != "todos"
                             ? item.id_radicado == id_radicado
                             : true;
+
                     let cumpleConsecutivo =
                         consecutivo_radicado != ""
                             ? item.consecutivo_radicado
@@ -124,8 +139,15 @@ let vue_control_vidrio = new Vue({
                     return cumpleIdRadicado && cumpleConsecutivo;
                 });
             } else {
-                this.control_vidrio = this.control_vidrioold;
+                resultado = this.control_vidrioold.slice(); // copia completa
             }
+
+            // Ordenar por consecutivo numéricamente
+            resultado.sort((a, b) => {
+                return parseInt(a.consecutivo) - parseInt(b.consecutivo);
+            });
+
+            this.control_vidrio = resultado;
         },
         convertirFechaMostrar(fecha) {
             return vue_global.convertirFechaMostrar(fecha);
@@ -626,7 +648,7 @@ let vue_control_vidrio = new Vue({
             personas.forEach((persona) => {
                 let coincidePersona = false;
 
-                // Buscar en propiedades del objeto principal (si deseas puedes eliminar esta parte si solo importa buscar en consolidado_vidrios)
+                // Buscar en propiedades del objeto principal
                 for (let propiedad in persona) {
                     if (
                         persona[propiedad] != null &&
@@ -687,10 +709,7 @@ let vue_control_vidrio = new Vue({
                                         "cantidad",
                                     ].includes(prop)
                                 ) {
-                                    let valorNumerico = valor;
-                                    if (
-                                        valorNumerico.includes(datoNormalizado)
-                                    ) {
+                                    if (valor.includes(datoNormalizado)) {
                                         coincideVidrio = true;
                                         break;
                                     }
@@ -710,13 +729,139 @@ let vue_control_vidrio = new Vue({
                 }
 
                 if (coincidePersona || vidriosCoincidentes.length > 0) {
-                    persona.consolidado_vidrios = vidriosCoincidentes;
+                    if (!coincidePersona) {
+                        // Si solo coincidieron vidrios, filtrar los vidrios coincidentes
+                        persona.consolidado_vidrios = vidriosCoincidentes;
+                    }
+                    // Si coincidió la orden, no se filtran los vidrios (se muestran todos)
                     personasFiltradas.push(persona);
                 }
             });
 
             this.ordenes_produccion_radicados = personasFiltradas;
         },
+
+        // Buscar() {
+        //     let dato = $("#txt_busqueda_datatable").val().toLowerCase().trim();
+
+        //     if (dato === "") {
+        //         this.ordenes_produccion_radicados = JSON.parse(
+        //             JSON.stringify(this.ordenes_produccion_radicadosold)
+        //         );
+        //         return false;
+        //     }
+
+        //     if (this.ordenes_produccion_radicadosold.length === 0) {
+        //         this.ordenes_produccion_radicadosold = JSON.parse(
+        //             JSON.stringify(this.ordenes_produccion_radicados)
+        //         );
+        //     }
+
+        //     const esNumero = !isNaN(dato.replace(/\./g, "").replace(",", "."));
+        //     const datoNormalizado = esNumero
+        //         ? dato.replace(/\./g, "").replace(",", ".")
+        //         : dato;
+
+        //     let personas = JSON.parse(
+        //         JSON.stringify(this.ordenes_produccion_radicadosold)
+        //     );
+
+        //     let personasFiltradas = [];
+
+        //     personas.forEach((persona) => {
+        //         let coincidePersona = false;
+
+        //         // Buscar en propiedades del objeto principal (si deseas puedes eliminar esta parte si solo importa buscar en consolidado_vidrios)
+        //         for (let propiedad in persona) {
+        //             if (
+        //                 persona[propiedad] != null &&
+        //                 persona[propiedad]
+        //                     .toString()
+        //                     .toLowerCase()
+        //                     .includes(datoNormalizado)
+        //             ) {
+        //                 coincidePersona = true;
+        //                 break;
+        //             }
+        //         }
+
+        //         // Campos permitidos para búsqueda en consolidado_vidrios
+        //         const camposPermitidos = [
+        //             "composicion",
+        //             "color",
+        //             "esp",
+        //             "cantidad",
+        //             "ancho",
+        //             "alto",
+        //             "dt",
+        //             "metros_cuadrados",
+        //             "despacho",
+        //             "fecha_entrega",
+        //             "estado",
+        //         ];
+
+        //         let vidriosCoincidentes = [];
+
+        //         if (Array.isArray(persona.consolidado_vidrios)) {
+        //             for (let vidrio of persona.consolidado_vidrios) {
+        //                 let coincideVidrio = false;
+
+        //                 for (let prop in vidrio) {
+        //                     if (
+        //                         camposPermitidos.includes(prop) &&
+        //                         vidrio[prop] != null
+        //                     ) {
+        //                         let valor = vidrio[prop]
+        //                             .toString()
+        //                             .toLowerCase();
+
+        //                         if (prop == "estado") {
+        //                             const estadoTexto =
+        //                                 parseInt(valor) == 2
+        //                                     ? "finalizado"
+        //                                     : "pendiente";
+        //                             if (estadoTexto.includes(dato)) {
+        //                                 coincideVidrio = true;
+        //                                 break;
+        //                             }
+        //                         } else if (
+        //                             [
+        //                                 "ancho",
+        //                                 "alto",
+        //                                 "metros_cuadrados",
+        //                                 "cantidad",
+        //                             ].includes(prop)
+        //                         ) {
+        //                             let valorNumerico = valor;
+        //                             if (
+        //                                 valorNumerico.includes(datoNormalizado)
+        //                             ) {
+        //                                 coincideVidrio = true;
+        //                                 break;
+        //                             }
+        //                         } else {
+        //                             if (valor.includes(datoNormalizado)) {
+        //                                 coincideVidrio = true;
+        //                                 break;
+        //                             }
+        //                         }
+        //                     }
+        //                 }
+
+        //                 if (coincideVidrio) {
+        //                     vidriosCoincidentes.push(vidrio);
+        //                 }
+        //             }
+        //         }
+
+        //         if (coincidePersona || vidriosCoincidentes.length > 0) {
+        //             persona.consolidado_vidrios = vidriosCoincidentes;
+        //             personasFiltradas.push(persona);
+        //         }
+        //     });
+
+        //     this.ordenes_produccion_radicados = personasFiltradas;
+        // },
 
         CalcularTotalMetros(orden) {
             let total = 0;
@@ -1852,6 +1997,13 @@ let vue_control_vidrio = new Vue({
                 adjuntos: [],
             };
         },
+        ObtenerRolUsuario() {
+            vue_global.ajax_peticion("ObtenerRolUsuario", null, [
+                (respuesta) => {
+                    this.tipoUser = respuesta.tipoUser;
+                },
+            ]);
+        },
     },
     created() {
         $("#layout-wrapper").css("display", "");
@@ -1886,6 +2038,7 @@ let vue_control_vidrio = new Vue({
         },
     },
     mounted() {
+        this.ObtenerRolUsuario();
         this.esDispositivoMovil();
         this.ListarControlVidrio();
         this.ListarDatosInicialesControlVidrio();

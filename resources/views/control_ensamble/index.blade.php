@@ -238,11 +238,18 @@
 									</div>
 								</div>
 							</div>
-							<div class="col-1  mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
-								<h6 class="mb-0">Fecha</h6>
-							</div>
-							<div class="col-1  mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
-								<h6 class="mb-0">Cantidad</h6>
+							<div class="col-3">
+								<div class="row">
+									<div class="col-6 mt-2 pb-2 pt-2 d-flex align-items-center justify-content-center">
+										<h6 class="mb-0">Sistema</h6>
+									</div>
+									<div class="col-4 mt-2 pb-2 pt-2 d-flex align-items-center justify-content-center">
+										<h6 class="mb-0">Fecha</h6>
+									</div>
+									<div class="col-2 mt-2 pb-2 pt-2 d-flex align-items-center justify-content-center">
+										<h6 class="mb-0">Cant.</h6>
+									</div>
+								</div>
 							</div>
                             <div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
                                 <h6 class="mb-0">Liquidación</h6>
@@ -253,7 +260,7 @@
                             <div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
                                 <h6 class="mb-0">Estado</h6>
                             </div>
-                            <div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
+                            <div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
                                 <h6 class="mb-0">Acciones</h6>
                             </div>
                         </div>
@@ -269,11 +276,18 @@
 										</div>
 									</div>
 								</div>
-								<div class="col-1 py-2 text-center">
-									<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="convertirFechaMostrar(item.created_at)"></p>
-								</div>
-								<div class="col-1 py-2 text-center">
-									<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.cantidad_estructuras"></p>
+								<div class="col-3">
+									<div class="row">
+										<div class="col-6 py-2 text-center">
+											<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.sistema_produccion"></p>
+										</div>
+										<div class="col-4 py-2 text-center">
+											<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="convertirFechaMostrar(item.created_at)"></p>
+										</div>
+										<div class="col-2 py-2 text-center">
+											<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.cantidad_estructuras"></p>
+										</div>
+									</div>
 								</div>
 								<div class="col-2 py-2 text-center">
 									<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0" v-text="'$'+FormatearNumeroMostrar(item.valor_liquidacion_ensamble)"></p>
@@ -287,7 +301,7 @@
 									<span class="badge bg-soft-dark text-dark" v-show="!item.habilitadoEnsamble && item.actividad != 0">Pendiente En Troquelado</span>
 									<span class="badge bg-soft-danger text-danger" v-show="item.actividad == 0">Anulado</span>
 								</div>
-								<div class="col-2 py-2 text-center">
+								<div class="col-1 py-2 text-center">
 									<button class="btn btn-soft-info btn-sm me-1" @click="AbrirOffCanvasControlEnsamble(item,'responsables')" v-show="item.estado_ensamble != 2  && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin') && item.actividad != 0 && item.habilitadoEnsamble" data-bs-toggle="tooltip" data-bs-placement="top" title="Responsable">
 										<i class="ri-group-line fs-15"></i>
 									</button>
@@ -356,19 +370,19 @@
 							<div class="row">
 								<div class="col-12 col-md-6 mb-3">
 									<label class="label-control">Cod radicado</label>
-									<input type="number" id="txt_cod_rad_filtro" class="form-control" placeholder="Código radicado" @keyup.enter="FiltrarOrdenesTroquelado()">
+									<input type="number" id="txt_cod_rad_filtro" class="form-control" placeholder="Código radicado" @keyup.enter="FiltrarOrdenesEnsamble()">
 								</div>
 								<div class="col-12 col-md-6">
 									<div class="row">
 										<div class="col-9 pe-0">
 											<label class="label-control">Obra</label>
-											<select id="sel_obra" class="form-control select2Filtro" @keyup.enter="FiltrarOrdenesTroquelado()" >
+											<select id="sel_obra" class="form-control select2Filtro" @keyup.enter="FiltrarOrdenesEnsamble()" >
 												<option  value="todos">Todos</option>
 												<option :value="item.id_radicado" v-for="item in obras" v-text="item.consecutivo + ' - ' +item.nombre_obra"></option>
 											</select>
 										</div>
 										<div class="col-3 pe-0 mt-auto">
-											<button type="button" class="btn btn-primary " @click="FiltrarOrdenesTroquelado()">
+											<button type="button" class="btn btn-primary " @click="FiltrarOrdenesEnsamble()">
 												<i class="ri-search-line fs-14 align-bottom"></i>
 											</button>
 										</div>
@@ -479,7 +493,14 @@
 													</div>
 												</div>
 												<span v-show="item.habilitadoEnsamble && item.actividad != 0">
-													<h6 class="text-muted">Liquidación: <span class="text-dark" v-text="'$'+FormatearNumeroMostrar(item.valor_liquidacion_ensamble)"></span></h6>
+													<div class="row">
+														<div class="col-6">
+															<h6 class="text-muted">Liquidación: <span class="text-dark" v-text="'$'+FormatearNumeroMostrar(item.valor_liquidacion_ensamble)"></span></h6>
+														</div>
+														<div class="col-6">
+															<h6 class="text-muted">Sistema: <span class="text-dark">@{{item.sistema_produccion}}</span></h6>
+														</div>
+													</div>
 													<h6 class="text-muted">Responsable/s:</h6>
 													<div class="mt-1 mb-2">
 														<h6 class="text-muted" ><span class="text-dark" v-text="item.nombres_responsables ? item.nombres_responsables : 'SIN DEFINIR'"></span></h6>
@@ -582,14 +603,14 @@
 						<table class="table align-middle  table-centered  mb-0" v-show="tipo == 'responsables'">
 							<thead class="text-muted table-light">
 								<tr>
-									<th scope="col" style="width: 57%;">Responsable</th>
+									<th scope="col">Responsable</th>
 									<th scope="col">Liquidación</th>
 									<th scope="col"></th>
 								</tr>
 							</thead>
 							<tbody>
 								<tr v-for="(item, index) in ordenes_produccion_radicados_responsables">
-									<td class="px-1">
+									<td class="px-1" style="max-width: 221px !important; min-width: 220px !important;">
 										<select class="form-control select2Ensamble" :id="'sel_responsable'+ index">
 											<option value="0" disabled selected>Seleccione...</option>
 											<option :value="operario.id" v-for="operario in operariosEnsamble" v-text="operario.name"></option>
