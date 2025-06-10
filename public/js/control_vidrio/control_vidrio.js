@@ -1250,365 +1250,365 @@ let vue_control_vidrio = new Vue({
             html2pdf().from(div).set(opciones).save();
         },
 
-    async DescargarPDFVidrios() {
-        console.log("DescargarPDFVidrios");
+//     async DescargarPDFVidrios() {
+//         console.log("DescargarPDFVidrios");
         
-        window.scrollTo(0, 0);
-        setTimeout(() => {
-        return new Promise((resolve) => {
+//         window.scrollTo(0, 0);
+//         setTimeout(() => {
+//         return new Promise((resolve) => {
         
-        const ordenes_produccion = this.ordenes_produccion_radicados;     
-        console.log(ordenes_produccion);
+//         const ordenes_produccion = this.ordenes_produccion_radicados;     
+//         console.log(ordenes_produccion);
         
-        let consecutivo = this.registro.consecutivo;
-        let fechaCreacion = this.registro.fecha;
-        let radicado = this.registro.consecutivo_radicado;
-        let obra = this.registro.nombre_obra;
-        const fechaHoy = new Date();
-        const fechaFormateada = fechaHoy.toISOString().split("T")[0];
-        const fileName = `Vidrios_${fechaFormateada}.pdf`;
-        const filasPorPagina = 22;
-        let totalGlobalEsp = 0;
-        let totalGlobalCantidad = 0;
-        let totalGlobalAncho = 0;
-        let totalGlobalAlto = 0;
-        let totalGlobalMt2 = 0;
-        let filaExtra;
+//         let consecutivo = this.registro.consecutivo;
+//         let fechaCreacion = this.registro.fecha;
+//         let radicado = this.registro.consecutivo_radicado;
+//         let obra = this.registro.nombre_obra;
+//         const fechaHoy = new Date();
+//         const fechaFormateada = fechaHoy.toISOString().split("T")[0];
+//         const fileName = `Vidrios_${fechaFormateada}.pdf`;
+//         const filasPorPagina = 22;
+//         let totalGlobalEsp = 0;
+//         let totalGlobalCantidad = 0;
+//         let totalGlobalAncho = 0;
+//         let totalGlobalAlto = 0;
+//         let totalGlobalMt2 = 0;
+//         let filaExtra;
 
-        // 🔹 1. Generar filas de datos en HTML
-        const generarFilasHTML = () => {
-            let filas = [];
-            ordenes_produccion.forEach((orden) => {
-                if (!orden.consolidado_vidrios || orden.consolidado_vidrios.length === 0) return;
-                let subtotalEsp = 0;
-                let subtotalCantidad = 0;
-                let subtotalAncho = 0;
-                let subtotalAlto = 0;
-                let subtotalMt2 = 0;
-                orden.consolidado_vidrios.forEach((vidrio, index) => {
-                    subtotalEsp += Number(vidrio.esp || 0); 
-                    totalGlobalEsp += Number(vidrio.esp || 0); 
-                    subtotalCantidad += Number(vidrio.cantidad || 0); 
-                    totalGlobalCantidad += Number(vidrio.cantidad || 0);
-                    subtotalAncho += Number(vidrio.ancho || 0); 
-                    totalGlobalAncho += Number(vidrio.ancho || 0); 
-                    subtotalAlto += Number(vidrio.alto || 0); 
-                    totalGlobalAlto += Number(vidrio.alto || 0); 
-                    subtotalMt2 += Number(vidrio.metros_cuadrados || 0); 
-                    totalGlobalMt2 += Number(vidrio.metros_cuadrados || 0); 
-                    filas.push(`
+//         // 🔹 1. Generar filas de datos en HTML
+//         const generarFilasHTML = () => {
+//             let filas = [];
+//             ordenes_produccion.forEach((orden) => {
+//                 if (!orden.consolidado_vidrios || orden.consolidado_vidrios.length === 0) return;
+//                 let subtotalEsp = 0;
+//                 let subtotalCantidad = 0;
+//                 let subtotalAncho = 0;
+//                 let subtotalAlto = 0;
+//                 let subtotalMt2 = 0;
+//                 orden.consolidado_vidrios.forEach((vidrio, index) => {
+//                     subtotalEsp += Number(vidrio.esp || 0); 
+//                     totalGlobalEsp += Number(vidrio.esp || 0); 
+//                     subtotalCantidad += Number(vidrio.cantidad || 0); 
+//                     totalGlobalCantidad += Number(vidrio.cantidad || 0);
+//                     subtotalAncho += Number(vidrio.ancho || 0); 
+//                     totalGlobalAncho += Number(vidrio.ancho || 0); 
+//                     subtotalAlto += Number(vidrio.alto || 0); 
+//                     totalGlobalAlto += Number(vidrio.alto || 0); 
+//                     subtotalMt2 += Number(vidrio.metros_cuadrados || 0); 
+//                     totalGlobalMt2 += Number(vidrio.metros_cuadrados || 0); 
+//                     filas.push(`
 
-                    <tr>
-                        <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; border-left: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">
-                            ${vidrio.orden_produccion || ""}</td>
-                        <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; ">
-                            ${vidrio.composicion || ""}</td>
-                        <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; ">
-                            ${vidrio.color || ""}</td>
-                        <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; ">
-                            ${vidrio.cantidad || ""}</td>
-                        <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; ">
-                            ${vidrio.ancho || ""}</td>
-                        <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; ">
-                            ${vidrio.alto || ""}</td>
-                        <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; ">
-                            ${vidrio.metros_cuadrados || ""}</td>
-                        <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; ">
-                            ${vidrio.esp || ""}</td>
-                        <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; ">
-                            ${vidrio.dt || ""}</td>
-                        <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; ">
-                            ${vidrio.despacho || ""}</td>
-                        <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; ">
-                            ${vidrio.fecha_entrega || ""}</td>
-                    </tr>
-                    `);
-                                }
-                            );
-                            // Fila total
-                            filas.push(`
-                <tr>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; border-left: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px;">&nbsp;</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">TOTAL: </td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">${subtotalCantidad.toLocaleString(
-                        "es-CO"
-                    )}</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">${subtotalAncho.toLocaleString(
-                        "es-CO"
-                    )}</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">${subtotalAlto.toLocaleString(
-                        "es-CO"
-                    )}</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">${subtotalMt2.toLocaleString(
-                        "es-CO"
-                    )}</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;"></td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">&nbsp;</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">&nbsp;</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">&nbsp;</td>
-                </tr>
-                `);
-                            filaExtra = `
-                <tr>
-                    <td style="font-size: 9px; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-                    <td style="font-size: 9px; padding: 3px;">&nbsp;</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; border-left: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">TOTAL: </td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">${totalGlobalCantidad.toLocaleString(
-                        "es-CO"
-                    )}</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">${totalGlobalAncho.toLocaleString(
-                        "es-CO"
-                    )}</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">${totalGlobalAlto.toLocaleString(
-                        "es-CO"
-                    )}</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">${totalGlobalMt2.toLocaleString(
-                        "es-CO"
-                    )}</td>
-                    <td style="font-size: 9px;  padding: 3px; word-wrap: break-word; font-weight: bold;"></td>
-                    <td style="font-size: 9px;  padding: 3px; word-wrap: break-word; font-weight: bold;">&nbsp;</td>
-                    <td style="font-size: 9px;  padding: 3px; word-wrap: break-word; font-weight: bold;">&nbsp;</td>
-                    <td style="font-size: 9px;  padding: 3px; word-wrap: break-word; font-weight: bold;">&nbsp;</td>
-                </tr>
-            `;
+//                     <tr>
+//                         <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; border-left: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">
+//                             ${vidrio.orden_produccion || ""}</td>
+//                         <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; ">
+//                             ${vidrio.composicion || ""}</td>
+//                         <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; ">
+//                             ${vidrio.color || ""}</td>
+//                         <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; ">
+//                             ${vidrio.cantidad || ""}</td>
+//                         <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; ">
+//                             ${vidrio.ancho || ""}</td>
+//                         <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; ">
+//                             ${vidrio.alto || ""}</td>
+//                         <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; ">
+//                             ${vidrio.metros_cuadrados || ""}</td>
+//                         <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; ">
+//                             ${vidrio.esp || ""}</td>
+//                         <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; ">
+//                             ${vidrio.dt || ""}</td>
+//                         <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; ">
+//                             ${vidrio.despacho || ""}</td>
+//                         <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; ">
+//                             ${vidrio.fecha_entrega || ""}</td>
+//                     </tr>
+//                     `);
+//                                 }
+//                             );
+//                             // Fila total
+//                             filas.push(`
+//                 <tr>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; border-left: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px;">&nbsp;</td>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">TOTAL: </td>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">${subtotalCantidad.toLocaleString(
+//                         "es-CO"
+//                     )}</td>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">${subtotalAncho.toLocaleString(
+//                         "es-CO"
+//                     )}</td>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">${subtotalAlto.toLocaleString(
+//                         "es-CO"
+//                     )}</td>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">${subtotalMt2.toLocaleString(
+//                         "es-CO"
+//                     )}</td>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;"></td>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">&nbsp;</td>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">&nbsp;</td>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">&nbsp;</td>
+//                 </tr>
+//                 `);
+//                             filaExtra = `
+//                 <tr>
+//                     <td style="font-size: 9px; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+//                     <td style="font-size: 9px; padding: 3px;">&nbsp;</td>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; border-left: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">TOTAL: </td>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">${totalGlobalCantidad.toLocaleString(
+//                         "es-CO"
+//                     )}</td>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">${totalGlobalAncho.toLocaleString(
+//                         "es-CO"
+//                     )}</td>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">${totalGlobalAlto.toLocaleString(
+//                         "es-CO"
+//                     )}</td>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">${totalGlobalMt2.toLocaleString(
+//                         "es-CO"
+//                     )}</td>
+//                     <td style="font-size: 9px;  padding: 3px; word-wrap: break-word; font-weight: bold;"></td>
+//                     <td style="font-size: 9px;  padding: 3px; word-wrap: break-word; font-weight: bold;">&nbsp;</td>
+//                     <td style="font-size: 9px;  padding: 3px; word-wrap: break-word; font-weight: bold;">&nbsp;</td>
+//                     <td style="font-size: 9px;  padding: 3px; word-wrap: break-word; font-weight: bold;">&nbsp;</td>
+//                 </tr>
+//             `;
 
-                            // Fila separadora
-                            filas.push(`
-                <tr>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; border-left: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px;">&nbsp;</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-                </tr>
-                `);
-                        });
+//                             // Fila separadora
+//                             filas.push(`
+//                 <tr>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; border-left: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px;">&nbsp;</td>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+//                 </tr>
+//                 `);
+//                         });
 
-                        return filas;
-                    };
+//                         return filas;
+//                     };
 
-                    // 🔹 2. Generar filas vacías en HTML
-                    const generarFilasVaciasHTML = (cantidad) => {
-                        let vacias = [];
-                        for (let i = 0; i < cantidad; i++) {
-                            vacias.push(`
-                <tr>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; border-left: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px;">&nbsp;</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
-                </tr>
-                `);
-                        }
-                        return vacias;
-                    };
+//                     // 🔹 2. Generar filas vacías en HTML
+//                     const generarFilasVaciasHTML = (cantidad) => {
+//                         let vacias = [];
+//                         for (let i = 0; i < cantidad; i++) {
+//                             vacias.push(`
+//                 <tr>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; border-left: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px;">&nbsp;</td>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+//                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+//                 </tr>
+//                 `);
+//                         }
+//                         return vacias;
+//                     };
 
-                    // 🔹 3. Generar contenido de cada página
-                    const generarContenidoPagina = (
-                        filasHTML,
-                        numeroPagina,
-                        totalPaginas
-                    ) => {
-                        const esUltima = numeroPagina === totalPaginas;
-                        console.log(numeroPagina, totalPaginas, esUltima);
-                        if (esUltima) {
-                            filasHTML.push(filaExtra);
-                        }
-                        return `
-                <div style="${!esUltima ? "page-break-after: always;" : ""}">
-                    <div class="pagina">
-                        <div style="width: 95%; display: flex; justify-content: space-between; font-size: 9px; margin-top: 20px; padding-top: 5px; align-items: center;">
-                            <div style="text-align: left;">
-                                <p style="margin: 0;">Control Vidrio</p>
-                            </div>
-                            <div style="text-align: center; margin-left:80px; flex-grow: 1;">
-                                <p style="margin: 0;">Pagina: ${numeroPagina} de ${totalPaginas}</p>
-                            </div>
-                            <div style="text-align: right;">
-                                <p style="margin: 0;">Fecha de generación: ${fechaFormateada}</p>
-                            </div>
-                        </div>
-                        <div style="width: 95%; padding-left:20px; padding-right:20px;  display: flex; justify-content: space-between; text-align: center; gap: 20px; margin-bottom: 5px; border: 1px solid black;">
-                            <div style="flex: 1; display: flex; justify-content: flex-start; align-items: center; padding-top:5px">
-                                <img src="http://localhost:8000/build/images/ventanar_logo_2.png" alt="Logo" style="width: 150px; height: auto;">
-                            </div>
-                            <div style="flex: 1; text-align: center; justify-content: center; padding-top:5px">
-                                <p style="margin: 0; font-size: 12px"><strong>CONTROL VIDRIO</strong></p>
-                                <p style="margin: 0; font-size: 14px; font-weight:bold;">${consecutivo}</p>
-                            </div>
-                            <div style="flex: 1; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: flex-end;">
-                                <p style="margin: 0; font-size: 9px;">
-                                    <strong>CODIGO:</strong> F-DES-003
-                                </p>
-                                <p style="margin: 0; font-size: 9px;">
-                                    <strong>VERSIÓN:</strong> 05
-                                </p>
-                                <p style="margin: 0; font-size: 9px;">
-                                    <strong>FECHA:</strong> 15-11-2022
-                                </p>
-                            </div>
-                        </div>
-                        <div style="width: 95%; display: flex;">
-                            <div style="text-align: left; padding-left:10px; width: 50%; border-top: 1px solid black; border-bottom: 1px solid black; border-left: 1px solid black;">
-                                <div style="padding:10px;">
-                                    <p style="margin: 0; font-size: 11px; ">
-                                        <strong>CONSECUTIVO: </strong>${consecutivo}
-                                    </p>
-                                </div>
-                            </div>
-                            <div style="text-align: left; padding-left:10px; width: 50%; border-top: 1px solid black; border-bottom: 1px solid black; border-left: 1px solid black;">
-                                <div style="padding:10px;">
-                                    <p style="margin: 0; font-size: 11px; ">
-                                        <strong>FECHA CREACIÓN: </strong>${fechaCreacion}
-                                    </p>
-                                </div>
-                            </div>
-                            <div style="text-align: left; padding-left:10px; width: 50%; border-top: 1px solid black; border-bottom: 1px solid black; border-left: 1px solid black;">
-                                <div style="padding:10px;">
-                                    <p style="margin: 0; font-size: 11px;">
-                                        <strong>RADICADO: </strong>${radicado}
-                                    </p>
-                                </div>
-                            </div>
-                            <div style="text-align: start; width: 50%; padding-left:10px; border: 1px solid black;">
-                                <div style="padding:10px;">
-                                    <p style="margin: 0; font-size: 11px; ">
-                                        <strong>OBRA: </strong>${obra}
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                        <div style="width: 95%; display: flex; border: 1px solid black; margin-top:5px; margin-bottom:5px;">
-                            <div style="text-align: center;  width: 95%;">
-                                <p style="margin: 0; font-size: 11px; padding:5px; font-weight:bold;">ORDENES PRODUCCIÓN</p>
-                            </div>
-                        </div>
-                        <style>
-                            th {
-                                background-color: #f8f8f8;
-                            }
+//                     // 🔹 3. Generar contenido de cada página
+//                     const generarContenidoPagina = (
+//                         filasHTML,
+//                         numeroPagina,
+//                         totalPaginas
+//                     ) => {
+//                         const esUltima = numeroPagina === totalPaginas;
+//                         console.log(numeroPagina, totalPaginas, esUltima);
+//                         if (esUltima) {
+//                             filasHTML.push(filaExtra);
+//                         }
+//                         return `
+//                 <div style="${!esUltima ? "page-break-after: always;" : ""}">
+//                     <div class="pagina">
+//                         <div style="width: 95%; display: flex; justify-content: space-between; font-size: 9px; margin-top: 20px; padding-top: 5px; align-items: center;">
+//                             <div style="text-align: left;">
+//                                 <p style="margin: 0;">Control Vidrio</p>
+//                             </div>
+//                             <div style="text-align: center; margin-left:80px; flex-grow: 1;">
+//                                 <p style="margin: 0;">Pagina: ${numeroPagina} de ${totalPaginas}</p>
+//                             </div>
+//                             <div style="text-align: right;">
+//                                 <p style="margin: 0;">Fecha de generación: ${fechaFormateada}</p>
+//                             </div>
+//                         </div>
+//                         <div style="width: 95%; padding-left:20px; padding-right:20px;  display: flex; justify-content: space-between; text-align: center; gap: 20px; margin-bottom: 5px; border: 1px solid black;">
+//                             <div style="flex: 1; display: flex; justify-content: flex-start; align-items: center; padding-top:5px">
+//                                 <img src="http://localhost:8000/build/images/ventanar_logo_2.png" alt="Logo" style="width: 150px; height: auto;">
+//                             </div>
+//                             <div style="flex: 1; text-align: center; justify-content: center; padding-top:5px">
+//                                 <p style="margin: 0; font-size: 12px"><strong>CONTROL VIDRIO</strong></p>
+//                                 <p style="margin: 0; font-size: 14px; font-weight:bold;">${consecutivo}</p>
+//                             </div>
+//                             <div style="flex: 1; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: flex-end;">
+//                                 <p style="margin: 0; font-size: 9px;">
+//                                     <strong>CODIGO:</strong> F-DES-003
+//                                 </p>
+//                                 <p style="margin: 0; font-size: 9px;">
+//                                     <strong>VERSIÓN:</strong> 05
+//                                 </p>
+//                                 <p style="margin: 0; font-size: 9px;">
+//                                     <strong>FECHA:</strong> 15-11-2022
+//                                 </p>
+//                             </div>
+//                         </div>
+//                         <div style="width: 95%; display: flex;">
+//                             <div style="text-align: left; padding-left:10px; width: 50%; border-top: 1px solid black; border-bottom: 1px solid black; border-left: 1px solid black;">
+//                                 <div style="padding:10px;">
+//                                     <p style="margin: 0; font-size: 11px; ">
+//                                         <strong>CONSECUTIVO: </strong>${consecutivo}
+//                                     </p>
+//                                 </div>
+//                             </div>
+//                             <div style="text-align: left; padding-left:10px; width: 50%; border-top: 1px solid black; border-bottom: 1px solid black; border-left: 1px solid black;">
+//                                 <div style="padding:10px;">
+//                                     <p style="margin: 0; font-size: 11px; ">
+//                                         <strong>FECHA CREACIÓN: </strong>${fechaCreacion}
+//                                     </p>
+//                                 </div>
+//                             </div>
+//                             <div style="text-align: left; padding-left:10px; width: 50%; border-top: 1px solid black; border-bottom: 1px solid black; border-left: 1px solid black;">
+//                                 <div style="padding:10px;">
+//                                     <p style="margin: 0; font-size: 11px;">
+//                                         <strong>RADICADO: </strong>${radicado}
+//                                     </p>
+//                                 </div>
+//                             </div>
+//                             <div style="text-align: start; width: 50%; padding-left:10px; border: 1px solid black;">
+//                                 <div style="padding:10px;">
+//                                     <p style="margin: 0; font-size: 11px; ">
+//                                         <strong>OBRA: </strong>${obra}
+//                                     </p>
+//                                 </div>
+//                             </div>
+//                         </div>
+//                         <div style="width: 95%; display: flex; border: 1px solid black; margin-top:5px; margin-bottom:5px;">
+//                             <div style="text-align: center;  width: 95%;">
+//                                 <p style="margin: 0; font-size: 11px; padding:5px; font-weight:bold;">ORDENES PRODUCCIÓN</p>
+//                             </div>
+//                         </div>
+//                         <style>
+//                             th {
+//                                 background-color: #f8f8f8;
+//                             }
 
-                            tr:nth-child(even) {
-                                background-color: #f8f8f8;
-                                /* Color gris claro */
-                            }
+//                             tr:nth-child(even) {
+//                                 background-color: #f8f8f8;
+//                                 /* Color gris claro */
+//                             }
 
-                            tr:nth-child(odd) {
-                                background-color: #ffffff;
-                                /* Color blanco */
-                            }
-                        </style>
-                        <table border="1" style="width: 95%; text-align: center;">
-                            <thead>
-                                <tr style="text-align: center; background-color: #ffffff">
-                                    <th style=" font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; border-left: 1px solid black; padding: 3px;  word-wrap: break-word;">COD ORDEN</th>
-                                    <th style=" font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; max-width: 40px; padding: 3px;">COMPOSICIÓN</th>
-                                    <th style=" font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; max-width: 50px; padding: 3px;">COLOR</th>
-                                    <th style=" font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; word-wrap: break-word;">CANT.</th>
-                                    <th style=" font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; word-wrap: break-word;">ANCHO</th>
-                                    <th style=" font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; word-wrap: break-word;">ALTO</th>
-                                    <th style=" font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; word-wrap: break-word;">MT2</th>
-                                    <th style=" font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; max-width: 50px; padding: 3px;">ESP.</th>
-                                    <th style=" font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; word-wrap: break-word;">DT</th>
-                                    <th style=" font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; word-wrap: break-word;">DESPACHO</th>
-                                    <th style="font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; word-wrap: break-word;">FECHA ENTREGA</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                ${filasHTML.join("")}
-                            </tbody>
-                        </table>
-                        <div style="width: 95%; display: flex; justify-content: space-between; font-size: 9px; margin-top: 20px; border-top: 1px solid black; padding-top: 5px;">
-                            <div style="text-align: left;">
-                                <p style="margin: 0;">Documento generado automáticamente</p>
-                            </div>
-                            <div style="text-align: right;">
-                                <p style="margin: 0;">Skala - Sodeker SAS</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
-                    };
+//                             tr:nth-child(odd) {
+//                                 background-color: #ffffff;
+//                                 /* Color blanco */
+//                             }
+//                         </style>
+//                         <table border="1" style="width: 95%; text-align: center;">
+//                             <thead>
+//                                 <tr style="text-align: center; background-color: #ffffff">
+//                                     <th style=" font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; border-left: 1px solid black; padding: 3px;  word-wrap: break-word;">COD ORDEN</th>
+//                                     <th style=" font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; max-width: 40px; padding: 3px;">COMPOSICIÓN</th>
+//                                     <th style=" font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; max-width: 50px; padding: 3px;">COLOR</th>
+//                                     <th style=" font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; word-wrap: break-word;">CANT.</th>
+//                                     <th style=" font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; word-wrap: break-word;">ANCHO</th>
+//                                     <th style=" font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; word-wrap: break-word;">ALTO</th>
+//                                     <th style=" font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; word-wrap: break-word;">MT2</th>
+//                                     <th style=" font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; max-width: 50px; padding: 3px;">ESP.</th>
+//                                     <th style=" font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; word-wrap: break-word;">DT</th>
+//                                     <th style=" font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; word-wrap: break-word;">DESPACHO</th>
+//                                     <th style="font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; word-wrap: break-word;">FECHA ENTREGA</th>
+//                                 </tr>
+//                             </thead>
+//                             <tbody>
+//                                 ${filasHTML.join("")}
+//                             </tbody>
+//                         </table>
+//                         <div style="width: 95%; display: flex; justify-content: space-between; font-size: 9px; margin-top: 20px; border-top: 1px solid black; padding-top: 5px;">
+//                             <div style="text-align: left;">
+//                                 <p style="margin: 0;">Documento generado automáticamente</p>
+//                             </div>
+//                             <div style="text-align: right;">
+//                                 <p style="margin: 0;">Skala - Sodeker SAS</p>
+//                             </div>
+//                         </div>
+//                     </div>
+//                 </div>
+//             `;
+//                     };
 
-                    // 🔹 4. Dividir las filas en páginas de 24
-                    const todasFilasHTML = generarFilasHTML();
-                    const paginasHTML = [];
+//                     // 🔹 4. Dividir las filas en páginas de 24
+//                     const todasFilasHTML = generarFilasHTML();
+//                     const paginasHTML = [];
 
-                    for (
-                        let i = 0;
-                        i < todasFilasHTML.length;
-                        i += filasPorPagina
-                    ) {
-                        let bloqueFilas = todasFilasHTML.slice(
-                            i,
-                            i + filasPorPagina
-                        );
+//                     for (
+//                         let i = 0;
+//                         i < todasFilasHTML.length;
+//                         i += filasPorPagina
+//                     ) {
+//                         let bloqueFilas = todasFilasHTML.slice(
+//                             i,
+//                             i + filasPorPagina
+//                         );
 
-                        const faltan = filasPorPagina - bloqueFilas.length;
-                        if (faltan > 0) {
-                            const vaciasHTML = generarFilasVaciasHTML(faltan);
-                            bloqueFilas = bloqueFilas.concat(vaciasHTML);
-                        }
+//                         const faltan = filasPorPagina - bloqueFilas.length;
+//                         if (faltan > 0) {
+//                             const vaciasHTML = generarFilasVaciasHTML(faltan);
+//                             bloqueFilas = bloqueFilas.concat(vaciasHTML);
+//                         }
 
-                const div = document.createElement("div");
-div.id = "pdf-content";
-div.style.width = "100%";
-div.style.padding = "20px";
-div.innerHTML = paginasHTML
-    .map((filas, index) => generarContenidoPagina(filas, index + 1, paginasHTML.length))
-    .join("<div style='page-break-after: always;'></div>");
+//                 const div = document.createElement("div");
+// div.id = "pdf-content";
+// div.style.width = "100%";
+// div.style.padding = "20px";
+// div.innerHTML = paginasHTML
+//     .map((filas, index) => generarContenidoPagina(filas, index + 1, paginasHTML.length))
+//     .join("<div style='page-break-after: always;'></div>");
 
-document.body.appendChild(div);
+// document.body.appendChild(div);
 
-const opciones = {
-    margin: [5, 10, 0, 10],
-    filename: fileName,
-    image: {
-        type: 'jpeg',
-        quality: 0.98
-    },
-    html2canvas: {
-        scale: 2
-    },
-    jsPDF: {
-        unit: 'mm',
-        format: 'a4',
-        orientation: 'landscape'
-    }
-};
+// const opciones = {
+//     margin: [5, 10, 0, 10],
+//     filename: fileName,
+//     image: {
+//         type: 'jpeg',
+//         quality: 0.98
+//     },
+//     html2canvas: {
+//         scale: 2
+//     },
+//     jsPDF: {
+//         unit: 'mm',
+//         format: 'a4',
+//         orientation: 'landscape'
+//     }
+// };
 
-html2pdf()
-    .from(div)
-    .set(opciones)
-    .save()
-    .then(() => {
-        document.body.removeChild(div); // limpiar
-        resolve(); // termina la promesa
-    });
+// html2pdf()
+//     .from(div)
+//     .set(opciones)
+//     .save()
+//     .then(() => {
+//         document.body.removeChild(div); // limpiar
+//         resolve(); // termina la promesa
+//     });
                 
                 
 
-        setTimeout(() => {
-            resolve();
-        }, 1000);
-    });
-    }, 300);
-    },
+//         setTimeout(() => {
+//             resolve();
+//         }, 1000);
+//     });
+//     }, 300);
+//     },
 
         AsignarResponsablesMultiplesVidrio() {
             let ids_responsables = $("#sel_responsables_vidrio").val();
