@@ -298,6 +298,7 @@ Vue.component("comp-cotizacion-items", {
         :item="item"
         :index="index"
         :sistemas="sistemas"
+        :key="'item-' + index"
         @agregar-detalle="AgregarDetalleItem">
       </comp-cotizacion-item>
 

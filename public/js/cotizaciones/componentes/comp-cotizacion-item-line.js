@@ -1,5 +1,5 @@
 Vue.component("comp-cotizacion-item-line", {
-  name: "comp-item-line",
+  name: "comp-cotizacion-item-line",
   data: function () {
     return {
       registro: {

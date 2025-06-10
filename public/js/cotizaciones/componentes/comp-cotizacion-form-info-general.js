@@ -1,5 +1,5 @@
 Vue.component("comp-cotizacion-form-info-general", {
-  name: "comp-form-info-general",
+  name: "comp-cotizacion-form-info-general",
   data: function () {
     return {
       terceros: [],

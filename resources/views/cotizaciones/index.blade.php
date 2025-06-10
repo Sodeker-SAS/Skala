@@ -252,7 +252,6 @@
   <script src="/js/cotizaciones/componentes/comp-cotizacion-form-info-general.js"></script>
   <script src="/js/cotizaciones/componentes/comp-cotizacion-item-line.js"></script>
   <script src="/js/cotizaciones/componentes/comp-cotizacion-items.js"></script>
-  <script src="/js/cotizaciones/componentes/comp-items.js"></script>
   <script src="/js/cotizaciones/componentes/comp-lista-cotizaciones.js"></script>
   <script src="/js/cotizaciones/componentes/comp-cotizacion.js"></script>
 
