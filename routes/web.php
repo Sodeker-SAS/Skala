@@ -762,6 +762,7 @@ Route::post('MostrarRemision', [remisionesController::class,'Mostrar'])->middlew
 Route::post('ListarContratosRemisiones', [remisionesController::class,'ListarContratosRemisiones'])->middleware('auth');
 Route::post('ActualizarRemision', [remisionesController::class,'Actualizar'])->middleware('auth');
 Route::post('ListarRemisionesLines', [remisionesController::class,'ListarRemisionesLines'])->middleware('auth');
+Route::post('EliminarRemisionLine', [remisionesController::class,'EliminarRemisionLine'])->middleware('auth');
 // Route::post('ListarRemisiones', [remisionesController::class,'Listar'])->middleware('auth');
 Route::post('EliminarRemision', [remisionesController::class,'Eliminar'])->middleware('auth');
 Route::post('CrearRemision', [remisionesController::class,'GuardarId'])->middleware('auth');

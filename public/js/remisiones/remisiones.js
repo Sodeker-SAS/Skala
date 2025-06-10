@@ -559,38 +559,38 @@ var vue_remisiones = new Vue({
                 "remisiones_lines": this.ordenes_produccion_radicadosold,
               }
               vue_global.ajax_peticion('GuardarRemision', registro, [
-                  (respuesta)=>{
-                      Swal.fire({
-                          icon: respuesta.tipo,
-                          title: respuesta.titulo,
-                          text: respuesta.mensaje,
-                          timer: 1000
-                      });
-                      if (respuesta.tipo == "success") {
-                        // this.ListarRadicados();
-                        this.ListarRemisiones();
-                        $("#exampleModalRemision").modal("hide"); //Cerrar modal
-                        if (this.isMobile == false) {
-                          this.MostrarRemision(respuesta.id_remision, 'editar');
-                          // Podemos utilizar la función de Volver
-                          $("#filtro-modulo-pc").css("display", 'none');
-                          $("#remisiones-pc").css("display", 'none');
-                          this.moduloActivo = 'remisiones';
-                          this.mostrarListadoOrdenes = false;
-                          this.mostrarFormulario = true;
-                          $(".select2Filtro").select2({});
-                        } else {
-                          this.MostrarRemision(respuesta.id_remision, 'editar');
-                          // Podemos utilizar la función de Volver
-                          $("#filtro-modulo-movil").css("display", 'none');
-                          $("#remisiones-movil").css("display", 'none');
-                          this.moduloActivo = 'remisiones';
-                          this.mostrarListadoOrdenes = false;
-                          this.mostrarFormulario = true;
-                          $(".select2Filtro").select2({});
-                        }
+                (respuesta)=>{
+                    Swal.fire({
+                        icon: respuesta.tipo,
+                        title: respuesta.titulo,
+                        text: respuesta.mensaje,
+                        timer: 1000
+                    });
+                    if (respuesta.tipo == "success") {
+                      // this.ListarRadicados();
+                      this.ListarRemisiones();
+                      $("#exampleModalRemision").modal("hide"); //Cerrar modal
+                      if (this.isMobile == false) {
+                        this.MostrarRemision(respuesta.id_remision, 'editar');
+                        // Podemos utilizar la función de Volver
+                        $("#filtro-modulo-pc").css("display", 'none');
+                        $("#remisiones-pc").css("display", 'none');
+                        this.moduloActivo = 'remisiones';
+                        this.mostrarListadoOrdenes = false;
+                        this.mostrarFormulario = true;
+                        $(".select2Filtro").select2({});
+                      } else {
+                        this.MostrarRemision(respuesta.id_remision, 'editar');
+                        // Podemos utilizar la función de Volver
+                        $("#filtro-modulo-movil").css("display", 'none');
+                        $("#remisiones-movil").css("display", 'none');
+                        this.moduloActivo = 'remisiones';
+                        this.mostrarListadoOrdenes = false;
+                        this.mostrarFormulario = true;
+                        $(".select2Filtro").select2({});
                       }
-                  }
+                    }
+                }
               ]);
           }
       });
@@ -605,62 +605,62 @@ var vue_remisiones = new Vue({
           id: id
       }
       vue_global.ajax_peticion('MostrarRemision', registro, [
-          (respuesta) => {
-            this.registroFormulario.codigo = respuesta.remision.codigo || "";
-            this.registroFormulario.fecha = respuesta.remision.fecha || "";
-            this.registroFormulario.direccion = respuesta.remision.direccion || "";
-            this.registroFormulario.ciudad = respuesta.remision.ciudad || "";
-            this.registroFormulario.sello_seguridad = respuesta.remision.sello_seguridad || "";
-            this.registroFormulario.valor = respuesta.remision.valor || "";
-            // $('#valorRemision').val(this.FormatoNumeroMilesFormulario(respuesta.remision.valor));
-            $('#valorRemision').val(this.FormatearNumeroParaMostrar(respuesta.remision.valor));
-            this.registroFormulario.observaciones = respuesta.remision.observaciones || "";
+        (respuesta) => {
+          this.registroFormulario.codigo = respuesta.remision.codigo || "";
+          this.registroFormulario.fecha = respuesta.remision.fecha || "";
+          this.registroFormulario.direccion = respuesta.remision.direccion || "";
+          this.registroFormulario.ciudad = respuesta.remision.ciudad || "";
+          this.registroFormulario.sello_seguridad = respuesta.remision.sello_seguridad || "";
+          this.registroFormulario.valor = respuesta.remision.valor || "";
+          // $('#valorRemision').val(this.FormatoNumeroMilesFormulario(respuesta.remision.valor));
+          $('#valorRemision').val(this.FormatearNumeroParaMostrar(respuesta.remision.valor));
+          this.registroFormulario.observaciones = respuesta.remision.observaciones || "";
 
-            this.registroFormulario.placa = respuesta.remision.placa || "";       
-            this.registroFormulario.nombre_conductor = respuesta.remision.nombre_conductor || "";       
-            this.registroFormulario.apellido_conductor = respuesta.remision.apellido_conductor || "";
-            this.registroFormulario.transportadora = respuesta.remision.transportadora || "";
-            this.registroFormulario.consecutivo = respuesta.remision.consecutivo || "";
-            this.registroFormulario.nombre_cliente = respuesta.remision.nombre_cliente || "";
-            // this.registroFormulario.conductor = respuesta.remision.nombre_conductor;
-            $('#sel_transportadora').val(respuesta.remision.id_transportadora ?? 0).trigger('change');
-            $('#sel_conductor').val(respuesta.remision.id_conductor ?? 0).trigger('change');
-            $('#sel_vehiculo').val(respuesta.remision.id_placa ?? 0).trigger('change');
-            $('#sel_contrato').val(respuesta.remision.id_contrato ?? 0).trigger('change');
-            this.codigo_remision = respuesta.remision.codigo ?? 'SIN DEFINIR';
-            if (tipo == "ver") {
-              this.ListarRemisionesLines(id);
-              this.botonMostrar = "ver";
-              this.esModoEdicion = 1;
-              $(".accionRemision").prop("disabled", true);
-              if (this.isMobile == false) {
-                $("#filtro-modulo-pc").css("display", 'none');
-                $("#remisiones-pc").css("display", 'none');
-              }
-              if (this.isMobile == true) {
-                $("#filtro-modulo-movil").css("display", 'none');
-                $("#remisiones-movil").css("display", 'none');
-              }
-              this.mostrarListadoOrdenes = false;
-              this.mostrarFormulario = true;
-            } else {
-              this.ListarRemisionesLines(id);
-              this.botonMostrar = "editar";
-              this.esModoEdicion = 0;
-              $(".accionRemision").prop("disabled", false);
-              if (this.isMobile == false) {
-                $("#filtro-modulo-pc").css("display", 'none');
-                $("#remisiones-pc").css("display", 'none');
-              }
-              if (this.isMobile == true) {
-                $("#filtro-modulo-movil").css("display", 'none');
-                $("#remisiones-movil").css("display", 'none');
-              }
-              this.mostrarListadoOrdenes = false;
-              this.mostrarFormulario = true;
-              // this.moduloActivo = 'remisiones';
+          this.registroFormulario.placa = respuesta.remision.placa || "";       
+          this.registroFormulario.nombre_conductor = respuesta.remision.nombre_conductor || "";       
+          this.registroFormulario.apellido_conductor = respuesta.remision.apellido_conductor || "";
+          this.registroFormulario.transportadora = respuesta.remision.transportadora || "";
+          this.registroFormulario.consecutivo = respuesta.remision.consecutivo || "";
+          this.registroFormulario.nombre_cliente = respuesta.remision.nombre_cliente || "";
+          // this.registroFormulario.conductor = respuesta.remision.nombre_conductor;
+          $('#sel_transportadora').val(respuesta.remision.id_transportadora ?? 0).trigger('change');
+          $('#sel_conductor').val(respuesta.remision.id_conductor ?? 0).trigger('change');
+          $('#sel_vehiculo').val(respuesta.remision.id_placa ?? 0).trigger('change');
+          $('#sel_contrato').val(respuesta.remision.id_contrato ?? 0).trigger('change');
+          this.codigo_remision = respuesta.remision.codigo ?? 'SIN DEFINIR';
+          if (tipo == "ver") {
+            this.ListarRemisionesLines(id);
+            this.botonMostrar = "ver";
+            this.esModoEdicion = 1;
+            $(".accionRemision").prop("disabled", true);
+            if (this.isMobile == false) {
+              $("#filtro-modulo-pc").css("display", 'none');
+              $("#remisiones-pc").css("display", 'none');
             }
+            if (this.isMobile == true) {
+              $("#filtro-modulo-movil").css("display", 'none');
+              $("#remisiones-movil").css("display", 'none');
+            }
+            this.mostrarListadoOrdenes = false;
+            this.mostrarFormulario = true;
+          } else {
+            this.ListarRemisionesLines(id);
+            this.botonMostrar = "editar";
+            this.esModoEdicion = 0;
+            $(".accionRemision").prop("disabled", false);
+            if (this.isMobile == false) {
+              $("#filtro-modulo-pc").css("display", 'none');
+              $("#remisiones-pc").css("display", 'none');
+            }
+            if (this.isMobile == true) {
+              $("#filtro-modulo-movil").css("display", 'none');
+              $("#remisiones-movil").css("display", 'none');
+            }
+            this.mostrarListadoOrdenes = false;
+            this.mostrarFormulario = true;
+            // this.moduloActivo = 'remisiones';
           }
+        }
       ])
     },
     ActualizarRemision(){
@@ -817,6 +817,46 @@ var vue_remisiones = new Vue({
       this.esModoEdicion = 0;
       $(".accionRemision").prop("disabled", false);
       $(".select2Filtro").select2({});
+    },
+    EliminarRemisionLine(id){
+      const swalWithBootstrapButtons = Swal.mixin({
+        customClass: {
+            confirmButton: "btn btn-success",
+            cancelButton: "btn btn-danger",
+        },
+        buttonsStyling: false,
+      });
+      swalWithBootstrapButtons
+        .fire({
+          title: "!Alerta!",
+          text: "¿Está seguro que desea eliminar este detalle de la remisión?",
+          icon: "warning",
+          showCancelButton: true,
+          showCloseButton: true,
+          confirmButtonText: "Sí, eliminar",
+          cancelButtonText: "No, cancelar",
+          reverseButtons: true,
+      })
+      .then((result) => {
+        if (result.isConfirmed) {
+          let registro= {
+            "id": id,
+          };
+          vue_global.ajax_peticion('EliminarRemisionLine', registro, [
+              (respuesta)=>{
+                Swal.fire({
+                    icon: respuesta.tipo,
+                    title: respuesta.titulo,
+                    text: respuesta.mensaje,
+                    timer: 1000
+                });
+                if (respuesta.tipo == "success") {
+                  this.ListarRemisionesLines(respuesta.id_remision);
+                }
+              }
+          ]);
+        }
+      });
     },
   },
   computed: {

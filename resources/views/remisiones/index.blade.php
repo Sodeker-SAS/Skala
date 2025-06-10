@@ -646,9 +646,9 @@ Listado Remisiones
 											<div class="col-1 mt-2 pt-2 text-center">
 												<h6>Transportadora</h6>
 											</div>
-											<div class="col-1 mt-2 pt-2 text-center">
+											<!-- <div class="col mt-2 pt-2 text-center">
 												<h6>Conductor</h6>
-											</div>
+											</div> -->
 											<div class="col-1 mt-2 pt-2 text-center">
 												<h6>Placa</h6>
 											</div>
@@ -661,10 +661,13 @@ Listado Remisiones
 											<div class="col-1 mt-2 pb-2 pt-2 text-center">
 												<h6>Estado</h6>
 											</div>
+											<div class="col-1 mt-2 pb-2 pt-2 text-center">
+												<h6>Acciones</h6>
+											</div>
 										</div>
 										<div style="max-height: 72vh; overflow-y: auto;">
 											<!-- <div class="row border-bottom card-radicado mx-0 px-0" v-for="item in remisiones" @click="MostrarRemisionesLines(item.codigo_radicado, 'movil')" style="cursor: pointer;"> -->
-											<div class="row border-bottom card-radicado mx-0 px-0" v-for="item in remisiones" @click="MostrarRemision(item.id, 'ver')" style="cursor: pointer;">
+											<div class="row border-bottom card-radicado mx-0 px-0" v-for="item in remisiones">
 												<div class="col-2 py-2 ps-2 pe-2">
 													<div class="d-flex flex-grow-1 overflow-hidden">
 														<div>
@@ -685,9 +688,9 @@ Listado Remisiones
 												<div class="col-1 align-items-center text-center py-2 ps-0 pe-2">
 													<p class="fs-12 text-muted text-truncate my-2 text-uppercase" v-text="item.transportadora ? item.transportadora : 'SIN ASIGNAR'"></p>
 												</div>
-												<div class="col-1 align-items-center text-center py-2 ps-0 pe-2">
+												<!-- <div class="col align-items-center text-center py-2 ps-0 pe-2">
 													<p class="fs-12 text-muted text-truncate my-2 text-uppercase" v-text="item.nombre_conductor ? (item.nombre_conductor + ' ' + (item.apellido_conductor || '')) : 'SIN ASIGNAR'"></p>
-												</div>
+												</div> -->
 												<div class="col-1 align-items-center text-center py-2 ps-0 pe-2">
 													<p class="fs-12 text-muted text-truncate my-2 text-uppercase" v-text="item.placa ? item.placa : 'SIN ASIGNAR'"></p>
 												</div>
@@ -701,6 +704,27 @@ Listado Remisiones
 													<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 1">Borrador</span>
 													<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 2">Despachado</span>
 													<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == null">En Planta</span>
+												</div>
+												<div class="col-1">
+													<div class="dropdown mt-2">
+														<a href="#" 
+															class="text-reset dropdown-btn d-flex align-items-center justify-content-center" 
+															data-bs-toggle="dropdown" 
+															aria-haspopup="true" 
+															aria-expanded="true">
+															<span class="text-muted">
+																<i class="mdi mdi-dots-vertical align-middle fs-20" style="cursor: pointer;"></i>
+															</span>
+														</a>
+														<div class="dropdown-menu dropdown-menu-end" data-popper-placement="bottom-end" style="position: absolute; inset: 0px 0px auto auto; margin: 0px; transform: translate(0px, 26px);">
+															<a href="#" class="dropdown-item" @click="MostrarRemision(item.id, 'ver')">
+																<i class="ri-eye-line align-middle"></i>&nbsp;Ver
+															</a>
+															<a href="#" v-show="item.estado == 1" class="dropdown-item" @click="MostrarRemision(item.id, 'editar')">
+																<i class="ri-pencil-line align-middle"></i>&nbsp;Editar
+															</a>
+														</div>
+													</div>
 												</div>
 											</div>
 										</div>
@@ -720,14 +744,14 @@ Listado Remisiones
 									<div class="d-flex gap-2 flex-wrap">
 										<button class="btn btn-sm btn-danger" @click="Volver('pcFormulario')">
 											<i class="ri-close-circle-line"></i>&nbsp;Cancelar </button>
-										<button 
-											v-if="esModoEdicion == 1" 
+										<!-- <button
+											v-if="botonMostrar == 'ver'" 
 											class="btn btn-sm btn-success botones" 
 											@click="EditarRemision()">
-											<i class="ri-save-line"></i>&nbsp;Actualizar 
-										</button>
+											<i class="ri-save-line"></i>&nbsp;Actualizar
+										</button> -->
 										<button 
-											v-else 
+											v-if="botonMostrar == 'editar'"
 											class="btn btn-sm btn-success botones" 
 											@click="ActualizarRemision()">
 											<i class="ri-save-line"></i>&nbsp;Guardar 
@@ -843,10 +867,10 @@ Listado Remisiones
 								<thead class="text-muted table-light">
 									<th class="col-2">Orden Produccion</th>
 									<th class="col-4">Descripción</th>
-									<th class="col-2">Cantidad</th>
+									<th class="col-1">Cantidad</th>
 									<th class="col-3">Observación</th>
 									<th class="col-1">Estado</th>
-									<!-- <th>Acciones</th> -->
+									<th v-show="botonMostrar == 'editar'" class="col-1 text-center">Acciones</th>
 								</thead>
 								<tbody>
 									<tr v-for="(item, index) in remisionesLines">
@@ -856,20 +880,39 @@ Listado Remisiones
 										<td class="col-4">
 											<p class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="item.descripcion" ></p>
 										</td>
-										<td class="col-2">
+										<td class="col-1">
 											<p class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="item.cantidad"></p>
 										</td>
 										<td class="col-3">
 											<p class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="item.observacion" ></p>
 										</td>
-										<td class="col-1">
+										<td :class="botonMostrar == 'editar' ? 'col-2' : 'col-1'">
 											<span class="badge bg-soft-warning my-0 text-warning" v-show="item.estado == 1">En Planta</span>
 											<span class="badge bg-soft-success my-0 text-success" v-show="item.estado == 2">Despachado</span>
 										</td>
-										<!-- <td  class="text-center" style="padding-top: 15px;">
-											<button v-show="item.editar == false" class="btn btn-soft-success btn-sm" @click="EditarRemision(item)"><i class="ri-pencil-line "></i></button>
-											<button v-show="item.editar == true" class="btn btn-soft-success btn-sm" @click="GuardarLineRemision(item)"><i class="ri-check-line"></i></button>
-										</td> -->
+										<td  v-show="botonMostrar == 'editar'" class="col-1 text-center py-0">
+											<!-- <button v-show="item.editar == false" class="btn btn-soft-success btn-sm" @click="EditarRemision(item)"><i class="ri-pencil-line "></i></button>
+											<button v-show="item.editar == true" class="btn btn-soft-success btn-sm" @click="GuardarLineRemision(item)"><i class="ri-check-line"></i></button> -->
+											<div class="dropdown mt-2">
+												<a href="#" 
+													class="text-reset dropdown-btn d-flex align-items-center justify-content-center" 
+													data-bs-toggle="dropdown" 
+													aria-haspopup="true" 
+													aria-expanded="true">
+													<span class="text-muted">
+														<i class="mdi mdi-dots-vertical align-middle fs-20" style="cursor: pointer;"></i>
+													</span>
+												</a>
+												<div class="dropdown-menu dropdown-menu-end" data-popper-placement="bottom-end" style="position: absolute; inset: 0px 0px auto auto; margin: 0px; transform: translate(0px, 26px);">
+													<a href="#" v-show="item.estado == 1" class="dropdown-item" @click="EditarLineRemision(item.id, 'editar')">
+														<i class="ri-pencil-line align-middle"></i>&nbsp;Editar
+													</a>
+													<a href="#" v-show="item.estado == 1" class="dropdown-item" @click="EliminarRemisionLine(item.id)">
+														<i class="ri-delete-bin-6-line align-middle"></i>&nbsp;Eliminar
+													</a>
+												</div>
+											</div>
+										</td>
 									</tr>
 								</tbody>
 							</table>

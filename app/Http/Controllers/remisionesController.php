@@ -297,7 +297,13 @@ class remisionesController extends Controller
             $remision->id_usuario_modifica = $userId;
             $remision->updated_at = date('Y-m-d H:i:s');
             $remision->save();
-            
+            //Actualiza estado del line
+            foreach($datos->remisiones_lines as $item){
+                $remision_line = remisiones_lines::find($item->id);
+                $remision_line->estado = 2;
+                $remision_line->save();
+            }
+            //Crea registro en ordens_produccion_despacho
             foreach ($datos->remisiones_lines as $item) {
                 // Buscar si ya existe un despacho con ese id_orden_produccion
                 $orden_produccion_despacho = ordenes_produccion_despachos::where('id_orden_produccion', $item->id_orden_produccion)->first();
@@ -344,11 +350,28 @@ class remisionesController extends Controller
             $remisiones_lines = DB::table('remisiones_lines')
                         ->leftJoin('ordenes_produccion_radicados', 'remisiones_lines.id_orden_produccion', 'ordenes_produccion_radicados.id')
                         ->where('remisiones_lines.id_remision', $datos->id_remision)
-                        ->select('remisiones_lines.descripcion', 'remisiones_lines.cantidad', 'remisiones_lines.observacion', 'remisiones_lines.estado', 'ordenes_produccion_radicados.orden_produccion as orden_produccion',
+                        ->select('remisiones_lines.id', 'remisiones_lines.descripcion', 'remisiones_lines.cantidad', 'remisiones_lines.observacion', 'remisiones_lines.estado', 'ordenes_produccion_radicados.orden_produccion as orden_produccion',
                         'remisiones_lines.id_orden_produccion')
                         ->get();
             $mensaje = [
                 "Titulo" => "Éxito", "Respuesta"=> "Se listaron Remisiones Lines de manera correcta", "Tipo"=> "success", "remisiones_lines" => $remisiones_lines
+            ];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = [
+                "Titulo" => "Error", "Respuesta" => "Algo salio mal contactese con el administrador del sistema.", "Tipo" => "error"
+            ];
+        }
+        return json_encode($mensaje);
+    }
+
+    public function EliminarRemisionLine(){
+        $datos = json_decode($_POST['data']);
+        try {
+            $remision_line = remisiones_lines::find($datos->id);
+            $remision_line->delete();
+            $mensaje = [
+                "Titulo" => "Éxito", "Respuesta"=> "Se eliminó de manera correcta", "Tipo"=> "success", "id_remision" => $remision_line->id_remision
             ];
         } catch (\Throwable $th) {
             dd($th);
