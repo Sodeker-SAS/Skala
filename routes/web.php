@@ -977,3 +977,12 @@ Route::post('MostrarControlCalidad', [ControlCalidadController::class, 'MostrarC
 Route::post('AsignarResponsableCalidad', [ControlCalidadController::class, 'AsignarResponsableCalidad'])->middleware('auth');
 Route::post('GuardarControlMaterial', [ControlCalidadController::class, 'GuardarControlMaterial'])->middleware('auth');
 Route::post('AsignarResponsableMultiple', [ControlCalidadController::class, 'AsignarResponsableMultiple'])->middleware('auth');
+
+Route::post('CrearCotizacion', [CotizacionesController::class, 'CrearCotizacion'])->middleware('auth');
+Route::post('ObtenerDatosInicialesCotizacion', [CotizacionesController::class, 'ObtenerDatosInicialesCotizacion'])->middleware('auth');
+Route::post('GuardarInformacionGeneralCotizacion', [CotizacionesController::class, 'GuardarInformacionGeneralCotizacion'])->middleware('auth');
+Route::post('CrearNuevoItemCotizacion', [CotizacionesController::class, 'CrearNuevoItemCotizacion'])->middleware('auth');
+Route::post('ListarArticulosCotizacion', [CotizacionesController::class, 'ListarArticulosCotizacion'])->middleware('auth');
+Route::post('ListarTipologiasPorSistema', [CotizacionesController::class, 'ListarTipologiasPorSistema'])->middleware('auth');
+Route::post('CalcularValorTotalCotizacionLine', [CotizacionesController::class, 'CalcularValorTotalCotizacionLine'])->middleware('auth');
+
