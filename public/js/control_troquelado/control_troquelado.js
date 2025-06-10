@@ -100,9 +100,15 @@ let vue_control_troquelado = new Vue({
                     );
                     break;
                 case "todos":
-                    this.control_troquelado = this.control_troqueladoold;
+                    this.control_troquelado =
+                        this.control_troqueladoold.slice();
                     break;
             }
+
+            // Ordenar por consecutivo numérico
+            this.control_troquelado.sort((a, b) => {
+                return parseInt(a.consecutivo) - parseInt(b.consecutivo);
+            });
         },
 
         Volver(tipo) {
@@ -147,9 +153,15 @@ let vue_control_troquelado = new Vue({
                     }
                 );
             } else {
-                this.control_troquelado = this.control_troqueladoold;
+                this.control_troquelado = this.control_troqueladoold.slice();
             }
+
+            // Ordenar por consecutivo numérico
+            this.control_troquelado.sort((a, b) => {
+                return parseInt(a.consecutivo) - parseInt(b.consecutivo);
+            });
         },
+
         convertirFechaMostrar(fecha) {
             return vue_global.convertirFechaMostrar(fecha);
         },
@@ -287,37 +299,7 @@ let vue_control_troquelado = new Vue({
                 registro,
                 [
                     (respuesta) => {
-                        // let fecha_inicio_troquelado =
-                        //     respuesta.fecha_inicio_troquelado;
-                        // //busca la orden y actualizar la fecha_inicio_troquelado
-                        // let orden = this.ordenes_produccion_radicados.find(
-                        //     (orden) => orden.id == id_orden
-                        // );
-                        // if (orden) {
-                        //     orden.fecha_inicio_troquelado =
-                        //         fecha_inicio_troquelado;
-                        // }
-                        // let id_radicado = respuesta.id_radicado;
-
-                        // if (id_radicado) {
-                        //     // Filtrar todos los registros que tengan el mismo id_radicado y estado igual a 1
-                        //     let controles = this.control_troquelado.filter(
-                        //         (item) =>
-                        //             item.id_radicado == id_radicado &&
-                        //             item.estado == 1
-                        //     );
-                        //     // Actualizar el estado de cada uno a 2
-                        //     controles.forEach((item) => {
-                        //         item.estado = 1;
-                        //     });
-                        // }
                         this.CambiarNav("en_proceso");
-                        // Swal.fire({
-                        //     icon: respuesta.Tipo,
-                        //     title: respuesta.Titulo,
-                        //     text: respuesta.Respuesta,
-                        //     timer: 1000,
-                        // });
                     },
                 ]
             );

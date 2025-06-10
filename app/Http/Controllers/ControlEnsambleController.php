@@ -89,6 +89,7 @@ class ControlEnsambleController extends Controller
                 ->value('id_radicado');
 
                 $ordenes_produccion_radicados = DB::table('ordenes_produccion_radicados')
+                    ->leftJoin('produccion_sistemas', 'ordenes_produccion_radicados.id_sistema_produccion', '=', 'produccion_sistemas.id')
                     ->select(
                         'ordenes_produccion_radicados.id',
                         'ordenes_produccion_radicados.numero_estructura',
@@ -99,7 +100,7 @@ class ControlEnsambleController extends Controller
                         'ordenes_produccion_radicados.actividad',
                         'ordenes_produccion_radicados.valor_liquidacion_ensamble',
                         'ordenes_produccion_radicados.created_at',
-
+                        DB::raw('COALESCE(produccion_sistemas.descripcion, "Sin definir") as sistema_produccion'),
                     )
                     ->where('ordenes_produccion_radicados.id_radicado', $id_radicado)
                     ->whereNotNull('ordenes_produccion_radicados.orden_produccion')

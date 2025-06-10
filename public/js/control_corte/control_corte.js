@@ -167,30 +167,34 @@ let vue_control_corte = new Vue({
         CambiarNav(nav) {
             this.estadoActivo = nav;
             this.control_corte = [];
+
             switch (this.estadoActivo) {
                 case "en_proceso":
-                    //buscar en this.control_corteold los que esten en estado 2
                     this.control_corte = this.control_corteold.filter(
                         (item) => item.estado == 2
                     );
                     break;
                 case "creado":
-                    //buscar en this.control_corteold los que esten en estado 1
                     this.control_corte = this.control_corteold.filter(
                         (item) => item.estado == 1
                     );
                     break;
                 case "finalizado":
-                    //buscar en this.control_corteold los que esten en estado 3
                     this.control_corte = this.control_corteold.filter(
                         (item) => item.estado == 3
                     );
                     break;
                 case "todos":
-                    this.control_corte = this.control_corteold;
+                    this.control_corte = this.control_corteold.slice();
                     break;
             }
+
+            // Ordenar por consecutivo numérico
+            this.control_corte.sort((a, b) => {
+                return parseInt(a.consecutivo) - parseInt(b.consecutivo);
+            });
         },
+
         AbrirModalAsignarCortador() {
             // 1. Filtrar solo los seleccionados
             this.ordenes_produccion_radicados_seleccionadas =
@@ -477,11 +481,14 @@ let vue_control_corte = new Vue({
             let consecutivo_radicado =
                 $("#txt_cod_rad_filtro").val()?.toLowerCase() || "";
             this.estadoActivo = "todos";
+
+            let resultado = [];
+
             if (
                 (id_radicado && id_radicado != "todos") ||
                 consecutivo_radicado != ""
             ) {
-                this.control_corte = this.control_corteold.filter((item) => {
+                resultado = this.control_corteold.filter((item) => {
                     let cumpleIdRadicado =
                         id_radicado && id_radicado != "todos"
                             ? item.id_radicado == id_radicado
@@ -496,8 +503,15 @@ let vue_control_corte = new Vue({
                     return cumpleIdRadicado && cumpleConsecutivo;
                 });
             } else {
-                this.control_corte = this.control_corteold;
+                resultado = this.control_corteold.slice(); // Copiar todos los registros
             }
+
+            // Ordenar por consecutivo como número
+            resultado.sort((a, b) => {
+                return parseInt(a.consecutivo) - parseInt(b.consecutivo);
+            });
+
+            this.control_corte = resultado;
         },
         ListarDatosInicialesControlCorte() {
             vue_global.ajax_peticion(

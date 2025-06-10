@@ -883,6 +883,7 @@ Route::post('AsignarResponsableVidrio', [ControlVidrioController::class, 'Asigna
 Route::post('AsignarResponsablesMultiplesVidrio', [ControlVidrioController::class, 'AsignarResponsablesMultiplesVidrio'])->middleware('auth');
 Route::post('GenerarPdfVidrio', [ControlVidrioController::class, 'GenerarPdfVidrio'])->middleware('auth');
 Route::get('GenerarExcelControlVidrio', [ControlVidrioController::class, 'GenerarExcelControlVidrio'])->middleware('auth');
+Route::get('actualizar-vidrio', [ControlVidrioController::class, 'relacionarConsolidadosConOrdenesProduccion'])->middleware('auth');
 
 
 //Rutas Control Ensamble

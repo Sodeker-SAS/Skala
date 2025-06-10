@@ -74,34 +74,42 @@ let vue_control_ensamble = new Vue({
             this.estadoActivo = nav;
             this.control_ensamble = [];
 
-            // Validar que control_ensambleold existe y es un array
             if (!Array.isArray(this.control_ensambleold)) {
                 console.warn(
                     "control_ensambleold no está definido o no es un array"
                 );
-                this.control_ensambleold = []; // prevenir errores
+                this.control_ensambleold = [];
             }
+
+            let filtrado = [];
 
             switch (this.estadoActivo) {
                 case "en_proceso":
-                    this.control_ensamble = this.control_ensambleold.filter(
+                    filtrado = this.control_ensambleold.filter(
                         (item) => item.estado == 2
                     );
                     break;
                 case "creado":
-                    this.control_ensamble = this.control_ensambleold.filter(
+                    filtrado = this.control_ensambleold.filter(
                         (item) => item.estado == 1
                     );
                     break;
                 case "finalizado":
-                    this.control_ensamble = this.control_ensambleold.filter(
+                    filtrado = this.control_ensambleold.filter(
                         (item) => item.estado == 3
                     );
                     break;
                 case "todos":
-                    this.control_ensamble = this.control_ensambleold;
+                    filtrado = this.control_ensambleold.slice(); // copiar todo
                     break;
             }
+
+            // Ordenar por consecutivo numéricamente
+            filtrado.sort((a, b) => {
+                return parseInt(a.consecutivo) - parseInt(b.consecutivo);
+            });
+
+            this.control_ensamble = filtrado;
         },
         Volver(tipo) {
             this.btnMostrar = "";
@@ -124,30 +132,40 @@ let vue_control_ensamble = new Vue({
             let consecutivo_radicado =
                 $("#txt_cod_rad_filtro").val()?.toLowerCase() || "";
             this.estadoActivo = "todos";
+
+            let resultado = [];
+
             if (
                 (id_radicado && id_radicado != "todos") ||
                 consecutivo_radicado != ""
             ) {
-                this.control_ensamble = this.control_ensambleold.filter(
-                    (item) => {
-                        let cumpleIdRadicado =
-                            id_radicado && id_radicado != "todos"
-                                ? item.id_radicado == id_radicado
-                                : true;
-                        let cumpleConsecutivo =
-                            consecutivo_radicado != ""
-                                ? item.consecutivo_radicado
-                                      .toLowerCase()
-                                      .includes(consecutivo_radicado)
-                                : true;
+                resultado = this.control_ensambleold.filter((item) => {
+                    let cumpleIdRadicado =
+                        id_radicado && id_radicado != "todos"
+                            ? item.id_radicado == id_radicado
+                            : true;
 
-                        return cumpleIdRadicado && cumpleConsecutivo;
-                    }
-                );
+                    let cumpleConsecutivo =
+                        consecutivo_radicado != ""
+                            ? item.consecutivo_radicado
+                                  .toLowerCase()
+                                  .includes(consecutivo_radicado)
+                            : true;
+
+                    return cumpleIdRadicado && cumpleConsecutivo;
+                });
             } else {
-                this.control_ensamble = this.control_ensambleold;
+                resultado = this.control_ensambleold.slice(); // copia completa
             }
+
+            // Ordenar por consecutivo como número
+            resultado.sort((a, b) => {
+                return parseInt(a.consecutivo) - parseInt(b.consecutivo);
+            });
+
+            this.control_ensamble = resultado;
         },
+
         convertirFechaMostrar(fecha) {
             return vue_global.convertirFechaMostrar(fecha);
         },

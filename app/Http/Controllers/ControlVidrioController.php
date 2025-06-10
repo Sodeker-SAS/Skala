@@ -70,6 +70,20 @@ class ControlVidrioController extends Controller
                     'control_vidrio.consecutivo'
                 )
                 ->get();
+
+            // Paso 2: Obtener todos los adjuntos de tipo 2 en una sola consulta
+            $idsRadicados = $control_vidrio->pluck('id_radicado')->unique()->toArray();
+
+            $adjuntos = DB::table('ingenierias_adjuntos')
+                ->where('tipo_documento', 2)
+                ->whereIn('id_radicacion', $idsRadicados)
+                ->get()
+                ->groupBy('id_radicacion');
+
+            // Paso 3: Asociar los adjuntos a cada item
+            foreach ($control_vidrio as $item) {
+                $item->adjuntos = $adjuntos[$item->id_radicado] ?? collect(); // colección vacía si no hay
+            }
             $operariosVidrio = DB::table('users')
                 ->select('id', 'name')
                 ->whereIn('id', function($query) {
@@ -934,91 +948,149 @@ class ControlVidrioController extends Controller
         return response()->download($filePath)->deleteFileAfterSend(true);
     }
 
-public function GenerarPdfVidrio()
-{
-    $datos = json_decode($_POST['data']); // Ahora es un array de IDs
-    try {
-        // Obtener todos los id_radicado correspondientes a los IDs recibidos
-        $id_radicados = DB::table('control_vidrio')
-            ->whereIn('id', $datos)
-            ->pluck('id_radicado');
+    public function GenerarPdfVidrio()
+    {
+        $datos = json_decode($_POST['data']); // Ahora es un array de IDs
+        try {
+            // Obtener todos los id_radicado correspondientes a los IDs recibidos
+            $id_radicados = DB::table('control_vidrio')
+                ->whereIn('id', $datos)
+                ->pluck('id_radicado');
 
-        // Obtener las órdenes de producción relacionadas a esos id_radicado
-        $ordenes_produccion_radicados = DB::table('ordenes_produccion_radicados')
-            ->select('id', 'numero_estructura', 'orden_produccion', 'estado_vidrio', 'id_radicado')
-            ->whereIn('id_radicado', $id_radicados)
-            ->whereNotNull('orden_produccion')
-            ->get()
-            ->map(function ($item) {
-                $item->todos_seleccionados = false;
-                $item->consolidado_vidrios = [];
+            // Obtener las órdenes de producción relacionadas a esos id_radicado
+            $ordenes_produccion_radicados = DB::table('ordenes_produccion_radicados')
+                ->select('id', 'numero_estructura', 'orden_produccion', 'estado_vidrio', 'id_radicado')
+                ->whereIn('id_radicado', $id_radicados)
+                ->whereNotNull('orden_produccion')
+                ->get()
+                ->map(function ($item) {
+                    $item->todos_seleccionados = false;
+                    $item->consolidado_vidrios = [];
+                    return $item;
+                });
+
+            // Obtener los consolidados relacionados con las órdenes
+            $consolidados = DB::table('consolidado_vidrios')
+                ->whereIn('id_orden_produccion', $ordenes_produccion_radicados->pluck('id'))
+                ->where('tipo_orden', 1)
+                ->get()
+                ->map(function ($consolidado) {
+                    // Sumar cantidad total de vidrio
+                    $cantidad_total = DB::table('ordenes_produccion_vidrio')
+                        ->where('id_consolidado_vidrio', $consolidado->id)
+                        ->sum(DB::raw('IFNULL(cantidad, 0)'));
+
+                    $consolidado->seleccionado = false;
+                    $consolidado->total_vidrio = (int) $cantidad_total;
+
+                    // Convertir ids_responsables a array numérico
+                    $ids_responsables = [];
+                    if (!empty($consolidado->ids_responsables)) {
+                        $ids_responsables = array_filter(
+                            array_map('trim', explode(',', $consolidado->ids_responsables)),
+                            fn($id) => is_numeric($id)
+                        );
+                    }
+                    $consolidado->ids_responsables = $ids_responsables;
+
+                    if (!empty($ids_responsables)) {
+                        $nombres_responsables = DB::table('users')
+                            ->whereIn('id', $ids_responsables)
+                            ->pluck('name')
+                            ->toArray();
+
+                        $consolidado->nombres_responsables = implode(' - ', $nombres_responsables);
+                    } else {
+                        $consolidado->nombres_responsables = '';
+                    }
+
+                    return $consolidado;
+                })
+                ->groupBy('id_orden_produccion');
+
+            // Asignar consolidados a cada orden
+            $ordenes_con_consolidados = $ordenes_produccion_radicados->filter(function ($item) use ($consolidados) {
+                return isset($consolidados[$item->id]) && $consolidados[$item->id]->count() > 0;
+            })->map(function ($item) use ($consolidados) {
+                $item->consolidado_vidrios = $consolidados[$item->id];
                 return $item;
             });
 
-        // Obtener los consolidados relacionados con las órdenes
-        $consolidados = DB::table('consolidado_vidrios')
-            ->whereIn('id_orden_produccion', $ordenes_produccion_radicados->pluck('id'))
-            ->where('tipo_orden', 1)
-            ->get()
-            ->map(function ($consolidado) {
-                // Sumar cantidad total de vidrio
-                $cantidad_total = DB::table('ordenes_produccion_vidrio')
-                    ->where('id_consolidado_vidrio', $consolidado->id)
-                    ->sum(DB::raw('IFNULL(cantidad, 0)'));
+            // Agrupar por id_radicado
+            $ordenes_grouped_by_radicado = $ordenes_con_consolidados->groupBy('id_radicado');
+            $mensaje = [
+                "Titulo" => "Éxito",
+                "Respuesta" => "Se listó control corte de manera correcta",
+                "Tipo" => "success",
+                "ordenes_produccion_radicados" => $ordenes_grouped_by_radicado
+            ];
+        } catch (\Throwable $th) {
+            $mensaje = [
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salió mal, contáctese con el administrador del sistema.",
+                "Tipo" => "error"
+            ];
+        }
 
-                $consolidado->seleccionado = false;
-                $consolidado->total_vidrio = (int) $cantidad_total;
-
-                // Convertir ids_responsables a array numérico
-                $ids_responsables = [];
-                if (!empty($consolidado->ids_responsables)) {
-                    $ids_responsables = array_filter(
-                        array_map('trim', explode(',', $consolidado->ids_responsables)),
-                        fn($id) => is_numeric($id)
-                    );
-                }
-                $consolidado->ids_responsables = $ids_responsables;
-
-                if (!empty($ids_responsables)) {
-                    $nombres_responsables = DB::table('users')
-                        ->whereIn('id', $ids_responsables)
-                        ->pluck('name')
-                        ->toArray();
-
-                    $consolidado->nombres_responsables = implode(' - ', $nombres_responsables);
-                } else {
-                    $consolidado->nombres_responsables = '';
-                }
-
-                return $consolidado;
-            })
-            ->groupBy('id_orden_produccion');
-
-        // Asignar consolidados a cada orden
-        $ordenes_con_consolidados = $ordenes_produccion_radicados->filter(function ($item) use ($consolidados) {
-            return isset($consolidados[$item->id]) && $consolidados[$item->id]->count() > 0;
-        })->map(function ($item) use ($consolidados) {
-            $item->consolidado_vidrios = $consolidados[$item->id];
-            return $item;
-        });
-
-        // Agrupar por id_radicado
-        $ordenes_grouped_by_radicado = $ordenes_con_consolidados->groupBy('id_radicado');
-        $mensaje = [
-            "Titulo" => "Éxito",
-            "Respuesta" => "Se listó control corte de manera correcta",
-            "Tipo" => "success",
-            "ordenes_produccion_radicados" => $ordenes_grouped_by_radicado
-        ];
-    } catch (\Throwable $th) {
-        $mensaje = [
-            "Titulo" => "Error",
-            "Respuesta" => "Algo salió mal, contáctese con el administrador del sistema.",
-            "Tipo" => "error"
-        ];
+        return json_encode($mensaje);
     }
 
-    return json_encode($mensaje);
-}
+    public function relacionarConsolidadosConOrdenesProduccion()
+    {
+        try {
+            // Obtener todas las órdenes con orden_produccion no null
+            $ordenes = DB::table('ordenes_produccion_radicados')
+                ->whereNotNull('orden_produccion')
+                ->get();
+
+            foreach ($ordenes as $orden) {
+                // Buscar consolidado_vidrios que coincidan con el id_radicado y que aún no tengan id_orden_produccion
+                $consolidados = DB::table('consolidado_vidrios')
+                    ->where('id_radicado', $orden->id_radicado)
+                    ->where('tipo_orden', 1)
+                    ->whereNull('id_orden_produccion')
+                    ->get();
+
+                foreach ($consolidados as $consolidado) {
+                    $codigo = $consolidado->orden_produccion ?? '';
+                    $asignado = false;
+
+                    // Intentar match completo y con recortes
+                    for ($i = 0; $i <= 3; $i++) {
+                        $codigoRecortado = substr($codigo, 0, strlen($codigo) - $i);
+
+                        if (empty($codigoRecortado)) break;
+
+                        if (stripos($orden->orden_produccion, $codigoRecortado) !== false) {
+                            // Asignar la orden
+                            DB::table('consolidado_vidrios')
+                                ->where('id', $consolidado->id)
+                                ->update([
+                                    'id_orden_produccion' => $orden->id,
+                                    'id_usuario_modifica' => auth()->id(),
+                                    'updated_at' => date('y-m-d H:i:s')
+                                ]);
+                            $asignado = true;
+                            break;
+                        }
+                    }
+                }
+            }
+            $mensaje = [
+                "Titulo" => "Éxito",
+                "Respuesta" => "Se relacionaron los consolidados con las órdenes de producción correctamente.",
+                "Tipo" => "success"
+            ];
+        } catch (\Throwable $th) {
+            $mensaje = [
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salió mal, contáctese con el administrador del sistema.",
+                "Tipo" => "error"
+            ];
+        }
+
+        return json_encode($mensaje);
+    }
+
 
 }
