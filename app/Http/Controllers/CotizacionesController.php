@@ -55,14 +55,20 @@ class CotizacionesController extends Controller
             $terceros = Tercero::select(
                 'id',
                 'nombreCompletoBusqueda',
-                'identificacion'
+                'identificacion',
+                'telefono'
             )->get();
+
+            $municipios = DB::table('municipios')
+                ->selectRaw('id_municipio as id, municipio as nombre, departamento_id')
+                ->get();
 
             return response()->json([
                 'status' => 'success',
                 'titulo' => 'Éxito',
                 'mensaje' => 'Datos obtenidos exitosamente.',
-                'terceros' => $terceros
+                'terceros' => $terceros,
+                'municipios' => $municipios
             ]);
         } catch (\Throwable $th) {
             return response()->json([

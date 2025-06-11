@@ -165,6 +165,7 @@ Route::get('importarJsonTercerosObras', [TercerosController::class,'importarJson
 Route::get('importarJsonContratosTercerosObras', [TercerosController::class,'importarJsonContratosTercerosObras'])->middleware('auth');
 Route::get('importarNewJsonTerceros', [TercerosController::class,'importarNewJsonTerceros'])->middleware('auth');
 Route::post('CambiarCheckSagrilaft', [TercerosController::class,'CambiarCheckSagrilaft'])->middleware('auth');
+Route::post('GuardarProspecto', [TercerosController::class,'GuardarProspecto'])->middleware('auth');
 
 // Rutas contratos
 Route::get('contratos',[ContratosController::class,'index'])->middleware('auth');

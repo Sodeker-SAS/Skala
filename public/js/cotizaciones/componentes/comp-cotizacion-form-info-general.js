@@ -16,14 +16,34 @@ Vue.component("comp-cotizacion-form-info-general", {
         fechaContratacion: '',
         fechaInstalacion: '',
         notas: '',
-      }
+      },
+
+      // Modal Terceros
+      registroTercero: {
+        nombre: '',
+        telefono: '',
+        correo: null,
+      },
+
+      // Modal obra
+      registroObra: {
+        nombre: '',
+        direccion: '',
+        idCiudad: '',
+      },
+      ciudades: []
     };
   },
   methods: {
     InitFormulario() {
       $(".select2-form-cotizacion").select2();
 
+      $("#sel_ciudad_obra").select2({
+        dropdownParent: $("#modal-obra"),
+      })
+
       let self = this;
+
       $("#sel-clasificacion-cotizacion").change(function () {
         var dato = $("#sel-clasificacion-cotizacion").val();
         self.registro.clasificacionCot = dato;
@@ -57,6 +77,7 @@ Vue.component("comp-cotizacion-form-info-general", {
         (respuesta) => {
           if (respuesta.status == 'success') {
             this.terceros = respuesta.terceros;
+            this.ciudades = respuesta.municipios;
             this.initAutocompleteTerceros();
           }
         }
@@ -80,11 +101,26 @@ Vue.component("comp-cotizacion-form-info-general", {
 
 
     // *** Funciones autocomplete Terceros/clientes
-    initAutocompleteTerceros() {
-      // Destruir instancia previa si existe
+    async initAutocompleteTerceros() {
       if (this.autoCompleteTercero) {
-        this.autoCompleteTercero.destroy();
+        // this.autoCompleteTercero = null;
+        this.autoCompleteTercero.input.value = "";
+        this.registro.idTercero = null; // Limpia el ID de obra seleccionado
+
+        // a) borra el input y resultados
+        if (typeof this.autoCompleteTercero.clearCache === 'function') {
+          this.autoCompleteTercero.clearCache();     // borra la caché interna
+        }
+        // b) elimina cualquier <ul class="autoComplete_list"> que quede
+        document.querySelectorAll('.autoComplete_list').forEach(el => el.remove());
+        // c) y destruye la instancia
+        if (typeof this.autoCompleteTercero.destroy === 'function') {
+          this.autoCompleteTercero.destroy();
+        }
       }
+  
+      // 2) Espera a que Vue actualice el DOM
+      await this.$nextTick();
 
       this.autoCompleteTercero = new autoComplete({
         selector: "#autoCompleteTercero",
@@ -109,7 +145,7 @@ Vue.component("comp-cotizacion-form-info-general", {
                 ${data.match}
               </span>
               <small style="color:rgba(0,0,0,0.4);">
-                ${data.value.identificacion}
+                ${data.value.telefono ? data.value.telefono : 'Sin teléfono'}
               </small>
             `;
           }
@@ -130,6 +166,7 @@ Vue.component("comp-cotizacion-form-info-general", {
         this.handleAutoCompleteSelectionTerceros
       );
     },
+
     handleAutoCompleteSelectionTerceros(event) {
       const feedback = event.detail;
       const record   = feedback.selection.value;
@@ -140,10 +177,11 @@ Vue.component("comp-cotizacion-form-info-general", {
       //     this.ListarAdjuntosTerceros(record.id)
       this.ListarObrasTercero(record.id);
     },
+
     // Llama a este método si cargas/actualizas `terceros` dinámicamente
     async updateAutocompleteSourceTerceros() {
       // ejemplo: this.terceros = await fetch(...).then(r=>r.json());
-      this.initAutocomplete();
+      this.initAutocompleteTerceros();
     },
     // *** Fin funciones autocomplete Terceros/clientes
 
@@ -155,6 +193,7 @@ Vue.component("comp-cotizacion-form-info-general", {
     async initAutocompleteObra() {
       // 1) Si ya existe instancia, límpiala por completo:
       if (this.autoCompleteObra) {
+        this.autoCompleteObra = null;
 
         this.autoCompleteObra.input.value = "";
         this.registro.idObra = null; // Limpia el ID de obra seleccionado
@@ -197,9 +236,9 @@ Vue.component("comp-cotizacion-form-info-general", {
               <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" class="text-uppercase">
                 ${data.match}
               </span>
-              <small style="color:rgba(0,0,0,0.4);">
+              <!-- <small style="color:rgba(0,0,0,0.4);">
                 ${data.value.direccion || 'Sin dirección'}
-              </small>`;
+              </small> -->`;
           }
         },
         events: {
@@ -219,6 +258,7 @@ Vue.component("comp-cotizacion-form-info-general", {
         this.handleAutoCompleteSelectionObra
       );
     },
+
     // Cuando cambie la lista de obras:
     async updateObras(nuevosObras) {
       this.obras = nuevosObras;
@@ -233,10 +273,11 @@ Vue.component("comp-cotizacion-form-info-general", {
       // ej: this.obtenerObrasTerceroContratos(record.id)
       //     this.ListarAdjuntosTerceros(record.id)
     },
+
     // Llama a este método si cargas/actualizas `terceros` dinámicamente
     async updateAutocompleteSourceObra() {
       // ejemplo: this.terceros = await fetch(...).then(r=>r.json());
-      this.initAutocomplete();
+      this.initAutocompleteObra();
     },
     // *** Fin Funciones autocomplete obra
 
@@ -260,6 +301,101 @@ Vue.component("comp-cotizacion-form-info-general", {
           
         }
       ])
+    },
+
+    AbrirModalTerceros() {
+
+      this.registroTercero = {
+        nombre: '',
+        telefono: '',
+        correo: '',
+      };
+
+      // Limpiar el select2
+      $("#sel_tipo_identificacion").val(0).trigger('change');
+
+      $("#modal-tercero").modal("show");
+    },
+
+    async GuardarProspecto() {
+      const registro = {
+        nombre: this.registroTercero.nombre,
+        telefono: this.registroTercero.telefono,
+        correo: this.registroTercero.correo,
+      };
+
+      if (!registro.nombre || registro.nombre.trim() === '') {
+        await Swal.fire({
+          icon: 'warning',
+          title: 'Atención',
+          text: 'Debe ingresar un nombre para el nuevo tercero.',
+          confirmButtonText: 'Aceptar',
+        });
+        return;
+        
+      }
+      
+      vue_global.ajax_peticion("GuardarProspecto", registro, [
+        async (respuesta) => {
+          await Swal.fire({
+            icon: respuesta.status,
+            title: respuesta.titulo,
+            text:  respuesta.mensaje,
+            confirmButtonText: "Aceptar",
+            timer: 2000,
+          });
+  
+          if (respuesta.status === 'success') {
+            // 1) Cerrar modal
+            $("#modal-tercero").modal("hide");
+            
+            // 2) Obtener el nuevo tercero (id y nombre completo)
+            const nuevo = {
+              id: respuesta.tercero.id,
+              nombreCompletoBusqueda: respuesta.tercero.nombreCompletoBusqueda,
+              telefono: respuesta.tercero.telefono || '',
+            };
+            
+            // 3) Insertar al inicio de this.terceros
+            this.terceros.unshift(nuevo);
+  
+            // 4) Re-inicializar el autocomplete para que use el array actualizado
+            await this.initAutocompleteTerceros();
+  
+            // 5) Poner el input con el nombre del nuevo tercero
+            this.autoCompleteTercero.input.value = nuevo.nombreCompletoBusqueda;
+  
+            // 6) Asignar el ID del nuevo tercero
+            this.registro.idTercero = nuevo.id;
+  
+            // 7) Cargar las obras de ese tercero
+            this.ListarObrasTercero(nuevo.id);
+          }
+        }
+      ])
+    },
+
+    AbrirModalObra() {
+
+      this.registroObra = {
+        nombre: '',
+        direccion: '',
+        idCiudad: '',
+      };
+
+      // Limpiar el select2
+      $("#sel_ciudad_obra").val(0).trigger('change');
+
+      $("#modal-obra").modal("show");
+    },
+
+    GuardarObra() {
+      const registro = {
+        idTercero: this.registro.idTercero,
+        nombre: this.registroObra.nombre,
+        direccion: this.registroObra.direccion,
+        idCiudad: this.registroObra.idCiudad,
+      }
     }
 
   },
@@ -287,6 +423,94 @@ Vue.component("comp-cotizacion-form-info-general", {
 
   template: /* vue-html */ `
     <div>
+
+      <div class="modal fade" id="modal-tercero" tabindex="-1" aria-labelledby="modal-tercero-label">
+        <div class="modal-dialog">
+          <div class="modal-content">
+      
+            <div class="modal-header">
+              <h5 class="modal-title fw-bold" id="modal-tercero-label">Nuevo tercero</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+      
+            <div class="modal-body">
+              <form action="javascript:void(0);">
+                <div class="row g-3">
+                  <div class="col-12">
+                    <label for="txt_nombre_tercero" class="form-label">Nombre</label>
+                    <input type="text" class="form-control" id="txt_nombre_tercero" placeholder="Ingrese nombre" v-model="registroTercero.nombre">
+                  </div>
+                  <div class="col-12">
+                    <label for="txt_telefono_tercero" class="form-label">Teléfono</label>
+                    <input type="text" class="form-control" id="txt_telefono_tercero" placeholder="Ingrese teléfono" v-model="registroTercero.telefono">
+                  </div>
+                  <div class="col-12">
+                    <label for="txt_correo_tercero" class="form-label">Correo</label><span class="ms-1 fs-10 text-muted">(Opcional)</span>
+                    <input type="text" class="form-control" id="txt_correo_tercero" placeholder="Ingrese Nombres" v-model="registroTercero.correo">
+                  </div>
+                </div> <!-- ← aquí cerramos el row correctamente -->
+      
+              </form>
+            </div>
+      
+            <div class="modal-footer">
+              <button type="button" class="btn btn-sm btn-success" @click="GuardarProspecto()">
+                <i class="fas fa-save"></i>&nbsp;Guardar
+              </button>
+              <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+      
+          </div><!-- /.modal-content -->
+        </div><!-- /.modal-dialog -->
+      </div><!-- /.modal -->
+
+
+
+      <div class="modal fade" id="modal-obra" tabindex="-1" aria-labelledby="modal-obra-label">
+        <div class="modal-dialog">
+          <div class="modal-content">
+      
+            <div class="modal-header">
+              <h5 class="modal-title fw-bold" id="modal-obra-label">Nueva obra</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+      
+            <div class="modal-body">
+              <form action="javascript:void(0);">
+                <div class="row g-3">
+                  <div class="col-12">
+                    <label for="txt_nombre_obra" class="form-label">Nombre</label>
+                    <input type="text" class="form-control" id="txt_nombre_obra" placeholder="Ingrese nombre" v-model="registroObra.nombre">
+                  </div>
+                  <div class="col-12">
+                    <label for="txt_direccion_obra" class="form-label">Dirección</label>
+                    <input type="text" class="form-control" id="txt_direccion_obra" placeholder="Ingrese dirección" v-model="registroObra.direccion">
+                  </div>
+                  <div class="col-12">
+                    <label for="sel_ciudad_obra" class="form-label">Ciudad</label>
+                    <select class="form-select" id="sel_ciudad_obra">
+                      <option value="0" selected>SELECCIONE...</option>
+                      <option v-for="item in ciudades" :value="item.id">
+                        {{ item.nombre }}
+                      </option>
+                    </select>
+                  </div>
+                </div> 
+      
+              </form>
+            </div>
+      
+            <div class="modal-footer">
+              <button type="button" class="btn btn-sm btn-success" @click="GuardarProspecto()">
+                <i class="fas fa-save"></i>&nbsp;Guardar
+              </button>
+              <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+      
+          </div><!-- /.modal-content -->
+        </div><!-- /.modal-dialog -->
+      </div><!-- /.modal -->
+  
 
 
       <div class="card mt-2 mb-3">
@@ -318,9 +542,8 @@ Vue.component("comp-cotizacion-form-info-general", {
                 <div>
                   <div class="row">
                     <div class="col-6">
-                      <div class="mb-3">
+                      <!-- <div class="mb-3">
                         <label class="form-label" for="project-title-input">Cliente</label>
-                        <!-- <input type="text" class="form-control" id="project-title-input" placeholder="Enter project title"> -->
                         <div class="autoComplete_wrapper" style="width: 100% !important;">
                           <input
                             id="autoCompleteTercero"
@@ -331,21 +554,62 @@ Vue.component("comp-cotizacion-form-info-general", {
                             class="text-uppercase"
                           />
                         </div>
+                      </div> -->
+                      <div class="mb-3">
+                        <label class="form-label" for="autoCompleteTercero">Cliente</label>
+                        <div class="autoComplete_wrapper" style="position: relative; width: 100% !important;">
+                          <input
+                            id="autoCompleteTercero"
+                            type="text"
+                            tabindex="1"
+                            autocomplete="off"
+                            class="text-uppercase"
+                            placeholder="Buscar o crear cliente…"
+                            style="width: 100% !important; padding-right: 40px;"
+                          />
+                          <i
+                            class="ri ri-user-add-line text-primary"
+                            style="
+                              position: absolute;
+                              top: 45px;
+                              right: 20px;
+                              transform: translateY(-50%);
+                              font-size: 1rem;
+                              cursor: pointer;
+                            "
+                            data-bs-toggle="tooltip" data-bs-placement="top" title="Nuevo Cliente"
+                            @click="AbrirModalTerceros()"
+                          ></i>
+                        </div>
                       </div>
+
                     </div>
                     <div class="col-6">
                       <div class="mb-3">
                         <label class="form-label" for="project-title-input">Obra</label>
                         <!-- <input type="text" class="form-control" id="project-title-input" placeholder="Enter project title"> -->
-                        <div class="autoComplete_wrapper" style="width: 100% !important;">
+                        <div class="autoComplete_wrapper" style="position: relative; width: 100% !important;">
                           <input
                             id="autoCompleteObra"
                             type="text"
                             tabindex="1"
-                            style="width: 100% !important;"
+                            style="width: 100% !important; padding-right: 40px;"
                             autocomplete="off"
                             class="text-uppercase"
                           />
+                          <i
+                            class="ri ri-map-pin-add-line text-primary"
+                            style="
+                              position: absolute;
+                              top: 45px;
+                              right: 20px;
+                              transform: translateY(-50%);
+                              font-size: 1rem;
+                              cursor: pointer;
+                            "
+                            data-bs-toggle="tooltip" data-bs-placement="top" title="Nueva obra"
+                            @click="AbrirModalObra()"
+                          ></i>
                         </div>
                       </div>
                     </div>
