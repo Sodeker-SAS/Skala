@@ -260,6 +260,7 @@ class ManoObraLiquidacionesController extends Controller {
                             ->leftJoin('contratos_lines', 'mano_obra_liquidaciones.id_item_contrato', '=', 'contratos_lines.id')
                             ->leftJoin('precios_instalaciones_lines', 'mano_obra_liquidaciones.id_precio_sap', '=', 'precios_instalaciones_lines.id')
                             ->leftJoin('precios_instalaciones_sap_items', 'precios_instalaciones_lines.id_item_sap', '=', 'precios_instalaciones_sap_items.id')
+                            ->leftJoin('precios_instalaciones', 'precios_instalaciones_lines.id_precios_instalaciones', '=', 'precios_instalaciones.id')
                             ->where('mano_obra_liquidaciones.id_contrato', $datos->idContrato)
                             ->select(
                                 'mano_obra_liquidaciones.*',
@@ -269,9 +270,11 @@ class ManoObraLiquidacionesController extends Controller {
                                 'contratos_lines.campo12 as ancho',
                                 'contratos_lines.campo16 as m2_total',
                                 'contratos_lines.campo14 as cantidad',
+                                'precios_instalaciones_sap_items.item as item_sap',
                                 'precios_instalaciones_sap_items.id as id_lista_precio',
                                 'precios_instalaciones_sap_items.codigo_sap as codigo_sap',
-                                'precios_instalaciones_lines.valor as lista_precio'
+                                'precios_instalaciones_lines.valor as lista_precio',
+                                'precios_instalaciones.id as id_lista_precio_ciudad'
                             )
                             ->get();
                         
