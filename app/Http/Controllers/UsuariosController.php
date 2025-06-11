@@ -81,12 +81,6 @@ class UsuariosController extends Controller
     {
         $datos = json_decode($_POST['data']);
         try {
-
-
-
-            // if ($datos->role == 2) {
-            //     $datos->email = $datos->identificacion;
-            // }
             if ($datos->telefono == "" || $datos->telefono == "undefined") {
                 $datos->telefono = null;
             }
@@ -115,14 +109,11 @@ class UsuariosController extends Controller
                 'email' => $datos->email,
                 'password' => bcrypt($password),
                 'identificacion' => $datos->identificacion,
-                //'id_zona' => $datos->idZona,
-                //'id_sucursal' => $datos->idSucursal,
                 'estado' => 1,
                 'bpass' => $datos->identificacion,
                 'telefono' => $datos->telefono,
                 'idDepartamento' => $datos->idDepartamento,
                 'idMunicipio' => $datos->idMunicipio,
-                //'idSucursal' => $datos->idMiSucursal,
                 'bpass' =>$password,
             ]);
             $user
