@@ -3,16 +3,531 @@ let vue_control_calidad = new Vue({
     data: {
         isMobile: false,
         mostrarFiltros: false,
+        todos_seleccionados: false,
         btnMostrar: "",
+        tipoUser: "",
+        tipo: "",
         estadoActivo: "creado",
         control_calidad: [],
         control_calidadold: [],
         obras: [],
+        operariosSupervisores: [],
+        ordenes_produccion_radicados: [],
+        ordenes_produccion_radicadosold: [],
+        formulario_calidad: [],
+        formulario_calidad_orden: [],
+        registro: {
+            nombre_obra: "",
+            consecutivo_radicado: "",
+            consecutivo: "",
+            fecha: "",
+            estado: "",
+            id: "",
+            adjuntos: [],
+        },
+        registroOrden: {},
+        evitarCambioResponsable: false,
     },
-    methods: {},
+    methods: {
+        esDispositivoMovil() {
+            const isMobile =
+                /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+                    navigator.userAgent
+                );
+            this.isMobile = isMobile;
+            if (this.isMobile) {
+                const pageContent = document.querySelector(".page-content");
+                if (pageContent) {
+                    pageContent.style.paddingLeft = "1px";
+                    pageContent.style.paddingRight = "1px";
+                    pageContent.style.paddingTop = "80px";
+                }
+            }
+        },
+        ObtenerRolUsuario() {
+            vue_global.ajax_peticion("ObtenerRolUsuario", null, [
+                (respuesta) => {
+                    this.tipoUser = respuesta.tipoUser;
+                },
+            ]);
+        },
+        ListarControlCalidad() {
+            this.control_calidad = [];
+            this.control_calidadold = [];
+            vue_global.ajax_peticion("ListarControlCalidad", null, [
+                (respuesta) => {
+                    this.control_calidad = respuesta.control_calidad;
+                    this.control_calidadold = respuesta.control_calidad;
+                    this.operariosSupervisores =
+                        respuesta.operariosSupervisores;
+                    this.$nextTick(() => {
+                        this.CambiarNav(this.estadoActivo);
+                        $('[data-bs-toggle="tooltip"]').tooltip("dispose");
+                        $('[data-bs-toggle="tooltip"]').tooltip();
+                    });
+                },
+            ]);
+        },
+        convertirFechaMostrar(fecha) {
+            return vue_global.convertirFechaMostrar(fecha);
+        },
+        CambiarNav(nav) {
+            this.estadoActivo = nav;
+            this.control_calidad = [];
+
+            if (!Array.isArray(this.control_calidadold)) {
+                console.warn(
+                    "control_calidadold no está definido o no es un array"
+                );
+                this.control_calidadold = [];
+            }
+
+            let filtrado = [];
+
+            switch (this.estadoActivo) {
+                case "en_proceso":
+                    filtrado = this.control_calidadold.filter(
+                        (item) => item.estado == 2
+                    );
+                    break;
+                case "creado":
+                    filtrado = this.control_calidadold.filter(
+                        (item) => item.estado == 1
+                    );
+                    break;
+                case "finalizado":
+                    filtrado = this.control_calidadold.filter(
+                        (item) => item.estado == 3
+                    );
+                    break;
+                case "todos":
+                    filtrado = this.control_calidadold.slice(); // copiar todo
+                    break;
+            }
+
+            // Ordenar por consecutivo numéricamente
+            filtrado.sort((a, b) => {
+                return parseInt(a.consecutivo) - parseInt(b.consecutivo);
+            });
+
+            this.control_calidad = filtrado;
+        },
+        FiltrarOrdenesCalidad() {
+            let id_radicado = $("#sel_obra").val();
+            let consecutivo_radicado =
+                $("#txt_cod_rad_filtro").val()?.toLowerCase() || "";
+            this.estadoActivo = "todos";
+
+            let resultado = [];
+
+            if (
+                (id_radicado && id_radicado != "todos") ||
+                consecutivo_radicado != ""
+            ) {
+                resultado = this.control_calidadold.filter((item) => {
+                    let cumpleIdRadicado =
+                        id_radicado && id_radicado != "todos"
+                            ? item.id_radicado == id_radicado
+                            : true;
+
+                    let cumpleConsecutivo =
+                        consecutivo_radicado != ""
+                            ? item.consecutivo_radicado
+                                  .toLowerCase()
+                                  .includes(consecutivo_radicado)
+                            : true;
+
+                    return cumpleIdRadicado && cumpleConsecutivo;
+                });
+            } else {
+                resultado = this.control_calidadold.slice(); // copia completa
+            }
+
+            // Ordenar por consecutivo como número
+            resultado.sort((a, b) => {
+                return parseInt(a.consecutivo) - parseInt(b.consecutivo);
+            });
+
+            this.control_calidad = resultado;
+        },
+        LimpiarRegistro() {
+            this.registro = {
+                nombre_obra: "",
+                consecutivo_radicado: "",
+                consecutivo: "",
+                fecha: "",
+                estado: "",
+                id: "",
+                adjuntos: [],
+            };
+        },
+        MostrarControlCalidad(id, tipo) {
+            this.LimpiarRegistro();
+            let registro = {
+                id: id,
+            };
+            //buscar en this.control_calidad y llenar this.registro con un find o filter
+            this.registro = this.control_calidad.find(
+                (control) => control.id == id
+            );
+            this.ordenes_produccion_radicados = [];
+            this.ordenes_produccion_radicadosold = [];
+            vue_global.ajax_peticion("MostrarControlCalidad", registro, [
+                (respuesta) => {
+                    this.btnMostrar = "Ver";
+                    this.todos_seleccionados = false;
+                    this.ordenes_produccion_radicados =
+                        respuesta.ordenes_produccion_radicados;
+
+                    this.ordenes_produccion_radicadosold =
+                        respuesta.ordenes_produccion_radicados;
+                    if (tipo == "movil") {
+                        $("#listado-control-calidad-movil").css(
+                            "display",
+                            "none"
+                        );
+                        $("#listado-control-calidad-lines-movil").css(
+                            "display",
+                            ""
+                        );
+                    } else {
+                        $("#listado-control-calidad").css("display", "none");
+                        $("#listado-control-calidad-lines").css("display", "");
+                    }
+                    this.$nextTick(() => {
+                        this.evitarCambioResponsable = true; // ACTIVAR la bandera
+                        //necesito que recorrar ordenes_produccion_radciados si el estado es diferente a a dos seleccione el responsable en el select con el id sel_responsables_calidad + id
+                        this.ordenes_produccion_radicados.forEach((orden) => {
+                            if (
+                                orden.estado_calidad != 2 &&
+                                orden.estado_ensamble == 2
+                            ) {
+                                let selectId =
+                                    "sel_responsables_calidad" + orden.id;
+                                let selectElement =
+                                    document.getElementById(selectId);
+                                if (selectElement) {
+                                    $(selectElement).val(
+                                        orden.responsables || []
+                                    );
+                                    $(selectElement).trigger("change");
+                                }
+                                orden.nuevoResponsable = false;
+                            }
+                        });
+                        this.evitarCambioResponsable = false; // DESACTIVAR la bandera
+                        $('[data-bs-toggle="tooltip"]').tooltip("dispose");
+                        $('[data-bs-toggle="tooltip"]').tooltip();
+                        $(".select2").select2({
+                            dropdownParent: $("#listado-control-calidad-lines"),
+                        });
+                    });
+                },
+            ]);
+        },
+        completarConCeros(numero) {
+            if (!numero) {
+                return "000";
+            } else {
+                return numero.toString().padStart(3, "0");
+            }
+        },
+        AbrirOffCanvasControlCalidad(orden, tipo) {
+            this.registroOrden = {};
+            this.tipo = tipo;
+            $("#canvasControlCalidad").offcanvas("show");
+            this.formulario_calidad_orden = [];
+            if (orden.formulario_calidad == null) {
+                // Si es null, cargar todos los formularios activos
+                this.formulario_calidad_orden = this.formulario_calidad
+                    .filter((formulario) => formulario.estado == 1)
+                    .map((formulario) => ({
+                        ...formulario,
+                        si: 0,
+                        no: 0,
+                        no_aplica: 0,
+                        observaciones: "",
+                    }));
+            } else {
+                let formulario_calidad = JSON.parse(
+                    orden.formulario_calidad || "[]"
+                );
+                this.formulario_calidad_orden = formulario_calidad;
+            }
+            this.$nextTick(() => {
+                this.registroOrden = JSON.parse(JSON.stringify(orden));
+                $('[data-bs-toggle="tooltip"]').tooltip("dispose");
+                $('[data-bs-toggle="tooltip"]').tooltip();
+            });
+        },
+        ListarFormularioCalidad() {
+            this.formulario_calidad = [];
+            vue_global.ajax_peticion("ListarFormularioCalidad", null, [
+                (respuesta) => {
+                    this.formulario_calidad = respuesta.formulario_calidad;
+                },
+            ]);
+        },
+        AsignarResponsableCalidad(orden) {
+            let ids_responsable = orden.responsables || [];
+            if (!ids_responsable || ids_responsable.length == 0) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "¡Alerta!",
+                    text: "Debe seleccionar al menos un responsable.",
+                });
+                return false;
+            }
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+            swalWithBootstrapButtons
+                .fire({
+                    title: "¡Alerta!",
+                    text: "¿Está seguro de asignar responsable/s?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    cancelButtonText: "No, cancelar",
+                    confirmButtonText: "Sí, asignar",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        let registro = {
+                            id_orden: orden.id,
+                            ids_responsables: ids_responsable,
+                            codigos_supervisores:
+                                orden.codigos_supervisores || "",
+                        };
+                        vue_global.ajax_peticion(
+                            "AsignarResponsableCalidad",
+                            registro,
+                            [
+                                (respuesta) => {
+                                    Swal.fire({
+                                        icon: respuesta.Tipo,
+                                        title: respuesta.Titulo,
+                                        text: respuesta.Respuesta,
+                                        timer: 1500,
+                                    });
+                                    if (respuesta.Tipo == "success") {
+                                        orden.estado_calidad = 1; // Asignado
+                                        orden.nuevoResponsable = false;
+                                    }
+                                },
+                            ]
+                        );
+                    }
+                });
+        },
+        ObtenerDatosXSupervisor(id_orden, ids_responsables) {
+            console.log("ObtenerDatosXSupervisor", id_orden, ids_responsables);
+            let orden = this.ordenes_produccion_radicados.find(
+                (orden) => orden.id == id_orden
+            );
+            if (!orden) return;
+
+            let idsArray = ids_responsables
+                .map((id) => parseInt(id))
+                .filter(Boolean);
+            let idsAnteriores = Array.isArray(orden.responsables)
+                ? orden.responsables
+                : [];
+
+            let nuevos = [...idsArray].sort().join(",");
+            let anteriores = [...idsAnteriores].sort().join(",");
+
+            orden.responsables = idsArray;
+            // Obtener los supervisores seleccionados
+            let supervisoresSeleccionados = this.operariosSupervisores.filter(
+                (supervisor) => idsArray.includes(supervisor.id)
+            );
+
+            // Asignar los códigos usando las iniciales
+            orden.codigos_supervisores = supervisoresSeleccionados
+                .map((supervisor) =>
+                    this.obtenerLetrasInicialesPalabras(supervisor.name, 2)
+                )
+                .join(",");
+
+            let nombres = this.operariosSupervisores
+                .filter((calidad) => idsArray.includes(calidad.id))
+                .map((calidad) => calidad.name);
+
+            orden.nombres_responsables = nombres.join(" - ");
+
+            if (
+                (nuevos != anteriores && idsArray.length > 0) ||
+                (anteriores.length > 0 && idsArray.length == 0)
+            ) {
+                orden.nuevoResponsable = true;
+            }
+        },
+        obtenerLetrasInicialesPalabras(palabra, cantidadLetras) {
+            return vue_global.obtenerLetrasInicialesPalabras(
+                palabra,
+                cantidadLetras
+            );
+        },
+        Volver(tipo) {
+            this.btnMostrar = "";
+            if (tipo == "movil") {
+                $("#listado-control-calidad-movil").css("display", "");
+                $("#listado-control-calidad-lines-movil").css(
+                    "display",
+                    "none"
+                );
+            } else {
+                $("#listado-control-calidad").css("display", "");
+                $("#listado-control-calidad-lines").css("display", "none");
+            }
+        },
+        seleccionarOpcion(item, opcion, event) {
+            const isChecked = event.target.checked;
+
+            // Resetear todos a 0 si se desmarca la única seleccionada
+            if (!isChecked) {
+                // Si la opción actual es la única activa
+                const totalSeleccionados =
+                    (item.si ? 1 : 0) +
+                    (item.no ? 1 : 0) +
+                    (item.no_aplica ? 1 : 0);
+                if (totalSeleccionados == 1) {
+                    item.si = 0;
+                    item.no = 0;
+                    item.no_aplica = 0;
+                    item.observaciones = ""; // Limpiar observaciones si se desmarca la única opción
+                    return;
+                }
+            }
+
+            // Si se marca una opción, desmarcar las otras
+            if (isChecked) {
+                if (opcion == "si") {
+                    item.si = 1;
+                    item.no = 0;
+                    item.no_aplica = 0;
+                    item.observaciones = ""; // Limpiar observaciones si se marca "Sí"
+                } else if (opcion == "no") {
+                    item.si = 0;
+                    item.no = 1;
+                    item.no_aplica = 0;
+                } else if (opcion == "no_aplica") {
+                    item.si = 0;
+                    item.no = 0;
+                    item.no_aplica = 1;
+                    item.observaciones = ""; // Limpiar observaciones si se marca "No aplica"
+                }
+            }
+        },
+        GuardarControlMaterial() {
+            for (let i = 0; i < this.formulario_calidad_orden.length; i++) {
+                let formulario = this.formulario_calidad_orden[i];
+
+                // Caso 1: No se ha seleccionado ninguna opción
+                if (
+                    formulario.si == 0 &&
+                    formulario.no == 0 &&
+                    formulario.no_aplica == 0
+                ) {
+                    Swal.fire({
+                        icon: "warning",
+                        title: "¡Alerta!",
+                        text: `Debe seleccionar una opción en: ${formulario.descripcion}.`,
+                    });
+                    return false;
+                }
+
+                // Caso 2: Se seleccionó "No" pero no hay observación
+                if (
+                    formulario.no == 1 &&
+                    (!formulario.observaciones ||
+                        formulario.observaciones.trim() == "")
+                ) {
+                    Swal.fire({
+                        icon: "warning",
+                        title: "¡Alerta!",
+                        text: `Debe ingresar una observación en: ${formulario.descripcion}.`,
+                    });
+                    return false;
+                }
+            }
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+            swalWithBootstrapButtons
+                .fire({
+                    title: "¡Alerta!",
+                    text: "¿Está seguro de guardar este registro?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    cancelButtonText: "No, cancelar",
+                    confirmButtonText: "Sí, guardar",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        let registro = {
+                            id_orden: this.registroOrden.id,
+                            formulario_calidad: this.formulario_calidad_orden,
+                            ubicacion: this.registroOrden.ubicacion,
+                            marca_bodega:
+                                this.registroOrden.marca_bodega == true ? 1 : 0,
+                        };
+                        vue_global.ajax_peticion(
+                            "GuardarControlMaterial",
+                            registro,
+                            [
+                                (respuesta) => {
+                                    Swal.fire({
+                                        icon: respuesta.Tipo,
+                                        title: respuesta.Titulo,
+                                        text: respuesta.Respuesta,
+                                        timer: 1500,
+                                    });
+                                    if (respuesta.Tipo == "success") {
+                                        let orden =
+                                            this.ordenes_produccion_radicados.find(
+                                                (orden) =>
+                                                    orden.id ==
+                                                    this.registroOrden.id
+                                            );
+                                        if (orden) {
+                                            orden.estado_calidad =
+                                                respuesta.estadoActual; // En proceso
+                                            orden.formulario_calidad =
+                                                respuesta.descripcionJson; // Marcado como completado
+                                        }
+                                        $("#canvasControlCalidad").offcanvas(
+                                            "hide"
+                                        );
+                                        this.ListarControlCalidad();
+                                    }
+                                },
+                            ]
+                        );
+                    }
+                });
+        },
+    },
     created() {
         $("#layout-wrapper").css("display", "");
         $("#cargando-skala").css("display", "none");
     },
-    mounted() {},
+    mounted() {
+        this.ListarFormularioCalidad();
+        this.esDispositivoMovil();
+        this.ObtenerRolUsuario();
+        this.ListarControlCalidad();
+    },
 });

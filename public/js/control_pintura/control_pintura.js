@@ -202,7 +202,7 @@ var vue_control_pintura = new Vue({
 
             swalWithBootstrapButtons
                 .fire({
-                    title: "!Alerta!",
+                    title: "¡Alerta!",
                     text: "¿Está seguro que desea guardar estos radicados?",
                     icon: "warning",
                     showCancelButton: true,
@@ -593,7 +593,7 @@ var vue_control_pintura = new Vue({
             });
             swalWithBootstrapButtons
                 .fire({
-                    title: "!Alerta!",
+                    title: "¡Alerta!",
                     text: "¿Está seguro que desea eliminar este control de pintura?",
                     icon: "warning",
                     showCancelButton: true,
@@ -754,7 +754,7 @@ var vue_control_pintura = new Vue({
             });
             swalWithBootstrapButtons
                 .fire({
-                    title: "!Alerta!",
+                    title: "¡Alerta!",
                     text: "¿Está seguro que desea guardar este control de pintura?",
                     icon: "warning",
                     showCancelButton: true,
@@ -900,7 +900,7 @@ var vue_control_pintura = new Vue({
             });
             swalWithBootstrapButtons
                 .fire({
-                    title: "!Alerta!",
+                    title: "¡Alerta!",
                     text: "¿Está seguro que desea atualizar la orden de control de pintura?",
                     icon: "warning",
                     showCancelButton: true,
@@ -1259,7 +1259,7 @@ var vue_control_pintura = new Vue({
             });
             swalWithBootstrapButtons
                 .fire({
-                    title: "!Alerta!",
+                    title: "¡Alerta!",
                     text: "¿Está seguro que desea eliminar este control de pintura?",
                     icon: "warning",
                     showCancelButton: true,
@@ -1535,7 +1535,7 @@ var vue_control_pintura = new Vue({
             }
             swalWithBootstrapButtons
                 .fire({
-                    title: "!Alerta!",
+                    title: "¡Alerta!",
                     text: alertText,
                     icon: "warning",
                     showCancelButton: true,
@@ -1707,7 +1707,7 @@ var vue_control_pintura = new Vue({
             }
             swalWithBootstrapButtons
                 .fire({
-                    title: "!Alerta!",
+                    title: "¡Alerta!",
                     text: alertText,
                     icon: "warning",
                     showCancelButton: true,
@@ -3232,7 +3232,7 @@ var vue_control_pintura = new Vue({
 
             swalWithBootstrapButtons
                 .fire({
-                    title: "!Alerta!",
+                    title: "¡Alerta!",
                     text: "¿Está seguro que desea generar la orden de corte?",
                     icon: "warning",
                     showCancelButton: true,
@@ -3495,7 +3495,7 @@ var vue_control_pintura = new Vue({
 
             swalWithBootstrapButtons
                 .fire({
-                    title: "!Alerta!",
+                    title: "¡Alerta!",
                     text: "¿Está seguro que desea eliminar los detalles seleccionados?",
                     icon: "warning",
                     showCancelButton: true,

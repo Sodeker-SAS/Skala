@@ -329,7 +329,7 @@ let vue_control_ensamble = new Vue({
             });
             swalWithBootstrapButtons
                 .fire({
-                    title: "!Alerta!",
+                    title: "¡Alerta!",
                     text: "¿Está seguro de asignar responsable/s?",
                     icon: "warning",
                     showCancelButton: true,
@@ -498,7 +498,7 @@ let vue_control_ensamble = new Vue({
 
             swalWithBootstrapButtons
                 .fire({
-                    title: "!Alerta!",
+                    title: "¡Alerta!",
                     text: "¿Está seguro de asignar el ensamblador/es?",
                     icon: "warning",
                     showCancelButton: true,
@@ -645,7 +645,7 @@ let vue_control_ensamble = new Vue({
             });
             swalWithBootstrapButtons
                 .fire({
-                    title: "!Alerta!",
+                    title: "¡Alerta!",
                     text: "¿Está seguro de finalizar y enviar la orden?",
                     icon: "warning",
                     showCancelButton: true,
@@ -788,7 +788,7 @@ let vue_control_ensamble = new Vue({
             });
             swalWithBootstrapButtons
                 .fire({
-                    title: "!Alerta!",
+                    title: "¡Alerta!",
                     text: `¿Está seguro de finalizar y enviar las ${ordenes_a_enviar.length} órdenes seleccionadas?`,
                     icon: "warning",
                     showCancelButton: true,

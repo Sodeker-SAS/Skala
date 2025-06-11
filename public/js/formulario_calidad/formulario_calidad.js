@@ -145,7 +145,7 @@ let vue_formulario_calidad = new Vue({
             });
             swalWithBootstrapButtons
                 .fire({
-                    title: "!Alerta!",
+                    title: "¡Alerta!",
                     text: "¿Está seguro que desea actualizar este registro?",
                     icon: "warning",
                     showCancelButton: true,

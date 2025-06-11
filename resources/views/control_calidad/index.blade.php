@@ -17,7 +17,7 @@
                     </div>
                 </div>
             </div>
-			<div id="listado-control-ensamble">
+			<div id="listado-control-calidad">
 				<div class="card mb-1">
 					<div class="row">
 						<div class="col-10">
@@ -75,16 +75,16 @@
 					<div class="row">
 						<div class="col">
 							<label class="label-control">Cod radicado</label>
-							<input type="number" id="txt_cod_rad_filtro" class="form-control" placeholder="Código radicado" @keyup.enter="FiltrarOrdenesEnsamble()">
+							<input type="number" id="txt_cod_rad_filtro" class="form-control" placeholder="Código radicado" @keyup.enter="FiltrarOrdenesCalidad()">
 						</div>
 						<div class="col">
 							<label class="label-control">Obra</label>
 							<div class="d-flex">
-								<select id="sel_obra" class="form-control select2Filtro" @keyup.enter="FiltrarOrdenesEnsamble()" >
+								<select id="sel_obra" class="form-control select2Filtro" @keyup.enter="FiltrarOrdenesCalidad()" >
 									<option  value="todos">Todos</option>
 									<option :value="item.id_radicado" v-for="item in obras" v-text="item.consecutivo + ' - ' +item.nombre_obra"></option>
 								</select>
-								<button type="button" class="btn btn-primary mx-3" @click="FiltrarOrdenesEnsamble()">
+								<button type="button" class="btn btn-primary mx-3" @click="FiltrarOrdenesCalidad()">
 									<i class=" ri-search-line me-1 align-bottom"></i>
 								</button>
 							</div>
@@ -93,7 +93,7 @@
 				</div>
 				<div class="card">
 					<div class="card-body px-1 pt-0">
-						<div id="tabla-control-ensamble">
+						<div id="tabla-control-calidad">
 							<div class="row border-bottom mx-1 px-0 ">
 								<div class="col-2 mt-2 pb-2 pt-2" style="left: 0">
 									<div class="row">
@@ -121,7 +121,7 @@
 								</div>
 							</div>
 							<div class="row border-bottom card-radicado mx-1 px-0" v-for="(item, index) in control_calidad" style="cursor: pointer;" >
-								<div class="col-2 sticky-column py-2" @click="MostrarControlEnsamble(item.id,'pc')">
+								<div class="col-2 sticky-column py-2" @click="MostrarControlCalidad(item.id,'pc')">
 									<div class="row">
 										<div class="col-2 px-0 d-flex align-items-center justify-content-center">
 											<div class="form-check mt-0">
@@ -133,10 +133,10 @@
 										</div>
 									</div>
 								</div>
-								<div class="col-3 align-items-center py-2" @click="MostrarControlEnsamble(item.id,'pc')">
+								<div class="col-3 align-items-center py-2" @click="MostrarControlCalidad(item.id,'pc')">
 									<p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="convertirFechaMostrar(item.fecha)" style="cursor:pointer;"></p>
 								</div>
-								<div class="col-5 align-items-center py-2" style="cursor:pointer;" @click="MostrarControlEnsamble(item.id,'pc')">
+								<div class="col-5 align-items-center py-2" style="cursor:pointer;" @click="MostrarControlCalidad(item.id,'pc')">
 									<div class="d-flex flex-grow-1 overflow-hidden">
 										<div>
 											<h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" style="cursor: pointer" v-text="item.consecutivo_radicado">-- consecutivo radicado --</h5>
@@ -144,7 +144,7 @@
 										</div>
 									</div>
 								</div>
-								<div class="col-1 align-items-center py-2" @click="MostrarControlEnsamble(item.id,'pc')">
+								<div class="col-1 align-items-center py-2" @click="MostrarControlCalidad(item.id,'pc')">
 									<span class="badge bg-soft-info my-2  text-info" v-show="item.estado == 1">Creado</span>
 									<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2">En Proceso</span>
 									<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 3">Finalizado</span>
@@ -161,7 +161,235 @@
 					</div>
 				</div>
 			</div>
+			<div id="listado-control-calidad-lines"style="display:none;">
+				<div class="card mb-1" style="position: sticky; top: 0; z-index: 11;">
+					<div class="card-body">
+						<div class="row">
+							<div class=" col-2 align-content-center" >
+								<div class="row">
+									<div class="col-12">
+										<h6 class="mb-0" >Consecutivo No:</h6>
+									</div>
+									<div class="col-12">
+										<h5 class="fs-13 text-truncate mb-2 text-info" v-text="registro.consecutivo"></h5>
+									</div>
+								</div>
+							</div>
+							<div class="align-content-center col-3">
+								<div class="row">
+									<div class="col-12">
+										<h6 class="mb-0">Fecha Creación:</h6>
+									</div>
+									<div class="col-12">
+										<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="convertirFechaMostrar(registro.fecha)"></p>
+									</div>
+								</div>
+							</div>
+							<div class="align-content-center col-3">
+								<div class="row">
+									<div class="col-12">
+										<h6 class="mb-0">Radicado:</h6>
+									</div>
+									<div class="col-12">
+										<h5 class="fs-13 text-truncate mb-2 text-info" v-text="registro.consecutivo_radicado"></h5>
+									</div>
+								</div>
+							</div>
+							<div class=" align-content-center col-4">
+								<div class="row">
+									<div class="col-12">
+										<h6 class="mb-0">Obra:</h6>
+									</div>
+									<div class="col-12">
+										<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="registro.nombre_obra"></p>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="card">
+					<div class="card-header border-bottom-dashed" style="position: sticky; top: 0; z-index: 10;">
+						<div class="d-flex align-items-center">
+							<h3 class="card-title mb-0 flex-grow-1" >Ordenes Producción</h3>
+                        </div>
+					</div>
+					<div class="card-body px-1 py-0">
+						<div class="row">
+							<div class="col-12 my-2">
+								<div class="search-box">
+									<input type="text" class="form-control search" id="txt_busqueda_datatable" placeholder="Buscar" @keyup="Buscar()">
+									<i class="ri-search-line search-icon"></i>
+								</div>
+							</div>
+						</div>
+						<div class="row border-bottom mx-1 px-0 " style="position: sticky; top: 0; z-index: 9;">
+							<div class="col-2 mt-2 pb-2 pt-2" style="left: 0">
+								<div class="row">
+									<div class="col-8 d-flex align-items-center">
+										<h6 class="mb-0">Código Orden</h6>
+									</div>
+									<div class="col-4 d-flex align-items-center justify-content-center px-1">
+										<h6 class="mb-0">Est.</h6>
+									</div>
+								</div>
+							</div>
+							<div class="col-3">
+								<div class="row">
+									<div class="col-5 mt-2 pb-2 pt-2 d-flex align-items-center justify-content-center">
+										<h6 class="mb-0">Sistema</h6>
+									</div>
+									<div class="col-4 mt-2 pb-2 pt-2 d-flex align-items-center justify-content-center">
+										<h6 class="mb-0">Fecha</h6>
+									</div>
+									<div class="col-3 mt-2 pb-2 pt-2 d-flex align-items-center justify-content-center">
+										<h6 class="mb-0">Cantidad</h6>
+									</div>
+								</div>
+							</div>
+							<div class="col-4 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
+								<h6 class="mb-0">Responsable/s</h6>
+							</div>
+                            <div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
+                                <h6 class="mb-0">Estado</h6>
+                            </div>
+                            <div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
+                                <h6 class="mb-0">Acciones</h6>
+                            </div>
+                        </div>
+						<div class="max-height-class">
+							<div class="row border-bottom  d-flex align-items-center card-radicado mx-1 px-0" v-for="(item, index) in ordenes_produccion_radicados">
+								<div class="col-2 py-2">
+									<div class="row">
+										<div class="col-8 ">
+											<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.orden_produccion" ></p>
+										</div>
+										<div class="col-4 d-flex align-items-center justify-content-center px-1">
+											<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="completarConCeros(item.numero_estructura)" ></p>
+										</div>
+									</div>
+								</div>
+								<div class="col-3">
+									<div class="row">
+										<div class="col-5 py-2 text-center">
+											<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.sistema_produccion"></p>
+										</div>
+										<div class="col-4 py-2 text-center">
+											<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="convertirFechaMostrar(item.created_at)"></p>
+										</div>
+										<div class="col-3 py-2 text-center">
+											<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.cantidad_estructuras"></p>
+										</div>
+									</div>
+								</div>
+								<div class="col-4 py-2">
+									<div v-if="item.estado_calidad != 2 && item.estado_ensamble == 2">
+										<select class="form-control select2"  :id="'sel_responsables_calidad'+item.id" multiple="multiple">
+											<option :value="operario.id" v-for="operario in operariosSupervisores" v-text="operario.name"></option>
+										</select>
+									</div>
+									<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-if="item.estado_calidad == 2 || item.estado_ensamble != 2" v-text="item.nombres_responsables ? item.nombres_responsables : 'SIN DEFINIR'" ></p>
+								</div>
+								<div class="col-1 text-center py-2">
+									<span class="badge bg-soft-warning text-warning" v-show="(!item.estado_calidad || item.estado_calidad == 0 || item.estado_calidad == 1)  && item.actividad != 0 && item.estado_ensamble == 2">Pendiente</span>
+									<span class="badge bg-soft-success text-success" v-show="item.estado_calidad == 2 && item.actividad != 0">Finalizado</span>
+									<span class="badge bg-soft-dark text-dark" v-show="item.actividad != 0 && item.estado_ensamble != 2">Pendiente En Ensamble</span>
+									<span class="badge bg-soft-danger text-danger" v-show="item.actividad == 0">Anulado</span>
+								</div>
+								<div class="col-2 py-2 text-center">
+									<button class="btn btn-soft-success btn-sm mt-0" @click="AbrirOffCanvasControlCalidad(item,'finalizar')" v-show="item.estado_calidad == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin')  && item.actividad != 0 && item.estado_ensamble == 2 && !item.nuevoResponsable" data-bs-toggle="tooltip" data-bs-placement="top" title="Finalizar">
+										<i class="ri-check-fill fs-15"></i>
+									</button>
+									{{-- <button class="btn btn-soft-success btn-sm mt-0" @click="AbrirOffCanvasControlCalidad(item,'finalizar')"  data-bs-toggle="tooltip" data-bs-placement="top" title="Finalizar">
+										<i class="ri-check-fill fs-15"></i>
+									</button> --}}
+									<button class="btn btn-soft-success btn-sm mt-0" v-show="(!item.estado_calidad || item.nuevoResponsable) && item.responsables.length > 0 && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin') && item.actividad != 0" @click="AsignarResponsableCalidad(item)" data-bs-toggle="tooltip" data-bs-placement="top" title="Asignar Responsable/s">
+										Asignar Responsable/s
+									</button>
+									{{-- <button class="btn btn-soft-info btn-sm me-1" @click="AbrirOffCanvasControlCalidad(item,'responsables')" v-show="item.estado_calidad != 2  && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin') && item.actividad != 0 && item.estado_ensamble == 2" data-bs-toggle="tooltip" data-bs-placement="top" title="Responsable">
+										<i class="ri-group-line fs-15"></i>
+									</button> --}}
+									{{-- <button class="btn btn-soft-dark btn-sm mt-0" @click="AbrirOffCanvasControlEnsamble(item,'ver')" v-show="item.estado_ensamble == 2 && item.actividad != 0 && item.habilitadoEnsamble" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver">
+										<i class="ri-eye-line fs-15"></i>
+									</button> --}}
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="card-footer">
+						<div class="align-items-center justify-content-between row text-center text-sm-start">
+							<div class="col-sm d-flex">
+								<div class="text-muted">
+									Mostrando <span class="fw-semibold" v-text="ordenes_produccion_radicados?.length || 0"></span> Resultados
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
         </div>
+		<div tabindex="-1" id="canvasControlCalidad" aria-labelledby="offcanvasRightLabel" class="offcanvas offcanvas-end" data-bs-scroll="true" aria-modal="true" role="dialog" data-bs-backdrop="static" data-bs-keyboard="false">
+			<div class="offcanvas-header bg-light">
+				<div class="d-flex w-100 d-flex align-items-center justify-content-start">
+					<h5 id="offcanvasRightLabel" class="m-0" v-text="'Código Orden - ' + registroOrden.orden_produccion"></h5>
+				</div>
+				<button type="button" data-bs-dismiss="offcanvas" aria-label="Close" class="btn-close text-reset"></button>
+			</div>
+			<div class="offcanvas-body px-3" style="scrollbar-width: thin;">
+				<h6 class="mb-0 text-uppercase fw-semibold">Materiales</h6>
+				<ul class="list-group list-group-flush border-dashed">
+					<li class="list-group-item ps-0" v-for="(item, index) in formulario_calidad_orden">
+						<div class="d-flex align-items-center justify-content-between flex-wrap">
+							<div class="flex-grow-1">
+								<p class="mb-0 ps-2 text-muted fs-14 text-truncate" style="max-width: 160px;" data-bs-toggle="tooltip" data-bs-placement="top" :title="item.descripcion">@{{ item.descripcion }}:</p>
+							</div>
+							<div class="d-flex align-items-center gap-3">
+								<div class="form-check form-check-reverse form-check-success d-flex align-items-center">
+									<p class="mb-0 me-2 text-muted">SI</p>
+									<input class="form-check-input check-tamano" type="checkbox"
+										:checked="item.si"
+										@change="seleccionarOpcion(item, 'si', $event)">
+								</div>
+								<div class="form-check form-check-reverse form-check-success d-flex align-items-center">
+									<p class="mb-0 me-2 text-muted">NO</p>
+									<input class="form-check-input check-tamano" type="checkbox"
+										:checked="item.no"
+										@change="seleccionarOpcion(item, 'no', $event)">
+								</div>
+								<div class="form-check form-check-reverse form-check-success d-flex align-items-center">
+									<p class="mb-0 me-2 text-muted">N/A</p>
+									<input class="form-check-input check-tamano" type="checkbox"
+										:checked="item.no_aplica"
+										@change="seleccionarOpcion(item, 'no_aplica', $event)">
+								</div>
+							</div>
+						</div>
+						<div v-if="item.no == 1" class="mt-2 ps-2">
+							<label class="form-label">Observaciones</label>
+							<textarea class="form-control" v-model="item.observaciones" placeholder="Ingrese Observaciones" style="height: 38px;"></textarea>
+						</div>
+					</li>
+					<li class="list-group-item ps-0">
+						<div class="mb-3">
+							<label class="form-label">Ubicación</label>
+							<input class="form-control" type="text" placeholder="Ingrese Ubicación" v-model="registroOrden.ubicacion">
+						</div>
+						<div>
+							<label class="form-label">Marca Bodega</label>
+							<div class="form-check form-switch form-switch-lg">
+								<input type="checkbox" class="form-check-input" v-model="registroOrden.marca_bodega" :checked="registroOrden.marca_bodega == true">
+							</div>
+						</div>
+					</li>
+				</ul>
+			</div>
+			<div class="offcanvas-footer border-top">
+				<div class="p-2">
+					<button class="btn btn-success w-100" @click="GuardarControlMaterial()">Guardar</button>
+				</div>
+			</div>
+		</div>
 	</div>
 </div>
 @stop
@@ -232,7 +460,7 @@
 
 	<script src="{{ URL::asset('build/js/app.js') }}"></script>
 	<script src="/js/global.js"></script>
-	{{-- <script src="/js/control_calidad/tools.js?v=<?php echo date('YmdHis'); ?>"></script>--}}
+	<script src="/js/control_calidad/tools.js?v=<?php echo date('YmdHis'); ?>"></script>
 	<script src="/js/control_calidad/control_calidad.js?v=<?php echo date('YmdHis'); ?>"></script>
 @stop
 

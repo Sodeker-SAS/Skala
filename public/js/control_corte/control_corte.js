@@ -311,7 +311,7 @@ let vue_control_corte = new Vue({
             });
             swalWithBootstrapButtons
                 .fire({
-                    title: "!Alerta!",
+                    title: "¡Alerta!",
                     text: "¿Está seguro de asignar el cortador?",
                     icon: "warning",
                     showCancelButton: true,
@@ -350,7 +350,7 @@ let vue_control_corte = new Vue({
 
             swalWithBootstrapButtons
                 .fire({
-                    title: "!Alerta!",
+                    title: "¡Alerta!",
                     text: "¿Está seguro de confirmar que todas las órdenes se han cortado?",
                     icon: "warning",
                     showCancelButton: true,

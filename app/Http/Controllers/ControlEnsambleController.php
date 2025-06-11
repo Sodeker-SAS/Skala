@@ -10,6 +10,7 @@ use App\Models\ordenes_produccion_radicados;
 use App\Models\ordenes_produccion_ensamble;
 use App\Models\control_troquelado;
 use App\Models\ordenes_produccion_ensamble_responsables;
+use App\Models\control_calidad;
 use App\Models\User;
 date_default_timezone_set('America/Bogota');
 class ControlEnsambleController extends Controller
@@ -476,6 +477,39 @@ class ControlEnsambleController extends Controller
                 }
             }
 
+            $existeCalidad = control_calidad::where('id_radicado', $id_radicado)->exists();
+            //Generar Orden de calidad
+            if ($datos->actividad == 9 && !$existeCalidad) {
+                $control = control_calidad::orderBy('id', 'desc')->first();
+                $consecutivo = $control ? (int)$control->consecutivo + 1 : 1;
+                $consecutivo = str_pad($consecutivo, 3, "0", STR_PAD_LEFT);
+                // Verificar estado_troquelado de las órdenes de producción relacionadas
+                $radicadosCalidad = DB::table('ordenes_produccion_radicados')
+                    ->where('id_radicado', $id_radicado)
+                    ->whereNotNull('orden_produccion')
+                    ->pluck('estado_calidad');
+
+                $estado_calidad = 1; // Valor por defecto
+
+                if ($radicadosCalidad->every(fn($estado) => $estado == 2)) {
+                    $estado_calidad = 3;
+                } elseif ($radicadosCalidad->contains(1) || $radicadosCalidad->contains(2)) {
+                    $estado_calidad = 2;
+                } elseif ($radicadosCalidad->every(fn($estado) => is_null($estado))) {
+                    $estado_calidad = 1;
+                }
+                $control_calidad = new control_calidad();
+                $control_calidad->id_control_ensamble = $registroEnsamble->id;
+                $control_calidad->id_radicado = $id_radicado;
+                $control_calidad->fecha = date('Y-m-d');
+                $control_calidad->consecutivo = $consecutivo;
+                $control_calidad->estado = $estado_calidad; // Estado inicial
+                $control_calidad->id_usuario_crea = Auth::user()->id;
+                $control_calidad->id_usuario_modifica = Auth::user()->id;
+                $control_calidad->created_at = date('Y-m-d H:i:s');
+                $control_calidad->updated_at = date('Y-m-d H:i:s');
+                $control_calidad->save();
+            }
             $mensaje = [
                 "Titulo" => "Éxito",
                 "Respuesta" => "Se finalizó el ensamble de manera correcta",
@@ -541,6 +575,41 @@ class ControlEnsambleController extends Controller
 
                 // Guardamos el último id_radicado para usarlo después
                 $id_radicado = $ordenProduccion->id_radicado;
+
+                //generar orden de control calidad
+                $existeCalidad = control_calidad::where('id_radicado', $id_radicado)->exists();
+                if ($datos->actividad == 9 && !$existeCalidad) {
+                    $ensamble = control_ensamble::where('id_radicado', $id_radicado)->first();
+                    $control = control_calidad::orderBy('id', 'desc')->first();
+                    $consecutivo = $control ? (int)$control->consecutivo + 1 : 1;
+                    $consecutivo = str_pad($consecutivo, 3, "0", STR_PAD_LEFT);
+                    // Verificar estado_troquelado de las órdenes de producción relacionadas
+                    $radicadosCalidad = DB::table('ordenes_produccion_radicados')
+                        ->where('id_radicado', $id_radicado)
+                        ->whereNotNull('orden_produccion')
+                        ->pluck('estado_calidad');
+
+                    $estado_calidad = 1; // Valor por defecto
+
+                    if ($radicadosCalidad->every(fn($estado) => $estado == 2)) {
+                        $estado_calidad = 3;
+                    } elseif ($radicadosCalidad->contains(1) || $radicadosCalidad->contains(2)) {
+                        $estado_calidad = 2;
+                    } elseif ($radicadosCalidad->every(fn($estado) => is_null($estado))) {
+                        $estado_calidad = 1;
+                    }
+                    control_calidad::create([
+                        'id_control_ensamble' => $ensamble->id,
+                        'id_radicado' => $id_radicado,
+                        'fecha' => date('Y-m-d'),
+                        'consecutivo' => $consecutivo,
+                        'estado' => $estado_calidad, // Estado inicial
+                        'id_usuario_crea' => Auth::user()->id,
+                        'id_usuario_modifica' => Auth::user()->id,
+                        'created_at' => date('Y-m-d H:i:s'),
+                        'updated_at' => date('Y-m-d H:i:s'),
+                    ]);
+                }
             }
 
             // Verificar si todas las órdenes asociadas al radicado ya terminaron el ensamble
