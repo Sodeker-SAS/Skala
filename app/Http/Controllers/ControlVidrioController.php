@@ -633,6 +633,8 @@ class ControlVidrioController extends Controller
                 ->orderBy('id_orden_produccion') // Ordena por el campo deseado
                 ->get();
 
+            // dd($control_vidrio, $ordenes_produccion_radicados, $consolidados);
+
             if ($consolidados->isEmpty()) {
                 continue; 
             }
@@ -669,7 +671,7 @@ class ControlVidrioController extends Controller
             $drawing->setWorksheet($sheet);
             $sheet->mergeCells("A1:B1");
             $sheet->mergeCells("C1:L1");
-            $sheet->mergeCells("A2:C2");
+            $sheet->mergeCells("B2:C2");
             $sheet->mergeCells("E2:G2");
             $sheet->mergeCells("H2:K2");
             $sheet->mergeCells("L2:M2");
@@ -743,9 +745,9 @@ class ControlVidrioController extends Controller
             $sheet->getStyle("M1")->getFont()->setBold(true)->setSize(9);
             $sheet->getStyle("M1")->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_RIGHT);
             $sheet->setCellValue("A2", "CONSECUTIVO: $consecutivo");
+            $sheet->setCellValue("B2", "OBRA: $nombre_obra");
             $sheet->setCellValue("E2", "FECHA CREACIÓN: $fecha");
             $sheet->setCellValue("H2", "RADICADO: $consecutivo_radicado");
-            $sheet->setCellValue("M2", "OBRA: $nombre_obra");
 
             $sheet->getStyle("A2")->applyFromArray([
                 "font" => [
