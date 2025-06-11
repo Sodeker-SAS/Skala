@@ -49,6 +49,7 @@ Vue.component("comp-cotizacion-item", {
     AgregarItemLine() {
       this.$emit("agregar-detalle", this.item.id);
     },
+
   },
   computed: {
     itemColor() {
@@ -70,7 +71,12 @@ Vue.component("comp-cotizacion-item", {
       return false;
     }
   },
-  props: ["item", "index", "sistemas"],
+  props: [
+    "item", 
+    "index", 
+    "sistemas",
+    "sistemasCategorias"
+  ],
   mounted() {
     // this.initInputs();
   },
@@ -206,6 +212,7 @@ Vue.component("comp-cotizacion-item", {
                     ref="itemLine"
                     :detalle="detalle" 
                     :sistemas="sistemas"
+                    :sistemas-categorias="sistemasCategorias"
                     @calcular-area-total-item="calcularAreaTotal"
                     @calcular-valores-item="CalcularValores">
                   </comp-cotizacion-item-line>

@@ -20,8 +20,10 @@ Vue.component("comp-cotizacion-item-line", {
       },
 
       tipologias: [],
-
       areaTotal: 0,
+
+      sistemasTodos:this.sistemas || [],
+      sistemas: this.sistemas || [],
 
     };
   },
@@ -256,6 +258,14 @@ Vue.component("comp-cotizacion-item-line", {
 
     formatear_numeros(numero) {
       return vue_global.formatear_numeros(numero);
+    },
+
+    SeleccionarSistemaCategoria(id) {
+      $(".btn-sistema-categoria").removeClass("active");
+      $("#btn-sistema-categoria-" + id).addClass("active");
+
+      this.sistemas = this.sistemasTodos.filter(s => s.id_sistema_categoria == id);
+
     }
 
 
@@ -320,7 +330,8 @@ Vue.component("comp-cotizacion-item-line", {
 
   props: [
     "detalle", 
-    "sistemas"
+    "sistemas",
+    "sistemasCategorias"
   ],
   
   mounted() {
@@ -328,61 +339,7 @@ Vue.component("comp-cotizacion-item-line", {
   },
   template: /* vue-html */ `
     <tr>
-      <!-- <button type="button" class="btn btn-primary " data-bs-toggle="modal" data-bs-target="#myModal">Standard Modal</button> -->
-        <div id="myModal" class="modal fade" tabindex="-1" aria-labelledby="myModalLabel" aria-hidden="true" style="display: none;">
-          <div class="modal-dialog">
-            <div class="modal-content">
-              <div class="modal-header">
-                <h5 class="modal-title" id="myModalLabel">Artículo</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"> </button>
-              </div>
-              <div class="modal-body">
-                <h6 class="fs-14">
-                    Seleccione una categoría
-                </h6>
-                
-                <!-- 
-                <p class="text-muted">One morning, when Gregor Samsa woke from troubled dreams, he found himself transformed in his bed into a horrible vermin. He lay on his armour-like back, and if he lifted his head a little he could see his brown belly, slightly domed and divided by arches into stiff sections.</p>
-                <p class="text-muted">The bedding was hardly able to cover it and seemed ready to slide off any moment. His many legs, pitifully thin compared with the size of the rest of him, waved about helplessly as he looked. "What's happened to me?" he thought.</p>
-                <p class="text-muted">It wasn't a dream. His room, a proper human room although a little too small, lay peacefully between its four familiar walls.</p>
-                -->
-                <!-- Rounded Buttons -->
-                <div class="">
-                  <button type="button" class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2">Ventanas</button>
-                  <button type="button" class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2">Fachadas</button>
-                  <button type="button" class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2">Puertas</button>
-                  <button type="button" class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2">Accesorios</button>
-                  <button type="button" class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2">Vidrios</button>
-                  <button type="button" class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2">Perfiles</button>
-                  <button type="button" class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2">Paneles</button>
-                </div>
-
-                <h6 class="fs-14 mt-3">
-                  Seleccione un artículo
-                </h6>
-
-                <div class="mt-3 pt-2">
-                  <div class="d-flex mb-2 p-2 border-top" v-for="(sistema, index) in sistemas">
-                      <div class="flex-grow-1">
-                          <p class="text-truncate fs-14 mb-0"><i class="mdi mdi-circle align-middle text-light me-2"></i>{{ sistema.descripcion }} </p>
-                      </div>
-                      <div class="flex-shrink-0">
-                          <p class="mb-0">
-                            <i class="ri ri-arrow-right-s-line fs-16"></i>
-                          </p>
-                      </div>
-                  </div>
-              </div>
-              </div>
-              <div class="modal-footer">
-                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
-                <button type="button" class="btn btn-primary ">Save Changes</button>
-              </div>
-
-            </div><!-- /.modal-content -->
-          </div><!-- /.modal-dialog -->
-      </div><!-- /.modal -->
-      <td data-bs-toggle="modal" data-bs-target="#myModal">{{registro.descripcionSistema}}
+      <td data-bs-toggle="modal" :data-bs-target="'#modal-articulo-' + registro.id">{{registro.descripcionSistema}}
         <!-- <div class="priority-dropdown">
           <input type="text" placeholder="Buscar una opción…" />
           <div class="header">Selecciona una categoría</div>
@@ -470,6 +427,68 @@ Vue.component("comp-cotizacion-item-line", {
           <a href="javascript:void(0);" class="link-danger"><i class="ri-delete-bin-5-line"></i></a>
         </div>
       </td>
+
+
+
+      <div :id="'modal-articulo-' + registro.id" class="modal fade" tabindex="-1" :aria-labelledby="'modal-articulo-label-' + registro.id" aria-hidden="true" style="display: none;">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" :id="'modal-articulo-label-' + registro.id">Artículo</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"> </button>
+            </div>
+            <div class="modal-body">
+              <h6 class="fs-14">
+                  Seleccione una categoría
+              </h6>
+              <div class="">
+                <button 
+                  id="tn-sistema-categoria-"
+                  type="button" 
+                  class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 mx-1 btn-sistema-categoria"
+                  @click="SeleccionarSistemaCategoria(item.id)"
+                  >
+                    Todo
+                </button>
+                <button 
+                  :id="'btn-sistema-categoria-' + item.id"
+                  type="button" 
+                  class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 mx-1 btn-sistema-categoria"
+                  v-for="item in sistemasCategorias"
+                  @click="SeleccionarSistemaCategoria(item.id)"
+                  >
+                    {{ item.descripcion }}
+                </button>
+
+              </div>
+
+              <h6 class="fs-14 mt-3">
+                Seleccione un artículo
+              </h6>
+
+              <div class="mt-3 pt-2">
+                <div class="d-flex mb-2 p-2 border-top" v-for="(sistema, index) in sistemas">
+                    <div class="flex-grow-1">
+                        <p class="text-truncate fs-14 mb-0"><i class="mdi mdi-circle align-middle text-light me-2"></i>{{ sistema.descripcion }} </p>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <p class="mb-0">
+                          <i class="ri ri-arrow-right-s-line fs-16"></i>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+              <button type="button" class="btn btn-primary ">Save Changes</button>
+            </div>
+
+          </div><!-- /.modal-content -->
+        </div><!-- /.modal-dialog -->
+      </div><!-- /.modal -->
+
+      
     </tr>
 
   `,

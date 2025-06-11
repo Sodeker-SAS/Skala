@@ -13,6 +13,7 @@ Vue.component("comp-cotizacion-items", {
       },
 
       sistemas: [], // para seleccionar en comp-item-cotizacion-item-line (se hace desde aca para solo traer la data una vez)
+      sistemasCategorias: [], // para comp-item-cotizacion-item-line
       editor: null, // para CKEditor
     };
   },
@@ -166,6 +167,7 @@ Vue.component("comp-cotizacion-items", {
         (respuesta) => {
           if (respuesta.status == 'success') {
             this.sistemas = respuesta.sistemas || [];
+            this.sistemasCategorias = respuesta.sistemas_categorias || [];
           }
         }
       ])
@@ -298,6 +300,7 @@ Vue.component("comp-cotizacion-items", {
         :item="item"
         :index="index"
         :sistemas="sistemas"
+        :sistemas-categorias="sistemasCategorias"
         :key="'item-' + index"
         @agregar-detalle="AgregarDetalleItem">
       </comp-cotizacion-item>

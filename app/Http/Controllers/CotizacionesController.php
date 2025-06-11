@@ -3,15 +3,18 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
 use App\Models\cotizaciones as Cotizacion;
 use App\Models\terceros as Tercero;
 use App\Models\cotizaciones_items as CotizacionItem;
 use App\Models\sistemas as Sistema;
+use App\Models\sistemas_categorias as SistemaCategoria;
 use App\Models\sistemas_tipologias as SistemaTipologia;
 use App\Models\cotizaciones_items_lines as CotizacionItemLine;
 use App\Models\precios_tipologias as PrecioTipologia;
 use App\Models\precios_tipologias_lines as PrecioTipologiaLine;
-use Illuminate\Support\Facades\DB;
+
 
 
 date_default_timezone_set('America/Bogota');
@@ -201,16 +204,23 @@ class CotizacionesController extends Controller
 
             $sistemas = Sistema::select(
                 'id',
+                'id_sistema_categoria',
                 'descripcion',
                 'nombre_adjunto',
                 'url_adjunto'
+            )->get();
+
+            $sistemas_categorias = SistemaCategoria::select(
+                'id',
+                'descripcion'
             )->get();
 
             return response()->json([
                 'status' => 'success',
                 'titulo' => 'Éxito',
                 'mensaje' => 'Artículos obtenidos exitosamente.',
-                'sistemas' => $sistemas
+                'sistemas' => $sistemas,
+                'sistemas_categorias' => $sistemas_categorias
             ]);
 
             
