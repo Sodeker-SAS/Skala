@@ -298,6 +298,7 @@ Route::post('EliminarObra', [ObrasController::class,'Eliminar'])->middleware('au
 Route::post('CrearObra', [ObrasController::class,'Crear'])->middleware('auth');
 Route::post('MostrarObra', [ObrasController::class,'Mostrar'])->middleware('auth');
 Route::post('ActualizarObra', [ObrasController::class,'Actualizar'])->middleware('auth');
+Route::post('GuardarObraProspecto', [ObrasController::class,'GuardarObraProspecto'])->middleware('auth');
 
 Route::resource('lineas', lineasController::class)->middleware('auth');
 Route::post('ListarLineas', [lineasController::class,'Listar'])->middleware('auth');

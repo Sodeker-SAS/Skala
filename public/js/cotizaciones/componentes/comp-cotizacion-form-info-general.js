@@ -43,6 +43,11 @@ Vue.component("comp-cotizacion-form-info-general", {
       })
 
       let self = this;
+      
+      $("#sel_ciudad_obra").change(function () {
+        var dato = $("#sel_ciudad_obra").val();
+        self.registroObra.idCiudad = dato;
+      });
 
       $("#sel-clasificacion-cotizacion").change(function () {
         var dato = $("#sel-clasificacion-cotizacion").val();
@@ -193,7 +198,7 @@ Vue.component("comp-cotizacion-form-info-general", {
     async initAutocompleteObra() {
       // 1) Si ya existe instancia, límpiala por completo:
       if (this.autoCompleteObra) {
-        this.autoCompleteObra = null;
+        // this.autoCompleteObra = null;
 
         this.autoCompleteObra.input.value = "";
         this.registro.idObra = null; // Limpia el ID de obra seleccionado
@@ -213,17 +218,63 @@ Vue.component("comp-cotizacion-form-info-general", {
       // 2) Espera a que Vue actualice el DOM
       await this.$nextTick();
   
-      // 3) Crea una nueva instancia SIN caching
+      // // 3) Crea una nueva instancia SIN caching
+      // this.autoCompleteObra = new autoComplete({
+      //   selector: "#autoCompleteObra",
+      //   data: {
+      //     src:   () => Promise.resolve(this.obras),
+      //     keys:  ["nombre"],
+      //     cache: false        // DESACTIVA cache para siempre leer `this.obras`
+      //   },
+      //   placeHolder: "Buscar obra",
+      //   threshold:   0,
+      //   resultsList: {
+      //     maxResults: 10,
+      //     noResults:  true,
+      //     tabSelect:  true
+      //   },
+      //   resultItem: {
+      //     highlight: true,
+      //     element:   (item, data) => {
+      //       item.style.display = "flex";
+      //       item.style.justifyContent = "space-between";
+      //       item.innerHTML = `
+      //         <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" class="text-uppercase">
+      //           ${data.match}
+      //         </span>
+      //         <!-- <small style="color:rgba(0,0,0,0.4);">
+      //           ${data.value.direccion || 'Sin dirección'}
+      //         </small> -->`;
+      //     }
+      //   },
+      //   events: {
+      //     input: {
+      //       focus: () => {
+      //         if (this.autoCompleteObra.input.value.length) {
+      //           this.autoCompleteObra.start();
+      //         }
+      //       }
+      //     }
+      //   }
+      // });
+  
+      // // 4) Enlaza el evento de selección
+      // this.autoCompleteObra.input.addEventListener(
+      //   "selection",
+      //   this.handleAutoCompleteSelectionObra
+      // );
+
       this.autoCompleteObra = new autoComplete({
         selector: "#autoCompleteObra",
         data: {
           src:   () => Promise.resolve(this.obras),
           keys:  ["nombre"],
-          cache: false        // DESACTIVA cache para siempre leer `this.obras`
+          cache: false
         },
         placeHolder: "Buscar obra",
+        threshold:   0,
         resultsList: {
-          maxResults: 10,
+          maxResults: 100,
           noResults:  true,
           tabSelect:  true
         },
@@ -235,24 +286,20 @@ Vue.component("comp-cotizacion-form-info-general", {
             item.innerHTML = `
               <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" class="text-uppercase">
                 ${data.match}
-              </span>
-              <!-- <small style="color:rgba(0,0,0,0.4);">
-                ${data.value.direccion || 'Sin dirección'}
-              </small> -->`;
+              </span>`;
           }
         },
         events: {
           input: {
             focus: () => {
-              if (this.autoCompleteObra.input.value.length) {
-                this.autoCompleteObra.start();
-              }
+              // Arranca siempre, mostrando todas las obras
+              this.autoCompleteObra.start();
             }
           }
         }
       });
-  
-      // 4) Enlaza el evento de selección
+    
+      // Enlaza el evento de selección
       this.autoCompleteObra.input.addEventListener(
         "selection",
         this.handleAutoCompleteSelectionObra
@@ -305,16 +352,20 @@ Vue.component("comp-cotizacion-form-info-general", {
 
     AbrirModalTerceros() {
 
-      this.registroTercero = {
-        nombre: '',
-        telefono: '',
-        correo: '',
-      };
+      this.LimpiarRegistroNuevoTercero();
 
       // Limpiar el select2
       $("#sel_tipo_identificacion").val(0).trigger('change');
 
       $("#modal-tercero").modal("show");
+    },
+
+    LimpiarRegistroNuevoTercero() {
+      this.registroTercero = {
+        nombre: '',
+        telefono: '',
+        correo: '',
+      };
     },
 
     async GuardarProspecto() {
@@ -341,7 +392,7 @@ Vue.component("comp-cotizacion-form-info-general", {
             icon: respuesta.status,
             title: respuesta.titulo,
             text:  respuesta.mensaje,
-            confirmButtonText: "Aceptar",
+            // confirmButtonText: "Aceptar",
             timer: 2000,
           });
   
@@ -370,6 +421,8 @@ Vue.component("comp-cotizacion-form-info-general", {
   
             // 7) Cargar las obras de ese tercero
             this.ListarObrasTercero(nuevo.id);
+
+            this.LimpiarRegistroNuevoTercero();
           }
         }
       ])
@@ -377,11 +430,7 @@ Vue.component("comp-cotizacion-form-info-general", {
 
     AbrirModalObra() {
 
-      this.registroObra = {
-        nombre: '',
-        direccion: '',
-        idCiudad: '',
-      };
+      this.LimpiarRegistroNuevaObra();
 
       // Limpiar el select2
       $("#sel_ciudad_obra").val(0).trigger('change');
@@ -389,13 +438,57 @@ Vue.component("comp-cotizacion-form-info-general", {
       $("#modal-obra").modal("show");
     },
 
-    GuardarObra() {
+    LimpiarRegistroNuevaObra() {
+      this.registroObra = {
+        nombre: '',
+        direccion: '',
+        idCiudad: '',
+      };
+    },
+
+    async GuardarObra() {
       const registro = {
         idTercero: this.registro.idTercero,
         nombre: this.registroObra.nombre,
         direccion: this.registroObra.direccion,
         idCiudad: this.registroObra.idCiudad,
-      }
+      };
+
+      vue_global.ajax_peticion("GuardarObraProspecto", registro, [
+        async (respuesta) => {
+          await Swal.fire({
+            icon: respuesta.status,
+            title: respuesta.titulo,
+            text:  respuesta.mensaje,
+            // confirmButtonText: "Aceptar",
+            timer: 2000,
+          });
+
+          if (respuesta.status === 'success') {
+            // Cerrar modal
+            $("#modal-obra").modal("hide");
+
+            // Agregar la nueva obra al array de obras
+            this.obras.unshift({
+              id: respuesta.obra.id,
+              nombre: respuesta.obra.nombre,
+              direccion: respuesta.obra.direccion,
+              idCiudad: respuesta.obra.idMunicipio
+            });
+
+            // Re-inicializar el autocomplete para que use el array actualizado
+            await this.initAutocompleteObra();
+
+            // Poner el input con el nombre de la nueva obra
+            this.autoCompleteObra.input.value = respuesta.obra.nombre;
+
+            // Asignar el ID de la nueva obra
+            this.registro.idObra = respuesta.obra.id;
+
+            this.LimpiarRegistroNuevaObra();
+          }
+        }
+      ])
     }
 
   },
@@ -501,7 +594,7 @@ Vue.component("comp-cotizacion-form-info-general", {
             </div>
       
             <div class="modal-footer">
-              <button type="button" class="btn btn-sm btn-success" @click="GuardarProspecto()">
+              <button type="button" class="btn btn-sm btn-success" @click="GuardarObra()">
                 <i class="fas fa-save"></i>&nbsp;Guardar
               </button>
               <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cerrar</button>
