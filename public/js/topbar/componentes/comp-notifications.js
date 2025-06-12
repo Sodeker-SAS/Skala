@@ -10,13 +10,13 @@ Vue.component("comp-notifications", {
         };
     },
     methods: {
-        // ObtenerCantidadNotificaciones() {
-        //     vue_global.ajax_peticion("ObtenerCantidadNotificaciones", null, [
-        //         (respuesta) => {
-        //             this.cantidadSinLeer = respuesta.cantidad;
-        //         },
-        //     ]);
-        // },
+        ObtenerCantidadNotificaciones() {
+            vue_global.ajax_peticion("ObtenerCantidadNotificaciones", null, [
+                (respuesta) => {
+                    this.cantidadSinLeer = respuesta.cantidad;
+                },
+            ]);
+        },
 
         ObtenerNotificacionesUsuario(tipo) {
             const registro = {

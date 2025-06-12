@@ -313,7 +313,9 @@
 									<span class="badge bg-soft-danger text-danger" v-show="item.estado_ensamble == 3">Devolución</span>
 								</div>
 								<div class="col-1 py-2 text-center">
+
 									<button class="btn btn-soft-info btn-sm me-1" @click="AbrirOffCanvasControlEnsamble(item,'responsables')" v-show="item.estado_ensamble != 2  && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin') && item.actividad != 0 && item.habilitadoEnsamble && item.estado_ensamble != 3" data-bs-toggle="tooltip" data-bs-placement="top" title="Responsable">
+
 										<i class="ri-group-line fs-15"></i>
 									</button>
 									<button class="btn btn-soft-success btn-sm mt-0" @click="AbrirOffCanvasControlEnsamble(item,'finalizar')" v-show="item.estado_ensamble == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin')  && item.actividad != 0 && item.habilitadoEnsamble && item.estado_ensamble != 3 " data-bs-toggle="tooltip" data-bs-placement="top" title="Finalizar">

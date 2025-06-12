@@ -413,7 +413,7 @@ var vm = new Vue({
                 });
             });
         },
-
+      
         enviarMailCreacionUsuario(email, user, pass) {
             var esmail = this.ValidateEmail(email);
             if (esmail === false) {

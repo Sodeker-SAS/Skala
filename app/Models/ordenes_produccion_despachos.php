@@ -15,6 +15,7 @@ class ordenes_produccion_despachos extends Model
         'id_orden_produccion',
         'fecha', 
         'numero_remision', 
+        'cantidad', 
         'observaciones', 
         'estado',
         'multiple',

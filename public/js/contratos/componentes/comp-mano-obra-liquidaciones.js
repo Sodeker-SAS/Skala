@@ -32,7 +32,6 @@ Vue.component("comp-mano-obra-liquidaciones", {
                                 ),
                             });
                             // this.$nextTick(()=>{
-
                                 this.bandera = false;
                             // });
                         });
@@ -44,14 +43,13 @@ Vue.component("comp-mano-obra-liquidaciones", {
             return vue_global.formatear_numeros(numero);
         },
         CalcularValor(id_lista_precio, id_mano_obra) {
-            console.log(id_lista_precio);
+            console.log('Calcular Valor: ', id_lista_precio, id_mano_obra);
             
             let listaPrecio = this.listaPrecios.find(item => item.id == id_lista_precio);
             let manoObra = this.manoObraLiquidaciones.find(item => item.id == id_mano_obra);
 
             console.log(this.manoObraLiquidaciones, manoObra);
             
-
             if (!manoObra) {
                 console.warn(`No se encontró manoObra con id ${id_mano_obra}`);
                 return;
@@ -150,6 +148,145 @@ Vue.component("comp-mano-obra-liquidaciones", {
             let limpio = numeroFormateado.toString().replace(/\./g, '').replace(',', '.');
             return limpio;
         },
+        async ExportarTablaCotizacion() {
+            if (!this.manoObraLiquidaciones || this.manoObraLiquidaciones.length == 0) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: '¡Alerta!',
+                    text: 'No hay datos disponibles para exportar.',
+                    timer: 1500,
+                });
+                return;
+            }
+
+            const workbook = new ExcelJS.Workbook();
+            const worksheetManoObraLiquidacion = workbook.addWorksheet('Mano Obra Liquidación');
+
+            // worksheetManoObraLiquidacion.addRow([]);: 
+            const encabezadoManoObraLiquidacion = ["PROYECTO", "COD OBRA", " ", "NOMBRE", "COD SAP", "REF.", "ALTO", "ANCHO", "M2", "CANTIDAD", "M2 TOTAL", "LISTA SAP", "LISTA PRECIO", "TOTAL"];
+
+            const filaEncabezado = worksheetManoObraLiquidacion.addRow(encabezadoManoObraLiquidacion);
+
+            filaEncabezado.eachCell((cell, colNumber) => {
+                const titulo = encabezadoManoObraLiquidacion[colNumber - 1]; // colNumber comienza en 1
+            
+                cell.font = { bold: true, color: { argb: "000000" } };
+                cell.alignment = { horizontal: 'center', vertical: 'middle' };
+                cell.border = {
+                    top: { style: 'thin', color: { argb: "000000" } },
+                    left: { style: 'thin', color: { argb: "000000" } },
+                    bottom: { style: 'thin', color: { argb: "000000" } },
+                    right: { style: 'thin', color: { argb: "000000" } }
+                };
+            
+                // Colores personalizados para ciertos títulos
+                let fillColor = "FFFFFF"; // BLANCO por defecto
+
+                if (titulo === "REF.") {
+                    fillColor = "548dd4"; // azul
+                } else if (titulo === "COD OBRA" || titulo === "COD SAP") {
+                    fillColor = "caf664"; // verde (puedes cambiar a otro verde si deseas)
+                }
+
+                cell.fill = {
+                    type: 'pattern',
+                    pattern: 'solid',
+                    fgColor: { argb: fillColor }
+                };
+            });
+    
+            let manoObraLiquidacionesOrdenados = [...this.manoObraLiquidaciones].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+            let total = 0;
+
+            manoObraLiquidacionesOrdenados.forEach(item => {
+                // const ingreso = (item.tipo_movimiento == 1) ? Number(item.valor_pago) : 0;
+                // const salida = (item.tipo_movimiento == 2 || item.tipo_movimiento == 3 || Number(item.id_proceso) === 1 || Number(item.id_proceso) === 2)
+                //     ? Number(item.valor_pago) : 0;
+
+                // let movimientoTotal = 0;
+                // if (Number(item.id_proceso) === 1 && Number(this.idMonedaNegociacionTercero) === 1) {
+                //     movimientoTotal = ingreso + salida;
+                // } else {
+                //     movimientoTotal = ingreso - salida;
+                // }
+            
+                // total += movimientoTotal;
+                let id_lista = $('#sel_lista_precio_' + item.id).val();
+                let lista_precio = this.listaPrecios.find(lista => lista.id == id_lista);
+                // let lista_precio = this.listaPrecios.filter(lista => lista.id == id_lista);
+                console.log('Excel', id_lista, lista_precio, this.listaPrecios);
+                
+                // return false;
+                const row = worksheetManoObraLiquidacion.addRow([
+                    vue_contratos.contratoInformacion.nombreObra,
+                    vue_contratos.contratoInformacion.radicado,
+                    // item.item_sap, //Debemos tomarlo de lo seleccionado
+                    lista_precio.codigo,
+                    item.descripcion || " - ",
+                    item.codigo_sap || " - ",
+                    item.referencia || " - ",
+                    this.FormatearNumeroMostrar(item.ancho / 1000) || " - ",
+                    this.FormatearNumeroMostrar(item.largo / 1000) || " - ",
+                    this.FormatearNumeroMostrar((item.largo * item.ancho)/1000000) || " - ",
+                    item.cantidad || " - ",
+                    this.FormatearNumeroMostrar(item.m2_total) || " - ",
+                    item.id_lista_precio_ciudad || " - ",
+                    // this.FormatearNumeroMostrar(item.lista_precio) || " - ", //Valor de lista de precio
+                    this.FormatearNumeroMostrar(lista_precio.valor),
+                    this.FormatearNumeroMostrar(lista_precio.valor * item.m2_total) || " - ", //
+                    // ingreso ? this.FormatoNumeroConMilesDecimales(ingreso) : " - ",
+                    // salida ? this.FormatoNumeroConMilesDecimales(salida) : " - ",
+                    // this.FormatoNumeroConMilesDecimales(total)
+                ]);
+            
+                row.eachCell((cell, colNumber) => {
+                    cell.alignment = { horizontal: 'center', vertical: 'middle' };
+                    if (colNumber === 2 || colNumber === 5) {
+                        cell.fill = {
+                            type: 'pattern',
+                            pattern: 'solid',
+                            fgColor: { argb: "a9d08e" } // Verde pastel
+                        };
+                        cell.font = { bold: true };
+                    }
+                    else if(colNumber == 6){
+                        cell.fill = {
+                            type: 'pattern',
+                            pattern: 'solid',
+                            fgColor: { argb: "548dd4" } // Verde pastel
+                        };
+                        cell.font = { bold: true };
+                    }
+                });
+            }); 
+
+            // Espacio entre resumen
+            // worksheetResumen.addRow([]);
+
+            // Ajustar tamaño de columnas automáticamente
+            [worksheetManoObraLiquidacion].forEach(sheet => {
+                sheet.columns = sheet.getRow(1).values.map(() => ({ width: 15 }));
+                sheet.columns.forEach((column, index) => {
+                    let maxLength = 0;
+                    sheet.eachRow(row => {
+                        const cellValue = row.getCell(index + 1).value;
+                        const length = cellValue ? cellValue.toString().length : 10;
+                        if (length > maxLength) {
+                            maxLength = length;
+                        }
+                    });
+                    column.width = maxLength + 5;
+                });
+            });
+        
+            workbook.xlsx.writeBuffer().then((buffer) => {
+                const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = 'Mano_Obra_liquidación.xlsx';
+                link.click();
+            });
+        },        
     },
     props: [
         "idContrato", //id
@@ -180,7 +317,7 @@ Vue.component("comp-mano-obra-liquidaciones", {
             const id_lista_precio = $(e.target).val();
             const id_mano_obra = selectId.replace("sel_lista_precio_", "");
     
-            console.log(id_lista_precio, id_mano_obra);
+            console.log('id_mano_obra: ', id_lista_precio, id_mano_obra);
             console.log(this.bandera);
     
             if (!this.bandera) {
@@ -220,7 +357,7 @@ Vue.component("comp-mano-obra-liquidaciones", {
                     <td>
                         <!--  <p v-text="item.id_lista_precio"></p> -->
                         <select class="form-control select2ManoObra" style="width: 100%;" :id="'sel_lista_precio_'+item.id">
-                            <option value=""></option>
+                            <!-- <option value=""></option> -->
                             <option v-for="listaPrecio in listaPrecios" :value="listaPrecio.id" v-text="listaPrecio.codigo"></option>
                         </select>
                     </td>

@@ -1395,7 +1395,6 @@ let vue_control_vidrio = new Vue({
 
             html2pdf().from(div).set(opciones).save();
         },
-
         async DescargarPDFVidrios() {
             console.log("DescargarPDFVidrios");
             window.scrollTo(0, 0);

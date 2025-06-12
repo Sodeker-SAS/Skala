@@ -56,6 +56,7 @@ use App\Http\Controllers\CotizacionesController;
 use App\Http\Controllers\ControlVidrioController;
 use App\Http\Controllers\ControlEnsambleController;
 use App\Http\Controllers\OperariosController;
+
 use App\Http\Controllers\ZonasController;
 use App\Http\Controllers\MaquinasController;
 use App\Http\Controllers\FormularioCalidadController;
@@ -757,14 +758,21 @@ Route::post('ActualizarManoObraLiquidacion', [ManoObraLiquidacionesController::c
 
 //Remisiones
 Route::get('remisiones', [remisionesController::class,'index'])->middleware('auth');
-Route::post('ListarOrdenesProduccionRadicados', [remisionesController::class,'Listar'])->middleware('auth');
+Route::post('ListarRadicadosRemisiones', [remisionesController::class,'ListarRadicadosRemisiones'])->middleware('auth');
+Route::post('ListarOrdenesProduccionRadicados', [remisionesController::class,'ListarOrdenesProduccionRadicados'])->middleware('auth');
+Route::post('ListarOrdenesProduccionRadicadosFiltro', [remisionesController::class,'ListarOrdenesProduccionRadicadosFiltro'])->middleware('auth');
+Route::post('ListarRemisiones', [remisionesController::class,'ListarRemisiones'])->middleware('auth');
+Route::post('GuardarRemision', [remisionesController::class,'Guardar'])->middleware('auth');
+Route::post('MostrarRemision', [remisionesController::class,'Mostrar'])->middleware('auth');
+Route::post('ListarContratosRemisiones', [remisionesController::class,'ListarContratosRemisiones'])->middleware('auth');
+Route::post('ActualizarRemision', [remisionesController::class,'Actualizar'])->middleware('auth');
+Route::post('ListarRemisionesLines', [remisionesController::class,'ListarRemisionesLines'])->middleware('auth');
+Route::post('EliminarRemisionLine', [remisionesController::class,'EliminarRemisionLine'])->middleware('auth');
 // Route::post('ListarRemisiones', [remisionesController::class,'Listar'])->middleware('auth');
 Route::post('EliminarRemision', [remisionesController::class,'Eliminar'])->middleware('auth');
 Route::post('CrearRemision', [remisionesController::class,'GuardarId'])->middleware('auth');
 Route::post('CrearRemisionConDatos', [remisionesController::class,'Guardar'])->middleware('auth');
 Route::post('EliminarVacio', [remisionesController::class,'EliminarVacio'])->middleware('auth');
-Route::post('MostrarRemision', [remisionesController::class,'Mostrar'])->middleware('auth');
-Route::post('ActualizarRemision', [remisionesController::class,'Actualizar'])->middleware('auth');
 Route::post('ListarCiudades', [remisionesController::class,'ListarCiudades'])->middleware('auth');
 Route::post('filtrarOrdenesProduccion', [remisionesController::class,'filtrarOrdenesProduccion'])->middleware('auth');
 Route::post('obtenerCiudadDireccion', [remisionesController::class,'obtenerCiudadDireccion'])->middleware('auth');
@@ -921,6 +929,7 @@ Route::post('CrearMaterial', [MaterialesController::class, 'CrearMaterial'])->mi
 Route::post('EliminarMaterial', [MaterialesController::class, 'EliminarMaterial'])->middleware('auth');
 Route::post('ImportarMateriales', [MaterialesController::class,'ImportarMateriales'])->middleware('auth');
 Route::post('ActualizarMaterial', [MaterialesController::class, 'ActualizarMaterial'])->middleware('auth');
+
 
 //Operarios
 Route::get('operarios', [OperariosController::class, 'index'])->middleware('auth')->name('operarios');

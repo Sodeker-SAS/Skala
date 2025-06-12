@@ -156,6 +156,7 @@ class OperariosController extends Controller
                 ->first();
             $identificacion = $operario->identificacion;
             // dd($identificacion);
+          
             DB::table('operarios')
                 ->where('id', $datos->id)
                 ->update([
