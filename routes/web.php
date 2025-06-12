@@ -58,6 +58,8 @@ use App\Http\Controllers\ControlEnsambleController;
 use App\Http\Controllers\OperariosController;
 use App\Http\Controllers\ZonasController;
 use App\Http\Controllers\MaquinasController;
+use App\Http\Controllers\FormularioCalidadController;
+use App\Http\Controllers\ControlCalidadController;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Artisan;
@@ -898,6 +900,7 @@ Route::post('FinalizarEnsamble', [ControlEnsambleController::class, 'FinalizarEn
 Route::post('GuardarObservacionesControlEnsamble', [ControlEnsambleController::class, 'GuardarObservacionesControlEnsamble'])->middleware('auth');
 Route::post('FinalizarEnsambleMultiple', [ControlEnsambleController::class, 'FinalizarEnsambleMultiple'])->middleware('auth');
 Route::get('actualizar-ensamble', [ControlEnsambleController::class, 'ActualizarEnsamble'])->middleware('auth');
+Route::post('ReenviarDevoluviones', [ControlEnsambleController::class, 'ReenviarDevoluviones'])->middleware('auth');
 
 //=========FIN CONTROL PRODUCCION=========
 // Notificaciones
@@ -949,3 +952,19 @@ Route::post('EliminarMaquina', [MaquinasController::class, 'Eliminar'])->middlew
 
 // Cotizaciones
 Route::get('cotizaciones', [CotizacionesController::class, 'index'])->middleware('auth')->name('cotizaciones');
+
+//Rutas Formulario Calidad
+Route::get('formulario-calidad', [FormularioCalidadController::class, 'index'])->middleware('auth')->name('formulario-calidad');
+Route::post('ListarFormularioCalidad', [FormularioCalidadController::class, 'ListarFormularioCalidad'])->middleware('auth');
+Route::post('GuardarFormularioCalidad', [FormularioCalidadController::class, 'GuardarFormularioCalidad'])->middleware('auth');
+Route::post('ActualizarFormularioCalidad', [FormularioCalidadController::class, 'ActualizarFormularioCalidad'])->middleware('auth');
+Route::post('MostrarFormularioCalidad', [FormularioCalidadController::class, 'MostrarFormularioCalidad'])->middleware('auth');
+Route::post('EliminarFormularioCalidad', [FormularioCalidadController::class, 'EliminarFormularioCalidad'])->middleware('auth');
+
+//Rutas Control Calidad
+Route::get('control-calidad', [ControlCalidadController::class, 'index'])->middleware('auth')->name('control-calidad');
+Route::post('ListarControlCalidad', [ControlCalidadController::class, 'ListarControlCalidad'])->middleware('auth');
+Route::post('MostrarControlCalidad', [ControlCalidadController::class, 'MostrarControlCalidad'])->middleware('auth');
+Route::post('AsignarResponsableCalidad', [ControlCalidadController::class, 'AsignarResponsableCalidad'])->middleware('auth');
+Route::post('GuardarControlMaterial', [ControlCalidadController::class, 'GuardarControlMaterial'])->middleware('auth');
+Route::post('AsignarResponsableMultiple', [ControlCalidadController::class, 'AsignarResponsableMultiple'])->middleware('auth');

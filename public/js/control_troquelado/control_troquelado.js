@@ -352,7 +352,7 @@ let vue_control_troquelado = new Vue({
             });
             swalWithBootstrapButtons
                 .fire({
-                    title: "!Alerta!",
+                    title: "¡Alerta!",
                     text: "¿Está seguro de asignar el troquelador/es?",
                     icon: "warning",
                     showCancelButton: true,
@@ -462,7 +462,7 @@ let vue_control_troquelado = new Vue({
 
             swalWithBootstrapButtons
                 .fire({
-                    title: "!Alerta!",
+                    title: "¡Alerta!",
                     text: "¿Está seguro de asignar troquelador/es?",
                     icon: "warning",
                     showCancelButton: true,

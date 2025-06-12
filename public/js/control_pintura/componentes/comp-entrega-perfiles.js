@@ -97,7 +97,7 @@ Vue.component("comp-entrega-perfiles", {
             });
             swalWithBootstrapButtons
                 .fire({
-                    title: "!Alerta!",
+                    title: "¡Alerta!",
                     text: "¿Está seguro que desea guardar este registro?",
                     icon: "warning",
                     showCancelButton: true,

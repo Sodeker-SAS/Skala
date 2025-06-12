@@ -79,7 +79,7 @@ Vue.component("comp-control-vidrio", {
 
             swalWithBootstrapButtons
                 .fire({
-                    title: "!Alerta!",
+                    title: "¡Alerta!",
                     text: "¿Está seguro de guardar este registro?",
                     icon: "warning",
                     showCancelButton: true,

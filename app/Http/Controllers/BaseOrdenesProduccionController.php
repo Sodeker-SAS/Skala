@@ -101,6 +101,7 @@ class BaseOrdenesProduccionController extends Controller {
                 // ->where('opr.estado', '!=', 1)
                 // ->where('opr.estado', '!=', 3)
                 ->where('opr.estado', 2)
+                ->where('opr.orden_produccion', 'not like', '%Sin Definir%')
                 ->whereNotNull('opr.orden_produccion')
                 ->groupBy('opr.id') // Agrupamos por el id de la orden para evitar duplicados
                 ->orderBy('r.fecha_ok_ingenieria', 'asc')

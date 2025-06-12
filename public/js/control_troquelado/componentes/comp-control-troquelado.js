@@ -95,7 +95,7 @@ Vue.component("comp-control-troquelado", {
 
             swalWithBootstrapButtons
                 .fire({
-                    title: "!Alerta!",
+                    title: "¡Alerta!",
                     text: mensaje,
                     icon: "warning",
                     showCancelButton: true,
