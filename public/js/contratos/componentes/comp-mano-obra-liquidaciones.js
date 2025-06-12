@@ -162,8 +162,8 @@ Vue.component("comp-mano-obra-liquidaciones", {
             const workbook = new ExcelJS.Workbook();
             const worksheetManoObraLiquidacion = workbook.addWorksheet('Mano Obra Liquidación');
 
-            worksheetManoObraLiquidacion.addRow([]);
-            const encabezadoManoObraLiquidacion = ["Proyecto", "Cod. Obra", "Item SAP", "Nombre", "Cod Sap", "Ref.", "Alto", "Ancho", "M2", "Cantidad", "M2 Total", "Lista Sap", "Lista Precio", "Total"];
+            // worksheetManoObraLiquidacion.addRow([]);: 
+            const encabezadoManoObraLiquidacion = ["PROYECTO", "COD OBRA", " ", "NOMBRE", "COD SAP", "REF.", "ALTO", "ANCHO", "M2", "CANTIDAD", "M2 TOTAL", "LISTA SAP", "LISTA PRECIO", "TOTAL"];
 
             const filaEncabezado = worksheetManoObraLiquidacion.addRow(encabezadoManoObraLiquidacion);
 
@@ -179,29 +179,21 @@ Vue.component("comp-mano-obra-liquidaciones", {
                     right: { style: 'thin', color: { argb: "000000" } }
                 };
             
-                // Color solo para "Ref."
+                // Colores personalizados para ciertos títulos
+                let fillColor = "FFFFFF"; // BLANCO por defecto
+
+                if (titulo === "REF.") {
+                    fillColor = "548dd4"; // azul
+                } else if (titulo === "COD OBRA" || titulo === "COD SAP") {
+                    fillColor = "caf664"; // verde (puedes cambiar a otro verde si deseas)
+                }
+
                 cell.fill = {
                     type: 'pattern',
                     pattern: 'solid',
-                    fgColor: { argb: titulo === "Ref." ? "063763" : "eff1f1" }
+                    fgColor: { argb: fillColor }
                 };
             });
-            
-            // worksheetManoObraLiquidacion.addRow(encabezadoManoObraLiquidacion).eachCell(cell => {
-            //     cell.font = { bold: true, color: { argb: "FFFFFF" } };
-            //     // cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: "063763" } }; // Azul oscuro
-            //     cell.alignment = { horizontal: 'center', vertical: 'middle' };
-            //     cell.border = { top: { style: 'thin', color: { argb: "000000" } },
-            //                     left: { style: 'thin', color: { argb: "000000" } },
-            //                     bottom: { style: 'thin', color: { argb: "000000" } },
-            //                     right: { style: 'thin', color: { argb: "000000" } } };
-
-            //     cell.fill = {
-            //         type: 'pattern',
-            //         pattern: 'solid',
-            //         fgColor: { argb: titulo === "Ref." ? "063763" : "228B22" } // Azul oscuro solo en "Ref."
-            //     };
-            // });
     
             let manoObraLiquidacionesOrdenados = [...this.manoObraLiquidaciones].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
             let total = 0;
@@ -219,11 +211,17 @@ Vue.component("comp-mano-obra-liquidaciones", {
                 // }
             
                 // total += movimientoTotal;
-            
+                let id_lista = $('#sel_lista_precio_' + item.id).val();
+                let lista_precio = this.listaPrecios.find(lista => lista.id == id_lista);
+                // let lista_precio = this.listaPrecios.filter(lista => lista.id == id_lista);
+                console.log('Excel', id_lista, lista_precio, this.listaPrecios);
+                
+                // return false;
                 const row = worksheetManoObraLiquidacion.addRow([
                     vue_contratos.contratoInformacion.nombreObra,
                     vue_contratos.contratoInformacion.radicado,
-                    item.item_sap, //Debemos tomarlo de lo seleccionado
+                    // item.item_sap, //Debemos tomarlo de lo seleccionado
+                    lista_precio.codigo,
                     item.descripcion || " - ",
                     item.codigo_sap || " - ",
                     item.referencia || " - ",
@@ -233,16 +231,32 @@ Vue.component("comp-mano-obra-liquidaciones", {
                     item.cantidad || " - ",
                     this.FormatearNumeroMostrar(item.m2_total) || " - ",
                     item.id_lista_precio_ciudad || " - ",
-                    this.FormatearNumeroMostrar(item.lista_precio) || " - ", //Valor de lista de precio
-                    // item.valor || " - ",
-                    this.FormatearNumeroMostrar(item.lista_precio * item.m2_total) || " - ", //
+                    // this.FormatearNumeroMostrar(item.lista_precio) || " - ", //Valor de lista de precio
+                    this.FormatearNumeroMostrar(lista_precio.valor),
+                    this.FormatearNumeroMostrar(lista_precio.valor * item.m2_total) || " - ", //
                     // ingreso ? this.FormatoNumeroConMilesDecimales(ingreso) : " - ",
                     // salida ? this.FormatoNumeroConMilesDecimales(salida) : " - ",
                     // this.FormatoNumeroConMilesDecimales(total)
                 ]);
             
-                row.eachCell(cell => {
+                row.eachCell((cell, colNumber) => {
                     cell.alignment = { horizontal: 'center', vertical: 'middle' };
+                    if (colNumber === 2 || colNumber === 5) {
+                        cell.fill = {
+                            type: 'pattern',
+                            pattern: 'solid',
+                            fgColor: { argb: "a9d08e" } // Verde pastel
+                        };
+                        cell.font = { bold: true };
+                    }
+                    else if(colNumber == 6){
+                        cell.fill = {
+                            type: 'pattern',
+                            pattern: 'solid',
+                            fgColor: { argb: "548dd4" } // Verde pastel
+                        };
+                        cell.font = { bold: true };
+                    }
                 });
             }); 
 
