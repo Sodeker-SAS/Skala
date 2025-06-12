@@ -212,9 +212,8 @@ class RadicadosExport implements FromCollection {
                         break;
                     case 'Facturable':
                         // dd($item);
-                        // Verificar si el radicado es facturable
-                        $facturable = $item->estadoFacturacion;
-                        $sheet->setCellValue($columns[$colIndex] . $row, $facturable);
+                        $facturable = $item->estado_facturacion;
+                        // $sheet->setCellValue($columns[$colIndex] . $row, $facturable);
                         break;
                 }
                 $colIndex++; // Avanzar al siguiente índice de columna

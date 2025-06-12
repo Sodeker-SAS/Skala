@@ -202,6 +202,11 @@
                                             <a href="produccion-sistemas" class="nav-link">Sistemas</a>
                                         </li>
                                     @endif
+                                    @if(Auth::user()->hasRole('admin') )
+                                        <li class="nav-item">
+                                            <a href="formulario-calidad" class="nav-link">Formulario Calidad</a>
+                                        </li>
+                                    @endif
                                     @if(Auth::user()->hasRole('admin') || Auth::user()->hasRole('supervisor_pintura') ||
                                     Auth::user()->hasRole('pintura') || Auth::user()->hasRole('compras') ||Auth::user()->hasRole('asistenteproduccion') ||
                                     Auth::user()->hasRole('almacen_aluminio') || Auth::user()->hasRole('liderproduccion'))
@@ -237,6 +242,11 @@
                                     Auth::user()->hasRole('asistenteproduccion') || Auth::user()->hasRole('liderproduccion'))
                                         <li class="nav-item">
                                             <a href="control-ensamble" class="nav-link">Control Ensamble</a>
+                                        </li>
+                                    @endif
+                                    @if(Auth::user()->hasRole('admin'))
+                                        <li class="nav-item">
+                                            <a href="control-calidad" class="nav-link">Control Calidad</a>
                                         </li>
                                     @endif
                                 </ul>

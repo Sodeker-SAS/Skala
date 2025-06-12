@@ -10,6 +10,7 @@ use App\Models\ordenes_produccion_radicados;
 use App\Models\ordenes_produccion_ensamble;
 use App\Models\control_troquelado;
 use App\Models\ordenes_produccion_ensamble_responsables;
+use App\Models\control_calidad;
 use App\Models\User;
 date_default_timezone_set('America/Bogota');
 class ControlEnsambleController extends Controller
@@ -112,27 +113,13 @@ class ControlEnsambleController extends Controller
                     ->orderByRaw("
                         CASE
                             WHEN ordenes_produccion_radicados.actividad = 0 THEN 0
-                            ELSE 1
-                        END,
-                        CASE
-                            -- 0: ensamblados (null o 1) y troquelado = 2
-                            WHEN (ordenes_produccion_radicados.estado_ensamble IS NULL
-                                OR ordenes_produccion_radicados.estado_ensamble = 1)
-                                AND ordenes_produccion_radicados.estado_troquelado = 2
-                            THEN 0
-
-                            -- 1: ensamblados (null o 1) y troquelado != 2
-                            WHEN (ordenes_produccion_radicados.estado_ensamble IS NULL
-                                OR ordenes_produccion_radicados.estado_ensamble = 1)
-                                AND ordenes_produccion_radicados.estado_troquelado <> 2
-                            THEN 1
-
-                            -- 2: ensamblado = 2
-                            WHEN ordenes_produccion_radicados.estado_ensamble = 2
-                            THEN 2
-
-                            -- 3: resto de casos (por si hay otros valores)
-                            ELSE 3
+                            WHEN ordenes_produccion_radicados.estado_ensamble = 3 THEN 1
+                            WHEN ordenes_produccion_radicados.estado_ensamble IS NULL 
+                                OR ordenes_produccion_radicados.estado_ensamble IN (0, 1) THEN 2
+                            WHEN ordenes_produccion_radicados.estado_troquelado IS NULL 
+                                OR ordenes_produccion_radicados.estado_troquelado = 0 THEN 3
+                            WHEN ordenes_produccion_radicados.estado_ensamble = 2 THEN 4
+                            ELSE 5
                         END
                     ")
                     ->get()
@@ -167,6 +154,11 @@ class ControlEnsambleController extends Controller
                         $item->nombres_responsables = $responsables
                             ->pluck('nombre_responsable') // solo los nombres
                             ->implode(' - ');             // concatenar con guiones
+
+                        $item->formulario_calidad = DB::table('ordenes_produccion_calidad_historial')
+                            ->where('id_orden_produccion', $item->id)
+                            ->orderByDesc('id') // ordena del más reciente al más antiguo
+                            ->value("descripcion");
                         return $item;
                     });
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control corte de manera correcta","Tipo"=>"success","ordenes_produccion_radicados"=>$ordenes_produccion_radicados];
@@ -455,27 +447,69 @@ class ControlEnsambleController extends Controller
                 ->pluck('estado_ensamble');
 
             if ($estadosEnsamble->isNotEmpty()) {
-                // Convertimos todos los valores a enteros (null será 0)
                 $estadosEnsamble = $estadosEnsamble->map(fn($estado) => (int) $estado);
-                if ($estadosEnsamble->every(fn($estado) => $estado == 2)) {
-                    // Todos son 2 (nulls convertidos a 0 evitarán esta condición)
+
+                // 👉 Si alguno tiene estado_ensamble = 3 → actualizar a estado 4
+                if ($estadosEnsamble->contains(3)) {
+                    control_ensamble::where('id_radicado', $id_radicado)
+                        ->update([
+                            'estado' => 4,
+                            'id_usuario_modifica' => Auth::user()->id,
+                            'updated_at' => now()
+                        ]);
+                }
+                // ✅ Todos son 2 → actualizar a estado 3
+                elseif ($estadosEnsamble->every(fn($estado) => $estado === 2)) {
                     control_ensamble::where('id_radicado', $id_radicado)
                         ->update([
                             'estado' => 3,
                             'id_usuario_modifica' => Auth::user()->id,
-                            'updated_at' => date('Y-m-d H:i:s')
+                            'updated_at' => now()
                         ]);
-                } elseif ($estadosEnsamble->contains(1) || $estadosEnsamble->contains(2)) {
-                    // Al menos uno es 1 o 2 → estado = 2
+                }
+                // 🔁 Si hay mezcla de 1 y 2 → actualizar a estado 2
+                elseif ($estadosEnsamble->contains(1) || $estadosEnsamble->contains(2)) {
                     control_ensamble::where('id_radicado', $id_radicado)
                         ->update([
                             'estado' => 2,
                             'id_usuario_modifica' => Auth::user()->id,
-                            'updated_at' => date('Y-m-d H:i:s')
+                            'updated_at' => now()
                         ]);
                 }
             }
+            $existeCalidad = control_calidad::where('id_radicado', $id_radicado)->exists();
+            //Generar Orden de calidad
+            if ($datos->actividad == 9 && !$existeCalidad) {
+                $control = control_calidad::orderBy('id', 'desc')->first();
+                $consecutivo = $control ? (int)$control->consecutivo + 1 : 1;
+                $consecutivo = str_pad($consecutivo, 3, "0", STR_PAD_LEFT);
+                // Verificar estado_troquelado de las órdenes de producción relacionadas
+                $radicadosCalidad = DB::table('ordenes_produccion_radicados')
+                    ->where('id_radicado', $id_radicado)
+                    ->whereNotNull('orden_produccion')
+                    ->pluck('estado_calidad');
 
+                $estado_calidad = 1; // Valor por defecto
+
+                if ($radicadosCalidad->every(fn($estado) => $estado == 2)) {
+                    $estado_calidad = 3;
+                } elseif ($radicadosCalidad->contains(1) || $radicadosCalidad->contains(2)) {
+                    $estado_calidad = 2;
+                } elseif ($radicadosCalidad->every(fn($estado) => is_null($estado))) {
+                    $estado_calidad = 1;
+                }
+                $control_calidad = new control_calidad();
+                $control_calidad->id_control_ensamble = $registroEnsamble->id;
+                $control_calidad->id_radicado = $id_radicado;
+                $control_calidad->fecha = date('Y-m-d');
+                $control_calidad->consecutivo = $consecutivo;
+                $control_calidad->estado = $estado_calidad; // Estado inicial
+                $control_calidad->id_usuario_crea = Auth::user()->id;
+                $control_calidad->id_usuario_modifica = Auth::user()->id;
+                $control_calidad->created_at = date('Y-m-d H:i:s');
+                $control_calidad->updated_at = date('Y-m-d H:i:s');
+                $control_calidad->save();
+            }
             $mensaje = [
                 "Titulo" => "Éxito",
                 "Respuesta" => "Se finalizó el ensamble de manera correcta",
@@ -541,32 +575,80 @@ class ControlEnsambleController extends Controller
 
                 // Guardamos el último id_radicado para usarlo después
                 $id_radicado = $ordenProduccion->id_radicado;
+
+                //generar orden de control calidad
+                $existeCalidad = control_calidad::where('id_radicado', $id_radicado)->exists();
+                if ($datos->actividad == 9 && !$existeCalidad) {
+                    $ensamble = control_ensamble::where('id_radicado', $id_radicado)->first();
+                    $control = control_calidad::orderBy('id', 'desc')->first();
+                    $consecutivo = $control ? (int)$control->consecutivo + 1 : 1;
+                    $consecutivo = str_pad($consecutivo, 3, "0", STR_PAD_LEFT);
+                    // Verificar estado_troquelado de las órdenes de producción relacionadas
+                    $radicadosCalidad = DB::table('ordenes_produccion_radicados')
+                        ->where('id_radicado', $id_radicado)
+                        ->whereNotNull('orden_produccion')
+                        ->pluck('estado_calidad');
+
+                    $estado_calidad = 1; // Valor por defecto
+
+                    if ($radicadosCalidad->every(fn($estado) => $estado == 2)) {
+                        $estado_calidad = 3;
+                    } elseif ($radicadosCalidad->contains(1) || $radicadosCalidad->contains(2)) {
+                        $estado_calidad = 2;
+                    } elseif ($radicadosCalidad->every(fn($estado) => is_null($estado))) {
+                        $estado_calidad = 1;
+                    }
+                    control_calidad::create([
+                        'id_control_ensamble' => $ensamble->id,
+                        'id_radicado' => $id_radicado,
+                        'fecha' => date('Y-m-d'),
+                        'consecutivo' => $consecutivo,
+                        'estado' => $estado_calidad, // Estado inicial
+                        'id_usuario_crea' => Auth::user()->id,
+                        'id_usuario_modifica' => Auth::user()->id,
+                        'created_at' => date('Y-m-d H:i:s'),
+                        'updated_at' => date('Y-m-d H:i:s'),
+                    ]);
+                }
             }
 
             // Verificar si todas las órdenes asociadas al radicado ya terminaron el ensamble
             if (isset($id_radicado)) {
+
                 $estadosEnsamble = DB::table('ordenes_produccion_radicados')
                     ->where('id_radicado', $id_radicado)
                     ->whereNotNull('orden_produccion')
                     ->where('actividad', '!=', 0)
                     ->pluck('estado_ensamble');
-
+    
                 if ($estadosEnsamble->isNotEmpty()) {
                     $estadosEnsamble = $estadosEnsamble->map(fn($estado) => (int) $estado);
-
-                    if ($estadosEnsamble->every(fn($estado) => $estado === 2)) {
+    
+                    // 👉 Si alguno tiene estado_ensamble = 3 → actualizar a estado 4
+                    if ($estadosEnsamble->contains(3)) {
+                        control_ensamble::where('id_radicado', $id_radicado)
+                            ->update([
+                                'estado' => 4,
+                                'id_usuario_modifica' => Auth::user()->id,
+                                'updated_at' => now()
+                            ]);
+                    }
+                    // ✅ Todos son 2 → actualizar a estado 3
+                    elseif ($estadosEnsamble->every(fn($estado) => $estado === 2)) {
                         control_ensamble::where('id_radicado', $id_radicado)
                             ->update([
                                 'estado' => 3,
                                 'id_usuario_modifica' => Auth::user()->id,
-                                'updated_at' => date('Y-m-d H:i:s')
+                                'updated_at' => now()
                             ]);
-                    } elseif ($estadosEnsamble->contains(1) || $estadosEnsamble->contains(2)) {
+                    }
+                    // 🔁 Si hay mezcla de 1 y 2 → actualizar a estado 2
+                    elseif ($estadosEnsamble->contains(1) || $estadosEnsamble->contains(2)) {
                         control_ensamble::where('id_radicado', $id_radicado)
                             ->update([
                                 'estado' => 2,
                                 'id_usuario_modifica' => Auth::user()->id,
-                                'updated_at' => date('Y-m-d H:i:s')
+                                'updated_at' => now()
                             ]);
                     }
                 }
@@ -655,6 +737,70 @@ class ControlEnsambleController extends Controller
         } catch (\Throwable $th) {
             dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema.","Tipo"=>"error"];
+        }
+        return json_encode($mensaje);
+    }
+    public function ReenviarDevoluviones(){
+        $datos = json_decode($_POST['data']);
+        try {
+            $ordenProduccion = ordenes_produccion_radicados::find($datos->id_orden);
+            $ordenProduccion->estado_ensamble = 2; // Cambiar a 1 para indicar que se está reenviando
+            $ordenProduccion->id_usuario_modifica = Auth::user()->id;
+            $ordenProduccion->updated_at = date('Y-m-d H:i:s');
+            $ordenProduccion->save();
+
+            $id_radicado = $ordenProduccion->id_radicado;
+
+            $estadosEnsamble = DB::table('ordenes_produccion_radicados')
+                ->where('id_radicado', $id_radicado)
+                ->whereNotNull('orden_produccion')
+                ->where('actividad', '!=', 0)
+                ->pluck('estado_ensamble');
+
+            if ($estadosEnsamble->isNotEmpty()) {
+                $estadosEnsamble = $estadosEnsamble->map(fn($estado) => (int) $estado);
+
+                // 👉 Si alguno tiene estado_ensamble = 3 → actualizar a estado 4
+                if ($estadosEnsamble->contains(3)) {
+                    control_ensamble::where('id_radicado', $id_radicado)
+                        ->update([
+                            'estado' => 4,
+                            'id_usuario_modifica' => Auth::user()->id,
+                            'updated_at' => now()
+                        ]);
+                }
+                // ✅ Todos son 2 → actualizar a estado 3
+                elseif ($estadosEnsamble->every(fn($estado) => $estado === 2)) {
+                    control_ensamble::where('id_radicado', $id_radicado)
+                        ->update([
+                            'estado' => 3,
+                            'id_usuario_modifica' => Auth::user()->id,
+                            'updated_at' => now()
+                        ]);
+                }
+                // 🔁 Si hay mezcla de 1 y 2 → actualizar a estado 2
+                elseif ($estadosEnsamble->contains(1) || $estadosEnsamble->contains(2)) {
+                    control_ensamble::where('id_radicado', $id_radicado)
+                        ->update([
+                            'estado' => 2,
+                            'id_usuario_modifica' => Auth::user()->id,
+                            'updated_at' => now()
+                        ]);
+                }
+            }
+
+            $mensaje = [
+                "Titulo" => "Éxito",
+                "Respuesta" => "Se reenvió la devolución de manera correcta.",
+                "Tipo" => "success"
+            ];
+        } catch (\Throwable $th) {
+            dd($th); // Puedes descomentar esto para debug
+            $mensaje = [
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salió mal. Contáctese con el administrador del sistema.",
+                "Tipo" => "error"
+            ];
         }
         return json_encode($mensaje);
     }

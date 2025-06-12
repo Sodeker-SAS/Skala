@@ -63,6 +63,16 @@
 													v-text="control_ensambleold.filter(item => item.estado == 3).length"></span>
 										</a>
 									</li>
+									<li role="presentation" class="nav-item">
+										<a id="devolucion" data-bs-toggle="tab" href="#home3devolucion" role="tab" aria-selected="false" tabindex="-1"
+											class="nav-link All py-3"
+											@click="CambiarNav('devolucion')"
+											:class="{ 'active': estadoActivo == 'devolucion' }">
+											<i class="ri-repeat-fill me-1 align-bottom"></i>&nbsp;Devolución &nbsp;
+											<span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
+													v-text="control_ensambleold.filter(item => item.estado == 4).length"></span>
+										</a>
+									</li>
 								</ul>
 							</div>
 						</div>
@@ -148,7 +158,7 @@
 									<span class="badge bg-soft-info my-2  text-info" v-show="item.estado == 1">Creado</span>
 									<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2">En Proceso</span>
 									<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 3">Finalizado</span>
-									<span class="badge bg-soft-dark my-2 text-dark" v-show="item.estado == 4">Borrador</span>
+									<span class="badge bg-soft-danger my-2 text-danger" v-show="item.estado == 4">Devolución</span>
 								</div>
 								<div class="col-1 py-2 text-center" style="vertical-align: middle;">
 									{{-- <button type="button" class="btn btn-sm btn-light waves-effect waves-light" >
@@ -300,15 +310,21 @@
 									<span class="badge bg-soft-success text-success" v-show="item.estado_ensamble == 2 && item.habilitadoEnsamble && item.actividad != 0">Finalizado</span>
 									<span class="badge bg-soft-dark text-dark" v-show="!item.habilitadoEnsamble && item.actividad != 0">Pendiente En Troquelado</span>
 									<span class="badge bg-soft-danger text-danger" v-show="item.actividad == 0">Anulado</span>
+									<span class="badge bg-soft-danger text-danger" v-show="item.estado_ensamble == 3">Devolución</span>
 								</div>
 								<div class="col-1 py-2 text-center">
-									<button class="btn btn-soft-info btn-sm me-1" @click="AbrirOffCanvasControlEnsamble(item,'responsables')" v-show="item.estado_ensamble != 2  && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin') && item.actividad != 0 && item.habilitadoEnsamble" data-bs-toggle="tooltip" data-bs-placement="top" title="Responsable">
+
+									<button class="btn btn-soft-info btn-sm me-1" @click="AbrirOffCanvasControlEnsamble(item,'responsables')" v-show="item.estado_ensamble != 2  && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin') && item.actividad != 0 && item.habilitadoEnsamble && item.estado_ensamble != 3" data-bs-toggle="tooltip" data-bs-placement="top" title="Responsable">
+
 										<i class="ri-group-line fs-15"></i>
 									</button>
-									<button class="btn btn-soft-success btn-sm mt-0" @click="AbrirOffCanvasControlEnsamble(item,'finalizar')" v-show="item.estado_ensamble == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin')  && item.actividad != 0 && item.habilitadoEnsamble" data-bs-toggle="tooltip" data-bs-placement="top" title="Finalizar">
+									<button class="btn btn-soft-success btn-sm mt-0" @click="AbrirOffCanvasControlEnsamble(item,'finalizar')" v-show="item.estado_ensamble == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin')  && item.actividad != 0 && item.habilitadoEnsamble && item.estado_ensamble != 3 " data-bs-toggle="tooltip" data-bs-placement="top" title="Finalizar">
 										<i class="ri-check-fill fs-15"></i>
 									</button>
-									<button class="btn btn-soft-dark btn-sm mt-0" @click="AbrirOffCanvasControlEnsamble(item,'ver')" v-show="item.estado_ensamble == 2 && item.actividad != 0 && item.habilitadoEnsamble" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver">
+									<button class="btn btn-soft-secondary btn-sm mt-0" @click="AbrirOffCanvasControlEnsamble(item,'devolucion')" v-show="item.estado_ensamble == 3" data-bs-toggle="tooltip" data-bs-placement="top" title="Gestionar">
+										<i class="ri-check-fill fs-15"></i>
+									</button>
+									<button class="btn btn-soft-dark btn-sm mt-0" @click="AbrirOffCanvasControlEnsamble(item,'ver')" v-show="item.estado_ensamble == 2 && item.actividad != 0 && item.habilitadoEnsamble && item.estado_ensamble != 3" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver">
 										<i class="ri-eye-line fs-15"></i>
 									</button>
 								</div>
@@ -627,7 +643,7 @@
 								</tr>
 							</tbody>
 						</table>
-						<table class="table align-middle  table-centered  mb-0" v-show="tipo == 'finalizar' || tipo == 'ver'">
+						<table class="table align-middle  table-centered  mb-0" v-show="tipo == 'finalizar' || tipo == 'ver' || tipo == 'devolucion'">
 							<thead class="text-muted table-light">
 								<tr>
 									<th scope="col" style="width: 48%;">Responsable</th>
@@ -651,12 +667,39 @@
 										</div>
 									</td>
 									<td class="px-1">
-										<input class="form-control liqui-responsable" :id="'txt_cantidad_unidades'+index" type="text" placeholder="Unidades" v-show="registroOrden.estado_ensamble != 2">
-										<p class="text-muted text-center text-truncate fs-14 mb-0 text-uppercase px-0" v-text="item.cantidad_unidades" v-show="registroOrden.estado_ensamble == 2"></p>
+										<input class="form-control liqui-responsable" :id="'txt_cantidad_unidades'+index" type="text" placeholder="Unidades" v-show="registroOrden.estado_ensamble != 2 && registroOrden.estado_ensamble != 3 ">
+										<p class="text-muted text-center text-truncate fs-14 mb-0 text-uppercase px-0" v-text="item.cantidad_unidades" v-show="registroOrden.estado_ensamble == 2 || registroOrden.estado_ensamble == 3"></p>
 									</td>
 								</tr>
 							</tbody>
 						</table>
+
+						<div v-show="tipo == 'devolucion'" class="mt-4">
+							{{-- <h6 class="my-3 text-uppercase fw-semibold text-muted"></h6> --}}
+							{{-- <td class="row">
+								<div class="col-12 pb-2 border-bottom" v-for="item in registroOrden.formulario_calidad">
+									<h5 class="fs-13 my-1"><a class="text-reset" v-text="item.descripcion"></a></h5>
+									<span class="text-muted fs-13" v-text="item.observaciones"></span>
+								</div>
+							</td> --}}
+							<table class="table align-middle  table-centered  mb-0">
+								<thead class="text-muted table-light">
+									<tr>
+										<th scope="col">Motivo Devolución</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr v-for="item in registroOrden.formulario_calidad">
+										<td class="px-1">
+											<div>
+												<h5 class="fs-13 my-1"><a class="text-reset text-uppercase" v-text="item.descripcion"></a></h5>
+												<span class="text-muted fs-13" v-text="item.observaciones"></span>
+											</div>
+										</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
 					</div>
 				</div>
 			</div>
@@ -664,6 +707,7 @@
 				<div class="p-2">
 					<button class="btn btn-success w-100" @click="AsignarResponsableEnsamble()" v-show="tipo == 'responsables'">Asignar Responsable/s</button>
 					<button class="btn btn-success w-100" @click="FinalizarEnsamble()" v-show="tipo == 'finalizar' && registroOrden.estado_ensamble != 2">Finalizar</button>
+					<button class="btn btn-success w-100" @click="ReenviarDevoluviones()" v-show="tipo == 'devolucion' && registroOrden.estado_ensamble == 3">Reenviar Devolución</button>
 				</div>
 			</div>
 		</div>

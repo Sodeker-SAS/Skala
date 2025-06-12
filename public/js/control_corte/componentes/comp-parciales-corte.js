@@ -99,7 +99,7 @@ Vue.component("comp-parciales-corte", {
 
             swalWithBootstrapButtons
                 .fire({
-                    title: "!Alerta!",
+                    title: "¡Alerta!",
                     text: "¿Está seguro de confirmar que todas las órdenes se han cortado?",
                     icon: "warning",
                     showCancelButton: true,
@@ -240,7 +240,7 @@ Vue.component("comp-parciales-corte", {
 
             swalWithBootstrapButtons
                 .fire({
-                    title: "!Alerta!",
+                    title: "¡Alerta!",
                     text: "¿Está seguro de actualizar este registro?",
                     icon: "warning",
                     showCancelButton: true,

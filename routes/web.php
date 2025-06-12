@@ -57,6 +57,11 @@ use App\Http\Controllers\ControlVidrioController;
 use App\Http\Controllers\ControlEnsambleController;
 use App\Http\Controllers\OperariosController;
 
+use App\Http\Controllers\ZonasController;
+use App\Http\Controllers\MaquinasController;
+use App\Http\Controllers\FormularioCalidadController;
+use App\Http\Controllers\ControlCalidadController;
+
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Artisan;
 //
@@ -903,6 +908,7 @@ Route::post('FinalizarEnsamble', [ControlEnsambleController::class, 'FinalizarEn
 Route::post('GuardarObservacionesControlEnsamble', [ControlEnsambleController::class, 'GuardarObservacionesControlEnsamble'])->middleware('auth');
 Route::post('FinalizarEnsambleMultiple', [ControlEnsambleController::class, 'FinalizarEnsambleMultiple'])->middleware('auth');
 Route::get('actualizar-ensamble', [ControlEnsambleController::class, 'ActualizarEnsamble'])->middleware('auth');
+Route::post('ReenviarDevoluviones', [ControlEnsambleController::class, 'ReenviarDevoluviones'])->middleware('auth');
 
 //=========FIN CONTROL PRODUCCION=========
 // Notificaciones
@@ -912,7 +918,7 @@ Route::post('ObtenerCantidadNotificaciones', [NotificacionesController::class, '
 Route::post('MarcarNotificacionLeida', [NotificacionesController::class, 'MarcarNotificacionLeida'])->middleware('auth');
 
 //Materiales
-Route::get('materiales', [MaterialesController::class, 'index'])->middleware('auth')->name(',materiales');
+Route::get('materiales', [MaterialesController::class, 'index'])->middleware('auth')->name('materiales');
 Route::post('ListarMateriales', [MaterialesController::class, 'ListarMateriales'])->middleware('auth');
 Route::post('MostrarMaterial', [MaterialesController::class, 'MostrarMaterial'])->middleware('auth');
 Route::post('MostrarPerfil', [MaterialesController::class, 'MostrarPerfil'])->middleware('auth');
@@ -924,8 +930,9 @@ Route::post('EliminarMaterial', [MaterialesController::class, 'EliminarMaterial'
 Route::post('ImportarMateriales', [MaterialesController::class,'ImportarMateriales'])->middleware('auth');
 Route::post('ActualizarMaterial', [MaterialesController::class, 'ActualizarMaterial'])->middleware('auth');
 
-//Materiales
-Route::get('operarios', [OperariosController::class, 'index'])->middleware('auth')->name(',operarios');
+
+//Operarios
+Route::get('operarios', [OperariosController::class, 'index'])->middleware('auth')->name('operarios');
 Route::post('ListarOperarios', [OperariosController::class, 'Listar'])->middleware('auth');
 Route::post('CrearOperario', [OperariosController::class, 'Crear'])->middleware('auth');
 Route::post('CrearOperarioConCredenciales', [OperariosController::class, 'CrearOperarioConCredenciales'])->middleware('auth');
@@ -933,8 +940,40 @@ Route::post('MostrarOperario', [OperariosController::class, 'Mostrar'])->middlew
 Route::post('ActualizarOperario', [OperariosController::class, 'Actualizar'])->middleware('auth');
 Route::post('EliminarOperario', [OperariosController::class, 'Eliminar'])->middleware('auth');
 
+//Zonas
+Route::get('zonas', [ZonasController::class, 'index'])->middleware('auth')->name('zonas');
+Route::post('ListarZonas', [ZonasController::class, 'Listar'])->middleware('auth');
+Route::post('CrearZona', [ZonasController::class, 'Crear'])->middleware('auth');
+Route::post('MostrarZona', [ZonasController::class, 'Mostrar'])->middleware('auth');
+Route::post('ActualizarZona', [ZonasController::class, 'Actualizar'])->middleware('auth');
+Route::post('EliminarZona', [ZonasController::class, 'Eliminar'])->middleware('auth');
+
+//Maquinas
+Route::get('maquinas', [MaquinasController::class, 'index'])->middleware('auth')->name('maquinas');
+Route::post('ListarMaquinas', [MaquinasController::class, 'Listar'])->middleware('auth');
+Route::post('CrearMaquina', [MaquinasController::class, 'Crear'])->middleware('auth');
+Route::post('MostrarMaquina', [MaquinasController::class, 'Mostrar'])->middleware('auth');
+Route::post('ActualizarMaquina', [MaquinasController::class, 'Actualizar'])->middleware('auth');
+Route::post('EliminarMaquina', [MaquinasController::class, 'Eliminar'])->middleware('auth');
+
 
 // ============= COTIZADOR ==============
 
 // Cotizaciones
 Route::get('cotizaciones', [CotizacionesController::class, 'index'])->middleware('auth')->name('cotizaciones');
+
+//Rutas Formulario Calidad
+Route::get('formulario-calidad', [FormularioCalidadController::class, 'index'])->middleware('auth')->name('formulario-calidad');
+Route::post('ListarFormularioCalidad', [FormularioCalidadController::class, 'ListarFormularioCalidad'])->middleware('auth');
+Route::post('GuardarFormularioCalidad', [FormularioCalidadController::class, 'GuardarFormularioCalidad'])->middleware('auth');
+Route::post('ActualizarFormularioCalidad', [FormularioCalidadController::class, 'ActualizarFormularioCalidad'])->middleware('auth');
+Route::post('MostrarFormularioCalidad', [FormularioCalidadController::class, 'MostrarFormularioCalidad'])->middleware('auth');
+Route::post('EliminarFormularioCalidad', [FormularioCalidadController::class, 'EliminarFormularioCalidad'])->middleware('auth');
+
+//Rutas Control Calidad
+Route::get('control-calidad', [ControlCalidadController::class, 'index'])->middleware('auth')->name('control-calidad');
+Route::post('ListarControlCalidad', [ControlCalidadController::class, 'ListarControlCalidad'])->middleware('auth');
+Route::post('MostrarControlCalidad', [ControlCalidadController::class, 'MostrarControlCalidad'])->middleware('auth');
+Route::post('AsignarResponsableCalidad', [ControlCalidadController::class, 'AsignarResponsableCalidad'])->middleware('auth');
+Route::post('GuardarControlMaterial', [ControlCalidadController::class, 'GuardarControlMaterial'])->middleware('auth');
+Route::post('AsignarResponsableMultiple', [ControlCalidadController::class, 'AsignarResponsableMultiple'])->middleware('auth');
