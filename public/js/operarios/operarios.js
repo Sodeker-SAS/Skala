@@ -4,6 +4,7 @@ var vm = new Vue({
         operarios: [],
         operariosOld: [],
         roles: [],
+        maquinas: [],
         necesitaCredenciales: false,
         registro: {
             id: "",
@@ -11,7 +12,8 @@ var vm = new Vue({
             nombre: "",
             rol:"",
             estado: "",
-            correo:""
+            correo:"",
+            maquina:"",
         },
         botonMostrar: "",
     },
@@ -21,20 +23,27 @@ var vm = new Vue({
             this.registro.identificacion = "";
             this.registro.nombre = "";
             this.registro.rol = "";
+            this.registro.correo = "";
             $("#sel_rol").val("").trigger("change");
             $("#sel_estado").val("").trigger("change");
+            $('#sel_maquina').val("").trigger('change');
         },
 
         Nuevo() {
+            this.necesitaCredenciales = false;
             this.botonMostrar = "Nuevo";
             $(".accion").prop("disabled", false);
             this.vaciarCampos();
             $("#exampleModal").modal("show");
+            $('#sel_estado').val('0').trigger('change');
+            $('#sel_rol').val('0').trigger('change');
+            $('#sel_maquina').val('0').trigger('change');
         },
 
         Crear() {
             this.registro.rol = $("#sel_rol").val();
             this.registro.estado = $("#sel_estado").val();
+            this.registro.maquina = $("#sel_maquina").val();
             if (this.registro.nombre == "" || this.registro.nombre == null) {
                 Swal.fire({
                     icon: "warning",
@@ -71,62 +80,11 @@ var vm = new Vue({
                 });
                 return false;
             }
-            vue_global.ajax_peticion("CrearOperario", this.registro, [
-                (respuesta) => {
-                    Swal.fire({
-                        icon: respuesta.Tipo,
-                        title: respuesta.Titulo,
-                        text: respuesta.Respuesta,
-                        timer:1500,
-                    });
-                    if (respuesta.Tipo == "success") {
-                        if ($.fn.dataTable.isDataTable("#table_operarios")) {
-                            var table = $("#table_operarios").DataTable();
-                            table.destroy();
-                        }
-                        $("#exampleModal").modal("hide");
-                        this.Listar();
-                    }
-                },
-            ]);
-            
-        },
-
-        CrearOperarioConCredenciales() {
-            this.registro.rol = $("#sel_rol").val();
-            this.registro.estado = $("#sel_estado").val();
-            if (this.registro.nombre == "" || this.registro.nombre == null) {
+            if (this.registro.maquina == "" || this.registro.maquina == null || this.registro.maquina == "0") {
                 Swal.fire({
                     icon: "warning",
                     title: "Atención",
-                    text: "El campo de nombre es obligatorio.",
-                    timer: 1500,
-                });
-                return false;
-            }
-            if (this.registro.identificacion == "" || this.registro.identificacion == null) {
-                Swal.fire({
-                    icon: "warning",
-                    title: "Atención",
-                    text: "El campo de identificación es obligatorio.",
-                    timer: 1500,
-                });
-                return false;
-            }
-            if (this.registro.estado == "" || this.registro.estado == null || this.registro.estado == "0") {
-                Swal.fire({
-                    icon: "warning",
-                    title: "Atención",
-                    text: "El campo de estado es obligatorio.",
-                    timer: 1500,
-                });
-                return false;
-            }
-            if (this.registro.rol == "" || this.registro.rol == null || this.registro.rol == "0") {
-                Swal.fire({
-                    icon: "warning",
-                    title: "Atención",
-                    text: "El campo de rol es obligatorio.",
+                    text: "El campo de maquina es obligatorio.",
                     timer: 1500,
                 });
                 return false;
@@ -140,11 +98,15 @@ var vm = new Vue({
                         timer:1500,
                     });
                     if (respuesta.Tipo == "success") {
+                        let user = respuesta.user;
+                        let pass = respuesta.password;
+                        let email = respuesta.correo;
                         if ($.fn.dataTable.isDataTable("#table_operarios")) {
                             var table = $("#table_operarios").DataTable();
                             table.destroy();
                         }
                         $("#exampleModal").modal("hide");
+                        this.enviarMailCreacionUsuario(email, user, pass);
                         this.Listar();
                     }
                 },
@@ -155,6 +117,7 @@ var vm = new Vue({
         Listar() {
             this.operarios = [];
             this.roles = [];
+            this.maquinas = [];
             if ($.fn.dataTable.isDataTable("#table_operarios")) {
                 var table = $("#table_operarios").DataTable();
                 table.destroy();
@@ -165,6 +128,7 @@ var vm = new Vue({
                     console.log(respuesta);
                     this.operarios = respuesta.operarios;
                     this.roles = respuesta.roles;
+                    this.maquinas = respuesta.maquinas;
                     this.$nextTick(() => {
                         $("#table_operarios").dataTable({
                             searching: false,
@@ -208,6 +172,7 @@ var vm = new Vue({
         },
 
         Mostrar(id, accion) {
+            this.necesitaCredenciales = false;
             this.botonMostrar = accion;
             this.registro.id = id;
             vue_global.ajax_peticion("MostrarOperario", this.registro, [
@@ -218,8 +183,16 @@ var vm = new Vue({
                     this.registro.identificacion = respuesta.operario.identificacion;
                     this.registro.rol = respuesta.operario.rol;
                     this.registro.estado = respuesta.operario.estado;
+                    this.registro.correo = respuesta.operario.correo;
                     $("#sel_rol").val(respuesta.operario.rol).trigger("change");
                     $("#sel_estado").val(respuesta.operario.estado).trigger("change");
+                    $("#sel_maquina").val(respuesta.operario.maquina).trigger("change");
+                        console.log(this.registro.correo);
+                    if (!this.registro.correo == null || !this.registro.correo == "") {
+                        console.log(this.registro.correo);
+                        
+                        this.necesitaCredenciales = true;
+                    }
                     switch (accion) {
                         case "editar":
                             $(".accion").prop("disabled", false);
@@ -279,9 +252,11 @@ var vm = new Vue({
         Actualizar() {
             var estado = $("#sel_estado").select2("val");
             var rol = $("#sel_rol").val();
+            var maquina = $("#sel_maquina").val();
 
             this.registro.estado = estado;
             this.registro.rol = rol;
+            this.registro.maquina = maquina;
 
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
@@ -439,6 +414,47 @@ var vm = new Vue({
             });
         },
 
+        enviarMailCreacionUsuario(email, user, pass) {
+            var esmail = this.ValidateEmail(email);
+            if (esmail === false) {
+                return false;
+            }
+            var registro = {
+                email: email,
+                user: user,
+                pass: pass,
+            };
+            console.log(registro);
+            vue_global.ajax_peticion("enviarMailCreacionUsuario", registro, [
+                (respuesta) => { },
+            ]);
+        },
+
+        ValidateEmail(input) {
+            var validRegex =
+                /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/;
+            if (input.match(validRegex)) {
+                return true;
+            } else {
+                return false;
+            }
+        },
+
+    },
+    watch: {
+        necesitaCredenciales() {
+            this.$nextTick(() => {
+                $('#sel_maquina').select2({
+                    dropdownParent: $("#exampleModal"),
+                });
+                $('#sel_estado').select2({
+                    dropdownParent: $("#exampleModal"),
+                });
+                $('#sel_rol').select2({
+                    dropdownParent: $("#exampleModal"),
+                });
+            });
+        }
     },
     /**
      * Mounted es lo PRIMERO que ocurre cuando se carga la pagina

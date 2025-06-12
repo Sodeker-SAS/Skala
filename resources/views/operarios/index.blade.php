@@ -75,13 +75,15 @@
                     </div>
                     <div class="modal-body">
                         <div class="row">
-                            <div class="col-12">
-                                <div class="form-check form-switch form-switch-right form-switch-md">
-                                    <label for="dropdown-base-example" class="form-label text-muted">Nesesita Credenciales?</label>
-                                    <input class="form-check-input code-switcher" v-model="necesitaCredenciales" type="checkbox" id="credenciales-switch">
-                                </div>
+                            <div class="col-12" v-if="botonMostrar === 'Nuevo'">
+                                <div class="form-check form-check-right mb-2">
+                                    <input class="form-check-input" type="checkbox" name="formCheckboxRight" id="formCheckboxRight1" v-model="necesitaCredenciales">
+                                        <label class="form-check-label" for="formCheckboxRight1">
+                                            Nesesita Credenciales?
+                                        </label>
+                                    </div>
                             </div>
-                            <hr style="margin-top: 10px;">
+                            <hr style="margin-top: 10px;" v-if="botonMostrar === 'Nuevo'">
                             <div class="form-group col-6">
                                 <div class="mb-3">
                                     <label class="form-label" for="">Nombre</label>
@@ -94,20 +96,29 @@
                                     <input type="number" v-model="registro.identificacion" class="form-control accion" placeholder="Ingresar Identificación">
                                 </div>
                             </div>
-                            <div class="form-group col-6">
+                            <div class="form-group col-4">
+                                <div class="mb-3">
+                                    <label class="form-label"  for="">Maquina</label>
+                                    <select id="sel_maquina" name="" class="form-control select2 accion custom-select"  style="border: 1px solid #e3ebf6 !important;width: 100%; " >
+                                        <option value="0" selected>Seleccione...</option>
+                                        <option v-for="item in maquinas" :value="item.id">@{{item.nombre}}</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group col-4">
                                 <div class="mb-3">
                                     <label class="form-label"  for="">Estado</label>
-                                    <select id="sel_estado" name=""   v-model="registro.estado"  class="form-control select2 accion custom-select"  style="border: 1px solid #e3ebf6 !important;width: 100%; " >
+                                    <select id="sel_estado" name="" class="form-control select2 accion custom-select"  style="border: 1px solid #e3ebf6 !important;width: 100%; " >
                                         <option value="0" selected>Seleccione...</option>
                                         <option value="1">Activo</option>
                                         <option value="2">Inactivo</option>
                                     </select>
                                 </div>
                             </div>
-                            <div  class="form-group col-6">
+                            <div  class="form-group col-4">
                                 <div class="mb-3">
                                     <label class="form-label"  for="">Rol</label>
-                                    <select id="sel_rol" class="form-control select2 accion custom-select" v-model="registro.rol" style="border: 1px solid #e3ebf6 !important;width: 100%; " >
+                                    <select id="sel_rol" class="form-control select2 accion custom-select" style="border: 1px solid #e3ebf6 !important;width: 100%; " >
                                         <option value="0">Seleccione...</option>
                                         <option value="12">Área Pintura</option>
                                         <option value="46">Supervisor Pintura</option>
@@ -128,7 +139,7 @@
                                     </select>
                                 </div>
                             </div>
-                            <div  class="form-group col-12" v-if="necesitaCredenciales">
+                            <div  class="form-group col-12"  v-show="necesitaCredenciales" >
                                 <div class="mb-3">
                                     <label class="form-label"  for="">Correo Electronico</label>
                                     <input type="text" v-model="registro.correo" class="form-control accion" placeholder="Ingresar correo">
@@ -137,10 +148,9 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-success  btn-sm"  @click="Crear()" v-if="botonMostrar === 'Nuevo' && !necesitaCredenciales">Guardar</button>
-                        <button type="button" class="btn btn-success  btn-sm"  @click="CrearOperarioConCredenciales()" v-if="botonMostrar === 'Nuevo' && necesitaCredenciales">Guardar</button>
+                        <button type="button" class="btn btn-success btn-sm" @click="Crear()" v-if="botonMostrar === 'Nuevo'">Guardar</button>
                         <button type="button" class="btn btn-success  btn-sm" @click="Actualizar()" v-if="botonMostrar == 'editar'">Actualizar</button>
-                        <button type="button" class="btn btn-secondary  btn-sm" data-bs-dismiss="modal" @click="CerrarModal()">Cerrar</button>
+                        <button type="button" class="btn btn-secondary  btn-sm" data-bs-dismiss="modal">Cerrar</button>
                     </div>
                 </div>
             </div>

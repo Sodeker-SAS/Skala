@@ -629,9 +629,13 @@ class ControlVidrioController extends Controller
                 ->get();
 
             $consolidados = DB::table('consolidado_vidrios')
-                ->whereIn('id_orden_produccion', $ordenes_produccion_radicados->pluck('id'))
-                ->orderBy('id_orden_produccion') // Ordena por el campo deseado
+                ->select('consolidado_vidrios.*', 'ordenes_produccion_radicados.numero_estructura')
+                ->join('ordenes_produccion_radicados', 'consolidado_vidrios.id_orden_produccion', '=', 'ordenes_produccion_radicados.id')
+                ->whereIn('consolidado_vidrios.id_orden_produccion', $ordenes_produccion_radicados->pluck('id'))
+                ->orderBy('consolidado_vidrios.id_orden_produccion') // Ordena por el campo deseado
                 ->get();
+
+            // dd($control_vidrio, $ordenes_produccion_radicados, $consolidados);
 
             if ($consolidados->isEmpty()) {
                 continue; 
@@ -664,13 +668,13 @@ class ControlVidrioController extends Controller
             $drawing->setName('Logo');
             $drawing->setDescription('Ventanar Logo');
             $drawing->setPath(public_path('build/images/ventanar_logo_2.png')); 
-            $drawing->setHeight(60); 
+            $drawing->setHeight(65); 
             $drawing->setCoordinates('A1'); 
             $drawing->setWorksheet($sheet);
             $sheet->mergeCells("A1:B1");
             $sheet->mergeCells("C1:L1");
-            $sheet->mergeCells("A2:C2");
-            $sheet->mergeCells("E2:G2");
+            $sheet->mergeCells("B2:C2");
+            $sheet->mergeCells("D2:G2");
             $sheet->mergeCells("H2:K2");
             $sheet->mergeCells("L2:M2");
             $sheet->mergeCells("A3:M3");
@@ -743,11 +747,21 @@ class ControlVidrioController extends Controller
             $sheet->getStyle("M1")->getFont()->setBold(true)->setSize(9);
             $sheet->getStyle("M1")->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_RIGHT);
             $sheet->setCellValue("A2", "CONSECUTIVO: $consecutivo");
+            $sheet->setCellValue("B2", "OBRA: $nombre_obra");
             $sheet->setCellValue("E2", "FECHA CREACIÓN: $fecha");
             $sheet->setCellValue("H2", "RADICADO: $consecutivo_radicado");
-            $sheet->setCellValue("M2", "OBRA: $nombre_obra");
 
             $sheet->getStyle("A2")->applyFromArray([
+                "font" => [
+                    "bold" => true,
+                    "size" => 12,
+                ],
+                "alignment" => [
+                    "vertical" =>
+                        \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                ],
+            ]);
+            $sheet->getStyle("B2")->applyFromArray([
                 "font" => [
                     "bold" => true,
                     "size" => 12,
@@ -777,16 +791,7 @@ class ControlVidrioController extends Controller
                         \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
                 ],
             ]);
-            $sheet->getStyle("M2")->applyFromArray([
-                "font" => [
-                    "bold" => true,
-                    "size" => 12,
-                ],
-                "alignment" => [
-                    "vertical" =>
-                        \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
-                ],
-            ]);
+
             $sheet
             ->getStyle("A2:M2")
             ->getBorders()
@@ -836,21 +841,22 @@ class ControlVidrioController extends Controller
             // Establecer los encabezados
             $sheet->setCellValue("A4", "Codigo Orden");
             $sheet->setCellValue("B4", "Composición");
-            $sheet->setCellValue("C4", "Color");
-            $sheet->setCellValue("D4", "Cantidad");
-            $sheet->setCellValue("E4", "Ancho");
-            $sheet->setCellValue("F4", "Alto");
-            $sheet->setCellValue("G4", "Metros Cuadrados");
-            $sheet->setCellValue("H4", "Espesor");
-            $sheet->setCellValue("I4", "DT");
-            $sheet->setCellValue("J4", "Despacho");
-            $sheet->setCellValue("K4", "Fecha");
-            $sheet->setCellValue("L4", "Codigo de Barras");
+            $sheet->setCellValue("C4", "Numero Estructura");
+            $sheet->setCellValue("D4", "Color");
+            $sheet->setCellValue("E4", "Cantidad");
+            $sheet->setCellValue("F4", "Ancho");
+            $sheet->setCellValue("G4", "Alto");
+            $sheet->setCellValue("H4", "Metros Cuadrados");
+            $sheet->setCellValue("I4", "Espesor");
+            $sheet->setCellValue("J4", "DT");
+            $sheet->setCellValue("K4", "Despacho");
+            $sheet->setCellValue("L4", "Fecha");
+            $sheet->setCellValue("M4", "Codigo de Barras");
 
             $sheet->getColumnDimension("A")->setWidth(30);
             $sheet->getColumnDimension("B")->setWidth(80);
             $sheet->getColumnDimension("C")->setWidth(20);
-            $sheet->getColumnDimension("D")->setWidth(15);
+            $sheet->getColumnDimension("D")->setWidth(30);
             $sheet->getColumnDimension("E")->setWidth(15);
             $sheet->getColumnDimension("F")->setWidth(15);
             $sheet->getColumnDimension("G")->setWidth(15);
@@ -859,6 +865,7 @@ class ControlVidrioController extends Controller
             $sheet->getColumnDimension("J")->setWidth(20);
             $sheet->getColumnDimension("K")->setWidth(15);
             $sheet->getColumnDimension("L")->setWidth(15);
+            $sheet->getColumnDimension("M")->setWidth(30);
 
             $sheet
                 ->getStyle("A4:M4")
@@ -882,18 +889,20 @@ class ControlVidrioController extends Controller
             $index =0;
             $valorEscrito = false;
             foreach ($consolidados as $dato) {
+                $numeroFormateado = str_pad($dato->numero_estructura, 3, '0', STR_PAD_LEFT);
                 $sheet->setCellValueExplicit("A" . $row, $dato->orden_produccion, DataType::TYPE_STRING);
                 $sheet->setCellValue("B" . $row, $dato->composicion);
-                $sheet->setCellValue("C" . $row, $dato->color);
-                $sheet->setCellValue("D" . $row, $dato->cantidad);
-                $sheet->setCellValue("E" . $row, $dato->ancho);
-                $sheet->setCellValue("F" . $row, $dato->alto);
-                $sheet->setCellValue("G" . $row, $dato->metros_cuadrados);
-                $sheet->setCellValue("H" . $row, $dato->esp);
-                $sheet->setCellValue("I" . $row, $dato->dt);
-                $sheet->setCellValue("J" . $row, $dato->despacho);
-                $sheet->setCellValue("K" . $row, $dato->fecha_entrega);
-                $sheet->setCellValueExplicit("L" . $row, $dato->codigo_barras, DataType::TYPE_STRING);
+                $sheet->setCellValueExplicit("C" . $row, $numeroFormateado, DataType::TYPE_STRING);
+                $sheet->setCellValue("D" . $row, $dato->color);
+                $sheet->setCellValue("E" . $row, $dato->cantidad);
+                $sheet->setCellValue("F" . $row, $dato->ancho);
+                $sheet->setCellValue("G" . $row, $dato->alto);
+                $sheet->setCellValue("H" . $row, $dato->metros_cuadrados);
+                $sheet->setCellValue("I" . $row, $dato->esp);
+                $sheet->setCellValue("J" . $row, $dato->dt);
+                $sheet->setCellValue("K" . $row, $dato->despacho);
+                $sheet->setCellValue("L" . $row, $dato->fecha_entrega);
+                $sheet->setCellValueExplicit("M" . $row, $dato->codigo_barras, DataType::TYPE_STRING);
                 // Aplicar bordes y alineación
                 foreach (["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M"] as $col) {
                     $sheet->getStyle($col . $row)->getBorders()->getAllBorders()
@@ -917,15 +926,15 @@ class ControlVidrioController extends Controller
             }
 
             // Agregar la fila final con datos en H, I, K, L, M
-            $sheet->setCellValue("C" . $row, "TOTAL");
-            $sheet->setCellValue("D" . $row, $totalCantidadFormateado); // Cambia con el valor deseado
-            $sheet->setCellValue("E" . $row, $totalAnchoFormateado);
-            $sheet->setCellValue("F" . $row, $totalAltoFormateado);
-            $sheet->setCellValue("G" . $row, $totalM2TotalFormateado);
+            $sheet->setCellValue("D" . $row, "TOTAL");
+            $sheet->setCellValue("E" . $row, $totalCantidadFormateado); // Cambia con el valor deseado
+            $sheet->setCellValue("F" . $row, $totalAnchoFormateado);
+            $sheet->setCellValue("G" . $row, $totalAltoFormateado);
+            $sheet->setCellValue("H" . $row, $totalM2TotalFormateado);
             // $sheet->setCellValue("L" . $row, $totalKgFormateado);
 
             // Aplicar bordes y alineación solo en H, I, K, L, M
-            foreach (["C","D", "E", "F", "G"] as $col) {
+            foreach (["D","E", "F", "G", "H"] as $col) {
                 $sheet->getStyle($col . $row)->getBorders()->getAllBorders()
                 ->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
                 $sheet->getStyle($col . $row)->getAlignment()
@@ -933,7 +942,7 @@ class ControlVidrioController extends Controller
             }
 
             // Aplicar color de fondo solo a H, I, K, L, M
-            $sheet->getStyle("C" . $row . ":G" . $row)->getFill()
+            $sheet->getStyle("D" . $row . ":H" . $row)->getFill()
                 ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
                 ->getStartColor()->setRGB("D9EAD3");
 

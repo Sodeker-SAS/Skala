@@ -1286,6 +1286,7 @@ let vue_control_vidrio = new Vue({
 
       html2pdf().from(div).set(opciones).save();
     },
+
     async DescargarPDFVidrios() {
       console.log("DescargarPDFVidrios");
       window.scrollTo(0, 0);
@@ -1342,13 +1343,13 @@ let vue_control_vidrio = new Vue({
                                 <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; ">
                                     ${vidrio.color || ""}</td>
                                 <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; ">
-                                    ${vidrio.cantidad || ""}</td>
+                                    ${vidrio.cantidad.toLocaleString("es-CO") || ""}</td>
                                 <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; ">
-                                    ${vidrio.ancho || ""}</td>
+                                    ${vidrio.ancho.toLocaleString("es-CO") || ""}</td>
                                 <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; ">
-                                    ${vidrio.alto || ""}</td>
+                                    ${vidrio.alto.toLocaleString("es-CO") || ""}</td>
                                 <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; ">
-                                    ${vidrio.metros_cuadrados || ""}</td>
+                                    ${vidrio.metros_cuadrados.toLocaleString("es-CO") || ""}</td>
                                 <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; ">
                                     ${vidrio.esp || ""}</td>
                                 <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; ">

@@ -56,6 +56,8 @@ use App\Http\Controllers\CotizacionesController;
 use App\Http\Controllers\ControlVidrioController;
 use App\Http\Controllers\ControlEnsambleController;
 use App\Http\Controllers\OperariosController;
+use App\Http\Controllers\ZonasController;
+use App\Http\Controllers\MaquinasController;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Artisan;
@@ -917,7 +919,7 @@ Route::post('EliminarMaterial', [MaterialesController::class, 'EliminarMaterial'
 Route::post('ImportarMateriales', [MaterialesController::class,'ImportarMateriales'])->middleware('auth');
 Route::post('ActualizarMaterial', [MaterialesController::class, 'ActualizarMaterial'])->middleware('auth');
 
-//Materiales
+//Operarios
 Route::get('operarios', [OperariosController::class, 'index'])->middleware('auth')->name(',operarios');
 Route::post('ListarOperarios', [OperariosController::class, 'Listar'])->middleware('auth');
 Route::post('CrearOperario', [OperariosController::class, 'Crear'])->middleware('auth');
@@ -925,6 +927,22 @@ Route::post('CrearOperarioConCredenciales', [OperariosController::class, 'CrearO
 Route::post('MostrarOperario', [OperariosController::class, 'Mostrar'])->middleware('auth');
 Route::post('ActualizarOperario', [OperariosController::class, 'Actualizar'])->middleware('auth');
 Route::post('EliminarOperario', [OperariosController::class, 'Eliminar'])->middleware('auth');
+
+//Zonas
+Route::get('zonas', [ZonasController::class, 'index'])->middleware('auth')->name(',operarios');
+Route::post('ListarZonas', [ZonasController::class, 'Listar'])->middleware('auth');
+Route::post('CrearZona', [ZonasController::class, 'Crear'])->middleware('auth');
+Route::post('MostrarZona', [ZonasController::class, 'Mostrar'])->middleware('auth');
+Route::post('ActualizarZona', [ZonasController::class, 'Actualizar'])->middleware('auth');
+Route::post('EliminarZona', [ZonasController::class, 'Eliminar'])->middleware('auth');
+
+//Maquinas
+Route::get('maquinas', [MaquinasController::class, 'index'])->middleware('auth')->name(',operarios');
+Route::post('ListarMaquinas', [MaquinasController::class, 'Listar'])->middleware('auth');
+Route::post('CrearMaquina', [MaquinasController::class, 'Crear'])->middleware('auth');
+Route::post('MostrarMaquina', [MaquinasController::class, 'Mostrar'])->middleware('auth');
+Route::post('ActualizarMaquina', [MaquinasController::class, 'Actualizar'])->middleware('auth');
+Route::post('EliminarMaquina', [MaquinasController::class, 'Eliminar'])->middleware('auth');
 
 
 // ============= COTIZADOR ==============
