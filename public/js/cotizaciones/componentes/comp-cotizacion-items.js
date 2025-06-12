@@ -11,9 +11,7 @@ Vue.component("comp-cotizacion-items", {
         alto: '1000',
         notas: ''
       },
-
-      sistemas: [], // para seleccionar en comp-item-cotizacion-item-line (se hace desde aca para solo traer la data una vez)
-      sistemasCategorias: [], // para comp-item-cotizacion-item-line
+      
       editor: null, // para CKEditor
     };
   },
@@ -162,17 +160,6 @@ Vue.component("comp-cotizacion-items", {
       }
     },
 
-    initData() {
-      vue_global.ajax_peticion("ListarArticulosCotizacion", null, [
-        (respuesta) => {
-          if (respuesta.status == 'success') {
-            this.sistemas = respuesta.sistemas || [];
-            this.sistemasCategorias = respuesta.sistemas_categorias || [];
-          }
-        }
-      ])
-    },
-
     CrearNuevoItemCotizacion() {
       const registro = {
         idCotizacion: this.idCotizacion,
@@ -223,7 +210,6 @@ Vue.component("comp-cotizacion-items", {
   mounted() {
     // this.initInputs();
     this.initEditor();
-    this.initData();
     
     $('[data-bs-toggle="tooltip"]').tooltip("dispose");
     $('[data-bs-toggle="tooltip"]').tooltip();
@@ -299,8 +285,6 @@ Vue.component("comp-cotizacion-items", {
       <comp-cotizacion-item v-for="(item, index) in items" 
         :item="item"
         :index="index"
-        :sistemas="sistemas"
-        :sistemas-categorias="sistemasCategorias"
         :key="'item-' + index"
         @agregar-detalle="AgregarDetalleItem">
       </comp-cotizacion-item>

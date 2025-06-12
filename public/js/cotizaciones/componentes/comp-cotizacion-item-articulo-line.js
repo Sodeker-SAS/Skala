@@ -1,9 +1,10 @@
-Vue.component("comp-cotizacion-item-line", {
-  name: "comp-cotizacion-item-line",
+Vue.component("comp-cotizacion-item-articulo-line", {
+  name: "comp-cotizacion-item-articulo-line",
   data: function () {
     return {
       registro: {
         id: this.detalle.id,
+        tipoArticulo: "",
         idSistema: 0,
         descripcionSistema: "",
         idTipologia: 0,
@@ -19,11 +20,16 @@ Vue.component("comp-cotizacion-item-line", {
         notas: "",
       },
 
+      fueraDeRango: false,
+
       tipologias: [],
       areaTotal: 0,
 
-      sistemasTodos:this.sistemas || [],
-      sistemas: this.sistemas || [],
+      sistemasTodos: [],
+      sistemasLocal:[],
+      sistemasCategorias: [],
+
+      mostrarFiltroCategoria: false,
 
     };
   },
@@ -179,8 +185,11 @@ Vue.component("comp-cotizacion-item-line", {
 
     SeleccionarSistema(id) {
       this.registro.idSistema = id;
-      this.registro.descripcionSistema = this.sistemas.find(s => s.id === id).descripcion;
+      this.registro.descripcionSistema = this.sistemasLocal.find(s => s.id === id).descripcion;
       this.ListarTipologiasPorSistema(id);
+
+      $("#modal-articulo-" + this.registro.id).modal("hide");
+      $("#modal-tipologia-" + this.registro.id).modal("show");
     },
 
     ListarTipologiasPorSistema(idSistema) {
@@ -202,6 +211,8 @@ Vue.component("comp-cotizacion-item-line", {
       this.registro.idTipologia = id;
       this.registro.descripcionTipologia = this.tipologias.find(t => t.id === id).descripcion;
       this.extraerEdicionPorId();
+
+      $("#modal-tipologia-" + this.registro.id).modal("hide");
     },
 
     extraerEdicionPorId() {
@@ -248,6 +259,7 @@ Vue.component("comp-cotizacion-item-line", {
           if (respuesta.status === "success") {
             this.registro.valorUnitario = respuesta.precio_unitario;
             this.registro.valorTotal = respuesta.valor_total;
+            this.fueraDeRango = respuesta.fuera_de_rango;
           } else {
             this.registro.valorUnitario = 0;
             this.registro.valorTotal = 0;
@@ -260,14 +272,54 @@ Vue.component("comp-cotizacion-item-line", {
       return vue_global.formatear_numeros(numero);
     },
 
+    AbrirModalArticulo() {
+      $("#modal-articulo-" + this.registro.id).modal("show");
+      this.SeleccionarSistemaCategoria('todo');
+    },
+
     SeleccionarSistemaCategoria(id) {
+      
+      if (id === 'todo') {
+        $(".btn-sistema-categoria").removeClass("active");
+        $("#btn-sistema-categoria-todo" + this.registro.id).addClass("active");
+        this.sistemasLocal = this.sistemasTodos;
+        return;
+      }
+
       $(".btn-sistema-categoria").removeClass("active");
       $("#btn-sistema-categoria-" + id).addClass("active");
 
-      this.sistemas = this.sistemasTodos.filter(s => s.id_sistema_categoria == id);
+      this.sistemasLocal = this.sistemasTodos.filter(s => s.id_sistema_categoria == id);
 
-    }
+    },
 
+    AbrirModalTipologia() {
+      $("#modal-tipologia-" + this.registro.id).modal("show");
+      this.ListarTipologiasPorSistema(this.registro.idSistema);
+    },
+
+    SeleccionarTipoArticulo(tipo) {
+      if (tipo == "ventaneria") {
+        this.mostrarFiltroCategoria = true;
+        this.ListarCategoriasArticulo();
+      }else {
+        this.mostrarFiltroCategoria = false;
+        this.sistemasLocal = [];
+        this.sistemasCategorias = [];
+      }
+    },
+
+    ListarCategoriasArticulo() {
+      vue_global.ajax_peticion("ListarCategoriasArticulo", null, [
+        (respuesta) => {
+          if (respuesta.status == 'success') {
+            this.sistemasLocal = respuesta.sistemas || [];
+            this.sistemasTodos = respuesta.sistemas || [];
+            this.sistemasCategorias = respuesta.sistemas_categorias || [];
+          }
+        }
+      ])
+    },
 
 
 
@@ -329,58 +381,39 @@ Vue.component("comp-cotizacion-item-line", {
   
 
   props: [
-    "detalle", 
-    "sistemas",
-    "sistemasCategorias"
+    "detalle",
   ],
   
   mounted() {
     this.initInputs();
+
+    // this.$nextTick(() => {
+    //   const tooltipTriggerList = Array.from(
+    //     document.querySelectorAll('[data-bs-toggle="tooltip"]')
+    //   );
+    //   tooltipTriggerList.forEach(el => {
+    //     // `bootstrap` viene del bundle que cargaste
+    //     new bootstrap.Tooltip(el);
+    //   });
+    // });
+
+    this.$nextTick(() => {
+      $('[data-bs-toggle="tooltip"]').tooltip();
+    });
   },
   template: /* vue-html */ `
-    <tr>
-      <td data-bs-toggle="modal" :data-bs-target="'#modal-articulo-' + registro.id">{{registro.descripcionSistema}}
-        <!-- <div class="priority-dropdown">
-          <input type="text" placeholder="Buscar una opción…" />
-          <div class="header">Selecciona una categoría</div>
-          <div class="header" style="
-            display: flex;
-            flex-wrap: wrap;
-            gap: 4px;            /* espacio entre badges */
-            max-width: 100%;     /* no salga del ancho del dropdown */
-            overflow: hidden;     /* oculta lo que sobre si quieres */
-            padding: 6px 8px;">
-            <span class="badge rounded-pill border border-primary text-primary">Ventaneria</span>
-            <span class="badge rounded-pill border border-primary text-primary">Accesorios</span>
-            <span class="badge rounded-pill border border-primary text-primary">Vidrios</span>
-            <span class="badge rounded-pill border border-primary text-primary">Puertas</span>
-            <span class="badge rounded-pill border border-primary text-primary">Fachadas</span>
-            <span class="badge rounded-pill border border-primary text-primary">Perfiles</span>
-          </div>
-
-          <div class="header">Selecciona una opción</div>
-          <ul>
-            <li :data-value="sistema.descripcion" v-for="(sistema, index) in sistemas" @click="SeleccionarSistema(sistema.id)">
-              <span class="label">{{ sistema.descripcion }}</span>
-            </li>
-          </ul>
-        </div> -->
+    <tr :class="{'bg-danger bg-opacity-10' : fueraDeRango}">
+      <td class="py-2" @click="AbrirModalArticulo()">
+        {{registro.descripcionSistema}}
       </td>
 
-      <td class="priority-cell">{{registro.descripcionTipologia}}
-        <div class="priority-dropdown">
-          <input type="text" placeholder="Buscar una opción…" />
-          <div class="header">Selecciona una opción</div>
-          <ul>
-            <li :data-value="tipologia.descripcion" v-for="(tipologia, index) in tipologias" @click="SeleccionarTipologia(tipologia.id)">
-              <span class="label">{{ tipologia.descripcion }}</span>
-            </li>
-          </ul>
-        </div>
+      <td class="py-2" @click="AbrirModalTipologia()">
+        {{registro.descripcionTipologia}}
       </td>
 
       <td 
-        :class="'editable-' + detalle.id + ' numeric-' + detalle.id" 
+        :class="'editable-' + detalle.id + ' numeric-' + detalle.id"
+        class="py-2" 
         :id="'td-cantidad-' + detalle.id"
       >
         {{ registro.cantidad }}
@@ -388,6 +421,7 @@ Vue.component("comp-cotizacion-item-line", {
 
       <td
         :class="'editable-' + detalle.id + ' numeric-' + detalle.id" 
+        class="py-2" 
         :id="'td-largo-' + detalle.id"
       >
         {{ registro.largo }}
@@ -395,27 +429,27 @@ Vue.component("comp-cotizacion-item-line", {
 
       <td
         :class="'editable-' + detalle.id + ' numeric-' + detalle.id" 
+        class="py-2" 
         :id="'td-alto-' + detalle.id"
       >
         {{ registro.alto }}
       </td>
 
-      <td>
-        {{ calcularAreaTotal }}
+      <td class="py-2" >
+        {{ formatear_numeros(calcularAreaTotal) }}
       </td>
 
-      <td>
-        <!-- {{ calcularAreaTotal }} -->
+      <td class="py-2" >
         UND
       </td>
 
-      <td
-      >
+      <td class="py-2" >
         $ {{ formatear_numeros(registro.valorTotal) }}
       </td>
 
       <td
         :class="'editable-' + detalle.id" 
+        class="py-2" 
         :id="'td-notas-' + detalle.id"
       >
         {{ registro.notas }}
@@ -423,8 +457,11 @@ Vue.component("comp-cotizacion-item-line", {
 
       <td class="py-0">
         <div class="hstack gap-3 fs-15">
+          <a href="javascript:void(0);" class="link-danger" v-show="fueraDeRango">
+            <i class=" ri-alert-line" data-bs-toggle="tooltip" data-bs-placement="top" title="Las medidas estan por fuera del rango permitido"></i>
+          </a>
           <a href="javascript:void(0);" class="link-primary"><i class="ri-settings-4-line"></i></a>
-          <a href="javascript:void(0);" class="link-danger"><i class="ri-delete-bin-5-line"></i></a>
+          <a href="javascript:void(0);" class="link-primary"><i class="ri-delete-bin-5-line"></i></a>
         </div>
       </td>
 
@@ -438,52 +475,136 @@ Vue.component("comp-cotizacion-item-line", {
               <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"> </button>
             </div>
             <div class="modal-body">
+
               <h6 class="fs-14">
-                  Seleccione una categoría
+                Seleccione un tipo de artículo
               </h6>
-              <div class="">
+              <div class="mb-2">
                 <button 
-                  id="tn-sistema-categoria-"
+                  :id="'btn-tipo-categoria-ventaneria' + registro.id"
                   type="button" 
-                  class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 mx-1 btn-sistema-categoria"
-                  @click="SeleccionarSistemaCategoria(item.id)"
+                  class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 ms-1 btn-sistema-categoria"
+                  @click="SeleccionarTipoArticulo('ventaneria')"
                   >
-                    Todo
-                </button>
-                <button 
-                  :id="'btn-sistema-categoria-' + item.id"
-                  type="button" 
-                  class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 mx-1 btn-sistema-categoria"
-                  v-for="item in sistemasCategorias"
-                  @click="SeleccionarSistemaCategoria(item.id)"
-                  >
-                    {{ item.descripcion }}
+                    Ventanería
                 </button>
 
+                <button 
+                  :id="'btn-tipo-categoria-accesorios' + registro.id"
+                  type="button" 
+                  class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 ms-1 btn-sistema-categoria"
+                  @click="SeleccionarTipoArticulo('accesorio')"
+                  >
+                    Accesorios
+                </button>
+
+                <button 
+                  :id="'btn-tipo-categoria-perfiles' + registro.id"
+                  type="button" 
+                  class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 ms-1 btn-sistema-categoria"
+                  @click="SeleccionarTipoArticulo('perfil')"
+                  >
+                    Perfiles
+                </button>
+
+                <button 
+                  :id="'btn-tipo-categoria-vidrios' + registro.id"
+                  type="button" 
+                  class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 ms-1 btn-sistema-categoria"
+                  @click="SeleccionarTipoArticulo('vidrio')"
+                  >
+                    Vidrios
+                </button>
+                
               </div>
 
-              <h6 class="fs-14 mt-3">
-                Seleccione un artículo
-              </h6>
 
-              <div class="mt-3 pt-2">
-                <div class="d-flex mb-2 p-2 border-top" v-for="(sistema, index) in sistemas">
+              <div>
+                <div v-if="mostrarFiltroCategoria">
+                  <h6 class="fs-14">
+                    Seleccione una categoría
+                  </h6>
+                  <button 
+                    :id="'btn-sistema-categoria-todo' + registro.id"
+                    type="button" 
+                    class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 ms-1 btn-sistema-categoria"
+                    @click="SeleccionarSistemaCategoria('todo')"
+                    >
+                      Todo
+                  </button>
+                  <button 
+                    :id="'btn-sistema-categoria-' + item.id"
+                    type="button" 
+                    class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 ms-1 btn-sistema-categoria"
+                    v-for="item in sistemasCategorias"
+                    @click="SeleccionarSistemaCategoria(item.id)"
+                    >
+                      {{ item.descripcion }}
+                  </button>
+                </div>
+
+                <h6 class="fs-14 mt-3">
+                  Seleccione un artículo
+                </h6>
+
+                <div class="search-box">
+                    <input type="text" class="form-control search" placeholder="Buscar artículo...">
+                    <i class="ri-search-line search-icon"></i>
+                </div>
+
+                <div class="mt-3 pt-2">
+                  <div 
+                    class="d-flex pb-2 p-2 border-top hover-categoria" 
+                    v-for="(sistema, index) in sistemasLocal"
+                    @click="SeleccionarSistema(sistema.id)"
+                  >
                     <div class="flex-grow-1">
-                        <p class="text-truncate fs-14 mb-0"><i class="mdi mdi-circle align-middle text-light me-2"></i>{{ sistema.descripcion }} </p>
+                      <p class="text-truncate fs-14 mb-0"><i class="mdi mdi-circle align-middle text-light me-2"></i>{{ sistema.descripcion }} </p>
                     </div>
                     <div class="flex-shrink-0">
-                        <p class="mb-0">
-                          <i class="ri ri-arrow-right-s-line fs-16"></i>
-                        </p>
+                      <p class="mb-0">
+                        <i class="ri ri-arrow-right-s-line fs-16"></i>
+                      </p>
                     </div>
+                  </div>
                 </div>
-            </div>
-            </div>
-            <div class="modal-footer">
-              <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
-              <button type="button" class="btn btn-primary ">Save Changes</button>
-            </div>
+              
+              </div>
 
+            </div>
+          </div><!-- /.modal-content -->
+        </div><!-- /.modal-dialog -->
+      </div><!-- /.modal -->
+
+      <div :id="'modal-tipologia-' + registro.id" class="modal fade" tabindex="-1" :aria-labelledby="'modal-tipologia-label-' + registro.id" aria-hidden="true" style="display: none;">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" :id="'modal-tipologia-label-' + registro.id">Tipología</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"> </button>
+            </div>
+            <div class="modal-body">
+              <div>
+                <h6 class="fs-14 mb-3">
+                  Seleccione tipología de {{ registro.descripcionSistema }}
+                </h6>
+                <div 
+                  class="d-flex pb-2 p-2 border-top hover-categoria"
+                  v-for="tipologia in tipologias"
+                  @click="SeleccionarTipologia(tipologia.id)"
+                >
+                  <div class="flex-grow-1">
+                    <p class="text-truncate fs-14 mb-0"><i class="mdi mdi-circle align-middle text-light me-2"></i>{{ tipologia.descripcion }}</p>
+                  </div>
+                  <div class="flex-shrink-0">
+                    <p class="mb-0">
+                      <i class="ri ri-arrow-right-s-line fs-16"></i>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+            </div>
           </div><!-- /.modal-content -->
         </div><!-- /.modal-dialog -->
       </div><!-- /.modal -->

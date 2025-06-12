@@ -11,9 +11,10 @@ use App\Models\cotizaciones_items as CotizacionItem;
 use App\Models\sistemas as Sistema;
 use App\Models\sistemas_categorias as SistemaCategoria;
 use App\Models\sistemas_tipologias as SistemaTipologia;
-use App\Models\cotizaciones_items_lines as CotizacionItemLine;
 use App\Models\precios_tipologias as PrecioTipologia;
 use App\Models\precios_tipologias_lines as PrecioTipologiaLine;
+use App\Models\cotizaciones_items_articulos as CotizacionItemArticulo;
+use App\Models\cotizaciones_items_articulos_lines as CotizacionItemArticuloLine;
 
 
 
@@ -151,14 +152,6 @@ class CotizacionesController extends Controller
             $cotizacionItem->updated_at = date('Y-m-d H:i:s');
             $cotizacionItem->save();
 
-            $cotizacion_item_line = new CotizacionItemLine();
-            $cotizacion_item_line->id_item = $cotizacionItem->id;
-            $cotizacion_item_line->id_usuario_crea = auth()->user()->id;
-            $cotizacion_item_line->created_at = date('Y-m-d H:i:s');
-            $cotizacion_item_line->id_usuario_modifica = auth()->user()->id;
-            $cotizacion_item_line->updated_at = date('Y-m-d H:i:s');
-            $cotizacion_item_line->save();
-
 
             // Preparar el item para la respuesta y usarlo en el JS
             $item = [
@@ -175,9 +168,6 @@ class CotizacionesController extends Controller
                 'valor_total' => $cotizacionItem->valor_total,
                 'notas' => $cotizacionItem->notas,
                 'estado' => $cotizacionItem->estado,
-                'detalles' => [
-                    $cotizacion_item_line
-                ],
             ];
 
 
@@ -198,7 +188,7 @@ class CotizacionesController extends Controller
         }
     }
 
-    public function ListarArticulosCotizacion(Request $request) {
+    public function ListarCategoriasArticulo(Request $request) {
         try {
             $datos = json_decode($request->data);
 
@@ -260,47 +250,6 @@ class CotizacionesController extends Controller
         }
     }
 
-    // public function CalcularValorTotalCotizacionLine(Request $request) {
-    //     try {
-    //         $datos = json_decode($request->data);
-    
-    //         // Validar que las variables existan y sean > 0
-    //         if (
-    //             !isset($datos->idSistema)    || !is_numeric($datos->idSistema)    || $datos->idSistema    <= 0 ||
-    //             !isset($datos->idTipologia)  || !is_numeric($datos->idTipologia)  || $datos->idTipologia  <= 0 ||
-    //             !isset($datos->cantidad)     || !is_numeric($datos->cantidad)     || $datos->cantidad     <= 0 ||
-    //             !isset($datos->largo)        || !is_numeric($datos->largo)        || $datos->largo        <= 0 ||
-    //             !isset($datos->alto)         || !is_numeric($datos->alto)         || $datos->alto         <= 0
-    //         ) {
-    //             return response()->json([
-    //                 'status'  => 'error',
-    //                 'titulo'  => 'Error',
-    //                 'mensaje' => 'Todos los valores deben ser numéricos y mayores que cero.'
-    //             ]);
-    //         }
-    
-    //         $id_sistema   = (int) $datos->idSistema;
-    //         $id_tipologia = (int) $datos->idTipologia;
-    //         $cantidad     = (float) $datos->cantidad;
-    //         $largo        = (float) $datos->largo;
-    //         $alto         = (float) $datos->alto;
-
-    //         $lista_precios = PrecioTipologia::where('id_sistema', $id_sistema)
-    //             ->where('id_tipologia', $id_tipologia)
-    //             ->where('estado', 1)
-    //             ->first();
-            
-            
-    
-    //     } catch (\Throwable $th) {
-    //         return response()->json([
-    //             'status'  => 'error',
-    //             'titulo'  => 'Error',
-    //             'mensaje' => 'Ocurrió un error al calcular el valor total. Error: ' . $th->getMessage()
-    //         ]);
-    //     }
-    // }
-
     public function CalcularValorTotalCotizacionLine(Request $request) {
         try {
             $datos = json_decode($request->data);
@@ -356,6 +305,7 @@ class CotizacionesController extends Controller
                     ->limit(1)
                     ->pluck('alto')
                     ->first();
+            
             }
 
             // B. Haz lo mismo para el 'largo':
@@ -372,6 +322,16 @@ class CotizacionesController extends Controller
                     ->limit(1)
                     ->pluck('largo')
                     ->first();
+            }
+
+            $diferenciaAlto = $altoMatch - $alto;
+            $diferenciaLargo = $largoMatch - $largo;
+            
+            if (($diferenciaLargo > 50 || $diferenciaLargo < -50) || 
+                ($diferenciaAlto > 50 || $diferenciaAlto < -50)) {
+                $fueraDeRango = true;
+            } else {
+                $fueraDeRango = false;
             }
 
             // C. Ahora, con esas dos medidas (“altoMatch” y “largoMatch”), busca el registro exacto:
@@ -397,19 +357,15 @@ class CotizacionesController extends Controller
 
             $valorTotal = $precioUnitario * $cantidad;
 
-            // dd([
-            //     'altoMatch' => $altoMatch,
-            //     'largoMatch' => $largoMatch,
-            //     'precioUnitario' => $precioUnitario,
-            //     'valorTotal' => $valorTotal
-            // ]);
-
             return response()->json([
                 'status'        => 'success',
                 'alto_seleccionado'  => $altoMatch,
                 'largo_seleccionado' => $largoMatch,
                 'precio_unitario'    => $precioUnitario,
                 'valor_total'        => $valorTotal,
+                'fuera_de_rango'     => $fueraDeRango,
+                'diferencia_alto'     => $diferenciaAlto,
+                'diferencia_largo'    => $diferenciaLargo
             ]);
         }
         catch (\Throwable $th) {
@@ -417,6 +373,109 @@ class CotizacionesController extends Controller
                 'status'  => 'error',
                 'titulo'  => 'Error',
                 'mensaje' => 'Ocurrió un error al calcular el valor total. Error: ' . $th->getMessage()
+            ]);
+        }
+    }
+
+    public function ObtenerArticulosItemCotizacion(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+
+            $articulos_item = CotizacionItemArticulo::where('id_cotizacion_item', $datos->idItem)->get();
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Artículos obtenidos exitosamente.',
+                'articulos_item' => $articulos_item
+            ]);
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudieron obtener los artículos del item de cotización. Error: ' . $th->getMessage()
+            ]);
+        }
+    }
+
+    public function CrearArticuloItemCotizacion(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+
+            $articulo = new CotizacionItemArticulo();
+            $articulo->id_cotizacion_item = $datos->idItem;
+            $articulo->area_total = 0.00;
+            $articulo->valor_total = 0.00;
+            $articulo->estado = 1;
+            $articulo->id_usuario_crea = auth()->user()->id;
+            $articulo->created_at = date('Y-m-d H:i:s');
+            $articulo->id_usuario_modifica = auth()->user()->id;
+            $articulo->updated_at = date('Y-m-d H:i:s');
+            $articulo->save();
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Artículo creado exitosamente.',
+                'articulo' => $articulo
+            ]);
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudo crear el artículo del item de cotización. Error: ' . $th->getMessage()
+            ]);
+        }
+    }
+
+    public function ObtenerLinesArticuloItemCotizacion(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+
+            $lines_articulo = CotizacionItemArticuloLine::where('id_articulo', $datos->idArticulo)->get();
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Lines del artículo obtenidos exitosamente.',
+                'lines_articulo' => $lines_articulo
+            ]);
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudieron obtener los lines del artículo de cotización. Error: ' . $th->getMessage()
+            ]);
+        }
+    }
+
+    public function CrearLineArticuloItemCotizacion(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+
+            $line_articulo = new CotizacionItemArticuloLine();
+            $line_articulo->id_articulo = $datos->idArticulo;
+            $line_articulo->id_usuario_crea = auth()->user()->id;
+            $line_articulo->created_at = date('Y-m-d H:i:s');
+            $line_articulo->id_usuario_modifica = auth()->user()->id;
+            $line_articulo->updated_at = date('Y-m-d H:i:s');
+            $line_articulo->save();
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Line del artículo creado exitosamente.',
+                'line_articulo' => $line_articulo
+            ]);
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudo crear el line del artículo de cotización. Error: ' . $th->getMessage()
             ]);
         }
     }

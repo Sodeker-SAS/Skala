@@ -221,6 +221,11 @@
       display:none;
     }
 
+    .hover-categoria:hover {
+      background-color: #f2f8ff;
+      cursor: pointer;
+    }
+
   </style>
 @stop
 @section('js')
@@ -249,13 +254,14 @@
   <script src="/js/global.js"></script>
   <script src="{{ mix('js/app.js') }}"></script>
 
-  <script src="/js/cotizaciones/componentes/comp-cotizacion-form-info-general.js"></script>
-  <script src="/js/cotizaciones/componentes/comp-cotizacion-item-line.js"></script>
-  <script src="/js/cotizaciones/componentes/comp-cotizacion-items.js"></script>
   <script src="/js/cotizaciones/componentes/comp-lista-cotizaciones.js"></script>
+  <script src="/js/cotizaciones/componentes/comp-cotizacion-form-info-general.js"></script>
+  <script src="/js/cotizaciones/componentes/comp-cotizacion-items.js"></script>
+  <script src="/js/cotizaciones/componentes/comp-cotizacion-item.js"></script>
+  <script src="/js/cotizaciones/componentes/comp-cotizacion-item-articulo.js"></script>
+  <script src="/js/cotizaciones/componentes/comp-cotizacion-item-articulo-line.js"></script>
   <script src="/js/cotizaciones/componentes/comp-cotizacion.js"></script>
 
-  <script src="/js/cotizaciones/componentes/comp-cotizacion-item.js"></script>
 
   <script src="/js/cotizaciones/cotizaciones.js"></script>
 @stop

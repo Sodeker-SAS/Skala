@@ -5,6 +5,8 @@ Vue.component("comp-cotizacion-item", {
       areaTotal: 0,
       valor_unitario: 0,
       valor_total: 0,
+
+      articulos: []
     };
   },
   methods: {
@@ -46,9 +48,39 @@ Vue.component("comp-cotizacion-item", {
       this.item.valor_total = this.valor_unitario * this.item.cantidad;
     },
 
-    AgregarItemLine() {
-      this.$emit("agregar-detalle", this.item.id);
+    ObtenerArticulosItemCotizacion() {
+      const registro = {
+        idItem: this.item.id,
+      };
+
+      vue_global.ajax_peticion("ObtenerArticulosItemCotizacion", registro, [
+        (respuesta) => {
+          if (respuesta.status == 'success') {
+            this.articulos = respuesta.articulos_item;
+
+            if (this.articulos.length == 0) {
+              this.CrearArticuloItemCotizacion();
+            }
+          }
+        }
+      ])
     },
+
+    CrearArticuloItemCotizacion() {
+      const registro = {
+        idItem: this.item.id,
+      };
+
+      vue_global.ajax_peticion("CrearArticuloItemCotizacion", registro, [
+        (respuesta) => {
+
+          if (respuesta.status == 'success') {
+            this.articulos.push(respuesta.articulo);
+          }
+
+        }
+      ])
+    }
 
   },
   computed: {
@@ -73,12 +105,10 @@ Vue.component("comp-cotizacion-item", {
   },
   props: [
     "item", 
-    "index", 
-    "sistemas",
-    "sistemasCategorias"
+    "index",
   ],
   mounted() {
-    // this.initInputs();
+    this.ObtenerArticulosItemCotizacion();
   },
   template: /* vue-html */ `
   <div class="card mb-2">
@@ -185,24 +215,34 @@ Vue.component("comp-cotizacion-item", {
               </div>
               <div class="flex-shrink-0">
                   <a href="#!" class="text-primary text-decoration-underline me-2" click="duplicarItem(item)"><b>Duplicar</b></a>
-                  <a href="#!" class="text-success text-decoration-underline" @click="AgregarItemLine()"><b>Agregar</b></a>
+                  <a href="#!" class="text-success text-decoration-underline" @click="CrearArticuloItemCotizacion()"><b>Agregar</b></a>
               </div>
             </div>
 
-            <div class="">
-              <table class="table table-bordered table-nowrap nowrap fs-12">
+            <div class="table-responsive">
+
+              <comp-cotizacion-item-articulo v-for="(articulo, index) in articulos" 
+                :key="'item-line-' + index + '-' + articulo.id" 
+                ref="itemArticulo"
+                :articulo="articulo" 
+                @calcular-area-total-item="calcularAreaTotal"
+                @calcular-valores-item="CalcularValores">
+              </comp-cotizacion-item-articulo>
+
+
+              <!-- <table class="table table-bordered table-nowrap nowrap fs-12 mb-2">
                 <thead>
                   <tr>
-                    <th>Artículo</th>
-                    <th>Tipologia</th>
-                    <th>Cant.</th>
-                    <th>Largo</th>
-                    <th>Alto</th>
-                    <th>M2 total</th>
-                    <th>Unidad</th>
-                    <th>$/Total</th>
-                    <th style="min-width: 200px">Notas</th>
-                    <th></th>
+                    <th class="py-1">Artículo</th>
+                    <th class="py-1">Tipologia</th>
+                    <th class="py-1">Cant.</th>
+                    <th class="py-1">Largo</th>
+                    <th class="py-1">Alto</th>
+                    <th class="py-1">M2 total</th>
+                    <th class="py-1">Unidad</th>
+                    <th class="py-1">$/Total</th>
+                    <th class="py-1" style="min-width: 200px">Notas</th>
+                    <th class="py-1"></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -220,15 +260,15 @@ Vue.component("comp-cotizacion-item", {
                 </tbody>
                 <tfoot style="background-color: #f1f1f173; cursor: pointer;" click="agregarDetalle(item)">
                   <tr>
-                    <td colspan="9">
-                      <h6 class="m-0 text-muted">
-                        <i class="ri ri-add-line fs-15 align-middle"></i>Nuevo detalle
+                    <td colspan="9" class="py-1">
+                      <h6 class="m-0 text-muted fs-12">
+                        <i class="ri ri-add-line fs-13 align-middle"></i>Nuevo detalle
                       </h6>
                     </td>
                     <td></td>
                   </tr>
                 </tfoot>
-              </table>
+              </table> -->
 
               <!-- Danger Alert -->
               <div class="alert alert-danger alert-border-left alert-dismissible fade show mx-2" role="alert" v-if="areaSuperaComp">
