@@ -163,7 +163,7 @@ var vm = new Vue({
                 .then((result) => {
                     if (result.isConfirmed) {
                         console.log(this.registro);
-                        vue_global.ajax_peticion("ElimiarMaquina", this.registro, [
+                        vue_global.ajax_peticion("EliminarMaquina", this.registro, [
                             (respuesta) => {
                                 Swal.fire({
                                     icon: respuesta.Tipo,
@@ -328,10 +328,11 @@ var vm = new Vue({
      * Mounted es lo PRIMERO que ocurre cuando se carga la pagina
      */
     mounted() {
-        this.Listar();
+        // this.Listar();
         vue_global.ajax_peticion("ListarMaquinas", null, [
             (respuesta) => {
                 this.zonas = respuesta.zonas;
+                this.maquinas = respuesta.maquinas;
                 $("#table_maquinas").css("visibility", "visible");
                 this.$nextTick(() => {
                     $("#table_maquinas").dataTable({

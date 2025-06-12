@@ -148,9 +148,9 @@
                         </div>
                     </div>
                     <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary  btn-sm" data-bs-dismiss="modal">Cerrar</button>
                         <button type="button" class="btn btn-success btn-sm" @click="Crear()" v-if="botonMostrar === 'Nuevo'">Guardar</button>
                         <button type="button" class="btn btn-success  btn-sm" @click="Actualizar()" v-if="botonMostrar == 'editar'">Actualizar</button>
-                        <button type="button" class="btn btn-secondary  btn-sm" data-bs-dismiss="modal">Cerrar</button>
                     </div>
                 </div>
             </div>
