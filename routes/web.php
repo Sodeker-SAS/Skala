@@ -61,6 +61,7 @@ use App\Http\Controllers\ZonasController;
 use App\Http\Controllers\MaquinasController;
 use App\Http\Controllers\FormularioCalidadController;
 use App\Http\Controllers\ControlCalidadController;
+use App\Http\Controllers\MaterialesController;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Artisan;
@@ -991,3 +992,4 @@ Route::post('ObtenerArticulosItemCotizacion', [CotizacionesController::class, 'O
 Route::post('CrearArticuloItemCotizacion', [CotizacionesController::class, 'CrearArticuloItemCotizacion'])->middleware('auth');
 Route::post('ObtenerLinesArticuloItemCotizacion', [CotizacionesController::class, 'ObtenerLinesArticuloItemCotizacion'])->middleware('auth');
 Route::post('CrearLineArticuloItemCotizacion', [CotizacionesController::class, 'CrearLineArticuloItemCotizacion'])->middleware('auth');
+Route::post('ListarArticulosPorTipo', [CotizacionesController::class, 'ListarArticulosPorTipo'])->middleware('auth');

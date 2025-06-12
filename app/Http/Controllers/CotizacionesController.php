@@ -480,5 +480,79 @@ class CotizacionesController extends Controller
         }
     }
 
+    public function ListarArticulosPorTipo(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+            $tipo_articulo = $datos -> tipoArticulo;
+
+            if ($tipo_articulo == 'ventaneria') {
+
+                $articulos = DB::table('sistemas')
+                    ->join('sistemas_categorias', 'sistemas.id_sistema_categoria', '=', 'sistemas_categorias.id')
+                    ->select(
+                        'sistemas.id',
+                        'sistemas.descripcion',
+                        'sistemas.nombre_adjunto',
+                        'sistemas.url_adjunto',
+                        'sistemas_categorias.descripcion as categoria'
+                    )->get();
+
+            } elseif ($tipo_articulo == 'accesorio') {
+                $articulos = DB::table('accesorios')
+                    ->join('accesorios_categorias', 'accesorios.id_categoria', '=', 'accesorios_categorias.id')
+                    ->select(
+                        'accesorios.id',
+                        'accesorios.codigo',
+                        'accesorios.descripcion',
+                        'accesorios.referencia',
+                        'accesorios.precio_und',
+                        'accesorios_categorias.descripcion as categoria'
+                    )->get();
+                
+            } elseif ($tipo_articulo == 'perfil') {
+                $articulos = DB::table('perfiles')
+                    ->select(
+                        'perfiles.id',
+                        'perfiles.codigo',
+                        'perfiles.descripcion',
+                        'perfiles.referencia',
+                        'perfiles.precio_und'
+                    )->get();
+                
+            } elseif ($tipo_articulo == 'vidrio' ) {
+                
+                $articulos = DB::table('vidrios_paneles')
+                    ->select(
+                        'id',
+                        'codigo',
+                        'descripcion',
+                        'tratamiento',
+                        'valorM2'
+                    )->get();
+
+            } else {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Tipo de artículo no válido.'
+                ]);
+            }
+            
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Artículos obtenidos exitosamente.',
+                'articulos' => $articulos
+            ]);
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudieron obtener los artículos. Error: ' . $th->getMessage()
+            ]);
+        }
+    }
+
     
 }

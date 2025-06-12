@@ -5,8 +5,8 @@ Vue.component("comp-cotizacion-item-articulo-line", {
       registro: {
         id: this.detalle.id,
         tipoArticulo: "",
-        idSistema: 0,
-        descripcionSistema: "",
+        idArticulo: 0,
+        descripcionArticulo: "",
         idTipologia: 0,
         descripcionTipologia: "",
         cantidad: null,
@@ -28,6 +28,8 @@ Vue.component("comp-cotizacion-item-articulo-line", {
       sistemasTodos: [],
       sistemasLocal:[],
       sistemasCategorias: [],
+
+      articulos: [],
 
       mostrarFiltroCategoria: false,
 
@@ -183,9 +185,10 @@ Vue.component("comp-cotizacion-item-articulo-line", {
       });
     },
 
-    SeleccionarSistema(id) {
-      this.registro.idSistema = id;
-      this.registro.descripcionSistema = this.sistemasLocal.find(s => s.id === id).descripcion;
+    SeleccionarArticulo(id) {
+      this.registro.idArticulo = id;
+      this.registro.descripcionArticulo = this.articulos.find(s => s.id === id).descripcion;
+
       this.ListarTipologiasPorSistema(id);
 
       $("#modal-articulo-" + this.registro.id).modal("hide");
@@ -193,6 +196,8 @@ Vue.component("comp-cotizacion-item-articulo-line", {
     },
 
     ListarTipologiasPorSistema(idSistema) {
+      console.log("ListarTipologiasPorSistema", idSistema);
+      
       this.tipologias = [];
 
       const registro = {
@@ -247,7 +252,7 @@ Vue.component("comp-cotizacion-item-articulo-line", {
     CalcularValorTotalCotizacionLine() {
 
       const registro = {
-        idSistema: this.registro.idSistema || 0,
+        idSistema: this.registro.idArticulo || 0,
         idTipologia: this.registro.idTipologia || 0,
         cantidad: this.registro.cantidad || 0,
         largo: this.registro.largo || 0,
@@ -265,7 +270,8 @@ Vue.component("comp-cotizacion-item-articulo-line", {
             this.registro.valorTotal = 0;
           }
         }
-      ])
+      ]);
+
     },
 
     formatear_numeros(numero) {
@@ -295,18 +301,7 @@ Vue.component("comp-cotizacion-item-articulo-line", {
 
     AbrirModalTipologia() {
       $("#modal-tipologia-" + this.registro.id).modal("show");
-      this.ListarTipologiasPorSistema(this.registro.idSistema);
-    },
-
-    SeleccionarTipoArticulo(tipo) {
-      if (tipo == "ventaneria") {
-        this.mostrarFiltroCategoria = true;
-        this.ListarCategoriasArticulo();
-      }else {
-        this.mostrarFiltroCategoria = false;
-        this.sistemasLocal = [];
-        this.sistemasCategorias = [];
-      }
+      this.ListarTipologiasPorSistema(this.registro.idArticulo);
     },
 
     ListarCategoriasArticulo() {
@@ -320,6 +315,30 @@ Vue.component("comp-cotizacion-item-articulo-line", {
         }
       ])
     },
+
+    SeleccionarTipoArticulo(tipo) {
+      this.ListarArticulosPorTipo(tipo);
+    },
+
+    ListarArticulosPorTipo(tipo) {
+      this.articulos = [];
+      
+      const registro = {
+        tipoArticulo: tipo,
+      };
+
+      vue_global.ajax_peticion("ListarArticulosPorTipo", registro, [
+        (respuesta) => {
+          if (respuesta.status === "success") {
+            this.articulos = respuesta.articulos || [];
+            this.$nextTick(() => {
+              $('[data-bs-toggle="tooltip"]').tooltip();
+            });
+          }
+        }
+      ])
+
+    }
 
 
 
@@ -404,7 +423,7 @@ Vue.component("comp-cotizacion-item-articulo-line", {
   template: /* vue-html */ `
     <tr :class="{'bg-danger bg-opacity-10' : fueraDeRango}">
       <td class="py-2" @click="AbrirModalArticulo()">
-        {{registro.descripcionSistema}}
+        {{ registro.descripcionArticulo }}
       </td>
 
       <td class="py-2" @click="AbrirModalTipologia()">
@@ -467,6 +486,7 @@ Vue.component("comp-cotizacion-item-articulo-line", {
 
 
 
+
       <div :id="'modal-articulo-' + registro.id" class="modal fade" tabindex="-1" :aria-labelledby="'modal-articulo-label-' + registro.id" aria-hidden="true" style="display: none;">
         <div class="modal-dialog">
           <div class="modal-content">
@@ -476,9 +496,7 @@ Vue.component("comp-cotizacion-item-articulo-line", {
             </div>
             <div class="modal-body">
 
-              <h6 class="fs-14">
-                Seleccione un tipo de artículo
-              </h6>
+              <h6 class="fs-14">Seleccione un tipo de artículo</h6>
               <div class="mb-2">
                 <button 
                   :id="'btn-tipo-categoria-ventaneria' + registro.id"
@@ -515,66 +533,45 @@ Vue.component("comp-cotizacion-item-articulo-line", {
                   >
                     Vidrios
                 </button>
-                
               </div>
 
+              <h6 class="fs-14 mt-3">Seleccione un artículo</h6>
+              <div class="search-box">
+                <input type="text" class="form-control search" placeholder="Buscar artículo...">
+                <i class="ri-search-line search-icon"></i>
+              </div>
 
-              <div>
-                <div v-if="mostrarFiltroCategoria">
-                  <h6 class="fs-14">
-                    Seleccione una categoría
-                  </h6>
-                  <button 
-                    :id="'btn-sistema-categoria-todo' + registro.id"
-                    type="button" 
-                    class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 ms-1 btn-sistema-categoria"
-                    @click="SeleccionarSistemaCategoria('todo')"
-                    >
-                      Todo
-                  </button>
-                  <button 
-                    :id="'btn-sistema-categoria-' + item.id"
-                    type="button" 
-                    class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 ms-1 btn-sistema-categoria"
-                    v-for="item in sistemasCategorias"
-                    @click="SeleccionarSistemaCategoria(item.id)"
-                    >
-                      {{ item.descripcion }}
-                  </button>
-                </div>
-
-                <h6 class="fs-14 mt-3">
-                  Seleccione un artículo
-                </h6>
-
-                <div class="search-box">
-                    <input type="text" class="form-control search" placeholder="Buscar artículo...">
-                    <i class="ri-search-line search-icon"></i>
-                </div>
-
-                <div class="mt-3 pt-2">
-                  <div 
-                    class="d-flex pb-2 p-2 border-top hover-categoria" 
-                    v-for="(sistema, index) in sistemasLocal"
-                    @click="SeleccionarSistema(sistema.id)"
-                  >
-                    <div class="flex-grow-1">
-                      <p class="text-truncate fs-14 mb-0"><i class="mdi mdi-circle align-middle text-light me-2"></i>{{ sistema.descripcion }} </p>
-                    </div>
-                    <div class="flex-shrink-0">
-                      <p class="mb-0">
-                        <i class="ri ri-arrow-right-s-line fs-16"></i>
-                      </p>
-                    </div>
+              <!-- Contenedor scrollable: fijo máximo 300px de alto -->
+              <div 
+                class="mt-3 pt-2" 
+                style="max-height: 300px; overflow-y: auto; overflow-x: hidden;"
+              >
+                <div 
+                  class="d-flex pb-2 p-2 border-top hover-categoria" 
+                  v-for="(articulo, index) in articulos"
+                  @click="SeleccionarArticulo(articulo.id)"
+                  data-bs-toggle="tooltip" data-bs-placement="top" :title="articulo.descripcion"
+                >
+                  <div class="flex-grow-1" style="min-width: 0;">
+                    <p class="fs-14 mb-0" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                      <i class="mdi mdi-circle align-middle text-light me-2"></i>
+                      {{ articulo.descripcion }}
+                    </p>
+                  </div>
+                  <div class="flex-shrink-0">
+                    <p class="mb-0">
+                      <i class="ri ri-arrow-right-s-line fs-16"></i>
+                    </p>
                   </div>
                 </div>
-              
               </div>
+              <!-- Fin contenedor scrollable -->
 
             </div>
           </div><!-- /.modal-content -->
         </div><!-- /.modal-dialog -->
       </div><!-- /.modal -->
+
 
       <div :id="'modal-tipologia-' + registro.id" class="modal fade" tabindex="-1" :aria-labelledby="'modal-tipologia-label-' + registro.id" aria-hidden="true" style="display: none;">
         <div class="modal-dialog">
