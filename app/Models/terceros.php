@@ -10,6 +10,7 @@ class terceros extends Model
     use HasFactory;
     protected $fillable = [
         'estado',
+        'tipo',
         'check_sagrilaft',
         'nombres',
         'apellidos',
