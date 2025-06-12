@@ -910,7 +910,7 @@ Route::post('ObtenerCantidadNotificaciones', [NotificacionesController::class, '
 Route::post('MarcarNotificacionLeida', [NotificacionesController::class, 'MarcarNotificacionLeida'])->middleware('auth');
 
 //Materiales
-Route::get('materiales', [MaterialesController::class, 'index'])->middleware('auth')->name(',materiales');
+Route::get('materiales', [MaterialesController::class, 'index'])->middleware('auth')->name('materiales');
 Route::post('ListarMateriales', [MaterialesController::class, 'ListarMateriales'])->middleware('auth');
 Route::post('MostrarMaterial', [MaterialesController::class, 'MostrarMaterial'])->middleware('auth');
 Route::post('MostrarPerfil', [MaterialesController::class, 'MostrarPerfil'])->middleware('auth');
@@ -923,7 +923,7 @@ Route::post('ImportarMateriales', [MaterialesController::class,'ImportarMaterial
 Route::post('ActualizarMaterial', [MaterialesController::class, 'ActualizarMaterial'])->middleware('auth');
 
 //Operarios
-Route::get('operarios', [OperariosController::class, 'index'])->middleware('auth')->name(',operarios');
+Route::get('operarios', [OperariosController::class, 'index'])->middleware('auth')->name('operarios');
 Route::post('ListarOperarios', [OperariosController::class, 'Listar'])->middleware('auth');
 Route::post('CrearOperario', [OperariosController::class, 'Crear'])->middleware('auth');
 Route::post('CrearOperarioConCredenciales', [OperariosController::class, 'CrearOperarioConCredenciales'])->middleware('auth');
@@ -932,7 +932,7 @@ Route::post('ActualizarOperario', [OperariosController::class, 'Actualizar'])->m
 Route::post('EliminarOperario', [OperariosController::class, 'Eliminar'])->middleware('auth');
 
 //Zonas
-Route::get('zonas', [ZonasController::class, 'index'])->middleware('auth')->name(',operarios');
+Route::get('zonas', [ZonasController::class, 'index'])->middleware('auth')->name('zonas');
 Route::post('ListarZonas', [ZonasController::class, 'Listar'])->middleware('auth');
 Route::post('CrearZona', [ZonasController::class, 'Crear'])->middleware('auth');
 Route::post('MostrarZona', [ZonasController::class, 'Mostrar'])->middleware('auth');
@@ -940,7 +940,7 @@ Route::post('ActualizarZona', [ZonasController::class, 'Actualizar'])->middlewar
 Route::post('EliminarZona', [ZonasController::class, 'Eliminar'])->middleware('auth');
 
 //Maquinas
-Route::get('maquinas', [MaquinasController::class, 'index'])->middleware('auth')->name(',operarios');
+Route::get('maquinas', [MaquinasController::class, 'index'])->middleware('auth')->name('maquinas');
 Route::post('ListarMaquinas', [MaquinasController::class, 'Listar'])->middleware('auth');
 Route::post('CrearMaquina', [MaquinasController::class, 'Crear'])->middleware('auth');
 Route::post('MostrarMaquina', [MaquinasController::class, 'Mostrar'])->middleware('auth');
