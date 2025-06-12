@@ -3,6 +3,7 @@ Vue.component("comp-cotizacion-item-articulo", {
   data: function () {
     return {
       detalles: [],
+      total: 0,
     };
   },
 
@@ -35,7 +36,16 @@ Vue.component("comp-cotizacion-item-articulo", {
           this.detalles.push(respuesta.line_articulo);
         }
       ])
-    }
+    },
+
+    SumarTotal(valor) {
+      this.total += valor;
+    },
+
+    formatear_numeros(numero) {
+      return vue_global.formatear_numeros(numero);
+    },
+    
   },
 
   computed: {
@@ -79,6 +89,8 @@ Vue.component("comp-cotizacion-item-articulo", {
           v-for="(item, index) in detalles"
           :key="'item-articulo-line-' + index + '-' + articulo.id"
           :detalle="item"
+          ref="cotizacionItemArticuloLine"
+          @sumar-total="SumarTotal"
         >
         </comp-cotizacion-item-articulo-line>
 
@@ -91,7 +103,7 @@ Vue.component("comp-cotizacion-item-articulo", {
             </h6>
           </td>
           <td class="py-1">
-            $ 1.000.000,00
+            $ {{ formatear_numeros(total) }}
           </td>
           <td colspan="2" class="py-1"></td>
         </tr>

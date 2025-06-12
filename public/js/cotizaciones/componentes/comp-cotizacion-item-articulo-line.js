@@ -269,6 +269,10 @@ Vue.component("comp-cotizacion-item-articulo-line", {
             this.registro.valorUnitario = 0;
             this.registro.valorTotal = 0;
           }
+
+          this.$nextTick(() => {
+            this.$emit('sumar-total', this.registro.valorTotal);
+          })
         }
       ]);
 
