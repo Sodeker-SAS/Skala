@@ -10,7 +10,9 @@ let vue_control_ensamble = new Vue({
             id: "",
             adjuntos: [],
         },
-        registroOrden: {},
+        registroOrden: {
+            formulario_calidad: "",
+        },
         control_ensamble: [],
         control_ensambleold: [],
         operariosEnsamble: [],
@@ -97,6 +99,11 @@ let vue_control_ensamble = new Vue({
                 case "finalizado":
                     filtrado = this.control_ensambleold.filter(
                         (item) => item.estado == 3
+                    );
+                    break;
+                case "devolucion":
+                    filtrado = this.control_ensambleold.filter(
+                        (item) => item.estado == 4
                     );
                     break;
                 case "todos":
@@ -716,6 +723,64 @@ let vue_control_ensamble = new Vue({
                     }
                 });
         },
+        ReenviarDevoluviones() {
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+            swalWithBootstrapButtons
+                .fire({
+                    title: "¡Alerta!",
+                    text: "¿Está seguro de reenviar la orden a calidad?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    cancelButtonText: "No, cancelar",
+                    confirmButtonText: "Sí, reenviar",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        let registro = {
+                            id_orden: this.registroOrden.id,
+                        };
+                        vue_global.ajax_peticion(
+                            "ReenviarDevoluviones",
+                            registro,
+                            [
+                                (respuesta) => {
+                                    Swal.fire({
+                                        icon: respuesta.Tipo,
+                                        title: respuesta.Titulo,
+                                        text: respuesta.Respuesta,
+                                        timer: 1500,
+                                    });
+                                    if (respuesta.Tipo == "success") {
+                                        this.ListarControlEnsamble();
+
+                                        let orden =
+                                            this.ordenes_produccion_radicados.find(
+                                                (o) =>
+                                                    o.id ==
+                                                    this.registroOrden.id
+                                            );
+                                        if (orden) {
+                                            orden.estado_ensamble = 2;
+                                        }
+                                        // Cerrar el offcanvas
+                                        $("#canvasControlEnsamble").offcanvas(
+                                            "hide"
+                                        );
+                                    }
+                                },
+                            ]
+                        );
+                    }
+                });
+        },
         GuardarObservaciones(orden) {
             console.log(orden);
             let registro = {
@@ -849,13 +914,36 @@ let vue_control_ensamble = new Vue({
             return vue_global.FormatearNumeroMostrar(numero);
         },
         AbrirOffCanvasControlEnsamble(orden, tipo) {
+            this.registroOrden = {};
+            this.registroOrden.formulario_calidad = "";
             this.tipo = tipo;
             this.ordenes_produccion_radicados_responsables = [];
             this.ordenes_produccion_radicados_responsables = orden.responsables;
             $("#canvasControlEnsamble").offcanvas("show");
             $("#txt_liquidacion_ensamble").val("");
-            this.registroOrden = {};
-            this.registroOrden = orden;
+            // 1. Clonar el objeto original (shallow copy)
+            let ordenCopia = { ...orden };
+
+            // 👉 Solo si el tipo es 'devolucion'
+            if (tipo == "devolucion") {
+                // 2. Parsear el JSON solo si es string
+                let formularioCalidad =
+                    typeof ordenCopia.formulario_calidad === "string"
+                        ? JSON.parse(ordenCopia.formulario_calidad)
+                        : ordenCopia.formulario_calidad;
+
+                // 3. Filtrar el array: solo mantener los objetos donde no == 1
+                formularioCalidad = formularioCalidad.filter(
+                    (item) => item.no == 1
+                );
+
+                // 4. Asignar la copia modificada al objeto destino
+                ordenCopia.formulario_calidad = formularioCalidad;
+            }
+
+            // Asignar la orden final
+            this.registroOrden = ordenCopia;
+
             if (this.ordenes_produccion_radicados_responsables.length == 0) {
                 this.ordenes_produccion_radicados_responsables = [];
                 this.AgregarResponsable();

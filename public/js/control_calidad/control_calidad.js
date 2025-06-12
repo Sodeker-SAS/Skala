@@ -14,6 +14,7 @@ let vue_control_calidad = new Vue({
         operariosSupervisores: [],
         ordenes_produccion_radicados: [],
         ordenes_produccion_radicadosold: [],
+        ordenes_produccion_radicados_seleccionadas: [],
         formulario_calidad: [],
         formulario_calidad_orden: [],
         registro: {
@@ -179,8 +180,10 @@ let vue_control_calidad = new Vue({
                     this.ordenes_produccion_radicados =
                         respuesta.ordenes_produccion_radicados;
 
-                    this.ordenes_produccion_radicadosold =
-                        respuesta.ordenes_produccion_radicados;
+                    this.ordenes_produccion_radicadosold = JSON.parse(
+                        JSON.stringify(respuesta.ordenes_produccion_radicados)
+                    );
+
                     if (tipo == "movil") {
                         $("#listado-control-calidad-movil").css(
                             "display",
@@ -318,6 +321,22 @@ let vue_control_calidad = new Vue({
                                     if (respuesta.Tipo == "success") {
                                         orden.estado_calidad = 1; // Asignado
                                         orden.nuevoResponsable = false;
+                                        // Actualizar el old también
+                                        let ordenOld =
+                                            this.ordenes_produccion_radicadosold.find(
+                                                (o) => o.id == orden.id
+                                            );
+                                        if (ordenOld) {
+                                            ordenOld.estado_calidad = 1; // Asignado
+                                            ordenOld.nuevoResponsable = false;
+                                            ordenOld.responsables =
+                                                ids_responsable;
+                                            ordenOld.codigos_supervisores =
+                                                orden.codigos_supervisores;
+                                        }
+                                        $("#canvasControlCalidad").offcanvas(
+                                            "hide"
+                                        );
                                     }
                                 },
                             ]
@@ -327,6 +346,7 @@ let vue_control_calidad = new Vue({
         },
         ObtenerDatosXSupervisor(id_orden, ids_responsables) {
             console.log("ObtenerDatosXSupervisor", id_orden, ids_responsables);
+
             let orden = this.ordenes_produccion_radicados.find(
                 (orden) => orden.id == id_orden
             );
@@ -342,32 +362,40 @@ let vue_control_calidad = new Vue({
             let nuevos = [...idsArray].sort().join(",");
             let anteriores = [...idsAnteriores].sort().join(",");
 
+            // Asignar nuevos responsables
             orden.responsables = idsArray;
-            // Obtener los supervisores seleccionados
+
             let supervisoresSeleccionados = this.operariosSupervisores.filter(
                 (supervisor) => idsArray.includes(supervisor.id)
             );
 
-            // Asignar los códigos usando las iniciales
-            orden.codigos_supervisores = supervisoresSeleccionados
+            let codigos = supervisoresSeleccionados
                 .map((supervisor) =>
                     this.obtenerLetrasInicialesPalabras(supervisor.name, 2)
                 )
                 .join(",");
 
-            let nombres = this.operariosSupervisores
-                .filter((calidad) => idsArray.includes(calidad.id))
-                .map((calidad) => calidad.name);
+            let nombres = supervisoresSeleccionados
+                .map((s) => s.name)
+                .join(" - ");
 
-            orden.nombres_responsables = nombres.join(" - ");
+            // Asignar códigos y nombres
+            orden.codigos_supervisores = codigos;
 
+            orden.nombres_responsables = nombres;
+
+            // Evaluar si hay cambios con respecto al estado original
             if (
                 (nuevos != anteriores && idsArray.length > 0) ||
                 (anteriores.length > 0 && idsArray.length == 0)
             ) {
                 orden.nuevoResponsable = true;
+                ordenOld.nuevoResponsable = true;
+            } else {
+                orden.nuevoResponsable = false;
             }
         },
+
         obtenerLetrasInicialesPalabras(palabra, cantidadLetras) {
             return vue_global.obtenerLetrasInicialesPalabras(
                 palabra,
@@ -426,6 +454,7 @@ let vue_control_calidad = new Vue({
             }
         },
         GuardarControlMaterial() {
+            let tieneNo = false;
             for (let i = 0; i < this.formulario_calidad_orden.length; i++) {
                 let formulario = this.formulario_calidad_orden[i];
 
@@ -455,6 +484,9 @@ let vue_control_calidad = new Vue({
                         text: `Debe ingresar una observación en: ${formulario.descripcion}.`,
                     });
                     return false;
+                }
+                if (formulario.no == 1) {
+                    tieneNo = true;
                 }
             }
             const swalWithBootstrapButtons = Swal.mixin({
@@ -502,12 +534,39 @@ let vue_control_calidad = new Vue({
                                                     orden.id ==
                                                     this.registroOrden.id
                                             );
+
+                                        let ordenOld =
+                                            this.ordenes_produccion_radicadosold.find(
+                                                (orden) =>
+                                                    orden.id ==
+                                                    this.registroOrden.id
+                                            );
+
                                         if (orden) {
                                             orden.estado_calidad =
-                                                respuesta.estadoActual; // En proceso
+                                                respuesta.estadoActual;
                                             orden.formulario_calidad =
-                                                respuesta.descripcionJson; // Marcado como completado
+                                                respuesta.descripcionJson;
+                                            orden.ubicacion =
+                                                this.registroOrden.ubicacion;
+                                            orden.marca_bodega =
+                                                this.registroOrden.marca_bodega;
                                         }
+
+                                        if (ordenOld) {
+                                            ordenOld.estado_calidad =
+                                                respuesta.estadoActual;
+                                            ordenOld.formulario_calidad =
+                                                respuesta.descripcionJson;
+                                            ordenOld.ubicacion =
+                                                this.registroOrden.ubicacion;
+                                            ordenOld.marca_bodega =
+                                                this.registroOrden.marca_bodega;
+                                            if (tieneNo) {
+                                                orden.estado_ensamble = 3;
+                                            }
+                                        }
+
                                         $("#canvasControlCalidad").offcanvas(
                                             "hide"
                                         );
@@ -519,10 +578,344 @@ let vue_control_calidad = new Vue({
                     }
                 });
         },
+        AbrirOffCanvasAdjuntos(radicado) {
+            this.LimpiarRegistro();
+            this.$nextTick(() => {
+                this.registro = radicado;
+                $("#canvasAdjuntos").offcanvas("show");
+                this.$refs.listaAdjuntos.estadoCarpeta = true; // o false, o !this.$refs.listaAdjuntos.carpetaAbierta
+            });
+        },
+        SeleccionarOrden(orden) {
+            // Sincronizar 'seleccionado' con el array old
+            const ordenOld = this.ordenes_produccion_radicadosold.find(
+                (item) => item.id == orden.id
+            );
+            if (ordenOld) {
+                ordenOld.seleccionado = orden.seleccionado;
+            }
+            // Filtrar solo los que tienen habilitadoTroquelado igual a 2
+            const ordenesFiltradas = this.ordenes_produccion_radicados.filter(
+                (item) => item.estado_calidad != 2 && item.estado_ensamble == 2
+            );
+            // Verificar si todos los filtrados están seleccionados
+            const todosSeleccionados =
+                ordenesFiltradas.length > 0 &&
+                ordenesFiltradas.every((item) => item.seleccionado);
+            this.todos_seleccionados = todosSeleccionados;
+        },
+        SeleccionarTodos() {
+            this.$nextTick(() => {
+                for (const item of this.ordenes_produccion_radicados) {
+                    const seleccionado =
+                        item.estado_ensamble == 2 &&
+                        item.estado_calidad != 2 &&
+                        item.actividad != 0
+                            ? this.todos_seleccionados
+                            : false;
+                    item.seleccionado = seleccionado;
+
+                    // También en old
+                    const oldItem = this.ordenes_produccion_radicadosold.find(
+                        (o) => o.id === item.id
+                    );
+                    if (oldItem) {
+                        oldItem.seleccionado = seleccionado;
+                    }
+                }
+            });
+        },
+        AbrirModalAsignarTroquelador() {
+            // 1. Filtrar solo los seleccionados
+            this.ordenes_produccion_radicados_seleccionadas =
+                this.ordenes_produccion_radicados.filter(
+                    (item) => item.seleccionado
+                );
+
+            // 2. Asegurar que responsables sea array (por si acaso)
+            this.ordenes_produccion_radicados_seleccionadas.sort((a, b) => {
+                let aLength = Array.isArray(a.responsables)
+                    ? a.responsables.length
+                    : 0;
+                let bLength = Array.isArray(b.responsables)
+                    ? b.responsables.length
+                    : 0;
+                return bLength - aLength; // Descendente
+            });
+
+            $("#sel_asignar_responsables").val("").trigger("change");
+
+            // 3. Mostrar el modal y aplicar select2
+            this.$nextTick(() => {
+                $("#sel_asignar_responsables").select2({
+                    dropdownParent: $("#modalAsignarResponsable"),
+                });
+                $("#modalAsignarResponsable").modal("show");
+            });
+        },
+        AsignarResponsableMultiple() {
+            let responsables = $("#sel_asignar_responsables")
+                .val()
+                .map((id) => parseInt(id));
+            let codigo_supervisor = null;
+
+            let supervisoresSeleccionados = this.operariosSupervisores.filter(
+                (supervisor) => responsables.includes(supervisor.id)
+            );
+
+            codigo_supervisor = supervisoresSeleccionados
+                .map((supervisor) =>
+                    this.obtenerLetrasInicialesPalabras(supervisor.name, 2)
+                )
+                .join(",");
+
+            console.log(
+                "Supervisores seleccionados:",
+                supervisoresSeleccionados
+            );
+            console.log("Código supervisor:", codigo_supervisor);
+
+            if (responsables.length == 0) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "¡Alerta!",
+                    text: "Debe seleccionar un responsable",
+                });
+                return false;
+            }
+            //mostrar alerta
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+            swalWithBootstrapButtons
+                .fire({
+                    title: "¡Alerta!",
+                    text: "¿Está seguro de asignar el responsable/s?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    cancelButtonText: "No, cancelar",
+                    confirmButtonText: "Sí, asignar",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        //array con los ids_ordenes
+                        let ids_ordenes =
+                            this.ordenes_produccion_radicados_seleccionadas.map(
+                                (item) => item.id
+                            );
+                        let registro = {
+                            ids_responsables: responsables,
+                            ids_ordenes: ids_ordenes,
+                            codigo_supervisor: codigo_supervisor,
+                        };
+                        vue_global.ajax_peticion(
+                            "AsignarResponsableMultiple",
+                            registro,
+                            [
+                                (respuesta) => {
+                                    Swal.fire({
+                                        icon: respuesta.Tipo,
+                                        title: respuesta.Titulo,
+                                        text: respuesta.Respuesta,
+                                        timer: 1500,
+                                    });
+                                    if (respuesta.Tipo == "success") {
+                                        //tomar las ordenes seleccionar buscarlar en ordenes_produccion_radicados y asignarle los ids_cortador
+                                        for (const id of ids_ordenes) {
+                                            $("#sel_responsables_calidad" + id)
+                                                .val(responsables)
+                                                .trigger("change");
+
+                                            let orden =
+                                                this.ordenes_produccion_radicados.find(
+                                                    (orden) => orden.id == id
+                                                );
+                                            let ordenOld =
+                                                this.ordenes_produccion_radicadosold.find(
+                                                    (orden) => orden.id == id
+                                                );
+
+                                            setTimeout(() => {
+                                                if (orden) {
+                                                    orden.estado_calidad = 1;
+                                                    orden.nuevoResponsable = false;
+                                                }
+                                                if (ordenOld) {
+                                                    ordenOld.estado_calidad = 1;
+                                                    ordenOld.nuevoResponsable = false;
+                                                    ordenOld.responsables =
+                                                        responsables;
+                                                    ordenOld.codigo_supervisor =
+                                                        codigo_supervisor;
+                                                }
+                                            }, 200);
+                                        }
+                                        //cerrar el modal
+                                        $("#modalAsignarResponsable").modal(
+                                            "hide"
+                                        );
+                                        this.ordenes_produccion_radicados_seleccionadas =
+                                            [];
+                                    }
+                                },
+                            ]
+                        );
+                    }
+                });
+        },
+        MostrarFiltros() {
+            this.mostrarFiltros = !this.mostrarFiltros;
+        },
+        Buscar() {
+            let dato = $("#txt_busqueda_datatable").val().toLowerCase().trim();
+
+            if (dato == "") {
+                this.ordenes_produccion_radicados =
+                    this.ordenes_produccion_radicadosold;
+                this.$nextTick(() => {
+                    this.ordenes_produccion_radicados.forEach((orden) => {
+                        if (orden.estado_calidad != 2) {
+                            let selectId =
+                                "sel_responsables_calidad" + orden.id;
+                            let selectElement =
+                                document.getElementById(selectId);
+                            if (selectElement) {
+                                $(selectElement).val(orden.responsables || []);
+                                $(selectElement).trigger("change");
+                            }
+                        }
+                    });
+                    // Destruir cualquier instancia previa de Select2
+                    $(".select2").each(function () {
+                        if ($(this).hasClass("select2-hidden-accessible")) {
+                            $(this).select2("destroy");
+                        }
+                    });
+
+                    // Volver a inicializar Select2
+                    $(".select2").select2({
+                        dropdownParent: $("#listado-control-calidad-lines"),
+                    });
+                });
+
+                return false;
+            }
+
+            if (this.ordenes_produccion_radicadosold.length === 0) {
+                this.ordenes_produccion_radicadosold =
+                    this.ordenes_produccion_radicados;
+            }
+
+            let personas = this.ordenes_produccion_radicadosold;
+            let personasFiltradas = $.grep(personas, (persona) => {
+                for (let propiedad in persona) {
+                    if (persona[propiedad] != null) {
+                        let valor = persona[propiedad].toString().toLowerCase();
+
+                        // Verificación directa
+                        if (valor.indexOf(dato) !== -1) {
+                            return true;
+                        }
+
+                        // Caso 1: búsqueda de estructura sin importar ceros a la izquierda
+                        if (propiedad == "numero_estructura") {
+                            let valorSinCeros = valor.replace(/^0+/, "");
+                            let datoSinCeros = dato.replace(/^0+/, "");
+                            if (valorSinCeros.indexOf(datoSinCeros) !== -1) {
+                                return true;
+                            }
+                        }
+                    }
+                }
+
+                // Caso 3: búsqueda por estado (según reglas visuales)
+                let estado = "";
+                if (persona.actividad == 0) {
+                    estado = "anulado";
+                } else if (persona.estado_ensamble != 2) {
+                    estado = "pendiente en ensamble";
+                } else if (
+                    persona.estado_calidad == 2 &&
+                    persona.estado_ensamble == 2 &&
+                    persona.actividad != 0
+                ) {
+                    estado = "finalizado";
+                } else if (
+                    (!persona.estado_calidad ||
+                        persona.estado_calidad == 0 ||
+                        persona.estado_calidad == 1) &&
+                    persona.estado_ensamble == 2 &&
+                    persona.actividad != 0
+                ) {
+                    estado = "pendiente";
+                }
+
+                if (estado.includes(dato)) {
+                    return true;
+                }
+
+                return false;
+            });
+
+            this.ordenes_produccion_radicados = personasFiltradas;
+            this.$nextTick(() => {
+                this.ordenes_produccion_radicados.forEach((orden) => {
+                    if (orden.estado_calidad != 2) {
+                        let selectId = "sel_responsables_calidad" + orden.id;
+                        let selectElement = document.getElementById(selectId);
+                        if (selectElement) {
+                            $(selectElement).val(orden.responsables || []);
+                            $(selectElement).trigger("change");
+                        }
+                    }
+                });
+                // Destruir cualquier instancia previa de Select2
+                $(".select2").each(function () {
+                    if ($(this).hasClass("select2-hidden-accessible")) {
+                        $(this).select2("destroy");
+                    }
+                });
+
+                // Volver a inicializar Select2
+                $(".select2").select2({
+                    dropdownParent: $("#listado-control-calidad-lines"),
+                });
+            });
+        },
     },
     created() {
         $("#layout-wrapper").css("display", "");
         $("#cargando-skala").css("display", "none");
+    },
+    computed: {
+        countSeleccionados() {
+            return this.ordenes_produccion_radicados.filter(
+                (item) => item.seleccionado
+            ).length;
+        },
+        mostrarBtnAsignarResponsable() {
+            // Filtrar los seleccionados
+            let seleccionados = this.ordenes_produccion_radicados.filter(
+                (item) => item.seleccionado
+            );
+
+            if (seleccionados.length == 0) {
+                return false; // No hay seleccionados, no mostramos nada
+            }
+
+            // Verificar si alguno tiene estado_troquelado == 2
+            let algunoTieneEstadoCalidad2 = seleccionados.some(
+                (item) => item.estado_calidad == 2
+            );
+            // Mostrar solo si todos tienen troquelado Y ninguno está en estado 2
+            return !algunoTieneEstadoCalidad2;
+        },
     },
     mounted() {
         this.ListarFormularioCalidad();

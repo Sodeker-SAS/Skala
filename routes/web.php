@@ -900,6 +900,7 @@ Route::post('FinalizarEnsamble', [ControlEnsambleController::class, 'FinalizarEn
 Route::post('GuardarObservacionesControlEnsamble', [ControlEnsambleController::class, 'GuardarObservacionesControlEnsamble'])->middleware('auth');
 Route::post('FinalizarEnsambleMultiple', [ControlEnsambleController::class, 'FinalizarEnsambleMultiple'])->middleware('auth');
 Route::get('actualizar-ensamble', [ControlEnsambleController::class, 'ActualizarEnsamble'])->middleware('auth');
+Route::post('ReenviarDevoluviones', [ControlEnsambleController::class, 'ReenviarDevoluviones'])->middleware('auth');
 
 //=========FIN CONTROL PRODUCCION=========
 // Notificaciones
@@ -966,3 +967,4 @@ Route::post('ListarControlCalidad', [ControlCalidadController::class, 'ListarCon
 Route::post('MostrarControlCalidad', [ControlCalidadController::class, 'MostrarControlCalidad'])->middleware('auth');
 Route::post('AsignarResponsableCalidad', [ControlCalidadController::class, 'AsignarResponsableCalidad'])->middleware('auth');
 Route::post('GuardarControlMaterial', [ControlCalidadController::class, 'GuardarControlMaterial'])->middleware('auth');
+Route::post('AsignarResponsableMultiple', [ControlCalidadController::class, 'AsignarResponsableMultiple'])->middleware('auth');

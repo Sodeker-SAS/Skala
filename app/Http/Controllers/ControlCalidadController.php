@@ -68,7 +68,6 @@ class ControlCalidadController extends Controller
 
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control calidad de manera correcta","Tipo"=>"success","control_calidad"=>$control_calidad,"operariosSupervisores"=>$operariosSupervisores];
         } catch (\Throwable $th) {
-            dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema.","Tipo"=>"error"];
         }
         return json_encode($mensaje);
@@ -101,32 +100,52 @@ class ControlCalidadController extends Controller
                         'ordenes_produccion_radicados.orden_produccion',
                         'ordenes_produccion_radicados.cantidad_estructuras'
                     )
+                    // ->orderByRaw("
+                    //     CASE
+                    //         WHEN ordenes_produccion_radicados.actividad = 0 THEN 0
+                    //         ELSE 1
+                    //     END,
+                    //     CASE
+                    //         -- 0: ensamblados (null o 1) y troquelado = 2
+                    //         WHEN (ordenes_produccion_radicados.estado_calidad IS NULL
+                    //             OR ordenes_produccion_radicados.estado_calidad = 1)
+                    //             AND ordenes_produccion_radicados.estado_troquelado = 2
+                    //         THEN 0
+
+                    //         -- 1: ensamblados (null o 1) y troquelado != 2
+                    //         WHEN (ordenes_produccion_radicados.estado_calidad IS NULL
+                    //             OR ordenes_produccion_radicados.estado_calidad = 1)
+                    //             AND ordenes_produccion_radicados.estado_troquelado <> 2
+                    //         THEN 1
+
+                    //         -- 2: ensamblado = 2
+                    //         WHEN ordenes_produccion_radicados.estado_calidad = 2
+                    //         THEN 2
+
+                    //         -- 3: resto de casos (por si hay otros valores)
+                    //         ELSE 3
+                    //     END
+                    // ")
                     ->orderByRaw("
                         CASE
+                            -- 0: actividad = 0
                             WHEN ordenes_produccion_radicados.actividad = 0 THEN 0
-                            ELSE 1
-                        END,
-                        CASE
-                            -- 0: ensamblados (null o 1) y troquelado = 2
-                            WHEN (ordenes_produccion_radicados.estado_calidad IS NULL
-                                OR ordenes_produccion_radicados.estado_calidad = 1)
-                                AND ordenes_produccion_radicados.estado_troquelado = 2
-                            THEN 0
 
-                            -- 1: ensamblados (null o 1) y troquelado != 2
-                            WHEN (ordenes_produccion_radicados.estado_calidad IS NULL
-                                OR ordenes_produccion_radicados.estado_calidad = 1)
-                                AND ordenes_produccion_radicados.estado_troquelado <> 2
-                            THEN 1
+                            -- 1: estado_ensamble = 3
+                            WHEN ordenes_produccion_radicados.estado_ensamble = 3 THEN 1
 
-                            -- 2: ensamblado = 2
-                            WHEN ordenes_produccion_radicados.estado_calidad = 2
-                            THEN 2
+                            -- 2: estado_calidad IS NULL, 0 o 1
+                            WHEN ordenes_produccion_radicados.estado_calidad IS NULL 
+                                OR ordenes_produccion_radicados.estado_calidad IN (0, 1) THEN 2
 
-                            -- 3: resto de casos (por si hay otros valores)
-                            ELSE 3
+                            -- 3: estado_calidad = 2
+                            WHEN ordenes_produccion_radicados.estado_calidad = 2 THEN 3
+
+                            -- 4: cualquier otro caso
+                            ELSE 4
                         END
                     ")
+
                     ->get()
                     ->map(function ($item) {
                          // Obtener los ids_revisadores desde la tabla ordenes_produccion_calidad
@@ -170,7 +189,6 @@ class ControlCalidadController extends Controller
                     });
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control corte de manera correcta","Tipo"=>"success","ordenes_produccion_radicados"=>$ordenes_produccion_radicados];
         } catch (\Throwable $th) {
-            dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema.","Tipo"=>"error"];
         }
         return json_encode($mensaje);
@@ -233,10 +251,76 @@ class ControlCalidadController extends Controller
                 ->update(['estado' => 2]);
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se asigno el responsable de calidad de manera correcta","Tipo"=>"success"];
         } catch (\Throwable $th) {
-            dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema.","Tipo"=>"error"];
         }
         return json_encode($mensaje);
+    }
+    public function AsignarResponsableMultiple(){
+        $datos = json_decode($_POST['data']);
+        try {
+            //son varias ordenes no solo una
+            $ordenesProduccion = ordenes_produccion_radicados::whereIn('id', $datos->ids_ordenes)->get();
+            $ids_revisadores = implode(',', $datos->ids_responsables);
+            $codigo_supervisor = $datos->codigo_supervisor ?? null;
+
+            foreach ($ordenesProduccion as $ordenProduccion) {
+                $id_usuario = auth()->user()->id;
+
+                $ordenCalidad = DB::table('ordenes_produccion_calidad')
+                    ->where('id_orden_produccion', $ordenProduccion->id)
+                    ->orderByDesc('id')
+                    ->first();
+
+                $date = date('Y-m-d H:i:s'); // Usa 'Y' para año completo
+
+                if ($ordenCalidad) {
+                    // Actualizar el último registro existente
+                    DB::table('ordenes_produccion_calidad')
+                        ->where('id', $ordenCalidad->id)
+                        ->update([
+                            'ids_revisadores'     => $ids_revisadores,
+                            'codigo_supervisor'   => $codigo_supervisor,
+                            'estado'              => 1,
+                            'id_usuario_modifica' => $id_usuario,
+                            'updated_at'          => $date,
+                        ]);
+                } else {
+                    // Insertar un nuevo registro
+                    DB::table('ordenes_produccion_calidad')->insert([
+                        'id_orden_produccion'  => $ordenProduccion->id, // Aquí estaba el error
+                        'fecha'                => date('Y-m-d'),
+                        'ids_revisadores'      => $ids_revisadores,
+                        'codigo_supervisor'    => $codigo_supervisor,
+                        'estado'               => 1,
+                        'id_usuario_crea'      => $id_usuario,
+                        'id_usuario_modifica'  => $id_usuario,
+                        'created_at'           => $date,
+                        'updated_at'           => $date,
+                    ]);
+                }
+                // Actualizar estado_calidad y actividad solo si corresponde
+                $ordenProduccion->estado_calidad = 1;
+                if (in_array($ordenProduccion->actividad, [1, 2, 3, 4])) {
+                    $ordenProduccion->actividad = 9;
+                }
+                $ordenProduccion->save();
+                $id_radicado = $ordenProduccion->id_radicado;
+            }
+            //buscar en control_calidad y actualizar el estado a 2 por el id_radciado
+            DB::table('control_calidad')
+                ->where('id_radicado', $id_radicado)
+                ->where('estado', 1) // Asegurarse de que solo se actualice si el estado es 1
+                ->update(['estado' => 2]);
+
+
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se asigno el responsable/s de manera correcta","Tipo"=>"success"];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema.","Tipo"=>"error"];
+        }
+
+        return json_encode($mensaje);
+
     }
     public function GuardarControlMaterial(){
         $datos = json_decode($_POST['data']);
@@ -264,6 +348,8 @@ class ControlCalidadController extends Controller
                     $nuevoRegistro->fecha = date('y-m-d');
                     $nuevoRegistro->ids_revisadores = $registroAnterior->ids_revisadores; // Mantener los revisadores del registro anterior
                     $nuevoRegistro->codigo_supervisor = $registroAnterior->codigo_supervisor; // Mantener el código del supervisor del registro anterior
+                    $nuevoRegistro->ubicacion = $datos->ubicacion ?? null; // Mantener la ubicación del nuevo registro
+                    $nuevoRegistro->marca_bodega = $datos->marca_bodega; // Convertir a 1 o 0
                     $nuevoRegistro->id_usuario_crea = $id_usuario;
                     $nuevoRegistro->id_usuario_modifica = $id_usuario;
                     $nuevoRegistro->created_at = $date;
@@ -273,6 +359,7 @@ class ControlCalidadController extends Controller
                     $registroFinal = $nuevoRegistro;
                 } else {
                     //actualizar el registro anterior el campo de ubicacion y marca_bodega
+                    $registroAnterior->fecha = date('y-m-d');
                     $registroAnterior->ubicacion = $datos->ubicacion ?? null;
                     $registroAnterior->marca_bodega = $datos->marca_bodega; // Convertir a 1 o 0
                     $registroAnterior->id_usuario_modifica = $id_usuario;
@@ -374,9 +461,19 @@ class ControlCalidadController extends Controller
                 }
             }
 
+            if ($tieneNo) {
+                //buscar el radicado en control_ensamble y cambiarle el estado a 4
+                DB::table('control_ensamble')
+                    ->where('id_radicado', $id_radicado)
+                    ->update(['estado' => 4]);
+
+                //buscar la orden de produccion radicado y cambiarle el estado_ensamble a 3
+                ordenes_produccion_radicados::where('id_radicado', $id_radicado)
+                    ->where('id', $id_orden)
+                    ->update(['estado_ensamble' => 3]);
+            }
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardo el registro de manera correcta","Tipo"=>"success", "descripcionJson"=>$descripcionJson,"estadoActual"=>$estadoActual];
         } catch (\Throwable $th) {
-            dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema.","Tipo"=>"error"];
         }
         return json_encode($mensaje);
