@@ -113,16 +113,14 @@ class ControlCorteController extends Controller
                 }
 
                 // Verificar si ya existe control_corte / control_vidrio
-                $yaExisteCorte = control_corte::where('id_control_pintura', $id_control_pintura)
-                    ->where('id_radicado', $id_radicado)
+                $yaExisteCorte = control_corte::where('id_radicado', $id_radicado)
                     ->exists();
 
-                $yaExisteVidrio = control_vidrio::where('id_control_pintura', $id_control_pintura)
-                    ->where('id_radicado', $id_radicado)
+                $yaExisteVidrio = control_vidrio::where('id_radicado', $id_radicado)
                     ->exists();
 
                 // 1) Si no existe registro en control_corte, lo creamos siempre
-                if (! $yaExisteCorte) {
+                if (!$yaExisteCorte) {
                     $control = control_corte::where('estado', '!=', 0)
                         ->orderBy('id', 'desc')
                         ->first();
@@ -144,7 +142,7 @@ class ControlCorteController extends Controller
                 }
 
                 // 2) Sólo creamos en control_vidrio si NO es uno de los radicadosGeneradosTipo23
-                if (! $yaExisteVidrio && ! in_array($id_radicado, $radicadosGeneradosTipo23)) {
+                if (!$yaExisteVidrio) {
                     $controlVidrioAnterior = control_vidrio::where('estado', '!=', 0)
                         ->orderBy('id', 'desc')
                         ->first();

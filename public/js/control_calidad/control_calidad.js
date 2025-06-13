@@ -249,7 +249,7 @@ let vue_control_calidad = new Vue({
                         si: 0,
                         no: 0,
                         no_aplica: 0,
-                        observaciones: "",
+                        novedades: "",
                     }));
             } else {
                 let formulario_calidad = JSON.parse(
@@ -429,7 +429,7 @@ let vue_control_calidad = new Vue({
                     item.si = 0;
                     item.no = 0;
                     item.no_aplica = 0;
-                    item.observaciones = ""; // Limpiar observaciones si se desmarca la única opción
+                    item.novedades = ""; // Limpiar novedades si se desmarca la única opción
                     return;
                 }
             }
@@ -440,7 +440,7 @@ let vue_control_calidad = new Vue({
                     item.si = 1;
                     item.no = 0;
                     item.no_aplica = 0;
-                    item.observaciones = ""; // Limpiar observaciones si se marca "Sí"
+                    item.novedades = ""; // Limpiar novedades si se marca "Sí"
                 } else if (opcion == "no") {
                     item.si = 0;
                     item.no = 1;
@@ -449,7 +449,7 @@ let vue_control_calidad = new Vue({
                     item.si = 0;
                     item.no = 0;
                     item.no_aplica = 1;
-                    item.observaciones = ""; // Limpiar observaciones si se marca "No aplica"
+                    item.novedades = ""; // Limpiar novedades si se marca "No aplica"
                 }
             }
         },
@@ -475,8 +475,7 @@ let vue_control_calidad = new Vue({
                 // Caso 2: Se seleccionó "No" pero no hay observación
                 if (
                     formulario.no == 1 &&
-                    (!formulario.observaciones ||
-                        formulario.observaciones.trim() == "")
+                    (!formulario.novedades || formulario.novedades.trim() == "")
                 ) {
                     Swal.fire({
                         icon: "warning",
@@ -887,6 +886,11 @@ let vue_control_calidad = new Vue({
                     dropdownParent: $("#listado-control-calidad-lines"),
                 });
             });
+        },
+        getClass(item) {
+            if (item.si == 1) return "form-check-success";
+            if (item.no == 1) return "form-check-danger";
+            return "form-check-info";
         },
     },
     created() {

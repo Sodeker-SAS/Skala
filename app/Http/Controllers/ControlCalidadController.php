@@ -381,7 +381,7 @@ class ControlCalidadController extends Controller
                     'si' => $item->si ?? 0,
                     'no' => $item->no ?? 0,
                     'no_aplica' => $item->no_aplica ?? 0,
-                    'observaciones' => $item->observaciones ?? null,
+                    'novedades' => $item->novedades ?? null,
                 ];
 
                 // Verifica si hay al menos un "no"
