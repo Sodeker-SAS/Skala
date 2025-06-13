@@ -4750,7 +4750,7 @@ class ContratosController extends Controller
             ->leftJoin('municipios', 'municipios.id_municipio', '=', 'contratos.idMunicipio')
             ->leftJoin('departamentos', 'departamentos.id_departamento', '=', 'municipios.departamento_id')
             ->leftJoin('contratos_totales', 'contratos_totales.idContrato', '=', 'contratos.id')
-            ->leftJoin('users', 'users.id', '=', 'contratos.idAsesor')
+            ->leftJoin('users', 'users.id', '=', 'contratos.idUsuarioCrea')
             ->leftJoin('contratos_lines', 'contratos_lines.idContrato', '=', 'contratos.id')
             ->leftJoin(DB::raw('(SELECT idContrato, MIN(consecutivo) as consecutivo FROM radicaciones GROUP BY idContrato) as radicaciones_primero'), 'radicaciones_primero.idContrato', '=', 'contratos.id')
             ->whereIn('contratos.id', $ArrayIds)
