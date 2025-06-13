@@ -693,7 +693,7 @@
 										<td class="px-1">
 											<div>
 												<h5 class="fs-13 my-1"><a class="text-reset text-uppercase" v-text="item.descripcion"></a></h5>
-												<span class="text-muted fs-13" v-text="item.observaciones"></span>
+												<span class="text-muted fs-13" v-text="item.novedades"></span>
 											</div>
 										</td>
 									</tr>

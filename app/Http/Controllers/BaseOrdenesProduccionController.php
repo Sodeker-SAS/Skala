@@ -22,6 +22,7 @@ use App\Models\control_troquelado;
 use App\Models\control_ensamble;
 //modelo de control_corte
 use App\Models\control_corte;
+use App\Models\control_vidrio;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -3561,8 +3562,6 @@ class BaseOrdenesProduccionController extends Controller {
                 $ordenProduccion->updated_at = date('Y-m-d H:i:s');
                 $ordenProduccion->save();
 
-                $ordenProduccion = $key; // Asumo que $key contiene la orden actual con $key->orden_produccion
-
                 // Cargar todos los consolidados sin id_orden_produccion y tipo_orden = 1
                 $consolidados = DB::table('consolidado_vidrios')
                     ->where('tipo_orden', 1)
@@ -3571,6 +3570,7 @@ class BaseOrdenesProduccionController extends Controller {
 
                 foreach ($consolidados as $consolidado) {
                     $opConsolidado = $consolidado->orden_produccion;
+                    $codigo_barras = $consolidado->codigo_barras;
                     $coincidenciaEncontrada = false;
 
                     // Buscar si la orden de producción contiene la cadena original
@@ -3581,7 +3581,7 @@ class BaseOrdenesProduccionController extends Controller {
                             ->exists()
                     ) {
                         $coincidenciaEncontrada = true;
-                    } else {
+                    } else if (preg_match('/\.[A-Za-z]/', $codigo_barras)) {
                         // Intentar con versiones recortadas (hasta 3 caracteres menos)
                         for ($i = 1; $i <= 3; $i++) {
                             if (strlen($opConsolidado) > $i) {
@@ -3609,6 +3609,34 @@ class BaseOrdenesProduccionController extends Controller {
                                 'updated_at' => date('Y-m-d H:i:s')
                             ]);
                     }
+                }
+
+
+                $id_radicado = $key->id_radicado;
+                $yaExisteVidrio = control_vidrio::where('id_radicado', $id_radicado)
+                    ->exists();
+
+                // 2) Sólo creamos en control_vidrio si NO es uno de los radicadosGeneradosTipo23
+                if (!$yaExisteVidrio) {
+                    $controlVidrioAnterior = control_vidrio::where('estado', '!=', 0)
+                        ->orderBy('id', 'desc')
+                        ->first();
+                    $consecutivoVidrio = $controlVidrioAnterior
+                        ? ((int)$controlVidrioAnterior->consecutivo + 1)
+                        : 1;
+                    $consecutivoVidrio = str_pad($consecutivoVidrio, 3, "0", STR_PAD_LEFT);
+
+                    $control_vidrio = new control_vidrio();
+                    $control_vidrio->id_control_pintura  = null;
+                    $control_vidrio->id_radicado         = $id_radicado;
+                    $control_vidrio->consecutivo         = $consecutivoVidrio;
+                    $control_vidrio->fecha               = date('Y-m-d');
+                    $control_vidrio->estado              = 1;
+                    $control_vidrio->id_usuario_crea     = Auth::user()->id;
+                    $control_vidrio->id_usuario_modifica = Auth::user()->id;
+                    $control_vidrio->created_at          = date('Y-m-d H:i:s');
+                    $control_vidrio->updated_at          = date('Y-m-d H:i:s');
+                    $control_vidrio->save();
                 }
 
                 $registro = radicaciones_pintura::updateOrCreate(

@@ -357,19 +357,19 @@
 								<p class="mb-0 ps-2 text-muted fs-14 text-truncate" style="max-width: 160px;" data-bs-toggle="tooltip" data-bs-placement="top" :title="item.descripcion">@{{ item.descripcion }}:</p>
 							</div>
 							<div class="d-flex align-items-center gap-3">
-								<div class="form-check form-check-reverse form-check-success d-flex align-items-center">
+								<div class="form-check form-check-reverse d-flex align-items-center" :class="getClass(item)">
 									<p class="mb-0 me-2 text-muted">SI</p>
 									<input class="form-check-input check-tamano" type="checkbox"
 										:checked="item.si"
 										@change="seleccionarOpcion(item, 'si', $event)" :disabled="tipo == 'ver'">
 								</div>
-								<div class="form-check form-check-reverse form-check-success d-flex align-items-center">
+								<div class="form-check form-check-reverse d-flex align-items-center" :class="getClass(item)">
 									<p class="mb-0 me-2 text-muted">NO</p>
 									<input class="form-check-input check-tamano" type="checkbox"
 										:checked="item.no"
 										@change="seleccionarOpcion(item, 'no', $event)" :disabled="tipo == 'ver'">
 								</div>
-								<div class="form-check form-check-reverse form-check-success d-flex align-items-center">
+								<div class="form-check form-check-reverse d-flex align-items-center" :class="getClass(item)">
 									<p class="mb-0 me-2 text-muted">N/A</p>
 									<input class="form-check-input check-tamano" type="checkbox"
 										:checked="item.no_aplica"
@@ -378,8 +378,8 @@
 							</div>
 						</div>
 						<div v-if="item.no == 1" class="mt-2 ps-2">
-							<label class="form-label">Observaciones</label>
-							<textarea class="form-control" v-model="item.observaciones" placeholder="Ingrese Observaciones" style="height: 38px;" :disabled="tipo == 'ver'"></textarea>
+							<label class="form-label">Novedades</label>
+							<textarea class="form-control" v-model="item.novedades" placeholder="Ingrese Novedades" style="height: 38px;" :disabled="tipo == 'ver'"></textarea>
 						</div>
 					</li>
 					<li class="list-group-item ps-0">
@@ -387,11 +387,15 @@
 							<label class="form-label">Ubicación</label>
 							<input class="form-control" type="text" placeholder="Ingrese Ubicación" v-model="registroOrden.ubicacion" :disabled="tipo == 'ver'">
 						</div>
-						<div>
+						<div class="mb-3">
 							<label class="form-label">Marca Bodega</label>
 							<div class="form-check form-switch form-switch-lg">
 								<input type="checkbox" class="form-check-input" v-model="registroOrden.marca_bodega" :checked="registroOrden.marca_bodega == true" :disabled="tipo == 'ver'">
 							</div>
+						</div>
+						<div>
+							<label class="form-label">Observaciones</label>
+							<textarea class="form-control" v-model="registroOrden.observaciones" placeholder="Ingrese Observaciones" :disabled="tipo == 'ver'"></textarea>
 						</div>
 					</li>
 				</ul>
