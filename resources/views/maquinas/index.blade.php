@@ -80,7 +80,7 @@
                             <div class="form-group col-12">
                                 <div class="mb-3">
                                     <label class="form-label" for="">Zona</label>
-                                        <select id="sel_zonas" class="form-control select2 accion custom-select" v-model="registro.rol" style="border: 1px solid #e3ebf6 !important;width: 100%; " >
+                                        <select id="sel_zonas" class="form-control select2 accion custom-select" style="border: 1px solid #e3ebf6 !important;width: 100%; " >
                                         <option value="0">Seleccione...</option>
                                         <option selected v-for="item in zonas" :value="item.id">@{{item.nombre}}</option>
                                     </select>
@@ -89,9 +89,9 @@
                         </div>
                     </div>
                     <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary  btn-sm" data-bs-dismiss="modal" @click="CerrarModal()">Cerrar</button>
                         <button type="button" class="btn btn-success btn-sm" @click="Crear()" v-if="botonMostrar === 'Nuevo'">Guardar</button>
                         <button type="button" class="btn btn-success  btn-sm" @click="Actualizar()" v-if="botonMostrar == 'editar'">Actualizar</button>
-                        <button type="button" class="btn btn-secondary  btn-sm" data-bs-dismiss="modal" @click="CerrarModal()">Cerrar</button>
                     </div>
                 </div>
             </div>
