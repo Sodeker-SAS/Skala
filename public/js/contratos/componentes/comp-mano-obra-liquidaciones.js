@@ -230,7 +230,7 @@ Vue.component("comp-mano-obra-liquidaciones", {
                     this.FormatearNumeroMostrar((item.largo * item.ancho)/1000000) || " - ",
                     item.cantidad || " - ",
                     this.FormatearNumeroMostrar(item.m2_total) || " - ",
-                    item.id_lista_precio_ciudad || " - ",
+                    lista_precio.id_lista_precio_ciudad || " - ",
                     // this.FormatearNumeroMostrar(item.lista_precio) || " - ", //Valor de lista de precio
                     this.FormatearNumeroMostrar(lista_precio.valor),
                     this.FormatearNumeroMostrar(lista_precio.valor * item.m2_total) || " - ", //

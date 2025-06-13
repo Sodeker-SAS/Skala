@@ -3970,7 +3970,7 @@
                             <h5 class="modal-title" id="exampleModalgridLabel">Preliquidación mano obra</h5>
                         </div>
                         <div class="col-6 text-end">
-                            <a class="btn btn-sm btn-soft-success text-end" rel="noopener noreferrer" @click="ExportarTablaCotizacion()"><i class="ri ri-file-excel-2-line"></i>&nbsp;Exportar</a>
+                            <a class="btn btn-sm btn-soft-success text-end mb-1" rel="noopener noreferrer" @click="ExportarTablaCotizacion()"><i class="ri ri-file-excel-2-line"></i>&nbsp;Exportar</a>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @click="CerrarModalPreLiquidacionManoObra()"></button>
                         </div>
                     </div>
