@@ -3966,8 +3966,13 @@
             <div class="modal-dialog modal-dialog-scrollable modal-xl">
                 <div class="modal-content">
                     <div class="modal-header bg-soft-danger p-3">
-                        <h5 class="modal-title" id="exampleModalgridLabel">Preliquidación mano obra</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @click="CerrarModalPreLiquidacionManoObra()"></button>
+                        <div class="col-6">
+                            <h5 class="modal-title" id="exampleModalgridLabel">Preliquidación mano obra</h5>
+                        </div>
+                        <div class="col-6 text-end">
+                            <a class="btn btn-sm btn-soft-success text-end mb-1" rel="noopener noreferrer" @click="ExportarTablaCotizacion()"><i class="ri ri-file-excel-2-line"></i>&nbsp;Exportar</a>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @click="CerrarModalPreLiquidacionManoObra()"></button>
+                        </div>
                     </div>
                     <div class="modal-body">
                         <!-- <table id="table_preliquidacion" class="table table-hover table-sm nowrap dataTable mb-0 table-striped">
@@ -4214,6 +4219,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Dropify/0.2.2/js/dropify.min.js" integrity="sha512-8QFTrG0oeOiyWo/VM9Y8kgxdlCryqhIxVeRpWSezdRRAvarxVtwLnGroJgnVW9/XBRduxO/z1GblzPrMQoeuew==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cleave.js/1.0.2/cleave.min.js" integrity="sha512-SvgzybymTn9KvnNGu0HxXiGoNeOi0TTK7viiG0EGn2Qbeu/NFi3JdWrJs2JHiGA1Lph+dxiDv5F9gDlcgBzjfA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="https://js.pusher.com/8.2.0/pusher.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+
     <script src="/js/global.js?v=<?php echo date('YmdHis'); ?>"></script>
     <script src="{{ URL::asset('build/libs/flatpickr/flatpickr.min.js') }}"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>

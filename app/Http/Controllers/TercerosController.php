@@ -1123,6 +1123,48 @@ class TercerosController extends Controller
         return json_encode($mensaje);
     }
 
+    public function GuardarProspecto(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+
+            $tercero = terceros::where('telefono', $datos->telefono)->first();
+
+            if ($tercero) {
+                return response()->json([
+                    'status' => 'warning',
+                    'titulo' => 'Alerta',
+                    'mensaje' => 'Ya existe un tercero con el mismo número de teléfono.'
+                ]);
+            }
+
+            $tercero = new terceros();
+            $tercero->tipo = 2;
+            $tercero->estado = 0;
+            $tercero->nombres = $datos->nombre;
+            $tercero->telefono = $datos->telefono;
+            $tercero->email = $datos->correo;
+            $tercero->idUsuarioCrea = Auth::user()->id;
+            $tercero->created_at = date("Y-m-d H:i:s");
+            $tercero->updated_at = date("Y-m-d H:i:s");
+            $tercero->nombreCompletoBusqueda = $datos->nombre;
+            $tercero->save();
+
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Prospecto guardado correctamente.',
+                'tercero' => $tercero
+            ]);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'Ocurrió un error al guardar el prospecto: ' . $th->getMessage()
+            ]);
+        }
+    }
+
 
 
 

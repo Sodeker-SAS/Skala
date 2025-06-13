@@ -1,0 +1,80 @@
+Vue.component("comp-cotizacion", {
+  name: "comp-cotizacion",
+  data: function () {
+    return {
+      idCotizacion: null, // ID de la cotización actual
+    };
+  },
+  methods: {
+    InitCotizacion() {
+
+      const vista = this.tipoVista;
+
+      if (vista == 'crear') {
+        this.CrearCotizacion();
+
+      }
+    },
+
+    CrearCotizacion() {
+      vue_global.ajax_peticion("CrearCotizacion", null, [
+        (respuesta) => {
+          if (respuesta.status == 'success') {
+            this.idCotizacion = respuesta.id_cotizacion;
+          }
+        }
+      ])
+    },
+
+    
+  },
+  computed: {},
+  props: [
+    "tipoVista"
+  ],
+  mounted() {
+    // Se ejecuta cuando se monta el componente
+    this.InitCotizacion();
+  },
+  template: /* vue-html */ `
+    <div class="container-fluid px-0">
+    
+      <div class="row">
+        <div class="col-12">
+          <div class="page-title-box d-sm-flex align-items-center justify-content-between" id="encabezado-cot">
+            <h4 class="mb-sm-0">Cotización - 012435 V.01</h4>
+            <div class="page-title-right">
+              <ol class="breadcrumb m-0">
+                <li class="breadcrumb-item">
+                  <a href="javascript: void(0);">Projects</a>
+                </li>
+                <li class="breadcrumb-item active">Create Project</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-9">
+
+          <comp-cotizacion-form-info-general :id-cotizacion="idCotizacion" />
+          <comp-cotizacion-items :id-cotizacion="idCotizacion" />
+          
+          <div class="card" id="card-botones" >
+            <div class="card-body">
+              <div class="d-flex align-items-start gap-3">
+                <button type="button" class="btn btn-success btn-label right ms-auto nexttab nexttab" data-nexttab="pills-experience-tab">
+                  <i class="ri-arrow-right-line label-icon align-middle fs-16 ms-2"></i>Finalizar
+                </button>
+              </div>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+
+
+    </div>
+  `,
+});

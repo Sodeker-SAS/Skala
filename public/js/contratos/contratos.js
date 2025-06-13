@@ -4877,6 +4877,10 @@ var vue_contratos = new Vue({
 
             this.mostrarTotalesContrato();
         },
+
+        ExportarTablaCotizacion(){
+            this.$refs.compManoObraLiquidaciones.ExportarTablaCotizacion();
+        },
     },
     created() {
         $("#layout-wrapper").css("display", "");

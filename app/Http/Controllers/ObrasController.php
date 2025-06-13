@@ -131,4 +131,33 @@ class ObrasController extends Controller
         }
         return json_encode($mensaje);
     }
+
+    public function GuardarObraProspecto(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+
+            $obra = new obras();
+            $obra->nombre = $datos->nombre;
+            $obra->direccion = $datos->direccion;
+            $obra->idMunicipio = $datos->idCiudad;
+            $obra->idTercero = $datos->idTercero;
+            $obra->idUsuarioCrea = Auth::user()->id;
+            $obra->fechaCrea = date('Y-m-d');
+            $obra->save();
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Obra creada correctamente',
+                'obra' => $obra
+            ]);
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudo crear la obra: ' . $th->getMessage()
+            ]);
+        }
+    }
 }

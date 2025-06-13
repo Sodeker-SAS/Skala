@@ -747,5 +747,35 @@ var vue_global = new Vue({
             // Retornar la fecha en el formato "DD MMM YYYY"
             return `${parseInt(dia, 10)} ${mesAbreviado} ${anio}`;
         },
+        fechaColombia() {
+            let fechaUTC = new Date();
+            // Obtener la fecha y hora en la zona horaria de Bogotá
+            let opciones = {
+                timeZone: 'America/Bogota',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            };
+
+            // Crear un objeto con las partes individuales de la fecha
+            let formatter = new Intl.DateTimeFormat('es-CO', opciones);
+            let partes = formatter.formatToParts(fechaUTC);
+
+            // Extraer las partes necesarias
+            let año = partes.find(p => p.type == 'year').value;
+            let mes = partes.find(p => p.type == 'month').value;
+            let dia = partes.find(p => p.type == 'day').value;
+            let hora = partes.find(p => p.type == 'hour').value;
+            let minuto = partes.find(p => p.type == 'minute').value;
+            let segundo = partes.find(p => p.type == 'second').value;
+
+            // Formatear la fecha final
+            let fechaColombia = `${año}-${mes}-${dia} ${hora}:${minuto}:${segundo}`;
+            return fechaColombia;
+        },
     },
 });

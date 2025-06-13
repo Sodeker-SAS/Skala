@@ -85,7 +85,7 @@
                                     </select>
                                 </div>
                             </div>
-                            <div class="row">
+                            <div class="row" v-show="btnMostrar == 'ver'">
                                 <div class="col-3 mb-3">
                                     <label class="form-label">Mínimo Largo <span class="text-muted">(mm)</span></label>
                                     <input type="number" class="form-control" v-model="registro.minimo_largo" placeholder="Mínimo Largo" :disabled="btnMostrar == 'ver'">

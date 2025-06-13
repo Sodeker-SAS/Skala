@@ -220,10 +220,10 @@ class PreciosTipologiasController extends Controller
     {
         $datos = json_decode($request->input('data'));
 
-        $minAlto = (int) $datos->minimo_alto;
-        $maxAlto = (int) $datos->maximo_alto;
-        $minLargo = (int) $datos->minimo_largo;
-        $maxLargo = (int) $datos->maximo_largo;
+        // $minAlto = (int) $datos->minimo_alto;
+        // $maxAlto = (int) $datos->maximo_alto;
+        // $minLargo = (int) $datos->minimo_largo;
+        // $maxLargo = (int) $datos->maximo_largo;
         $idTipologia = $datos->id_tipologia;
         $idSistema = $datos->id_sistema;
 
@@ -239,6 +239,41 @@ class PreciosTipologiasController extends Controller
 
             $sheet = IOFactory::load($archivoExcel->getPathname())->getActiveSheet();
 
+            // Buscar valores min/max alto/largo desde encabezados
+            $busquedas = [
+                'minimo_alto'   => ['min h','min. h'],
+                'maximo_alto'   => ['max h','max. h'],
+                'minimo_largo'  => ['min l','min. l'],
+                'maximo_largo'  => ['max l','max. l'],
+            ];
+            $valores = array_fill_keys(array_keys($busquedas), null);
+
+            foreach ($sheet->getRowIterator() as $row) {
+                $cells = $row->getCellIterator();
+                $cells->setIterateOnlyExistingCells(false);
+                foreach ($cells as $cell) {
+                    $texto = strtolower(str_replace('.', '', trim($cell->getValue())));
+                    foreach ($busquedas as $key => $variantes) {
+                        if (in_array($texto, $variantes) && is_null($valores[$key])) {
+                            $colSig = chr(ord($cell->getColumn()) + 1);
+                            $fila   = $cell->getRow();
+                            $valores[$key] = $sheet->getCell($colSig . $fila)->getValue();
+                        }
+                    }
+                }
+            }
+
+            $minAlto  = (int) $valores['minimo_alto'] ?? 0;
+            $minLargo = (int) $valores['minimo_largo'] ?? 0;
+            $maxAlto  = (int) $valores['maximo_alto'] ?? 0;
+            $maxLargo = (int) $valores['maximo_largo'] ?? 0;
+            if ($minAlto <= 0 || $minLargo <= 0 || $maxAlto <= 0 || $maxLargo <= 0) {
+                return response()->json([
+                    'Titulo' => 'Alerta',
+                    'Respuesta' => 'No se encontraron valores válidos para los encabezados de alto y largo.',
+                    'Tipo' => 'warning'
+                ], 422);
+            }
             // Detectar encabezados de largos y porcentajes
             $filaLargosPrecios = $filaLargosPorcentajes = null;
             $colInicioLargo = $colFinLargo = $colInicioPorcentajes = $colFinPorcentajes = null;
@@ -339,8 +374,8 @@ class PreciosTipologiasController extends Controller
                 'id_usuario_crea' => auth()->id(),
                 'id_usuario_modifica' => auth()->id(),
                 'estado' => 1,
-                'created_at' => now(),
-                'updated_at' => now(),
+                'created_at' => date('Y-m-d H:i:s'),
+                'updated_at' => date('Y-m-d H:i:s'),
             ]);
 
             // Preparar y guardar el archivo Excel en disco
@@ -375,8 +410,8 @@ class PreciosTipologiasController extends Controller
                     'id_usuario_crea' => auth()->id(),
                     'id_usuario_modifica' => auth()->id(),
                     'is_import' => 1,
-                    'created_at' => now(),
-                    'updated_at' => now(),
+                    'created_at' => date('Y-m-d H:i:s'),
+                    'updated_at' => date('Y-m-d H:i:s'),
                 ]);
             }
 
@@ -393,6 +428,21 @@ class PreciosTipologiasController extends Controller
                 'Detalle' => $th->getMessage(),
             ], 500);
         }
+    }
+    private function normalizarNumero($valor)
+    {
+        if (is_numeric($valor)) {
+            return (float) $valor;
+        }
+
+        // Eliminar espacios
+        $valor = trim($valor);
+
+        // Reemplazar separadores
+        $valor = str_replace('.', '', $valor);      // Quitar puntos de miles
+        $valor = str_replace(',', '.', $valor);     // Cambiar coma decimal por punto
+
+        return is_numeric($valor) ? (float) $valor : null;
     }
     private function detectarBloqueAlto($worksheet, $colAltoIdx, $minAlto, $maxAlto, $tipo = 'precio') {
         $bloques = [];
