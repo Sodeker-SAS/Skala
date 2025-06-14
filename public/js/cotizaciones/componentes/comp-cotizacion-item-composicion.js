@@ -4,6 +4,8 @@ Vue.component("comp-cotizacion-item-composicion", {
     return {
       detalles: [],
       total: 0,
+
+      hayVentaneriaActiva: false, // Variable para controlar si hay ventanería activa
     };
   },
 
@@ -45,11 +47,25 @@ Vue.component("comp-cotizacion-item-composicion", {
     formatear_numeros(numero) {
       return vue_global.formatear_numeros(numero);
     },
+
+    BuscarArticuloVentaneria() {
+      this.$refs.cotizacionItemComposicionLine.forEach((line) => {
+        if (line.registro.tipoArticulo == 'ventaneria') {
+          this.hayVentaneriaActiva =  true;
+        }
+      })
+    }
     
   },
 
   computed: {
-    
+    // hayVentaneriaActiva() {
+    //   // .some() devuelve true si al menos uno cumple
+    //   return this.$refs.cotizacionItemComposicionLine
+    //     && this.$refs.cotizacionItemComposicionLine.some(line =>
+    //         line.registro.tipoArticulo === 'ventaneria'
+    //       );
+    // }
   },
 
   watch: {
@@ -76,7 +92,7 @@ Vue.component("comp-cotizacion-item-composicion", {
           <th class="py-1">Cant.</th>
           <th class="py-1">Largo</th>
           <th class="py-1">Alto</th>
-          <th class="py-1">M2 total</th>
+          <th class="py-1">Total</th>
           <th class="py-1">Unidad</th>
           <th class="py-1">$/Total</th>
           <th class="py-1" style="min-width: 200px">Notas</th>
@@ -87,10 +103,12 @@ Vue.component("comp-cotizacion-item-composicion", {
 
         <comp-cotizacion-item-composicion-line
           v-for="(item, index) in detalles"
+          ref="cotizacionItemComposicionLine"
           :key="'item-articulo-line-' + index + '-' + articulo.id"
           :detalle="item"
-          ref="cotizacionItemArticuloLine"
+          :ocultar-ventaneria-button="hayVentaneriaActiva"
           @sumar-total="SumarTotal"
+          @buscar-articulo-ventaneria="BuscarArticuloVentaneria"
         >
         </comp-cotizacion-item-composicion-line>
 

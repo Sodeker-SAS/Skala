@@ -4,11 +4,11 @@ Vue.component("comp-cotizacion-items", {
     return {
       items: [],
       registroNuevoItem: {
-        ref: '',
-        ubicacion: '',
-        cantidad: '',
-        largo: '',
-        alto: '',
+        ref: 'V-01',
+        ubicacion: 'PISO 1',
+        cantidad: '1',
+        largo: '1000',
+        alto: '1000',
         notas: ''
       },
       
