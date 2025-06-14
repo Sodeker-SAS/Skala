@@ -1,5 +1,5 @@
-Vue.component("comp-cotizacion-item-articulo-line", {
-  name: "comp-cotizacion-item-articulo-line",
+Vue.component("comp-cotizacion-item-composicion-line", {
+  name: "comp-cotizacion-item-composicion-line",
   data: function () {
     return {
       registro: {

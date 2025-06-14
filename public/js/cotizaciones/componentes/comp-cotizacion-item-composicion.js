@@ -1,5 +1,5 @@
-Vue.component("comp-cotizacion-item-articulo", {
-  name: "comp-cotizacion-item-articulo",
+Vue.component("comp-cotizacion-item-composicion", {
+  name: "comp-cotizacion-item-composicion",
   data: function () {
     return {
       detalles: [],
@@ -85,14 +85,14 @@ Vue.component("comp-cotizacion-item-articulo", {
       </thead>
       <tbody>
 
-        <comp-cotizacion-item-articulo-line
+        <comp-cotizacion-item-composicion-line
           v-for="(item, index) in detalles"
           :key="'item-articulo-line-' + index + '-' + articulo.id"
           :detalle="item"
           ref="cotizacionItemArticuloLine"
           @sumar-total="SumarTotal"
         >
-        </comp-cotizacion-item-articulo-line>
+        </comp-cotizacion-item-composicion-line>
 
       </tbody>
       <tfoot style="background-color: #f1f1f173;">

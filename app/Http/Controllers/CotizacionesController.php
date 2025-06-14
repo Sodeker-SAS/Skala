@@ -13,8 +13,8 @@ use App\Models\sistemas_categorias as SistemaCategoria;
 use App\Models\sistemas_tipologias as SistemaTipologia;
 use App\Models\precios_tipologias as PrecioTipologia;
 use App\Models\precios_tipologias_lines as PrecioTipologiaLine;
-use App\Models\cotizaciones_items_articulos as CotizacionItemArticulo;
-use App\Models\cotizaciones_items_articulos_lines as CotizacionItemArticuloLine;
+use App\Models\cotizaciones_items_composiciones as CotizacionItemComposicion;
+use App\Models\cotizaciones_items_composiciones_lines as CotizacionItemComposicionLine;
 
 
 
@@ -377,11 +377,16 @@ class CotizacionesController extends Controller
         }
     }
 
+
+
+
+    // ============ Artículos de Item de Cotización ============
+
     public function ObtenerArticulosItemCotizacion(Request $request) {
         try {
             $datos = json_decode($request->data);
 
-            $articulos_item = CotizacionItemArticulo::where('id_cotizacion_item', $datos->idItem)->get();
+            $articulos_item = CotizacionItemComposicion::where('id_cotizacion_item', $datos->idItem)->get();
 
             return response()->json([
                 'status' => 'success',
@@ -403,7 +408,7 @@ class CotizacionesController extends Controller
         try {
             $datos = json_decode($request->data);
 
-            $articulo = new CotizacionItemArticulo();
+            $articulo = new CotizacionItemComposicion();
             $articulo->id_cotizacion_item = $datos->idItem;
             $articulo->area_total = 0.00;
             $articulo->valor_total = 0.00;
@@ -434,7 +439,7 @@ class CotizacionesController extends Controller
         try {
             $datos = json_decode($request->data);
 
-            $lines_articulo = CotizacionItemArticuloLine::where('id_articulo', $datos->idArticulo)->get();
+            $lines_articulo = CotizacionItemComposicionLine::where('id_articulo', $datos->idArticulo)->get();
 
             return response()->json([
                 'status' => 'success',
@@ -456,7 +461,7 @@ class CotizacionesController extends Controller
         try {
             $datos = json_decode($request->data);
 
-            $line_articulo = new CotizacionItemArticuloLine();
+            $line_articulo = new CotizacionItemComposicionLine();
             $line_articulo->id_articulo = $datos->idArticulo;
             $line_articulo->id_usuario_crea = auth()->user()->id;
             $line_articulo->created_at = date('Y-m-d H:i:s');

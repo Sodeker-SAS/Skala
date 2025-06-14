@@ -258,8 +258,8 @@
   <script src="/js/cotizaciones/componentes/comp-cotizacion-form-info-general.js"></script>
   <script src="/js/cotizaciones/componentes/comp-cotizacion-items.js"></script>
   <script src="/js/cotizaciones/componentes/comp-cotizacion-item.js"></script>
-  <script src="/js/cotizaciones/componentes/comp-cotizacion-item-articulo.js"></script>
-  <script src="/js/cotizaciones/componentes/comp-cotizacion-item-articulo-line.js"></script>
+  <script src="/js/cotizaciones/componentes/comp-cotizacion-item-composicion.js"></script>
+  <script src="/js/cotizaciones/componentes/comp-cotizacion-item-composicion-line.js"></script>
   <script src="/js/cotizaciones/componentes/comp-cotizacion.js"></script>
 
 
