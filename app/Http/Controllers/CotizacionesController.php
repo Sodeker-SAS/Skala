@@ -13,8 +13,8 @@ use App\Models\sistemas_categorias as SistemaCategoria;
 use App\Models\sistemas_tipologias as SistemaTipologia;
 use App\Models\precios_tipologias as PrecioTipologia;
 use App\Models\precios_tipologias_lines as PrecioTipologiaLine;
-use App\Models\cotizaciones_items_articulos as CotizacionItemArticulo;
-use App\Models\cotizaciones_items_articulos_lines as CotizacionItemArticuloLine;
+use App\Models\cotizaciones_items_composiciones as CotizacionItemComposicion;
+use App\Models\cotizaciones_items_composiciones_lines as CotizacionItemComposicionLine;
 
 
 
@@ -377,11 +377,16 @@ class CotizacionesController extends Controller
         }
     }
 
+
+
+
+    // ============ Artículos de Item de Cotización ============
+
     public function ObtenerArticulosItemCotizacion(Request $request) {
         try {
             $datos = json_decode($request->data);
 
-            $articulos_item = CotizacionItemArticulo::where('id_cotizacion_item', $datos->idItem)->get();
+            $articulos_item = CotizacionItemComposicion::where('id_cotizacion_item', $datos->idItem)->get();
 
             return response()->json([
                 'status' => 'success',
@@ -403,7 +408,7 @@ class CotizacionesController extends Controller
         try {
             $datos = json_decode($request->data);
 
-            $articulo = new CotizacionItemArticulo();
+            $articulo = new CotizacionItemComposicion();
             $articulo->id_cotizacion_item = $datos->idItem;
             $articulo->area_total = 0.00;
             $articulo->valor_total = 0.00;
@@ -434,7 +439,7 @@ class CotizacionesController extends Controller
         try {
             $datos = json_decode($request->data);
 
-            $lines_articulo = CotizacionItemArticuloLine::where('id_articulo', $datos->idArticulo)->get();
+            $lines_articulo = CotizacionItemComposicionLine::where('id_articulo', $datos->idArticulo)->get();
 
             return response()->json([
                 'status' => 'success',
@@ -456,7 +461,7 @@ class CotizacionesController extends Controller
         try {
             $datos = json_decode($request->data);
 
-            $line_articulo = new CotizacionItemArticuloLine();
+            $line_articulo = new CotizacionItemComposicionLine();
             $line_articulo->id_articulo = $datos->idArticulo;
             $line_articulo->id_usuario_crea = auth()->user()->id;
             $line_articulo->created_at = date('Y-m-d H:i:s');
@@ -485,51 +490,126 @@ class CotizacionesController extends Controller
             $datos = json_decode($request->data);
             $tipo_articulo = $datos -> tipoArticulo;
 
+            // if ($tipo_articulo == 'ventaneria') {
+
+            //     $articulos = DB::table('sistemas')
+            //         ->join('sistemas_categorias', 'sistemas.id_sistema_categoria', '=', 'sistemas_categorias.id')
+            //         ->select([
+            //             'sistemas.id as id_articulo',
+            //             'sistemas.descripcion',
+            //             'sistemas_categorias.descripcion as categoria',
+            //             DB::raw('9 as id_unidad_medida'),  // Unidad: M2 de tabla unidades
+            //         ])
+            //         ->get();
+
+            // } elseif ($tipo_articulo == 'accesorio') {
+            //     $articulos = DB::table('accesorios as a')
+            //         ->join('accesorios_categorias as c', 'a.id_categoria', '=', 'c.id')
+            //         ->join('unidades as u',              'a.id_unidad',     '=', 'u.id')
+            //         ->select([
+            //             'c.descripcion AS categoria',
+            //             DB::raw("CONCAT(a.referencia, ' ', a.descripcion) AS descripcion"),
+            //             'a.id           AS id_articulo',
+            //             'a.id_unidad    AS id_unidad_medida',
+            //         ])
+            //         ->get();
+                
+            // } elseif ($tipo_articulo == 'perfil') {
+            //     $articulos = DB::table('perfiles')
+            //         ->select(
+            //             'id as id_articulo',
+            //             DB::raw('17 as id_unidad_medida'), // Unidad: ML de tabla unidades
+            //             DB::raw("'PERFIL' as categoria"),
+            //             DB::raw("CONCAT( referencia , ' ', descripcion) AS descripcion"),
+
+            //         )->get();
+                
+            // } elseif ($tipo_articulo == 'vidrio' ) {
+                
+            //     $articulos = DB::table('vidrios_paneles')
+            //         ->select(
+            //             'id as id_articulo',
+            //             'descripcion',
+            //             DB::raw("9 as id_unidad_medida"), // Unidad: M2 de tabla unidades
+            //             DB::raw("'VIDRIO' as categoria"), // Unidad: M2 de tabla unidades
+            //         )->get();
+
+            // } else {
+            //     return response()->json([
+            //         'status' => 'error',
+            //         'titulo' => 'Error',
+            //         'mensaje' => 'Tipo de artículo no válido.'
+            //     ]);
+            // }
+
             if ($tipo_articulo == 'ventaneria') {
 
+                // Para ventanería siempre usas la unidad 9
                 $articulos = DB::table('sistemas')
                     ->join('sistemas_categorias', 'sistemas.id_sistema_categoria', '=', 'sistemas_categorias.id')
-                    ->select(
-                        'sistemas.id',
+                    // Unimos con unidades filtrando por el id constante
+                    ->join('unidades as u', function($join) {
+                        $join->on('u.id', '=', DB::raw('9'));
+                    })
+                    ->select([
+                        'sistemas.id as id_articulo',
                         'sistemas.descripcion',
-                        'sistemas.nombre_adjunto',
-                        'sistemas.url_adjunto',
-                        'sistemas_categorias.descripcion as categoria'
-                    )->get();
-
+                        'sistemas_categorias.descripcion as categoria',
+                        DB::raw('9 as id_unidad_medida'),
+                        'u.codigo as unidad_medida',
+                    ])
+                    ->get();
+            
             } elseif ($tipo_articulo == 'accesorio') {
-                $articulos = DB::table('accesorios')
-                    ->join('accesorios_categorias', 'accesorios.id_categoria', '=', 'accesorios_categorias.id')
-                    ->select(
-                        'accesorios.id',
-                        'accesorios.codigo',
-                        'accesorios.descripcion',
-                        'accesorios.referencia',
-                        'accesorios.precio_und',
-                        'accesorios_categorias.descripcion as categoria'
-                    )->get();
-                
+            
+                // Aquí ya unes con unidades por el FK real
+                $articulos = DB::table('accesorios as a')
+                    ->join('accesorios_categorias as c', 'a.id_categoria', '=', 'c.id')
+                    ->join('unidades as u',              'a.id_unidad',     '=', 'u.id')
+                    ->select([
+                        'c.descripcion AS categoria',
+                        DB::raw("CONCAT(a.referencia, ' ', a.descripcion) AS descripcion"),
+                        'a.id           AS id_articulo',
+                        'a.id_unidad    AS id_unidad_medida',
+                        'u.codigo       AS unidad_medida',
+                    ])
+                    ->get();
+            
             } elseif ($tipo_articulo == 'perfil') {
+            
+                // Para perfil usas la unidad 17
                 $articulos = DB::table('perfiles')
-                    ->select(
-                        'perfiles.id',
-                        'perfiles.codigo',
-                        'perfiles.descripcion',
-                        'perfiles.referencia',
-                        'perfiles.precio_und'
-                    )->get();
-                
-            } elseif ($tipo_articulo == 'vidrio' ) {
-                
-                $articulos = DB::table('vidrios_paneles')
-                    ->select(
-                        'id',
-                        'codigo',
-                        'descripcion',
-                        'tratamiento',
-                        'valorM2'
-                    )->get();
+                    ->join('unidades as u', function($join) {
+                        $join->on('u.id', '=', DB::raw('17'));
+                    })
+                    ->select([
+                        'perfiles.id as id_articulo',  
+                        DB::raw('17 as id_unidad_medida'),
+                        'u.codigo as unidad_medida',
+                        DB::raw("'PERFIL' as categoria"),
+                        // califica referencia y descripción:
+                        DB::raw("CONCAT(perfiles.referencia, ' ', perfiles.descripcion) AS descripcion"),
+                    ])
+                    ->get();
 
+            
+            } elseif ($tipo_articulo == 'vidrio') {
+            
+                // Para vidrio usas la unidad 9
+                $articulos = DB::table('vidrios_paneles')
+                    ->join('unidades as u', function($join) {
+                        $join->on('u.id', '=', DB::raw('9'));
+                    })
+                    ->select([
+                        'vidrios_paneles.id        AS id_articulo',      // tabla calificada
+                        'vidrios_paneles.descripcion',                   // calificado por seguridad aunque no ambigua
+                        DB::raw('9 AS id_unidad_medida'),
+                        'u.codigo                  AS unidad_medida',
+                        DB::raw("'VIDRIO' AS categoria"),
+                    ])
+                    ->get();
+
+            
             } else {
                 return response()->json([
                     'status' => 'error',
@@ -537,6 +617,7 @@ class CotizacionesController extends Controller
                     'mensaje' => 'Tipo de artículo no válido.'
                 ]);
             }
+            
             
             return response()->json([
                 'status' => 'success',

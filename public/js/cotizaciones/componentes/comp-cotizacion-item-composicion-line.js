@@ -1,5 +1,5 @@
-Vue.component("comp-cotizacion-item-articulo-line", {
-  name: "comp-cotizacion-item-articulo-line",
+Vue.component("comp-cotizacion-item-composicion-line", {
+  name: "comp-cotizacion-item-composicion-line",
   data: function () {
     return {
       registro: {
@@ -12,9 +12,10 @@ Vue.component("comp-cotizacion-item-articulo-line", {
         cantidad: null,
         largo: null,
         alto: null,
-        areaUnit: null,
-        areaTotal: null,
-        idUnidad: null,
+        unitario: null,  // M2 / ML unitario
+        total: null, // M2 / ML total
+        idUnidadMedida: null,
+        descripcionUnidadMedida: "",
         valorUnitario: null,
         valorTotal: null,
         notas: "",
@@ -23,7 +24,7 @@ Vue.component("comp-cotizacion-item-articulo-line", {
       fueraDeRango: false,
 
       tipologias: [],
-      areaTotal: 0,
+      total: 0,
 
       sistemasTodos: [],
       sistemasLocal:[],
@@ -32,6 +33,10 @@ Vue.component("comp-cotizacion-item-articulo-line", {
       articulos: [],
 
       mostrarFiltroCategoria: false,
+
+      // Para habilitar los inputs en la tabla
+      habilitarLargo: false,
+      habilitarAlto: false,
 
     };
   },
@@ -185,14 +190,60 @@ Vue.component("comp-cotizacion-item-articulo-line", {
       });
     },
 
+    clearEdits() {
+      // 1) Quita floating-inputs que queden
+      document.querySelectorAll('.floating-input')
+              .forEach(inp => inp.remove());
+  
+      // 2) Quita estado editing
+      this.$el.querySelectorAll('td.editing')
+              .forEach(td => td.classList.remove('editing'));
+  
+      // 3) Vacía todas las celdas editables de esta fila
+      const id = this.detalle.id;
+      this.$el.querySelectorAll(`td.editable-${id}, td.numeric-${id}`)
+              .forEach(td => td.textContent = '');
+    },
+
     SeleccionarArticulo(id) {
+      
+      this.clearEdits();
+
       this.registro.idArticulo = id;
-      this.registro.descripcionArticulo = this.articulos.find(s => s.id === id).descripcion;
+      this.registro.descripcionArticulo = this.articulos.find(s => s.id_articulo == id).descripcion;
+      this.registro.idUnidadMedida = this.articulos.find(s => s.id_articulo == id).id_unidad_medida;
+      this.registro.descripcionUnidadMedida = this.articulos.find(s => s.id_articulo == id).unidad_medida;
 
-      this.ListarTipologiasPorSistema(id);
+      this.registro.idTipologia = 0;
+      this.registro.descripcionTipologia = "";
+      
+      this.registro.cantidad = null;
+      this.registro.largo = null;
+      this.registro.alto = null;
+      
+      this.registro.unitario = null;
+      this.registro.total = null;
+      this.registro.valorUnitario = null;
+      this.registro.valorTotal = null;
+      this.registro.notas = "";
+      this.fueraDeRango = false;
 
+      const idUnidadMedida = Number(this.registro.idUnidadMedida);
+
+      const OPCIONES_HABILITAR_LARGO = [17, 9]; // 17: ML (metros lineales), 9: M2 (metros cuadrados)
+      const OPCIONES_HABILITAR_ALTO = [9]; // 9: M2 (metros cuadrados)
+
+      this.habilitarLargo = OPCIONES_HABILITAR_LARGO.includes(idUnidadMedida);
+      this.habilitarAlto = OPCIONES_HABILITAR_ALTO.includes(idUnidadMedida);
+
+      
       $("#modal-articulo-" + this.registro.id).modal("hide");
-      $("#modal-tipologia-" + this.registro.id).modal("show");
+      
+
+      if (this.registro.tipoArticulo == 'ventaneria') {
+        this.ListarTipologiasPorSistema(id);
+        $("#modal-tipologia-" + this.registro.id).modal("show");
+      }
     },
 
     ListarTipologiasPorSistema(idSistema) {
@@ -226,16 +277,16 @@ Vue.component("comp-cotizacion-item-articulo-line", {
       const cantidadTd   = document.getElementById(`td-cantidad-${id}`);
       const largoTd      = document.getElementById(`td-largo-${id}`);
       const altoTd       = document.getElementById(`td-alto-${id}`);
-      const areaUnitTd   = document.getElementById(`td-area-unit-${id}`);
-      const areaTotalTd  = document.getElementById(`td-area-total-${id}`);
+      const unitarioTd   = document.getElementById(`td-area-unit-${id}`);
+      const totalTd  = document.getElementById(`td-area-total-${id}`);
       const valorTotalTd = document.getElementById(`td-valor-total-${id}`);
       const notasTd      = document.getElementById(`td-notas-${id}`);
   
       const cantidad   = cantidadTd   ?.textContent.trim() || "";
       const largo      = largoTd      ?.textContent.trim() || "";
       const alto       = altoTd       ?.textContent.trim() || "";
-      const areaUnit   = areaUnitTd   ?.textContent.trim() || "";
-      const areaTotal  = areaTotalTd  ?.textContent.trim() || "";
+      const unitario   = unitarioTd   ?.textContent.trim() || "";
+      const total  = totalTd  ?.textContent.trim() || "";
       const valorTotal = valorTotalTd 
                           ? valorTotalTd.textContent.replace(/\s*\$\s*/, "").trim() 
                           : "";
@@ -244,8 +295,8 @@ Vue.component("comp-cotizacion-item-articulo-line", {
       this.registro.cantidad   = cantidad   ? parseFloat(cantidad) : null;
       this.registro.largo      = largo      ? parseFloat(largo)    : null;
       this.registro.alto       = alto       ? parseFloat(alto)     : null;
-      this.registro.areaUnit   = areaUnit   ? parseFloat(areaUnit) : null;
-      this.registro.areaTotal  = areaTotal  ? parseFloat(areaTotal): null;
+      this.registro.unitario   = unitario   ? parseFloat(unitario) : null;
+      this.registro.total  = total  ? parseFloat(total): null;
       this.registro.notas      = notas || "";
     },
 
@@ -269,6 +320,10 @@ Vue.component("comp-cotizacion-item-articulo-line", {
             this.registro.valorUnitario = 0;
             this.registro.valorTotal = 0;
           }
+
+          this.$nextTick(() => {
+            this.$emit('sumar-total', this.registro.valorTotal);
+          })
         }
       ]);
 
@@ -280,23 +335,8 @@ Vue.component("comp-cotizacion-item-articulo-line", {
 
     AbrirModalArticulo() {
       $("#modal-articulo-" + this.registro.id).modal("show");
-      this.SeleccionarSistemaCategoria('todo');
-    },
 
-    SeleccionarSistemaCategoria(id) {
-      
-      if (id === 'todo') {
-        $(".btn-sistema-categoria").removeClass("active");
-        $("#btn-sistema-categoria-todo" + this.registro.id).addClass("active");
-        this.sistemasLocal = this.sistemasTodos;
-        return;
-      }
-
-      $(".btn-sistema-categoria").removeClass("active");
-      $("#btn-sistema-categoria-" + id).addClass("active");
-
-      this.sistemasLocal = this.sistemasTodos.filter(s => s.id_sistema_categoria == id);
-
+      this.$emit("buscar-articulo-ventaneria");
     },
 
     AbrirModalTipologia() {
@@ -317,6 +357,9 @@ Vue.component("comp-cotizacion-item-articulo-line", {
     },
 
     SeleccionarTipoArticulo(tipo) {
+
+      $(".btn-tipo-articulo").removeClass("active");
+      $("#btn-tipo-categoria-" + tipo + "-" + this.registro.id).addClass("active");
       this.ListarArticulosPorTipo(tipo);
     },
 
@@ -334,19 +377,29 @@ Vue.component("comp-cotizacion-item-articulo-line", {
             this.$nextTick(() => {
               $('[data-bs-toggle="tooltip"]').tooltip();
             });
+
+            this.registro.tipoArticulo = tipo;
           }
         }
       ])
 
-    }
+    },
 
+    VentaneriaActiva() {
+
+      // Obtiene todos los componentes hijos del mismo padre
+      const compCotizacionItemComposicionLine = this.$parent.$children;
+
+      // Devuelve true si alguno tiene tipoArticulo == ventaneria
+      return compCotizacionItemComposicionLine.some(cmp => cmp.registro.tipoArticulo === "ventaneria");
+    }
 
 
   },
 
   computed: {
     
-    calcularAreaUnit() {
+    calcularUnitario() {
       const cantidad = this.registro.cantidad || 0;
       const largo = this.registro.largo || 0;
       const alto = this.registro.alto || 0;
@@ -356,15 +409,15 @@ Vue.component("comp-cotizacion-item-articulo-line", {
       return Number(((largo * alto) / 1000000).toFixed(2));
     },
 
-    calcularAreaTotal() {
+    calcularTotal() {
       const cantidad = this.registro.cantidad || 0;
-      const areaUnit = this.calcularAreaUnit || 0;
+      const unitario = this.calcularUnitario || 0;
 
-      if (cantidad <= 0 || areaUnit <= 0) return 0;
+      if (cantidad <= 0 || unitario <= 0) return 0;
 
-      this.areaTotal =  Number((cantidad * areaUnit).toFixed(2));
+      this.total =  Number((cantidad * unitario).toFixed(2));
 
-      return Number((cantidad * areaUnit).toFixed(2));
+      return Number((cantidad * unitario).toFixed(2));
 
     },
   },
@@ -391,7 +444,7 @@ Vue.component("comp-cotizacion-item-articulo-line", {
       this.$emit('calcular-valores-item');
     },
 
-    'areaTotal'(nuevo) {
+    'total'(nuevo) {
       this.$emit('calcular-valores-item');
       this.$emit('calcular-area-total-item');
     }
@@ -401,20 +454,11 @@ Vue.component("comp-cotizacion-item-articulo-line", {
 
   props: [
     "detalle",
+    "ocultarVentaneriaButton"
   ],
   
   mounted() {
     this.initInputs();
-
-    // this.$nextTick(() => {
-    //   const tooltipTriggerList = Array.from(
-    //     document.querySelectorAll('[data-bs-toggle="tooltip"]')
-    //   );
-    //   tooltipTriggerList.forEach(el => {
-    //     // `bootstrap` viene del bundle que cargaste
-    //     new bootstrap.Tooltip(el);
-    //   });
-    // });
 
     this.$nextTick(() => {
       $('[data-bs-toggle="tooltip"]').tooltip();
@@ -442,6 +486,14 @@ Vue.component("comp-cotizacion-item-articulo-line", {
         :class="'editable-' + detalle.id + ' numeric-' + detalle.id" 
         class="py-2" 
         :id="'td-largo-' + detalle.id"
+        v-show="habilitarLargo"
+      >
+        {{ registro.largo }}
+      </td>
+
+      <td
+        class="py-2 bg-light" 
+        v-show="!habilitarLargo"
       >
         {{ registro.largo }}
       </td>
@@ -450,16 +502,24 @@ Vue.component("comp-cotizacion-item-articulo-line", {
         :class="'editable-' + detalle.id + ' numeric-' + detalle.id" 
         class="py-2" 
         :id="'td-alto-' + detalle.id"
+        v-show="habilitarAlto"
+      >
+        {{ registro.alto }}
+      </td>
+
+      <td
+        class="py-2 bg-light" 
+        v-show="!habilitarAlto"
       >
         {{ registro.alto }}
       </td>
 
       <td class="py-2" >
-        {{ formatear_numeros(calcularAreaTotal) }}
+        {{ formatear_numeros(calcularTotal) }}
       </td>
 
       <td class="py-2" >
-        UND
+        {{ registro.descripcionUnidadMedida }}
       </td>
 
       <td class="py-2" >
@@ -499,39 +559,40 @@ Vue.component("comp-cotizacion-item-articulo-line", {
               <h6 class="fs-14">Seleccione un tipo de artículo</h6>
               <div class="mb-2">
                 <button 
-                  :id="'btn-tipo-categoria-ventaneria' + registro.id"
+                  :id="'btn-tipo-categoria-ventaneria-' + registro.id"
                   type="button" 
-                  class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 ms-1 btn-sistema-categoria"
+                  class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 ms-1 btn-tipo-articulo"
                   @click="SeleccionarTipoArticulo('ventaneria')"
+                  v-if="!ocultarVentaneriaButton || registro.tipoArticulo == 'ventaneria'"
                   >
                     Ventanería
                 </button>
 
                 <button 
-                  :id="'btn-tipo-categoria-accesorios' + registro.id"
+                  :id="'btn-tipo-categoria-accesorio-' + registro.id"
                   type="button" 
-                  class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 ms-1 btn-sistema-categoria"
+                  class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 ms-1 btn-tipo-articulo"
                   @click="SeleccionarTipoArticulo('accesorio')"
                   >
                     Accesorios
                 </button>
 
                 <button 
-                  :id="'btn-tipo-categoria-perfiles' + registro.id"
+                  :id="'btn-tipo-categoria-perfil-' + registro.id"
                   type="button" 
-                  class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 ms-1 btn-sistema-categoria"
+                  class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 ms-1 btn-tipo-articulo"
                   @click="SeleccionarTipoArticulo('perfil')"
                   >
                     Perfiles
                 </button>
 
                 <button 
-                  :id="'btn-tipo-categoria-vidrios' + registro.id"
+                  :id="'btn-tipo-categoria-vidrio-' + registro.id"
                   type="button" 
-                  class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 ms-1 btn-sistema-categoria"
+                  class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 ms-1 btn-tipo-articulo"
                   @click="SeleccionarTipoArticulo('vidrio')"
                   >
-                    Vidrios
+                    Vidrios / paneles
                 </button>
               </div>
 
@@ -548,9 +609,11 @@ Vue.component("comp-cotizacion-item-articulo-line", {
               >
                 <div 
                   class="d-flex pb-2 p-2 border-top hover-categoria" 
-                  v-for="(articulo, index) in articulos"
-                  @click="SeleccionarArticulo(articulo.id)"
                   data-bs-toggle="tooltip" data-bs-placement="top" :title="articulo.descripcion"
+
+                  v-for="(articulo, index) in articulos"
+                  @click="SeleccionarArticulo(articulo.id_articulo)"
+                  v-if="articulos.length > 0"
                 >
                   <div class="flex-grow-1" style="min-width: 0;">
                     <p class="fs-14 mb-0" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
@@ -564,6 +627,12 @@ Vue.component("comp-cotizacion-item-articulo-line", {
                     </p>
                   </div>
                 </div>
+
+                <div class="d-flex flex-column justify-content-center align-items-center w-100 h-100">
+                  <h6 class="mt-2 text-center">Cargando...</h6>
+                </div>
+
+
               </div>
               <!-- Fin contenedor scrollable -->
 
