@@ -668,6 +668,7 @@ let vue_control_ensamble = new Vue({
                             id_orden: this.registroOrden.id,
                             responsables: responsables,
                             actividad: result.isConfirmed ? 9 : 7,
+                            origen: result.isConfirmed ? 1 : 2, // 1: Calidad, 2: Silicona
                         };
                         vue_global.ajax_peticion(
                             "FinalizarEnsamble",
@@ -802,100 +803,6 @@ let vue_control_ensamble = new Vue({
                     },
                 ]
             );
-        },
-        FinalizarEnsambleMultiple() {
-            // Validar y preparar las órdenes con su liquidación
-            let ordenes_a_enviar = [];
-
-            let ordenes_seleccionadas =
-                this.ordenes_produccion_radicados.filter(
-                    (orden) => orden.seleccionado
-                );
-
-            for (const orden of ordenes_seleccionadas) {
-                let valor_liquidacion_ensamble = $(
-                    "#txt_liquidacion_ensamble" + orden.id
-                ).val();
-
-                if (valor_liquidacion_ensamble == "") {
-                    Swal.fire({
-                        icon: "warning",
-                        title: "¡Alerta!",
-                        text: `Debe ingresar el valor de liquidación para la orden ${orden.orden_produccion}`,
-                    });
-                    return;
-                }
-
-                valor_liquidacion_ensamble = String(valor_liquidacion_ensamble)
-                    .replace(/\./g, "")
-                    .replace(/,/g, ".");
-
-                let numero_liquidacion = parseFloat(valor_liquidacion_ensamble);
-
-                // Guardar en orden para posible uso adicional
-                orden.valor_liquidacion_ensamble = numero_liquidacion;
-
-                // Agregar a la lista final
-                ordenes_a_enviar.push({
-                    id: orden.id,
-                    valor_liquidacion_ensamble: numero_liquidacion,
-                });
-            }
-
-            // Mostrar confirmación
-            const swalWithBootstrapButtons = Swal.mixin({
-                customClass: {
-                    confirmButton: "btn btn-success", // Verde - Calidad
-                    denyButton: "btn btn-info", // Azul - Silicona
-                    cancelButton: "btn btn-danger me-2", // Rojo - Cancelar
-                },
-                buttonsStyling: false,
-            });
-            swalWithBootstrapButtons
-                .fire({
-                    title: "¡Alerta!",
-                    text: `¿Está seguro de finalizar y enviar las ${ordenes_a_enviar.length} órdenes seleccionadas?`,
-                    icon: "warning",
-                    showCancelButton: true,
-                    showDenyButton: true,
-                    confirmButtonText: "Sí, Enviar a Calidad",
-                    denyButtonText: "Sí, Enviar a Silicona",
-                    cancelButtonText: "Cancelar",
-                    reverseButtons: true,
-                })
-                .then((result) => {
-                    if (result.isConfirmed || result.isDenied) {
-                        let registro = {
-                            ordenes: ordenes_a_enviar,
-                            actividad: result.isConfirmed ? 9 : 7,
-                        };
-                        vue_global.ajax_peticion(
-                            "FinalizarEnsambleMultiple",
-                            registro,
-                            [
-                                (respuesta) => {
-                                    for (const item of ordenes_a_enviar) {
-                                        let orden =
-                                            this.ordenes_produccion_radicados.find(
-                                                (o) => o.id == item.id
-                                            );
-                                        if (orden) {
-                                            orden.estado_ensamble = 2;
-                                        }
-                                    }
-                                    this.ListarControlEnsamble();
-                                    this.CambiarNav("en_proceso");
-                                    Swal.fire({
-                                        icon: respuesta.Tipo,
-                                        title: respuesta.Titulo,
-                                        text: respuesta.Respuesta,
-                                        timer: 1500,
-                                    });
-                                },
-                            ]
-                        );
-                    }
-                });
         },
         getClasRadicado() {
             //necesitoque busque en this.ordenes_produccion_radicados y me devuelva la clase

@@ -92,6 +92,8 @@ class ControlCalidadController extends Controller
                         'ordenes_produccion_radicados.actividad',
                         'ordenes_produccion_radicados.created_at',
                         DB::raw('COALESCE(produccion_sistemas.descripcion, "Sin definir") as sistema_produccion'),
+                        'ordenes_produccion_radicados.origen',
+                        'ordenes_produccion_radicados.estado_silicona',
                     )
                     ->where('ordenes_produccion_radicados.id_radicado', $id_radicado)
                     ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
@@ -100,52 +102,29 @@ class ControlCalidadController extends Controller
                         'ordenes_produccion_radicados.orden_produccion',
                         'ordenes_produccion_radicados.cantidad_estructuras'
                     )
-                    // ->orderByRaw("
-                    //     CASE
-                    //         WHEN ordenes_produccion_radicados.actividad = 0 THEN 0
-                    //         ELSE 1
-                    //     END,
-                    //     CASE
-                    //         -- 0: ensamblados (null o 1) y troquelado = 2
-                    //         WHEN (ordenes_produccion_radicados.estado_calidad IS NULL
-                    //             OR ordenes_produccion_radicados.estado_calidad = 1)
-                    //             AND ordenes_produccion_radicados.estado_troquelado = 2
-                    //         THEN 0
-
-                    //         -- 1: ensamblados (null o 1) y troquelado != 2
-                    //         WHEN (ordenes_produccion_radicados.estado_calidad IS NULL
-                    //             OR ordenes_produccion_radicados.estado_calidad = 1)
-                    //             AND ordenes_produccion_radicados.estado_troquelado <> 2
-                    //         THEN 1
-
-                    //         -- 2: ensamblado = 2
-                    //         WHEN ordenes_produccion_radicados.estado_calidad = 2
-                    //         THEN 2
-
-                    //         -- 3: resto de casos (por si hay otros valores)
-                    //         ELSE 3
-                    //     END
-                    // ")
                     ->orderByRaw("
                         CASE
-                            -- 0: actividad = 0
+                            -- Prioridad 0: Si actividad es 0, va primero sin importar cualquier otro estado
                             WHEN ordenes_produccion_radicados.actividad = 0 THEN 0
 
-                            -- 1: estado_ensamble = 3
+                            -- Prioridad 1: Si no cumple lo anterior, pero estado_ensamble = 3
                             WHEN ordenes_produccion_radicados.estado_ensamble = 3 THEN 1
 
-                            -- 2: estado_calidad IS NULL, 0 o 1
-                            WHEN ordenes_produccion_radicados.estado_calidad IS NULL 
+                            -- Prioridad 2: Si no cumple anteriores, pero origen = 2 y estado_silicona != 2
+                            WHEN ordenes_produccion_radicados.origen = 2 AND
+                                (ordenes_produccion_radicados.estado_silicona IS NULL OR ordenes_produccion_radicados.estado_silicona != 2) THEN 3
+
+                            -- Prioridad 3: Si no cumple anteriores, pero estado_calidad IS NULL o 0 o 1
+                            WHEN ordenes_produccion_radicados.estado_calidad IS NULL
                                 OR ordenes_produccion_radicados.estado_calidad IN (0, 1) THEN 2
 
-                            -- 3: estado_calidad = 2
-                            WHEN ordenes_produccion_radicados.estado_calidad = 2 THEN 3
+                            -- Prioridad 4: Si no cumple anteriores, pero estado_calidad = 2
+                            WHEN ordenes_produccion_radicados.estado_calidad = 2 THEN 4
 
-                            -- 4: cualquier otro caso
-                            ELSE 4
+                            -- Prioridad 5: Todo lo demás
+                            ELSE 5
                         END
                     ")
-
                     ->get()
                     ->map(function ($item) {
                          // Obtener los ids_revisadores desde la tabla ordenes_produccion_calidad
@@ -176,9 +155,11 @@ class ControlCalidadController extends Controller
                         if ($ordenCalidad) {
                             $item->marca_bodega = $ordenCalidad->marca_bodega == 1;
                             $item->ubicacion = $ordenCalidad->ubicacion ?? null;
+                            $item->observaciones = $ordenCalidad->observaciones ?? null;
                         } else {
                             $item->marca_bodega = null;
                             $item->ubicacion = null;
+                            $item->observaciones = null;
                         }
                         $item->seleccionado = false;
                         $item->responsables = $ids_revisadores;
@@ -337,37 +318,16 @@ class ControlCalidadController extends Controller
             $registroFinal = null;
 
             if ($registroAnterior) {
-                // 2. Verificar si ese ID ya tiene un historial
-                $existeHistorial = DB::table('ordenes_produccion_calidad_historial')
-                    ->where('id_orden_calidad', $registroAnterior->id)
-                    ->exists();
-
-                if ($existeHistorial) {
-                    // 3. Si ya hay historial, duplicar y asociar a nuevo registro
-                    $nuevoRegistro = $registroAnterior->replicate();
-                    $nuevoRegistro->fecha = date('y-m-d');
-                    $nuevoRegistro->ids_revisadores = $registroAnterior->ids_revisadores; // Mantener los revisadores del registro anterior
-                    $nuevoRegistro->codigo_supervisor = $registroAnterior->codigo_supervisor; // Mantener el código del supervisor del registro anterior
-                    $nuevoRegistro->ubicacion = $datos->ubicacion ?? null; // Mantener la ubicación del nuevo registro
-                    $nuevoRegistro->marca_bodega = $datos->marca_bodega; // Convertir a 1 o 0
-                    $nuevoRegistro->id_usuario_crea = $id_usuario;
-                    $nuevoRegistro->id_usuario_modifica = $id_usuario;
-                    $nuevoRegistro->created_at = $date;
-                    $nuevoRegistro->updated_at = $date;
-                    $nuevoRegistro->save();
-
-                    $registroFinal = $nuevoRegistro;
-                } else {
-                    //actualizar el registro anterior el campo de ubicacion y marca_bodega
-                    $registroAnterior->fecha = date('y-m-d');
-                    $registroAnterior->ubicacion = $datos->ubicacion ?? null;
-                    $registroAnterior->marca_bodega = $datos->marca_bodega; // Convertir a 1 o 0
-                    $registroAnterior->id_usuario_modifica = $id_usuario;
-                    $registroAnterior->updated_at = $date; // Actualizar la fecha de modificación
-                    $registroAnterior->save();
-                    // Mantener el registro anterior como el registro final
-                    $registroFinal = $registroAnterior;
-                }
+                //actualizar el registro anterior el campo de ubicacion y marca_bodega
+                $registroAnterior->fecha = date('y-m-d');
+                $registroAnterior->ubicacion = $datos->ubicacion ?? null;
+                $registroAnterior->marca_bodega = $datos->marca_bodega; // Convertir a 1 o 0
+                $registroAnterior->observaciones = $datos->observaciones ?? null;
+                $registroAnterior->id_usuario_modifica = $id_usuario;
+                $registroAnterior->updated_at = $date; // Actualizar la fecha de modificación
+                $registroAnterior->save();
+                // Mantener el registro anterior como el registro final
+                $registroFinal = $registroAnterior;
             }
             // 1. Armar estructura del historial
             $descripcionArray = [];
@@ -461,7 +421,17 @@ class ControlCalidadController extends Controller
                 }
             }
 
-            if ($tieneNo) {
+            if ($tieneNo && $datos->origen == 2) {
+                //buscar el radicado en control_ensamble y cambiarle el estado a 4
+                DB::table('control_silicona')
+                    ->where('id_radicado', $id_radicado)
+                    ->update(['estado' => 4]);
+
+                //buscar la orden de produccion radicado y cambiarle el estado_ensamble a 3
+                ordenes_produccion_radicados::where('id_radicado', $id_radicado)
+                    ->where('id', $id_orden)
+                    ->update(['estado_silicona' => 3]);
+            }else if ($tieneNo) {
                 //buscar el radicado en control_ensamble y cambiarle el estado a 4
                 DB::table('control_ensamble')
                     ->where('id_radicado', $id_radicado)

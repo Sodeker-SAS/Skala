@@ -35,7 +35,7 @@ let vue_control_calidad = new Vue({
                 /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
                     navigator.userAgent
                 );
-            this.isMobile = isMobile;
+            this.isMobile = true;
             if (this.isMobile) {
                 const pageContent = document.querySelector(".page-content");
                 if (pageContent) {
@@ -183,7 +183,7 @@ let vue_control_calidad = new Vue({
                     this.ordenes_produccion_radicadosold = JSON.parse(
                         JSON.stringify(respuesta.ordenes_produccion_radicados)
                     );
-
+                    let idDetalles = "";
                     if (tipo == "movil") {
                         $("#listado-control-calidad-movil").css(
                             "display",
@@ -193,9 +193,11 @@ let vue_control_calidad = new Vue({
                             "display",
                             ""
                         );
+                        idDetalles = "listado-control-calidad-lines-movil";
                     } else {
                         $("#listado-control-calidad").css("display", "none");
                         $("#listado-control-calidad-lines").css("display", "");
+                        idDetalles = "listado-control-calidad-lines";
                     }
                     this.$nextTick(() => {
                         this.evitarCambioResponsable = true; // ACTIVAR la bandera
@@ -222,7 +224,7 @@ let vue_control_calidad = new Vue({
                         $('[data-bs-toggle="tooltip"]').tooltip("dispose");
                         $('[data-bs-toggle="tooltip"]').tooltip();
                         $(".select2").select2({
-                            dropdownParent: $("#listado-control-calidad-lines"),
+                            dropdownParent: $("#" + idDetalles),
                         });
                     });
                 },
@@ -390,7 +392,6 @@ let vue_control_calidad = new Vue({
                 (anteriores.length > 0 && idsArray.length == 0)
             ) {
                 orden.nuevoResponsable = true;
-                ordenOld.nuevoResponsable = true;
             } else {
                 orden.nuevoResponsable = false;
             }
@@ -514,6 +515,8 @@ let vue_control_calidad = new Vue({
                             ubicacion: this.registroOrden.ubicacion,
                             marca_bodega:
                                 this.registroOrden.marca_bodega == true ? 1 : 0,
+                            observaciones: this.registroOrden.observaciones,
+                            origen: this.registroOrden.origen,
                         };
                         vue_global.ajax_peticion(
                             "GuardarControlMaterial",
@@ -595,7 +598,10 @@ let vue_control_calidad = new Vue({
             }
             // Filtrar solo los que tienen habilitadoTroquelado igual a 2
             const ordenesFiltradas = this.ordenes_produccion_radicados.filter(
-                (item) => item.estado_calidad != 2 && item.estado_ensamble == 2
+                (item) =>
+                    item.estado_calidad != 2 &&
+                    item.estado_ensamble == 2 &&
+                    (item.origen != 2 || item.estado_silicona == 2)
             );
             // Verificar si todos los filtrados están seleccionados
             const todosSeleccionados =
@@ -609,14 +615,15 @@ let vue_control_calidad = new Vue({
                     const seleccionado =
                         item.estado_ensamble == 2 &&
                         item.estado_calidad != 2 &&
-                        item.actividad != 0
+                        item.actividad != 0 &&
+                        (item.origen != 2 || item.estado_silicona == 2)
                             ? this.todos_seleccionados
                             : false;
                     item.seleccionado = seleccionado;
 
                     // También en old
                     const oldItem = this.ordenes_produccion_radicadosold.find(
-                        (o) => o.id === item.id
+                        (o) => o.id == item.id
                     );
                     if (oldItem) {
                         oldItem.seleccionado = seleccionado;
@@ -624,7 +631,7 @@ let vue_control_calidad = new Vue({
                 }
             });
         },
-        AbrirModalAsignarTroquelador() {
+        AbrirModalAsignarResponsables() {
             // 1. Filtrar solo los seleccionados
             this.ordenes_produccion_radicados_seleccionadas =
                 this.ordenes_produccion_radicados.filter(
@@ -892,6 +899,18 @@ let vue_control_calidad = new Vue({
             if (item.no == 1) return "form-check-danger";
             return "form-check-info";
         },
+        getClasRadicado() {
+            //necesitoque busque en this.ordenes_produccion_radicados y me devuelva la clase
+            //aegun las siguientes condiciones, si todos los estadoi_corte estan en 2, devolvera accordion-success,
+            //pero si esta en null y o en 1 devolver warning
+            let estado = this.ordenes_produccion_radicados.every(
+                (item) => item.estado_calidad == 2 || item.actividad == 0
+            );
+            if (estado) {
+                return "accordion-success";
+            }
+            return "accordion-warning";
+        },
     },
     created() {
         $("#layout-wrapper").css("display", "");
@@ -922,8 +941,8 @@ let vue_control_calidad = new Vue({
         },
     },
     mounted() {
-        this.ListarFormularioCalidad();
         this.esDispositivoMovil();
+        this.ListarFormularioCalidad();
         this.ObtenerRolUsuario();
         this.ListarControlCalidad();
     },
