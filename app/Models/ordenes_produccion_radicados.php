@@ -55,6 +55,7 @@ class ordenes_produccion_radicados extends Model
         'ids_produccion_lineas',
         'is_contrato',
         'import',
+        'origen',
         'estado',
         'actividad',
         'id_usuario_crea',

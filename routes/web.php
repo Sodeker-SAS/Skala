@@ -899,6 +899,7 @@ Route::post('AsignarResponsablesMultiplesVidrio', [ControlVidrioController::clas
 Route::post('GenerarPdfVidrio', [ControlVidrioController::class, 'GenerarPdfVidrio'])->middleware('auth');
 Route::get('GenerarExcelControlVidrio', [ControlVidrioController::class, 'GenerarExcelControlVidrio'])->middleware('auth');
 Route::get('actualizar-vidrio', [ControlVidrioController::class, 'relacionarConsolidadosConOrdenesProduccion'])->middleware('auth');
+Route::get('crear-vidrio', [ControlVidrioController::class, 'crearOrdenesVidrioDesdePintura'])->middleware('auth');
 
 
 //Rutas Control Ensamble
@@ -909,7 +910,6 @@ Route::post('AsignarEnsambladorMultiple', [ControlEnsambleController::class, 'As
 Route::post('AsignarResponsableEnsamble', [ControlEnsambleController::class, 'AsignarResponsableEnsamble'])->middleware('auth');
 Route::post('FinalizarEnsamble', [ControlEnsambleController::class, 'FinalizarEnsamble'])->middleware('auth');
 Route::post('GuardarObservacionesControlEnsamble', [ControlEnsambleController::class, 'GuardarObservacionesControlEnsamble'])->middleware('auth');
-Route::post('FinalizarEnsambleMultiple', [ControlEnsambleController::class, 'FinalizarEnsambleMultiple'])->middleware('auth');
 Route::get('actualizar-ensamble', [ControlEnsambleController::class, 'ActualizarEnsamble'])->middleware('auth');
 Route::post('ReenviarDevoluviones', [ControlEnsambleController::class, 'ReenviarDevoluviones'])->middleware('auth');
 

@@ -1100,6 +1100,59 @@ class ControlVidrioController extends Controller
 
         return json_encode($mensaje);
     }
+    public function crearOrdenesVidrioDesdePintura()
+    {
+        $id_usuario = auth()->id();
+        $fechaActual = date('Y-m-d');
+        $fechaHoraActual = date('Y-m-d H:i:s');
+    
+        // 1. Obtener todos los id_radicado únicos de líneas de pintura cuya orden de pintura tenga fecha > 2025-05-24
+        $radicados = DB::table('control_pintura_lines as cpl')
+            ->join('control_pintura as cp', 'cp.id', '=', 'cpl.id_control_pintura')
+            ->where('cp.fecha', '>', '2025-05-24')
+            ->whereNotNull('cpl.id_radicado')
+            ->select('cpl.id_radicado')
+            ->distinct()
+            ->get();
+    
+        foreach ($radicados as $radicado) {
+            $id_radicado = $radicado->id_radicado;
+    
+            $existeVidrio = DB::table('control_vidrio')
+                ->where('id_radicado', $id_radicado)
+                ->exists();
+    
+            if (!$existeVidrio) {
+                // Obtener el último consecutivo usado
+                $controlVidrioAnterior = DB::table('control_vidrio')
+                    ->where('estado', '!=', 0)
+                    ->orderBy('id', 'desc')
+                    ->first();
+    
+                $consecutivoVidrio = $controlVidrioAnterior
+                    ? ((int)$controlVidrioAnterior->consecutivo + 1)
+                    : 1;
+    
+                $consecutivoVidrio = str_pad($consecutivoVidrio, 3, "0", STR_PAD_LEFT);
+    
+                // Crear una nueva orden de vidrio
+                $control_vidrio = new \App\Models\control_vidrio();
+                $control_vidrio->id_control_pintura  = null; // no hay un único control_pintura asociado directamente
+                $control_vidrio->id_radicado         = $id_radicado;
+                $control_vidrio->consecutivo         = $consecutivoVidrio;
+                $control_vidrio->fecha               = $fechaActual;
+                $control_vidrio->estado              = 1;
+                $control_vidrio->id_usuario_crea     = $id_usuario;
+                $control_vidrio->id_usuario_modifica = $id_usuario;
+                $control_vidrio->created_at          = $fechaHoraActual;
+                $control_vidrio->updated_at          = $fechaHoraActual;
+                $control_vidrio->save();
+            }
+        }
+    
+        return response()->json(['mensaje' => 'Órdenes de vidrio generadas correctamente.']);
+    }
+    
 
 
 }
