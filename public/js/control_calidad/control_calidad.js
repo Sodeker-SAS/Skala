@@ -35,7 +35,7 @@ let vue_control_calidad = new Vue({
                 /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
                     navigator.userAgent
                 );
-            this.isMobile = true;
+            this.isMobile = isMobile;
             if (this.isMobile) {
                 const pageContent = document.querySelector(".page-content");
                 if (pageContent) {
@@ -339,6 +339,7 @@ let vue_control_calidad = new Vue({
                                         $("#canvasControlCalidad").offcanvas(
                                             "hide"
                                         );
+                                        this.ListarControlCalidad();
                                     }
                                 },
                             ]
@@ -553,6 +554,11 @@ let vue_control_calidad = new Vue({
                                                 this.registroOrden.ubicacion;
                                             orden.marca_bodega =
                                                 this.registroOrden.marca_bodega;
+                                            orden.observaciones =
+                                                this.registroOrden.observaciones;
+                                            if (tieneNo) {
+                                                orden.estado_ensamble = 3;
+                                            }
                                         }
 
                                         if (ordenOld) {
@@ -564,8 +570,10 @@ let vue_control_calidad = new Vue({
                                                 this.registroOrden.ubicacion;
                                             ordenOld.marca_bodega =
                                                 this.registroOrden.marca_bodega;
+                                            ordenOld.observaciones =
+                                                this.registroOrden.observaciones;
                                             if (tieneNo) {
-                                                orden.estado_ensamble = 3;
+                                                ordenOld.estado_ensamble = 3;
                                             }
                                         }
 
@@ -768,6 +776,7 @@ let vue_control_calidad = new Vue({
                                         );
                                         this.ordenes_produccion_radicados_seleccionadas =
                                             [];
+                                        this.ListarControlCalidad();
                                     }
                                 },
                             ]

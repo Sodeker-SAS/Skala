@@ -274,7 +274,7 @@
 								<div class="col-2 py-2">
 									<div class="row">
 										<div class="col-1 px-0 d-flex align-items-center justify-content-center">
-											<div class="form-check mt-0" v-show="item.estado_ensamble == 2 && item.actividad != 0 && item.estado_calidad != 2">
+											<div class="form-check mt-0" v-show="item.estado_ensamble == 2 && item.actividad != 0 && item.estado_calidad != 2  && (item.origen != 2 || item.estado_silicona == 2)">
 												<input class="form-check-input check-tamano" type="checkbox" v-model="item.seleccionado" @change="SeleccionarOrden(item)">
 											</div>
 										</div>
@@ -300,17 +300,18 @@
 									</div>
 								</div>
 								<div class="col-4 py-2">
-									<div v-if="item.estado_calidad != 2 && item.estado_ensamble == 2">
+									<div v-if="item.estado_calidad != 2 && item.estado_ensamble == 2 && (item.origen != 2 || item.estado_silicona == 2)">
 										<select class="form-control select2"  :id="'sel_responsables_calidad'+item.id" multiple="multiple">
 											<option :value="operario.id" v-for="operario in operariosSupervisores" v-text="operario.name"></option>
 										</select>
 									</div>
-									<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-if="item.estado_calidad == 2 || item.estado_ensamble != 2" v-text="item.nombres_responsables ? item.nombres_responsables : 'SIN DEFINIR'" ></p>
+									<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-if="item.estado_calidad == 2 || item.estado_ensamble != 2 || item.origen == 2 && item.estado_silicona != 2" v-text="item.nombres_responsables ? item.nombres_responsables : 'SIN DEFINIR'" ></p>
 								</div>
 								<div class="col-1 text-center py-2">
-									<span class="badge bg-soft-warning text-warning" v-show="(!item.estado_calidad || item.estado_calidad == 0 || item.estado_calidad == 1)  && item.actividad != 0 && item.estado_ensamble == 2">Pendiente</span>
+									<span class="badge bg-soft-warning text-warning" v-show="(!item.estado_calidad || item.estado_calidad == 0 || item.estado_calidad == 1)  && item.actividad != 0 && item.estado_ensamble == 2  && (item.origen != 2 || item.estado_silicona == 2)">Pendiente</span>
 									<span class="badge bg-soft-success text-success" v-show="item.estado_calidad == 2 && item.actividad != 0">Finalizado</span>
 									<span class="badge bg-soft-dark text-dark" v-show="item.actividad != 0 && item.estado_ensamble != 2 && item.estado_ensamble != 3">Pendiente Ensamble</span>
+									<span class="badge bg-soft-dark text-dark" v-show="item.origen == 2 && item.estado_silicona != 2">Pendiente Silicona</span>
 									<span class="badge bg-soft-danger text-danger" v-show="item.actividad == 0">Anulado</span>
 									<span class="badge bg-soft-danger text-danger" v-show="item.actividad != 0 && item.estado_ensamble == 3">Devolución Pendiente</span>
 								</div>
@@ -502,6 +503,12 @@
 										</div>
 									</button>
 								</h2>
+								<div class="py-2 border-bottom">
+									<div class="search-box mx-3">
+										<input type="text" class="form-control search" id="txt_busqueda_datatable" placeholder="Buscar" @keyup="Buscar()">
+										<i class="ri-search-line search-icon"></i>
+									</div>
+								</div>
 								<div  class="accordion-collapse collapse show" aria-labelledby="accordionborderedExample2" data-bs-parent="#accordionBordered" style="max-height: 78vh; overflow-y: auto;">
 									<div class="accordion-body" >
 										<div v-for="(item, index) in ordenes_produccion_radicados"  :key="index">
