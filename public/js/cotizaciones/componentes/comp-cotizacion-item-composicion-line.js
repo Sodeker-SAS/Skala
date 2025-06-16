@@ -300,35 +300,6 @@ Vue.component("comp-cotizacion-item-composicion-line", {
       this.registro.notas      = notas || "";
     },
 
-    CalcularValorTotalCotizacionLine() {
-
-      const registro = {
-        idSistema: this.registro.idArticulo || 0,
-        idTipologia: this.registro.idTipologia || 0,
-        cantidad: this.registro.cantidad || 0,
-        largo: this.registro.largo || 0,
-        alto: this.registro.alto || 0,
-      };
-
-      vue_global.ajax_peticion("CalcularValorTotalCotizacionLine", registro, [
-        (respuesta) => {
-          if (respuesta.status === "success") {
-            this.registro.valorUnitario = respuesta.precio_unitario;
-            this.registro.valorTotal = respuesta.valor_total;
-            this.fueraDeRango = respuesta.fuera_de_rango;
-          } else {
-            this.registro.valorUnitario = 0;
-            this.registro.valorTotal = 0;
-          }
-
-          this.$nextTick(() => {
-            this.$emit('sumar-total', this.registro.valorTotal);
-          })
-        }
-      ]);
-
-    },
-
     formatear_numeros(numero) {
       return vue_global.formatear_numeros(numero);
     },
@@ -340,8 +311,10 @@ Vue.component("comp-cotizacion-item-composicion-line", {
     },
 
     AbrirModalTipologia() {
-      $("#modal-tipologia-" + this.registro.id).modal("show");
-      this.ListarTipologiasPorSistema(this.registro.idArticulo);
+      if (this.registro.tipoArticulo == 'ventaneria') {
+        $("#modal-tipologia-" + this.registro.id).modal("show");
+        this.ListarTipologiasPorSistema(this.registro.idArticulo);
+      }
     },
 
     ListarCategoriasArticulo() {
@@ -385,14 +358,38 @@ Vue.component("comp-cotizacion-item-composicion-line", {
 
     },
 
-    VentaneriaActiva() {
 
-      // Obtiene todos los componentes hijos del mismo padre
-      const compCotizacionItemComposicionLine = this.$parent.$children;
+    CalcularValorTotal() {
 
-      // Devuelve true si alguno tiene tipoArticulo == ventaneria
-      return compCotizacionItemComposicionLine.some(cmp => cmp.registro.tipoArticulo === "ventaneria");
-    }
+      console.log("CalcularValorTotal", this.registro);
+      
+      const registro = {
+        tipoArticulo: this.registro.tipoArticulo || null,
+        idArticulo: this.registro.idArticulo || 0,
+        idTipologia: this.registro.idTipologia || 0,
+        cantidad: this.registro.cantidad || 0,
+        largo: this.registro.largo || 0,
+        alto: this.registro.alto || 0,
+      };
+
+      vue_global.ajax_peticion("CalcularValoresItemComposicionLine", registro, [
+        (respuesta) => {
+          if (respuesta.status === "success") {
+            this.registro.valorUnitario = respuesta.precio_unitario;
+            this.registro.valorTotal = respuesta.valor_total;
+            this.fueraDeRango = respuesta.fuera_de_rango;
+          } else {
+            this.registro.valorUnitario = 0;
+            this.registro.valorTotal = 0;
+          }
+
+          this.$nextTick(() => {
+            this.$emit('sumar-total', this.registro.valorTotal);
+          })
+        }
+      ]);
+
+    },
 
 
   },
@@ -424,23 +421,23 @@ Vue.component("comp-cotizacion-item-composicion-line", {
 
   watch: {
     'registro.idSistema'(nuevo) {
-      this.CalcularValorTotalCotizacionLine();
+      this.CalcularValorTotal();
       this.$emit('calcular-valores-item');
     },
     'registro.idTipologia'(nuevo) {
-      this.CalcularValorTotalCotizacionLine();
+      this.CalcularValorTotal();
       this.$emit('calcular-valores-item');
     },
     'registro.cantidad'(nuevo) {
-      this.CalcularValorTotalCotizacionLine();
+      this.CalcularValorTotal();
       this.$emit('calcular-valores-item');
     },
     'registro.largo'(nuevo) {
-      this.CalcularValorTotalCotizacionLine();
+      this.CalcularValorTotal();
       this.$emit('calcular-valores-item');
     },
     'registro.alto'(nuevo) {
-      this.CalcularValorTotalCotizacionLine();
+      this.CalcularValorTotal();
       this.$emit('calcular-valores-item');
     },
 
@@ -470,7 +467,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
         {{ registro.descripcionArticulo }}
       </td>
 
-      <td class="py-2" @click="AbrirModalTipologia()">
+      <td class="py-2"  :class="registro.tipoArticulo !== 'ventaneria' ? 'bg-light' : '' " @click="AbrirModalTipologia()">
         {{registro.descripcionTipologia}}
       </td>
 
