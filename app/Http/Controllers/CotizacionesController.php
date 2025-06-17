@@ -363,8 +363,20 @@ class CotizacionesController extends Controller
                 $accesorio = DB::table('accesorios')
                     ->where('id', $id_articulo)
                     ->first();
+                
+                $id_unidad_medida = $accesorio->id_unidad ?? 0;
 
                 $precio_und = $accesorio->precio_und ?? 0;
+
+                if ($id_unidad_medida == 9) { // M2
+                    $cantidad = ($largo * $alto) / 1_000_000 * $cantidad; // Convertir mm² a m²
+                } elseif ($id_unidad_medida == 17) { // ML
+                    $cantidad = $largo / 1000 * $cantidad; // Convertir mm a metros
+                } else {
+                    // Si no es M2 ni ML, se asume que es una unidad simple
+                    $cantidad = $cantidad;
+                }
+
                 $valor_total = $precio_und * $cantidad;
                 
                 return response()->json([

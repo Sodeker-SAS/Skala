@@ -96,6 +96,7 @@ Vue.component("comp-cotizacion-item-composicion", {
           <th class="py-1">Unidad</th>
           <th class="py-1">$/Total</th>
           <th class="py-1" style="min-width: 200px">Notas</th>
+          <th class="py-1 text-center" style="width: 10px">M2</th>
           <th class="py-1"></th>
         </tr>
       </thead>
@@ -116,14 +117,14 @@ Vue.component("comp-cotizacion-item-composicion", {
       <tfoot style="background-color: #f1f1f173;">
         <tr>
           <td colspan="7" class="py-1">
-            <h6 class="m-0 text-muted fs-12" style="cursor: pointer;" @click="CrearLineArticuloItemCotizacion(item)">
+            <h6 class="m-0 text-muted fs-12" style="cursor: pointer;" @click="CrearLineArticuloItemCotizacion()">
               <i class="ri ri-add-line fs-13 align-middle"></i>Nuevo detalle
             </h6>
           </td>
           <td class="py-1">
             $ {{ formatear_numeros(total) }}
           </td>
-          <td colspan="2" class="py-1"></td>
+          <td colspan="3" class="py-1"></td>
         </tr>
       </tfoot>
     </table>
