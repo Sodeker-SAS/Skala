@@ -331,7 +331,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
 
     SeleccionarTipoArticulo(tipo) {
 
-      $(".btn-tipo-articulo").removeClass("active");
+      $(".btn-tipo-articulo" + this.registro.id ).removeClass("active");
       $("#btn-tipo-categoria-" + tipo + "-" + this.registro.id).addClass("active");
       this.ListarArticulosPorTipo(tipo);
     },
@@ -378,6 +378,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
             this.registro.valorUnitario = respuesta.precio_unitario;
             this.registro.valorTotal = respuesta.valor_total;
             this.fueraDeRango = respuesta.fuera_de_rango;
+            this.registro.total = respuesta.total;
           } else {
             this.registro.valorUnitario = 0;
             this.registro.valorTotal = 0;
@@ -396,27 +397,6 @@ Vue.component("comp-cotizacion-item-composicion-line", {
 
   computed: {
     
-    calcularUnitario() {
-      const cantidad = this.registro.cantidad || 0;
-      const largo = this.registro.largo || 0;
-      const alto = this.registro.alto || 0;
-      
-      if (cantidad <= 0 || largo <= 0 || alto <= 0) return 0;
-      
-      return Number(((largo * alto) / 1000000).toFixed(2));
-    },
-
-    calcularTotal() {
-      const cantidad = this.registro.cantidad || 0;
-      const unitario = this.calcularUnitario || 0;
-
-      if (cantidad <= 0 || unitario <= 0) return 0;
-
-      this.total =  Number((cantidad * unitario).toFixed(2));
-
-      return Number((cantidad * unitario).toFixed(2));
-
-    },
   },
 
   watch: {
@@ -512,7 +492,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
       </td>
 
       <td class="py-2" >
-        {{ formatear_numeros(calcularTotal) }}
+        {{ formatear_numeros(this.registro.total) }}
       </td>
 
       <td class="py-2" >
@@ -558,7 +538,8 @@ Vue.component("comp-cotizacion-item-composicion-line", {
                 <button 
                   :id="'btn-tipo-categoria-ventaneria-' + registro.id"
                   type="button" 
-                  class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 ms-1 btn-tipo-articulo"
+                  class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 ms-1"
+                  :class="'btn-tipo-articulo' + registro.id"
                   @click="SeleccionarTipoArticulo('ventaneria')"
                   v-if="!ocultarVentaneriaButton || registro.tipoArticulo == 'ventaneria'"
                   >
@@ -568,7 +549,8 @@ Vue.component("comp-cotizacion-item-composicion-line", {
                 <button 
                   :id="'btn-tipo-categoria-accesorio-' + registro.id"
                   type="button" 
-                  class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 ms-1 btn-tipo-articulo"
+                  class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 ms-1"
+                  :class="'btn-tipo-articulo' + registro.id"
                   @click="SeleccionarTipoArticulo('accesorio')"
                   >
                     Accesorios
@@ -577,7 +559,8 @@ Vue.component("comp-cotizacion-item-composicion-line", {
                 <button 
                   :id="'btn-tipo-categoria-perfil-' + registro.id"
                   type="button" 
-                  class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 ms-1 btn-tipo-articulo"
+                  class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 ms-1"
+                  :class="'btn-tipo-articulo' + registro.id"
                   @click="SeleccionarTipoArticulo('perfil')"
                   >
                     Perfiles
@@ -586,7 +569,8 @@ Vue.component("comp-cotizacion-item-composicion-line", {
                 <button 
                   :id="'btn-tipo-categoria-vidrio-' + registro.id"
                   type="button" 
-                  class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 ms-1 btn-tipo-articulo"
+                  class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 ms-1"
+                  :class="'btn-tipo-articulo' + registro.id"
                   @click="SeleccionarTipoArticulo('vidrio')"
                   >
                     Vidrios / paneles

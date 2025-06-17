@@ -254,21 +254,6 @@ class CotizacionesController extends Controller
         try {
             $datos = json_decode($request->data);
 
-            // 1) Validación (ya la tienes)...
-            // if (
-            //     !isset($datos->Articulo)   || !is_numeric($datos->Articulo)   || $datos->Articulo   <= 0 ||
-            //     !isset($datos->idTipologia) || !is_numeric($datos->idTipologia) || $datos->idTipologia <= 0 ||
-            //     !isset($datos->cantidad)    || !is_numeric($datos->cantidad)    || $datos->cantidad    <= 0 ||
-            //     !isset($datos->largo)       || !is_numeric($datos->largo)       || $datos->largo       <= 0 ||
-            //     !isset($datos->alto)        || !is_numeric($datos->alto)        || $datos->alto        <= 0
-            // ) {
-            //     return response()->json([
-            //         'status'  => 'error',
-            //         'titulo'  => 'Error',
-            //         'mensaje' => 'Todos los valores deben ser numéricos y mayores que cero.'
-            //     ]);
-            // }
-
             $tipo_articulo = $datos->tipoArticulo;
             $id_articulo   = (int) $datos->idArticulo;
             $id_tipologia = (int) $datos->idTipologia;
@@ -355,7 +340,7 @@ class CotizacionesController extends Controller
                 $precioUnitario = $filaPrecio->precio;   // o aplica porcentaje, is_import, etc.
     
                 // Ejemplo: si el precio es “por metro cuadrado” y quieres multiplicar por área:
-                $areaEnMetros = ($largo * $alto) / 1_000_000; 
+                $total_m2 = (($largo * $alto) / 1_000_000) * $cantidad; // Convertir mm² a m²
                 // (supongamos que $largo y $alto vienen en mm, de ahí dividir por 1e6 para m²)
     
                 $valorTotal = $precioUnitario * $cantidad;
@@ -369,8 +354,7 @@ class CotizacionesController extends Controller
                     'precio_unitario'    => $precioUnitario,
                     'valor_total'        => $valorTotal,
                     'fuera_de_rango'     => $fueraDeRango,
-                    'diferencia_alto'     => $diferenciaAlto,
-                    'diferencia_largo'    => $diferenciaLargo
+                    'total' => $total_m2,
                 ]);
 
                 
@@ -388,12 +372,49 @@ class CotizacionesController extends Controller
                     'titulo' => 'Éxito',
                     'mensaje' => 'Accesorio obtenido exitosamente.',
                     'precio_uni' => $accesorio->precio_und,
-                    'valor_total' => $valor_total
+                    'valor_total' => $valor_total,
+                    'total' => $cantidad
                 ]);
             }
             elseif ($tipo_articulo == 'perfil') {
-                # code...
+                $perfil = DB::table('perfiles')
+                    ->where('id', $id_articulo)
+                    ->first();
+
+                    
+                $precio_final = $perfil->precio_final ?? 0;
+                $total_metros = ($largo / 1000) * $cantidad; // Convertir mm a metros
+                $valor_total = $precio_final * $total_metros;
+
+                return response()->json([
+                    'status' => 'success',
+                    'titulo' => 'Éxito',
+                    'mensaje' => 'Perfil obtenido exitosamente.',
+                    'precio_uni' => $perfil->precio_final,
+                    'valor_total' => $valor_total,
+                    'total' => $total_metros
+                ]);
             }
+            elseif ($tipo_articulo == 'vidrio') {
+
+                $vidrio = DB::table('vidrios_paneles')
+                    ->where('id', $id_articulo)
+                    ->first();
+                
+                $precio_m2 = $vidrio->valorM2 ?? 0;
+                $total_m2 = (($largo * $alto) / 1_000_000) * $cantidad; // Convertir mm² a m²
+                $valor_total = $precio_m2 * $total_m2;
+
+                return response()->json([
+                    'status' => 'success',
+                    'titulo' => 'Éxito',
+                    'mensaje' => 'Vidrio obtenido exitosamente.',
+                    'precio_uni' => $vidrio->valorM2,
+                    'valor_total' => $valor_total,
+                    'total' => $total_m2
+                ]);
+            }
+            
         }
         catch (\Throwable $th) {
             return response()->json([
