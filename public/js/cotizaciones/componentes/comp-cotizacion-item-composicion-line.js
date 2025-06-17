@@ -19,6 +19,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
         valorUnitario: null,
         valorTotal: null,
         notas: "",
+        aplicaSumaM2: false, // Si aplica suma de M2
       },
 
       fueraDeRango: false,
@@ -44,6 +45,8 @@ Vue.component("comp-cotizacion-item-composicion-line", {
   methods: {
 
     initInputs() {
+      console.log("initInputs");
+      
       const rowEl = this.$el;                          // <tr> de este componente
       const id    = this.detalle.id;
       const editableSelector = `td.editable-${id}`;    // ej. "td.editable-123"
@@ -191,6 +194,8 @@ Vue.component("comp-cotizacion-item-composicion-line", {
     },
 
     clearEdits() {
+      console.log("clearEdits");
+      
       // 1) Quita floating-inputs que queden
       document.querySelectorAll('.floating-input')
               .forEach(inp => inp.remove());
@@ -226,6 +231,8 @@ Vue.component("comp-cotizacion-item-composicion-line", {
       this.registro.valorUnitario = null;
       this.registro.valorTotal = null;
       this.registro.notas = "";
+      this.registro.aplicaSumaM2 = this.registro.tipoArticulo == 'ventaneria' && this.registro.idUnidadMedida == 9; // M2
+
       this.fueraDeRango = false;
 
       const idUnidadMedida = Number(this.registro.idUnidadMedida);
@@ -247,7 +254,6 @@ Vue.component("comp-cotizacion-item-composicion-line", {
     },
 
     ListarTipologiasPorSistema(idSistema) {
-      console.log("ListarTipologiasPorSistema", idSistema);
       
       this.tipologias = [];
 
@@ -278,25 +284,18 @@ Vue.component("comp-cotizacion-item-composicion-line", {
       const largoTd      = document.getElementById(`td-largo-${id}`);
       const altoTd       = document.getElementById(`td-alto-${id}`);
       const unitarioTd   = document.getElementById(`td-area-unit-${id}`);
-      const totalTd  = document.getElementById(`td-area-total-${id}`);
-      const valorTotalTd = document.getElementById(`td-valor-total-${id}`);
       const notasTd      = document.getElementById(`td-notas-${id}`);
   
       const cantidad   = cantidadTd   ?.textContent.trim() || "";
       const largo      = largoTd      ?.textContent.trim() || "";
       const alto       = altoTd       ?.textContent.trim() || "";
       const unitario   = unitarioTd   ?.textContent.trim() || "";
-      const total  = totalTd  ?.textContent.trim() || "";
-      const valorTotal = valorTotalTd 
-                          ? valorTotalTd.textContent.replace(/\s*\$\s*/, "").trim() 
-                          : "";
       const notas      = notasTd      ?.textContent.trim() || "";
   
       this.registro.cantidad   = cantidad   ? parseFloat(cantidad) : null;
       this.registro.largo      = largo      ? parseFloat(largo)    : null;
       this.registro.alto       = alto       ? parseFloat(alto)     : null;
       this.registro.unitario   = unitario   ? parseFloat(unitario) : null;
-      this.registro.total  = total  ? parseFloat(total): null;
       this.registro.notas      = notas || "";
     },
 
@@ -358,10 +357,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
 
     },
 
-
     CalcularValorTotal() {
-
-      console.log("CalcularValorTotal", this.registro);
       
       const registro = {
         tipoArticulo: this.registro.tipoArticulo || null,
@@ -396,7 +392,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
   },
 
   computed: {
-    
+
   },
 
   watch: {
@@ -511,13 +507,30 @@ Vue.component("comp-cotizacion-item-composicion-line", {
         {{ registro.notas }}
       </td>
 
+      <td class="d-flex justify-content-center align-items-center pb-0 pt-1">
+        <div class="form-check-success">
+          <input class="form-check-input" type="checkbox" 
+            style="width: 1.5em; height: 1.5em"
+            :id="'check-suma-m2-' + registro.id"
+            :disabled="registro.idUnidadMedida != 9"
+            :checked="registro.aplicaSumaM2"
+            v-model="registro.aplicaSumaM2" 
+          >
+        </div>
+      </td>
+
+
       <td class="py-0">
         <div class="hstack gap-3 fs-15">
           <a href="javascript:void(0);" class="link-danger" v-show="fueraDeRango">
             <i class=" ri-alert-line" data-bs-toggle="tooltip" data-bs-placement="top" title="Las medidas estan por fuera del rango permitido"></i>
           </a>
-          <a href="javascript:void(0);" class="link-primary"><i class="ri-settings-4-line"></i></a>
-          <a href="javascript:void(0);" class="link-primary"><i class="ri-delete-bin-5-line"></i></a>
+          <a href="javascript:void(0);" class="link-primary">
+            <i class="ri-settings-4-line"></i>
+          </a>
+          <a href="javascript:void(0);" class="link-primary">
+            <i class="ri-delete-bin-5-line"></i>
+          </a>
         </div>
       </td>
 
