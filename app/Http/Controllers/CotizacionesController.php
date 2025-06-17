@@ -250,123 +250,171 @@ class CotizacionesController extends Controller
         }
     }
 
-    public function CalcularValorTotalCotizacionLine(Request $request) {
+    public function CalcularValoresItemComposicionLine(Request $request) {
         try {
             $datos = json_decode($request->data);
 
-            // 1) Validación (ya la tienes)...
-            if (
-                !isset($datos->idSistema)   || !is_numeric($datos->idSistema)   || $datos->idSistema   <= 0 ||
-                !isset($datos->idTipologia) || !is_numeric($datos->idTipologia) || $datos->idTipologia <= 0 ||
-                !isset($datos->cantidad)    || !is_numeric($datos->cantidad)    || $datos->cantidad    <= 0 ||
-                !isset($datos->largo)       || !is_numeric($datos->largo)       || $datos->largo       <= 0 ||
-                !isset($datos->alto)        || !is_numeric($datos->alto)        || $datos->alto        <= 0
-            ) {
-                return response()->json([
-                    'status'  => 'error',
-                    'titulo'  => 'Error',
-                    'mensaje' => 'Todos los valores deben ser numéricos y mayores que cero.'
-                ]);
-            }
-
-            $id_sistema   = (int) $datos->idSistema;
+            $tipo_articulo = $datos->tipoArticulo;
+            $id_articulo   = (int) $datos->idArticulo;
             $id_tipologia = (int) $datos->idTipologia;
             $cantidad     = (float) $datos->cantidad;
             $largo        = (float) $datos->largo;
             $alto         = (float) $datos->alto;
 
-            // 2) Obtén la lista de precios padre (ya lo hiciste):
-            $lista_precios = PrecioTipologia::where('id_sistema',   $id_sistema)
-                ->where('id_tipologia', $id_tipologia)
-                ->where('estado',       1)
-                ->first();
+            if ($tipo_articulo == 'ventaneria') {
 
-            if (! $lista_precios) {
-                return response()->json([
-                    'status'  => 'error',
-                    'titulo'  => 'No hay lista de precios',
-                    'mensaje' => "No se encontró ninguna lista de precios activa para sistema {$id_sistema} y tipología {$id_tipologia}."
-                ]);
-            }
-
-            // 3) Busca la “fila” de precio que más se ajuste a tu alto y tu largo
-            // A. Encuentra primero el 'alto' inmediato superior o igual:
-            $altoMatch = PrecioTipologiaLine::where('id_precio_tipologia', $lista_precios->id)
-                ->where('alto', '>=', $alto)
-                ->orderBy('alto', 'asc')
-                ->limit(1)
-                ->pluck('alto')
-                ->first();
-
-            // Si no hay ningún registro con alto >= $alto, usa el máximo disponible (último):
-            if (is_null($altoMatch)) {
+                // 2) Obtén la lista de precios padre (ya lo hiciste):
+                $lista_precios = PrecioTipologia::where('id_sistema',   $id_articulo)
+                    ->where('id_tipologia', $id_tipologia)
+                    ->where('estado',       1)
+                    ->first();
+    
+                if (! $lista_precios) {
+                    return response()->json([
+                        'status'  => 'error',
+                        'titulo'  => 'No hay lista de precios',
+                        'mensaje' => "No se encontró ninguna lista de precios activa para sistema {$id_articulo} y tipología {$id_tipologia}."
+                    ]);
+                }
+    
+                // 3) Busca la “fila” de precio que más se ajuste a tu alto y tu largo
+                // A. Encuentra primero el 'alto' inmediato superior o igual:
                 $altoMatch = PrecioTipologiaLine::where('id_precio_tipologia', $lista_precios->id)
-                    ->orderBy('alto', 'desc')
+                    ->where('alto', '>=', $alto)
+                    ->orderBy('alto', 'asc')
                     ->limit(1)
                     ->pluck('alto')
                     ->first();
-            
-            }
-
-            // B. Haz lo mismo para el 'largo':
-            $largoMatch = PrecioTipologiaLine::where('id_precio_tipologia', $lista_precios->id)
-                ->where('largo', '>=', $largo)
-                ->orderBy('largo', 'asc')
-                ->limit(1)
-                ->pluck('largo')
-                ->first();
-
-            if (is_null($largoMatch)) {
+    
+                // Si no hay ningún registro con alto >= $alto, usa el máximo disponible (último):
+                if (is_null($altoMatch)) {
+                    $altoMatch = PrecioTipologiaLine::where('id_precio_tipologia', $lista_precios->id)
+                        ->orderBy('alto', 'desc')
+                        ->limit(1)
+                        ->pluck('alto')
+                        ->first();
+                
+                }
+    
+                // B. Haz lo mismo para el 'largo':
                 $largoMatch = PrecioTipologiaLine::where('id_precio_tipologia', $lista_precios->id)
-                    ->orderBy('largo', 'desc')
+                    ->where('largo', '>=', $largo)
+                    ->orderBy('largo', 'asc')
                     ->limit(1)
                     ->pluck('largo')
                     ->first();
-            }
+    
+                if (is_null($largoMatch)) {
+                    $largoMatch = PrecioTipologiaLine::where('id_precio_tipologia', $lista_precios->id)
+                        ->orderBy('largo', 'desc')
+                        ->limit(1)
+                        ->pluck('largo')
+                        ->first();
+                }
+    
+                $diferenciaAlto = $altoMatch - $alto;
+                $diferenciaLargo = $largoMatch - $largo;
+                
+                if (($diferenciaLargo > 50 || $diferenciaLargo < -50) || 
+                    ($diferenciaAlto > 50 || $diferenciaAlto < -50)) {
+                    $fueraDeRango = true;
+                } else {
+                    $fueraDeRango = false;
+                }
+    
+                // C. Ahora, con esas dos medidas (“altoMatch” y “largoMatch”), busca el registro exacto:
+                $filaPrecio = PrecioTipologiaLine::where('id_precio_tipologia', $lista_precios->id)
+                    ->where('alto',  $altoMatch)
+                    ->where('largo', $largoMatch)
+                    ->first();
+    
+                if (! $filaPrecio) {
+                    return response()->json([
+                        'status'  => 'error',
+                        'titulo'  => 'Precio no encontrado',
+                        'mensaje' => "No se encontró una fila de precio para alto={$altoMatch} y largo={$largoMatch}."
+                    ]);
+                }
+    
+                // 4) Ahora tienes el precio unitario
+                $precioUnitario = $filaPrecio->precio;   // o aplica porcentaje, is_import, etc.
+    
+                // Ejemplo: si el precio es “por metro cuadrado” y quieres multiplicar por área:
+                $total_m2 = (($largo * $alto) / 1_000_000) * $cantidad; // Convertir mm² a m²
+                // (supongamos que $largo y $alto vienen en mm, de ahí dividir por 1e6 para m²)
+    
+                $valorTotal = $precioUnitario * $cantidad;
 
-            $diferenciaAlto = $altoMatch - $alto;
-            $diferenciaLargo = $largoMatch - $largo;
-            
-            if (($diferenciaLargo > 50 || $diferenciaLargo < -50) || 
-                ($diferenciaAlto > 50 || $diferenciaAlto < -50)) {
-                $fueraDeRango = true;
-            } else {
-                $fueraDeRango = false;
-            }
 
-            // C. Ahora, con esas dos medidas (“altoMatch” y “largoMatch”), busca el registro exacto:
-            $filaPrecio = PrecioTipologiaLine::where('id_precio_tipologia', $lista_precios->id)
-                ->where('alto',  $altoMatch)
-                ->where('largo', $largoMatch)
-                ->first();
 
-            if (! $filaPrecio) {
                 return response()->json([
-                    'status'  => 'error',
-                    'titulo'  => 'Precio no encontrado',
-                    'mensaje' => "No se encontró una fila de precio para alto={$altoMatch} y largo={$largoMatch}."
+                    'status'        => 'success',
+                    'alto_seleccionado'  => $altoMatch,
+                    'largo_seleccionado' => $largoMatch,
+                    'precio_unitario'    => $precioUnitario,
+                    'valor_total'        => $valorTotal,
+                    'fuera_de_rango'     => $fueraDeRango,
+                    'total' => $total_m2,
+                ]);
+
+                
+            }
+            elseif ($tipo_articulo == 'accesorio') {
+                $accesorio = DB::table('accesorios')
+                    ->where('id', $id_articulo)
+                    ->first();
+
+                $precio_und = $accesorio->precio_und ?? 0;
+                $valor_total = $precio_und * $cantidad;
+                
+                return response()->json([
+                    'status' => 'success',
+                    'titulo' => 'Éxito',
+                    'mensaje' => 'Accesorio obtenido exitosamente.',
+                    'precio_uni' => $accesorio->precio_und,
+                    'valor_total' => $valor_total,
+                    'total' => $cantidad
                 ]);
             }
+            elseif ($tipo_articulo == 'perfil') {
+                $perfil = DB::table('perfiles')
+                    ->where('id', $id_articulo)
+                    ->first();
 
-            // 4) Ahora tienes el precio unitario
-            $precioUnitario = $filaPrecio->precio;   // o aplica porcentaje, is_import, etc.
+                    
+                $precio_final = $perfil->precio_final ?? 0;
+                $total_metros = ($largo / 1000) * $cantidad; // Convertir mm a metros
+                $valor_total = $precio_final * $total_metros;
 
-            // Ejemplo: si el precio es “por metro cuadrado” y quieres multiplicar por área:
-            $areaEnMetros = ($largo * $alto) / 1_000_000; 
-            // (supongamos que $largo y $alto vienen en mm, de ahí dividir por 1e6 para m²)
+                return response()->json([
+                    'status' => 'success',
+                    'titulo' => 'Éxito',
+                    'mensaje' => 'Perfil obtenido exitosamente.',
+                    'precio_uni' => $perfil->precio_final,
+                    'valor_total' => $valor_total,
+                    'total' => $total_metros
+                ]);
+            }
+            elseif ($tipo_articulo == 'vidrio') {
 
-            $valorTotal = $precioUnitario * $cantidad;
+                $vidrio = DB::table('vidrios_paneles')
+                    ->where('id', $id_articulo)
+                    ->first();
+                
+                $precio_m2 = $vidrio->valorM2 ?? 0;
+                $total_m2 = (($largo * $alto) / 1_000_000) * $cantidad; // Convertir mm² a m²
+                $valor_total = $precio_m2 * $total_m2;
 
-            return response()->json([
-                'status'        => 'success',
-                'alto_seleccionado'  => $altoMatch,
-                'largo_seleccionado' => $largoMatch,
-                'precio_unitario'    => $precioUnitario,
-                'valor_total'        => $valorTotal,
-                'fuera_de_rango'     => $fueraDeRango,
-                'diferencia_alto'     => $diferenciaAlto,
-                'diferencia_largo'    => $diferenciaLargo
-            ]);
+                return response()->json([
+                    'status' => 'success',
+                    'titulo' => 'Éxito',
+                    'mensaje' => 'Vidrio obtenido exitosamente.',
+                    'precio_uni' => $vidrio->valorM2,
+                    'valor_total' => $valor_total,
+                    'total' => $total_m2
+                ]);
+            }
+            
         }
         catch (\Throwable $th) {
             return response()->json([

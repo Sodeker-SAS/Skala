@@ -300,35 +300,6 @@ Vue.component("comp-cotizacion-item-composicion-line", {
       this.registro.notas      = notas || "";
     },
 
-    CalcularValorTotalCotizacionLine() {
-
-      const registro = {
-        idSistema: this.registro.idArticulo || 0,
-        idTipologia: this.registro.idTipologia || 0,
-        cantidad: this.registro.cantidad || 0,
-        largo: this.registro.largo || 0,
-        alto: this.registro.alto || 0,
-      };
-
-      vue_global.ajax_peticion("CalcularValorTotalCotizacionLine", registro, [
-        (respuesta) => {
-          if (respuesta.status === "success") {
-            this.registro.valorUnitario = respuesta.precio_unitario;
-            this.registro.valorTotal = respuesta.valor_total;
-            this.fueraDeRango = respuesta.fuera_de_rango;
-          } else {
-            this.registro.valorUnitario = 0;
-            this.registro.valorTotal = 0;
-          }
-
-          this.$nextTick(() => {
-            this.$emit('sumar-total', this.registro.valorTotal);
-          })
-        }
-      ]);
-
-    },
-
     formatear_numeros(numero) {
       return vue_global.formatear_numeros(numero);
     },
@@ -340,8 +311,10 @@ Vue.component("comp-cotizacion-item-composicion-line", {
     },
 
     AbrirModalTipologia() {
-      $("#modal-tipologia-" + this.registro.id).modal("show");
-      this.ListarTipologiasPorSistema(this.registro.idArticulo);
+      if (this.registro.tipoArticulo == 'ventaneria') {
+        $("#modal-tipologia-" + this.registro.id).modal("show");
+        this.ListarTipologiasPorSistema(this.registro.idArticulo);
+      }
     },
 
     ListarCategoriasArticulo() {
@@ -358,7 +331,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
 
     SeleccionarTipoArticulo(tipo) {
 
-      $(".btn-tipo-articulo").removeClass("active");
+      $(".btn-tipo-articulo" + this.registro.id ).removeClass("active");
       $("#btn-tipo-categoria-" + tipo + "-" + this.registro.id).addClass("active");
       this.ListarArticulosPorTipo(tipo);
     },
@@ -385,62 +358,66 @@ Vue.component("comp-cotizacion-item-composicion-line", {
 
     },
 
-    VentaneriaActiva() {
 
-      // Obtiene todos los componentes hijos del mismo padre
-      const compCotizacionItemComposicionLine = this.$parent.$children;
+    CalcularValorTotal() {
 
-      // Devuelve true si alguno tiene tipoArticulo == ventaneria
-      return compCotizacionItemComposicionLine.some(cmp => cmp.registro.tipoArticulo === "ventaneria");
-    }
+      console.log("CalcularValorTotal", this.registro);
+      
+      const registro = {
+        tipoArticulo: this.registro.tipoArticulo || null,
+        idArticulo: this.registro.idArticulo || 0,
+        idTipologia: this.registro.idTipologia || 0,
+        cantidad: this.registro.cantidad || 0,
+        largo: this.registro.largo || 0,
+        alto: this.registro.alto || 0,
+      };
+
+      vue_global.ajax_peticion("CalcularValoresItemComposicionLine", registro, [
+        (respuesta) => {
+          if (respuesta.status === "success") {
+            this.registro.valorUnitario = respuesta.precio_unitario;
+            this.registro.valorTotal = respuesta.valor_total;
+            this.fueraDeRango = respuesta.fuera_de_rango;
+            this.registro.total = respuesta.total;
+          } else {
+            this.registro.valorUnitario = 0;
+            this.registro.valorTotal = 0;
+          }
+
+          this.$nextTick(() => {
+            this.$emit('sumar-total', this.registro.valorTotal);
+          })
+        }
+      ]);
+
+    },
 
 
   },
 
   computed: {
     
-    calcularUnitario() {
-      const cantidad = this.registro.cantidad || 0;
-      const largo = this.registro.largo || 0;
-      const alto = this.registro.alto || 0;
-      
-      if (cantidad <= 0 || largo <= 0 || alto <= 0) return 0;
-      
-      return Number(((largo * alto) / 1000000).toFixed(2));
-    },
-
-    calcularTotal() {
-      const cantidad = this.registro.cantidad || 0;
-      const unitario = this.calcularUnitario || 0;
-
-      if (cantidad <= 0 || unitario <= 0) return 0;
-
-      this.total =  Number((cantidad * unitario).toFixed(2));
-
-      return Number((cantidad * unitario).toFixed(2));
-
-    },
   },
 
   watch: {
     'registro.idSistema'(nuevo) {
-      this.CalcularValorTotalCotizacionLine();
+      this.CalcularValorTotal();
       this.$emit('calcular-valores-item');
     },
     'registro.idTipologia'(nuevo) {
-      this.CalcularValorTotalCotizacionLine();
+      this.CalcularValorTotal();
       this.$emit('calcular-valores-item');
     },
     'registro.cantidad'(nuevo) {
-      this.CalcularValorTotalCotizacionLine();
+      this.CalcularValorTotal();
       this.$emit('calcular-valores-item');
     },
     'registro.largo'(nuevo) {
-      this.CalcularValorTotalCotizacionLine();
+      this.CalcularValorTotal();
       this.$emit('calcular-valores-item');
     },
     'registro.alto'(nuevo) {
-      this.CalcularValorTotalCotizacionLine();
+      this.CalcularValorTotal();
       this.$emit('calcular-valores-item');
     },
 
@@ -470,7 +447,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
         {{ registro.descripcionArticulo }}
       </td>
 
-      <td class="py-2" @click="AbrirModalTipologia()">
+      <td class="py-2"  :class="registro.tipoArticulo !== 'ventaneria' ? 'bg-light' : '' " @click="AbrirModalTipologia()">
         {{registro.descripcionTipologia}}
       </td>
 
@@ -515,7 +492,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
       </td>
 
       <td class="py-2" >
-        {{ formatear_numeros(calcularTotal) }}
+        {{ formatear_numeros(this.registro.total) }}
       </td>
 
       <td class="py-2" >
@@ -561,7 +538,8 @@ Vue.component("comp-cotizacion-item-composicion-line", {
                 <button 
                   :id="'btn-tipo-categoria-ventaneria-' + registro.id"
                   type="button" 
-                  class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 ms-1 btn-tipo-articulo"
+                  class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 ms-1"
+                  :class="'btn-tipo-articulo' + registro.id"
                   @click="SeleccionarTipoArticulo('ventaneria')"
                   v-if="!ocultarVentaneriaButton || registro.tipoArticulo == 'ventaneria'"
                   >
@@ -571,7 +549,8 @@ Vue.component("comp-cotizacion-item-composicion-line", {
                 <button 
                   :id="'btn-tipo-categoria-accesorio-' + registro.id"
                   type="button" 
-                  class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 ms-1 btn-tipo-articulo"
+                  class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 ms-1"
+                  :class="'btn-tipo-articulo' + registro.id"
                   @click="SeleccionarTipoArticulo('accesorio')"
                   >
                     Accesorios
@@ -580,7 +559,8 @@ Vue.component("comp-cotizacion-item-composicion-line", {
                 <button 
                   :id="'btn-tipo-categoria-perfil-' + registro.id"
                   type="button" 
-                  class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 ms-1 btn-tipo-articulo"
+                  class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 ms-1"
+                  :class="'btn-tipo-articulo' + registro.id"
                   @click="SeleccionarTipoArticulo('perfil')"
                   >
                     Perfiles
@@ -589,7 +569,8 @@ Vue.component("comp-cotizacion-item-composicion-line", {
                 <button 
                   :id="'btn-tipo-categoria-vidrio-' + registro.id"
                   type="button" 
-                  class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 ms-1 btn-tipo-articulo"
+                  class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 ms-1"
+                  :class="'btn-tipo-articulo' + registro.id"
                   @click="SeleccionarTipoArticulo('vidrio')"
                   >
                     Vidrios / paneles
