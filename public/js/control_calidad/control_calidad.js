@@ -35,7 +35,7 @@ let vue_control_calidad = new Vue({
                 /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
                     navigator.userAgent
                 );
-            this.isMobile = true;
+            this.isMobile = isMobile;
             if (this.isMobile) {
                 const pageContent = document.querySelector(".page-content");
                 if (pageContent) {
@@ -183,21 +183,15 @@ let vue_control_calidad = new Vue({
                     this.ordenes_produccion_radicadosold = JSON.parse(
                         JSON.stringify(respuesta.ordenes_produccion_radicados)
                     );
-                    let idDetalles = "";
                     if (tipo == "movil") {
                         $("#listado-control-calidad-movil").css(
                             "display",
                             "none"
                         );
-                        $("#listado-control-calidad-lines-movil").css(
-                            "display",
-                            ""
-                        );
-                        idDetalles = "listado-control-calidad-lines-movil";
+                        $("#listado-control-calidad-lines").css("display", "");
                     } else {
                         $("#listado-control-calidad").css("display", "none");
                         $("#listado-control-calidad-lines").css("display", "");
-                        idDetalles = "listado-control-calidad-lines";
                     }
                     this.$nextTick(() => {
                         this.evitarCambioResponsable = true; // ACTIVAR la bandera
@@ -224,7 +218,7 @@ let vue_control_calidad = new Vue({
                         $('[data-bs-toggle="tooltip"]').tooltip("dispose");
                         $('[data-bs-toggle="tooltip"]').tooltip();
                         $(".select2").select2({
-                            dropdownParent: $("#" + idDetalles),
+                            dropdownParent: $("#listado-control-calidad-lines"),
                         });
                     });
                 },
@@ -339,6 +333,7 @@ let vue_control_calidad = new Vue({
                                         $("#canvasControlCalidad").offcanvas(
                                             "hide"
                                         );
+                                        this.ListarControlCalidad();
                                     }
                                 },
                             ]
@@ -357,8 +352,11 @@ let vue_control_calidad = new Vue({
             let idsArray = ids_responsables
                 .map((id) => parseInt(id))
                 .filter(Boolean);
-            let idsAnteriores = Array.isArray(orden.responsables)
-                ? orden.responsables
+            let ordenOld = this.ordenes_produccion_radicadosold.find(
+                (o) => o.id == id_orden
+            );
+            let idsAnteriores = Array.isArray(ordenOld?.responsables)
+                ? ordenOld.responsables
                 : [];
 
             let nuevos = [...idsArray].sort().join(",");
@@ -407,10 +405,7 @@ let vue_control_calidad = new Vue({
             this.btnMostrar = "";
             if (tipo == "movil") {
                 $("#listado-control-calidad-movil").css("display", "");
-                $("#listado-control-calidad-lines-movil").css(
-                    "display",
-                    "none"
-                );
+                $("#listado-control-calidad-lines").css("display", "none");
             } else {
                 $("#listado-control-calidad").css("display", "");
                 $("#listado-control-calidad-lines").css("display", "none");
@@ -553,6 +548,13 @@ let vue_control_calidad = new Vue({
                                                 this.registroOrden.ubicacion;
                                             orden.marca_bodega =
                                                 this.registroOrden.marca_bodega;
+                                            orden.observaciones =
+                                                this.registroOrden.observaciones;
+                                            if (tieneNo && orden.origen == 2) {
+                                                orden.estado_silicona = 3;
+                                            } else if (tieneNo) {
+                                                orden.estado_ensamble = 3;
+                                            }
                                         }
 
                                         if (ordenOld) {
@@ -564,8 +566,15 @@ let vue_control_calidad = new Vue({
                                                 this.registroOrden.ubicacion;
                                             ordenOld.marca_bodega =
                                                 this.registroOrden.marca_bodega;
-                                            if (tieneNo) {
-                                                orden.estado_ensamble = 3;
+                                            ordenOld.observaciones =
+                                                this.registroOrden.observaciones;
+                                            if (
+                                                tieneNo &&
+                                                ordenOld.origen == 2
+                                            ) {
+                                                ordenOld.estado_silicona = 3;
+                                            } else if (tieneNo) {
+                                                ordenOld.estado_ensamble = 3;
                                             }
                                         }
 
@@ -768,6 +777,7 @@ let vue_control_calidad = new Vue({
                                         );
                                         this.ordenes_produccion_radicados_seleccionadas =
                                             [];
+                                        this.ListarControlCalidad();
                                     }
                                 },
                             ]

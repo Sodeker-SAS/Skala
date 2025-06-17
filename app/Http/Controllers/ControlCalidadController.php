@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\control_calidad;
 use App\Models\ordenes_produccion_radicados;
 use App\Models\ordenes_produccion_calidad;
+date_default_timezone_set('America/Bogota');
 
 class ControlCalidadController extends Controller
 {

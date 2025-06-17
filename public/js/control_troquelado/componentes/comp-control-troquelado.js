@@ -100,8 +100,9 @@ Vue.component("comp-control-troquelado", {
                     icon: "warning",
                     showCancelButton: true,
                     showCloseButton: true,
-                    confirmButtonText: textoBoton,
                     cancelButtonText: "No, cancelar",
+                    confirmButtonText: textoBoton,
+                    reverseButtons: true,
                 })
                 .then((result) => {
                     if (result.isConfirmed) {
