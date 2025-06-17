@@ -18,6 +18,7 @@ class ordenes_produccion_silicona extends Model
         'total_dias', 
         'cantidad', 
         'tipo', 
+        'ids_responsables', 
         'observaciones', 
         'estado',
         'id_usuario_crea', 

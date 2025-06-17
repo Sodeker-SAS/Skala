@@ -56,6 +56,7 @@ use App\Http\Controllers\CotizacionesController;
 use App\Http\Controllers\ControlVidrioController;
 use App\Http\Controllers\ControlEnsambleController;
 use App\Http\Controllers\OperariosController;
+use App\Http\Controllers\ControlSiliconaController;
 
 use App\Http\Controllers\ZonasController;
 use App\Http\Controllers\MaquinasController;
@@ -980,6 +981,15 @@ Route::post('MostrarControlCalidad', [ControlCalidadController::class, 'MostrarC
 Route::post('AsignarResponsableCalidad', [ControlCalidadController::class, 'AsignarResponsableCalidad'])->middleware('auth');
 Route::post('GuardarControlMaterial', [ControlCalidadController::class, 'GuardarControlMaterial'])->middleware('auth');
 Route::post('AsignarResponsableMultiple', [ControlCalidadController::class, 'AsignarResponsableMultiple'])->middleware('auth');
+
+//Rutas Control Silicona
+Route::get('control-silicona', [ControlSiliconaController::class, 'index'])->middleware('auth')->name('control-silicona');
+Route::post('ListarControlSilicona', [ControlSiliconaController::class, 'ListarControlSilicona'])->middleware('auth');
+Route::post('MostrarControlSilicona', [ControlSiliconaController::class, 'MostrarControlSilicona'])->middleware('auth');
+Route::post('AsignarResponsableSilicona', [ControlSiliconaController::class, 'AsignarResponsableSilicona'])->middleware('auth');
+Route::post('AsignarResponsableMultipleSilicona', [ControlSiliconaController::class, 'AsignarResponsableMultipleSilicona'])->middleware('auth');
+Route::post('GuardarDetalleControlSilicona', [ControlSiliconaController::class, 'GuardarDetalleControlSilicona'])->middleware('auth');
+Route::post('ReenviarDevoluvionesSilicona', [ControlSiliconaController::class, 'ReenviarDevoluvionesSilicona'])->middleware('auth');
 
 Route::post('CrearCotizacion', [CotizacionesController::class, 'CrearCotizacion'])->middleware('auth');
 Route::post('ObtenerDatosInicialesCotizacion', [CotizacionesController::class, 'ObtenerDatosInicialesCotizacion'])->middleware('auth');

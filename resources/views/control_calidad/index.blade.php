@@ -259,7 +259,10 @@
 									</div>
 								</div>
 							</div>
-							<div class="col-4 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
+							<div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
+								<h6 class="mb-0">Origen</h6>
+							</div>
+							<div class="col-3 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
 								<h6 class="mb-0">Responsable/s</h6>
 							</div>
                             <div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
@@ -299,7 +302,10 @@
 										</div>
 									</div>
 								</div>
-								<div class="col-4 py-2">
+								<div class="col-1 py-2">
+									<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-text="item.origen == 2 ? 'Silicona' : 'Ensamble'" ></p>
+								</div>
+								<div class="col-3 py-2">
 									<div v-if="item.estado_calidad != 2 && item.estado_ensamble == 2 && (item.origen != 2 || item.estado_silicona == 2)">
 										<select class="form-control select2"  :id="'sel_responsables_calidad'+item.id" multiple="multiple">
 											<option :value="operario.id" v-for="operario in operariosSupervisores" v-text="operario.name"></option>
@@ -311,18 +317,18 @@
 									<span class="badge bg-soft-warning text-warning" v-show="(!item.estado_calidad || item.estado_calidad == 0 || item.estado_calidad == 1)  && item.actividad != 0 && item.estado_ensamble == 2  && (item.origen != 2 || item.estado_silicona == 2)">Pendiente</span>
 									<span class="badge bg-soft-success text-success" v-show="item.estado_calidad == 2 && item.actividad != 0">Finalizado</span>
 									<span class="badge bg-soft-dark text-dark" v-show="item.actividad != 0 && item.estado_ensamble != 2 && item.estado_ensamble != 3">Pendiente Ensamble</span>
-									<span class="badge bg-soft-dark text-dark" v-show="item.origen == 2 && item.estado_silicona != 2">Pendiente Silicona</span>
+									<span class="badge bg-soft-dark text-dark" v-show="item.origen == 2 && item.estado_silicona != 2 && item.estado_silicona != 3">Pendiente Silicona</span>
 									<span class="badge bg-soft-danger text-danger" v-show="item.actividad == 0">Anulado</span>
-									<span class="badge bg-soft-danger text-danger" v-show="item.actividad != 0 && item.estado_ensamble == 3">Devolución Pendiente</span>
+									<span class="badge bg-soft-danger text-danger" v-show="item.actividad != 0 && (item.estado_ensamble == 3 || item.estado_silicona == 3)">Devolución Pendiente</span>
 								</div>
 								<div class="col-2 py-2 text-center">
-									<button class="btn btn-soft-success btn-sm mt-0" @click="AbrirOffCanvasControlCalidad(item,'finalizar')" v-show="item.estado_calidad == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin')  && item.actividad != 0 && item.estado_ensamble == 2 && !item.nuevoResponsable" data-bs-toggle="tooltip" data-bs-placement="top" title="Finalizar">
+									<button class="btn btn-soft-success btn-sm mt-0" @click="AbrirOffCanvasControlCalidad(item,'finalizar')" v-show="item.estado_calidad == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin')  && item.actividad != 0 && item.estado_ensamble == 2 && !item.nuevoResponsable && (item.origen != 2 || item.estado_silicona == 2)" data-bs-toggle="tooltip" data-bs-placement="top" title="Finalizar">
 										<i class="ri-check-fill fs-15"></i>
 									</button>
 									<button class="btn btn-soft-success btn-sm mt-0" v-show="(!item.estado_calidad || item.nuevoResponsable) && item.responsables.length > 0 && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin') && item.actividad != 0" @click="AsignarResponsableCalidad(item)" data-bs-toggle="tooltip" data-bs-placement="top" title="Asignar Responsable/s">
 										Asignar Responsable/s
 									</button>
-									<button class="btn btn-soft-dark btn-sm mt-0" @click="AbrirOffCanvasControlCalidad(item,'ver')" v-show="item.estado_ensamble == 2 && item.actividad != 0 && item.estado_calidad == 2 || item.estado_ensamble == 3" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver">
+									<button class="btn btn-soft-dark btn-sm mt-0" @click="AbrirOffCanvasControlCalidad(item,'ver')" v-show="item.estado_ensamble == 2 && item.actividad != 0 && item.estado_calidad == 2 || item.estado_ensamble == 3 || item.estado_silicona == 3" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver">
 										<i class="ri-eye-line fs-15"></i>
 									</button>
 								</div>
@@ -457,7 +463,7 @@
 					</div>
 				</div>
 			</div>
-			<div id="listado-control-calidad-lines-movil" style="display:none;">
+			<div id="listado-control-calidad-lines" style="display:none;">
 				<div class="row" style="position: sticky; top: 0; z-index: 11;">
 					<div class="col-12 px-1">
 						<div class="card mb-1">
