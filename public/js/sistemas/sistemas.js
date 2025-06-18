@@ -4,10 +4,12 @@ var vue_lineas = new Vue({
         sistemas: [],
         sistemasold: [],
         adjuntos_sistemas: [],
+        tipologias: [],
         registroSistemas: {
             id: "",
             descripcion: "",
-            estado: 0
+            estado: 0,
+            tipologias: [],
         },
         btnMostrar: "",
         editarAdjunto: false,
@@ -18,7 +20,13 @@ var vue_lineas = new Vue({
             this.registroSistemas.descripcion = "";
             // this.registroSistemas.estado = 0
             $(".accion").prop("disabled", false);
-            $("#archivo_sistemas").val("")
+            $("#archivo_sistemas").val("");
+            const nuevoId = this.generarIdUnico();
+            this.registroSistemas.tipologias = [{
+                id: nuevoId,
+                descripcion: "",
+                guardar: false,
+            }];
         },
         Nuevo() {
             console.log('Abrir Modal');
@@ -26,6 +34,16 @@ var vue_lineas = new Vue({
             this.vaciarCampos();
             $("#modal_sistemas").modal("show");
             this.editarAdjunto = true;
+        },
+        generarIdUnico() {
+            let contador = 1;
+            let nuevoId;
+            const idsExistentes = this.registroSistemas.tipologias.map(e => e.id);
+            do {
+                nuevoId = `${contador}E`;
+                contador++;
+            } while (idsExistentes.includes(nuevoId));
+            return nuevoId;
         },
         IniciarTabla(idtabla) {
             vue_global.ajax_datatable_peticion(idtabla);
@@ -74,9 +92,14 @@ var vue_lineas = new Vue({
                         });
                         return false;
                     }
-                    let adjunto = 0;
+                    this.registroSistemas.tipologias.forEach((item) => {
+                        const valor = $(`#descripcion-${item.id}`).val();
+                        item.descripcion = valor;
+                    });
+                    let tipologias = this.registroSistemas.tipologias.filter(tipologia => tipologia.descripcion && tipologia.descripcion.trim() !== "");
                     let registro = {
                         "descripcion": this.registroSistemas.descripcion,
+                        "tipologias": tipologias,
                         // "estado": estado,
                     }
                     vue_global.ajax_archivo_peticion('GuardarSistemas', 'archivo_sistemas', registro, [
@@ -118,28 +141,30 @@ var vue_lineas = new Vue({
                 (respuesta)=>{
                     $("#modal_sistemas").modal("show");    //Abre modal
                     this.registroSistemas.descripcion = respuesta.sistema.descripcion;
-                    console.log(respuesta);
                     this.adjuntos_sistemas = respuesta.adjuntos;
                     this.editarAdjunto = false;
-                    
-                     // Mostrar enlace del archivo si existe
-                    // const contenedorArchivo = document.getElementById("archivo_link");
-                    // if (respuesta.sistema.url_adjunto) {
-                    //     contenedorArchivo.innerHTML = `
-                    //         <a href="${respuesta.sistema.url_adjunto}" target="_blank">
-                    //             Ver archivo actual (${respuesta.sistema.nombre_adjunto})
-                    //         </a>`;
-                    // } else {
-                    //     contenedorArchivo.innerHTML = `No hay archivo adjunto`;
-                    // }
-                    // this.registroSistemas.estado = respuesta.procesos.estado == 1 ? true : false;
-                    if (tipo == "ver") {
-                        this.btnMostrar = "ver";
-                        $(".accion").prop("disabled", true);    //habilitar disable - no editar - disabl es no poder editar
-                    } else {
-                        this.btnMostrar = "editar";
-                        $(".accion").prop("disabled", false);
-                    }
+                    this.registroSistemas.tipologias = [];
+                    this.registroSistemas.tipologias = respuesta.tipologias;
+                    this.$nextTick(()=>{
+                        this.registroSistemas.tipologias.forEach(tipologia => {
+                            $('#descripcion-'+tipologia.id).val(tipologia.descripcion);
+                        });
+                        if (tipo == "ver") {
+                            this.btnMostrar = "ver";
+                            $(".accion").prop("disabled", true);    //habilitar disable - no editar - disabl es no poder editar
+                        } else {
+                            this.btnMostrar = "editar";
+                            $(".accion").prop("disabled", false);
+                            if (this.registroSistemas.tipologias.length == 0) {
+                                const nuevoId = this.generarIdUnico();
+                                this.registroSistemas.tipologias = [{
+                                    id: nuevoId,
+                                    descripcion: "",
+                                    guardar: false,
+                                }];
+                            }
+                        }
+                    });
                 }
             ])
         },
@@ -171,10 +196,15 @@ var vue_lineas = new Vue({
                         });
                         return false;
                     }
-                    let adjunto = 0;
+                    this.registroSistemas.tipologias.forEach((item) => {
+                        const valor = $(`#descripcion-${item.id}`).val();
+                        item.descripcion = valor;
+                    });
+                    let tipologias = this.registroSistemas.tipologias.filter(tipologia => tipologia.descripcion && tipologia.descripcion.trim() !== "");
                     let registro= {
                         "id": this.registroSistemas.id,
                         "descripcion": this.registroSistemas.descripcion,
+                        "tipologias": tipologias,
                         // "adjunto": adjunto,
                         // "estado": estado,
                     };
@@ -306,6 +336,41 @@ var vue_lineas = new Vue({
                     ]);
                 }
             })
+        },
+        AgregarFila() {
+            const nuevoId = this.generarIdUnico();
+            this.registroSistemas.tipologias.push({
+                id: nuevoId,
+                descripcion: "",
+                // guardar: false,
+            });
+        },
+        // GuardarLineSistema(id) {
+        //     const tipologia = this.registroSistemas.tipologias.find(e => e.id === id);
+        //     let descripcion = $('#descripcion-' + id).val();
+        //     if (descripcion == "") {
+        //         Swal.fire({
+        //             icon: "warning",
+        //             title: "¡Alerta!",
+        //             text: "Por favor, ingrese descripción de tipología"
+        //         });
+        //         return;
+        //     }
+        //     tipologia.descripcion = descripcion;
+        //     // Marcar como guardado
+        //     tipologia.guardar = true;
+        //     // Deshabilitar inputs
+        //     $('#descripcion-' + id).prop("disabled", true);
+        // },
+        // EditarLineSistema(id) {
+        //     const tipologia = this.registroSistemas.tipologias.find(e => e.id === id);  
+        //     tipologia.guardar = false;
+        //     // Habilitar campos para edición
+        //     $('#descripcion-' + id).prop("disabled", false);
+        // },
+        EliminarFila(id) {
+            // Eliminar la fila con el id correspondiente
+            this.registroSistemas.tipologias = this.registroSistemas.tipologias.filter(tipologia => tipologia.id != id);
         },
     },
 
