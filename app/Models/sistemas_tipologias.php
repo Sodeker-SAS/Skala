@@ -9,9 +9,14 @@ class sistemas_tipologias extends Model
 {
     use HasFactory;
 
-    protected $table = 'sistemas_tipologias';
-
     protected $fillable = [
-        'id_sistema', 'descripcion', 'id_usuario_crea', 'id_usuario_modifica', 'created_at', 'updated_at'
+        'id_sistema',
+        'descripcion',
+        'id_usuario_crea',
+        'id_usuario_modifica',
+        'created_at',
+        'updated_at'
     ];
+    
+    public $timestamps = false;
 }
