@@ -204,79 +204,82 @@ class MaterialesController extends Controller
                             } else{
                                 continue 2;
                             }
-                        case 'accesorios':
-                            if ($checkAccesorios == 1 || ($checkAccesorios == 0 && $checkTodos == 1)) {
-                                $codigo = trim($fila[5] ?? '');
-                                $descripcion = limpiarTexto(trim($fila[3] ?? ''));
-                                $referencia = trim($fila[2] ?? '');
-                                $nombreSerie = trim($fila[0] ?? '');
-                                $nombreCategoria = trim($fila[1] ?? '');
-                                $nombreUnidad = trim($fila[4] ?? '');
-                                $precio_und = limpiarMoneda($fila[7] ?? 0);
-                                // $precio_und = floatval($fila[7] ?? 0);
-                                // $ultima_compra = trim($fila[8] ?? '');
-                                $ultima_compra = limpiarTexto(trim($fila[8] ?? ''));
-    
-        
-                                // if (empty($codigo) || empty($nombreSerie)) continue 2;
-        
-                                // Buscar el id de la serie
-                                $idSerie = DB::table('series')->where('descripcion', $nombreSerie)->value('id');
-                                $idCategoria = DB::table('accesorios_categorias')->where('descripcion', $nombreCategoria)->value('id');
-                                $idUnidad = DB::table('unidades')->where('codigo', $nombreUnidad)->value('id');
-    
-                                if (!$idSerie) {
-                                    $idSerie = DB::table('series')->insertGetId([
+                            case 'accesorios':
+                                if ($checkAccesorios == 1 || ($checkAccesorios == 0 && $checkTodos == 1)) {
+                                    $codigo = trim($fila[5] ?? '');
+                                    $descripcion = limpiarTexto(trim($fila[3] ?? ''));
+                                    $referencia = trim($fila[2] ?? '');
+                                    $nombreSerie = trim($fila[0] ?? '');
+                                    $nombreCategoria = trim($fila[1] ?? '');
+                                    $nombreUnidad = trim($fila[4] ?? '');
+
+                                    // Validar precio: si no es numérico, colocar 0
+                                    $precioRaw = $fila[7] ?? 0;
+                                    $precio_und = limpiarMoneda($precioRaw);
+                                    if (!is_numeric($precio_und)) {
+                                    $precio_und = 0;
+                                    }
+
+                                    // Validar fecha: si no es fecha válida, colocar "0"
+                                    $ultimaRaw = trim($fila[8] ?? '');
+                                    $ultima_compra = limpiarTexto($ultimaRaw);
+                                    if (!strtotime($ultima_compra)) {
+                                        $ultima_compra = "0";
+                                    }
+
+                                    // Buscar el id de la serie
+                                    $idSerie = DB::table('series')->where('descripcion', $nombreSerie)->value('id');
+                                    $idCategoria = DB::table('accesorios_categorias')->where('descripcion', $nombreCategoria)->value('id');
+                                    $idUnidad = DB::table('unidades')->where('codigo', $nombreUnidad)->value('id');
+
+                                    if (!$idSerie) {
+                                        $idSerie = DB::table('series')->insertGetId([
                                         'descripcion' => $nombreSerie,
                                     ]);
-                                }
-                                if (!$idCategoria) {
-                                    $idCategoria = DB::table('accesorios_categorias')->insertGetId([
+                                    }
+                                    if (!$idCategoria) {
+                                        $idCategoria = DB::table('accesorios_categorias')->insertGetId([
                                         'descripcion' => $nombreCategoria,
-                                    ]);
-                                }
-                                if (!$idUnidad) {
-                                    $idUnidad = DB::table('unidades')->insertGetId([
+                                        ]);
+                                    }
+                                    if (!$idUnidad) {
+                                        $idUnidad = DB::table('unidades')->insertGetId([
                                         'codigo' => $nombreUnidad,
                                     ]);
-                                }
-        
-                                $existente = DB::table('accesorios')->where('codigo', $codigo)->first();
-        
-                                $nuevo = [
-                                    'codigo' => $codigo,
-                                    'descripcion' => $descripcion,
-                                    'referencia' => $referencia,
-                                    'id_serie' => $idSerie,
-                                    'id_categoria' => $idCategoria,
-                                    'id_unidad' => $idUnidad,
-                                    'precio_und' => $precio_und,
-                                    'ultima_compra' => $ultima_compra,
-                                ];
-                                if (!$existente) {
-                                    // No existe, insertar
-                                    DB::table('accesorios')->insert($nuevo);
-                                } else {
-                                    // Convertir a array para comparar
-                                    $existenteArray = (array)$existente;
-                            
-                                    // Verificar si hay algún cambio
-                                    $diferente = false;
-                                    foreach ($nuevo as $clave => $valor) {
-                                        if ($existenteArray[$clave] != $valor) {
+                                    }
+
+                                    $existente = DB::table('accesorios')->where('codigo', $codigo)->first();
+
+                                    $nuevo = [
+                                        'codigo' => $codigo,
+                                        'descripcion' => $descripcion,
+                                        'referencia' => $referencia,
+                                        'id_serie' => $idSerie,
+                                        'id_categoria' => $idCategoria,
+                                        'id_unidad' => $idUnidad,
+                                        'precio_und' => $precio_und,
+                                        'ultima_compra' => $ultima_compra,
+                                    ];
+
+                                    if (!$existente) {
+                                        DB::table('accesorios')->insert($nuevo);
+                                    } else {
+                                        $existenteArray = (array)$existente;
+                                        $diferente = false;
+                                        foreach ($nuevo as $clave => $valor) {
+                                            if ($existenteArray[$clave] != $valor) {
                                             $diferente = true;
                                             break;
+                                            }
+                                        }
+                                        if ($diferente) {
+                                            DB::table('accesorios')->where('codigo', $codigo)->update($nuevo);
                                         }
                                     }
-                            
-                                    if ($diferente) {
-                                        DB::table('accesorios')->where('codigo', $codigo)->update($nuevo);
-                                    }
-                                }
-                                break;
-                            }else{
+                                    break;
+                                } else {
                                 continue 2;
-                            }
+                                }
                         case 'acabados':
                             if ($checkAcabados == 1 || ($checkAcabados == 0 && $checkTodos == 1)) {
                                 $codigo = trim($fila[1] ?? '');

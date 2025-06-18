@@ -71,8 +71,8 @@
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-success " @click="ListarArchivosContrato()">Importar</button>
           <button type="button" class="btn btn-secondary " data-bs-dismiss="modal" @click="CerrarModal()">Cerrar</button>
+          <button type="button" class="btn btn-success " @click="ListarArchivosContrato()">Importar</button>
         </div>
       </div>
     </div>
@@ -115,13 +115,13 @@
                   <label class="form-label" for="">$ Metro Crudo</label>
                   <input type="text"  class="form-control accion" :value="formatearMoneda(registroPerfil.metro_crudo)" disabled>
                 </div>
-                  <div class="mb-3 col-4">
-                  <label class="form-label" for="">Precio Und</label>
-                  <input type="text"  class="form-control accion" :value="formatearMoneda(registroPerfil.precio_und)" disabled>
-                </div>
                 <div class="mb-3 col-4">
                   <label class="form-label" for="">$ Metro Aluminio</label>
                   <input type="text"  class="form-control accion" :value="formatearMoneda(registroPerfil.metro_aluminio)" disabled>
+                </div>
+                <div class="mb-3 col-4">
+                  <label class="form-label" for="">Precio Final</label>
+                  <input type="text"  class="form-control accion" :value="formatearMoneda(registroPerfil.precio_und)" disabled>
                 </div>
           </div>
         </div>
@@ -306,17 +306,17 @@
                       </a>
                     </li>
                     <li class="nav-item" role="presentation">
-                      <a class="nav-link" data-bs-toggle="tab" href="#profile1" role="tab" aria-selected="false" style="width: 170px;" tabindex="-1"@click="ListarVidrios()">
+                      <a class="nav-link" data-bs-toggle="tab" href="#profile1" role="tab" aria-selected="false" style="width: 170px;"@click="ListarVidrios()">
                       <i class="ri-file-list-2-line" ></i> Vidrios - Paneles
                       </a>
                     </li>
                     <li class="nav-item" role="presentation">
-                      <a class="nav-link" data-bs-toggle="tab" href="#messages1" role="tab" aria-selected="false" tabindex="-1"  @click="ListarAccesorios()">
+                      <a class="nav-link" data-bs-toggle="tab" href="#messages1" role="tab" aria-selected="false"  @click="ListarAccesorios()">
                       <i class="ri-file-list-2-line" ></i>  Accesorios
                       </a>
                     </li>
                     <li class="nav-item" role="presentation">
-                      <a class="nav-link" data-bs-toggle="tab" href="#settings1" role="tab" aria-selected="false" tabindex="-1" @click="ListarAcabados()">
+                      <a class="nav-link" data-bs-toggle="tab" href="#settings1" role="tab" aria-selected="false"  @click="ListarAcabados()">
                       <i class="ri-file-list-2-line" ></i>  Acabados
                       </a>
                     </li>
