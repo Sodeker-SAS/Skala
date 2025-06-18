@@ -629,7 +629,7 @@ class ControlVidrioController extends Controller
                 ->get();
 
             $consolidados = DB::table('consolidado_vidrios')
-                ->select('consolidado_vidrios.*', 'ordenes_produccion_radicados.numero_estructura')
+                ->select('consolidado_vidrios.*', 'ordenes_produccion_radicados.numero_estructura', 'ordenes_produccion_radicados.orden_produccion as cod_orden')
                 ->join('ordenes_produccion_radicados', 'consolidado_vidrios.id_orden_produccion', '=', 'ordenes_produccion_radicados.id')
                 ->whereIn('consolidado_vidrios.id_orden_produccion', $ordenes_produccion_radicados->pluck('id'))
                 ->orderBy('consolidado_vidrios.id_orden_produccion') // Ordena por el campo deseado
@@ -840,8 +840,8 @@ class ControlVidrioController extends Controller
 
             // Establecer los encabezados
             $sheet->setCellValue("A4", "Codigo Orden");
-            $sheet->setCellValue("B4", "Composición");
-            $sheet->setCellValue("C4", "Numero Estructura");
+            $sheet->setCellValue("B4", "Numero Estructura");
+            $sheet->setCellValue("C4", "Composición");
             $sheet->setCellValue("D4", "Color");
             $sheet->setCellValue("E4", "Cantidad");
             $sheet->setCellValue("F4", "Ancho");
@@ -854,8 +854,8 @@ class ControlVidrioController extends Controller
             $sheet->setCellValue("M4", "Codigo de Barras");
 
             $sheet->getColumnDimension("A")->setWidth(30);
-            $sheet->getColumnDimension("B")->setWidth(80);
-            $sheet->getColumnDimension("C")->setWidth(20);
+            $sheet->getColumnDimension("B")->setWidth(20);
+            $sheet->getColumnDimension("C")->setWidth(80);
             $sheet->getColumnDimension("D")->setWidth(30);
             $sheet->getColumnDimension("E")->setWidth(15);
             $sheet->getColumnDimension("F")->setWidth(15);
@@ -890,9 +890,9 @@ class ControlVidrioController extends Controller
             $valorEscrito = false;
             foreach ($consolidados as $dato) {
                 $numeroFormateado = str_pad($dato->numero_estructura, 3, '0', STR_PAD_LEFT);
-                $sheet->setCellValueExplicit("A" . $row, $dato->orden_produccion, DataType::TYPE_STRING);
-                $sheet->setCellValue("B" . $row, $dato->composicion);
-                $sheet->setCellValueExplicit("C" . $row, $numeroFormateado, DataType::TYPE_STRING);
+                $sheet->setCellValueExplicit("A" . $row, $dato->cod_orden, DataType::TYPE_STRING);
+                $sheet->setCellValueExplicit("B" . $row, $numeroFormateado, DataType::TYPE_STRING);
+                $sheet->setCellValue("C" . $row, $dato->composicion);
                 $sheet->setCellValue("D" . $row, $dato->color);
                 $sheet->setCellValue("E" . $row, $dato->cantidad);
                 $sheet->setCellValue("F" . $row, $dato->ancho);
