@@ -268,7 +268,7 @@ class CotizacionesController extends Controller
                     ->where('id_tipologia', $id_tipologia)
                     ->where('estado',       1)
                     ->first();
-    
+                
                 if (! $lista_precios) {
                     return response()->json([
                         'status'  => 'error',
@@ -342,7 +342,7 @@ class CotizacionesController extends Controller
                 // Ejemplo: si el precio es “por metro cuadrado” y quieres multiplicar por área:
                 $total_m2 = (($largo * $alto) / 1_000_000) * $cantidad; // Convertir mm² a m²
                 // (supongamos que $largo y $alto vienen en mm, de ahí dividir por 1e6 para m²)
-    
+                
                 $valorTotal = $precioUnitario * $cantidad;
 
 
@@ -351,10 +351,11 @@ class CotizacionesController extends Controller
                     'status'        => 'success',
                     'alto_seleccionado'  => $altoMatch,
                     'largo_seleccionado' => $largoMatch,
-                    'precio_unitario'    => $precioUnitario,
+                    'valor_unitario'    => $precioUnitario,
                     'valor_total'        => $valorTotal,
                     'fuera_de_rango'     => $fueraDeRango,
                     'total' => $total_m2,
+                    'id_precio' => $filaPrecio->id,
                 ]);
 
                 
@@ -383,9 +384,10 @@ class CotizacionesController extends Controller
                     'status' => 'success',
                     'titulo' => 'Éxito',
                     'mensaje' => 'Accesorio obtenido exitosamente.',
-                    'precio_uni' => $accesorio->precio_und,
+                    'valor_unitario' => $accesorio->precio_und,
                     'valor_total' => $valor_total,
-                    'total' => $cantidad
+                    'total' => $cantidad,
+                    'id_precio' => $accesorio->id,
                 ]);
             }
             elseif ($tipo_articulo == 'perfil') {
@@ -402,9 +404,10 @@ class CotizacionesController extends Controller
                     'status' => 'success',
                     'titulo' => 'Éxito',
                     'mensaje' => 'Perfil obtenido exitosamente.',
-                    'precio_uni' => $perfil->precio_final,
+                    'valor_unitario' => $perfil->precio_final,
                     'valor_total' => $valor_total,
-                    'total' => $total_metros
+                    'total' => $total_metros,
+                    'id_precio' => $perfil->id,
                 ]);
             }
             elseif ($tipo_articulo == 'vidrio') {
@@ -421,9 +424,10 @@ class CotizacionesController extends Controller
                     'status' => 'success',
                     'titulo' => 'Éxito',
                     'mensaje' => 'Vidrio obtenido exitosamente.',
-                    'precio_uni' => $vidrio->valorM2,
+                    'valor_unitario' => $vidrio->valorM2,
                     'valor_total' => $valor_total,
-                    'total' => $total_m2
+                    'total' => $total_m2,
+                    'id_precio' => $vidrio->id,
                 ]);
             }
             
@@ -495,17 +499,17 @@ class CotizacionesController extends Controller
         }
     }
 
-    public function ObtenerLinesArticuloItemCotizacion(Request $request) {
+    public function ObtenerLinesComposicionItemCotizacion(Request $request) {
         try {
             $datos = json_decode($request->data);
 
-            $lines_articulo = CotizacionItemComposicionLine::where('id_articulo', $datos->idArticulo)->get();
+            $lines_composicion = CotizacionItemComposicionLine::where('id_articulo', $datos->idComposicion)->get();
 
             return response()->json([
                 'status' => 'success',
                 'titulo' => 'Éxito',
                 'mensaje' => 'Lines del artículo obtenidos exitosamente.',
-                'lines_articulo' => $lines_articulo
+                'lines_composicion' => $lines_composicion
             ]);
 
         } catch (\Throwable $th) {
@@ -517,23 +521,23 @@ class CotizacionesController extends Controller
         }
     }
 
-    public function CrearLineArticuloItemCotizacion(Request $request) {
+    public function CrearComposicionLineCotizacion(Request $request) {
         try {
             $datos = json_decode($request->data);
 
-            $line_articulo = new CotizacionItemComposicionLine();
-            $line_articulo->id_articulo = $datos->idArticulo;
-            $line_articulo->id_usuario_crea = auth()->user()->id;
-            $line_articulo->created_at = date('Y-m-d H:i:s');
-            $line_articulo->id_usuario_modifica = auth()->user()->id;
-            $line_articulo->updated_at = date('Y-m-d H:i:s');
-            $line_articulo->save();
+            $line_composicion = new CotizacionItemComposicionLine();
+            $line_composicion->id_composicion = $datos->idComposicion;
+            $line_composicion->id_usuario_crea = auth()->user()->id;
+            $line_composicion->created_at = date('Y-m-d H:i:s');
+            $line_composicion->id_usuario_modifica = auth()->user()->id;
+            $line_composicion->updated_at = date('Y-m-d H:i:s');
+            $line_composicion->save();
 
             return response()->json([
                 'status' => 'success',
                 'titulo' => 'Éxito',
                 'mensaje' => 'Line del artículo creado exitosamente.',
-                'line_articulo' => $line_articulo
+                'line_composicion' => $line_composicion
             ]);
 
         } catch (\Throwable $th) {
@@ -691,6 +695,93 @@ class CotizacionesController extends Controller
                 'status' => 'error',
                 'titulo' => 'Error',
                 'mensaje' => 'No se pudieron obtener los artículos. Error: ' . $th->getMessage()
+            ]);
+        }
+    }
+
+    public function GuardarComposicionLine(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+
+            $composicion_line = CotizacionItemComposicionLine::find($datos->idComposicionLine);
+            
+            if (!$composicion_line) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Line de composición no encontrada.'
+                ]);
+            }
+
+            if ($datos->tipoArticulo == 'ventaneria') {
+                $tipo_articulo = 1;
+            }elseif ($datos->tipoArticulo == 'accesorio') {
+                $tipo_articulo = 2;
+            }elseif ($datos->tipoArticulo == 'perfil') {
+                $tipo_articulo = 3;
+            }elseif ($datos->tipoArticulo == 'vidrio') {
+                $tipo_articulo = 4;
+            }
+
+            $composicion_line->tipo = $tipo_articulo;
+            $composicion_line->id_articulo = $datos->idArticulo;
+            $composicion_line->tipologia = $datos->idTipologia;
+            $composicion_line->cantidad = $datos->cantidad;
+            $composicion_line->largo = $datos->largo;
+            $composicion_line->alto = $datos->alto;
+            $composicion_line->id_unidad_medida = $datos->idUnidadMedida;
+            $composicion_line->total = $datos->total;
+            $composicion_line->suma_m2 = $datos->aplicaSumaM2 ? 1 : 0; // Convertir booleano a entero
+            $composicion_line->id_precio = $datos->idPrecio;
+            $composicion_line->valor_unit = $datos->valorUnitario;
+            $composicion_line->valor_total = $datos->valorTotal;
+            $composicion_line->notas = $datos->notas;
+            $composicion_line->estado = 1;
+            $composicion_line->id_usuario_modifica = auth()->user()->id;
+            $composicion_line->updated_at = date('Y-m-d H:i:s');
+            $composicion_line->save();
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Line de composición guardada exitosamente.',
+                'composicion_line' => $composicion_line
+            ]);
+
+
+
+        } catch (\Throwable $th) {
+            //throw $th;
+        }
+    }
+
+    public function CalcularTotalesComposicion(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+
+            $id_composicion = $datos->idComposicion;
+
+            $total_m2 = CotizacionItemComposicionLine::where('id_composicion', $id_composicion)
+                ->where('suma_m2', 1) // Solo ventanería
+                ->where('id_unidad_medida', 9)
+                ->sum('total');
+            
+            $valor_total = CotizacionItemComposicionLine::where('id_composicion', $id_composicion)
+                ->sum('valor_total');
+            
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Totales calculados exitosamente.',
+                'total_m2' => $total_m2 ? $total_m2 : 0.00,
+                'valor_total' => $valor_total ? $valor_total : 0.00
+            ]);
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudieron calcular los totales de la composición. Error: ' . $th->getMessage()
             ]);
         }
     }

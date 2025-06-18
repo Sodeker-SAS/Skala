@@ -20,6 +20,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
         valorTotal: null,
         notas: "",
         aplicaSumaM2: false, // Si aplica suma de M2
+        idPrecio: null, // ID del precio asociado al artículo
       },
 
       fueraDeRango: false,
@@ -134,7 +135,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
         cleanup();
   
         // 3) Cada vez que confirmo, actualizo el registro de esta fila
-        rowEl.__vue__.extraerEdicionPorId();
+        rowEl.__vue__.ActualizarData();
         // (rowEl.__vue__ es la instancia de este componente)
       }
   
@@ -181,7 +182,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
           td.firstChild.textContent = li.dataset.value;
           dd.classList.remove('show');
           // Si quieres actualizar el registro tras elegir:
-          rowEl.__vue__.extraerEdicionPorId();
+          rowEl.__vue__.ActualizarData();
         }));
       });
   
@@ -272,12 +273,13 @@ Vue.component("comp-cotizacion-item-composicion-line", {
     SeleccionarTipologia(id) {
       this.registro.idTipologia = id;
       this.registro.descripcionTipologia = this.tipologias.find(t => t.id === id).descripcion;
-      this.extraerEdicionPorId();
+      this.ActualizarData();
 
       $("#modal-tipologia-" + this.registro.id).modal("hide");
     },
 
-    extraerEdicionPorId() {
+    ActualizarData() {
+      
       const id = this.detalle.id;
   
       const cantidadTd   = document.getElementById(`td-cantidad-${id}`);
@@ -358,36 +360,70 @@ Vue.component("comp-cotizacion-item-composicion-line", {
     },
 
     CalcularValorTotal() {
-      
-      const registro = {
-        tipoArticulo: this.registro.tipoArticulo || null,
-        idArticulo: this.registro.idArticulo || 0,
-        idTipologia: this.registro.idTipologia || 0,
-        cantidad: this.registro.cantidad || 0,
-        largo: this.registro.largo || 0,
-        alto: this.registro.alto || 0,
-      };
+      return new Promise(resolve => {
+        const registro = {
+          tipoArticulo: this.registro.tipoArticulo || null,
+          idArticulo: this.registro.idArticulo || 0,
+          idTipologia: this.registro.idTipologia || 0,
+          cantidad: this.registro.cantidad || 0,
+          largo: this.registro.largo || 0,
+          alto: this.registro.alto || 0,
+        };
 
-      vue_global.ajax_peticion("CalcularValoresItemComposicionLine", registro, [
-        (respuesta) => {
-          if (respuesta.status === "success") {
-            this.registro.valorUnitario = respuesta.precio_unitario;
-            this.registro.valorTotal = respuesta.valor_total;
-            this.fueraDeRango = respuesta.fuera_de_rango;
-            this.registro.total = respuesta.total;
-          } else {
-            this.registro.valorUnitario = 0;
-            this.registro.valorTotal = 0;
+        vue_global.ajax_peticion("CalcularValoresItemComposicionLine", registro, [
+          (respuesta) => {
+            if (respuesta.status === "success") {
+              this.registro.valorUnitario = respuesta.valor_unitario;
+              this.registro.valorTotal = respuesta.valor_total;
+              this.fueraDeRango = respuesta.fuera_de_rango;
+              this.registro.total = respuesta.total;
+              this.registro.idPrecio = respuesta.id_precio || null;
+            } else {
+              this.registro.valorUnitario = 0;
+              this.registro.valorTotal = 0;
+            }
+
+            this.$nextTick(() => {
+              this.$emit('sumar-total', this.registro.valorTotal);
+              resolve();
+            })
           }
-
-          this.$nextTick(() => {
-            this.$emit('sumar-total', this.registro.valorTotal);
-          })
-        }
-      ]);
+        ]);
+      });
 
     },
 
+    GuardarComposicionLine() {
+      return new Promise(resolve => {
+        const registro = {
+          idComposicionLine: this.registro.id,
+          idArticulo: this.registro.idArticulo || 0,
+          tipoArticulo: this.registro.tipoArticulo || "",
+          idTipologia: this.registro.idTipologia || 0,
+          cantidad: this.registro.cantidad || 0,
+          largo: this.registro.largo || 0,
+          alto: this.registro.alto || 0,
+          idUnidadMedida: this.registro.idUnidadMedida || 0,
+          notas: this.registro.notas || "",
+          total: this.registro.total || 0,
+          valorUnitario: this.registro.valorUnitario || 0,
+          valorTotal: this.registro.valorTotal || 0,
+          aplicaSumaM2: this.registro.aplicaSumaM2 || false,
+          idPrecio: this.registro.idPrecio || null,
+        };
+
+        vue_global.ajax_peticion("GuardarComposicionLine", registro, [
+          (respuesta) => {
+            if (respuesta.status === "success") {
+              resolve();
+              
+            }
+          }
+        ]);
+      });
+
+
+    }
 
   },
 
@@ -396,31 +432,19 @@ Vue.component("comp-cotizacion-item-composicion-line", {
   },
 
   watch: {
-    'registro.idSistema'(nuevo) {
-      this.CalcularValorTotal();
-      this.$emit('calcular-valores-item');
-    },
-    'registro.idTipologia'(nuevo) {
-      this.CalcularValorTotal();
-      this.$emit('calcular-valores-item');
-    },
-    'registro.cantidad'(nuevo) {
-      this.CalcularValorTotal();
-      this.$emit('calcular-valores-item');
-    },
-    'registro.largo'(nuevo) {
-      this.CalcularValorTotal();
-      this.$emit('calcular-valores-item');
-    },
-    'registro.alto'(nuevo) {
-      this.CalcularValorTotal();
-      this.$emit('calcular-valores-item');
+    registro: {
+      deep: true,
+      async handler() {
+        await this.CalcularValorTotal();
+        await this.GuardarComposicionLine();
+        this.$emit('calcular-totales-composicion');
+      }
     },
 
     'total'(nuevo) {
       this.$emit('calcular-valores-item');
-      this.$emit('calcular-area-total-item');
-    }
+    },
+
 
   },
   
@@ -439,11 +463,20 @@ Vue.component("comp-cotizacion-item-composicion-line", {
   },
   template: /* vue-html */ `
     <tr :class="{'bg-danger bg-opacity-10' : fueraDeRango}">
-      <td class="py-2" @click="AbrirModalArticulo()">
+      <td 
+        class="py-2" 
+        style="cursor: pointer;"
+        @click="AbrirModalArticulo()"
+      >
         {{ registro.descripcionArticulo }}
       </td>
 
-      <td class="py-2"  :class="registro.tipoArticulo !== 'ventaneria' ? 'bg-light' : '' " @click="AbrirModalTipologia()">
+      <td 
+        class="py-2"  
+        :class="registro.tipoArticulo !== 'ventaneria' ? 'bg-light' : '' " 
+        style="cursor: pointer;"
+        @click="AbrirModalTipologia()"
+      >
         {{registro.descripcionTipologia}}
       </td>
 
@@ -451,6 +484,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
         :class="'editable-' + detalle.id + ' numeric-' + detalle.id"
         class="py-2" 
         :id="'td-cantidad-' + detalle.id"
+        style="cursor: pointer;"
       >
         {{ registro.cantidad }}
       </td>
@@ -459,6 +493,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
         :class="'editable-' + detalle.id + ' numeric-' + detalle.id" 
         class="py-2" 
         :id="'td-largo-' + detalle.id"
+        style="cursor: pointer;"
         v-show="habilitarLargo"
       >
         {{ registro.largo }}
@@ -475,6 +510,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
         :class="'editable-' + detalle.id + ' numeric-' + detalle.id" 
         class="py-2" 
         :id="'td-alto-' + detalle.id"
+        style="cursor: pointer;"
         v-show="habilitarAlto"
       >
         {{ registro.alto }}
@@ -503,6 +539,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
         :class="'editable-' + detalle.id" 
         class="py-2" 
         :id="'td-notas-' + detalle.id"
+        style="cursor: pointer;"
       >
         {{ registro.notas }}
       </td>
