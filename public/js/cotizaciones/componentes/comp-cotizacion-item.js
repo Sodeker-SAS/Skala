@@ -221,10 +221,10 @@ Vue.component("comp-cotizacion-item", {
 
             <div class="table-responsive">
 
-              <comp-cotizacion-item-composicion v-for="(articulo, index) in articulos" 
-                :key="'item-line-' + index + '-' + articulo.id" 
+              <comp-cotizacion-item-composicion v-for="(composicion, index) in articulos" 
+                :key="'item-line-' + index + '-' + composicion.id" 
                 ref="itemArticulo"
-                :articulo="articulo" 
+                :composicion="composicion" 
                 @calcular-area-total-item="calcularAreaTotal"
                 @calcular-valores-item="CalcularValores">
               </comp-cotizacion-item-composicion>

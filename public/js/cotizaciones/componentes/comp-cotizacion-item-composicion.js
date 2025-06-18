@@ -6,36 +6,41 @@ Vue.component("comp-cotizacion-item-composicion", {
       total: 0,
 
       hayVentaneriaActiva: false, // Variable para controlar si hay ventanería activa
+
+      totales: {
+        totalM2: 0,
+        valorTotal: 0,
+      }
     };
   },
 
   methods: {
-    ObtenerLinesArticuloItemCotizacion() {
+    ObtenerLinesComposicionItemCotizacion() {
       const registro = {
-        idArticulo: this.articulo.id
+        idComposicion: this.composicion.id
       };
 
-      vue_global.ajax_peticion("ObtenerLinesArticuloItemCotizacion", registro, [
+      vue_global.ajax_peticion("ObtenerLinesComposicionItemCotizacion", registro, [
         (respuesta) => {
           if (respuesta.status == 'success') {
-            this.detalles = respuesta.lines_articulo;
+            this.detalles = respuesta.lines_composicion;
 
             if (this.detalles.length == 0) {
-              this.CrearLineArticuloItemCotizacion();
+              this.CrearComposicionLineCotizacion();
             }
           }
         }
       ])
     },
 
-    CrearLineArticuloItemCotizacion() {
+    CrearComposicionLineCotizacion() {
       const registro = {
-        idArticulo: this.articulo.id
+        idComposicion: this.composicion.id
       };
 
-      vue_global.ajax_peticion("CrearLineArticuloItemCotizacion", registro, [
+      vue_global.ajax_peticion("CrearComposicionLineCotizacion", registro, [
         (respuesta) => {
-          this.detalles.push(respuesta.line_articulo);
+          this.detalles.push(respuesta.line_composicion);
         }
       ])
     },
@@ -54,18 +59,27 @@ Vue.component("comp-cotizacion-item-composicion", {
           this.hayVentaneriaActiva =  true;
         }
       })
+    },
+
+    CalcularTotalesComposicion() {
+      const registro = {
+        idComposicion: this.composicion.id
+      };
+
+      vue_global.ajax_peticion("CalcularTotalesComposicion", registro, [
+        (respuesta) => {
+          if (respuesta.status == 'success') {
+            this.totales.totalM2 = respuesta.total_m2;
+            this.totales.valorTotal = respuesta.valor_total;
+          }
+        }
+      ]);
     }
     
   },
 
   computed: {
-    // hayVentaneriaActiva() {
-    //   // .some() devuelve true si al menos uno cumple
-    //   return this.$refs.cotizacionItemComposicionLine
-    //     && this.$refs.cotizacionItemComposicionLine.some(line =>
-    //         line.registro.tipoArticulo === 'ventaneria'
-    //       );
-    // }
+
   },
 
   watch: {
@@ -75,11 +89,11 @@ Vue.component("comp-cotizacion-item-composicion", {
   
 
   props: [
-    "articulo",
+    "composicion",
   ],
   
   mounted() {
-    this.ObtenerLinesArticuloItemCotizacion();
+    this.ObtenerLinesComposicionItemCotizacion();
   },
   template: /* vue-html */ `
 
@@ -105,24 +119,33 @@ Vue.component("comp-cotizacion-item-composicion", {
         <comp-cotizacion-item-composicion-line
           v-for="(item, index) in detalles"
           ref="cotizacionItemComposicionLine"
-          :key="'item-articulo-line-' + index + '-' + articulo.id"
+          :key="'item-composicion-line-' + index + '-' + composicion.id"
           :detalle="item"
           :ocultar-ventaneria-button="hayVentaneriaActiva"
           @sumar-total="SumarTotal"
           @buscar-articulo-ventaneria="BuscarArticuloVentaneria"
+          @calcular-totales-composicion="CalcularTotalesComposicion"
         >
         </comp-cotizacion-item-composicion-line>
 
       </tbody>
       <tfoot style="background-color: #f1f1f173;">
         <tr>
-          <td colspan="7" class="py-1">
-            <h6 class="m-0 text-muted fs-12" style="cursor: pointer;" @click="CrearLineArticuloItemCotizacion()">
+          <td colspan="5" class="py-1">
+            <h6 class="m-0 text-muted fs-12" style="cursor: pointer;" @click="CrearComposicionLineCotizacion()">
               <i class="ri ri-add-line fs-13 align-middle"></i>Nuevo detalle
             </h6>
           </td>
           <td class="py-1">
-            $ {{ formatear_numeros(total) }}
+            {{ formatear_numeros(totales.totalM2) }}
+          </td>
+          <td class="py-1">
+            <h6 class="m-0 text-muted fs-12" style="cursor: pointer;">
+              M2
+            </h6>
+          </td>
+          <td class="py-1">
+            $ {{ formatear_numeros(totales.valorTotal) }}
           </td>
           <td colspan="3" class="py-1"></td>
         </tr>
