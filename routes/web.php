@@ -57,6 +57,7 @@ use App\Http\Controllers\ControlVidrioController;
 use App\Http\Controllers\ControlEnsambleController;
 use App\Http\Controllers\OperariosController;
 use App\Http\Controllers\ControlSiliconaController;
+use App\Http\Controllers\PreciosTipologiasController;
 
 use App\Http\Controllers\ZonasController;
 use App\Http\Controllers\MaquinasController;
@@ -962,6 +963,12 @@ Route::post('EliminarMaquina', [MaquinasController::class, 'Eliminar'])->middlew
 
 
 // ============= COTIZADOR ==============
+
+//precios tipologias
+Route::get('precios-tipologias', [PreciosTipologiasController::class,'index'])->middleware('auth');
+Route::post('ListarPreciosTipologias', [PreciosTipologiasController::class,'ListarPreciosTipologias'])->middleware('auth');
+Route::post('ImportarPreciosTipologias', [PreciosTipologiasController::class,'ImportarPreciosTipologias'])->middleware('auth');
+Route::post('MostrarPrecioTipologia', [PreciosTipologiasController::class,'MostrarPrecioTipologia'])->middleware('auth');
 
 // Cotizaciones
 Route::get('cotizaciones', [CotizacionesController::class, 'index'])->middleware('auth')->name('cotizaciones');
