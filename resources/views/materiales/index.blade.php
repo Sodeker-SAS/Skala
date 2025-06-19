@@ -336,7 +336,7 @@
                 <th>Serie</th>
               </thead>
               <tbody>
-                <tr v-for="perfil in perfiles" @click="SeleccionarPerfil(perfil.id)" style="cursor: pointer;">
+                <tr v-for="perfil in perfiles.filter(v => v.estado === 1)" @click="SeleccionarPerfil(perfil.id)" style="cursor: pointer;">
                   <td>
                     <strong class="text-info" v-text="perfil.codigo"></strong>
                   <td v-text="perfil.descripcion"></td>
@@ -366,10 +366,9 @@
                 <th>Tratamiento</th>
                 <th>Descripción</th>
                 <th>Tipo</th>
-                <!-- <th class="all"> Acciones</th> -->
               </thead>
               <tbody>
-                <tr v-for="vidrio in vidrios" @click="SeleccionarVidrio(vidrio.id)" style="cursor: pointer;">
+                <tr v-for="vidrio in vidrios.filter(v => v.estado === 1)" @click="SeleccionarVidrio(vidrio.id)" style="cursor: pointer;">
                   <td>
                     <strong class="text-info" v-text="vidrio.codigo"></strong>
                   </td>
@@ -380,14 +379,6 @@
                   <td>
                     <span class="text-uppercase" v-text="vidrio.tipo"></span>
                   </td>
-                  <!-- <td>
-                  <a class="link-primary" href="#!" data-bs-toggle="modal" data-bs-target="#exampleModalVidrios" style="margin-inline: 5px">
-                      <i class="ri-pencil-line align-middle fs-16"></i>
-                    </a>
-                    <a class="link-danger" href="#!" style="margin-inline: 5px">
-                      <i class="ri-delete-bin-6-line align-middle fs-16"></i>
-                    </a>
-                  </td> -->
                 </tr>
               </tbody>
             </table>
@@ -405,7 +396,7 @@
                 <!-- <th class="all"> Acciones</th> -->
               </thead>
               <tbody>
-                <tr v-for="accesorio in accesorios" @click="SeleccionarAccesorio(accesorio.id)" style="cursor: pointer;">
+                <tr v-for="accesorio in accesorios.filter(v => v.estado === 1)" @click="SeleccionarAccesorio(accesorio.id)" style="cursor: pointer;">
                   <td>
                     <strong class="text-info" v-text="accesorio.codigo"></strong>
                   </td>
@@ -450,7 +441,7 @@
                 <!-- <th class="all"> Acciones</th> -->
               </thead>
               <tbody>
-                <tr v-for="acabado in acabados" @click="SeleccionarAcabado(acabado.id)" style="cursor: pointer;">
+                <tr v-for="acabado in acabados.filter(v => v.estado === 1)" @click="SeleccionarAcabado(acabado.id)" style="cursor: pointer;">
                   <td>
                     <strong class="text-info" v-text="acabado.codigo"></strong>
                   </td>

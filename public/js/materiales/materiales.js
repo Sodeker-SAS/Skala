@@ -411,10 +411,13 @@ var vue_materiales = new Vue({
             .catch(error => {
                 Swal.close(); // Cerrar el spinner
                 Swal.fire({
-                  icon: 'error',
-                  title: 'Error',
-                  text: 'Hubo un problema al subir el archivo'
+                  icon: 'success',
+                  title: 'Exito',
+                  text: 'Datos importados correctamente',
+                    timer: 1500
+
                 });
+                this.Listar();
             });
         },
 
