@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Models\ordenes_produccion_radicados;
 use App\Models\control_silicona;
+use App\Models\control_calidad;
 date_default_timezone_set('America/Bogota');
 class ControlSiliconaController extends Controller
 {
@@ -297,52 +298,50 @@ class ControlSiliconaController extends Controller
         try {
             $id_orden = $datos->id_orden;
             $id_usuario = auth()->user()->id;
-            $date = date('Y-m-d H:i:s'); // Usa 'Y' para año completo
+            $date = date('Y-m-d H:i:s');
             $ids_responsables = implode(',', $datos->ids_responsables);
             $estado_silicona = $datos->estado_silicona;
-
-            // Verificar si ya existe un registro para esta orden
+            // Verificar si ya existe un registro activo para esta orden
             $ordenSilicona = DB::table('ordenes_produccion_silicona')
                 ->where('id_orden_produccion', $id_orden)
-                ->whereNull('fecha_fin') // Asegurarse de que sea el último registro activo
+                ->whereNull('fecha_fin')
                 ->orderByDesc('id')
                 ->first();
-
             $orden = DB::table('ordenes_produccion_silicona')
                 ->where('id_orden_produccion', $id_orden)
                 ->orderByDesc('id')
                 ->first();
-
             $fechaInicio = $ordenSilicona ? $ordenSilicona->fecha_inicio : $orden->fecha_inicio ?? date('Y-m-d');
-            $fechaFin = date('Y-m-d'); // Fecha actual
+            $fechaFin = date('Y-m-d');
             $totalDias = round((strtotime($fechaFin) - strtotime($fechaInicio)) / (60 * 60 * 24));
-
+            $idSilicona = null;
             if ($ordenSilicona) {
-                // Actualizar el último registro existente
+                // Actualizar registro existente
                 DB::table('ordenes_produccion_silicona')
                     ->where('id', $ordenSilicona->id)
-                    ->whereNull('fecha_fin') // Asegurarse de que sea el último registro activo
+                    ->whereNull('fecha_fin')
                     ->update([
-                        'fecha_fin'           => date('Y-m-d'),
-                        'ids_responsables'     => $ids_responsables, // Mantener los responsables anteriores
+                        'fecha_fin'           => $fechaFin,
+                        'ids_responsables'    => $ids_responsables,
                         'observaciones'       => $datos->observaciones,
-                        'cantidad'             => $datos->cantidad,
+                        'cantidad'            => $datos->cantidad,
                         'tipo'                => $datos->tipo,
-                        'total_dias' => $totalDias,
+                        'total_dias'          => $totalDias,
                         'id_usuario_modifica' => $id_usuario,
                         'updated_at'          => $date,
                     ]);
+                $idSilicona = $ordenSilicona->id;
             } else {
-                // Insertar un nuevo registro
-                DB::table('ordenes_produccion_silicona')->insert([
+                // Insertar nuevo registro
+                $idSilicona = DB::table('ordenes_produccion_silicona')->insertGetId([
                     'id_orden_produccion'  => $id_orden,
-                    'fecha_inicio'         => date('Y-m-d'),
-                    'fecha_fin'            => date('Y-m-d'),
+                    'fecha_inicio'         => $fechaFin,
+                    'fecha_fin'            => $fechaFin,
                     'estado'               => 1,
                     'ids_responsables'     => $ids_responsables,
                     'cantidad'             => $datos->cantidad,
-                    'tipo'                => $datos->tipo,
-                    'total_dias' => $totalDias,
+                    'tipo'                 => $datos->tipo,
+                    'total_dias'           => $totalDias,
                     'observaciones'        => $datos->observaciones,
                     'id_usuario_crea'      => $id_usuario,
                     'id_usuario_modifica'  => $id_usuario,
@@ -350,43 +349,71 @@ class ControlSiliconaController extends Controller
                     'updated_at'           => $date,
                 ]);
             }
-
-            // Actualizar el estado_silicona en ordenes_produccion_radicados
+            // Actualizar estado_silicona en ordenes_produccion_radicados
             $ordenProduccion = ordenes_produccion_radicados::find($id_orden);
             $ordenProduccion->estado_silicona = $estado_silicona;
             if (in_array($ordenProduccion->actividad, [1, 2, 3, 4, 7]) && $estado_silicona == 2) {
-                $ordenProduccion->actividad = 9; // Cambia la actividad a 9
-            }else if (in_array($ordenProduccion->actividad, [1, 2, 3, 4]) && $estado_silicona != 2) {
-                $ordenProduccion->actividad = 7; // Cambia la actividad a 7
+                $ordenProduccion->actividad = 9;
+            } else if (in_array($ordenProduccion->actividad, [1, 2, 3, 4]) && $estado_silicona != 2) {
+                $ordenProduccion->actividad = 7;
             }
             $ordenProduccion->save();
             $id_radicado = $ordenProduccion->id_radicado;
-
+            // Evaluar estado global silicona
             $estadoSilicona = DB::table('ordenes_produccion_radicados')
-            ->where('id_radicado', $id_radicado)
-            ->whereNotNull('orden_produccion')
-            ->where('actividad', '!=', 0)
-            ->where('origen', 2)
-            ->pluck('estado_silicona');
-
+                ->where('id_radicado', $id_radicado)
+                ->whereNotNull('orden_produccion')
+                ->where('actividad', '!=', 0)
+                ->where('origen', 2)
+                ->pluck('estado_silicona');
             if ($estadoSilicona->isNotEmpty()) {
                 $estadoSilicona = $estadoSilicona->map(fn($estado) => (int) $estado);
-
                 if ($estadoSilicona->every(fn($estado) => $estado == 2)) {
                     control_silicona::where('id_radicado', $id_radicado)
                         ->update([
                             'estado' => 3,
-                            'id_usuario_modifica' => Auth::user()->id,
-                            'updated_at' => date('Y-m-d H:i:s')
+                            'id_usuario_modifica' => $id_usuario,
+                            'updated_at' => $date
                         ]);
                 } elseif ($estadoSilicona->contains(1) || $estadoSilicona->contains(2)) {
                     control_silicona::where('id_radicado', $id_radicado)
                         ->update([
                             'estado' => 2,
-                            'id_usuario_modifica' => Auth::user()->id,
-                            'updated_at' => date('Y-m-d H:i:s')
+                            'id_usuario_modifica' => $id_usuario,
+                            'updated_at' => $date
                         ]);
                 }
+            }
+            // Generar control de calidad si aplica
+            $existeCalidad = control_calidad::where('id_radicado', $id_radicado)->exists();
+            if ($estado_silicona == 2 && !$existeCalidad) {
+                $control = control_calidad::orderBy('id', 'desc')->first();
+                $consecutivo = $control ? (int)$control->consecutivo + 1 : 1;
+                $consecutivo = str_pad($consecutivo, 3, "0", STR_PAD_LEFT);
+                $radicadosCalidad = DB::table('ordenes_produccion_radicados')
+                    ->where('id_radicado', $id_radicado)
+                    ->whereNotNull('orden_produccion')
+                    ->pluck('estado_calidad');
+                $estado_calidad = 1;
+                if ($radicadosCalidad->every(fn($estado) => $estado == 2)) {
+                    $estado_calidad = 3;
+                } elseif ($radicadosCalidad->contains(1) || $radicadosCalidad->contains(2)) {
+                    $estado_calidad = 2;
+                } elseif ($radicadosCalidad->every(fn($estado) => is_null($estado))) {
+                    $estado_calidad = 1;
+                }
+                $control_calidad = new control_calidad();
+                $control_calidad->id_control_origen = $idSilicona;
+                $control_calidad->id_radicado = $id_radicado;
+                $control_calidad->fecha = date('Y-m-d');
+                $control_calidad->consecutivo = $consecutivo;
+                $control_calidad->estado = $estado_calidad;
+                $control_calidad->origen = 2;
+                $control_calidad->id_usuario_crea = $id_usuario;
+                $control_calidad->id_usuario_modifica = $id_usuario;
+                $control_calidad->created_at = $date;
+                $control_calidad->updated_at = $date;
+                $control_calidad->save();
             }
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardo el registro de manera correcta","Tipo"=>"success"];
         } catch (\Throwable $th) {

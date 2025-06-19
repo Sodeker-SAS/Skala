@@ -536,7 +536,6 @@ class ControlEnsambleController extends Controller
                 $control_silicona->fecha = date('Y-m-d');
                 $control_silicona->consecutivo = $consecutivo;
                 $control_silicona->estado = $estado_silicona; // Estado inicial
-                // $control_silicona->origen = $datos->origen; // Origen del control de silicona
                 $control_silicona->id_usuario_crea = Auth::user()->id;
                 $control_silicona->id_usuario_modifica = Auth::user()->id;
                 $control_silicona->created_at = date('Y-m-d H:i:s');
