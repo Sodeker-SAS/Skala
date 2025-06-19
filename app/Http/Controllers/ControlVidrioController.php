@@ -87,16 +87,11 @@ class ControlVidrioController extends Controller
             $operariosVidrio = DB::table('users')
                 ->select('id', 'name')
                 ->where('estado', 1)
-                ->whereIn('id', function($query) {
+                ->whereIn('id', function ($query) {
                     $query->select('user_id')
                         ->from('role_user')
                         ->where('role_id', 51);
                 })
-                // ->orWhereIn('id', function($query) {
-                //     $query->select('user_id')
-                //         ->from('role_user')
-                //         ->where('role_id', 44);
-                // })
                 ->get();
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control vidrio de manera correcta","Tipo"=>"success","control_vidrio"=>$control_vidrio,"operariosVidrio"=>$operariosVidrio];
         } catch (\Throwable $th) {

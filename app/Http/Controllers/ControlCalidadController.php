@@ -60,13 +60,14 @@ class ControlCalidadController extends Controller
             }
 
             $operariosSupervisores = DB::table('users')
-                    ->select('id', 'name')
-                    ->where('estado', 1)
-                    ->whereIn('id', function($query) {
-                        $query->select('user_id')
-                            ->from('role_user')
-                            ->where('role_id', 45);
-                    })->get();
+                ->select('id', 'name')
+                ->where('estado', 1)
+                ->whereIn('id', function ($query) {
+                    $query->select('user_id')
+                        ->from('role_user')
+                        ->where('role_id', 45);
+                })
+                ->get();
 
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control calidad de manera correcta","Tipo"=>"success","control_calidad"=>$control_calidad,"operariosSupervisores"=>$operariosSupervisores];
         } catch (\Throwable $th) {
