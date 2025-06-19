@@ -86,6 +86,7 @@ class ControlVidrioController extends Controller
             }
             $operariosVidrio = DB::table('users')
                 ->select('id', 'name')
+                ->where('estado', 1)
                 ->whereIn('id', function($query) {
                     $query->select('user_id')
                         ->from('role_user')
@@ -104,55 +105,6 @@ class ControlVidrioController extends Controller
         }
         return json_encode($mensaje);
     }
-    // public function MostrarControlVidrio(){
-    //     $datos = json_decode($_POST['data']);
-    //     try {
-    //             $id_radicado = DB::table('control_vidrio')
-    //                 ->select('control_vidrio.id_radicado')
-    //                 ->where('control_vidrio.id', $datos->id)
-    //                 ->value('id_radicado');
-
-    //             // 1. Obtener todas las OPEs relacionadas al radicado
-    //             $ordenes_produccion_radicados = DB::table('ordenes_produccion_radicados')
-    //                 ->select('id', 'numero_estructura', 'orden_produccion','estado_vidrio')
-    //                 ->where('id_radicado', $id_radicado)
-    //                 ->whereNotNull('orden_produccion')
-    //                 ->get()
-    //                 ->map(function ($item) {
-    //                     $item->todos_seleccionados = false;
-    //                     $item->consolidado_vidrios = [];
-    //                     return $item;
-    //                 });
-
-    //                 // 2. Obtener todos los consolidados para esas OPEs
-    //                 $consolidados = DB::table('consolidado_vidrios')
-    //                 ->whereIn('id_orden_produccion', $ordenes_produccion_radicados->pluck('id'))
-    //                 ->get()
-    //                 ->map(function ($consolidado) {
-    //                     // 3. Sumar la cantidad de sus registros en ordenes_produccion_vidrio
-    //                     $cantidad_total = DB::table('ordenes_produccion_vidrio')
-    //                         ->where('id_consolidado_vidrio', $consolidado->id)
-    //                         ->sum(DB::raw('IFNULL(cantidad, 0)')); // Sumar cantidades, reemplazar nulls por 0
-
-    //                     $consolidado->seleccionado = false;
-    //                     $consolidado->total_vidrio = (int) $cantidad_total;
-
-    //                     return $consolidado;
-    //                 })
-    //                 ->groupBy('id_orden_produccion'); // Agrupar por OPE
-
-    //             // 4. Asignar a cada OPE su grupo de consolidados
-    //             $ordenes_produccion_radicados->transform(function ($item) use ($consolidados) {
-    //                 $item->consolidado_vidrios = $consolidados[$item->id] ?? collect();
-    //                 return $item;
-    //             });
-    //         $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control corte de manera correcta","Tipo"=>"success","ordenes_produccion_radicados"=>$ordenes_produccion_radicados];
-    //     } catch (\Throwable $th) {
-    //         dd($th);
-    //         $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema.","Tipo"=>"error"];
-    //     }
-    //     return json_encode($mensaje);
-    // }
     public function MostrarControlVidrio()
     {
         $datos = json_decode($_POST['data']);
@@ -476,6 +428,11 @@ class ControlVidrioController extends Controller
                     DB::table('control_vidrio')
                         ->where('id_radicado', $consolidado->id_radicado)
                         ->update(['estado' => $estadoControlVidrio]);
+                } else {
+                    // Si no hay registros activos, se considera que todos están anulados → estado 3
+                    DB::table('control_vidrio')
+                        ->where('id_radicado', $consolidado->id_radicado)
+                        ->update(['estado' => 3]);
                 }
             }
 

@@ -423,10 +423,11 @@ class ControlPinturaController extends Controller
                 ->where('control_pintura.estado','!=',0)
                 ->get()
                 ->map(function ($item) {
-                    $item->orden_corte = DB::table('control_corte')
-                        ->where('id_control_pintura', $item->id_control_pintura)
+                    $existeOrdenCorte = DB::table('control_corte')
                         ->where('id_radicado', $item->id_radicado)
                         ->exists();
+
+                    $item->orden_corte = $existeOrdenCorte ? 2 : null;
                     $item->seleccionado = false; // Agrega el campo seleccionado con valor false
                     return $item;
                 });
@@ -1306,7 +1307,7 @@ class ControlPinturaController extends Controller
 
                         $radicadosConOrdenCorte = DB::table('control_corte')
                             ->whereIn('id_radicado', $radicados)
-                            ->where('id_control_pintura', $item->id)
+                            // ->where('id_control_pintura', $item->id)
                             ->select('id_radicado')
                             ->distinct()
                             ->pluck('id_radicado')

@@ -61,6 +61,7 @@ class ControlCalidadController extends Controller
 
             $operariosSupervisores = DB::table('users')
                     ->select('id', 'name')
+                    ->where('estado', 1)
                     ->whereIn('id', function($query) {
                         $query->select('user_id')
                             ->from('role_user')
@@ -419,6 +420,14 @@ class ControlCalidadController extends Controller
                                 'updated_at' => date('Y-m-d H:i:s')
                             ]);
                     }
+                }else {
+                    // Si no hay registros activos, se considera que todos están anulados → estado 3
+                    control_calidad::where('id_radicado', $id_radicado)
+                        ->update([
+                            'estado' => 3,
+                            'id_usuario_modifica' => Auth::user()->id,
+                            'updated_at' => date('Y-m-d H:i:s')
+                        ]);
                 }
             }
 

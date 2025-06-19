@@ -538,19 +538,20 @@ class BaseOrdenesProduccionController extends Controller {
                 }
                 control_troquelado::create([
                     'consecutivo'         => $consecutivo,
-                    'fecha'               => now(),
+                    'fecha'               => date('y-m-d H:i:s'),
                     'id_control_corte'    => $corte->id,
                     'id_radicado'         => $id_radicado,
                     'estado'              => $estado_troquelado,
                     'id_usuario_crea'     => Auth::user()->id,
-                    'created_at'          => now(),
-                    'updated_at'          => now(),
+                    'created_at'          => date('y-m-d H:i:s'),
+                    'updated_at'          => date('y-m-d H:i:s'),
                 ]);
             }
 
             $estadosCorte = DB::table('ordenes_produccion_radicados')
                 ->where('id_radicado', $id_radicado)
                 ->whereNotNull('orden_produccion')
+                ->where('actividad', '!=', 0)
                 // ->where('estado', 2)
                 ->pluck('estado_corte');
                 // dd($estadosCorte);
@@ -574,6 +575,14 @@ class BaseOrdenesProduccionController extends Controller {
                         ]);
                 }
                 // Si no todos son 2 y ninguno es 1 → no hacer nada
+            }else {
+                // Si no hay registros activos, se considera que todos están anulados → estado 3
+                control_corte::where('id_radicado', $id_radicado)
+                    ->update([
+                        'estado' => 3,
+                        'id_usuario_modifica' => Auth::user()->id,
+                        'updated_at' => date('Y-m-d H:i:s')
+                    ]);
             }
 
             $estado_corte = $ordenProduccion->estado_corte;
@@ -782,6 +791,7 @@ class BaseOrdenesProduccionController extends Controller {
             $estadosTroquelado = DB::table('ordenes_produccion_radicados')
                 ->where('id_radicado', $id_radicado)
                 ->whereNotNull('orden_produccion')
+                ->where('actividad', '!=', 0)
                 // ->where('estado', 2)
                 ->pluck('estado_troquelado');
                 // dd($estadosCorte);
@@ -805,6 +815,14 @@ class BaseOrdenesProduccionController extends Controller {
                         ]);
                 }
                 // Si no todos son 2 y ninguno es 1 → no hacer nada
+            }else {
+                // Si no hay registros activos, se considera que todos están anulados → estado 3
+                control_troquelado::where('id_radicado', $id_radicado)
+                    ->update([
+                        'estado' => 3,
+                        'id_usuario_modifica' => Auth::user()->id,
+                        'updated_at' => date('Y-m-d H:i:s')
+                    ]);
             }
             $mensaje = [
                 "Titulo"=>"Éxito",
@@ -926,7 +944,7 @@ class BaseOrdenesProduccionController extends Controller {
                             ->update([
                                 'estado' => 3,
                                 'id_usuario_modifica' => Auth::user()->id,
-                                'updated_at' => now()
+                                'updated_at' => date('y-m-d H:i:s')
                             ]);
                     } elseif ($estadosEnsamble->contains(1) || $estadosEnsamble->contains(2)) {
                         // Al menos uno es 1 o 2 → estado = 2
@@ -934,9 +952,17 @@ class BaseOrdenesProduccionController extends Controller {
                             ->update([
                                 'estado' => 2,
                                 'id_usuario_modifica' => Auth::user()->id,
-                                'updated_at' => now()
+                                'updated_at' => date('y-m-d H:i:s')
                             ]);
                     }
+                }else {
+                    // Si no hay registros activos, se considera que todos están anulados → estado 3
+                    control_ensamble::where('id_radicado', $id_radicado)
+                        ->update([
+                            'estado' => 3,
+                            'id_usuario_modifica' => Auth::user()->id,
+                            'updated_at' => date('Y-m-d H:i:s')
+                        ]);
                 }
 
             }else{
@@ -1008,7 +1034,7 @@ class BaseOrdenesProduccionController extends Controller {
                                 ->update([
                                     'estado' => 3,
                                     'id_usuario_modifica' => Auth::user()->id,
-                                    'updated_at' => now()
+                                    'updated_at' => date('y-m-d H:i:s')
                                 ]);
                         } elseif ($estadosEnsamble->contains(1) || $estadosEnsamble->contains(2)) {
                             // Al menos uno es 1 o 2 → estado = 2
@@ -1016,9 +1042,17 @@ class BaseOrdenesProduccionController extends Controller {
                                 ->update([
                                     'estado' => 2,
                                     'id_usuario_modifica' => Auth::user()->id,
-                                    'updated_at' => now()
+                                    'updated_at' => date('y-m-d H:i:s')
                                 ]);
                         }
+                    }else {
+                        // Si no hay registros activos, se considera que todos están anulados → estado 3
+                        control_ensamble::where('id_radicado', $id_radicado)
+                            ->update([
+                                'estado' => 3,
+                                'id_usuario_modifica' => Auth::user()->id,
+                                'updated_at' => date('Y-m-d H:i:s')
+                            ]);
                     }
                 }
                 $detallesOrdenesGuardados= $registroEnsamble;
@@ -1243,7 +1277,7 @@ class BaseOrdenesProduccionController extends Controller {
                             ->update([
                                 'estado' => 3,
                                 'id_usuario_modifica' => Auth::user()->id,
-                                'updated_at' => now()
+                                'updated_at' => date('y-m-d H:i:s')
                             ]);
                     } elseif ($estadosEnsamble->contains(1) || $estadosEnsamble->contains(2)) {
                         // Al menos uno es 1 o 2 → estado = 2
@@ -1251,9 +1285,17 @@ class BaseOrdenesProduccionController extends Controller {
                             ->update([
                                 'estado' => 2,
                                 'id_usuario_modifica' => Auth::user()->id,
-                                'updated_at' => now()
+                                'updated_at' => date('y-m-d H:i:s')
                             ]);
                     }
+                }else {
+                    // Si no hay registros activos, se considera que todos están anulados → estado 3
+                    control_ensamble::where('id_radicado', $id_radicado)
+                        ->update([
+                            'estado' => 3,
+                            'id_usuario_modifica' => Auth::user()->id,
+                            'updated_at' => date('Y-m-d H:i:s')
+                        ]);
                 }
             }
 
@@ -1709,6 +1751,56 @@ class BaseOrdenesProduccionController extends Controller {
                 $ordenProduccion->id_usuario_modifica = $idUsuarioCrea;
                 $ordenProduccion->updated_at = $fechaCrea;
                 $ordenProduccion->save();
+
+                // Verificar y actualizar estado en control_corte
+                $id_radicado = $ordenProduccion->id_radicado;
+
+                $estadosEnsamble = DB::table('ordenes_produccion_radicados')
+                    ->where('id_radicado', $id_radicado)
+                    ->whereNotNull('orden_produccion')
+                    ->where('actividad', '!=', 0)
+                    ->pluck('estado_ensamble');
+
+                if ($estadosEnsamble->isNotEmpty()) {
+                    $estadosEnsamble = $estadosEnsamble->map(fn($estado) => (int) $estado);
+
+                    // 👉 Si alguno tiene estado_ensamble = 3 → actualizar a estado 4
+                    if ($estadosEnsamble->contains(3)) {
+                        control_ensamble::where('id_radicado', $id_radicado)
+                            ->update([
+                                'estado' => 4,
+                                'id_usuario_modifica' => Auth::user()->id,
+                                'updated_at' => date('Y-m-d H:i:s')
+                            ]);
+                    }
+                    // ✅ Todos son 2 → actualizar a estado 3
+                    elseif ($estadosEnsamble->every(fn($estado) => $estado === 2)) {
+                        control_ensamble::where('id_radicado', $id_radicado)
+                            ->update([
+                                'estado' => 3,
+                                'id_usuario_modifica' => Auth::user()->id,
+                                'updated_at' => date('Y-m-d H:i:s')
+                            ]);
+                    }
+                    // 🔁 Si hay mezcla de 1 y 2 → actualizar a estado 2
+                    elseif ($estadosEnsamble->contains(1) || $estadosEnsamble->contains(2)) {
+                        control_ensamble::where('id_radicado', $id_radicado)
+                            ->update([
+                                'estado' => 2,
+                                'id_usuario_modifica' => Auth::user()->id,
+                                'updated_at' => date('Y-m-d H:i:s')
+                            ]);
+                    }
+                } else {
+                    // Si no hay registros activos, se considera que todos están anulados → estado 3
+                    control_ensamble::where('id_radicado', $id_radicado)
+                        ->update([
+                            'estado' => 3,
+                            'id_usuario_modifica' => Auth::user()->id,
+                            'updated_at' => date('Y-m-d H:i:s')
+                        ]);
+                }
+
             }
 
             $estado_ensamble = $ordenProduccion->estado_ensamble;
@@ -3717,8 +3809,8 @@ class BaseOrdenesProduccionController extends Controller {
                     'estado' => 1,
                     'id_usuario_crea' => Auth::user()->id,
                     'id_usuario_modifica' => Auth::user()->id,
-                    'created_at' => now(),
-                    'updated_at' => now(),
+                    'created_at' => date('y-m-d H:i:s'),
+                    'updated_at' => date('y-m-d H:i:s'),
                 ]);
             }
         }
@@ -3728,10 +3820,98 @@ class BaseOrdenesProduccionController extends Controller {
         // dd($datos);
         try {
             $ordenProduccion = ordenes_produccion_radicados::find($datos->id_orden);
+
+            $actividadAnterior = $ordenProduccion->actividad;
+
             $ordenProduccion->actividad = $datos->actividad;
             $ordenProduccion->id_usuario_modifica = Auth::user()->id;
             $ordenProduccion->updated_at = date('Y-m-d H:i:s');
             $ordenProduccion->save();
+
+            $id_radicado = $ordenProduccion->id_radicado;
+
+            if (($datos->actividad == 0 || $actividadAnterior == 0) && $id_radicado) {
+                $procesos = ['corte', 'troquelado', 'ensamble', 'silicona', 'vidrio', 'calidad'];
+
+                foreach ($procesos as $proceso) {
+                    $campoEstado = "estado_$proceso";
+                    $tablaControl = "control_$proceso";
+
+                    // Base de la consulta
+                    $query = DB::table('ordenes_produccion_radicados')
+                        ->where('id_radicado', $id_radicado)
+                        ->whereNotNull('orden_produccion')
+                        ->where('actividad', '!=', 0);
+
+                    // Solo aplicar filtro 'origen = 2' en silicona
+                    if ($proceso == 'silicona') {
+                        $query->where('origen', 2);
+                    }
+
+                    $estados = $query->pluck($campoEstado);
+
+                    // Si no hay registros, se considera todo anulado y se pasa a estado 3
+                    if ($estados->isEmpty()) {
+                        DB::table($tablaControl)
+                            ->where('id_radicado', $id_radicado)
+                            ->update([
+                                'estado' => 3,
+                                'id_usuario_modifica' => Auth::id(),
+                                'updated_at' =>  date('y-m-d H:i:s')
+                            ]);
+                        continue;
+                    }
+
+                    $estados = $estados->map(fn($estado) => (int) $estado);
+
+                    if (in_array($proceso, ['ensamble', 'silicona'])) {
+                        if ($estados->contains(3)) {
+                            DB::table($tablaControl)
+                                ->where('id_radicado', $id_radicado)
+                                ->update([
+                                    'estado' => 4,
+                                    'id_usuario_modifica' => Auth::id(),
+                                    'updated_at' =>  date('y-m-d H:i:s')
+                                ]);
+                        } elseif ($estados->every(fn($estado) => $estado == 2)) {
+                            DB::table($tablaControl)
+                                ->where('id_radicado', $id_radicado)
+                                ->update([
+                                    'estado' => 3,
+                                    'id_usuario_modifica' => Auth::id(),
+                                    'updated_at' =>  date('y-m-d H:i:s')
+                                ]);
+                        } elseif ($estados->contains(1) || $estados->contains(2)) {
+                            DB::table($tablaControl)
+                                ->where('id_radicado', $id_radicado)
+                                ->update([
+                                    'estado' => 2,
+                                    'id_usuario_modifica' => Auth::id(),
+                                    'updated_at' =>  date('y-m-d H:i:s')
+                                ]);
+                        }
+                    } else {
+                        if ($estados->every(fn($estado) => $estado == 2)) {
+                            DB::table($tablaControl)
+                                ->where('id_radicado', $id_radicado)
+                                ->update([
+                                    'estado' => 3,
+                                    'id_usuario_modifica' => Auth::id(),
+                                    'updated_at' =>  date('y-m-d H:i:s')
+                                ]);
+                        } elseif ($estados->contains(1) || $estados->contains(2)) {
+                            DB::table($tablaControl)
+                                ->where('id_radicado', $id_radicado)
+                                ->update([
+                                    'estado' => 2,
+                                    'id_usuario_modifica' => Auth::id(),
+                                    'updated_at' =>  date('y-m-d H:i:s')
+                                ]);
+                        }
+                    }
+                }
+            }
+
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se cambio la actividad correctamente","Tipo"=>"success"];
         } catch (\Throwable $th) {
             dd($th);

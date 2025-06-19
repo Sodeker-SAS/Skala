@@ -40,6 +40,7 @@ class ControlTroqueladoController extends Controller
 
             $operariosTroquelado = DB::table('users')
                 ->select('id', 'name')
+                ->where('estado', 1)
                 ->whereIn('id', function($query) {
                     $query->select('user_id')
                         ->from('role_user')
@@ -371,6 +372,7 @@ class ControlTroqueladoController extends Controller
                         $radicadosEnsamble = DB::table('ordenes_produccion_radicados')
                             ->where('id_radicado', $id_radicado)
                             ->whereNotNull('orden_produccion')
+                            ->where('actividad', '!=', 0)
                             ->pluck('estado_ensamble');
 
                         $estado_ensamble = 1; // Valor por defecto
@@ -414,6 +416,14 @@ class ControlTroqueladoController extends Controller
                         ]);
                 }
                 // Si no todos son 2 y ninguno es 1 o 2 → no hacer nada
+            } else {
+                // Si no hay registros activos, se considera que todos están anulados → estado 3
+                control_troquelado::where('id_radicado', $id_radicado)
+                    ->update([
+                        'estado' => 3,
+                        'id_usuario_modifica' => Auth::user()->id,
+                        'updated_at' => date('Y-m-d H:i:s')
+                    ]);
             }
 
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardo el registro de manera correcta","Tipo"=>"success"];
@@ -488,6 +498,123 @@ class ControlTroqueladoController extends Controller
         return response()->json([
             'mensaje' => "Se crearon $contador registros en control_troquelado.",
         ]);
+    }
+    public function FinalizarOrdenTroquelado(){
+        $datos = json_decode($_POST['data']);
+        try{
+            $id_orden = $datos->id_orden;
+            $estado_troquelado = $datos->estado_troquelado;
+            $ordenProduccion = ordenes_produccion_radicados::find($id_orden);
+            $ordenProduccion->estado_troquelado = $estado_troquelado;
+            if (in_array($ordenProduccion->actividad, [1, 2, 3]) && $estado_troquelado == 2) {
+                $ordenProduccion->actividad = 4; // Cambia la actividad a 9
+            }
+            $ordenProduccion->id_usuario_modifica = Auth::user()->id;
+            $ordenProduccion->updated_at = date('Y-m-d H:i:s');
+            $ordenProduccion->save();
+            //buscar el ultimo registro en ordenes_produccion_troquelado y actalizar la fecha fin y total dias
+            $ordenTroquelado = DB::table('ordenes_produccion_troquelado')
+                ->where('id_orden_produccion', $id_orden)
+                ->orderByDesc('id')
+                ->first();
+            $date = date('Y-m-d H:i:s');
+            $totalDias = round((strtotime($date) - strtotime($ordenTroquelado->fecha_inicio)) / (60 * 60 * 24));
+            if ($ordenTroquelado) {
+                // Actualizar el último registro existente
+                DB::table('ordenes_produccion_troquelado')
+                    ->where('id', $ordenTroquelado->id)
+                    ->whereNull('fecha_fin')
+                    ->update([
+                        'fecha_fin'           => $date,
+                        'total_dias'          => $totalDias,
+                        'id_usuario_modifica' => Auth::user()->id,
+                        'updated_at'          => $date,
+                    ]);
+            }
+            $id_radicado = $ordenProduccion->id_radicado;
+            // Actualizar el estado en control_troquelado
+            $estadosTroquelado = DB::table('ordenes_produccion_radicados')
+                ->where('id_radicado', $id_radicado)
+                ->whereNotNull('orden_produccion')
+                ->where('actividad', '!=', 0)
+                ->pluck('estado_troquelado');
+
+            if ($estadosTroquelado->isNotEmpty()) {
+                $estadosTroquelado = $estadosTroquelado->map(fn($estado) => (int) $estado);
+
+                if ($estadosTroquelado->every(fn($estado) => $estado == 2)) {
+                    control_troquelado::where('id_radicado', $id_radicado)
+                        ->update([
+                            'estado' => 3,
+                            'id_usuario_modifica' => Auth::user()->id,
+                            'updated_at' => date('Y-m-d H:i:s')
+                        ]);
+                }
+                // Si hay mezcla de 1 y 2 → actualizar a estado 2
+                elseif ($estadosTroquelado->contains(1) || $estadosTroquelado->contains(2)) {
+                    control_troquelado::where('id_radicado', $id_radicado)
+                        ->update([
+                            'estado' => 2,
+                            'id_usuario_modifica' => Auth::user()->id,
+                            'updated_at' => date('Y-m-d H:i:s')
+                        ]);
+                }
+            } else {
+                // Si no hay registros activos, se considera que todos están anulados → estado 3
+                control_troquelado::where('id_radicado', $id_radicado)
+                    ->update([
+                        'estado' => 3,
+                        'id_usuario_modifica' => Auth::user()->id,
+                        'updated_at' => date('Y-m-d H:i:s')
+                    ]);
+            }
+            // Generar control de ensamble si aplica
+            $existeEnsamble = control_ensamble::where('id_radicado', $id_radicado)->exists();
+            if ($estado_troquelado == 2 && !$existeEnsamble) {
+                $control = control_ensamble::orderBy('id', 'desc')->first();
+                $consecutivo = $control ? (int)$control->consecutivo + 1 : 1;
+                $consecutivo = str_pad($consecutivo, 3, "0", STR_PAD_LEFT);
+                $radicadosEnsamble = DB::table('ordenes_produccion_radicados')
+                    ->where('id_radicado', $id_radicado)
+                    ->whereNotNull('orden_produccion')
+                    ->pluck('estado_ensamble');
+                $estado_ensamble = 1;
+                if ($radicadosEnsamble->every(fn($estado) => $estado == 2)) {
+                    $estado_ensamble = 3;
+                } elseif ($radicadosEnsamble->contains(1) || $radicadosEnsamble->contains(2)) {
+                    $estado_ensamble = 2;
+                } elseif ($radicadosEnsamble->every(fn($estado) => is_null($estado))) {
+                    $estado_ensamble = 1;
+                }
+                // ⚠️ Obtener correctamente el ID de control_troquelado para id_control_origen
+                $idTroquelado = control_troquelado::where('id_radicado', $id_radicado)->value('id');
+                $control_ensamble = new control_ensamble();
+                $control_ensamble->id_control_ensamble = $idTroquelado;
+                $control_ensamble->id_radicado = $id_radicado;
+                $control_ensamble->fecha = date('Y-m-d');
+                $control_ensamble->consecutivo = $consecutivo;
+                $control_ensamble->estado = $estado_ensamble;
+                $control_ensamble->id_usuario_crea = $id_usuario;
+                $control_ensamble->id_usuario_modifica = $id_usuario;
+                $control_ensamble->created_at = $date;
+                $control_ensamble->updated_at = $date;
+                $control_ensamble->save();
+            }
+
+            $mensaje = [
+                "Titulo" => "Éxito",
+                "Respuesta" => "Se finalizó la orden de troquelado de manera correcta.",
+                "Tipo" => "success"
+            ];
+        } catch (\Throwable $th) {
+            dd($th); // Puedes descomentar esto para debug
+            $mensaje = [
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salió mal. Contáctese con el administrador del sistema.",
+                "Tipo" => "error"
+            ];
+        }
+        return json_encode($mensaje);
     }
 
 }
