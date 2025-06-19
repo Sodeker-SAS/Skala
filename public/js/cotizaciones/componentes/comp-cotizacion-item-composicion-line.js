@@ -4,7 +4,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
     return {
       registro: {
         id: this.detalle.id,
-        tipoArticulo: "",
+        tipoArticulo: null, // 'ventaneria', 'accesorio', 'perfil', 'vidrio'
         idArticulo: 0,
         descripcionArticulo: "",
         idTipologia: 0,
@@ -32,6 +32,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
       sistemasLocal:[],
       sistemasCategorias: [],
 
+      todosArticulos: [],
       articulos: [],
 
       mostrarFiltroCategoria: false,
@@ -40,13 +41,14 @@ Vue.component("comp-cotizacion-item-composicion-line", {
       habilitarLargo: false,
       habilitarAlto: false,
 
+      cargandoListaArticulos: false,
+
     };
   },
 
   methods: {
 
     initInputs() {
-      console.log("initInputs");
       
       const rowEl = this.$el;                          // <tr> de este componente
       const id    = this.detalle.id;
@@ -194,8 +196,41 @@ Vue.component("comp-cotizacion-item-composicion-line", {
       });
     },
 
+    onEditarClick() {
+      // 1) limpia cualquier edición previa
+      this.clearEdits();
+
+      // 2) copia los datos de “registroArticuloVentaneria” a “registro”
+      this.registro.cantidad = this.registroArticuloVentaneria.cantidad;
+      this.registro.largo    = this.registroArticuloVentaneria.largo;
+      this.registro.alto     = this.registroArticuloVentaneria.alto;
+      // (y unitario, notas, etc si aplica)
+
+      // 3) vuelca esos valores a la tabla
+      this.cargarRegistroEnCeldas();
+
+      // 4) re-engancha los inputs flotantes
+      this.initInputs();
+    },
+
+    cargarRegistroEnCeldas() {
+      const id = this.detalle.id;
+      const mapea = {
+        cantidad:  `td-cantidad-${id}`,
+        largo:     `td-largo-${id}`,
+        alto:      `td-alto-${id}`
+        // (añade unitario, notas, etc si los necesitas)
+      };
+      Object.entries(mapea).forEach(([campo, tdId]) => {
+        const td = document.getElementById(tdId);
+        if (td) {
+          const val = this.registro[campo];
+          td.textContent = val != null ? val : '';
+        }
+      });
+    },
+
     clearEdits() {
-      console.log("clearEdits");
       
       // 1) Quita floating-inputs que queden
       document.querySelectorAll('.floating-input')
@@ -251,6 +286,18 @@ Vue.component("comp-cotizacion-item-composicion-line", {
       if (this.registro.tipoArticulo == 'ventaneria') {
         this.ListarTipologiasPorSistema(id);
         $("#modal-tipologia-" + this.registro.id).modal("show");
+      } else if (this.registro.tipoArticulo == 'vidrio' && this.hayVentaneriaActiva == true) {
+        console.log("emitir evento buscar articulo ventaneria");
+        
+        this.$emit("buscar-articulo-ventaneria");
+
+        this.$nextTick(() => {
+          this.registro.cantidad = this.registroArticuloVentaneria.cantidad;
+          this.registro.largo = this.registroArticuloVentaneria.largo;
+          this.registro.alto = this.registroArticuloVentaneria.alto;
+
+          this.onEditarClick();
+        });
       }
     },
 
@@ -318,18 +365,6 @@ Vue.component("comp-cotizacion-item-composicion-line", {
       }
     },
 
-    ListarCategoriasArticulo() {
-      vue_global.ajax_peticion("ListarCategoriasArticulo", null, [
-        (respuesta) => {
-          if (respuesta.status == 'success') {
-            this.sistemasLocal = respuesta.sistemas || [];
-            this.sistemasTodos = respuesta.sistemas || [];
-            this.sistemasCategorias = respuesta.sistemas_categorias || [];
-          }
-        }
-      ])
-    },
-
     SeleccionarTipoArticulo(tipo) {
 
       $(".btn-tipo-articulo" + this.registro.id ).removeClass("active");
@@ -339,6 +374,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
 
     ListarArticulosPorTipo(tipo) {
       this.articulos = [];
+      this.cargandoListaArticulos = true;
       
       const registro = {
         tipoArticulo: tipo,
@@ -348,11 +384,15 @@ Vue.component("comp-cotizacion-item-composicion-line", {
         (respuesta) => {
           if (respuesta.status === "success") {
             this.articulos = respuesta.articulos || [];
+            this.todosArticulos = respuesta.articulos || [];
+            
+            this.cargandoListaArticulos = false;
+            
             this.$nextTick(() => {
               $('[data-bs-toggle="tooltip"]').tooltip();
+              this.registro.tipoArticulo = tipo;
             });
 
-            this.registro.tipoArticulo = tipo;
           }
         }
       ])
@@ -416,13 +456,19 @@ Vue.component("comp-cotizacion-item-composicion-line", {
           (respuesta) => {
             if (respuesta.status === "success") {
               resolve();
-              
             }
           }
         ]);
       });
 
 
+    },
+
+    FiltrarArticulos(dato) {
+      this.articulos = this.todosArticulos.filter(articulo => {
+        return articulo.descripcion.toLowerCase().includes(dato.toLowerCase());
+      });
+      
     }
 
   },
@@ -451,7 +497,8 @@ Vue.component("comp-cotizacion-item-composicion-line", {
 
   props: [
     "detalle",
-    "ocultarVentaneriaButton"
+    "hayVentaneriaActiva",
+    "registroArticuloVentaneria",
   ],
   
   mounted() {
@@ -591,7 +638,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
                   class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 ms-1"
                   :class="'btn-tipo-articulo' + registro.id"
                   @click="SeleccionarTipoArticulo('ventaneria')"
-                  v-if="!ocultarVentaneriaButton || registro.tipoArticulo == 'ventaneria'"
+                  v-if="!hayVentaneriaActiva || registro.tipoArticulo == 'ventaneria'"
                   >
                     Ventanería
                 </button>
@@ -627,43 +674,44 @@ Vue.component("comp-cotizacion-item-composicion-line", {
                 </button>
               </div>
 
-              <h6 class="fs-14 mt-3">Seleccione un artículo</h6>
-              <div class="search-box">
-                <input type="text" class="form-control search" placeholder="Buscar artículo...">
-                <i class="ri-search-line search-icon"></i>
+              <div class="d-flex flex-column justify-content-center align-items-center w-100 h-100" v-if="cargandoListaArticulos">
+                <h6 class="mt-2 text-center">Cargando...</h6>
               </div>
 
-              <!-- Contenedor scrollable: fijo máximo 300px de alto -->
-              <div 
-                class="mt-3 pt-2" 
-                style="max-height: 300px; overflow-y: auto; overflow-x: hidden;"
-              >
+              <div v-if="!cargandoListaArticulos">
+                <h6 class="fs-14 mt-3">Seleccione un artículo</h6>
+                <div class="search-box">
+                  <input type="text" class="form-control search" placeholder="Buscar artículo..." @input="FiltrarArticulos($event.target.value)">
+                  <i class="ri-search-line search-icon"></i>
+                </div>
+
+                <!-- Contenedor scrollable: fijo máximo 300px de alto -->
                 <div 
-                  class="d-flex pb-2 p-2 border-top hover-categoria" 
-                  data-bs-toggle="tooltip" data-bs-placement="top" :title="articulo.descripcion"
-
-                  v-for="(articulo, index) in articulos"
-                  @click="SeleccionarArticulo(articulo.id_articulo)"
-                  v-if="articulos.length > 0"
+                  class="mt-3 pt-2" 
+                  style="max-height: 300px; overflow-y: auto; overflow-x: hidden;"
                 >
-                  <div class="flex-grow-1" style="min-width: 0;">
-                    <p class="fs-14 mb-0" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                      <i class="mdi mdi-circle align-middle text-light me-2"></i>
-                      {{ articulo.descripcion }}
-                    </p>
-                  </div>
-                  <div class="flex-shrink-0">
-                    <p class="mb-0">
-                      <i class="ri ri-arrow-right-s-line fs-16"></i>
-                    </p>
+                  <div 
+                    class="d-flex pb-2 p-2 border-top hover-categoria" 
+                    data-bs-toggle="tooltip" data-bs-placement="top" :title="articulo.descripcion"
+
+                    v-for="(articulo, index) in articulos"
+                    @click="SeleccionarArticulo(articulo.id_articulo)"
+                    v-if="articulos.length > 0"
+                  >
+                    <div class="flex-grow-1" style="min-width: 0;">
+                      <p class="fs-14 mb-0" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                        <i class="mdi mdi-circle align-middle text-light me-2"></i>
+                        {{ articulo.descripcion }}
+                      </p>
+                    </div>
+                    <div class="flex-shrink-0">
+                      <p class="mb-0">
+                        <i class="ri ri-arrow-right-s-line fs-16"></i>
+                      </p>
+                    </div>
                   </div>
                 </div>
-
-                <div class="d-flex flex-column justify-content-center align-items-center w-100 h-100">
-                  <h6 class="mt-2 text-center">Cargando...</h6>
-                </div>
-
-
+              
               </div>
               <!-- Fin contenedor scrollable -->
 

@@ -6,6 +6,11 @@ Vue.component("comp-cotizacion-item-composicion", {
       total: 0,
 
       hayVentaneriaActiva: false, // Variable para controlar si hay ventanería activa
+      registroArticuloVentaneria: {
+        cantidad: 0,
+        largo: 0,
+        alto: 0,
+      },
 
       totales: {
         totalM2: 0,
@@ -57,6 +62,9 @@ Vue.component("comp-cotizacion-item-composicion", {
       this.$refs.cotizacionItemComposicionLine.forEach((line) => {
         if (line.registro.tipoArticulo == 'ventaneria') {
           this.hayVentaneriaActiva =  true;
+          this.registroArticuloVentaneria.cantidad = line.registro.cantidad;
+          this.registroArticuloVentaneria.largo = line.registro.largo;
+          this.registroArticuloVentaneria.alto = line.registro.alto;
         }
       })
     },
@@ -74,7 +82,7 @@ Vue.component("comp-cotizacion-item-composicion", {
           }
         }
       ]);
-    }
+    },
     
   },
 
@@ -83,7 +91,12 @@ Vue.component("comp-cotizacion-item-composicion", {
   },
 
   watch: {
-  
+    totales: {
+      deep: true,
+      handler() {
+        this.$emit("calcular-totales-item");
+      }
+    }
 
   },
   
@@ -94,6 +107,22 @@ Vue.component("comp-cotizacion-item-composicion", {
   
   mounted() {
     this.ObtenerLinesComposicionItemCotizacion();
+
+    this.$nextTick(() => {
+      // 1) Selecciona todas las tablas
+      const tablas = Array.from(document.querySelectorAll('.tables-composiciones table'));
+      if (!tablas.length) return;
+  
+      // 2) Calcula el ancho máximo
+      const maxAncho = tablas.reduce((max, tabla) => {
+        return Math.max(max, tabla.offsetWidth);
+      }, 0);
+  
+      // 3) Aplica ese ancho como min-width a todas
+      tablas.forEach(tabla => {
+        tabla.style.minWidth = maxAncho + 'px';
+      });
+    });
   },
   template: /* vue-html */ `
 
@@ -121,7 +150,8 @@ Vue.component("comp-cotizacion-item-composicion", {
           ref="cotizacionItemComposicionLine"
           :key="'item-composicion-line-' + index + '-' + composicion.id"
           :detalle="item"
-          :ocultar-ventaneria-button="hayVentaneriaActiva"
+          :hay-ventaneria-activa="hayVentaneriaActiva"
+          :registro-articulo-ventaneria="registroArticuloVentaneria"
           @sumar-total="SumarTotal"
           @buscar-articulo-ventaneria="BuscarArticuloVentaneria"
           @calcular-totales-composicion="CalcularTotalesComposicion"
