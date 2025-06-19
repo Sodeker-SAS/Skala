@@ -24,9 +24,9 @@ var vue_materiales = new Vue({
             descripcion:"",
             kg:"",
             perimetro:"",
-            metro_crudo:"",
-            precio_und:"",
-            metro_aluminio:"",
+            precio_crudo:"",
+            precio_final:"",
+            precio_pintura:"",
         },
 
         registroVidrio:{
@@ -435,9 +435,9 @@ var vue_materiales = new Vue({
             this.registroPerfil.descripcion="" 
             this.registroPerfil.kg=""
             this.registroPerfil.perimetro= ""
-            this.registroPerfil.metro_crudo= ""
-            this.registroPerfil.precio_und= ""
-            this.registroPerfil.metro_aluminio= ""
+            this.registroPerfil.precio_crudo= ""
+            this.registroPerfil.precio_final= ""
+            this.registroPerfil.precio_pintura= ""
             console.log(id);
             
             $("#exampleModalPerfiles").modal("show");
@@ -449,9 +449,9 @@ var vue_materiales = new Vue({
                     this.registroPerfil.descripcion= respuesta.perfil.descripcion;
                     this.registroPerfil.kg= respuesta.perfil.kg;
                     this.registroPerfil.perimetro= respuesta.perfil.perimetro;
-                    this.registroPerfil.metro_crudo= respuesta.perfil.metro_crudo;
-                    this.registroPerfil.precio_und= respuesta.perfil.precio_und;
-                    this.registroPerfil.metro_aluminio= respuesta.perfil.metro_aluminio;    
+                    this.registroPerfil.precio_crudo= respuesta.perfil.precio_crudo;
+                    this.registroPerfil.precio_final= respuesta.perfil.precio_final;
+                    this.registroPerfil.precio_pintura= respuesta.perfil.precio_pintura;    
                 },
             ]);
 
