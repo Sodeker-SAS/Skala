@@ -767,10 +767,6 @@ class CotizacionesController extends Controller {
         }
     }
 
-    public function GuardarInformacionComposicion($id_composicion, $total_m2, $valor_total) {
-        
-    }
-
     public function CalcularTotalesItemCotizacion(Request $request) {
         try {
             $datos = json_decode($request->data);
@@ -795,7 +791,10 @@ class CotizacionesController extends Controller {
 
             $cotizacion_item->area_total = $area_total;
             $cotizacion_item->valor_total = $valor_total;
-            $cotizacion_item->valor_m2 = $valor_total / $area_total;
+            // $cotizacion_item->valor_m2 = $valor_total / $area_total;
+            $cotizacion_item->valor_m2 = $area_total > 0
+                    ? $valor_total / $area_total
+                    : 0;
             $cotizacion_item->id_usuario_modifica = auth()->user()->id;
             $cotizacion_item->updated_at = date('Y-m-d H:i:s');
             $cotizacion_item->save();
