@@ -85,8 +85,8 @@ Vue.component("comp-cotizacion-item", {
     },
 
     areaSuperaComp() {
-      if (this.item.area_unit > 0 && this.areaTotal > 0) {
-        return this.item.area_unit < this.areaTotal;
+      if (this.item.area_unit > 0 && this.totales.totalM2 > 0) {
+        return this.item.area_unit < this.totales.totalM2;
       }
       
       return false;
@@ -208,7 +208,7 @@ Vue.component("comp-cotizacion-item", {
               </div>
             </div>
 
-            <div class="table-responsive">
+            <div class="table-responsive tables-composiciones">
 
               <comp-cotizacion-item-composicion v-for="(composicion, index) in articulos" 
                 :key="'item-line-' + index + '-' + composicion.id" 

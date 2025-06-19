@@ -32,6 +32,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
       sistemasLocal:[],
       sistemasCategorias: [],
 
+      todosArticulos: [],
       articulos: [],
 
       mostrarFiltroCategoria: false,
@@ -195,6 +196,40 @@ Vue.component("comp-cotizacion-item-composicion-line", {
       });
     },
 
+    onEditarClick() {
+      // 1) limpia cualquier edición previa
+      this.clearEdits();
+
+      // 2) copia los datos de “registroArticuloVentaneria” a “registro”
+      this.registro.cantidad = this.registroArticuloVentaneria.cantidad;
+      this.registro.largo    = this.registroArticuloVentaneria.largo;
+      this.registro.alto     = this.registroArticuloVentaneria.alto;
+      // (y unitario, notas, etc si aplica)
+
+      // 3) vuelca esos valores a la tabla
+      this.cargarRegistroEnCeldas();
+
+      // 4) re-engancha los inputs flotantes
+      this.initInputs();
+    },
+
+    cargarRegistroEnCeldas() {
+      const id = this.detalle.id;
+      const mapea = {
+        cantidad:  `td-cantidad-${id}`,
+        largo:     `td-largo-${id}`,
+        alto:      `td-alto-${id}`
+        // (añade unitario, notas, etc si los necesitas)
+      };
+      Object.entries(mapea).forEach(([campo, tdId]) => {
+        const td = document.getElementById(tdId);
+        if (td) {
+          const val = this.registro[campo];
+          td.textContent = val != null ? val : '';
+        }
+      });
+    },
+
     clearEdits() {
       
       // 1) Quita floating-inputs que queden
@@ -251,6 +286,18 @@ Vue.component("comp-cotizacion-item-composicion-line", {
       if (this.registro.tipoArticulo == 'ventaneria') {
         this.ListarTipologiasPorSistema(id);
         $("#modal-tipologia-" + this.registro.id).modal("show");
+      } else if (this.registro.tipoArticulo == 'vidrio' && this.hayVentaneriaActiva == true) {
+        console.log("emitir evento buscar articulo ventaneria");
+        
+        this.$emit("buscar-articulo-ventaneria");
+
+        this.$nextTick(() => {
+          this.registro.cantidad = this.registroArticuloVentaneria.cantidad;
+          this.registro.largo = this.registroArticuloVentaneria.largo;
+          this.registro.alto = this.registroArticuloVentaneria.alto;
+
+          this.onEditarClick();
+        });
       }
     },
 
@@ -337,6 +384,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
         (respuesta) => {
           if (respuesta.status === "success") {
             this.articulos = respuesta.articulos || [];
+            this.todosArticulos = respuesta.articulos || [];
             
             this.cargandoListaArticulos = false;
             
@@ -414,6 +462,13 @@ Vue.component("comp-cotizacion-item-composicion-line", {
       });
 
 
+    },
+
+    FiltrarArticulos(dato) {
+      this.articulos = this.todosArticulos.filter(articulo => {
+        return articulo.descripcion.toLowerCase().includes(dato.toLowerCase());
+      });
+      
     }
 
   },
@@ -442,7 +497,8 @@ Vue.component("comp-cotizacion-item-composicion-line", {
 
   props: [
     "detalle",
-    "ocultarVentaneriaButton"
+    "hayVentaneriaActiva",
+    "registroArticuloVentaneria",
   ],
   
   mounted() {
@@ -582,7 +638,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
                   class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 ms-1"
                   :class="'btn-tipo-articulo' + registro.id"
                   @click="SeleccionarTipoArticulo('ventaneria')"
-                  v-if="!ocultarVentaneriaButton || registro.tipoArticulo == 'ventaneria'"
+                  v-if="!hayVentaneriaActiva || registro.tipoArticulo == 'ventaneria'"
                   >
                     Ventanería
                 </button>
@@ -625,7 +681,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
               <div v-if="!cargandoListaArticulos">
                 <h6 class="fs-14 mt-3">Seleccione un artículo</h6>
                 <div class="search-box">
-                  <input type="text" class="form-control search" placeholder="Buscar artículo...">
+                  <input type="text" class="form-control search" placeholder="Buscar artículo..." @input="FiltrarArticulos($event.target.value)">
                   <i class="ri-search-line search-icon"></i>
                 </div>
 
