@@ -1751,6 +1751,56 @@ class BaseOrdenesProduccionController extends Controller {
                 $ordenProduccion->id_usuario_modifica = $idUsuarioCrea;
                 $ordenProduccion->updated_at = $fechaCrea;
                 $ordenProduccion->save();
+
+                // Verificar y actualizar estado en control_corte
+                $id_radicado = $ordenProduccion->id_radicado;
+
+                $estadosEnsamble = DB::table('ordenes_produccion_radicados')
+                    ->where('id_radicado', $id_radicado)
+                    ->whereNotNull('orden_produccion')
+                    ->where('actividad', '!=', 0)
+                    ->pluck('estado_ensamble');
+
+                if ($estadosEnsamble->isNotEmpty()) {
+                    $estadosEnsamble = $estadosEnsamble->map(fn($estado) => (int) $estado);
+
+                    // 👉 Si alguno tiene estado_ensamble = 3 → actualizar a estado 4
+                    if ($estadosEnsamble->contains(3)) {
+                        control_ensamble::where('id_radicado', $id_radicado)
+                            ->update([
+                                'estado' => 4,
+                                'id_usuario_modifica' => Auth::user()->id,
+                                'updated_at' => date('Y-m-d H:i:s')
+                            ]);
+                    }
+                    // ✅ Todos son 2 → actualizar a estado 3
+                    elseif ($estadosEnsamble->every(fn($estado) => $estado === 2)) {
+                        control_ensamble::where('id_radicado', $id_radicado)
+                            ->update([
+                                'estado' => 3,
+                                'id_usuario_modifica' => Auth::user()->id,
+                                'updated_at' => date('Y-m-d H:i:s')
+                            ]);
+                    }
+                    // 🔁 Si hay mezcla de 1 y 2 → actualizar a estado 2
+                    elseif ($estadosEnsamble->contains(1) || $estadosEnsamble->contains(2)) {
+                        control_ensamble::where('id_radicado', $id_radicado)
+                            ->update([
+                                'estado' => 2,
+                                'id_usuario_modifica' => Auth::user()->id,
+                                'updated_at' => date('Y-m-d H:i:s')
+                            ]);
+                    }
+                } else {
+                    // Si no hay registros activos, se considera que todos están anulados → estado 3
+                    control_ensamble::where('id_radicado', $id_radicado)
+                        ->update([
+                            'estado' => 3,
+                            'id_usuario_modifica' => Auth::user()->id,
+                            'updated_at' => date('Y-m-d H:i:s')
+                        ]);
+                }
+
             }
 
             $estado_ensamble = $ordenProduccion->estado_ensamble;

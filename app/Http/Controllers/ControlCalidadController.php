@@ -61,6 +61,7 @@ class ControlCalidadController extends Controller
 
             $operariosSupervisores = DB::table('users')
                     ->select('id', 'name')
+                    ->where('estado', 1)
                     ->whereIn('id', function($query) {
                         $query->select('user_id')
                             ->from('role_user')
