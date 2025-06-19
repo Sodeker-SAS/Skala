@@ -6,46 +6,19 @@ Vue.component("comp-cotizacion-item", {
       valor_unitario: 0,
       valor_total: 0,
 
-      articulos: []
+      articulos: [],
+
+      totales: {
+        totalM2: 0,
+        valorUnitario: 0,
+        valorTotal: 0,
+      }
     };
   },
   methods: {
+
     formatear_numeros(numero) {
       return vue_global.formatear_numeros(numero);
-    },
-
-    calcularAreaTotal() {
-      this.areaTotal = 0;
-
-      this.$refs.itemLine.forEach((itemLine) => {
-        if (itemLine.areaTotal) {
-          console.log("Area Total:", itemLine.areaTotal);
-          
-          this.areaTotal += Number(itemLine.areaTotal);
-        }
-      });
-    },
-
-    CalcularValores() {
-      this.valor_unitario = 0;
-      this.valor_total = 0;
-
-      this.$refs.itemLine.forEach((itemLine) => {
-        // if (itemLine.registro.valorUnitario) {
-        //   console.log("Valor Unitario:", itemLine.registro.valorUnitario);
-          
-        //   this.valor_unitario += Number(itemLine.registro.valorUnitario);
-        // }
-
-        if (itemLine.registro.valorTotal) {
-          console.log("Valor Total:", itemLine.registro.valorTotal);
-          
-          this.valor_unitario += Number(itemLine.registro.valorTotal);
-        }
-      });
-
-      this.item.valor_unit = this.valor_unitario;
-      this.item.valor_total = this.valor_unitario * this.item.cantidad;
     },
 
     ObtenerArticulosItemCotizacion() {
@@ -80,6 +53,22 @@ Vue.component("comp-cotizacion-item", {
 
         }
       ])
+    },
+
+    CalcularTotales() {
+      const registro = {
+        idItem: this.item.id,
+      };
+
+      vue_global.ajax_peticion("CalcularTotalesItemCotizacion", registro, [
+        (respuesta) => {
+          if (respuesta.status == 'success') {
+            this.totales.totalM2 = respuesta.area_total;
+            this.totales.valorTotal = respuesta.valor_total;
+            this.totales.valorUnitario = respuesta.valor_total_unit;
+          }
+        }
+      ]);
     }
 
   },
@@ -180,7 +169,7 @@ Vue.component("comp-cotizacion-item", {
                 </h5>
                 <h5 class="mt-0 mb-1 fs-12">
                   <span class="text-reset">Valor Unit:</span>
-                  <a href="#" class="text-muted fs-12 mb-0">$ {{ formatear_numeros(item.valor_unit) }}</a>
+                  <a href="#" class="text-muted fs-12 mb-0">$ {{ formatear_numeros(totales.valorUnitario) }}</a>
                 </h5>
               </div>
               <div class="col">
@@ -190,7 +179,7 @@ Vue.component("comp-cotizacion-item", {
                 </h5>
                 <h5 class="mt-0 mb-1 fs-12">
                   <span class="text-reset">Valor total:</span>
-                  <a href="#" class="text-muted fs-12 mb-0">$ {{ formatear_numeros(item.valor_total) }}</a>
+                  <a href="#" class="text-muted fs-12 mb-0">$ {{ formatear_numeros(totales.valorTotal) }}</a>
                 </h5>
               </div>
               <div class="col-auto px-4">
@@ -224,51 +213,10 @@ Vue.component("comp-cotizacion-item", {
               <comp-cotizacion-item-composicion v-for="(composicion, index) in articulos" 
                 :key="'item-line-' + index + '-' + composicion.id" 
                 ref="itemArticulo"
-                :composicion="composicion" 
-                @calcular-area-total-item="calcularAreaTotal"
-                @calcular-valores-item="CalcularValores">
+                :composicion="composicion"
+                @calcular-totales-item="CalcularTotales"
+              >
               </comp-cotizacion-item-composicion>
-
-
-              <!-- <table class="table table-bordered table-nowrap nowrap fs-12 mb-2">
-                <thead>
-                  <tr>
-                    <th class="py-1">Artículo</th>
-                    <th class="py-1">Tipologia</th>
-                    <th class="py-1">Cant.</th>
-                    <th class="py-1">Largo</th>
-                    <th class="py-1">Alto</th>
-                    <th class="py-1">M2 total</th>
-                    <th class="py-1">Unidad</th>
-                    <th class="py-1">$/Total</th>
-                    <th class="py-1" style="min-width: 200px">Notas</th>
-                    <th class="py-1"></th>
-                  </tr>
-                </thead>
-                <tbody>
-
-                  <comp-cotizacion-item-line v-for="(detalle, index) in item.detalles" 
-                    :key="'item-line' + index + '-' + detalle.id" 
-                    ref="itemLine"
-                    :detalle="detalle" 
-                    :sistemas="sistemas"
-                    :sistemas-categorias="sistemasCategorias"
-                    @calcular-area-total-item="calcularAreaTotal"
-                    @calcular-valores-item="CalcularValores">
-                  </comp-cotizacion-item-line>
-
-                </tbody>
-                <tfoot style="background-color: #f1f1f173; cursor: pointer;" click="agregarDetalle(item)">
-                  <tr>
-                    <td colspan="9" class="py-1">
-                      <h6 class="m-0 text-muted fs-12">
-                        <i class="ri ri-add-line fs-13 align-middle"></i>Nuevo detalle
-                      </h6>
-                    </td>
-                    <td></td>
-                  </tr>
-                </tfoot>
-              </table> -->
 
               <!-- Danger Alert -->
               <div class="alert alert-danger alert-border-left alert-dismissible fade show mx-2" role="alert" v-if="areaSuperaComp">

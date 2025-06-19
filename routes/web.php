@@ -1002,7 +1002,6 @@ Route::post('CrearCotizacion', [CotizacionesController::class, 'CrearCotizacion'
 Route::post('ObtenerDatosInicialesCotizacion', [CotizacionesController::class, 'ObtenerDatosInicialesCotizacion'])->middleware('auth');
 Route::post('GuardarInformacionGeneralCotizacion', [CotizacionesController::class, 'GuardarInformacionGeneralCotizacion'])->middleware('auth');
 Route::post('CrearNuevoItemCotizacion', [CotizacionesController::class, 'CrearNuevoItemCotizacion'])->middleware('auth');
-Route::post('ListarCategoriasArticulo', [CotizacionesController::class, 'ListarCategoriasArticulo'])->middleware('auth');
 Route::post('ListarTipologiasPorSistema', [CotizacionesController::class, 'ListarTipologiasPorSistema'])->middleware('auth');
 Route::post('CalcularValoresItemComposicionLine', [CotizacionesController::class, 'CalcularValoresItemComposicionLine'])->middleware('auth');
 Route::post('ObtenerArticulosItemCotizacion', [CotizacionesController::class, 'ObtenerArticulosItemCotizacion'])->middleware('auth');
@@ -1012,3 +1011,4 @@ Route::post('CrearComposicionLineCotizacion', [CotizacionesController::class, 'C
 Route::post('ListarArticulosPorTipo', [CotizacionesController::class, 'ListarArticulosPorTipo'])->middleware('auth');
 Route::post('GuardarComposicionLine', [CotizacionesController::class, 'GuardarComposicionLine'])->middleware('auth');
 Route::post('CalcularTotalesComposicion', [CotizacionesController::class, 'CalcularTotalesComposicion'])->middleware('auth');
+Route::post('CalcularTotalesItemCotizacion', [CotizacionesController::class, 'CalcularTotalesItemCotizacion'])->middleware('auth');

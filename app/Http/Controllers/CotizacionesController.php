@@ -20,8 +20,7 @@ use App\Models\cotizaciones_items_composiciones_lines as CotizacionItemComposici
 
 date_default_timezone_set('America/Bogota');
 
-class CotizacionesController extends Controller
-{
+class CotizacionesController extends Controller {
 
     public function index() {
         return view('cotizaciones.index');
@@ -184,41 +183,6 @@ class CotizacionesController extends Controller
                 'status' => 'error',
                 'titulo' => 'Error',
                 'mensaje' => 'No se pudo crear el item de cotización. Error: ' . $th->getMessage()
-            ]);
-        }
-    }
-
-    public function ListarCategoriasArticulo(Request $request) {
-        try {
-            $datos = json_decode($request->data);
-
-            $sistemas = Sistema::select(
-                'id',
-                'id_sistema_categoria',
-                'descripcion',
-                'nombre_adjunto',
-                'url_adjunto'
-            )->get();
-
-            $sistemas_categorias = SistemaCategoria::select(
-                'id',
-                'descripcion'
-            )->get();
-
-            return response()->json([
-                'status' => 'success',
-                'titulo' => 'Éxito',
-                'mensaje' => 'Artículos obtenidos exitosamente.',
-                'sistemas' => $sistemas,
-                'sistemas_categorias' => $sistemas_categorias
-            ]);
-
-            
-        } catch (\Throwable $th) {
-            return response()->json([
-                'status' => 'error',
-                'titulo' => 'Error',
-                'mensaje' => 'No se pudieron obtener los artículos. Error: ' . $th->getMessage()
             ]);
         }
     }
@@ -769,6 +733,23 @@ class CotizacionesController extends Controller
             $valor_total = CotizacionItemComposicionLine::where('id_composicion', $id_composicion)
                 ->sum('valor_total');
             
+            
+            $cotizacion_item_composicion = CotizacionItemComposicion::find($id_composicion);
+            
+            if (!$cotizacion_item_composicion) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Composición no encontrada.'
+                ]);
+            }
+
+            $cotizacion_item_composicion->area_total = $total_m2;
+            $cotizacion_item_composicion->valor_total = $valor_total;
+            $cotizacion_item_composicion->id_usuario_modifica = auth()->user()->id;
+            $cotizacion_item_composicion->updated_at = date('Y-m-d H:i:s');
+            $cotizacion_item_composicion->save();
+            
             return response()->json([
                 'status' => 'success',
                 'titulo' => 'Éxito',
@@ -782,6 +763,58 @@ class CotizacionesController extends Controller
                 'status' => 'error',
                 'titulo' => 'Error',
                 'mensaje' => 'No se pudieron calcular los totales de la composición. Error: ' . $th->getMessage()
+            ]);
+        }
+    }
+
+    public function GuardarInformacionComposicion($id_composicion, $total_m2, $valor_total) {
+        
+    }
+
+    public function CalcularTotalesItemCotizacion(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+
+            $id_cotizacion_item = $datos->idItem;
+
+            // Sumar los totales de las composiciones del item
+            $total_m2_unit = CotizacionItemComposicion::where('id_cotizacion_item', $id_cotizacion_item)
+            ->sum('area_total');
+            
+            // Sumar los totales de las composiciones del item
+            $valor_total_unit = CotizacionItemComposicion::where('id_cotizacion_item', $id_cotizacion_item)
+                ->sum('valor_total');
+
+            $cotizacion_item = CotizacionItem::find($id_cotizacion_item);
+            $cotizacion_item->area_unit = $total_m2_unit;
+            $cotizacion_item->valor_unit = $valor_total_unit;
+
+            $cantidad = $cotizacion_item->cantidad;
+            $area_total = $total_m2_unit * $cantidad;
+            $valor_total = $valor_total_unit * $cantidad;
+
+            $cotizacion_item->area_total = $area_total;
+            $cotizacion_item->valor_total = $valor_total;
+            $cotizacion_item->valor_m2 = $valor_total / $area_total;
+            $cotizacion_item->id_usuario_modifica = auth()->user()->id;
+            $cotizacion_item->updated_at = date('Y-m-d H:i:s');
+            $cotizacion_item->save();
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Totales del item de cotización calculados exitosamente.',
+                'total_m2_unit' => $total_m2_unit ? $total_m2_unit : 0.00,
+                'valor_total_unit' => $valor_total_unit ? $valor_total_unit : 0.00,
+                'area_total' => $area_total ? $area_total : 0.00,
+                'valor_total' => $valor_total ? $valor_total : 0.00
+            ]);
+            
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudieron calcular los totales del item de cotización. Error: ' . $th->getMessage()
             ]);
         }
     }
