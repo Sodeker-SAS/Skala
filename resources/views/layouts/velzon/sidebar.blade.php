@@ -248,6 +248,9 @@
                                         <li class="nav-item">
                                             <a href="control-calidad" class="nav-link">Control Calidad</a>
                                         </li>
+                                        <li class="nav-item">
+                                            <a href="control-silicona" class="nav-link">Control Silicona</a>
+                                        </li>
                                     @endif
                                 </ul>
                             </div>
