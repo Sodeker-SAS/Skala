@@ -476,6 +476,11 @@ class ControlVidrioController extends Controller
                     DB::table('control_vidrio')
                         ->where('id_radicado', $consolidado->id_radicado)
                         ->update(['estado' => $estadoControlVidrio]);
+                } else {
+                    // Si no hay registros activos, se considera que todos están anulados → estado 3
+                    DB::table('control_vidrio')
+                        ->where('id_radicado', $consolidado->id_radicado)
+                        ->update(['estado' => 3]);
                 }
             }
 

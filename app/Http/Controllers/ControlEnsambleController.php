@@ -457,7 +457,7 @@ class ControlEnsambleController extends Controller
                         ->update([
                             'estado' => 4,
                             'id_usuario_modifica' => Auth::user()->id,
-                            'updated_at' => now()
+                            'updated_at' => date('Y-m-d H:i:s')
                         ]);
                 }
                 // ✅ Todos son 2 → actualizar a estado 3
@@ -466,7 +466,7 @@ class ControlEnsambleController extends Controller
                         ->update([
                             'estado' => 3,
                             'id_usuario_modifica' => Auth::user()->id,
-                            'updated_at' => now()
+                            'updated_at' => date('Y-m-d H:i:s')
                         ]);
                 }
                 // 🔁 Si hay mezcla de 1 y 2 → actualizar a estado 2
@@ -475,9 +475,17 @@ class ControlEnsambleController extends Controller
                         ->update([
                             'estado' => 2,
                             'id_usuario_modifica' => Auth::user()->id,
-                            'updated_at' => now()
+                            'updated_at' => date('Y-m-d H:i:s')
                         ]);
                 }
+            } else {
+                // Si no hay registros activos, se considera que todos están anulados → estado 3
+                control_ensamble::where('id_radicado', $id_radicado)
+                    ->update([
+                        'estado' => 3,
+                        'id_usuario_modifica' => Auth::user()->id,
+                        'updated_at' => date('Y-m-d H:i:s')
+                    ]);
             }
             $existeCalidad = control_calidad::where('id_radicado', $id_radicado)->exists();
             $existeSilicona = control_silicona::where('id_radicado', $id_radicado)->exists();
@@ -673,7 +681,7 @@ class ControlEnsambleController extends Controller
                         ->update([
                             'estado' => 4,
                             'id_usuario_modifica' => Auth::user()->id,
-                            'updated_at' => now()
+                            'updated_at' => date('Y-m-d H:i:s')
                         ]);
                 }
                 // ✅ Todos son 2 → actualizar a estado 3
@@ -682,7 +690,7 @@ class ControlEnsambleController extends Controller
                         ->update([
                             'estado' => 3,
                             'id_usuario_modifica' => Auth::user()->id,
-                            'updated_at' => now()
+                            'updated_at' => date('Y-m-d H:i:s')
                         ]);
                 }
                 // 🔁 Si hay mezcla de 1 y 2 → actualizar a estado 2
@@ -691,9 +699,17 @@ class ControlEnsambleController extends Controller
                         ->update([
                             'estado' => 2,
                             'id_usuario_modifica' => Auth::user()->id,
-                            'updated_at' => now()
+                            'updated_at' => date('Y-m-d H:i:s')
                         ]);
                 }
+            } else {
+                // Si no hay registros activos, se considera que todos están anulados → estado 3
+                control_ensamble::where('id_radicado', $id_radicado)
+                    ->update([
+                        'estado' => 3,
+                        'id_usuario_modifica' => Auth::user()->id,
+                        'updated_at' => date('Y-m-d H:i:s')
+                    ]);
             }
 
             $mensaje = [

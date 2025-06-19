@@ -160,6 +160,60 @@ Vue.component("comp-control-silicona", {
             this.accion = "nuevo";
             this.LimpiarCampos();
         },
+        FinalizarOrdenSilicona() {
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    cancelButton: "btn btn-danger",
+                    confirmButton: "btn btn-success",
+                },
+                buttonsStyling: false,
+            });
+
+            swalWithBootstrapButtons
+                .fire({
+                    title: "¡Alerta!",
+                    text: "¿Está seguro de finalizar la orden de producción?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    cancelButtonText: "No, cancelar",
+                    confirmButtonText: "Sí, Finalizar",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        const registro = {
+                            id_orden: this.orden.id,
+                            estado_silicona: 2,
+                        };
+                        vue_global.ajax_peticion(
+                            "FinalizarOrdenSilicona",
+                            registro,
+                            [
+                                (respuesta) => {
+                                    Swal.fire({
+                                        icon: respuesta.Tipo,
+                                        title: respuesta.Titulo,
+                                        text: respuesta.Respuesta,
+                                        timer: 1500,
+                                    });
+                                    if (respuesta.Tipo == "success") {
+                                        this.estado = 2;
+                                        this.Listar();
+                                        this.Cancelar();
+                                        this.orden.estado_silicona = 2;
+                                        vue_control_silicona.ActualiarOrdenProduccion(
+                                            this.orden.id,
+                                            this.orden.estado_silicona
+                                        );
+                                        vue_control_silicona.ListarControlSilicona();
+                                    }
+                                },
+                            ]
+                        );
+                    }
+                });
+        },
     },
     computed: {
         estadoComp() {
@@ -253,6 +307,7 @@ Vue.component("comp-control-silicona", {
 						</div>
 					</div>
 					<div style="text-align: right;" class="me-2" v-if="mostrarFormulario == false && this.estado != 2 && this.estado != 3">
+                        <button class="btn btn-sm btn-info" v-show="tipo == 'finalizar'" @click="FinalizarOrdenSilicona()">Finalizar</button>
 						<button class="btn btn-sm btn-success"  @click="Nuevo()" >+ Nuevo</button>
 					</div>
 				</div>

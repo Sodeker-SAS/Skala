@@ -886,6 +886,7 @@ Route::post('GuardarTroqueladorControlTroquelado', [ControlTroqueladoController:
 Route::post('GuardarDetalleControlTroquelado', [ControlTroqueladoController::class, 'GuardarDetalleControlTroquelado'])->middleware('auth');
 Route::post('AsignarTroquelador', [ControlTroqueladoController::class, 'AsignarTroquelador'])->middleware('auth');
 Route::post('AsignarTroqueladorMultiple', [ControlTroqueladoController::class, 'AsignarTroqueladorMultiple'])->middleware('auth');
+Route::post('FinalizarOrdenTroquelado', [ControlTroqueladoController::class, 'FinalizarOrdenTroquelado'])->middleware('auth');
 Route::get('actualizar-troquelado', [ControlTroqueladoController::class, 'generarTroqueladoDesdeCorte'])->middleware('auth');
 
 //Rutas Control Vidrio
@@ -997,6 +998,7 @@ Route::post('AsignarResponsableSilicona', [ControlSiliconaController::class, 'As
 Route::post('AsignarResponsableMultipleSilicona', [ControlSiliconaController::class, 'AsignarResponsableMultipleSilicona'])->middleware('auth');
 Route::post('GuardarDetalleControlSilicona', [ControlSiliconaController::class, 'GuardarDetalleControlSilicona'])->middleware('auth');
 Route::post('ReenviarDevoluvionesSilicona', [ControlSiliconaController::class, 'ReenviarDevoluvionesSilicona'])->middleware('auth');
+Route::post('FinalizarOrdenSilicona', [ControlSiliconaController::class, 'FinalizarOrdenSilicona'])->middleware('auth');
 
 Route::post('CrearCotizacion', [CotizacionesController::class, 'CrearCotizacion'])->middleware('auth');
 Route::post('ObtenerDatosInicialesCotizacion', [CotizacionesController::class, 'ObtenerDatosInicialesCotizacion'])->middleware('auth');

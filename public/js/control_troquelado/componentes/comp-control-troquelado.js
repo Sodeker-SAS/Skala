@@ -154,6 +154,57 @@ Vue.component("comp-control-troquelado", {
             this.tipo = "nuevo";
             this.LimpiarCampos();
         },
+        FinalizarOrdenTroquelado() {
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    cancelButton: "btn btn-danger",
+                    confirmButton: "btn btn-success",
+                },
+                buttonsStyling: false,
+            });
+
+            swalWithBootstrapButtons
+                .fire({
+                    title: "¡Alerta!",
+                    text: "¿Está seguro de finalizar la orden de producción?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    cancelButtonText: "No, cancelar",
+                    confirmButtonText: "Sí, Finalizar",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        const registro = {
+                            id_orden: this.orden.id,
+                            estado_troquelado: 2,
+                        };
+                        vue_global.ajax_peticion(
+                            "FinalizarOrdenTroquelado",
+                            registro,
+                            [
+                                (respuesta) => {
+                                    Swal.fire({
+                                        icon: respuesta.Tipo,
+                                        title: respuesta.Titulo,
+                                        text: respuesta.Respuesta,
+                                        timer: 1500,
+                                    });
+                                    if (respuesta.Tipo == "success") {
+                                        this.estado = 2;
+                                        this.Listar();
+                                        this.Cancelar();
+                                        this.orden.estado_troquelado =
+                                            this.estado;
+                                        vue_control_troquelado.ListarControlTroquelado();
+                                    }
+                                },
+                            ]
+                        );
+                    }
+                });
+        },
     },
     computed: {
         estadoComp() {
@@ -244,6 +295,7 @@ Vue.component("comp-control-troquelado", {
 						</div>
 					</div>
 					<div style="text-align: right;" class="me-2" v-if="mostrarFormulario == false && this.estado != 2 && this.tipoAccion != 'ver'">
+                        <button class="btn btn-sm btn-info" v-show="accion == 'finalizar'" @click="FinalizarOrdenTroquelado()">Finalizar</button>
 						<button class="btn btn-sm btn-success"  @click="Nuevo()" >+ Nuevo</button>
 					</div>
 				</div>
