@@ -60,6 +60,15 @@
               </div>
             </div>
             <div class="card-body">
+              <div class="mt-3">
+                <div class="alert alert-warning alert-border-left alert-dismissible fade show" role="alert">
+                  <i class="ri-file-text-line me-3 align-middle"></i>
+                  Por favor, <strong>tenga en cuenta:</strong>
+                  <ul class="mb-0">
+                    <li>Los archivos deben ser en formato Excel (.xlsx).</li>
+                    <li>El nombre de la hoja debe coincidir con la base de datos a importar: </li><strong>Perfiles, Accesorios, Vidrios, Acabados</strong>
+                </div>
+              </div>
               <div class="mt-3" v-if="archivoNombre">
                 <div class="alert alert-info alert-border-left alert-dismissible fade show" role="alert">
                   <i class="ri-file-text-line me-3 align-middle"></i>
@@ -112,16 +121,16 @@
                   <input type="text"  class="form-control accion" v-model="registroPerfil.perimetro" disabled> 
                 </div>
                 <div class="mb-3 col-4">
-                  <label class="form-label" for="">$ Metro Crudo</label>
-                  <input type="text"  class="form-control accion" :value="formatearMoneda(registroPerfil.metro_crudo)" disabled>
+                  <label class="form-label" for="">$ Precio Crudo</label>
+                  <input type="text"  class="form-control accion" :value="formatearMoneda(registroPerfil.precio_crudo)" disabled>
                 </div>
                 <div class="mb-3 col-4">
-                  <label class="form-label" for="">$ Metro Aluminio</label>
-                  <input type="text"  class="form-control accion" :value="formatearMoneda(registroPerfil.metro_aluminio)" disabled>
+                  <label class="form-label" for="">$ Precio Pintura</label>
+                  <input type="text"  class="form-control accion" :value="formatearMoneda(registroPerfil.precio_pintura)" disabled>
                 </div>
                 <div class="mb-3 col-4">
-                  <label class="form-label" for="">Precio Final</label>
-                  <input type="text"  class="form-control accion" :value="formatearMoneda(registroPerfil.precio_und)" disabled>
+                  <label class="form-label" for="">$ Precio Final</label>
+                  <input type="text"  class="form-control accion" :value="formatearMoneda(registroPerfil.precio_final)" disabled>
                 </div>
           </div>
         </div>
