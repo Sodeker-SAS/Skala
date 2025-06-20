@@ -517,12 +517,12 @@
                             <div  class="d-flex">
                                 <button
                                     type="button" class="btn btn-sm btn-secondary me-2"
-                                    v-show="!mostrarFormulario && validarFinalizacion() && validarEstados()"
+                                    v-show="!mostrarFormulario && validarFinalizacion() && validarEstados() && navActivo != 'ensamble'"
                                     @click="FinalizarActividadOpesSeleccionadas()">
                                     Finalizar
                                 </button>
                                 <button class="btn btn-sm btn-soft-success"
-                                    v-show="cantidadSeleccionados == 0 && !mostrarFormulario && validarEstados()"
+                                    v-show="cantidadSeleccionados == 0 && !mostrarFormulario && validarEstados() && navActivo != 'ensamble'"
                                     @click="MostrarFormulario('agregar')">
                                     <i class="fas fa-plus"></i> Agregar
                                 </button>

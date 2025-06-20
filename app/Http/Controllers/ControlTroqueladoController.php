@@ -43,15 +43,11 @@ class ControlTroqueladoController extends Controller
                 ->where('estado', 1)
                 ->whereIn('id', function($query) {
                     $query->select('user_id')
-                        ->from('role_user')
-                        ->where('role_id', 41);
-                })
-                ->orWhereIn('id', function($query) {
-                    $query->select('user_id')
-                        ->from('role_user')
-                        ->where('role_id', 42);
+                          ->from('role_user')
+                          ->whereIn('role_id', [41, 42]);
                 })
                 ->get();
+            
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control troquelado de manera correcta","Tipo"=>"success","control_troquelado"=>$control_troquelado,"operariosTroquelado"=>$operariosTroquelado];
         } catch (\Throwable $th) {
             dd($th);

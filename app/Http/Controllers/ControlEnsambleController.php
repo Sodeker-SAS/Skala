@@ -65,15 +65,10 @@ class ControlEnsambleController extends Controller
             $operariosEnsamble = DB::table('users')
                 ->select('id', 'name')
                 ->where('estado', 1)
-                ->whereIn('id', function($query) {
+                ->whereIn('id', function ($query) {
                     $query->select('user_id')
                         ->from('role_user')
-                        ->where('role_id', 43);
-                })
-                ->orWhereIn('id', function($query) {
-                    $query->select('user_id')
-                        ->from('role_user')
-                        ->where('role_id', 44);
+                        ->whereIn('role_id', [43, 44]);
                 })
                 ->get();
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control ensamble de manera correcta","Tipo"=>"success","control_ensamble"=>$control_ensamble,"operariosEnsamble"=>$operariosEnsamble];

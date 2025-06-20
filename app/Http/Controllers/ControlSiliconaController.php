@@ -62,17 +62,13 @@ class ControlSiliconaController extends Controller
             $operariosSilicona = DB::table('users')
                 ->select('id', 'name')
                 ->where('estado', 1)
-                ->whereIn('id', function($query) {
+                ->whereIn('id', function ($query) {
                     $query->select('user_id')
                         ->from('role_user')
-                        ->where('role_id', 53);
-                })
-                ->orWhereIn('id', function($query) {
-                    $query->select('user_id')
-                        ->from('role_user')
-                        ->where('role_id', 11);
+                        ->whereIn('role_id', [53, 11]);
                 })
                 ->get();
+
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control silicona de manera correcta","Tipo"=>"success","control_silicona"=>$control_silicona,"operariosSilicona"=>$operariosSilicona];
         } catch (\Throwable $th) {
             dd($th);

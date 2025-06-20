@@ -323,15 +323,10 @@ class ControlCorteController extends Controller
             $operariosCorte = DB::table('users')
                 ->select('id', 'name')
                 ->where('estado', 1)
-                ->whereIn('id', function($query) {
+                ->whereIn('id', function ($query) {
                     $query->select('user_id')
-                        ->from('role_user')
-                        ->where('role_id', 39);
-                })
-                ->orWhereIn('id', function($query) {
-                    $query->select('user_id')
-                        ->from('role_user')
-                        ->where('role_id', 40);
+                          ->from('role_user')
+                          ->whereIn('role_id', [39, 40]);
                 })
                 ->get();
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control corte de manera correcta","Tipo"=>"success","control_corte"=>$control_corte,"operariosCorte"=>$operariosCorte];
