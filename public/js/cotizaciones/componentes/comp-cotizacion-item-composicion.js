@@ -59,14 +59,23 @@ Vue.component("comp-cotizacion-item-composicion", {
     },
 
     BuscarArticuloVentaneria() {
+      let cont = 0;
       this.$refs.cotizacionItemComposicionLine.forEach((line) => {
         if (line.registro.tipoArticulo == 'ventaneria') {
           this.hayVentaneriaActiva =  true;
+          cont++;
           this.registroArticuloVentaneria.cantidad = line.registro.cantidad;
           this.registroArticuloVentaneria.largo = line.registro.largo;
           this.registroArticuloVentaneria.alto = line.registro.alto;
         }
       })
+
+      if (cont == 0) {
+        this.hayVentaneriaActiva = false;
+        this.registroArticuloVentaneria.cantidad = 0;
+        this.registroArticuloVentaneria.largo = 0;
+        this.registroArticuloVentaneria.alto = 0;
+      }
     },
 
     CalcularTotalesComposicion() {

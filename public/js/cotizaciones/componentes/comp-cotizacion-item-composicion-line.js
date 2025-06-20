@@ -464,12 +464,29 @@ Vue.component("comp-cotizacion-item-composicion-line", {
 
     },
 
-    FiltrarArticulos(dato) {
-      this.articulos = this.todosArticulos.filter(articulo => {
-        return articulo.descripcion.toLowerCase().includes(dato.toLowerCase());
-      });
+    // FiltrarArticulos(dato) {
+    //   this.articulos = this.todosArticulos.filter(articulo => {
+    //     return articulo.descripcion.toLowerCase().includes(dato.toLowerCase());
+    //   });
       
-    }
+    // },
+
+    FiltrarArticulos(dato) {
+      dato = String(dato || '').toLowerCase();
+    
+      this.articulos = this.todosArticulos.filter(articulo => {
+        return String(articulo.descripcion || '')
+                .toLowerCase()
+                .includes(dato);
+      });
+    },
+    
+
+    async onRegistroChange() {
+      await this.CalcularValorTotal();
+      await this.GuardarComposicionLine();
+      this.$emit('calcular-totales-composicion');
+    },
 
   },
 
@@ -478,14 +495,12 @@ Vue.component("comp-cotizacion-item-composicion-line", {
   },
 
   watch: {
-    registro: {
-      deep: true,
-      async handler() {
-        await this.CalcularValorTotal();
-        await this.GuardarComposicionLine();
-        this.$emit('calcular-totales-composicion');
-      }
-    },
+    'registro.idArticulo':    'onRegistroChange',
+    'registro.idTipologia':   'onRegistroChange',
+    'registro.cantidad':      'onRegistroChange',
+    'registro.largo':         'onRegistroChange',
+    'registro.alto':          'onRegistroChange',
+    'registro.notas':          'onRegistroChange',
 
     'total'(nuevo) {
       this.$emit('calcular-valores-item');
@@ -511,7 +526,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
   template: /* vue-html */ `
     <tr :class="{'bg-danger bg-opacity-10' : fueraDeRango}">
       <td 
-        class="py-2" 
+        class="py-2 text-uppercase" 
         style="cursor: pointer;"
         @click="AbrirModalArticulo()"
       >
@@ -519,7 +534,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
       </td>
 
       <td 
-        class="py-2"  
+        class="py-2 text-uppercase"  
         :class="registro.tipoArticulo !== 'ventaneria' ? 'bg-light' : '' " 
         style="cursor: pointer;"
         @click="AbrirModalTipologia()"

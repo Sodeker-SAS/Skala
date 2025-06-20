@@ -467,7 +467,7 @@ class CotizacionesController extends Controller {
         try {
             $datos = json_decode($request->data);
 
-            $lines_composicion = CotizacionItemComposicionLine::where('id_articulo', $datos->idComposicion)->get();
+            $lines_composicion = CotizacionItemComposicionLine::where('id_composicion', $datos->idComposicion)->get();
 
             return response()->json([
                 'status' => 'success',
@@ -729,6 +729,9 @@ class CotizacionesController extends Controller {
                 ->where('suma_m2', 1) // Solo ventanería
                 ->where('id_unidad_medida', 9)
                 ->sum('total');
+            
+            // Redondea a 2 decimales
+            $total_m2 = round($total_m2, 2);
             
             $valor_total = CotizacionItemComposicionLine::where('id_composicion', $id_composicion)
                 ->sum('valor_total');
