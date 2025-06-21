@@ -203,8 +203,17 @@ Vue.component("comp-cotizacion-item", {
                   <b>Composición</b>
               </div>
               <div class="flex-shrink-0">
-                  <a href="#!" class="text-primary text-decoration-underline me-2" click="duplicarItem(item)"><b>Duplicar</b></a>
-                  <a href="#!" class="text-success text-decoration-underline" @click="CrearArticuloItemCotizacion()"><b>Agregar</b></a>
+                <!-- <a href="#!" class="text-primary text-decoration-underline me-2" click="duplicarItem(item)"><b>Duplicar</b></a>
+                <a href="#!" class="text-primary text-decoration-underline me-2" click="duplicarItem(item)"><b>Editar</b></a> -->
+                <a href="#!" class="text-success text-decoration-underline" @click="CrearArticuloItemCotizacion()"><b>Agregar</b></a>
+                <div class="btn-group ms-2">
+                  <button type="button" class="btn btn-sm btn-light">Acciones</button>
+                  <button type="button" class="btn btn-sm btn-light dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></button>
+                  <div class="dropdown-menu">
+                    <a class="dropdown-item" href="#">Duplicar</a>
+                    <a class="dropdown-item" href="#">Editar</a>
+                  </div>
+                </div><!-- /btn-group -->
               </div>
             </div>
 
