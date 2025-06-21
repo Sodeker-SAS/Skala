@@ -10,6 +10,12 @@ Vue.component("comp-cotizacion-item-composicion", {
         cantidad: 0,
         largo: 0,
         alto: 0,
+        areaTotal: 0,
+      },
+
+      // Registro para el artículo de vidrio
+      registroArticuloVidrio: {
+        areaTotal: 0,
       },
 
       totales: {
@@ -67,6 +73,7 @@ Vue.component("comp-cotizacion-item-composicion", {
           this.registroArticuloVentaneria.cantidad = line.registro.cantidad;
           this.registroArticuloVentaneria.largo = line.registro.largo;
           this.registroArticuloVentaneria.alto = line.registro.alto;
+          this.registroArticuloVentaneria.areaTotal = line.registro.total;
         }
       })
 
@@ -76,6 +83,22 @@ Vue.component("comp-cotizacion-item-composicion", {
         this.registroArticuloVentaneria.largo = 0;
         this.registroArticuloVentaneria.alto = 0;
       }
+
+      this.BuscarArticulosVidrio();
+    },
+
+    BuscarArticulosVidrio() {
+      
+      let areaVidrio = 0;
+
+      this.$refs.cotizacionItemComposicionLine.forEach((line) => {
+        if (line.registro.tipoArticulo == 'vidrio') {
+          const area = line.registro.total;
+          areaVidrio += area;
+        }
+      });
+
+      this.registroArticuloVidrio.areaTotal = areaVidrio;
     },
 
     CalcularTotalesComposicion() {
@@ -161,8 +184,10 @@ Vue.component("comp-cotizacion-item-composicion", {
           :detalle="item"
           :hay-ventaneria-activa="hayVentaneriaActiva"
           :registro-articulo-ventaneria="registroArticuloVentaneria"
+          :registro-articulo-vidrio="registroArticuloVidrio"
           @sumar-total="SumarTotal"
           @buscar-articulo-ventaneria="BuscarArticuloVentaneria"
+          @buscar-articulos-vidrio="BuscarArticulosVidrio"
           @calcular-totales-composicion="CalcularTotalesComposicion"
         >
         </comp-cotizacion-item-composicion-line>
@@ -183,8 +208,13 @@ Vue.component("comp-cotizacion-item-composicion", {
               M2
             </h6>
           </td>
-          <td class="py-1">
-            $ {{ formatear_numeros(totales.valorTotal) }}
+          <td 
+            class="py-2 d-flex justify-content-between align-items-center"
+          >
+            <span>$</span>
+            <span class="text-end">
+              {{ formatear_numeros(totales.valorTotal) }}
+            </span>
           </td>
           <td colspan="3" class="py-1"></td>
         </tr>

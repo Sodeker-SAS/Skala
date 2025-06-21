@@ -23,10 +23,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
         idPrecio: null, // ID del precio asociado al artículo
       },
 
-      fueraDeRango: false,
-
       tipologias: [],
-      total: 0,
 
       sistemasTodos: [],
       sistemasLocal:[],
@@ -42,6 +39,11 @@ Vue.component("comp-cotizacion-item-composicion-line", {
       habilitarAlto: false,
 
       cargandoListaArticulos: false,
+
+      alerta: {
+        estado: false,
+        mensaje: "",
+      }
 
     };
   },
@@ -269,8 +271,6 @@ Vue.component("comp-cotizacion-item-composicion-line", {
       this.registro.notas = "";
       this.registro.aplicaSumaM2 = this.registro.tipoArticulo == 'ventaneria' && this.registro.idUnidadMedida == 9; // M2
 
-      this.fueraDeRango = false;
-
       const idUnidadMedida = Number(this.registro.idUnidadMedida);
 
       const OPCIONES_HABILITAR_LARGO = [17, 9]; // 17: ML (metros lineales), 9: M2 (metros cuadrados)
@@ -415,9 +415,12 @@ Vue.component("comp-cotizacion-item-composicion-line", {
             if (respuesta.status === "success") {
               this.registro.valorUnitario = respuesta.valor_unitario;
               this.registro.valorTotal = respuesta.valor_total;
-              this.fueraDeRango = respuesta.fuera_de_rango;
               this.registro.total = respuesta.total;
               this.registro.idPrecio = respuesta.id_precio || null;
+
+              // Verificar si las medidas estan dentro del rango permitido
+              this.alerta.estado = respuesta.fuera_de_rango;
+              this.alerta.mensaje =  "Las medidas estan por fuera del rango permitido.";
             } else {
               this.registro.valorUnitario = 0;
               this.registro.valorTotal = 0;
@@ -486,12 +489,24 @@ Vue.component("comp-cotizacion-item-composicion-line", {
       await this.CalcularValorTotal();
       await this.GuardarComposicionLine();
       this.$emit('calcular-totales-composicion');
+      this.$emit("buscar-articulo-ventaneria");
+      this.$emit('buscar-articulos-vidrio');
     },
 
   },
 
   computed: {
-
+    areaTotalVidrioSuperaAreaVentaneria() {
+      if (
+        this.registro.tipoArticulo === "vidrio" &&
+        this.hayVentaneriaActiva
+      ) {
+        const areaVidrio    = this.registroArticuloVidrio.areaTotal || 0;
+        const areaVentaneria = this.registroArticuloVentaneria.areaTotal || 0;
+        return areaVidrio > areaVentaneria;
+      }
+      return false;
+    }
   },
 
   watch: {
@@ -500,11 +515,20 @@ Vue.component("comp-cotizacion-item-composicion-line", {
     'registro.cantidad':      'onRegistroChange',
     'registro.largo':         'onRegistroChange',
     'registro.alto':          'onRegistroChange',
-    'registro.notas':          'onRegistroChange',
+    'registro.notas':         'onRegistroChange',
+    'registro.aplicaSumaM2':  'onRegistroChange',
 
-    'total'(nuevo) {
-      this.$emit('calcular-valores-item');
-    },
+    // cuando el área total de vidrio supera el área de ventanería
+    areaTotalVidrioSuperaAreaVentaneria(nuevo) {
+      this.alerta.estado  = nuevo;
+      this.alerta.mensaje = nuevo
+        ? "El área de vidrio supera el área de ventanería."
+        : "";
+
+      this.$nextTick(() => {
+        $('[data-bs-toggle="tooltip"]').tooltip();
+      });
+    }
 
 
   },
@@ -514,6 +538,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
     "detalle",
     "hayVentaneriaActiva",
     "registroArticuloVentaneria",
+    "registroArticuloVidrio",
   ],
   
   mounted() {
@@ -524,7 +549,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
     });
   },
   template: /* vue-html */ `
-    <tr :class="{'bg-danger bg-opacity-10' : fueraDeRango}">
+    <tr :class="{'bg-danger bg-opacity-10' : alerta.estado}">
       <td 
         class="py-2 text-uppercase" 
         style="cursor: pointer;"
@@ -593,9 +618,15 @@ Vue.component("comp-cotizacion-item-composicion-line", {
         {{ registro.descripcionUnidadMedida }}
       </td>
 
-      <td class="py-2" >
-        $ {{ formatear_numeros(registro.valorTotal) }}
+      <td 
+        class="py-2 d-flex justify-content-between align-items-center"
+      >
+        <span>$</span>
+        <span class="text-end">
+          {{ formatear_numeros(registro.valorTotal) }}
+        </span>
       </td>
+
 
       <td
         :class="'editable-' + detalle.id" 
@@ -619,16 +650,16 @@ Vue.component("comp-cotizacion-item-composicion-line", {
       </td>
 
 
-      <td class="py-0">
+      <td class="py-1">
         <div class="hstack gap-3 fs-15">
-          <a href="javascript:void(0);" class="link-danger" v-show="fueraDeRango">
-            <i class=" ri-alert-line" data-bs-toggle="tooltip" data-bs-placement="top" title="Las medidas estan por fuera del rango permitido"></i>
-          </a>
           <a href="javascript:void(0);" class="link-primary">
             <i class="ri-settings-4-line"></i>
           </a>
           <a href="javascript:void(0);" class="link-primary">
             <i class="ri-delete-bin-5-line"></i>
+          </a>
+          <a href="javascript:void(0);" class="link-danger" v-if="alerta.estado">
+            <i class=" ri-alert-line" data-bs-toggle="tooltip" data-bs-placement="top" :title="alerta.mensaje"></i>
           </a>
         </div>
       </td>
