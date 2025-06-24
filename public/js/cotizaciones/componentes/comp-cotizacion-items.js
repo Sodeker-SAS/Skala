@@ -188,16 +188,41 @@ Vue.component("comp-cotizacion-items", {
       ]);
     },
 
-    AgregarDetalleItem(idItem) {
-      this.items = this.items.map(item => {
-        if (item.id === idItem) {
-          let num_random = Math.floor(Math.random() * 1000) + 1; // Genera un número aleatorio entre 1 y 1000
-          item.detalles.push(
-            {"id_item": idItem ,"id_usuario_crea":2,"created_at":"2025-06-04T19:48:25.000000Z","id_usuario_modifica":2,"updated_at":"2025-06-04T19:48:25.000000Z","id":num_random}
-          );
+    DuplicarItem(idItem) {
+      const registro = {
+        idCotizacion: this.idCotizacion,
+        idItem: idItem
+      };
+
+      vue_global.ajax_peticion("DuplicarItemCotizacion", registro, [
+        (respuesta) => {
+          if (respuesta.status == 'success') {
+            this.items.push(respuesta.nuevo_item);
+            Swal.fire({
+              title: "Éxito",
+              text: "El item ha sido duplicado exitosamente.",
+              icon: "success",
+              timer: 2000,
+            });
+
+            // this.ListarItemsCotizacion();
+          }
         }
-        return item;
-      });
+      ]);
+    },
+
+    ListarItemsCotizacion() {
+      const registro = {
+        idCotizacion: this.idCotizacion,
+      };
+
+      vue_global.ajax_peticion("ListarItemsCotizacion", registro, [
+        (respuesta) => {
+          if (respuesta.status == 'success') {
+            this.items = respuesta.items;
+          }
+        }
+      ]);
     }
 
 
@@ -282,11 +307,12 @@ Vue.component("comp-cotizacion-items", {
         
       </div>
       
-      <comp-cotizacion-item v-for="(item, index) in items" 
+      <comp-cotizacion-item v-for="(item, index) in items" v-if="items.length > 0"
         :item="item"
         :index="index"
-        :key="'item-' + index"
-        @agregar-detalle="AgregarDetalleItem">
+        :key="'item-' + item.id"
+        @duplicar-item="DuplicarItem"
+        >
       </comp-cotizacion-item>
 
       <div class="card mb-2" v-if="items.length === 0">

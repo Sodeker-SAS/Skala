@@ -410,17 +410,17 @@ class CotizacionesController extends Controller {
 
     // ============ Artículos de Item de Cotización ============
 
-    public function ObtenerArticulosItemCotizacion(Request $request) {
+    public function ObtenerComposicionesCotizacion(Request $request) {
         try {
             $datos = json_decode($request->data);
 
-            $articulos_item = CotizacionItemComposicion::where('id_cotizacion_item', $datos->idItem)->get();
+            $composiciones = CotizacionItemComposicion::where('id_cotizacion_item', $datos->idItem)->get();
 
             return response()->json([
                 'status' => 'success',
                 'titulo' => 'Éxito',
                 'mensaje' => 'Artículos obtenidos exitosamente.',
-                'articulos_item' => $articulos_item
+                'composiciones' => $composiciones
             ]);
 
         } catch (\Throwable $th) {
@@ -821,5 +821,83 @@ class CotizacionesController extends Controller {
         }
     }
 
+
+    public function DuplicarItemCotizacion(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+            
+            $id_cotizadion = $datos->idCotizacion;
+            $id_item = $datos->idItem;
+
+            $item = CotizacionItem::find($id_item);
+
+            $nuevo_item = $item->replicate();
+            $nuevo_item-> created_at = date('Y-m-d H:i:s');
+            $nuevo_item->updated_at = date('Y-m-d H:i:s');
+            $nuevo_item->id_usuario_crea = auth()->user()->id;
+            $nuevo_item->id_usuario_modifica = auth()->user()->id;
+            $nuevo_item->save();
+
+            $composiciones = CotizacionItemComposicion::where('id_cotizacion_item', $id_item)->get();
+
+            foreach ($composiciones as $composicion) {
+                $nueva_composicion = $composicion->replicate();
+                $nueva_composicion->id_cotizacion_item = $nuevo_item->id;
+                $nueva_composicion->created_at = date('Y-m-d H:i:s');
+                $nueva_composicion->updated_at = date('Y-m-d H:i:s');
+                $nueva_composicion->id_usuario_crea = auth()->user()->id;
+                $nueva_composicion->id_usuario_modifica = auth()->user()->id;
+                $nueva_composicion->save();
+
+                // Duplicar las líneas de composición
+                $lines = CotizacionItemComposicionLine::where('id_composicion', $composicion->id)->get();
+                foreach ($lines as $line) {
+                    $nueva_line = $line->replicate();
+                    $nueva_line->id_composicion = $nueva_composicion->id;
+                    $nueva_line->created_at = date('Y-m-d H:i:s');
+                    $nueva_line->updated_at = date('Y-m-d H:i:s');
+                    $nueva_line->id_usuario_crea = auth()->user()->id;
+                    $nueva_line->id_usuario_modifica = auth()->user()->id;
+                    $nueva_line->save();
+                }
+            }
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Item de cotización duplicado exitosamente.',
+                'nuevo_item' => $nuevo_item
+            ]);
+            
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudo duplicar el item de cotización. Error: ' . $th->getMessage()
+            ]);
+        }
+    }
+
+    public function ListarItemsCotizacion(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+
+            $id_cotizacion = $datos->idCotizacion;
+
+            $items = CotizacionItem::where('id_cotizacion', $id_cotizacion)
+                ->orderBy('created_at', 'desc')
+                ->get();
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Items de cotización obtenidos exitosamente.',
+                'items' => $items
+            ]);
+
+        } catch (\Throwable $th) {
+            //throw $th;
+        }
+    }
     
 }

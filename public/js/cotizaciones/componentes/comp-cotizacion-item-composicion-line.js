@@ -51,6 +51,9 @@ Vue.component("comp-cotizacion-item-composicion-line", {
   methods: {
 
     initInputs() {
+
+      console.log("initInputs() llamado para la fila con detalle.id:", this.detalle.id);
+      
       
       const rowEl = this.$el;                          // <tr> de este componente
       const id    = this.detalle.id;
@@ -156,6 +159,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
         activeTd = null;
         origText = '';
       }
+      
   
       // 4) Dropdowns .priority-cell (idéntico):
       Array.from(rowEl.querySelectorAll('td.priority-cell')).forEach(td => {
@@ -248,27 +252,34 @@ Vue.component("comp-cotizacion-item-composicion-line", {
               .forEach(td => td.textContent = '');
     },
 
-    SeleccionarArticulo(id) {
+    SeleccionarArticulo(id, hideModal = false) {
       
       this.clearEdits();
 
-      this.registro.idArticulo = id;
-      this.registro.descripcionArticulo = this.articulos.find(s => s.id_articulo == id).descripcion;
-      this.registro.idUnidadMedida = this.articulos.find(s => s.id_articulo == id).id_unidad_medida;
-      this.registro.descripcionUnidadMedida = this.articulos.find(s => s.id_articulo == id).unidad_medida;
+      const art = this.articulos.find(a => a.id_articulo == id);
+      if (!art) return;
+  
 
-      this.registro.idTipologia = 0;
-      this.registro.descripcionTipologia = "";
-      
-      this.registro.cantidad = null;
-      this.registro.largo = null;
-      this.registro.alto = null;
-      
-      this.registro.unitario = null;
-      this.registro.total = null;
-      this.registro.valorUnitario = null;
-      this.registro.valorTotal = null;
-      this.registro.notas = "";
+      this.registro.idArticulo = id;
+      this.registro.descripcionArticulo = art.descripcion;
+      this.registro.idUnidadMedida = art.id_unidad_medida;
+      this.registro.descripcionUnidadMedida = art.unidad_medida;
+
+      if (!hideModal) {
+        this.registro.idTipologia = 0;
+        this.registro.descripcionTipologia = "";
+        
+        this.registro.cantidad = null;
+        this.registro.largo = null;
+        this.registro.alto = null;
+        
+        this.registro.unitario = null;
+        this.registro.total = null;
+        this.registro.valorUnitario = null;
+        this.registro.valorTotal = null;
+        this.registro.notas = "";
+        
+      }
       this.registro.aplicaSumaM2 = this.registro.tipoArticulo == 'ventaneria' && this.registro.idUnidadMedida == 9; // M2
 
       const idUnidadMedida = Number(this.registro.idUnidadMedida);
@@ -279,13 +290,16 @@ Vue.component("comp-cotizacion-item-composicion-line", {
       this.habilitarLargo = OPCIONES_HABILITAR_LARGO.includes(idUnidadMedida);
       this.habilitarAlto = OPCIONES_HABILITAR_ALTO.includes(idUnidadMedida);
 
-      
-      $("#modal-articulo-" + this.registro.id).modal("hide");
+      if (!hideModal) {
+        $("#modal-articulo-" + this.registro.id).modal("hide");
+      }
       
 
       if (this.registro.tipoArticulo == 'ventaneria') {
         this.ListarTipologiasPorSistema(id);
-        $("#modal-tipologia-" + this.registro.id).modal("show");
+        if (!hideModal) {
+          $("#modal-tipologia-" + this.registro.id).modal("show");
+        }
       } else if (this.registro.tipoArticulo == 'vidrio' && this.hayVentaneriaActiva == true) {
         console.log("emitir evento buscar articulo ventaneria");
         
@@ -308,18 +322,26 @@ Vue.component("comp-cotizacion-item-composicion-line", {
       const registro = {
         idSistema: idSistema,
       }
-      vue_global.ajax_peticion("ListarTipologiasPorSistema", registro, [
-        (respuesta) => {
-          if (respuesta.status === "success") {
-            this.tipologias = respuesta.tipologias;
+
+      return new Promise(resolve => {
+        vue_global.ajax_peticion("ListarTipologiasPorSistema", registro, [
+          (respuesta) => {
+            if (respuesta.status === "success") {
+              this.tipologias = respuesta.tipologias;
+            }
+
+            resolve();
           }
-        }
-      ])
+        ])
+      });
     },
 
     SeleccionarTipologia(id) {
+      const tip = this.tipologias.find(a => a.id == id);
+      if (!tip) return;
+      
       this.registro.idTipologia = id;
-      this.registro.descripcionTipologia = this.tipologias.find(t => t.id === id).descripcion;
+      this.registro.descripcionTipologia =tip.descripcion;
       this.ActualizarData();
 
       $("#modal-tipologia-" + this.registro.id).modal("hide");
@@ -373,29 +395,49 @@ Vue.component("comp-cotizacion-item-composicion-line", {
     },
 
     ListarArticulosPorTipo(tipo) {
-      this.articulos = [];
-      this.cargandoListaArticulos = true;
-      
-      const registro = {
-        tipoArticulo: tipo,
-      };
+      return new Promise(resolve => {
+        this.articulos = [];
+        this.cargandoListaArticulos = true;
+        
+        const registro = {
+          tipoArticulo: tipo,
+        };
 
-      vue_global.ajax_peticion("ListarArticulosPorTipo", registro, [
-        (respuesta) => {
-          if (respuesta.status === "success") {
-            this.articulos = respuesta.articulos || [];
-            this.todosArticulos = respuesta.articulos || [];
-            
+        vue_global.ajax_peticion("ListarArticulosPorTipo", registro, [
+          // (respuesta) => {
+          //   if (respuesta.status === "success") {
+          //     this.articulos = respuesta.articulos || [];
+          //     this.todosArticulos = respuesta.articulos || [];
+              
+          //     this.cargandoListaArticulos = false;
+              
+          //     this.$nextTick(() => {
+          //       $('[data-bs-toggle="tooltip"]').tooltip();
+          //       this.registro.tipoArticulo = tipo;
+          //       resolve();
+          //     });
+
+          //   }
+          // }
+          (respuesta) => {
+            if (respuesta.status === "success") {
+              this.articulos      = respuesta.articulos || [];
+              this.todosArticulos = respuesta.articulos || [];
+            } else {
+              console.warn("ListarArticulosPorTipo falló o devolvió otro status:", respuesta);
+            }
             this.cargandoListaArticulos = false;
-            
+  
+            // Resolvemos siempre, independientemente de status
             this.$nextTick(() => {
+              // re-inicializa tooltip si quieres
               $('[data-bs-toggle="tooltip"]').tooltip();
               this.registro.tipoArticulo = tipo;
+              resolve();
             });
-
           }
-        }
-      ])
+        ])
+      });
 
     },
 
@@ -467,13 +509,6 @@ Vue.component("comp-cotizacion-item-composicion-line", {
 
     },
 
-    // FiltrarArticulos(dato) {
-    //   this.articulos = this.todosArticulos.filter(articulo => {
-    //     return articulo.descripcion.toLowerCase().includes(dato.toLowerCase());
-    //   });
-      
-    // },
-
     FiltrarArticulos(dato) {
       dato = String(dato || '').toLowerCase();
     
@@ -492,6 +527,41 @@ Vue.component("comp-cotizacion-item-composicion-line", {
       this.$emit("buscar-articulo-ventaneria");
       this.$emit('buscar-articulos-vidrio');
     },
+
+    async MostrarComposicionLine() {
+      // 1) Mapea tipo
+      const tipos = { 1:'ventaneria', 2:'accesorio', 3:'perfil', 4:'vidrio' };
+      const tipo  = tipos[this.detalle.tipo] || '';
+    
+      // 2) Carga la lista sólo UNA vez
+      await this.ListarArticulosPorTipo(tipo);
+    
+      // 3) Marca el botón activo (sin volver a llamar a la API)
+      $(".btn-tipo-articulo" + this.registro.id).removeClass("active");
+      $(`#btn-tipo-categoria-${tipo}-${this.registro.id}`).addClass("active");
+      this.registro.tipoArticulo = tipo;
+    
+      // 4) Ahora sí selecciona el artículo con seguridad
+      this.SeleccionarArticulo(this.detalle.id_articulo, true);
+
+      await this.ListarTipologiasPorSistema(this.detalle.id_articulo);
+      this.SeleccionarTipologia(this.detalle.tipologia);
+    
+      // 5) Rellena resto de campos
+      this.registro.alto  = this.detalle.alto  || 0;
+      this.registro.largo = this.detalle.largo || 0;
+      this.registro.cantidad = this.detalle.cantidad || 0;
+      this.registro.notas = this.detalle.notas || "";
+
+      // // 6) Espera a que Vue pinte el template con esos nuevos valores
+      await this.$nextTick();
+
+      this.cargarRegistroEnCeldas();
+
+      // // 7) Vuelve a enganchar tus inputs flotantes sobre la fila ya poblada
+      this.initInputs();
+    }
+    
 
   },
 
@@ -541,13 +611,15 @@ Vue.component("comp-cotizacion-item-composicion-line", {
     "registroArticuloVidrio",
   ],
   
-  mounted() {
+  async mounted() {
+    await this.MostrarComposicionLine();
+    
+    await this.$nextTick();
+    
     this.initInputs();
-
-    this.$nextTick(() => {
-      $('[data-bs-toggle="tooltip"]').tooltip();
-    });
+    $('[data-bs-toggle="tooltip"]').tooltip();
   },
+
   template: /* vue-html */ `
     <tr :class="{'bg-danger bg-opacity-10' : alerta.estado}">
       <td 
@@ -805,3 +877,5 @@ Vue.component("comp-cotizacion-item-composicion-line", {
 
   `,
 });
+
+

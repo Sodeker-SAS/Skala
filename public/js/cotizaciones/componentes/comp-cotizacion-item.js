@@ -6,7 +6,7 @@ Vue.component("comp-cotizacion-item", {
       valor_unitario: 0,
       valor_total: 0,
 
-      articulos: [],
+      composiciones: [],
 
       totales: {
         totalM2: 0,
@@ -21,18 +21,21 @@ Vue.component("comp-cotizacion-item", {
       return vue_global.formatear_numeros(numero);
     },
 
-    ObtenerArticulosItemCotizacion() {
+    // ObtenerArticulosItemCotizacion
+    ObtenerComposicionesCotizacion() {
       const registro = {
         idItem: this.item.id,
       };
 
-      vue_global.ajax_peticion("ObtenerArticulosItemCotizacion", registro, [
+      vue_global.ajax_peticion("ObtenerComposicionesCotizacion", registro, [
         (respuesta) => {
           if (respuesta.status == 'success') {
-            this.articulos = respuesta.articulos_item;
+            this.composiciones = respuesta.composiciones;
 
-            if (this.articulos.length == 0) {
+            if (this.composiciones.length == 0) {
               this.CrearArticuloItemCotizacion();
+            }else {
+              this.CalcularTotales();
             }
           }
         }
@@ -48,7 +51,7 @@ Vue.component("comp-cotizacion-item", {
         (respuesta) => {
 
           if (respuesta.status == 'success') {
-            this.articulos.push(respuesta.articulo);
+            this.composiciones.push(respuesta.articulo);
           }
 
         }
@@ -63,12 +66,20 @@ Vue.component("comp-cotizacion-item", {
       vue_global.ajax_peticion("CalcularTotalesItemCotizacion", registro, [
         (respuesta) => {
           if (respuesta.status == 'success') {
-            this.totales.totalM2 = respuesta.area_total;
-            this.totales.valorTotal = respuesta.valor_total;
-            this.totales.valorUnitario = respuesta.valor_total_unit;
+            // this.totales.totalM2 = respuesta.area_total;
+            // this.totales.valorTotal = respuesta.valor_total;
+            // this.totales.valorUnitario = respuesta.valor_total_unit;
+            this.totales.totalM2      = Number(respuesta.area_total       ).toFixed(2);
+            this.totales.valorTotal    = Number(respuesta.valor_total      ).toFixed(2);
+            this.totales.valorUnitario = Number(respuesta.valor_total_unit ).toFixed(2);
+
           }
         }
       ]);
+    },
+
+    DuplicarItem() {
+      this.$emit("duplicar-item", this.item.id);
     }
 
   },
@@ -97,7 +108,7 @@ Vue.component("comp-cotizacion-item", {
     "index",
   ],
   mounted() {
-    this.ObtenerArticulosItemCotizacion();
+    this.ObtenerComposicionesCotizacion();
   },
   template: /* vue-html */ `
   <div class="card mb-2">
@@ -117,7 +128,7 @@ Vue.component("comp-cotizacion-item", {
               <div class="col-auto d-flex ps-0">
                 <div class="avatar-sm p-1 py-2 h-auto rounded-3 border" :class="'bg-soft-' + itemColor + ' border-' + itemColor ">
                   <div class="text-center">
-                    <h5 class="mb-0" :class="'text-' + itemColor">{{ index + 1 }}</h5>
+                    <h5 class="mb-0" :class="'text-' + itemColor">{{ item.id }}</h5>
                     <div  :class="'text-' + itemColor">Item</div>
                   </div>
                 </div>
@@ -210,7 +221,7 @@ Vue.component("comp-cotizacion-item", {
                   <button type="button" class="btn btn-sm btn-light">Acciones</button>
                   <button type="button" class="btn btn-sm btn-light dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></button>
                   <div class="dropdown-menu">
-                    <a class="dropdown-item" href="#">Duplicar</a>
+                    <a class="dropdown-item" href="#" @click="DuplicarItem()">Duplicar</a>
                     <a class="dropdown-item" href="#">Editar</a>
                   </div>
                 </div><!-- /btn-group -->
@@ -219,7 +230,7 @@ Vue.component("comp-cotizacion-item", {
 
             <div class="table-responsive tables-composiciones">
 
-              <comp-cotizacion-item-composicion v-for="(composicion, index) in articulos" 
+              <comp-cotizacion-item-composicion v-for="(composicion, index) in composiciones" 
                 :key="'item-line-' + index + '-' + composicion.id" 
                 ref="itemArticulo"
                 :composicion="composicion"
