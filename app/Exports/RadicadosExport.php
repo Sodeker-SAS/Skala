@@ -212,8 +212,8 @@ class RadicadosExport implements FromCollection {
                         break;
                     case 'Facturable':
                         // dd($item);
-                        $facturable = $item->estado_facturacion;
-                        // $sheet->setCellValue($columns[$colIndex] . $row, $facturable);
+                        $facturable = $item->estadoFacturacion;
+                        $sheet->setCellValue($columns[$colIndex] . $row, $facturable);
                         break;
                 }
                 $colIndex++; // Avanzar al siguiente índice de columna
