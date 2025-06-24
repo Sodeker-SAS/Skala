@@ -154,7 +154,7 @@ let vue_control_vidrio = new Vue({
         },
         ListarDatosInicialesControlVidrio() {
             vue_global.ajax_peticion(
-                "ListarDatosInicialesControlPintura",
+                "ListarOrdenesProduccionRadicadosFiltro",
                 null,
                 [
                     (respuesta) => {

@@ -515,7 +515,7 @@ let vue_control_corte = new Vue({
         },
         ListarDatosInicialesControlCorte() {
             vue_global.ajax_peticion(
-                "ListarDatosInicialesControlPintura",
+                "ListarOrdenesProduccionRadicadosFiltro",
                 null,
                 [
                     (respuesta) => {

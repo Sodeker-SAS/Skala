@@ -6,25 +6,25 @@ Vue.component("comp-lista-adjuntos", {
     },
     methods: {
         MostrarArchivo(url, extension, nombreArchivo) {
-            if (this.isMobile && this.modulo == "control-ensamble") {
-                // Forzar la descarga en móviles
-                const link = document.createElement("a");
-                link.href = url;
-                link.setAttribute(
-                    "download",
-                    nombreArchivo || "archivo." + extension
-                );
-                link.setAttribute("target", "_blank"); // Aumenta la compatibilidad con móviles
-                document.body.appendChild(link);
+            // if (this.isMobile && this.modulo == "control-ensamble") {
+            //     // Forzar la descarga en móviles
+            //     const link = document.createElement("a");
+            //     link.href = url;
+            //     link.setAttribute(
+            //         "download",
+            //         nombreArchivo || "archivo." + extension
+            //     );
+            //     link.setAttribute("target", "_blank"); // Aumenta la compatibilidad con móviles
+            //     document.body.appendChild(link);
 
-                // Para ciertos navegadores móviles, es mejor usar un timeout
-                setTimeout(() => {
-                    link.click();
-                    document.body.removeChild(link);
-                }, 100);
+            //     // Para ciertos navegadores móviles, es mejor usar un timeout
+            //     setTimeout(() => {
+            //         link.click();
+            //         document.body.removeChild(link);
+            //     }, 100);
 
-                return;
-            }
+            //     return;
+            // }
             vue_global.mostrar_archivo_frame(url, extension);
         },
 

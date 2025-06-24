@@ -484,6 +484,17 @@ let vue_control_calidad = new Vue({
                     tieneNo = true;
                 }
             }
+            if (
+                this.registroOrden.ubicacion == "" ||
+                this.registroOrden.ubicacion == null
+            ) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "¡Alerta!",
+                    text: "Por Favor, Ingrese Ubicación",
+                });
+                return false;
+            }
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
                     confirmButton: "btn btn-success",
@@ -921,6 +932,17 @@ let vue_control_calidad = new Vue({
             }
             return "accordion-warning";
         },
+        ListarDatosIniciales() {
+            vue_global.ajax_peticion(
+                "ListarOrdenesProduccionRadicadosFiltro",
+                null,
+                [
+                    (respuesta) => {
+                        this.obras = respuesta.obras;
+                    },
+                ]
+            );
+        },
     },
     created() {
         $("#layout-wrapper").css("display", "");
@@ -955,5 +977,11 @@ let vue_control_calidad = new Vue({
         this.ListarFormularioCalidad();
         this.ObtenerRolUsuario();
         this.ListarControlCalidad();
+        this.ListarDatosIniciales();
+        this.$nextTick(() => {
+            $(".select2Filtro").select2({
+                dropdownParent: $("#filtros"),
+            });
+        });
     },
 });

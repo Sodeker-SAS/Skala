@@ -526,7 +526,7 @@ let vue_control_silicona = new Vue({
                                         $("#canvasControlCalidad").offcanvas(
                                             "hide"
                                         );
-                                        this.ListarControlCalidad();
+                                        this.ListarControlSilicona();
                                     }
                                 },
                             ]
@@ -764,6 +764,30 @@ let vue_control_silicona = new Vue({
                     }
                 });
         },
+        ListarDatosIniciales() {
+            vue_global.ajax_peticion(
+                "ListarOrdenesProduccionRadicadosFiltro",
+                null,
+                [
+                    (respuesta) => {
+                        this.obras = respuesta.obras;
+                    },
+                ]
+            );
+        },
+        getClasRadicado() {
+            //necesitoque busque en this.ordenes_produccion_radicados y me devuelva la clase
+            //aegun las siguientes condiciones, si todos los estadoi_corte estan en 2, devolvera accordion-success,
+            //pero si esta en null y o en 1 devolver warning
+            let estado = this.ordenes_produccion_radicados.every(
+                (item) => item.estado_silicona == 2 || item.actividad == 0
+            );
+            if (estado) {
+                return "accordion-success";
+            }
+
+            return "accordion-warning";
+        },
     },
     created() {
         $("#layout-wrapper").css("display", "");
@@ -797,5 +821,11 @@ let vue_control_silicona = new Vue({
         this.esDispositivoMovil();
         this.ObtenerRolUsuario();
         this.ListarControlSilicona();
+        this.ListarDatosIniciales();
+        this.$nextTick(() => {
+            $(".select2Filtro").select2({
+                dropdownParent: $("#filtros"),
+            });
+        });
     },
 });

@@ -73,19 +73,19 @@ class ControlCorteController extends Controller
 
                     if ($registroRad->idTipo == 2 || $registroRad->idTipo == 3) {
                         // 2.a) Creamos automáticamente un registro en ordenes_produccion_radicados
-                        DB::table('ordenes_produccion_radicados')->insert([
-                            'id_radicado'       => $registroRad->id,
-                            'id_contrato'       => $registroRad->idContrato,
-                            'orden_produccion'  => 'Sin Definir',
-                            'cantidad_perfiles_unit' => 0,
-                            'cantidad_perfiles_total' => 0,
-                            'actividad'         => 1,
-                            'estado'            => 2, // Estado activo
-                            'id_usuario_crea'   => $id_usuario,
-                            'id_usuario_modifica' => $id_usuario,
-                            'created_at'        => $fechaHoraActual,
-                            'updated_at'        => $fechaHoraActual,
-                        ]);
+                        // DB::table('ordenes_produccion_radicados')->insert([
+                        //     'id_radicado'       => $registroRad->id,
+                        //     'id_contrato'       => $registroRad->idContrato,
+                        //     'orden_produccion'  => 'Sin Definir',
+                        //     'cantidad_perfiles_unit' => 0,
+                        //     'cantidad_perfiles_total' => 0,
+                        //     'actividad'         => 1,
+                        //     'estado'            => 2, // Estado activo
+                        //     'id_usuario_crea'   => $id_usuario,
+                        //     'id_usuario_modifica' => $id_usuario,
+                        //     'created_at'        => $fechaHoraActual,
+                        //     'updated_at'        => $fechaHoraActual,
+                        // ]);
                         $radicadosPermitir[] = $idRad;
                         $radicadosGeneradosTipo23[] = $idRad;
                     } else {
@@ -132,7 +132,7 @@ class ControlCorteController extends Controller
                     $control_corte->id_radicado         = $id_radicado;
                     $control_corte->consecutivo         = $consecutivo;
                     $control_corte->fecha               = $fechaActual;
-                    $control_corte->estado              = 1;
+                    $control_corte->estado              = in_array($id_radicado, $radicadosGeneradosTipo23) ? 3 : 1;
                     $control_corte->tipo_orden          = in_array($id_radicado, $radicadosGeneradosTipo23) ? 1 : null;
                     $control_corte->id_usuario_crea     = $id_usuario;
                     $control_corte->id_usuario_modifica = $id_usuario;
@@ -301,13 +301,83 @@ class ControlCorteController extends Controller
     public function ListarControlCorte(){
         $control_corte = [];
         try {
+            // $control_corte = DB::table('control_corte')
+            //     ->join('radicaciones', 'control_corte.id_radicado', '=', 'radicaciones.id')
+            //     ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
+            //     ->join('obras', 'contratos.idObra', '=', 'obras.id')
+            //     ->leftJoin('control_pintura', 'control_corte.id_control_pintura', '=', 'control_pintura.id')
+            //     ->whereExists(function ($query) {
+            //         $query->select(DB::raw(1))
+            //             ->from('ordenes_produccion_radicados')
+            //             ->whereColumn('ordenes_produccion_radicados.id_radicado', 'control_corte.id_radicado')
+            //             ->where('ordenes_produccion_radicados.actividad', '!=', 0)
+            //             ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
+            //             ->whereRaw("LOWER(TRIM(ordenes_produccion_radicados.orden_produccion)) != 'sin definir'");
+            //     })
+            //     ->select(
+            //         DB::raw('MIN(control_corte.id) as id'),
+            //         'control_corte.id_radicado',
+            //         'control_corte.estado',
+            //         'obras.nombre as nombre_obra',
+            //         'radicaciones.consecutivo as consecutivo_radicado',
+            //         'control_corte.fecha',
+            //         'control_corte.consecutivo',
+            //         'control_pintura.consecutivo as orden_pintura',
+            //     )
+            //     ->groupBy(
+            //         'control_corte.id_radicado',
+            //         'control_corte.estado',
+            //         'obras.nombre',
+            //         'radicaciones.consecutivo'
+            //     )
+            //     ->get();
             $control_corte = DB::table('control_corte')
                 ->join('radicaciones', 'control_corte.id_radicado', '=', 'radicaciones.id')
                 ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
                 ->join('obras', 'contratos.idObra', '=', 'obras.id')
                 ->leftJoin('control_pintura', 'control_corte.id_control_pintura', '=', 'control_pintura.id')
+                ->whereExists(function ($query) {
+                    $query->select(DB::raw(1))
+                        ->from('ordenes_produccion_radicados')
+                        ->whereColumn('ordenes_produccion_radicados.id_radicado', 'control_corte.id_radicado')
+                        ->whereNotIn('ordenes_produccion_radicados.actividad', [0, 10, 11, 12, 8, 14, 15])
+                        ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
+                        ->whereRaw("LOWER(TRIM(ordenes_produccion_radicados.orden_produccion)) != 'sin definir'")
+                        ->where(function ($q) {
+                            $q->where(function ($q2) {
+                                // Corte es NULL o 0
+                                $q2->where(function ($x) {
+                                    $x->whereNull('ordenes_produccion_radicados.estado_corte')
+                                        ->orWhere('ordenes_produccion_radicados.estado_corte', 0);
+                                })
+                                ->where(function ($y) {
+                                    $y->where(function ($s) {
+                                        $s->whereNull('ordenes_produccion_radicados.estado_troquelado')
+                                            ->orWhereNotIn('ordenes_produccion_radicados.estado_troquelado', [1, 2]);
+                                    })
+                                    ->where(function ($s) {
+                                        $s->whereNull('ordenes_produccion_radicados.estado_ensamble')
+                                            ->orWhereNotIn('ordenes_produccion_radicados.estado_ensamble', [1, 2]);
+                                    })
+                                    ->where(function ($s) {
+                                        $s->whereNull('ordenes_produccion_radicados.estado_calidad')
+                                            ->orWhereNotIn('ordenes_produccion_radicados.estado_calidad', [1, 2]);
+                                    })
+                                    ->where(function ($s) {
+                                        $s->whereNull('ordenes_produccion_radicados.estado_despacho')
+                                            ->orWhereNotIn('ordenes_produccion_radicados.estado_despacho', [1, 2]);
+                                    });
+                                });
+                            })
+                            // O el corte ya fue hecho (estado_corte != null y != 0)
+                            ->orWhere(function ($q3) {
+                                $q3->whereNotNull('ordenes_produccion_radicados.estado_corte')
+                                    ->where('ordenes_produccion_radicados.estado_corte', '<>', 0);
+                            });
+                        });
+                })
                 ->select(
-                    DB::raw('MIN(control_corte.id) as id'), // o MAX si prefieres
+                    DB::raw('MIN(control_corte.id) as id'),
                     'control_corte.id_radicado',
                     'control_corte.estado',
                     'obras.nombre as nombre_obra',
@@ -315,9 +385,13 @@ class ControlCorteController extends Controller
                     'control_corte.fecha',
                     'control_corte.consecutivo',
                     'control_pintura.consecutivo as orden_pintura',
-
                 )
-                ->groupBy('control_corte.id_radicado', 'control_corte.estado', 'obras.nombre', 'radicaciones.consecutivo')
+                ->groupBy(
+                    'control_corte.id_radicado',
+                    'control_corte.estado',
+                    'obras.nombre',
+                    'radicaciones.consecutivo'
+                )
                 ->get();
 
             $operariosCorte = DB::table('users')
@@ -325,8 +399,8 @@ class ControlCorteController extends Controller
                 ->where('estado', 1)
                 ->whereIn('id', function ($query) {
                     $query->select('user_id')
-                          ->from('role_user')
-                          ->whereIn('role_id', [39, 40]);
+                        ->from('role_user')
+                        ->whereIn('role_id', [39, 40]);
                 })
                 ->get();
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control corte de manera correcta","Tipo"=>"success","control_corte"=>$control_corte,"operariosCorte"=>$operariosCorte];

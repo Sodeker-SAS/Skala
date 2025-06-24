@@ -747,31 +747,75 @@ var vue_global = new Vue({
             // Retornar la fecha en el formato "DD MMM YYYY"
             return `${parseInt(dia, 10)} ${mesAbreviado} ${anio}`;
         },
+        ConvertirFecha(fechaOriginal) {
+            // Verificar si la fecha es nula, vacía o no definida
+            if (!fechaOriginal) {
+                return null; // Devolver null si la fecha es nula o vacía
+            }
+            // Normalizar la fecha a minúsculas para manejar consistencia en el mes
+            fechaOriginal = fechaOriginal.toLowerCase();
+            // Comprobar si el formato es YYYY-MM-DD
+            if (/^\d{4}-\d{2}-\d{2}$/.test(fechaOriginal)) {
+                return fechaOriginal; // Si ya está en el formato YYYY-MM-DD, devolverlo tal cual
+            }
+            // Comprobar si el formato es DD MMM YYYY
+            const meses = [
+                "ene",
+                "feb",
+                "mar",
+                "abr",
+                "may",
+                "jun",
+                "jul",
+                "ago",
+                "sep",
+                "oct",
+                "nov",
+                "dic",
+            ];
+            const partes = fechaOriginal.split(" ");
+            if (partes.length == 3) {
+                const dia = partes[0];
+                const mesTexto = partes[1];
+                const año = partes[2];
+                // Convertir el mes de texto a número
+                const mes = meses.indexOf(mesTexto) + 1;
+                if (mes == 0) {
+                    return null; // Devolver null si el mes no es válido
+                }
+                // Asegurarse de que el mes tenga dos dígitos
+                const mesConDosDigitos = mes < 10 ? `0${mes}` : mes;
+                // Construir la fecha en formato YYYY-MM-DD
+                return `${año}-${mesConDosDigitos}-${dia}`;
+            }
+            // Si no coincide con ninguno de los formatos, devolver null o manejar según sea necesario
+            return null;
+        },
         fechaColombia() {
             let fechaUTC = new Date();
             // Obtener la fecha y hora en la zona horaria de Bogotá
             let opciones = {
-                timeZone: 'America/Bogota',
-                year: 'numeric',
-                month: '2-digit',
-                day: '2-digit',
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit',
-                hour12: false
+                timeZone: "America/Bogota",
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+                hour12: false,
             };
 
             // Crear un objeto con las partes individuales de la fecha
-            let formatter = new Intl.DateTimeFormat('es-CO', opciones);
+            let formatter = new Intl.DateTimeFormat("es-CO", opciones);
             let partes = formatter.formatToParts(fechaUTC);
 
             // Extraer las partes necesarias
-            let año = partes.find(p => p.type == 'year').value;
-            let mes = partes.find(p => p.type == 'month').value;
-            let dia = partes.find(p => p.type == 'day').value;
-            let hora = partes.find(p => p.type == 'hour').value;
-            let minuto = partes.find(p => p.type == 'minute').value;
-            let segundo = partes.find(p => p.type == 'second').value;
+            let año = partes.find((p) => p.type == "year").value;
+            let mes = partes.find((p) => p.type == "month").value;
+            let dia = partes.find((p) => p.type == "day").value;
+            let hora = partes.find((p) => p.type == "hour").value;
+            let minuto = partes.find((p) => p.type == "minute").value;
+            let segundo = partes.find((p) => p.type == "second").value;
 
             // Formatear la fecha final
             let fechaColombia = `${año}-${mes}-${dia} ${hora}:${minuto}:${segundo}`;

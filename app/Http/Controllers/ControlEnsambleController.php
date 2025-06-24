@@ -484,7 +484,6 @@ class ControlEnsambleController extends Controller
                     ]);
             }
             $existeCalidad = control_calidad::where('id_radicado', $id_radicado)->exists();
-            $existeSilicona = control_silicona::where('id_radicado', $id_radicado)->exists();
             //Generar Orden de calidad
             if ($datos->actividad == 9 && !$existeCalidad) {
                 $control = control_calidad::orderBy('id', 'desc')->first();
@@ -517,34 +516,49 @@ class ControlEnsambleController extends Controller
                 $control_calidad->created_at = date('Y-m-d H:i:s');
                 $control_calidad->updated_at = date('Y-m-d H:i:s');
                 $control_calidad->save();
-            }elseif ($datos->actividad == 7 && !$existeSilicona) {
-                $control = control_silicona::orderBy('id', 'desc')->first();
-                $consecutivo = $control ? (int)$control->consecutivo + 1 : 1;
-                $consecutivo = str_pad($consecutivo, 3, "0", STR_PAD_LEFT);
+            }elseif ($datos->actividad == 7) {
+                $existeSilicona = control_silicona::where('id_radicado', $id_radicado)->exists();
                 // Verificar estado_troquelado de las órdenes de producción relacionadas
                 $radicadosSilicona = DB::table('ordenes_produccion_radicados')
                     ->where('id_radicado', $id_radicado)
+                    ->where('origen',2)
+                    ->where('actividad', '!=', 0)
                     ->whereNotNull('orden_produccion')
                     ->pluck('estado_silicona');
                 $estado_silicona = 1; // Valor por defecto
-                if ($radicadosSilicona->every(fn($estado) => $estado == 2)) {
+
+                if ($radicadosSilicona->contains(3)) {
+                    $estado_silicona = 4;
+                } elseif ($radicadosSilicona->every(fn($estado) => $estado == 2)) {
                     $estado_silicona = 3;
                 } elseif ($radicadosSilicona->contains(1) || $radicadosSilicona->contains(2)) {
                     $estado_silicona = 2;
                 } elseif ($radicadosSilicona->every(fn($estado) => is_null($estado))) {
                     $estado_silicona = 1;
                 }
-                $control_silicona = new control_silicona();
-                $control_silicona->id_control_ensamble = $registroEnsamble->id;
-                $control_silicona->id_radicado = $id_radicado;
-                $control_silicona->fecha = date('Y-m-d');
-                $control_silicona->consecutivo = $consecutivo;
-                $control_silicona->estado = $estado_silicona; // Estado inicial
-                $control_silicona->id_usuario_crea = Auth::user()->id;
-                $control_silicona->id_usuario_modifica = Auth::user()->id;
-                $control_silicona->created_at = date('Y-m-d H:i:s');
-                $control_silicona->updated_at = date('Y-m-d H:i:s');
-                $control_silicona->save();
+                if (!$existeSilicona) {
+                    $control = control_silicona::orderBy('id', 'desc')->first();
+                    $consecutivo = $control ? (int)$control->consecutivo + 1 : 1;
+                    $consecutivo = str_pad($consecutivo, 3, "0", STR_PAD_LEFT);
+                    $control_silicona = new control_silicona();
+                    $control_silicona->id_control_ensamble = $registroEnsamble->id;
+                    $control_silicona->id_radicado = $id_radicado;
+                    $control_silicona->fecha = date('Y-m-d');
+                    $control_silicona->consecutivo = $consecutivo;
+                    $control_silicona->estado = $estado_silicona; // Estado inicial
+                    $control_silicona->id_usuario_crea = Auth::user()->id;
+                    $control_silicona->id_usuario_modifica = Auth::user()->id;
+                    $control_silicona->created_at = date('Y-m-d H:i:s');
+                    $control_silicona->updated_at = date('Y-m-d H:i:s');
+                    $control_silicona->save();
+                }else{
+                    //actualizar el estado,id_usuario_modifica
+                    $control_silicona = control_silicona::where('id_radicado', $id_radicado)->first();
+                    $control_silicona->estado = $estado_silicona;
+                    $control_silicona->id_usuario_modifica = Auth::user()->id;
+                    $control_silicona->updated_at = date('Y-m-d H:i:s');
+                    $control_silicona->save();
+                }
             }
             $mensaje = [
                 "Titulo" => "Éxito",
