@@ -1016,3 +1016,5 @@ Route::post('CalcularTotalesComposicion', [CotizacionesController::class, 'Calcu
 Route::post('CalcularTotalesItemCotizacion', [CotizacionesController::class, 'CalcularTotalesItemCotizacion'])->middleware('auth');
 Route::post('DuplicarItemCotizacion', [CotizacionesController::class, 'DuplicarItemCotizacion'])->middleware('auth');
 Route::post('ListarItemsCotizacion', [CotizacionesController::class, 'ListarItemsCotizacion'])->middleware('auth');
+Route::post('EliminarComposicion', [CotizacionesController::class, 'EliminarComposicion'])->middleware('auth');
+Route::post('EliminarComposicionLine', [CotizacionesController::class, 'EliminarComposicionLine'])->middleware('auth');

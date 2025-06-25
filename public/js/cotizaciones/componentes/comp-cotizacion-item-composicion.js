@@ -120,6 +120,46 @@ Vue.component("comp-cotizacion-item-composicion", {
       ]);
     },
     
+    EliminarComposicionLine(idLine) {
+      const registro = {
+        idLine: idLine
+      };
+
+      Swal.fire({
+        title: '¿Estás seguro?',
+        text: "¿Deseas eliminar esta línea de composición?",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#0ab39c',
+        cancelButtonColor: '#f06548',
+        confirmButtonText: 'Sí, eliminar',
+        cancelButtonText: 'Cancelar'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          vue_global.ajax_peticion("EliminarComposicionLine", registro, [
+            (respuesta) => {
+              if (respuesta.status == 'success') {
+                Swal.fire({
+                  title: '¡Eliminado!',
+                  text: 'La línea de composición ha sido eliminada.',
+                  icon: 'success',
+                  confirmButtonColor: '#0ab39c',
+                  timer: 1500
+                })
+                this.detalles = this.detalles.filter(item => item.id != idLine);
+                this.CalcularTotalesComposicion();
+
+              }
+            }
+          ]);
+        }
+      });
+
+    },
+
+    EliminarComposicion() {
+      this.$emit("eliminar-composicion", this.composicion.id);
+    }
   },
 
   computed: {
@@ -176,7 +216,16 @@ Vue.component("comp-cotizacion-item-composicion", {
           <th class="py-1">$/Total</th>
           <th class="py-1" style="min-width: 200px">Notas</th>
           <th class="py-1 text-center" style="width: 10px">M2</th>
-          <th class="py-1"></th>
+          <th class="py-0">
+            <div class="hstack gap-3 fs-15">
+              <a href="javascript:void(0);" class="link-primary">
+                <i class="ri-settings-4-line"></i>
+              </a>
+              <a href="javascript:void(0);" class="link-primary" @click="EliminarComposicion()">
+                <i class="ri-delete-bin-5-line text-danger"></i>
+              </a>
+            </div>
+          </th>
         </tr>
       </thead>
       <tbody>
@@ -184,7 +233,7 @@ Vue.component("comp-cotizacion-item-composicion", {
         <comp-cotizacion-item-composicion-line
           v-for="(item, index) in detalles"
           ref="cotizacionItemComposicionLine"
-          :key="'item-composicion-line-' + index + '-' + composicion.id"
+          :key="'item-composicion-line-' + item.id"
           :detalle="item"
           :hay-ventaneria-activa="hayVentaneriaActiva"
           :registro-articulo-ventaneria="registroArticuloVentaneria"
@@ -193,6 +242,7 @@ Vue.component("comp-cotizacion-item-composicion", {
           @buscar-articulo-ventaneria="BuscarArticuloVentaneria"
           @buscar-articulos-vidrio="BuscarArticulosVidrio"
           @calcular-totales-composicion="CalcularTotalesComposicion"
+          @eliminar-composicion-line="EliminarComposicionLine"
         >
         </comp-cotizacion-item-composicion-line>
 
