@@ -1032,5 +1032,15 @@ class CotizacionesController extends Controller {
             ]);
         }
     }
+
+    public function CalcularTotalesCotizacion(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+            $id_cotizacion = $datos->idCotizacion;
+
+        } catch (\Throwable $th) {
+
+        }
+    }
     
 }

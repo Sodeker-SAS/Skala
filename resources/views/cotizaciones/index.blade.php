@@ -260,6 +260,7 @@
   <script src="/js/cotizaciones/componentes/comp-cotizacion-item.js"></script>
   <script src="/js/cotizaciones/componentes/comp-cotizacion-item-composicion.js"></script>
   <script src="/js/cotizaciones/componentes/comp-cotizacion-item-composicion-line.js"></script>
+  <script src="/js/cotizaciones/componentes/comp-cotizacion-totales.js"></script>
   <script src="/js/cotizaciones/componentes/comp-cotizacion.js"></script>
 
 

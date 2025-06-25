@@ -1,5 +1,6 @@
 Vue.component("comp-cotizacion-item", {
   name: "comp-cotizacion-item",
+  inject: ["CalcularTotalesCotizacion"],
   data: function () {
     return {
       areaTotal: 0,
@@ -69,6 +70,10 @@ Vue.component("comp-cotizacion-item", {
             this.totales.totalM2      = Number(respuesta.area_total       ).toFixed(2);
             this.totales.valorTotal    = Number(respuesta.valor_total      ).toFixed(2);
             this.totales.valorUnitario = Number(respuesta.valor_total_unit ).toFixed(2);
+
+            this.$nextTick(() => {
+              this.CalcularTotalesCotizacion();
+            })
           }
         }
       ]);
