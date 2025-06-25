@@ -231,7 +231,7 @@ Vue.component("comp-cotizacion-item", {
             <div class="table-responsive tables-composiciones">
 
               <comp-cotizacion-item-composicion v-for="(composicion, index) in composiciones" 
-                :key="'item-line-' + index + '-' + composicion.id" 
+                :key="'item-line-' + composicion.id" 
                 ref="itemArticulo"
                 :composicion="composicion"
                 @calcular-totales-item="CalcularTotales"

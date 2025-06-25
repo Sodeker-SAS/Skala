@@ -571,6 +571,10 @@ Vue.component("comp-cotizacion-item-composicion-line", {
         $('[data-bs-toggle="tooltip"]').tooltip();
       });
     },
+
+    EliminarComposicionLine() {
+      this.$emit('eliminar-composicion-line', this.detalle.id);
+    }
     
 
   },
@@ -740,7 +744,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
           <a href="javascript:void(0);" class="link-primary">
             <i class="ri-settings-4-line"></i>
           </a>
-          <a href="javascript:void(0);" class="link-primary">
+          <a href="javascript:void(0);" class="link-primary" @click="EliminarComposicionLine()">
             <i class="ri-delete-bin-5-line"></i>
           </a>
           <a href="javascript:void(0);" class="link-danger" v-if="alerta.estado">

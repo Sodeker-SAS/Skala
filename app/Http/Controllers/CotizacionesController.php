@@ -899,5 +899,37 @@ class CotizacionesController extends Controller {
             //throw $th;
         }
     }
+
+    public function EliminarComposicionLine(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+
+            $id_composicion_line = $datos->idLine;
+
+            $composicion_line = CotizacionItemComposicionLine::find($id_composicion_line);
+            if (!$composicion_line) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Line de composición no encontrada.'
+                ]);
+            }
+
+            $composicion_line->delete();
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Line de composición eliminada exitosamente.'
+            ]);
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudo eliminar la línea de composición. Error: ' . $th->getMessage()
+            ]);
+        }
+    }
     
 }
