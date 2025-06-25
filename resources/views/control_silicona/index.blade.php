@@ -358,6 +358,262 @@
 				</div>
 			</div>
         </div>
+		<div id="vista-principal-movil" v-if="isMobile">
+			<div id="listado-control-silicona-movil">
+				<div class="row" style="position: sticky; top: 0; z-index: 11;">
+					<div class="col-12 px-1">
+						<div class="card mb-1" id="card-movil">
+							<div class="card-body">
+								<div class="row align-items-center">
+									<div class="col-12">
+										<div class="d-flex flex-wrap align-items-center">
+											<!-- Botones -->
+											<button type="button" @click="CambiarNav('todos')"
+												:class="['btn btn-sm rounded-pill btn-light waves-effect py-2 mb-2', { activeBtnFinalizado: estadoActivo == 'todos' }]">
+												Todos
+											</button>
+											<button type="button" @click="CambiarNav('creado')"
+												:class="['btn btn-sm rounded-pill btn-light waves-effect mb-2', { activeBtnFinalizado: estadoActivo == 'creado' }]">
+												Creado
+												<span class="badge bg-danger ms-1 rounded-pill my-1" v-text="control_siliconaold.filter((item) => item.estado == 1).length"></span>
+											</button>
+											<button type="button" @click="CambiarNav('en_proceso')"
+												:class="['btn btn-sm rounded-pill btn-light waves-effect mb-2', { activeBtnFinalizado: estadoActivo == 'en_proceso' }]">
+												En Proceso
+												<span class="badge bg-danger ms-1 rounded-pill my-1" v-text="control_siliconaold.filter((item) => item.estado == 2).length"></span>
+											</button>
+											<button type="button" @click="CambiarNav('finalizado')"
+												:class="['btn btn-sm rounded-pill btn-light waves-effect py-2 mb-2', { activeBtnFinalizado: estadoActivo == 'finalizado' }]">
+												Finalizado
+											</button>
+											<button type="button" @click="CambiarNav('devolucion')"
+												:class="['btn btn-sm rounded-pill btn-light waves-effect mb-2', { activeBtnFinalizado: estadoActivo == 'devolucion' }]">
+												Devolución
+												<span class="badge bg-danger ms-1 rounded-pill my-1" v-text="control_siliconaold.filter((item) => item.estado == 4).length"></span>
+											</button>
+											<!-- Botón de filtro con text-nowrap para que no se baje -->
+											<div class="ms-auto text-nowrap mb-2">
+												<button type="button" class="btn btn-primary shadow-none" @click="MostrarFiltros()">
+													<i class="ri-filter-line align-bottom fs-14"></i>
+												</button>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="card mb-1 p-3" id="filtros" v-show="mostrarFiltros">
+							<div class="row">
+								<div class="col-12 col-md-6 mb-3">
+									<label class="label-control">Cod radicado</label>
+									<input type="number" id="txt_cod_rad_filtro" class="form-control" placeholder="Código radicado" @keyup.enter="FiltrarOrdenesEnsamble()">
+								</div>
+								<div class="col-12 col-md-6">
+									<div class="row">
+										<div class="col-9 pe-0">
+											<label class="label-control">Obra</label>
+											<select id="sel_obra" class="form-control select2Filtro" @keyup.enter="FiltrarOrdenesEnsamble()" >
+												<option  value="todos">Todos</option>
+												<option :value="item.id_radicado" v-for="item in obras" v-text="item.consecutivo + ' - ' +item.nombre_obra"></option>
+											</select>
+										</div>
+										<div class="col-3 pe-0 mt-auto">
+											<button type="button" class="btn btn-primary " @click="FiltrarOrdenesEnsamble()">
+												<i class="ri-search-line fs-14 align-bottom"></i>
+											</button>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-12 px-1">
+						<div class="card" id="card-agrupado-movil">
+							<div class="card-body px-1 pt-0">
+								<div id="tabla-ordenes-produccion" style="white-space: nowrap;">
+									<div class="row border-bottom mx-0 px-0" style="position: sticky; top: 0; z-index: 10;">
+										<div class="col-4 mt-2 pt-2 px-2">
+											<h6>Radicado</h6>
+										</div>
+										<div class="col-3 mt-2 pt-2 text-center">
+											<h6>Fecha</h6>
+										</div>
+										<div class="col-3 mt-2 pb-2 pt-2 text-center">
+											<h6>Estado</h6>
+										</div>
+										<div class="col-2 mt-2 pb-2 pt-2 text-center px-1">
+											<h6>Adjuntos</h6>
+										</div>
+									</div>
+									<div style="max-height: 78vh; overflow-y: auto;">
+										<div class="row border-bottom card-radicado mx-0 px-0" v-for="item in control_silicona" style="cursor: pointer;">
+											<div class="col-4 py-2 px-2"  @click="MostrarControlSilicona(item.id,'movil')">
+												<div class="d-flex flex-grow-1 overflow-hidden">
+													<div>
+														<h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" style="cursor: pointer" v-text="item.consecutivo_radicado">-- consecutivo radicado --</h5>
+														<p id="obra" class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="item.nombre_obra" >-- nombre obra --</p>
+													</div>
+												</div>
+											</div>
+											<div class="col-3 align-items-center text-center py-2  px-0"  @click="MostrarControlSilicona(item.id,'movil')">
+												<p class="fs-12 text-muted text-truncate my-2 text-uppercase" v-text="convertirFechaMostrar(item.fecha)" ></p>
+											</div>
+											<div class="col-3 align-items-center text-center py-2  px-0"  @click="MostrarControlSilicona(item.id,'movil')">
+												<span class="badge bg-soft-info my-2 text-info" v-show="item.estado == 1">Creado</span>
+												<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2">En Proceso</span>
+												<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 3">Finalizado</span>
+											</div>
+											<div class="col-2 align-items-center text-center py-2  px-0">
+												<button @click="AbrirOffCanvasAdjuntos(item)" type="button" class="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle shadow-none" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver Adjuntos">
+													<i class="ri-archive-line fs-18"></i>
+													<span class="position-absolute topbar-badge cartitem-badge fs-10 translate-middle badge rounded-pill bg-danger" v-text="item.adjuntos?.length || 0"></span>
+												</button>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div id="listado-control-silicona-lines" style="display:none;">
+				<div class="row" style="position: sticky; top: 0; z-index: 11;">
+					<div class="col-12 px-1">
+						<div class="card mb-1">
+							<div class="card-header p-1">
+								<a style="cursor: pointer; position: absolute; left: 10px; top: 50%; transform: translateY(-50%);" class="d-flex align-items-center text-muted fs-14" @click="Volver('movil')">
+									<i class="ri ri-arrow-left-s-line fs-20"></i>
+									<span class="ms-1">Volver</span>
+								</a>
+								<h5 class="text-center my-2">Control Silicona</h5>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="row" v-if="countSeleccionados > 0 && mostrarBtnAsignarResponsable && (tipoUser == 'supervisor_silicona' || tipoUser == 'silicona' || tipoUser == 'admin')" style="position: sticky; top: 0; z-index: 10;">
+					<div class="col-12 px-1 mt-2">
+						<div class="card mb-1">
+							<div class="card-header p-2 d-flex justify-content-end align-items-center gap-2">
+								<div>
+									<button type="button" class="btn btn-secondary btn-label waves-effect right waves-light d-flex align-items-center"  v-show="countSeleccionados > 0 && mostrarBtnAsignarResponsable && (tipoUser == 'troquelador' || tipoUser == 'admin')" @click="AbrirModalAsignarResponsables()">
+										<span class="badge bg-danger me-2">@{{countSeleccionados}}</span>
+										<i class="ri-arrow-right-s-line label-icon align-middle fs-16 ms-2"></i>
+										Asignar Responsable/s
+									</button>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="row"  >
+					<div class="col-12 px-1">
+						<div class="accordion lefticon-accordion custom-icon custom-accordionwithicon accordion-border-box " :class="getClasRadicado()" id="accordionBordered">
+							<div class="accordion-item shadow mt-2 mx-0">
+								<h2 class="accordion-header" id="accordionborderedExample2" style="position: sticky; top: 0; z-index: 9;">
+									<button class="accordion-button" type="button" data-bs-toggle="collapse" aria-expanded="true" aria-controls="accor_borderedExamplecollapse2">
+										<div>
+											Radicado: @{{registro.consecutivo_radicado}} <br>
+											@{{ registro.nombre_obra }}
+										</div>
+										<div class="form-check mt-0 ms-auto">
+											<input class="form-check-input input-check check-tamano" @change="SeleccionarTodos()" v-model="todos_seleccionados" type="checkbox">
+										</div>
+									</button>
+								</h2>
+								<div class="py-2 border-bottom">
+									<div class="search-box mx-3">
+										<input type="text" class="form-control search" id="txt_busqueda_datatable" placeholder="Buscar" @keyup="Buscar()">
+										<i class="ri-search-line search-icon"></i>
+									</div>
+								</div>
+								<div  class="accordion-collapse collapse show " aria-labelledby="accordionborderedExample2" data-bs-parent="#accordionBordered" style="max-height: 78vh; overflow-y: auto;">
+									<div class="accordion-body" >
+										<div v-for="(item, index) in ordenes_produccion_radicados"  :key="index">
+											<div class="mb-3">
+												<div class="d-flex justify-content-between align-items-center">
+													<div>
+														<h6 class="text-muted">Código Orden:  <span class="text-dark">@{{item.orden_produccion}}</span></h6>
+													</div>
+													<div class="form-check mt-0" v-show="item.estado_ensamble == 2 && item.actividad != 0 && item.estado_silicona != 2  && item.origen == 2 && item.estado_silicona != 3">
+														<input class="form-check-input input-check check-tamano"  v-model="item.seleccionado" type="checkbox" @change="SeleccionarOrden(item)" type="checkbox">
+													</div>
+												</div>
+												<div class="row">
+													<div class="col-6">
+														<h6 class="text-muted">Estructura:  <span class="text-dark">@{{completarConCeros(item.numero_estructura)}}</span></h6>
+													</div>
+													<div class="col-6">
+														<h6 class="text-muted">Cantidad:  <span class="text-dark">@{{item.cantidad_estructuras}}</span></h6>
+													</div>
+												</div>
+												<span v-show="item.actividad != 0">
+													<div class="row">
+														{{-- <div class="col-6">
+															<h6 class="text-muted">Liquidación: <span class="text-dark" v-text="'$'+FormatearNumeroMostrar(item.valor_liquidacion_ensamble)"></span></h6>
+														</div> --}}
+														<div class="col-6">
+															<h6 class="text-muted">Sistema: <span class="text-dark">@{{item.sistema_produccion}}</span></h6>
+														</div>
+													</div>
+													<h6 class="text-muted">Responsable/s:</h6>
+													<div class="mt-1 mb-2">
+														<div v-if="item.estado_silicona != 2 && item.estado_ensamble == 2 && item.origen == 2 && item.estado_silicona != 3">
+															<select class="form-control select2"  :id="'sel_responsables_silicona'+item.id" multiple="multiple">
+																<option :value="operario.id" v-for="operario in operariosSilicona" v-text="operario.name"></option>
+															</select>
+														</div>
+														<h6 class="text-muted" v-if="item.estado_silicona == 2 || item.estado_ensamble != 2 || item.origen != 2 || item.estado_silicona == 3" ><span class="text-dark" v-text="item.nombres_responsables ? item.nombres_responsables : 'SIN DEFINIR'"></span></h6>
+													</div>
+												</span>
+												<div class="d-flex align-items-center">
+													<h6 class="text-muted">Estado:</h6> <span class="badge bg-soft-warning text-warning ms-2 mb-2" v-show="(!item.estado_silicona || item.estado_silicona == 0 || item.estado_silicona == 1)  && item.actividad != 0 && item.estado_ensamble == 2 && item.origen == 2">Pendiente</span>
+													<span class="badge bg-soft-success text-success ms-2 mb-2" v-show="item.estado_silicona == 2 && item.actividad != 0">Finalizado</span>
+													<span class="badge bg-soft-dark text-dark ms-2 mb-2" v-show="item.actividad != 0 && item.estado_ensamble != 2">Pendiente Ensamble</span>
+													<span class="badge bg-soft-dark text-dark ms-2 mb-2" v-show="item.actividad != 0 && item.origen != 2">En Calidad</span>
+													<span class="badge bg-soft-danger text-danger ms-2 mb-2" v-show="item.actividad == 0">Anulado</span>
+													<span class="badge bg-soft-danger text-danger ms-2 mb-2" v-show="item.estado_silicona == 3">Devolución</span>
+												</div>
+											</div>
+											<div class="row" style="margin-left: 0px;">
+												<div class="col-12" v-show="item.estado_silicona == 3">
+													<button class="btn btn-soft-secondary btn-sm mt-0 w-100" @click="AbrirOffCanvasSilicona(item,'devolucion')" data-bs-toggle="tooltip" data-bs-placement="top" title="Gestionar">
+														<i class="ri-check-fill fs-18"></i>
+													</button>
+												</div>
+												<div class="col-12" v-show="(!item.estado_silicona || item.nuevoResponsable) && item.responsables.length > 0 && (tipoUser == 'supervisor_silicona' || tipoUser == 'silicona' || tipoUser == 'admin') && item.actividad != 0">
+													<button class="btn btn-soft-success btn-sm fs-15 mt-0 w-100" @click="AsignarResponsableSilicona(item)" data-bs-toggle="tooltip" data-bs-placement="top" title="Asignar Responsable/s">
+														Asignar Responsable/s
+													</button>
+												</div>
+												<div class="col-12" v-show="item.estado_ensamble == 2 && item.actividad != 0 && item.estado_silicona == 2">
+													<button class="btn btn-soft-dark btn-sm mt-0 w-100" @click="AbrirOffCanvasSilicona(item,'ver')" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver">
+														<i class="ri-eye-line fs-18"></i>
+													</button>
+												</div>
+												<div class="col-6" v-show="item.estado_silicona == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_silicona' || tipoUser == 'silicona' || tipoUser == 'admin')  && item.actividad != 0 && item.estado_ensamble == 2 && !item.nuevoResponsable">
+													<button class="btn btn-soft-danger btn-sm mt-0 w-100" @click="AbrirOffCanvasSilicona(item,'parcial')"  data-bs-toggle="tooltip" data-bs-placement="top" title="Parcial">
+														<i class="ri-close-fill fs-18"></i>
+													</button>
+												</div>
+												<div class="col-6" v-show="item.estado_silicona == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_silicona' || tipoUser == 'silicona' || tipoUser == 'admin')  && item.actividad != 0 && item.estado_ensamble == 2 && !item.nuevoResponsable">
+													<button class="btn btn-soft-success btn-sm mt-0 w-100" @click="AbrirOffCanvasSilicona(item,'finalizar')"  data-bs-toggle="tooltip" data-bs-placement="top" title="Finalizar">
+														<i class="ri-check-fill fs-18"></i>
+													</button>
+												</div>
+											</div>
+											<hr>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
 		<div  class="modal fade" id="modalAsignarResponsable" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-lg">
                 <div class="modal-content">
@@ -545,9 +801,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/cleave.js@1.6.0/dist/cleave.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="/js/base_ordenes_produccion/componentes/comp-lista-adjuntos.js"></script>
-
-
 
 <script src="{{ URL::asset('build/js/app.js') }}"></script>
 <script src="/js/global.js"></script>

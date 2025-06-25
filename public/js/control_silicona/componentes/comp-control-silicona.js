@@ -7,6 +7,8 @@ Vue.component("comp-control-silicona", {
                 cantidad: "",
                 observaciones: "",
                 tipo: "",
+                fecha_vencimiento: "",
+                lote: "",
             },
             estadosActividadClass: {
                 en_proceso: "alert-warning alert-border-left",
@@ -61,10 +63,17 @@ Vue.component("comp-control-silicona", {
                         respuesta.registroSilicona.cantidad;
                     this.registroControl.observaciones =
                         respuesta.registroSilicona.observaciones;
+                    this.registroControl.fecha_vencimiento =
+                        respuesta.registroSilicona.fecha_vencimiento;
+                    this.registroControl.lote = respuesta.registroSilicona.lote;
                     this.registroControl.tipo = respuesta.registroSilicona.tipo;
                     this.registroControl.id = respuesta.registroSilicona.id;
                     this.mostrarFormulario = true;
-                    // this.registro.idsCortadores = respuesta.registroTroquelado.ids_cortadores.split(",");
+                    $("#sel_fecha_vencimiento").val(
+                        vue_global.convertirFechaMostrar(
+                            this.registroControl.fecha_vencimiento
+                        )
+                    );
                 },
             ]);
         },
@@ -72,8 +81,39 @@ Vue.component("comp-control-silicona", {
             if (this.registroControl.cantidad == "") {
                 Swal.fire({
                     icon: "warning",
-                    title: "¡Atención!",
+                    title: "¡Alerta!",
                     text: "Por favor, ingrese la cantidad.",
+                });
+                return false;
+            }
+            let fecha_vencimiento = $("#sel_fecha_vencimiento").val();
+            if (fecha_vencimiento == "" || fecha_vencimiento == null) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "¡Alerta!",
+                    text: "Por favor, seleccione fecha vencimiento.",
+                });
+                return false;
+            }
+            if (
+                this.registroControl.tipo == "" ||
+                this.registroControl.tipo == null
+            ) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "¡Alerta!",
+                    text: "Por favor, ingrese tipo silicona.",
+                });
+                return false;
+            }
+            if (
+                this.registroControl.lote == "" ||
+                this.registroControl.lote == null
+            ) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "¡Alerta!",
+                    text: "Por favor, ingrese lote silicona.",
                 });
                 return false;
             }
@@ -107,6 +147,8 @@ Vue.component("comp-control-silicona", {
                 })
                 .then((result) => {
                     if (result.isConfirmed) {
+                        this.registroControl.fecha_vencimiento =
+                            vue_global.ConvertirFecha(fecha_vencimiento);
                         const registro = {
                             cantidad: this.registroControl.cantidad,
                             observaciones: this.registroControl.observaciones,
@@ -114,6 +156,9 @@ Vue.component("comp-control-silicona", {
                             estado_silicona: this.tipo == "parcial" ? 1 : 2,
                             ids_responsables: this.orden.responsables,
                             tipo: this.registroControl.tipo,
+                            fecha_vencimiento:
+                                this.registroControl.fecha_vencimiento,
+                            lote: this.registroControl.lote,
                         };
                         vue_global.ajax_peticion(
                             "GuardarDetalleControlSilicona",
@@ -150,6 +195,8 @@ Vue.component("comp-control-silicona", {
                 cantidad: "",
                 observaciones: "",
                 tipo: "",
+                fecha_vencimiento: "",
+                lote: "",
             };
         },
         Cancelar() {
@@ -236,6 +283,63 @@ Vue.component("comp-control-silicona", {
     mounted() {
         this.Listar();
         this.estado = this.orden.estado_silicona;
+        this.$nextTick(() => {
+            flatpickr(".flatpickrSilicona", {
+                dateFormat: "d M Y",
+                locale: {
+                    months: {
+                        shorthand: [
+                            "ENE",
+                            "FEB",
+                            "MAR",
+                            "ABR",
+                            "MAY",
+                            "JUN",
+                            "JUL",
+                            "AGO",
+                            "SEP",
+                            "OCT",
+                            "NOV",
+                            "DIC",
+                        ],
+                        longhand: [
+                            "Enero",
+                            "Febrero",
+                            "Marzo",
+                            "Abril",
+                            "Mayo",
+                            "Junio",
+                            "Julio",
+                            "Agosto",
+                            "Septiembre",
+                            "Octubre",
+                            "Noviembre",
+                            "Diciembre",
+                        ],
+                    },
+                    weekdays: {
+                        shorthand: [
+                            "Dom",
+                            "Lun",
+                            "Mar",
+                            "Mié",
+                            "Jue",
+                            "Vie",
+                            "Sáb",
+                        ],
+                        longhand: [
+                            "Domingo",
+                            "Lunes",
+                            "Martes",
+                            "Miércoles",
+                            "Jueves",
+                            "Viernes",
+                            "Sábado",
+                        ],
+                    },
+                },
+            });
+        });
     },
     template: /* vue-html */ `
 	<div class="accordion custom-accordionwithicon mb-3" :id="'accordionWithicon_parciales' + orden.id">
@@ -286,9 +390,19 @@ Vue.component("comp-control-silicona", {
 									<label class="form-label fw-bold">Cantidad</label>
 									<input type="text" v-model="registroControl.cantidad" placeholder="Ingrese Cantidad" class="form-control" :disabled="accion == 'ver'">
 								</div>
+                                <div class="col-6 mb-3 mt-2">
+                                    <label class="form-label fw-bold">Fecha Vencimiento</label>
+                                    <div class="input-group">
+                                        <input type="text" id="sel_fecha_vencimiento" class="form-control flatpickr flatpickr-input flatpickrSilicona active" placeholder="Seleccione Fecha" required="" readonly="readonly" :disabled="accion == 'ver'">
+                                    </div>
+                                </div>
 								<div class="col-6 mb-3 mt-2">
-									<label class="form-label fw-bold">Tipo</label>
+									<label class="form-label fw-bold">Tipo Silicona</label>
 									<input type="text" v-model="registroControl.tipo" placeholder="Ingrese Tipo" class="form-control" :disabled="accion == 'ver'">
+								</div>
+								<div class="col-6 mb-3 mt-2">
+									<label class="form-label fw-bold">Lote Silicona</label>
+									<input type="text" v-model="registroControl.lote" placeholder="Ingrese Tipo" class="form-control" :disabled="accion == 'ver'">
 								</div>
 							</div>
 							<div class="row">

@@ -319,7 +319,7 @@
 									<span class="badge bg-soft-dark text-dark" v-show="item.actividad != 0 && item.estado_ensamble != 2 && item.estado_ensamble != 3">Pendiente Ensamble</span>
 									<span class="badge bg-soft-dark text-dark" v-show="item.origen == 2 && item.estado_silicona != 2 && item.estado_silicona != 3">Pendiente Silicona</span>
 									<span class="badge bg-soft-danger text-danger" v-show="item.actividad == 0">Anulado</span>
-									<span class="badge bg-soft-danger text-danger" v-show="item.actividad != 0 && (item.estado_ensamble == 3 || item.estado_silicona == 3)">Devolución Pendiente</span>
+									<span class="badge bg-soft-danger text-danger" v-show="item.actividad != 0 && (item.estado_ensamble == 3 || item.estado_silicona == 3)">Devolución</span>
 								</div>
 								<div class="col-2 py-2 text-center">
 									<button class="btn btn-soft-success btn-sm mt-0" @click="AbrirOffCanvasControlCalidad(item,'finalizar')" v-show="item.estado_calidad == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin')  && item.actividad != 0 && item.estado_ensamble == 2 && !item.nuevoResponsable && (item.origen != 2 || item.estado_silicona == 2)" data-bs-toggle="tooltip" data-bs-placement="top" title="Finalizar">
@@ -547,7 +547,7 @@
 													<span class="badge bg-soft-dark text-dark ms-2 mb-2" v-show="item.actividad != 0 && item.estado_ensamble != 2 && item.estado_ensamble != 3">Pendiente Ensamble</span>
 													<span class="badge bg-soft-dark text-dark ms-2 mb-2" v-show="item.origen == 2 && item.estado_silicona != 2">Pendiente Silicona</span>
 													<span class="badge bg-soft-danger text-danger ms-2 mb-2" v-show="item.actividad == 0">Anulado</span>
-													<span class="badge bg-soft-danger text-danger ms-2 mb-2" v-show="item.actividad != 0 && item.estado_ensamble == 3">Devolución Pendiente</span>
+													<span class="badge bg-soft-danger text-danger ms-2 mb-2" v-show="item.actividad != 0 && item.estado_ensamble == 3">Devolución</span>
 												</div>
 											</div>
 											<div class="row" style="margin-left: 0px;">

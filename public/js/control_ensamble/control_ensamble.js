@@ -201,7 +201,7 @@ let vue_control_ensamble = new Vue({
         },
         ListarDatosInicialesControlEnsamble() {
             vue_global.ajax_peticion(
-                "ListarDatosInicialesControlPintura",
+                "ListarOrdenesProduccionRadicadosFiltro",
                 null,
                 [
                     (respuesta) => {

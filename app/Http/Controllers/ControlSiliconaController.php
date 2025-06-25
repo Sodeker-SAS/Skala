@@ -298,6 +298,8 @@ class ControlSiliconaController extends Controller
             $date = date('Y-m-d H:i:s');
             $ids_responsables = implode(',', $datos->ids_responsables);
             $estado_silicona = $datos->estado_silicona;
+            $fecha_vencimiento = $datos->fecha_vencimiento ?? null;
+            $lote = $datos->lote ?? null;
             // Verificar si ya existe un registro activo para esta orden
             $ordenSilicona = DB::table('ordenes_produccion_silicona')
                 ->where('id_orden_produccion', $id_orden)
@@ -320,6 +322,8 @@ class ControlSiliconaController extends Controller
                     ->update([
                         'fecha_fin'           => $fechaFin,
                         'ids_responsables'    => $ids_responsables,
+                        'fecha_vencimiento' => $fecha_vencimiento,
+                        'lote'                => $lote,
                         'observaciones'       => $datos->observaciones,
                         'cantidad'            => $datos->cantidad,
                         'tipo'                => $datos->tipo,
@@ -335,6 +339,8 @@ class ControlSiliconaController extends Controller
                     'fecha_inicio'         => $fechaFin,
                     'fecha_fin'            => $fechaFin,
                     'estado'               => 1,
+                    'fecha_vencimiento'    => $fecha_vencimiento,
+                    'lote'                 => $lote,
                     'ids_responsables'     => $ids_responsables,
                     'cantidad'             => $datos->cantidad,
                     'tipo'                 => $datos->tipo,

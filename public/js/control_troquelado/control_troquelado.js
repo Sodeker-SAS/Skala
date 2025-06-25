@@ -191,7 +191,7 @@ let vue_control_troquelado = new Vue({
         },
         ListarDatosInicialesControlTroquelado() {
             vue_global.ajax_peticion(
-                "ListarDatosInicialesControlPintura",
+                "ListarOrdenesProduccionRadicadosFiltro",
                 null,
                 [
                     (respuesta) => {
