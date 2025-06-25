@@ -51,9 +51,6 @@ Vue.component("comp-cotizacion-item-composicion-line", {
   methods: {
 
     initInputs() {
-
-      console.log("initInputs() llamado para la fila con detalle.id:", this.detalle.id);
-      
       
       const rowEl = this.$el;                          // <tr> de este componente
       const id    = this.detalle.id;
@@ -301,7 +298,6 @@ Vue.component("comp-cotizacion-item-composicion-line", {
           $("#modal-tipologia-" + this.registro.id).modal("show");
         }
       } else if (this.registro.tipoArticulo == 'vidrio' && this.hayVentaneriaActiva == true) {
-        console.log("emitir evento buscar articulo ventaneria");
         
         this.$emit("buscar-articulo-ventaneria");
 
@@ -460,9 +456,12 @@ Vue.component("comp-cotizacion-item-composicion-line", {
               this.registro.total = respuesta.total;
               this.registro.idPrecio = respuesta.id_precio || null;
 
-              // Verificar si las medidas estan dentro del rango permitido
-              this.alerta.estado = respuesta.fuera_de_rango;
-              this.alerta.mensaje =  "Las medidas estan por fuera del rango permitido.";
+              if (this.registro.tipoArticulo == 'ventaneria') {
+                const estadoAlerta = respuesta.fuera_de_rango;
+                const mensajeAlerta = "Las medidas estan por fuera del rango permitido.";
+                this.ActualizarAlerta( estadoAlerta, mensajeAlerta);
+              }
+              
             } else {
               this.registro.valorUnitario = 0;
               this.registro.valorTotal = 0;
@@ -522,7 +521,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
 
     async onRegistroChange() {
       await this.CalcularValorTotal();
-      await this.GuardarComposicionLine();
+      await this.GuardarComposicionLine();;
       this.$emit('calcular-totales-composicion');
       this.$emit("buscar-articulo-ventaneria");
       this.$emit('buscar-articulos-vidrio');
@@ -552,6 +551,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
       this.registro.largo = this.detalle.largo || 0;
       this.registro.cantidad = this.detalle.cantidad || 0;
       this.registro.notas = this.detalle.notas || "";
+      this.registro.aplicaSumaM2 = this.detalle.suma_m2 == 1 || false; // 1: true, 0: false
 
       // // 6) Espera a que Vue pinte el template con esos nuevos valores
       await this.$nextTick();
@@ -560,7 +560,17 @@ Vue.component("comp-cotizacion-item-composicion-line", {
 
       // // 7) Vuelve a enganchar tus inputs flotantes sobre la fila ya poblada
       this.initInputs();
-    }
+    },
+
+    ActualizarAlerta(estado, mensaje) {
+      
+      this.alerta.estado = estado;
+      this.alerta.mensaje = mensaje || "";
+
+      this.$nextTick(() => {
+        $('[data-bs-toggle="tooltip"]').tooltip();
+      });
+    },
     
 
   },
@@ -590,14 +600,17 @@ Vue.component("comp-cotizacion-item-composicion-line", {
 
     // cuando el área total de vidrio supera el área de ventanería
     areaTotalVidrioSuperaAreaVentaneria(nuevo) {
-      this.alerta.estado  = nuevo;
-      this.alerta.mensaje = nuevo
-        ? "El área de vidrio supera el área de ventanería."
-        : "";
+      // this.ActualizarAlerta();
+      if (this.registro.tipoArticulo === 'vidrio' && this.hayVentaneriaActiva) {
+        const areaVidrio    = this.registroArticuloVidrio.areaTotal || 0;
+        const areaVentaneria = this.registroArticuloVentaneria.areaTotal || 0;
+        const estado = areaVidrio > areaVentaneria;
+        const mensaje = estado ? "El área de vidrio supera el área de ventanería." : "";
 
-      this.$nextTick(() => {
-        $('[data-bs-toggle="tooltip"]').tooltip();
-      });
+        this.ActualizarAlerta(estado, mensaje);
+      } else {
+        this.ActualizarAlerta(false, null);
+      }
     }
 
 
