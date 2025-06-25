@@ -66,13 +66,9 @@ Vue.component("comp-cotizacion-item", {
       vue_global.ajax_peticion("CalcularTotalesItemCotizacion", registro, [
         (respuesta) => {
           if (respuesta.status == 'success') {
-            // this.totales.totalM2 = respuesta.area_total;
-            // this.totales.valorTotal = respuesta.valor_total;
-            // this.totales.valorUnitario = respuesta.valor_total_unit;
             this.totales.totalM2      = Number(respuesta.area_total       ).toFixed(2);
             this.totales.valorTotal    = Number(respuesta.valor_total      ).toFixed(2);
             this.totales.valorUnitario = Number(respuesta.valor_total_unit ).toFixed(2);
-
           }
         }
       ]);
@@ -80,6 +76,44 @@ Vue.component("comp-cotizacion-item", {
 
     DuplicarItem() {
       this.$emit("duplicar-item", this.item.id);
+    },
+
+    EliminarComposicion(idComposicion) {
+      const registro = {
+        idComposicion: idComposicion
+      };
+
+      Swal.fire({
+        title: '¿Estás seguro?',
+        text: "¿Deseas eliminar esta composición?",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#0ab39c',
+        cancelButtonColor: '#f06548',
+        confirmButtonText: 'Sí, eliminar',
+        cancelButtonText: 'Cancelar'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          vue_global.ajax_peticion("EliminarComposicion", registro, [
+            (respuesta) => {
+              if (respuesta.status == 'success') {
+                Swal.fire({
+                  title: '¡Eliminado!',
+                  text: 'La línea de composición ha sido eliminada.',
+                  icon: 'success',
+                  confirmButtonColor: '#0ab39c',
+                  timer: 1500
+                });
+
+                this.composiciones = this.composiciones.filter(item => item.id != idComposicion);
+                this.CalcularTotales();
+
+              }
+            }
+          ]);
+        }
+      });
+
     }
 
   },
@@ -235,6 +269,7 @@ Vue.component("comp-cotizacion-item", {
                 ref="itemArticulo"
                 :composicion="composicion"
                 @calcular-totales-item="CalcularTotales"
+                @eliminar-composicion="EliminarComposicion"
               >
               </comp-cotizacion-item-composicion>
 

@@ -931,5 +931,39 @@ class CotizacionesController extends Controller {
             ]);
         }
     }
+
+    public function EliminarComposicion(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+            
+            $id_composicion = $datos->idComposicion;
+            $composicion = CotizacionItemComposicion::find($id_composicion);
+            
+            if (!$composicion) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Composición no encontrada.'
+                ]);
+            }
+            
+            // Eliminar todas las líneas de la composición
+            CotizacionItemComposicionLine::where('id_composicion', $id_composicion)->delete();
+            // Eliminar la composición
+            $composicion->delete();
+            
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Composición eliminada exitosamente.'
+            ]);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudo eliminar la composición. Error: ' . $th->getMessage()
+            ]);
+        }
+    }
     
 }
