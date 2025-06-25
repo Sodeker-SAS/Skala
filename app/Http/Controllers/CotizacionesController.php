@@ -279,11 +279,16 @@ class CotizacionesController extends Controller {
                 $diferenciaAlto = $altoMatch - $alto;
                 $diferenciaLargo = $largoMatch - $largo;
                 
-                if (($diferenciaLargo > 50 || $diferenciaLargo < -50) || 
-                    ($diferenciaAlto > 50 || $diferenciaAlto < -50)) {
-                    $fueraDeRango = true;
-                } else {
-                    $fueraDeRango = false;
+                $fuera_rango_largo = false;
+                $fuera_rango_alto = false;
+
+                if (($diferenciaLargo > 50 || $diferenciaLargo < -50)) {
+                    $fuera_rango_largo = true;
+
+                } 
+
+                if (($diferenciaAlto > 50 || $diferenciaAlto < -50)) {
+                    $fuera_rango_alto = true;
                 }
     
                 // C. Ahora, con esas dos medidas (“altoMatch” y “largoMatch”), busca el registro exacto:
@@ -317,7 +322,8 @@ class CotizacionesController extends Controller {
                     'largo_seleccionado' => $largoMatch,
                     'valor_unitario'    => $precioUnitario,
                     'valor_total'        => $valorTotal,
-                    'fuera_de_rango'     => $fueraDeRango,
+                    'fuera_rango_alto'     => $fuera_rango_alto,
+                    'fuera_rango_largo'    => $fuera_rango_largo,
                     'total' => $total_m2,
                     'id_precio' => $filaPrecio->id,
                 ]);
