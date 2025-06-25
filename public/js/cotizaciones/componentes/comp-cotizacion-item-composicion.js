@@ -38,6 +38,10 @@ Vue.component("comp-cotizacion-item-composicion", {
 
             if (this.detalles.length == 0) {
               this.CrearComposicionLineCotizacion();
+            } else {
+              this.CalcularTotalesComposicion();
+              // this.BuscarArticuloVentaneria();
+              // this.BuscarArticulosVidrio();
             }
           }
         }
