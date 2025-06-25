@@ -227,11 +227,10 @@ Vue.component("comp-cotizacion-item", {
                   <a href="#" class="text-muted fs-12 mb-0">$ {{ formatear_numeros(totales.valorTotal) }}</a>
                 </h5>
               </div>
-              <div class="col-auto px-4">
+              <div class="col-auto ps-4">
                 <i class="ri ri-arrow-down-s-line fs-18"></i>
               </div>
             </div>
-            <!-- === Fin de tu ROW personalizado === -->
           </div>
         </h2>
 

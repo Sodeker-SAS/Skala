@@ -43,7 +43,10 @@ Vue.component("comp-cotizacion-item-composicion-line", {
       alerta: {
         estado: false,
         mensaje: "",
-      }
+      },
+
+      fueraRangoAlto: false,
+      fueraRangoLargo: false,
 
     };
   },
@@ -457,10 +460,15 @@ Vue.component("comp-cotizacion-item-composicion-line", {
               this.registro.idPrecio = respuesta.id_precio || null;
 
               if (this.registro.tipoArticulo == 'ventaneria') {
-                const estadoAlerta = respuesta.fuera_de_rango;
+
+                const estadoAlerta = respuesta.fuera_rango_alto || respuesta.fuera_rango_largo;
                 const mensajeAlerta = "Las medidas estan por fuera del rango permitido.";
+
+                this.fueraRangoAlto = respuesta.fuera_rango_alto;
+                this.fueraRangoLargo = respuesta.fuera_rango_largo;
                 this.ActualizarAlerta( estadoAlerta, mensajeAlerta);
-              }
+                
+              };
               
             } else {
               this.registro.valorUnitario = 0;
@@ -665,39 +673,55 @@ Vue.component("comp-cotizacion-item-composicion-line", {
         {{ registro.cantidad }}
       </td>
 
+      <!-- Editable largo -->
       <td
-        :class="'editable-' + detalle.id + ' numeric-' + detalle.id" 
-        class="py-2" 
         :id="'td-largo-' + detalle.id"
+        :class="[
+          'py-2',
+          'editable-' + detalle.id,
+          'numeric-' + detalle.id,
+          { 'text-danger': fueraRangoLargo }
+        ]"
         style="cursor: pointer;"
         v-show="habilitarLargo"
       >
         {{ registro.largo }}
       </td>
 
+      <!-- Lectura de largo -->
       <td
-        class="py-2 bg-light" 
+        class="py-2 bg-light"
+        :class="{ 'text-danger': fueraRangoLargo }"
         v-show="!habilitarLargo"
       >
         {{ registro.largo }}
       </td>
 
+
+      <!-- Cuando el campo es editable -->
       <td
-        :class="'editable-' + detalle.id + ' numeric-' + detalle.id" 
-        class="py-2" 
         :id="'td-alto-' + detalle.id"
+        :class="[
+          'py-2',
+          'editable-' + detalle.id,
+          'numeric-' + detalle.id,
+          { 'text-danger': fueraRangoAlto }
+        ]"
         style="cursor: pointer;"
         v-show="habilitarAlto"
       >
-        {{ registro.alto }}
+      {{ registro.alto }}
       </td>
 
+      <!-- Cuando el campo está en modo sólo lectura -->
       <td
-        class="py-2 bg-light" 
+        class="py-2 bg-light"
+        :class="{ 'text-danger': fueraRangoAlto }"
         v-show="!habilitarAlto"
       >
-        {{ registro.alto }}
+      {{ registro.alto }}
       </td>
+
 
       <td class="py-2" >
         {{ formatear_numeros(this.registro.total) }}
