@@ -35,7 +35,7 @@ Vue.component("comp-cotizacion-item", {
             if (this.composiciones.length == 0) {
               this.CrearArticuloItemCotizacion();
             }else {
-              this.CalcularTotales();
+              this.CalcularTotalesItem();
             }
           }
         }
@@ -58,7 +58,7 @@ Vue.component("comp-cotizacion-item", {
       ])
     },
 
-    CalcularTotales() {
+    CalcularTotalesItem() {
       const registro = {
         idItem: this.item.id,
       };
@@ -106,7 +106,7 @@ Vue.component("comp-cotizacion-item", {
                 });
 
                 this.composiciones = this.composiciones.filter(item => item.id != idComposicion);
-                this.CalcularTotales();
+                this.CalcularTotalesItem();
 
               }
             }
@@ -114,6 +114,10 @@ Vue.component("comp-cotizacion-item", {
         }
       });
 
+    },
+
+    EditarItem() {
+      this.$emit("editar-item", this.item.id);
     }
 
   },
@@ -254,8 +258,8 @@ Vue.component("comp-cotizacion-item", {
                   <button type="button" class="btn btn-sm btn-light">Acciones</button>
                   <button type="button" class="btn btn-sm btn-light dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></button>
                   <div class="dropdown-menu">
-                    <a class="dropdown-item" href="#" @click="DuplicarItem()">Duplicar</a>
-                    <a class="dropdown-item" href="#">Editar</a>
+                    <a class="dropdown-item" href="#!" @click="DuplicarItem()">Duplicar</a>
+                    <a class="dropdown-item" href="#!" @click="EditarItem()">Editar</a>
                   </div>
                 </div><!-- /btn-group -->
               </div>
@@ -267,7 +271,7 @@ Vue.component("comp-cotizacion-item", {
                 :key="'item-line-' + composicion.id" 
                 ref="itemArticulo"
                 :composicion="composicion"
-                @calcular-totales-item="CalcularTotales"
+                @calcular-totales-item="CalcularTotalesItem"
                 @eliminar-composicion="EliminarComposicion"
               >
               </comp-cotizacion-item-composicion>

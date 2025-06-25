@@ -791,14 +791,14 @@ class CotizacionesController extends Controller {
                 ->sum('valor_total');
 
             $cotizacion_item = CotizacionItem::find($id_cotizacion_item);
-            $cotizacion_item->area_unit = $total_m2_unit;
+            $cotizacion_item->area_composiciones_unit = $total_m2_unit;
             $cotizacion_item->valor_unit = $valor_total_unit;
 
             $cantidad = $cotizacion_item->cantidad;
             $area_total = $total_m2_unit * $cantidad;
             $valor_total = $valor_total_unit * $cantidad;
 
-            $cotizacion_item->area_total = $area_total;
+            $cotizacion_item->area_composiciones_total = $area_total;
             $cotizacion_item->valor_total = $valor_total;
             // $cotizacion_item->valor_m2 = $valor_total / $area_total;
             $cotizacion_item->valor_m2 = $area_total > 0
@@ -968,6 +968,67 @@ class CotizacionesController extends Controller {
                 'status' => 'error',
                 'titulo' => 'Error',
                 'mensaje' => 'No se pudo eliminar la composición. Error: ' . $th->getMessage()
+            ]);
+        }
+    }
+
+    public function ActualizarItemCotizacion(Request $request)  {
+        try {
+            $datos = json_decode($request->data);
+
+            $cotizacionItem = CotizacionItem::find($datos->idItem);
+
+            if (!$cotizacionItem) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Item de cotización no encontrado.'
+                ]);
+            }
+            $cotizacionItem->referencia = $datos->ref;
+            $cotizacionItem->ubicacion = $datos->ubicacion;
+            $cotizacionItem->cantidad = $datos->cantidad;
+            $cotizacionItem->largo = $datos->largo;
+            $cotizacionItem->alto = $datos->alto;
+
+            $area_unit = ($datos->largo * $datos->alto) / 1000000; // area de mm a m2
+            $area_total = $area_unit * $datos->cantidad;
+
+            $cotizacionItem->area_unit = $area_unit;
+            $cotizacionItem->area_total = $area_total;
+            $cotizacionItem->notas = $datos->notas;
+            $cotizacionItem->id_usuario_modifica = auth()->user()->id;
+            $cotizacionItem->updated_at = date('Y-m-d H:i:s');
+            $cotizacionItem->save();
+
+            $item = [
+                'id' => $cotizacionItem->id,
+                'referencia' => $cotizacionItem->referencia,
+                'serie' => $cotizacionItem->serie,
+                'ubicacion' => $cotizacionItem->ubicacion,
+                'cantidad' => $cotizacionItem->cantidad,
+                'largo' => $cotizacionItem->largo,
+                'alto' => $cotizacionItem->alto,
+                'area_unit' => $cotizacionItem->area_unit,
+                'area_total' => $cotizacionItem->area_total,
+                'valor_unit' => $cotizacionItem->valor_unit,
+                'valor_total' => $cotizacionItem->valor_total,
+                'notas' => $cotizacionItem->notas,
+                'estado' => $cotizacionItem->estado,
+            ];
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Item de cotización actualizado exitosamente.',
+                'item_actualizado' => $item
+            ]);
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudo actualizar el item de cotización. Error: ' . $th->getMessage()
             ]);
         }
     }
