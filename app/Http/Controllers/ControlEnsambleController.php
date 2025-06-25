@@ -156,6 +156,13 @@ class ControlEnsambleController extends Controller
                             ->where('id_orden_produccion', $item->id)
                             ->orderByDesc('id') // ordena del más reciente al más antiguo
                             ->value("descripcion");
+
+                        //buscar el ordenes_produccion_ensamble el ultimo registro y tomar el campo observaciones
+                        $ordenEnsamble = DB::table('ordenes_produccion_ensamble')
+                            ->where('id_orden_produccion', $item->id)
+                            ->orderByDesc('id') // o cualquier campo relevante
+                            ->first();
+                        $item->observaciones = $ordenEnsamble ? $ordenEnsamble->observaciones : null;
                         return $item;
                     });
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control corte de manera correcta","Tipo"=>"success","ordenes_produccion_radicados"=>$ordenes_produccion_radicados];
@@ -328,7 +335,7 @@ class ControlEnsambleController extends Controller
                     'fecha_fin'           => $responsables[0]->fecha_fin ?? null,
                     'total_dias'          => $responsables[0]->total_dias ?? 0,
                     'ids_ensambladores'   => $ids_responsables,
-                    'observaciones'       => null,
+                    'observaciones'       => $datos->observaciones ?? null,
                     'estado'              => 1,
                     'id_usuario_crea'     => Auth::user()->id,
                     'created_at'          => date('Y-m-d H:i:s'),
@@ -426,7 +433,7 @@ class ControlEnsambleController extends Controller
                     'fecha_fin'           => $responsables[0]->fecha_fin ?? null,
                     'total_dias'          => $responsables[0]->total_dias ?? 0,
                     'ids_ensambladores'   => $ids_responsables,
-                    'observaciones'       => null,
+                    'observaciones'       => $datos->observaciones ?? null,
                     'estado'              => 1,
                     'id_usuario_crea'     => Auth::user()->id,
                     'created_at'          => date('Y-m-d H:i:s'),

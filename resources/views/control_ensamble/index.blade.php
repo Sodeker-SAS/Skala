@@ -674,6 +674,13 @@
 							</tbody>
 						</table>
 
+						<div class="row">
+							<div class="col-12 mt-3">
+								<label class="form-label">Observaciones</label>
+								<textarea class="form-control" id="txt_observaciones" rows="3" placeholder="Observaciones" v-model="registroOrden.observaciones" :disabled="tipo != 'responsables' && tipo != 'finalizar' "></textarea>
+							</div>
+						</div>
+
 						<div v-show="tipo == 'devolucion'" class="mt-4">
 							{{-- <h6 class="my-3 text-uppercase fw-semibold text-muted"></h6> --}}
 							{{-- <td class="row">
