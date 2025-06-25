@@ -351,6 +351,7 @@ let vue_control_ensamble = new Vue({
                             responsables: responsables,
                             id_orden: this.registroOrden.id,
                             valor_liquidacion_ensamble: numero_liquidacion,
+                            observaciones: this.registroOrden.observaciones,
                         };
                         vue_global.ajax_peticion(
                             "AsignarResponsableEnsamble",
@@ -381,6 +382,8 @@ let vue_control_ensamble = new Vue({
                                             orden.estado_ensamble = 1;
                                             orden.nombres_responsables =
                                                 respuesta.nombres_responsables;
+                                            orden.observaciones =
+                                                this.registroOrden.observaciones;
                                         }
                                         //actualizar el old
                                         let ordenold =
@@ -397,6 +400,8 @@ let vue_control_ensamble = new Vue({
                                             ordenold.estado_ensamble = 1;
                                             ordenold.nombres_responsables =
                                                 respuesta.nombres_responsables;
+                                            ordenold.observaciones =
+                                                this.registroOrden.observaciones;
                                         }
 
                                         //cerrar el offcanvas
@@ -669,6 +674,7 @@ let vue_control_ensamble = new Vue({
                             responsables: responsables,
                             actividad: result.isConfirmed ? 9 : 7,
                             origen: result.isConfirmed ? 1 : 2, // 1: Calidad, 2: Silicona
+                            observaciones: this.registroOrden.observaciones,
                         };
                         vue_global.ajax_peticion(
                             "FinalizarEnsamble",
@@ -698,6 +704,8 @@ let vue_control_ensamble = new Vue({
                                             this.registroOrden.estado_ensamble = 2;
                                             orden.nombres_responsables =
                                                 respuesta.nombres_responsables;
+                                            orden.observaciones =
+                                                this.registroOrden.observaciones;
                                         }
                                         //actualizar el old
                                         let ordenold =
@@ -712,6 +720,8 @@ let vue_control_ensamble = new Vue({
                                                 respuesta.responsables;
                                             ordenold.nombres_responsables =
                                                 respuesta.nombres_responsables;
+                                            ordenold.observaciones =
+                                                this.registroOrden.observaciones;
                                         }
                                         // Cerrar el offcanvas
                                         $("#canvasControlEnsamble").offcanvas(
