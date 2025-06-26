@@ -31,7 +31,9 @@ Vue.component("comp-cotizacion-form-info-general", {
         direccion: '',
         idCiudad: '',
       },
-      ciudades: []
+      ciudades: [],
+
+      habilitarGuardadoAutomatico: false, // Controla si se guarda automáticamente al cambiar campos
     };
   },
   methods: {
@@ -78,81 +80,57 @@ Vue.component("comp-cotizacion-form-info-general", {
     },
     
     ObtenerDatosInicialesCotizacion() {
-      vue_global.ajax_peticion("ObtenerDatosInicialesCotizacion", null, [
-        (respuesta) => {
-          if (respuesta.status == 'success') {
-            this.terceros = respuesta.terceros;
-            this.ciudades = respuesta.municipios;
-            this.initAutocompleteTerceros();
+      return new Promise(resolve => {
+        vue_global.ajax_peticion("ObtenerDatosInicialesCotizacion", null, [
+          (respuesta) => {
+            if (respuesta.status == 'success') {
+              this.terceros = respuesta.terceros;
+              this.ciudades = respuesta.municipios;
+              this.initAutocompleteTerceros();
+            }
+
+            resolve();
           }
-        }
-      ])
+        ])
+      });
     },
 
     ListarObrasTercero(idTercero) {
-      this.obras = [];
-      
-      var registro = {
-        idTercero: idTercero,
-      };
-
-      vue_global.ajax_peticion("obtenerObrasTerceroContratos", registro, [
-        (respuesta) => {
-          // this.obras = respuesta.obras;
-          this.updateObras(respuesta.obras);
-        }
-      ])
+      return new Promise(resolve => {
+        vue_global.ajax_peticion("obtenerObrasTerceroContratos", { idTercero }, [
+          (respuesta) => {
+            this.obras = respuesta.obras || [];
+            resolve();
+          }
+        ]);
+      });
     },
 
-
-    // *** Funciones autocomplete Terceros/clientes
-    async initAutocompleteTerceros() {
+    async initAutocompleteTerceros(idTerceroSeleccionado = null) {
+      // 1) Limpia instancia previa como antes…
       if (this.autoCompleteTercero) {
-        // this.autoCompleteTercero = null;
-        this.autoCompleteTercero.input.value = "";
-        this.registro.idTercero = null; // Limpia el ID de obra seleccionado
-
-        // a) borra el input y resultados
-        if (typeof this.autoCompleteTercero.clearCache === 'function') {
-          this.autoCompleteTercero.clearCache();     // borra la caché interna
-        }
-        // b) elimina cualquier <ul class="autoComplete_list"> que quede
+        this.autoCompleteTercero.clearCache?.();
+        this.autoCompleteTercero.destroy?.();
         document.querySelectorAll('.autoComplete_list').forEach(el => el.remove());
-        // c) y destruye la instancia
-        if (typeof this.autoCompleteTercero.destroy === 'function') {
-          this.autoCompleteTercero.destroy();
-        }
+        this.autoCompleteTercero = null;
+        this.registro.idTercero = null;
       }
-  
-      // 2) Espera a que Vue actualice el DOM
       await this.$nextTick();
-
+    
+      // 3) Monta la nueva instancia
       this.autoCompleteTercero = new autoComplete({
         selector: "#autoCompleteTercero",
-        data: {
-          src: () => Promise.resolve(this.terceros),
-          keys: ["nombreCompletoBusqueda"],
-          cache: true
-        },
+        data: { src: () => Promise.resolve(this.terceros), keys: ["nombreCompletoBusqueda"], cache: true },
         placeHolder: "Buscar cliente",
-        resultsList: {
-          maxResults: 10,
-          noResults: true,
-          tabSelect: true
-        },
+        resultsList: { maxResults: 10, noResults: true, tabSelect: true },
         resultItem: {
           highlight: true,
           element: (item, data) => {
             item.style.display = "flex";
             item.style.justifyContent = "space-between";
             item.innerHTML = `
-              <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" class="text-uppercase">
-                ${data.match}
-              </span>
-              <small style="color:rgba(0,0,0,0.4);">
-                ${data.value.telefono ? data.value.telefono : 'Sin teléfono'}
-              </small>
-            `;
+              <span class="text-uppercase">${data.match}</span>
+              <small>${data.value.telefono||'Sin teléfono'}</small>`;
           }
         },
         events: {
@@ -164,23 +142,28 @@ Vue.component("comp-cotizacion-form-info-general", {
           }
         }
       });
-
-      // Llama al evento de selección
       this.autoCompleteTercero.input.addEventListener(
-        "selection",
-        this.handleAutoCompleteSelectionTerceros
+        "selection", this.handleAutoCompleteSelectionTerceros
       );
+    
+      // 4) Si viene un selectedId, lo precargamos:
+      if (idTerceroSeleccionado != null) {
+        const rec = this.terceros.find(c => c.id == idTerceroSeleccionado);
+        if (rec) {
+          this.autoCompleteTercero.input.value = rec.nombreCompletoBusqueda;
+          this.registro.idTercero = rec.id;
+        }
+      }
     },
 
-    handleAutoCompleteSelectionTerceros(event) {
+    async handleAutoCompleteSelectionTerceros(event) {
       const feedback = event.detail;
       const record   = feedback.selection.value;
       this.autoCompleteTercero.input.value = record.nombreCompletoBusqueda;
       this.registro.idTercero = record.id;
       // Aquí disparas tu lógica tras seleccionar el cliente:
-      // ej: this.obtenerObrasTerceroContratos(record.id)
-      //     this.ListarAdjuntosTerceros(record.id)
-      this.ListarObrasTercero(record.id);
+      await this.ListarObrasTercero(record.id);
+      await this.initAutocompleteObra();
     },
 
     // Llama a este método si cargas/actualizas `terceros` dinámicamente
@@ -193,98 +176,33 @@ Vue.component("comp-cotizacion-form-info-general", {
 
     // ====================
 
-
-    /// *** Funciones autocomplete obra
-    async initAutocompleteObra() {
-      // 1) Si ya existe instancia, límpiala por completo:
+    async initAutocompleteObra(preselectId = null) {
+      // destrucción / limpieza de instancia previa…
       if (this.autoCompleteObra) {
-        // this.autoCompleteObra = null;
-
         this.autoCompleteObra.input.value = "";
-        this.registro.idObra = null; // Limpia el ID de obra seleccionado
-
-        // a) borra el input y resultados
-        if (typeof this.autoCompleteObra.clearCache === 'function') {
-          this.autoCompleteObra.clearCache();     // borra la caché interna
-        }
-        // b) elimina cualquier <ul class="autoComplete_list"> que quede
+        this.autoCompleteObra.destroy?.();
         document.querySelectorAll('.autoComplete_list').forEach(el => el.remove());
-        // c) y destruye la instancia
-        if (typeof this.autoCompleteObra.destroy === 'function') {
-          this.autoCompleteObra.destroy();
-        }
       }
-  
-      // 2) Espera a que Vue actualice el DOM
       await this.$nextTick();
   
-      // // 3) Crea una nueva instancia SIN caching
-      // this.autoCompleteObra = new autoComplete({
-      //   selector: "#autoCompleteObra",
-      //   data: {
-      //     src:   () => Promise.resolve(this.obras),
-      //     keys:  ["nombre"],
-      //     cache: false        // DESACTIVA cache para siempre leer `this.obras`
-      //   },
-      //   placeHolder: "Buscar obra",
-      //   threshold:   0,
-      //   resultsList: {
-      //     maxResults: 10,
-      //     noResults:  true,
-      //     tabSelect:  true
-      //   },
-      //   resultItem: {
-      //     highlight: true,
-      //     element:   (item, data) => {
-      //       item.style.display = "flex";
-      //       item.style.justifyContent = "space-between";
-      //       item.innerHTML = `
-      //         <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" class="text-uppercase">
-      //           ${data.match}
-      //         </span>
-      //         <!-- <small style="color:rgba(0,0,0,0.4);">
-      //           ${data.value.direccion || 'Sin dirección'}
-      //         </small> -->`;
-      //     }
-      //   },
-      //   events: {
-      //     input: {
-      //       focus: () => {
-      //         if (this.autoCompleteObra.input.value.length) {
-      //           this.autoCompleteObra.start();
-      //         }
-      //       }
-      //     }
-      //   }
-      // });
-  
-      // // 4) Enlaza el evento de selección
-      // this.autoCompleteObra.input.addEventListener(
-      //   "selection",
-      //   this.handleAutoCompleteSelectionObra
-      // );
-
+      // crea la nueva instancia
       this.autoCompleteObra = new autoComplete({
         selector: "#autoCompleteObra",
         data: {
-          src:   () => Promise.resolve(this.obras),
-          keys:  ["nombre"],
+          src: () => Promise.resolve(this.obras),
+          keys: ["nombre"],
           cache: false
         },
         placeHolder: "Buscar obra",
-        threshold:   0,
-        resultsList: {
-          maxResults: 100,
-          noResults:  true,
-          tabSelect:  true
-        },
+        threshold: 0,
+        resultsList: { maxResults: 100, noResults: true, tabSelect: true },
         resultItem: {
           highlight: true,
-          element:   (item, data) => {
+          element: (item, data) => {
             item.style.display = "flex";
             item.style.justifyContent = "space-between";
             item.innerHTML = `
-              <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" class="text-uppercase">
+              <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
                 ${data.match}
               </span>`;
           }
@@ -292,25 +210,35 @@ Vue.component("comp-cotizacion-form-info-general", {
         events: {
           input: {
             focus: () => {
-              // Arranca siempre, mostrando todas las obras
+              // siempre arranca mostrando TODO
               this.autoCompleteObra.start();
             }
           }
         }
       });
-    
-      // Enlaza el evento de selección
+  
       this.autoCompleteObra.input.addEventListener(
         "selection",
         this.handleAutoCompleteSelectionObra
       );
+  
+      // **Aquí** haces el pre-seleccionado, justo después de que tanto
+      // `this.obras` esté poblado como tu instancia de autocomplete creada:
+      if (preselectId !== null) {
+        const pre = this.obras.find(o => o.id == preselectId);
+        if (pre) {
+          this.autoCompleteObra.input.value = pre.nombre;
+          this.registro.idObra = pre.id;
+        }
+      }
     },
 
     // Cuando cambie la lista de obras:
-    async updateObras(nuevosObras) {
+    updateObras(nuevosObras) {
       this.obras = nuevosObras;
-      await this.initAutocompleteObra();
+      this.initAutocompleteObra();
     },
+
     handleAutoCompleteSelectionObra(event) {
       const feedback = event.detail;
       const record   = feedback.selection.value;
@@ -332,6 +260,9 @@ Vue.component("comp-cotizacion-form-info-general", {
 
 
     GuardarInformacionGeneralCotizacion() {
+
+      if (!this.habilitarGuardadoAutomatico) return; // Evita guardar si no está habilitado
+
       const registro = {
         idCotizacion: this.idCotizacion,
         idTercero: this.registro.idTercero,
@@ -489,18 +420,98 @@ Vue.component("comp-cotizacion-form-info-general", {
           }
         }
       ])
+    },
+
+    // ObtenerInformacionGeneralCotizacion() {
+    //   const registro = {
+    //     idCotizacion: this.idCotizacion,
+    //   };
+
+    //   return new Promise(resolve => {
+    //     vue_global.ajax_peticion("ObtenerInformacionGeneralCotizacion", registro, [
+    //       (respuesta) => {
+    //         if (respuesta.status == 'success') {
+    //           this.registro.idTercero = respuesta.cotizacion.id_tercero;
+    //           this.registro.idObra = respuesta.cotizacion.id_obra;
+    //           this.registro.clasificacionCot = respuesta.cotizacion.id_clasificacion_cot;
+    //           this.registro.clasificacionObra = respuesta.cotizacion.id_clasificacion_obra;
+    //           this.registro.fechaContratacion = respuesta.cotizacion.fecha_estimada_contratacion;
+    //           this.registro.fechaInstalacion = respuesta.cotizacion.fecha_estimada_instalacion;
+    //           this.registro.notas = respuesta.cotizacion.notas || '';
+
+
+    //           // 2) Inicializa autocomplete de ter­cero (si necesitas pre-seleccionar uno)
+    //           this.initAutocompleteTerceros(this.registro.idTercero);
+          
+    //           // 3) Carga obras para ese ter­cero
+    //           this.ListarObrasTercero(this.registro.idTercero);
+    //           // 4) Inicializa autocomplete de obra Y pre-selecciona
+    //           this.initAutocompleteObra(this.registro.idObra);
+
+
+    //         }
+
+    //         resolve();
+    //       }
+    //     ]);
+    //   });
+    // }
+
+    async ObtenerInformacionGeneralCotizacion() {
+
+      this.habilitarGuardadoAutomatico = false; // Deshabilita guardado automático mientras se carga la información
+
+      const registro = { idCotizacion: this.idCotizacion };
+    
+      await new Promise(resolve => {
+        vue_global.ajax_peticion("ObtenerInformacionGeneralCotizacion", registro, [
+          (respuesta) => {
+            if (respuesta.status === 'success') {
+              const cot = respuesta.cotizacion;
+              this.registro.idTercero = cot.id_tercero;
+              this.registro.idObra    = cot.id_obra;
+              this.registro.clasificacionCot = cot.id_clasificacion_cot;
+              this.registro.clasificacionObra = cot.id_clasificacion_obra;
+              this.registro.fechaContratacion = cot.fecha_estimada_contratacion;
+              this.registro.fechaInstalacion  = cot.fecha_estimada_instalacion;
+              this.registro.notas             = cot.notas || '';
+
+              $("#sel-clasificacion-cotizacion").val(this.registro.clasificacionCot).trigger('change');
+              $("#sel-clasificacion-obra").val(this.registro.clasificacionObra).trigger('change');
+            }
+            resolve();
+          }
+        ]);
+      });
+    
+      await this.initAutocompleteTerceros(this.registro.idTercero);
+      await this.ListarObrasTercero(this.registro.idTercero);
+      await this.initAutocompleteObra(this.registro.idObra);
+
+      this.habilitarGuardadoAutomatico = true; // Habilita guardado automático después de cargar la información
     }
+    
 
   },
 
   computed: {},
 
   props: [
+    "tipoVista",
     "idCotizacion"
   ],
 
-  mounted() {
+  async mounted() {
     this.InitFormulario();
+
+    if ([ 'editar','mostrar'].includes(this.tipoVista)) {
+      await this.ObtenerDatosInicialesCotizacion();
+      await this.ObtenerInformacionGeneralCotizacion();
+    }
+    else {
+      this.habilitarGuardadoAutomatico = true; // Habilita guardado automático en modo "crear"
+    }
+
   },
 
   watch: {

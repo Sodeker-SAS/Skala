@@ -9,7 +9,7 @@ Vue.component("comp-cotizacion", {
 
   data: function () {
     return {
-      idCotizacion: null, // ID de la cotización actual
+      id: this.idCotizacion, // ID de la cotización actual
     };
   },
 
@@ -28,7 +28,7 @@ Vue.component("comp-cotizacion", {
       vue_global.ajax_peticion("CrearCotizacion", null, [
         (respuesta) => {
           if (respuesta.status == 'success') {
-            this.idCotizacion = respuesta.id_cotizacion;
+            this.id = respuesta.id_cotizacion;
           }
         }
       ])
@@ -36,13 +36,18 @@ Vue.component("comp-cotizacion", {
 
     CalcularTotalesCotizacion() {
       this.$refs.cotizacionTotales.Calcular();
+    },
+
+    FinalizarCotizacion() {
+      vue_cotizaciones.tipoVista = 'lista';
     }
 
     
   },
   computed: {},
   props: [
-    "tipoVista"
+    "tipoVista",
+    "idCotizacion"
   ],
   mounted() {
     // Se ejecuta cuando se monta el componente
@@ -70,13 +75,13 @@ Vue.component("comp-cotizacion", {
       <div class="row">
         <div class="col-9">
 
-          <comp-cotizacion-form-info-general :id-cotizacion="idCotizacion" />
-          <comp-cotizacion-items :id-cotizacion="idCotizacion" />
+          <comp-cotizacion-form-info-general :id-cotizacion="id" :tipo-vista="tipoVista" />
+          <comp-cotizacion-items :id-cotizacion="id" :tipo-vista="tipoVista" />
           
           <div class="card" id="card-botones" >
             <div class="card-body">
               <div class="d-flex align-items-start gap-3">
-                <button type="button" class="btn btn-success btn-label right ms-auto nexttab nexttab" data-nexttab="pills-experience-tab">
+                <button type="button" class="btn btn-success btn-label right ms-auto nexttab nexttab" data-nexttab="pills-experience-tab" @click="FinalizarCotizacion()">
                   <i class="ri-arrow-right-line label-icon align-middle fs-16 ms-2"></i>Finalizar
                 </button>
               </div>
@@ -87,7 +92,7 @@ Vue.component("comp-cotizacion", {
 
 
         <div class="col-3">
-          <comp-cotizacion-totales :id-cotizacion="idCotizacion" ref="cotizacionTotales" />
+          <comp-cotizacion-totales :id-cotizacion="id" ref="cotizacionTotales" />
         </div>
 
 
