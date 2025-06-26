@@ -101,6 +101,7 @@ class ControlSiliconaController extends Controller
                     )
                     ->where('ordenes_produccion_radicados.id_radicado', $id_radicado)
                     ->where('ordenes_produccion_radicados.origen', 2)
+                    ->whereNotIn('ordenes_produccion_radicados.actividad', [10, 11, 12, 8, 14, 15])
                     ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
                     ->groupBy(
                         'ordenes_produccion_radicados.id',
@@ -366,7 +367,8 @@ class ControlSiliconaController extends Controller
             $estadoSilicona = DB::table('ordenes_produccion_radicados')
                 ->where('id_radicado', $id_radicado)
                 ->whereNotNull('orden_produccion')
-                ->where('actividad', '!=', 0)
+                // ->where('actividad', '!=', 0)
+                ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
                 ->where('origen', 2)
                 ->pluck('estado_silicona');
             if ($estadoSilicona->isNotEmpty()) {
@@ -439,7 +441,8 @@ class ControlSiliconaController extends Controller
             $estadosSilicona = DB::table('ordenes_produccion_radicados')
                 ->where('id_radicado', $id_radicado)
                 ->whereNotNull('orden_produccion')
-                ->where('actividad', '!=', 0)
+                // ->where('actividad', '!=', 0)
+                ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
                 ->where('origen', 2)
                 ->pluck('estado_silicona');
 
@@ -529,7 +532,8 @@ class ControlSiliconaController extends Controller
             $estadosSilicona = DB::table('ordenes_produccion_radicados')
                 ->where('id_radicado', $id_radicado)
                 ->whereNotNull('orden_produccion')
-                ->where('actividad', '!=', 0)
+                // ->where('actividad', '!=', 0)
+                ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
                 ->where('origen', 2)
                 ->pluck('estado_silicona');
 

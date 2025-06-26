@@ -170,7 +170,8 @@ class ControlCorteController extends Controller
                 $estadosCorte = DB::table('ordenes_produccion_radicados')
                     ->where('id_radicado', $id_radicado)
                     ->whereNotNull('orden_produccion')
-                    ->where('actividad', '!=', 0)
+                    // ->where('actividad', '!=', 0)
+                    ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
                     ->pluck('estado_corte');
                 if ($estadosCorte->isNotEmpty()) {
                     if ($estadosCorte->contains(2)) {
@@ -188,7 +189,8 @@ class ControlCorteController extends Controller
                             $radicadosTroquelado = DB::table('ordenes_produccion_radicados')
                                 ->where('id_radicado', $id_radicado)
                                 ->whereNotNull('orden_produccion')
-                                ->where('actividad', '!=', 0)
+                                // ->where('actividad', '!=', 0)
+                                ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
                                 ->pluck('estado_troquelado');
 
                             $estado_troquelado = 1;
@@ -433,6 +435,7 @@ class ControlCorteController extends Controller
                     )
                     ->where('ordenes_produccion_radicados.id_radicado', $id_radicado)
                     ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
+                    ->whereNotIn('ordenes_produccion_radicados.actividad', [10, 11, 12, 8, 14, 15])
                     // ->where('ordenes_produccion_radicados.estado', '!=', 0)
                     // ->where('ordenes_produccion_radicados.estado', 2)
                     ->groupBy(
@@ -569,7 +572,8 @@ class ControlCorteController extends Controller
                         $radicados = DB::table('ordenes_produccion_radicados')
                             ->where('id_radicado', $id_radicado)
                             ->whereNotNull('orden_produccion')
-                            ->where('actividad', '!=', 0)
+                            // ->where('actividad', '!=', 0)
+                            ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
                             ->pluck('estado_troquelado');
 
                         $estado_troquelado = 1; // Valor por defecto
@@ -597,7 +601,8 @@ class ControlCorteController extends Controller
             $estadosCorte = DB::table('ordenes_produccion_radicados')
                 ->where('id_radicado', $id_radicado)
                 ->whereNotNull('orden_produccion')
-                ->where('actividad', '!=', 0)
+                // ->where('actividad', '!=', 0)
+                ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
                 // ->where('estado', 2)
                 ->pluck('estado_corte');
 
@@ -642,6 +647,10 @@ class ControlCorteController extends Controller
             //buscar en ordenes_produccion_radicados y actualizar ids_cortadores
             $ordenProduccion = ordenes_produccion_radicados::where('id', $datos->id_orden)->first();
             $ordenProduccion->ids_cortadores = implode(',', $datos->ids_cortador);
+            $ordenProduccion->estado_corte = 1;
+            if ($ordenProduccion->actividad == 1) {
+                $ordenProduccion->actividad = 2; // Actualizar actividad a 2
+            }
             $ordenProduccion->save();
             control_corte::where('id_radicado', $ordenProduccion->id_radicado)
             ->where('estado', 1)

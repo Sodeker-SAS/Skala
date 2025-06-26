@@ -185,7 +185,7 @@
 									</div>
 								</div>
 							</div>
-							<div class="align-content-center" :class="(countSeleccionados > 0 && mostrarBtnAsignarResponsable && (tipoUser == 'supervisor_silicona' || tipoUser == 'silicona' || tipoUser == 'admin')) ? 'col-2' : 'col-3'">
+							<div class="align-content-center" :class="(countSeleccionados > 0 && mostrarBtnAsignarResponsable && (tipoUser == 'supervisor_silicona'|| tipoUser == 'supervisor_ensamble' || tipoUser == 'silicona' || tipoUser == 'admin')) ? 'col-2' : 'col-3'">
 								<div class="row">
 									<div class="col-12">
 										<h6 class="mb-0">Fecha Creación:</h6>
@@ -195,7 +195,7 @@
 									</div>
 								</div>
 							</div>
-							<div class="align-content-center" :class="(countSeleccionados > 0 && mostrarBtnAsignarResponsable && (tipoUser == 'supervisor_silicona' || tipoUser == 'silicona' || tipoUser == 'admin')) ? 'col-2' : 'col-3'">
+							<div class="align-content-center" :class="(countSeleccionados > 0 && mostrarBtnAsignarResponsable && (tipoUser == 'supervisor_silicona'|| tipoUser == 'supervisor_ensamble' || tipoUser == 'silicona' || tipoUser == 'admin')) ? 'col-2' : 'col-3'">
 								<div class="row">
 									<div class="col-12">
 										<h6 class="mb-0">Radicado:</h6>
@@ -205,7 +205,7 @@
 									</div>
 								</div>
 							</div>
-							<div class="col-3 align-content-center" :class="(countSeleccionados > 0 && mostrarBtnAsignarResponsable && (tipoUser == 'supervisor_silicona' || tipoUser == 'silicona' || tipoUser == 'admin')) ? 'col-3' : 'col-4'">
+							<div class="col-3 align-content-center" :class="(countSeleccionados > 0 && mostrarBtnAsignarResponsable && (tipoUser == 'supervisor_silicona'|| tipoUser == 'supervisor_ensamble' || tipoUser == 'silicona' || tipoUser == 'admin')) ? 'col-3' : 'col-4'">
 								<div class="row">
 									<div class="col-12">
 										<h6 class="mb-0">Obra:</h6>
@@ -215,7 +215,7 @@
 									</div>
 								</div>
 							</div>
-							<div class="col-3 align-content-center text-end" v-if="countSeleccionados > 0 && mostrarBtnAsignarResponsable && (tipoUser == 'supervisor_silicona' || tipoUser == 'silicona' || tipoUser == 'admin')">
+							<div class="col-3 align-content-center text-end" v-if="countSeleccionados > 0 && mostrarBtnAsignarResponsable && (tipoUser == 'supervisor_silicona'|| tipoUser == 'supervisor_ensamble' || tipoUser == 'silicona' || tipoUser == 'admin')">
 								<button type="button" class="btn btn-secondary btn-label waves-effect right waves-light" v-show="countSeleccionados > 0 && mostrarBtnAsignarResponsable && (tipoUser == 'troquelador' || tipoUser == 'admin')" @click="AbrirModalAsignarResponsables()">
 									<span class="badge bg-danger me-2">@{{countSeleccionados}}</span>
 									<i class="ri-arrow-right-s-line label-icon align-middle fs-16 ms-2"></i>
@@ -329,13 +329,13 @@
 									<button class="btn btn-soft-secondary btn-sm mt-0" @click="AbrirOffCanvasSilicona(item,'devolucion')" v-show="item.estado_silicona == 3" data-bs-toggle="tooltip" data-bs-placement="top" title="Gestionar">
 										<i class="ri-check-fill fs-15"></i>
 									</button>
-									<button class="btn btn-soft-danger btn-sm mt-0" @click="AbrirOffCanvasSilicona(item,'parcial')" v-show="item.estado_silicona == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_silicona' || tipoUser == 'silicona' || tipoUser == 'admin')  && item.actividad != 0 && item.estado_ensamble == 2 && !item.nuevoResponsable" data-bs-toggle="tooltip" data-bs-placement="top" title="Parcial">
+									<button class="btn btn-soft-danger btn-sm mt-0" @click="AbrirOffCanvasSilicona(item,'parcial')" v-show="item.estado_silicona == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_silicona'|| tipoUser == 'supervisor_ensamble' || tipoUser == 'silicona' || tipoUser == 'admin')  && item.actividad != 0 && item.estado_ensamble == 2 && !item.nuevoResponsable" data-bs-toggle="tooltip" data-bs-placement="top" title="Parcial">
 										<i class="ri-close-fill fs-15"></i>
 									</button>
-									<button class="btn btn-soft-success btn-sm mt-0" @click="AbrirOffCanvasSilicona(item,'finalizar')" v-show="item.estado_silicona == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_silicona' || tipoUser == 'silicona' || tipoUser == 'admin')  && item.actividad != 0 && item.estado_ensamble == 2 && !item.nuevoResponsable" data-bs-toggle="tooltip" data-bs-placement="top" title="Finalizar">
+									<button class="btn btn-soft-success btn-sm mt-0" @click="AbrirOffCanvasSilicona(item,'finalizar')" v-show="item.estado_silicona == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_silicona'|| tipoUser == 'supervisor_ensamble' || tipoUser == 'silicona' || tipoUser == 'admin')  && item.actividad != 0 && item.estado_ensamble == 2 && !item.nuevoResponsable" data-bs-toggle="tooltip" data-bs-placement="top" title="Finalizar">
 										<i class="ri-check-fill fs-15"></i>
 									</button>
-									<button class="btn btn-soft-success btn-sm mt-0" v-show="(!item.estado_silicona || item.nuevoResponsable) && item.responsables.length > 0 && (tipoUser == 'supervisor_silicona' || tipoUser == 'silicona' || tipoUser == 'admin') && item.actividad != 0" @click="AsignarResponsableSilicona(item)" data-bs-toggle="tooltip" data-bs-placement="top" title="Asignar Responsable/s">
+									<button class="btn btn-soft-success btn-sm mt-0" v-show="(!item.estado_silicona || item.nuevoResponsable) && item.responsables.length > 0 && (tipoUser == 'supervisor_silicona'|| tipoUser == 'supervisor_ensamble' || tipoUser == 'silicona' || tipoUser == 'admin') && item.actividad != 0" @click="AsignarResponsableSilicona(item)" data-bs-toggle="tooltip" data-bs-placement="top" title="Asignar Responsable/s">
 										Asignar Responsable/s
 									</button>
 									<button class="btn btn-soft-dark btn-sm mt-0"  @click="AbrirOffCanvasSilicona(item,'ver')" v-show="item.estado_ensamble == 2 && item.actividad != 0 && item.estado_silicona == 2" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver">
@@ -493,7 +493,7 @@
 						</div>
 					</div>
 				</div>
-				<div class="row" v-if="countSeleccionados > 0 && mostrarBtnAsignarResponsable && (tipoUser == 'supervisor_silicona' || tipoUser == 'silicona' || tipoUser == 'admin')" style="position: sticky; top: 0; z-index: 10;">
+				<div class="row" v-if="countSeleccionados > 0 && mostrarBtnAsignarResponsable && (tipoUser == 'supervisor_silicona'|| tipoUser == 'supervisor_ensamble' || tipoUser == 'silicona' || tipoUser == 'admin')" style="position: sticky; top: 0; z-index: 10;">
 					<div class="col-12 px-1 mt-2">
 						<div class="card mb-1">
 							<div class="card-header p-2 d-flex justify-content-end align-items-center gap-2">
@@ -583,7 +583,7 @@
 														<i class="ri-check-fill fs-18"></i>
 													</button>
 												</div>
-												<div class="col-12" v-show="(!item.estado_silicona || item.nuevoResponsable) && item.responsables.length > 0 && (tipoUser == 'supervisor_silicona' || tipoUser == 'silicona' || tipoUser == 'admin') && item.actividad != 0">
+												<div class="col-12" v-show="(!item.estado_silicona || item.nuevoResponsable) && item.responsables.length > 0 && (tipoUser == 'supervisor_silicona'|| tipoUser == 'supervisor_ensamble' || tipoUser == 'silicona' || tipoUser == 'admin') && item.actividad != 0">
 													<button class="btn btn-soft-success btn-sm fs-15 mt-0 w-100" @click="AsignarResponsableSilicona(item)" data-bs-toggle="tooltip" data-bs-placement="top" title="Asignar Responsable/s">
 														Asignar Responsable/s
 													</button>
@@ -593,12 +593,12 @@
 														<i class="ri-eye-line fs-18"></i>
 													</button>
 												</div>
-												<div class="col-6" v-show="item.estado_silicona == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_silicona' || tipoUser == 'silicona' || tipoUser == 'admin')  && item.actividad != 0 && item.estado_ensamble == 2 && !item.nuevoResponsable">
+												<div class="col-6" v-show="item.estado_silicona == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_silicona'|| tipoUser == 'supervisor_ensamble' || tipoUser == 'silicona' || tipoUser == 'admin')  && item.actividad != 0 && item.estado_ensamble == 2 && !item.nuevoResponsable">
 													<button class="btn btn-soft-danger btn-sm mt-0 w-100" @click="AbrirOffCanvasSilicona(item,'parcial')"  data-bs-toggle="tooltip" data-bs-placement="top" title="Parcial">
 														<i class="ri-close-fill fs-18"></i>
 													</button>
 												</div>
-												<div class="col-6" v-show="item.estado_silicona == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_silicona' || tipoUser == 'silicona' || tipoUser == 'admin')  && item.actividad != 0 && item.estado_ensamble == 2 && !item.nuevoResponsable">
+												<div class="col-6" v-show="item.estado_silicona == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_silicona'|| tipoUser == 'supervisor_ensamble' || tipoUser == 'silicona' || tipoUser == 'admin')  && item.actividad != 0 && item.estado_ensamble == 2 && !item.nuevoResponsable">
 													<button class="btn btn-soft-success btn-sm mt-0 w-100" @click="AbrirOffCanvasSilicona(item,'finalizar')"  data-bs-toggle="tooltip" data-bs-placement="top" title="Finalizar">
 														<i class="ri-check-fill fs-18"></i>
 													</button>

@@ -303,12 +303,14 @@ class BaseOrdenesProduccionController extends Controller {
             $ordenProduccion = ordenes_produccion_radicados::where('id', $datos->idOrdenProduccion)->first();
             $cantidadPerfilesOrden = $ordenProduccion->cantidad_perfiles_total;
             $cantidadPerfilesTerminados = ordenes_produccion_corte::where('id_orden_produccion', $datos->idOrdenProduccion)->where('estado', 1)->sum('cantidad_perfiles');
-            $cantidadPerfiles = $datos->numeroPerfiles + $cantidadPerfilesTerminados;
+            $cantidadPerfiles = (int) $datos->numeroPerfiles + (int) $cantidadPerfilesTerminados;
 
             if ($cantidadPerfiles > $cantidadPerfilesOrden) {
                 $mensaje = ["Titulo"=>"Alerta","Respuesta"=>"La cantidad de perfiles ingresada supera la cantidad total de perfiles de la orden de producción","Tipo"=>"warning"]; 
                 return json_encode($mensaje);
             }
+
+            $estado_corte = $cantidadPerfiles == $cantidadPerfilesOrden ? 2 : 1; // Si la cantidad de perfiles es igual a la cantidad total, el estado_corte es 2, de lo contrario es 1
 
             $cortadores = implode(',', $datos->idsCortadores);
             $registroCorte = ordenes_produccion_corte::create([
@@ -327,43 +329,49 @@ class BaseOrdenesProduccionController extends Controller {
                 'updated_at'=> $created_at,
             ]);
 
-            $ordenProduccion->estado_corte = 1;
-            if ($ordenProduccion->actividad == 1) {
-                $ordenProduccion->actividad = 2;
+            $ordenProduccion->estado_corte = $estado_corte;
+            if (in_array($ordenProduccion->actividad, [1, 2])) {
+                if ($estado_corte == 1) {
+                    $ordenProduccion->actividad = 2;
+                } elseif ($estado_corte == 2) {
+                    $ordenProduccion->actividad = 3;
+                }
             }
             $ordenProduccion->id_usuario_modifica = $idUsuarioCrea;
             $ordenProduccion->updated_at = $created_at;
             $ordenProduccion->save();
 
-            // //buscar en control_corte por el id_radicado y actualizar el estado
-            // $id_radicado = $ordenProduccion->id_radicado;
+            //buscar en control_corte por el id_radicado y actualizar el estado
+            $id_radicado = $ordenProduccion->id_radicado;
 
-            // $estadosCorte = DB::table('ordenes_produccion_radicados')
-            //     ->where('id_radicado', $id_radicado)
-            //     ->where('estado', 2)
-            //     ->pluck('estado_corte');
-            //     // dd($estadosCorte);
+            $estadosCorte = DB::table('ordenes_produccion_radicados')
+                ->where('id_radicado', $id_radicado)
+                ->where('estado', 2)
+                // ->where('actividad', '!=', 0)
+                ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
+                ->pluck('estado_corte');
+                // dd($estadosCorte);
 
-            // if ($estadosCorte->isNotEmpty()) {
-            //     if ($estadosCorte->every(fn($estado) => $estado == 2)) {
-            //         // Todos tienen estado_corte = 2 → estado = 3
-            //         control_corte::where('id_radicado', $id_radicado)
-            //             ->update([
-            //                 'estado' => 3,
-            //                 'id_usuario_modifica' => Auth::user()->id,
-            //                 'updated_at' => date('Y-m-d H:i:s')
-            //             ]);
-            //     } elseif ($estadosCorte->contains(1) || $estadosCorte->contains(2)) {
-            //         // Al menos uno tiene estado_corte = 1 → estado = 2
-            //         control_corte::where('id_radicado', $id_radicado)
-            //             ->update([
-            //                 'estado' => 2,
-            //                 'id_usuario_modifica' => Auth::user()->id,
-            //                 'updated_at' => date('Y-m-d H:i:s')
-            //             ]);
-            //     }
-            //     // Si no todos son 2 y ninguno es 1 → no hacer nada
-            // }
+            if ($estadosCorte->isNotEmpty()) {
+                if ($estadosCorte->every(fn($estado) => $estado == 2)) {
+                    // Todos tienen estado_corte = 2 → estado = 3
+                    control_corte::where('id_radicado', $id_radicado)
+                        ->update([
+                            'estado' => 3,
+                            'id_usuario_modifica' => Auth::user()->id,
+                            'updated_at' => date('Y-m-d H:i:s')
+                        ]);
+                } elseif ($estadosCorte->contains(1) || $estadosCorte->contains(2)) {
+                    // Al menos uno tiene estado_corte = 1 → estado = 2
+                    control_corte::where('id_radicado', $id_radicado)
+                        ->update([
+                            'estado' => 2,
+                            'id_usuario_modifica' => Auth::user()->id,
+                            'updated_at' => date('Y-m-d H:i:s')
+                        ]);
+                }
+                // Si no todos son 2 y ninguno es 1 → no hacer nada
+            }
 
 
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se creó el registro de manera correcta","Tipo"=>"success", "ordenProduccion"=>$ordenProduccion]; 
@@ -551,7 +559,8 @@ class BaseOrdenesProduccionController extends Controller {
             $estadosCorte = DB::table('ordenes_produccion_radicados')
                 ->where('id_radicado', $id_radicado)
                 ->whereNotNull('orden_produccion')
-                ->where('actividad', '!=', 0)
+                // ->where('actividad', '!=', 0)
+                ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
                 // ->where('estado', 2)
                 ->pluck('estado_corte');
                 // dd($estadosCorte);
@@ -791,7 +800,8 @@ class BaseOrdenesProduccionController extends Controller {
             $estadosTroquelado = DB::table('ordenes_produccion_radicados')
                 ->where('id_radicado', $id_radicado)
                 ->whereNotNull('orden_produccion')
-                ->where('actividad', '!=', 0)
+                // ->where('actividad', '!=', 0)
+                ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
                 // ->where('estado', 2)
                 ->pluck('estado_troquelado');
                 // dd($estadosCorte);
@@ -932,7 +942,8 @@ class BaseOrdenesProduccionController extends Controller {
                 $estadosEnsamble = DB::table('ordenes_produccion_radicados')
                     ->where('id_radicado', $id_radicado)
                     ->whereNotNull('orden_produccion')
-                    ->where('actividad', '!=', 0)
+                    // ->where('actividad', '!=', 0)
+                    ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
                     ->pluck('estado_ensamble');
 
                 if ($estadosEnsamble->isNotEmpty()) {
@@ -1022,7 +1033,8 @@ class BaseOrdenesProduccionController extends Controller {
                     $estadosEnsamble = DB::table('ordenes_produccion_radicados')
                         ->where('id_radicado', $id_radicado)
                         ->whereNotNull('orden_produccion')
-                        ->where('actividad', '!=', 0)
+                        // ->where('actividad', '!=', 0)
+                        ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
                         ->pluck('estado_ensamble');
 
                     if ($estadosEnsamble->isNotEmpty()) {
@@ -1265,7 +1277,8 @@ class BaseOrdenesProduccionController extends Controller {
                 $estadosEnsamble = DB::table('ordenes_produccion_radicados')
                     ->where('id_radicado', $id_radicado)
                     ->whereNotNull('orden_produccion')
-                    ->where('actividad', '!=', 0)
+                    // ->where('actividad', '!=', 0)
+                    ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
                     ->pluck('estado_ensamble');
 
                 if ($estadosEnsamble->isNotEmpty()) {
@@ -1758,7 +1771,8 @@ class BaseOrdenesProduccionController extends Controller {
                 $estadosEnsamble = DB::table('ordenes_produccion_radicados')
                     ->where('id_radicado', $id_radicado)
                     ->whereNotNull('orden_produccion')
-                    ->where('actividad', '!=', 0)
+                    // ->where('actividad', '!=', 0)
+                    ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
                     ->pluck('estado_ensamble');
 
                 if ($estadosEnsamble->isNotEmpty()) {
@@ -3571,7 +3585,7 @@ class BaseOrdenesProduccionController extends Controller {
 
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Registros importados correctamente","Tipo"=>"success","datos_importados"=>$resultado];
         } catch (\Throwable $th) {
-            dd($th);
+            // dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Error al importar los registros","Tipo"=>"error","datos_importados"=>[]];
         }
         return json_encode($mensaje);
@@ -3753,7 +3767,7 @@ class BaseOrdenesProduccionController extends Controller {
             }
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Registros guardados correctamente","Tipo"=>"success"];
         } catch (\Throwable $th) {
-            dd($th);
+            // dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Error al guardar los registros","Tipo"=>"error"];
         }
         return json_encode($mensaje);
@@ -3841,7 +3855,8 @@ class BaseOrdenesProduccionController extends Controller {
                     $query = DB::table('ordenes_produccion_radicados')
                         ->where('id_radicado', $id_radicado)
                         ->whereNotNull('orden_produccion')
-                        ->where('actividad', '!=', 0);
+                        // ->where('actividad', '!=', 0);
+                        ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15]);
 
                     // Solo aplicar filtro 'origen = 2' en silicona
                     if ($proceso == 'silicona') {
