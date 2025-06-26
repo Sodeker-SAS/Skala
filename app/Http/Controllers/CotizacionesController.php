@@ -15,6 +15,7 @@ use App\Models\precios_tipologias as PrecioTipologia;
 use App\Models\precios_tipologias_lines as PrecioTipologiaLine;
 use App\Models\cotizaciones_items_composiciones as CotizacionItemComposicion;
 use App\Models\cotizaciones_items_composiciones_lines as CotizacionItemComposicionLine;
+use App\Models\cotizaciones_totales as CotizacionTotal;
 
 
 
@@ -795,7 +796,7 @@ class CotizacionesController extends Controller {
             $cotizacion_item->valor_unit = $valor_total_unit;
 
             $cantidad = $cotizacion_item->cantidad;
-            $area_total = $total_m2_unit * $cantidad;
+            $area_total = $total_m2_unit;
             $valor_total = $valor_total_unit * $cantidad;
 
             $cotizacion_item->area_composiciones_total = $area_total;
@@ -1038,8 +1039,57 @@ class CotizacionesController extends Controller {
             $datos = json_decode($request->data);
             $id_cotizacion = $datos->idCotizacion;
 
-        } catch (\Throwable $th) {
+            $total = CotizacionItem::where('id_cotizacion', $id_cotizacion)
+                ->sum('valor_total');
 
+            $cantidad_items = CotizacionItem::where('id_cotizacion', $id_cotizacion)
+                ->count();
+            
+            if (!$total) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'No se encontraron items en la cotización.'
+                ]);
+            };
+
+            if ($cantidad_items == 0) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'No se encontraron items en la cotización.'
+                ]);
+            }
+
+            $totales = CotizacionTotal::where('id_cotizacion', $id_cotizacion)->first();
+
+            if (!$totales) {
+                $totales = new CotizacionTotal();
+                $totales->id_cotizacion = $id_cotizacion;
+                $totales->id_usuario_crea = auth()->user()->id;
+                $totales->created_at = date('Y-m-d H:i:s');
+            };
+
+            $totales->total = $total;
+            $totales->cant_items = $cantidad_items;
+            $totales->id_usuario_modifica = auth()->user()->id;
+            $totales->updated_at = date('Y-m-d H:i:s');
+            $totales->save();
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Totales de la cotización calculados exitosamente.',
+                'total' => $totales->total,
+                'cant_items' => $totales->cant_items,
+            ]);
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudieron calcular los totales de la cotización. Error: ' . $th->getMessage()
+            ]);
         }
     }
     

@@ -3,7 +3,8 @@ Vue.component("comp-cotizacion-totales", {
   data: function () {
     return {
       totales: {
-        baseDisponible: 0,
+        base: 0,
+
         descuento: {
           porcentaje: 0,
           valor: 0
@@ -22,8 +23,11 @@ Vue.component("comp-cotizacion-totales", {
           porcentaje: 0,
           valor: 0
         },
-        total: 0
-      }
+
+        total: 0,
+      },
+
+      cantidadItems: 0,
     };
   },
   methods: {
@@ -34,11 +38,18 @@ Vue.component("comp-cotizacion-totales", {
 
       vue_global.ajax_peticion("CalcularTotalesCotizacion", registro, [
         (respuesta) => {
-          
+          if (respuesta.status == 'success') {
+            this.totales.total = respuesta.total;
+            this.cantidadItems = respuesta.cant_items;
+          }
         }
       ]);
       
-    }
+    },
+
+    formatear_numeros(numero) {
+      return vue_global.formatear_numeros(numero);
+    },
   },
   computed: {},
   props: [
@@ -57,10 +68,10 @@ Vue.component("comp-cotizacion-totales", {
         <div class="d-flex py-2 border-bottom">
           <div class="flex-grow-1 ms-2">
             <h6 class="mb-1">Base disponible</h6>
-            <p class="fs-12 mb-0 text-muted">40 Items</p>
+            <p class="fs-12 mb-0 text-muted">{{ cantidadItems }} Items</p>
           </div>
           <div class="flex-shrink-0 text-end">
-            <h6 class="mb-1 mt-2"><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">$999.999.999.999,99</font></font></h6>
+            <h6 class="mb-1 mt-2"><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">$ {{ formatear_numeros(totales.total)}}</font></font></h6>
           </div>
         </div>
 
