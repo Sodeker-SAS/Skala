@@ -245,13 +245,13 @@
                                         </li>
                                     @endif
                                     @if(Auth::user()->hasRole('admin') || Auth::user()->hasRole('supervisor_silicona') ||
-                                    Auth::user()->hasRole('asistenteproduccion') || Auth::user()->hasRole('liderproduccion'))
+                                    Auth::user()->hasRole('asistenteproduccion') || Auth::user()->hasRole('liderproduccion') || Auth::user()->hasRole('supervisor_ensamble'))
                                         <li class="nav-item">
                                             <a href="control-silicona" class="nav-link">Control Silicona</a>
                                         </li>
                                     @endif
                                     @if(Auth::user()->hasRole('admin') || Auth::user()->hasRole('supervisor_calidad') ||
-                                    Auth::user()->hasRole('asistenteproduccion') || Auth::user()->hasRole('liderproduccion'))
+                                    Auth::user()->hasRole('asistenteproduccion') || Auth::user()->hasRole('liderproduccion')  )
                                         <li class="nav-item">
                                             <a href="control-calidad" class="nav-link">Control Calidad</a>
                                         </li>

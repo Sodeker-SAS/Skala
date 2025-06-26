@@ -78,6 +78,7 @@ class ControlTroqueladoController extends Controller
                         'ordenes_produccion_radicados.actividad',
                     )
                     ->where('ordenes_produccion_radicados.id_radicado', $id_radicado)
+                    ->whereNotIn('ordenes_produccion_radicados.actividad', [10, 11, 12, 8, 14, 15])
                     ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
                     ->groupBy(
                         'ordenes_produccion_radicados.id',
@@ -348,7 +349,8 @@ class ControlTroqueladoController extends Controller
             $estadosTroquelado = DB::table('ordenes_produccion_radicados')
                 ->where('id_radicado', $id_radicado)
                 ->whereNotNull('orden_produccion')
-                ->where('actividad', '!=', 0)
+                // ->where('actividad', '!=', 0)
+                ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
                 // ->where('estado', 2)
                 ->pluck('estado_troquelado');
                 // dd($estadosCorte);
@@ -368,7 +370,8 @@ class ControlTroqueladoController extends Controller
                         $radicadosEnsamble = DB::table('ordenes_produccion_radicados')
                             ->where('id_radicado', $id_radicado)
                             ->whereNotNull('orden_produccion')
-                            ->where('actividad', '!=', 0)
+                            // ->where('actividad', '!=', 0)
+                            ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
                             ->pluck('estado_ensamble');
 
                         $estado_ensamble = 1; // Valor por defecto
@@ -436,7 +439,8 @@ class ControlTroqueladoController extends Controller
         $radicadosValidos = DB::table('ordenes_produccion_radicados')
             ->whereNotNull('orden_produccion')
             ->where('estado_corte', 2)
-            ->where('actividad', '!=', 0)
+            // ->where('actividad', '!=', 0)
+            ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
             ->distinct()
             ->pluck('id_radicado');
 
@@ -463,7 +467,8 @@ class ControlTroqueladoController extends Controller
                 $radicados = DB::table('ordenes_produccion_radicados')
                     ->where('id_radicado', $orden->id_radicado)
                     ->whereNotNull('orden_produccion')
-                    ->where('actividad', '!=', 0)
+                    // ->where('actividad', '!=', 0)
+                    ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
                     ->pluck('estado_troquelado');
 
                 $estado_troquelado = 1; // Valor por defecto
@@ -532,7 +537,8 @@ class ControlTroqueladoController extends Controller
             $estadosTroquelado = DB::table('ordenes_produccion_radicados')
                 ->where('id_radicado', $id_radicado)
                 ->whereNotNull('orden_produccion')
-                ->where('actividad', '!=', 0)
+                // ->where('actividad', '!=', 0)
+                ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
                 ->pluck('estado_troquelado');
 
             if ($estadosTroquelado->isNotEmpty()) {

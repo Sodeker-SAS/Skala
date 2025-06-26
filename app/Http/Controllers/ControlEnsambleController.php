@@ -101,6 +101,7 @@ class ControlEnsambleController extends Controller
                         DB::raw('COALESCE(produccion_sistemas.descripcion, "Sin definir") as sistema_produccion'),
                     )
                     ->where('ordenes_produccion_radicados.id_radicado', $id_radicado)
+                    ->whereNotIn('ordenes_produccion_radicados.actividad', [10, 11, 12, 8, 14, 15])
                     ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
                     ->groupBy(
                         'ordenes_produccion_radicados.id',
@@ -448,7 +449,8 @@ class ControlEnsambleController extends Controller
             $estadosEnsamble = DB::table('ordenes_produccion_radicados')
                 ->where('id_radicado', $id_radicado)
                 ->whereNotNull('orden_produccion')
-                ->where('actividad', '!=', 0)
+                // ->where('actividad', '!=', 0)ç
+                ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
                 ->pluck('estado_ensamble');
 
             if ($estadosEnsamble->isNotEmpty()) {
@@ -529,7 +531,8 @@ class ControlEnsambleController extends Controller
                 $radicadosSilicona = DB::table('ordenes_produccion_radicados')
                     ->where('id_radicado', $id_radicado)
                     ->where('origen',2)
-                    ->where('actividad', '!=', 0)
+                    // ->where('actividad', '!=', 0)
+                    ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
                     ->whereNotNull('orden_produccion')
                     ->pluck('estado_silicona');
                 $estado_silicona = 1; // Valor por defecto
@@ -611,7 +614,8 @@ class ControlEnsambleController extends Controller
             foreach ($ids_radicados as $id_radicado) {
                 $ordenes_produccion_radicados = ordenes_produccion_radicados::where('id_radicado', $id_radicado)
                     ->whereNotNull('orden_produccion')
-                    ->where('actividad', '!=', 0)
+                    // ->where('actividad', '!=', 0)
+                    ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
                     ->get();
 
                 $tieneTroqueladoCompletado = false;
@@ -686,7 +690,8 @@ class ControlEnsambleController extends Controller
             $estadosEnsamble = DB::table('ordenes_produccion_radicados')
                 ->where('id_radicado', $id_radicado)
                 ->whereNotNull('orden_produccion')
-                ->where('actividad', '!=', 0)
+                // ->where('actividad', '!=', 0)
+                ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
                 ->pluck('estado_ensamble');
 
             if ($estadosEnsamble->isNotEmpty()) {

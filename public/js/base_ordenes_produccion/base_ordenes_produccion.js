@@ -125,6 +125,7 @@ var vue_base_ordenes_produccion = new Vue({
         mostrarFormulario: false,
         mostrarBloqueo: false,
         cantidadSeleccionados: 0,
+        guardandoDatosImportador: false,
     },
     methods: {
         ObtenerRolUsuario() {
@@ -3384,6 +3385,19 @@ var vue_base_ordenes_produccion = new Vue({
             $("#modal_importar_planilla_produccion").modal("show");
             $("#file_archivo").val("");
         },
+        showLoading(title) {
+            Swal.fire({
+                title: title,
+                text: "Por favor, espere...",
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                },
+            });
+        },
+        hideLoading() {
+            Swal.close();
+        },
         ImportarPlanillaProduccion() {
             const inputFile = document.getElementById("file_archivo"); //Tomamos el input y miramos si está vacio o no
             // Validar si el input tiene un archivo seleccionado
@@ -3396,12 +3410,14 @@ var vue_base_ordenes_produccion = new Vue({
                 return false; // Evitar que continúe si no hay archivo
             }
             this.datos_importados = [];
+            this.showLoading("Importando");
             vue_global.ajax_archivo_peticion(
                 "ImportarPlanillaProduccion",
                 "file_archivo",
                 null,
                 [
                     (respuesta) => {
+                        this.hideLoading();
                         Swal.fire({
                             icon: respuesta.Tipo,
                             title: respuesta.Titulo,
@@ -3533,6 +3549,9 @@ var vue_base_ordenes_produccion = new Vue({
                 });
                 return false;
             }
+            if (this.guardandoDatosImportador) {
+                return false;
+            }
             //mostrar alerta
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
@@ -3554,6 +3573,8 @@ var vue_base_ordenes_produccion = new Vue({
                 })
                 .then((result) => {
                     if (result.isConfirmed) {
+                        this.showLoading("Guardando");
+                        this.guardandoDatosImportador = true;
                         const registro = {
                             datos_importados: this.datos_importados,
                         };
@@ -3563,6 +3584,7 @@ var vue_base_ordenes_produccion = new Vue({
                             registro,
                             [
                                 (respuesta) => {
+                                    this.hideLoading();
                                     Swal.fire({
                                         icon: respuesta.Tipo,
                                         title: respuesta.Titulo,
@@ -3570,6 +3592,7 @@ var vue_base_ordenes_produccion = new Vue({
                                         timer: 1500,
                                     });
                                     if (respuesta.Tipo == "success") {
+                                        this.guardandoDatosImportador = false;
                                         $("#modal_datos_importados").modal(
                                             "hide"
                                         );

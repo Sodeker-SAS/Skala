@@ -1,8 +1,5 @@
 Vue.component("comp-registro-corte", {
-    inject: [
-        "cambiarEstadoOrden",
-        "ListarBaseOrdenesProduccionDetallado"
-    ],
+    inject: ["cambiarEstadoOrden", "ListarBaseOrdenesProduccionDetallado"],
     data: function () {
         return {
             botonMostrar: 0,
@@ -12,7 +9,7 @@ Vue.component("comp-registro-corte", {
             registroActualizar: "",
             finalizar: "",
             badgets: 0,
-            mostrarContenedor: 'tabla',
+            mostrarContenedor: "tabla",
             bandera: 0,
             registro: {
                 fechaInicio: "",
@@ -21,7 +18,7 @@ Vue.component("comp-registro-corte", {
                 totalCortes: "",
                 numeroPerfiles: "",
                 idsCortadores: [],
-                observaciones: ""
+                observaciones: "",
             },
             listaRegistros: [],
             estadosActividadClass: {
@@ -44,61 +41,77 @@ Vue.component("comp-registro-corte", {
                 },
                 buttonsStyling: false,
             });
-            swalWithBootstrapButtons.fire({
-                title: "¿Está seguro que deseas finalizar estos registros?",
-                text: "El sistema tomara los cambios",
-                icon: "warning",
-                showCancelButton: true,
-                showCloseButton: true,
-                confirmButtonText: "SI, finalizar!",
-                cancelButtonText: "No, cancelar!",
-                reverseButtons: true,
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    vue_global.ajax_peticion("FinalizarCorte", registro, [
-                        (respuesta) => {
-                            if (respuesta.Tipo == 'success') {
-                                this.ListarDetallesCorte();
-                                Swal.fire({
-                                    icon: respuesta.Tipo,
-                                    title: respuesta.Titulo,
-                                    text: respuesta.Respuesta,
-                                    timer: 1500
-                                })
-                                // this.ListarBaseOrdenesProduccionDetallado();
-                                this.orden.estado_corte = respuesta.ordenProduccion.estado_corte;
-                                if (this.orden.actividad == 2 || this.orden.actividad == 1) {
-                                    this.orden.actividad = 3;
+            swalWithBootstrapButtons
+                .fire({
+                    title: "¿Está seguro que deseas finalizar estos registros?",
+                    text: "El sistema tomara los cambios",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    confirmButtonText: "SI, finalizar!",
+                    cancelButtonText: "No, cancelar!",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        vue_global.ajax_peticion("FinalizarCorte", registro, [
+                            (respuesta) => {
+                                if (respuesta.Tipo == "success") {
+                                    this.ListarDetallesCorte();
+                                    Swal.fire({
+                                        icon: respuesta.Tipo,
+                                        title: respuesta.Titulo,
+                                        text: respuesta.Respuesta,
+                                        timer: 1500,
+                                    });
+                                    // this.ListarBaseOrdenesProduccionDetallado();
+                                    this.orden.estado_corte =
+                                        respuesta.ordenProduccion.estado_corte;
+                                    if (
+                                        this.orden.actividad == 2 ||
+                                        this.orden.actividad == 1
+                                    ) {
+                                        this.orden.actividad = 3;
+                                    }
+                                    vue_base_ordenes_produccion.InicializarComponentes();
                                 }
-                                vue_base_ordenes_produccion.InicializarComponentes();
-                            }
-
-                        },
-                    ]
-                    );
-                }
-            });
+                            },
+                        ]);
+                    }
+                });
         },
 
         mostrarTabla() {
-            const fechaInicioPicker = flatpickr("#sel_fecha_inicio_corte" + this.orden.id, vue_global.configurarFlatpickr());
+            const fechaInicioPicker = flatpickr(
+                "#sel_fecha_inicio_corte" + this.orden.id,
+                vue_global.configurarFlatpickr()
+            );
             fechaInicioPicker.setDate(null); // Limpiar la fecha
-            const fechaFinPicker = flatpickr("#sel_fecha_fin_corte" + this.orden.id, vue_global.configurarFlatpickr());
+            const fechaFinPicker = flatpickr(
+                "#sel_fecha_fin_corte" + this.orden.id,
+                vue_global.configurarFlatpickr()
+            );
             fechaFinPicker.setDate(null); // Limpiar la fecha
-            this.mostrarContenedor = 'tabla';
-            this.mostrarContenedores = 0
+            this.mostrarContenedor = "tabla";
+            this.mostrarContenedores = 0;
             this.$nextTick(() => {
                 this.Vaciar();
             });
         },
-        mostrarFormulario(tipo = 'mostrar') {
-            const fechaInicioPicker = flatpickr("#sel_fecha_inicio_corte" + this.orden.id, vue_global.configurarFlatpickr());
+        mostrarFormulario(tipo = "mostrar") {
+            const fechaInicioPicker = flatpickr(
+                "#sel_fecha_inicio_corte" + this.orden.id,
+                vue_global.configurarFlatpickr()
+            );
             fechaInicioPicker.setDate(null); // Limpiar la fecha
-            const fechaFinPicker = flatpickr("#sel_fecha_fin_corte" + this.orden.id, vue_global.configurarFlatpickr());
+            const fechaFinPicker = flatpickr(
+                "#sel_fecha_fin_corte" + this.orden.id,
+                vue_global.configurarFlatpickr()
+            );
             fechaFinPicker.setDate(null); // Limpiar la fecha
-            this.mostrarContenedor = 'formulario';
+            this.mostrarContenedor = "formulario";
             this.mostrarContenedores = 1;
-            if (tipo == 'nuevo') {
+            if (tipo == "nuevo") {
                 this.$nextTick(() => {
                     this.Vaciar();
                 });
@@ -106,8 +119,10 @@ Vue.component("comp-registro-corte", {
             }
         },
         configurarFlatpickr() {
-            $('.flatpickr' + this.orden.id).flatpickr(vue_global.configurarFlatpickr());
-            $('#sel_cortador' + this.orden.id).select2();
+            $(".flatpickr" + this.orden.id).flatpickr(
+                vue_global.configurarFlatpickr()
+            );
+            $("#sel_cortador" + this.orden.id).select2();
         },
         cambiarEstadoAcordeon() {
             // ? Si el acordeon no ha sido abierto, traer la información del registro de pintura
@@ -120,71 +135,116 @@ Vue.component("comp-registro-corte", {
         },
         formatDate(dateString) {
             const months = [
-                'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun',
-                'Jul', 'Ago', 'Sept', 'Oct', 'Nov', 'Dic'
+                "Ene",
+                "Feb",
+                "Mar",
+                "Abr",
+                "May",
+                "Jun",
+                "Jul",
+                "Ago",
+                "Sept",
+                "Oct",
+                "Nov",
+                "Dic",
             ];
-            const [year, month, day] = dateString.split('-');
+            const [year, month, day] = dateString.split("-");
             return `${day} ${months[parseInt(month, 10) - 1]} ${year}`;
         },
 
-
         ListarDetallesCorte() {
             const registro = {
-                idOrdenProduccion: this.orden.id
+                idOrdenProduccion: this.orden.id,
             };
             vue_global.ajax_peticion("ListarDetallesCorte", registro, [
                 (respuesta) => {
                     this.listaRegistros = respuesta.listaRegistros;
                     if (this.listaRegistros.length == 0) {
-                        this.bandera = 1
+                        this.bandera = 1;
                         this.mostrarFormulario();
                     }
                     // this.finalizar = respuesta.registroCorte[0].estado;
-                    if (this.registro.fechaInicio != '0000-00-00') {
-                        const fechaInicioPicker = flatpickr("#sel_fecha_inicio_corte" + this.orden.id, vue_global.configurarFlatpickr());
-                        fechaInicioPicker.setDate(this.registro.fechaInicio, true, "Y-m-d");
+                    if (this.registro.fechaInicio != "0000-00-00") {
+                        const fechaInicioPicker = flatpickr(
+                            "#sel_fecha_inicio_corte" + this.orden.id,
+                            vue_global.configurarFlatpickr()
+                        );
+                        fechaInicioPicker.setDate(
+                            this.registro.fechaInicio,
+                            true,
+                            "Y-m-d"
+                        );
                     }
-                    if (this.registro.fechaFin != '0000-00-00') {
-                        const fechaFinPicker = flatpickr("#sel_fecha_fin_corte" + this.orden.id, vue_global.configurarFlatpickr());
-                        fechaFinPicker.setDate(this.registro.fechaFin, true, "Y-m-d");
+                    if (this.registro.fechaFin != "0000-00-00") {
+                        const fechaFinPicker = flatpickr(
+                            "#sel_fecha_fin_corte" + this.orden.id,
+                            vue_global.configurarFlatpickr()
+                        );
+                        fechaFinPicker.setDate(
+                            this.registro.fechaFin,
+                            true,
+                            "Y-m-d"
+                        );
                     }
-                }
+                },
             ]);
         },
-        MostrarDetalleCorte(id, modo = 'listar') {
+        MostrarDetalleCorte(id, modo = "listar") {
             const registro = { id: id };
-            this.registroActualizar = id
+            this.registroActualizar = id;
             vue_global.ajax_peticion("MostrarDetalleCorte", registro, [
                 (respuesta) => {
-                    this.registro.fechaInicio = respuesta.registroCorte.fecha_inicio;
+                    this.registro.fechaInicio =
+                        respuesta.registroCorte.fecha_inicio;
                     this.registro.fechaFin = respuesta.registroCorte.fecha_fin;
-                    this.registro.cantidadDias = respuesta.registroCorte.total_dias;
-                    this.registro.totalCortes = respuesta.registroCorte.total_cortes;
-                    this.registro.numeroPerfiles = respuesta.registroCorte.cantidad_perfiles;
-                    this.registro.observaciones = respuesta.registroCorte.observaciones;
-                    this.registro.idsCortadores = respuesta.registroCorte.ids_cortadores.split(",");
-                    if (modo == 'listar') {
-                        this.inputDisabled = true
+                    this.registro.cantidadDias =
+                        respuesta.registroCorte.total_dias;
+                    this.registro.totalCortes =
+                        respuesta.registroCorte.total_cortes;
+                    this.registro.numeroPerfiles =
+                        respuesta.registroCorte.cantidad_perfiles;
+                    this.registro.observaciones =
+                        respuesta.registroCorte.observaciones;
+                    this.registro.idsCortadores =
+                        respuesta.registroCorte.ids_cortadores.split(",");
+                    if (modo == "listar") {
+                        this.inputDisabled = true;
                         this.botonMostrar = 1;
-                    } else if (modo == 'actualizar') {
-                        this.inputDisabled = false
+                    } else if (modo == "actualizar") {
+                        this.inputDisabled = false;
                         this.botonMostrar = 2;
                     }
 
                     this.mostrarFormulario();
                     // Usar Vue.nextTick para asegurarse de que el DOM se actualice antes de manipularlo
                     this.$nextTick(() => {
-                        $("#sel_cortador" + this.orden.id).val(this.registro.idsCortadores).trigger("change");
-                        if (this.registro.fechaInicio != '0000-00-00') {
-                            const fechaInicioPicker = flatpickr("#sel_fecha_inicio_corte" + this.orden.id, vue_global.configurarFlatpickr());
-                            fechaInicioPicker.setDate(this.registro.fechaInicio, true, "Y-m-d");
+                        $("#sel_cortador" + this.orden.id)
+                            .val(this.registro.idsCortadores)
+                            .trigger("change");
+                        if (this.registro.fechaInicio != "0000-00-00") {
+                            const fechaInicioPicker = flatpickr(
+                                "#sel_fecha_inicio_corte" + this.orden.id,
+                                vue_global.configurarFlatpickr()
+                            );
+                            fechaInicioPicker.setDate(
+                                this.registro.fechaInicio,
+                                true,
+                                "Y-m-d"
+                            );
                         }
-                        if (this.registro.fechaFin != '0000-00-00') {
-                            const fechaFinPicker = flatpickr("#sel_fecha_fin_corte" + this.orden.id, vue_global.configurarFlatpickr());
-                            fechaFinPicker.setDate(this.registro.fechaFin, true, "Y-m-d");
+                        if (this.registro.fechaFin != "0000-00-00") {
+                            const fechaFinPicker = flatpickr(
+                                "#sel_fecha_fin_corte" + this.orden.id,
+                                vue_global.configurarFlatpickr()
+                            );
+                            fechaFinPicker.setDate(
+                                this.registro.fechaFin,
+                                true,
+                                "Y-m-d"
+                            );
                         }
                     });
-                }
+                },
             ]);
         },
         AnularDetalleCorte(id) {
@@ -214,21 +274,20 @@ Vue.component("comp-registro-corte", {
                             registro,
                             [
                                 (respuesta) => {
-                                    if (respuesta.Tipo == 'success') {
-                                        this.orden.estado_corte = respuesta.ordenProduccion.estado_corte;
+                                    if (respuesta.Tipo == "success") {
+                                        this.orden.estado_corte =
+                                            respuesta.ordenProduccion.estado_corte;
                                         this.ListarDetallesCorte();
                                         Swal.fire({
                                             icon: "success",
                                             title: "Éxito",
                                             text: "Se ha eliminado el registro",
-                                            timer: 1500
+                                            timer: 1500,
                                         });
                                     }
                                 },
                             ]
-
                         );
-
                     }
                 });
         },
@@ -261,31 +320,39 @@ Vue.component("comp-registro-corte", {
             this.$nextTick(() => {
                 // Limpiar los selectores flatpickr si es necesario
                 if (this.registro.fechaInicio) {
-                    const fechaInicioPicker = flatpickr("#sel_fecha_inicio_corte" + this.orden.id, vue_global.configurarFlatpickr());
+                    const fechaInicioPicker = flatpickr(
+                        "#sel_fecha_inicio_corte" + this.orden.id,
+                        vue_global.configurarFlatpickr()
+                    );
                     fechaInicioPicker.setDate(null); // Limpiar la fecha
                 }
                 if (this.registro.fechaFin) {
-                    const fechaFinPicker = flatpickr("#sel_fecha_fin_corte" + this.orden.id, vue_global.configurarFlatpickr());
+                    const fechaFinPicker = flatpickr(
+                        "#sel_fecha_fin_corte" + this.orden.id,
+                        vue_global.configurarFlatpickr()
+                    );
                     fechaFinPicker.setDate(null); // Limpiar la fecha
                 }
                 // Limpiar el select
-                const selectElement = this.$el.querySelector(`#sel_cortador${this.orden.id}`);
+                const selectElement = this.$el.querySelector(
+                    `#sel_cortador${this.orden.id}`
+                );
                 if (selectElement) {
-                    selectElement.value = ''; // Limpia la selección
-                    $(selectElement).trigger('change'); // Notifica a select2 que el valor ha cambiado
+                    selectElement.value = ""; // Limpia la selección
+                    $(selectElement).trigger("change"); // Notifica a select2 que el valor ha cambiado
                 }
             });
         },
         GuardarDetalleCorte() {
             this.botonMostrar = 1;
-            let s = $('#sel_cortador' + this.orden.id).select2('val');
+            let s = $("#sel_cortador" + this.orden.id).select2("val");
             console.log(s);
-            let fechaInicio = this.registro.fechaInicio
-            let fechaFin = this.registro.fechaFin
-            let cantidadDias = this.registro.cantidadDias
+            let fechaInicio = this.registro.fechaInicio;
+            let fechaFin = this.registro.fechaFin;
+            let cantidadDias = this.registro.cantidadDias;
             let totalCortes = this.registro.totalCortes || 0;
-            let numeroPerfiles = this.registro.numeroPerfiles || 0;
-            let observaciones = this.registro.observaciones
+            let numeroPerfiles = totalCortes || 0;
+            let observaciones = this.registro.observaciones;
             let idOrdenProduccion = this.orden.id;
             let registro = {
                 fechaInicio: fechaInicio,
@@ -295,24 +362,32 @@ Vue.component("comp-registro-corte", {
                 numeroPerfiles: numeroPerfiles,
                 idsCortadores: s,
                 observaciones: observaciones,
-                idOrdenProduccion: idOrdenProduccion
+                idOrdenProduccion: idOrdenProduccion,
             };
             vue_global.ajax_peticion("GuardarDetalleCorte", registro, [
                 (respuesta) => {
                     this.ListarDetallesCorte();
-                    if (respuesta.Tipo == 'success') {
+                    if (respuesta.Tipo == "success") {
                         Swal.fire({
                             icon: "success",
                             title: "Éxito",
                             text: "Se han guardado los cambios",
-                            timer: 1500
+                            timer: 1500,
                         });
                         this.Vaciar();
                         this.mostrarTabla();
                         this.bandera = 0;
-                        this.orden.estado_corte = respuesta.ordenProduccion.estado_corte;
-                        if (this.orden.actividad == 1) {
-                            this.orden.actividad = 2;
+                        this.orden.estado_corte =
+                            respuesta.ordenProduccion.estado_corte;
+                        if (
+                            this.orden.actividad == 1 ||
+                            this.orden.actividad == 2
+                        ) {
+                            if (this.orden.estado_corte == 1) {
+                                this.orden.actividad = 2;
+                            } else if (this.orden.estado_corte == 2) {
+                                this.orden.actividad = 3;
+                            }
                         }
                         vue_base_ordenes_produccion.InicializarComponentes();
                     } else {
@@ -320,24 +395,24 @@ Vue.component("comp-registro-corte", {
                             icon: respuesta.Tipo,
                             title: respuesta.titulo,
                             text: respuesta.Respuesta,
-                            timer: 1500
+                            timer: 1500,
                         });
 
                         return false;
                     }
-                }
+                },
             ]);
         },
 
         ActualizarDetalleCorte() {
-            let id = this.registroActualizar
-            let s = $('#sel_cortador' + this.orden.id).select2('val');
-            let fechaInicio = this.registro.fechaInicio
-            let fechaFin = this.registro.fechaFin
-            let cantidadDias = this.registro.cantidadDias
-            let totalCortes = this.registro.totalCortes
-            let numeroPerfiles = this.registro.numeroPerfiles
-            let observaciones = this.registro.observaciones
+            let id = this.registroActualizar;
+            let s = $("#sel_cortador" + this.orden.id).select2("val");
+            let fechaInicio = this.registro.fechaInicio;
+            let fechaFin = this.registro.fechaFin;
+            let cantidadDias = this.registro.cantidadDias;
+            let totalCortes = this.registro.totalCortes;
+            let numeroPerfiles = this.registro.numeroPerfiles;
+            let observaciones = this.registro.observaciones;
 
             let registro = {
                 id: id,
@@ -351,26 +426,42 @@ Vue.component("comp-registro-corte", {
             };
             vue_global.ajax_peticion("ActualizarDetalleCorte", registro, [
                 (respuesta) => {
-                    if (respuesta.Tipo == 'success') {
+                    if (respuesta.Tipo == "success") {
                         this.botonMostrar = 1;
                         this.mostrarFormulario();
                         this.ListarDetallesCorte();
                         this.$nextTick(() => {
-                            $("#sel_cortador" + this.orden.id).val(this.registro.idsCortadores).trigger("change");
-                            if (this.registro.fechaInicio != '0000-00-00') {
-                                const fechaInicioPicker = flatpickr("#sel_fecha_inicio_corte" + this.orden.id, vue_global.configurarFlatpickr());
-                                fechaInicioPicker.setDate(this.registro.fechaInicio, true, "Y-m-d");
+                            $("#sel_cortador" + this.orden.id)
+                                .val(this.registro.idsCortadores)
+                                .trigger("change");
+                            if (this.registro.fechaInicio != "0000-00-00") {
+                                const fechaInicioPicker = flatpickr(
+                                    "#sel_fecha_inicio_corte" + this.orden.id,
+                                    vue_global.configurarFlatpickr()
+                                );
+                                fechaInicioPicker.setDate(
+                                    this.registro.fechaInicio,
+                                    true,
+                                    "Y-m-d"
+                                );
                             }
-                            if (this.registro.fechaFin != '0000-00-00') {
-                                const fechaFinPicker = flatpickr("#sel_fecha_fin_corte" + this.orden.id, vue_global.configurarFlatpickr());
-                                fechaFinPicker.setDate(this.registro.fechaFin, true, "Y-m-d");
+                            if (this.registro.fechaFin != "0000-00-00") {
+                                const fechaFinPicker = flatpickr(
+                                    "#sel_fecha_fin_corte" + this.orden.id,
+                                    vue_global.configurarFlatpickr()
+                                );
+                                fechaFinPicker.setDate(
+                                    this.registro.fechaFin,
+                                    true,
+                                    "Y-m-d"
+                                );
                             }
                         });
                         Swal.fire({
                             icon: "success",
                             title: "Éxito",
                             text: "Se han guardado los cambios",
-                            timer: 1500
+                            timer: 1500,
                         });
                         this.Vaciar();
                         this.mostrarTabla();
@@ -379,11 +470,11 @@ Vue.component("comp-registro-corte", {
                             icon: respuesta.Tipo,
                             title: respuesta.titulo,
                             text: respuesta.Respuesta,
-                            timer: 1500
+                            timer: 1500,
                         });
                         return false;
                     }
-                }
+                },
             ]);
         },
 
@@ -396,22 +487,28 @@ Vue.component("comp-registro-corte", {
         },
 
         obtenerLetrasInicialesPalabras(palabra, cantidadLetras) {
-            return vue_global.obtenerLetrasInicialesPalabras(palabra, cantidadLetras);
-        }
+            return vue_global.obtenerLetrasInicialesPalabras(
+                palabra,
+                cantidadLetras
+            );
+        },
     },
     computed: {
         estadoCorteComp() {
-            return this.estadosActividadClass[!this.orden.estado_corte ? 'pendiente' : this.orden.estado_corte == 1 ? 'en_proceso' : 'finalizado']
-        }
+            return this.estadosActividadClass[
+                !this.orden.estado_corte
+                    ? "pendiente"
+                    : this.orden.estado_corte == 1
+                    ? "en_proceso"
+                    : "finalizado"
+            ];
+        },
     },
-    props: [
-        "orden",
-        "operarios"
-    ],
+    props: ["orden", "operarios"],
     mounted() {
         this.configurarFlatpickr();
     },
-    template: /* vue-html */`
+    template: /* vue-html */ `
     <div class="accordion custom-accordionwithicon" :id="'accordionWithicon_corte' + orden.id">
         <div class="accordion-item shadow" :class="estadoCorteComp"> 
             <h2 class="accordion-header" :id="'accordionwithicon_corte'+ orden.id">
@@ -543,14 +640,14 @@ Vue.component("comp-registro-corte", {
                             </div>
                         </div>
                         <div class="row">
-                            <div class="col-6 mb-3">
+                            <div class="col-12 mb-3">
                                 <label for="" class="form-label">Total Cortes</label>
                                 <input type="number" :id="'txt_total_cortes_corte'+ orden.id" class="form-control" placeholder="Total Cortes" required="" v-model="registro.totalCortes" :disabled="inputDisabled">
                             </div>
-                            <div class="col-6 mb-3">
+                            <!--<div class="col-6 mb-3">
                                 <label for="" class="form-label">Número Perfiles</label>
                                 <input type="number" :id="'txt_numero_perfiles_corte'+ orden.id" class="form-control" placeholder="Perfiles" required="" v-model="registro.numeroPerfiles" :disabled="inputDisabled">
-                            </div>
+                            </div>-->
                         </div>
                         <div class="row">
                             <div class="col-12 mb-3">
@@ -591,6 +688,4 @@ Vue.component("comp-registro-corte", {
 
     
 `,
-}
-
-);
+});

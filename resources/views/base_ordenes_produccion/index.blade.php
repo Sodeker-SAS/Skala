@@ -482,7 +482,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="button" class="btn btn-success btn-sm" @click="GuardarDatosImportados()">Guardar</button>
+                        <button type="button" class="btn btn-success btn-sm" @click="GuardarDatosImportados()" :disabled="guardandoDatosImportador == true">Guardar</button>
                     </div>
                 </div>
             </div>
