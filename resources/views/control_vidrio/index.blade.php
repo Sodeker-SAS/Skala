@@ -555,12 +555,12 @@
 												<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2">En Proceso</span>
 												<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 3">Finalizado</span>
 											</div>
-										</div>
-										<div class="col-2 align-items-center text-center py-2  px-0">
-											<button @click="AbrirOffCanvasAdjuntos(item)" type="button" class="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle shadow-none" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver Adjuntos">
-												<i class="ri-archive-line fs-18"></i>
-												<span class="position-absolute topbar-badge cartitem-badge fs-10 translate-middle badge rounded-pill bg-danger" v-text="item.adjuntos?.length || 0"></span>
-											</button>
+											<div class="col-2 align-items-center text-center py-2  px-0">
+												<button @click="AbrirOffCanvasAdjuntos(item)" type="button" class="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle shadow-none" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver Adjuntos">
+													<i class="ri-archive-line fs-18"></i>
+													<span class="position-absolute topbar-badge cartitem-badge fs-10 translate-middle badge rounded-pill bg-danger" v-text="item.adjuntos?.length || 0"></span>
+												</button>
+											</div>
 										</div>
 									</div>
 								</div>
