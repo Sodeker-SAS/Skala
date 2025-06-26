@@ -307,11 +307,16 @@ Vue.component("comp-cotizacion-items", {
   },
   computed: {},
   props: [
-    "idCotizacion"
+    "idCotizacion",
+    "tipoVista" // "crear", "editar", "mostrar"
   ],
   mounted() {
     // this.initInputs();
     this.initEditor();
+
+    if (this.tipoVista == 'mostrar' || this.tipoVista == 'editar') {
+      this.ListarItemsCotizacion();
+    }
     
     $('[data-bs-toggle="tooltip"]').tooltip("dispose");
     $('[data-bs-toggle="tooltip"]').tooltip();
