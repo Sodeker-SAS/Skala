@@ -8,7 +8,7 @@
 
   <comp-lista-cotizaciones v-if="tipoVista == 'lista'"></comp-lista-cotizaciones>
 
-  <comp-cotizacion v-if="tipoVista == 'crear'"
+  <comp-cotizacion v-if="tipoVista == 'crear' || tipoVista == 'editar' || tipoVista == 'ver'"
     :tipo-vista="tipoVista"
     :id-cotizacion="idCotizacion"
   ></comp-cotizacion>

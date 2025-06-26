@@ -212,7 +212,7 @@ Vue.component("comp-lista-cotizaciones", {
                     <span class="badge bg-soft-info text-info">CREADO</span>
                   </td>
                   <td>
-                    <a class="link-primary" href="#!" title="Editar" style="margin-inline: 5px">
+                    <a class="link-primary" href="#!" title="Editar" style="margin-inline: 5px" @click="EditarCotizacion(item.id_cotizacion)">
                       <i class="ri-pencil-line align-middle fs-16"></i>
                     </a>
                     <a class="link-primary" href="#!" title="Editar" style="margin-inline: 5px">

@@ -1124,5 +1124,35 @@ class CotizacionesController extends Controller {
             ]);
         }
     }
+
+    public function ObtenerInformacionGeneralCotizacion(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+            $id_cotizacion = $datos->idCotizacion;
+
+            $cotizacion = Cotizacion::find($id_cotizacion);
+            if (!$cotizacion) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Cotización no encontrada.'
+                ]);
+            }
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Información general de la cotización obtenida exitosamente.',
+                'cotizacion' => $cotizacion
+            ]);
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudo obtener la información general de la cotización. Error: ' . $th->getMessage()
+            ]);
+        }
+    }
     
 }
