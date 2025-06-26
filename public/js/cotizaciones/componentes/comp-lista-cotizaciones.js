@@ -10,6 +10,11 @@ Vue.component("comp-lista-cotizaciones", {
       vue_cotizaciones.tipoVista = "crear";
     },
 
+    EditarCotizacion(idCotizacion) {
+      vue_cotizaciones.tipoVista = "editar";
+      vue_cotizaciones.idCotizacion = idCotizacion;
+    },
+
     ListarCotizaciones() {
       vue_global.ajax_peticion("ListarCotizaciones", null, [
         (respuesta) => {

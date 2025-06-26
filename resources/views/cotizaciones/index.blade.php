@@ -10,6 +10,7 @@
 
   <comp-cotizacion v-if="tipoVista == 'crear'"
     :tipo-vista="tipoVista"
+    :id-cotizacion="idCotizacion"
   ></comp-cotizacion>
 </div>
 @stop

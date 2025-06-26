@@ -9,7 +9,7 @@ Vue.component("comp-cotizacion", {
 
   data: function () {
     return {
-      idCotizacion: null, // ID de la cotización actual
+      id: this.idCotizacion, // ID de la cotización actual
     };
   },
 
@@ -28,7 +28,7 @@ Vue.component("comp-cotizacion", {
       vue_global.ajax_peticion("CrearCotizacion", null, [
         (respuesta) => {
           if (respuesta.status == 'success') {
-            this.idCotizacion = respuesta.id_cotizacion;
+            this.id = respuesta.id_cotizacion;
           }
         }
       ])
@@ -46,7 +46,8 @@ Vue.component("comp-cotizacion", {
   },
   computed: {},
   props: [
-    "tipoVista"
+    "tipoVista",
+    "idCotizacion"
   ],
   mounted() {
     // Se ejecuta cuando se monta el componente
@@ -74,8 +75,8 @@ Vue.component("comp-cotizacion", {
       <div class="row">
         <div class="col-9">
 
-          <comp-cotizacion-form-info-general :id-cotizacion="idCotizacion" />
-          <comp-cotizacion-items :id-cotizacion="idCotizacion" />
+          <comp-cotizacion-form-info-general :id-cotizacion="id" :tipo-vista="tipoVista" />
+          <comp-cotizacion-items :id-cotizacion="id" :tipo-vista="tipoVista" />
           
           <div class="card" id="card-botones" >
             <div class="card-body">
@@ -91,7 +92,7 @@ Vue.component("comp-cotizacion", {
 
 
         <div class="col-3">
-          <comp-cotizacion-totales :id-cotizacion="idCotizacion" ref="cotizacionTotales" />
+          <comp-cotizacion-totales :id-cotizacion="id" ref="cotizacionTotales" />
         </div>
 
 
