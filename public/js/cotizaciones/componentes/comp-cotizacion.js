@@ -36,6 +36,10 @@ Vue.component("comp-cotizacion", {
 
     CalcularTotalesCotizacion() {
       this.$refs.cotizacionTotales.Calcular();
+    },
+
+    FinalizarCotizacion() {
+      vue_cotizaciones.tipoVista = 'lista';
     }
 
     
@@ -76,7 +80,7 @@ Vue.component("comp-cotizacion", {
           <div class="card" id="card-botones" >
             <div class="card-body">
               <div class="d-flex align-items-start gap-3">
-                <button type="button" class="btn btn-success btn-label right ms-auto nexttab nexttab" data-nexttab="pills-experience-tab">
+                <button type="button" class="btn btn-success btn-label right ms-auto nexttab nexttab" data-nexttab="pills-experience-tab" @click="FinalizarCotizacion()">
                   <i class="ri-arrow-right-line label-icon align-middle fs-16 ms-2"></i>Finalizar
                 </button>
               </div>

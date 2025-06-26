@@ -2,18 +2,33 @@ Vue.component("comp-lista-cotizaciones", {
   name: "comp-lista-cotizaciones",
   data: function () {
     return {
-      
+      cotizaciones: []
     };
   },
   methods: {
     NuevaCotizacion() {
       vue_cotizaciones.tipoVista = "crear";
-    }
+    },
+
+    ListarCotizaciones() {
+      vue_global.ajax_peticion("ListarCotizaciones", null, [
+        (respuesta) => {
+          if (respuesta.status == 'success') {
+            this.cotizaciones = respuesta.cotizaciones;
+          }
+        }
+      ]);
+    },
+
+    formatear_numeros(numero) {
+      return vue_global.formatear_numeros(numero);
+    },
+
   },
   computed: {},
   props: [],
   mounted() {
-
+    this.ListarCotizaciones();
   },
   template: /* vue-html */ `
   <div id="lista-cotizaciones">
@@ -181,117 +196,15 @@ Vue.component("comp-lista-cotizaciones", {
                 </tr>
               </thead>
               <tbody class="list form-check-all" id="tboby">
-                <tr style="cursor: pointer">
-                  <td>012436</td>
-                  <td>01</td>
-                  <td>RUITOQUE GOLD CASA 23</td>
-                  <td>INVERSIONES Y CONSULTORIAS JMG SAS</td>
-                  <td>YAMILE PRADA GRANADOS</td>
-                  <td>51.465.821,31</td>
-                  <td>
-                    <span class="badge bg-soft-dark text-dark">Borrador</span>
-                  </td>
-                  <td>
-                    <a class="link-primary" href="#!" title="Editar" style="margin-inline: 5px">
-                      <i class="ri-pencil-line align-middle fs-16"></i>
-                    </a>
-                    <a class="link-primary" href="#!" title="Editar" style="margin-inline: 5px">
-                      <i class=" ri-information-line align-middle fs-16"></i>
-                    </a>
-                  </td>
-                </tr>
-
-                <tr style="cursor: pointer">
-                  <td>012436</td>
-                  <td>01</td>
-                  <td>RUITOQUE GOLD CASA 23</td>
-                  <td>INVERSIONES Y CONSULTORIAS JMG SAS</td>
-                  <td>YAMILE PRADA GRANADOS</td>
-                  <td>51.465.821,31</td>
-                  <td>
-                    <span class="badge bg-soft-dark text-dark">Borrador</span>
-                  </td>
-                  <td>
-                    <a class="link-primary" href="#!" title="Editar" style="margin-inline: 5px">
-                      <i class="ri-pencil-line align-middle fs-16"></i>
-                    </a>
-                    <a class="link-primary" href="#!" title="Editar" style="margin-inline: 5px">
-                      <i class=" ri-information-line align-middle fs-16"></i>
-                    </a>
-                  </td>
-                </tr>
-
-                <tr style="cursor: pointer">
-                  <td>012436</td>
-                  <td>01</td>
-                  <td>RUITOQUE GOLD CASA 23</td>
-                  <td>INVERSIONES Y CONSULTORIAS JMG SAS</td>
-                  <td>YAMILE PRADA GRANADOS</td>
-                  <td>51.465.821,31</td>
-                  <td>
-                    <span class="badge bg-soft-dark text-dark">Borrador</span>
-                  </td>
-                  <td>
-                    <a class="link-primary" href="#!" title="Editar" style="margin-inline: 5px">
-                      <i class="ri-pencil-line align-middle fs-16"></i>
-                    </a>
-                    <a class="link-primary" href="#!" title="Editar" style="margin-inline: 5px">
-                      <i class=" ri-information-line align-middle fs-16"></i>
-                    </a>
-                  </td>
-                </tr>
-
-                <tr style="cursor: pointer">
-                  <td>012436</td>
-                  <td>01</td>
-                  <td>RUITOQUE GOLD CASA 23</td>
-                  <td>INVERSIONES Y CONSULTORIAS JMG SAS</td>
-                  <td>YAMILE PRADA GRANADOS</td>
-                  <td>51.465.821,31</td>
-                  <td>
-                    <span class="badge bg-soft-dark text-dark">Borrador</span>
-                  </td>
-                  <td>
-                    <a class="link-primary" href="#!" title="Editar" style="margin-inline: 5px">
-                      <i class="ri-pencil-line align-middle fs-16"></i>
-                    </a>
-                    <a class="link-primary" href="#!" title="Editar" style="margin-inline: 5px">
-                      <i class=" ri-information-line align-middle fs-16"></i>
-                    </a>
-                  </td>
-                </tr>
-
-
-                <tr style="cursor: pointer">
-                  <td>012436</td>
-                  <td>01</td>
-                  <td>RUITOQUE GOLD CASA 23</td>
-                  <td>INVERSIONES Y CONSULTORIAS JMG SAS</td>
-                  <td>YAMILE PRADA GRANADOS</td>
-                  <td>51.465.821,31</td>
-                  <td>
-                    <span class="badge bg-soft-dark text-dark">Borrador</span>
-                  </td>
-                  <td>
-                    <a class="link-primary" href="#!" title="Editar" style="margin-inline: 5px">
-                      <i class="ri-pencil-line align-middle fs-16"></i>
-                    </a>
-                    <a class="link-primary" href="#!" title="Editar" style="margin-inline: 5px">
-                      <i class=" ri-information-line align-middle fs-16"></i>
-                    </a>
-                  </td>
-                </tr>
-
-
-                <tr style="cursor: pointer">
-                  <td>012436</td>
-                  <td>01</td>
-                  <td>RUITOQUE GOLD CASA 23</td>
-                  <td>INVERSIONES Y CONSULTORIAS JMG SAS</td>
-                  <td>YAMILE PRADA GRANADOS</td>
-                  <td>51.465.821,31</td>
-                  <td>
-                    <span class="badge bg-soft-dark text-dark">Borrador</span>
+                <tr style="cursor: pointer" v-for="(item, index) in cotizaciones">
+                  <td class="text-uppercase">{{ item.id_cotizacion }}</td>
+                  <td class="text-uppercase">00</td>
+                  <td class="text-uppercase">{{ item.obra }}</td>
+                  <td class="text-uppercase">{{ item.cliente }}</td>
+                  <td class="text-uppercase">{{ item.asesor }}</td>
+                  <td class="text-uppercase">$ {{ formatear_numeros(item.total) }}</td>
+                  <td class="text-uppercase">
+                    <span class="badge bg-soft-info text-info">CREADO</span>
                   </td>
                   <td>
                     <a class="link-primary" href="#!" title="Editar" style="margin-inline: 5px">

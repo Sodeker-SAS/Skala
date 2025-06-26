@@ -1020,3 +1020,4 @@ Route::post('EliminarComposicion', [CotizacionesController::class, 'EliminarComp
 Route::post('EliminarComposicionLine', [CotizacionesController::class, 'EliminarComposicionLine'])->middleware('auth');
 Route::post('ActualizarItemCotizacion', [CotizacionesController::class, 'ActualizarItemCotizacion'])->middleware('auth');
 Route::post('CalcularTotalesCotizacion', [CotizacionesController::class, 'CalcularTotalesCotizacion'])->middleware('auth');
+Route::post('ListarCotizaciones', [CotizacionesController::class, 'ListarCotizaciones'])->middleware('auth');

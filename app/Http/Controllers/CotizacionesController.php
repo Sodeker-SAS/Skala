@@ -27,6 +27,38 @@ class CotizacionesController extends Controller {
         return view('cotizaciones.index');
     }
 
+    public function ListarCotizaciones() {
+        try {
+
+            $cotizaciones = DB::table('cotizaciones as c')
+                ->join('obras as o',                 'c.id_obra',           '=', 'o.id')
+                ->join('terceros as t',              'c.id_tercero',        '=', 't.id')
+                ->join('users as u',                 'c.id_usuario_crea',   '=', 'u.id')
+                ->leftJoin('cotizaciones_totales as ct', 'c.id',             '=', 'ct.id_cotizacion')
+                ->select([
+                    'c.id             AS id_cotizacion',
+                    'o.nombre         AS obra',
+                    't.nombreCompletoBusqueda        AS cliente',
+                    'u.name           AS asesor',
+                    'ct.total         AS total',
+                ])
+                ->get();
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Cotizaciones obtenidas exitosamente.',
+                'cotizaciones' => $cotizaciones
+            ]);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudieron obtener las cotizaciones. Error: ' . $th->getMessage()
+            ]);
+        }
+    }
+
     public function CrearCotizacion() {
         try {
 

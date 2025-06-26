@@ -71,9 +71,7 @@ Vue.component("comp-cotizacion-item", {
             this.totales.valorTotal    = Number(respuesta.valor_total      ).toFixed(2);
             this.totales.valorUnitario = Number(respuesta.valor_total_unit ).toFixed(2);
 
-            this.$nextTick(() => {
-              this.CalcularTotalesCotizacion();
-            })
+            this.CalcularTotalesCotizacion();
           }
         }
       ]);
