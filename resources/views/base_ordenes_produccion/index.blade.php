@@ -1016,6 +1016,9 @@
                         </div>
                         <div class="row px-3 pb-3 pt-0">
                             <div class="col">
+                                <button class="btn btn-soft-primary w-100" @click="GenerarReporteSemanalOpe()"><i class="ri-file-text-line me-1 align-bottom"></i>Semanal</button>
+                            </div>
+                            <div class="col">
                                 <button class="btn btn-soft-primary w-100" @click="VerTodo()"><i class="ri-apps-2-line me-1 align-bottom"></i>Ver todo</button>
                             </div>
                             <div class="col">

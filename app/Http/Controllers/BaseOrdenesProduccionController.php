@@ -3760,6 +3760,7 @@ class BaseOrdenesProduccionController extends Controller {
                 $radicacion = radicaciones::find($key->id_radicado);
                 if ($radicacion->estado == 4) {
                     $radicacion->estado = 9;
+                    $radicacion->fecha_bajar_planta = date('y-m-d');
                     $radicacion->id_usuario_modifica = Auth::user()->id;
                     $radicacion->updated_at = date('Y-m-d H:i:s');
                     $radicacion->save();
