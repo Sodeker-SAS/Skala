@@ -3,7 +3,8 @@ Vue.component("comp-cotizacion-items", {
   data: function () {
     return {
       items: [],
-      registroNuevoItem: {
+      registroItem: {
+        id: null, // id solo utilizado para editar
         ref: 'V-01',
         ubicacion: 'PISO 1',
         cantidad: '1',
@@ -13,11 +14,41 @@ Vue.component("comp-cotizacion-items", {
       },
       
       editor: null, // para CKEditor
+      tipoForm: null, // para saber si es nuevo o editar
     };
   },
   methods: {
-    NuevoItem() {
+    AbrirModalNuevoItem(tipo, idItem = null) {
       $("#modal-nuevo-item").modal("show");
+      
+      this.tipoForm = tipo;
+
+      if (tipo == 'nuevo') {
+        this.registroItem = {
+          id: null, // nuevo item no tiene id
+          ref: 'V-01',
+          ubicacion: 'PISO 1',
+          cantidad: '1',
+          largo: '1000',
+          alto: '1000',
+          notas: ''
+        };
+      } else if (tipo == 'editar') {
+        const registroItem = this.items.find(item => item.id == idItem);
+
+        if (registroItem) {
+          this.registroItem = {
+            id: registroItem.id,
+            ref: registroItem.referencia,
+            ubicacion: registroItem.ubicacion,
+            cantidad: registroItem.cantidad,
+            largo: registroItem.largo,
+            alto: registroItem.alto,
+            notas: registroItem.notas || ''
+          };
+        };
+        
+      }
     },
 
     initInputs() {
@@ -146,14 +177,14 @@ Vue.component("comp-cotizacion-items", {
     
       if (this.editor) {
         // Si ya está inicializado, sólo refrescamos el contenido
-        this.editor.setData(this.registroNuevoItem.notas || "");
+        this.editor.setData(this.registroItem.notas || "");
       } else {
         ClassicEditor
           .create(editorElement, editorConfig)
           .then(editor => {
             this.editor = editor;
-            if (this.registroNuevoItem.notas) {
-              editor.setData(this.registroNuevoItem.notas);
+            if (this.registroItem.notas) {
+              editor.setData(this.registroItem.notas);
             }
           })
           .catch(error => console.error('Error initializing the editor:', error));
@@ -163,12 +194,12 @@ Vue.component("comp-cotizacion-items", {
     CrearNuevoItemCotizacion() {
       const registro = {
         idCotizacion: this.idCotizacion,
-        ref: this.registroNuevoItem.ref,
-        ubicacion: this.registroNuevoItem.ubicacion,
-        cantidad: this.registroNuevoItem.cantidad,
-        largo: this.registroNuevoItem.largo,
-        alto: this.registroNuevoItem.alto,
-        notas: this.editor ? this.editor.getData() : this.registroNuevoItem.notas
+        ref: this.registroItem.ref,
+        ubicacion: this.registroItem.ubicacion,
+        cantidad: this.registroItem.cantidad,
+        largo: this.registroItem.largo,
+        alto: this.registroItem.alto,
+        notas: this.editor ? this.editor.getData() : this.registroItem.notas
       };
 
       vue_global.ajax_peticion("CrearNuevoItemCotizacion", registro, [
@@ -188,6 +219,42 @@ Vue.component("comp-cotizacion-items", {
       ]);
     },
 
+    ActualizarItemCotizacion() {
+      const registro = {
+        idCotizacion: this.idCotizacion,
+        idItem: this.registroItem.id,
+        ref: this.registroItem.ref,
+        ubicacion: this.registroItem.ubicacion,
+        cantidad: this.registroItem.cantidad,
+        largo: this.registroItem.largo,
+        alto: this.registroItem.alto,
+        notas: this.editor ? this.editor.getData() : this.registroItem.notas
+      };
+
+      vue_global.ajax_peticion("ActualizarItemCotizacion", registro, [
+        (respuesta) => {
+          if (respuesta.status == 'success') {
+            
+            const index = this.items.findIndex(item => item.id == this.registroItem.id);
+            if (index !== -1) {
+              Vue.set(this.items, index, respuesta.item_actualizado); // Actualiza el item en el array
+            }
+
+            this.CalcularTotalesItems();
+
+
+            Swal.fire({
+              title: "Éxito",
+              text: "El item ha sido actualizado exitosamente.",
+              icon: "success",
+              timer: 2000,
+            });
+            $("#modal-nuevo-item").modal("hide");
+          }
+        }
+      ]);
+    },
+
     DuplicarItem(idItem) {
       const registro = {
         idCotizacion: this.idCotizacion,
@@ -204,8 +271,6 @@ Vue.component("comp-cotizacion-items", {
               icon: "success",
               timer: 2000,
             });
-
-            // this.ListarItemsCotizacion();
           }
         }
       ]);
@@ -223,6 +288,18 @@ Vue.component("comp-cotizacion-items", {
           }
         }
       ]);
+    },
+
+    EditarItem(idItem) {
+      this.AbrirModalNuevoItem('editar', idItem);
+    },
+
+    CalcularTotalesItems() {
+      (this.$refs.cotizacionItem || []).forEach(comp => {
+        if (typeof comp.CalcularTotalesItem == 'function') {
+          comp.CalcularTotalesItem();
+        }
+      });
     }
 
 
@@ -246,7 +323,10 @@ Vue.component("comp-cotizacion-items", {
         <div class="modal-dialog">
           <div class="modal-content">
             <div class="modal-header">
-              <h5 class="modal-title" id="label-modal-nuevo-item">Nuevo Item</h5>
+              <h5 class="modal-title" id="label-modal-nuevo-item">
+                <span v-if="tipoForm == 'nuevo' " >Nuevo Item</span>
+                <span v-if="tipoForm == 'editar' " >Editar Item</span>
+              </h5>
               <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
@@ -254,38 +334,39 @@ Vue.component("comp-cotizacion-items", {
                 <div class="col-6">
                   <label class="form-label d-flex align-items-center" for="item-input"> Referencia arq. <i class="ri ri-information-line ms-2 text-muted" style="cursor: pointer;" data-bs-toggle="tooltip" data-bs-placement="top" title="Referencia arquitectónica. Ejemplo: V-1, PV-2"></i>
                   </label>
-                  <input type="text" class="form-control" id="ref-item" placeholder="Ingrese referencia" v-model="registroNuevoItem.ref">
+                  <input type="text" class="form-control" id="ref-item" placeholder="Ingrese referencia" v-model="registroItem.ref">
                 </div>
                 <div class="col-6">
                   <label class="form-label d-flex align-items-center" for="item-input"> Ubicación <i class="ri ri-information-line ms-2 text-muted" style="cursor: pointer;" data-bs-toggle="tooltip" data-bs-placement="top" title="Ingrese la ubicación del item en el proyecto. Por ejemplo: Piso 2, Sector A, Baño, etc."></i>
                   </label>
-                  <input type="text" class="form-control" id="item-input" placeholder="Ingrese ubicación" v-model="registroNuevoItem.ubicacion">
+                  <input type="text" class="form-control" id="item-input" placeholder="Ingrese ubicación" v-model="registroItem.ubicacion">
                 </div>
               </div>
               <div class="row mt-3">
                 <div class="col-6">
                   <label class="form-label" for="item-input">Cantidad</label>
-                  <input type="number" class="form-control" id="item-input" placeholder="Ingrese cantidad" v-model="registroNuevoItem.cantidad">
+                  <input type="number" class="form-control" id="item-input" placeholder="Ingrese cantidad" v-model="registroItem.cantidad">
                 </div>
                 <div class="col-3">
                   <label class="form-label" for="item-input">Largo</label>
-                  <input type="text" class="form-control" id="item-input" v-model="registroNuevoItem.largo">
+                  <input type="text" class="form-control" id="item-input" v-model="registroItem.largo">
                 </div>
                 <div class="col-3">
                   <label class="form-label" for="item-input">Alto</label>
-                  <input type="text" class="form-control" id="item-input" v-model="registroNuevoItem.alto">
+                  <input type="text" class="form-control" id="item-input" v-model="registroItem.alto">
                 </div>
               </div>
               <div class="row mt-3">
                 <div class="col-12">
                   <label class="form-label" for="item-input">Notas</label>
-                  <textarea id="notas_item" v-model="registroNuevoItem.notas"></textarea>
+                  <textarea id="notas_item" v-model="registroItem.notas"></textarea>
                 </div>
               </div>
             </div>
             <div class="modal-footer">
               <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
-              <button type="button" class="btn btn-primary " @click="CrearNuevoItemCotizacion()">Guardar</button>
+              <button type="button" class="btn btn-primary " @click="CrearNuevoItemCotizacion()" v-if="tipoForm == 'nuevo' ">Guardar</button>
+              <button type="button" class="btn btn-primary " @click="ActualizarItemCotizacion()" v-if="tipoForm == 'editar' ">Actualizar</button>
             </div>
           </div>
           <!-- /.modal-content -->
@@ -299,7 +380,7 @@ Vue.component("comp-cotizacion-items", {
           <div class="d-flex align-items-center">
             <i class="ri ri-stack-line fs-16 text-primary me-2"></i>
             <h5 class="card-title mb-0">Items</h5>
-            <button type="button" class="btn btn-sm btn-outline-success waves-effect waves-light ms-auto" @click="NuevoItem()"> 
+            <button type="button" class="btn btn-sm btn-outline-success waves-effect waves-light ms-auto" @click="AbrirModalNuevoItem('nuevo')"> 
               <i class="ri ri-add-line fs-15 align-middle"></i>Nuevo
             </button>
           </div>
@@ -311,7 +392,9 @@ Vue.component("comp-cotizacion-items", {
         :item="item"
         :index="index"
         :key="'item-' + item.id"
+        ref="cotizacionItem"
         @duplicar-item="DuplicarItem"
+        @editar-item="EditarItem"
         >
       </comp-cotizacion-item>
 

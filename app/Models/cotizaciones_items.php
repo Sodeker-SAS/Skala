@@ -17,6 +17,8 @@ class cotizaciones_items extends Model
         'alto', 
         'area_unit', 
         'area_total', 
+        'area_composiciones_unit',
+        'area_composiciones_total',
         'valor_unit', 
         'valor_m2', 
         'valor_total', 

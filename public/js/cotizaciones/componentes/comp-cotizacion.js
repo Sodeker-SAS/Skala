@@ -1,10 +1,18 @@
 Vue.component("comp-cotizacion", {
   name: "comp-cotizacion",
+
+  provide() {
+    return {
+      CalcularTotalesCotizacion: this.CalcularTotalesCotizacion,
+    };
+  },
+
   data: function () {
     return {
       idCotizacion: null, // ID de la cotización actual
     };
   },
+
   methods: {
     InitCotizacion() {
 
@@ -25,6 +33,10 @@ Vue.component("comp-cotizacion", {
         }
       ])
     },
+
+    CalcularTotalesCotizacion() {
+      this.$refs.cotizacionTotales.Calcular();
+    }
 
     
   },
@@ -72,6 +84,14 @@ Vue.component("comp-cotizacion", {
           </div>
           
         </div>
+
+
+        <div class="col-3">
+          <comp-cotizacion-totales :id-cotizacion="idCotizacion" ref="cotizacionTotales" />
+        </div>
+
+
+
       </div>
 
 

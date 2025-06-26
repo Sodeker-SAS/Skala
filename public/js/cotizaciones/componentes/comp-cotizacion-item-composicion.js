@@ -148,7 +148,7 @@ Vue.component("comp-cotizacion-item-composicion", {
                 })
                 this.detalles = this.detalles.filter(item => item.id != idLine);
                 this.CalcularTotalesComposicion();
-
+                this.BuscarArticuloVentaneria();
               }
             }
           ]);
