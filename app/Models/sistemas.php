@@ -10,13 +10,7 @@ class sistemas extends Model
     use HasFactory;
 
     protected $fillable = [
-        'descripcion',
-        'nombre_adjunto',
-        'url_adjunto',
-        'id_usuario_crea',
-        'id_usuario_modifica',
-        'created_at',
-        'updated_at'
+        'id_sistema_categoria', 'descripcion', 'nombre_adjunto', 'url_adjunto', 'notas', 'url_configuracion', 'id_usuario_crea', 'id_usuario_modifica', 'created_at', 'updated_at'
     ];
     
     public $timestamps = false;
