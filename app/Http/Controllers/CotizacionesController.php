@@ -419,7 +419,7 @@ class CotizacionesController extends Controller {
                     ->where('id', $id_articulo)
                     ->first();
                 
-                $precio_m2 = $vidrio->valorM2 ?? 0;
+                $precio_m2 = $vidrio->total_m2 ?? 0;
                 $total_m2 = (($largo * $alto) / 1_000_000) * $cantidad; // Convertir mm² a m²
                 $valor_total = $precio_m2 * $total_m2;
 
@@ -557,58 +557,6 @@ class CotizacionesController extends Controller {
             $datos = json_decode($request->data);
             $tipo_articulo = $datos -> tipoArticulo;
 
-            // if ($tipo_articulo == 'ventaneria') {
-
-            //     $articulos = DB::table('sistemas')
-            //         ->join('sistemas_categorias', 'sistemas.id_sistema_categoria', '=', 'sistemas_categorias.id')
-            //         ->select([
-            //             'sistemas.id as id_articulo',
-            //             'sistemas.descripcion',
-            //             'sistemas_categorias.descripcion as categoria',
-            //             DB::raw('9 as id_unidad_medida'),  // Unidad: M2 de tabla unidades
-            //         ])
-            //         ->get();
-
-            // } elseif ($tipo_articulo == 'accesorio') {
-            //     $articulos = DB::table('accesorios as a')
-            //         ->join('accesorios_categorias as c', 'a.id_categoria', '=', 'c.id')
-            //         ->join('unidades as u',              'a.id_unidad',     '=', 'u.id')
-            //         ->select([
-            //             'c.descripcion AS categoria',
-            //             DB::raw("CONCAT(a.referencia, ' ', a.descripcion) AS descripcion"),
-            //             'a.id           AS id_articulo',
-            //             'a.id_unidad    AS id_unidad_medida',
-            //         ])
-            //         ->get();
-                
-            // } elseif ($tipo_articulo == 'perfil') {
-            //     $articulos = DB::table('perfiles')
-            //         ->select(
-            //             'id as id_articulo',
-            //             DB::raw('17 as id_unidad_medida'), // Unidad: ML de tabla unidades
-            //             DB::raw("'PERFIL' as categoria"),
-            //             DB::raw("CONCAT( referencia , ' ', descripcion) AS descripcion"),
-
-            //         )->get();
-                
-            // } elseif ($tipo_articulo == 'vidrio' ) {
-                
-            //     $articulos = DB::table('vidrios_paneles')
-            //         ->select(
-            //             'id as id_articulo',
-            //             'descripcion',
-            //             DB::raw("9 as id_unidad_medida"), // Unidad: M2 de tabla unidades
-            //             DB::raw("'VIDRIO' as categoria"), // Unidad: M2 de tabla unidades
-            //         )->get();
-
-            // } else {
-            //     return response()->json([
-            //         'status' => 'error',
-            //         'titulo' => 'Error',
-            //         'mensaje' => 'Tipo de artículo no válido.'
-            //     ]);
-            // }
-
             if ($tipo_articulo == 'ventaneria') {
 
                 // Para ventanería siempre usas la unidad 9
@@ -664,6 +612,7 @@ class CotizacionesController extends Controller {
             
                 // Para vidrio usas la unidad 9
                 $articulos = DB::table('vidrios_paneles')
+                    ->where('vidrios_paneles.is_cotizador', 1)
                     ->join('unidades as u', function($join) {
                         $join->on('u.id', '=', DB::raw('9'));
                     })

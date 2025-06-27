@@ -422,21 +422,6 @@ Vue.component("comp-cotizacion-item-composicion-line", {
         };
 
         vue_global.ajax_peticion("ListarArticulosPorTipo", registro, [
-          // (respuesta) => {
-          //   if (respuesta.status === "success") {
-          //     this.articulos = respuesta.articulos || [];
-          //     this.todosArticulos = respuesta.articulos || [];
-              
-          //     this.cargandoListaArticulos = false;
-              
-          //     this.$nextTick(() => {
-          //       $('[data-bs-toggle="tooltip"]').tooltip();
-          //       this.registro.tipoArticulo = tipo;
-          //       resolve();
-          //     });
-
-          //   }
-          // }
           (respuesta) => {
             if (respuesta.status === "success") {
               this.articulos      = respuesta.articulos || [];
