@@ -381,6 +381,45 @@ class BaseOrdenesProduccionController extends Controller {
                 // Si no todos son 2 y ninguno es 1 → no hacer nada
             }
 
+            if ($estado_corte == 2) {
+                //generar la orden de troquelado
+                $existe = control_troquelado::where('id_radicado', $id_radicado)->exists();
+                if (!$existe) {
+                    // Buscar una orden de corte cualquiera con ese id_radicado
+                    $corte = control_corte::where('id_radicado', $id_radicado)->orderBy('id')->first();
+                    $control = control_troquelado::orderBy('id', 'desc')->first();
+                    $consecutivo = $control ? (int)$control->consecutivo + 1 : 1;
+                    $consecutivo = str_pad($consecutivo, 3, "0", STR_PAD_LEFT);
+
+                    // Verificar estado_troquelado de las órdenes de producción relacionadas
+                    $radicados = DB::table('ordenes_produccion_radicados')
+                        ->where('id_radicado', $id_radicado)
+                        ->whereNotNull('orden_produccion')
+                        ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
+                        ->pluck('estado_troquelado');
+
+                    $estado_troquelado = 1; // Valor por defecto
+
+                    if ($radicados->every(fn($estado) => $estado == 2)) {
+                        $estado_troquelado = 3;
+                    } elseif ($radicados->contains(1) || $radicados->contains(2)) {
+                        $estado_troquelado = 2;
+                    } elseif ($radicados->every(fn($estado) => is_null($estado))) {
+                        $estado_troquelado = 1;
+                    }
+                    control_troquelado::create([
+                        'consecutivo'         => $consecutivo,
+                        'fecha'               => date('y-m-d H:i:s'),
+                        'id_control_corte'    => $corte->id,
+                        'id_radicado'         => $id_radicado,
+                        'estado'              => $estado_troquelado,
+                        'id_usuario_crea'     => Auth::user()->id,
+                        'created_at'          => date('y-m-d H:i:s'),
+                        'updated_at'          => date('y-m-d H:i:s'),
+                    ]);
+                }
+            }
+
 
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se creó el registro de manera correcta","Tipo"=>"success", "ordenProduccion"=>$ordenProduccion]; 
         }catch(\Exception $e){
@@ -841,6 +880,44 @@ class BaseOrdenesProduccionController extends Controller {
                         'id_usuario_modifica' => Auth::user()->id,
                         'updated_at' => date('Y-m-d H:i:s')
                     ]);
+            }
+
+            //generar orden de ensamble
+            $existe = control_ensamble::where('id_radicado', $id_radicado)->exists();
+            if (!$existe) {
+                // Buscar una orden de troquelado cualquiera con ese id_radicado
+                $troquelado = control_troquelado::where('id_radicado', $id_radicado)->orderBy('id')->first();
+                $control = control_ensamble::orderBy('id', 'desc')->first();
+                $consecutivo = $control ? (int)$control->consecutivo + 1 : 1;
+                $consecutivo = str_pad($consecutivo, 3, "0", STR_PAD_LEFT);
+
+                // Verificar estado_ensamble de las órdenes de producción relacionadas
+                $radicados = DB::table('ordenes_produccion_radicados')
+                    ->where('id_radicado', $id_radicado)
+                    ->whereNotNull('orden_produccion')
+                    // ->where('actividad', '!=', 0)
+                    ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
+                    ->pluck('estado_ensamble');
+
+                $estado_ensamble = 1; // Valor por defecto
+
+                if ($radicados->every(fn($estado) => $estado == 2)) {
+                    $estado_ensamble = 3;
+                } elseif ($radicados->contains(1) || $radicados->contains(2)) {
+                    $estado_ensamble = 2;
+                } elseif ($radicados->every(fn($estado) => is_null($estado))) {
+                    $estado_ensamble = 1;
+                }
+                control_ensamble::create([
+                    'consecutivo'         => $consecutivo,
+                    'fecha'               => date('y-m-d H:i:s'),
+                    'id_control_troquelado'    => $troquelado->id,
+                    'id_radicado'         => $id_radicado,
+                    'estado'              => $estado_ensamble,
+                    'id_usuario_crea'     => Auth::user()->id,
+                    'created_at'          => date('y-m-d H:i:s'),
+                    'updated_at'          => date('y-m-d H:i:s'),
+                ]);
             }
             $mensaje = [
                 "Titulo"=>"Éxito",
