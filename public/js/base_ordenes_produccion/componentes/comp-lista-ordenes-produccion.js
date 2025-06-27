@@ -16,67 +16,79 @@ Vue.component("comp-lista-ordenes-produccion", {
         };
     },
     methods: {
-
         formatearFecha(inputDate) {
             // Check if inputDate is defined and is a string
-            if (typeof inputDate !== 'string') {
-                console.error('Invalid input date:', inputDate);
-                return ''; // Return an empty string or a default value
+            if (typeof inputDate !== "string") {
+                console.error("Invalid input date:", inputDate);
+                return ""; // Return an empty string or a default value
             }
 
-            const [year, month, day] = inputDate.split('-');
+            const [year, month, day] = inputDate.split("-");
             const date = new Date(year, month - 1, day); // Los meses en JavaScript son indexados desde 0
 
-            const options = { day: '2-digit', month: 'short', year: 'numeric' };
-            const formattedDate = new Intl.DateTimeFormat('es-ES', options).format(date);
+            const options = { day: "2-digit", month: "short", year: "numeric" };
+            const formattedDate = new Intl.DateTimeFormat(
+                "es-ES",
+                options
+            ).format(date);
 
-            return formattedDate.replace(/\./g, '');
+            return formattedDate.replace(/\./g, "");
         },
-
 
         formatearNumeros(numero) {
             return vue_global.formatear_numeros(numero);
         },
 
         listarAdjuntosIngenieria() {
-
             if (this.adjuntosIngenieria.length > 0) {
                 return;
             }
 
             const registro = {
-                idItemRadicado: this.orden.id_item_radicado
+                idItemRadicado: this.orden.id_item_radicado,
             };
 
-            vue_global.ajax_peticion("ListarAdjuntosIngenieriaOrdenProduccion", registro, [
-                (respuesta) => {
-                    if (respuesta.Tipo == 'success') {
-
-                        if (respuesta.adjuntosIngenieria.length == 0) {
-                            return;
-                        }
-
-                        this.adjuntosIngenieria = respuesta.adjuntosIngenieria;
-                        this.adjuntosIngenieria.forEach(adjunto => {
-                            switch (adjunto.tipo_documento) {
-                                case 2:
-                                    this.adjuntosPlanosProduccion.push(adjunto);
-                                    break;
-
-                                case 5:
-                                    this.adjuntosConsolidadoAccesorios.push(adjunto);
-                                    break;
-                                case 6:
-                                    this.adjuntosConsolidadoAluminio.push(adjunto);
-                                    break;
-                                case 7:
-                                    this.adjuntosConsolidadoCristal.push(adjunto);
-                                    break;
+            vue_global.ajax_peticion(
+                "ListarAdjuntosIngenieriaOrdenProduccion",
+                registro,
+                [
+                    (respuesta) => {
+                        if (respuesta.Tipo == "success") {
+                            if (respuesta.adjuntosIngenieria.length == 0) {
+                                return;
                             }
-                        });
-                    }
-                }
-            ]);
+
+                            this.adjuntosIngenieria =
+                                respuesta.adjuntosIngenieria;
+                            this.adjuntosIngenieria.forEach((adjunto) => {
+                                switch (adjunto.tipo_documento) {
+                                    case 2:
+                                        this.adjuntosPlanosProduccion.push(
+                                            adjunto
+                                        );
+                                        break;
+
+                                    case 5:
+                                        this.adjuntosConsolidadoAccesorios.push(
+                                            adjunto
+                                        );
+                                        break;
+                                    case 6:
+                                        this.adjuntosConsolidadoAluminio.push(
+                                            adjunto
+                                        );
+                                        break;
+                                    case 7:
+                                        this.adjuntosConsolidadoCristal.push(
+                                            adjunto
+                                        );
+                                        break;
+                                }
+                            });
+                        }
+                    },
+                ]
+            );
         },
 
         traerInformacionOrdenProduccion() {
@@ -85,23 +97,27 @@ Vue.component("comp-lista-ordenes-produccion", {
 
         enviarOrdenProduccionDespacho() {
             const registro = {
-                idOrdenProduccion: this.orden.id
+                idOrdenProduccion: this.orden.id,
             };
 
-            vue_global.ajax_peticion("EnviarOrdenProduccionDespacho", registro, [
-                (respuesta) => {
-                    if (respuesta.Tipo == 'success') {
-                        swal.fire({
-                            title: 'Orden de producción enviada a despacho',
-                            icon: 'success',
-                            timer: 2000,
-                            showConfirmButton: false
-                        });
+            vue_global.ajax_peticion(
+                "EnviarOrdenProduccionDespacho",
+                registro,
+                [
+                    (respuesta) => {
+                        if (respuesta.Tipo == "success") {
+                            swal.fire({
+                                title: "Orden de producción enviada a despacho",
+                                icon: "success",
+                                timer: 2000,
+                                showConfirmButton: false,
+                            });
 
-                        this.orden.estado = 3;
-                    }
-                }
-            ]);
+                            this.orden.estado = 3;
+                        }
+                    },
+                ]
+            );
         },
 
         MostrarRadicado(id, accion, estado) {
@@ -117,18 +133,20 @@ Vue.component("comp-lista-ordenes-produccion", {
         },
 
         VerQrCode() {
-            $('#modal_qr_code').modal('show');
+            $("#modal_qr_code").modal("show");
         },
-
     },
     computed: {
         tieneEstadoEnsambleFinalizado() {
-            return this.ordenesSeleccionadas.some(orden => orden.estado_ensamble == 2);
+            return this.ordenesSeleccionadas.some(
+                (orden) => orden.estado_ensamble == 2
+            );
         },
         tieneEstadoCalidadFinalizado() {
-            return this.ordenesSeleccionadas.some(orden => orden.estado_calidad == 2);
-        }
-
+            return this.ordenesSeleccionadas.some(
+                (orden) => orden.estado_calidad == 2
+            );
+        },
     },
     props: [
         "orden", // solo una orden seleccionada {}
@@ -142,12 +160,12 @@ Vue.component("comp-lista-ordenes-produccion", {
         "operariosEnsamble",
         "operariosSupervisores",
         "tipoUser",
-        "idUsuario"
+        "idUsuario",
     ],
     mounted() {
         // this.traerInformacionOrdenProduccion();
     },
-    template: /* vue-html */`
+    template: /* vue-html */ `
     <div>
         <h6 class="text-muted mb-3 text-uppercase fw-semibold">Actividades</h6>
         <div class="row mb-3" v-if="ordenesSeleccionadas.length == 0 && (tipoUser == 'admin'  || tipoUser == 'supervisor_corte' || tipoUser == 'corte' || tipoUser == 'cortador' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')">
@@ -164,7 +182,7 @@ Vue.component("comp-lista-ordenes-produccion", {
             ></comp-registro-troquelado>
         </div>
 
-        <div class="row mb-3" v-if="(tipoUser == 'admin' || tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamblador' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')">
+        <!--<div class="row mb-3" v-if="(tipoUser == 'admin' || tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamblador' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')">
             <comp-registro-ensamble v-if="!tieneEstadoEnsambleFinalizado"
                 :orden="orden" 
                 :ordenes-seleccionadas="ordenesSeleccionadas"
@@ -183,14 +201,33 @@ Vue.component("comp-lista-ordenes-produccion", {
                     <p class="text-muted mb-2">Algunas de las órdenes seleccionadas ya han sido finalizadas.</p>
                 </div>
             </div>
+        </div>-->
+        <div class="row mb-3" v-if="(tipoUser == 'admin' || tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamblador' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')">
+            <comp-control-ensamble v-if="!tieneEstadoEnsambleFinalizado"
+                :orden="orden"
+                :operarios="operariosEnsamble"
+            ></comp-control-ensamble>
+            <div class="acitivity-item d-flex" v-else>
+                <div class="flex-shrink-0">
+                    <div class="avatar-xs acitivity-avatar rounded-circle shadow">
+                        <div class="avatar-title rounded-circle bg-soft-danger text-danger">
+                            <i class="ri-shopping-bag-line"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex-grow-1 ms-3">
+                    <h6 class="mb-1">Ensamble <span class="badge bg-danger-subtle text-danger align-middle ms-1">Bloqueado</span></h6>
+                    <p class="text-muted mb-2">Algunas de las órdenes seleccionadas ya han sido finalizadas.</p>
+                </div>
+            </div>
         </div>
 
-        <div class="row mb-3" v-if="ordenesSeleccionadas.length == 0 && (tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')">
+        <!--<div class="row mb-3" v-if="ordenesSeleccionadas.length == 0 && (tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')">
             <comp-registro-liquidacion-ensamble
                 :orden="orden"
                 :id-usuario="idUsuario"
             ></comp-registro-liquidacion-ensamble>
-        </div>
+        </div>-->
 
         <div class="row mb-3" v-if="(tipoUser == 'admin' || tipoUser == 'supervisor_calidad' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')">
             <!---<comp-registro-calidad v-if="!tieneEstadoCalidadFinalizado"

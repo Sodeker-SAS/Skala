@@ -1015,13 +1015,13 @@
                             </div>
                         </div>
                         <div class="row px-3 pb-3 pt-0">
-                            <div class="col">
+                            <div class="col px-1">
                                 <button class="btn btn-soft-primary w-100" @click="GenerarReporteSemanalOpe()"><i class="ri-file-text-line me-1 align-bottom"></i>Semanal</button>
                             </div>
-                            <div class="col">
+                            <div class="col px-1">
                                 <button class="btn btn-soft-primary w-100" @click="VerTodo()"><i class="ri-apps-2-line me-1 align-bottom"></i>Ver todo</button>
                             </div>
-                            <div class="col">
+                            <div class="col px-1">
                                 <button class="btn btn-primary w-100" @click="filtrarOrdenes()"><i class="ri-search-line me-1 align-bottom"></i>Buscar</button>
                             </div>
                         </div>
@@ -1838,12 +1838,14 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@tarekraafat/autocomplete.js@10.2.9/dist/autoComplete.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/cleave.js@1.6.0/dist/cleave.min.js"></script>
     <script src="/js/global.js"></script>
     <script src="/js/base_ordenes_produccion/componentes/comp-lista-ordenes-produccion.js"></script>
     <script src="/js/base_ordenes_produccion/componentes/comp-registro-pintura.js"></script>
     <script src="/js/base_ordenes_produccion/componentes/comp-registro-corte.js"></script>
     <script src="/js/base_ordenes_produccion/componentes/comp-registro-troquelado.js"></script>
     <script src="/js/base_ordenes_produccion/componentes/comp-lista-adjuntos.js"></script>
+    <script src="/js/base_ordenes_produccion/componentes/comp-control-ensamble.js"></script>
     <script src="/js/base_ordenes_produccion/componentes/comp-registro-ensamble.js"></script>
     <script src="/js/base_ordenes_produccion/componentes/comp-registro-silicona.js"></script>
     <script src="/js/base_ordenes_produccion/componentes/comp-registro-liquidacion-ensamble.js"></script>
