@@ -2,39 +2,57 @@ Vue.component("comp-lista-adjuntos", {
     data: function () {
         return {
             estadoCarpeta: false,
+            isMobile: false,
         };
     },
     methods: {
         MostrarArchivo(url, extension, nombreArchivo) {
-            // if (this.isMobile && this.modulo == "control-ensamble") {
-            //     // Forzar la descarga en móviles
-            //     const link = document.createElement("a");
-            //     link.href = url;
-            //     link.setAttribute(
-            //         "download",
-            //         nombreArchivo || "archivo." + extension
-            //     );
-            //     link.setAttribute("target", "_blank"); // Aumenta la compatibilidad con móviles
-            //     document.body.appendChild(link);
+            if (this.isMobile) {
+                // Forzar la descarga en móviles
+                const link = document.createElement("a");
+                link.href = url;
+                link.setAttribute(
+                    "download",
+                    nombreArchivo || "archivo." + extension
+                );
+                link.setAttribute("target", "_blank"); // Aumenta la compatibilidad con móviles
+                document.body.appendChild(link);
 
-            //     // Para ciertos navegadores móviles, es mejor usar un timeout
-            //     setTimeout(() => {
-            //         link.click();
-            //         document.body.removeChild(link);
-            //     }, 100);
+                // Para ciertos navegadores móviles, es mejor usar un timeout
+                setTimeout(() => {
+                    link.click();
+                    document.body.removeChild(link);
+                }, 100);
 
-            //     return;
-            // }
+                return;
+            }
             vue_global.mostrar_archivo_frame(url, extension);
         },
 
         AbrirCerrarCarpeta() {
             this.estadoCarpeta = !this.estadoCarpeta;
         },
+        esDispositivoMovil() {
+            const isMobile =
+                /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+                    navigator.userAgent
+                );
+            this.isMobile = isMobile;
+            if (this.isMobile) {
+                const pageContent = document.querySelector(".page-content");
+                if (pageContent) {
+                    pageContent.style.paddingLeft = "1px";
+                    pageContent.style.paddingRight = "1px";
+                    pageContent.style.paddingTop = "80px";
+                }
+            }
+        },
     },
     computed: {},
-    props: ["adjuntos", "nombreCarpeta", "modulo", "isMobile"],
-    mounted() {},
+    props: ["adjuntos", "nombreCarpeta", "modulo"],
+    mounted() {
+        this.esDispositivoMovil();
+    },
     template: /* vue-html */ `
     <div>
         <div class="d-flex align-items-center mt-3 p-2" :class="{'bg-light': estadoCarpeta == true}" style="border-radius: 10px; cursor: pointer" @click="AbrirCerrarCarpeta()">

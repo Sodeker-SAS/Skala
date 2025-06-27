@@ -669,7 +669,6 @@
 					:nombre-carpeta="'Planos producción'"
 					:adjuntos="registro.adjuntos"
 					:modulo="'control-ensamble'"
-					:is-mobile="isMobile"
 					ref="listaAdjuntos"
 				></comp-lista-adjuntos>
             </div>
