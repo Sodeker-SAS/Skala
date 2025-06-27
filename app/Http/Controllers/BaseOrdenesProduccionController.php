@@ -71,6 +71,7 @@ class BaseOrdenesProduccionController extends Controller {
                     'opr.estado',
                     'opr.actividad',
                     'opr.ids_cortadores',
+                    'opr.valor_liquidacion_ensamble',
                     DB::raw('CASE WHEN opr.estado_pintura = 0 THEN NULL ELSE opr.estado_pintura END as estado_pintura'),
                     DB::raw('CASE WHEN opr.estado_corte = 0 THEN NULL ELSE opr.estado_corte END as estado_corte'),
                     DB::raw('CASE WHEN opr.estado_troquelado = 0 THEN NULL ELSE opr.estado_troquelado END as estado_troquelado'),
@@ -143,6 +144,13 @@ class BaseOrdenesProduccionController extends Controller {
                     $ordenArray['cortadores'] = $cortadores;
                     $ordenArray['troqueladores'] = $troqueladores;
                     $ordenArray['ensambladores'] = $ensambladores;
+
+                    //buscar el ordenes_produccion_ensamble el ultimo registro y tomar el campo observaciones
+                    $ordenEnsamble = DB::table('ordenes_produccion_ensamble')
+                        ->where('id_orden_produccion', $orden->id)
+                        ->orderByDesc('id') // o cualquier campo relevante
+                        ->first();
+                        $ordenArray['observaciones'] = $ordenEnsamble ? $ordenEnsamble->observaciones : null;
 
                     return $ordenArray;
                 })
@@ -3932,6 +3940,41 @@ class BaseOrdenesProduccionController extends Controller {
         } catch (\Throwable $th) {
             dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal, conctatese con el administrador del sitema.","Tipo"=>"error"];
+        }
+        return json_encode($mensaje);
+    }
+    public function MostarResponsablesEnsamble(){
+        $datos = json_decode($_POST['data']);
+        $id_orden = $datos->id_orden;
+        try {
+            $ordenes_produccion_radicados_responsables = DB::table('ordenes_produccion_ensamble_responsables')
+            ->join('users', 'users.id', '=', 'ordenes_produccion_ensamble_responsables.id_responsable')
+            ->select(
+                'ordenes_produccion_ensamble_responsables.id',
+                'ordenes_produccion_ensamble_responsables.id_responsable',
+                'users.name as nombre_responsable',
+                'ordenes_produccion_ensamble_responsables.valor_liquidacion',
+                'ordenes_produccion_ensamble_responsables.cantidad_unidades',
+                'ordenes_produccion_ensamble_responsables.fecha_inicio',
+                'ordenes_produccion_ensamble_responsables.fecha_fin',
+            )
+            ->where('ordenes_produccion_ensamble_responsables.id_orden_produccion', $id_orden)
+            ->get();
+
+            $mensaje = [
+                "Titulo" => "Éxito",
+                "Respuesta" => "Registros encontrados",
+                "Tipo" => "success",
+                "ordenes_produccion_radicados_responsables" => $ordenes_produccion_radicados_responsables
+            ];
+        } catch (\Throwable $th) {
+            // dd($th);
+            $mensaje = [
+                "Titulo" => "Error",
+                "Respuesta" => "Error al buscar los registros",
+                "Tipo" => "error",
+                "ordenes_produccion_radicados_responsables" => []
+            ];
         }
         return json_encode($mensaje);
     }
