@@ -194,7 +194,7 @@ class PreciosTipologiasController extends Controller
                     $largo = $sheet->getCellByColumnAndRow($col, $filaLargosPrecios)->getCalculatedValue();
                     // $precio = $sheet->getCellByColumnAndRow($col, $filaPrecio)->getCalculatedValue();
                     $valorPrecio = !empty($filaPrecio)
-                        ? $sheet->getCellByColumnAndRow($col, $filaPrecio)->getFormattedValue()
+                        ? $sheet->getCellByColumnAndRow($col, $filaPrecio)->getValue()
                         : null;
 
                     $precio = $this->normalizarNumero($valorPrecio);

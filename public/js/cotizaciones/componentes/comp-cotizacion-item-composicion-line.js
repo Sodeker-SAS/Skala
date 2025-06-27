@@ -48,10 +48,26 @@ Vue.component("comp-cotizacion-item-composicion-line", {
       fueraRangoAlto: false,
       fueraRangoLargo: false,
 
+      urlImagenSistema: ""
+
     };
   },
 
   methods: {
+
+    ObtenerUrlSistema(idSistema) {
+      const registro = {
+        idSistema: idSistema,
+      };
+
+      vue_global.ajax_peticion("ObtenerUrlSistema", registro, [
+        (respuesta) => {
+          if (respuesta.status == 'success') {
+            this.urlImagenSistema = respuesta.url || "";
+          }
+        }
+      ]);
+    },  
 
     initInputs() {
       
@@ -297,10 +313,13 @@ Vue.component("comp-cotizacion-item-composicion-line", {
 
       if (this.registro.tipoArticulo == 'ventaneria') {
         this.ListarTipologiasPorSistema(id);
+        this.ObtenerUrlSistema(id);
         if (!hideModal) {
           $("#modal-tipologia-" + this.registro.id).modal("show");
         }
       } else if (this.registro.tipoArticulo == 'vidrio' && this.hayVentaneriaActiva == true) {
+        
+        this.urlImagenSistema =  "";
         
         this.$emit("buscar-articulo-ventaneria");
 
@@ -643,6 +662,8 @@ Vue.component("comp-cotizacion-item-composicion-line", {
     
     this.initInputs();
     $('[data-bs-toggle="tooltip"]').tooltip();
+
+    Fancybox.bind('[data-fancybox="gallery"]', {});
   },
 
   template: /* vue-html */ `
@@ -765,7 +786,10 @@ Vue.component("comp-cotizacion-item-composicion-line", {
 
       <td class="py-1">
         <div class="hstack gap-3 fs-15">
-          <a href="javascript:void(0);" class="link-primary">
+          <a v-show="urlImagenSistema != ''" :href="urlImagenSistema" data-fancybox="gallery" data-caption="" class="link-primary">
+            <i class="ri-settings-4-line"></i>
+          </a>
+          <a v-show="urlImagenSistema == ''" href="#!" class="link-primary">
             <i class="ri-settings-4-line"></i>
           </a>
           <a href="javascript:void(0);" class="link-primary" @click="EliminarComposicionLine()">

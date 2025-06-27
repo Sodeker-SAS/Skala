@@ -1154,5 +1154,36 @@ class CotizacionesController extends Controller {
             ]);
         }
     }
+
+    public function ObtenerUrlSistema(Request $request){
+        try {
+            $datos = json_decode($request->data);
+            $id_sistema = $datos->idSistema;
+
+            $sistema = Sistema::find($id_sistema);
+            if (!$sistema) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Sistema no encontrado.'
+                ]);
+            }
+
+            $url = $sistema->url_configuracion ?? '';
+            
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'URL del sistema obtenida exitosamente.',
+                'url' => $url
+            ]);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudo obtener la URL del sistema. Error: ' . $th->getMessage()
+            ]);
+        }
+    }
     
 }
