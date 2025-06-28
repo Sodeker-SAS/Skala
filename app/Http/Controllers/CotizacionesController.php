@@ -167,10 +167,14 @@ class CotizacionesController extends Controller {
                 ->whereJsonContains('ids_municipios', $id_municipio)
                 ->first()->id;
             
-            $id_configuracion = ConfiguracionCotizacion::where('id_zona', $id_zona)
+            $configuracion = ConfiguracionCotizacion::where('id_zona', $id_zona)
                 ->where('id_tipo_iva', $datos->idTipoIva)
                 ->where('estado', 1)
-                ->first()->id;            
+                ->first();
+            
+            $id_configuracion = $configuracion ? $configuracion->id : 0; 
+            
+            $cotizacion->id_configuracion_cotizacion = $id_configuracion;
 
             $cotizacion->notas = $datos->notas;
             $cotizacion->id_usuario_modifica = auth()->user()->id;
@@ -181,7 +185,8 @@ class CotizacionesController extends Controller {
             return response()->json([
                 'status' => 'success',
                 'titulo' => 'Éxito',
-                'mensaje' => 'Información general de la cotización guardada exitosamente.'
+                'mensaje' => 'Información general de la cotización guardada exitosamente.',
+                'configuracion' => $configuracion,
             ]);
         } catch (\Throwable $th) {
             return response()->json([
