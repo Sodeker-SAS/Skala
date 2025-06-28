@@ -4,6 +4,8 @@ Vue.component("comp-cotizacion-form-info-general", {
     return {
       terceros: [],
       obras: [],
+      tiposIva: [], // Lista de tipos de IVA
+      rangosValoresEstimados: [], // Lista de rangos de valores estimados
       autoCompleteTercero: null,
       autoCompleteObra: null,
       seleccionado: null,
@@ -15,6 +17,9 @@ Vue.component("comp-cotizacion-form-info-general", {
         clasificacionObra: '',
         fechaContratacion: '',
         fechaInstalacion: '',
+        idTipoIva: '',
+        idRangoValorEstimado: '',
+        idConfiguracionCotizacion: '',
         notas: '',
       },
 
@@ -61,6 +66,16 @@ Vue.component("comp-cotizacion-form-info-general", {
         self.registro.clasificacionObra = dato;
       });
 
+      $("#sel-iva").change(function () {
+        var dato = $("#sel-iva").val();
+        self.registro.idTipoIva = dato;
+      });
+
+      $("#sel-valor-estimado").change(function () {
+        var dato = $("#sel-valor-estimado").val();
+        self.registro.idRangoValorEstimado = dato;
+      });
+
       $(".flatpickr-form-cotizacion").flatpickr({
         minDate: "today",
         locale: {
@@ -84,8 +99,10 @@ Vue.component("comp-cotizacion-form-info-general", {
         vue_global.ajax_peticion("ObtenerDatosInicialesCotizacion", null, [
           (respuesta) => {
             if (respuesta.status == 'success') {
-              this.terceros = respuesta.terceros;
-              this.ciudades = respuesta.municipios;
+              this.terceros = respuesta.terceros || [];
+              this.ciudades = respuesta.municipios || [];
+              this.tiposIva = respuesta.tipos_iva || [];
+              this.rangosValoresEstimados = respuesta.rangos || [];
               this.initAutocompleteTerceros();
             }
 
@@ -271,12 +288,14 @@ Vue.component("comp-cotizacion-form-info-general", {
         clasificacionObra: this.registro.clasificacionObra,
         fechaContratacion: this.registro.fechaContratacion,
         fechaInstalacion: this.registro.fechaInstalacion,
+        idTipoIva: this.registro.idTipoIva,
+        idRangoValorEstimado: this.registro.idRangoValorEstimado,
         notas: this.registro.notas,
       }
 
       vue_global.ajax_peticion("GuardarInformacionGeneralCotizacion", registro, [
         (respuesta) => {
-          
+          console.log(respuesta);
         }
       ])
     },
@@ -422,41 +441,6 @@ Vue.component("comp-cotizacion-form-info-general", {
       ])
     },
 
-    // ObtenerInformacionGeneralCotizacion() {
-    //   const registro = {
-    //     idCotizacion: this.idCotizacion,
-    //   };
-
-    //   return new Promise(resolve => {
-    //     vue_global.ajax_peticion("ObtenerInformacionGeneralCotizacion", registro, [
-    //       (respuesta) => {
-    //         if (respuesta.status == 'success') {
-    //           this.registro.idTercero = respuesta.cotizacion.id_tercero;
-    //           this.registro.idObra = respuesta.cotizacion.id_obra;
-    //           this.registro.clasificacionCot = respuesta.cotizacion.id_clasificacion_cot;
-    //           this.registro.clasificacionObra = respuesta.cotizacion.id_clasificacion_obra;
-    //           this.registro.fechaContratacion = respuesta.cotizacion.fecha_estimada_contratacion;
-    //           this.registro.fechaInstalacion = respuesta.cotizacion.fecha_estimada_instalacion;
-    //           this.registro.notas = respuesta.cotizacion.notas || '';
-
-
-    //           // 2) Inicializa autocomplete de ter­cero (si necesitas pre-seleccionar uno)
-    //           this.initAutocompleteTerceros(this.registro.idTercero);
-          
-    //           // 3) Carga obras para ese ter­cero
-    //           this.ListarObrasTercero(this.registro.idTercero);
-    //           // 4) Inicializa autocomplete de obra Y pre-selecciona
-    //           this.initAutocompleteObra(this.registro.idObra);
-
-
-    //         }
-
-    //         resolve();
-    //       }
-    //     ]);
-    //   });
-    // }
-
     async ObtenerInformacionGeneralCotizacion() {
 
       this.habilitarGuardadoAutomatico = false; // Deshabilita guardado automático mientras se carga la información
@@ -474,10 +458,14 @@ Vue.component("comp-cotizacion-form-info-general", {
               this.registro.clasificacionObra = cot.id_clasificacion_obra;
               this.registro.fechaContratacion = cot.fecha_estimada_contratacion;
               this.registro.fechaInstalacion  = cot.fecha_estimada_instalacion;
+              this.registro.idTipoIva = cot.id_tipo_iva;
+              this.registro.idRangoValorEstimado = cot.id_configuracion_rango;
               this.registro.notas             = cot.notas || '';
 
               $("#sel-clasificacion-cotizacion").val(this.registro.clasificacionCot).trigger('change');
               $("#sel-clasificacion-obra").val(this.registro.clasificacionObra).trigger('change');
+              $("#sel-iva").val(this.registro.idTipoIva).trigger('change');
+              $("#sel-valor-estimado").val(this.registro.idRangoValorEstimado).trigger('change');
             }
             resolve();
           }
@@ -617,7 +605,7 @@ Vue.component("comp-cotizacion-form-info-general", {
   
 
 
-      <div class="card mt-2 mb-3">
+      <div class="card mt-0 mb-3">
         <div class="card-body p-0" style="margin-inline: 0px !important;">
           <div class="accordion-item border-0">
             <h2 class="accordion-header border-bottom" id="headingOne">
@@ -646,19 +634,6 @@ Vue.component("comp-cotizacion-form-info-general", {
                 <div>
                   <div class="row">
                     <div class="col-6">
-                      <!-- <div class="mb-3">
-                        <label class="form-label" for="project-title-input">Cliente</label>
-                        <div class="autoComplete_wrapper" style="width: 100% !important;">
-                          <input
-                            id="autoCompleteTercero"
-                            type="text"
-                            tabindex="1"
-                            style="width: 100% !important;"
-                            autocomplete="off"
-                            class="text-uppercase"
-                          />
-                        </div>
-                      </div> -->
                       <div class="mb-3">
                         <label class="form-label" for="autoCompleteTercero">Cliente</label>
                         <div class="autoComplete_wrapper" style="position: relative; width: 100% !important;">
@@ -691,7 +666,6 @@ Vue.component("comp-cotizacion-form-info-general", {
                     <div class="col-6">
                       <div class="mb-3">
                         <label class="form-label" for="project-title-input">Obra</label>
-                        <!-- <input type="text" class="form-control" id="project-title-input" placeholder="Enter project title"> -->
                         <div class="autoComplete_wrapper" style="position: relative; width: 100% !important;">
                           <input
                             id="autoCompleteObra"
@@ -755,6 +729,31 @@ Vue.component("comp-cotizacion-form-info-general", {
                       <div class="mb-3">
                         <label class="form-label" for="form-date-instalacion">Fecha estimada instalación</label>
                         <input type="text" class="form-control flatpickr-form-cotizacion" id="form-date-instalacion"  placeholder="Seleccione fecha" v-model="registro.fechaInstalacion">
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="row">
+                    <div class="col-6">
+                      <div class="mb-3">
+                        <label class="form-label" for="form-date-contratacion">Iva aplicado</label>
+                        <select class="form-select select2-form-cotizacion" id="sel-iva">
+                          <option selected value="0">SELECCIONE...</option>
+                          <option v-for="item in tiposIva" :value="item.id">
+                            {{ item.descripcion }}
+                          </option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="col-6">
+                      <div class="mb-3">
+                        <label class="form-label" for="form-date-instalacion">Valor estimado</label>
+                        <select class="form-select select2-form-cotizacion" id="sel-valor-estimado">
+                          <option selected value="0">SELECCIONE...</option>
+                          <option v-for="item in rangosValoresEstimados" :value="item.id">
+                            {{ item.descripcion }}
+                          </option>
+                        </select>
                       </div>
                     </div>
                   </div>

@@ -16,6 +16,11 @@ use App\Models\precios_tipologias_lines as PrecioTipologiaLine;
 use App\Models\cotizaciones_items_composiciones as CotizacionItemComposicion;
 use App\Models\cotizaciones_items_composiciones_lines as CotizacionItemComposicionLine;
 use App\Models\cotizaciones_totales as CotizacionTotal;
+use App\Models\tipos_iva as TipoIva;
+use App\Models\obras as Obra;
+use App\Models\configuraciones_cotizaciones as ConfiguracionCotizacion;
+use App\Models\configuraciones_cotizaciones_rangos as ConfiguracionCotizacionRango;
+use App\Models\configuraciones_cotizaciones_zonas as ConfiguracionCotizacionZona;
 
 
 
@@ -99,12 +104,29 @@ class CotizacionesController extends Controller {
                 ->selectRaw('id_municipio as id, municipio as nombre, departamento_id')
                 ->get();
 
+            $tipos_iva =  TipoIva::select(
+                'id',
+                'codigo',
+                'descripcion',
+                'porcentaje',
+                'aplica_sobre'
+            )->where('estado', 1)->get();
+
+            $rangos = ConfiguracionCotizacionRango::select(
+                'id',
+                'descripcion',
+                'minimo',
+                'maximo'
+            )->where('estado', 1)->get();
+
             return response()->json([
                 'status' => 'success',
                 'titulo' => 'Éxito',
                 'mensaje' => 'Datos obtenidos exitosamente.',
                 'terceros' => $terceros,
-                'municipios' => $municipios
+                'municipios' => $municipios,
+                'tipos_iva' => $tipos_iva,
+                'rangos' => $rangos
             ]);
         } catch (\Throwable $th) {
             return response()->json([
@@ -135,6 +157,21 @@ class CotizacionesController extends Controller {
             $cotizacion->id_clasificacion_obra = $datos->clasificacionObra;
             $cotizacion->fecha_estimada_contratacion = $datos->fechaContratacion;
             $cotizacion->fecha_estimada_instalacion = $datos->fechaInstalacion;
+            
+            $cotizacion->id_tipo_iva = $datos->idTipoIva;
+            $cotizacion->id_configuracion_rango = $datos->idRangoValorEstimado;
+            
+            $id_municipio = Obra::find($datos->idObra)->idMunicipio ?? 0;
+            $id_zona = DB::table('configuraciones_cotizaciones_zonas')
+                ->where('estado', 1)
+                ->whereJsonContains('ids_municipios', $id_municipio)
+                ->first()->id;
+            
+            $id_configuracion = ConfiguracionCotizacion::where('id_zona', $id_zona)
+                ->where('id_tipo_iva', $datos->idTipoIva)
+                ->where('estado', 1)
+                ->first()->id;            
+
             $cotizacion->notas = $datos->notas;
             $cotizacion->id_usuario_modifica = auth()->user()->id;
             $cotizacion->updated_at = date('Y-m-d H:i:s');
@@ -808,7 +845,6 @@ class CotizacionesController extends Controller {
             ]);
         }
     }
-
 
     public function DuplicarItemCotizacion(Request $request) {
         try {

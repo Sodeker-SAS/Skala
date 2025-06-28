@@ -12,6 +12,6 @@ class configuraciones_cotizaciones_rangos extends Model
     protected $table = 'configuraciones_cotizaciones_rangos';
 
     protected $fillable = [
-        'minimo', 'maximo', 'estado', 'id_usuario_crea', 'created_at', 'id_usuario_modifica', 'updated_at'
+        'descripcion', 'minimo', 'maximo', 'estado', 'id_usuario_crea', 'created_at', 'id_usuario_modifica', 'updated_at'
     ];
 }
