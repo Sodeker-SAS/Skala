@@ -12,6 +12,6 @@ class configuraciones_cotizaciones extends Model
     protected $table = 'configuraciones_cotizaciones';
 
     protected $fillable = [
-        'id_zona_iva', 'id_rango', 'id_rubro', 'porcentaje', 'is_variable', 'estado', 'id_usuario_crea', 'created_at', 'id_usuario_modifica', 'updated_at'
+        'codigo', 'descripcion', 'id_zona', 'id_tipo_iva', 'estado', 'id_usuario_crea', 'created_at', 'id_usuario_modifica', 'updated_at'
     ];
 }
