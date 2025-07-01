@@ -58,6 +58,7 @@ use App\Http\Controllers\ControlEnsambleController;
 use App\Http\Controllers\OperariosController;
 use App\Http\Controllers\ControlSiliconaController;
 use App\Http\Controllers\PreciosTipologiasController;
+use App\Http\Controllers\ConfiguracionesCotizacionesController;
 
 use App\Http\Controllers\ZonasController;
 use App\Http\Controllers\MaquinasController;
@@ -1024,3 +1025,8 @@ Route::post('CalcularTotalesCotizacion', [CotizacionesController::class, 'Calcul
 Route::post('ListarCotizaciones', [CotizacionesController::class, 'ListarCotizaciones'])->middleware('auth');
 Route::post('ObtenerInformacionGeneralCotizacion', [CotizacionesController::class, 'ObtenerInformacionGeneralCotizacion'])->middleware('auth');
 Route::post('ObtenerUrlSistema', [CotizacionesController::class, 'ObtenerUrlSistema'])->middleware('auth');
+
+
+//Rutas Configuraciones Cotizaciones
+Route::get('configuraciones', [ConfiguracionesCotizacionesController::class, 'index'])->middleware('auth')->name('configuraciones');
+Route::post('ListarConfirguracionesCotizaciones', [CotizacionesController::class, 'Listar'])->middleware('auth');
