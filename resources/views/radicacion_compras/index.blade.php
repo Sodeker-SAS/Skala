@@ -2260,7 +2260,7 @@
                                                 <button type="button" id="btn_subir_alistamiento" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#modalAlistamientos" @click="NuevoAdjuntoAlistamiento()" style="margin-right: 15px; display:none">
                                                     <i class="fas fa-upload"></i>&nbsp;Subir
                                                 </button>
-                                                <button class="btn btn-success btn-sm" v-show="BtnMostrarOrdenCarpeta && registroRadicado.gestionCompras==0" data-bs-toggle="modal" data-bs-target="#ModalOrdenesCarpetas" @click="vaciarCamposOrdenCarpeta()">
+                                                <button class="btn btn-success btn-sm" v-show="BtnMostrarOrdenCarpeta" data-bs-toggle="modal" data-bs-target="#ModalOrdenesCarpetas" @click="vaciarCamposOrdenCarpeta()">
                                                     <i class="fas fa-upload"></i>&nbsp;Subir orden
                                                 </button>
 
