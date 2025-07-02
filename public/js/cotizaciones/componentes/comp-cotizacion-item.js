@@ -3,6 +3,8 @@ Vue.component("comp-cotizacion-item", {
   inject: ["CalcularTotalesCotizacion"],
   data: function () {
     return {
+      // collapsed: true, // true: colapsado, false: expandido
+      initData: false,
       areaTotal: 0,
       valor_unitario: 0,
       valor_total: 0,
@@ -61,6 +63,7 @@ Vue.component("comp-cotizacion-item", {
 
     CalcularTotalesItem() {
       const registro = {
+        idCotizacion: this.item.id_cotizacion,
         idItem: this.item.id,
       };
 
@@ -121,6 +124,15 @@ Vue.component("comp-cotizacion-item", {
 
     EditarItem() {
       this.$emit("editar-item", this.item.id);
+    },
+
+    ExpandirCollapse() {
+      if (this.initData == true) {
+        return;
+      } else {
+        this.ObtenerComposicionesCotizacion();
+        this.initData = true;
+      }
     }
 
   },
@@ -149,7 +161,7 @@ Vue.component("comp-cotizacion-item", {
     "index",
   ],
   mounted() {
-    this.ObtenerComposicionesCotizacion();
+    // this.ObtenerComposicionesCotizacion();
   },
   template: /* vue-html */ `
   <div class="card mb-2">
@@ -164,6 +176,7 @@ Vue.component("comp-cotizacion-item", {
             :data-bs-target="'#collapseOne' + index"
             aria-expanded="false"
             :aria-controls="'collapseOne' + index"
+            @click="ExpandirCollapse()"
           >
             <div class="row align-items-center g-3 w-100">
               <div class="col-auto d-flex ps-0">
