@@ -166,18 +166,22 @@
                   <label class="form-label" for="">Descripción</label>
                   <input type="text"  class="form-control accion" v-model="registroVidrio.descripcion" disabled>
                 </div>
-                <div class="mb-3 col-4">
+                <div class="mb-3 col-3">
                   <label class="form-label" for="">Valor M2</label>
                   <input type="text"  class="form-control accion"
                   :value="formatearMoneda(registroVidrio.valorM2)" disabled> 
                 </div>
-                <div class="mb-3 col-4">
+                <div class="mb-3 col-3">
                   <label class="form-label" for="">Ruptura</label>
-                  <input type="text"  class="form-control accion" v-model="registroVidrio.ruptura" disabled>
+                  <input type="text" class="form-control accion" :value="registroVidrio.ruptura +'%'" disabled>
                 </div>
-                  <div class="mb-3 col-4">
+                  <div class="mb-3 col-3">
                   <label class="form-label" for="">Variacion</label>
-                  <input type="text"  class="form-control accion" v-model="registroVidrio.variacion" disabled>
+                  <input type="text"  class="form-control accion" v-model="registroVidrio.variacion +'%'" disabled>
+                </div>
+                  <div class="mb-3 col-3">
+                  <label class="form-label" for="">Total M2</label>
+                  <input type="text"  class="form-control accion" :value="formatearMoneda(registroVidrio.total_m2)" disabled>
                 </div>
           </div>
         </div>

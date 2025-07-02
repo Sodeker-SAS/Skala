@@ -393,18 +393,24 @@ case 'accesorios':
                             $variacion = trim($fila[6] ?? '');
 
                             $existente = DB::table('vidrios_paneles')->where('codigo', $codigo)->first();
-
+                            $valor_base = floatval($valorM2);
+                            $porcentaje_ruptura = floatval($ruptura);
+                            $porcentaje_variacion = floatval($variacion);
+                            $total_m2 = $valor_base + ($valor_base * $porcentaje_ruptura / 100) + ($valor_base * $porcentaje_variacion / 100);
                             $nuevo = [
                                 'codigo' => $codigo,
                                 'tratamiento' => $tratamiento,
                                 'color' => $color,
                                 'descripcion' => $descripcion,
                                 'valorM2' => $valorM2,
-                                'ruptura' => $ruptura,
-                                'variacion' => $variacion,
+                                'porcentaje_ruptura' => $ruptura,
+                                'tipo' => 1,
+                                'porcentaje_variacion' => $variacion,
                                 'id_usuario_crea' => $id_usuario,
                                 'created_at' => $date,
                                 'estado' => 1,
+                                'is_cotizador' => 1,
+                                'total_m2' => $total_m2,
                             ];
 
                             if (!$existente) {
@@ -431,6 +437,7 @@ case 'accesorios':
                                     DB::table('vidrios_paneles')->where('codigo', $codigo)->update($actualizado);
                                 } else{
                                     DB::table('vidrios_paneles')->where('codigo', $codigo)->update(['estado' => 1]);
+                                    DB::table('vidrios_paneles')->where('codigo', $codigo)->update(['id_cotizador' => 1]);
                                 }
                             }
 
@@ -439,6 +446,7 @@ case 'accesorios':
                                 ->where('estado', 1)
                                 ->update([
                                     'estado' => 0,
+                                    'is_cotizador' => 0,
                                     'id_usuario_modifica' => $id_usuario,
                                     'updated_at' => $date,
                                 ]);
