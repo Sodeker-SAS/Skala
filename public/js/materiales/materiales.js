@@ -38,6 +38,7 @@ var vue_materiales = new Vue({
             valorM2:"",
             ruptura:"",
             variacion:"",
+            total_m2:"",
         },
 
         registroAccesorio:{
@@ -465,6 +466,7 @@ var vue_materiales = new Vue({
             this.registroVidrio.valorM2= ""
             this.registroVidrio.ruptura= ""
             this.registroVidrio.variacion= ""
+            this.registroVidrio.total_m2= ""
             console.log(id);
             
             $("#exampleModalVidrios").modal("show");
@@ -479,8 +481,9 @@ var vue_materiales = new Vue({
                     this.registroVidrio.color= respuesta.vidrio.color;
                     this.registroVidrio.tipo= respuesta.vidrio.tipo;
                     this.registroVidrio.valorM2= respuesta.vidrio.valorM2;
-                    this.registroVidrio.ruptura= respuesta.vidrio.ruptura;
-                    this.registroVidrio.variacion= respuesta.vidrio.variacion;    
+                    this.registroVidrio.ruptura= respuesta.vidrio.porcentaje_ruptura;
+                    this.registroVidrio.variacion= respuesta.vidrio.porcentaje_variacion;    
+                    this.registroVidrio.total_m2= respuesta.vidrio.total_m2;    
                 },
             ]);
         },
