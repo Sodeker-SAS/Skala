@@ -91,7 +91,7 @@ Vue.component("comp-lista-adjuntos", {
                         </div>
                     </div>
                     <div class="flex-grow-1 overflow-hidden">
-                        <h5 class="fs-13 mb-1"><a href="javascript:void(0)" class="text-primary text-truncate d-block" :title="role.nombre" @click="MostrarArchivo(role.url,role.extension)">{{role.nombre}}</a></h5>
+                        <h5 class="fs-13 mb-1"><a href="javascript:void(0)" class="text-primary text-truncate d-block" :title="role.nombre" @click="MostrarArchivo(role.url,role.extension,role.nombre)">{{role.nombre}}</a></h5>
                         <div><span v-if="role.tamanomb!=null" class="text-muted"> {{role.tamanomb}}MB </span>  <span v-else>1MB</span></div>
                     </div>
                     <div class="flex-shrink-0 ms-2">
