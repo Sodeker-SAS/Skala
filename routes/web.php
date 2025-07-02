@@ -1029,4 +1029,9 @@ Route::post('ObtenerUrlSistema', [CotizacionesController::class, 'ObtenerUrlSist
 
 //Rutas Configuraciones Cotizaciones
 Route::get('configuraciones', [ConfiguracionesCotizacionesController::class, 'index'])->middleware('auth')->name('configuraciones');
-Route::post('ListarConfirguracionesCotizaciones', [CotizacionesController::class, 'Listar'])->middleware('auth');
+Route::post('ListarConfirguracionesCotizaciones', [ConfiguracionesCotizacionesController::class, 'Listar'])->middleware('auth');
+Route::post('ListarDatosInicialesConfiguraciones', [ConfiguracionesCotizacionesController::class, 'ListarDatosInicialesConfiguraciones'])->middleware('auth');
+Route::post('GuardarConfiguracionCotizacion', [ConfiguracionesCotizacionesController::class, 'Guardar'])->middleware('auth');
+Route::post('MostrarConfiguracionCotizacion', [ConfiguracionesCotizacionesController::class, 'Mostrar'])->middleware('auth');
+Route::post('ActualizarConfiguracionCotizacion', [ConfiguracionesCotizacionesController::class, 'Actualizar'])->middleware('auth');
+Route::post('EliminarConfiguracionCotizacion', [ConfiguracionesCotizacionesController::class, 'Eliminar'])->middleware('auth');

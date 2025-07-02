@@ -77,11 +77,13 @@ var vue_global = new Vue({
             let order = [0, "desc"];
             if (id == "table_ingenierias") {
                 order = [1, "asc"];
+            } else if (id == "tabla_configuraciones_cotizaciones_lines") {
+                order = [];
             }
             this.$nextTick(() => {
                 console.log(id);
                 $(`#${id}`).DataTable({
-                    order: [order],
+                    order: order,
                     pageLength: pageLength,
                     searching: false,
                     destroy: true,
