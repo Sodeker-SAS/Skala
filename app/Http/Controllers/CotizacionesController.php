@@ -15,12 +15,15 @@ use App\Models\precios_tipologias as PrecioTipologia;
 use App\Models\precios_tipologias_lines as PrecioTipologiaLine;
 use App\Models\cotizaciones_items_composiciones as CotizacionItemComposicion;
 use App\Models\cotizaciones_items_composiciones_lines as CotizacionItemComposicionLine;
+use App\Models\cotizaciones_items_totales as CotizacionItemTotal;
 use App\Models\cotizaciones_totales as CotizacionTotal;
 use App\Models\tipos_iva as TipoIva;
 use App\Models\obras as Obra;
 use App\Models\configuraciones_cotizaciones as ConfiguracionCotizacion;
 use App\Models\configuraciones_cotizaciones_rangos as ConfiguracionCotizacionRango;
 use App\Models\configuraciones_cotizaciones_zonas as ConfiguracionCotizacionZona;
+use App\Models\configuraciones_cotizaciones_lines as ConfiguracionCotizacionLine;
+use App\Models\configuraciones_cotizaciones_rubros as ConfiguracionCotizacionRubro;
 
 
 
@@ -158,9 +161,9 @@ class CotizacionesController extends Controller {
             $cotizacion->fecha_estimada_contratacion = $datos->fechaContratacion;
             $cotizacion->fecha_estimada_instalacion = $datos->fechaInstalacion;
             
-            $cotizacion->id_tipo_iva = $datos->idTipoIva;
-            $cotizacion->id_configuracion_rango = $datos->idRangoValorEstimado;
-            
+            $id_tipo_iva = $datos->idTipoIva;
+            $id_rango_valor_estimado = $datos->idRangoValorEstimado;
+
             $id_municipio = Obra::find($datos->idObra)->idMunicipio ?? 0;
             $id_zona = DB::table('configuraciones_cotizaciones_zonas')
                 ->where('estado', 1)
@@ -168,7 +171,8 @@ class CotizacionesController extends Controller {
                 ->first()->id;
             
             $configuracion = ConfiguracionCotizacion::where('id_zona', $id_zona)
-                ->where('id_tipo_iva', $datos->idTipoIva)
+                ->where('id_tipo_iva', $id_tipo_iva)
+                ->where('id_rango', $id_rango_valor_estimado)
                 ->where('estado', 1)
                 ->first();
             
@@ -804,6 +808,7 @@ class CotizacionesController extends Controller {
         try {
             $datos = json_decode($request->data);
 
+            $id_cotizacion = $datos->idCotizacion;
             $id_cotizacion_item = $datos->idItem;
 
             // Sumar los totales de las composiciones del item
@@ -831,6 +836,151 @@ class CotizacionesController extends Controller {
             $cotizacion_item->id_usuario_modifica = auth()->user()->id;
             $cotizacion_item->updated_at = date('Y-m-d H:i:s');
             $cotizacion_item->save();
+
+
+
+            // totales item
+
+            $id_configuracion_cotizacion = Cotizacion::find($id_cotizacion)->id_configuracion_cotizacion;
+
+            $configuracion_cotizacion = ConfiguracionCotizacion::find($id_configuracion_cotizacion);
+            $id_tipo_iva = $configuracion_cotizacion->id_tipo_iva;
+
+            $tipo_iva = TipoIva::find($id_tipo_iva);
+            $porcentaje_iva = $tipo_iva->porcentaje ?? 0;
+
+            $aplica_sobre = $tipo_iva->aplica_sobre;
+
+            if ($aplica_sobre == 'utilidad') {
+                $valor_total_unit = $valor_total_unit / (1 + ($porcentaje_iva / 100));
+                $valor_total = $valor_total / (1 + ($porcentaje_iva / 100));
+            } 
+
+
+
+
+            $totales_item = CotizacionItemTotal::where('id_cotizacion_item', $id_cotizacion_item)->first();
+
+            if (!$totales_item) {
+                $totales_item = new CotizacionItemTotal();
+                $totales_item->id_cotizacion_item = $id_cotizacion_item;
+                $totales_item->id_usuario_crea = auth()->user()->id;
+                $totales_item->created_at = date('Y-m-d H:i:s');
+            }
+
+            $totales_item->vlr_unitario_materiales = $valor_total_unit;
+            $totales_item->vlr_total_materiales = $valor_total;
+
+            $vlr_mano_obra_ensamble = 0.00;
+            $vlr_mano_obra_instalacion = 0.00;
+
+            $totales_item->$vlr_mano_obra_ensamble;
+            $totales_item->$vlr_mano_obra_ensamble;
+            $totales_item->$vlr_mano_obra_instalacion;
+            $totales_item->$vlr_mano_obra_instalacion;
+            $totales_item->vlr_unit_costo_neto = $valor_total_unit + $vlr_mano_obra_instalacion + $vlr_mano_obra_ensamble; // materiales + mano de obra ensamble + mano de obra instalación
+            $totales_item->vlr_total_costo_neto = $valor_total + $vlr_mano_obra_instalacion + $vlr_mano_obra_ensamble; // materiales + mano de obra ensamble + mano de obra instalación
+
+            $porcentaje_gastos_generales = DB::table('configuraciones_cotizaciones_lines AS line')
+                ->join('configuraciones_cotizaciones_rubros AS rubro', 'line.id_rubro', '=', 'rubro.id')
+                ->where('line.id_configuracion_cotizacion', $id_configuracion_cotizacion)
+                ->where('rubro.tipo', 1) // tipo rubro 1 = gastos generales
+                ->sum('line.porcentaje');
+            
+            $vlr_unit_gastos_generales = $valor_total_unit * ($porcentaje_gastos_generales / 100);
+            $vlr_total_gastos_generales = $valor_total * ($porcentaje_gastos_generales / 100);
+
+            $totales_item->vlr_unit_gastos_generales = $vlr_unit_gastos_generales;
+            $totales_item->vlr_total_gastos_generales = $vlr_total_gastos_generales;
+
+            $vlr_unit_costo_industrial = $totales_item->vlr_unit_costo_neto + $vlr_unit_gastos_generales;
+            $vlr_total_costo_industrial = $totales_item->vlr_total_costo_neto + $vlr_total_gastos_generales;
+
+            $totales_item->vlr_unit_costo_industrial = $vlr_unit_costo_industrial;
+            $totales_item->vlr_total_costo_industrial = $vlr_total_costo_industrial;
+
+            $porcentaje_comision = DB::table('configuraciones_cotizaciones_lines AS line')
+                ->join('configuraciones_cotizaciones_rubros AS rubro', 'line.id_rubro', '=', 'rubro.id')
+                ->where('line.id_configuracion_cotizacion', $id_configuracion_cotizacion)
+                ->where('rubro.tipo', 2) // tipo rubro 2 = comision
+                ->sum('line.porcentaje');
+            
+            $vlr_unit_comision = $vlr_unit_costo_industrial * ($porcentaje_comision / 100);
+            $vlr_total_comision = $vlr_total_costo_industrial * ($porcentaje_comision / 100);
+
+            $totales_item->vlr_unit_comision = $vlr_unit_comision;
+            $totales_item->vlr_total_comision = $vlr_total_comision;
+
+            $sub_total_1_unit = $totales_item->vlr_unit_costo_industrial + $totales_item->vlr_unit_comision;
+            $sub_total_1_total = $totales_item->vlr_total_costo_industrial + $totales_item->vlr_total_comision;
+
+            $totales_item->sub_total_1_unit = $sub_total_1_unit;
+            $totales_item->sub_total_1_total = $sub_total_1_total;
+
+            $porcentaje_aiu = DB::table('configuraciones_cotizaciones_lines AS line')
+                ->join('configuraciones_cotizaciones_rubros AS rubro', 'line.id_rubro', '=', 'rubro.id')
+                ->where('line.id_configuracion_cotizacion', $id_configuracion_cotizacion)
+                ->where('rubro.tipo', 3) // tipo rubro 3 = AIU
+                ->sum('line.porcentaje');
+
+            $vlr_unit_aiu = $sub_total_1_unit * ($porcentaje_aiu / 100);
+            $vlr_total_aiu = $sub_total_1_total * ($porcentaje_aiu / 100);
+
+            $porcentaje_viaticos = DB::table('configuraciones_cotizaciones_lines AS line')
+                ->join('configuraciones_cotizaciones_rubros AS rubro', 'line.id_rubro', '=', 'rubro.id')
+                ->where('line.id_configuracion_cotizacion', $id_configuracion_cotizacion)
+                ->where('rubro.tipo', 4) // tipo rubro 4 = viaticos
+                ->sum('line.porcentaje');
+
+            $vlr_unit_viaticos = $sub_total_1_unit * ($porcentaje_viaticos / 100);
+            $vlr_total_viaticos = $sub_total_1_total * ($porcentaje_viaticos / 100);
+
+            $porcentaje_incremento = DB::table('configuraciones_cotizaciones_lines AS line')
+                ->join('configuraciones_cotizaciones_rubros AS rubro', 'line.id_rubro', '=', 'rubro.id')
+                ->where('line.id_configuracion_cotizacion', $id_configuracion_cotizacion)
+                ->where('rubro.tipo', 5) // tipo rubro 5 = incrementos
+                ->sum('line.porcentaje');
+            
+            $vlr_unit_incremento = $sub_total_1_unit * ($porcentaje_incremento / 100);
+            $vlr_total_incremento = $sub_total_1_total * ($porcentaje_incremento / 100);
+
+            $totales_item->vlr_unit_aiu = $vlr_unit_aiu;
+            $totales_item->vlr_total_aiu = $vlr_total_aiu;
+            $totales_item->vlr_unit_viatico = $vlr_unit_viaticos;
+            $totales_item->vlr_total_viatico = $vlr_total_viaticos;
+            $totales_item->vlr_unit_incremento = $vlr_unit_incremento;
+            $totales_item->vlr_total_incremento = $vlr_total_incremento;
+
+            $sub_total_2_unit = $sub_total_1_unit + $vlr_unit_aiu + $vlr_unit_viaticos + $vlr_unit_incremento;
+            $sub_total_2_total = $sub_total_1_total + $vlr_total_aiu + $vlr_total_viaticos + $vlr_total_incremento;
+
+            $totales_item->sub_total_2_unit = $sub_total_2_unit;
+            $totales_item->sub_total_2_total = $sub_total_2_total;
+
+            if ($aplica_sobre == 'utilidad') {
+                $pocentaje_iva = 0.95;
+            }else {
+                $pocentaje_iva = $porcentaje_iva;
+            };
+
+            $vlr_unit_iva = $sub_total_2_unit * ($pocentaje_iva / 100);
+            $vlr_total_iva = $sub_total_2_total * ($pocentaje_iva / 100);
+
+            $totales_item->vlr_unit_iva = $vlr_unit_iva;
+            $totales_item->vlr_total_iva = $vlr_total_iva;
+
+            $total_unit = $sub_total_2_unit + $vlr_unit_iva;
+            $total = $sub_total_2_total + $vlr_total_iva;
+
+            $totales_item->vlr_unit = $total_unit;
+            $totales_item->vlr_total = $total;
+
+            $totales_item->estado = 1;
+
+            $totales_item->id_usuario_modifica = auth()->user()->id;
+            $totales_item->updated_at = date('Y-m-d H:i:s');
+            $totales_item->save();
+
 
             return response()->json([
                 'status' => 'success',
