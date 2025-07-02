@@ -6,6 +6,37 @@
 @section('content')
 <div  id="app">
     <div id="pagina_principal">
+		{{-- <div v-if="tipoUser == 'admin'" class="d-flex justify-content-center align-items-center min-vh-100">
+			<div class="row justify-content-center w-100">
+				<div class="col-md-8 col-lg-6 col-xl-5">
+					<div class="card mt-4 card-bg-fill">
+						<div class="card-body p-4">
+							<div class="text-center mt-2">
+								<h4>Acceso</h4>
+								<p class="text-muted">Ingresa tu PIN para</p>
+							</div>
+							<div class="p-2 mt-4">
+								<form class="digit-group">
+									<div class="wallet-add">
+										<div class="otp-box">
+											<div class="forms-block text-center">
+												<input type="text" class="digit-input" maxlength="1" autocomplete="off">
+												<input type="text" class="digit-input" maxlength="1" autocomplete="off">
+												<input type="text" class="digit-input" maxlength="1" autocomplete="off">
+												<input type="text" class="digit-input" maxlength="1" autocomplete="off">
+											</div>
+										</div>
+									</div>
+									<div class="mb-2 mt-4">
+										<button class="btn btn-success w-100">Siguiente</button>
+									</div>
+								</form>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div> --}}
         <div id="vista-principal-pc" v-if="!isMobile">
             <div id="barraSuperior" class="row">
                 <div class="col-12">
@@ -314,11 +345,11 @@
 								</div>
 								<div class="col-1 py-2 text-center">
 
-									<button class="btn btn-soft-info btn-sm me-1" @click="AbrirOffCanvasControlEnsamble(item,'responsables')" v-show="item.estado_ensamble != 2  && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin') && item.actividad != 0 && item.habilitadoEnsamble && item.estado_ensamble != 3" data-bs-toggle="tooltip" data-bs-placement="top" title="Responsable">
+									<button class="btn btn-soft-info btn-sm me-1" @click="AbrirOffCanvasControlEnsamble(item,'responsables')" v-show="item.estado_ensamble != 2  && (tipoUser == 'supervisor_ensamble' || tipoUser == 'admin') && item.actividad != 0 && item.habilitadoEnsamble && item.estado_ensamble != 3" data-bs-toggle="tooltip" data-bs-placement="top" title="Responsable">
 
 										<i class="ri-group-line fs-15"></i>
 									</button>
-									<button class="btn btn-soft-success btn-sm mt-0" @click="AbrirOffCanvasControlEnsamble(item,'finalizar')" v-show="item.estado_ensamble == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin')  && item.actividad != 0 && item.habilitadoEnsamble && item.estado_ensamble != 3 " data-bs-toggle="tooltip" data-bs-placement="top" title="Finalizar">
+									<button class="btn btn-soft-success btn-sm mt-0" @click="AbrirOffCanvasControlEnsamble(item,'finalizar')" v-show="item.estado_ensamble == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'admin')  && item.actividad != 0 && item.habilitadoEnsamble && item.estado_ensamble != 3 " data-bs-toggle="tooltip" data-bs-placement="top" title="Finalizar">
 										<i class="ri-check-fill fs-15"></i>
 									</button>
 									<button class="btn btn-soft-secondary btn-sm mt-0" @click="AbrirOffCanvasControlEnsamble(item,'devolucion')" v-show="item.estado_ensamble == 3" data-bs-toggle="tooltip" data-bs-placement="top" title="Gestionar">
@@ -530,13 +561,13 @@
 												</div>
 											</div>
 											<div class="row" style="margin-left: 0px;">
-												<div :class="item.responsables.length > 0 ? 'col-6': 'col-12'" v-show="item.estado_ensamble != 2 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin')  && item.actividad != 0 && item.habilitadoEnsamble">
+												<div :class="item.responsables.length > 0 ? 'col-6': 'col-12'" v-show="item.estado_ensamble != 2 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'admin')  && item.actividad != 0 && item.habilitadoEnsamble">
 													<button class="btn btn-soft-info btn-sm me-1 w-100" @click="AbrirOffCanvasControlEnsamble(item,'responsables')"  data-bs-toggle="tooltip" data-bs-placement="top" title="Responsable">
 														<i class="ri-group-line fs-18"></i>
 													</button>
 												</div>
-												<div class="col-6"  v-show="item.estado_ensamble == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin')  && item.actividad != 0 && item.habilitadoEnsamble" data-bs-toggle="tooltip" data-bs-placement="top" title="Finalizar">
-													<button class="btn btn-soft-success btn-sm mt-0 w-100" @click="AbrirOffCanvasControlEnsamble(item,'finalizar')">
+												<div class="col-6"  v-show="item.estado_ensamble == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_ensamble'  || tipoUser == 'admin')  && item.actividad != 0 && item.habilitadoEnsamble" data-bs-toggle="tooltip" data-bs-placement="top" title="Finalizar">
+ 													<button class="btn btn-soft-success btn-sm mt-0 w-100" @click="AbrirOffCanvasControlEnsamble(item,'finalizar')">
 														<i class="ri-check-fill fs-18"></i>
 													</button>
 												</div>
@@ -798,6 +829,19 @@
 				overflow-y: auto !important;
 				scrollbar-width: thin; /* Firefox */
 			}
+		}
+		.digit-input{
+			width: 74px;
+			height: 74px;
+			background: #ffffff;
+			border: 1px solid #E1E1E1;
+			border-radius: 8px;
+			text-align: center;
+			margin-right: 15px;
+			font-weight: 700;
+			font-size: 26px;
+			color: #000000;
+			outline: none;
 		}
 	</style>
 @stop
