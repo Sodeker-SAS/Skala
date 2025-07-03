@@ -1379,6 +1379,10 @@ class CotizacionesController extends Controller {
                 ]);
             }
 
+            // dd($cotizacion);
+
+            $id_configuracion_cotizacion = $cotizacion->id_configuracion_cotizacion;
+            // dd($id_configuracion_cotizacion);
             $configuracion = ConfiguracionCotizacion::find($id_configuracion_cotizacion);
             if (!$configuracion) {
                 return response()->json([
@@ -1392,7 +1396,6 @@ class CotizacionesController extends Controller {
             $descripcion_configuracion = $configuracion->descripcion;
             $codigo_configuracion = $configuracion->codigo;
 
-            $id_configuracion_cotizacion = $cotizacion->id_configuracion_cotizacion;
 
 
             if (!$id_configuracion_cotizacion || $id_configuracion_cotizacion == 0) {
@@ -1419,14 +1422,14 @@ class CotizacionesController extends Controller {
             $codigo_residente_tiempo_completo = $residente_tiempo_completo ? $residente_tiempo_completo->codigo : null;
             $porcentaje_residente_tiempo_completo = $residente_tiempo_completo ? $residente_tiempo_completo->porcentaje : 0;
 
-            $contenedor = ConfiguracionCotizacionLine::where('id_configuracion_cotizacion', $id_configuracion_cotificacion)
+            $contenedor = ConfiguracionCotizacionLine::where('id_configuracion_cotizacion', $id_configuracion_cotizacion)
                 ->where('id_rubro', 9) // Rubro 9 = Contenedor
                 ->first();
 
             $codigo_contenedor = $contenedor ? $contenedor->codigo : null;
             $porcentaje_contenedor = $contenedor ? $contenedor->porcentaje : 0;
 
-            $viaticos_personal = ConfiguracionCotizacionLine::where('id_configuracion_cotizacion', $id_configuracion_cotificacion)
+            $viaticos_personal = ConfiguracionCotizacionLine::where('id_configuracion_cotizacion', $id_configuracion_cotizacion)
                 ->where('id_rubro', 10) // Rubro 10 = Viáticos personal
                 ->first();
 
