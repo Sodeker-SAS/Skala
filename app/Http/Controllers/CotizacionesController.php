@@ -178,6 +178,8 @@ class CotizacionesController extends Controller {
             
             $id_configuracion = $configuracion ? $configuracion->id : 0; 
             
+            $cotizacion->id_tipo_iva = $id_tipo_iva;
+            $cotizacion->id_configuracion_rango = $id_rango_valor_estimado;
             $cotizacion->id_configuracion_cotizacion = $id_configuracion;
 
             $cotizacion->notas = $datos->notas;
@@ -840,8 +842,8 @@ class CotizacionesController extends Controller {
 
 
             // totales item
-
-            $id_configuracion_cotizacion = Cotizacion::find($id_cotizacion)->id_configuracion_cotizacion;
+            $cotizacion = Cotizacion::find($id_cotizacion);
+            $id_configuracion_cotizacion = $cotizacion->id_configuracion_cotizacion;
 
             $configuracion_cotizacion = ConfiguracionCotizacion::find($id_configuracion_cotizacion);
             $id_tipo_iva = $configuracion_cotizacion->id_tipo_iva;
@@ -852,8 +854,8 @@ class CotizacionesController extends Controller {
             $aplica_sobre = $tipo_iva->aplica_sobre;
 
             if ($aplica_sobre == 'utilidad') {
-                $valor_total_unit = $valor_total_unit / (1 + ($porcentaje_iva / 100));
-                $valor_total = $valor_total / (1 + ($porcentaje_iva / 100));
+                $valor_total_unit = $valor_total_unit * (1 + ($porcentaje_iva / 100));
+                $valor_total = $valor_total * (1 + ($porcentaje_iva / 100));
             } 
 
 
@@ -863,11 +865,12 @@ class CotizacionesController extends Controller {
 
             if (!$totales_item) {
                 $totales_item = new CotizacionItemTotal();
+                $totales_item->id_cotizacion = $id_cotizacion;
                 $totales_item->id_cotizacion_item = $id_cotizacion_item;
                 $totales_item->id_usuario_crea = auth()->user()->id;
                 $totales_item->created_at = date('Y-m-d H:i:s');
             }
-
+            
             $totales_item->vlr_unitario_materiales = $valor_total_unit;
             $totales_item->vlr_total_materiales = $valor_total;
 
@@ -926,14 +929,49 @@ class CotizacionesController extends Controller {
             $vlr_unit_aiu = $sub_total_1_unit * ($porcentaje_aiu / 100);
             $vlr_total_aiu = $sub_total_1_total * ($porcentaje_aiu / 100);
 
-            $porcentaje_viaticos = DB::table('configuraciones_cotizaciones_lines AS line')
+            $porcentaje_viaticos_fijos = DB::table('configuraciones_cotizaciones_lines AS line')
                 ->join('configuraciones_cotizaciones_rubros AS rubro', 'line.id_rubro', '=', 'rubro.id')
                 ->where('line.id_configuracion_cotizacion', $id_configuracion_cotizacion)
+                ->where('line.is_variable', '!=', 1) // Solo si no es variable
                 ->where('rubro.tipo', 4) // tipo rubro 4 = viaticos
                 ->sum('line.porcentaje');
+            
+            $has_residente_tiempo_completo = $cotizacion->has_residente_tiempo_completo ?? 0;
+            $has_contenedor = $cotizacion->has_contenedor ?? 0;
+            $has_viaticos_personal = $cotizacion->has_viaticos_personal ?? 0;
 
-            $vlr_unit_viaticos = $sub_total_1_unit * ($porcentaje_viaticos / 100);
-            $vlr_total_viaticos = $sub_total_1_total * ($porcentaje_viaticos / 100);
+            if ($has_residente_tiempo_completo == 1) {
+
+                $porcentaje_residente_tiempo_completo = ConfiguracionCotizacionLine::where('id_configuracion_cotizacion', $id_configuracion_cotizacion)
+                    ->where('id_rubro', 8) // Rubro 8 = Residente tiempo completo
+                    ->value('porcentaje');
+
+                $porcentaje_viaticos_fijos += $porcentaje_residente_tiempo_completo;
+
+            }
+            
+            if ($has_contenedor == 1) {
+
+                $porcentaje_contenedor = ConfiguracionCotizacionLine::where('id_configuracion_cotizacion', $id_configuracion_cotizacion)
+                    ->where('id_rubro', 9) // Rubro 9 = Contenedor
+                    ->value('porcentaje');
+
+                $porcentaje_viaticos_fijos += $porcentaje_contenedor;
+
+            }
+            
+            if ($has_viaticos_personal == 1) {
+
+                $porcentaje_viaticos_personal = ConfiguracionCotizacionLine::where('id_configuracion_cotizacion', $id_configuracion_cotizacion)
+                    ->where('id_rubro', 10) // Rubro 10 = Viáticos personal
+                    ->value('porcentaje');
+
+                $porcentaje_viaticos_fijos += $porcentaje_viaticos_personal;
+
+            }
+
+            $vlr_unit_viaticos = $sub_total_1_unit * ($porcentaje_viaticos_fijos / 100);
+            $vlr_total_viaticos = $sub_total_1_total * ($porcentaje_viaticos_fijos / 100);
 
             $porcentaje_incremento = DB::table('configuraciones_cotizaciones_lines AS line')
                 ->join('configuraciones_cotizaciones_rubros AS rubro', 'line.id_rubro', '=', 'rubro.id')
@@ -987,9 +1025,9 @@ class CotizacionesController extends Controller {
                 'titulo' => 'Éxito',
                 'mensaje' => 'Totales del item de cotización calculados exitosamente.',
                 'total_m2_unit' => $total_m2_unit ? $total_m2_unit : 0.00,
-                'valor_total_unit' => $valor_total_unit ? $valor_total_unit : 0.00,
+                'valor_total_unit' => $totales_item->vlr_unit ? $totales_item->vlr_unit : 0.00,
                 'area_total' => $area_total ? $area_total : 0.00,
-                'valor_total' => $valor_total ? $valor_total : 0.00
+                'valor_total' => $totales_item->vlr_total ? $totales_item->vlr_total : 0.00
             ]);
             
         } catch (\Throwable $th) {
@@ -1211,8 +1249,9 @@ class CotizacionesController extends Controller {
             $datos = json_decode($request->data);
             $id_cotizacion = $datos->idCotizacion;
 
-            $total = CotizacionItem::where('id_cotizacion', $id_cotizacion)
-                ->sum('valor_total');
+            $total = CotizacionItemTotal::where('id_cotizacion', $id_cotizacion)
+                ->where('estado', 1)
+                ->sum('vlr_total');
 
             $cantidad_items = CotizacionItem::where('id_cotizacion', $id_cotizacion)
                 ->count();
@@ -1322,6 +1361,165 @@ class CotizacionesController extends Controller {
                 'status' => 'error',
                 'titulo' => 'Error',
                 'mensaje' => 'No se pudo obtener la URL del sistema. Error: ' . $th->getMessage()
+            ]);
+        }
+    }
+
+    public function ObtenerConfiguracionCotizacion(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+            $id_cotizacion = $datos->idCotizacion;
+
+            $cotizacion = Cotizacion::find($id_cotizacion);
+            if (!$cotizacion) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Cotización no encontrada.'
+                ]);
+            }
+
+            $configuracion = ConfiguracionCotizacion::find($id_configuracion_cotizacion);
+            if (!$configuracion) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Configuración de cotización no encontrada.'
+                ]);
+            }
+
+            $id_configuracion = $configuracion->id;
+            $descripcion_configuracion = $configuracion->descripcion;
+            $codigo_configuracion = $configuracion->codigo;
+
+            $id_configuracion_cotizacion = $cotizacion->id_configuracion_cotizacion;
+
+
+            if (!$id_configuracion_cotizacion || $id_configuracion_cotizacion == 0) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Configuración de cotización no encontrada.'
+                ]);
+            }
+
+            $lines_configuracion = ConfiguracionCotizacionLine::where('id_configuracion_cotizacion', $id_configuracion_cotizacion);
+            if (!$lines_configuracion) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Detalles de configuración no encontrados.'
+                ]);
+            }
+
+            $residente_tiempo_completo = ConfiguracionCotizacionLine::where('id_configuracion_cotizacion', $id_configuracion_cotizacion)
+                ->where('id_rubro', 8) // Rubro 8 = Residente tiempo completo
+                ->first();
+
+            $codigo_residente_tiempo_completo = $residente_tiempo_completo ? $residente_tiempo_completo->codigo : null;
+            $porcentaje_residente_tiempo_completo = $residente_tiempo_completo ? $residente_tiempo_completo->porcentaje : 0;
+
+            $contenedor = ConfiguracionCotizacionLine::where('id_configuracion_cotizacion', $id_configuracion_cotificacion)
+                ->where('id_rubro', 9) // Rubro 9 = Contenedor
+                ->first();
+
+            $codigo_contenedor = $contenedor ? $contenedor->codigo : null;
+            $porcentaje_contenedor = $contenedor ? $contenedor->porcentaje : 0;
+
+            $viaticos_personal = ConfiguracionCotizacionLine::where('id_configuracion_cotizacion', $id_configuracion_cotificacion)
+                ->where('id_rubro', 10) // Rubro 10 = Viáticos personal
+                ->first();
+
+            $codigo_viaticos_personal = $viaticos_personal ? $viaticos_personal->codigo : null;
+            $porcentaje_viaticos_personal = $viaticos_personal ? $viaticos_personal->porcentaje : 0;
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Configuración de cotización obtenida exitosamente.',
+                'id_configuracion' => $id_configuracion,
+                'descripcion_configuracion' => $descripcion_configuracion,
+                'codigo_configuracion' => $codigo_configuracion,
+                'codigo_residente_tiempo_completo' => $codigo_residente_tiempo_completo,
+                'porcentaje_residente_tiempo_completo' => $porcentaje_residente_tiempo_completo,
+                'codigo_contenedor' => $codigo_contenedor,
+                'porcentaje_contenedor' => $porcentaje_contenedor,
+                'codigo_viaticos_personal' => $codigo_viaticos_personal,
+                'porcentaje_viaticos_personal' => $porcentaje_viaticos_personal
+            ]);
+
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudieron obtener los datos de la cotización. Error: ' . $th->getMessage()
+            ]);
+        }
+    }
+
+    public function ObtenerAdicionalesCotizacion(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+
+            $id_cotizacion = $datos->idCotizacion;
+            
+            $cotizacion = Cotizacion::find($id_cotizacion);
+            $has_residente_tiempo_completo = $cotizacion->has_residente_tiempo_completo;
+            $has_contenedor = $cotizacion->has_contenedor;
+            $has_viaticos_personal = $cotizacion->has_viaticos_personal;
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Adicionales de la cotización obtenidos exitosamente.',
+                'has_residente_tiempo_completo' => $has_residente_tiempo_completo,
+                'has_contenedor' => $has_contenedor,
+                'has_viaticos_personal' => $has_viaticos_personal
+            ]);
+
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudieron obtener los adicionales de la cotización. Error: ' . $th->getMessage()
+            ]);
+        }
+    }
+
+    public function ActualizarAdicionalesCotizacion(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+            $id_cotizacion = $datos->idCotizacion;
+
+            $cotizacion = Cotizacion::find($id_cotizacion);
+            if (!$cotizacion) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Cotización no encontrada.'
+                ]);
+            }
+
+            $cotizacion->has_residente_tiempo_completo = $datos->has_residente_tiempo_completo ? 1 : 0;
+            $cotizacion->has_contenedor = $datos->has_contenedor ? 1 : 0;
+            $cotizacion->has_viaticos_personal = $datos->has_viaticos_personal ? 1 : 0;
+            $cotizacion->id_usuario_modifica = auth()->user()->id;
+            $cotizacion->updated_at = date('Y-m-d H:i:s');
+            $cotizacion->save();
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Adicionales de la cotización actualizados exitosamente.',
+                'cotizacion' => $cotizacion
+            ]);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudieron actualizar los adicionales de la cotización. Error: ' . $th->getMessage()
             ]);
         }
     }

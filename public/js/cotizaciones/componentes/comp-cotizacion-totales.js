@@ -28,6 +28,24 @@ Vue.component("comp-cotizacion-totales", {
       },
 
       cantidadItems: 0,
+
+      adicionales: {
+        residenteTiempoCompleto: {
+          estado: false,
+          codigo: null,
+          porcentaje: 0,
+        },
+        contenedor: {
+          estado: false,
+          codigo: null,
+          porcentaje: 0,
+        },
+        viaticosPersonal: {
+          estado: false,
+          codigo: null,
+          porcentaje: 0,
+        }
+      }
     };
   },
   methods: {
@@ -50,85 +68,204 @@ Vue.component("comp-cotizacion-totales", {
     formatear_numeros(numero) {
       return vue_global.formatear_numeros(numero);
     },
+
+    ObtenerAdicionalesCotizacion() {
+      const registro = {
+        idCotizacion: this.idCotizacion
+      };
+
+      vue_global.ajax_peticion("ObtenerAdicionalesCotizacion", registro, [
+        (respuesta) => {
+          if (respuesta.status == 'success') {
+            this.adicionales.residenteTiempoCompleto.estado = respuesta.has_residente_tiempo_completo == 1 ? true : false;
+            this.adicionales.contenedor.estado = respuesta.has_contenedor == 1 ? true : false;
+            this.adicionales.viaticosPersonal.estado = respuesta.has_viaticos_personal == 1 ? true : false;
+          }
+        }
+      ]);
+    },
+
+    ActualizarAdicionalesCotizacion() {
+      const registro = {
+        idCotizacion: this.idCotizacion,
+        has_residente_tiempo_completo: this.adicionales.residenteTiempoCompleto.estado ? 1 : 0,
+        has_contenedor: this.adicionales.contenedor.estado ? 1 : 0,
+        has_viaticos_personal: this.adicionales.viaticosPersonal.estado ? 1 : 0
+      };
+
+      vue_global.ajax_peticion("ActualizarAdicionalesCotizacion", registro, [
+        (respuesta) => {
+          if (respuesta.status == 'success') {
+            this.Calcular();
+            this.$emit("calcular-items");
+          }
+        }
+      ]);
+    },
+
+    ObtenerConfiguracionCotizacion() {
+      const registro = {
+        idCotizacion: this.idCotizacion
+      };
+
+      vue_global.ajax_peticion("ObtenerConfiguracionCotizacion", registro, [
+        (respuesta) => {
+          if (respuesta.status == 'success') {
+
+          }
+        }
+      ]);
+    }
   },
   computed: {},
   props: [
     "idCotizacion"
   ],
-  mounted() {
 
+  watch: {
+    adicionales: {
+      handler(newVal, oldVal) {
+        this.ActualizarAdicionalesCotizacion();
+      },
+      deep: true
+    }
+  },
+  mounted() {
+    this.Calcular();
+    this.ObtenerAdicionalesCotizacion();
   },
   template: /* vue-html */ `
-  <div class="card">
-    <div class="card-header">
-      <h5 class="card-title mb-0">Totales</h5>
-    </div>
-    <div class="card-body" style="margin-inline: 0px !important;">
-      <div class="list-group-item px-0">
-        <div class="d-flex py-2 border-bottom">
-          <div class="flex-grow-1 ms-2">
-            <h6 class="mb-1">Base disponible</h6>
-            <p class="fs-12 mb-0 text-muted">{{ cantidadItems }} Items</p>
-          </div>
-          <div class="flex-shrink-0 text-end">
-            <h6 class="mb-1 mt-2"><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">$ {{ formatear_numeros(totales.total)}}</font></font></h6>
-          </div>
-        </div>
-
-        <div class="d-flex py-2 border-bottom">
-          <div class="flex-grow-1 ms-2">
-            <h6 class="mb-1">Descuento</h6>
-            <div>
-              <span class="fs-12 mb-0 text-muted">0 %</span>
-              <span class="fs-12 mb-0 text-muted text-decoration-underline ms-1" data-bs-toggle="modal" data-bs-target="#modal-descuento" style="cursor: pointer">Editar</span>
+  <div>
+  
+    <div class="card">
+      <div class="card-header">
+        <h5 class="card-title mb-0">Totales</h5>
+      </div>
+      <div class="card-body" style="margin-inline: 0px !important;">
+        <div class="list-group-item px-0">
+          <div class="d-flex py-2 border-bottom">
+            <div class="flex-grow-1 ms-2">
+              <h6 class="mb-1">Base disponible</h6>
+              <p class="fs-12 mb-0 text-muted">{{ cantidadItems }} Items</p>
+            </div>
+            <div class="flex-shrink-0 text-end">
+              <h6 class="mb-1 mt-2"><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">$ {{ formatear_numeros(totales.total)}}</font></font></h6>
             </div>
           </div>
-          <div class="flex-shrink-0 text-end">
-            <h6 class="mb-1 mt-2"><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">$ - </font></font></h6>
-          </div>
-        </div>
 
-        <div class="d-flex py-2 border-bottom">
-          <div class="flex-grow-1 ms-2">
-            <h6 class="mb-1">AIU</h6>
-            <div>
-              <span class="fs-12 mb-0 text-muted">0 %</span>
-              <span class="fs-12 mb-0 text-muted text-decoration-underline ms-1" data-bs-toggle="modal" data-bs-target="#modal-aiu" style="cursor: pointer">Editar</span>
+          <div class="d-flex py-2 border-bottom">
+            <div class="flex-grow-1 ms-2">
+              <h6 class="mb-1">Descuento</h6>
+              <div>
+                <span class="fs-12 mb-0 text-muted">0 %</span>
+                <span class="fs-12 mb-0 text-muted text-decoration-underline ms-1" data-bs-toggle="modal" data-bs-target="#modal-descuento" style="cursor: pointer">Editar</span>
+              </div>
+            </div>
+            <div class="flex-shrink-0 text-end">
+              <h6 class="mb-1 mt-2"><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">$ - </font></font></h6>
             </div>
           </div>
-          <div class="flex-shrink-0 text-end">
-            <h6 class="mb-1 mt-2"><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">$ - </font></font></h6>
-          </div>
-        </div>
 
-        <div class="d-flex py-2 border-bottom">
-          <div class="flex-grow-1 ms-2">
-            <h6 class="mb-1">Iva</h6>
-            <div>
-              <span class="fs-12 mb-0 text-muted">Pleno 19%</span>
-              <span class="fs-12 mb-0 text-muted text-decoration-underline ms-1" data-bs-toggle="modal" data-bs-target="#modal-iva" style="cursor: pointer">Editar</span>
+          <div class="d-flex py-2 border-bottom">
+            <div class="flex-grow-1 ms-2">
+              <h6 class="mb-1">AIU</h6>
+              <div>
+                <span class="fs-12 mb-0 text-muted">0 %</span>
+                <span class="fs-12 mb-0 text-muted text-decoration-underline ms-1" data-bs-toggle="modal" data-bs-target="#modal-aiu" style="cursor: pointer">Editar</span>
+              </div>
+            </div>
+            <div class="flex-shrink-0 text-end">
+              <h6 class="mb-1 mt-2"><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">$ - </font></font></h6>
             </div>
           </div>
-          <div class="flex-shrink-0 text-end">
-            <h6 class="mb-1 mt-2"><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">$ - </font></font></h6>
-          </div>
-        </div>
 
-        <div class="d-flex py-2 border-bottom">
-          <div class="flex-grow-1 ms-2">
-            <h6 class="mb-1">Total</h6>
-            <p class="fs-12 mb-0 text-muted">100%</p>
+          <div class="d-flex py-2 border-bottom">
+            <div class="flex-grow-1 ms-2">
+              <h6 class="mb-1">Iva</h6>
+              <div>
+                <span class="fs-12 mb-0 text-muted">Pleno 19%</span>
+                <span class="fs-12 mb-0 text-muted text-decoration-underline ms-1" data-bs-toggle="modal" data-bs-target="#modal-iva" style="cursor: pointer">Editar</span>
+              </div>
+            </div>
+            <div class="flex-shrink-0 text-end">
+              <h6 class="mb-1 mt-2"><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">$ - </font></font></h6>
+            </div>
           </div>
-          <div class="flex-shrink-0 text-end">
-            <h6 class="mb-1 mt-2"><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">$ - </font></font></h6>
-          </div>
-        </div>
 
+          <div class="d-flex py-2 border-bottom">
+            <div class="flex-grow-1 ms-2">
+              <h6 class="mb-1">Total</h6>
+              <p class="fs-12 mb-0 text-muted">100%</p>
+            </div>
+            <div class="flex-shrink-0 text-end">
+              <h6 class="mb-1 mt-2"><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">$ - </font></font></h6>
+            </div>
+          </div>
+
+        </div>
+      </div>
+      <div class="card-footer d-flex justify-content-between" id="footer-totales" style="display: none !important">
+        <button type="button" class="btn btn-success w-100" @click="Guardar()">Guardar</button>
       </div>
     </div>
-    <div class="card-footer d-flex justify-content-between" id="footer-totales" style="display: none !important">
-      <button type="button" class="btn btn-success w-100" @click="Guardar()">Guardar</button>
+
+
+    <div class="card">
+      <div class="card-header">
+        <h5 class="card-title mb-0">Adicionales</h5>
+      </div>
+      <div class="card-body" style="margin-inline: 0px !important;">
+        <div class="list-group-item px-0">
+          <div class="d-flex py-2 border-bottom">
+            <div class="flex-grow-1 ms-2">
+              <h6 class="mb-1">Residente tiempo completo</h6>
+              <p class="fs-12 mb-0 text-muted">0A2</p>
+            </div>
+            <div class="flex-shrink-0 text-end">
+              <h6 class="mb-1 mt-2">
+                <div class="form-check form-switch form-switch-md form-switch-success" dir="ltr">
+                    <input type="checkbox" class="form-check-input" id="res_tiempo_completo" v-model="adicionales.residenteTiempoCompleto.estado">
+                </div>
+              </h6>
+            </div>
+          </div>
+
+          <div class="d-flex py-2 border-bottom">
+            <div class="flex-grow-1 ms-2">
+              <h6 class="mb-1">Contenedor y baño</h6>
+              <p class="fs-12 mb-0 text-muted">0A3</p>
+            </div>
+            <div class="flex-shrink-0 text-end">
+              <h6 class="mb-1 mt-2">
+                <div class="form-check form-switch form-switch-md form-switch-success" dir="ltr">
+                    <input type="checkbox" class="form-check-input" id="contenedor" v-model="adicionales.contenedor.estado">
+                </div>
+              </h6>
+            </div>
+          </div>
+
+
+          <div class="d-flex py-2 border-bottom">
+            <div class="flex-grow-1 ms-2">
+              <h6 class="mb-1">Viaticos personal</h6>
+              <p class="fs-12 mb-0 text-muted">0A4</p>
+            </div>
+            <div class="flex-shrink-0 text-end">
+              <h6 class="mb-1 mt-2">
+                <div class="form-check form-switch form-switch-md form-switch-success" dir="ltr">
+                    <input type="checkbox" class="form-check-input" id="viaticos" v-model="adicionales.viaticosPersonal.estado">
+                </div>
+              </h6>
+            </div>
+          </div>
+
+        </div>
+      </div>
+      <div class="card-footer d-flex justify-content-between" id="footer-totales" style="display: none !important">
+        <button type="button" class="btn btn-success w-100" @click="Guardar()">Guardar</button>
+      </div>
     </div>
+  
   </div>
   `,
 });

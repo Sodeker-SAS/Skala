@@ -19,11 +19,15 @@ class cotizaciones extends Model
         'id_tipo_iva',
         'id_configuracion_rango',
         'id_configuracion_cotizacion',
+        'has_residente_tiempo_completo',
+        'has_contenedor',
+        'has_viaticos_personal',
+        'notas',
         'id_version_actual',
         'estado',
         'id_usuario_crea',
-        'id_usuario_modifica',
         'created_at',
-        'updated_at',
+        'id_usuario_modifica',
+        'updated_at'
     ];
 }
