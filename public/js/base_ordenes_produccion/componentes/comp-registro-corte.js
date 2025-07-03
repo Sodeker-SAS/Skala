@@ -678,7 +678,7 @@ Vue.component("comp-registro-corte", {
                     <div>
                 </div>
                 <div v-show="orden.estado_corte != 2 " style="text-align: right;" class="me-2">
-                    <button v-show="mostrarContenedores == 0" class="btn btn-sm btn-info" @click="FinalizarCorte(orden.id)">Finalizar</button>
+                    <!--<button v-show="mostrarContenedores == 0" class="btn btn-sm btn-info" @click="FinalizarCorte(orden.id)">Finalizar</button>-->
                     <button v-show="mostrarContenedores == 0" class="btn btn-sm btn-success" @click="mostrarFormulario('nuevo')">+ Nuevo</button>
                 </div>
             </div>

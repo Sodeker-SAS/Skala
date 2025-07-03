@@ -6,29 +6,31 @@
 @section('content')
 <div  id="app">
     <div id="pagina_principal">
-		{{-- <div v-if="tipoUser == 'admin'" class="d-flex justify-content-center align-items-center min-vh-100">
+		{{-- <div v-if="tipoUser == 'admin'" class="d-flex justify-content-center align-items-center " style="height: 78vh!important;">
 			<div class="row justify-content-center w-100">
 				<div class="col-md-8 col-lg-6 col-xl-5">
 					<div class="card mt-4 card-bg-fill">
 						<div class="card-body p-4">
 							<div class="text-center mt-2">
-								<h4>Acceso</h4>
-								<p class="text-muted">Ingresa tu PIN para</p>
+								<h4>Acceso Solicitud</h4>
+								<p class="text-muted">Ingresa tu PIN para verificar tu identidad y continuar con el proceso.</p>
 							</div>
-							<div class="p-2 mt-4">
-								<form class="digit-group">
+							<div class="p-3 mt-4">
+								<form class="digit-group" >
 									<div class="wallet-add">
 										<div class="otp-box">
 											<div class="forms-block text-center">
-												<input type="text" class="digit-input" maxlength="1" autocomplete="off">
-												<input type="text" class="digit-input" maxlength="1" autocomplete="off">
-												<input type="text" class="digit-input" maxlength="1" autocomplete="off">
-												<input type="text" class="digit-input" maxlength="1" autocomplete="off">
+												<input type="text" class="digit-input" id="digit-1"  maxlength="1" autocomplete="off" >
+												<input type="text" class="digit-input" id="digit-2" maxlength="1" autocomplete="off" >
+												<input type="text" class="digit-input" id="digit-3" maxlength="1" autocomplete="off" >
+												<input type="text" class="digit-input" id="digit-4" maxlength="1" autocomplete="off" >
 											</div>
 										</div>
 									</div>
+									<div class="text-center mt-3 text-danger" id="mensaje-error">
+									</div>
 									<div class="mb-2 mt-4">
-										<button class="btn btn-success w-100">Siguiente</button>
+										<button class="btn btn-success w-100" type="button" @click="ValidarPIN()" id="btn_continuar">Continuar</button>
 									</div>
 								</form>
 							</div>
@@ -37,7 +39,7 @@
 				</div>
 			</div>
 		</div> --}}
-        <div id="vista-principal-pc" v-if="!isMobile">
+        <div id="vista-principal-pc" v-if="!isMobile ">
             <div id="barraSuperior" class="row">
                 <div class="col-12">
                     <div class="page-title-box d-sm-flex align-items-center">
@@ -375,7 +377,7 @@
 				</div>
 			</div>
         </div>
-		<div id="vista-principal-movil" v-if="isMobile">
+		<div id="vista-principal-movil" v-if="isMobile ">
 			<div id="listado-control-ensamble-movil">
 				<div class="row" style="position: sticky; top: 0; z-index: 11;">
 					<div class="col-12 px-1">

@@ -1151,6 +1151,31 @@ let vue_control_ensamble = new Vue({
                 this.$refs.listaAdjuntos.estadoCarpeta = true; // o false, o !this.$refs.listaAdjuntos.carpetaAbierta
             });
         },
+        ValidarPIN() {
+            let pin = "";
+            let valido = true;
+
+            for (let i = 1; i <= 4; i++) {
+                const input = $(`#digit-${i}`);
+                const valor = input.val();
+
+                if (valor.trim() == "") {
+                    input.css("border", "1px solid #f06548");
+                    valido = false;
+                } else {
+                    input.css("border", "1px solid #E1E1E1"); // Restaurar borde normal
+                    pin += valor;
+                }
+            }
+
+            if (!valido) {
+                //mostrar este mensje "Completa el PIN antes de continuar." el el div con este id mensaje-error
+                $("#mensaje-error").text("Completa el PIN antes de continuar.");
+                return false;
+            }
+            $("#mensaje-error").text("");
+            console.log("PIN ingresado:", pin);
+        },
     },
     created() {
         $("#layout-wrapper").css("display", "");
