@@ -111,7 +111,12 @@ Vue.component("comp-cotizacion-totales", {
       vue_global.ajax_peticion("ObtenerConfiguracionCotizacion", registro, [
         (respuesta) => {
           if (respuesta.status == 'success') {
-
+            this.adicionales.residenteTiempoCompleto.codigo = respuesta.codigo_residente_tiempo_completo;
+            this.adicionales.contenedor.codigo = respuesta.codigo_contenedor;
+            this.adicionales.viaticosPersonal.codigo = respuesta.codigo_viaticos_personal;
+            this.adicionales.residenteTiempoCompleto.porcentaje = respuesta.porcentaje_residente_tiempo_completo;
+            this.adicionales.contenedor.porcentaje = respuesta.porcentaje_contenedor;
+            this.adicionales.viaticosPersonal.porcentaje = respuesta.porcentaje_viaticos_personal;
           }
         }
       ]);
@@ -133,6 +138,7 @@ Vue.component("comp-cotizacion-totales", {
   mounted() {
     this.Calcular();
     this.ObtenerAdicionalesCotizacion();
+    this.ObtenerConfiguracionCotizacion();
   },
   template: /* vue-html */ `
   <div>
@@ -219,7 +225,7 @@ Vue.component("comp-cotizacion-totales", {
           <div class="d-flex py-2 border-bottom">
             <div class="flex-grow-1 ms-2">
               <h6 class="mb-1">Residente tiempo completo</h6>
-              <p class="fs-12 mb-0 text-muted">0A2</p>
+              <p class="fs-12 mb-0 text-muted">{{ adicionales.residenteTiempoCompleto.codigo }} - {{ adicionales.residenteTiempoCompleto.porcentaje }} %</p>
             </div>
             <div class="flex-shrink-0 text-end">
               <h6 class="mb-1 mt-2">
@@ -233,7 +239,7 @@ Vue.component("comp-cotizacion-totales", {
           <div class="d-flex py-2 border-bottom">
             <div class="flex-grow-1 ms-2">
               <h6 class="mb-1">Contenedor y baño</h6>
-              <p class="fs-12 mb-0 text-muted">0A3</p>
+              <p class="fs-12 mb-0 text-muted">{{ adicionales.contenedor.codigo }} - {{ adicionales.contenedor.porcentaje }} %</p>
             </div>
             <div class="flex-shrink-0 text-end">
               <h6 class="mb-1 mt-2">
@@ -248,7 +254,7 @@ Vue.component("comp-cotizacion-totales", {
           <div class="d-flex py-2 border-bottom">
             <div class="flex-grow-1 ms-2">
               <h6 class="mb-1">Viaticos personal</h6>
-              <p class="fs-12 mb-0 text-muted">0A4</p>
+              <p class="fs-12 mb-0 text-muted">{{ adicionales.viaticosPersonal.codigo }} - {{ adicionales.viaticosPersonal.porcentaje }} %</p>
             </div>
             <div class="flex-shrink-0 text-end">
               <h6 class="mb-1 mt-2">
