@@ -1729,6 +1729,7 @@
 <script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>
 {{-- <script type='text/javascript' src='assets/libs/choices.js/public/assets/scripts/choices.min.js'></script> --}}
 <script src="{{ URL::asset('build/libs/dropzone/dropzone-min.js') }}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
 <script src="/js/global.js"></script>
 {{-- archivos para el chats global --}}
 <script src="/js/chats/componentes/comp-card-main-chats.js"></script>

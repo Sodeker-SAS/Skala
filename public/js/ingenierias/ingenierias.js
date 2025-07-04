@@ -13,7 +13,7 @@ var vue_ingenierias = new Vue({
         usuarios: [],
         arrayResponsables: [],
         listarAdjuntosIngenierias: [],
-        listaAdjuntosNuevos:[],
+        listaAdjuntosNuevos: [],
         usuariosIngenieria: [],
         adjuntosOrdenProduccionGeneral: [],
         totalesItems: [],
@@ -106,7 +106,7 @@ var vue_ingenierias = new Vue({
         },
 
         registroAdjunto: {
-            confecha: ""
+            confecha: "",
         },
 
         registroPintura: {
@@ -117,7 +117,7 @@ var vue_ingenierias = new Vue({
 
         idUser: "",
         Tipouser: "",
-        fechas:"",
+        fechas: "",
         contadorProgamados: 0,
         contadorEnproceso: 0,
         contadorFinalizado: 0,
@@ -247,7 +247,9 @@ var vue_ingenierias = new Vue({
                                                 "active show"
                                             );
                                             $("#home3").addClass("active show");
-                                            this.FiltrarRadicadosIngenieriaPorEstado(8);
+                                            this.FiltrarRadicadosIngenieriaPorEstado(
+                                                8
+                                            );
                                         }, 500);
                                         var destinatariosArray =
                                             respuesta.arrayCorreos;
@@ -496,7 +498,6 @@ var vue_ingenierias = new Vue({
                 arrayStringResponsable: JSON.stringify(arrayResponsable),
             };
 
-
             // console.log(registro);
             // return false;
             // if (this.Tipouser == "admin") {
@@ -535,10 +536,17 @@ var vue_ingenierias = new Vue({
                 },
             ]);
         },
-        ProgramarRadicadoIngenieria(){
+        ProgramarRadicadoIngenieria() {
             let idRadicado = this.radicadosPendientes[0].id;
-            let idsResponsables = $("#sel_responsable_multi_" + idRadicado).val();
-            if(idsResponsables == null || idsResponsables == undefined || idsResponsables == "" || idsResponsables == 0){
+            let idsResponsables = $(
+                "#sel_responsable_multi_" + idRadicado
+            ).val();
+            if (
+                idsResponsables == null ||
+                idsResponsables == undefined ||
+                idsResponsables == "" ||
+                idsResponsables == 0
+            ) {
                 Swal.fire({
                     icon: "warning",
                     title: "Alerta",
@@ -572,21 +580,32 @@ var vue_ingenierias = new Vue({
 
                         var CuerpoMensaje = `<p>Se le ha asignado un radicado con el consecutivo: <strong>${consecutivo}</strong>.</p>
                                             <p>Por favor, revisar los detalles del radicado y proceder según sea necesario.</p>`;
-                        vue_global.enviar_correo_estandar(destinatariosArray, asunto, CuerpoMensaje);
+                        vue_global.enviar_correo_estandar(
+                            destinatariosArray,
+                            asunto,
+                            CuerpoMensaje
+                        );
 
+                        var descripcion = `Asignación radicado ${consecutivo}.`;
+                        vue_global.CrearMensajeSmsGlobal(
+                            destinatariosArray,
+                            descripcion
+                        );
 
-                        var descripcion=`Asignación radicado ${consecutivo}.`;
-                        vue_global.CrearMensajeSmsGlobal(destinatariosArray,descripcion);
-
-
-                        let tipoNotificacion = 'alerta';
-                        let tituloNotificacion = 'Radicado Asignado';
+                        let tipoNotificacion = "alerta";
+                        let tituloNotificacion = "Radicado Asignado";
                         let mensajeNotificacion = `Se le ha asignado el radicado ${consecutivo}.`;
-                        let modulo = 'ingenieria';
+                        let modulo = "ingenieria";
                         let idRegistro = idRadicado;
 
-                        vue_global.nueva_notificacion(tipoNotificacion, tituloNotificacion, mensajeNotificacion, modulo, destinatariosArray, idRegistro );
-                        
+                        vue_global.nueva_notificacion(
+                            tipoNotificacion,
+                            tituloNotificacion,
+                            mensajeNotificacion,
+                            modulo,
+                            destinatariosArray,
+                            idRegistro
+                        );
 
                         setTimeout(() => {
                             $("#pendientes_a").removeClass("active show");
@@ -681,7 +700,9 @@ var vue_ingenierias = new Vue({
                                         $("#myModal").modal("hide");
                                         this.ListarRadicadosIngenieria();
                                         this.$nextTick(() => {
-                                            this.FiltrarRadicadosIngenieriaPorEstado(2);
+                                            this.FiltrarRadicadosIngenieriaPorEstado(
+                                                2
+                                            );
                                         });
                                         // this.listar(2);
                                     }
@@ -747,11 +768,14 @@ var vue_ingenierias = new Vue({
                 for (let propiedad in persona) {
                     if (persona[propiedad] != null) {
                         if (
-                            persona[propiedad].toString().toLowerCase().indexOf(dato) !== -1
-                            ) {
-                    return true;
-                }
-            }
+                            persona[propiedad]
+                                .toString()
+                                .toLowerCase()
+                                .indexOf(dato) !== -1
+                        ) {
+                            return true;
+                        }
+                    }
                 }
                 return false;
             });
@@ -830,13 +854,17 @@ var vue_ingenierias = new Vue({
                                         );
                                         this.ActualizarRadicadoCompras(id);
                                         this.$nextTick(() => {
-                                            this.FiltrarRadicadosIngenieriaPorEstado(4);
+                                            this.FiltrarRadicadosIngenieriaPorEstado(
+                                                4
+                                            );
                                         });
                                     } else if (respuesta.Tipo == "warning") {
                                         this.volverMain();
                                         this.ListarRadicadosIngenieria();
                                         this.$nextTick(() => {
-                                            this.FiltrarRadicadosIngenieriaPorEstado(8);
+                                            this.FiltrarRadicadosIngenieriaPorEstado(
+                                                8
+                                            );
                                         });
                                         // this.listar(8);
                                     }
@@ -876,13 +904,20 @@ var vue_ingenierias = new Vue({
                     self.registroRadicado.idMedido = idMedido;
                     self.registroRadicado.idTipo = idTipo;
                     self.registroRadicado.idAsesor = idAsesor;
-                    self.registroRadicado.valorRadicado = respuesta.radicado.valorRadicado;
-                    self.registroRadicado.totalPlanos = respuesta.radicado.totalPlanos;
-                    self.registroRadicado.observaciones = respuesta.radicado.observaciones;
+                    self.registroRadicado.valorRadicado =
+                        respuesta.radicado.valorRadicado;
+                    self.registroRadicado.totalPlanos =
+                        respuesta.radicado.totalPlanos;
+                    self.registroRadicado.observaciones =
+                        respuesta.radicado.observaciones;
                     self.registroRadicado.estado = respuesta.radicado.estado;
 
-                    self.registroPintura.cantidadBarras = respuesta.radicadoData.cantidadBarrasPintura;
-                    self.registroPintura.estadoModificar = respuesta.radicadoData.cantidadBarrasPintura > 0 ? false : true;
+                    self.registroPintura.cantidadBarras =
+                        respuesta.radicadoData.cantidadBarrasPintura;
+                    self.registroPintura.estadoModificar =
+                        respuesta.radicadoData.cantidadBarrasPintura > 0
+                            ? false
+                            : true;
 
                     var nombresResponsables =
                         respuesta.radicado.nombresResponsables;
@@ -920,7 +955,8 @@ var vue_ingenierias = new Vue({
 
                     for (var key in respuesta.confirmaciones) {
                         if (this.confirmaciones.hasOwnProperty(key)) {
-                            this.confirmaciones[key] = respuesta.confirmaciones[key];
+                            this.confirmaciones[key] =
+                                respuesta.confirmaciones[key];
                         }
                     }
 
@@ -934,7 +970,9 @@ var vue_ingenierias = new Vue({
                     self.ListarVidriosPanelesRadicado();
                     self.listarSeguimientos();
                     self.ListarAdjuntosOrdenProduccionGeneral();
-                    self.TraerInformacionFactura(this.registroRadicado.idContrato);
+                    self.TraerInformacionFactura(
+                        this.registroRadicado.idContrato
+                    );
                     self.TraerSistemasProduccion();
 
                     $("#div_main").css("display", "none");
@@ -949,7 +987,7 @@ var vue_ingenierias = new Vue({
                         $(".accion").prop("disabled", true);
                         $("#div_detalles_vista").css("display", "");
                         setTimeout(() => {
-                            this.ListarTotalItems()
+                            this.ListarTotalItems();
                         }, 5000);
                     }
                 },
@@ -1189,17 +1227,26 @@ var vue_ingenierias = new Vue({
                             CuerpoMensaje
                         );
 
-                        var descripcion=`Radicado ${consecutivo} aprobado -ingeniería.`;
-                        vue_global.CrearMensajeSmsGlobal(destinatarios,descripcion);
+                        var descripcion = `Radicado ${consecutivo} aprobado -ingeniería.`;
+                        vue_global.CrearMensajeSmsGlobal(
+                            destinatarios,
+                            descripcion
+                        );
 
-                        let tipoNotificacion = 'alerta';
-                        let tituloNotificacion = 'Radicado Finalizado';
+                        let tipoNotificacion = "alerta";
+                        let tituloNotificacion = "Radicado Finalizado";
                         let mensajeNotificacion = `El radicado ${consecutivo} ha sido marcado como finalizado en ingenieria.`;
-                        let modulo = 'ingenieria';
+                        let modulo = "ingenieria";
                         let idRegistro = id;
 
-                        vue_global.nueva_notificacion(tipoNotificacion, tituloNotificacion, mensajeNotificacion, modulo, destinatarios, idRegistro );
-                        
+                        vue_global.nueva_notificacion(
+                            tipoNotificacion,
+                            tituloNotificacion,
+                            mensajeNotificacion,
+                            modulo,
+                            destinatarios,
+                            idRegistro
+                        );
                     }
                     // }
                 },
@@ -1330,7 +1377,7 @@ var vue_ingenierias = new Vue({
                 }
 
                 if (comp.estado == true && comp.item.idLinea == 6) {
-                    suma += Number(comp.valorItemxCantidad)
+                    suma += Number(comp.valorItemxCantidad);
                 }
             });
 
@@ -1359,7 +1406,7 @@ var vue_ingenierias = new Vue({
             return {
                 subtotal: subtotal,
                 total: suma,
-            }
+            };
         },
         ObtenerPrimeraLetra(dato) {
             if (dato != "" && dato != undefined) {
@@ -1560,37 +1607,54 @@ var vue_ingenierias = new Vue({
                 CuerpoMensaje
             );
 
-            var descripcion=`Aprobar radicado ${radicado}  -ingeniería.`;
-            vue_global.CrearMensajeSmsGlobal(destinatariosArray,descripcion);
+            var descripcion = `Aprobar radicado ${radicado}  -ingeniería.`;
+            vue_global.CrearMensajeSmsGlobal(destinatariosArray, descripcion);
 
-            let tipoNotificacion = 'alerta';
-            let tituloNotificacion = 'Responsable radicado';
+            let tipoNotificacion = "alerta";
+            let tituloNotificacion = "Responsable radicado";
             let mensajeNotificacion = `Se ha asignado el radicado ${radicado} para su revisión.`;
-            let modulo = 'ingenieria';
+            let modulo = "ingenieria";
             let idRegistro = idRadicado;
 
-            vue_global.nueva_notificacion(tipoNotificacion, tituloNotificacion, mensajeNotificacion, modulo, destinatariosArray, idRegistro );
-            
+            vue_global.nueva_notificacion(
+                tipoNotificacion,
+                tituloNotificacion,
+                mensajeNotificacion,
+                modulo,
+                destinatariosArray,
+                idRegistro
+            );
         },
 
-        EnvioCorreoOKIngenieria(destinatariosArray, asunto, radicado, idRadicado) {
+        EnvioCorreoOKIngenieria(
+            destinatariosArray,
+            asunto,
+            radicado,
+            idRadicado
+        ) {
             var CuerpoMensaje = `<p>Te informamos que se ha aprobado el radicado ${radicado} en el módulo de ingeniería.</p>`;
             vue_global.enviar_correo_estandar(
                 destinatariosArray,
                 asunto,
                 CuerpoMensaje
             );
-            var descripcion=`Aprobado radicado ${radicado}  -ingeniería.`;
-            vue_global.CrearMensajeSmsGlobal(destinatariosArray,descripcion);
+            var descripcion = `Aprobado radicado ${radicado}  -ingeniería.`;
+            vue_global.CrearMensajeSmsGlobal(destinatariosArray, descripcion);
 
-            let tipoNotificacion = 'alerta';
-            let tituloNotificacion = 'Ok ingenieria';
+            let tipoNotificacion = "alerta";
+            let tituloNotificacion = "Ok ingenieria";
             let mensajeNotificacion = `Se ha aprobado el radicado ${radicado} por ingenieria.`;
-            let modulo = 'ingenieria';
+            let modulo = "ingenieria";
             let idRegistro = idRadicado;
 
-            vue_global.nueva_notificacion(tipoNotificacion, tituloNotificacion, mensajeNotificacion, modulo, destinatariosArray, idRegistro );
-            
+            vue_global.nueva_notificacion(
+                tipoNotificacion,
+                tituloNotificacion,
+                mensajeNotificacion,
+                modulo,
+                destinatariosArray,
+                idRegistro
+            );
         },
         formatearFecha(fecha) {
             const opciones = {
@@ -1622,18 +1686,26 @@ var vue_ingenierias = new Vue({
                             CuerpoMensaje
                         );
 
-                        var descripcion=`ok ingenieria radicado ${consecutivo}  -ingeniería.`;
-                        vue_global.CrearMensajeSmsGlobal(destinatarios,descripcion);
+                        var descripcion = `ok ingenieria radicado ${consecutivo}  -ingeniería.`;
+                        vue_global.CrearMensajeSmsGlobal(
+                            destinatarios,
+                            descripcion
+                        );
 
-                        let tipoNotificacion = 'alerta';
-                        let tituloNotificacion = 'Ok ingenieria';
+                        let tipoNotificacion = "alerta";
+                        let tituloNotificacion = "Ok ingenieria";
                         let mensajeNotificacion = `Se ha aprobado el radicado ${consecutivo} por ingenieria.`;
-                        let modulo = 'ingenieria';
+                        let modulo = "ingenieria";
                         let idRegistro = id;
 
-                        vue_global.nueva_notificacion(tipoNotificacion, tituloNotificacion, mensajeNotificacion, modulo, destinatarios, idRegistro );
-                        
-
+                        vue_global.nueva_notificacion(
+                            tipoNotificacion,
+                            tituloNotificacion,
+                            mensajeNotificacion,
+                            modulo,
+                            destinatarios,
+                            idRegistro
+                        );
                     }
                 },
             ]);
@@ -1684,9 +1756,11 @@ var vue_ingenierias = new Vue({
             this.registroOrdenProduccion.codigo = ordenproduccion;
 
             let op = this.registroOrdenProduccion.codigo;
-            let cantidad_estructuras = this.registroOrdenProduccion.cantidadEstructuras;
+            let cantidad_estructuras =
+                this.registroOrdenProduccion.cantidadEstructuras;
 
-            this.registroOrdenProduccion.codigoRadicado = this.registroRadicadoData.codigoRadicado;
+            this.registroOrdenProduccion.codigoRadicado =
+                this.registroRadicadoData.codigoRadicado;
 
             if (op == null || op == undefined || op == "") {
                 Swal.fire({
@@ -1711,24 +1785,28 @@ var vue_ingenierias = new Vue({
                 return false;
             }
 
-            vue_global.ajax_peticion("GuardarOpItemIngenieria",this.registroOrdenProduccion,[
-                (respuesta) => {
-                    Swal.fire({
-                        icon: respuesta.Tipo,
-                        title: respuesta.Titulo,
-                        text: respuesta.Respuesta,
-                        timer: 1500,
-                    });
+            vue_global.ajax_peticion(
+                "GuardarOpItemIngenieria",
+                this.registroOrdenProduccion,
+                [
+                    (respuesta) => {
+                        Swal.fire({
+                            icon: respuesta.Tipo,
+                            title: respuesta.Titulo,
+                            text: respuesta.Respuesta,
+                            timer: 1500,
+                        });
 
-                    if (respuesta.Tipo == "success") {
-                        $("#modal_orden_produccion").modal("hide");
-                        this.$refs.compItemsContratosRadicados.forEach(
-                            (comp) => {
-                                comp.ListarDetallesItem();
-                            }
-                        );
-                    }
-                },]
+                        if (respuesta.Tipo == "success") {
+                            $("#modal_orden_produccion").modal("hide");
+                            this.$refs.compItemsContratosRadicados.forEach(
+                                (comp) => {
+                                    comp.ListarDetallesItem();
+                                }
+                            );
+                        }
+                    },
+                ]
             );
         },
 
@@ -1848,7 +1926,8 @@ var vue_ingenierias = new Vue({
         },
 
         GuardarRevisionIngenieria() {
-            this.registroRevisionIngenieria.idRadicado = this.registroRadicado.id;
+            this.registroRevisionIngenieria.idRadicado =
+                this.registroRadicado.id;
 
             let material = this.registroRevisionIngenieria.material;
             let cristal = this.registroRevisionIngenieria.cristal;
@@ -1954,12 +2033,200 @@ var vue_ingenierias = new Vue({
             vue_global.ajax_peticion("ObtenerIdsExportarIngenieria", registro, [
                 (respuesta) => {
                     if (respuesta.Tipo == "success") {
-                        const nuevaRuta = "/exportarRegistrosIngenieria"; // Reemplaza 'url' con el nombre real del campo que contiene la ruta
-                        // Abrir una nueva pestaña con la URL especificada
-                        window.open(nuevaRuta, "_blank");
+                        this.DescargarExcelIngenieria(respuesta.datosExportar);
+                        // const nuevaRuta = "/exportarRegistrosIngenieria"; // Reemplaza 'url' con el nombre real del campo que contiene la ruta
+                        // // Abrir una nueva pestaña con la URL especificada
+                        // window.open(nuevaRuta, "_blank");
                     }
                 },
             ]);
+        },
+        DescargarExcelIngenieria(datosExportar) {
+            const encabezados = [
+                "Código",
+                "Fecha Radicado",
+                "Obra",
+                "Fecha Ok Ingenieria",
+                "Acabado",
+                "Días Ok",
+                "Días Ingeniería",
+                "Días Totales",
+                "Responsable",
+                "Línea Trabajo",
+                "Ciudad",
+                "Metros",
+                "Valor",
+            ];
+
+            if (typeof ExcelJS === "undefined") {
+                const script = document.createElement("script");
+                script.src =
+                    "https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js";
+                script.onload = () =>
+                    this.DescargarExcelIngenieria(datosExportar);
+                document.head.appendChild(script);
+                return;
+            }
+
+            const workbook = new ExcelJS.Workbook();
+            const worksheet = workbook.addWorksheet("Radicados");
+
+            // Establecer columnas con alineación y formato
+            worksheet.columns = [
+                { header: "Código", key: "codigo", width: 20 },
+                { header: "Fecha Radicado", key: "fecha_radicado", width: 20 },
+                { header: "Obra", key: "obra", width: 20 },
+                {
+                    header: "Fecha Ok Ingenieria",
+                    key: "fecha_ok_ingenieria",
+                    width: 22,
+                },
+                { header: "Acabado", key: "acabado", width: 18 },
+                { header: "Días Ok", key: "dias_ok", width: 12 },
+                {
+                    header: "Días Ingeniería",
+                    key: "dias_ingenieria",
+                    width: 18,
+                },
+                { header: "Días Totales", key: "dias_totales", width: 16 },
+                { header: "Responsable", key: "responsable", width: 20 },
+                { header: "Línea Trabajo", key: "linea_trabajo", width: 18 },
+                { header: "Ciudad", key: "ciudad", width: 18 },
+                {
+                    header: "Metros",
+                    key: "metros",
+                    width: 14,
+                    style: {
+                        numFmt: "#,##0.00",
+                        alignment: { horizontal: "right" },
+                    },
+                },
+                {
+                    header: "Valor",
+                    key: "valor",
+                    width: 16,
+                    style: {
+                        numFmt: '"$"#,##0.00',
+                        alignment: { horizontal: "right" },
+                    },
+                },
+            ];
+
+            let totalMetros = 0;
+            let totalValor = 0;
+
+            // Agregar filas de datos
+            datosExportar.forEach((registro) => {
+                worksheet.addRow({
+                    codigo: registro.codigo,
+                    fecha_radicado: vue_global.convertirFechaMostrar(
+                        registro.fecha_radicado
+                    ),
+                    obra: registro.obra,
+                    fecha_ok_ingenieria: vue_global.convertirFechaMostrar(
+                        registro.fecha_ok_ingenieria
+                    ),
+                    acabado: registro.acabado,
+                    dias_ok: registro.dias_ok,
+                    dias_ingenieria: registro.dias_ingenieria,
+                    dias_totales: registro.dias_totales,
+                    responsable: registro.responsable,
+                    linea_trabajo: registro.linea_trabajo,
+                    ciudad: registro.ciudad,
+                    metros: parseFloat(registro.metros || 0),
+                    valor: parseFloat(registro.valor || 0),
+                });
+
+                totalMetros += parseFloat(registro.metros || 0);
+                totalValor += parseFloat(registro.valor || 0);
+            });
+
+            // Fila de totales
+            const totalRow = worksheet.addRow({
+                codigo: "",
+                fecha_radicado: "",
+                obra: "",
+                fecha_ok_ingenieria: "",
+                acabado: "",
+                dias_ok: "",
+                dias_ingenieria: "",
+                dias_totales: "",
+                responsable: "",
+                linea_trabajo: "",
+                ciudad: "TOTALES",
+                metros: totalMetros,
+                valor: totalValor,
+            });
+
+            // Estilo de fila total
+            totalRow.eachCell((cell) => {
+                cell.font = { bold: true };
+                cell.alignment = { horizontal: "center", vertical: "middle" };
+                cell.fill = {
+                    type: "pattern",
+                    pattern: "solid",
+                    fgColor: { argb: "FFDDDDDD" }, // gris claro diferente al encabezado
+                };
+                cell.border = {
+                    top: { style: "thin" },
+                    left: { style: "thin" },
+                    bottom: { style: "thin" },
+                    right: { style: "thin" },
+                };
+            });
+
+            // Aplicar estilo a la fila total
+            // Aplicar estilo a la fila total desde Código hasta Valor (todas las columnas)
+            totalRow.eachCell((cell, colNumber) => {
+                const columnKey = worksheet.columns[colNumber - 1]?.key;
+                const alignRight =
+                    columnKey === "metros" || columnKey === "valor";
+
+                cell.font = { bold: true };
+                cell.alignment = {
+                    horizontal: alignRight ? "right" : "center",
+                    vertical: "middle",
+                };
+                cell.fill = {
+                    type: "pattern",
+                    pattern: "solid",
+                    fgColor: { argb: "FFDDDDDD" }, // mismo gris del encabezado
+                };
+                cell.border = {
+                    top: { style: "thin" },
+                    left: { style: "thin" },
+                    bottom: { style: "thin" },
+                    right: { style: "thin" },
+                };
+            });
+
+            // Estilos del encabezado
+            const headerRow = worksheet.getRow(1);
+            headerRow.eachCell((cell) => {
+                cell.font = { bold: true };
+                cell.alignment = { horizontal: "center", vertical: "middle" };
+                cell.fill = {
+                    type: "pattern",
+                    pattern: "solid",
+                    fgColor: { argb: "FFDDDDDD" },
+                };
+                cell.border = {
+                    top: { style: "thin" },
+                    left: { style: "thin" },
+                    bottom: { style: "thin" },
+                    right: { style: "thin" },
+                };
+            });
+
+            workbook.xlsx.writeBuffer().then((buffer) => {
+                const blob = new Blob([buffer], {
+                    type: "application/octet-stream",
+                });
+                const link = document.createElement("a");
+                link.href = URL.createObjectURL(blob);
+                link.download = "Radicados-Ingenieria.xlsx";
+                link.click();
+            });
         },
         ActualizarRadicadoCompras(idRadicado) {
             var registro = {
@@ -1978,45 +2245,49 @@ var vue_ingenierias = new Vue({
                             cuerpoHmtl
                         );
 
-                        var descripcion=`${asunto}  -ingeniería.`;
-                        vue_global.CrearMensajeSmsGlobal(correosResponsables,descripcion);
-                        
+                        var descripcion = `${asunto}  -ingeniería.`;
+                        vue_global.CrearMensajeSmsGlobal(
+                            correosResponsables,
+                            descripcion
+                        );
 
-                        let tipoNotificacion = 'alerta';
-                        let tituloNotificacion = 'Nuevo radicado - compras';
+                        let tipoNotificacion = "alerta";
+                        let tituloNotificacion = "Nuevo radicado - compras";
                         let mensajeNotificacion = `Se ha creado un nuevo radicado ${consecutivoRadicado} para compras.`;
-                        let modulo = 'ingenieria';
+                        let modulo = "ingenieria";
                         let idRegistro = idRadicado;
 
-                        vue_global.nueva_notificacion(tipoNotificacion, tituloNotificacion, mensajeNotificacion, modulo, correosResponsables, idRegistro );
-                        
+                        vue_global.nueva_notificacion(
+                            tipoNotificacion,
+                            tituloNotificacion,
+                            mensajeNotificacion,
+                            modulo,
+                            correosResponsables,
+                            idRegistro
+                        );
                     }
                 },
             ]);
         },
 
-        ListarTotalItems(){
-
+        ListarTotalItems() {
             let totalesItems = [];
-            this.totalesItems =[];
-
+            this.totalesItems = [];
 
             this.$refs.compItemsContratosRadicados.forEach((comp) => {
                 setTimeout(() => {
                     const totalesItem = comp.ObtenerTotalesItem();
                     totalesItems.push(totalesItem);
                 }, 1500);
-
             });
 
             this.totalesItems = totalesItems;
-
         },
 
-        CalcularTotalEstructuras(){
+        CalcularTotalEstructuras() {
             let cantidadTotal = 0;
 
-            this.totalesItems.forEach(item => {
+            this.totalesItems.forEach((item) => {
                 cantidadTotal += Number(item.cantidadTotalItem);
             });
 
@@ -2042,11 +2313,11 @@ var vue_ingenierias = new Vue({
 
         NavegarOrdenesProduccion(tab) {
             switch (tab) {
-                case 'items':
+                case "items":
                     $("#items_radicado").css("display", "");
                     $("#ops_radicado").css("display", "none");
                     break;
-                case 'ops':
+                case "ops":
                     $("#items_radicado").css("display", "none");
                     $("#ops_radicado").css("display", "");
                     break;
@@ -2058,7 +2329,7 @@ var vue_ingenierias = new Vue({
             }
             let registro = {
                 adjuntos: this.listaAdjuntosNuevos,
-            }
+            };
             vue_global.ajax_peticion("EliminarAdjuntosNuevos", registro, [
                 (respuesta) => {
                     if (respuesta.Tipo == "success") {
@@ -2068,31 +2339,41 @@ var vue_ingenierias = new Vue({
                 },
             ]);
         },
-        EliminarAdjuntoNuevo(id_adjunto){
+        EliminarAdjuntoNuevo(id_adjunto) {
             let registro = {
                 id_adjunto: id_adjunto,
             };
             vue_global.ajax_peticion("EliminarAdjuntoNuevo", registro, [
                 (respuesta) => {
                     if (respuesta.Tipo == "success") {
-                        this.listaAdjuntosNuevos = this.listaAdjuntosNuevos.filter(item => item.id != id_adjunto);
+                        this.listaAdjuntosNuevos =
+                            this.listaAdjuntosNuevos.filter(
+                                (item) => item.id != id_adjunto
+                            );
                     }
                 },
             ]);
         },
-        GuardarAdjuntosNuevos(){
+        GuardarAdjuntosNuevos() {
             if (this.listaAdjuntosNuevos.length == 0) {
                 return $("#modal_nuevo_archivo").modal("hide");
             }
             let tipo_documento = this.registroAdjuntoIngenieria.tipo_documento;
-            if (tipo_documento == 5 || tipo_documento == 6 || tipo_documento == 7 || tipo_documento == 8) {
+            if (
+                tipo_documento == 5 ||
+                tipo_documento == 6 ||
+                tipo_documento == 7 ||
+                tipo_documento == 8
+            ) {
                 vue_global.ajax_peticion("TraerEmailsRolCompras", null, [
                     (respuesta) => {
                         if (respuesta.Tipo == "success") {
-                            let destinatariosArray = respuesta.destinatariosArray;
+                            let destinatariosArray =
+                                respuesta.destinatariosArray;
                             let asunto = "Actualización en Consolidados";
                             let nombre_consolidado = "";
-                            let codigoRadicado = this.registroRadicadoData.codigoRadicado;
+                            let codigoRadicado =
+                                this.registroRadicadoData.codigoRadicado;
                             switch (tipo_documento) {
                                 case 5:
                                     //accesorias
@@ -2112,19 +2393,34 @@ var vue_ingenierias = new Vue({
                                     break;
                             }
                             var CuerpoMensaje = `<p>Le informamos que se ha actualizado el consolidado de <strong>${nombre_consolidado}</strong> correspondiente al radicado con código <strong>${codigoRadicado}</strong>.</p>`;
-                            vue_global.enviar_correo_estandar(destinatariosArray, asunto, CuerpoMensaje);
+                            vue_global.enviar_correo_estandar(
+                                destinatariosArray,
+                                asunto,
+                                CuerpoMensaje
+                            );
 
+                            var descripcion = `Actualizado consolidado, radicado ${codigoRadicado}  -ingeniería.`;
+                            vue_global.CrearMensajeSmsGlobal(
+                                destinatariosArray,
+                                descripcion
+                            );
 
-                            var descripcion=`Actualizado consolidado, radicado ${codigoRadicado}  -ingeniería.`;
-                            vue_global.CrearMensajeSmsGlobal(destinatariosArray,descripcion);
-
-                            let tipoNotificacion = 'alerta';
-                            let tituloNotificacion = 'Actualización consolidado';
+                            let tipoNotificacion = "alerta";
+                            let tituloNotificacion =
+                                "Actualización consolidado";
                             let mensajeNotificacion = `Se ha actualizado el consolidado de ${nombre_consolidado} correspondiente al radicado ${codigoRadicado}.`;
-                            let modulo = 'ingenieria';
-                            let idRegistro = this.registroRadicadoData.idRadicado;
+                            let modulo = "ingenieria";
+                            let idRegistro =
+                                this.registroRadicadoData.idRadicado;
 
-                            vue_global.nueva_notificacion(tipoNotificacion, tituloNotificacion, mensajeNotificacion, modulo, destinatariosArray, idRegistro );
+                            vue_global.nueva_notificacion(
+                                tipoNotificacion,
+                                tituloNotificacion,
+                                mensajeNotificacion,
+                                modulo,
+                                destinatariosArray,
+                                idRegistro
+                            );
 
                             this.filtrarAdjunto(tipo_documento);
                             this.listaAdjuntosNuevos = [];
@@ -2136,9 +2432,9 @@ var vue_ingenierias = new Vue({
                                 timer: 1500,
                             });
                         }
-                    }
+                    },
                 ]);
-            }else{
+            } else {
                 this.filtrarAdjunto(tipo_documento);
                 this.listaAdjuntosNuevos = [];
                 $("#modal_nuevo_archivo").modal("hide");
@@ -2170,9 +2466,9 @@ var vue_ingenierias = new Vue({
                 "07": "Jul",
                 "08": "Ago",
                 "09": "Sep",
-                "10": "Oct",
-                "11": "Nov",
-                "12": "Dic",
+                10: "Oct",
+                11: "Nov",
+                12: "Dic",
             };
 
             var partes = fechaSinTiempo.split("-");
@@ -2196,18 +2492,17 @@ var vue_ingenierias = new Vue({
 
                     this.contadores.suma_valor = respuesta.suma_valor;
                     this.contadores.suma_area = respuesta.suma_area;
-                    this.contadores.suma_programados =respuesta.totalProgramados;
+                    this.contadores.suma_programados =
+                        respuesta.totalProgramados;
                     this.contadores.suma_pendientes = respuesta.totalPendientes;
                     this.contadores.suma_mensual = respuesta.totalMensual;
 
                     if (this.Tipouser == "auxiliaringenieria") {
                         this.FiltrarRadicadosIngenieriaPorEstado(4);
-                    }else{
+                    } else {
                         this.FiltrarRadicadosIngenieriaPorEstado(2);
                     }
-
-
-                }
+                },
             ]);
         },
         FiltrarRadicadosIngenieriaPorEstado(estado) {
@@ -2216,13 +2511,18 @@ var vue_ingenierias = new Vue({
             this.fechas = "";
             vue_global.ajax_datatable_peticion("table_ingenierias");
             this.radicadosIngenieria = this.radicadosIngenieriaOld;
-            if (estado == 'todos') {
+            if (estado == "todos") {
                 this.radicadosIngenieria = this.radicadosIngenieriaOld;
-                this.radicadosIngenieriaEstadoOld =  this.radicadosIngenieriaOld;
+                this.radicadosIngenieriaEstadoOld = this.radicadosIngenieriaOld;
             }
-            if (estado != null && estado != undefined && estado != 'todos') {
-                this.radicadosIngenieria = this.radicadosIngenieria.filter(item => item.estado == estado);
-                this.radicadosIngenieriaEstadoOld = this.radicadosIngenieria.filter(item => item.estado == estado);
+            if (estado != null && estado != undefined && estado != "todos") {
+                this.radicadosIngenieria = this.radicadosIngenieria.filter(
+                    (item) => item.estado == estado
+                );
+                this.radicadosIngenieriaEstadoOld =
+                    this.radicadosIngenieria.filter(
+                        (item) => item.estado == estado
+                    );
             }
         },
         FormatearNumeros(number) {
@@ -2230,7 +2530,9 @@ var vue_ingenierias = new Vue({
                 // Dividir el número por 1 millón
                 var millions = number / 1000000;
                 // Convertir el número a string y aplicar separadores manualmente
-                var formattedNumber = millions.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+                var formattedNumber = millions
+                    .toFixed(0)
+                    .replace(/\B(?=(\d{3})+(?!\d))/g, ".");
                 // Devolver el número formateado con el sufijo "M"
                 return `${formattedNumber} M`;
             } else {
@@ -2250,37 +2552,54 @@ var vue_ingenierias = new Vue({
             if (rangoFechas.fechaFin == "") {
                 rangoFechas.fechaFin = rangoFechas.fechaInicio;
             }
-            this.radicadosIngenieria = this.radicadosIngenieriaEstadoOld.filter(item => item.fechaOkIngenieria >= rangoFechas.fechaInicio && item.fechaOkIngenieria <= rangoFechas.fechaFin);
+            this.radicadosIngenieria = this.radicadosIngenieriaEstadoOld.filter(
+                (item) =>
+                    item.fechaOkIngenieria >= rangoFechas.fechaInicio &&
+                    item.fechaOkIngenieria <= rangoFechas.fechaFin
+            );
             vue_global.ajax_datatable_peticion("table_ingenierias");
         },
         ConvertirFecha(fechaRango) {
-            if (fechaRango == null || fechaRango == undefined || fechaRango == "") {
+            if (
+                fechaRango == null ||
+                fechaRango == undefined ||
+                fechaRango == ""
+            ) {
                 return { fechaInicio: "", fechaFin: "" };
             }
-            let fechas = fechaRango.split(' to ');
+            let fechas = fechaRango.split(" to ");
 
             let rangoFechas = {
                 fechaInicio: "",
-                fechaFin: ""
+                fechaFin: "",
             };
 
             fechas.forEach((fecha, index) => {
                 let meses = {
-                    Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06',
-                    Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12'
+                    Jan: "01",
+                    Feb: "02",
+                    Mar: "03",
+                    Apr: "04",
+                    May: "05",
+                    Jun: "06",
+                    Jul: "07",
+                    Aug: "08",
+                    Sep: "09",
+                    Oct: "10",
+                    Nov: "11",
+                    Dec: "12",
                 };
 
-                let partes = fecha.split(' ');
-                let dia = partes[0].padStart(2, '0');
-                let mes = meses[partes[1].replace(',', '')];
+                let partes = fecha.split(" ");
+                let dia = partes[0].padStart(2, "0");
+                let mes = meses[partes[1].replace(",", "")];
                 let año = partes[2];
 
                 if (index == 0) {
                     rangoFechas.fechaInicio = `${año}-${mes}-${dia}`;
-                }else{
+                } else {
                     rangoFechas.fechaFin = `${año}-${mes}-${dia}`;
                 }
-
             });
 
             return rangoFechas;
@@ -2297,28 +2616,33 @@ var vue_ingenierias = new Vue({
                     if (respuesta.Tipo == "success") {
                         this.registroPintura.estadoModificar = false;
                     }
-                }
+                },
             ]);
         },
 
-        AbrirModalParticipantes(){
+        AbrirModalParticipantes() {
             $("#modal-participantes").modal("show");
         },
 
-        EliminarParticipante(id){
+        EliminarParticipante(id) {
             let registro = {
-                id: id
+                id: id,
             };
 
-            vue_global.ajax_peticion("EliminarParticipanteIngenieria", registro, [
-                (respuesta) => {
-                    if (respuesta.Tipo == "success") {
-                        $("#modal-participantes").modal("hide");
-                        this.arrayResponsables = [];
-                        this.arrayResponsables = respuesta.ingenierias_responsables;
-                    }
-                }
-            ]);
+            vue_global.ajax_peticion(
+                "EliminarParticipanteIngenieria",
+                registro,
+                [
+                    (respuesta) => {
+                        if (respuesta.Tipo == "success") {
+                            $("#modal-participantes").modal("hide");
+                            this.arrayResponsables = [];
+                            this.arrayResponsables =
+                                respuesta.ingenierias_responsables;
+                        }
+                    },
+                ]
+            );
         },
 
         AgregarParticipanteIngenieria() {
@@ -2329,16 +2653,21 @@ var vue_ingenierias = new Vue({
                 idUsuario: idUsuario,
             };
 
-            vue_global.ajax_peticion("AgregarParticipanteIngenieria", registro, [
-                (respuesta) => {
-                    if (respuesta.Tipo == "success") {
-                        $("#modal-participantes").modal("hide");
-                        this.arrayResponsables = [];
-                        this.arrayResponsables = respuesta.ingenierias_responsables;
-                    }
-                }
-            ]);
-        }
+            vue_global.ajax_peticion(
+                "AgregarParticipanteIngenieria",
+                registro,
+                [
+                    (respuesta) => {
+                        if (respuesta.Tipo == "success") {
+                            $("#modal-participantes").modal("hide");
+                            this.arrayResponsables = [];
+                            this.arrayResponsables =
+                                respuesta.ingenierias_responsables;
+                        }
+                    },
+                ]
+            );
+        },
     },
     created() {
         // this.listarRadicadosPendientes();
