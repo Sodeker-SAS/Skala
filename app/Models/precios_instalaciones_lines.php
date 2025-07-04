@@ -10,18 +10,13 @@ class precios_instalaciones_lines extends Model
     use HasFactory;
 
     protected $fillable = [
-        'item',
-        'codigo_sap',
         'id_precios_instalaciones',
-        'id_categoria',
-        'titulo',
-        'descripcion',
-        'id_unidad_medida',
+        'id_item_sap',
         'valor',
         'id_usuario_crea',
         'id_usuario_modifica',
         'created_at',
-        'updated_at',
+        'updated_at'
     ];
     public $timestamps = false;
 }

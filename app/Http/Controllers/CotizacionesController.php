@@ -24,6 +24,7 @@ use App\Models\configuraciones_cotizaciones_rangos as ConfiguracionCotizacionRan
 use App\Models\configuraciones_cotizaciones_zonas as ConfiguracionCotizacionZona;
 use App\Models\configuraciones_cotizaciones_lines as ConfiguracionCotizacionLine;
 use App\Models\configuraciones_cotizaciones_rubros as ConfiguracionCotizacionRubro;
+use App\Models\precios_instalaciones_lines as PrecioInstalacionLine;
 
 
 
@@ -299,6 +300,7 @@ class CotizacionesController extends Controller {
         try {
             $datos = json_decode($request->data);
 
+            $id_item_cotizacion = $datos->idCotizacionItem;
             $tipo_articulo = $datos->tipoArticulo;
             $id_articulo   = (int) $datos->idArticulo;
             $id_tipologia = (int) $datos->idTipologia;
@@ -395,6 +397,29 @@ class CotizacionesController extends Controller {
                 
                 $valorTotal = $precioUnitario * $cantidad;
 
+
+                // //Obtener valores de mano obra instalacion y ensamble
+                // $sistema = Sistema::find($id_articulo);
+                // $id_item_precio_ensamble = $sistema->id_item_precio_ensamble ?? 0;
+                // $id_item_precio_instalacion = $sistema->id_item_precio_instalacion ?? 0;
+
+                // $precio_ensamble = PrecioInstalacionLine::find($id_item_precio_ensamble)->valor ?? 0;
+                // $precio_instalacion = PrecioInstalacionLine::find($id_item_precio_instalacion)->valor ?? 0;
+
+                // $total_ensamble = $precio_ensamble * $total_m2;
+                // $total_instalacion = $precio_instalacion * $total_m2;
+
+                // $item = CotizacionItem::find($id_item_cotizacion);
+                // $cantidad_item = $item->cantidad ?? 0;
+
+                // $totales_item = CotizacionItemTotal::where('id_cotizacion_item', $id_item_cotizacion)->first();
+                // $totales_item->vlr_unit_mano_obra_ensamble += $total_ensamble;
+                // $totales_item->vlr_total_mano_obra_ensamble += $total_ensamble * $cantidad_item;
+                // $totales_item->vlr_unit_mano_obra_instalacion += $total_instalacion;
+                // $totales_item->vlr_total_mano_obra_instalacion += $total_instalacion * $cantidad_item;
+                // $totales_item->id_usuario_modifica = auth()->user()->id;
+                // $totales_item->updated_at = date('Y-m-d H:i:s');
+                // $totales_item->save();
 
 
                 return response()->json([
@@ -874,16 +899,61 @@ class CotizacionesController extends Controller {
             $totales_item->vlr_unitario_materiales = $valor_total_unit;
             $totales_item->vlr_total_materiales = $valor_total;
 
-            $vlr_mano_obra_ensamble = 0.00;
-            $vlr_mano_obra_instalacion = 0.00;
 
-            $totales_item->$vlr_mano_obra_ensamble;
-            $totales_item->$vlr_mano_obra_ensamble;
-            $totales_item->$vlr_mano_obra_instalacion;
-            $totales_item->$vlr_mano_obra_instalacion;
-            $totales_item->vlr_unit_costo_neto = $valor_total_unit + $vlr_mano_obra_instalacion + $vlr_mano_obra_ensamble; // materiales + mano de obra ensamble + mano de obra instalación
-            $totales_item->vlr_total_costo_neto = $valor_total + $vlr_mano_obra_instalacion + $vlr_mano_obra_ensamble; // materiales + mano de obra ensamble + mano de obra instalación
 
+            $composiciones_lines_ventaneria = DB::table('cotizaciones_items_composiciones_lines AS l')
+                ->join('cotizaciones_items_composiciones AS c', 'l.id_composicion', '=', 'c.id')
+                ->where('c.id_cotizacion_item', $id_cotizacion_item)
+                ->where('l.tipo', 1)
+                ->get();
+            
+                
+            if (count($composiciones_lines_ventaneria) > 0) {
+
+                $vlr_unit_mano_obra_ensamble = 0.00;
+                $vlr_unit_mano_obra_instalacion = 0.00;
+                    
+                foreach ($composiciones_lines_ventaneria as $line) {
+                    $id_articulo = $line->id_articulo;
+                    $area = $line->total;
+    
+                    //Obtener valores de mano obra instalacion y ensamble
+                    $sistema = Sistema::find($id_articulo);
+                    $id_item_precio_ensamble = $sistema->id_item_precio_ensamble ?? 0;
+                    $id_item_precio_instalacion = $sistema->id_item_precio_instalacion ?? 0;
+    
+                    $precio_ensamble = PrecioInstalacionLine::find($id_item_precio_ensamble)->valor ?? 0;
+                    $precio_instalacion = PrecioInstalacionLine::find($id_item_precio_instalacion)->valor ?? 0;
+    
+                    $total_ensamble = $precio_ensamble * $area;
+                    $total_instalacion = $precio_instalacion * $area;
+
+                    $vlr_unit_mano_obra_ensamble += $total_ensamble;
+                    $vlr_unit_mano_obra_instalacion += $total_instalacion;
+                }
+
+            } else {
+                $vlr_unit_mano_obra_ensamble = 0.00;
+                $vlr_unit_mano_obra_instalacion = 0.00;
+            }
+
+            $vlr_unit_mano_obra_ensamble = $vlr_unit_mano_obra_ensamble ?? 0.00;
+            $vlr_total_mano_obra_ensamble = $vlr_unit_mano_obra_ensamble * $cantidad;
+            $vlr_unit_mano_obra_instalacion = $vlr_unit_mano_obra_instalacion ?? 0.00;
+            $vlr_total_mano_obra_instalacion = $vlr_unit_mano_obra_instalacion * $cantidad; 
+
+            $totales_item->vlr_unit_mano_obra_ensamble = $vlr_unit_mano_obra_ensamble;
+            $totales_item->vlr_total_mano_obra_ensamble = $vlr_total_mano_obra_ensamble;
+            $totales_item->vlr_unit_mano_obra_instalacion = $vlr_unit_mano_obra_instalacion;
+            $totales_item->vlr_total_mano_obra_instalacion = $vlr_total_mano_obra_instalacion;
+            
+
+            $costo_neto_unit = $valor_total_unit + $vlr_unit_mano_obra_ensamble + $vlr_unit_mano_obra_instalacion;
+            $costo_neto_total = $valor_total + $vlr_total_mano_obra_ensamble + $vlr_total_mano_obra_instalacion;
+
+            $totales_item->vlr_unit_costo_neto = $costo_neto_unit; // materiales + mano de obra ensamble + mano de obra instalación
+            $totales_item->vlr_total_costo_neto = $costo_neto_total; // materiales + mano de obra ensamble + mano de obra instalación
+            // dd($totales_item);
             $porcentaje_gastos_generales = DB::table('configuraciones_cotizaciones_lines AS line')
                 ->join('configuraciones_cotizaciones_rubros AS rubro', 'line.id_rubro', '=', 'rubro.id')
                 ->where('line.id_configuracion_cotizacion', $id_configuracion_cotizacion)
@@ -1031,6 +1101,8 @@ class CotizacionesController extends Controller {
             ]);
             
         } catch (\Throwable $th) {
+
+            dd($th);
             return response()->json([
                 'status' => 'error',
                 'titulo' => 'Error',
@@ -1213,6 +1285,7 @@ class CotizacionesController extends Controller {
             $cotizacionItem->save();
 
             $item = [
+                'id_cotizacion' => $cotizacionItem->id_cotizacion,
                 'id' => $cotizacionItem->id,
                 'referencia' => $cotizacionItem->referencia,
                 'serie' => $cotizacionItem->serie,

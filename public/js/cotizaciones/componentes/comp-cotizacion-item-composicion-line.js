@@ -447,6 +447,8 @@ Vue.component("comp-cotizacion-item-composicion-line", {
     CalcularValorTotal() {
       return new Promise(resolve => {
         const registro = {
+          idCotizacion: this.idCotizacion || 0,
+          idCotizacionItem: this.idCotizacionItem || 0,
           tipoArticulo: this.registro.tipoArticulo || null,
           idArticulo: this.registro.idArticulo || 0,
           idTipologia: this.registro.idTipologia || 0,
@@ -634,6 +636,8 @@ Vue.component("comp-cotizacion-item-composicion-line", {
   
 
   props: [
+    "idCotizacion",
+    "idCotizacionItem",
     "detalle",
     "hayVentaneriaActiva",
     "registroArticuloVentaneria",

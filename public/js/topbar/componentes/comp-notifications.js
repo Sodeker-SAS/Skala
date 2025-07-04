@@ -125,7 +125,7 @@ Vue.component("comp-notifications", {
     computed: {},
     props: [],
     mounted() {
-        this.interval = setInterval(this.ObtenerCantidadNotificaciones, 10000);
+        // this.interval = setInterval(this.ObtenerCantidadNotificaciones, 10000);
     },
     template: /* vue-html */ `
     <div class="dropdown topbar-head-dropdown ms-1 header-item" id="notificationDropdown">
