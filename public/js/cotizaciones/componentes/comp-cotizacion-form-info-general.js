@@ -19,7 +19,6 @@ Vue.component("comp-cotizacion-form-info-general", {
         fechaInstalacion: '',
         idTipoIva: '',
         idRangoValorEstimado: '',
-        idConfiguracionCotizacion: '',
         notas: '',
       },
 
@@ -510,7 +509,27 @@ Vue.component("comp-cotizacion-form-info-general", {
         this.GuardarInformacionGeneralCotizacion();
       },
       deep: true // Importante para observar cambios en objetos anidados
-    }
+    },
+
+    'registro.idTipoIva': {
+      handler(newValue, oldValue) {
+        if (this.habilitarGuardadoAutomatico) {
+          setTimeout(() => {
+            this.$emit('calcular-items');
+          }, 1000);
+        }
+      }
+    },
+
+    'registro.idRangoValorEstimado': {
+      handler(newValue, oldValue) {
+        if (this.habilitarGuardadoAutomatico) {
+          setTimeout(() => {
+            this.$emit('calcular-items');
+          }, 1000);
+        }
+      }
+    },
   },
 
 
