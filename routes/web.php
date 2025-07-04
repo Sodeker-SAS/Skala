@@ -917,6 +917,8 @@ Route::post('FinalizarEnsamble', [ControlEnsambleController::class, 'FinalizarEn
 Route::post('GuardarObservacionesControlEnsamble', [ControlEnsambleController::class, 'GuardarObservacionesControlEnsamble'])->middleware('auth');
 Route::get('actualizar-ensamble', [ControlEnsambleController::class, 'ActualizarEnsamble'])->middleware('auth');
 Route::post('ReenviarDevoluviones', [ControlEnsambleController::class, 'ReenviarDevoluviones'])->middleware('auth');
+Route::post('ValidarPIN', [ControlEnsambleController::class, 'ValidarPIN'])->middleware('auth');
+Route::post('MostrarOrdenesRadicado', [ControlEnsambleController::class, 'MostrarOrdenesRadicado'])->middleware('auth');
 
 //=========FIN CONTROL PRODUCCION=========
 // Notificaciones

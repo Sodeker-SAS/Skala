@@ -749,6 +749,144 @@ class ControlEnsambleController extends Controller
         }
         return json_encode($mensaje);
     }
+    public function ValidarPIN(){
+        $datos = json_decode($_POST['data']);
+        $pin_acceso = $datos->pin ?? null;
+        try {
+            // Verificar si el PIN de acceso es válido
+            $usuario = DB::table('users')
+                ->where('pin_acceso', $pin_acceso)
+                ->first();
+
+            if ($usuario) {
+                // Si el usuario existe, se considera que el PIN es válido
+                $mensaje = [
+                    "Titulo" => "Éxito",
+                    "Respuesta" => "PIN de acceso válido.",
+                    "Tipo" => "success",
+                    "idUsuario" => $usuario->id
+                ];
+            } else {
+                // Si no se encuentra el usuario, el PIN es inválido
+                $mensaje = [
+                    "Titulo" => "¡Alerta!",
+                    "Respuesta" => "Acceso denegado. Por favor, contacta al administrador.",
+                    "Tipo" => "warning"
+                ];
+            }
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = [
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salió mal. Contáctese con el administrador del sistema.",
+                "Tipo" => "error"
+            ];
+        }
+        return json_encode($mensaje);
+    }
+    public function MostrarOrdenesRadicado(){
+        $datos = json_decode($_POST['data']);
+        $tipoUser = $datos->tipoUser ?? null;
+        $idUsuario = $datos->idUsuario ?? null;
+        $ordenes_produccion_radicados = [];
+        try {
+            $id_radicado = DB::table('control_ensamble')
+            ->select('control_ensamble.id_radicado')
+            ->where('control_ensamble.id', $datos->id)
+            ->value('id_radicado');
+
+            if ($tipoUser == 'ensamble') {
+                //mostrar solo las ordenes_produccion_radicados donde el usuario en ordenes_produccion_ensmable este de responsable validar por el campo ids_ensmabladores cada id esta asi 234,229,246,243 puede haber uno o muchos cada uno est aseparado por coma
+                $ordenes_produccion_radicados = DB::table('ordenes_produccion_radicados')
+                    ->leftJoin('produccion_sistemas', 'ordenes_produccion_radicados.id_sistema_produccion', '=', 'produccion_sistemas.id')
+                    ->join('ordenes_produccion_ensamble', 'ordenes_produccion_ensamble.id_orden_produccion', '=', 'ordenes_produccion_radicados.id')
+                    ->select(
+                        'ordenes_produccion_radicados.id',
+                        'ordenes_produccion_radicados.numero_estructura',
+                        'ordenes_produccion_radicados.orden_produccion',
+                        'ordenes_produccion_radicados.cantidad_estructuras',
+                        'ordenes_produccion_radicados.estado_ensamble',
+                        'ordenes_produccion_radicados.estado_troquelado',
+                        'ordenes_produccion_radicados.actividad',
+                        'ordenes_produccion_radicados.valor_liquidacion_ensamble',
+                        'ordenes_produccion_radicados.created_at',
+                        DB::raw('COALESCE(produccion_sistemas.descripcion, "Sin definir") as sistema_produccion'),
+                    )
+                    ->where('ordenes_produccion_radicados.id_radicado', $id_radicado)
+                    ->whereNotIn('ordenes_produccion_radicados.actividad', [0, 10, 11, 12, 8, 14, 15])
+                    ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
+                    // ✅ Solo si el idUsuario está en la lista de ensambladores
+                    ->whereRaw("FIND_IN_SET(?, ordenes_produccion_ensamble.ids_ensambladores)", [$idUsuario])
+                    ->groupBy(
+                        'ordenes_produccion_radicados.id',
+                        'ordenes_produccion_radicados.orden_produccion',
+                    )
+                    ->get()
+                    ->map(function ($item) {
+                        $item->nombres_responsables = DB::table('ordenes_produccion_ensamble_responsables')
+                            ->join('users', 'users.id', '=', 'ordenes_produccion_ensamble_responsables.id_responsable')
+                            ->where('ordenes_produccion_ensamble_responsables.id_orden_produccion', $item->id)
+                            ->pluck('users.name')
+                            ->implode(' - ');
+                        return $item;
+                    });
+            }else{
+                $ordenes_produccion_radicados = DB::table('ordenes_produccion_radicados')
+                    ->leftJoin('produccion_sistemas', 'ordenes_produccion_radicados.id_sistema_produccion', '=', 'produccion_sistemas.id')
+                    ->select(
+                        'ordenes_produccion_radicados.id',
+                        'ordenes_produccion_radicados.numero_estructura',
+                        'ordenes_produccion_radicados.orden_produccion',
+                        'ordenes_produccion_radicados.cantidad_estructuras',
+                        'ordenes_produccion_radicados.estado_ensamble',
+                        'ordenes_produccion_radicados.estado_troquelado',
+                        'ordenes_produccion_radicados.actividad',
+                        'ordenes_produccion_radicados.valor_liquidacion_ensamble',
+                        'ordenes_produccion_radicados.created_at',
+                        DB::raw('COALESCE(produccion_sistemas.descripcion, "Sin definir") as sistema_produccion'),
+                    )
+                    ->where('ordenes_produccion_radicados.id_radicado', $id_radicado)
+                    ->whereNotIn('ordenes_produccion_radicados.actividad', [0, 10, 11, 12, 8, 14, 15])
+                    ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
+                    // ✅ Solo si existen registros en ordenes_produccion_ensamble
+                    ->whereExists(function ($query) {
+                        $query->select(DB::raw(1))
+                            ->from('ordenes_produccion_ensamble')
+                            ->whereRaw('ordenes_produccion_ensamble.id_orden_produccion = ordenes_produccion_radicados.id');
+                    })
+
+                    ->groupBy(
+                        'ordenes_produccion_radicados.id',
+                        'ordenes_produccion_radicados.orden_produccion',
+                    )
+                    ->get()
+                    ->map(function ($item) {
+                        $item->nombres_responsables = DB::table('ordenes_produccion_ensamble_responsables')
+                            ->join('users', 'users.id', '=', 'ordenes_produccion_ensamble_responsables.id_responsable')
+                            ->where('ordenes_produccion_ensamble_responsables.id_orden_produccion', $item->id)
+                            ->pluck('users.name') // solo nombres
+                            ->implode(' - ');     // concatenar con guion
+
+                        return $item;
+                    });
+            }
+
+            $mensaje = [
+                "Titulo" => "Éxito",
+                "Respuesta" => "Se obtuvieron las órdenes de producción del radicado.",
+                "Tipo" => "success",
+                "ordenes_produccion_radicados" => $ordenes_produccion_radicados
+            ];
+        } catch (\Throwable $th) {
+            // dd($th); // Puedes descomentar esto para debug
+            $mensaje = [
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salió mal. Contáctese con el administrador del sistema.",
+                "Tipo" => "error"
+            ];
+        }
+        return json_encode($mensaje);
+    }
 
 
 }

@@ -21,8 +21,11 @@ let vue_control_ensamble = new Vue({
         ordenes_produccion_radicados_seleccionadas: [],
         ordenes_produccion_radicados_responsables: [],
         adjuntosPlanosProduccion: [],
+        radicados_solicitud_material: [],
+        radicados_solicitud_materialold: [],
         obras: [],
         tipoUser: "",
+        idUsuario: "",
         btnMostrar: "",
         estadoActivo: "creado",
         mostrarFiltros: false,
@@ -32,6 +35,9 @@ let vue_control_ensamble = new Vue({
         debounceGuardarObservaciones: null,
         habilitarInputLiquidaccion: false,
         tipo: "",
+        intentoValidacion: false,
+        tabActivo: "radicados",
+        vistaActiva: "",
     },
     methods: {
         esDispositivoMovil() {
@@ -53,6 +59,17 @@ let vue_control_ensamble = new Vue({
             vue_global.ajax_peticion("ObtenerRolUsuario", null, [
                 (respuesta) => {
                     this.tipoUser = respuesta.tipoUser;
+                    if (this.tipoUser == "ensmable") {
+                        this.vistaActiva == "solicitud_material";
+                        this.$nextTick(() => {
+                            document.getElementById("digit-1").focus();
+                            this.setupDigitNavigation();
+                        });
+                    } else {
+                        this.vistaActiva = "control_ensamble";
+                        this.ListarControlEnsamble();
+                        this.ListarDatosInicialesControlEnsamble();
+                    }
                 },
             ]);
         },
@@ -1152,29 +1169,166 @@ let vue_control_ensamble = new Vue({
             });
         },
         ValidarPIN() {
+            this.intentoValidacion = true;
             let pin = "";
             let valido = true;
+            let primerVacio = null;
 
             for (let i = 1; i <= 4; i++) {
                 const input = $(`#digit-${i}`);
-                const valor = input.val();
+                const valor = input.val().trim();
 
-                if (valor.trim() == "") {
+                if (valor == "") {
                     input.css("border", "1px solid #f06548");
+                    if (!primerVacio) primerVacio = input;
                     valido = false;
                 } else {
-                    input.css("border", "1px solid #E1E1E1"); // Restaurar borde normal
+                    input.css("border", "1px solid #E1E1E1");
                     pin += valor;
                 }
             }
 
             if (!valido) {
-                //mostrar este mensje "Completa el PIN antes de continuar." el el div con este id mensaje-error
                 $("#mensaje-error").text("Completa el PIN antes de continuar.");
-                return false;
+                if (primerVacio) primerVacio.focus();
+                return;
             }
+
             $("#mensaje-error").text("");
-            console.log("PIN ingresado:", pin);
+
+            let registro = { pin: pin };
+            this.idUsuario = "";
+            vue_global.ajax_peticion("ValidarPIN", registro, [
+                (respuesta) => {
+                    if (respuesta.Tipo == "success") {
+                        this.idUsuario = respuesta.idUsuario;
+                        $("#mensaje-error").text("");
+                        this.intentoValidacion = false;
+                        $("#validacion-codigo").addClass("oculto");
+                        $("#listado-pincipal").removeClass("oculto");
+                    } else {
+                        // Marcar todos los inputs en rojo, sin importar si están llenos
+                        $(".digit-input").each(function () {
+                            $(this).css("border", "1px solid #f06548");
+                        });
+
+                        // Activar modo validación para que al modificar, se actualicen correctamente
+                        this.intentoValidacion = true;
+                        $("#mensaje-error").text(respuesta.Respuesta);
+                    }
+                },
+            ]);
+        },
+        setupDigitNavigation() {
+            const inputs = document.querySelectorAll(".digit-input");
+
+            inputs.forEach((input, index) => {
+                // Solo permitir números y teclas útiles
+                input.addEventListener("keydown", (e) => {
+                    const allowedKeys = [
+                        "Backspace",
+                        "ArrowLeft",
+                        "ArrowRight",
+                        "Tab",
+                    ];
+
+                    if (
+                        !allowedKeys.includes(e.key) &&
+                        !(e.key >= "0" && e.key <= "9")
+                    ) {
+                        e.preventDefault();
+                    }
+
+                    if (e.key == "Backspace" && !input.value && index > 0) {
+                        inputs[index - 1].focus();
+                    }
+
+                    if (e.key == "ArrowLeft" && index > 0) {
+                        inputs[index - 1].focus();
+                        e.preventDefault();
+                    }
+
+                    if (e.key == "ArrowRight" && index < inputs.length - 1) {
+                        inputs[index + 1].focus();
+                        e.preventDefault();
+                    }
+                });
+
+                input.addEventListener("input", (e) => {
+                    input.value = input.value.replace(/[^0-9]/g, "");
+                    const value = input.value.trim();
+                    const inputsArray = Array.from(inputs);
+                    const allFilled = inputsArray.every(
+                        (inp) => inp.value.trim() != ""
+                    );
+                    const errorDiv = document.getElementById("mensaje-error");
+
+                    if (this.intentoValidacion) {
+                        // Revalidar todos los inputs: grises si llenos, rojos si vacíos
+                        inputsArray.forEach((inp) => {
+                            if (inp.value.trim() != "") {
+                                inp.style.border = "1px solid #E1E1E1";
+                            } else {
+                                inp.style.border = "1px solid #f06548";
+                            }
+                        });
+
+                        if (allFilled) {
+                            errorDiv.innerText = "";
+                        } else {
+                            errorDiv.innerText =
+                                "Completa el PIN antes de continuar.";
+                        }
+                    }
+
+                    if (value && index < inputs.length - 1) {
+                        inputs[index + 1].focus();
+                    }
+                });
+            });
+        },
+        CambiarTab(tab) {
+            this.tabActivo = tab;
+        },
+        MostrarSolicitudMaterial() {
+            this.vistaActiva = "solicitud_material";
+            this.radicados_solicitud_material = [];
+            this.radicados_solicitud_material = this.control_ensambleold;
+            this.radicados_solicitud_materialold = this.control_ensambleold;
+            setTimeout(() => {
+                $("#validacion-codigo").addClass("oculto");
+                $("#listado-pincipal").removeClass("oculto");
+            }, 100);
+        },
+        VolverVistaPrincipal() {
+            this.radicados_solicitud_material = [];
+            this.vistaActiva = "control_ensamble";
+            this.intentoValidacion = false;
+            this.tabActivo = "radicados";
+        },
+        MostrarOrdenes(id) {
+            this.LimpiarRegistro();
+            let registro = {
+                id: id,
+                tipoUser: this.tipoUser,
+                idUsuario: this.idUsuario,
+            };
+            //buscar en this.radicados_solicitud_material y llenar this.registro con un find o filter
+            this.registro = this.radicados_solicitud_material.find(
+                (control) => control.id == id
+            );
+            this.ordenes_produccion_radicados = [];
+            this.ordenes_produccion_radicadosold = [];
+            vue_global.ajax_peticion("MostrarOrdenesRadicado", registro, [
+                (respuesta) => {
+                    this.ordenes_produccion_radicados =
+                        respuesta.ordenes_produccion_radicados;
+                    this.ordenes_produccion_radicadosold =
+                        respuesta.ordenes_produccion_radicados;
+                    $("#listado-ordenes").removeClass("oculto");
+                    $("#listado-pincipal").addClass("oculto");
+                },
+            ]);
         },
     },
     created() {
@@ -1185,55 +1339,9 @@ let vue_control_ensamble = new Vue({
             800
         );
     },
-    // computed: {
-    //     countSeleccionados() {
-    //         return this.ordenes_produccion_radicados.filter(
-    //             (item) => item.seleccionado
-    //         ).length;
-    //     },
-    //     mostrarBtnAsignarEnsamblador() {
-    //         // Filtrar los seleccionados
-    //         let seleccionados = this.ordenes_produccion_radicados.filter(
-    //             (item) => item.seleccionado
-    //         );
-
-    //         if (seleccionados.length == 0) {
-    //             return false; // No hay seleccionados, no mostramos nada
-    //         }
-
-    //         // Verificar si alguno tiene estado_ensamble == 2
-    //         let algunoTieneEstadoEnsamble2 = seleccionados.some(
-    //             (item) => item.estado_ensamble == 2
-    //         );
-    //         // Mostrar solo si todos tienen ensamble Y ninguno está en estado 2
-    //         return !algunoTieneEstadoEnsamble2;
-    //     },
-    //     mostrarBtnEnsamblado() {
-    //         // Filtrar los seleccionados
-    //         let seleccionados = this.ordenes_produccion_radicados.filter(
-    //             (item) => item.seleccionado
-    //         );
-
-    //         if (seleccionados.length === 0) {
-    //             return false; // No hay seleccionados
-    //         }
-
-    //         // Verificar si todos cumplen las 3 condiciones
-    //         let todosCumplen = seleccionados.every(
-    //             (item) =>
-    //                 item.ids_ensamblador.length > 0 &&
-    //                 item.estado_ensamble == 1 &&
-    //                 item.nuevos_ensamblador != true
-    //         );
-
-    //         return todosCumplen;
-    //     },
-    // },
     mounted() {
         this.ObtenerRolUsuario();
         this.esDispositivoMovil();
-        this.ListarControlEnsamble();
-        this.ListarDatosInicialesControlEnsamble();
         this.$nextTick(() => {
             vue_global.numeralFormatting("#txt_liquidacion_ensamble");
             $(".select2Filtro").select2({
