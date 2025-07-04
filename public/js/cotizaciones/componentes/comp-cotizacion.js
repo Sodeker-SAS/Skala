@@ -79,7 +79,7 @@ Vue.component("comp-cotizacion", {
       <div class="row">
         <div class="col-9">
 
-          <comp-cotizacion-form-info-general :id-cotizacion="id" :tipo-vista="tipoVista" />
+          <comp-cotizacion-form-info-general :id-cotizacion="id" :tipo-vista="tipoVista" @calcular-items="CalcularItems" />
           <comp-cotizacion-items :id-cotizacion="id" :tipo-vista="tipoVista" ref="cotizacionItems"/>
           
           <div class="card" id="card-botones" >
