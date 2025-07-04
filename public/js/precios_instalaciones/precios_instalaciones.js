@@ -31,36 +31,47 @@ var vue_precios_instalaciones = new Vue({
     },
     methods: {
         ListarDatosIniciales() {
+            if ($.fn.dataTable.isDataTable("#tabla_precios_instalaciones_lines")) {
+                let table = $("#tabla_precios_instalaciones_lines").DataTable();
+                table.destroy();
+            }
             vue_global.ajax_peticion("ListarDatosIniciales", null, [
                 (respuesta) => {
                     if (respuesta.Tipo == "success") {
                         this.municipios = respuesta.municipios;
                         this.items_sap = respuesta.items_sap;
                         this.items_sapold = respuesta.items_sap;
+                        vue_global.ajax_datatable_peticion("tabla_precios_instalaciones_lines");
                     }
                 },
             ]);
         },
-        Nuevo() {
+        async Nuevo() {
+            if ($.fn.dataTable.isDataTable("#tabla_precios_instalaciones_lines")) {
+                let table = $("#tabla_precios_instalaciones_lines").DataTable();
+                table.destroy();
+            }
+            if ($.fn.dataTable.isDataTable("#tabla_recargos")) {
+                let table = $("#tabla_recargos").DataTable();
+                table.destroy();
+            }
             this.VaciarCampos();
             this.btnMostrar = "Nuevo";
             this.NavPrecios();
-            this.CrearIdListadoPrecios();
-            setTimeout(() => {
-                if ($.fn.dataTable.isDataTable("#tabla_recargos")) {
-                    let table = $("#tabla_recargos").DataTable();
-                    table.destroy();
-                }
-                let tbody = document.querySelector("#tabla_recargos tbody");
-                tbody.innerHTML = "";
-
-            }, 500);
-
+            await this.CrearIdListadoPrecios(); // Esperar a que se genere el ID
+        
+            // setTimeout(() => {
+                
+                // let tbody = document.querySelector("#tabla_recargos tbody");
+                // tbody.innerHTML = "";
+            // }, 500);
+        
             $("#div_detalle").css("display", "");
             $("#barraSuperior").css("display", "");
             $("#div_main").css("display", "none");
             $(".accion").prop("disabled", false);
-        },
+            vue_global.ajax_datatable_peticion("tabla_precios_instalaciones_lines");
+        },        
         VaciarCampos() {
             this.registro.id = "";
             this.registro.nombre = "";
@@ -72,18 +83,32 @@ var vue_precios_instalaciones = new Vue({
             $("#sel_municipios").val(0).trigger('change');
             $("#sel_fecha_inicio").val("").trigger('change');
             $("#sel_fecha_fin").val("").trigger('change');
+            $("#sel_tipo").val(0).trigger('change');
             this.recargos = [];
+            this.precios_instalaciones_lines = [];
         },
-        CrearIdListadoPrecios(){
-            vue_global.ajax_peticion("CrearIdListadoPrecios", null, [
-                (respuesta) => {
-                    if (respuesta.Tipo == "success") {
-                        setTimeout(() => {
+        // CrearIdListadoPrecios(){
+        //     vue_global.ajax_peticion("CrearIdListadoPrecios", null, [
+        //         (respuesta) => {
+        //             if (respuesta.Tipo == "success") {
+        //                 this.registro.id = respuesta.idCreacion;
+        //                 console.log('id', this.registro.id, respuesta.idCreacion);
+        //             }
+        //         },
+        //     ]);
+        // },
+        async CrearIdListadoPrecios() {
+            return new Promise((resolve) => {
+                vue_global.ajax_peticion("CrearIdListadoPrecios", null, [
+                    async (respuesta) => {
+                        if (respuesta.Tipo === "success") {
                             this.registro.id = respuesta.idCreacion;
-                        }, 1000);
+                            // console.log('ID generado:', this.registro.id, respuesta.idCreacion);
+                        } 
+                        resolve(); // Indicar que ya terminó
                     }
-                },
-            ]);
+                ]);
+            });
         },
         Cancelar(){
             if(this.btnMostrar == "Nuevo"){
@@ -99,6 +124,7 @@ var vue_precios_instalaciones = new Vue({
             let fecha_inicio = $("#sel_fecha_inicio").val();
             let fecha_fin = $("#sel_fecha_fin").val();
             let ids_municipios = $("#sel_municipios").val();
+            let tipo = $('#sel_tipo').val();
             this.registro.ids_municipios = ids_municipios;
 
             this.registro.fecha_inicio = this.ConvertirFecha(fecha_inicio);
@@ -119,6 +145,14 @@ var vue_precios_instalaciones = new Vue({
                 });
                 return false;
             }
+            if (tipo == 0) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Alerta",
+                    text: "Por favor, Seleccione Tipo",
+                });
+                return false;
+            }
             if (this.registro.fecha_inicio == "" || this.registro.fecha_inicio == null || this.registro.fecha_inicio == undefined) {
                 Swal.fire({
                     icon: "warning",
@@ -135,14 +169,24 @@ var vue_precios_instalaciones = new Vue({
                 });
                 return false;
             }
+            if (this.precios_instalaciones_lines.length == 0) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Alerta",
+                    text: "Por favor, Seleccione Items Sap",
+                });
+                return false;
+            }
             let registro = {
                 id: this.registro.id,
+                tipo: tipo,
                 ids_municipios: this.registro.ids_municipios,
                 descripcion: this.registro.descripcion,
                 nombre: this.registro.nombre,
                 fecha_inicio: this.registro.fecha_inicio,
                 fecha_fin: this.registro.fecha_fin,
                 estado: estado,
+                precios_instalaciones_lines: this.precios_instalaciones_lines,
             };
             vue_global.ajax_peticion("GuardarListaPrecios", registro, [
                 (respuesta) => {
@@ -154,7 +198,7 @@ var vue_precios_instalaciones = new Vue({
                     })
                     if (respuesta.Tipo == "success") {
                         this.ListarListasPrecios();
-                        this.VaciarCampos();
+                        // this.VaciarCampos();
                         $("#div_detalle").css("display", "none");
                         $("#barraSuperior").css("display", "none");
                         $("#div_main").css("display", "");
@@ -256,14 +300,21 @@ var vue_precios_instalaciones = new Vue({
             ]);
         },
         MostrarListaPrecios(id,accion) {
+            if ($.fn.dataTable.isDataTable("#tabla_precios_instalaciones_lines")) {
+                let table = $("#tabla_precios_instalaciones_lines").DataTable();
+                table.destroy();
+            }
             let registro = {
                 id: id,
             };
             this.btnMostrar = accion;
             this.NavPrecios();
+            this.VaciarCampos();
+            // this.precios_instalacion_lines = [];
             vue_global.ajax_peticion("MostrarListaPrecios", registro, [
                 (respuesta) => {
                     if (respuesta.Tipo == "success") {
+                        this.precios_instalaciones_lines = respuesta.precios_instalacion_lines;
                         for (let key in respuesta.precios_instalaciones) {
                             if (respuesta.precios_instalaciones.hasOwnProperty(key)) {
                                 this.registro[key] = respuesta.precios_instalaciones[key];
@@ -271,6 +322,7 @@ var vue_precios_instalaciones = new Vue({
                         }
                         this.registro.estado = respuesta.precios_instalaciones.estado == 1 ? true : false;
                         $("#sel_municipios").val(respuesta.precios_instalaciones.ids_municipios).trigger('change');
+                        $("#sel_tipo").val(respuesta.precios_instalaciones.tipo).trigger('change');
                         $("#sel_fecha_inicio").val(this.FormatearFecha(respuesta.precios_instalaciones.fecha_inicio)).trigger('change');
                         $("#sel_fecha_fin").val(this.FormatearFecha(respuesta.precios_instalaciones.fecha_fin)).trigger('change');
                         this.$nextTick(() => {
@@ -286,7 +338,13 @@ var vue_precios_instalaciones = new Vue({
                                     $("#barraSuperior").css("display", "none");
                                     $(".accion").prop("disabled", true);
                                 break;
-                            }
+                            };
+                            this.precios_instalaciones_lines.forEach(item => {
+                                $("#txt_valor" + item.id).val(this.FormatoMilesDecimales(item.valor));
+                                // $("#txt_valor" + item.id).val(item.valor);
+                            });
+                            vue_global.numeralFormatting('.formato-miles');
+                            vue_global.ajax_datatable_peticion("tabla_precios_instalaciones_lines");
                         });
                     }
                 },
@@ -812,18 +870,43 @@ var vue_precios_instalaciones = new Vue({
                 })
                 .then((result) => {
                     if (result.isConfirmed) {
+                        if ($.fn.dataTable.isDataTable("#tabla_precios_instalaciones_lines")) {
+                            let table = $("#tabla_precios_instalaciones_lines").DataTable();
+                            table.destroy();
+                        }
+                        // let itemsSinValor = this.items_sap_seleccionados.filter(item => !item.valor || item.valor.trim() === "");
+                        // if (itemsSinValor.length > 0) {
+                        //     Swal.fire({
+                        //         icon: "warning",
+                        //         title: "Alerta",
+                        //         text: "Por favor, asegúrese de que todos los items tengan un valor asignado.",
+                        //         timer: 3000,
+                        //     });
+                        //     return false;
+                        // }
                         this.precios_instalaciones_lines = this.items_sap_seleccionados;
-                        $("#modal_precios").modal("hide");
-                        vue_global.ajax_datatable_peticion("tabla_precios_instalaciones_lines");
+                        this.$nextTick(()=>{
+                            $("#modal_precios").modal("hide");
+                            vue_global.numeralFormatting('.formato-miles');
+                            vue_global.ajax_datatable_peticion("tabla_precios_instalaciones_lines");
+                        });
                     }
                 });
         },
         GuardarValorItemsSap(id) {
             // Obtener el valor del campo de entrada
             let valor = $("#txt_valor" + id).val();
+            // Eliminar puntos de miles y reemplazar la coma por un punto
+            valor = valor.replace(/\./g, '').replace(',', '.');
+            
             // Formatear el valor usando la función global
             let valorFormateado = valor;
             // Buscar y actualizar en items_sap_seleccionados
+            let precios_instalaciones_lines = this.precios_instalaciones_lines.find(item => item.id == id);
+            if (precios_instalaciones_lines) {
+                precios_instalaciones_lines.valor = valorFormateado;
+            }
+
             let itemSeleccionado = this.items_sap_seleccionados.find(item => item.id == id);
             if (itemSeleccionado) {
                 itemSeleccionado.valor = valorFormateado;
@@ -856,9 +939,32 @@ var vue_precios_instalaciones = new Vue({
 
             // Combinar la parte entera y la parte decimal
             return parteEntera + parteDecimal;
-        }
+        },
+        FormatoMilesDecimales(valor) {
+            if (typeof valor !== "number" && typeof valor !== "string") {
+            return ""; // Validar que el valor sea un número o una cadena
+            }
+
+            let numero = parseFloat(valor); // Convertir el valor a número
+            if (isNaN(numero)) {
+            return ""; // Si no es un número válido, devolver cadena vacía
+            }
+
+            // Verificar si el número tiene decimales
+            if (numero % 1 === 0) {
+            // Si no tiene decimales, devolver solo la parte entera con formato
+            return numero.toLocaleString("es-ES");
+            }
+
+            // Si tiene decimales, formatear con separadores de miles y decimales
+            return numero.toLocaleString("es-ES", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+            });
+        },
     },
     created() {
+        // vue_global.numeralFormatting('.formato-miles');
         $("#layout-wrapper").css("display", "");
         $("#cargando-skala").css("display", "none");
     },
