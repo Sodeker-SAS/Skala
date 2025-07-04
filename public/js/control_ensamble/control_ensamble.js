@@ -38,6 +38,7 @@ let vue_control_ensamble = new Vue({
         intentoValidacion: false,
         tabActivo: "radicados",
         vistaActiva: "",
+        btnMostrarOrdenes: "",
     },
     methods: {
         esDispositivoMovil() {
@@ -59,8 +60,8 @@ let vue_control_ensamble = new Vue({
             vue_global.ajax_peticion("ObtenerRolUsuario", null, [
                 (respuesta) => {
                     this.tipoUser = respuesta.tipoUser;
-                    if (this.tipoUser == "ensmable") {
-                        this.vistaActiva == "solicitud_material";
+                    if (this.tipoUser == "ensamble") {
+                        this.vistaActiva = "solicitud_material";
                         this.$nextTick(() => {
                             document.getElementById("digit-1").focus();
                             this.setupDigitNavigation();
@@ -1193,19 +1194,28 @@ let vue_control_ensamble = new Vue({
                 if (primerVacio) primerVacio.focus();
                 return;
             }
-
             $("#mensaje-error").text("");
-
             let registro = { pin: pin };
             this.idUsuario = "";
             vue_global.ajax_peticion("ValidarPIN", registro, [
                 (respuesta) => {
                     if (respuesta.Tipo == "success") {
+                        // Swal.fire({
+                        //     title: "Cargando...",
+                        //     text: "Por favor espera",
+                        //     allowOutsideClick: false,
+                        //     showConfirmButton: false, // Oculta el botón "OK"
+                        //     didOpen: () => {
+                        //         Swal.showLoading();
+                        //     },
+                        // });
                         this.idUsuario = respuesta.idUsuario;
+                        this.ListarRadicadosSolicitudMateriales();
                         $("#mensaje-error").text("");
                         this.intentoValidacion = false;
                         $("#validacion-codigo").addClass("oculto");
-                        $("#listado-pincipal").removeClass("oculto");
+                        $("#listado-principal").removeClass("oculto");
+                        $("#barraSuperiorSolicitud").removeClass("oculto");
                     } else {
                         // Marcar todos los inputs en rojo, sin importar si están llenos
                         $(".digit-input").each(function () {
@@ -1292,19 +1302,23 @@ let vue_control_ensamble = new Vue({
         },
         MostrarSolicitudMaterial() {
             this.vistaActiva = "solicitud_material";
-            this.radicados_solicitud_material = [];
-            this.radicados_solicitud_material = this.control_ensambleold;
-            this.radicados_solicitud_materialold = this.control_ensambleold;
-            setTimeout(() => {
+            this.ListarRadicadosSolicitudMateriales();
+            this.$nextTick(() => {
                 $("#validacion-codigo").addClass("oculto");
-                $("#listado-pincipal").removeClass("oculto");
-            }, 100);
+                $("#listado-principal").removeClass("oculto");
+                $("#barraSuperiorSolicitud").removeClass("oculto");
+            });
         },
         VolverVistaPrincipal() {
             this.radicados_solicitud_material = [];
             this.vistaActiva = "control_ensamble";
             this.intentoValidacion = false;
             this.tabActivo = "radicados";
+        },
+        VolverSolicitudMaterial() {
+            $("#listado-ordenes").addClass("oculto");
+            $("#listado-principal").removeClass("oculto");
+            this.btnMostrarOrdenes = "";
         },
         MostrarOrdenes(id) {
             this.LimpiarRegistro();
@@ -1314,11 +1328,15 @@ let vue_control_ensamble = new Vue({
                 idUsuario: this.idUsuario,
             };
             //buscar en this.radicados_solicitud_material y llenar this.registro con un find o filter
-            this.registro = this.radicados_solicitud_material.find(
-                (control) => control.id == id
-            );
+            this.registro = {
+                ...this.radicados_solicitud_material.find(
+                    (control) => control.id == id
+                ),
+                adjuntos: [],
+            };
             this.ordenes_produccion_radicados = [];
             this.ordenes_produccion_radicadosold = [];
+            this.btnMostrarOrdenes = "ver";
             vue_global.ajax_peticion("MostrarOrdenesRadicado", registro, [
                 (respuesta) => {
                     this.ordenes_produccion_radicados =
@@ -1326,9 +1344,35 @@ let vue_control_ensamble = new Vue({
                     this.ordenes_produccion_radicadosold =
                         respuesta.ordenes_produccion_radicados;
                     $("#listado-ordenes").removeClass("oculto");
-                    $("#listado-pincipal").addClass("oculto");
+                    $("#barraSuperiorSolicitud").removeClass("oculto");
+                    $("#listado-principal").addClass("oculto");
                 },
             ]);
+        },
+        ListarRadicadosSolicitudMateriales() {
+            let registro = {
+                tipoUser: this.tipoUser,
+                idUsuario: this.idUsuario,
+            };
+            this.radicados_solicitud_material = [];
+            this.radicados_solicitud_materialold = [];
+            vue_global.ajax_peticion(
+                "ListarRadicadosSolicitudMateriales",
+                registro,
+                [
+                    (respuesta) => {
+                        this.radicados_solicitud_material = respuesta.radicados;
+                        this.radicados_solicitud_materialold =
+                            respuesta.radicados;
+                        // Swal.close();
+                    },
+                ]
+            );
+        },
+        AbrirFormularioSolicitudadMaterial(orden) {
+            this.registroOrden = {};
+            $("#canvasFormularioSolicitudMaterial").offcanvas("show");
+            this.registroOrden = orden;
         },
     },
     created() {
