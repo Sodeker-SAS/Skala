@@ -397,6 +397,7 @@ Vue.component("comp-cotizacion-items", {
         :item="item"
         :index="index"
         :key="'item-' + item.id"
+        :id-cotizacion="idCotizacion"
         ref="cotizacionItem"
         @duplicar-item="DuplicarItem"
         @editar-item="EditarItem"

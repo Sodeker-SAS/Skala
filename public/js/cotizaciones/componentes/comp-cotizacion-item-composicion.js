@@ -179,6 +179,7 @@ Vue.component("comp-cotizacion-item-composicion", {
 
   props: [
     "composicion",
+    "idCotizacion",
   ],
   
   mounted() {
@@ -234,6 +235,8 @@ Vue.component("comp-cotizacion-item-composicion", {
           v-for="(item, index) in detalles"
           ref="cotizacionItemComposicionLine"
           :key="'item-composicion-line-' + item.id"
+          :id-cotizacion="idCotizacion"
+          :id-cotizacion-item="composicion.id_cotizacion_item"
           :detalle="item"
           :hay-ventaneria-activa="hayVentaneriaActiva"
           :registro-articulo-ventaneria="registroArticuloVentaneria"
