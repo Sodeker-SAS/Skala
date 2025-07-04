@@ -11,6 +11,7 @@ class precios_instalaciones extends Model
 
     protected $fillable = [
         'nombre',
+        'tipo',
         'descripcion',
         'ids_municipios',
         'fecha_inicio',

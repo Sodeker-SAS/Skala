@@ -259,7 +259,7 @@ var vue_precios_instalaciones_sap_items= new Vue({
             let dato = $("#txt_busqueda").val();
             if (dato == "") {
                 this.items_sap = this.items_sap_old;
-                ue_global.ajax_datatable_peticion("tabla_items_sap");
+                vue_global.ajax_datatable_peticion("tabla_items_sap");
                 return false;
             }
             if (this.items_sap_old.length == 0) {
