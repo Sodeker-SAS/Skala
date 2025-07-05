@@ -58,6 +58,7 @@ Vue.component("comp-cotizacion-totales", {
         (respuesta) => {
           if (respuesta.status == 'success') {
             this.totales.total = respuesta.total;
+            this.totales.base = respuesta.base;
             this.cantidadItems = respuesta.cant_items;
           }
         }
@@ -117,6 +118,8 @@ Vue.component("comp-cotizacion-totales", {
             this.adicionales.residenteTiempoCompleto.porcentaje = respuesta.porcentaje_residente_tiempo_completo;
             this.adicionales.contenedor.porcentaje = respuesta.porcentaje_contenedor;
             this.adicionales.viaticosPersonal.porcentaje = respuesta.porcentaje_viaticos_personal;
+            this.totales.iva.tipo = respuesta.descripcion_tipo_iva;
+            this.totales.iva.porcentaje = respuesta.porcentaje_tipo_iva;
           }
         }
       ]);
@@ -155,7 +158,7 @@ Vue.component("comp-cotizacion-totales", {
               <p class="fs-12 mb-0 text-muted">{{ cantidadItems }} Items</p>
             </div>
             <div class="flex-shrink-0 text-end">
-              <h6 class="mb-1 mt-2"><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">$ {{ formatear_numeros(totales.total)}}</font></font></h6>
+              <h6 class="mb-1 mt-2"><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">$ {{ formatear_numeros(totales.base) }}</font></font></h6>
             </div>
           </div>
 
@@ -189,7 +192,7 @@ Vue.component("comp-cotizacion-totales", {
             <div class="flex-grow-1 ms-2">
               <h6 class="mb-1">Iva</h6>
               <div>
-                <span class="fs-12 mb-0 text-muted">Pleno 19%</span>
+                <span class="fs-12 mb-0 text-muted">{{ totales.iva.tipo }}</span>
                 <span class="fs-12 mb-0 text-muted text-decoration-underline ms-1" data-bs-toggle="modal" data-bs-target="#modal-iva" style="cursor: pointer">Editar</span>
               </div>
             </div>
@@ -204,7 +207,7 @@ Vue.component("comp-cotizacion-totales", {
               <p class="fs-12 mb-0 text-muted">100%</p>
             </div>
             <div class="flex-shrink-0 text-end">
-              <h6 class="mb-1 mt-2"><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">$ - </font></font></h6>
+              <h6 class="mb-1 mt-2"><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">$ {{ formatear_numeros(totales.total)}} </font></font></h6>
             </div>
           </div>
 

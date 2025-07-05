@@ -177,8 +177,20 @@ class CotizacionesController extends Controller {
                 ->where('estado', 1)
                 ->first();
             
-            $id_configuracion = $configuracion ? $configuracion->id : 0; 
+            $id_configuracion = $configuracion ? $configuracion->id : 0;
+
+            $porcentaje_iva = TipoIva::where('id', $id_tipo_iva)->value('porcentaje');
             
+            $cotizacion_totales = CotizacionTotal::where('id_cotizacion', $datos->idCotizacion)->first();
+
+            if ( $cotizacion_totales ) {
+                $cotizacion_totales->id_tipo_iva = $id_tipo_iva;
+                $cotizacion_totales->porcentaje_iva = $porcentaje_iva;
+                $cotizacion_totales->id_usuario_modifica = auth()->user()->id;
+                $cotizacion_totales->updated_at = date('Y-m-d H:i:s');
+                $cotizacion_totales->save();
+            };
+
             $cotizacion->id_tipo_iva = $id_tipo_iva;
             $cotizacion->id_configuracion_rango = $id_rango_valor_estimado;
             $cotizacion->id_configuracion_cotizacion = $id_configuracion;
@@ -396,30 +408,6 @@ class CotizacionesController extends Controller {
                 // (supongamos que $largo y $alto vienen en mm, de ahí dividir por 1e6 para m²)
                 
                 $valorTotal = $precioUnitario * $cantidad;
-
-
-                // //Obtener valores de mano obra instalacion y ensamble
-                // $sistema = Sistema::find($id_articulo);
-                // $id_item_precio_ensamble = $sistema->id_item_precio_ensamble ?? 0;
-                // $id_item_precio_instalacion = $sistema->id_item_precio_instalacion ?? 0;
-
-                // $precio_ensamble = PrecioInstalacionLine::find($id_item_precio_ensamble)->valor ?? 0;
-                // $precio_instalacion = PrecioInstalacionLine::find($id_item_precio_instalacion)->valor ?? 0;
-
-                // $total_ensamble = $precio_ensamble * $total_m2;
-                // $total_instalacion = $precio_instalacion * $total_m2;
-
-                // $item = CotizacionItem::find($id_item_cotizacion);
-                // $cantidad_item = $item->cantidad ?? 0;
-
-                // $totales_item = CotizacionItemTotal::where('id_cotizacion_item', $id_item_cotizacion)->first();
-                // $totales_item->vlr_unit_mano_obra_ensamble += $total_ensamble;
-                // $totales_item->vlr_total_mano_obra_ensamble += $total_ensamble * $cantidad_item;
-                // $totales_item->vlr_unit_mano_obra_instalacion += $total_instalacion;
-                // $totales_item->vlr_total_mano_obra_instalacion += $total_instalacion * $cantidad_item;
-                // $totales_item->id_usuario_modifica = auth()->user()->id;
-                // $totales_item->updated_at = date('Y-m-d H:i:s');
-                // $totales_item->save();
 
 
                 return response()->json([
@@ -1322,14 +1310,14 @@ class CotizacionesController extends Controller {
             $datos = json_decode($request->data);
             $id_cotizacion = $datos->idCotizacion;
 
-            $total = CotizacionItemTotal::where('id_cotizacion', $id_cotizacion)
+            $costo_total = CotizacionItemTotal::where('id_cotizacion', $id_cotizacion)
                 ->where('estado', 1)
                 ->sum('vlr_total');
 
             $cantidad_items = CotizacionItem::where('id_cotizacion', $id_cotizacion)
                 ->count();
             
-            if (!$total) {
+            if (!$costo_total) {
                 return response()->json([
                     'status' => 'error',
                     'titulo' => 'Error',
@@ -1354,17 +1342,45 @@ class CotizacionesController extends Controller {
                 $totales->created_at = date('Y-m-d H:i:s');
             };
 
-            $totales->total = $total;
+            $totales->total = $costo_total;
             $totales->cant_items = $cantidad_items;
+
+            $id_configuracion = Cotizacion::find($id_cotizacion)->id_configuracion_cotizacion;
+            $id_tipo_iva = ConfiguracionCotizacion::find($id_configuracion)->id_tipo_iva;
+            
+            $tipo_iva = TipoIva::find($id_tipo_iva);
+            $aplica_sobre = $tipo_iva->aplica_sobre;
+
+            $porcentaje_administracion = $totales->porcentaje_administracion ?? 0;
+            $porcentaje_imprevistos = $totales->porcentaje_imprevistos ?? 0;
+            $porcentaje_utilidad = $totales->porcentaje_utilidad ?? 0;
+            $porcentaje_iva = $totales->porcentaje_iva ?? 0;
+            $porcentaje_descuento = $totales->porcentaje_descuento ?? 0;
+
+            if ( $aplica_sobre == 'utilidad' ) {
+                $factor = ( 1 + ($porcentaje_administracion / 100) + ($porcentaje_imprevistos / 100) + ( ($porcentaje_utilidad / 100)) * (1 + ($porcentaje_iva / 100)) );
+            }elseif ($aplica_sobre == 'total' ) {
+                $factor = 1 + ($porcentaje_iva / 100);
+            };
+
+            $denominador = (1 - ($porcentaje_descuento / 100)) * $factor;
+
+            // dd($total, $factor, $denominador);
+            $costo_directo = $costo_total / $denominador;
+            $totales->base = $costo_directo;
+
             $totales->id_usuario_modifica = auth()->user()->id;
             $totales->updated_at = date('Y-m-d H:i:s');
             $totales->save();
+
+            $this->CalcularItemsEquivalencia($id_cotizacion, $costo_total); 
 
             return response()->json([
                 'status' => 'success',
                 'titulo' => 'Éxito',
                 'mensaje' => 'Totales de la cotización calculados exitosamente.',
                 'total' => $totales->total,
+                'base' => $totales->base,
                 'cant_items' => $totales->cant_items,
             ]);
 
@@ -1374,6 +1390,44 @@ class CotizacionesController extends Controller {
                 'titulo' => 'Error',
                 'mensaje' => 'No se pudieron calcular los totales de la cotización. Error: ' . $th->getMessage()
             ]);
+        }
+    }
+
+    public function CalcularItemsEquivalencia($id_cotizacion, $costo_total) {
+        /* 
+            Funcion para calcular el total de un item despues de aplicar los parametros finales a los totales
+            cada item tiene un porcentaje que corresponde al total de la cotización, este total se divide por el valor base calculado
+        */
+        try {
+            $totales_items = CotizacionItemTotal::where('id_cotizacion', $id_cotizacion)
+                ->where('estado', 1)
+                ->get();
+            
+            $totales_cotizacion = CotizacionTotal::where('id_cotizacion', $id_cotizacion)->first();
+            $costo_directo = $totales_cotizacion->base ?? 0;
+
+            $costo_total = $costo_total ?? 0;
+            
+            foreach ($totales_items as $item) {
+                $valor_total_item = $item->vlr_total ?? 0;
+
+                if ($valor_total_item > 0) {
+                    $porcentaje_equivalencia = ($valor_total_item * 100) / $costo_total;
+                    $costo_directo_item = $costo_directo * ($porcentaje_equivalencia / 100);
+
+                    $item->porcentaje_equivalente_total = $porcentaje_equivalencia;
+                    $item->costo_directo = $costo_directo_item;
+                    
+                    $item->id_usuario_modifica = auth()->user()->id;
+                    $item->updated_at = date('Y-m-d H:i:s');
+                    $item->save();
+
+                } else {
+                    $porcentaje_equivalencia = 0;
+                }
+            }
+        } catch (\Throwable $th) {
+            //throw $th;
         }
     }
 
@@ -1465,12 +1519,6 @@ class CotizacionesController extends Controller {
                 ]);
             }
 
-            $id_configuracion = $configuracion->id;
-            $descripcion_configuracion = $configuracion->descripcion;
-            $codigo_configuracion = $configuracion->codigo;
-
-
-
             if (!$id_configuracion_cotizacion || $id_configuracion_cotizacion == 0) {
                 return response()->json([
                     'status' => 'error',
@@ -1478,6 +1526,15 @@ class CotizacionesController extends Controller {
                     'mensaje' => 'Configuración de cotización no encontrada.'
                 ]);
             }
+
+            $id_configuracion = $configuracion->id;
+            $descripcion_configuracion = $configuracion->descripcion;
+            $codigo_configuracion = $configuracion->codigo;
+            $id_tipo_iva = $configuracion->id_tipo_iva;
+
+            $tipo_iva = TipoIva::find($id_tipo_iva);
+            $descripcion_tipo_iva = $tipo_iva ? $tipo_iva->descripcion : null;
+            $porcentaje_tipo_iva = $tipo_iva ? $tipo_iva->porcentaje : 0;
 
             $lines_configuracion = ConfiguracionCotizacionLine::where('id_configuracion_cotizacion', $id_configuracion_cotizacion);
             if (!$lines_configuracion) {
@@ -1521,7 +1578,9 @@ class CotizacionesController extends Controller {
                 'codigo_contenedor' => $codigo_contenedor,
                 'porcentaje_contenedor' => $porcentaje_contenedor,
                 'codigo_viaticos_personal' => $codigo_viaticos_personal,
-                'porcentaje_viaticos_personal' => $porcentaje_viaticos_personal
+                'porcentaje_viaticos_personal' => $porcentaje_viaticos_personal,
+                'descripcion_tipo_iva' => $descripcion_tipo_iva,
+                'porcentaje_tipo_iva' => $porcentaje_tipo_iva,
             ]);
 
 
