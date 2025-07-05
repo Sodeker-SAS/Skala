@@ -26,6 +26,7 @@ Vue.component("comp-cotizacion-totales", {
         subTotal2: 0,
 
         iva: {
+          aplicaSobre: "", // utilidad o total
           tipo: null,
           porcentaje: 0,
           valor: 0
@@ -75,6 +76,7 @@ Vue.component("comp-cotizacion-totales", {
             this.totales.total = respuesta.total;
             this.totales.base = respuesta.base;
             this.cantidadItems = respuesta.cant_items;
+            this.totales.iva.aplicaSobre = respuesta.iva_aplica_sobre;
             this.ObtenerParametrosCotizacion();
           }
         }
@@ -136,6 +138,7 @@ Vue.component("comp-cotizacion-totales", {
             this.adicionales.viaticosPersonal.porcentaje = respuesta.porcentaje_viaticos_personal;
             this.totales.iva.tipo = respuesta.descripcion_tipo_iva;
             this.totales.iva.porcentaje = respuesta.porcentaje_tipo_iva;
+            this.totales.iva.aplicaSobre = respuesta.iva_aplica_sobre;
           }
         }
       ]);
@@ -263,12 +266,12 @@ Vue.component("comp-cotizacion-totales", {
             </div>
           </div>
 
-          <div class="d-flex py-2 px-2 border-bottom">
+          <div class="d-flex py-2 px-2 border-bottom" v-if="totales.iva.aplicaSobre == 'utilidad' ">
             <div class="flex-grow-1 ms-2">
               <h6 class="mb-1">Administración</h6>
               <div>
                 <span class="fs-12 mb-0 text-muted">{{ formatear_numeros(totales.aiu.porcentajeAdministracion) }} %</span>
-                <span class="fs-12 mb-0 text-muted text-decoration-underline ms-1" data-bs-toggle="modal" data-bs-target="#modal-aiu" style="cursor: pointer">Editar</span>
+                <span class="fs-12 mb-0 text-muted text-decoration-underline ms-1" data-bs-toggle="modal" data-bs-target="#modal-aiu" style="cursor: pointer" @click="AbrirModalParametrosCotizacion('administracion')">Editar</span>
               </div>
             </div>
             <div class="flex-shrink-0 text-end">
@@ -276,12 +279,12 @@ Vue.component("comp-cotizacion-totales", {
             </div>
           </div>
 
-          <div class="d-flex py-2 px-2 border-bottom">
+          <div class="d-flex py-2 px-2 border-bottom" v-if="totales.iva.aplicaSobre == 'utilidad' ">
             <div class="flex-grow-1 ms-2">
               <h6 class="mb-1">Imprevistos</h6>
               <div>
                 <span class="fs-12 mb-0 text-muted">{{ formatear_numeros(totales.aiu.porcentajeImprevistos) }} %</span>
-                <span class="fs-12 mb-0 text-muted text-decoration-underline ms-1" data-bs-toggle="modal" data-bs-target="#modal-aiu" style="cursor: pointer">Editar</span>
+                <span class="fs-12 mb-0 text-muted text-decoration-underline ms-1" data-bs-toggle="modal" data-bs-target="#modal-aiu" style="cursor: pointer" @click="AbrirModalParametrosCotizacion('imprevistos')">Editar</span>
               </div>
             </div>
             <div class="flex-shrink-0 text-end">
@@ -290,12 +293,12 @@ Vue.component("comp-cotizacion-totales", {
           </div>
 
 
-          <div class="d-flex py-2 px-2 border-bottom">
+          <div class="d-flex py-2 px-2 border-bottom" v-if="totales.iva.aplicaSobre == 'utilidad' ">
             <div class="flex-grow-1 ms-2">
               <h6 class="mb-1">Utilidad</h6>
               <div>
                 <span class="fs-12 mb-0 text-muted">{{ formatear_numeros(totales.aiu.porcentajeUtilidad) }} %</span>
-                <span class="fs-12 mb-0 text-muted text-decoration-underline ms-1" data-bs-toggle="modal" data-bs-target="#modal-aiu" style="cursor: pointer">Editar</span>
+                <span class="fs-12 mb-0 text-muted text-decoration-underline ms-1" data-bs-toggle="modal" data-bs-target="#modal-aiu" style="cursor: pointer" @click="AbrirModalParametrosCotizacion('utilidad')">Editar</span>
               </div>
             </div>
             <div class="flex-shrink-0 text-end">
@@ -303,7 +306,7 @@ Vue.component("comp-cotizacion-totales", {
             </div>
           </div>
 
-          <div class="d-flex py-2 px-2 border-bottom bg-light">
+          <div class="d-flex py-2 px-2 border-bottom bg-light" v-if="totales.iva.aplicaSobre == 'utilidad' ">
             <div class="flex-grow-1 ms-2">
               <h6 class="mb-1">Sub total 2</h6>
               <div class="d-flex">
@@ -322,7 +325,7 @@ Vue.component("comp-cotizacion-totales", {
               <h6 class="mb-1">Iva</h6>
               <div>
                 <span class="fs-12 mb-0 text-muted">{{ totales.iva.tipo }}</span>
-                <span class="fs-12 mb-0 text-muted text-decoration-underline ms-1" data-bs-toggle="modal" data-bs-target="#modal-iva" style="cursor: pointer">Editar</span>
+                <!-- <span class="fs-12 mb-0 text-muted text-decoration-underline ms-1" data-bs-toggle="modal" data-bs-target="#modal-iva" style="cursor: pointer">Editar</span> -->
               </div>
             </div>
             <div class="flex-shrink-0 text-end">
@@ -418,28 +421,28 @@ Vue.component("comp-cotizacion-totales", {
           </div>
           <div class="modal-body">
 
-            <div class="row">
+            <div class="row" v-show="editarParametrosCotizacion.tipo == 'descuento'">
               <div class="col-12">
                 <label class="form-label align-items-center" for="txt-descuento">Descuento (%)</label>
                 <input type="number" class="form-control" id="txt-descuento" placeholder="Eje: 10" v-model="editarParametrosCotizacion.porcentajeDescuento">
               </div>
             </div>
 
-            <div class="row">
+            <div class="row" v-show="editarParametrosCotizacion.tipo == 'administracion'">
               <div class="col-12">
                 <label class="form-label align-items-center" for="txt-administracion">Administración (%)</label>
                 <input type="number" class="form-control" id="txt-administracion" placeholder="Eje: 10" v-model="editarParametrosCotizacion.porcentajeAdministracion">
               </div>
             </div>
 
-            <div class="row">
+            <div class="row" v-show="editarParametrosCotizacion.tipo == 'imprevistos'">
               <div class="col-12">
                 <label class="form-label align-items-center" for="txt-imprevistos">Imprevistos (%)</label>
                 <input type="number" class="form-control" id="txt-imprevistos" placeholder="Eje: 10" v-model="editarParametrosCotizacion.porcentajeImprevistos">
               </div>
             </div>
 
-            <div class="row">
+            <div class="row" v-show="editarParametrosCotizacion.tipo == 'utilidad'">
               <div class="col-12">
                 <label class="form-label align-items-center" for="txt-utilidad">Utilidad (%)</label>
                 <input type="number" class="form-control" id="txt-utilidad" placeholder="Eje: 10" v-model="editarParametrosCotizacion.porcentajeUtilidad">
