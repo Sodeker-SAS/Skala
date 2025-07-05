@@ -1,12 +1,275 @@
 @extends('layouts.velzon.master')
-@section('title', 'Control Ensmable')
+@section('title', 'Control Ensamble')
 @section('content_header')
-    Listado Control Ensmable
+    Listado Control Ensamble
 @stop
 @section('content')
 <div  id="app">
     <div id="pagina_principal">
-        <div id="vista-principal-pc" v-if="!isMobile">
+		<div v-if="vistaActiva == 'solicitud_material'" >
+			<div id="validacion-codigo" class="d-flex justify-content-center align-items-center " style="height: 76vh!important;">
+				<div class="row justify-content-center w-100">
+					<div class="col-md-8 col-lg-6 col-xl-5">
+						<div class="card mt-4 card-bg-fill">
+							<div class="card-body p-4">
+								<div class="text-center mt-2">
+									<h4>Acceso Solicitud</h4>
+									<p class="text-muted">Ingresa tu PIN para verificar tu identidad y continuar con el proceso.</p>
+								</div>
+								<div class="p-3 mt-4">
+									<form class="digit-group" >
+										<div class="wallet-add">
+											<div class="otp-box">
+												<div class="forms-block text-center">
+													<input type="password" class="digit-input" id="digit-1"  maxlength="1" autocomplete="off" @keyup.enter="ValidarPIN()">
+													<input type="password" class="digit-input" id="digit-2" maxlength="1" autocomplete="off" @keyup.enter="ValidarPIN()">
+													<input type="password" class="digit-input" id="digit-3" maxlength="1" autocomplete="off" @keyup.enter="ValidarPIN()">
+													<input type="password" class="digit-input" id="digit-4" maxlength="1" autocomplete="off" @keyup.enter="ValidarPIN()" >
+												</div>
+											</div>
+										</div>
+										<div class="text-center mt-3 text-danger" id="mensaje-error">
+										</div>
+										<div class="mb-2 mt-4">
+											<button class="btn btn-success w-100" type="button" @click="ValidarPIN()" id="btn_continuar">Continuar</button>
+										</div>
+									</form>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div id="barraSuperiorSolicitud" class="row oculto">
+				<div class="col-12">
+					<div class="page-title-box d-sm-flex align-items-center">
+						<a style="cursor: pointer" v-show="tipoUser != 'ensamble' || btnMostrarOrdenes == 'ver'" @click="btnMostrarOrdenes == 'ver' ? VolverSolicitudMaterial() : VolverVistaPrincipal()"><i class="ri ri-arrow-left-s-line fs-20"></i></a>
+						<h4 class="mb-2 mt-2" style="margin-left: 15px;">
+							Solicitud Materiales
+						</h4>
+					</div>
+				</div>
+			</div>
+			<div id="listado-principal" class="oculto">
+				<div class="card mb-1">
+					<div class="row">
+						<div class="col-10">
+							<div class="d-flex justify-content-between align-items-center">
+								<ul role="tablist" class="nav nav-tabs nav-tabs-custom nav-success mb-0 flex-grow-1">
+									<li role="presentation" class="nav-item">
+										<a id="radicados" data-bs-toggle="tab" href="#homeRadicados" role="tab" aria-selected="false" tabindex="-1" class="nav-link All py-3" :class="{ 'active': tabActivo == 'radicados' }" @click="CambiarTab('radicados')">
+											<i class="ri-file-edit-line me-1 align-bottom"></i>&nbsp;Radicados &nbsp;
+											<span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="radicados_solicitud_material?.length || 0"></span>
+										</a>
+									</li>
+									<li role="presentation" class="nav-item">
+										<a id="solicitudes" data-bs-toggle="tab" href="#home1Solicitudes" role="tab" aria-selected="false" tabindex="-1" class="nav-link All py-3" :class="{ 'active': tabActivo == 'solicitudes' }" @click="CambiarTab('solicitudes')">
+											<i class="ri-survey-line me-1 align-bottom"></i>&nbsp;Solicitudes &nbsp;
+											<span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1">0</span>
+										</a>
+									</li>
+								</ul>
+							</div>
+						</div>
+						<div class="col-2 d-flex align-items-center justify-content-end pe-4">
+							<button type="button" class="btn  btn-primary shadow-none" @click="MostrarFiltros()"><i class="ri-filter-line align-bottom fs-14"></i></button>
+						</div>
+					</div>
+				</div>
+				{{-- <div class="card mb-1 p-3" id="filtros" v-show="mostrarFiltros">
+					<div class="row">
+						<div class="col">
+							<label class="label-control">Cod radicado</label>
+							<input type="number" id="txt_cod_rad_filtro" class="form-control" placeholder="Código radicado" @keyup.enter="FiltrarOrdenesEnsamble()">
+						</div>
+						<div class="col">
+							<label class="label-control">Obra</label>
+							<div class="d-flex">
+								<select id="sel_obra" class="form-control select2Filtro" @keyup.enter="FiltrarOrdenesEnsamble()" >
+									<option  value="todos">Todos</option>
+									<option :value="item.id_radicado" v-for="item in obras" v-text="item.consecutivo + ' - ' +item.nombre_obra"></option>
+								</select>
+								<button type="button" class="btn btn-primary mx-3" @click="FiltrarOrdenesEnsamble()">
+									<i class=" ri-search-line me-1 align-bottom"></i>
+								</button>
+							</div>
+						</div>
+					</div>
+				</div> --}}
+				<div class="card" v-show="tabActivo == 'radicados'">
+					<div class="card-body px-1 pt-0">
+						<div id="tabla-control-ensamble">
+							<div class="row border-bottom mx-1 px-0 ">
+								<div class="col-2 mt-2 pb-2 pt-2 d-flex align-items-center" style="left: 0">
+									<h6 class="mb-0">Consecutivo</h6>
+								</div>
+								<div class="col-4 mt-2 pb-2 pt-2  d-flex align-items-center">
+									<h6 class="mb-0">Fecha Creación</h6>
+								</div>
+								<div class="col-6 mt-2 pb-2 pt-2  d-flex align-items-center">
+									<h6 class="mb-0" >Radicado</h6>
+								</div>
+							</div>
+							<div class="row border-bottom card-radicado mx-1 px-0 d-flex align-items-center" v-for="(item, index) in radicados_solicitud_material" @click="MostrarOrdenes(item.id)" style="cursor: pointer;">
+								<div class="col-2 d-flex align-items-center py-2">
+									<h5 class="fs-13 text-truncate my-2 text-info" v-text="item.consecutivo"></h5>
+								</div>
+								<div class="col-4 d-flex align-items-center py-2" >
+									<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="convertirFechaMostrar(item.fecha)"></p>
+								</div>
+								<div class="col-6 d-flex align-items-center py-2" >
+									<div class="d-flex flex-grow-1 overflow-hidden">
+										<div>
+											<h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" v-text="item.consecutivo_radicado"></h5>
+											<p class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="item.nombre_obra"></p>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="card" v-show="tabActivo == 'solicitudes'">
+					<div class="card-body px-1 pt-0">
+					</div>
+				</div>
+			</div>
+			<div id="listado-ordenes" class="oculto">
+				<div class="card mb-1" style="position: sticky; top: 0; z-index: 11;">
+					<div class="card-body">
+						<div class="row">
+							<div class=" col-2 align-content-center" >
+								<div class="row">
+									<div class="col-12">
+										<h6 class="mb-0" >Consecutivo No:</h6>
+									</div>
+									<div class="col-12">
+										<h5 class="fs-13 text-truncate mb-2 text-info" v-text="registro.consecutivo"></h5>
+									</div>
+								</div>
+							</div>
+							<div class="align-content-center col-3">
+								<div class="row">
+									<div class="col-12">
+										<h6 class="mb-0">Fecha Creación:</h6>
+									</div>
+									<div class="col-12">
+										<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="convertirFechaMostrar(registro.fecha)"></p>
+									</div>
+								</div>
+							</div>
+							<div class="align-content-center col-3">
+								<div class="row">
+									<div class="col-12">
+										<h6 class="mb-0">Radicado:</h6>
+									</div>
+									<div class="col-12">
+										<h5 class="fs-13 text-truncate mb-2 text-info" v-text="registro.consecutivo_radicado"></h5>
+									</div>
+								</div>
+							</div>
+							<div class=" align-content-center col-4">
+								<div class="row">
+									<div class="col-12">
+										<h6 class="mb-0">Obra:</h6>
+									</div>
+									<div class="col-12">
+										<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="registro.nombre_obra"></p>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="card">
+					<div class="card-header border-bottom-dashed" style="position: sticky; top: 0; z-index: 10;">
+						<div class="d-flex align-items-center">
+							<h3 class="card-title mb-0 flex-grow-1" >Ordenes Producción</h3>
+						</div>
+					</div>
+					<div class="card-body px-1 py-0">
+						<div class="row">
+							<div class="col-12 my-2">
+								<div class="search-box">
+									<input type="text" class="form-control search" id="txt_busqueda" placeholder="Buscar" >
+									<i class="ri-search-line search-icon"></i>
+								</div>
+							</div>
+						</div>
+						<div class="row border-bottom mx-1 px-0 " style="position: sticky; top: 0; z-index: 9;">
+							<div class="col-2 mt-2 pb-2 pt-2" style="left: 0">
+								<div class="row">
+									<div class="col-8 d-flex align-items-center">
+										<h6 class="mb-0">Código Orden</h6>
+									</div>
+									<div class="col-4 d-flex align-items-center justify-content-center px-1">
+										<h6 class="mb-0">Est.</h6>
+									</div>
+								</div>
+							</div>
+							<div class="col-2">
+								<div class="row">
+									<div class="col-8 mt-2 pb-2 pt-2 d-flex align-items-center justify-content-center">
+										<h6 class="mb-0">Sistema</h6>
+									</div>
+									<div class="col-4 mt-2 pb-2 pt-2 d-flex align-items-center justify-content-center">
+										<h6 class="mb-0">Cant.</h6>
+									</div>
+								</div>
+							</div>
+							<div class="col-6 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
+								<h6 class="mb-0">Responsable/s</h6>
+							</div>
+							<div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
+								<h6 class="mb-0">Acciones</h6>
+							</div>
+						</div>
+						<div class="max-height-class">
+							<div class="row border-bottom  d-flex align-items-center card-radicado mx-1 px-0" v-for="(item, index) in ordenes_produccion_radicados">
+								<div class="col-2 py-2">
+									<div class="row">
+										<div class="col-8 ">
+											<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.orden_produccion" ></p>
+										</div>
+										<div class="col-4 d-flex align-items-center justify-content-center px-1">
+											<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="completarConCeros(item.numero_estructura)" ></p>
+										</div>
+									</div>
+								</div>
+								<div class="col-2">
+									<div class="row">
+										<div class="col-8 py-2 text-center">
+											<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.sistema_produccion"></p>
+										</div>
+										<div class="col-4 py-2 text-center">
+											<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.cantidad_estructuras"></p>
+										</div>
+									</div>
+								</div>
+								<div class="col-6 py-2">
+									<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-text="item.nombres_responsables ? item.nombres_responsables : 'SIN DEFINIR'" ></p>
+								</div>
+								<div class="col-2 py-2 d-flex justify-content-center">
+									<button class="btn btn-soft-info btn-sm mt-0 d-flex align-items-center" data-bs-toggle="tooltip" data-bs-placement="top" title="Solicitar Material" @click="AbrirFormularioSolicitudadMaterial(item)">
+										<i class="ri-add-line "></i>&nbsp;Solicitar Material
+									</button>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="card-footer">
+						<div class="align-items-center justify-content-between row text-center text-sm-start">
+							<div class="col-sm d-flex">
+								<div class="text-muted">
+									Mostrando <span class="fw-semibold" v-text="ordenes_produccion_radicados?.length || 0"></span> Resultados
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+        <div id="vista-principal-pc" v-if="!isMobile && vistaActiva == 'control_ensamble'">
             <div id="barraSuperior" class="row">
                 <div class="col-12">
                     <div class="page-title-box d-sm-flex align-items-center">
@@ -77,6 +340,7 @@
 							</div>
 						</div>
 						<div class="col-2 d-flex align-items-center justify-content-end pe-4">
+							{{-- <button type="button" class="btn  btn-info shadow-none me-2" @click="MostrarSolicitudMaterial()"><i class="ri-file-add-line align-bottom fs-14"></i></button> --}}
 							<button type="button" class="btn  btn-primary shadow-none" @click="MostrarFiltros()"><i class="ri-filter-line align-bottom fs-14"></i></button>
 						</div>
 					</div>
@@ -314,11 +578,11 @@
 								</div>
 								<div class="col-1 py-2 text-center">
 
-									<button class="btn btn-soft-info btn-sm me-1" @click="AbrirOffCanvasControlEnsamble(item,'responsables')" v-show="item.estado_ensamble != 2  && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin') && item.actividad != 0 && item.habilitadoEnsamble && item.estado_ensamble != 3" data-bs-toggle="tooltip" data-bs-placement="top" title="Responsable">
+									<button class="btn btn-soft-info btn-sm me-1" @click="AbrirOffCanvasControlEnsamble(item,'responsables')" v-show="item.estado_ensamble != 2  && (tipoUser == 'supervisor_ensamble' || tipoUser == 'admin') && item.actividad != 0 && item.habilitadoEnsamble && item.estado_ensamble != 3" data-bs-toggle="tooltip" data-bs-placement="top" title="Responsable">
 
 										<i class="ri-group-line fs-15"></i>
 									</button>
-									<button class="btn btn-soft-success btn-sm mt-0" @click="AbrirOffCanvasControlEnsamble(item,'finalizar')" v-show="item.estado_ensamble == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin')  && item.actividad != 0 && item.habilitadoEnsamble && item.estado_ensamble != 3 " data-bs-toggle="tooltip" data-bs-placement="top" title="Finalizar">
+									<button class="btn btn-soft-success btn-sm mt-0" @click="AbrirOffCanvasControlEnsamble(item,'finalizar')" v-show="item.estado_ensamble == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'admin')  && item.actividad != 0 && item.habilitadoEnsamble && item.estado_ensamble != 3 " data-bs-toggle="tooltip" data-bs-placement="top" title="Finalizar">
 										<i class="ri-check-fill fs-15"></i>
 									</button>
 									<button class="btn btn-soft-secondary btn-sm mt-0" @click="AbrirOffCanvasControlEnsamble(item,'devolucion')" v-show="item.estado_ensamble == 3" data-bs-toggle="tooltip" data-bs-placement="top" title="Gestionar">
@@ -344,7 +608,7 @@
 				</div>
 			</div>
         </div>
-		<div id="vista-principal-movil" v-if="isMobile">
+		<div id="vista-principal-movil" v-if="isMobile && vistaActiva == 'control_ensamble'">
 			<div id="listado-control-ensamble-movil">
 				<div class="row" style="position: sticky; top: 0; z-index: 11;">
 					<div class="col-12 px-1">
@@ -530,13 +794,13 @@
 												</div>
 											</div>
 											<div class="row" style="margin-left: 0px;">
-												<div :class="item.responsables.length > 0 ? 'col-6': 'col-12'" v-show="item.estado_ensamble != 2 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin')  && item.actividad != 0 && item.habilitadoEnsamble">
+												<div :class="item.responsables.length > 0 ? 'col-6': 'col-12'" v-show="item.estado_ensamble != 2 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'admin')  && item.actividad != 0 && item.habilitadoEnsamble">
 													<button class="btn btn-soft-info btn-sm me-1 w-100" @click="AbrirOffCanvasControlEnsamble(item,'responsables')"  data-bs-toggle="tooltip" data-bs-placement="top" title="Responsable">
 														<i class="ri-group-line fs-18"></i>
 													</button>
 												</div>
-												<div class="col-6"  v-show="item.estado_ensamble == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamble' || tipoUser == 'admin')  && item.actividad != 0 && item.habilitadoEnsamble" data-bs-toggle="tooltip" data-bs-placement="top" title="Finalizar">
-													<button class="btn btn-soft-success btn-sm mt-0 w-100" @click="AbrirOffCanvasControlEnsamble(item,'finalizar')">
+												<div class="col-6"  v-show="item.estado_ensamble == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_ensamble'  || tipoUser == 'admin')  && item.actividad != 0 && item.habilitadoEnsamble" data-bs-toggle="tooltip" data-bs-placement="top" title="Finalizar">
+ 													<button class="btn btn-soft-success btn-sm mt-0 w-100" @click="AbrirOffCanvasControlEnsamble(item,'finalizar')">
 														<i class="ri-check-fill fs-18"></i>
 													</button>
 												</div>
@@ -750,6 +1014,176 @@
                 </div>
             </div>
         </div>
+		<div class="offcanvas offcanvas-end" tabindex="-1" id="canvasFormularioSolicitudMaterial" aria-labelledby="offcanvasRightLabel">
+            <div class="offcanvas-header bg-light">
+                <div class="d-flex w-100">
+                    <h5 id="offcanvasRightLabel" class="m-0" v-text="'Código Orden - ' + registroOrden.orden_produccion"></h5>
+                </div>
+                <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            </div>
+            <div class="offcanvas-body">
+				<div class="row border-bottom align-items-center">
+					<div class="col-7 px-1 ">
+						<h6 class="mb-2  text-uppercase fw-semibold">Materiales</h6>
+					</div>
+					<div class="col-2 px-1 text-center">
+						<h6 class="mb-2 text-uppercase fw-semibold">Disp.</h6>
+					</div>
+					<div class="col-3 px-1 text-center">
+						<h6 class="mb-2 text-uppercase fw-semibold">Cant.</h6>
+					</div>
+				</div>
+				<div class="row py-2 my-1 border-bottom align-items-center">
+					<div class="col-7 px-1 ">
+						<h6 class="mb-1 lh-base fs-12" style="
+							white-space: nowrap;
+							overflow: hidden;
+							text-overflow: ellipsis;
+						">
+							WWB11010
+							<i class="mdi mdi-circle-medium align-middle mx-1"></i>
+							0400950007153
+						</h6>
+						<p class="text-muted fs-12 mb-0" style="
+							display: -webkit-box;
+							-webkit-line-clamp: 1;
+							-webkit-box-orient: vertical;
+							overflow: hidden;
+							text-overflow: ellipsis;
+						">
+							<a href="#" class="text-reset">
+							ABRAZADERA DE FIJACIÓN / 304 / MIRROR / T=8-12MM OLD CODE: WB1101 *** SAP 0400950007153 ***
+							</a>
+						</p>
+					</div>
+					<div class="col-2 px-1 d-flex align-items-center justify-content-center">
+						<h6 class="mb-0 lh-base fs-13" style="
+							white-space: nowrap;
+							overflow: hidden;
+							text-overflow: ellipsis;
+						">
+							24
+						</h6>
+					</div>
+					<div class="col-3 px-1 text-center">
+						<input type="number" class="form-control text-center" placeholder="Cant.">
+					</div>
+				</div>
+				<div class="row py-2 my-1 border-bottom align-items-center">
+					<div class="col-7 px-1 ">
+						<h6 class="mb-1 lh-base fs-12" style="
+							white-space: nowrap;
+							overflow: hidden;
+							text-overflow: ellipsis;
+						">
+							WLS1104B
+							<i class="mdi mdi-circle-medium align-middle mx-1"></i>
+							0400950007107
+						</h6>
+						<p class="text-muted fs-12 mb-0" style="
+							display: -webkit-box;
+							-webkit-line-clamp: 1;
+							-webkit-box-orient: vertical;
+							overflow: hidden;
+							text-overflow: ellipsis;
+						">
+							<a href="#" class="text-reset">
+								MANIJA HANDLE / DIAMETRO 14MM / L=457MM / 304 / MIRROR OLD CODE: LS501 *** SAP 0400950007107***
+							</a>
+						</p>
+					</div>
+					<div class="col-2 px-1 d-flex align-items-center justify-content-center">
+						<h6 class="mb-0 lh-base fs-13" style="
+							white-space: nowrap;
+							overflow: hidden;
+							text-overflow: ellipsis;
+						">
+							5
+						</h6>
+					</div>
+					<div class="col-3 px-1 text-center">
+						<input type="number" class="form-control text-center" placeholder="Cant.">
+					</div>
+				</div>
+				<div class="row py-2 my-1 border-bottom align-items-center">
+					<div class="col-7 px-1 ">
+						<h6 class="mb-1 lh-base fs-12" style="
+							white-space: nowrap;
+							overflow: hidden;
+							text-overflow: ellipsis;
+						">
+							BACKER_ROD_1/4
+							<i class="mdi mdi-circle-medium align-middle mx-1"></i>
+							0500050000115
+						</h6>
+						<p class="text-muted fs-12 mb-0" style="
+							display: -webkit-box;
+							-webkit-line-clamp: 1;
+							-webkit-box-orient: vertical;
+							overflow: hidden;
+							text-overflow: ellipsis;
+						">
+							<a href="#" class="text-reset">
+								BACKER_ROD_1/4 (ROLLO X 975 M) (SELLALON) SAP **0500050000115**
+							</a>
+						</p>
+					</div>
+					<div class="col-2 px-1 d-flex align-items-center justify-content-center">
+						<h6 class="mb-0 lh-base fs-13" style="
+							white-space: nowrap;
+							overflow: hidden;
+							text-overflow: ellipsis;
+						">
+							1
+						</h6>
+					</div>
+					<div class="col-3 px-1 text-center">
+						<input type="number" class="form-control text-center" placeholder="Cant.">
+					</div>
+				</div>
+				<div class="row py-2 my-1 border-bottom align-items-center">
+					<div class="col-7 px-1 ">
+						<h6 class="mb-1 lh-base fs-12" style="
+							white-space: nowrap;
+							overflow: hidden;
+							text-overflow: ellipsis;
+						">
+							COR_348501
+							<i class="mdi mdi-circle-medium align-middle mx-1"></i>
+							0400950001572
+						</h6>
+						<p class="text-muted fs-12 mb-0" style="
+							display: -webkit-box;
+							-webkit-line-clamp: 1;
+							-webkit-box-orient: vertical;
+							overflow: hidden;
+							text-overflow: ellipsis;
+						">
+							<a href="#" class="text-reset">
+								EMPAQUE JUNTA EXTERIOR MARCA CORTIZO ***SAP 0400950001572***
+							</a>
+						</p>
+					</div>
+					<div class="col-2 px-1 d-flex align-items-center justify-content-center">
+						<h6 class="mb-0 lh-base fs-13" style="
+							white-space: nowrap;
+							overflow: hidden;
+							text-overflow: ellipsis;
+						">
+							8
+						</h6>
+					</div>
+					<div class="col-3 px-1 text-center">
+						<input type="number" class="form-control text-center" placeholder="Cant.">
+					</div>
+				</div>
+            </div>
+			<div class="offcanvas-footer border-top">
+				<div class="p-2">
+					<button class="btn btn-success w-100" >Guardar Solicitud</button>
+				</div>
+			</div>
+        </div>
 	</div>
 </div>
 @stop
@@ -799,6 +1233,23 @@
 				scrollbar-width: thin; /* Firefox */
 			}
 		}
+		.digit-input{
+			width: 74px;
+			height: 74px;
+			background: #ffffff;
+			border: 1px solid #E1E1E1;
+			border-radius: 8px;
+			text-align: center;
+			margin-right: 15px;
+			font-weight: 700;
+			font-size: 26px;
+			color: #000000;
+			outline: none;
+		}
+		.oculto {
+			display: none !important;
+		}
+
 	</style>
 @stop
 @section('js')

@@ -237,7 +237,9 @@ class ManoObraLiquidacionesController extends Controller {
                         ->where('id', $datos->idContrato)
                         ->value('idMunicipio');
 
-            $precios_instalaciones = precios_instalaciones::where('estado', 1)->get()
+            $precios_instalaciones = precios_instalaciones::where('estado', 1)
+                        ->where('tipo', 3) //Tipo: Liquidaciones
+                        ->get()
                         ->filter(function ($item) use ($idMunicipio) {
                             $municipios = json_decode($item->ids_municipios);
                             return in_array($idMunicipio, $municipios);
@@ -324,7 +326,8 @@ class ManoObraLiquidacionesController extends Controller {
                 ->where('id', $datos->idContrato)
                 ->value('idMunicipio');
 
-            $listaPrecios = precios_instalaciones::where('estado', 1)->get()
+            $listaPrecios = precios_instalaciones::where('estado', 1)->where('tipo', 3) //Tipo: Liquidaciones
+                ->get()
                 ->filter(function ($item) use ($idMunicipio) {
                     $municipios = json_decode($item->ids_municipios);
                     return in_array($idMunicipio, $municipios);

@@ -917,6 +917,9 @@ Route::post('FinalizarEnsamble', [ControlEnsambleController::class, 'FinalizarEn
 Route::post('GuardarObservacionesControlEnsamble', [ControlEnsambleController::class, 'GuardarObservacionesControlEnsamble'])->middleware('auth');
 Route::get('actualizar-ensamble', [ControlEnsambleController::class, 'ActualizarEnsamble'])->middleware('auth');
 Route::post('ReenviarDevoluviones', [ControlEnsambleController::class, 'ReenviarDevoluviones'])->middleware('auth');
+Route::post('ValidarPIN', [ControlEnsambleController::class, 'ValidarPIN'])->middleware('auth');
+Route::post('MostrarOrdenesRadicado', [ControlEnsambleController::class, 'MostrarOrdenesRadicado'])->middleware('auth');
+Route::post('ListarRadicadosSolicitudMateriales', [ControlEnsambleController::class, 'ListarRadicadosSolicitudMateriales'])->middleware('auth');
 
 //=========FIN CONTROL PRODUCCION=========
 // Notificaciones
@@ -1026,6 +1029,9 @@ Route::post('ListarCotizaciones', [CotizacionesController::class, 'ListarCotizac
 Route::post('ObtenerInformacionGeneralCotizacion', [CotizacionesController::class, 'ObtenerInformacionGeneralCotizacion'])->middleware('auth');
 Route::post('ObtenerUrlSistema', [CotizacionesController::class, 'ObtenerUrlSistema'])->middleware('auth');
 Route::get('GenerarExcelCotizacion', [CotizacionesController::class, 'GenerarExcelCotizacion'])->middleware('auth');
+Route::post('ObtenerAdicionalesCotizacion', [CotizacionesController::class, 'ObtenerAdicionalesCotizacion'])->middleware('auth');
+Route::post('ActualizarAdicionalesCotizacion', [CotizacionesController::class, 'ActualizarAdicionalesCotizacion'])->middleware('auth');
+Route::post('ObtenerConfiguracionCotizacion', [CotizacionesController::class, 'ObtenerConfiguracionCotizacion'])->middleware('auth');
 
 
 

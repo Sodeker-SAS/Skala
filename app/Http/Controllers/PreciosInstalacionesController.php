@@ -60,41 +60,124 @@ class PreciosInstalacionesController extends Controller
         }
         return json_encode($mensaje);
     }
+    // public function GuardarListaPrecios(){
+    //     $datos = json_decode($_POST['data']);
+    //     dd($datos);
+    //     try {
+    //         $id_usuario = Auth::id();
+    //         if (!isset($datos->id) ) {
+    //             $precios_instalacion = precios_instalaciones::create([
+    //                 'nombre' =>$datos->nombre,
+    //                 'tipo' =>$datos->tipo,
+    //                 'descripcion' =>$datos->descripcion,
+    //                 'ids_municipios' =>json_encode($datos->ids_municipios),
+    //                 'fecha_inicio' =>$datos->fecha_inicio,
+    //                 'fecha_fin' =>$datos->fecha_fin,
+    //                 'estado' =>$datos->estado,
+    //                 'id_usuario_crea' =>$id_usuario,
+    //                 'id_usuario_modifica'=>$id_usuario,
+    //                 'created_at' => date('Y-m-d H:i:s'),
+    //                 'updated_at' => date('Y-m-d H:i:s'),
+    //             ]);
+                
+    //         } else {
+    //             $precios_instalacion = precios_instalaciones::find($datos->id);
+    //             $precios_instalacion->nombre = $datos->nombre;
+    //             $precios_instalacion->tipo = $datos->tipo;
+    //             $precios_instalacion->descripcion = $datos->descripcion;
+    //             $precios_instalacion->ids_municipios = json_encode($datos->ids_municipios);
+    //             $precios_instalacion->fecha_inicio = $datos->fecha_inicio;
+    //             $precios_instalacion->fecha_fin = $datos->fecha_fin;
+    //             $precios_instalacion->estado = $datos->estado;
+    //             $precios_instalacion->id_usuario_modifica = $id_usuario;
+    //             $precios_instalacion->updated_at = date('Y-m-d H:i:s');
+    //             $precios_instalacion->save();
+
+    //             // Guardar los lines de la lista de precios
+    //             foreach ($datos->precios_instalaciones_lines as $line) {
+    //                 $precios_instalacion_line = new precios_instalaciones_lines();
+    //                 $precios_instalacion_line->id_precios_instalaciones = $datos->id;
+    //                 $precios_instalacion_line->id_item_sap = $line->id;
+    //                 $precios_instalacion_line->valor = $line->valor;
+    //                 $precios_instalacion_line->id_usuario_crea = $id_usuario;
+    //                 $precios_instalacion_line->id_usuario_modifica = $id_usuario;
+    //                 $precios_instalacion_line->created_at = date('Y-m-d H:i:s');
+    //                 $precios_instalacion_line->updated_at = date('Y-m-d H:i:s');
+    //                 $precios_instalacion_line->save();
+    //             }
+    //         }
+    //         $mensaje = ["Titulo" => "Éxito", "Respuesta" => "Se guardo de manera correcta", "Tipo" => "success"];
+    //     } catch (\Throwable $th) {
+    //         $mensaje = ["Titulo" => "Error", "Respuesta" => "Algo salio mal contacte con al administrador del sistema.", "Tipo" => "error"];
+    //     }
+    //     return json_encode($mensaje);
+    // }
     public function GuardarListaPrecios(){
         $datos = json_decode($_POST['data']);
         try {
             $id_usuario = Auth::id();
-            if (!isset($datos->id) ) {
+            $fecha_actual = date('Y-m-d H:i:s');
+            $precios_instalacion = null;
+            // dd($datos);
+            // Crear o actualizar la lista de precios
+            if (!isset($datos->id)) {
                 $precios_instalacion = precios_instalaciones::create([
-                    'nombre' =>$datos->nombre,
-                    'descripcion' =>$datos->descripcion,
-                    'ids_municipios' =>json_encode($datos->ids_municipios),
-                    'fecha_inicio' =>$datos->fecha_inicio,
-                    'fecha_fin' =>$datos->fecha_fin,
-                    'estado' =>$datos->estado,
-                    'id_usuario_crea' =>$id_usuario,
-                    'id_usuario_modifica'=>$id_usuario,
-                    'created_at' => date('Y-m-d H:i:s'),
-                    'updated_at' => date('Y-m-d H:i:s'),
+                    'nombre' => $datos->nombre,
+                    'tipo' => $datos->tipo,
+                    'descripcion' => $datos->descripcion,
+                    'ids_municipios' => json_encode($datos->ids_municipios),
+                    'fecha_inicio' => $datos->fecha_inicio,
+                    'fecha_fin' => $datos->fecha_fin,
+                    'estado' => $datos->estado,
+                    'id_usuario_crea' => $id_usuario,
+                    'id_usuario_modifica' => $id_usuario,
+                    'created_at' => $fecha_actual,
+                    'updated_at' => $fecha_actual,
                 ]);
-            }else{
+            } else {
                 $precios_instalacion = precios_instalaciones::find($datos->id);
-                $precios_instalacion->nombre = $datos->nombre;
-                $precios_instalacion->descripcion = $datos->descripcion;
-                $precios_instalacion->ids_municipios = json_encode($datos->ids_municipios);
-                $precios_instalacion->fecha_inicio = $datos->fecha_inicio;
-                $precios_instalacion->fecha_fin = $datos->fecha_fin;
-                $precios_instalacion->estado = $datos->estado;
-                $precios_instalacion->id_usuario_modifica = $id_usuario;
-                $precios_instalacion->updated_at = date('Y-m-d H:i:s');
-                $precios_instalacion->save();
+                $precios_instalacion->update([
+                    'nombre' => $datos->nombre,
+                    'tipo' => $datos->tipo,
+                    'descripcion' => $datos->descripcion,
+                    'ids_municipios' => json_encode($datos->ids_municipios),
+                    'fecha_inicio' => $datos->fecha_inicio,
+                    'fecha_fin' => $datos->fecha_fin,
+                    'estado' => $datos->estado,
+                    'id_usuario_modifica' => $id_usuario,
+                    'updated_at' => $fecha_actual,
+                ]);
+    
+                // Eliminar lines si existen
+                $lineas_existentes = precios_instalaciones_lines::where('id_precios_instalaciones', $datos->id)->count();
+                if ($lineas_existentes > 0) {
+                    precios_instalaciones_lines::where('id_precios_instalaciones', $datos->id)->delete();
+                }
             }
-            $mensaje = ["Titulo" => "Éxito", "Respuesta" => "Se guardo de manera correcta", "Tipo" => "success"];
+    
+            // Obtener ID correcto para las líneas (nuevo o existente)
+            $id_lista = $precios_instalacion->id;
+    
+            // Crear las nuevas líneas
+            foreach ($datos->precios_instalaciones_lines as $line) {
+                precios_instalaciones_lines::create([
+                    'id_precios_instalaciones' => $id_lista,
+                    'id_item_sap' => $line->id,
+                    'valor' => $line->valor,
+                    'id_usuario_crea' => $id_usuario,
+                    'id_usuario_modifica' => $id_usuario,
+                    'created_at' => $fecha_actual,
+                    'updated_at' => $fecha_actual,
+                ]);
+            }
+            $mensaje = ["Titulo" => "Éxito", "Respuesta" => "Se guardó de manera correcta", "Tipo" => "success"];
         } catch (\Throwable $th) {
-            $mensaje = ["Titulo" => "Error", "Respuesta" => "Algo salio mal contacte con al administrador del sistema.", "Tipo" => "error"];
+            dd($th);
+            $mensaje = ["Titulo" => "Error", "Respuesta" => "Algo salió mal. Contacte con el administrador del sistema.", "Tipo" => "error"];
         }
+    
         return json_encode($mensaje);
-    }
+    }    
     public function ListarListasPrecios(){
         try {
             $precios_instalaciones = DB::table('precios_instalaciones')
@@ -110,14 +193,40 @@ class PreciosInstalacionesController extends Controller
     public function MostrarListaPrecios(){
         $datos = json_decode($_POST['data']);
         $precios_instalaciones = "";
+        $precios_instalacion_lines = [];
         try {
             $precios_instalaciones = DB::table('precios_instalaciones')
                 ->where('id', $datos->id)
                 ->first();
             $precios_instalaciones->ids_municipios = json_decode($precios_instalaciones->ids_municipios);
-            $mensaje = ["Titulo" => "Éxito", "Respuesta" => "Se listo de manera correcta", "Tipo" => "success", "precios_instalaciones" => $precios_instalaciones];
+            $precios_instalacion_lines = precios_instalaciones_lines::where('id_precios_instalaciones', $datos->id)->get();
+
+            $items_sap = [];
+            foreach ($precios_instalacion_lines as $line) {
+                $item = DB::table('precios_instalaciones_sap_items')
+                        ->leftJoin('precios_instalaciones_categorias', 'precios_instalaciones_sap_items.id_categoria', '=', 'precios_instalaciones_categorias.id')
+                        ->leftJoin('precios_instalaciones_unidades_medidas', 'precios_instalaciones_sap_items.id_unidad_medida', '=', 'precios_instalaciones_unidades_medidas.id')
+                        ->select(
+                            'precios_instalaciones_sap_items.*',
+                            'precios_instalaciones_categorias.descripcion as categoria',
+                            'precios_instalaciones_unidades_medidas.descripcion as unidad_medida'
+                        )
+                        ->where('precios_instalaciones_sap_items.id', $line->id_item_sap)
+                        ->first();
+                // Añadir el valor desde la línea
+                if ($item) {
+                    $item->valor = $line->valor;
+                    $items_sap[] = $item;
+                }
+            }
+            $mensaje = ["Titulo" => "Éxito", "Respuesta" => "Se listo de manera correcta", "Tipo" => "success", "precios_instalaciones" => $precios_instalaciones,
+            "precios_instalacion_lines" => $items_sap
+        ];
         } catch (\Throwable $th) {
-            $mensaje = ["Titulo" => "Error", "Respuesta" => "Algo salio mal contacte con al administrador del sistema.", "Tipo" => "error", "precios_instalaciones" => $precios_instalaciones];
+            // dd($th);
+            $mensaje = ["Titulo" => "Error", "Respuesta" => "Algo salio mal contacte con al administrador del sistema.", "Tipo" => "error", "precios_instalaciones" => $precios_instalaciones,
+            "precios_instalacion_lines" => $items_sap
+        ];
         }
         return json_encode($mensaje);
     }
@@ -222,8 +331,4 @@ class PreciosInstalacionesController extends Controller
         }
         return json_encode($mensaje);
     }
-
-
-
-
 }

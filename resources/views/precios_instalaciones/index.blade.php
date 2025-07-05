@@ -51,14 +51,23 @@
                                     </div>
                                 </div>
                                 <div class="row">
-                                    <div class="col-md-6 mb-3">
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">Tipo</label>
+                                        <select name="" id="sel_tipo" class="form-control select2 accion">
+                                            <option value="0">Seleccione...</option>
+                                            <option value="1">Mano Obra Ensamble</option>
+                                            <option value="2">Mano Obra Liquidación</option>
+                                            <option value="3">Liquidaciones</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
                                         <label for="sel_fecha_inicio" class="form-label">Fecha Inicio</label>
                                         <div class="input-group">
                                             <input type="text" id="sel_fecha_inicio" class="form-control flatpickr flatpickr-input active accion" placeholder="Seleccione Fecha Inicio" required="" readonly="readonly">
                                             <span class="input-group-text"><i class="ri-calendar-event-line"></i></span>
                                         </div>
                                     </div>
-                                    <div class="col-md-6 mb-3">
+                                    <div class="col-md-4 mb-3">
                                         <label for="sel_fecha_fin" class="form-label">Fecha Fin</label>
                                         <div class="input-group">
                                             <input type="text" id="sel_fecha_fin" class="form-control flatpickr flatpickr-input active accion" placeholder="Seleccione Fecha Fin" required="" readonly="readonly">
@@ -81,7 +90,7 @@
                                     <li class="nav-item" role="presentation" @click="NavPrecios()">
                                         <a class="nav-link py-3 Precios active" id="Precios-tab" data-bs-toggle="tab" href="#precios" role="tab" aria-selected="true">
                                             <i class="ri-money-dollar-circle-fill me-1 align-bottom"></i> Precios
-                                            <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" >0</span>
+                                            <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="precios_instalaciones_lines.length"></span>
                                         </a>
                                     </li>
                                     <li class="nav-item" role="presentation" @click="NavRecargos()">
@@ -115,13 +124,20 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <tr v-for="detalle in precios_instalaciones_lines" :key="detalle.id">
+                                            <tr v-for="detalle in precios_instalaciones_lines" :key="detalle.id" class="align-middle">
                                                 <td v-text="detalle.item"></td>
                                                 <td v-text="detalle.codigo_sap"></td>
                                                 <td class="text-uppercase text-truncate" style="max-width: 150px;" v-text="detalle.categoria"></td>
                                                 <td class="text-uppercase text-truncate" style="max-width: 250px;" v-text="detalle.titulo"></td>
                                                 <td class="text-uppercase"  v-text="detalle.unidad_medida"></td>
-                                                <td v-text="'$'+detalle.valor"></td>
+                                                <!-- <td v-text="'$'+detalle.valor"></td> -->
+                                                <td style="min-width: 120px;">
+                                                    <div class="input-group">
+                                                        <!-- <input type="text" class="form-control formato-miles" :id="'txt_valor' + detalle.id" :value="(detalle.valor)" @input="GuardarValorItemsSap(detalle.id)" placeholder="Ingrese Valor" aria-label="Ingrese Valor" aria-describedby="basic-addon2" :disabled="btnMostrar == 'Ver'"> -->
+                                                        <input type="text" class="form-control formato-miles" :id="'txt_valor' + detalle.id" @input="GuardarValorItemsSap(detalle.id)" placeholder="Ingrese Valor" :disabled="btnMostrar == 'Ver'">
+                                                        <!-- <span class="input-group-text" id="basic-addon2">$</span> -->
+                                                    </div>
+                                                </td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -200,7 +216,7 @@
                     </form>
                 </div>
                 <div style="padding: 1%;">
-                    <table  class="table nowrap dataTable mb-0" style="border-collapse: collapse; border-spacing: 0; width: 100%;visibility:hidden;"   id="tabla_listas_precios">
+                    <table  class="table nowrap dataTable mb-0" style="border-collapse: collapse; border-spacing: 0; width: 100%;visibility:hidden;" id="tabla_listas_precios">
                         <thead class="text-muted table-light">
                             <tr>
                                 <th>Código</th>
@@ -317,7 +333,7 @@
                                             <th>Categoría</th>
                                             <th>Título</th>
                                             <th>Unidad</th>
-                                            <th>Valor</th>
+                                            <!-- <th>Valor</th> -->
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -337,12 +353,12 @@
                                             <td class="text-uppercase text-truncate" style="cursor: pointer; max-width: 150px;"  v-text="item.categoria"  @click="SeleccionarItemSap(item.id)"></td>
                                             <td class="text-uppercase text-truncate" style="cursor: pointer; max-width: 250px;"  v-text="item.titulo"  @click="SeleccionarItemSap(item.id)"></td>
                                             <td class="text-uppercase" style="cursor: pointer;"  v-text="item.unidad_medida"  @click="SeleccionarItemSap(item.id)"></td>
-                                            <td style="min-width: 120px;">
+                                            <!-- <td style="min-width: 120px;">
                                                 <div class="input-group">
                                                     <span class="input-group-text" id="basic-addon2">$</span>
-                                                    <input type="text"  class="form-control" :id="'txt_valor' +item.id" :value="FormatearValor(item.valor)" @input="GuardarValorItemsSap(item.id)" placeholder="Ingrese Valor" aria-label="Ingrese Valor" aria-describedby="basic-addon2">
+                                                    <input type="text"  class="form-control" :id="'txt_valor' +item.id" :value="(item.valor)" @input="GuardarValorItemsSap(item.id)" placeholder="Ingrese Valor" aria-label="Ingrese Valor" aria-describedby="basic-addon2">
                                                 </div>
-                                            </td>
+                                            </td> -->
                                         </tr>
                                     </tbody>
                                 </table>
@@ -375,6 +391,7 @@
 <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/cleave.js@1.6.0/dist/cleave.min.js"></script>
 
 <script src="/js/global.js"></script>
 <script src="/js/precios_instalaciones/precios_instalaciones.js"></script>

@@ -63,7 +63,7 @@ Vue.component("comp-cotizacion-item", {
 
     CalcularTotalesItem() {
       const registro = {
-        idCotizacion: this.item.id_cotizacion,
+        idCotizacion: this.idCotizacion,
         idItem: this.item.id,
       };
 
@@ -159,6 +159,7 @@ Vue.component("comp-cotizacion-item", {
   props: [
     "item", 
     "index",
+    "idCotizacion"
   ],
   mounted() {
     // this.ObtenerComposicionesCotizacion();
@@ -287,6 +288,7 @@ Vue.component("comp-cotizacion-item", {
                 :key="'item-line-' + composicion.id" 
                 ref="itemArticulo"
                 :composicion="composicion"
+                :id-cotizacion="idCotizacion"
                 @calcular-totales-item="CalcularTotalesItem"
                 @eliminar-composicion="EliminarComposicion"
               >

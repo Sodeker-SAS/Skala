@@ -4,18 +4,12 @@ Vue.component("comp-cotizacion", {
   provide() {
     return {
       CalcularTotalesCotizacion: this.CalcularTotalesCotizacion,
-      configuracion: this.configuracion,
     };
   },
 
   data: function () {
     return {
       id: this.idCotizacion, // ID de la cotización actual
-      configuracion: {
-        id: null,
-        codigo: null,
-        descripcion: null,
-      }
     };
   },
 
@@ -46,7 +40,11 @@ Vue.component("comp-cotizacion", {
 
     FinalizarCotizacion() {
       vue_cotizaciones.tipoVista = 'lista';
-    }
+    },
+
+    CalcularItems() {
+      this.$refs.cotizacionItems.CalcularTotalesItems();
+    },
 
     
   },
@@ -81,8 +79,8 @@ Vue.component("comp-cotizacion", {
       <div class="row">
         <div class="col-9">
 
-          <comp-cotizacion-form-info-general :id-cotizacion="id" :tipo-vista="tipoVista" />
-          <comp-cotizacion-items :id-cotizacion="id" :tipo-vista="tipoVista" />
+          <comp-cotizacion-form-info-general :id-cotizacion="id" :tipo-vista="tipoVista" @calcular-items="CalcularItems" />
+          <comp-cotizacion-items :id-cotizacion="id" :tipo-vista="tipoVista" ref="cotizacionItems"/>
           
           <div class="card" id="card-botones" >
             <div class="card-body">
@@ -98,7 +96,7 @@ Vue.component("comp-cotizacion", {
 
 
         <div class="col-3">
-          <comp-cotizacion-totales :id-cotizacion="id" ref="cotizacionTotales" />
+          <comp-cotizacion-totales :id-cotizacion="id" ref="cotizacionTotales" @calcular-items="CalcularItems" />
         </div>
 
 

@@ -1,6 +1,5 @@
 Vue.component("comp-cotizacion-form-info-general", {
   name: "comp-cotizacion-form-info-general",
-  inject: ["configuracion"],
   data: function () {
     return {
       terceros: [],
@@ -20,7 +19,6 @@ Vue.component("comp-cotizacion-form-info-general", {
         fechaInstalacion: '',
         idTipoIva: '',
         idRangoValorEstimado: '',
-        idConfiguracionCotizacion: '',
         notas: '',
       },
 
@@ -297,15 +295,7 @@ Vue.component("comp-cotizacion-form-info-general", {
       vue_global.ajax_peticion("GuardarInformacionGeneralCotizacion", registro, [
         (respuesta) => {
           if (respuesta.status == 'success') {
-            if (respuesta.configuracion) {
-              this.configuracion.id = respuesta.configuracion.id;
-              this.configuracion.codigo = respuesta.configuracion.codigo;
-              this.configuracion.descripcion = respuesta.configuracion.descripcion;
-            }else {
-              this.configuracion.id = null;
-              this.configuracion.codigo = null;
-              this.configuracion.descripcion = null;
-            }
+            console.info("Información general de la cotización guardada correctamente.");
           }
         }
       ])
@@ -519,7 +509,27 @@ Vue.component("comp-cotizacion-form-info-general", {
         this.GuardarInformacionGeneralCotizacion();
       },
       deep: true // Importante para observar cambios en objetos anidados
-    }
+    },
+
+    'registro.idTipoIva': {
+      handler(newValue, oldValue) {
+        if (this.habilitarGuardadoAutomatico) {
+          setTimeout(() => {
+            this.$emit('calcular-items');
+          }, 1000);
+        }
+      }
+    },
+
+    'registro.idRangoValorEstimado': {
+      handler(newValue, oldValue) {
+        if (this.habilitarGuardadoAutomatico) {
+          setTimeout(() => {
+            this.$emit('calcular-items');
+          }, 1000);
+        }
+      }
+    },
   },
 
 
