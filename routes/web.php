@@ -1031,6 +1031,8 @@ Route::post('ObtenerUrlSistema', [CotizacionesController::class, 'ObtenerUrlSist
 Route::post('ObtenerAdicionalesCotizacion', [CotizacionesController::class, 'ObtenerAdicionalesCotizacion'])->middleware('auth');
 Route::post('ActualizarAdicionalesCotizacion', [CotizacionesController::class, 'ActualizarAdicionalesCotizacion'])->middleware('auth');
 Route::post('ObtenerConfiguracionCotizacion', [CotizacionesController::class, 'ObtenerConfiguracionCotizacion'])->middleware('auth');
+Route::post('ObtenerParametrosCotizacion', [CotizacionesController::class, 'ObtenerParametrosCotizacion'])->middleware('auth');
+Route::post('GuardarParametrosCotizacion', [CotizacionesController::class, 'GuardarParametrosCotizacion'])->middleware('auth');
 
 
 //Rutas Configuraciones Cotizaciones

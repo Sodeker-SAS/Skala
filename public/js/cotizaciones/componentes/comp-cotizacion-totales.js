@@ -9,6 +9,9 @@ Vue.component("comp-cotizacion-totales", {
           porcentaje: 0,
           valor: 0
         },
+
+        subTotal1: 0,
+
         aiu: {
           porcentajeAdministracion: 0,
           porcentajeImprevistos: 0,
@@ -16,8 +19,12 @@ Vue.component("comp-cotizacion-totales", {
           valorAdministracion: 0,
           valorImprevistos: 0,
           valorUtilidad: 0,
-          totalAiu: 0
+          porcentajeAiu: 0,
+          valorAiu: 0
         },
+
+        subTotal2: 0,
+
         iva: {
           tipo: null,
           porcentaje: 0,
@@ -45,6 +52,14 @@ Vue.component("comp-cotizacion-totales", {
           codigo: null,
           porcentaje: 0,
         }
+      },
+
+      editarParametrosCotizacion: {
+        tipo: "", // descuento o aiu
+        porcentajeDescuento: null,
+        porcentajeAdministracion: null,
+        porcentajeImprevistos: null,
+        porcentajeUtilidad: null,
       }
     };
   },
@@ -60,6 +75,7 @@ Vue.component("comp-cotizacion-totales", {
             this.totales.total = respuesta.total;
             this.totales.base = respuesta.base;
             this.cantidadItems = respuesta.cant_items;
+            this.ObtenerParametrosCotizacion();
           }
         }
       ]);
@@ -123,6 +139,64 @@ Vue.component("comp-cotizacion-totales", {
           }
         }
       ]);
+    },
+
+    AbrirModalParametrosCotizacion(tipo) {
+      this.editarParametrosCotizacion.tipo = tipo;
+      this.editarParametrosCotizacion.porcentajeDescuento = this.totales.descuento.porcentaje;
+      this.editarParametrosCotizacion.porcentajeAdministracion = this.totales.aiu.porcentajeAdministracion;
+      this.editarParametrosCotizacion.porcentajeImprevistos = this.totales.aiu.porcentajeImprevistos;
+      this.editarParametrosCotizacion.porcentajeUtilidad = this.totales.aiu.porcentajeUtilidad;
+      $("#modal-parametros-cotizacion").modal("show");
+    },
+
+    GuardarParametrosCotizacion() {
+      const registro = {
+        idCotizacion: this.idCotizacion,
+        tipo: this.editarParametrosCotizacion.tipo,
+        porcentajeDescuento: this.editarParametrosCotizacion.porcentajeDescuento,
+        porcentajeAdministracion: this.editarParametrosCotizacion.porcentajeAdministracion,
+        porcentajeImprevistos: this.editarParametrosCotizacion.porcentajeImprevistos,
+        porcentajeUtilidad: this.editarParametrosCotizacion.porcentajeUtilidad
+      };
+
+      vue_global.ajax_peticion("GuardarParametrosCotizacion", registro, [
+        (respuesta) => {
+          if (respuesta.status == 'success') {
+            $("#modal-parametros-cotizacion").modal("hide");
+            this.ObtenerParametrosCotizacion();
+            this.Calcular();
+          }
+        }
+      ]);
+    },
+
+    ObtenerParametrosCotizacion() {
+      const registro = {
+        idCotizacion: this.idCotizacion,
+      };
+
+      vue_global.ajax_peticion("ObtenerParametrosCotizacion", registro, [
+        (respuesta) => {
+          if (respuesta.status == 'success') {
+            this.totales.base = respuesta.base;
+            this.totales.descuento.porcentaje = respuesta.porcentaje_descuento;
+            this.totales.descuento.valor = respuesta.valor_descuento;
+            this.totales.aiu.porcentajeAdministracion = respuesta.porcentaje_administracion;
+            this.totales.aiu.porcentajeImprevistos = respuesta.porcentaje_imprevistos;
+            this.totales.aiu.porcentajeUtilidad = respuesta.porcentaje_utilidad;
+            this.totales.aiu.valorAdministracion = respuesta.valor_administracion;
+            this.totales.aiu.valorImprevistos = respuesta.valor_imprevistos;
+            this.totales.aiu.valorUtilidad = respuesta.valor_utilidad;
+            this.totales.aiu.porcentajeAiu = this.totales.aiu.porcentajeAdministracion + this.totales.aiu.porcentajeImprevistos + this.totales.aiu.porcentajeUtilidad;
+            this.totales.aiu.valorAiu = respuesta.valor_aiu;
+            this.totales.iva.valor = respuesta.valor_iva;
+            this.totales.subTotal1 = respuesta.sub_total_1;
+            this.totales.subTotal2 = respuesta.sub_total_2;
+            this.totales.total = respuesta.total;
+          }
+        }
+      ]);
     }
   },
   computed: {},
@@ -139,9 +213,10 @@ Vue.component("comp-cotizacion-totales", {
     }
   },
   mounted() {
-    this.Calcular();
+    // this.Calcular();
     this.ObtenerAdicionalesCotizacion();
     this.ObtenerConfiguracionCotizacion();
+    this.ObtenerParametrosCotizacion();
   },
   template: /* vue-html */ `
   <div>
@@ -150,9 +225,9 @@ Vue.component("comp-cotizacion-totales", {
       <div class="card-header">
         <h5 class="card-title mb-0">Totales</h5>
       </div>
-      <div class="card-body" style="margin-inline: 0px !important;">
+      <div class="card-body p-0" style="margin-inline: 0px !important;">
         <div class="list-group-item px-0">
-          <div class="d-flex py-2 border-bottom">
+          <div class="d-flex py-2 px-2 border-bottom">
             <div class="flex-grow-1 ms-2">
               <h6 class="mb-1">Base disponible</h6>
               <p class="fs-12 mb-0 text-muted">{{ cantidadItems }} Items</p>
@@ -162,33 +237,87 @@ Vue.component("comp-cotizacion-totales", {
             </div>
           </div>
 
-          <div class="d-flex py-2 border-bottom">
+          <div class="d-flex py-2 px-2 border-bottom">
             <div class="flex-grow-1 ms-2">
               <h6 class="mb-1">Descuento</h6>
-              <div>
-                <span class="fs-12 mb-0 text-muted">0 %</span>
-                <span class="fs-12 mb-0 text-muted text-decoration-underline ms-1" data-bs-toggle="modal" data-bs-target="#modal-descuento" style="cursor: pointer">Editar</span>
+              <div class="d-flex">
+                <span class="fs-12 mb-0 text-muted">{{ formatear_numeros(totales.descuento.porcentaje) }} %</span>
+                <span class="fs-12 mb-0 text-muted text-decoration-underline ms-1" data-bs-toggle="modal" data-bs-target="#modal-descuento" style="cursor: pointer" @click="AbrirModalParametrosCotizacion('descuento')">Editar</span>
               </div>
             </div>
             <div class="flex-shrink-0 text-end">
-              <h6 class="mb-1 mt-2"><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">$ - </font></font></h6>
+              <h6 class="mb-1 mt-2"><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">$ {{ formatear_numeros(totales.descuento.valor) }} </font></font></h6>
             </div>
           </div>
 
-          <div class="d-flex py-2 border-bottom">
+
+          <div class="d-flex py-2 px-2 border-bottom bg-light">
             <div class="flex-grow-1 ms-2">
-              <h6 class="mb-1">AIU</h6>
+              <h6 class="mb-1">Sub total 1</h6>
+              <div class="d-flex">
+                <span class="fs-12 mb-0 text-muted">Base disponible - descuento</span>
+              </div>
+            </div>
+            <div class="flex-shrink-0 text-end">
+              <h6 class="mb-1 mt-2"><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">$ {{ formatear_numeros(totales.subTotal1) }} </font></font></h6>
+            </div>
+          </div>
+
+          <div class="d-flex py-2 px-2 border-bottom">
+            <div class="flex-grow-1 ms-2">
+              <h6 class="mb-1">Administración</h6>
               <div>
-                <span class="fs-12 mb-0 text-muted">0 %</span>
+                <span class="fs-12 mb-0 text-muted">{{ formatear_numeros(totales.aiu.porcentajeAdministracion) }} %</span>
                 <span class="fs-12 mb-0 text-muted text-decoration-underline ms-1" data-bs-toggle="modal" data-bs-target="#modal-aiu" style="cursor: pointer">Editar</span>
               </div>
             </div>
             <div class="flex-shrink-0 text-end">
-              <h6 class="mb-1 mt-2"><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">$ - </font></font></h6>
+              <h6 class="mb-1 mt-2"><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">$ {{ formatear_numeros(totales.aiu.valorAdministracion) }} </font></font></h6>
             </div>
           </div>
 
-          <div class="d-flex py-2 border-bottom">
+          <div class="d-flex py-2 px-2 border-bottom">
+            <div class="flex-grow-1 ms-2">
+              <h6 class="mb-1">Imprevistos</h6>
+              <div>
+                <span class="fs-12 mb-0 text-muted">{{ formatear_numeros(totales.aiu.porcentajeImprevistos) }} %</span>
+                <span class="fs-12 mb-0 text-muted text-decoration-underline ms-1" data-bs-toggle="modal" data-bs-target="#modal-aiu" style="cursor: pointer">Editar</span>
+              </div>
+            </div>
+            <div class="flex-shrink-0 text-end">
+              <h6 class="mb-1 mt-2"><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">$ {{ formatear_numeros(totales.aiu.valorImprevistos) }} </font></font></h6>
+            </div>
+          </div>
+
+
+          <div class="d-flex py-2 px-2 border-bottom">
+            <div class="flex-grow-1 ms-2">
+              <h6 class="mb-1">Utilidad</h6>
+              <div>
+                <span class="fs-12 mb-0 text-muted">{{ formatear_numeros(totales.aiu.porcentajeUtilidad) }} %</span>
+                <span class="fs-12 mb-0 text-muted text-decoration-underline ms-1" data-bs-toggle="modal" data-bs-target="#modal-aiu" style="cursor: pointer">Editar</span>
+              </div>
+            </div>
+            <div class="flex-shrink-0 text-end">
+              <h6 class="mb-1 mt-2"><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">$ {{ formatear_numeros(totales.aiu.valorUtilidad) }} </font></font></h6>
+            </div>
+          </div>
+
+          <div class="d-flex py-2 px-2 border-bottom bg-light">
+            <div class="flex-grow-1 ms-2">
+              <h6 class="mb-1">Sub total 2</h6>
+              <div class="d-flex">
+                <span class="fs-12 mb-0 text-muted">Sub total 1 + AIU</span>
+              </div>
+            </div>
+            <div class="flex-shrink-0 text-end">
+              <h6 class="mb-1 mt-2"><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">$ {{ formatear_numeros(totales.subTotal2) }} </font></font></h6>
+            </div>
+          </div>
+
+
+
+          <div class="d-flex py-2 px-2 border-bottom">
             <div class="flex-grow-1 ms-2">
               <h6 class="mb-1">Iva</h6>
               <div>
@@ -197,11 +326,11 @@ Vue.component("comp-cotizacion-totales", {
               </div>
             </div>
             <div class="flex-shrink-0 text-end">
-              <h6 class="mb-1 mt-2"><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">$ - </font></font></h6>
+              <h6 class="mb-1 mt-2"><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">$ {{ formatear_numeros(totales.iva.valor) }} </font></font></h6>
             </div>
           </div>
 
-          <div class="d-flex py-2 border-bottom">
+          <div class="d-flex py-2 px-2 border-bottom bg-light">
             <div class="flex-grow-1 ms-2">
               <h6 class="mb-1">Total</h6>
               <p class="fs-12 mb-0 text-muted">100%</p>
@@ -274,6 +403,59 @@ Vue.component("comp-cotizacion-totales", {
         <button type="button" class="btn btn-success w-100" @click="Guardar()">Guardar</button>
       </div>
     </div>
+
+
+
+
+    <div id="modal-parametros-cotizacion" class="modal fade" tabindex="-1" aria-labelledby="label-modal-parametros-cotizacion" aria-hidden="true" style="display: none;">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="label-modal-parametros-cotizacion">
+              <span>Parametros cotización</span>
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+
+            <div class="row">
+              <div class="col-12">
+                <label class="form-label align-items-center" for="txt-descuento">Descuento (%)</label>
+                <input type="number" class="form-control" id="txt-descuento" placeholder="Eje: 10" v-model="editarParametrosCotizacion.porcentajeDescuento">
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-12">
+                <label class="form-label align-items-center" for="txt-administracion">Administración (%)</label>
+                <input type="number" class="form-control" id="txt-administracion" placeholder="Eje: 10" v-model="editarParametrosCotizacion.porcentajeAdministracion">
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-12">
+                <label class="form-label align-items-center" for="txt-imprevistos">Imprevistos (%)</label>
+                <input type="number" class="form-control" id="txt-imprevistos" placeholder="Eje: 10" v-model="editarParametrosCotizacion.porcentajeImprevistos">
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-12">
+                <label class="form-label align-items-center" for="txt-utilidad">Utilidad (%)</label>
+                <input type="number" class="form-control" id="txt-utilidad" placeholder="Eje: 10" v-model="editarParametrosCotizacion.porcentajeUtilidad">
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+            <button type="button" class="btn btn-primary " @click="GuardarParametrosCotizacion()">Guardar</button>
+          </div>
+        </div>
+        <!-- /.modal-content -->
+      </div>
+      <!-- /.modal-dialog -->
+    </div>
+    <!-- /.modal -->
   
   </div>
   `,
