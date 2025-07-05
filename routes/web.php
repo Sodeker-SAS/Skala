@@ -1025,6 +1025,8 @@ Route::post('CalcularTotalesCotizacion', [CotizacionesController::class, 'Calcul
 Route::post('ListarCotizaciones', [CotizacionesController::class, 'ListarCotizaciones'])->middleware('auth');
 Route::post('ObtenerInformacionGeneralCotizacion', [CotizacionesController::class, 'ObtenerInformacionGeneralCotizacion'])->middleware('auth');
 Route::post('ObtenerUrlSistema', [CotizacionesController::class, 'ObtenerUrlSistema'])->middleware('auth');
+Route::get('GenerarExcelCotizacion', [CotizacionesController::class, 'GenerarExcelCotizacion'])->middleware('auth');
+
 
 
 //Rutas Configuraciones Cotizaciones

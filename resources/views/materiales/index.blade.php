@@ -302,6 +302,7 @@
                 <div class="d-flex gap-2 flex-wrap" style="justify-content: end; padding-top: 15px;">
                   <button style="height: 35px; width: 70%;" class="btn btn-sm btn-success" @click="AbrirModal()">
                     <i class="fas fa-plus" ></i>&nbsp;Importar </button>
+                    <comp-cotizacion-exportar-excel></comp-cotizacion-exportar-excel>
                 </div>
               </div>
 
@@ -505,6 +506,7 @@
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script src="/js/global.js"></script>
 <script src="/js/materiales/materiales.js?v=<?php echo date('YmdHis'); ?>"></script>
+<script src="/js/cotizaciones/componentes/comp-cotizacion-exportar-excel.js"></script>
 <script src="https://unpkg.com/dropzone@5/dist/min/dropzone.min.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
