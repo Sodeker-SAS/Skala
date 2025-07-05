@@ -1389,6 +1389,44 @@ class CotizacionesController extends Controller {
             $costo_directo = $costo_total / $denominador;
             $totales->base = $costo_directo;
 
+            $totales->porcentaje_descuento = $porcentaje_descuento;
+            $totales->descuento = $costo_directo * ($porcentaje_descuento / 100);
+
+            $sub_total_1 = $costo_directo - $totales->descuento;
+            $totales->sub_total_1 = $sub_total_1;
+
+            $totales->porcentaje_administracion = $porcentaje_administracion;
+            $totales->valor_administracion = $sub_total_1 * ($porcentaje_administracion / 100);
+
+            $totales->porcentaje_imprevistos = $porcentaje_imprevistos;
+            $totales->valor_imprevistos = $sub_total_1 * ($porcentaje_imprevistos / 100);
+
+            $totales->porcentaje_utilidad = $porcentaje_utilidad;
+            $totales->valor_utilidad = $sub_total_1 * ($porcentaje_utilidad / 100);
+
+            $total_aiu = $totales->valor_administracion + $totales->valor_imprevistos + $totales->valor_utilidad;
+            $totales->total_aiu = $total_aiu;
+
+            $sub_total_2 = $sub_total_1 + $total_aiu;
+            $totales->sub_total_2 = $sub_total_2;
+
+            $porcentaje_iva = $totales->porcentaje_iva ?? 0;
+            $id_tipo_iva = $totales->id_tipo_iva;
+            $aplica_sobre = TipoIva::find($id_tipo_iva)->aplica_sobre;
+
+            if ($aplica_sobre == 'utilidad') {
+                $valor_iva = $totales->valor_utilidad * ($porcentaje_iva / 100);
+            } elseif ($aplica_sobre == 'total') {
+                $valor_iva = $sub_total_2 * ($porcentaje_iva / 100);
+            } else {
+                $valor_iva = 0;
+            };
+
+            $totales->valor_iva = $valor_iva;
+
+            $total = $sub_total_2 + $valor_iva;
+            $totales->total = $total;
+
             $totales->id_usuario_modifica = auth()->user()->id;
             $totales->updated_at = date('Y-m-d H:i:s');
             $totales->save();
@@ -1399,8 +1437,21 @@ class CotizacionesController extends Controller {
                 'status' => 'success',
                 'titulo' => 'Éxito',
                 'mensaje' => 'Totales de la cotización calculados exitosamente.',
-                'total' => $totales->total,
                 'base' => $totales->base,
+                'descuento' => $totales->descuento,
+                'porcentaje_descuento' => $totales->porcentaje_descuento,
+                'sub_total_1' => $totales->sub_total_1,
+                'valor_administracion' => $totales->valor_administracion,
+                'porcentaje_administracion' => $totales->porcentaje_administracion,
+                'valor_imprevistos' => $totales->valor_imprevistos,
+                'porcentaje_imprevistos' => $totales->porcentaje_imprevistos,
+                'valor_utilidad' => $totales->valor_utilidad,
+                'porcentaje_utilidad' => $totales->porcentaje_utilidad,
+                'total_aiu' => $totales->total_aiu,
+                'sub_total_2' => $totales->sub_total_2,
+                'valor_iva' => $totales->valor_iva,
+                'porcentaje_iva' => $totales->porcentaje_iva,
+                'total' => $totales->total,
                 'cant_items' => $totales->cant_items,
             ]);
 
@@ -2396,6 +2447,149 @@ class CotizacionesController extends Controller {
                 'status' => 'error',
                 'titulo' => 'Error',
                 'mensaje' => 'No se pudieron actualizar los adicionales de la cotización. Error: ' . $th->getMessage()
+            ]);
+        }
+    }
+
+    public function ObtenerParametrosCotizacion(Request $request)  {
+        try {
+            $datos = json_decode($request->data);
+            $id_cotizacion = $datos->idCotizacion;
+
+            $cotizacion_totales = CotizacionTotal::where('id_cotizacion', $id_cotizacion)->first();
+            if (!$cotizacion_totales) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Totales de la cotización no encontrados.'
+                ]);
+            }
+
+            $porcentaje_descuento = $cotizacion_totales->porcentaje_descuento ?? 0;
+            $porcentaje_administracion = $cotizacion_totales->porcentaje_administracion ?? 0;
+            $porcentaje_imprevistos = $cotizacion_totales->porcentaje_imprevistos ?? 0;
+            $porcentaje_utilidad = $cotizacion_totales->porcentaje_utilidad ?? 0;
+
+            $valor_descuento = $cotizacion_totales->descuento ?? 0;
+            $valor_administracion = $cotizacion_totales->valor_administracion ?? 0;
+            $valor_imprevistos = $cotizacion_totales->valor_imprevistos ?? 0;
+            $valor_utilidad = $cotizacion_totales->valor_utilidad ?? 0;
+            $valor_aiu = $cotizacion_totales->total_aiu ?? 0;
+            $valor_iva = $cotizacion_totales->valor_iva ?? 0;
+
+            $base = $cotizacion_totales->base ?? 0;
+            $sub_total_1 = $cotizacion_totales->sub_total_1 ?? 0;
+            $sub_total_2 = $cotizacion_totales->sub_total_2 ?? 0;
+            $total = $cotizacion_totales->total ?? 0;
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Parámetros de la cotización obtenidos exitosamente.',
+                'porcentaje_descuento' => $porcentaje_descuento,
+                'porcentaje_administracion' => $porcentaje_administracion,
+                'porcentaje_imprevistos' => $porcentaje_imprevistos,
+                'porcentaje_utilidad' => $porcentaje_utilidad,
+                'valor_descuento' => $valor_descuento,
+                'valor_administracion' => $valor_administracion,
+                'valor_imprevistos' => $valor_imprevistos,
+                'valor_utilidad' => $valor_utilidad,
+                'valor_iva' => $valor_iva,
+                'valor_aiu' => $valor_aiu,
+                'base' => $base,
+                'sub_total_1' => $sub_total_1,
+                'sub_total_2' => $sub_total_2,
+                'total' => $total,
+            ]);
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudieron obtener los parámetros de la cotización. Error: ' . $th->getMessage()
+            ]);
+        }
+    }
+
+    public function GuardarParametrosCotizacion(Request $request)  {
+        try {
+            $datos = json_decode($request->data);
+            $id_cotizacion = $datos->idCotizacion;
+            $tipo = $datos->tipo;
+            $porcentaje_descuento = $datos->porcentajeDescuento;
+            $porcentaje_administracion = $datos->porcentajeAdministracion;
+            $porcentaje_imprevistos = $datos->porcentajeImprevistos;
+            $porcentaje_utilidad = $datos->porcentajeUtilidad; 
+
+            $cotizacion_totales = CotizacionTotal::where('id_cotizacion', $id_cotizacion)->first();
+
+            if (!$cotizacion_totales) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Totales de la cotización no encontrados.'
+                ]);
+            };
+
+            // $costo_directo = $cotizacion_totales->base ?? 0;
+
+            $cotizacion_totales->porcentaje_descuento = $porcentaje_descuento;
+            // $cotizacion_totales->descuento = $costo_directo * ($porcentaje_descuento / 100);
+
+            // $sub_total_1 = $costo_directo - $cotizacion_totales->descuento;
+            // $cotizacion_totales->sub_total_1 = $sub_total_1;
+
+            $cotizacion_totales->porcentaje_administracion = $porcentaje_administracion;
+            // $cotizacion_totales->valor_administracion = $sub_total_1 * ($porcentaje_administracion / 100);
+
+            $cotizacion_totales->porcentaje_imprevistos = $porcentaje_imprevistos;
+            // $cotizacion_totales->valor_imprevistos = $sub_total_1 * ($porcentaje_imprevistos / 100);
+
+            $cotizacion_totales->porcentaje_utilidad = $porcentaje_utilidad;
+            // $cotizacion_totales->valor_utilidad = $sub_total_1 * ($porcentaje_utilidad / 100);
+
+            // $total_aiu = $cotizacion_totales->valor_administracion + $cotizacion_totales->valor_imprevistos + $cotizacion_totales->valor_utilidad;
+            // $cotizacion_totales->total_aiu = $total_aiu;
+
+            // $sub_total_2 = $sub_total_1 + $total_aiu;
+
+            // $porcentaje_iva = $cotizacion_totales->porcentaje_iva ?? 0;
+            // $id_tipo_iva = $cotizacion_totales->id_tipo_iva;
+            // $aplica_sobre = TipoIva::find($id_tipo_iva)->aplica_sobre;
+
+            // if ($aplica_sobre == 'utilidad') {
+            //     $valor_iva = $cotizacion_totales->valor_utilidad * ($porcentaje_iva / 100);
+            // } elseif ($aplica_sobre == 'total') {
+            //     $valor_iva = $sub_total_2 * ($porcentaje_iva / 100);
+            // } else {
+            //     $valor_iva = 0;
+            // };
+
+            // $cotizacion_totales->valor_iva = $valor_iva;
+
+            // $total = $sub_total_2 + $valor_iva;
+            // $cotizacion_totales->total = $total;
+
+            $cotizacion_totales->id_usuario_modifica = auth()->user()->id;
+            $cotizacion_totales->updated_at = date('Y-m-d H:i:s');
+            $cotizacion_totales->save();
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Parámetros de la cotización guardados exitosamente.',
+                'tipo' => $tipo,
+                'porcentaje_descuento' => $porcentaje_descuento,
+                'porcentaje_administracion' => $porcentaje_administracion,
+                'porcentaje_imprevistos' => $porcentaje_imprevistos,
+                'porcentaje_utilidad' => $porcentaje_utilidad,
+            ]);
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudieron guardar los parámetros de la cotización. Error: ' . $th->getMessage()
             ]);
         }
     }
