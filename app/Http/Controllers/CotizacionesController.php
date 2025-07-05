@@ -1371,6 +1371,8 @@ class CotizacionesController extends Controller {
             $tipo_iva = TipoIva::find($id_tipo_iva);
             $aplica_sobre = $tipo_iva->aplica_sobre;
 
+            $totales->id_tipo_iva = $id_tipo_iva;
+
             $porcentaje_administracion = $totales->porcentaje_administracion ?? 0;
             $porcentaje_imprevistos = $totales->porcentaje_imprevistos ?? 0;
             $porcentaje_utilidad = $totales->porcentaje_utilidad ?? 0;
@@ -1380,6 +1382,9 @@ class CotizacionesController extends Controller {
             if ( $aplica_sobre == 'utilidad' ) {
                 $factor = ( 1 + ($porcentaje_administracion / 100) + ($porcentaje_imprevistos / 100) + ( ($porcentaje_utilidad / 100)) * (1 + ($porcentaje_iva / 100)) );
             }elseif ($aplica_sobre == 'total' ) {
+                $porcentaje_administracion = 0;
+                $porcentaje_imprevistos = 0;
+                $porcentaje_utilidad = 0;
                 $factor = 1 + ($porcentaje_iva / 100);
             };
 
@@ -1411,8 +1416,6 @@ class CotizacionesController extends Controller {
             $totales->sub_total_2 = $sub_total_2;
 
             $porcentaje_iva = $totales->porcentaje_iva ?? 0;
-            $id_tipo_iva = $totales->id_tipo_iva;
-            $aplica_sobre = TipoIva::find($id_tipo_iva)->aplica_sobre;
 
             if ($aplica_sobre == 'utilidad') {
                 $valor_iva = $totales->valor_utilidad * ($porcentaje_iva / 100);
@@ -1453,6 +1456,7 @@ class CotizacionesController extends Controller {
                 'porcentaje_iva' => $totales->porcentaje_iva,
                 'total' => $totales->total,
                 'cant_items' => $totales->cant_items,
+                'iva_aplica_sobre' => $aplica_sobre,
             ]);
 
         } catch (\Throwable $th) {
@@ -2260,29 +2264,29 @@ class CotizacionesController extends Controller {
     }
 
     public function dividirTextoSinCortarPalabras($texto, $maxCaracteres) {
-    $partes = [];
-    $texto = trim($texto);
+        $partes = [];
+        $texto = trim($texto);
 
-    while (strlen($texto) > $maxCaracteres) {
-        // Cortamos al límite
-        $pos = strrpos(substr($texto, 0, $maxCaracteres), ' ');
+        while (strlen($texto) > $maxCaracteres) {
+            // Cortamos al límite
+            $pos = strrpos(substr($texto, 0, $maxCaracteres), ' ');
 
-        // Si no encuentra un espacio, cortamos duro
-        if ($pos === false) $pos = $maxCaracteres;
+            // Si no encuentra un espacio, cortamos duro
+            if ($pos === false) $pos = $maxCaracteres;
 
-        $parte = trim(substr($texto, 0, $pos));
-        $partes[] = $parte;
+            $parte = trim(substr($texto, 0, $pos));
+            $partes[] = $parte;
 
-        // Cortamos el texto restante
-        $texto = trim(substr($texto, $pos));
+            // Cortamos el texto restante
+            $texto = trim(substr($texto, $pos));
+        }
+
+        if ($texto !== '') {
+            $partes[] = $texto;
+        }
+
+        return $partes;
     }
-
-    if ($texto !== '') {
-        $partes[] = $texto;
-    }
-
-    return $partes;
-}
 
     public function ObtenerConfiguracionCotizacion(Request $request) {
         try {
@@ -2327,6 +2331,7 @@ class CotizacionesController extends Controller {
             $tipo_iva = TipoIva::find($id_tipo_iva);
             $descripcion_tipo_iva = $tipo_iva ? $tipo_iva->descripcion : null;
             $porcentaje_tipo_iva = $tipo_iva ? $tipo_iva->porcentaje : 0;
+            $aplica_sobre = $tipo_iva ? $tipo_iva->aplica_sobre : 0;
 
             $lines_configuracion = ConfiguracionCotizacionLine::where('id_configuracion_cotizacion', $id_configuracion_cotizacion);
             if (!$lines_configuracion) {
@@ -2373,6 +2378,7 @@ class CotizacionesController extends Controller {
                 'porcentaje_viaticos_personal' => $porcentaje_viaticos_personal,
                 'descripcion_tipo_iva' => $descripcion_tipo_iva,
                 'porcentaje_tipo_iva' => $porcentaje_tipo_iva,
+                'iva_aplica_sobre' => $aplica_sobre,
             ]);
 
 
