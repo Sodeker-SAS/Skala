@@ -46,6 +46,7 @@ class cotizaciones_items_totales extends Model
         'vlr_total_iva',
         'vlr_unit',
         'vlr_total',
+        'porcentaje_equivalente_total',
         'estado',
         'id_usuario_crea',
         'created_at',

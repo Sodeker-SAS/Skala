@@ -63,7 +63,7 @@ Vue.component("comp-cotizacion-item", {
 
     CalcularTotalesItem() {
       const registro = {
-        idCotizacion: this.item.id_cotizacion,
+        idCotizacion: this.idCotizacion,
         idItem: this.item.id,
       };
 
