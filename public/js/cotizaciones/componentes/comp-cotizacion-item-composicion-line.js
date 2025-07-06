@@ -1,5 +1,6 @@
 Vue.component("comp-cotizacion-item-composicion-line", {
   name: "comp-cotizacion-item-composicion-line",
+  inject: ["ActualizarSerieItem"],
   data: function () {
     return {
       registro: {
@@ -317,6 +318,11 @@ Vue.component("comp-cotizacion-item-composicion-line", {
         if (!hideModal) {
           $("#modal-tipologia-" + this.registro.id).modal("show");
         }
+
+        setTimeout(() => {
+          this.GenerarSerieItemCotizacion();
+        }, 1500);
+
       } else if (this.registro.tipoArticulo == 'vidrio' && this.hayVentaneriaActiva == true) {
         
         this.urlImagenSistema =  "";
@@ -588,6 +594,23 @@ Vue.component("comp-cotizacion-item-composicion-line", {
 
     EliminarComposicionLine() {
       this.$emit('eliminar-composicion-line', this.detalle.id);
+    },
+
+    GenerarSerieItemCotizacion() {
+      const registro = {
+        idCotizacionItem: this.idCotizacionItem,
+      };
+
+      vue_global.ajax_peticion("GenerarSerieItemCotizacion", registro, [
+        (respuesta) => {
+          if (respuesta.status === "success") {
+            const serie = respuesta.serie || "sin definir";
+            this.ActualizarSerieItem(this.idCotizacionItem, serie);
+          } else {
+            console.error("Error al generar serie de item:", respuesta);
+          }
+        }
+      ]);
     }
     
 

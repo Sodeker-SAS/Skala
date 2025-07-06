@@ -1,5 +1,10 @@
 Vue.component("comp-cotizacion-items", {
   name: "comp-cotizacion-items",
+  provide() {
+    return {
+      ActualizarSerieItem: this.ActualizarSerieItem,
+    };
+  },
   data: function () {
     return {
       items: [],
@@ -299,6 +304,15 @@ Vue.component("comp-cotizacion-items", {
         if (typeof comp.CalcularTotalesItem == 'function') {
           comp.CalcularTotalesItem();
         }
+      });
+    },
+
+    ActualizarSerieItem(idItem, serie) {
+      this.items = this.items.map(item => {
+        if (item.id == idItem) {
+          return { ...item, serie: serie };
+        }
+        return item;
       });
     }
 
