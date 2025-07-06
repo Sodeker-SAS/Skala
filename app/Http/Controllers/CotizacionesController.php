@@ -2599,5 +2599,60 @@ class CotizacionesController extends Controller {
             ]);
         }
     }
+
+    public function GenerarSerieItemCotizacion(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+            $id_cotizacion_item = $datos->idCotizacionItem;
+
+            $ids_composiciones_item = CotizacionItemComposicion::where('id_cotizacion_item', $id_cotizacion_item)->get()->pluck('id')->toArray();
+
+            $serie = "";
+
+            foreach ($ids_composiciones_item as $id_composicion_item) {
+                $cotizacion_item_composicion_line = CotizacionItemComposicionLine::where('id_composicion', $id_composicion_item)
+                    ->where('tipo', 1) // tipo 1 = ventaneria
+                    ->first();
+                
+                if ($cotizacion_item_composicion_line) {
+                    $id_articulo = $cotizacion_item_composicion_line->id_articulo;
+                    $sistema = Sistema::find($id_articulo);
+                    $descripcion = $sistema ? $sistema->descripcion : null;
+
+                    if ($descripcion) {
+                        $serie .= $descripcion . " , ";
+                    }
+                }
+            }
+
+            $item_cotizacion = CotizacionItem::find($id_cotizacion_item);
+            if (!$item_cotizacion) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Item de cotización no encontrado.'
+                ]);
+            }
+
+            $item_cotizacion->serie = $serie;
+            $item_cotizacion->id_usuario_modifica = auth()->user()->id;
+            $item_cotizacion->updated_at = date('Y-m-d H:i:s');
+            $item_cotizacion->save();
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Serie del item de cotización generada exitosamente.',
+                'serie' => $serie
+            ]);
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudo generar la serie del item de cotización. Error: ' . $th->getMessage()
+            ]);
+        }
+    }
     
 }
