@@ -96,7 +96,7 @@ Vue.component("comp-cotizacion", {
 
 
         <div class="col-3">
-          <comp-cotizacion-totales :id-cotizacion="id" ref="cotizacionTotales" @calcular-items="CalcularItems" />
+          <comp-cotizacion-totales :id-cotizacion="id" :tipo-vista="tipoVista" ref="cotizacionTotales" @calcular-items="CalcularItems" />
         </div>
 
 

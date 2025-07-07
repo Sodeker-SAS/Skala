@@ -180,6 +180,7 @@ Vue.component("comp-cotizacion-item-composicion", {
   props: [
     "composicion",
     "idCotizacion",
+    "tipoVista",
   ],
   
   mounted() {
@@ -217,7 +218,7 @@ Vue.component("comp-cotizacion-item-composicion", {
           <th class="py-1">$/Total</th>
           <th class="py-1" style="min-width: 200px">Notas</th>
           <th class="py-1 text-center" style="width: 10px">M2</th>
-          <th class="py-0">
+          <th class="py-0" v-if="tipoVista != 'ver' ">
             <div class="hstack gap-3 fs-15">
               <a href="javascript:void(0);" class="link-primary">
                 <i class="ri-settings-4-line"></i>
@@ -241,6 +242,7 @@ Vue.component("comp-cotizacion-item-composicion", {
           :hay-ventaneria-activa="hayVentaneriaActiva"
           :registro-articulo-ventaneria="registroArticuloVentaneria"
           :registro-articulo-vidrio="registroArticuloVidrio"
+          :tipo-vista="tipoVista"
           @sumar-total="SumarTotal"
           @buscar-articulo-ventaneria="BuscarArticuloVentaneria"
           @buscar-articulos-vidrio="BuscarArticulosVidrio"
@@ -253,7 +255,7 @@ Vue.component("comp-cotizacion-item-composicion", {
       <tfoot style="background-color: #f1f1f173;">
         <tr>
           <td colspan="5" class="py-1">
-            <h6 class="m-0 text-muted fs-12" style="cursor: pointer;" @click="CrearComposicionLineCotizacion()">
+            <h6 class="m-0 text-muted fs-12" style="cursor: pointer;" @click="CrearComposicionLineCotizacion()" v-if="tipoVista != 'ver' ">
               <i class="ri ri-add-line fs-13 align-middle"></i>Nuevo detalle
             </h6>
           </td>
