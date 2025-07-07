@@ -108,7 +108,8 @@ class NotificacionesController extends Controller
 
             return response()->json([
                 'status' => 'success',
-                'cantidad' => $notificaciones
+                'cantidad' => $notificaciones,
+                'user_id' => $user->id,
             ]);
         } catch (\Throwable $th) {
             return response()->json([
