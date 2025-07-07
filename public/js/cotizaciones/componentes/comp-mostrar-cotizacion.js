@@ -114,9 +114,9 @@ Vue.component("comp-mostrar-cotizacion", {
                 <li class="nav-item" role="presentation">
                   <a class="nav-link fw-semibold" data-bs-toggle="tab" href="#project-activities" role="tab" aria-selected="false" tabindex="-1"> Seguimientos </a>
                 </li>
-                <li class="nav-item" role="presentation">
+                <!-- <li class="nav-item" role="presentation">
                   <a class="nav-link fw-semibold" data-bs-toggle="tab" href="#project-documents" role="tab" aria-selected="false" tabindex="-1"> Documentos </a>
-                </li>
+                </li> -->
               </ul>
             </div>
             <!-- end card body -->
