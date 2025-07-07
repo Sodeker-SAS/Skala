@@ -1098,14 +1098,42 @@ class CotizacionesController extends Controller {
             $totales_item->save();
 
 
+            $costo_total = CotizacionItemTotal::where('id_cotizacion', $id_cotizacion)
+                ->where('estado', 1)
+                ->sum('vlr_total');
+            
+            
+
+
+            $this->CalcularItemsEquivalencia($id_cotizacion, $costo_total);
+
+            $item = CotizacionItem::find($id_cotizacion_item);
+
+            $valor_total_item = $item->valor_total;
+            $valor_m2_item = $item->valor_m2;
+            $valor_unit_item = $item->valor_unit;
+
+            // dd($valor_total_item, $valor_m2_item, $valor_unit_item);
+
+
+            // return response()->json([
+            //     'status' => 'success',
+            //     'titulo' => 'Éxito',
+            //     'mensaje' => 'Totales del item de cotización calculados exitosamente.',
+            //     'total_m2_unit' => $total_m2_unit ? $total_m2_unit : 0.00,
+            //     'valor_total_unit' => $totales_item->vlr_unit ? $totales_item->vlr_unit : 0.00,
+            //     'area_total' => $area_total ? $area_total : 0.00,
+            //     'valor_total' => $totales_item->vlr_total ? $totales_item->vlr_total : 0.00
+            // ]);
+
             return response()->json([
                 'status' => 'success',
                 'titulo' => 'Éxito',
                 'mensaje' => 'Totales del item de cotización calculados exitosamente.',
                 'total_m2_unit' => $total_m2_unit ? $total_m2_unit : 0.00,
-                'valor_total_unit' => $totales_item->vlr_unit ? $totales_item->vlr_unit : 0.00,
+                'valor_total_unit' => $valor_unit_item ? $valor_unit_item : 0.00,
                 'area_total' => $area_total ? $area_total : 0.00,
-                'valor_total' => $totales_item->vlr_total ? $totales_item->vlr_total : 0.00
+                'valor_total' => $valor_total_item ? $valor_total_item : 0.00
             ]);
             
         } catch (\Throwable $th) {
@@ -1181,8 +1209,22 @@ class CotizacionesController extends Controller {
 
             $id_cotizacion = $datos->idCotizacion;
 
-            $items = CotizacionItem::where('id_cotizacion', $id_cotizacion)
-                ->orderBy('created_at', 'desc')
+            // $items = CotizacionItem::where('id_cotizacion', $id_cotizacion)
+            //     ->orderBy('created_at', 'desc')
+            //     ->get();
+
+            $items = CotizacionItem::select(
+                'cotizaciones_items.*',
+                'cotizaciones_items_totales.costo_directo'
+            )
+                ->leftJoin(
+                    'cotizaciones_items_totales',
+                    'cotizaciones_items.id',
+                    '=',
+                    'cotizaciones_items_totales.id_cotizacion_item'
+                )
+                ->where('cotizaciones_items.id_cotizacion', $id_cotizacion)
+                ->orderBy('cotizaciones_items.created_at', 'desc')
                 ->get();
 
             return response()->json([
@@ -1483,26 +1525,63 @@ class CotizacionesController extends Controller {
 
             $costo_total = $costo_total ?? 0;
             
-            foreach ($totales_items as $item) {
-                $valor_total_item = $item->vlr_total ?? 0;
+            foreach ($totales_items as $totales) {
+                $valor_total_item = $totales->vlr_total ?? 0;
 
                 if ($valor_total_item > 0) {
                     $porcentaje_equivalencia = ($valor_total_item * 100) / $costo_total;
                     $costo_directo_item = $costo_directo * ($porcentaje_equivalencia / 100);
 
-                    $item->porcentaje_equivalente_total = $porcentaje_equivalencia;
-                    $item->costo_directo = $costo_directo_item;
+                    $totales->porcentaje_equivalente_total = $porcentaje_equivalencia;
+                    $totales->costo_directo = $costo_directo_item;
+
+                    $item = CotizacionItem::find($totales->id_cotizacion_item);
+                    if ($item) {
+                        $item->valor_total = $costo_directo_item;
+
+                        $area_total = $item->area_total ?? 0;
+                        $valor_m2 = $costo_directo_item / ($area_total ?? 1);
+                        $item->valor_m2 = $valor_m2;
+
+
+                        $cantidad = $item->cantidad ?? 0;
+                        $valor_unit = $costo_directo_item / $cantidad;
+
+                        $item->valor_unit = $valor_unit;
+                        $item->id_usuario_modifica = auth()->user()->id;
+                        $item->updated_at = date('Y-m-d H:i:s');
+                        $item->save();
+                    }
                     
-                    $item->id_usuario_modifica = auth()->user()->id;
-                    $item->updated_at = date('Y-m-d H:i:s');
-                    $item->save();
+                    
+                    $totales->id_usuario_modifica = auth()->user()->id;
+                    $totales->updated_at = date('Y-m-d H:i:s');
+                    $totales->save();
 
                 } else {
                     $porcentaje_equivalencia = 0;
                 }
             }
+
+            $items = CotizacionItem::where('id_cotizacion', $id_cotizacion)
+                ->select('id', 'valor_total', 'valor_m2', 'valor_unit')
+                ->get();
+
+            // dd($items);
+
+            // return response()->json([
+            //     'status' => 'success',
+            //     'titulo' => 'Éxito',
+            //     'mensaje' => 'Items de cotización equivalentes calculados exitosamente.',
+            //     'costo_total' => $costo_total,
+            //     'costo_directo' => $costo_directo
+            // ]);
         } catch (\Throwable $th) {
-            //throw $th;
+            // return response()->json([
+            //     'status' => 'error',
+            //     'titulo' => 'Error',
+            //     'mensaje' => 'No se pudieron calcular los items equivalentes de la cotización. Error: ' . $th->getMessage()
+            // ]);
         }
     }
 
@@ -2924,6 +3003,43 @@ class CotizacionesController extends Controller {
         $writer->save($filePath);
 
         return response()->download($filePath)->deleteFileAfterSend(true);
+    }
+
+    public function ObtenerTotalesItemCotizacion(Request $request)  {
+        try {
+            $datos = json_decode($request->data);
+            $id_cotizacion = $datos->idCotizacion;
+            $id_item = $datos->idItem;
+
+            $item_cotizacion = CotizacionItem::where('id', $id_item)
+                ->first();
+
+            if (!$item_cotizacion) {
+                return response()->json(['error' => 'Item de cotización no encontrado'], 404);
+            };
+
+            $valor_total = $item_cotizacion->valor_total;
+            $valor_m2 = $item_cotizacion->valor_m2;
+            $valor_unit = $item_cotizacion->valor_unitario;
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Datos de cotización obtenida exitosamente.',
+                'id_item' => $id_item,
+                'item_cotizacion' => $item_cotizacion,
+                'valor_total' => $valor_total,
+                'valor_m2' => $valor_m2,
+                'valor_unit' => $valor_unit,
+            ]);
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'Ocurrió un error al obtener los datos de la cotización: ' . $th->getMessage(),
+            ], 500);
+        }
     }
     
 }

@@ -71,10 +71,29 @@ Vue.component("comp-cotizacion-item", {
         (respuesta) => {
           if (respuesta.status == 'success') {
             this.totales.totalM2      = Number(respuesta.area_total       ).toFixed(2);
-            this.totales.valorTotal    = Number(respuesta.valor_total      ).toFixed(2);
-            this.totales.valorUnitario = Number(respuesta.valor_total_unit ).toFixed(2);
 
             this.CalcularTotalesCotizacion();
+            this.ObtenerTotalesTodosItemsCotizacion();
+          }
+        }
+      ]);
+    },
+
+    ObtenerTotalesTodosItemsCotizacion() {
+      this.$emit("obtener-totales-todos-items-cotizacion");
+    },
+
+    ObtenerTotalesItemCotizacion() {
+      const registro = {
+        idCotizacion: this.idCotizacion,
+        idItem: this.item.id,
+      };
+
+      vue_global.ajax_peticion("ObtenerTotalesItemCotizacion", registro, [
+        (respuesta) => {
+          if (respuesta.status == 'success') {
+            this.totales.valorTotal    = Number(respuesta.valor_total      ).toFixed(2);
+            this.totales.valorUnitario = Number(respuesta.valor_unit ).toFixed(2);
           }
         }
       ]);

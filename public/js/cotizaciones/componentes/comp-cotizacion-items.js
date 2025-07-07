@@ -314,6 +314,12 @@ Vue.component("comp-cotizacion-items", {
         }
         return item;
       });
+    },
+
+    ObtenerTotalesTodosItemsCotizacion() {
+      (this.$refs.cotizacionItem || []).forEach(comp => {
+        comp.ObtenerTotalesItemCotizacion();
+      });
     }
 
 
@@ -416,6 +422,7 @@ Vue.component("comp-cotizacion-items", {
         :tipo-vista="tipoVista"
         @duplicar-item="DuplicarItem"
         @editar-item="EditarItem"
+        @obtener-totales-todos-items-cotizacion="ObtenerTotalesTodosItemsCotizacion"
         >
       </comp-cotizacion-item>
 
