@@ -7,15 +7,21 @@ Vue.component("comp-notifications", {
 
             dropdownToggle: false,
             notificaciones: [],
+            idUsuarioCrea: null,
         };
     },
     methods: {
         ObtenerCantidadNotificaciones() {
-            vue_global.ajax_peticion("ObtenerCantidadNotificaciones", null, [
-                (respuesta) => {
-                    this.cantidadSinLeer = respuesta.cantidad;
-                },
-            ]);
+          if (this.idUsuarioCrea == 2) {
+            return; // No hacer nada si el usuario es el SODEKER
+          }
+
+          vue_global.ajax_peticion("ObtenerCantidadNotificaciones", null, [
+            (respuesta) => {
+              this.cantidadSinLeer = respuesta.cantidad;
+              this.idUsuarioCrea = respuesta.user_id;
+            },
+          ]);
         },
 
         ObtenerNotificacionesUsuario(tipo) {
@@ -125,7 +131,7 @@ Vue.component("comp-notifications", {
     computed: {},
     props: [],
     mounted() {
-        // this.interval = setInterval(this.ObtenerCantidadNotificaciones, 10000);
+      this.interval = setInterval(this.ObtenerCantidadNotificaciones, 10000);
     },
     template: /* vue-html */ `
     <div class="dropdown topbar-head-dropdown ms-1 header-item" id="notificationDropdown">
