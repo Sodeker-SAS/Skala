@@ -317,7 +317,7 @@ let vue_configuraciones_cotizaciones = new Vue({
                 porcentaje = String(porcentaje)
                     .replace(/\./g, "")
                     .replace(/,/g, ".");
-                item.porcentaje = parseInt(porcentaje);
+                item.porcentaje = porcentaje;
                 // Asignar los valores al objeto
                 item.id_rubro = id_rubro;
             }
@@ -602,7 +602,7 @@ let vue_configuraciones_cotizaciones = new Vue({
                 porcentaje = String(porcentaje)
                     .replace(/\./g, "")
                     .replace(/,/g, ".");
-                item.porcentaje = parseInt(porcentaje);
+                item.porcentaje = porcentaje;
 
                 item.id_rubro = id_rubro;
             }

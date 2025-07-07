@@ -2043,19 +2043,19 @@ var vue_ingenierias = new Vue({
         },
         DescargarExcelIngenieria(datosExportar) {
             const encabezados = [
-                "Código",
                 "Fecha Radicado",
-                "Obra",
                 "Fecha Ok Ingenieria",
+                "Código",
+                "Obra",
+                "Valor",
                 "Acabado",
                 "Días Ok",
                 "Días Ingeniería",
                 "Días Totales",
-                "Responsable",
                 "Línea Trabajo",
-                "Ciudad",
+                "Responsable",
                 "Metros",
-                "Valor",
+                "Ciudad",
             ];
 
             if (typeof ExcelJS === "undefined") {
@@ -2071,36 +2071,16 @@ var vue_ingenierias = new Vue({
             const workbook = new ExcelJS.Workbook();
             const worksheet = workbook.addWorksheet("Radicados");
 
-            // Establecer columnas con alineación y formato
+            // Establecer columnas en el orden correcto
             worksheet.columns = [
-                { header: "Código", key: "codigo", width: 20 },
                 { header: "Fecha Radicado", key: "fecha_radicado", width: 20 },
-                { header: "Obra", key: "obra", width: 20 },
                 {
                     header: "Fecha Ok Ingenieria",
                     key: "fecha_ok_ingenieria",
                     width: 22,
                 },
-                { header: "Acabado", key: "acabado", width: 18 },
-                { header: "Días Ok", key: "dias_ok", width: 12 },
-                {
-                    header: "Días Ingeniería",
-                    key: "dias_ingenieria",
-                    width: 18,
-                },
-                { header: "Días Totales", key: "dias_totales", width: 16 },
-                { header: "Responsable", key: "responsable", width: 20 },
-                { header: "Línea Trabajo", key: "linea_trabajo", width: 18 },
-                { header: "Ciudad", key: "ciudad", width: 18 },
-                {
-                    header: "Metros",
-                    key: "metros",
-                    width: 14,
-                    style: {
-                        numFmt: "#,##0.00",
-                        alignment: { horizontal: "right" },
-                    },
-                },
+                { header: "Código", key: "codigo", width: 20 },
+                { header: "Obra", key: "obra", width: 25 },
                 {
                     header: "Valor",
                     key: "valor",
@@ -2110,6 +2090,26 @@ var vue_ingenierias = new Vue({
                         alignment: { horizontal: "right" },
                     },
                 },
+                { header: "Acabado", key: "acabado", width: 18 },
+                { header: "Días Ok", key: "dias_ok", width: 12 },
+                {
+                    header: "Días Ingeniería",
+                    key: "dias_ingenieria",
+                    width: 18,
+                },
+                { header: "Días Totales", key: "dias_totales", width: 16 },
+                { header: "Línea Trabajo", key: "linea_trabajo", width: 18 },
+                { header: "Responsable", key: "responsable", width: 20 },
+                {
+                    header: "Metros",
+                    key: "metros",
+                    width: 14,
+                    style: {
+                        numFmt: "#,##0.00",
+                        alignment: { horizontal: "right" },
+                    },
+                },
+                { header: "Ciudad", key: "ciudad", width: 18 },
             ];
 
             let totalMetros = 0;
@@ -2118,70 +2118,48 @@ var vue_ingenierias = new Vue({
             // Agregar filas de datos
             datosExportar.forEach((registro) => {
                 worksheet.addRow({
+                    fecha_radicado: registro.fecha_radicado,
+                    fecha_ok_ingenieria: registro.fecha_ok_ingenieria,
                     codigo: registro.codigo,
-                    fecha_radicado: vue_global.convertirFechaMostrar(
-                        registro.fecha_radicado
-                    ),
                     obra: registro.obra,
-                    fecha_ok_ingenieria: vue_global.convertirFechaMostrar(
-                        registro.fecha_ok_ingenieria
-                    ),
+                    valor: parseFloat(registro.valor || 0),
                     acabado: registro.acabado,
                     dias_ok: registro.dias_ok,
                     dias_ingenieria: registro.dias_ingenieria,
                     dias_totales: registro.dias_totales,
-                    responsable: registro.responsable,
                     linea_trabajo: registro.linea_trabajo,
-                    ciudad: registro.ciudad,
+                    responsable: registro.responsable,
                     metros: parseFloat(registro.metros || 0),
-                    valor: parseFloat(registro.valor || 0),
+                    ciudad: registro.ciudad,
                 });
 
                 totalMetros += parseFloat(registro.metros || 0);
                 totalValor += parseFloat(registro.valor || 0);
             });
 
-            // Fila de totales
+            // === Fila de totales (comentada) ===
+            /*
             const totalRow = worksheet.addRow({
-                codigo: "",
                 fecha_radicado: "",
-                obra: "",
                 fecha_ok_ingenieria: "",
+                codigo: "",
+                obra: "",
+                valor: totalValor,
                 acabado: "",
                 dias_ok: "",
                 dias_ingenieria: "",
                 dias_totales: "",
-                responsable: "",
                 linea_trabajo: "",
-                ciudad: "TOTALES",
+                responsable: "",
                 metros: totalMetros,
-                valor: totalValor,
+                ciudad: "TOTALES",
             });
-
-            // Estilo de fila total
-            totalRow.eachCell((cell) => {
-                cell.font = { bold: true };
-                cell.alignment = { horizontal: "center", vertical: "middle" };
-                cell.fill = {
-                    type: "pattern",
-                    pattern: "solid",
-                    fgColor: { argb: "FFDDDDDD" }, // gris claro diferente al encabezado
-                };
-                cell.border = {
-                    top: { style: "thin" },
-                    left: { style: "thin" },
-                    bottom: { style: "thin" },
-                    right: { style: "thin" },
-                };
-            });
-
-            // Aplicar estilo a la fila total
-            // Aplicar estilo a la fila total desde Código hasta Valor (todas las columnas)
+        
+            // Estilo para la fila total
             totalRow.eachCell((cell, colNumber) => {
                 const columnKey = worksheet.columns[colNumber - 1]?.key;
-                const alignRight =
-                    columnKey === "metros" || columnKey === "valor";
-
+                const alignRight = columnKey === "metros" || columnKey === "valor";
+        
                 cell.font = { bold: true };
                 cell.alignment = {
                     horizontal: alignRight ? "right" : "center",
@@ -2190,7 +2168,7 @@ var vue_ingenierias = new Vue({
                 cell.fill = {
                     type: "pattern",
                     pattern: "solid",
-                    fgColor: { argb: "FFDDDDDD" }, // mismo gris del encabezado
+                    fgColor: { argb: "FFDDDDDD" },
                 };
                 cell.border = {
                     top: { style: "thin" },
@@ -2199,8 +2177,9 @@ var vue_ingenierias = new Vue({
                     right: { style: "thin" },
                 };
             });
+            */
 
-            // Estilos del encabezado
+            // Estilo de encabezado
             const headerRow = worksheet.getRow(1);
             headerRow.eachCell((cell) => {
                 cell.font = { bold: true };
@@ -2228,6 +2207,189 @@ var vue_ingenierias = new Vue({
                 link.click();
             });
         },
+        // DescargarExcelIngenieria(datosExportar) {
+        //     const encabezados = [
+        //         "Fecha Radicado",
+        //         "Fecha Ok Ingenieria",
+        //         "Código",
+        //         "Obra",
+        //         "Valor",
+        //         "Acabado",
+        //         "Días Ok",
+        //         "Días Ingeniería",
+        //         "Días Totales",
+        //         "Línea Trabajo",
+        //         "Responsable",
+        //         "Metros",
+        //         "Ciudad",
+        //     ];
+
+        //     if (typeof ExcelJS === "undefined") {
+        //         const script = document.createElement("script");
+        //         script.src =
+        //             "https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js";
+        //         script.onload = () =>
+        //             this.DescargarExcelIngenieria(datosExportar);
+        //         document.head.appendChild(script);
+        //         return;
+        //     }
+
+        //     const workbook = new ExcelJS.Workbook();
+        //     const worksheet = workbook.addWorksheet("Radicados");
+
+        //     // Establecer columnas con alineación y formato
+        //     worksheet.columns = [
+        //         { header: "Código", key: "codigo", width: 20 },
+        //         { header: "Fecha Radicado", key: "fecha_radicado", width: 20 },
+        //         { header: "Obra", key: "obra", width: 20 },
+        //         {
+        //             header: "Fecha Ok Ingenieria",
+        //             key: "fecha_ok_ingenieria",
+        //             width: 22,
+        //         },
+        //         { header: "Acabado", key: "acabado", width: 18 },
+        //         { header: "Días Ok", key: "dias_ok", width: 12 },
+        //         {
+        //             header: "Días Ingeniería",
+        //             key: "dias_ingenieria",
+        //             width: 18,
+        //         },
+        //         { header: "Días Totales", key: "dias_totales", width: 16 },
+        //         { header: "Responsable", key: "responsable", width: 20 },
+        //         { header: "Línea Trabajo", key: "linea_trabajo", width: 18 },
+        //         { header: "Ciudad", key: "ciudad", width: 18 },
+        //         {
+        //             header: "Metros",
+        //             key: "metros",
+        //             width: 14,
+        //             style: {
+        //                 numFmt: "#,##0.00",
+        //                 alignment: { horizontal: "right" },
+        //             },
+        //         },
+        //         {
+        //             header: "Valor",
+        //             key: "valor",
+        //             width: 16,
+        //             style: {
+        //                 numFmt: '"$"#,##0.00',
+        //                 alignment: { horizontal: "right" },
+        //             },
+        //         },
+        //     ];
+
+        //     let totalMetros = 0;
+        //     let totalValor = 0;
+
+        //     // Agregar filas de datos
+        //     datosExportar.forEach((registro) => {
+        //         worksheet.addRow({
+        //             codigo: registro.codigo,
+        //             fecha_radicado:registro.fecha_radicado,
+        //             obra: registro.obra,
+        //             fecha_ok_ingenieria:registro.fecha_ok_ingenieria,
+        //             acabado: registro.acabado,
+        //             dias_ok: registro.dias_ok,
+        //             dias_ingenieria: registro.dias_ingenieria,
+        //             dias_totales: registro.dias_totales,
+        //             responsable: registro.responsable,
+        //             linea_trabajo: registro.linea_trabajo,
+        //             ciudad: registro.ciudad,
+        //             metros: parseFloat(registro.metros || 0),
+        //             valor: parseFloat(registro.valor || 0),
+        //         });
+
+        //         totalMetros += parseFloat(registro.metros || 0);
+        //         totalValor += parseFloat(registro.valor || 0);
+        //     });
+
+        //     // Fila de totales
+        //     const totalRow = worksheet.addRow({
+        //         codigo: "",
+        //         fecha_radicado: "",
+        //         obra: "",
+        //         fecha_ok_ingenieria: "",
+        //         acabado: "",
+        //         dias_ok: "",
+        //         dias_ingenieria: "",
+        //         dias_totales: "",
+        //         responsable: "",
+        //         linea_trabajo: "",
+        //         ciudad: "TOTALES",
+        //         metros: totalMetros,
+        //         valor: totalValor,
+        //     });
+
+        //     // Estilo de fila total
+        //     totalRow.eachCell((cell) => {
+        //         cell.font = { bold: true };
+        //         cell.alignment = { horizontal: "center", vertical: "middle" };
+        //         cell.fill = {
+        //             type: "pattern",
+        //             pattern: "solid",
+        //             fgColor: { argb: "FFDDDDDD" }, // gris claro diferente al encabezado
+        //         };
+        //         cell.border = {
+        //             top: { style: "thin" },
+        //             left: { style: "thin" },
+        //             bottom: { style: "thin" },
+        //             right: { style: "thin" },
+        //         };
+        //     });
+
+        //     // Aplicar estilo a la fila total
+        //     // Aplicar estilo a la fila total desde Código hasta Valor (todas las columnas)
+        //     totalRow.eachCell((cell, colNumber) => {
+        //         const columnKey = worksheet.columns[colNumber - 1]?.key;
+        //         const alignRight =
+        //             columnKey === "metros" || columnKey === "valor";
+
+        //         cell.font = { bold: true };
+        //         cell.alignment = {
+        //             horizontal: alignRight ? "right" : "center",
+        //             vertical: "middle",
+        //         };
+        //         cell.fill = {
+        //             type: "pattern",
+        //             pattern: "solid",
+        //             fgColor: { argb: "FFDDDDDD" }, // mismo gris del encabezado
+        //         };
+        //         cell.border = {
+        //             top: { style: "thin" },
+        //             left: { style: "thin" },
+        //             bottom: { style: "thin" },
+        //             right: { style: "thin" },
+        //         };
+        //     });
+
+        //     // Estilos del encabezado
+        //     const headerRow = worksheet.getRow(1);
+        //     headerRow.eachCell((cell) => {
+        //         cell.font = { bold: true };
+        //         cell.alignment = { horizontal: "center", vertical: "middle" };
+        //         cell.fill = {
+        //             type: "pattern",
+        //             pattern: "solid",
+        //             fgColor: { argb: "FFDDDDDD" },
+        //         };
+        //         cell.border = {
+        //             top: { style: "thin" },
+        //             left: { style: "thin" },
+        //             bottom: { style: "thin" },
+        //             right: { style: "thin" },
+        //         };
+        //     });
+
+        //     workbook.xlsx.writeBuffer().then((buffer) => {
+        //         const blob = new Blob([buffer], {
+        //             type: "application/octet-stream",
+        //         });
+        //         const link = document.createElement("a");
+        //         link.href = URL.createObjectURL(blob);
+        //         link.download = "Radicados-Ingenieria.xlsx";
+        //         link.click();
+        //     });
+        // },
         ActualizarRadicadoCompras(idRadicado) {
             var registro = {
                 id: idRadicado,
