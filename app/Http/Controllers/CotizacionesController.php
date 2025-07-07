@@ -1567,8 +1567,524 @@ class CotizacionesController extends Controller {
         }
     }
 
-    public function GenerarExcelCotizacion()
-    {
+    public function dividirTextoSinCortarPalabras($texto, $maxCaracteres) {
+        $partes = [];
+        $texto = trim($texto);
+
+        while (strlen($texto) > $maxCaracteres) {
+            // Cortamos al límite
+            $pos = strrpos(substr($texto, 0, $maxCaracteres), ' ');
+
+            // Si no encuentra un espacio, cortamos duro
+            if ($pos === false) $pos = $maxCaracteres;
+
+            $parte = trim(substr($texto, 0, $pos));
+            $partes[] = $parte;
+
+            // Cortamos el texto restante
+            $texto = trim(substr($texto, $pos));
+        }
+
+        if ($texto !== '') {
+            $partes[] = $texto;
+        }
+
+        return $partes;
+    }
+
+    public function ObtenerConfiguracionCotizacion(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+            $id_cotizacion = $datos->idCotizacion;
+
+            $cotizacion = Cotizacion::find($id_cotizacion);
+            if (!$cotizacion) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Cotización no encontrada.'
+                ]);
+            }
+
+            // dd($cotizacion);
+
+            $id_configuracion_cotizacion = $cotizacion->id_configuracion_cotizacion;
+            // dd($id_configuracion_cotizacion);
+            $configuracion = ConfiguracionCotizacion::find($id_configuracion_cotizacion);
+            if (!$configuracion) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Configuración de cotización no encontrada.'
+                ]);
+            }
+
+            if (!$id_configuracion_cotizacion || $id_configuracion_cotizacion == 0) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Configuración de cotización no encontrada.'
+                ]);
+            }
+
+            $id_configuracion = $configuracion->id;
+            $descripcion_configuracion = $configuracion->descripcion;
+            $codigo_configuracion = $configuracion->codigo;
+            $id_tipo_iva = $configuracion->id_tipo_iva;
+
+            $tipo_iva = TipoIva::find($id_tipo_iva);
+            $descripcion_tipo_iva = $tipo_iva ? $tipo_iva->descripcion : null;
+            $porcentaje_tipo_iva = $tipo_iva ? $tipo_iva->porcentaje : 0;
+            $aplica_sobre = $tipo_iva ? $tipo_iva->aplica_sobre : 0;
+
+            $lines_configuracion = ConfiguracionCotizacionLine::where('id_configuracion_cotizacion', $id_configuracion_cotizacion);
+            if (!$lines_configuracion) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Detalles de configuración no encontrados.'
+                ]);
+            }
+
+            $residente_tiempo_completo = ConfiguracionCotizacionLine::where('id_configuracion_cotizacion', $id_configuracion_cotizacion)
+                ->where('id_rubro', 8) // Rubro 8 = Residente tiempo completo
+                ->first();
+
+            $codigo_residente_tiempo_completo = $residente_tiempo_completo ? $residente_tiempo_completo->codigo : null;
+            $porcentaje_residente_tiempo_completo = $residente_tiempo_completo ? $residente_tiempo_completo->porcentaje : 0;
+
+            $contenedor = ConfiguracionCotizacionLine::where('id_configuracion_cotizacion', $id_configuracion_cotizacion)
+                ->where('id_rubro', 9) // Rubro 9 = Contenedor
+                ->first();
+
+            $codigo_contenedor = $contenedor ? $contenedor->codigo : null;
+            $porcentaje_contenedor = $contenedor ? $contenedor->porcentaje : 0;
+
+            $viaticos_personal = ConfiguracionCotizacionLine::where('id_configuracion_cotizacion', $id_configuracion_cotizacion)
+                ->where('id_rubro', 10) // Rubro 10 = Viáticos personal
+                ->first();
+
+            $codigo_viaticos_personal = $viaticos_personal ? $viaticos_personal->codigo : null;
+            $porcentaje_viaticos_personal = $viaticos_personal ? $viaticos_personal->porcentaje : 0;
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Configuración de cotización obtenida exitosamente.',
+                'id_configuracion' => $id_configuracion,
+                'descripcion_configuracion' => $descripcion_configuracion,
+                'codigo_configuracion' => $codigo_configuracion,
+                'codigo_residente_tiempo_completo' => $codigo_residente_tiempo_completo,
+                'porcentaje_residente_tiempo_completo' => $porcentaje_residente_tiempo_completo,
+                'codigo_contenedor' => $codigo_contenedor,
+                'porcentaje_contenedor' => $porcentaje_contenedor,
+                'codigo_viaticos_personal' => $codigo_viaticos_personal,
+                'porcentaje_viaticos_personal' => $porcentaje_viaticos_personal,
+                'descripcion_tipo_iva' => $descripcion_tipo_iva,
+                'porcentaje_tipo_iva' => $porcentaje_tipo_iva,
+                'iva_aplica_sobre' => $aplica_sobre,
+            ]);
+
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudieron obtener los datos de la cotización. Error: ' . $th->getMessage()
+            ]);
+        }
+    }
+
+    public function ObtenerAdicionalesCotizacion(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+
+            $id_cotizacion = $datos->idCotizacion;
+            
+            $cotizacion = Cotizacion::find($id_cotizacion);
+            $has_residente_tiempo_completo = $cotizacion->has_residente_tiempo_completo;
+            $has_contenedor = $cotizacion->has_contenedor;
+            $has_viaticos_personal = $cotizacion->has_viaticos_personal;
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Adicionales de la cotización obtenidos exitosamente.',
+                'has_residente_tiempo_completo' => $has_residente_tiempo_completo,
+                'has_contenedor' => $has_contenedor,
+                'has_viaticos_personal' => $has_viaticos_personal
+            ]);
+
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudieron obtener los adicionales de la cotización. Error: ' . $th->getMessage()
+            ]);
+        }
+    }
+
+    public function ActualizarAdicionalesCotizacion(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+            $id_cotizacion = $datos->idCotizacion;
+
+            $cotizacion = Cotizacion::find($id_cotizacion);
+            if (!$cotizacion) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Cotización no encontrada.'
+                ]);
+            }
+
+            $cotizacion->has_residente_tiempo_completo = $datos->has_residente_tiempo_completo ? 1 : 0;
+            $cotizacion->has_contenedor = $datos->has_contenedor ? 1 : 0;
+            $cotizacion->has_viaticos_personal = $datos->has_viaticos_personal ? 1 : 0;
+            $cotizacion->id_usuario_modifica = auth()->user()->id;
+            $cotizacion->updated_at = date('Y-m-d H:i:s');
+            $cotizacion->save();
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Adicionales de la cotización actualizados exitosamente.',
+                'cotizacion' => $cotizacion
+            ]);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudieron actualizar los adicionales de la cotización. Error: ' . $th->getMessage()
+            ]);
+        }
+    }
+
+    public function ObtenerParametrosCotizacion(Request $request)  {
+        try {
+            $datos = json_decode($request->data);
+            $id_cotizacion = $datos->idCotizacion;
+
+            $cotizacion_totales = CotizacionTotal::where('id_cotizacion', $id_cotizacion)->first();
+            if (!$cotizacion_totales) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Totales de la cotización no encontrados.'
+                ]);
+            }
+
+            $porcentaje_descuento = $cotizacion_totales->porcentaje_descuento ?? 0;
+            $porcentaje_administracion = $cotizacion_totales->porcentaje_administracion ?? 0;
+            $porcentaje_imprevistos = $cotizacion_totales->porcentaje_imprevistos ?? 0;
+            $porcentaje_utilidad = $cotizacion_totales->porcentaje_utilidad ?? 0;
+
+            $valor_descuento = $cotizacion_totales->descuento ?? 0;
+            $valor_administracion = $cotizacion_totales->valor_administracion ?? 0;
+            $valor_imprevistos = $cotizacion_totales->valor_imprevistos ?? 0;
+            $valor_utilidad = $cotizacion_totales->valor_utilidad ?? 0;
+            $valor_aiu = $cotizacion_totales->total_aiu ?? 0;
+            $valor_iva = $cotizacion_totales->valor_iva ?? 0;
+
+            $base = $cotizacion_totales->base ?? 0;
+            $sub_total_1 = $cotizacion_totales->sub_total_1 ?? 0;
+            $sub_total_2 = $cotizacion_totales->sub_total_2 ?? 0;
+            $total = $cotizacion_totales->total ?? 0;
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Parámetros de la cotización obtenidos exitosamente.',
+                'porcentaje_descuento' => $porcentaje_descuento,
+                'porcentaje_administracion' => $porcentaje_administracion,
+                'porcentaje_imprevistos' => $porcentaje_imprevistos,
+                'porcentaje_utilidad' => $porcentaje_utilidad,
+                'valor_descuento' => $valor_descuento,
+                'valor_administracion' => $valor_administracion,
+                'valor_imprevistos' => $valor_imprevistos,
+                'valor_utilidad' => $valor_utilidad,
+                'valor_iva' => $valor_iva,
+                'valor_aiu' => $valor_aiu,
+                'base' => $base,
+                'sub_total_1' => $sub_total_1,
+                'sub_total_2' => $sub_total_2,
+                'total' => $total,
+            ]);
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudieron obtener los parámetros de la cotización. Error: ' . $th->getMessage()
+            ]);
+        }
+    }
+
+    public function GuardarParametrosCotizacion(Request $request)  {
+        try {
+            $datos = json_decode($request->data);
+            $id_cotizacion = $datos->idCotizacion;
+            $tipo = $datos->tipo;
+            $porcentaje_descuento = $datos->porcentajeDescuento;
+            $porcentaje_administracion = $datos->porcentajeAdministracion;
+            $porcentaje_imprevistos = $datos->porcentajeImprevistos;
+            $porcentaje_utilidad = $datos->porcentajeUtilidad; 
+
+            $cotizacion_totales = CotizacionTotal::where('id_cotizacion', $id_cotizacion)->first();
+
+            if (!$cotizacion_totales) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Totales de la cotización no encontrados.'
+                ]);
+            };
+
+            // $costo_directo = $cotizacion_totales->base ?? 0;
+
+            $cotizacion_totales->porcentaje_descuento = $porcentaje_descuento;
+            // $cotizacion_totales->descuento = $costo_directo * ($porcentaje_descuento / 100);
+
+            // $sub_total_1 = $costo_directo - $cotizacion_totales->descuento;
+            // $cotizacion_totales->sub_total_1 = $sub_total_1;
+
+            $cotizacion_totales->porcentaje_administracion = $porcentaje_administracion;
+            // $cotizacion_totales->valor_administracion = $sub_total_1 * ($porcentaje_administracion / 100);
+
+            $cotizacion_totales->porcentaje_imprevistos = $porcentaje_imprevistos;
+            // $cotizacion_totales->valor_imprevistos = $sub_total_1 * ($porcentaje_imprevistos / 100);
+
+            $cotizacion_totales->porcentaje_utilidad = $porcentaje_utilidad;
+            // $cotizacion_totales->valor_utilidad = $sub_total_1 * ($porcentaje_utilidad / 100);
+
+            // $total_aiu = $cotizacion_totales->valor_administracion + $cotizacion_totales->valor_imprevistos + $cotizacion_totales->valor_utilidad;
+            // $cotizacion_totales->total_aiu = $total_aiu;
+
+            // $sub_total_2 = $sub_total_1 + $total_aiu;
+
+            // $porcentaje_iva = $cotizacion_totales->porcentaje_iva ?? 0;
+            // $id_tipo_iva = $cotizacion_totales->id_tipo_iva;
+            // $aplica_sobre = TipoIva::find($id_tipo_iva)->aplica_sobre;
+
+            // if ($aplica_sobre == 'utilidad') {
+            //     $valor_iva = $cotizacion_totales->valor_utilidad * ($porcentaje_iva / 100);
+            // } elseif ($aplica_sobre == 'total') {
+            //     $valor_iva = $sub_total_2 * ($porcentaje_iva / 100);
+            // } else {
+            //     $valor_iva = 0;
+            // };
+
+            // $cotizacion_totales->valor_iva = $valor_iva;
+
+            // $total = $sub_total_2 + $valor_iva;
+            // $cotizacion_totales->total = $total;
+
+            $cotizacion_totales->id_usuario_modifica = auth()->user()->id;
+            $cotizacion_totales->updated_at = date('Y-m-d H:i:s');
+            $cotizacion_totales->save();
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Parámetros de la cotización guardados exitosamente.',
+                'tipo' => $tipo,
+                'porcentaje_descuento' => $porcentaje_descuento,
+                'porcentaje_administracion' => $porcentaje_administracion,
+                'porcentaje_imprevistos' => $porcentaje_imprevistos,
+                'porcentaje_utilidad' => $porcentaje_utilidad,
+            ]);
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudieron guardar los parámetros de la cotización. Error: ' . $th->getMessage()
+            ]);
+        }
+    }
+
+    public function GenerarSerieItemCotizacion(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+            $id_cotizacion_item = $datos->idCotizacionItem;
+
+            $ids_composiciones_item = CotizacionItemComposicion::where('id_cotizacion_item', $id_cotizacion_item)->get()->pluck('id')->toArray();
+
+            $serie = "";
+
+            foreach ($ids_composiciones_item as $id_composicion_item) {
+                $cotizacion_item_composicion_line = CotizacionItemComposicionLine::where('id_composicion', $id_composicion_item)
+                    ->where('tipo', 1) // tipo 1 = ventaneria
+                    ->first();
+                
+                if ($cotizacion_item_composicion_line) {
+                    $id_articulo = $cotizacion_item_composicion_line->id_articulo;
+                    $sistema = Sistema::find($id_articulo);
+                    $descripcion = $sistema ? $sistema->descripcion : null;
+
+                    if ($descripcion) {
+                        $serie .= $descripcion . " , ";
+                    }
+                }
+            }
+
+            $item_cotizacion = CotizacionItem::find($id_cotizacion_item);
+            if (!$item_cotizacion) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Item de cotización no encontrado.'
+                ]);
+            }
+
+            $item_cotizacion->serie = $serie;
+            $item_cotizacion->id_usuario_modifica = auth()->user()->id;
+            $item_cotizacion->updated_at = date('Y-m-d H:i:s');
+            $item_cotizacion->save();
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Serie del item de cotización generada exitosamente.',
+                'serie' => $serie
+            ]);
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudo generar la serie del item de cotización. Error: ' . $th->getMessage()
+            ]);
+        }
+    }
+
+    public function MostrarCotizacion(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+            $id_cotizacion = $datos->idCotizacion;
+
+            $cotizacion = DB::table('cotizaciones as c')
+                ->join('terceros as t', 'c.id_tercero',             '=', 't.id')
+                ->join('obras as o',      'c.id_obra',               '=', 'o.id')
+                ->join('municipios as m','o.idMunicipio',            '=', 'm.id_municipio')
+                ->join('departamentos as d','m.departamento_id',     '=', 'd.id_departamento')
+                ->join('tipos_iva as ti', 'c.id_tipo_iva',           '=', 'ti.id')
+                ->join('configuraciones_cotizaciones_rangos as r','c.id_configuracion_rango','=','r.id')
+                ->where('c.id', $id_cotizacion)
+                ->select([
+                    'c.id                             AS id_cotizacion',
+                    't.nombreCompletoBusqueda         AS cliente',
+                    'o.nombre                         AS obra',
+                    DB::raw("CONCAT(UPPER(m.municipio), ', ', UPPER(d.departamento)) AS ciudad"),
+                    'o.direccion                      AS direccion',
+                    DB::raw("
+                        CASE c.id_clasificacion_cot
+                            WHEN 1 THEN 'PROYECTO NUEVO'
+                            WHEN 2 THEN 'EXPORTACION'
+                            WHEN 3 THEN 'RECOTIZACION'
+                            WHEN 4 THEN 'ADICIONAL'
+                            ELSE 'DESCONOCIDO'
+                        END AS clasificacion_cotizacion
+                    "),
+                    DB::raw("
+                        CASE c.id_clasificacion_obra
+                            WHEN 1 THEN 'VIVIENDA'
+                            WHEN 2 THEN 'INSTITUCIONAL'
+                            ELSE 'DESCONOCIDO'
+                        END AS clasificacion_obra
+                    "),
+                    'ti.descripcion                   AS iva_aplicado',
+                    'r.descripcion                    AS valor_estimado',
+                    'c.codigo                         AS codigo',
+                    'c.fecha_estimada_contratacion AS fecha_estimada_contratacion',
+                    'c.fecha_estimada_instalacion               AS fecha_estimada_instalacion',
+                    DB::raw('DATE(c.created_at)          AS fecha_creacion'),
+                    'c.notas                        AS notas',
+                ])
+                ->first();
+
+            if (!$cotizacion) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Cotización no encontrada.'
+                ]);
+            }
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Cotización obtenida exitosamente.',
+                'cotizacion' => $cotizacion
+            ]);
+
+
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudo mostrar la cotización. Error: ' . $th->getMessage()
+            ]);
+        }
+    }
+
+    public function ExportarExcelCotizacion(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+            $id_cotizacion = $datos->idCotizacion;
+
+            $cotizacion = DB::table('cotizaciones as c')
+                ->join('terceros as t', 'c.id_tercero',             '=', 't.id')
+                ->join('obras as o',      'c.id_obra',               '=', 'o.id')
+                ->join('municipios as m','o.idMunicipio',            '=', 'm.id_municipio')
+                ->join('departamentos as d','m.departamento_id',     '=', 'd.id_departamento')
+                ->join('tipos_iva as ti', 'c.id_tipo_iva',           '=', 'ti.id')
+                ->join('configuraciones_cotizaciones_rangos as r','c.id_configuracion_rango','=','r.id')
+                ->where('c.id', $id_cotizacion)
+                ->select([
+                    'c.id                             AS id_cotizacion',
+                    't.nombreCompletoBusqueda         AS cliente',
+                    'o.nombre                         AS obra',
+                    DB::raw("CONCAT(UPPER(m.municipio), ', ', UPPER(d.departamento)) AS ciudad"),
+                    'o.direccion                      AS direccion',
+                    DB::raw("
+                        CASE c.id_clasificacion_cot
+                            WHEN 1 THEN 'PROYECTO NUEVO'
+                            WHEN 2 THEN 'EXPORTACION'
+                            WHEN 3 THEN 'RECOTIZACION'
+                            WHEN 4 THEN 'ADICIONAL'
+                            ELSE 'DESCONOCIDO'
+                        END AS clasificacion_cotizacion
+                    "),
+                    DB::raw("
+                        CASE c.id_clasificacion_obra
+                            WHEN 1 THEN 'VIVIENDA'
+                            WHEN 2 THEN 'INSTITUCIONAL'
+                            ELSE 'DESCONOCIDO'
+                        END AS clasificacion_obra
+                    "),
+                    'ti.descripcion                   AS iva_aplicado',
+                    'r.descripcion                    AS valor_estimado',
+                    'c.codigo                         AS codigo',
+                    'c.fecha_estimada_contratacion AS fecha_estimada_contratacion',
+                    'c.fecha_estimada_instalacion               AS fecha_estimada_instalacion',
+                    DB::raw('DATE(c.created_at)          AS fecha_creacion'),
+                    'c.notas                        AS notas',
+                ])
+                ->first();
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudieron obtener los datos para exportar la cotización. Error: ' . $th->getMessage()
+            ]);
+        }
+    }
+
+    public function GenerarExcelCotizacion() {
         //EJEMPLO DE ARREGLO ESPERADO:
         $datosEncabezado = [
             'codigo_configuracion' => 'ORD123456',
@@ -1656,6 +2172,157 @@ class CotizacionesController extends Controller {
                 'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
                 'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
             ],
+            [
+                'serie' =>'ALN_3890,ALFAJIA,ALN_C',
+                'tipo' =>'V-01',
+                'ubicacion'=> ' FFA NORTE-ORIENTE',
+                'largo' => '370',
+                'alto' => '3,44',
+                'cantidad' => '20',
+                'area' => '25,46',
+                'precio_unitario' => '631543',
+                'precio_total' => '631543',
+                'precio_mt2' => '631543',
+                'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
+                'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
+                'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
+            ],
+            [
+                'serie' =>'ALN_3890,ALFAJIA,ALN_C',
+                'tipo' =>'V-01',
+                'ubicacion'=> ' FFA NORTE-ORIENTE',
+                'largo' => '370',
+                'alto' => '3,44',
+                'cantidad' => '20',
+                'area' => '25,46',
+                'precio_unitario' => '631543',
+                'precio_total' => '631543',
+                'precio_mt2' => '631543',
+                'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
+                'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
+                'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
+            ],
+            [
+                'serie' =>'ALN_3890,ALFAJIA,ALN_C',
+                'tipo' =>'V-01',
+                'ubicacion'=> ' FFA NORTE-ORIENTE',
+                'largo' => '370',
+                'alto' => '3,44',
+                'cantidad' => '20',
+                'area' => '25,46',
+                'precio_unitario' => '631543',
+                'precio_total' => '631543',
+                'precio_mt2' => '631543',
+                'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
+                'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
+                'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
+            ],
+            [
+                'serie' =>'ALN_3890,ALFAJIA,ALN_C',
+                'tipo' =>'V-01',
+                'ubicacion'=> ' FFA NORTE-ORIENTE',
+                'largo' => '370',
+                'alto' => '3,44',
+                'cantidad' => '20',
+                'area' => '25,46',
+                'precio_unitario' => '631543',
+                'precio_total' => '631543',
+                'precio_mt2' => '631543',
+                'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
+                'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
+                'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
+            ],
+            [
+                'serie' =>'ALN_3890,ALFAJIA,ALN_C',
+                'tipo' =>'V-01',
+                'ubicacion'=> ' FFA NORTE-ORIENTE',
+                'largo' => '370',
+                'alto' => '3,44',
+                'cantidad' => '20',
+                'area' => '25,46',
+                'precio_unitario' => '631543',
+                'precio_total' => '631543',
+                'precio_mt2' => '631543',
+                'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
+                'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
+                'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
+            ],
+            [
+                'serie' =>'ALN_3890,ALFAJIA,ALN_C',
+                'tipo' =>'V-01',
+                'ubicacion'=> ' FFA NORTE-ORIENTE',
+                'largo' => '370',
+                'alto' => '3,44',
+                'cantidad' => '20',
+                'area' => '25,46',
+                'precio_unitario' => '631543',
+                'precio_total' => '631543',
+                'precio_mt2' => '631543',
+                'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
+                'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
+                'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
+            ],
+            [
+                'serie' =>'ALN_3890,ALFAJIA,ALN_C',
+                'tipo' =>'V-01',
+                'ubicacion'=> ' FFA NORTE-ORIENTE',
+                'largo' => '370',
+                'alto' => '3,44',
+                'cantidad' => '20',
+                'area' => '25,46',
+                'precio_unitario' => '631543',
+                'precio_total' => '631543',
+                'precio_mt2' => '631543',
+                'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
+                'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
+                'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
+            ],
+            [
+                'serie' =>'ALN_3890,ALFAJIA,ALN_C',
+                'tipo' =>'V-01',
+                'ubicacion'=> ' FFA NORTE-ORIENTE',
+                'largo' => '370',
+                'alto' => '3,44',
+                'cantidad' => '20',
+                'area' => '25,46',
+                'precio_unitario' => '631543',
+                'precio_total' => '631543',
+                'precio_mt2' => '631543',
+                'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
+                'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
+                'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
+            ],
+            [
+                'serie' =>'ALN_3890,ALFAJIA,ALN_C',
+                'tipo' =>'V-01',
+                'ubicacion'=> ' FFA NORTE-ORIENTE',
+                'largo' => '370',
+                'alto' => '3,44',
+                'cantidad' => '20',
+                'area' => '25,46',
+                'precio_unitario' => '631543',
+                'precio_total' => '631543',
+                'precio_mt2' => '631543',
+                'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
+                'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
+                'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
+            ],
+            [
+                'serie' =>'ALN_3890,ALFAJIA,ALN_C',
+                'tipo' =>'V-01',
+                'ubicacion'=> ' FFA NORTE-ORIENTE',
+                'largo' => '370',
+                'alto' => '3,44',
+                'cantidad' => '20',
+                'area' => '25,46',
+                'precio_unitario' => '631543',
+                'precio_total' => '631543',
+                'precio_mt2' => '631543',
+                'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
+                'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
+                'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
+            ],
+            
         ];
 
         $spreadsheet = new Spreadsheet();
@@ -2104,10 +2771,6 @@ class CotizacionesController extends Controller {
 
             
 
-
-
-
-
         // ESTILOS
         $sheet->getStyle('B4')->getAlignment()->setWrapText(true);
         $sheet->getStyle("B2")->applyFromArray([
@@ -2261,468 +2924,6 @@ class CotizacionesController extends Controller {
         $writer->save($filePath);
 
         return response()->download($filePath)->deleteFileAfterSend(true);
-    }
-
-    public function dividirTextoSinCortarPalabras($texto, $maxCaracteres) {
-        $partes = [];
-        $texto = trim($texto);
-
-        while (strlen($texto) > $maxCaracteres) {
-            // Cortamos al límite
-            $pos = strrpos(substr($texto, 0, $maxCaracteres), ' ');
-
-            // Si no encuentra un espacio, cortamos duro
-            if ($pos === false) $pos = $maxCaracteres;
-
-            $parte = trim(substr($texto, 0, $pos));
-            $partes[] = $parte;
-
-            // Cortamos el texto restante
-            $texto = trim(substr($texto, $pos));
-        }
-
-        if ($texto !== '') {
-            $partes[] = $texto;
-        }
-
-        return $partes;
-    }
-
-    public function ObtenerConfiguracionCotizacion(Request $request) {
-        try {
-            $datos = json_decode($request->data);
-            $id_cotizacion = $datos->idCotizacion;
-
-            $cotizacion = Cotizacion::find($id_cotizacion);
-            if (!$cotizacion) {
-                return response()->json([
-                    'status' => 'error',
-                    'titulo' => 'Error',
-                    'mensaje' => 'Cotización no encontrada.'
-                ]);
-            }
-
-            // dd($cotizacion);
-
-            $id_configuracion_cotizacion = $cotizacion->id_configuracion_cotizacion;
-            // dd($id_configuracion_cotizacion);
-            $configuracion = ConfiguracionCotizacion::find($id_configuracion_cotizacion);
-            if (!$configuracion) {
-                return response()->json([
-                    'status' => 'error',
-                    'titulo' => 'Error',
-                    'mensaje' => 'Configuración de cotización no encontrada.'
-                ]);
-            }
-
-            if (!$id_configuracion_cotizacion || $id_configuracion_cotizacion == 0) {
-                return response()->json([
-                    'status' => 'error',
-                    'titulo' => 'Error',
-                    'mensaje' => 'Configuración de cotización no encontrada.'
-                ]);
-            }
-
-            $id_configuracion = $configuracion->id;
-            $descripcion_configuracion = $configuracion->descripcion;
-            $codigo_configuracion = $configuracion->codigo;
-            $id_tipo_iva = $configuracion->id_tipo_iva;
-
-            $tipo_iva = TipoIva::find($id_tipo_iva);
-            $descripcion_tipo_iva = $tipo_iva ? $tipo_iva->descripcion : null;
-            $porcentaje_tipo_iva = $tipo_iva ? $tipo_iva->porcentaje : 0;
-            $aplica_sobre = $tipo_iva ? $tipo_iva->aplica_sobre : 0;
-
-            $lines_configuracion = ConfiguracionCotizacionLine::where('id_configuracion_cotizacion', $id_configuracion_cotizacion);
-            if (!$lines_configuracion) {
-                return response()->json([
-                    'status' => 'error',
-                    'titulo' => 'Error',
-                    'mensaje' => 'Detalles de configuración no encontrados.'
-                ]);
-            }
-
-            $residente_tiempo_completo = ConfiguracionCotizacionLine::where('id_configuracion_cotizacion', $id_configuracion_cotizacion)
-                ->where('id_rubro', 8) // Rubro 8 = Residente tiempo completo
-                ->first();
-
-            $codigo_residente_tiempo_completo = $residente_tiempo_completo ? $residente_tiempo_completo->codigo : null;
-            $porcentaje_residente_tiempo_completo = $residente_tiempo_completo ? $residente_tiempo_completo->porcentaje : 0;
-
-            $contenedor = ConfiguracionCotizacionLine::where('id_configuracion_cotizacion', $id_configuracion_cotizacion)
-                ->where('id_rubro', 9) // Rubro 9 = Contenedor
-                ->first();
-
-            $codigo_contenedor = $contenedor ? $contenedor->codigo : null;
-            $porcentaje_contenedor = $contenedor ? $contenedor->porcentaje : 0;
-
-            $viaticos_personal = ConfiguracionCotizacionLine::where('id_configuracion_cotizacion', $id_configuracion_cotizacion)
-                ->where('id_rubro', 10) // Rubro 10 = Viáticos personal
-                ->first();
-
-            $codigo_viaticos_personal = $viaticos_personal ? $viaticos_personal->codigo : null;
-            $porcentaje_viaticos_personal = $viaticos_personal ? $viaticos_personal->porcentaje : 0;
-
-            return response()->json([
-                'status' => 'success',
-                'titulo' => 'Éxito',
-                'mensaje' => 'Configuración de cotización obtenida exitosamente.',
-                'id_configuracion' => $id_configuracion,
-                'descripcion_configuracion' => $descripcion_configuracion,
-                'codigo_configuracion' => $codigo_configuracion,
-                'codigo_residente_tiempo_completo' => $codigo_residente_tiempo_completo,
-                'porcentaje_residente_tiempo_completo' => $porcentaje_residente_tiempo_completo,
-                'codigo_contenedor' => $codigo_contenedor,
-                'porcentaje_contenedor' => $porcentaje_contenedor,
-                'codigo_viaticos_personal' => $codigo_viaticos_personal,
-                'porcentaje_viaticos_personal' => $porcentaje_viaticos_personal,
-                'descripcion_tipo_iva' => $descripcion_tipo_iva,
-                'porcentaje_tipo_iva' => $porcentaje_tipo_iva,
-                'iva_aplica_sobre' => $aplica_sobre,
-            ]);
-
-
-        } catch (\Throwable $th) {
-            return response()->json([
-                'status' => 'error',
-                'titulo' => 'Error',
-                'mensaje' => 'No se pudieron obtener los datos de la cotización. Error: ' . $th->getMessage()
-            ]);
-        }
-    }
-
-    public function ObtenerAdicionalesCotizacion(Request $request) {
-        try {
-            $datos = json_decode($request->data);
-
-            $id_cotizacion = $datos->idCotizacion;
-            
-            $cotizacion = Cotizacion::find($id_cotizacion);
-            $has_residente_tiempo_completo = $cotizacion->has_residente_tiempo_completo;
-            $has_contenedor = $cotizacion->has_contenedor;
-            $has_viaticos_personal = $cotizacion->has_viaticos_personal;
-
-            return response()->json([
-                'status' => 'success',
-                'titulo' => 'Éxito',
-                'mensaje' => 'Adicionales de la cotización obtenidos exitosamente.',
-                'has_residente_tiempo_completo' => $has_residente_tiempo_completo,
-                'has_contenedor' => $has_contenedor,
-                'has_viaticos_personal' => $has_viaticos_personal
-            ]);
-
-
-        } catch (\Throwable $th) {
-            return response()->json([
-                'status' => 'error',
-                'titulo' => 'Error',
-                'mensaje' => 'No se pudieron obtener los adicionales de la cotización. Error: ' . $th->getMessage()
-            ]);
-        }
-    }
-
-    public function ActualizarAdicionalesCotizacion(Request $request) {
-        try {
-            $datos = json_decode($request->data);
-            $id_cotizacion = $datos->idCotizacion;
-
-            $cotizacion = Cotizacion::find($id_cotizacion);
-            if (!$cotizacion) {
-                return response()->json([
-                    'status' => 'error',
-                    'titulo' => 'Error',
-                    'mensaje' => 'Cotización no encontrada.'
-                ]);
-            }
-
-            $cotizacion->has_residente_tiempo_completo = $datos->has_residente_tiempo_completo ? 1 : 0;
-            $cotizacion->has_contenedor = $datos->has_contenedor ? 1 : 0;
-            $cotizacion->has_viaticos_personal = $datos->has_viaticos_personal ? 1 : 0;
-            $cotizacion->id_usuario_modifica = auth()->user()->id;
-            $cotizacion->updated_at = date('Y-m-d H:i:s');
-            $cotizacion->save();
-
-            return response()->json([
-                'status' => 'success',
-                'titulo' => 'Éxito',
-                'mensaje' => 'Adicionales de la cotización actualizados exitosamente.',
-                'cotizacion' => $cotizacion
-            ]);
-        } catch (\Throwable $th) {
-            return response()->json([
-                'status' => 'error',
-                'titulo' => 'Error',
-                'mensaje' => 'No se pudieron actualizar los adicionales de la cotización. Error: ' . $th->getMessage()
-            ]);
-        }
-    }
-
-    public function ObtenerParametrosCotizacion(Request $request)  {
-        try {
-            $datos = json_decode($request->data);
-            $id_cotizacion = $datos->idCotizacion;
-
-            $cotizacion_totales = CotizacionTotal::where('id_cotizacion', $id_cotizacion)->first();
-            if (!$cotizacion_totales) {
-                return response()->json([
-                    'status' => 'error',
-                    'titulo' => 'Error',
-                    'mensaje' => 'Totales de la cotización no encontrados.'
-                ]);
-            }
-
-            $porcentaje_descuento = $cotizacion_totales->porcentaje_descuento ?? 0;
-            $porcentaje_administracion = $cotizacion_totales->porcentaje_administracion ?? 0;
-            $porcentaje_imprevistos = $cotizacion_totales->porcentaje_imprevistos ?? 0;
-            $porcentaje_utilidad = $cotizacion_totales->porcentaje_utilidad ?? 0;
-
-            $valor_descuento = $cotizacion_totales->descuento ?? 0;
-            $valor_administracion = $cotizacion_totales->valor_administracion ?? 0;
-            $valor_imprevistos = $cotizacion_totales->valor_imprevistos ?? 0;
-            $valor_utilidad = $cotizacion_totales->valor_utilidad ?? 0;
-            $valor_aiu = $cotizacion_totales->total_aiu ?? 0;
-            $valor_iva = $cotizacion_totales->valor_iva ?? 0;
-
-            $base = $cotizacion_totales->base ?? 0;
-            $sub_total_1 = $cotizacion_totales->sub_total_1 ?? 0;
-            $sub_total_2 = $cotizacion_totales->sub_total_2 ?? 0;
-            $total = $cotizacion_totales->total ?? 0;
-
-            return response()->json([
-                'status' => 'success',
-                'titulo' => 'Éxito',
-                'mensaje' => 'Parámetros de la cotización obtenidos exitosamente.',
-                'porcentaje_descuento' => $porcentaje_descuento,
-                'porcentaje_administracion' => $porcentaje_administracion,
-                'porcentaje_imprevistos' => $porcentaje_imprevistos,
-                'porcentaje_utilidad' => $porcentaje_utilidad,
-                'valor_descuento' => $valor_descuento,
-                'valor_administracion' => $valor_administracion,
-                'valor_imprevistos' => $valor_imprevistos,
-                'valor_utilidad' => $valor_utilidad,
-                'valor_iva' => $valor_iva,
-                'valor_aiu' => $valor_aiu,
-                'base' => $base,
-                'sub_total_1' => $sub_total_1,
-                'sub_total_2' => $sub_total_2,
-                'total' => $total,
-            ]);
-
-        } catch (\Throwable $th) {
-            return response()->json([
-                'status' => 'error',
-                'titulo' => 'Error',
-                'mensaje' => 'No se pudieron obtener los parámetros de la cotización. Error: ' . $th->getMessage()
-            ]);
-        }
-    }
-
-    public function GuardarParametrosCotizacion(Request $request)  {
-        try {
-            $datos = json_decode($request->data);
-            $id_cotizacion = $datos->idCotizacion;
-            $tipo = $datos->tipo;
-            $porcentaje_descuento = $datos->porcentajeDescuento;
-            $porcentaje_administracion = $datos->porcentajeAdministracion;
-            $porcentaje_imprevistos = $datos->porcentajeImprevistos;
-            $porcentaje_utilidad = $datos->porcentajeUtilidad; 
-
-            $cotizacion_totales = CotizacionTotal::where('id_cotizacion', $id_cotizacion)->first();
-
-            if (!$cotizacion_totales) {
-                return response()->json([
-                    'status' => 'error',
-                    'titulo' => 'Error',
-                    'mensaje' => 'Totales de la cotización no encontrados.'
-                ]);
-            };
-
-            // $costo_directo = $cotizacion_totales->base ?? 0;
-
-            $cotizacion_totales->porcentaje_descuento = $porcentaje_descuento;
-            // $cotizacion_totales->descuento = $costo_directo * ($porcentaje_descuento / 100);
-
-            // $sub_total_1 = $costo_directo - $cotizacion_totales->descuento;
-            // $cotizacion_totales->sub_total_1 = $sub_total_1;
-
-            $cotizacion_totales->porcentaje_administracion = $porcentaje_administracion;
-            // $cotizacion_totales->valor_administracion = $sub_total_1 * ($porcentaje_administracion / 100);
-
-            $cotizacion_totales->porcentaje_imprevistos = $porcentaje_imprevistos;
-            // $cotizacion_totales->valor_imprevistos = $sub_total_1 * ($porcentaje_imprevistos / 100);
-
-            $cotizacion_totales->porcentaje_utilidad = $porcentaje_utilidad;
-            // $cotizacion_totales->valor_utilidad = $sub_total_1 * ($porcentaje_utilidad / 100);
-
-            // $total_aiu = $cotizacion_totales->valor_administracion + $cotizacion_totales->valor_imprevistos + $cotizacion_totales->valor_utilidad;
-            // $cotizacion_totales->total_aiu = $total_aiu;
-
-            // $sub_total_2 = $sub_total_1 + $total_aiu;
-
-            // $porcentaje_iva = $cotizacion_totales->porcentaje_iva ?? 0;
-            // $id_tipo_iva = $cotizacion_totales->id_tipo_iva;
-            // $aplica_sobre = TipoIva::find($id_tipo_iva)->aplica_sobre;
-
-            // if ($aplica_sobre == 'utilidad') {
-            //     $valor_iva = $cotizacion_totales->valor_utilidad * ($porcentaje_iva / 100);
-            // } elseif ($aplica_sobre == 'total') {
-            //     $valor_iva = $sub_total_2 * ($porcentaje_iva / 100);
-            // } else {
-            //     $valor_iva = 0;
-            // };
-
-            // $cotizacion_totales->valor_iva = $valor_iva;
-
-            // $total = $sub_total_2 + $valor_iva;
-            // $cotizacion_totales->total = $total;
-
-            $cotizacion_totales->id_usuario_modifica = auth()->user()->id;
-            $cotizacion_totales->updated_at = date('Y-m-d H:i:s');
-            $cotizacion_totales->save();
-
-            return response()->json([
-                'status' => 'success',
-                'titulo' => 'Éxito',
-                'mensaje' => 'Parámetros de la cotización guardados exitosamente.',
-                'tipo' => $tipo,
-                'porcentaje_descuento' => $porcentaje_descuento,
-                'porcentaje_administracion' => $porcentaje_administracion,
-                'porcentaje_imprevistos' => $porcentaje_imprevistos,
-                'porcentaje_utilidad' => $porcentaje_utilidad,
-            ]);
-
-        } catch (\Throwable $th) {
-            return response()->json([
-                'status' => 'error',
-                'titulo' => 'Error',
-                'mensaje' => 'No se pudieron guardar los parámetros de la cotización. Error: ' . $th->getMessage()
-            ]);
-        }
-    }
-
-    public function GenerarSerieItemCotizacion(Request $request) {
-        try {
-            $datos = json_decode($request->data);
-            $id_cotizacion_item = $datos->idCotizacionItem;
-
-            $ids_composiciones_item = CotizacionItemComposicion::where('id_cotizacion_item', $id_cotizacion_item)->get()->pluck('id')->toArray();
-
-            $serie = "";
-
-            foreach ($ids_composiciones_item as $id_composicion_item) {
-                $cotizacion_item_composicion_line = CotizacionItemComposicionLine::where('id_composicion', $id_composicion_item)
-                    ->where('tipo', 1) // tipo 1 = ventaneria
-                    ->first();
-                
-                if ($cotizacion_item_composicion_line) {
-                    $id_articulo = $cotizacion_item_composicion_line->id_articulo;
-                    $sistema = Sistema::find($id_articulo);
-                    $descripcion = $sistema ? $sistema->descripcion : null;
-
-                    if ($descripcion) {
-                        $serie .= $descripcion . " , ";
-                    }
-                }
-            }
-
-            $item_cotizacion = CotizacionItem::find($id_cotizacion_item);
-            if (!$item_cotizacion) {
-                return response()->json([
-                    'status' => 'error',
-                    'titulo' => 'Error',
-                    'mensaje' => 'Item de cotización no encontrado.'
-                ]);
-            }
-
-            $item_cotizacion->serie = $serie;
-            $item_cotizacion->id_usuario_modifica = auth()->user()->id;
-            $item_cotizacion->updated_at = date('Y-m-d H:i:s');
-            $item_cotizacion->save();
-
-            return response()->json([
-                'status' => 'success',
-                'titulo' => 'Éxito',
-                'mensaje' => 'Serie del item de cotización generada exitosamente.',
-                'serie' => $serie
-            ]);
-
-        } catch (\Throwable $th) {
-            return response()->json([
-                'status' => 'error',
-                'titulo' => 'Error',
-                'mensaje' => 'No se pudo generar la serie del item de cotización. Error: ' . $th->getMessage()
-            ]);
-        }
-    }
-
-    public function MostrarCotizacion(Request $request) {
-        try {
-            $datos = json_decode($request->data);
-            $id_cotizacion = $datos->idCotizacion;
-
-            $cotizacion = DB::table('cotizaciones as c')
-                ->join('terceros as t', 'c.id_tercero',             '=', 't.id')
-                ->join('obras as o',      'c.id_obra',               '=', 'o.id')
-                ->join('municipios as m','o.idMunicipio',            '=', 'm.id_municipio')
-                ->join('departamentos as d','m.departamento_id',     '=', 'd.id_departamento')
-                ->join('tipos_iva as ti', 'c.id_tipo_iva',           '=', 'ti.id')
-                ->join('configuraciones_cotizaciones_rangos as r','c.id_configuracion_rango','=','r.id')
-                ->where('c.id', $id_cotizacion)
-                ->select([
-                    'c.id                             AS id_cotizacion',
-                    't.nombreCompletoBusqueda         AS cliente',
-                    'o.nombre                         AS obra',
-                    DB::raw("CONCAT(UPPER(m.municipio), ', ', UPPER(d.departamento)) AS ciudad"),
-                    'o.direccion                      AS direccion',
-                    DB::raw("
-                        CASE c.id_clasificacion_cot
-                            WHEN 1 THEN 'PROYECTO NUEVO'
-                            WHEN 2 THEN 'EXPORTACION'
-                            WHEN 3 THEN 'RECOTIZACION'
-                            WHEN 4 THEN 'ADICIONAL'
-                            ELSE 'DESCONOCIDO'
-                        END AS clasificacion_cotizacion
-                    "),
-                    DB::raw("
-                        CASE c.id_clasificacion_obra
-                            WHEN 1 THEN 'VIVIENDA'
-                            WHEN 2 THEN 'INSTITUCIONAL'
-                            ELSE 'DESCONOCIDO'
-                        END AS clasificacion_obra
-                    "),
-                    'ti.descripcion                   AS iva_aplicado',
-                    'r.descripcion                    AS valor_estimado',
-                    'c.codigo                         AS codigo',
-                    'c.fecha_estimada_contratacion AS fecha_estimada_contratacion',
-                    'c.fecha_estimada_instalacion               AS fecha_estimada_instalacion',
-                    DB::raw('DATE(c.created_at)          AS fecha_creacion'),
-                ])
-                ->first();
-
-            if (!$cotizacion) {
-                return response()->json([
-                    'status' => 'error',
-                    'titulo' => 'Error',
-                    'mensaje' => 'Cotización no encontrada.'
-                ]);
-            }
-
-            return response()->json([
-                'status' => 'success',
-                'titulo' => 'Éxito',
-                'mensaje' => 'Cotización obtenida exitosamente.',
-                'cotizacion' => $cotizacion
-            ]);
-
-
-
-        } catch (\Throwable $th) {
-            return response()->json([
-                'status' => 'error',
-                'titulo' => 'Error',
-                'mensaje' => 'No se pudo mostrar la cotización. Error: ' . $th->getMessage()
-            ]);
-        }
     }
     
 }

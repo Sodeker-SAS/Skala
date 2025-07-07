@@ -204,7 +204,8 @@ Vue.component("comp-cotizacion-totales", {
   },
   computed: {},
   props: [
-    "idCotizacion"
+    "idCotizacion",
+    "tipoVista" // crear, editar, ver
   ],
 
   watch: {
@@ -245,7 +246,15 @@ Vue.component("comp-cotizacion-totales", {
               <h6 class="mb-1">Descuento</h6>
               <div class="d-flex">
                 <span class="fs-12 mb-0 text-muted">{{ formatear_numeros(totales.descuento.porcentaje) }} %</span>
-                <span class="fs-12 mb-0 text-muted text-decoration-underline ms-1" data-bs-toggle="modal" data-bs-target="#modal-descuento" style="cursor: pointer" @click="AbrirModalParametrosCotizacion('descuento')">Editar</span>
+                <span class="fs-12 mb-0 text-muted text-decoration-underline ms-1" 
+                  data-bs-toggle="modal" 
+                  data-bs-target="#modal-descuento" 
+                  style="cursor: pointer" 
+                  @click="AbrirModalParametrosCotizacion('descuento')"
+                  v-if="tipoVista != 'ver' "
+                >
+                  Editar
+                </span>
               </div>
             </div>
             <div class="flex-shrink-0 text-end">
@@ -271,7 +280,16 @@ Vue.component("comp-cotizacion-totales", {
               <h6 class="mb-1">Administración</h6>
               <div>
                 <span class="fs-12 mb-0 text-muted">{{ formatear_numeros(totales.aiu.porcentajeAdministracion) }} %</span>
-                <span class="fs-12 mb-0 text-muted text-decoration-underline ms-1" data-bs-toggle="modal" data-bs-target="#modal-aiu" style="cursor: pointer" @click="AbrirModalParametrosCotizacion('administracion')">Editar</span>
+                <span 
+                  class="fs-12 mb-0 text-muted text-decoration-underline ms-1" 
+                  data-bs-toggle="modal" 
+                  data-bs-target="#modal-aiu" 
+                  style="cursor: pointer" 
+                  @click="AbrirModalParametrosCotizacion('administracion')"
+                  v-if="tipoVista != 'ver' "
+                >
+                  Editar
+                </span>
               </div>
             </div>
             <div class="flex-shrink-0 text-end">
@@ -284,7 +302,16 @@ Vue.component("comp-cotizacion-totales", {
               <h6 class="mb-1">Imprevistos</h6>
               <div>
                 <span class="fs-12 mb-0 text-muted">{{ formatear_numeros(totales.aiu.porcentajeImprevistos) }} %</span>
-                <span class="fs-12 mb-0 text-muted text-decoration-underline ms-1" data-bs-toggle="modal" data-bs-target="#modal-aiu" style="cursor: pointer" @click="AbrirModalParametrosCotizacion('imprevistos')">Editar</span>
+                <span 
+                  class="fs-12 mb-0 text-muted text-decoration-underline ms-1" 
+                  data-bs-toggle="modal" 
+                  data-bs-target="#modal-aiu" 
+                  style="cursor: pointer" 
+                  @click="AbrirModalParametrosCotizacion('imprevistos')"
+                  v-if="tipoVista != 'ver' "
+                >
+                  Editar
+                </span>
               </div>
             </div>
             <div class="flex-shrink-0 text-end">
@@ -298,7 +325,16 @@ Vue.component("comp-cotizacion-totales", {
               <h6 class="mb-1">Utilidad</h6>
               <div>
                 <span class="fs-12 mb-0 text-muted">{{ formatear_numeros(totales.aiu.porcentajeUtilidad) }} %</span>
-                <span class="fs-12 mb-0 text-muted text-decoration-underline ms-1" data-bs-toggle="modal" data-bs-target="#modal-aiu" style="cursor: pointer" @click="AbrirModalParametrosCotizacion('utilidad')">Editar</span>
+                <span 
+                  class="fs-12 mb-0 text-muted text-decoration-underline ms-1" 
+                  data-bs-toggle="modal" 
+                  data-bs-target="#modal-aiu" 
+                  style="cursor: pointer" 
+                  @click="AbrirModalParametrosCotizacion('utilidad')"
+                  v-if="tipoVista != 'ver' "
+                  >
+                  Editar
+                </span>
               </div>
             </div>
             <div class="flex-shrink-0 text-end">
@@ -365,7 +401,7 @@ Vue.component("comp-cotizacion-totales", {
             <div class="flex-shrink-0 text-end">
               <h6 class="mb-1 mt-2">
                 <div class="form-check form-switch form-switch-md form-switch-success" dir="ltr">
-                    <input type="checkbox" class="form-check-input" id="res_tiempo_completo" v-model="adicionales.residenteTiempoCompleto.estado">
+                    <input type="checkbox" class="form-check-input" id="res_tiempo_completo" v-model="adicionales.residenteTiempoCompleto.estado" :disabled="tipoVista == 'ver' ">
                 </div>
               </h6>
             </div>
@@ -379,7 +415,7 @@ Vue.component("comp-cotizacion-totales", {
             <div class="flex-shrink-0 text-end">
               <h6 class="mb-1 mt-2">
                 <div class="form-check form-switch form-switch-md form-switch-success" dir="ltr">
-                    <input type="checkbox" class="form-check-input" id="contenedor" v-model="adicionales.contenedor.estado">
+                    <input type="checkbox" class="form-check-input" id="contenedor" v-model="adicionales.contenedor.estado" :disabled="tipoVista == 'ver' ">
                 </div>
               </h6>
             </div>
@@ -394,7 +430,7 @@ Vue.component("comp-cotizacion-totales", {
             <div class="flex-shrink-0 text-end">
               <h6 class="mb-1 mt-2">
                 <div class="form-check form-switch form-switch-md form-switch-success" dir="ltr">
-                    <input type="checkbox" class="form-check-input" id="viaticos" v-model="adicionales.viaticosPersonal.estado">
+                    <input type="checkbox" class="form-check-input" id="viaticos" v-model="adicionales.viaticosPersonal.estado" :disabled="tipoVista == 'ver' ">
                 </div>
               </h6>
             </div>

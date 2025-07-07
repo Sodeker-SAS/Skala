@@ -159,7 +159,8 @@ Vue.component("comp-cotizacion-item", {
   props: [
     "item", 
     "index",
-    "idCotizacion"
+    "idCotizacion",
+    "tipoVista"
   ],
   mounted() {
     // this.ObtenerComposicionesCotizacion();
@@ -262,7 +263,7 @@ Vue.component("comp-cotizacion-item", {
           data-bs-parent="#accordionExample"
         >
           <div class="accordion-body">
-            <div class="alert alert-light text-reset border rounded-2 m-0 mt-1 d-flex align-items-center" role="alert">
+            <div class="alert alert-light text-reset border rounded-2 m-0 mt-1 d-flex align-items-center" role="alert" v-if="tipoVista != 'ver' ">
               <i class="ri ri-stack-line fs-16"></i>
               <div class="flex-grow-1 text-reset ms-2">
                   <b>Composición</b>
@@ -289,6 +290,7 @@ Vue.component("comp-cotizacion-item", {
                 ref="itemArticulo"
                 :composicion="composicion"
                 :id-cotizacion="idCotizacion"
+                :tipo-vista="tipoVista"
                 @calcular-totales-item="CalcularTotalesItem"
                 @eliminar-composicion="EliminarComposicion"
               >

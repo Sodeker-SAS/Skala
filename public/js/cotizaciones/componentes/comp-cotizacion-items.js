@@ -322,13 +322,13 @@ Vue.component("comp-cotizacion-items", {
   computed: {},
   props: [
     "idCotizacion",
-    "tipoVista" // "crear", "editar", "mostrar"
+    "tipoVista" // "crear", "editar", "ver"
   ],
   mounted() {
     // this.initInputs();
     this.initEditor();
 
-    if (this.tipoVista == 'mostrar' || this.tipoVista == 'editar') {
+    if (this.tipoVista == 'ver' || this.tipoVista == 'editar') {
       this.ListarItemsCotizacion();
     }
     
@@ -399,7 +399,7 @@ Vue.component("comp-cotizacion-items", {
           <div class="d-flex align-items-center">
             <i class="ri ri-stack-line fs-16 text-primary me-2"></i>
             <h5 class="card-title mb-0">Items</h5>
-            <button type="button" class="btn btn-sm btn-outline-success waves-effect waves-light ms-auto" @click="AbrirModalNuevoItem('nuevo')"> 
+            <button type="button" class="btn btn-sm btn-outline-success waves-effect waves-light ms-auto" @click="AbrirModalNuevoItem('nuevo')" v-if="tipoVista != 'ver' "> 
               <i class="ri ri-add-line fs-15 align-middle"></i>Nuevo
             </button>
           </div>
@@ -408,11 +408,12 @@ Vue.component("comp-cotizacion-items", {
       </div>
       
       <comp-cotizacion-item v-for="(item, index) in items" v-if="items.length > 0"
+        ref="cotizacionItem"
         :item="item"
         :index="index"
         :key="'item-' + item.id"
         :id-cotizacion="idCotizacion"
-        ref="cotizacionItem"
+        :tipo-vista="tipoVista"
         @duplicar-item="DuplicarItem"
         @editar-item="EditarItem"
         >

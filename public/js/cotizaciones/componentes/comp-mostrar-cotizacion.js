@@ -1,5 +1,10 @@
 Vue.component("comp-mostrar-cotizacion", {
   name: "comp-mostrar-cotizacion",
+  provide() {
+    return {
+      CalcularTotalesCotizacion: this.CalcularTotalesCotizacion,
+    };
+  },
   data: function () {
     return {
       informacionGeneral: {
@@ -37,16 +42,25 @@ Vue.component("comp-mostrar-cotizacion", {
             this.informacionGeneral.valorEstimado = respuesta.cotizacion.valor_estimado;
             this.informacionGeneral.codigo = respuesta.cotizacion.codigo;
             this.informacionGeneral.fechaCreacion = respuesta.cotizacion.fecha_creacion;
-
+            this.informacionGeneral.notas = respuesta.cotizacion.notas;
           }
         }
       ]);
-    }
+    },
+
+    CalcularItems() {
+      this.$refs.cotizacionItems.CalcularTotalesItems();
+    },
+
+    CalcularTotalesCotizacion() {
+      this.$refs.cotizacionTotales.Calcular();
+    },
     
   },
   computed: {},
   props: [
     "idCotizacion",
+    "tipoVista"
   ],
   mounted() {
     this.MostrarCotizacion();
@@ -183,15 +197,70 @@ Vue.component("comp-mostrar-cotizacion", {
                       </div>
                     </div>
 
+                    <div class="row" v-if="informacionGeneral.notas">
+                      <div class="col-12">
+                        <h6 class="mb-1 fw-semibold">Notas</h6> 
+                        <p>{{ informacionGeneral.notas }}</p>
+                      </div>
+                    </div>
+
+                    <div class="pt-3 border-top border-top-dashed mt-3">
+                      <h6 class="mb-3 fw-semibold text-uppercase">Recursos</h6>
+                      <div class="row g-3">
+                        <div class="col-xxl-4 col-lg-6">
+                          <div class="border rounded border-dashed p-2">
+                            <div class="d-flex align-items-center">
+                              <div class="flex-shrink-0 me-3">
+                                <div class="avatar-sm">
+                                  <div class="avatar-title bg-light text-success rounded fs-24">
+                                    <i class="ri-file-excel-2-line"></i>
+                                  </div>
+                                </div>
+                              </div>
+                              <div class="flex-grow-1 overflow-hidden">
+                                <h5 class="fs-13 mb-1">
+                                  <a href="#" class="text-body text-truncate d-block">cotizacion.xls</a>
+                                </h5>
+                                <div>2.2MB</div>
+                              </div>
+                              <div class="flex-shrink-0 ms-2">
+                                <div class="d-flex gap-1">
+                                  <button type="button" class="btn btn-icon text-muted btn-sm fs-18">
+                                    <i class="ri-download-2-line"></i>
+                                  </button>
+                                  <!-- <div class="dropdown">
+                                    <button class="btn btn-icon text-muted btn-sm fs-18 dropdown" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                      <i class="ri-more-fill"></i>
+                                    </button>
+                                    <ul class="dropdown-menu" style="">
+                                      <li>
+                                        <a class="dropdown-item" href="#">
+                                          <i class="ri-pencil-fill align-bottom me-2 text-muted"></i> Rename </a>
+                                      </li>
+                                      <li>
+                                        <a class="dropdown-item" href="#">
+                                          <i class="ri-delete-bin-fill align-bottom me-2 text-muted"></i> Delete </a>
+                                      </li>
+                                    </ul>
+                                  </div> -->
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <!-- end row -->
+                    </div>
+
                   </div>
                   <!-- end card body -->
                 </div>
                 <!-- end card -->
-                <!-- COMP ITEMS -->
+                <comp-cotizacion-items :id-cotizacion="idCotizacion" :tipo-vista="tipoVista" ref="cotizacionItems"/>
               </div>
               <!-- ene col -->
               <div class="col-xl-3 col-lg-4">
-
+                <comp-cotizacion-totales :id-cotizacion="idCotizacion" :tipo-vista="tipoVista" ref="cotizacionTotales" @calcular-items="CalcularItems" />
               </div>
               <!-- end col -->
             </div>

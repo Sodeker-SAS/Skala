@@ -665,6 +665,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
     "hayVentaneriaActiva",
     "registroArticuloVentaneria",
     "registroArticuloVidrio",
+    "tipoVista",
   ],
   
   async mounted() {
@@ -788,7 +789,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
           <input class="form-check-input" type="checkbox" 
             style="width: 1.5em; height: 1.5em"
             :id="'check-suma-m2-' + registro.id"
-            :disabled="registro.idUnidadMedida != 9"
+            :disabled="registro.idUnidadMedida != 9 || tipoVista == 'ver'"
             :checked="registro.aplicaSumaM2"
             v-model="registro.aplicaSumaM2" 
           >
@@ -796,7 +797,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
       </td>
 
 
-      <td class="py-1">
+      <td class="py-1" v-if="tipoVista != 'ver' ">
         <div class="hstack gap-3 fs-15">
           <a v-show="urlImagenSistema != ''" :href="urlImagenSistema" data-fancybox="gallery" data-caption="" class="link-primary">
             <i class="ri-settings-4-line"></i>
