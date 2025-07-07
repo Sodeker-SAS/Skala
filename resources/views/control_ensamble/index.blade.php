@@ -340,7 +340,7 @@
 							</div>
 						</div>
 						<div class="col-2 d-flex align-items-center justify-content-end pe-4">
-							{{-- <button type="button" class="btn  btn-info shadow-none me-2" @click="MostrarSolicitudMaterial()"><i class="ri-file-add-line align-bottom fs-14"></i></button> --}}
+							<button type="button" class="btn  btn-info shadow-none me-2" @click="MostrarSolicitudMaterial()"><i class="ri-file-add-line align-bottom fs-14"></i></button>
 							<button type="button" class="btn  btn-primary shadow-none" @click="MostrarFiltros()"><i class="ri-filter-line align-bottom fs-14"></i></button>
 						</div>
 					</div>
@@ -1023,164 +1023,154 @@
             </div>
             <div class="offcanvas-body">
 				<div class="row border-bottom align-items-center">
-					<div class="col-7 px-1 ">
+					<div class="col-6 px-2 ">
 						<h6 class="mb-2  text-uppercase fw-semibold">Materiales</h6>
 					</div>
 					<div class="col-2 px-1 text-center">
 						<h6 class="mb-2 text-uppercase fw-semibold">Disp.</h6>
 					</div>
-					<div class="col-3 px-1 text-center">
+					<div class="col-4 px-1 text-center">
 						<h6 class="mb-2 text-uppercase fw-semibold">Cant.</h6>
 					</div>
 				</div>
-				<div class="row py-2 my-1 border-bottom align-items-center">
-					<div class="col-7 px-1 ">
-						<h6 class="mb-1 lh-base fs-12" style="
-							white-space: nowrap;
-							overflow: hidden;
-							text-overflow: ellipsis;
-						">
-							WWB11010
-							<i class="mdi mdi-circle-medium align-middle mx-1"></i>
-							0400950007153
-						</h6>
-						<p class="text-muted fs-12 mb-0" style="
-							display: -webkit-box;
-							-webkit-line-clamp: 1;
-							-webkit-box-orient: vertical;
-							overflow: hidden;
-							text-overflow: ellipsis;
-						">
-							<a href="#" class="text-reset">
-							ABRAZADERA DE FIJACIÓN / 304 / MIRROR / T=8-12MM OLD CODE: WB1101 *** SAP 0400950007153 ***
-							</a>
-						</p>
-					</div>
-					<div class="col-2 px-1 d-flex align-items-center justify-content-center">
-						<h6 class="mb-0 lh-base fs-13" style="
-							white-space: nowrap;
-							overflow: hidden;
-							text-overflow: ellipsis;
-						">
-							24
-						</h6>
-					</div>
-					<div class="col-3 px-1 text-center">
-						<input type="number" class="form-control text-center" placeholder="Cant.">
+				<div class="row border-bottom">
+					<div class="col-12 my-2">
+						<div class="search-box">
+							<input type="text" class="form-control search"  placeholder="Buscar Material">
+							<i class="ri-search-line search-icon"></i>
+						</div>
 					</div>
 				</div>
-				<div class="row py-2 my-1 border-bottom align-items-center">
-					<div class="col-7 px-1 ">
-						<h6 class="mb-1 lh-base fs-12" style="
-							white-space: nowrap;
-							overflow: hidden;
-							text-overflow: ellipsis;
-						">
-							WLS1104B
-							<i class="mdi mdi-circle-medium align-middle mx-1"></i>
-							0400950007107
-						</h6>
-						<p class="text-muted fs-12 mb-0" style="
-							display: -webkit-box;
-							-webkit-line-clamp: 1;
-							-webkit-box-orient: vertical;
-							overflow: hidden;
-							text-overflow: ellipsis;
-						">
-							<a href="#" class="text-reset">
-								MANIJA HANDLE / DIAMETRO 14MM / L=457MM / 304 / MIRROR OLD CODE: LS501 *** SAP 0400950007107***
-							</a>
-						</p>
-					</div>
-					<div class="col-2 px-1 d-flex align-items-center justify-content-center">
-						<h6 class="mb-0 lh-base fs-13" style="
-							white-space: nowrap;
-							overflow: hidden;
-							text-overflow: ellipsis;
-						">
-							5
-						</h6>
-					</div>
-					<div class="col-3 px-1 text-center">
-						<input type="number" class="form-control text-center" placeholder="Cant.">
-					</div>
-				</div>
-				<div class="row py-2 my-1 border-bottom align-items-center">
-					<div class="col-7 px-1 ">
-						<h6 class="mb-1 lh-base fs-12" style="
-							white-space: nowrap;
-							overflow: hidden;
-							text-overflow: ellipsis;
-						">
-							BACKER_ROD_1/4
-							<i class="mdi mdi-circle-medium align-middle mx-1"></i>
-							0500050000115
-						</h6>
-						<p class="text-muted fs-12 mb-0" style="
-							display: -webkit-box;
-							-webkit-line-clamp: 1;
-							-webkit-box-orient: vertical;
-							overflow: hidden;
-							text-overflow: ellipsis;
-						">
-							<a href="#" class="text-reset">
-								BACKER_ROD_1/4 (ROLLO X 975 M) (SELLALON) SAP **0500050000115**
-							</a>
-						</p>
-					</div>
-					<div class="col-2 px-1 d-flex align-items-center justify-content-center">
-						<h6 class="mb-0 lh-base fs-13" style="
-							white-space: nowrap;
-							overflow: hidden;
-							text-overflow: ellipsis;
-						">
-							1
-						</h6>
-					</div>
-					<div class="col-3 px-1 text-center">
-						<input type="number" class="form-control text-center" placeholder="Cant.">
-					</div>
-				</div>
-				<div class="row py-2 my-1 border-bottom align-items-center">
-					<div class="col-7 px-1 ">
-						<h6 class="mb-1 lh-base fs-12" style="
-							white-space: nowrap;
-							overflow: hidden;
-							text-overflow: ellipsis;
-						">
-							COR_348501
-							<i class="mdi mdi-circle-medium align-middle mx-1"></i>
-							0400950001572
-						</h6>
-						<p class="text-muted fs-12 mb-0" style="
-							display: -webkit-box;
-							-webkit-line-clamp: 1;
-							-webkit-box-orient: vertical;
-							overflow: hidden;
-							text-overflow: ellipsis;
-						">
-							<a href="#" class="text-reset">
-								EMPAQUE JUNTA EXTERIOR MARCA CORTIZO ***SAP 0400950001572***
-							</a>
-						</p>
-					</div>
-					<div class="col-2 px-1 d-flex align-items-center justify-content-center">
-						<h6 class="mb-0 lh-base fs-13" style="
-							white-space: nowrap;
-							overflow: hidden;
-							text-overflow: ellipsis;
-						">
-							8
-						</h6>
-					</div>
-					<div class="col-3 px-1 text-center">
-						<input type="number" class="form-control text-center" placeholder="Cant.">
+				<div class="row">
+					<div class="col-12 px-0">
+						<ul class="list-unstyled mb-0">
+							<li class="pb-2">
+								<div class="border-bottom py-2 px-2">
+									<div class="row align-items-center mb-2">
+										<div class="col-6">
+											<h5 class="fs-13 mb-0">WWB11010</h5>
+										</div>
+										<div class="col-2 text-center">
+											<span class="text-muted fs-13 mb-0">15</span>
+										</div>
+										<div class="col-4 text-center">
+											<div class="input-step-wrapper">
+												<div class="input-step d-flex justify-content-center align-items-center" style="height: 30px; width: 90px; margin: 0 auto;">
+													<button type="button" class="minus" style="font-size: 18px;">–</button>
+														<input type="text" class="product-quantity mx-1" style="width: 38px; text-align: center; font-size: 13px;" value="0">
+													<button type="button" class="plus" style="font-size: 18px;">+</button>
+												</div>
+											</div>
+										</div>
+									</div>
+									<p class="text-muted mb-0 fs-12">
+										ABRAZADERA DE FIJACIÓN / 304 / MIRROR / T=8-12MM OLD CODE: WB1101 *** SAP 0400950007153 ***
+									</p>
+								</div>
+							</li>
+							<li class="pb-2">
+								<div class="border-bottom py-2 px-2">
+									<div class="row align-items-center mb-2">
+										<div class="col-6">
+											<h5 class="fs-13 mb-0">WLS1104B</h5>
+										</div>
+										<div class="col-2 text-center">
+											<span class="text-muted fs-13 mb-0">8</span>
+										</div>
+										<div class="col-4 text-center">
+											<div class="input-step-wrapper">
+												<div class="input-step d-flex justify-content-center align-items-center" style="height: 30px; width: 90px; margin: 0 auto;">
+													<button type="button" class="minus" style="font-size: 18px;">–</button>
+														<input type="text" class="product-quantity mx-1" style="width: 38px; text-align: center; font-size: 13px;" value="0">
+													<button type="button" class="plus" style="font-size: 18px;">+</button>
+												</div>
+											</div>
+										</div>
+									</div>
+									<p class="text-muted mb-0 fs-12">
+										MANIJA HANDLE / DIAMETRO 14MM / L=457MM / 304 / MIRROR OLD CODE: LS501 *** SAP 0400950007107***
+									</p>
+								</div>
+							</li>
+							<li class="pb-2">
+								<div class="border-bottom py-2 px-2">
+									<div class="row align-items-center mb-2">
+										<div class="col-6">
+											<h5 class="fs-13 mb-0">BACKER_ROD_1/4</h5>
+										</div>
+										<div class="col-2 text-center">
+											<span class="text-muted fs-13 mb-0">100</span>
+										</div>
+										<div class="col-4 text-center">
+											<div class="input-step-wrapper">
+												<div class="input-step d-flex justify-content-center align-items-center" style="height: 30px; width: 90px; margin: 0 auto;">
+													<button type="button" class="minus" style="font-size: 18px;">–</button>
+														<input type="text" class="product-quantity mx-1" style="width: 38px; text-align: center; font-size: 13px;" value="0">
+													<button type="button" class="plus" style="font-size: 18px;">+</button>
+												</div>
+											</div>
+										</div>
+									</div>
+									<p class="text-muted mb-0 fs-12">
+										BACKER_ROD_1/4 (ROLLO X 975 M) (SELLALON) SAP **0500050000115**
+									</p>
+								</div>
+							</li>
+							<li class="pb-2">
+								<div class="border-bottom py-2 px-2">
+									<div class="row align-items-center mb-2">
+										<div class="col-6">
+											<h5 class="fs-13 mb-0">COR_348501</h5>
+										</div>
+										<div class="col-2 text-center">
+											<span class="text-muted fs-13 mb-0">26</span>
+										</div>
+										<div class="col-4 text-center">
+											<div class="input-step-wrapper">
+												<div class="input-step d-flex justify-content-center align-items-center" style="height: 30px; width: 90px; margin: 0 auto;">
+													<button type="button" class="minus" style="font-size: 18px;">–</button>
+														<input type="text" class="product-quantity mx-1" style="width: 38px; text-align: center; font-size: 13px;" value="0">
+													<button type="button" class="plus" style="font-size: 18px;">+</button>
+												</div>
+											</div>
+										</div>
+									</div>
+									<p class="text-muted mb-0 fs-12">
+										EMPAQUE JUNTA EXTERIOR MARCA CORTIZO ***SAP 0400950001572***
+									</p>
+								</div>
+							</li>
+							<li class="pb-2">
+								<div class="border-bottom py-2 px-2">
+									<div class="row align-items-center mb-2">
+										<div class="col-6">
+											<h5 class="fs-13 mb-0">WWB11010</h5>
+										</div>
+										<div class="col-2 text-center">
+											<span class="text-muted fs-13 mb-0">5</span>
+										</div>
+										<div class="col-4 text-center">
+											<div class="input-step-wrapper">
+												<div class="input-step d-flex justify-content-center align-items-center" style="height: 30px; width: 90px; margin: 0 auto;">
+													<button type="button" class="minus" style="font-size: 18px;">–</button>
+														<input type="text" class="product-quantity mx-1" style="width: 38px; text-align: center; font-size: 13px;" value="0">
+													<button type="button" class="plus" style="font-size: 18px;">+</button>
+												</div>
+											</div>
+										</div>
+									</div>
+									<p class="text-muted mb-0 fs-12">
+										ABRAZADERA DE FIJACIÓN / 304 / MIRROR / T=8-12MM OLD CODE: WB1101 *** SAP 0400950007153 ***
+									</p>
+								</div>
+							</li>
+						</ul>
 					</div>
 				</div>
             </div>
 			<div class="offcanvas-footer border-top">
 				<div class="p-2">
-					<button class="btn btn-success w-100" >Guardar Solicitud</button>
+					<button class="btn btn-success w-100" >Confirmar Solicitud <span class="badge bg-danger align-middle rounded-pill ms-1">25</span> </button>
 				</div>
 			</div>
         </div>
