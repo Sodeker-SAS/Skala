@@ -43,7 +43,7 @@ Vue.component("comp-lista-cotizaciones", {
   template: /* vue-html */ `
   <div id="lista-cotizaciones">
 
-    <div class="row h-100" id="indicadores-estados">
+    <div class="row h-100" id="indicadores-estados" style="display: none">
       <div class="col-lg-3 col-md-6">
         <div class="card">
           <div class="card-body">
