@@ -15,6 +15,11 @@ Vue.component("comp-lista-cotizaciones", {
       vue_cotizaciones.idCotizacion = idCotizacion;
     },
 
+    MostrarCotizacion(idCotizacion) {
+      vue_cotizaciones.tipoVista = "ver";
+      vue_cotizaciones.idCotizacion = idCotizacion;
+    },
+
     ListarCotizaciones() {
       vue_global.ajax_peticion("ListarCotizaciones", null, [
         (respuesta) => {
@@ -215,7 +220,7 @@ Vue.component("comp-lista-cotizaciones", {
                     <a class="link-primary" href="#!" title="Editar" style="margin-inline: 5px" @click="EditarCotizacion(item.id_cotizacion)">
                       <i class="ri-pencil-line align-middle fs-16"></i>
                     </a>
-                    <a class="link-primary" href="#!" title="Editar" style="margin-inline: 5px">
+                    <a class="link-primary" href="#!" title="Editar" style="margin-inline: 5px" @click="MostrarCotizacion(item.id_cotizacion)">
                       <i class=" ri-information-line align-middle fs-16"></i>
                     </a>
                   </td>

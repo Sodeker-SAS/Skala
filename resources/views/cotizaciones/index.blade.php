@@ -8,12 +8,15 @@
 
   <comp-lista-cotizaciones v-if="tipoVista == 'lista'"></comp-lista-cotizaciones>
 
-  <comp-cotizacion v-if="tipoVista == 'crear' || tipoVista == 'editar' || tipoVista == 'ver'"
+  <comp-cotizacion v-if="tipoVista == 'crear' || tipoVista == 'editar'"
     :tipo-vista="tipoVista"
     :id-cotizacion="idCotizacion"
   ></comp-cotizacion>
 
-
+  <comp-mostrar-cotizacion v-if="tipoVista == 'ver'"
+    :tipo-vista="tipoVista"
+    :id-cotizacion="idCotizacion"
+  ></comp-mostrar-cotizacion>
 
 </div>
 @stop
@@ -268,6 +271,7 @@
   <script src="/js/cotizaciones/componentes/comp-cotizacion-item-composicion-line.js"></script>
   <script src="/js/cotizaciones/componentes/comp-cotizacion-totales.js"></script>
   <script src="/js/cotizaciones/componentes/comp-cotizacion.js"></script>
+  <script src="/js/cotizaciones/componentes/comp-mostrar-cotizacion.js"></script>
 
 
   <script src="/js/cotizaciones/cotizaciones.js"></script>
