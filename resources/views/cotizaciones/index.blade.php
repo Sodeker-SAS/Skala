@@ -261,7 +261,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.0/dist/fancybox/fancybox.umd.js"></script>
   
   <script src="/js/global.js"></script>
-  <script src="{{ mix('js/app.js') }}"></script>
+  <script src="js/app.js"></script>
 
   <script src="/js/cotizaciones/componentes/comp-lista-cotizaciones.js"></script>
   <script src="/js/cotizaciones/componentes/comp-cotizacion-form-info-general.js"></script>
