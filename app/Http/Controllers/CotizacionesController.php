@@ -203,7 +203,18 @@ class CotizacionesController extends Controller {
             
             $cotizacion_totales = CotizacionTotal::where('id_cotizacion', $datos->idCotizacion)->first();
 
-            if ( $cotizacion_totales ) {
+            if (!$cotizacion_totales ) {
+                $cotizacion_totales = new CotizacionTotal();
+                $cotizacion_totales->id_cotizacion = $datos->idCotizacion;
+                $cotizacion_totales->id_tipo_iva = $id_tipo_iva;
+                $cotizacion_totales->porcentaje_iva = $porcentaje_iva;
+                $cotizacion_totales->total = 0.00; // Inicializar en 0
+                $cotizacion_totales->id_usuario_crea = auth()->user()->id;
+                $cotizacion_totales->created_at = date('Y-m-d H:i:s');
+                $cotizacion_totales->id_usuario_modifica = auth()->user()->id;
+                $cotizacion_totales->updated_at = date('Y-m-d H:i:s');
+                $cotizacion_totales->save();
+            } else {
                 $cotizacion_totales->id_tipo_iva = $id_tipo_iva;
                 $cotizacion_totales->porcentaje_iva = $porcentaje_iva;
                 $cotizacion_totales->id_usuario_modifica = auth()->user()->id;
@@ -228,6 +239,7 @@ class CotizacionesController extends Controller {
                 'configuracion' => $configuracion,
             ]);
         } catch (\Throwable $th) {
+            dd($th);
             return response()->json([
                 'status' => 'error',
                 'titulo' => 'Error',
@@ -2114,45 +2126,102 @@ class CotizacionesController extends Controller {
             $datos = json_decode($request->data);
             $id_cotizacion = $datos->idCotizacion;
 
-            $cotizacion = DB::table('cotizaciones as c')
-                ->join('terceros as t', 'c.id_tercero',             '=', 't.id')
-                ->join('obras as o',      'c.id_obra',               '=', 'o.id')
-                ->join('municipios as m','o.idMunicipio',            '=', 'm.id_municipio')
-                ->join('departamentos as d','m.departamento_id',     '=', 'd.id_departamento')
-                ->join('tipos_iva as ti', 'c.id_tipo_iva',           '=', 'ti.id')
-                ->join('configuraciones_cotizaciones_rangos as r','c.id_configuracion_rango','=','r.id')
+            $cotizacion = DB::table('cotizaciones AS c')
+                ->join('obras AS o',   'c.id_obra',          '=', 'o.id')
+                ->join('terceros AS t','c.id_tercero',       '=', 't.id')
+                ->join('municipios AS m','o.idMunicipio',    '=', 'm.id_municipio')
+                ->join('departamentos AS d','m.departamento_id','=','d.id_departamento')
+                ->join('cotizaciones_totales AS ct','ct.id_cotizacion','=','c.id')
                 ->where('c.id', $id_cotizacion)
                 ->select([
-                    'c.id                             AS id_cotizacion',
-                    't.nombreCompletoBusqueda         AS cliente',
-                    'o.nombre                         AS obra',
-                    DB::raw("CONCAT(UPPER(m.municipio), ', ', UPPER(d.departamento)) AS ciudad"),
-                    'o.direccion                      AS direccion',
-                    DB::raw("
-                        CASE c.id_clasificacion_cot
-                            WHEN 1 THEN 'PROYECTO NUEVO'
-                            WHEN 2 THEN 'EXPORTACION'
-                            WHEN 3 THEN 'RECOTIZACION'
-                            WHEN 4 THEN 'ADICIONAL'
-                            ELSE 'DESCONOCIDO'
-                        END AS clasificacion_cotizacion
-                    "),
-                    DB::raw("
-                        CASE c.id_clasificacion_obra
-                            WHEN 1 THEN 'VIVIENDA'
-                            WHEN 2 THEN 'INSTITUCIONAL'
-                            ELSE 'DESCONOCIDO'
-                        END AS clasificacion_obra
-                    "),
-                    'ti.descripcion                   AS iva_aplicado',
-                    'r.descripcion                    AS valor_estimado',
-                    'c.codigo                         AS codigo',
-                    'c.fecha_estimada_contratacion AS fecha_estimada_contratacion',
-                    'c.fecha_estimada_instalacion               AS fecha_estimada_instalacion',
-                    DB::raw('DATE(c.created_at)          AS fecha_creacion'),
-                    'c.notas                        AS notas',
+                    // Fecha de creación (solo fecha)
+                    DB::raw('DATE(c.created_at) AS fecha_creacion'),
+
+                    // Datos de obra y cotización
+                    'o.nombre                           AS nombre_obra',
+                    'c.codigo                           AS codigo_cotizacion',
+
+                    // Datos de cliente
+                    't.nombreCompletoBusqueda           AS nombre_cliente',
+                    't.telefono                         AS telefono_cliente',
+                    't.email                            AS email_cliente',
+
+                    // Dirección y ciudad de la obra
+                    'o.direccion                        AS direccion_obra',
+                    DB::raw("CONCAT(UPPER(m.municipio), ', ', UPPER(d.departamento)) AS ciudad_obra"),
+
+                    // Porcentajes
+                    'ct.porcentaje_administracion       AS porcentaje_administracion',
+                    'ct.porcentaje_imprevistos          AS porcentaje_imprevistos',
+                    'ct.porcentaje_utilidad             AS porcentaje_utilidad',
+                    'ct.porcentaje_iva                  AS porcentaje_iva',
+
+                    // Valores de AIU y totales
+                    'ct.base                            AS costo_directo',
+                    'ct.valor_administracion            AS valor_administracion',
+                    'ct.valor_imprevistos               AS valor_imprevistos',
+                    'ct.valor_utilidad                  AS valor_utilidad',
+                    'ct.valor_iva                       AS valor_iva',
+                    'ct.total                           AS valor_total',
+
+                    // Suma de area_total de los items de la cotización
+                    DB::raw("(SELECT SUM(area_total) 
+                            FROM cotizaciones_items 
+                            WHERE id_cotizacion = c.id
+                            ) AS area_total"),
                 ])
                 ->first();
+
+                
+                $items = DB::table('cotizaciones_items AS i')
+                    // Primero, un join a las composiciones (sin filtrar)
+                    ->leftJoin('cotizaciones_items_composiciones AS c', 'c.id_cotizacion_item', '=', 'i.id')
+                    
+                    // Luego un único join a composición_lines PERO sólo tipo=4 (los vidrios)
+                    ->leftJoin('cotizaciones_items_composiciones_lines AS lv', function($join) {
+                        $join->on('lv.id_composicion', '=', 'c.id')
+                            ->where('lv.tipo', 4);
+                    })
+                    
+                    // Y de lv sacamos directamente el vidrio y el tipo
+                    ->leftJoin('vidrios_paneles AS vp', 'vp.id', '=', 'lv.id_articulo')
+                    
+                    ->where('i.id_cotizacion', $id_cotizacion)
+                    
+                    ->select([
+                        'i.id            AS id_item',
+                        'i.serie',
+                        'i.referencia        AS referencia',            // ahora viene sólo de la línea tipo=4
+                        'i.ubicacion',
+                        'i.largo',
+                        'i.alto',
+                        'i.area_total',
+                        'i.valor_unit',
+                        'i.valor_total',
+                        'i.valor_m2',
+                        // concatena las descripciones de VIDRIO (puede haber varias líneas tipo=4)
+                        DB::raw("GROUP_CONCAT(DISTINCT vp.descripcion SEPARATOR ', ') AS vidrio"),
+                        'i.notas',
+                    ])
+                    
+                    // Agrupa *únicamente* por los campos de i y por lv.tipo (que ahora es 1-a-1 con i)
+                    ->groupBy([
+                        'i.id',
+                        'i.serie',
+                        'i.referencia',
+                        'i.ubicacion',
+                        'i.largo',
+                        'i.alto',
+                        'i.area_total',
+                        'i.valor_unit',
+                        'i.valor_total',
+                        'i.valor_m2',
+                        'i.notas',
+                    ])
+                    
+                    ->get();
+
+            $this->GenerarExcelCotizacion($cotizacion, $items);
 
         } catch (\Throwable $th) {
             return response()->json([
@@ -2163,32 +2232,146 @@ class CotizacionesController extends Controller {
         }
     }
 
-    public function GenerarExcelCotizacion() {
+    public function GenerarExcelCotizacion($id_cotizacion) {
+
+        // $id_cotizacion = $datos->idCotizacion;
+
+        $informacion_general = DB::table('cotizaciones AS c')
+            ->join('obras AS o',   'c.id_obra',          '=', 'o.id')
+            ->join('terceros AS t','c.id_tercero',       '=', 't.id')
+            ->join('municipios AS m','o.idMunicipio',    '=', 'm.id_municipio')
+            ->join('departamentos AS d','m.departamento_id','=','d.id_departamento')
+            ->join('cotizaciones_totales AS ct','ct.id_cotizacion','=','c.id')
+            ->where('c.id', $id_cotizacion)
+            ->select([
+                // Fecha de creación (solo fecha)
+                DB::raw('DATE(c.created_at) AS fecha_creacion'),
+
+                // Datos de obra y cotización
+                'o.nombre                           AS nombre_obra',
+                'c.codigo                           AS codigo_cotizacion',
+
+                // Datos de cliente
+                't.nombreCompletoBusqueda           AS nombre_cliente',
+                't.telefono                         AS telefono_cliente',
+                't.email                            AS email_cliente',
+
+                // Dirección y ciudad de la obra
+                'o.direccion                        AS direccion_obra',
+                DB::raw("CONCAT(UPPER(m.municipio), ', ', UPPER(d.departamento)) AS ciudad_obra"),
+
+                // Porcentajes
+                'ct.porcentaje_administracion       AS porcentaje_administracion',
+                'ct.porcentaje_imprevistos          AS porcentaje_imprevistos',
+                'ct.porcentaje_utilidad             AS porcentaje_utilidad',
+                'ct.porcentaje_iva                  AS porcentaje_iva',
+
+                // Valores de AIU y totales
+                'ct.base                            AS costo_directo',
+                'ct.valor_administracion            AS valor_administracion',
+                'ct.valor_imprevistos               AS valor_imprevistos',
+                'ct.valor_utilidad                  AS valor_utilidad',
+                'ct.valor_iva                       AS valor_iva',
+                'ct.total                           AS valor_total',
+
+                // Suma de area_total de los items de la cotización
+                DB::raw("(SELECT SUM(area_total) 
+                        FROM cotizaciones_items 
+                        WHERE id_cotizacion = c.id
+                        ) AS area_total"),
+            ])
+            ->first();
+
+                
+        $datosItems = DB::table('cotizaciones_items AS i')
+            // Primero, un join a las composiciones (sin filtrar)
+            ->leftJoin('cotizaciones_items_composiciones AS c', 'c.id_cotizacion_item', '=', 'i.id')
+            
+            // Luego un único join a composición_lines PERO sólo tipo=4 (los vidrios)
+            ->leftJoin('cotizaciones_items_composiciones_lines AS lv', function($join) {
+                $join->on('lv.id_composicion', '=', 'c.id')
+                    ->where('lv.tipo', 4);
+            })
+            
+            // Y de lv sacamos directamente el vidrio y el tipo
+            ->leftJoin('vidrios_paneles AS vp', 'vp.id', '=', 'lv.id_articulo')
+            
+            ->where('i.id_cotizacion', $id_cotizacion)
+            
+            ->select([
+                'i.id            AS id_item',
+                'i.serie',
+                'i.referencia        AS tipo',            // ahora viene sólo de la línea tipo=4
+                'i.ubicacion',
+                'i.largo',
+                'i.alto',
+                'i.cantidad',
+                'i.area_total as area',
+                'i.valor_unit as precio_unitario',
+                'i.valor_total as precio_total',
+                'i.valor_m2 as precio_mt2',
+                // concatena las descripciones de VIDRIO (puede haber varias líneas tipo=4)
+                DB::raw("GROUP_CONCAT(DISTINCT vp.descripcion SEPARATOR ', ') AS vidrio"),
+                'i.notas as nota',
+                DB::raw("'' AS observacion"),
+            ])
+            
+            // Agrupa *únicamente* por los campos de i y por lv.tipo (que ahora es 1-a-1 con i)
+            ->groupBy([
+                'i.id',
+                'i.serie',
+                'i.referencia',
+                'i.ubicacion',
+                'i.largo',
+                'i.alto',
+                'i.cantidad',
+                'i.area_total',
+                'i.valor_unit',
+                'i.valor_total',
+                'i.valor_m2',
+                'i.notas',
+            ])
+            
+            ->get()
+            ->map(function($item){
+                return (array) $item;
+            })
+            ->all();  // ahora es array[0] => [ 'cantidad' => …, … ]
+            
         //EJEMPLO DE ARREGLO ESPERADO:
         $datosEncabezado = [
             'codigo_configuracion' => 'ORD123456',
-            'fecha' => '2025-07-03',
-            'nombre_cotizacion_proyecto' => 'CENTRO COMERCIAL CAÑAVERAL TORRE 2',
-            'numero_cotizacion'=>'28272A',
-            'cliente'=>'MENSULA',
-            'movil'=>'3026367717',
-            'email'=>'germanm1853@gmail.com',
-            'telefono'=>'3026367717',
+            // 'fecha' => '2025-07-03',
+            'fecha' =>  $informacion_general->fecha_creacion,
+            // 'nombre_cotizacion_proyecto' => 'CENTRO COMERCIAL CAÑAVERAL TORRE 2',
+            'nombre_cotizacion_proyecto' => $informacion_general->nombre_obra,
+            // 'numero_cotizacion'=>'28272A',
+            'numero_cotizacion'=> $informacion_general->codigo_cotizacion,
+            // 'cliente'=>'MENSULA',
+            'cliente'=> $informacion_general->nombre_cliente,
+            // 'movil'=>'3026367717',
+            'movil'=> $informacion_general->telefono_cliente,
+            // 'email'=>'germanm1853@gmail.com',
+            'email'=> $informacion_general->email_cliente,
+            // 'telefono'=>'3026367717',
+            'telefono'=> $informacion_general->telefono_cliente,
             'numero'=> '123456789',
-            'direccion'=>'Calle 123 # 45-67',
-            'ciudad'=>'Bucaramanga',
+            // 'direccion'=>'Calle 123 # 45-67',
+            'direccion'=> $informacion_general->direccion_obra,
+            // 'ciudad'=>'Bucaramanga',
+            'ciudad'=> $informacion_general->ciudad_obra,
             'consolidado'=>'POL GRIS ASTRAL MATE',
-            'administracion' => 12,
-            'imprevistos'=> 2,
-            'utilidad'=>6,
-            'iva_sobre_utilidad' => 19,
-            'costo_directo' => 100000,
-            'costo_administracion' => 11232343,
-            'costo_imprevistos' => 23134,
-            'costo_utilidad' => 343424,
-            'costo_sobre_utilidad' => 5555555,
-            'costo_total' => 545644556,
-            'total_areas' => 54,
+            'administracion' => $informacion_general->porcentaje_administracion,
+            'imprevistos'=> $informacion_general->porcentaje_imprevistos,
+            'utilidad'=> $informacion_general->porcentaje_utilidad,
+            'iva_sobre_utilidad' => $informacion_general->porcentaje_iva,
+            'costo_directo' => $informacion_general->costo_directo,
+            'costo_administracion' => $informacion_general->valor_administracion,
+            'costo_imprevistos' => $informacion_general->valor_imprevistos,
+            'costo_utilidad' => $informacion_general->valor_utilidad,
+            'costo_sobre_utilidad' => $informacion_general->valor_iva,
+            'costo_total' => $informacion_general->valor_total,
+            'total_areas' => $informacion_general->area_total,
             'condiciones' =>"CONDICIONES DE VENTA\n\n
             1. PLAZO DE ENTREGA TOTAL: _91_ DIAS_ El programa de montaje se definirá entre las partes de acuerdo con el avance de la obra civil. Los vanos deberán estar correctamente nivelados y plomados. El cumplimiento del plazo dependerá del cumplimiento en el pago del anticipo y cortes parciales de obra. Las obras adicionales generan plazos adicionales, no inferiores a 45 días para producción e instalación.\n\n
             2.    FORMA DE PAGO:  Un anticipo del 60% del valor total antes de IVA pagadero contra cuenta de cobro en un plazo no mayor a 15 días a la fecha de presentación; un 20% mediante facturas de despacho de material a obra; un 20% mediante cortes mensuales de obra instalada debidamente facturados. A cada uno de las facturas se les amortizará proporcionalmente el anticipo recibido.  El fondo de retención en garantía será el 5% del valor total de cada factura antes de IVA, esta suma se retendrá hasta máximo 60 días posterior a la firma del acta de entrega y liquidacion del contrato
@@ -2235,174 +2418,177 @@ class CotizacionesController extends Controller {
             En los eventos en que existe invitación a cotizar con pliego de condiciones y/o términos de referencia los términos de garantía serán ajustados dependiendo de cada documento.\n\n"
         ];
 
-        $datosItems = [
-            [
-                'serie' =>'ALN_3890,ALFAJIA,ALN_C',
-                'tipo' =>'V-01',
-                'ubicacion'=> ' FFA NORTE-ORIENTE',
-                'largo' => '370',
-                'alto' => '3,44',
-                'cantidad' => '20',
-                'area' => '25,46',
-                'precio_unitario' => '631543',
-                'precio_total' => '631543',
-                'precio_mt2' => '631543',
-                'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
-                'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
-                'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
-            ],
-            [
-                'serie' =>'ALN_3890,ALFAJIA,ALN_C',
-                'tipo' =>'V-01',
-                'ubicacion'=> ' FFA NORTE-ORIENTE',
-                'largo' => '370',
-                'alto' => '3,44',
-                'cantidad' => '20',
-                'area' => '25,46',
-                'precio_unitario' => '631543',
-                'precio_total' => '631543',
-                'precio_mt2' => '631543',
-                'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
-                'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
-                'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
-            ],
-            [
-                'serie' =>'ALN_3890,ALFAJIA,ALN_C',
-                'tipo' =>'V-01',
-                'ubicacion'=> ' FFA NORTE-ORIENTE',
-                'largo' => '370',
-                'alto' => '3,44',
-                'cantidad' => '20',
-                'area' => '25,46',
-                'precio_unitario' => '631543',
-                'precio_total' => '631543',
-                'precio_mt2' => '631543',
-                'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
-                'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
-                'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
-            ],
-            [
-                'serie' =>'ALN_3890,ALFAJIA,ALN_C',
-                'tipo' =>'V-01',
-                'ubicacion'=> ' FFA NORTE-ORIENTE',
-                'largo' => '370',
-                'alto' => '3,44',
-                'cantidad' => '20',
-                'area' => '25,46',
-                'precio_unitario' => '631543',
-                'precio_total' => '631543',
-                'precio_mt2' => '631543',
-                'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
-                'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
-                'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
-            ],
-            [
-                'serie' =>'ALN_3890,ALFAJIA,ALN_C',
-                'tipo' =>'V-01',
-                'ubicacion'=> ' FFA NORTE-ORIENTE',
-                'largo' => '370',
-                'alto' => '3,44',
-                'cantidad' => '20',
-                'area' => '25,46',
-                'precio_unitario' => '631543',
-                'precio_total' => '631543',
-                'precio_mt2' => '631543',
-                'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
-                'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
-                'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
-            ],
-            [
-                'serie' =>'ALN_3890,ALFAJIA,ALN_C',
-                'tipo' =>'V-01',
-                'ubicacion'=> ' FFA NORTE-ORIENTE',
-                'largo' => '370',
-                'alto' => '3,44',
-                'cantidad' => '20',
-                'area' => '25,46',
-                'precio_unitario' => '631543',
-                'precio_total' => '631543',
-                'precio_mt2' => '631543',
-                'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
-                'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
-                'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
-            ],
-            [
-                'serie' =>'ALN_3890,ALFAJIA,ALN_C',
-                'tipo' =>'V-01',
-                'ubicacion'=> ' FFA NORTE-ORIENTE',
-                'largo' => '370',
-                'alto' => '3,44',
-                'cantidad' => '20',
-                'area' => '25,46',
-                'precio_unitario' => '631543',
-                'precio_total' => '631543',
-                'precio_mt2' => '631543',
-                'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
-                'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
-                'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
-            ],
-            [
-                'serie' =>'ALN_3890,ALFAJIA,ALN_C',
-                'tipo' =>'V-01',
-                'ubicacion'=> ' FFA NORTE-ORIENTE',
-                'largo' => '370',
-                'alto' => '3,44',
-                'cantidad' => '20',
-                'area' => '25,46',
-                'precio_unitario' => '631543',
-                'precio_total' => '631543',
-                'precio_mt2' => '631543',
-                'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
-                'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
-                'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
-            ],
-            [
-                'serie' =>'ALN_3890,ALFAJIA,ALN_C',
-                'tipo' =>'V-01',
-                'ubicacion'=> ' FFA NORTE-ORIENTE',
-                'largo' => '370',
-                'alto' => '3,44',
-                'cantidad' => '20',
-                'area' => '25,46',
-                'precio_unitario' => '631543',
-                'precio_total' => '631543',
-                'precio_mt2' => '631543',
-                'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
-                'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
-                'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
-            ],
-            [
-                'serie' =>'ALN_3890,ALFAJIA,ALN_C',
-                'tipo' =>'V-01',
-                'ubicacion'=> ' FFA NORTE-ORIENTE',
-                'largo' => '370',
-                'alto' => '3,44',
-                'cantidad' => '20',
-                'area' => '25,46',
-                'precio_unitario' => '631543',
-                'precio_total' => '631543',
-                'precio_mt2' => '631543',
-                'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
-                'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
-                'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
-            ],
-            [
-                'serie' =>'ALN_3890,ALFAJIA,ALN_C',
-                'tipo' =>'V-01',
-                'ubicacion'=> ' FFA NORTE-ORIENTE',
-                'largo' => '370',
-                'alto' => '3,44',
-                'cantidad' => '20',
-                'area' => '25,46',
-                'precio_unitario' => '631543',
-                'precio_total' => '631543',
-                'precio_mt2' => '631543',
-                'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
-                'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
-                'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
-            ],
+        // $datosItems = [
+        //     [
+        //         'serie' =>'ALN_3890,ALFAJIA,ALN_C',
+        //         'tipo' =>'V-01',
+        //         'ubicacion'=> ' FFA NORTE-ORIENTE',
+        //         'largo' => '370',
+        //         'alto' => '3,44',
+        //         'cantidad' => '20',
+        //         'area' => '25,46',
+        //         'precio_unitario' => '631543',
+        //         'precio_total' => '631543',
+        //         'precio_mt2' => '631543',
+        //         'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
+        //         'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
+        //         'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
+        //     ],
+        //     [
+        //         'serie' =>'ALN_3890,ALFAJIA,ALN_C',
+        //         'tipo' =>'V-01',
+        //         'ubicacion'=> ' FFA NORTE-ORIENTE',
+        //         'largo' => '370',
+        //         'alto' => '3,44',
+        //         'cantidad' => '20',
+        //         'area' => '25,46',
+        //         'precio_unitario' => '631543',
+        //         'precio_total' => '631543',
+        //         'precio_mt2' => '631543',
+        //         'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
+        //         'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
+        //         'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
+        //     ],
+        //     [
+        //         'serie' =>'ALN_3890,ALFAJIA,ALN_C',
+        //         'tipo' =>'V-01',
+        //         'ubicacion'=> ' FFA NORTE-ORIENTE',
+        //         'largo' => '370',
+        //         'alto' => '3,44',
+        //         'cantidad' => '20',
+        //         'area' => '25,46',
+        //         'precio_unitario' => '631543',
+        //         'precio_total' => '631543',
+        //         'precio_mt2' => '631543',
+        //         'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
+        //         'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
+        //         'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
+        //     ],
+        //     [
+        //         'serie' =>'ALN_3890,ALFAJIA,ALN_C',
+        //         'tipo' =>'V-01',
+        //         'ubicacion'=> ' FFA NORTE-ORIENTE',
+        //         'largo' => '370',
+        //         'alto' => '3,44',
+        //         'cantidad' => '20',
+        //         'area' => '25,46',
+        //         'precio_unitario' => '631543',
+        //         'precio_total' => '631543',
+        //         'precio_mt2' => '631543',
+        //         'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
+        //         'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
+        //         'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
+        //     ],
+        //     [
+        //         'serie' =>'ALN_3890,ALFAJIA,ALN_C',
+        //         'tipo' =>'V-01',
+        //         'ubicacion'=> ' FFA NORTE-ORIENTE',
+        //         'largo' => '370',
+        //         'alto' => '3,44',
+        //         'cantidad' => '20',
+        //         'area' => '25,46',
+        //         'precio_unitario' => '631543',
+        //         'precio_total' => '631543',
+        //         'precio_mt2' => '631543',
+        //         'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
+        //         'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
+        //         'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
+        //     ],
+        //     [
+        //         'serie' =>'ALN_3890,ALFAJIA,ALN_C',
+        //         'tipo' =>'V-01',
+        //         'ubicacion'=> ' FFA NORTE-ORIENTE',
+        //         'largo' => '370',
+        //         'alto' => '3,44',
+        //         'cantidad' => '20',
+        //         'area' => '25,46',
+        //         'precio_unitario' => '631543',
+        //         'precio_total' => '631543',
+        //         'precio_mt2' => '631543',
+        //         'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
+        //         'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
+        //         'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
+        //     ],
+        //     [
+        //         'serie' =>'ALN_3890,ALFAJIA,ALN_C',
+        //         'tipo' =>'V-01',
+        //         'ubicacion'=> ' FFA NORTE-ORIENTE',
+        //         'largo' => '370',
+        //         'alto' => '3,44',
+        //         'cantidad' => '20',
+        //         'area' => '25,46',
+        //         'precio_unitario' => '631543',
+        //         'precio_total' => '631543',
+        //         'precio_mt2' => '631543',
+        //         'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
+        //         'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
+        //         'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
+        //     ],
+        //     [
+        //         'serie' =>'ALN_3890,ALFAJIA,ALN_C',
+        //         'tipo' =>'V-01',
+        //         'ubicacion'=> ' FFA NORTE-ORIENTE',
+        //         'largo' => '370',
+        //         'alto' => '3,44',
+        //         'cantidad' => '20',
+        //         'area' => '25,46',
+        //         'precio_unitario' => '631543',
+        //         'precio_total' => '631543',
+        //         'precio_mt2' => '631543',
+        //         'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
+        //         'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
+        //         'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
+        //     ],
+        //     [
+        //         'serie' =>'ALN_3890,ALFAJIA,ALN_C',
+        //         'tipo' =>'V-01',
+        //         'ubicacion'=> ' FFA NORTE-ORIENTE',
+        //         'largo' => '370',
+        //         'alto' => '3,44',
+        //         'cantidad' => '20',
+        //         'area' => '25,46',
+        //         'precio_unitario' => '631543',
+        //         'precio_total' => '631543',
+        //         'precio_mt2' => '631543',
+        //         'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
+        //         'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
+        //         'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
+        //     ],
+        //     [
+        //         'serie' =>'ALN_3890,ALFAJIA,ALN_C',
+        //         'tipo' =>'V-01',
+        //         'ubicacion'=> ' FFA NORTE-ORIENTE',
+        //         'largo' => '370',
+        //         'alto' => '3,44',
+        //         'cantidad' => '20',
+        //         'area' => '25,46',
+        //         'precio_unitario' => '631543',
+        //         'precio_total' => '631543',
+        //         'precio_mt2' => '631543',
+        //         'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
+        //         'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
+        //         'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
+        //     ],
+        //     [
+        //         'serie' =>'ALN_3890,ALFAJIA,ALN_C',
+        //         'tipo' =>'V-01',
+        //         'ubicacion'=> ' FFA NORTE-ORIENTE',
+        //         'largo' => '370',
+        //         'alto' => '3,44',
+        //         'cantidad' => '20',
+        //         'area' => '25,46',
+        //         'precio_unitario' => '631543',
+        //         'precio_total' => '631543',
+        //         'precio_mt2' => '631543',
+        //         'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
+        //         'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
+        //         'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
+        //     ],
             
-        ];
+        // ];
+
+        // dd($datosItems);
+
 
         $spreadsheet = new Spreadsheet();
         $spreadsheet->removeSheetByIndex(0);
@@ -2697,7 +2883,7 @@ class CotizacionesController extends Controller {
             $sheet->setCellValue("J" . $row_sub3, $datosEncabezado['costo_utilidad']);
             $sheet->setCellValue("H" . $row_sub4, "Subtotal:");
             $sheet->setCellValue("J" . $row_sub4, $datosEncabezado['costo_utilidad']);
-            $sheet->setCellValue("H" . $row_sub5, "Iva Sobre Utilidad:");
+            $sheet->setCellValue("H" . $row_sub5, "Iva:");
             $sheet->setCellValue("I" . $row_sub5, $datosEncabezado['iva_sobre_utilidad'] . "%");
             $sheet->setCellValue("J" . $row_sub5, $datosEncabezado['costo_sobre_utilidad']);
             $sheet->setCellValue("H" . $row_sub7, "TOTAL:");
@@ -3020,7 +3206,7 @@ class CotizacionesController extends Controller {
 
             $valor_total = $item_cotizacion->valor_total;
             $valor_m2 = $item_cotizacion->valor_m2;
-            $valor_unit = $item_cotizacion->valor_unitario;
+            $valor_unit = $item_cotizacion->valor_unit;
 
             return response()->json([
                 'status' => 'success',

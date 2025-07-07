@@ -55,6 +55,18 @@ Vue.component("comp-mostrar-cotizacion", {
     CalcularTotalesCotizacion() {
       this.$refs.cotizacionTotales.Calcular();
     },
+
+    ExportarExcelCotizacion() {
+      const url = `${window.location.origin}/GenerarExcelCotizacion/${this.idCotizacion}`;
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `cotizacion_${this.idCotizacion}.xlsx`);
+      // debes añadirlo al DOM y “clicarlo” para que funcione:
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+    
     
   },
   computed: {},
@@ -219,13 +231,13 @@ Vue.component("comp-mostrar-cotizacion", {
                               </div>
                               <div class="flex-grow-1 overflow-hidden">
                                 <h5 class="fs-13 mb-1">
-                                  <a href="#" class="text-body text-truncate d-block">cotizacion.xls</a>
+                                  <a href="#" class="text-body text-truncate d-block" @click="ExportarExcelCotizacion()">cotizacion.xls</a>
                                 </h5>
                                 <div>2.2MB</div>
                               </div>
                               <div class="flex-shrink-0 ms-2">
                                 <div class="d-flex gap-1">
-                                  <button type="button" class="btn btn-icon text-muted btn-sm fs-18">
+                                  <button type="button" class="btn btn-icon text-muted btn-sm fs-18" @click="ExportarExcelCotizacion()">
                                     <i class="ri-download-2-line"></i>
                                   </button>
                                   <!-- <div class="dropdown">
