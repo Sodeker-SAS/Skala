@@ -732,8 +732,8 @@ Vue.component("comp-cotizacion-form-info-general", {
                         <label class="form-label" for="project-title-input">Clasificación obra</label>
                         <select class="form-select select2-form-cotizacion" id="sel-clasificacion-obra">
                           <option selected>SELECCIONE...</option>
-                          <option value="1">INSTITUCIONAL</option>
-                          <option value="2">VIVIENDA</option>
+                          <option value="1">VIVIENDA</option>
+                          <option value="2">INSTITUCIONAL</option>
                         </select>
                       </div>
                     </div>

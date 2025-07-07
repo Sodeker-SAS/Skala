@@ -1035,6 +1035,7 @@ Route::post('ObtenerConfiguracionCotizacion', [CotizacionesController::class, 'O
 Route::post('ObtenerParametrosCotizacion', [CotizacionesController::class, 'ObtenerParametrosCotizacion'])->middleware('auth');
 Route::post('GuardarParametrosCotizacion', [CotizacionesController::class, 'GuardarParametrosCotizacion'])->middleware('auth');
 Route::post('GenerarSerieItemCotizacion', [CotizacionesController::class, 'GenerarSerieItemCotizacion'])->middleware('auth');
+Route::post('MostrarCotizacion', [CotizacionesController::class, 'MostrarCotizacion'])->middleware('auth');
 
 
 

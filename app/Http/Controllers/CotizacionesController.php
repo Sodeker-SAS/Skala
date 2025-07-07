@@ -2654,5 +2654,75 @@ class CotizacionesController extends Controller {
             ]);
         }
     }
+
+    public function MostrarCotizacion(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+            $id_cotizacion = $datos->idCotizacion;
+
+            $cotizacion = DB::table('cotizaciones as c')
+                ->join('terceros as t', 'c.id_tercero',             '=', 't.id')
+                ->join('obras as o',      'c.id_obra',               '=', 'o.id')
+                ->join('municipios as m','o.idMunicipio',            '=', 'm.id_municipio')
+                ->join('departamentos as d','m.departamento_id',     '=', 'd.id_departamento')
+                ->join('tipos_iva as ti', 'c.id_tipo_iva',           '=', 'ti.id')
+                ->join('configuraciones_cotizaciones_rangos as r','c.id_configuracion_rango','=','r.id')
+                ->where('c.id', $id_cotizacion)
+                ->select([
+                    'c.id                             AS id_cotizacion',
+                    't.nombreCompletoBusqueda         AS cliente',
+                    'o.nombre                         AS obra',
+                    DB::raw("CONCAT(UPPER(m.municipio), ', ', UPPER(d.departamento)) AS ciudad"),
+                    'o.direccion                      AS direccion',
+                    DB::raw("
+                        CASE c.id_clasificacion_cot
+                            WHEN 1 THEN 'PROYECTO NUEVO'
+                            WHEN 2 THEN 'EXPORTACION'
+                            WHEN 3 THEN 'RECOTIZACION'
+                            WHEN 4 THEN 'ADICIONAL'
+                            ELSE 'DESCONOCIDO'
+                        END AS clasificacion_cotizacion
+                    "),
+                    DB::raw("
+                        CASE c.id_clasificacion_obra
+                            WHEN 1 THEN 'VIVIENDA'
+                            WHEN 2 THEN 'INSTITUCIONAL'
+                            ELSE 'DESCONOCIDO'
+                        END AS clasificacion_obra
+                    "),
+                    'ti.descripcion                   AS iva_aplicado',
+                    'r.descripcion                    AS valor_estimado',
+                    'c.codigo                         AS codigo',
+                    'c.fecha_estimada_contratacion AS fecha_estimada_contratacion',
+                    'c.fecha_estimada_instalacion               AS fecha_estimada_instalacion',
+                    DB::raw('DATE(c.created_at)          AS fecha_creacion'),
+                ])
+                ->first();
+
+            if (!$cotizacion) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Cotización no encontrada.'
+                ]);
+            }
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Cotización obtenida exitosamente.',
+                'cotizacion' => $cotizacion
+            ]);
+
+
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudo mostrar la cotización. Error: ' . $th->getMessage()
+            ]);
+        }
+    }
     
 }
