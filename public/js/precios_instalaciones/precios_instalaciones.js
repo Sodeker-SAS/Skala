@@ -769,6 +769,8 @@ var vue_precios_instalaciones = new Vue({
         },
         NuevoPrecios(){
             this.items_sap_seleccionados = [...this.precios_instalaciones_lines];
+            $('#txt_busqueda_items_sap').val("");
+            this.BuscarItemsSap();
             $("#modal_precios").modal("show");
             vue_global.ajax_datatable_peticion("tabla_items_sap");
         },

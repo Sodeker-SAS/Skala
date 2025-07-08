@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\sistemas;
 use App\Models\sistemas_tipologias;
+use App\Models\precios_instalaciones_lines;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -18,27 +19,54 @@ class SistemasController extends Controller
     {
         return view('sistemas.index');
     }
-    
+
     public function Listar() {
         $sistemas = [];
         try{
-            $sistemas = DB::table('sistemas')->get();
-
+            $sistemas = DB::table('sistemas')
+                        ->get();
             foreach ($sistemas as $sistema) {
                 $sistema->sistemas_tipologias = DB::table('sistemas_tipologias')
                     ->where('id_sistema', $sistema->id)
                     ->get();
             }
-
             $mensaje = [
                 "Titulo" => "Éxito", "Respuesta" => "Se listó correctamente", "Tipo" => "success", "sistemas" => $sistemas
-            ]; 
+            ];
         }catch(\Exception $e){
             $mensaje = [
                 "Titulo" => "Error", "Respuesta" => "Algo salio mal contacte con al administrador del sistema.", "Tipo" => "error", "sistemas" => $sistemas
-            ]; 
+            ];
         }
-        return json_encode($mensaje);       
+        return json_encode($mensaje);
+    }
+
+    public function ListarListasPrecios(){
+        try{
+            $precios_instalaciones = DB::table('precios_instalaciones')->get();
+            foreach ($precios_instalaciones as $lista_precios) {
+                $lista_precios->precios_instalaciones_lines = DB::table('precios_instalaciones_lines')
+                    ->leftJoin('precios_instalaciones_sap_items', 'precios_instalaciones_lines.id_item_sap', '=', 'precios_instalaciones_sap_items.id')
+                    ->where('precios_instalaciones_lines.id_precios_instalaciones', $lista_precios->id)
+                    ->select(
+                        'precios_instalaciones_lines.*',
+                        'precios_instalaciones_sap_items.id as id_item_sap',
+                        'precios_instalaciones_sap_items.titulo as titulo',
+                        'precios_instalaciones_sap_items.codigo_sap as codigo_sap',
+                        'precios_instalaciones_sap_items.descripcion as descripcion_item_sap'
+                    )
+                    ->get();
+            }
+            $mensaje = [
+                "Titulo" => "Éxito", "Respuesta" => "Se listó correctamente", "Tipo" => "success", "precios_instalaciones" => $precios_instalaciones
+            ];
+        }catch(\Exception $e){
+            dd($e);
+            $mensaje = [
+                "Titulo" => "Error", "Respuesta" => "Algo salio mal contacte con al administrador del sistema.", "Tipo" => "error", "precios_instalaciones" => $precios_instalaciones
+            ];
+        }
+        return json_encode($mensaje);
     }
 
     public function quitarAcentos($texto) {
@@ -66,6 +94,8 @@ class SistemasController extends Controller
             $sistema = new sistemas();
             // $sistema->nombre = $nombreDelArchivo;
             $sistema->descripcion = $datos->descripcion;
+            $sistema->id_item_precio_ensamble = $datos->id_item_ensamble;
+            $sistema->id_item_precio_instalacion = $datos->id_item_instalacion;
             $sistema->id_usuario_crea = $IdUsuarioCrea;
             $sistema->id_usuario_modifica = $IdUsuarioCrea;
             $sistema->created_at = date('Y-m-d H:i:s');
@@ -82,7 +112,7 @@ class SistemasController extends Controller
                 $nombreDelArchivo = pathinfo($nombreCompletoArchivo, \PATHINFO_FILENAME);
                 $nombreDelArchivo = $this->quitarAcentos($nombreDelArchivo);
                 $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
-                
+
                 // Ahora que tienes el ID del registro, lo puedes incluir en la ruta
                 $rutaCarpeta = '/documentos/AdjuntosSistemas/' . $sistema->id;
 
@@ -132,11 +162,28 @@ class SistemasController extends Controller
         $extension = pathinfo($nombreArchivo, PATHINFO_EXTENSION);
         return strtolower($extension);
     }
-    
+
     public function Mostrar(){
         $datos = json_decode($_POST['data']);
         try {
-            $sistema = sistemas::find($datos->id);
+            $sistema = DB::table('sistemas')
+                        ->leftJoin('precios_instalaciones_lines as pil1', 'sistemas.id_item_precio_ensamble', '=', 'pil1.id')
+                        ->leftJoin('precios_instalaciones_lines as pil2', 'sistemas.id_item_precio_instalacion', '=', 'pil2.id')
+                        ->where('sistemas.id', $datos->id)
+                        ->select(
+                            'sistemas.*',
+                            'pil1.id as id_ensamble',
+                            'pil1.id_precios_instalaciones as id_precios_instalaciones_ensamble',
+                            'pil1.id_item_sap as id_item_sap_ensamble',
+                            'pil1.valor as valor_ensamble',
+                            'pil2.id as id_instalacion',
+                            'pil2.id_precios_instalaciones as id_precios_instalaciones_instalacion',
+                            'pil2.id_item_sap as id_item_sap_instalacion',
+                            'pil2.valor as valor_instalacion'
+                        )
+                        ->first();
+            // dd($sistema);
+
             $tipologias = sistemas_tipologias::where('id_sistema', $datos->id)->get();
                 // ->map(function ($item) {
                 //     $item->guardar = true;
@@ -178,6 +225,8 @@ class SistemasController extends Controller
             $sistema = sistemas::find($datos->id);
 
             $sistema->descripcion = $datos->descripcion;
+            $sistema->id_item_precio_ensamble = $datos->id_item_ensamble;
+            $sistema->id_item_precio_instalacion = $datos->id_item_instalacion;
             $sistema->id_usuario_modifica = $userId;
             $sistema->updated_at = date('Y-m-d H:i:s');
 
