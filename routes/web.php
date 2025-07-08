@@ -922,6 +922,9 @@ Route::post('ReenviarDevoluviones', [ControlEnsambleController::class, 'Reenviar
 Route::post('ValidarPIN', [ControlEnsambleController::class, 'ValidarPIN'])->middleware('auth');
 Route::post('MostrarOrdenesRadicado', [ControlEnsambleController::class, 'MostrarOrdenesRadicado'])->middleware('auth');
 Route::post('ListarRadicadosSolicitudMateriales', [ControlEnsambleController::class, 'ListarRadicadosSolicitudMateriales'])->middleware('auth');
+Route::post('EnviarSolicitudMaterial', [ControlEnsambleController::class, 'EnviarSolicitudMaterial'])->middleware('auth');
+Route::post('ListarSolicitudesMateriales', [ControlEnsambleController::class, 'ListarSolicitudesMateriales'])->middleware('auth');
+Route::post('MostrarSolicitudMaterial', [ControlEnsambleController::class, 'MostrarSolicitudMaterial'])->middleware('auth');
 
 //=========FIN CONTROL PRODUCCION=========
 // Notificaciones
