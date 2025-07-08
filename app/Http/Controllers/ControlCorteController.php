@@ -396,6 +396,21 @@ class ControlCorteController extends Controller
                 )
                 ->get();
 
+            // Paso 2: Obtener todos los adjuntos de tipo 2 en una sola consulta
+            $idsRadicados = $control_corte->pluck('id_radicado')->unique()->toArray();
+
+            $adjuntos = DB::table('ingenierias_adjuntos')
+                ->where('tipo_documento', 2)
+                ->whereIn('id_radicacion', $idsRadicados)
+                ->get()
+                ->groupBy('id_radicacion');
+
+            // Paso 3: Asociar los adjuntos a cada item
+            foreach ($control_corte as $item) {
+                $item->adjuntos = $adjuntos[$item->id_radicado] ?? collect(); // colección vacía si no hay
+            }
+
+
             $operariosCorte = DB::table('users')
                 ->select('id', 'name')
                 ->where('estado', 1)
