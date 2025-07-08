@@ -509,7 +509,7 @@
 							</div>
 						</div>
 						<div class="col-2 d-flex align-items-center justify-content-end pe-4">
-							<button type="button" class="btn  btn-info shadow-none me-2" @click="MostrarSolicitudMaterial()"><i class="ri-file-add-line align-bottom fs-14"></i></button>
+							{{-- <button type="button" class="btn  btn-info shadow-none me-2" @click="MostrarSolicitudMaterial()"><i class="ri-file-add-line align-bottom fs-14"></i></button> --}}
 							<button type="button" class="btn  btn-primary shadow-none" @click="MostrarFiltros()"><i class="ri-filter-line align-bottom fs-14"></i></button>
 						</div>
 					</div>
