@@ -1,10 +1,15 @@
-var vue_lineas = new Vue({
+var vue_sistemas = new Vue({
     el: "#app",
     data: {
         sistemas: [],
         sistemasold: [],
         adjuntos_sistemas: [],
         tipologias: [],
+        // precios_instalaciones: [],
+        precios_instalaciones_ensamble: [],
+        precios_instalaciones_instalacion: [],
+        precios_instalaciones_lines_ensamble: [],
+        precios_instalaciones_lines_instalacion: [],
         registroSistemas: {
             id: "",
             descripcion: "",
@@ -19,6 +24,10 @@ var vue_lineas = new Vue({
             this.registroSistemas.id = "";
             this.registroSistemas.descripcion = "";
             // this.registroSistemas.estado = 0
+            $('#sel_lista_precio_ensamble').val(0).trigger("change");
+            $('#sel_lista_precio_instalacion').val(0).trigger("change");
+            $('#sel_item_ensamble').val(0).trigger("change");
+            $('#sel_item_instalacion').val(0).trigger("change");
             $(".accion").prop("disabled", false);
             $("#archivo_sistemas").val("");
             const nuevoId = this.generarIdUnico();
@@ -57,12 +66,57 @@ var vue_lineas = new Vue({
                 vue_global.ajax_peticion("ListarSistema", null, [
                     (respuesta)=>{
                         this.sistemas = respuesta.sistemas;
-                        console.log('Sistemas:', this.sistemas);
-                        
                         this.sistemasold = respuesta.sistemas;
                         this.IniciarTabla('tabla_sistemas');
                     }
             ] )
+        },
+        ListarListasPrecios(){
+            this.precios_instalaciones_ensamble = [];
+            this.precios_instalaciones_instalacion = [];
+            vue_global.ajax_peticion("ListarListasPreciosSistemas", null, [
+                (respuesta)=>{
+                    this.precios_instalaciones_ensamble = respuesta.precios_instalaciones.filter(lista_precio => lista_precio.tipo == 1);
+                    this.precios_instalaciones_instalacion = respuesta.precios_instalaciones.filter(lista_precio => lista_precio.tipo == 2);
+                }
+            ])
+        },
+        FiltrarListaPrecioEnsamble(id_lista) {
+            this.registroSistemas.id_lista_ensamble = id_lista;
+            let precios_instalaciones_ensamble = this.precios_instalaciones_ensamble.find((pi) => pi.id == id_lista);
+            if (precios_instalaciones_ensamble) {
+                console.log('lines', precios_instalaciones_ensamble);
+                this.precios_instalaciones_lines_ensamble = precios_instalaciones_ensamble.precios_instalaciones_lines;
+            } else {
+                this.precios_instalaciones_lines_ensamble = [];
+            }
+            this.$nextTick(() => {
+                //Limpiar el select de tipologias
+                $("#sel_item_ensamble").val("0").trigger("change");
+                //Destruir del select2 de tipologias y volverlo a inicializar
+                $("#sel_item_ensamble").select2("destroy");
+                $("#sel_item_ensamble").select2({
+                    dropdownParent: $("#modal_sistemas"),
+                });
+            });
+        },
+        FiltrarListaPrecioInstalacion(id_lista) {
+            this.registroSistemas.id_lista_instalacion = id_lista;
+            let precios_instalaciones_instalacion = this.precios_instalaciones_instalacion.find((pi) => pi.id == id_lista);
+            if (precios_instalaciones_instalacion) {
+                this.precios_instalaciones_lines_instalacion = precios_instalaciones_instalacion.precios_instalaciones_lines;
+            } else {
+                this.precios_instalaciones_lines_instalacion = [];
+            }
+            this.$nextTick(() => {
+                //Limpiar el select de tipologias
+                $("#sel_item_instalacion").val("0").trigger("change");
+                //Destruir del select2 de tipologias y volverlo a inicializar
+                $("#sel_item_instalacion").select2("destroy");
+                $("#sel_item_instalacion").select2({
+                    dropdownParent: $("#modal_sistemas"),
+                });
+            });
         },
         GuardarSistema(){
             const swalWithBootstrapButtons = Swal.mixin({
@@ -84,11 +138,47 @@ var vue_lineas = new Vue({
             }).then((result) => {
                 if (result.isConfirmed) {
                     // let estado = this.registro.estado ? 1 : 0;
+                    let id_lista_ensamble = $('#sel_lista_precio_ensamble').val();
+                    let id_lista_instalacion = $('#sel_lista_precio_instalacion').val();
+                    let id_item_ensamble = $('#sel_item_ensamble').val();
+                    let id_item_instalacion = $('#sel_item_instalacion').val();
                     if (this.registroSistemas.descripcion == "") {
                         Swal.fire({
                             icon: "warning",
                             title: "Alerta",
                             text: "Por favor, Ingrese Descripción"
+                        });
+                        return false;
+                    }
+                    if (id_lista_ensamble == 0) {
+                        Swal.fire({
+                            icon: "warning",
+                            title: "Alerta",
+                            text: "Por favor, Seleccione Lista Precio Ensamble"
+                        });
+                        return false;
+                    }
+                    if (id_item_ensamble == 0) {
+                        Swal.fire({
+                            icon: "warning",
+                            title: "Alerta",
+                            text: "Por favor, Seleccione Item Ensamble"
+                        });
+                        return false;
+                    }
+                    if (id_lista_instalacion == 0) {
+                        Swal.fire({
+                            icon: "warning",
+                            title: "Alerta",
+                            text: "Por favor, Seleccione Lista Precio Instalación"
+                        });
+                        return false;
+                    }
+                    if (id_item_instalacion == 0) {
+                        Swal.fire({
+                            icon: "warning",
+                            title: "Alerta",
+                            text: "Por favor, Seleccione Item Instalación"
                         });
                         return false;
                     }
@@ -98,6 +188,10 @@ var vue_lineas = new Vue({
                     });
                     let tipologias = this.registroSistemas.tipologias.filter(tipologia => tipologia.descripcion && tipologia.descripcion.trim() !== "");
                     let registro = {
+                        // "id_lista_precio_instalacion": id_lista_instalacion,
+                        // "id_lista_precio_ensamble": id_lista_ensamble,
+                        "id_item_instalacion": id_item_instalacion,
+                        "id_item_ensamble": id_item_ensamble,
                         "descripcion": this.registroSistemas.descripcion,
                         "tipologias": tipologias,
                         // "estado": estado,
@@ -141,6 +235,8 @@ var vue_lineas = new Vue({
                 (respuesta)=>{
                     $("#modal_sistemas").modal("show");    //Abre modal
                     this.registroSistemas.descripcion = respuesta.sistema.descripcion;
+                    $('#sel_lista_precio_ensamble').val(respuesta.sistema.id_precios_instalaciones_ensamble).trigger("change");
+                    $('#sel_lista_precio_instalacion').val(respuesta.sistema.id_precios_instalaciones_instalacion).trigger("change");
                     this.adjuntos_sistemas = respuesta.adjuntos;
                     this.editarAdjunto = false;
                     this.registroSistemas.tipologias = [];
@@ -164,6 +260,8 @@ var vue_lineas = new Vue({
                                 }];
                             }
                         }
+                        $('#sel_item_ensamble').val(respuesta.sistema.id_ensamble).trigger("change");
+                        $('#sel_item_instalacion').val(respuesta.sistema.id_instalacion).trigger("change");
                     });
                 }
             ])
@@ -188,11 +286,47 @@ var vue_lineas = new Vue({
             }).then((result) => {
                 if (result.isConfirmed) {
                     // let estado = this.registro.estado == 1 ? true : false;
+                    let id_lista_ensamble = $('#sel_lista_precio_ensamble').val();
+                    let id_lista_instalacion = $('#sel_lista_precio_instalacion').val();
+                    let id_item_ensamble = $('#sel_item_ensamble').val();
+                    let id_item_instalacion = $('#sel_item_instalacion').val();
                     if (this.registroSistemas.descripcion == "") {
                         Swal.fire({
                             icon: "warning",
                             title: "Alerta",
                             text: "Por favor, Ingrese Descripción"
+                        });
+                        return false;
+                    }
+                    if (id_lista_ensamble == 0) {
+                        Swal.fire({
+                            icon: "warning",
+                            title: "Alerta",
+                            text: "Por favor, Seleccione Lista Precio Ensamble"
+                        });
+                        return false;
+                    }
+                    if (id_item_ensamble == 0) {
+                        Swal.fire({
+                            icon: "warning",
+                            title: "Alerta",
+                            text: "Por favor, Seleccione Item Ensamble"
+                        });
+                        return false;
+                    }
+                    if (id_lista_instalacion == 0) {
+                        Swal.fire({
+                            icon: "warning",
+                            title: "Alerta",
+                            text: "Por favor, Seleccione Lista Precio Instalación"
+                        });
+                        return false;
+                    }
+                    if (id_item_instalacion == 0) {
+                        Swal.fire({
+                            icon: "warning",
+                            title: "Alerta",
+                            text: "Por favor, Seleccione Item Instalación"
                         });
                         return false;
                     }
@@ -203,6 +337,10 @@ var vue_lineas = new Vue({
                     let tipologias = this.registroSistemas.tipologias.filter(tipologia => tipologia.descripcion && tipologia.descripcion.trim() !== "");
                     let registro= {
                         "id": this.registroSistemas.id,
+                        // "id_lista_precio_instalacion": id_lista_instalacion,
+                        // "id_lista_precio_ensamble": id_lista_ensamble,
+                        "id_item_instalacion": id_item_instalacion,
+                        "id_item_ensamble": id_item_ensamble,
                         "descripcion": this.registroSistemas.descripcion,
                         "tipologias": tipologias,
                         // "adjunto": adjunto,
@@ -372,11 +510,23 @@ var vue_lineas = new Vue({
             // Eliminar la fila con el id correspondiente
             this.registroSistemas.tipologias = this.registroSistemas.tipologias.filter(tipologia => tipologia.id != id);
         },
+        FormatNumber(num) {
+            if (num === null || num === undefined || isNaN(num)) return '';
+            // Asegurarnos de trabajar con número
+            const n = typeof num === 'string' ? parseFloat(num) : num;
+            // 'es-ES' usa punto como miles y coma como decimal,
+            // y solo muestra decimales si los hay
+            return n.toLocaleString('es-ES');
+          },          
     },
 
     mounted() {
         $("#layout-wrapper").css("display", "")
-        $("#cargando-skala").css("display", "none")    
+        $("#cargando-skala").css("display", "none")
+        $('.selectSistemas').select2({
+            dropdownParent: $('#modal_sistemas'),
+        });
+        this.ListarListasPrecios();
         this.Listar();
     },
 });
