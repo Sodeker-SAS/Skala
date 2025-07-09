@@ -1268,7 +1268,7 @@
 					</div>
 				</div>
             </div>
-			<div class="offcanvas-footer border-top">
+			{{-- <div class="offcanvas-footer border-top">
 				<div class="p-4">
 					<div class="row"  >
 						<div class="col-6">
@@ -1281,7 +1281,7 @@
 						</div>
 					</div>
 				</div>
-			</div>
+			</div> --}}
         </div>
 	</div>
 </div>
