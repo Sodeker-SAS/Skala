@@ -670,50 +670,43 @@ class ControlPinturaController extends Controller
                     ->where('codigo', $codigo)
                     ->first();
                 // Evita errores en caso de que no se haya encontrado un perfil
-                $perfil = $perfil->id ?? null;
-
-                // Si no se encontró el perfil, se omite la inserción
-                // if ($perfil != null) {
-                //     $existe_radicado = DB::table('requerimiento_aluminio')
-                //         ->where('id_radicado', $id_radicado)
-                //         ->where('id_requerimiento_aluminio_perfil', $perfil)
-                //         ->where('longitud', $longitud)
-                //         ->exists();
-
-                //     if (!$existe_radicado) {
-                //         DB::table('requerimiento_aluminio')->insert([
-                //             'id_radicado' => $id_radicado,
-                //             'id_requerimiento_aluminio_perfil' => $perfil,
-                //             'cantidad' => $cantidad,
-                //             'cantidad_almacen' => $cantidad_almacen,
-                //             'cantidad_restante' => $cantidad_restante,
-                //             'acabado' => $acabado,
-                //             'longitud' => $longitud,
-                //             'created_at' => date('Y-m-d H:i:s'),
-                //             'updated_at' => date('Y-m-d H:i:s'),
-                //         ]);
-                //         $insertados++; // ✅ Se insertó un nuevo registro
-                //     }
-                // }
-                if ($perfil != null) {
-                    DB::table('requerimiento_aluminio')->updateOrInsert(
-                        [
+                $id_perfil = $perfil->id ?? null;
+                if ($id_perfil != null) {
+                    $registroExistente = DB::table('requerimiento_aluminio')
+                        ->where('id_radicado', $id_radicado)
+                        ->where('id_requerimiento_aluminio_perfil', $id_perfil)
+                        ->where('acabado', $acabado)
+                        ->first();
+                    if ($registroExistente) {
+                        // Actualizar solo campos modificables
+                        DB::table('requerimiento_aluminio')
+                            ->where('id', $registroExistente->id)
+                            ->update([
+                                'cantidad' => $cantidad,
+                                'cantidad_almacen' => $cantidad_almacen,
+                                'cantidad_restante' => $cantidad_restante,
+                                'longitud' => $longitud,
+                                'updated_at' => date('Y-m-d H:i:s'),
+                                'id_usuario_crea' => auth()->user()->id,
+                                'origen' => 1,
+                            ]);
+                    } else {
+                        // Insertar nuevo registro
+                        DB::table('requerimiento_aluminio')->insert([
                             'id_radicado' => $id_radicado,
-                            'id_requerimiento_aluminio_perfil' => $perfil,
-                        ],
-                        [
+                            'id_requerimiento_aluminio_perfil' => $id_perfil,
+                            'acabado' => $acabado,
                             'cantidad' => $cantidad,
                             'cantidad_almacen' => $cantidad_almacen,
                             'cantidad_restante' => $cantidad_restante,
-                            'acabado' => $acabado,
                             'longitud' => $longitud,
+                            'created_at' => date('Y-m-d H:i:s'),
                             'updated_at' => date('Y-m-d H:i:s'),
-                            'created_at' => DB::raw('IFNULL(created_at, NOW())'), // Mantiene created_at si ya existe
                             'id_usuario_crea' => auth()->user()->id,
                             'origen' => 1,
-                        ]
-                    );
-                    $insertados++; // ✅ Se insertó o actualizó un registro
+                        ]);
+                    }
+                    $insertados++;
                 }
 
             }

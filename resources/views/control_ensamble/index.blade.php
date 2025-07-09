@@ -1183,12 +1183,12 @@
                 </div>
             </div>
         </div>
-		<div class="offcanvas offcanvas-end" tabindex="-1" id="canvasFormularioSolicitudMaterial" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="offcanvasRightLabel">
+		<div class="offcanvas offcanvas-end w-100" tabindex="-1" id="canvasFormularioSolicitudMaterial" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="offcanvasRightLabel">
             <div class="offcanvas-header bg-light">
                 <div class="d-flex w-100">
                     <h5 id="offcanvasRightLabel" class="m-0" v-text="'Código Orden - ' + registroOrden.orden_produccion"></h5>
                 </div>
-                <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+                {{-- <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button> --}}
             </div>
             <div class="offcanvas-body">
 				<div class="row border-bottom align-items-center py-2">
@@ -1269,14 +1269,15 @@
 				</div>
             </div>
 			<div class="offcanvas-footer border-top">
-				<div class="p-2">
-					<button class="btn btn-success w-100" v-show="tipoVistaMaterial == 'seleccionarMaterial'" @click="ContinuarSolicitud()">Continuar Solicitud <span class="badge bg-danger align-middle rounded-pill ms-1" v-text="materialesold.filter(m => m.seleccionado).length"></span> </button>
-					<div class="row"  v-show="tipoVistaMaterial != 'seleccionarMaterial'">
+				<div class="p-4">
+					<div class="row"  >
 						<div class="col-6">
-							<button class="btn btn-soft-primary w-100 d-flex align-items-center justify-content-center" @click="tipoVistaMaterial = 'seleccionarMaterial'"><i class="ri ri-arrow-left-s-line fs-14 ms-1"></i>Volver</button>
+							<button class="btn btn-soft-primary w-100 d-flex align-items-center justify-content-center fs-5" v-if="tipoVistaMaterial != 'seleccionarMaterial'" @click="tipoVistaMaterial = 'seleccionarMaterial'"><i class="ri ri-arrow-left-s-line fs-14 ms-1"></i>Volver</button>
+							<button class="btn btn-danger w-100 " v-if="tipoVistaMaterial == 'seleccionarMaterial' fs-5" data-bs-dismiss="offcanvas" aria-label="Close">Cancelar</button>
 						</div>
 						<div class="col-6">
-							<button class="btn btn-success w-100" @click="EnviarSolicitudMaterial()">Enviar Solicitud</button>
+							<button class="btn btn-success w-100 fs-5" v-if="tipoVistaMaterial != 'seleccionarMaterial'" @click="EnviarSolicitudMaterial()">Enviar Solicitud</button>
+							<button class="btn btn-success w-100 d-flex align-items-center justify-content-center fs-5" v-if="tipoVistaMaterial == 'seleccionarMaterial'" @click="ContinuarSolicitud()">Continuar Solicitud <span class="badge bg-danger align-middle rounded-pill ms-1" v-text="materialesold.filter(m => m.seleccionado).length"></span> </button>
 						</div>
 					</div>
 				</div>
