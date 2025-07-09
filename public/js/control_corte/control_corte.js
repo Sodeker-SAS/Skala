@@ -15,6 +15,7 @@ let vue_control_corte = new Vue({
             acabado: "",
             estado: "",
             id: "",
+            adjuntos:[],
         },
         registroDetalleLine: {
             referencia_perfil: "",
@@ -530,6 +531,25 @@ let vue_control_corte = new Vue({
             } else {
                 return numero.toString().padStart(3, "0");
             }
+        },
+        LimpiarRegistro() {
+            this.registro = {
+                nombre_obra: "",
+                consecutivo_radicado: "",
+                consecutivo: "",
+                fecha: "",
+                estado: "",
+                id: "",
+                adjuntos: [],
+            };
+        },
+        AbrirOffCanvasAdjuntos(radicado) {
+            this.LimpiarRegistro();
+            this.$nextTick(() => {
+                this.registro = radicado;
+                $("#canvasAdjuntos").offcanvas("show");
+                this.$refs.listaAdjuntos.estadoCarpeta = true; // o false, o !this.$refs.listaAdjuntos.carpetaAbierta
+            });
         },
     },
     computed: {

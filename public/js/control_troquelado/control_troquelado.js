@@ -8,6 +8,7 @@ let vue_control_troquelado = new Vue({
             fecha: "",
             estado: "",
             id: "",
+            adjuntos:[],
         },
         registroDetalleLine: {
             cantidad: "",
@@ -505,6 +506,25 @@ let vue_control_troquelado = new Vue({
             } else {
                 return numero.toString().padStart(3, "0");
             }
+        },
+        LimpiarRegistro() {
+            this.registro = {
+                nombre_obra: "",
+                consecutivo_radicado: "",
+                consecutivo: "",
+                fecha: "",
+                estado: "",
+                id: "",
+                adjuntos: [],
+            };
+        },
+        AbrirOffCanvasAdjuntos(radicado) {
+            this.LimpiarRegistro();
+            this.$nextTick(() => {
+                this.registro = radicado;
+                $("#canvasAdjuntos").offcanvas("show");
+                this.$refs.listaAdjuntos.estadoCarpeta = true; // o false, o !this.$refs.listaAdjuntos.carpetaAbierta
+            });
         },
     },
     computed: {
