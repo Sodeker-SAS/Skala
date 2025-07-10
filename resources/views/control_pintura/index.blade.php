@@ -858,7 +858,7 @@
                                         </a> --}}
                                     </div>
                                 </div>
-                                <button class="btn btn-sm btn-info me-2 d-flex align-items-center" @click="AbrirModalImportarRequerimientosAluminio()" v-if="tipoUser != 'pintura' && tipoUser != 'supervisor_pintura'">
+                                <button class="btn btn-sm btn-info me-2 d-flex align-items-center" @click="AbrirModalImportarRequerimientosAluminio()" v-if="tipoUser != 'pintura' && tipoUser != 'supervisor_pintura' && tipoUser != 'direccionCalidad'">
                                     <i class="ri-file-upload-line"></i>&nbsp;Importar
                                 </button>
                                 {{-- <button class="btn btn-sm btn-success d-flex align-items-center" @click="NuevoControlPintura()" v-if="tipoUser == 'almacen_aluminio' || tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'compras'">
