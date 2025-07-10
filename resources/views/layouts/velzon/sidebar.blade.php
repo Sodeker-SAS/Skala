@@ -212,7 +212,7 @@
                                     @endif
                                     @if(Auth::user()->hasRole('admin') || Auth::user()->hasRole('supervisor_pintura') ||
                                     Auth::user()->hasRole('pintura') || Auth::user()->hasRole('compras') ||Auth::user()->hasRole('asistenteproduccion') ||
-                                    Auth::user()->hasRole('almacen_aluminio') || Auth::user()->hasRole('liderproduccion'))
+                                    Auth::user()->hasRole('almacen_aluminio') || Auth::user()->hasRole('liderproduccion') || Auth::user()->hasRole('direccionCalidad'))
                                         <li class="nav-item">
                                             <a class="nav-link k" href="control-pintura">
                                                 Control Pintura
