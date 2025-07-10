@@ -1625,8 +1625,8 @@ let vue_control_ensamble = new Vue({
                 }
             }
 
-            // Sincronizar con materialesConfirmarold
-            const old = this.materialesConfirmarold.find(
+            // Sincronizar con materialesold
+            const old = this.materialesold.find(
                 (m) => m.id == material.id
             );
             if (old) {
@@ -1659,7 +1659,7 @@ let vue_control_ensamble = new Vue({
             }
 
             // Sincronizar con materialesConfirmarold
-            const old = this.materialesConfirmarold.find(
+            const old = this.materialesold.find(
                 (m) => m.id == material.id
             );
             if (old) {
