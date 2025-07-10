@@ -60,7 +60,7 @@ let vue_control_ensamble = new Vue({
                 /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
                     navigator.userAgent
                 );
-            this.isMobile = true;
+            this.isMobile = isMobile;
             if (this.isMobile) {
                 const pageContent = document.querySelector(".page-content");
                 if (pageContent) {
