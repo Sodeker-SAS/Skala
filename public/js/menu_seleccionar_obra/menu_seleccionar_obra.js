@@ -12,7 +12,7 @@ var vue_menu_seleccionar_obra = new Vue({
             if (this.mostrarBuscar) {
                 $("#listado_bodegas").css("padding-top", "115px");
             } else {
-                $("#listado_bodegas").css("padding-top", "68px");
+                $("#listado_bodegas").css("padding-top", "0px");
             }
         },
         SeleccionarObra(id_obra) {

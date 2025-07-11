@@ -6,8 +6,8 @@
 @section('content')
 <div  id="app">
     <div id="pagina_principal">
-        <div class="card w-100 vh-100 mb-0">
-            <div class="card-header px-0 pb-2" style="position: fixed; width: 100%; z-index: 1000; background: #02224a; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);">
+        <div class="card w-100 mb-0">
+            <div class="card-header px-0 pb-2" style="width: 100%; z-index: 1000; background: #02224a; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);">
                 <div class="row g-3">
                     <div class="card  text-white m-0 pt-3 pb-2 text-center" style="background: #02224a;">
                         <div class="d-flex justify-content-between align-items-center">
@@ -27,7 +27,7 @@
                     </div>
                 </div>
             </div>
-            <div class="card-body px-0" id="listado_bodegas" style="overflow-y: auto; height: calc(100vh - 120px); padding-top: 68px !important;">
+            <div class="card-body px-0 py-0" id="listado_bodegas" style="overflow-y: auto; height: 76vh; padding-top: 0px !important;">
                 <table class="table align-middle table-nowrap mb-0">
                     <tbody>
                         <tr v-for="item in obras">

@@ -3971,7 +3971,7 @@ class BaseOrdenesProduccionController extends Controller {
 
                 // Cargar todos los consolidados sin id_orden_produccion y tipo_orden = 1
                 $consolidados = DB::table('consolidado_vidrios')
-                    ->where('tipo_orden', 1)
+                    // ->where('tipo_orden', 1)
                     ->whereNull('id_orden_produccion')
                     ->get();
 
