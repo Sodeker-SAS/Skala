@@ -127,7 +127,7 @@ Vue.component("comp-registro-despacho", {
                 (respuesta) => {
                     this.listaRegistros = respuesta.listaRegistros;
 
-                    if (this.listaRegistros.length == 0) {
+                    if (this.listaRegistros.length == 0 && this.tipoUser != 'auditoriaProduccion') {
                         this.bandera = 1
                         this.mostrarFormulario();
                     }
@@ -322,7 +322,8 @@ Vue.component("comp-registro-despacho", {
         }
     },
     props: [
-        "orden"
+        "orden",
+        "tipoUser"
     ],
     mounted() {
         this.$nextTick(() => {
@@ -332,7 +333,7 @@ Vue.component("comp-registro-despacho", {
 
     template: /* vue-html */`
     <div class="accordion custom-accordionwithicon" :id="'accordionWithicon_despacho' + orden.id">
-    <div class="accordion-item shadow" :class="estadoDespachoComp"> 
+    <div class="accordion-item shadow" :class="estadoDespachoComp">
         <h2 class="accordion-header" :id="'accordionwithicon_despacho'+ orden.id">
             <button :id="'btn-corte' + orden.id" class="accordion-button collapsed" type="button" data-bs-toggle="collapse" :data-bs-target="'#accor_icon_despacho'+ orden.id" aria-expanded="false" :aria-controls="'accor_icon_despacho'+ orden.id"  @click="cambiarEstadoAcordeon()">
                 <i class="ri-truck-line"></i>&nbsp;Despacho
@@ -340,7 +341,7 @@ Vue.component("comp-registro-despacho", {
         </h2>
         <div :id="'accor_icon_despacho'+ orden.id" class="accordion-collapse collapse" :aria-labelledby="'accordionwithicon_despacho'+ orden.id" :data-bs-parent="'#accordionWithicon_despacho'+ orden.id">
             <div class=" px-0 accordion-body">
-                <div v-show="mostrarContenedor ==='tabla'">             
+                <div v-show="mostrarContenedor =='tabla'">
                     <div class=" card-body">
                         <div class="table-responsive ">
                             <table class="table table-centered align-middle table-nowrap">
@@ -351,7 +352,12 @@ Vue.component("comp-registro-despacho", {
                                         <th scope="col">Acciones</th>
                                     </tr>
                                 </thead>
-                                <tbody> 
+                                <tbody>
+                                    <tr v-if="listaRegistros.length == 0">
+                                        <td colspan="3" class="text-center">
+                                            No hay información
+                                        </td>
+                                    </tr>
                                     <tr v-for="item in listaRegistros" :key="item.id">
                                         <td>
                                             <span>{{ formatDate(item.fecha) }}</span>
@@ -363,14 +369,14 @@ Vue.component("comp-registro-despacho", {
                                         <td class="">
                                             <span class="me-3 ">
                                                 <i class="ri-eye-line text-success align-items-center" @click="MostrarDetalleDespacho(item.id, 'listar')"></i>
-                                            </span> 
-                                            <!-- v-if="orden.estado_despacho !=2" --> 
-                                            <span class="me-3">
+                                            </span>
+                                            <!-- v-if="orden.estado_despacho !=2" -->
+                                            <span class="me-3" v-show="tipoUser != 'auditoriaProduccion'">
                                             <i class=" ri-edit-line f-3 text-info" @click="MostrarDetalleDespacho(item.id,'actualizar')"></i>
                                             </span>
-                                            <span v-if="orden.estado_despacho !=2 " >
+                                            <span v-if="orden.estado_despacho != 2 && tipoUser != 'auditoriaProduccion' " >
                                             <i class=" ri-delete-bin-line f-3 text-danger" @click="AnularDetalleDespacho(item.id)"></i>
-                                            </span> 
+                                            </span>
                                         </td>
                                     </tr><!-- end tr -->
                                 </tbody> <!-- end tbody -->
@@ -378,7 +384,7 @@ Vue.component("comp-registro-despacho", {
                         </div>
                     </div>
                 </div> <!-- end card-body -->
-                <div class="m-2" v-show="mostrarContenedor === 'formulario'">
+                <div class="m-2" v-show="mostrarContenedor == 'formulario'">
                     <div class="row">
                         <div class="col-12 mb-3">
                             <label for="" class="form-label">Fecha</label>
@@ -412,7 +418,7 @@ Vue.component("comp-registro-despacho", {
                 </div>
                 <div>
             </div>
-            <div v-if="this.orden.estado_despacho !=2" style="text-align: right;" class="me-2">
+            <div v-if="this.orden.estado_despacho != 2 && tipoUser != 'auditoriaProduccion'" style="text-align: right;" class="me-2">
 
                     <button v-if="this.mostrarContenedores == 0" class="btn btn-sm btn-info" @click="FinalizarDespacho(orden.id)">Finalizar</button>
 
