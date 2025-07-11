@@ -135,7 +135,7 @@
 									<h6 class="mb-0" >Estado</h6>
 								</div>
 								<div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center">
-									<h6 class="mb-0" >Creador</h6>
+									<h6 class="mb-0" >Solicitante</h6>
 								</div>
 							</div>
 							<div class="row border-bottom card-radicado mx-1 px-0 d-flex align-items-center" v-for="(item, index) in solicitudes_materiales" @click="MostrarSolicitud(item.id)" style="cursor: pointer;">
@@ -163,7 +163,7 @@
 									<span class="badge bg-soft-danger my-2 text-danger" v-show="item.estado == 4">Devolución</span> --}}
 								</div>
 								<div class="col-2 d-flex align-items-center py-2" >
-									<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="item.nombre_responsable"></p>
+									<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="item.nombre_solicitante"></p>
 								</div>
 							</div>
 						</div>
@@ -356,10 +356,10 @@
 								<div class=" align-content-center col-3">
 									<div class="row">
 										<div class="col-12">
-											<h6 class="mb-0">Creador:</h6>
+											<h6 class="mb-0">Solicitante:</h6>
 										</div>
 										<div class="col-12">
-											<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="registroSolicitudMaterial.nombre_responsable"></p>
+											<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="registroSolicitudMaterial.nombre_solicitante"></p>
 										</div>
 									</div>
 								</div>

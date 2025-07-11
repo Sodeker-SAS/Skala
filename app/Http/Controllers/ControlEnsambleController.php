@@ -1016,7 +1016,7 @@ class ControlEnsambleController extends Controller
                         'radicaciones.consecutivo as consecutivo_radicado',
                         'solicitudes_materiales.id_orden_produccion',
                         'ordenes_produccion_radicados.orden_produccion',
-                        'users.name as nombre_responsable'
+                        'users.name as nombre_solicitante'
                     )
                     ->distinct()
                     ->get();
@@ -1041,7 +1041,7 @@ class ControlEnsambleController extends Controller
                         'radicaciones.consecutivo as consecutivo_radicado',
                         'solicitudes_materiales.id_orden_produccion',
                         'ordenes_produccion_radicados.orden_produccion',
-                        'users.name as nombre_responsable'
+                        'users.name as nombre_solicitante'
                     )
                     ->distinct()
                     ->get();
