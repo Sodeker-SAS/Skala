@@ -88,6 +88,16 @@
                             </a>
                         </li>
                     @endif
+                    @if(Auth::user()->hasRole('admin') ||
+                        Auth::user()->hasRole('residente_obra') ||
+                        Auth::user()->hasRole('supervisorObra')
+                        )
+                        <li class="nav-item">
+                            <a class="nav-link menu-link" href="menu-seleccionar-obra">
+                                <i class="ri-survey-line "></i> <span>Asistencia Obra</span>
+                            </a>
+                        </li>
+                    @endif
 
                     @if(Auth::user()->hasRole('gestion_humana'))
                         <li class="nav-item">
@@ -157,7 +167,9 @@
                         Auth::user()->hasRole('almacen_aluminio') ||
                         Auth::user()->hasRole('supervisor_ensamble') ||
                         Auth::user()->hasRole('supervisor_vidrio') ||
-                        Auth::user()->hasRole('ensamble'))
+                        Auth::user()->hasRole('ensamble') ||
+                        Auth::user()->hasRole('auditoriaProduccion')
+                        )
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="#sidebarApps2" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarApps">
                                 <i class="mdi mdi-hammer-screwdriver"></i> <span>Producción</span>
@@ -180,7 +192,8 @@
                                         !Auth::user()->hasRole('corte') &&
                                         !Auth::user()->hasRole('almacen_aluminio') &&
                                         !Auth::user()->hasRole('supervisor_vidrio') &&
-                                        !Auth::user()->hasRole('ensamble')
+                                        !Auth::user()->hasRole('ensamble') &&
+                                        !Auth::user()->hasRole('auditoriaProduccion')
                                         )
                                     <li class="nav-item">
                                         <a class="nav-link k" href="radicacion_produccion">
@@ -189,9 +202,9 @@
                                     </li>
                                     @endif
                                     @if(!Auth::user()->hasRole('compras') && !Auth::user()->hasRole('supervisor_pintura') &&
-                                    !Auth::user()->hasRole('pintura') && 
+                                    !Auth::user()->hasRole('pintura') &&
                                     !Auth::user()->hasRole('almacen_aluminio') &&
-                                    !Auth::user()->hasRole('supervisor_vidrio') && 
+                                    !Auth::user()->hasRole('supervisor_vidrio') &&
                                     !Auth::user()->hasRole('ensamble')
                                     )
                                     <li class="nav-item">

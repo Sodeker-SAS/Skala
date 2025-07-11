@@ -135,7 +135,7 @@
 									<h6 class="mb-0" >Estado</h6>
 								</div>
 								<div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center">
-									<h6 class="mb-0" >Creador</h6>
+									<h6 class="mb-0" >Solicitante</h6>
 								</div>
 							</div>
 							<div class="row border-bottom card-radicado mx-1 px-0 d-flex align-items-center" v-for="(item, index) in solicitudes_materiales" @click="MostrarSolicitud(item.id)" style="cursor: pointer;">
@@ -163,7 +163,7 @@
 									<span class="badge bg-soft-danger my-2 text-danger" v-show="item.estado == 4">Devolución</span> --}}
 								</div>
 								<div class="col-2 d-flex align-items-center py-2" >
-									<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="item.nombre_responsable"></p>
+									<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="item.nombre_solicitante"></p>
 								</div>
 							</div>
 						</div>
@@ -291,7 +291,7 @@
 										<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-text="item.cantidad_solicitudes"></p>
 									</div>
 									<div class="col-2 py-2 d-flex justify-content-center">
-										<button class="btn btn-soft-info btn-sm mt-0 d-flex align-items-center fs-12" v-if="materiales.some(m => m.cantidad > 0)" data-bs-toggle="tooltip" data-bs-placement="top" title="Solicitar Material" @click="AbrirFormularioSolicitudadMaterial(item)">
+										<button class="btn btn-soft-info btn-sm mt-0 d-flex align-items-center fs-12" v-if="materialesold.some(m => m.cantidad > 0)" data-bs-toggle="tooltip" data-bs-placement="top" title="Solicitar Material" @click="AbrirFormularioSolicitudadMaterial(item)">
 											<i class="ri-add-line "></i>&nbsp;Solicitar Material
 										</button>
 									</div>
@@ -356,10 +356,10 @@
 								<div class=" align-content-center col-3">
 									<div class="row">
 										<div class="col-12">
-											<h6 class="mb-0">Creador:</h6>
+											<h6 class="mb-0">Solicitante:</h6>
 										</div>
 										<div class="col-12">
-											<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="registroSolicitudMaterial.nombre_responsable"></p>
+											<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="registroSolicitudMaterial.nombre_solicitante"></p>
 										</div>
 									</div>
 								</div>
@@ -543,7 +543,7 @@
 				</div>
 				<div class="row oculto" id="listado-ordenes" >
 					<div class="col-12 px-1">
-						<div class="accordion lefticon-accordion custom-icon custom-accordionwithicon accordion-border-box " :class="getClasRadicado()" id="accordionBordered">
+						<div class="accordion lefticon-accordion custom-icon custom-accordionwithicon accordion-border-box accordion-info"  id="accordionBordered">
 							<div class="accordion-item shadow mt-2 mx-0">
 								<h2 class="accordion-header" id="accordionborderedExample2" style="position: sticky; top: 0; z-index: 9;">
 									<button class="accordion-button" type="button" data-bs-toggle="collapse" aria-expanded="true" aria-controls="accor_borderedExamplecollapse2">
@@ -592,13 +592,58 @@
 												</div>
 											</div>
 											<div class="row" style="margin-left: 0px;">
-												<div class="col-12">
-													{{-- <button class="btn btn-soft-info btn-sm mt-0 d-flex align-items-center justify-content-center fs-15 w-100" v-if="materiales.some(m => m.cantidad > 0)" data-bs-toggle="tooltip" data-bs-placement="top" title="Solicitar Material" @click="AbrirFormularioSolicitudadMaterial(item)">
-														<i class="ri-add-line "></i>&nbsp;Solicitar Material
-													</button> --}}
-													<button class="btn btn-soft-info btn-sm mt-0 d-flex align-items-center justify-content-center fs-15 w-100 " data-bs-toggle="tooltip" data-bs-placement="top" title="Solicitar Material" @click="AbrirFormularioSolicitudadMaterial(item)">
+												<div class="col-12 px-0">
+													<button class="btn btn-soft-info btn-sm mt-0 d-flex align-items-center justify-content-center fs-15 w-100" v-if="materialesold.some(m => m.cantidad > 0)" data-bs-toggle="tooltip" data-bs-placement="top" title="Solicitar Material" @click="AbrirFormularioSolicitudadMaterial(item)">
 														<i class="ri-add-line "></i>&nbsp;Solicitar Material
 													</button>
+													{{-- <button class="btn btn-soft-info btn-sm mt-0 d-flex align-items-center justify-content-center fs-15 w-100 " data-bs-toggle="tooltip" data-bs-placement="top" title="Solicitar Material" @click="AbrirFormularioSolicitudadMaterial(item)">
+														<i class="ri-add-line "></i>&nbsp;Solicitar Material
+													</button> --}}
+												</div>
+											</div>
+											<hr>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="row oculto" id="detalle-solicitud" >
+					<div class="col-12 px-1">
+						<div class="accordion lefticon-accordion custom-icon custom-accordionwithicon accordion-border-box accordion-info " id="accordionBordered">
+							<div class="accordion-item shadow mt-2 mx-0">
+								<h2 class="accordion-header" id="accordionborderedExample2" style="position: sticky; top: 0; z-index: 9;">
+									<button class="accordion-button" type="button" data-bs-toggle="collapse" aria-expanded="true" aria-controls="accor_borderedExamplecollapse2">
+										<div>
+											Radicado: @{{registroSolicitudMaterial.consecutivo_radicado}} <br>
+											@{{ registroSolicitudMaterial.nombre_obra }}
+										</div>
+									</button>
+								</h2>
+								{{-- <div class="py-2 border-bottom">
+									<div class="search-box mx-3">
+										<input type="text" class="form-control search" id="txt_busqueda_datatable" placeholder="Buscar" @keyup="Buscar()">
+										<i class="ri-search-line search-icon"></i>
+									</div>
+								</div> --}}
+								<div  class="accordion-collapse collapse show " aria-labelledby="accordionborderedExample2" data-bs-parent="#accordionBordered" style="max-height: 78vh; overflow-y: auto;">
+									<div class="accordion-body" >
+										<div v-for="(item, index) in solicitudes_materiales_lines"  :key="index">
+											<div class="mb-3">
+												<div class="row">
+													<div class="col-6">
+														<h6 class="text-muted">Ref:  <span class="text-dark">@{{item.referencia}}</span></h6>
+													</div>
+													<div class="col-6">
+														<h6 class="text-muted">Cant:  <span class="text-dark">@{{item.cantidad}}</span></h6>
+													</div>
+												</div>
+												<div class="row">
+													<div class="col-12 mb-2">
+														<h6 class="text-muted mb-1">Material:</h6>
+														<span class="text-dark h6">@{{item.descripcion}}</span>
+													</div>
 												</div>
 											</div>
 											<hr>
@@ -1368,10 +1413,10 @@
 					<div class="px-2 d-flex align-items-center" :class="isMobile == true ? 'col-5' : 'col-6'">
 						<h6 class="mb-0 text-uppercase fw-semibold">Material</h6>
 					</div>
-					<div class="px-1 d-flex justify-content-center align-items-center col-3" >
+					<div class="px-1 d-flex justify-content-center align-items-center" :class="isMobile == true ? 'col-2' : 'col-3'" >
 						<h6 class="mb-0 text-uppercase fw-semibold">@{{isMobile == true ? 'Disp.' : 'Disponible'}}</h6>
 					</div>
-					<div class="px-1 d-flex justify-content-center align-items-center" :class="isMobile == true ? 'col-3' : 'col-2'">
+					<div class="px-1 d-flex justify-content-center align-items-center" :class="isMobile == true ? 'col-4' : 'col-2'">
 						<h6 class="mb-0 text-uppercase fw-semibold">@{{isMobile == true ? 'Cant.' : 'Cantidad'}}</h6>
 					</div>
 					<div class="col-1 px-1 d-flex justify-content-end align-items-center">
@@ -1401,10 +1446,10 @@
 									<div class="col-5">
 										<span class="text-wrap fs-13" v-text="material.referencia"></span>
 									</div>
-									<div class="col-3 text-center">
+									<div class="col-2 text-center">
 										<span class="fs-13" v-text="material.cantidad"></span>
 									</div>
-									<div class="col-3 px-1 text-center">
+									<div class="col-4 px-1 text-center">
 										<div class="input-step-wrapper" v-if="material.cantidad > 0">
 											<div class="input-step d-flex justify-content-center align-items-center w-100" style="margin: 0 auto;">
 												<button type="button" class="minus" style="font-size: 18px;" @click="CambiarValorCantidad(material,'restar')">–</button>
@@ -1453,20 +1498,13 @@
 							<li class="pb-2" v-for="material in materialesConfirmar">
 								<div class="border-bottom py-2 px-2">
 									<div class="row align-items-center" v-if="isMobile">
-										<div class="col-6">
+										<div class="col-5">
 											<span class="text-wrap fs-13" v-text="material.referencia"></span>
 										</div>
 										<div class="col-2 text-center">
 											<span class="fs-13" v-text="material.cantidad"></span>
 										</div>
-										<div class="col-3 px-1 text-center">
-											{{-- <div class="input-step-wrapper">
-												<div class="input-step d-flex justify-content-center align-items-center w-100" style="margin: 0 auto;">
-													<button type="button" class="minus" style="font-size: 18px;" @click="CambiarValorCantidad(material,'restar')">–</button>
-														<input type="number" class="product-quantity mx-1 w-100" style="text-align: center; font-size: 14px;" min="0" v-model="material.cantidad_solicitar" @focus="$event.target.select()" @input="ValidarCantidad(material)">
-													<button type="button" class="plus" style="font-size: 18px;" @click="CambiarValorCantidad(material,'sumar')">+</button>
-												</div>
-											</div> --}}
+										<div class="col-4 px-1 text-center">
 											<span class="fs-13" v-text="material.cantidad_solicitar"></span>
 										</div>
 										<div class="col-1 text-center">
@@ -1484,13 +1522,6 @@
 													<span class="fs-15" v-text="material.cantidad"></span>
 												</div>
 												<div class="col-4 px-1 text-center">
-													{{-- <div class="input-step-wrapper">
-														<div class="input-step d-flex justify-content-center align-items-center w-100" style="margin: 0 auto; height: 42px !important;">
-															<button type="button" class="minus fs-3" @click="CambiarValorCantidad(material,'restar')">–</button>
-																<input type="number" class="product-quantity mx-1 w-100" style="text-align: center; font-size: 16px;" min="0" v-model="material.cantidad_solicitar" @focus="$event.target.select()" @input="ValidarCantidad(material)">
-															<button type="button" class="plus fs-3" @click="CambiarValorCantidad(material,'sumar')">+</button>
-														</div>
-													</div> --}}
 													<span class="fs-15" v-text="material.cantidad_solicitar"></span>
 												</div>
 												<div class="col-2 text-center">

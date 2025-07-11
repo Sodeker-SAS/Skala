@@ -2394,36 +2394,45 @@ var vue_base_ordenes_produccion = new Vue({
 
             if (!filtroRapido) {
                 if (this.tipoVista === "detallado") {
-                    let ordenesFiltradas =
-                        this.ordenesProduccionSinPaginas.filter((orden) =>
-                            cumpleFiltro(orden, this.registroFiltro)
-                        );
+                    vue_global.ajax_peticion(
+                        "FiltrarOrdenesProduccion",
+                        this.registroFiltro,
+                        [
+                            (respuesta) => {
+                                actualizarResultados(respuesta.ordenesProduccion);
+                            },
+                        ]
+                    );
+                    // let ordenesFiltradas =
+                    //     this.ordenesProduccionSinPaginas.filter((orden) =>
+                    //         cumpleFiltro(orden, this.registroFiltro)
+                    //     );
 
-                    if (
-                        ordenesFiltradas.length == 0 &&
-                        (this.registroFiltro.codigoRadicado ||
-                            this.registroFiltro.numeroOrden)
-                    ) {
-                        vue_global.ajax_peticion(
-                            "FiltrarOrdenesProduccion",
-                            this.registroFiltro,
-                            [
-                                (respuesta) => {
-                                    ordenesFiltradas =
-                                        respuesta.ordenesProduccion.filter(
-                                            (orden) =>
-                                                cumpleFiltro(
-                                                    orden,
-                                                    this.registroFiltro
-                                                )
-                                        );
-                                    actualizarResultados(ordenesFiltradas);
-                                },
-                            ]
-                        );
-                    } else {
-                        actualizarResultados(ordenesFiltradas);
-                    }
+                    // if (
+                    //     ordenesFiltradas.length == 0 &&
+                    //     (this.registroFiltro.codigoRadicado ||
+                    //         this.registroFiltro.numeroOrden)
+                    // ) {
+                    //     vue_global.ajax_peticion(
+                    //         "FiltrarOrdenesProduccion",
+                    //         this.registroFiltro,
+                    //         [
+                    //             (respuesta) => {
+                    //                 ordenesFiltradas =
+                    //                     respuesta.ordenesProduccion.filter(
+                    //                         (orden) =>
+                    //                             cumpleFiltro(
+                    //                                 orden,
+                    //                                 this.registroFiltro
+                    //                             )
+                    //                     );
+                    //                 actualizarResultados(ordenesFiltradas);
+                    //             },
+                    //         ]
+                    //     );
+                    // } else {
+                    //     actualizarResultados(ordenesFiltradas);
+                    // }
                 } else if (this.tipoVista === "agrupado") {
                     const radicadosFiltrados =
                         this.ordenesProduccionAgrupadoSinPaginas.filter(

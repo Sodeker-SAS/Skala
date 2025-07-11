@@ -2962,13 +2962,30 @@ class BaseOrdenesProduccionController extends Controller {
     public function FiltrarOrdenesProduccion() {
         $datos = json_decode($_POST['data']);
         try {
+            // Extraer filtros del frontend
+            $consecutivoRadicado = $datos->codigoRadicado;
+            $ordenProduccion = $datos->numeroOrden;
+            $actividad = $datos->actividad;
+            $fecha = $datos->fecha;
+            $id_obra = $datos->id_obra;
+            $sistema = $datos->sistema;
+
+            // Verificar si todos los filtros están vacíos o en estado neutral
+            $sinFiltros = empty($consecutivoRadicado) &&
+                        empty($ordenProduccion) &&
+                        empty($fecha) &&
+                        (empty($id_obra) || $id_obra == 'todos') &&
+                        (empty($sistema) || $sistema == '0') &&
+                        (empty($actividad) || $actividad == 'todos');
+
+            // Base de la consulta
             $ordenesProduccion = DB::table('ordenes_produccion_radicados as opr')
-                ->leftjoin('radicaciones_items as ri', 'opr.id_item_radicado', '=', 'ri.id')
+                ->leftJoin('radicaciones_items as ri', 'opr.id_item_radicado', '=', 'ri.id')
                 ->join('radicaciones as r', 'opr.id_radicado', '=', 'r.id')
                 ->join('contratos as c', 'opr.id_contrato', '=', 'c.id')
                 ->join('obras as o', 'c.idObra', '=', 'o.id')
                 ->join('municipios as m', 'c.idMunicipio', '=', 'm.id_municipio')
-                ->leftjoin('contratos_lines as cl', 'ri.idItemContrato', '=', 'cl.id')
+                ->leftJoin('contratos_lines as cl', 'ri.idItemContrato', '=', 'cl.id')
                 ->leftJoin('produccion_lineas as prl', 'opr.id_produccion_linea', '=', 'prl.id')
                 ->leftJoin('produccion_sistemas as sp', 'opr.id_sistema_produccion', '=', 'sp.id')
                 ->leftJoin('ordenes_produccion_corte as opc', 'opr.id', '=', 'opc.id_orden_produccion')
@@ -2991,6 +3008,9 @@ class BaseOrdenesProduccionController extends Controller {
                     'opr.id_sistema_produccion',
                     'opr.fecha_despacho',
                     'opr.estado',
+                    'opr.actividad',
+                    'opr.ids_cortadores',
+                    'opr.valor_liquidacion_ensamble',
                     DB::raw('CASE WHEN opr.estado_pintura = 0 THEN NULL ELSE opr.estado_pintura END as estado_pintura'),
                     DB::raw('CASE WHEN opr.estado_corte = 0 THEN NULL ELSE opr.estado_corte END as estado_corte'),
                     DB::raw('CASE WHEN opr.estado_troquelado = 0 THEN NULL ELSE opr.estado_troquelado END as estado_troquelado'),
@@ -3023,48 +3043,34 @@ class BaseOrdenesProduccionController extends Controller {
                 ->orderBy('r.fecha_ok_ingenieria', 'desc')
                 ->groupBy('opr.id', 'ri.id', 'r.id', 'c.id', 'o.id', 'm.id_municipio', 'cl.id', 'prl.id', 'sp.id');
 
-            $consecutivoRadicado = $datos->codigoRadicado; // Ejemplo de valor para consecutivo
-            $ordenProduccion = $datos->numeroOrden; // Ejemplo de valor para orden_produccion
-            // $idObra = $datos->id_obra; // Ejemplo de valor para idObra
+            // Aplicar filtros dinámicos
+            $ordenesProduccion = $ordenesProduccion
+                ->when($sinFiltros, fn($q) => $q->where('opr.estado', 2))
+                ->when($consecutivoRadicado, fn($q) => $q->where('r.consecutivo', 'like', "%$consecutivoRadicado%"))
+                ->when($ordenProduccion, fn($q) => $q->where('opr.orden_produccion', 'like', "%$ordenProduccion%"))
+                ->when($fecha, function ($q) use ($fecha) {
+                    if (strpos($fecha, ' to ') != false) {
+                        [$desde, $hasta] = explode(' to ', $fecha);
+                        return $q->whereBetween('r.fecha_ok_ingenieria', [$desde, $hasta]);
+                    } else {
+                        return $q->whereDate('r.fecha_ok_ingenieria', $fecha);
+                    }
+                })
+                ->when($id_obra && $id_obra != 'todos', fn($q) => $q->where('o.id', $id_obra))
+                ->when($sistema && $sistema != '0', fn($q) => $q->where('sp.descripcion', 'like', "%$sistema%"))
+                ->when($actividad && $actividad != 'todos', fn($q) =>
+                    $q->where('opr.actividad', $actividad)
+                )
+                ->get()
+                ->map(function ($orden) {
+                    $idsCortadores = array_unique(array_filter(explode(',', $orden->all_cortadores ?? '')));
+                    $idsTroqueladores = array_unique(array_filter(explode(',', $orden->all_troqueladores ?? '')));
+                    $idsEnsambladores = array_unique(array_filter(explode(',', $orden->all_ensambladores ?? '')));
 
-            // if ($idObra != 'todos') {
-            //     $ordenesProduccion = $ordenesProduccion->where('o.id', $idObra);
-            // }
+                    $cortadores = DB::table('users')->whereIn('id', $idsCortadores)->select('id', 'name')->get()->toArray();
+                    $troqueladores = DB::table('users')->whereIn('id', $idsTroqueladores)->select('id', 'name')->get()->toArray();
+                    $ensambladores = DB::table('users')->whereIn('id', $idsEnsambladores)->select('id', 'name')->get()->toArray();
 
-            if ($consecutivoRadicado || $ordenProduccion) {
-                // dd("entro");
-                $ordenesProduccion = $ordenesProduccion->when($consecutivoRadicado, function ($query, $consecutivoRadicado) {
-                    return $query->where('r.consecutivo', 'like', "%$consecutivoRadicado%");
-                })->when($ordenProduccion, function ($query, $ordenProduccion) {
-                    return $query->where('opr.orden_produccion', 'like', "%$ordenProduccion%");
-                })->get()->map(function ($orden) {
-                    // Convertimos all_cortadores, all_troqueladores y all_ensambladores en arrays y eliminamos duplicados
-                    $idsCortadores = array_unique(explode(',', $orden->all_cortadores));
-                    $idsTroqueladores = array_unique(explode(',', $orden->all_troqueladores));
-                    $idsEnsambladores = array_unique(explode(',', $orden->all_ensambladores));
-
-                    // Consultamos la información de los cortadores
-                    $cortadores = DB::table('users')
-                        ->whereIn('id', $idsCortadores)
-                        ->select('id', 'name')
-                        ->get()
-                        ->toArray();
-
-                    // Consultamos la información de los troqueladores
-                    $troqueladores = DB::table('users')
-                        ->whereIn('id', $idsTroqueladores)
-                        ->select('id', 'name')
-                        ->get()
-                        ->toArray();
-
-                    // Consultamos la información de los ensambladores
-                    $ensambladores = DB::table('users')
-                        ->whereIn('id', $idsEnsambladores)
-                        ->select('id', 'name')
-                        ->get()
-                        ->toArray();
-
-                    // Convertimos $orden a un array y agregamos los arrays de cortadores, troqueladores y ensambladores
                     $ordenArray = (array) $orden;
                     $ordenArray['cortadores'] = $cortadores;
                     $ordenArray['troqueladores'] = $troqueladores;
@@ -3072,7 +3078,6 @@ class BaseOrdenesProduccionController extends Controller {
 
                     return $ordenArray;
                 })->toArray();
-            }
 
             $mensaje = [
                 "Titulo"=>"Éxito",
@@ -3966,7 +3971,7 @@ class BaseOrdenesProduccionController extends Controller {
 
                 // Cargar todos los consolidados sin id_orden_produccion y tipo_orden = 1
                 $consolidados = DB::table('consolidado_vidrios')
-                    ->where('tipo_orden', 1)
+                    // ->where('tipo_orden', 1)
                     ->whereNull('id_orden_produccion')
                     ->get();
 

@@ -228,9 +228,11 @@
                 <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
             </div>
             <div class="offcanvas-body">
-                <comp-registro-pintura 
+                <comp-registro-pintura
                     :key="ordenProduccionAgrupadoSeleccionada.id"
-                    :orden="ordenProduccionAgrupadoSeleccionada">
+                    :orden="ordenProduccionAgrupadoSeleccionada"
+                    :tipo-user="tipoUser"
+                    >
                 </comp-registro-pintura>
             </div>
         </div>
@@ -981,11 +983,11 @@
                                 </ul>
                             </div>
                             <div class="col-6 text-end pt-2 px-4">
-                                <button type="button" class="btn btn-soft-danger shadow-none" @click="AbrirModalImportarPlanillaProduccion()"><i class="ri-file-excel-2-line me-1 align-bottom"></i> Importar</button>
+                                <button type="button" class="btn btn-soft-danger shadow-none" @click="AbrirModalImportarPlanillaProduccion()" v-show="tipoUser == 'liderproduccion' || tipoUser == 'asistenteproduccion' || tipoUser == 'admin'"><i class="ri-file-excel-2-line me-1 align-bottom"></i> Importar</button>
                                 <button type="button" class="btn btn-soft-success shadow-none" @click="ExportarOrdenesProduccion()"><i class="ri-file-excel-2-line me-1 align-bottom"></i> Exportar</button>
                                 <div class="btn-group shadow mx-2" v-show="!isReporte">
                                     <button type="button" class="btn btn-primary shadow-none" @click="AbrirFiltros()"><i class=" ri-filter-line me-1 align-bottom"></i></button>
-                                    <button type="button" class="btn btn-primary shadow-none dropdown-toggle dropdown-toggle-split" v-show="tipoUser != 'supervisor_pintura' && tipoUser != 'pintura' && tipoUser != 'supervisor_corte' && tipoUser != 'cortador'& tipoUser != 'corte'" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></button>
+                                    <button type="button" class="btn btn-primary shadow-none dropdown-toggle dropdown-toggle-split" v-show="tipoUser == 'liderproduccion' || tipoUser == 'asistenteproduccion' || tipoUser == 'admin' || tipoUser == 'auditoriaProduccion'" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></button>
                                     <div class="dropdown-menu">
                                         <a class="dropdown-item" href="#!" @click="filtrarOrdenes('todos')">Todos</a>
                                         <a class="dropdown-item" href="#!" @click="filtrarOrdenes('pendientes')">Semanal</a>
@@ -1370,7 +1372,7 @@
                                                 </select>
                                             </div>
                                             <div class="col-3">
-                                                <button class="btn btn-soft-info btn-sm mt-1" @click="HabilitarCambiarActividad(orden.id)"v-if="!orden.editar_actividad && (orden.actividad != 9 && orden.actividad != 6) && (orden.actividad != 2 || (orden.actividad == 2 && orden.estado_corte != 1 && orden.estado_corte != 2))">
+                                                <button class="btn btn-soft-info btn-sm mt-1" @click="HabilitarCambiarActividad(orden.id)" v-if="!orden.editar_actividad && (orden.actividad != 9 && orden.actividad != 6) && (orden.actividad != 2 || (orden.actividad == 2 && orden.estado_corte != 1 && orden.estado_corte != 2))  && orden.actividad != 13">
                                                     <i class="ri-pencil-line"></i>
                                                 </button>
                                                 <button class="btn btn-soft-danger btn-sm mt-1 me-1" v-if="orden.editar_actividad" @click="CancelarCambioActividad(orden.id)">
