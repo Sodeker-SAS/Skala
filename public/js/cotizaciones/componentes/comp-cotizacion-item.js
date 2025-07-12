@@ -15,7 +15,9 @@ Vue.component("comp-cotizacion-item", {
         totalM2: 0,
         valorUnitario: 0,
         valorTotal: 0,
-      }
+      },
+
+      mostrarCostosItem: false, // Para mostrar u ocultar los costos del item
     };
   },
   methods: {
@@ -152,7 +154,12 @@ Vue.component("comp-cotizacion-item", {
         this.ObtenerComposicionesCotizacion();
         this.initData = true;
       }
-    }
+    },
+
+    AbrirModalCostosItem() {
+      $("#modal-costos-item-" + this.item.id).modal("show");
+      this.mostrarCostosItem = true;
+    },
 
   },
   computed: {
@@ -185,149 +192,177 @@ Vue.component("comp-cotizacion-item", {
     // this.ObtenerComposicionesCotizacion();
   },
   template: /* vue-html */ `
-  <div class="card mb-2">
-    <div class="card-body p-2 ps-0" style="margin-inline: 0px !important;">
-      <div class="accordion-item border-0">
-        <h2 class="accordion-header d-flex ps-3" :id="'headingOne' + index">
-          <!-- <i class="ri ri-more-2-fill pt-3 text-muted drag-handle" style="cursor: grab;"></i> -->
-          <div
-            class="accordion-button p-2 shadow-none collapsed"
-            role="button"
-            data-bs-toggle="collapse"
-            :data-bs-target="'#collapseOne' + index"
-            aria-expanded="false"
-            :aria-controls="'collapseOne' + index"
-            @click="ExpandirCollapse()"
-          >
-            <div class="row align-items-center g-3 w-100">
-              <div class="col-auto d-flex ps-0">
-                <div class="avatar-sm p-1 py-2 h-auto rounded-3 border" :class="'bg-soft-' + itemColor + ' border-' + itemColor ">
-                  <div class="text-center">
-                    <h5 class="mb-0" :class="'text-' + itemColor">{{ item.id }}</h5>
-                    <div  :class="'text-' + itemColor">Item</div>
-                  </div>
-                </div>
-              </div>
-              <div class="col">
-                <div class="row">
-                  <div class="col">
-                    <h5 class="mt-0 mb-1 fs-12 d-flex">
-                      <span class="text-reset">Ref:</span>
-                      <a href="#" class="text-muted fs-12 mb-0 text-uppercase">{{ item.referencia }}</a>
-                    </h5>
-                  </div>
-                  <div class="col-4">
-                    <h5 class="mt-0 mb-1 fs-12">
-                      <span class="text-reset">Cant:</span>
-                      <a href="#" class="text-muted fs-12 mb-0">{{ item.cantidad }}</a>
-                    </h5>
-                  </div>
-                </div>
-                <div class="row">
-                  <div class="col">
-                    <div class="row">
-                      <div class="col">
-                        <h5 class="mt-0 mb-1 fs-12">
-                          <span class="text-reset">L:</span>
-                          <a href="#" class="text-muted fs-12 mb-0">{{ formatear_numeros(item.largo) }}</a>
-                        </h5>
-                      </div>
-                      <div class="col">
-                        <h5 class="mt-0 mb-1 fs-12">
-                          <span class="text-reset">H:</span>
-                          <a href="#" class="text-muted fs-12 mb-0">{{ formatear_numeros(item.alto) }}</a>
-                        </h5>
-                      </div>
+  <div>
+    <div class="card mb-2">
+      <div class="card-body p-2 ps-0" style="margin-inline: 0px !important;">
+        <div class="accordion-item border-0">
+          <h2 class="accordion-header d-flex ps-3" :id="'headingOne' + index">
+            <!-- <i class="ri ri-more-2-fill pt-3 text-muted drag-handle" style="cursor: grab;"></i> -->
+            <div
+              class="accordion-button p-2 shadow-none collapsed"
+              role="button"
+              data-bs-toggle="collapse"
+              :data-bs-target="'#collapseOne' + index"
+              aria-expanded="false"
+              :aria-controls="'collapseOne' + index"
+              @click="ExpandirCollapse()"
+            >
+              <div class="row align-items-center g-3 w-100">
+                <div class="col-auto d-flex ps-0">
+                  <div class="avatar-sm p-1 py-2 h-auto rounded-3 border" :class="'bg-soft-' + itemColor + ' border-' + itemColor ">
+                    <div class="text-center">
+                      <h5 class="mb-0" :class="'text-' + itemColor">{{ item.id }}</h5>
+                      <div  :class="'text-' + itemColor">Item</div>
                     </div>
                   </div>
-                  <div class="col-4">
-                    <h5 class="mt-0 mb-1 fs-12">
-                      <span class="text-reset">Area Unit:</span>
-                      <a href="#" class="text-muted fs-12 mb-0">{{ formatear_numeros(item.area_unit) }}</a>
-                    </h5>
+                </div>
+                <div class="col">
+                  <div class="row">
+                    <div class="col">
+                      <h5 class="mt-0 mb-1 fs-12 d-flex">
+                        <span class="text-reset">Ref:</span>
+                        <a href="#" class="text-muted fs-12 mb-0 text-uppercase">{{ item.referencia }}</a>
+                      </h5>
+                    </div>
+                    <div class="col-4">
+                      <h5 class="mt-0 mb-1 fs-12">
+                        <span class="text-reset">Cant:</span>
+                        <a href="#" class="text-muted fs-12 mb-0">{{ item.cantidad }}</a>
+                      </h5>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col">
+                      <div class="row">
+                        <div class="col">
+                          <h5 class="mt-0 mb-1 fs-12">
+                            <span class="text-reset">L:</span>
+                            <a href="#" class="text-muted fs-12 mb-0">{{ formatear_numeros(item.largo) }}</a>
+                          </h5>
+                        </div>
+                        <div class="col">
+                          <h5 class="mt-0 mb-1 fs-12">
+                            <span class="text-reset">H:</span>
+                            <a href="#" class="text-muted fs-12 mb-0">{{ formatear_numeros(item.alto) }}</a>
+                          </h5>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-4">
+                      <h5 class="mt-0 mb-1 fs-12">
+                        <span class="text-reset">Area Unit:</span>
+                        <a href="#" class="text-muted fs-12 mb-0">{{ formatear_numeros(item.area_unit) }}</a>
+                      </h5>
+                    </div>
+                  </div>
+                </div>
+                <div class="col">
+                  <h5 class="mt-0 mb-1 fs-12">
+                    <span class="text-reset">Ubicación:</span>
+                    <a href="#" class="text-muted fs-12 mb-0 text-uppercase">{{ item.ubicacion }}</a>
+                  </h5>
+                  <h5 class="mt-0 mb-1 fs-12">
+                    <span class="text-reset">Valor Unit:</span>
+                    <a href="#" class="text-muted fs-12 mb-0">$ {{ formatear_numeros(totales.valorUnitario) }}</a>
+                  </h5>
+                </div>
+                <div class="col">
+                  <h5 class="mt-0 mb-1 fs-12">
+                    <span class="text-reset">Serie:</span>
+                    <a href="#" class="text-muted fs-12 mb-0 text-uppercase">{{ item.serie }}</a>
+                  </h5>
+                  <h5 class="mt-0 mb-1 fs-12">
+                    <span class="text-reset">Valor total:</span>
+                    <a href="#" class="text-muted fs-12 mb-0">$ {{ formatear_numeros(totales.valorTotal) }}</a>
+                  </h5>
+                </div>
+                <div class="col-auto ps-4">
+                  <i class="ri ri-arrow-down-s-line fs-18"></i>
+                </div>
+              </div>
+            </div>
+          </h2>
+
+          <div
+            :id="'collapseOne' + index "
+            class="accordion-collapse collapse"
+            :aria-labelledby="'headingOne' + index"
+            data-bs-parent="#accordionExample"
+          >
+            <div class="accordion-body">
+              <div class="alert alert-light text-reset border rounded-2 m-0 mt-1 d-flex align-items-center" role="alert">
+                <i class="ri ri-stack-line fs-16"></i>
+                <div class="flex-grow-1 text-reset ms-2">
+                    <b>Composición</b>
+                </div>
+                <div class="flex-shrink-0" >
+                  <a href="#!" class="text-primary text-decoration-underline" @click="AbrirModalCostosItem()">
+                    <b>ver detalles</b>
+                  </a>
+                  <a href="#!" class="text-success text-decoration-underline" @click="CrearArticuloItemCotizacion()" v-if="tipoVista != 'ver'">
+                    <b>Agregar</b>
+                  </a>
+                  <div class="btn-group ms-2" v-if="tipoVista != 'ver' ">
+                    <button type="button" class="btn btn-sm btn-light">Acciones</button>
+                    <button type="button" class="btn btn-sm btn-light dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></button>
+                    <div class="dropdown-menu">
+                      <a class="dropdown-item" href="#!" @click="DuplicarItem()">Duplicar</a>
+                      <a class="dropdown-item" href="#!" @click="EditarItem()">Editar</a>
+                    </div>
                   </div>
                 </div>
               </div>
-              <div class="col">
-                <h5 class="mt-0 mb-1 fs-12">
-                  <span class="text-reset">Ubicación:</span>
-                  <a href="#" class="text-muted fs-12 mb-0 text-uppercase">{{ item.ubicacion }}</a>
-                </h5>
-                <h5 class="mt-0 mb-1 fs-12">
-                  <span class="text-reset">Valor Unit:</span>
-                  <a href="#" class="text-muted fs-12 mb-0">$ {{ formatear_numeros(totales.valorUnitario) }}</a>
-                </h5>
-              </div>
-              <div class="col">
-                <h5 class="mt-0 mb-1 fs-12">
-                  <span class="text-reset">Serie:</span>
-                  <a href="#" class="text-muted fs-12 mb-0 text-uppercase">{{ item.serie }}</a>
-                </h5>
-                <h5 class="mt-0 mb-1 fs-12">
-                  <span class="text-reset">Valor total:</span>
-                  <a href="#" class="text-muted fs-12 mb-0">$ {{ formatear_numeros(totales.valorTotal) }}</a>
-                </h5>
-              </div>
-              <div class="col-auto ps-4">
-                <i class="ri ri-arrow-down-s-line fs-18"></i>
+
+              <div class="table-responsive tables-composiciones">
+
+                <comp-cotizacion-item-composicion v-for="(composicion, index) in composiciones" 
+                  :key="'item-line-' + composicion.id" 
+                  ref="itemArticulo"
+                  :composicion="composicion"
+                  :id-cotizacion="idCotizacion"
+                  :tipo-vista="tipoVista"
+                  @calcular-totales-item="CalcularTotalesItem"
+                  @eliminar-composicion="EliminarComposicion"
+                >
+                </comp-cotizacion-item-composicion>
+
+                <!-- Danger Alert -->
+                <div class="alert alert-danger alert-border-left alert-dismissible fade show mx-2" role="alert" v-if="areaSuperaComp">
+                  <i class="ri-error-warning-line me-3 align-middle"></i> <strong>Alerta</strong> - El área total de los detalles supera el área del item.
+                </div>
+
               </div>
             </div>
-          </div>
-        </h2>
-
-        <div
-          :id="'collapseOne' + index "
-          class="accordion-collapse collapse"
-          :aria-labelledby="'headingOne' + index"
-          data-bs-parent="#accordionExample"
-        >
-          <div class="accordion-body">
-            <div class="alert alert-light text-reset border rounded-2 m-0 mt-1 d-flex align-items-center" role="alert" v-if="tipoVista != 'ver' ">
-              <i class="ri ri-stack-line fs-16"></i>
-              <div class="flex-grow-1 text-reset ms-2">
-                  <b>Composición</b>
-              </div>
-              <div class="flex-shrink-0">
-                <!-- <a href="#!" class="text-primary text-decoration-underline me-2" click="duplicarItem(item)"><b>Duplicar</b></a>
-                <a href="#!" class="text-primary text-decoration-underline me-2" click="duplicarItem(item)"><b>Editar</b></a> -->
-                <a href="#!" class="text-success text-decoration-underline" @click="CrearArticuloItemCotizacion()"><b>Agregar</b></a>
-                <div class="btn-group ms-2">
-                  <button type="button" class="btn btn-sm btn-light">Acciones</button>
-                  <button type="button" class="btn btn-sm btn-light dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></button>
-                  <div class="dropdown-menu">
-                    <a class="dropdown-item" href="#!" @click="DuplicarItem()">Duplicar</a>
-                    <a class="dropdown-item" href="#!" @click="EditarItem()">Editar</a>
-                  </div>
-                </div><!-- /btn-group -->
-              </div>
-            </div>
-
-            <div class="table-responsive tables-composiciones">
-
-              <comp-cotizacion-item-composicion v-for="(composicion, index) in composiciones" 
-                :key="'item-line-' + composicion.id" 
-                ref="itemArticulo"
-                :composicion="composicion"
-                :id-cotizacion="idCotizacion"
-                :tipo-vista="tipoVista"
-                @calcular-totales-item="CalcularTotalesItem"
-                @eliminar-composicion="EliminarComposicion"
-              >
-              </comp-cotizacion-item-composicion>
-
-              <!-- Danger Alert -->
-              <div class="alert alert-danger alert-border-left alert-dismissible fade show mx-2" role="alert" v-if="areaSuperaComp">
-                <i class="ri-error-warning-line me-3 align-middle"></i> <strong>Alerta</strong> - El área total de los detalles supera el área del item.
-              </div>
-
-            </div>
-
-
-
           </div>
         </div>
       </div>
     </div>
+      <div :id="'modal-costos-item-' + item.id " class="modal fade" tabindex="-1" :aria-labelledby="'modal-costos-item-label-' + item.id " aria-hidden="true" style="display: none;">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title text-uppercase" :id="'modal-costos-item-label-' + item.id ">{{ item.referencia }}</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              
+              <comp-cotizacion-detalles-costos-item 
+                :id-item-cotizacion="item.id" 
+                :key="'detalles-costos-item' + item.id"
+                v-if="mostrarCostosItem"
+              ></comp-cotizacion-detalles-costos-item>
+
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+              <button type="button" class="btn btn-primary ">Save Changes</button>
+            </div>
+          </div>
+          <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+      </div>
+      <!-- /.modal -->
   </div>
   `,
 });
