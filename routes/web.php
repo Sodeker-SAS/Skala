@@ -1043,6 +1043,7 @@ Route::post('GenerarSerieItemCotizacion', [CotizacionesController::class, 'Gener
 Route::post('MostrarCotizacion', [CotizacionesController::class, 'MostrarCotizacion'])->middleware('auth');
 Route::post('ObtenerTotalesItemCotizacion', [CotizacionesController::class, 'ObtenerTotalesItemCotizacion'])->middleware('auth');
 Route::post('ExportarExcelCotizacion', [CotizacionesController::class, 'ExportarExcelCotizacion'])->middleware('auth');
+Route::post('ObtenerCostosItemCotizacion', [CotizacionesController::class, 'ObtenerCostosItemCotizacion'])->middleware('auth');
 
 
 

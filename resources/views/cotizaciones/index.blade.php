@@ -272,6 +272,7 @@
   <script src="/js/cotizaciones/componentes/comp-cotizacion-totales.js"></script>
   <script src="/js/cotizaciones/componentes/comp-cotizacion.js"></script>
   <script src="/js/cotizaciones/componentes/comp-mostrar-cotizacion.js"></script>
+  <script src="/js/cotizaciones/componentes/comp-cotizacion-detalles-costos-item.js"></script>
 
 
   <script src="/js/cotizaciones/cotizaciones.js"></script>
