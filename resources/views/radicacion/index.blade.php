@@ -2023,7 +2023,7 @@
                                                         </span>
                                                     </a>
                                                     <div class="dropdown-menu dropdown-menu-end" style="">
-                                                        <a class="dropdown-item" @click='AnularRadicado(registroRadicado.id)' v-if="(registroRadicadoData.estado != '6' && (TipoUser == 'asistentecomercial' || TipoUser == 'admin' || TipoUser == 'controlalistamiento')) || TipoUser == 'admin'" href="#">
+                                                        <a class="dropdown-item" @click='AnularRadicado(registroRadicado.id)' v-if="(registroRadicadoData.estado != '6' && (TipoUser == 'asistentecomercial' || TipoUser == 'admin' || TipoUser == 'controlalistamiento' || TipoUser == 'directorTecnicoArketipo')) || TipoUser == 'admin'" href="#">
                                                             <i class="ri-close-circle-line align-middle"></i>&nbsp;Anular
                                                         </a>
                                                         <a class="dropdown-item" @click='Mostrar(registroRadicado.id,"editar")' href="#" v-if="(registroRadicadoData.estado == 0 || (registroRadicadoData.estado == 1 && registroRadicadoData.idTipo != 1 && registroRadicadoData.gestionCompras != 1)) || (TipoUser == 'admin' || TipoUser == 'asistentecomercial')">
