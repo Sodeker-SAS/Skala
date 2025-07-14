@@ -1029,6 +1029,8 @@ Route::post('ListarCotizaciones', [CotizacionesController::class, 'ListarCotizac
 Route::post('ObtenerInformacionGeneralCotizacion', [CotizacionesController::class, 'ObtenerInformacionGeneralCotizacion'])->middleware('auth');
 Route::post('ObtenerUrlSistema', [CotizacionesController::class, 'ObtenerUrlSistema'])->middleware('auth');
 Route::get('GenerarExcelCotizacion/{id_cotizacion}', [CotizacionesController::class, 'GenerarExcelCotizacion'])->middleware('auth');
+Route::get('GenerarExcelCotizacionClientes/{id_cotizacion}', [CotizacionesController::class, 'GenerarExcelCotizacionClientes'])->middleware('auth');
+Route::post('GenerarPDFCotizacion', [CotizacionesController::class, 'GenerarPDFCotizacion'])->middleware('auth');
 Route::post('ObtenerAdicionalesCotizacion', [CotizacionesController::class, 'ObtenerAdicionalesCotizacion'])->middleware('auth');
 Route::post('ActualizarAdicionalesCotizacion', [CotizacionesController::class, 'ActualizarAdicionalesCotizacion'])->middleware('auth');
 Route::post('ObtenerConfiguracionCotizacion', [CotizacionesController::class, 'ObtenerConfiguracionCotizacion'])->middleware('auth');
