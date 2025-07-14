@@ -2015,28 +2015,6 @@ class CotizacionesController extends Controller {
             $cotizacion_totales->porcentaje_utilidad = $porcentaje_utilidad;
             // $cotizacion_totales->valor_utilidad = $sub_total_1 * ($porcentaje_utilidad / 100);
 
-            // $total_aiu = $cotizacion_totales->valor_administracion + $cotizacion_totales->valor_imprevistos + $cotizacion_totales->valor_utilidad;
-            // $cotizacion_totales->total_aiu = $total_aiu;
-
-            // $sub_total_2 = $sub_total_1 + $total_aiu;
-
-            // $porcentaje_iva = $cotizacion_totales->porcentaje_iva ?? 0;
-            // $id_tipo_iva = $cotizacion_totales->id_tipo_iva;
-            // $aplica_sobre = TipoIva::find($id_tipo_iva)->aplica_sobre;
-
-            // if ($aplica_sobre == 'utilidad') {
-            //     $valor_iva = $cotizacion_totales->valor_utilidad * ($porcentaje_iva / 100);
-            // } elseif ($aplica_sobre == 'total') {
-            //     $valor_iva = $sub_total_2 * ($porcentaje_iva / 100);
-            // } else {
-            //     $valor_iva = 0;
-            // };
-
-            // $cotizacion_totales->valor_iva = $valor_iva;
-
-            // $total = $sub_total_2 + $valor_iva;
-            // $cotizacion_totales->total = $total;
-
             $cotizacion_totales->id_usuario_modifica = auth()->user()->id;
             $cotizacion_totales->updated_at = date('Y-m-d H:i:s');
             $cotizacion_totales->save();
@@ -2190,6 +2168,7 @@ class CotizacionesController extends Controller {
     public function ExportarExcelCotizacion(Request $request) {
         try {
             $datos = json_decode($request->data);
+
             $id_cotizacion = $datos->idCotizacion;
 
             $cotizacion = DB::table('cotizaciones AS c')
@@ -2299,8 +2278,6 @@ class CotizacionesController extends Controller {
     }
 
     public function GenerarExcelCotizacion($id_cotizacion) {
-
-        // $id_cotizacion = $datos->idCotizacion;
 
         $informacion_general = DB::table('cotizaciones AS c')
             ->join('obras AS o',   'c.id_obra',          '=', 'o.id')
@@ -3250,7 +3227,900 @@ class CotizacionesController extends Controller {
         $date = date('Y-m-d');
         // Guardar archivo y descargar
         $writer = new Xlsx($spreadsheet);
-        $fileName = "contizacion{$date}.xlsx";
+        $fileName = "cotizacion{$date}.xlsx";
+        $filePath = storage_path("app/public/{$fileName}");
+        $writer->save($filePath);
+
+        return response()->download($filePath)->deleteFileAfterSend(true);
+    }
+
+    public function GenerarExcelCotizacionClientes($id_cotizacion) {
+
+        $informacion_general = DB::table('cotizaciones AS c')
+            ->join('obras AS o',   'c.id_obra',          '=', 'o.id')
+            ->join('terceros AS t','c.id_tercero',       '=', 't.id')
+            ->join('municipios AS m','o.idMunicipio',    '=', 'm.id_municipio')
+            ->join('departamentos AS d','m.departamento_id','=','d.id_departamento')
+            ->join('cotizaciones_totales AS ct','ct.id_cotizacion','=','c.id')
+            ->where('c.id', $id_cotizacion)
+            ->select([
+                // Fecha de creación (solo fecha)
+                DB::raw('DATE(c.created_at) AS fecha_creacion'),
+
+                // Datos de obra y cotización
+                'o.nombre                           AS nombre_obra',
+                'c.codigo                           AS codigo_cotizacion',
+
+                // Datos de cliente
+                't.nombreCompletoBusqueda           AS nombre_cliente',
+                't.telefono                         AS telefono_cliente',
+                't.email                            AS email_cliente',
+
+                // Dirección y ciudad de la obra
+                'o.direccion                        AS direccion_obra',
+                DB::raw("CONCAT(UPPER(m.municipio), ', ', UPPER(d.departamento)) AS ciudad_obra"),
+
+                // Porcentajes
+                'ct.porcentaje_administracion       AS porcentaje_administracion',
+                'ct.porcentaje_imprevistos          AS porcentaje_imprevistos',
+                'ct.porcentaje_utilidad             AS porcentaje_utilidad',
+                'ct.porcentaje_iva                  AS porcentaje_iva',
+
+                // Valores de AIU y totales
+                'ct.base                            AS costo_directo',
+                'ct.valor_administracion            AS valor_administracion',
+                'ct.valor_imprevistos               AS valor_imprevistos',
+                'ct.valor_utilidad                  AS valor_utilidad',
+                'ct.valor_iva                       AS valor_iva',
+                'ct.total                           AS valor_total',
+
+                // Suma de area_total de los items de la cotización
+                DB::raw("(SELECT SUM(area_total) 
+                        FROM cotizaciones_items 
+                        WHERE id_cotizacion = c.id
+                        ) AS area_total"),
+            ])
+            ->first();
+
+        $datosItems = DB::table('cotizaciones_items AS i')
+            // Primero, un join a las composiciones (sin filtrar)
+            ->leftJoin('cotizaciones_items_composiciones AS c', 'c.id_cotizacion_item', '=', 'i.id')
+            
+            // Luego un único join a composición_lines PERO sólo tipo=4 (los vidrios)
+            ->leftJoin('cotizaciones_items_composiciones_lines AS lv', function($join) {
+                $join->on('lv.id_composicion', '=', 'c.id')
+                    ->where('lv.tipo', 4);
+            })
+            
+            // Y de lv sacamos directamente el vidrio y el tipo
+            ->leftJoin('vidrios_paneles AS vp', 'vp.id', '=', 'lv.id_articulo')
+            
+            ->where('i.id_cotizacion', $id_cotizacion)
+            
+            ->select([
+                'i.id            AS id_item',
+                'i.serie',
+                'i.referencia        AS tipo',            // ahora viene sólo de la línea tipo=4
+                'i.ubicacion',
+                'i.largo',
+                'i.alto',
+                'i.cantidad',
+                'i.area_total as area',
+                'i.valor_unit as precio_unitario',
+                'i.valor_total as precio_total',
+                'i.valor_m2 as precio_mt2',
+                // concatena las descripciones de VIDRIO (puede haber varias líneas tipo=4)
+                DB::raw("GROUP_CONCAT(DISTINCT vp.descripcion SEPARATOR ', ') AS vidrio"),
+                'i.notas as nota',
+                DB::raw("'' AS observacion"),
+            ])
+            
+            ->groupBy([
+                'i.id',
+                'i.serie',
+                'i.referencia',
+                'i.ubicacion',
+                'i.largo',
+                'i.alto',
+                'i.cantidad',
+                'i.area_total',
+                'i.valor_unit',
+                'i.valor_total',
+                'i.valor_m2',
+                'i.notas',
+            ])
+            
+            ->get()
+            ->map(function($item){
+                return (array) $item;
+            })
+            ->all();
+
+        //EJEMPLO DE ARREGLO ESPERADO:
+        $datosEncabezado = [
+            'codigo_configuracion' => 'ORD123456',
+            // 'fecha' => '2025-07-03',
+            'fecha' =>  $informacion_general->fecha_creacion,
+            // 'nombre_cotizacion_proyecto' => 'CENTRO COMERCIAL CAÑAVERAL TORRE 2',
+            'nombre_cotizacion_proyecto' => $informacion_general->nombre_obra,
+            // 'numero_cotizacion'=>'28272A',
+            'numero_cotizacion'=> $informacion_general->codigo_cotizacion,
+            // 'cliente'=>'MENSULA',
+            'cliente'=> $informacion_general->nombre_cliente,
+            // 'movil'=>'3026367717',
+            'movil'=> $informacion_general->telefono_cliente,
+            // 'email'=>'germanm1853@gmail.com',
+            'email'=> $informacion_general->email_cliente,
+            // 'telefono'=>'3026367717',
+            'telefono'=> $informacion_general->telefono_cliente,
+            'numero'=> '123456789',
+            // 'direccion'=>'Calle 123 # 45-67',
+            'direccion'=> $informacion_general->direccion_obra,
+            // 'ciudad'=>'Bucaramanga',
+            'ciudad'=> $informacion_general->ciudad_obra,
+            'consolidado'=>'POL GRIS ASTRAL MATE',
+            'administracion' => $informacion_general->porcentaje_administracion,
+            'imprevistos'=> $informacion_general->porcentaje_imprevistos,
+            'utilidad'=> $informacion_general->porcentaje_utilidad,
+            'iva_sobre_utilidad' => $informacion_general->porcentaje_iva,
+            'costo_directo' => $informacion_general->costo_directo,
+            'costo_administracion' => $informacion_general->valor_administracion,
+            'costo_imprevistos' => $informacion_general->valor_imprevistos,
+            'costo_utilidad' => $informacion_general->valor_utilidad,
+            'costo_sobre_utilidad' => $informacion_general->valor_iva,
+            'costo_total' => $informacion_general->valor_total,
+            'total_areas' => $informacion_general->area_total,
+            'condiciones' =>"CONDICIONES DE VENTA\n\n
+            1. PLAZO DE ENTREGA TOTAL: _91_ DIAS_ El programa de montaje se definirá entre las partes de acuerdo con el avance de la obra civil. Los vanos deberán estar correctamente nivelados y plomados. El cumplimiento del plazo dependerá del cumplimiento en el pago del anticipo y cortes parciales de obra. Las obras adicionales generan plazos adicionales, no inferiores a 45 días para producción e instalación.\n\n
+            2.    FORMA DE PAGO:  Un anticipo del 60% del valor total antes de IVA pagadero contra cuenta de cobro en un plazo no mayor a 15 días a la fecha de presentación; un 20% mediante facturas de despacho de material a obra; un 20% mediante cortes mensuales de obra instalada debidamente facturados. A cada uno de las facturas se les amortizará proporcionalmente el anticipo recibido.  El fondo de retención en garantía será el 5% del valor total de cada factura antes de IVA, esta suma se retendrá hasta máximo 60 días posterior a la firma del acta de entrega y liquidacion del contrato
+            El contratante deberá entregar el acta de liquidación del contrato en un plazo máximo de 30 días después de terminados los trabajos de instalación, a partir del día 31 el contratante facultará a Ventanar para elaborar el acta de liquidación y presentarla para su revisión y aprobación; el Contratante tendrá 10 días para presentar las observaciones a que haya lugar, vencido este término, si no se presentan observaciones, Ventanar quedará facultado para ajustar las pólizas del contrato y concluir el proceso de liquidación.  
+            En el contrato deberá establecerse el procedimiento para presentar los cortes mensuales de obra instalada, el cual será el siguiente: Se presentará al representante del contratante en la obra, dentro de los cinco primeros días (1-5) de cada mes, un acta de avance de obra instalada; éste tendrá 10 días calendario para efectuar la revisión, y hacer la devolución o aprobación del corte. Una vez aprobado el corte por el representante del contratante o vencido el término para revisión, no habiéndose presentado observaciones o devolución del corte entregado, se procederá a elaborar y entregar la factura correspondiente. 
+            La factura deberá ser pagada a más tardar en los 15 días siguientes a su presentación. Si el contratante ha dispuesto un procedimiento interno para facturación, deberá informarlo por escrito previo a la firma del contrato.Se facturará el valor de la obra efectivamente contratada, multiplicando el área instalada por el valor unitario por m2 del ítem respectivo. En caso de que surjan ítems adicionales, se cobrarán de manera análoga liquidando el área instalada por el valor del m2 del ítem contratado que más se le parezca en diseño y dimensiones.Suspensión de obra y pago de intereses: El incumplimiento en la forma de pago ocasionará la suspensión de la obra y pago de intereses moratorios por el tiempo que exista retraso en los pagos. Los plazos de ejecución serán prorrogados en un tiempo igual al que haya suspensión de actividades (fabricación o instalación) ocasionados por incumplimiento del contratante.\n\n
+            3.    VALIDEZ DE LA PROPUESTA Y VIGENCIA DE LOS PRECIOS CONTRATADOS: La validez de la Oferta es de 30 días calendario.  Una vez suscrito el Contrato y pagado el anticipo, los precios se mantendrán firmes siempre y cuando el plazo contractual no sea ampliado a más del doble del original por causas imputables al Contratante, en cuyo caso los precios de los elementos pendientes de pago deberán ser actualizados.\n\n
+            4. CONDICIONES DE ENTREGA DE LA OBRA: Los productos ofertados deberán ser evaluados por el Contratante conforme a las normas técnicas NSR 10 y GTC 118. Teniendo en cuenta que los procedimientos de evaluación de calidad, idoneidad, tolerancias, etc. deberán ser los establecidos en la normatividad en comento.\n\n
+            5. GARANTÍA: GENERAL: Art. 8º de la Ley 1480 de 2011. Es de un año contado a partir de la fecha de entrega en los términos previstos en el Manual de Garantía de Ventanar, y previo cumplimiento del Manual de Uso y Cuidado del Producto. Los manuales pueden ser consultados en la página www.ventanar.com <http://www.ventanar.com> (<http://ventanar.com/empresa/manuales-de-garantia/>). NOTA 1: Existen garantías especiales para algunos productos las cuales pueden ser consultadas en el mismo link.\n\n
+            6.    PERSONAL DE OBRA:
+            La presente cotización incluye dentro de sus costos como personal para la administración y desarrollo del proyecto de construcción y montaje de ventaneria, 1 inspector SST de tiempo completo (solo durante los procesos de montaje), 1 residente de proyecto de tiempo completo que se encargará de la dirección del proyecto, asistencia a comités de obra, elaboración de cortes y facturación de proyecto, personal idóneo y suficiente para desarrollar el cronograma de montaje. 
+            *En caso de requerir personal administrativo adicional por solicitud del cliente este quedará indicado en cantidad, tiempo máximo de permanencia en obra y costo al final del valor de la presente cotización.
+            *En el caso de requerir una mayor permanencia en obra del personal administrativo, por causas aducidas a atrasos por parte del contratante. los valores adicionales a incluir en el otro si de modificación de plazo contractual son:
+
+            RESIDENTE DE OBRA TIEMPO COMPLETO   $5.500.000 POR MES
+            SUPERVISOR DE OBRA TIEMPO COMPLETO $4.600.000 POR  MES
+            SUPERVISOR SST $4.600.000 POR MES
+            La cotización incluye el proceso de montaje (esta actividad será realizada por subcontratistas - personas jurídicas o naturales- de Ventanar quienes cuentan con contratos de tipo civil y comercial amparados con pólizas de cumplimiento y responsabilidad civil extracontractual). Dentro de la cotización NO se tienen contemplados horarios de trabajos en fines de semana u horas extras diferentes a los horarios ordinarios jornadas -diurnas de lunes a viernes de 7:00 am a 5:00 pm y sábados de 7:00am a 12 m.\n\n
+            7.    OBSERVACIONES:
+            7.1. Cuando se instalan elementos en sistema de empotramiento en placa, losa, muro, viga o poyo, Ventanar colocará el cristal centrado en la ranura, calzado en el fondo con tramos de empaque de sección rectangular o similar. el contratante deberá rellenar la ranura con grouting o mortero fluido plástico.
+            7.2. La cotización SI incluye sellos de silicona donde la junta sea INFERIOR< a 6mm. (por una cara)
+            7.3. La cotización _SI_ incluye película de protección por _UNA_ cara (externa del vidrio).
+            Se aclara que la vida útil de este elemento es de 6 meses para espacios interiores y de 3 meses cuando está expuesta al sol y la lluvia. Después de este tiempo es muy difícil el retiro de la película. El retiro de la película, en cualquier caso, será por cuenta del Contratante salvo en los casos en los que la cotización incluya aseo final de obra.
+            7.4 La tornillería cotizada es en acero inox.
+            7.5 Una vez aprobada la oferta se deberá firmar un contrato de construcción, en el mismo se deberá indicar que los plazos de ejecución propuestos inician cuando se haya firmado el acta de vanos; documento necesario para garantizar la correcta fabricación de nuestros productos o en su defecto la obra deberá suministrar las medidas de vanos definitivas firmadas por el Cliente. Esta acta de vanos deberá tener medidas unificadas entre las ventanas de la misma ubicación por pisos o entre las ventanas que sean iguales en todo el proyecto, lo cual es una condición para cumplir con el tiempo de suministro propuesto, de lo contrario el tiempo de ejecución será mayor.
+            7.6 Los precios de esta cotización estarán vigentes siempre que la TRM no varíe más o menos el 10% del cambio vigente a la fecha de la misma cotización; y hasta máximo 1 año después de firmado el contrato.
+            7.7 Los herrajes y accesorios incluidos en la cotización son de línea aprobados por sistema.  Cualquier cambio en los mismos, requiere pruebas de funcionamiento, revisión en costos y tiempos de entrega diferentes a los establecidos en las condiciones\n\n
+            8.    NOTAS:
+            NO incluye personal para realizar aseo (ambientalista) en obra. En caso de que la obra contractualmente lo requiera, deberá cotizarse como valor adicional.
+            Ventanar NO autoriza descuentos por rubros como aseo, vigilancia y prima de pólizas, ni autoriza adherirse a programas de mitigación de riesgo o pólizas matriz.
+            El contratante deberá suministrar y/o adecuar un lugar limpio y seco para el almacenamiento de material, equipo, herramienta y  un lugar adecuado para el cambio del personal
+            La cotización _NO_ incluye limpieza final de la ventaneria; de llegar a requerirse este servicio será cotizado en forma independiente; Ventanar se encargará de mantener ordenadas y aseadas sus zonas de trabajo y depositar los residuos generados por sus actividades en un sitio que la obra disponga, no mayor a 50 m del lugar de trabajo. La evacuación de dichos residuos estará a cargo del contratante sin que esto implique la autorización para efectuar descuentos por este concepto. 
+            Nota: Aseo general de fachadas, ventaneria y puerta NO INCLUIDO, Solo se incluye el retiro de película polymask de vidrio y perfilería y retiro de exceso de silicona.
+            .   La presente cotización __NO__  INCLUYE   CONTENEDOR
+            .   La presente cotización __NO__  INCLUYE   BAÑO PORTATIL
+            .   Incluyen trasiegos horizontales y verticales del material.
+            ·    La cotización NO incluye certificado de disposición final de residuos.
+            ·    La cotización SI Incluye los andamios para la instalación, NO incluye los anclajes para andamio colgante (de ser necesarios). 
+            ·    No se incluye ensayos de materiales, NO se incluyen elementos no especificados en la cotización.
+
+            * Atención!!!:
+            Los elementos detallados en esta cotización son de propiedad de VENTANAR S.A.S mientras NO hayan sido pagados en su totalidad.
+            Abstenerse de realizar pagos en efectivo directamente al personal de la empresa, éstos deben realizarse únicamente en consignaciones a las cuentas bancarias de la compañía que se estipulan en las cuentas de cobro y/ o facturas.
+            En los eventos en que existe invitación a cotizar con pliego de condiciones y/o términos de referencia los términos de garantía serán ajustados dependiendo de cada documento.\n\n"
+        ];
+
+        $datosDetalles = [
+            [
+                'item' => 3,
+                'detalles' => [
+                    [
+                    'articulo' =>'FIJO 3831',
+                    'tipologia' =>'FIJO',
+                    'cantidad'=> 1,
+                    'largo' => 1280,
+                    'alto' => 1000,
+                    'total' => '1,28',
+                    'unidad' => 'M2',
+                    'nota' => 'Nota de ejemplo para el artículo FIJO 3831',
+                    ],
+                    [
+                    'articulo' =>'FIJO 3831',
+                    'tipologia' =>'FIJO',
+                    'cantidad'=> 1,
+                    'largo' => 1280,
+                    'alto' => 1000,
+                    'total' => '1,28',
+                    'unidad' => 'M2',
+                    'nota' => 'Nota de ejemplo para el artículo FIJO 3831',
+                    ],
+                    [
+                    'articulo' =>'FIJO 3831',
+                    'tipologia' =>'FIJO',
+                    'cantidad'=> 1,
+                    'largo' => 1280,
+                    'alto' => 1000,
+                    'total' => '1,28',
+                    'unidad' => 'M2',
+                    'nota' => 'Nota de ejemplo para el artículo FIJO 3831',
+                    ],
+                ],
+            ],
+            [
+                'item' => 4,
+                'detalles' => [
+                    [
+                    'articulo' =>'FIJO 3831 444',
+                    'tipologia' =>'FIJO',
+                    'cantidad'=> 1,
+                    'largo' => 1280,
+                    'alto' => 1000,
+                    'total' => '1,28',
+                    'unidad' => 'M2',
+                    'nota' => 'Nota de ejemplo para el artículo FIJO 3831',
+                    ],
+                    [
+                    'articulo' =>'FIJO 3831 5555',
+                    'tipologia' =>'FIJO',
+                    'cantidad'=> 1,
+                    'largo' => 1280,
+                    'alto' => 1000,
+                    'total' => '1,28',
+                    'unidad' => 'M2',
+                    'nota' => 'Nota de ejemplo para el artículo FIJO 3831',
+                    ],
+                    [ 
+                    'articulo' =>'FIJO 3831 6666',
+                    'tipologia' =>'FIJO',
+                    'cantidad'=> 1,
+                    'largo' => 1280,
+                    'alto' => 1000,
+                    'total' => '1,28',
+                    'unidad' => 'M2',
+                    'nota' => 'Nota de ejemplo para el artículo FIJO 3831',
+                    ],
+                ],
+            ],
+        ];
+
+        $spreadsheet = new Spreadsheet();
+        $spreadsheet->removeSheetByIndex(0);
+        $sheet = $spreadsheet->createSheet()->setTitle("cotizacion");
+
+        $sheet->mergeCells("D2:K2");
+        $sheet->mergeCells("D3:K3");
+        $sheet->mergeCells("B4:M4");
+        $sheet->mergeCells("B6:M6");
+        $sheet->mergeCells("B7:M7");
+        $sheet->mergeCells("C8:E8");
+        $sheet->mergeCells("F8:G8");
+        $sheet->mergeCells("J8:K8");
+        $sheet->mergeCells("E9:H9");
+        $sheet->mergeCells("J9:M9");
+        $sheet->mergeCells("B11:M11");
+
+        $sheet->getRowDimension("2")->setRowHeight(25);
+        $sheet->getRowDimension("3")->setRowHeight(20);
+        $sheet->getRowDimension("4")->setRowHeight(35);
+        $sheet->getRowDimension("6")->setRowHeight(25);
+        $sheet->getRowDimension("7")->setRowHeight(25);
+        $sheet->getRowDimension("8")->setRowHeight(25);
+        $sheet->getRowDimension("9")->setRowHeight(25);
+        $sheet->getRowDimension("11")->setRowHeight(25);
+        $sheet->getRowDimension("13")->setRowHeight(20);
+        $rango = 'B3:M4';
+
+        //VALORES
+        $sheet->setCellValue("B2", "Codigo:");
+        $sheet->setCellValue("C2", $datosEncabezado['codigo_configuracion']);
+        $sheet->setCellValue("D2", "PROPUESTA DE PRESUPUESTO");
+        $sheet->setCellValue("L2", "Fecha:");
+        $sheet->setCellValue("M2", $datosEncabezado['fecha']);
+        $sheet->setCellValue("D3", "Ventanar S.A.S.");
+        $sheet->setCellValue("B4", "PLANTA DE PRODUCCION PRINCIPAL - GIRON - Cra 17 No 59-51 Int. 2 PBX (7) 6898007\nOFICINAS DE BOGOTÁ - Av Cra 68 # 75ª-50, Torre Ofiespacios del CC Metropolis, Oficina 427");
+        $sheet->setCellValue("B6", "COTIZACION PROYECTO: " . $datosEncabezado['nombre_cotizacion_proyecto']);
+        $sheet->setCellValue("B7", "Numero Cotizacion: " . $datosEncabezado['numero_cotizacion']);
+        $sheet->setCellValue("B8", "Cliente:");
+        $sheet->setCellValue("C8", $datosEncabezado['cliente']);
+        $sheet->setCellValue("F8", "Movil:");
+        $sheet->setCellValue("H8", $datosEncabezado['movil']);
+        $sheet->setCellValue("I8", "Email:");
+        $sheet->setCellValue("J8", $datosEncabezado['email']);
+        $sheet->setCellValue("L8", "Tel:");
+        $sheet->setCellValue("M8", $datosEncabezado['telefono']);
+        $sheet->setCellValue("B9", "Numero:");
+        $sheet->setCellValue("C9", $datosEncabezado['numero']);
+        $sheet->setCellValue("D9", "Direccion:");
+        $sheet->setCellValue("E9", $datosEncabezado['direccion']);
+        $sheet->setCellValue("I9", "Ciudad:");
+        $sheet->setCellValue("J9", $datosEncabezado['ciudad']);
+        $sheet->setCellValue("B11", "Consolidado de carpinteria en aluminio con acabado: " . $datosEncabezado['consolidado']);
+        $row = 13;
+        $item =1;
+        $costo_directo = 0.00;
+        $administracion = floatval($datosEncabezado['administracion']);
+        $imprevistos = floatval($datosEncabezado['imprevistos']);
+        $utilidad = floatval($datosEncabezado['utilidad']);
+        $iva_sobre_utilidad = floatval($datosEncabezado['iva_sobre_utilidad']);
+        $total_areas = 0.00;
+
+        foreach ($datosItems as $dato) {
+            $idItem = $dato['id_item'];
+            $detallesItem = collect($datosDetalles)->firstWhere('item', $idItem);
+            $vidrio = $dato['vidrio'] ?: 'No aplica';
+            $observacion = $dato['observacion'] ?: 'No aplica';
+            $sheet->getRowDimension($row)->setRowHeight(20);
+            $cantidad = 0;
+            $valor_total_unit = 0.00;
+            $valor_total = 0.00;
+
+            $cantidad = (int) $dato['cantidad'];
+            $precio_unitario = (float) $dato['precio_unitario'];
+            $area = (float) str_replace(',', '.', $dato['area']);
+            $total_areas += $area;
+            $precio_total = $cantidad * $precio_unitario;
+            $precio_mt2 = $area > 0 ? $precio_total / $area : 0;
+            $costo_directo += $precio_total;
+
+            $row_sub1 = $row + 1;
+            $row_sub2 = $row + 2;
+
+            $sheet->setCellValue("B" . $row, "Item: " . $item);
+            $sheet->setCellValue("C" . $row, "Tipo:" . $dato['tipo']);
+            $sheet->setCellValue("D" . $row, "Serie:");
+            $sheet->setCellValue("F" . $row, $dato['serie']);
+    
+            $sheet->setCellValue("J" . $row, "Ubicacion:");
+            $sheet->setCellValue("L" . $row, $dato['ubicacion']);
+            $sheet->setCellValue("B" . $row_sub1, "Largo:");
+            $sheet->setCellValue("D" . $row_sub1, $dato['largo']);
+            $sheet->setCellValue("E" . $row_sub1, "Alto:");
+            $sheet->setCellValue("F" . $row_sub1, $dato['alto']);
+            $sheet->setCellValue("I" . $row_sub1, "Cantidad:");
+            $sheet->setCellValue("K" . $row_sub1, $dato['cantidad']);
+            $sheet->setCellValue("L" . $row_sub1, "Area:");
+            $sheet->setCellValue("M" . $row_sub1, $dato['area']);
+            $sheet->setCellValue("B" . $row_sub2, "Artículo");
+            $sheet->setCellValue("F" . $row_sub2, "Tipologia");
+            $sheet->setCellValue("G" . $row_sub2, "Cant");
+            $sheet->setCellValue("H" . $row_sub2, "Largo");
+            $sheet->setCellValue("I" . $row_sub2, "Alto");
+            $sheet->setCellValue("J" . $row_sub2, "Total");
+            $sheet->setCellValue("K" . $row_sub2, "Unidad");
+            $sheet->setCellValue("L" . $row_sub2, "Nota");
+
+            $sheet->mergeCells("D". $row . ":E" . $row);
+            $sheet->mergeCells("F". $row . ":I" . $row);
+            $sheet->mergeCells("J". $row . ":K" . $row);
+            $sheet->mergeCells("L". $row . ":M" . $row);
+            $sheet->mergeCells("B". $row_sub1 . ":C" . $row_sub1);
+            $sheet->mergeCells("I". $row_sub1 . ":J" . $row_sub1);
+            $sheet->mergeCells("B". $row_sub2 . ":E" . $row_sub2);
+            $sheet->mergeCells("L". $row_sub2 . ":M" . $row_sub2);
+
+            $rowTable = $row + 3;
+
+            foreach ($detallesItem['detalles'] as $dato) {
+                $sheet->setCellValue("B" . $rowTable, $dato['articulo']);
+                $sheet->setCellValue("F" . $rowTable, $dato['tipologia']);
+                $sheet->setCellValue("G" . $rowTable, $dato['cantidad']);
+                $sheet->setCellValue("H" . $rowTable, $dato['largo']);
+                $sheet->setCellValue("I" . $rowTable, $dato['alto']);
+                $sheet->setCellValue("J" . $rowTable, $dato['total']);
+                $sheet->setCellValue("K" . $rowTable, $dato['unidad']);
+                $sheet->setCellValue("L" . $rowTable, $dato['nota']);
+
+                $sheet->mergeCells("B". $row_sub2 . ":E" . $row_sub2);
+                $sheet->mergeCells("B". $rowTable . ":E" . $rowTable);
+                $sheet->mergeCells("L". $rowTable . ":M" . $rowTable);
+                $sheet->mergeCells("L". $row_sub2 . ":M" . $row_sub2);
+
+                $rowTable++;
+            }
+
+            $row_sub3 = $rowTable;
+            $row_sub4 = $rowTable ;
+            $row_sub5 = $rowTable + 1;
+            $row_sub6 = $rowTable + 2;
+            $row_sub7 = $rowTable + 3;
+
+            $sheet->setCellValue("B" . $row_sub4, "Precio Unitario:");
+            $sheet->setCellValue("E" . $row_sub4, $precio_unitario);
+            $sheet->setCellValue("B" . $row_sub5, "Precio Total:");
+            $sheet->setCellValue("E" . $row_sub5, $precio_total);
+            $sheet->setCellValue("B" . $row_sub6, "Precio $/M2:");
+            $sheet->setCellValue("E" . $row_sub6, $precio_mt2);
+            $sheet->setCellValue("B" . $row_sub7, $observacion);
+
+            $sheet->mergeCells("B". $row_sub3 . ":D" . $row_sub3);
+            $sheet->mergeCells("E". $row_sub3 . ":M" . $row_sub3);
+            $sheet->mergeCells("B". $row_sub4 . ":D" . $row_sub4);
+            $sheet->mergeCells("E". $row_sub4 . ":M" . $row_sub4);
+            $sheet->mergeCells("B". $row_sub5 . ":D" . $row_sub5);
+            $sheet->mergeCells("E". $row_sub5 . ":M" . $row_sub5);
+            $sheet->mergeCells("B". $row_sub6 . ":D" . $row_sub6);
+            $sheet->mergeCells("E". $row_sub6 . ":M" . $row_sub6);
+            $sheet->mergeCells("B". $row_sub7 . ":M" . $row_sub7);
+
+            $sheet->getRowDimension($row_sub7)->setRowHeight(40);
+            $sheet->getRowDimension($row_sub7 +1)->setRowHeight(10);
+
+            $styleArray = [
+                'borders' => [
+                    'bottom' => [
+                        'borderStyle' => Border::BORDER_DOUBLE,
+                        'color' => ['rgb' => '000000'],
+                    ],
+                ],
+            ];  
+
+            foreach (range($row, $row + 9) as $r) {
+                foreach (["B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M"] as $col) {
+                    $sheet->getStyle($col . $r)->getBorders()->getAllBorders()
+                        ->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
+                    $sheet->getStyle($col . $r)->getAlignment()
+                        ->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
+                }
+            }
+
+            $sheet->getStyle("E" . $row_sub4)
+                ->getNumberFormat()
+                ->setFormatCode('_("$"* #,##0.00_);_("$"* (#,##0.00);_("$"* "-"??_);_(@_)');
+
+            $sheet->getStyle("E" . $row_sub5)
+                ->getNumberFormat()
+                ->setFormatCode('_("$"* #,##0.00_);_("$"* (#,##0.00);_("$"* "-"??_);_(@_)');
+
+            $sheet->getStyle("E" . $row_sub6)
+                ->getNumberFormat()
+                ->setFormatCode('_("$"* #,##0.00_);_("$"* (#,##0.00);_("$"* "-"??_);_(@_)');
+
+            $sheet->getStyle("B$row:M$row")->applyFromArray([
+                "font" => ["bold" => true],
+                "alignment" => [
+                    "vertical" => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                    "horizontal" => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
+                ],
+                "fill" => [
+                    "fillType" => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
+                    "startColor" => ["rgb" => "D9E1F2"],
+                ],
+            ]);
+            $sheet->getStyle("B$row_sub1:K$row_sub1")->applyFromArray([
+                "alignment" => [
+                    "vertical" => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                    "horizontal" => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
+                ],
+            ]);
+            $sheet->getStyle("B$row_sub2:K$row_sub2")->applyFromArray([
+                "alignment" => [
+                    "vertical" => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                    "horizontal" => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
+                ],
+            ]);
+            $sheet->getStyle("B$row_sub3:K$row_sub3")->applyFromArray([
+                "alignment" => [
+                    "vertical" => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                    "horizontal" => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
+                ],
+            ]);
+            $sheet->getStyle("B$row_sub4:M$row_sub4")->applyFromArray([
+                "font" => ["bold" => true],
+                "alignment" => [
+                    "vertical" => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                    "horizontal" => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
+                ],
+            ]);
+            $sheet->getStyle("B$row_sub5:M$row_sub5")->applyFromArray([
+                "font" => ["bold" => true],
+                "alignment" => [
+                    "vertical" => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                    "horizontal" => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
+                ],
+            ]);
+            $sheet->getStyle("B$row_sub6:M$row_sub6")->applyFromArray([
+                "font" => ["bold" => true],
+                "alignment" => [
+                    "vertical" => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                    "horizontal" => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
+                ],
+            ]);
+            $sheet->getStyle("B$row_sub7:M$row_sub7")->applyFromArray([
+                "alignment" => [
+                    "vertical" => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_TOP,
+                    "horizontal" => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
+                ],
+            ]);
+
+            $sheet->getStyle("B$row_sub2:M$row_sub2")->applyFromArray([
+                "font" => ["bold" => true],
+                "alignment" => [
+                    "vertical" => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                    "horizontal" => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
+                ],
+                "fill" => [
+                    "fillType" => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
+                    "startColor" => ["rgb" => "e3e3e3"],
+                ],
+            ]);
+
+            $sheet->getStyle("B".$row_sub1)->applyFromArray([
+                "font" => ["bold" => true],
+            ]);
+            $sheet->getStyle("E".$row_sub1)->applyFromArray([
+                "font" => ["bold" => true],
+            ]);
+            $sheet->getStyle("H".$row_sub1)->applyFromArray([
+                "font" => ["bold" => true],
+            ]);
+            $sheet->getStyle("J".$row_sub1)->applyFromArray([
+                "font" => ["bold" => true],
+            ]);
+            $sheet->getStyle("B".$row_sub4)->applyFromArray([
+                "font" => ["bold" => true],
+            ]);
+            $sheet->getStyle($row_sub2)->applyFromArray([
+                "font" => ["bold" => true],
+            ]);
+
+            $row = $row + 11;
+            $item ++;
+            $row++;
+        }
+
+        $valor_administracion = $costo_directo * ($administracion / 100);
+        $valor_imprevistos = $costo_directo * ($imprevistos / 100);
+        $valor_utilidad = $costo_directo * ($utilidad / 100);
+        $valor_iva_utilidad = $valor_utilidad * ($iva_sobre_utilidad / 100);
+
+        $total_cotizacion = $costo_directo + $valor_administracion + $valor_imprevistos + $valor_utilidad + $valor_iva_utilidad;
+
+        $row_sub1 = $row + 1;
+        $row_sub2 = $row + 2;
+        $row_sub3 = $row + 3;
+        $row_sub4 = $row + 4;
+        $row_sub5 = $row + 5;
+        $row_sub7 = $row + 7;
+        $row_sub8 = $row + 8;
+        $row_sub9 = $row + 10; 
+
+        $sheet->mergeCells("B". $row . ":G" . $row);
+        $sheet->mergeCells("L". $row . ":M" . $row);
+        $sheet->mergeCells("L". $row_sub1 . ":M" . $row_sub1);
+        $sheet->mergeCells("L". $row_sub2 . ":M" . $row_sub2);
+        $sheet->mergeCells("B". $row_sub2 . ":C" . $row_sub2);
+        $sheet->mergeCells("L". $row_sub3 . ":M" . $row_sub3);
+        $sheet->mergeCells("L". $row_sub4 . ":M" . $row_sub4);
+        $sheet->mergeCells("L". $row_sub5 . ":M" . $row_sub5);
+        $sheet->mergeCells("K". $row_sub7 . ":M" . $row_sub7);
+        $sheet->mergeCells("B". $row_sub8 . ":M" . $row_sub8);
+        $sheet->setCellValue("B" . $row, "NOTA: Los precios unitarios NO INCLUYEN AIU ni IVA");
+        $sheet->setCellValue("J" . $row, "Costo Directo:");
+        $sheet->setCellValue("L" . $row, $datosEncabezado['costo_directo']);
+        $sheet->setCellValue("J" . $row_sub1, "Administración:");
+        $sheet->setCellValue("K" . $row_sub1, $datosEncabezado['administracion'] . "%");
+        $sheet->setCellValue("L" . $row_sub1, $datosEncabezado['costo_administracion']);
+        $sheet->setCellValue("B" . $row_sub2, "Area total de las estructuras:");
+        $sheet->setCellValue("D" . $row_sub2, $datosEncabezado['total_areas']);
+        $sheet->setCellValue("J" . $row_sub2, "Imprevistos:");
+        $sheet->setCellValue("K" . $row_sub2, $datosEncabezado['imprevistos'] . "%");
+        $sheet->setCellValue("L" . $row_sub2, $datosEncabezado['costo_imprevistos']);
+        $sheet->setCellValue("J" . $row_sub3, "Utilidad:");
+        $sheet->setCellValue("K" . $row_sub3, $datosEncabezado['utilidad'] . "%");
+        $sheet->setCellValue("L" . $row_sub3, $datosEncabezado['costo_utilidad']);
+        $sheet->setCellValue("J" . $row_sub4, "Subtotal:");
+        $sheet->setCellValue("M" . $row_sub4, $datosEncabezado['costo_utilidad']);
+        $sheet->setCellValue("J" . $row_sub5, "Iva:");
+        $sheet->setCellValue("K" . $row_sub5, $datosEncabezado['iva_sobre_utilidad'] . "%");
+        $sheet->setCellValue("L" . $row_sub5, $datosEncabezado['costo_sobre_utilidad']);
+        $sheet->setCellValue("J" . $row_sub7, "TOTAL:");
+        $sheet->setCellValue("K" . $row_sub7, $datosEncabezado['costo_total']);
+        $texto = $datosEncabezado['condiciones'];
+
+        // Calcula líneas reales por saltos de línea
+        $lineasEstimadas = substr_count($texto, "\n") + 2;
+
+        $filaInicio = $row_sub9;
+        $filaFin = $filaInicio + $lineasEstimadas;
+
+        $sheet->mergeCells("B{$filaInicio}:M{$filaFin}");
+        $sheet->setCellValue("B{$filaInicio}", $texto);
+
+        // Ajustar texto y alinear arriba
+        $sheet->getStyle("B{$filaInicio}")->getAlignment()->setWrapText(true);
+        $sheet->getStyle("B{$filaInicio}")->getAlignment()->setVertical(Alignment::VERTICAL_TOP);
+        $sheet->getStyle("B{$filaInicio}")->applyFromArray([
+            "font" => ["size" => 9,],
+        ]);
+
+         // Altura razonable por fila (ajustable según tamaño de fuente)
+        $alturaPorFila = 16;
+        for ($i = $filaInicio; $i <= $filaFin; $i++) {
+            $sheet->getRowDimension($i)->setRowHeight($alturaPorFila);
+        }
+
+        $filaFirmas = $filaFin + 2;
+        $filaFirmasNombre = $filaFirmas + 1;
+        $sheet->mergeCells("C{$filaFirmas}:E{$filaFirmas}");
+        $sheet->mergeCells("J{$filaFirmas}:L{$filaFirmas}");
+        $sheet->mergeCells("C{$filaFirmasNombre}:E{$filaFirmasNombre}");
+        $sheet->mergeCells("J{$filaFirmasNombre}:L{$filaFirmasNombre}");
+        $sheet->setCellValue("C{$filaFirmasNombre}","SILVIA NOVOA");
+        $sheet->setCellValue("J{$filaFirmasNombre}","FIRMA QUIEN RECIBE");
+
+        $sheet->getStyle("C{$filaFirmas}:E{$filaFirmas}")->applyFromArray([
+            'borders' => [
+                'bottom' => [
+                    'borderStyle' => Border::BORDER_THIN,
+                ],
+            ],
+        ]);
+        $sheet->getStyle("J{$filaFirmas}:L{$filaFirmas}")->applyFromArray([
+            'borders' => [
+                'bottom' => [
+                    'borderStyle' => Border::BORDER_THIN,
+                ],
+            ],
+        ]);
+        $sheet->getStyle("C{$filaFirmasNombre}")->applyFromArray([
+            "alignment" => ["vertical" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER, "horizontal" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,],
+        ]);
+        $sheet->getStyle("J{$filaFirmasNombre}")->applyFromArray([
+            "alignment" => ["vertical" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER, "horizontal" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,],
+        ]);
+
+        $filaCajaInicio = $filaInicio;
+        $filaCajaFin = $filaFirmasNombre +2;
+
+        $sheet->getStyle("B{$filaCajaInicio}:M{$filaCajaFin}")->applyFromArray([
+            'borders' => [
+                'outline' => [
+                    'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
+                ],
+            ],
+            'fill' => [
+                'fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
+            ],
+        ]);
+
+        $sheet->getStyle("J$row:M$row_sub5")->applyFromArray([
+            'borders' => [
+                'outline' => [
+                    'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
+                ],
+            ],
+        ]);
+
+        $sheet->getStyle("B$row_sub8:M$row_sub8")->applyFromArray($styleArray);
+
+        $sheet->getStyle("B$row_sub2:D$row_sub2")->applyFromArray([
+            'borders' => [
+                'outline' => [
+                    'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
+                ],
+            ],
+        ]);
+
+        $sheet->getStyle("B".$row)->applyFromArray([
+            "font" => ["bold" => true],
+        ]);
+
+        $sheet->getStyle("L" . $row)
+            ->getNumberFormat()
+            ->setFormatCode('_("$"* #,##0.00_);_("$"* (#,##0.00);_("$"* "-"??_);_(@_)');
+        $sheet->getStyle("L" . $row_sub1)
+            ->getNumberFormat()
+            ->setFormatCode('_("$"* #,##0.00_);_("$"* (#,##0.00);_("$"* "-"??_);_(@_)');
+        $sheet->getStyle("L" . $row_sub2)
+            ->getNumberFormat()
+            ->setFormatCode('_("$"* #,##0.00_);_("$"* (#,##0.00);_("$"* "-"??_);_(@_)');
+        $sheet->getStyle("L" . $row_sub3)
+            ->getNumberFormat()
+            ->setFormatCode('_("$"* #,##0.00_);_("$"* (#,##0.00);_("$"* "-"??_);_(@_)');
+        $sheet->getStyle("L" . $row_sub4)
+            ->getNumberFormat()
+            ->setFormatCode('_("$"* #,##0.00_);_("$"* (#,##0.00);_("$"* "-"??_);_(@_)');
+        $sheet->getStyle("L" . $row_sub5)
+            ->getNumberFormat()
+            ->setFormatCode('_("$"* #,##0.00_);_("$"* (#,##0.00);_("$"* "-"??_);_(@_)');
+        $sheet->getStyle("L" . $row_sub6)
+            ->getNumberFormat()
+            ->setFormatCode('_("$"* #,##0.00_);_("$"* (#,##0.00);_("$"* "-"??_);_(@_)');
+        $sheet->getStyle("K" . $row_sub7)
+            ->getNumberFormat()
+            ->setFormatCode('_("$"* #,##0.00_);_("$"* (#,##0.00);_("$"* "-"??_);_(@_)');
+        $sheet->getStyle("J$row:M$row")->applyFromArray([
+            "alignment" => [
+                "vertical" => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+            ],
+            "fill" => [
+                "fillType" => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
+                "startColor" => ["rgb" => "fef86f"],
+            ],
+        ]);
+
+        $sheet->getStyle("J$row_sub7:M$row_sub7")->applyFromArray([
+            "font" => ["bold" => true, "size" => 12,],
+            "alignment" => [
+                "vertical" => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+            ],
+            "fill" => [
+                "fillType" => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
+                "startColor" => ["rgb" => "D9E1F2"],
+            ],
+            'borders' => [
+                'outline' => [
+                    'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
+                ],
+            ],    
+        ]);
+
+        $sheet->getRowDimension($row)->setRowHeight(15);
+        $sheet->getRowDimension($row_sub7)->setRowHeight(20);
+
+        // ESTILOS
+        $sheet->getStyle('B4')->getAlignment()->setWrapText(true);
+        $sheet->getStyle("B2")->applyFromArray([
+            "font" => ["bold" => true, "size" => 11,],
+            "alignment" => ["vertical" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,],
+        ]);
+        $sheet->getStyle("B4")->applyFromArray([
+            "font" => ["size" => 10,],
+            "alignment" => ["vertical" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_TOP, "horizontal" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,],
+        ]);
+        $sheet->getStyle("B6")->applyFromArray([
+            "font" => ["bold" => true, "size" => 11,],
+            "alignment" => ["vertical" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER, "horizontal" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,],
+        ]);
+        $sheet->getStyle("B7")->applyFromArray([
+            "font" => ["bold" => true, "size" => 11,],
+            "alignment" => ["vertical" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER, "horizontal" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,],
+        ]);
+        $sheet->getStyle("B11")->applyFromArray([
+            "font" => ["bold" => true, "size" => 11,],
+            "alignment" => ["vertical" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER, "horizontal" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,],
+        ]);
+        $sheet->getStyle("L2")->applyFromArray([
+            "font" => ["bold" => true, "size" => 11,],
+            "alignment" => ["vertical" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER, "horizontal" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,],
+        ]);
+        $sheet->getStyle("M2")->applyFromArray([
+            "font" => ["size" => 11,],
+            "alignment" => ["vertical" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER, "horizontal" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,],
+        ]);
+        $sheet->getStyle("C2")->applyFromArray([
+            "font" => ["size" => 11,],
+            "alignment" => ["vertical" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,],
+        ]);
+        $sheet->getStyle("D2")->applyFromArray([
+            "font" => ["bold" => true, "size" => 12,],
+            "alignment" => ["vertical" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER, "horizontal" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,],
+        ]);
+        $sheet->getStyle("D3")->applyFromArray([
+            "font" => ["bold" => true, "size" => 12,],
+            "alignment" => ["vertical" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_TOP, "horizontal" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,],
+        ]);
+        $sheet->getStyle("J2")->applyFromArray([
+            "font" => ["bold" => true, "size" => 11,],
+            "alignment" => ["vertical" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,],
+        ]);
+        $sheet->getStyle("K2")->applyFromArray([
+            "font" => ["size" => 11,],
+            "alignment" => ["vertical" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,],
+        ]);
+        $sheet->getStyle("8")->applyFromArray([
+            "font" => ["size" => 11,],
+            "alignment" => ["vertical" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER, "horizontal" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,],
+        ]);
+        $sheet->getStyle("9")->applyFromArray([
+            "font" => ["size" => 11,],
+            "alignment" => ["vertical" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER, "horizontal" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,],
+        ]);
+        $sheet->getStyle("B8")->applyFromArray([
+            "font" => ["bold" => true],
+        ]);
+        $sheet->getStyle("F8")->applyFromArray([
+            "font" => ["bold" => true],
+        ]);
+        $sheet->getStyle("I8")->applyFromArray([
+            "font" => ["bold" => true],
+        ]);
+        $sheet->getStyle("L8")->applyFromArray([
+            "font" => ["bold" => true],
+        ]);
+        $sheet->getStyle("B9")->applyFromArray([
+            "font" => ["bold" => true],
+        ]);
+        $sheet->getStyle("D9")->applyFromArray([
+            "font" => ["bold" => true],
+        ]);
+        $sheet->getStyle("I9")->applyFromArray([
+            "font" => ["bold" => true],
+        ]);
+        $sheet
+            ->getStyle("B2:M2")
+            ->getBorders()
+            ->getAllBorders()
+            ->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
+
+
+        $sheet->getStyle($rango)->getFill()->setFillType(Fill::FILL_SOLID)
+            ->getStartColor()->setRGB('FFFFFF');
+
+        $styleArray = [
+            'borders' => [
+                'top' => [
+                    'borderStyle' => Border::BORDER_THIN,
+                    'color' => ['rgb' => '000000'],
+                ],
+                'left' => [
+                    'borderStyle' => Border::BORDER_THIN,
+                    'color' => ['rgb' => '000000'],
+                ],
+                'right' => [
+                    'borderStyle' => Border::BORDER_THIN,
+                    'color' => ['rgb' => '000000'],
+                ],
+                'bottom' => [
+                    'borderStyle' => Border::BORDER_DOUBLE,
+                    'color' => ['rgb' => '000000'],
+                ],
+            ],
+        ];  
+        $sheet->getStyle($rango)->applyFromArray($styleArray);
+        $sheet
+            ->getStyle("B6:M6")
+            ->getBorders()
+            ->getAllBorders()
+            ->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
+        $sheet
+            ->getStyle("B7:M7")
+            ->getBorders()
+            ->getAllBorders()
+            ->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
+        $sheet
+            ->getStyle("B8:M8")
+            ->getBorders()
+            ->getAllBorders()
+            ->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
+        $sheet
+            ->getStyle("B9:M9")
+            ->getBorders()
+            ->getAllBorders()
+            ->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
+        $sheet
+            ->getStyle("B11:M11")
+            ->getBorders()
+            ->getAllBorders()
+            ->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
+
+        $sheet->getColumnDimension("A")->setWidth(5);
+        $sheet->getColumnDimension("B")->setWidth(13);
+        $sheet->getColumnDimension("C")->setWidth(15);
+        $sheet->getColumnDimension("D")->setWidth(15);
+        $sheet->getColumnDimension("E")->setWidth(10);
+        $sheet->getColumnDimension("F")->setWidth(20);
+        $sheet->getColumnDimension("G")->setWidth(10);
+        $sheet->getColumnDimension("H")->setWidth(20);
+        $sheet->getColumnDimension("I")->setWidth(15);
+        $sheet->getColumnDimension("J")->setWidth(15);
+        $sheet->getColumnDimension("K")->setWidth(18);
+        $sheet->getColumnDimension("L")->setWidth(20);
+        $sheet->getColumnDimension("M")->setWidth(20);
+
+        $row = 5;
+        $index =0;
+
+        $date = date('Y-m-d');
+        // Guardar archivo y descargar
+        $writer = new Xlsx($spreadsheet);
+        $fileName = "cotizacion_clientes{$date}.xlsx";
         $filePath = storage_path("app/public/{$fileName}");
         $writer->save($filePath);
 
@@ -3283,6 +4153,135 @@ class CotizacionesController extends Controller {
                 'valor_total' => $valor_total,
                 'valor_m2' => $valor_m2,
                 'valor_unit' => $valor_unit,
+            ]);
+
+          
+          
+          
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'Ocurrió un error al obtener los datos de la cotización: ' . $th->getMessage(),
+            ], 500);
+        }
+    }
+
+    public function GenerarPDFCotizacion(Request $request) {
+        $id_cotizacion = json_decode($request->data);
+        $informacion_general ="";
+        $datosItems ="";
+        $mensaje = "";
+        try {
+            $informacion_general = DB::table('cotizaciones AS c')
+            ->join('obras AS o',   'c.id_obra',          '=', 'o.id')
+            ->join('terceros AS t','c.id_tercero',       '=', 't.id')
+            ->join('municipios AS m','o.idMunicipio',    '=', 'm.id_municipio')
+            ->join('departamentos AS d','m.departamento_id','=','d.id_departamento')
+            ->join('cotizaciones_totales AS ct','ct.id_cotizacion','=','c.id')
+            ->where('c.id', $id_cotizacion)
+            ->select([
+                // Fecha de creación (solo fecha)
+                DB::raw('DATE(c.created_at) AS fecha_creacion'),
+
+                // Datos de obra y cotización
+                'o.nombre                           AS nombre_obra',
+                'c.codigo                           AS codigo_cotizacion',
+
+                // Datos de cliente
+                't.nombreCompletoBusqueda           AS nombre_cliente',
+                't.telefono                         AS telefono_cliente',
+                't.email                            AS email_cliente',
+
+                // Dirección y ciudad de la obra
+                'o.direccion                        AS direccion_obra',
+                DB::raw("CONCAT(UPPER(m.municipio), ', ', UPPER(d.departamento)) AS ciudad_obra"),
+
+                // Porcentajes
+                'ct.porcentaje_administracion       AS porcentaje_administracion',
+                'ct.porcentaje_imprevistos          AS porcentaje_imprevistos',
+                'ct.porcentaje_utilidad             AS porcentaje_utilidad',
+                'ct.porcentaje_iva                  AS porcentaje_iva',
+
+                // Valores de AIU y totales
+                'ct.base                            AS costo_directo',
+                'ct.valor_administracion            AS valor_administracion',
+                'ct.valor_imprevistos               AS valor_imprevistos',
+                'ct.valor_utilidad                  AS valor_utilidad',
+                'ct.valor_iva                       AS valor_iva',
+                'ct.total                           AS valor_total',
+
+                // Suma de area_total de los items de la cotización
+                DB::raw("(SELECT SUM(area_total) 
+                        FROM cotizaciones_items 
+                        WHERE id_cotizacion = c.id
+                        ) AS area_total"),
+            ])
+            ->first();  
+
+                
+        $datosItems = DB::table('cotizaciones_items AS i')
+            // Primero, un join a las composiciones (sin filtrar)
+            ->leftJoin('cotizaciones_items_composiciones AS c', 'c.id_cotizacion_item', '=', 'i.id')
+            
+            // Luego un único join a composición_lines PERO sólo tipo=4 (los vidrios)
+            ->leftJoin('cotizaciones_items_composiciones_lines AS lv', function($join) {
+                $join->on('lv.id_composicion', '=', 'c.id')
+                    ->where('lv.tipo', 4);
+            })
+            
+            // Y de lv sacamos directamente el vidrio y el tipo
+            ->leftJoin('vidrios_paneles AS vp', 'vp.id', '=', 'lv.id_articulo')
+            
+            ->where('i.id_cotizacion', $id_cotizacion)
+            
+            ->select([
+                'i.id            AS id_item',
+                'i.serie',
+                'i.referencia        AS tipo',            // ahora viene sólo de la línea tipo=4
+                'i.ubicacion',
+                'i.largo',
+                'i.alto',
+                'i.cantidad',
+                'i.area_total as area',
+                'i.valor_unit as precio_unitario',
+                'i.valor_total as precio_total',
+                'i.valor_m2 as precio_mt2',
+                // concatena las descripciones de VIDRIO (puede haber varias líneas tipo=4)
+                DB::raw("GROUP_CONCAT(DISTINCT vp.descripcion SEPARATOR ', ') AS vidrio"),
+                'i.notas as nota',
+                DB::raw("'' AS observacion"),
+            ])
+            
+            // Agrupa *únicamente* por los campos de i y por lv.tipo (que ahora es 1-a-1 con i)
+            ->groupBy([
+                'i.id',
+                'i.serie',
+                'i.referencia',
+                'i.ubicacion',
+                'i.largo',
+                'i.alto',
+                'i.cantidad',
+                'i.area_total',
+                'i.valor_unit',
+                'i.valor_total',
+                'i.valor_m2',
+                'i.notas',
+            ])
+            
+            ->get()
+            ->map(function($item){
+                return (array) $item;
+            })
+            ->all(); 
+
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Datos de cotización obtenida exitosamente.',
+                'encabezadoCotizacion' => $informacion_general,
+                'itemsCotizacion' => $datosItems,
             ]);
 
         } catch (\Throwable $th) {

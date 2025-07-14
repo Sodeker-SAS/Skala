@@ -7,6 +7,8 @@ Vue.component("comp-mostrar-cotizacion", {
   },
   data: function () {
     return {
+      encabezadoCotizacion:[],
+      itemsCotizacion:[],
       informacionGeneral: {
         cliente: "",
         proyecto: "",
@@ -65,8 +67,420 @@ Vue.component("comp-mostrar-cotizacion", {
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-    }
-    
+    },
+
+    ExportarExcelCotizacionClientes() {
+      console.log("entra");
+      
+      const url = `${window.location.origin}/GenerarExcelCotizacionClientes/${this.idCotizacion}`;
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `cotizacion_clientes${this.idCotizacion}.xlsx`);
+      // debes añadirlo al DOM y “clicarlo” para que funcione:
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    },
+
+
+  ExportarPDFCotizacion() {
+    console.log("ExportarPDFCotizacion");
+    new Promise((resolve) => {
+      vue_global.ajax_peticion("GenerarPDFCotizacion", this.idCotizacion, [
+        (respuesta) => {
+          if (respuesta.status === "success") {
+            console.log(respuesta);
+            this.encabezadoCotizacion = respuesta.encabezadoCotizacion;
+            this.itemsCotizacion = respuesta.itemsCotizacion;
+          }
+          resolve();
+        },
+      ]);
+    }).then(() => {
+      window.scrollTo(0, 0);
+
+      setTimeout(() => {
+        const encabezado = this.encabezadoCotizacion;
+        let encabezado_codigo = encabezado.codigo_cotizacion || 0;
+        const items = this.itemsCotizacion || [];
+        const fileName = `Cotizacion-${new Date().toISOString()}.pdf`;
+        const fechaFormateada = new Date().toISOString().split("T")[0];
+
+        const crearItemHTML = (item, index) => `
+        <div style="width: 95%; display: flex; margin-top:10px">
+          <div style="text-align: left; padding-left:10px; width: 10%; border-top: 1px solid black; border-bottom: 1px solid black; border-left: 1px solid black;">
+            <div style="padding:4px;">
+              <p style="margin: 0; font-size: 8px; "><strong>Item: ${index +1} </strong></p>
+            </div>
+          </div>
+          <div style="text-align: left; padding-left:10px; width: 30%; border-top: 1px solid black; border-bottom: 1px solid black; border-left: 1px solid black;">
+            <div style="padding:4px;">
+              <p style="margin: 0; font-size: 8px; "><strong>Tipo: </strong>${item.tipo}</p>
+            </div>
+          </div>
+          <div style="text-align: left; padding-left:10px; width: 50%; border-top: 1px solid black; border-bottom: 1px solid black; border-left: 1px solid black;">
+            <div style="padding:4px;">
+              <p style="margin: 0; font-size: 8px; "><strong>Serie:</strong> ${item.serie}</p>
+            </div>
+          </div>
+          <div style="text-align: start; width: 40%; padding-left:10px; border: 1px solid black;">
+            <div style="padding:4px;">
+              <p style="margin: 0; font-size: 8px; "><strong>Ubicación: </strong>${item.ubicacion}</p>
+            </div>
+          </div>
+        </div>
+        <div style="width: 95%; display: flex;">
+          <div style="text-align: left; padding-left:10px; width: 50%; border-bottom: 1px solid black; border-left: 1px solid black;">
+            <div style="padding:4px;">
+              <p style="margin: 0; font-size: 8px; "><strong>Largo: </strong> ${item.largo}</p>
+            </div>
+          </div>
+          <div style="text-align: left; padding-left:10px; width: 50%; border-bottom: 1px solid black; border-left: 1px solid black;">
+            <div style="padding:4px;">
+              <p style="margin: 0; font-size: 8px; "><strong>Alto: </strong>${item.alto}</p>
+            </div>
+          </div>
+          <div style="text-align: left; padding-left:10px; width: 50%; border-bottom: 1px solid black; border-left: 1px solid black;">
+            <div style="padding:4px;">
+              <p style="margin: 0; font-size: 8px; "><strong>Cantidad: </strong>${item.cantidad}</p>
+            </div>
+          </div>
+          <div style="text-align: start; width: 50%; padding-left:10px; border: 1px solid black; border-top:0px">
+            <div style="padding:4px;">
+              <p style="margin: 0; font-size: 8px; "><strong>Area: </strong>${item.area}</p>
+            </div>
+          </div>
+        </div>
+        <div style="width: 95%; display: flex;">
+          <div style="text-align: left; padding-left:10px; width: 100%; border-bottom: 1px solid black; border-left: 1px solid black; border-right:1px solid black;">
+            <div style="padding:4px;">
+              <p style="margin: 0; font-size: 8px; "><strong>Vidrio: </strong> ${item.vidrio}</p>
+            </div>
+          </div>
+        </div>
+        <div style="width: 95%; display: flex;">
+          <div style="text-align: left; padding-left:10px; width: 100%; border-bottom: 1px solid black; border-left: 1px solid black; border-right:1px solid black;">
+            <div style="padding:4px;">
+              <p style="margin: 0; font-size: 8px; ">${item.nota.replace(/<[^>]*>/g, '').trim() ? item.nota.replace(/<[^>]*>/g, '').trim() : 'Sin observación'}</p>
+            </div>
+          </div>
+        </div>
+        <div style="width: 95%; display: flex;">
+          <div style="text-align: left; padding-left:10px; width: 100%; border-bottom: 1px dashed #b3b3b3; border-left: 1px solid black; border-right:1px solid black;">
+            <div style="padding: 4px; display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 8px;"><strong>Precio Unitario:</strong></span>
+              <span style="font-size: 8px;">${new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP' }).format(item.precio_unitario || 0)}</span>
+            </div>
+          </div>
+        </div>
+        <div style="width: 95%; display: flex;">
+          <div style="text-align: left; padding-left:10px; width: 100%; border-bottom: 1px dashed #b3b3b3; border-left: 1px solid black; border-right:1px solid black;">
+            <div style="padding: 4px; display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 8px;"><strong>Precio $/m2:</strong></span>
+              <span style="font-size: 8px;">${new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP' }).format(item.precio_mt2 || 0)}</span>
+            </div>
+          </div>
+        </div>
+        <div style="width: 95%; display: flex;">
+          <div style="text-align: left; padding-left:10px; width: 100%; border-bottom: 1px solid black; border-left: 1px solid black; border-right:1px solid black;">
+            <div style="padding: 4px; display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 8px;"><strong>Precio Total:</strong></span>
+              <span style="font-size: 8px;">${new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP' }).format(item.precio_total || 0)}</span>
+            </div>
+          </div>
+        </div>
+        `;
+
+        const bloquesPaginas = [];
+
+        // Página 1 con encabezado general y 3 ítems
+        let htmlPagina1 = `
+        <div class="pagina">
+          <div style="width: 95%; display: flex; justify-content: space-between; font-size: 9px; margin-top: 20px; padding-top: 5px; margin-bottom:10px; align-items: center; border-bottom: 1px solid black;">
+            <div style="text-align: left;">
+              <p style="margin: 0;">Cotización: ${encabezado_codigo}</p>
+            </div>
+            <div style="text-align: center; margin-left:80px; flex-grow: 1;">
+              <p style="margin: 0;">Página: 1</p>
+            </div>
+            <div style="text-align: right;">
+              <p style="margin: 0;">Fecha de generación: ${fechaFormateada}</p>
+            </div>
+          </div>
+
+          <div style="width: 95%; padding-left:20px; padding-right:20px; padding-bottom: 5px;  display: flex; justify-content: space-between; text-align: center; gap: 20px; margin-bottom: 5px; border: 1px solid black;">
+            <div style="flex: 1; display: flex; justify-content: flex-start; align-items: center; padding-top:5px; ">
+              <img src="http://localhost:8000/build/images/ventanar_logo_2.png" alt="Logo" style="width: 140px; height: auto;">
+            </div>
+            <div style="flex: 1; text-align: center; justify-content: center; padding-top:5px">
+              <p style="margin: 0; font-size: 12px"><strong>PROPUESTA DE PRESUPUESTO</strong></p>
+              <p style="margin: 0; font-size: 12px;">N° Cotización: ${encabezado_codigo}</p>
+            </div>
+            <div style="flex: 1; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: flex-end;">
+              <p style="margin: 0; font-size: 9px;"><strong>CÓDIGO: </strong> ${encabezado_codigo}</p>
+              <p style="margin: 0; font-size: 9px;"><strong>FECHA: </strong>${encabezado.fecha_creacion}</p>
+            </div>
+          </div>
+
+          <div style="width: 100%; display: flex; margin: 0; padding: 0;">
+            <div style="width: 95%; font-size: 9px; text-align: center; border: 1px solid black; padding: 4px; box-sizing: border-box;">
+              <p style="margin: 0; font-weight: bold;">VENTANAR S.A.S.</p>
+              <p style="margin: 2px 0;">PLANTA DE PRODUCCIÓN PRINCIPAL - GIRON - Cra 17 No 59-51 Int. 2 PBX (7) 6898007</p>
+              <p style="margin: 2px 0;">OFICINAS DE BOGOTÁ - Av Cra 68 # 75ª-50, Torre Ofiespacios del CC Metropolis, Oficina 427</p>
+            </div>
+          </div>
+
+          <div style="width: 95%; display: flex; border: 1px solid black; margin-top:5px; border-bottom:0px">
+            <div style="text-align: center;  width: 95%;">
+              <p style="margin: 0; font-size: 10px; padding:5px;"><strong>COTIZACIÓN PROYECTO: ${encabezado.nombre_obra}</strong></p>
+            </div>
+          </div>
+
+          <div style="width: 95%; display: flex;">
+            <div style="text-align: left; padding-left:10px; width: 50%; border-top: 1px solid black; border-bottom: 1px solid black; border-left: 1px solid black;">
+              <div style="padding:5px;">
+                <p style="margin: 0; font-size: 9px; "><strong>Cliente: </strong>${encabezado.nombre_cliente}</p>
+              </div>
+            </div>
+            <div style="text-align: left; padding-left:10px; width: 50%; border-top: 1px solid black; border-bottom: 1px solid black; border-left: 1px solid black;">
+              <div style="padding:5px;">
+                <p style="margin: 0; font-size: 9px; "><strong>Email: </strong>${encabezado.email_cliente}</p>
+              </div>
+            </div>
+            <div style="text-align: start; width: 50%; padding-left:10px; border: 1px solid black;">
+              <div style="padding:5px;">
+                <p style="margin: 0; font-size: 9px; "><strong>Teléfono: </strong>${encabezado.telefono_cliente}</p>
+              </div>
+            </div>
+          </div>
+          <div style="width: 95%; display: flex;">
+            <div style="text-align: left; padding-left:10px; width: 50%; border-bottom: 1px solid black; border-left: 1px solid black;">
+              <div style="padding:5px;">
+                <p style="margin: 0; font-size: 9px; "><strong>Número: </strong>${encabezado.telefono_cliente}</p>
+              </div>
+            </div>
+            <div style="text-align: left; padding-left:10px; width: 50%; border-bottom: 1px solid black; border-left: 1px solid black;">
+              <div style="padding:5px;">
+                <p style="margin: 0; font-size: 9px; "><strong>Móvil: </strong>${encabezado.telefono_cliente}</p>
+              </div>
+            </div>
+            <div style="text-align: left; padding-left:10px; width: 50%; border-bottom: 1px solid black; border-left: 1px solid black;">
+              <div style="padding:5px;">
+                <p style="margin: 0; font-size: 9px; "><strong>Dirección: </strong>${encabezado.direccion_obra}</p>
+              </div>
+            </div>
+            <div style="text-align: start; width: 50%; padding-left:10px; border: 1px solid black; border-top:0px">
+              <div style="padding:5px;">
+                <p style="margin: 0; font-size: 9px; "><strong>Ciudad: </strong>${(encabezado.ciudad_obra || '').split(',')[0]}</p>
+              </div>
+            </div>
+          </div>
+
+          <div style="width: 95%; display: flex; border: 1px solid black; margin-top:5px; margin-bottom:5px;">
+            <div style="text-align: center;  width: 95%;">
+              <p style="margin: 0; font-size: 9px; padding:5px; font-weight:bold;">CONSOLIDADO DE CARPINTERÍA EN ALUMINIO CON ACABADO: POL GRIS ASTRAL MATE</p>
+            </div>
+          </div>
+          <hr style="width: 95%; margin-left:0px">
+          ${items.slice(0, 4).map((item, i) => crearItemHTML(item, i)).join("")}
+        </div>
+        `;
+
+        bloquesPaginas.push(htmlPagina1);
+
+        const bloqueResumenTotales = `
+        <div style="width: 95%; display: flex; margin-top:10px;">
+          <div style="text-align: left; padding-left:10px; width: 50%;">
+            <div style="padding:5px;">
+              <p style="margin: 0; font-size: 10px; "><strong>Nota: Los precios unitarios NO INCLUYEN AIU ni IVA</strong></p>
+            </div>
+            <div style="padding:5px;">
+              <p style="margin: 0; font-size: 10px; "><strong>Total Áreas: </strong> ${encabezado.area_total.toFixed(2).replace('.', ',')}</p>
+            </div>
+          </div>
+          <div style="text-align: start; width: 50%; padding-left:10px; padding-right:10px; border: 1px solid black; ">
+            <div style="padding:5px; border-bottom: 1px dashed #b3b3b3; display: flex; justify-content: space-between;">
+              <span style="margin: 0; font-size: 9px;"><strong>Costo Directo: </strong></span>
+              <span style="margin: 0; font-size: 9px;">${new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP' }).format(encabezado.costo_directo || 0)}</span>
+            </div>
+            <div style="padding:5px; border-bottom: 1px dashed #b3b3b3; display: flex; justify-content: space-between;">
+              <span style="margin: 0; font-size: 9px; "><strong>Administración: </strong></span>
+              <span style="margin: 0; font-size: 9px; ">${new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP' }).format(encabezado.valor_administracion || 0)}</span>
+            </div>
+            <div style="padding:5px; border-bottom: 1px dashed #b3b3b3; display: flex; justify-content: space-between;">
+              <span style="margin: 0; font-size: 9px; "><strong>Imprevistos: </strong></span>
+              <span style="margin: 0; font-size: 9px; ">${new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP' }).format(encabezado.valor_imprevistos || 0)}</span>
+            </div>
+            <div style="padding:5px; border-bottom: 1px dashed #b3b3b3; display: flex; justify-content: space-between;">
+              <span style="margin: 0; font-size: 9px; "><strong>Utilidad: </strong></span>
+              <span style="margin: 0; font-size: 9px; ">${new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP' }).format(encabezado.valor_utilidad || 0)}</span>
+            </div>
+            <div style="padding:5px; border-bottom: 1px dashed #b3b3b3; display: flex; justify-content: space-between;">
+              <span style="margin: 0; font-size: 9px; "><strong>Subtotal: </strong></span>
+              <span style="margin: 0; font-size: 9px; ">${new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP' }).format(encabezado.valor_utilidad || 0)}</span>
+            </div>
+            <div style="padding:5px; display: flex; justify-content: space-between;">
+              <span style="margin: 0; font-size: 9px; "><strong>IVA sobre utilidad: </strong></span>
+              <span style="margin: 0; font-size: 9px; ">${new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP' }).format(encabezado.valor_iva || 0)}</span>
+            </div>
+          </div>
+        </div>
+        <div style="width: 95%; display: flex; margin-top:10px;">
+          <div style="text-align: left; padding-left:10px; width: 50%;"></div>
+          <div style="text-align: start; width: 50%; padding-left:10px; padding-right:10px; border: 1px solid black; ">
+            <div style="padding:5px; display: flex; justify-content: space-between;">
+              <span style="margin: 0; font-size: 12px;"><strong>TOTAL: </strong></span>
+              <span style="margin: 0; font-size: 12px;">${new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP' }).format(encabezado.valor_total || 0)}</span>
+            </div>
+          </div>
+        </div>
+        `;
+
+        // Páginas siguientes con 4 ítems cada una
+        for (let i = 4; i < items.length; i += 5) {
+        const pageNumber = Math.floor((i - 4) / 5) + 2;
+        const esUltimaPagina = i + 5 >= items.length;
+        let htmlPagina = `
+          <div class="pagina">
+            <div style="width: 95%; display: flex; justify-content: space-between; font-size: 9px; margin-top: 20px; margin-bottom:10px; padding-top: 5px; align-items: center; border-bottom: 1px solid black;">
+              <div style="text-align: left;">
+                <p style="margin: 0;">Cotización: ${encabezado_codigo}</p>
+              </div>
+              <div style="text-align: center; margin-left:80px; flex-grow: 1;">
+                <p style="margin: 0;"> Página: ${pageNumber}</p>
+              </div>
+              <div style="text-align: right;">
+                <p style="margin: 0;">Fecha de generación: ${fechaFormateada}</p>
+              </div>
+            </div>
+            ${items.slice(i, i + 5).map((item, j) => crearItemHTML(item, i + j)).join("")}
+            ${esUltimaPagina ? bloqueResumenTotales : ""}
+          </div>
+        `;
+        bloquesPaginas.push(htmlPagina);
+        }
+
+        const numeroUltimaPagina = bloquesPaginas.length + 1;
+
+        const condicionesUsoHTML = `
+        <div class="pagina">
+          <div style="width: 95%; display: flex; justify-content: space-between; font-size: 9px; margin-top: 20px; margin-bottom:10px; padding-top: 5px; align-items: center; border-bottom: 1px solid black;">
+            <div style="text-align: left;">
+              <p style="margin: 0;">Cotización: ${encabezado_codigo}</p>
+            </div>
+            <div style="text-align: center; margin-left:80px; flex-grow: 1;">
+              <p style="margin: 0;"> Página: ${numeroUltimaPagina}</p>
+            </div>
+            <div style="text-align: right;">
+              <p style="margin: 0;">Fecha de generación: ${fechaFormateada}</p>
+            </div>
+          </div>
+          <div style="width: 100%; display: flex;">
+            <div style="width: 95%; font-size: 9px; text-align: center; border: 1px solid black; padding: 4px; box-sizing: border-box;">
+              <p style="margin: 0; font-weight: bold;">CONDICIONES DE VENTA: </p>
+              <p style="margin: 2px 0; padding:10px;">            1. PLAZO DE ENTREGA TOTAL: _91_ DIAS_ El programa de montaje se definirá entre las partes de acuerdo con el avance de la obra civil. Los vanos deberán estar correctamente nivelados y plomados. El cumplimiento del plazo dependerá del cumplimiento en el pago del anticipo y cortes parciales de obra. Las obras adicionales generan plazos adicionales, no inferiores a 45 días para producción e instalación.
+              2.    FORMA DE PAGO:  Un anticipo del 60% del valor total antes de IVA pagadero contra cuenta de cobro en un plazo no mayor a 15 días a la fecha de presentación; un 20% mediante facturas de despacho de material a obra; un 20% mediante cortes mensuales de obra instalada debidamente facturados. A cada uno de las facturas se les amortizará proporcionalmente el anticipo recibido.  El fondo de retención en garantía será el 5% del valor total de cada factura antes de IVA, esta suma se retendrá hasta máximo 60 días posterior a la firma del acta de entrega y liquidacion del contrato
+              El contratante deberá entregar el acta de liquidación del contrato en un plazo máximo de 30 días después de terminados los trabajos de instalación, a partir del día 31 el contratante facultará a Ventanar para elaborar el acta de liquidación y presentarla para su revisión y aprobación; el Contratante tendrá 10 días para presentar las observaciones a que haya lugar, vencido este término, si no se presentan observaciones, Ventanar quedará facultado para ajustar las pólizas del contrato y concluir el proceso de liquidación.  
+              En el contrato deberá establecerse el procedimiento para presentar los cortes mensuales de obra instalada, el cual será el siguiente: Se presentará al representante del contratante en la obra, dentro de los cinco primeros días (1-5) de cada mes, un acta de avance de obra instalada; éste tendrá 10 días calendario para efectuar la revisión, y hacer la devolución o aprobación del corte. Una vez aprobado el corte por el representante del contratante o vencido el término para revisión, no habiéndose presentado observaciones o devolución del corte entregado, se procederá a elaborar y entregar la factura correspondiente. 
+              La factura deberá ser pagada a más tardar en los 15 días siguientes a su presentación. Si el contratante ha dispuesto un procedimiento interno para facturación, deberá informarlo por escrito previo a la firma del contrato.Se facturará el valor de la obra efectivamente contratada, multiplicando el área instalada por el valor unitario por m2 del ítem respectivo. En caso de que surjan ítems adicionales, se cobrarán de manera análoga liquidando el área instalada por el valor del m2 del ítem contratado que más se le parezca en diseño y dimensiones.Suspensión de obra y pago de intereses: El incumplimiento en la forma de pago ocasionará la suspensión de la obra y pago de intereses moratorios por el tiempo que exista retraso en los pagos. Los plazos de ejecución serán prorrogados en un tiempo igual al que haya suspensión de actividades (fabricación o instalación) ocasionados por incumplimiento del contratante.
+
+
+              3.    VALIDEZ DE LA PROPUESTA Y VIGENCIA DE LOS PRECIOS CONTRATADOS: La validez de la Oferta es de 30 días calendario.  Una vez suscrito el Contrato y pagado el anticipo, los precios se mantendrán firmes siempre y cuando el plazo contractual no sea ampliado a más del doble del original por causas imputables al Contratante, en cuyo caso los precios de los elementos pendientes de pago deberán ser actualizados.
+
+
+              4. CONDICIONES DE ENTREGA DE LA OBRA: Los productos ofertados deberán ser evaluados por el Contratante conforme a las normas técnicas NSR 10 y GTC 118. Teniendo en cuenta que los procedimientos de evaluación de calidad, idoneidad, tolerancias, etc. deberán ser los establecidos en la normatividad en comento.
+
+
+              5. GARANTÍA: GENERAL: Art. 8º de la Ley 1480 de 2011. Es de un año contado a partir de la fecha de entrega en los términos previstos en el Manual de Garantía de Ventanar, y previo cumplimiento del Manual de Uso y Cuidado del Producto. Los manuales pueden ser consultados en la página www.ventanar.com <http://www.ventanar.com> (<http://ventanar.com/empresa/manuales-de-garantia/>). NOTA 1: Existen garantías especiales para algunos productos las cuales pueden ser consultadas en el mismo link.
+
+
+              6.    PERSONAL DE OBRA:
+              La presente cotización incluye dentro de sus costos como personal para la administración y desarrollo del proyecto de construcción y montaje de ventaneria, 1 inspector SST de tiempo completo (solo durante los procesos de montaje), 1 residente de proyecto de tiempo completo que se encargará de la dirección del proyecto, asistencia a comités de obra, elaboración de cortes y facturación de proyecto, personal idóneo y suficiente para desarrollar el cronograma de montaje. 
+              *En caso de requerir personal administrativo adicional por solicitud del cliente este quedará indicado en cantidad, tiempo máximo de permanencia en obra y costo al final del valor de la presente cotización.
+              *En el caso de requerir una mayor permanencia en obra del personal administrativo, por causas aducidas a atrasos por parte del contratante. los valores adicionales a incluir en el otro si de modificación de plazo contractual son:
+
+              RESIDENTE DE OBRA TIEMPO COMPLETO   $5.500.000 POR MES
+              SUPERVISOR DE OBRA TIEMPO COMPLETO $4.600.000 POR  MES
+              SUPERVISOR SST $4.600.000 POR MES
+              La cotización incluye el proceso de montaje (esta actividad será realizada por subcontratistas - personas jurídicas o naturales- de Ventanar quienes cuentan con contratos de tipo civil y comercial amparados con pólizas de cumplimiento y responsabilidad civil extracontractual). Dentro de la cotización NO se tienen contemplados horarios de trabajos en fines de semana u horas extras diferentes a los horarios ordinarios jornadas -diurnas de lunes a viernes de 7:00 am a 5:00 pm y sábados de 7:00am a 12 m.
+
+
+              7.    OBSERVACIONES:
+              7.1. Cuando se instalan elementos en sistema de empotramiento en placa, losa, muro, viga o poyo, Ventanar colocará el cristal centrado en la ranura, calzado en el fondo con tramos de empaque de sección rectangular o similar. el contratante deberá rellenar la ranura con grouting o mortero fluido plástico.
+              7.2. La cotización SI incluye sellos de silicona donde la junta sea INFERIOR< a 6mm. (por una cara)
+              7.3. La cotización _SI_ incluye película de protección por _UNA_ cara (externa del vidrio).
+              Se aclara que la vida útil de este elemento es de 6 meses para espacios interiores y de 3 meses cuando está expuesta al sol y la lluvia. Después de este tiempo es muy difícil el retiro de la película. El retiro de la película, en cualquier caso, será por cuenta del Contratante salvo en los casos en los que la cotización incluya aseo final de obra.
+              7.4 La tornillería cotizada es en acero inox.
+              7.5 Una vez aprobada la oferta se deberá firmar un contrato de construcción, en el mismo se deberá indicar que los plazos de ejecución propuestos inician cuando se haya firmado el acta de vanos; documento necesario para garantizar la correcta fabricación de nuestros productos o en su defecto la obra deberá suministrar las medidas de vanos definitivas firmadas por el Cliente. Esta acta de vanos deberá tener medidas unificadas entre las ventanas de la misma ubicación por pisos o entre las ventanas que sean iguales en todo el proyecto, lo cual es una condición para cumplir con el tiempo de suministro propuesto, de lo contrario el tiempo de ejecución será mayor.
+              7.6 Los precios de esta cotización estarán vigentes siempre que la TRM no varíe más o menos el 10% del cambio vigente a la fecha de la misma cotización; y hasta máximo 1 año después de firmado el contrato.
+              7.7 Los herrajes y accesorios incluidos en la cotización son de línea aprobados por sistema.  Cualquier cambio en los mismos, requiere pruebas de funcionamiento, revisión en costos y tiempos de entrega diferentes a los establecidos en las condiciones
+
+              * Atención!!!:
+              Los elementos detallados en esta cotización son de propiedad de VENTANAR S.A.S mientras NO hayan sido pagados en su totalidad.
+              Abstenerse de realizar pagos en efectivo directamente al personal de la empresa, éstos deben realizarse únicamente en consignaciones a las cuentas bancarias de la compañía que se estipulan en las cuentas de cobro y/ o facturas.
+              En los eventos en que existe invitación a cotizar con pliego de condiciones y/o términos de referencia los términos de garantía serán ajustados dependiendo de cada documento.</p>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-around; margin-top: 50px; width: 95%;">
+            <div style="text-align: center;">
+              <div style="border-bottom: 1px solid #000; width: 150px; margin: 0 auto 0 auto;"></div>
+              <p style="margin: 0; font-size:10px">SILVIA NOVOA</p>
+            </div>
+            <div style="text-align: center;">
+              <div style="border-bottom: 1px solid #000; width: 150px; margin: 0 auto 0 auto;"></div>
+              <p style="margin: 0; font-size:10px">FIRMA QUIEN RECIBE</p>
+            </div>
+          </div>
+          <div style="width: 95%; display: flex; justify-content: space-between; font-size: 9px; margin-top: 20px; border-top: 1px solid black; padding-top: 5px;">
+            <div style="text-align: left;">
+              <p style="margin: 0;">Documento generado automáticamente</p>
+            </div>
+            <div style="text-align: right;">
+              <p style="margin: 0;">Skala - Sodeker SAS</p>
+            </div>
+          </div>
+        </div>
+        `;
+
+        bloquesPaginas.push(condicionesUsoHTML);
+
+        const Contenido = `
+        <style>
+          .pagina {
+            page-break-after: always;
+            width: 100%;
+          }
+          .pagina:last-child {
+            page-break-after: auto;
+          }
+        </style>
+        ${bloquesPaginas.join("")}
+        `;
+
+        const div = document.createElement("div");
+        div.id = "pdf-content";
+        div.style.width = "100%";
+        div.innerHTML = Contenido;
+        document.body.appendChild(div);
+
+        const opciones = {
+          margin: [10, 10, 20, 0],
+          filename: fileName,
+          image: { type: "jpeg", quality: 0.98 },
+          html2canvas: { scale: 2 },
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+        };
+
+        html2pdf()
+          .from(div)
+          .set(opciones)
+          .save()
+          .then(() => {
+            document.body.removeChild(div);
+          });
+      }, 300);
+    });
+  },
     
   },
   computed: {},
@@ -219,7 +633,7 @@ Vue.component("comp-mostrar-cotizacion", {
                     <div class="pt-3 border-top border-top-dashed mt-3">
                       <h6 class="mb-3 fw-semibold text-uppercase">Recursos</h6>
                       <div class="row g-3">
-                        <div class="col-xxl-4 col-lg-6">
+                        <div class="col-xxl-4 col-lg-4">
                           <div class="border rounded border-dashed p-2">
                             <div class="d-flex align-items-center">
                               <div class="flex-shrink-0 me-3">
@@ -240,21 +654,58 @@ Vue.component("comp-mostrar-cotizacion", {
                                   <button type="button" class="btn btn-icon text-muted btn-sm fs-18" @click="ExportarExcelCotizacion()">
                                     <i class="ri-download-2-line"></i>
                                   </button>
-                                  <!-- <div class="dropdown">
-                                    <button class="btn btn-icon text-muted btn-sm fs-18 dropdown" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                      <i class="ri-more-fill"></i>
-                                    </button>
-                                    <ul class="dropdown-menu" style="">
-                                      <li>
-                                        <a class="dropdown-item" href="#">
-                                          <i class="ri-pencil-fill align-bottom me-2 text-muted"></i> Rename </a>
-                                      </li>
-                                      <li>
-                                        <a class="dropdown-item" href="#">
-                                          <i class="ri-delete-bin-fill align-bottom me-2 text-muted"></i> Delete </a>
-                                      </li>
-                                    </ul>
-                                  </div> -->
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-xxl-4 col-lg-4">
+                          <div class="border rounded border-dashed p-2">
+                            <div class="d-flex align-items-center">
+                              <div class="flex-shrink-0 me-3">
+                                <div class="avatar-sm">
+                                  <div class="avatar-title bg-light text-success rounded fs-24">
+                                    <i class="ri-file-excel-2-line"></i>
+                                  </div>
+                                </div>
+                              </div>
+                              <div class="flex-grow-1 overflow-hidden">
+                                <h5 class="fs-13 mb-1">
+                                  <a href="#" class="text-body text-truncate d-block" @click="ExportarExcelCotizacionClientes()">cotizacion_detalles.xls</a>
+                                </h5>
+                                <div>2.2MB</div>
+                              </div>
+                              <div class="flex-shrink-0 ms-2">
+                                <div class="d-flex gap-1">
+                                  <button type="button" class="btn btn-icon text-muted btn-sm fs-18" @click="ExportarExcelCotizacionClientes()">
+                                    <i class="ri-download-2-line"></i>
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-xxl-4 col-lg-4">
+                          <div class="border rounded border-dashed p-2">
+                            <div class="d-flex align-items-center">
+                              <div class="flex-shrink-0 me-3">
+                                <div class="avatar-sm">
+                                  <div class="avatar-title bg-light text-danger rounded fs-24">
+                                    <i class="ri-file-ppt-2-line"></i>
+                                  </div>
+                                </div>
+                              </div>
+                              <div class="flex-grow-1 overflow-hidden">
+                                <h5 class="fs-13 mb-1">
+                                  <a href="#" class="text-body text-truncate d-block" @click="ExportarPDFCotizacion()">cotizacion.pdf</a>
+                                </h5>
+                                <div>2.2MB</div>
+                              </div>
+                              <div class="flex-shrink-0 ms-2">
+                                <div class="d-flex gap-1">
+                                  <button type="button" class="btn btn-icon text-muted btn-sm fs-18" @click="ExportarPDFCotizacion()">
+                                    <i class="ri-download-2-line"></i>
+                                  </button>
                                 </div>
                               </div>
                             </div>
