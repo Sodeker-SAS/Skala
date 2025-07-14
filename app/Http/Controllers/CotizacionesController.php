@@ -943,7 +943,19 @@ class CotizacionesController extends Controller {
 
                 $valor_unit_vidrios = $valor_total_unit_vidrios * (1 + ($porcentaje_iva / 100));
                 $valor_total_vidrios = $valor_total_vidrios * (1 + ($porcentaje_iva / 100));
-            } 
+            } else {
+                $valor_unit_ventaneria = $valor_total_unit_ventaneria;
+                $valor_total_ventaneria = $valor_total_ventaneria;
+
+                $valor_unit_accesorios = $valor_total_unit_accesorios;
+                $valor_total_accesorios = $valor_total_accesorios;
+
+                $valor_unit_perfiles = $valor_total_unit_perfiles;
+                $valor_total_perfiles = $valor_total_perfiles;
+
+                $valor_unit_vidrios = $valor_total_unit_vidrios;
+                $valor_total_vidrios = $valor_total_vidrios;
+            }
 
 
 
