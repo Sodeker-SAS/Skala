@@ -41,7 +41,7 @@ Vue.component("comp-cotizacion-detalles-costos-item", {
         "sub_total_2_unit": 0.00,
         "sub_total_2_total": 0.00,
         "porcentaje_iva": 0.00,
-        "aplica_sobre": 0.00,
+        "aplica_sobre": "",
         "vlr_unit_iva": 0.00,
         "vlr_total_iva": 0.00,
         "vlr_unit": 0.00,
@@ -69,7 +69,7 @@ Vue.component("comp-cotizacion-detalles-costos-item", {
             Object.keys(this.registro).forEach(key => {
               if (datos.hasOwnProperty(key)) {
                 // Aseguramos que sea número (o lo que necesites)
-                this.registro[key] = parseFloat(datos[key]) || 0;
+                this.registro[key] = datos[key];
               }
             });
           }
@@ -100,25 +100,41 @@ Vue.component("comp-cotizacion-detalles-costos-item", {
       <tbody class="border-0">
         <tr>
           <td>VENTANERIA</td>
-          <td></td>
+          <td>
+            <span v-if="registro.aplica_sobre == 'utilidad'">
+              {{ registro.porcentaje_iva }} %
+            </span>
+          </td>
           <td class="text-end">{{ formatear_numeros(registro.vlr_unit_ventaneria) }}</td>
           <td class="text-end">{{ formatear_numeros(registro.vlr_total_ventaneria) }}</td>
         </tr>
         <tr>
           <td>PERFILES</td>
-          <td></td>
+          <td>
+            <span v-if="registro.aplica_sobre == 'utilidad'">
+              {{ registro.porcentaje_iva }} %
+            </span>
+          </td>
           <td class="text-end">{{ formatear_numeros(registro.vlr_unit_perfiles) }}</td>
           <td class="text-end">{{ formatear_numeros(registro.vlr_total_perfiles) }}</td>
         </tr>
         <tr>
           <td>ACCESORIOS</td>
-          <td></td>
+          <td>
+            <span v-if="registro.aplica_sobre == 'utilidad'">
+              {{ registro.porcentaje_iva }} %
+            </span>
+          </td>
           <td class="text-end">{{ formatear_numeros(registro.vlr_unit_accesorios) }}</td>
           <td class="text-end">{{ formatear_numeros(registro.vlr_total_accesorios) }}</td>
         </tr>
         <tr>
           <td>VIDRIOS</td>
-          <td></td>
+          <td>
+            <span v-if="registro.aplica_sobre == 'utilidad'">
+              {{ registro.porcentaje_iva }} %
+            </span>
+          </td>
           <td class="text-end">{{ formatear_numeros(registro.vlr_unit_vidrios) }}</td>
           <td class="text-end">{{ formatear_numeros(registro.vlr_total_vidrios) }}</td>
         </tr>
@@ -240,7 +256,7 @@ Vue.component("comp-cotizacion-detalles-costos-item", {
         </tr>
 
         <tr>
-          <td>IVA {{registro.aplica_sobre}}</td>
+          <td class="text-uppercase">IVA {{registro.aplica_sobre}}</td>
           <td>{{ registro.porcentaje_iva }} %</td>
           <td class="text-end">{{ formatear_numeros(registro.vlr_unit_iva) }}</td>
           <td class="text-end">{{ formatear_numeros(registro.vlr_total_iva) }}</td>
