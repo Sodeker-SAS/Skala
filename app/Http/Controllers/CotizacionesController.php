@@ -865,6 +865,32 @@ class CotizacionesController extends Controller {
             // Sumar los totales de las composiciones del item
             $valor_total_unit = CotizacionItemComposicion::where('id_cotizacion_item', $id_cotizacion_item)
                 ->sum('valor_total');
+            
+            $valor_total_unit_ventaneria = DB::table('cotizaciones_items_composiciones_lines AS l')
+                ->join('cotizaciones_items_composiciones AS c', 'l.id_composicion', '=', 'c.id')
+                ->where('c.id_cotizacion_item', $id_cotizacion_item)
+                ->where('l.tipo', 1)
+                ->sum('l.valor_total');
+
+            $valor_total_unit_accesorios = DB::table('cotizaciones_items_composiciones_lines AS l')
+                ->join('cotizaciones_items_composiciones AS c', 'l.id_composicion', '=', 'c.id')
+                ->where('c.id_cotizacion_item', $id_cotizacion_item)
+                ->where('l.tipo', 2)
+                ->sum('l.valor_total');
+            
+            $valor_total_unit_perfiles = DB::table('cotizaciones_items_composiciones_lines AS l')
+                ->join('cotizaciones_items_composiciones AS c', 'l.id_composicion', '=', 'c.id')
+                ->where('c.id_cotizacion_item', $id_cotizacion_item)
+                ->where('l.tipo', 3)
+                ->sum('l.valor_total');
+
+            $valor_total_unit_vidrios = DB::table('cotizaciones_items_composiciones_lines AS l')
+                ->join('cotizaciones_items_composiciones AS c', 'l.id_composicion', '=', 'c.id')
+                ->where('c.id_cotizacion_item', $id_cotizacion_item)
+                ->where('l.tipo', 4)
+                ->sum('l.valor_total');
+            
+            
 
             $cotizacion_item = CotizacionItem::find($id_cotizacion_item);
             $cotizacion_item->area_composiciones_unit = $total_m2_unit;
@@ -873,6 +899,10 @@ class CotizacionesController extends Controller {
             $cantidad = $cotizacion_item->cantidad;
             $area_total = $total_m2_unit;
             $valor_total = $valor_total_unit * $cantidad;
+            $valor_total_ventaneria = $valor_total_unit_ventaneria * $cantidad;
+            $valor_total_accesorios = $valor_total_unit_accesorios * $cantidad;
+            $valor_total_perfiles = $valor_total_unit_perfiles * $cantidad;
+            $valor_total_vidrios = $valor_total_unit_vidrios * $cantidad;
 
             $cotizacion_item->area_composiciones_total = $area_total;
             $cotizacion_item->valor_total = $valor_total;
@@ -901,7 +931,31 @@ class CotizacionesController extends Controller {
             if ($aplica_sobre == 'utilidad') {
                 $valor_total_unit = $valor_total_unit * (1 + ($porcentaje_iva / 100));
                 $valor_total = $valor_total * (1 + ($porcentaje_iva / 100));
-            } 
+
+                $valor_unit_ventaneria = $valor_total_unit_ventaneria * (1 + ($porcentaje_iva / 100));
+                $valor_total_ventaneria = $valor_total_ventaneria * (1 + ($porcentaje_iva / 100));
+
+                $valor_unit_accesorios = $valor_total_unit_accesorios * (1 + ($porcentaje_iva / 100));
+                $valor_total_accesorios = $valor_total_accesorios * (1 + ($porcentaje_iva / 100));
+
+                $valor_unit_perfiles = $valor_total_unit_perfiles * (1 + ($porcentaje_iva / 100));
+                $valor_total_perfiles = $valor_total_perfiles * (1 + ($porcentaje_iva / 100));
+
+                $valor_unit_vidrios = $valor_total_unit_vidrios * (1 + ($porcentaje_iva / 100));
+                $valor_total_vidrios = $valor_total_vidrios * (1 + ($porcentaje_iva / 100));
+            } else {
+                $valor_unit_ventaneria = $valor_total_unit_ventaneria;
+                $valor_total_ventaneria = $valor_total_ventaneria;
+
+                $valor_unit_accesorios = $valor_total_unit_accesorios;
+                $valor_total_accesorios = $valor_total_accesorios;
+
+                $valor_unit_perfiles = $valor_total_unit_perfiles;
+                $valor_total_perfiles = $valor_total_perfiles;
+
+                $valor_unit_vidrios = $valor_total_unit_vidrios;
+                $valor_total_vidrios = $valor_total_vidrios;
+            }
 
 
 
@@ -916,6 +970,18 @@ class CotizacionesController extends Controller {
                 $totales_item->created_at = date('Y-m-d H:i:s');
             }
             
+            $totales_item->vlr_unit_ventaneria = $valor_unit_ventaneria;
+            $totales_item->vlr_total_ventaneria = $valor_total_ventaneria;
+            
+            $totales_item->vlr_unit_perfiles = $valor_unit_perfiles;
+            $totales_item->vlr_total_perfiles = $valor_total_perfiles;
+
+            $totales_item->vlr_unit_accesorios = $valor_unit_accesorios;
+            $totales_item->vlr_total_accesorios = $valor_total_accesorios;
+
+            $totales_item->vlr_unit_vidrios = $valor_unit_vidrios;
+            $totales_item->vlr_total_vidrios = $valor_total_vidrios;
+
             $totales_item->vlr_unitario_materiales = $valor_total_unit;
             $totales_item->vlr_total_materiales = $valor_total;
 
@@ -4089,6 +4155,9 @@ class CotizacionesController extends Controller {
                 'valor_unit' => $valor_unit,
             ]);
 
+          
+          
+          
         } catch (\Throwable $th) {
             return response()->json([
                 'status' => 'error',
@@ -4220,6 +4289,212 @@ class CotizacionesController extends Controller {
                 'status' => 'error',
                 'titulo' => 'Error',
                 'mensaje' => 'Ocurrió un error al obtener los datos de la cotización: ' . $th->getMessage(),
+            ], 500);
+        }
+    }
+
+    public function ObtenerCostosItemCotizacion(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+            $id_cotizacion_item = $datos->idItemCotizacion;
+
+            $totales_item = CotizacionItemTotal::where('id_cotizacion_item', $id_cotizacion_item)
+                ->first();
+
+            $id_cotizacion = $totales_item->id_cotizacion;
+            $cotizacion = Cotizacion::find($id_cotizacion);
+            $id_configuracion_cotizacion = $cotizacion->id_configuracion_cotizacion;
+            $id_tipo_iva = $cotizacion->id_tipo_iva;
+
+            $tipo_iva = TipoIva::find($id_tipo_iva);
+            $porcentaje_iva = $tipo_iva->porcentaje ?? 0;
+
+            $aplica_sobre = $tipo_iva->aplica_sobre;
+
+            $vlr_unit_ventaneria = $totales_item->vlr_unit_ventaneria;
+            $vlr_total_ventaneria = $totales_item->vlr_total_ventaneria;
+
+            $vlr_unit_perfiles = $totales_item->vlr_unit_perfiles;
+            $vlr_total_perfiles = $totales_item->vlr_total_perfiles;
+
+            $vlr_unit_accesorios = $totales_item->vlr_unit_accesorios;
+            $vlr_total_accesorios = $totales_item->vlr_total_accesorios;
+
+            $vlr_unit_vidrios = $totales_item->vlr_unit_vidrios;
+            $vlr_total_vidrios = $totales_item->vlr_total_vidrios;
+
+            $vlr_unitario_materiales = $totales_item->vlr_unitario_materiales;
+            $vlr_total_materiales = $totales_item->vlr_total_materiales;
+
+            $vlr_unit_mano_obra_ensamble = $totales_item->vlr_unit_mano_obra_ensamble;
+            $vlr_total_mano_obra_ensamble = $totales_item->vlr_total_mano_obra_ensamble;
+
+            $vlr_unit_mano_obra_instalacion = $totales_item->vlr_unit_mano_obra_instalacion;
+            $vlr_total_mano_obra_instalacion = $totales_item->vlr_total_mano_obra_instalacion;
+
+            $vlr_unit_costo_neto = $totales_item->vlr_unit_costo_neto;
+            $vlr_total_costo_neto = $totales_item->vlr_total_costo_neto;
+
+            $vlr_unit_gastos_generales = $totales_item->vlr_unit_gastos_generales;
+            $vlr_total_gastos_generales = $totales_item->vlr_total_gastos_generales;
+
+            $vlr_unit_costo_industrial = $totales_item->vlr_unit_costo_industrial;
+            $vlr_total_costo_industrial = $totales_item->vlr_total_costo_industrial;
+
+            $vlr_unit_comision = $totales_item->vlr_unit_comision;
+            $vlr_total_comision = $totales_item->vlr_total_comision;
+
+            $sub_total_1_unit = $totales_item->sub_total_1_unit;
+            $sub_total_1_total = $totales_item->sub_total_1_total;
+
+            $vlr_unit_aiu = $totales_item->vlr_unit_aiu;
+            $vlr_total_aiu = $totales_item->vlr_total_aiu;
+
+            $vlr_unit_viatico = $totales_item->vlr_unit_viatico;
+            $vlr_total_viatico = $totales_item->vlr_total_viatico;
+
+            $vlr_unit_incremento = $totales_item->vlr_unit_incremento;
+            $vlr_total_incremento = $totales_item->vlr_total_incremento;
+
+            $sub_total_2_unit = $totales_item->sub_total_2_unit;
+            $sub_total_2_total = $totales_item->sub_total_2_total;
+
+            $vlr_unit_iva = $totales_item->vlr_unit_iva;
+            $vlr_total_iva = $totales_item->vlr_total_iva;
+
+            $vlr_unit = $totales_item->vlr_unit;
+            $vlr_total = $totales_item->vlr_total;
+
+            $porcentaje_gastos_generales = DB::table('configuraciones_cotizaciones_lines AS line')
+                ->join('configuraciones_cotizaciones_rubros AS rubro', 'line.id_rubro', '=', 'rubro.id')
+                ->where('line.id_configuracion_cotizacion', $id_configuracion_cotizacion)
+                ->where('rubro.tipo', 1) // tipo rubro 1 = gastos generales
+                ->sum('line.porcentaje');
+
+            $porcentaje_comision = DB::table('configuraciones_cotizaciones_lines AS line')
+                ->join('configuraciones_cotizaciones_rubros AS rubro', 'line.id_rubro', '=', 'rubro.id')
+                ->where('line.id_configuracion_cotizacion', $id_configuracion_cotizacion)
+                ->where('rubro.tipo', 2) // tipo rubro 2 = comision
+                ->sum('line.porcentaje');
+
+
+            $porcentaje_aiu = DB::table('configuraciones_cotizaciones_lines AS line')
+                ->join('configuraciones_cotizaciones_rubros AS rubro', 'line.id_rubro', '=', 'rubro.id')
+                ->where('line.id_configuracion_cotizacion', $id_configuracion_cotizacion)
+                ->where('rubro.tipo', 3) // tipo rubro 3 = AIU
+                ->sum('line.porcentaje');
+
+
+            $porcentaje_viaticos_fijos = DB::table('configuraciones_cotizaciones_lines AS line')
+                ->join('configuraciones_cotizaciones_rubros AS rubro', 'line.id_rubro', '=', 'rubro.id')
+                ->where('line.id_configuracion_cotizacion', $id_configuracion_cotizacion)
+                ->where('line.is_variable', '!=', 1) // Solo si no es variable
+                ->where('rubro.tipo', 4) // tipo rubro 4 = viaticos
+                ->sum('line.porcentaje');
+            
+            $has_residente_tiempo_completo = $cotizacion->has_residente_tiempo_completo ?? 0;
+            $has_contenedor = $cotizacion->has_contenedor ?? 0;
+            $has_viaticos_personal = $cotizacion->has_viaticos_personal ?? 0;
+
+            if ($has_residente_tiempo_completo == 1) {
+
+                $porcentaje_residente_tiempo_completo = ConfiguracionCotizacionLine::where('id_configuracion_cotizacion', $id_configuracion_cotizacion)
+                    ->where('id_rubro', 8) // Rubro 8 = Residente tiempo completo
+                    ->value('porcentaje');
+
+                $porcentaje_viaticos_fijos += $porcentaje_residente_tiempo_completo;
+
+            }
+            
+            if ($has_contenedor == 1) {
+
+                $porcentaje_contenedor = ConfiguracionCotizacionLine::where('id_configuracion_cotizacion', $id_configuracion_cotizacion)
+                    ->where('id_rubro', 9) // Rubro 9 = Contenedor
+                    ->value('porcentaje');
+
+                $porcentaje_viaticos_fijos += $porcentaje_contenedor;
+
+            }
+            
+            if ($has_viaticos_personal == 1) {
+
+                $porcentaje_viaticos_personal = ConfiguracionCotizacionLine::where('id_configuracion_cotizacion', $id_configuracion_cotizacion)
+                    ->where('id_rubro', 10) // Rubro 10 = Viáticos personal
+                    ->value('porcentaje');
+
+                $porcentaje_viaticos_fijos += $porcentaje_viaticos_personal;
+
+            }
+
+
+            $porcentaje_incremento = DB::table('configuraciones_cotizaciones_lines AS line')
+                ->join('configuraciones_cotizaciones_rubros AS rubro', 'line.id_rubro', '=', 'rubro.id')
+                ->where('line.id_configuracion_cotizacion', $id_configuracion_cotizacion)
+                ->where('rubro.tipo', 5) // tipo rubro 5 = incrementos
+                ->sum('line.porcentaje');
+
+            
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Datos de costos obtenidos exitosamente.',
+                'id_cotizacion' => $id_cotizacion,
+                'id_cotizacion_item' => $id_cotizacion_item,
+                'vlr_unit_ventaneria' => $vlr_unit_ventaneria,
+                'vlr_total_ventaneria' => $vlr_total_ventaneria,
+                'vlr_unit_perfiles' => $vlr_unit_perfiles,
+                'vlr_total_perfiles' => $vlr_total_perfiles,
+                'vlr_unit_accesorios' => $vlr_unit_accesorios,
+                'vlr_total_accesorios' => $vlr_total_accesorios,
+                'vlr_unit_vidrios' => $vlr_unit_vidrios,
+                'vlr_total_vidrios' => $vlr_total_vidrios,
+                'vlr_unitario_materiales' => $vlr_unitario_materiales,
+                'vlr_total_materiales' => $vlr_total_materiales,
+                'vlr_unit_mano_obra_ensamble' => $vlr_unit_mano_obra_ensamble,
+                'vlr_total_mano_obra_ensamble' => $vlr_total_mano_obra_ensamble,
+                'vlr_unit_mano_obra_instalacion' => $vlr_unit_mano_obra_instalacion,
+                'vlr_total_mano_obra_instalacion' => $vlr_total_mano_obra_instalacion,
+                'vlr_unit_costo_neto' => $vlr_unit_costo_neto,
+                'vlr_total_costo_neto' => $vlr_total_costo_neto,
+                'porcentaje_gastos_generales' => $porcentaje_gastos_generales,
+                'vlr_unit_gastos_generales' => $vlr_unit_gastos_generales,
+                'vlr_total_gastos_generales' => $vlr_total_gastos_generales,
+                'vlr_unit_costo_industrial' => $vlr_unit_costo_industrial,
+                'vlr_total_costo_industrial' => $vlr_total_costo_industrial,
+                'porcentaje_comision' => $porcentaje_comision,
+                'vlr_unit_comision' => $vlr_unit_comision,
+                'vlr_total_comision' => $vlr_total_comision,
+                'sub_total_1_unit' => $sub_total_1_unit,
+                'sub_total_1_total' => $sub_total_1_total,
+                'porcentaje_aiu' => $porcentaje_aiu,
+                'vlr_unit_aiu' => $vlr_unit_aiu,
+                'vlr_total_aiu' => $vlr_total_aiu,
+                'porcentaje_viaticos_fijos' => $porcentaje_viaticos_fijos,
+                'vlr_unit_viatico' => $vlr_unit_viatico,
+                'vlr_total_viatico' => $vlr_total_viatico,
+                'porcentaje_incremento' => $porcentaje_incremento,
+                'vlr_unit_incremento' => $vlr_unit_incremento,
+                'vlr_total_incremento' => $vlr_total_incremento,
+                'sub_total_2_unit' => $sub_total_2_unit,
+                'sub_total_2_total' => $sub_total_2_total,
+                'porcentaje_iva' => $porcentaje_iva,
+                'aplica_sobre' => $aplica_sobre,
+                'vlr_unit_iva' => $vlr_unit_iva,
+                'vlr_total_iva' => $vlr_total_iva,
+                'vlr_unit' => $vlr_unit,
+                'vlr_total' => $vlr_total,
+            ]);
+
+
+
+
+
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'Ocurrió un error al obtener los costos del item de cotización: ' . $th->getMessage(),
             ], 500);
         }
     }

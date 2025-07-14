@@ -168,17 +168,19 @@ Vue.component("comp-lista-ordenes-produccion", {
     template: /* vue-html */ `
     <div>
         <h6 class="text-muted mb-3 text-uppercase fw-semibold">Actividades</h6>
-        <div class="row mb-3" v-if="ordenesSeleccionadas.length == 0 && (tipoUser == 'admin'  || tipoUser == 'supervisor_corte' || tipoUser == 'corte' || tipoUser == 'cortador' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')">
+        <div class="row mb-3" v-if="ordenesSeleccionadas.length == 0 && (tipoUser == 'admin'  || tipoUser == 'supervisor_corte' || tipoUser == 'corte' || tipoUser == 'cortador' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion' || tipoUser == 'auditoriaProduccion')">
             <comp-registro-corte 
                 :orden="orden"
                 :operarios="operariosCorte"
+                :tipo-user="tipoUser"
             ></comp-registro-corte>
         </div> 
 
-        <div class="row mb-3" v-if="ordenesSeleccionadas.length == 0 && (tipoUser == 'admin' || tipoUser == 'supervisor_troquelado' || tipoUser == 'troquelador' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')">
+        <div class="row mb-3" v-if="ordenesSeleccionadas.length == 0 && (tipoUser == 'admin' || tipoUser == 'supervisor_troquelado' || tipoUser == 'troquelador' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion' || tipoUser == 'auditoriaProduccion')">
             <comp-registro-troquelado 
                 :orden="orden"
                 :operarios="operariosTroquelado"
+                :tipo-user="tipoUser"
             ></comp-registro-troquelado>
         </div>
 
@@ -202,10 +204,11 @@ Vue.component("comp-lista-ordenes-produccion", {
                 </div>
             </div>
         </div>-->
-        <div class="row mb-3" v-if="(tipoUser == 'admin' || tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamblador' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')">
+        <div class="row mb-3" v-if="(tipoUser == 'admin' || tipoUser == 'supervisor_ensamble' || tipoUser == 'ensamblador' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion' || tipoUser == 'auditoriaProduccion')">
             <comp-control-ensamble v-if="!tieneEstadoEnsambleFinalizado"
                 :orden="orden"
                 :operarios="operariosEnsamble"
+                :tipo-user="tipoUser"
             ></comp-control-ensamble>
             <div class="acitivity-item d-flex" v-else>
                 <div class="flex-shrink-0">
@@ -229,7 +232,7 @@ Vue.component("comp-lista-ordenes-produccion", {
             ></comp-registro-liquidacion-ensamble>
         </div>-->
 
-        <div class="row mb-3" v-if="(tipoUser == 'admin' || tipoUser == 'supervisor_calidad' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')">
+        <div class="row mb-3" v-if="(tipoUser == 'admin' || tipoUser == 'supervisor_calidad' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion' || tipoUser == 'auditoriaProduccion')">
             <!---<comp-registro-calidad v-if="!tieneEstadoCalidadFinalizado"
                 :orden="orden"
                 :ordenes-seleccionadas="ordenesSeleccionadas"
@@ -257,16 +260,18 @@ Vue.component("comp-lista-ordenes-produccion", {
             ></comp-registro-calidad-parciales>
         </div>
 
-        <div class="row mb-3" v-if="ordenesSeleccionadas.length == 0 && (tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')">
+        <div class="row mb-3" v-if="ordenesSeleccionadas.length == 0 && (tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion' || tipoUser == 'auditoriaProduccion')">
             <comp-registro-silicona
                 :orden="orden"
+                :tipo-user="tipoUser"
             ></comp-registro-silicona>
         </div>
 
 
-        <div class="row mb-3" v-if="ordenesSeleccionadas.length == 0 && (tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')">
+        <div class="row mb-3" v-if="ordenesSeleccionadas.length == 0 && (tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion' || tipoUser == 'auditoriaProduccion')">
             <comp-registro-despacho
                 :orden="orden"
+                :tipo-user="tipoUser"
             ></comp-registro-despacho>
         </div>
 

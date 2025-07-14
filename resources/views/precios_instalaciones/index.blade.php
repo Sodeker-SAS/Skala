@@ -56,7 +56,7 @@
                                         <select name="" id="sel_tipo" class="form-control select2 accion">
                                             <option value="0">Seleccione...</option>
                                             <option value="1">Mano Obra Ensamble</option>
-                                            <option value="2">Mano Obra Liquidación</option>
+                                            <option value="2">Mano Obra Instalación</option>
                                             <option value="3">Liquidaciones</option>
                                         </select>
                                     </div>
@@ -320,7 +320,7 @@
                                                 <div class="form-check form-check-info form-check-inline">
                                                     <!-- Checkbox "todos" -->
                                                     <input
-                                                        class="form-check-input"
+                                                        class="form-check-input checkbox-lg"
                                                         type="checkbox"
                                                         id="check"
                                                         @input="SeleccionarItemSap('todos')"
@@ -341,7 +341,7 @@
                                             <td  @click="SeleccionarItemSap(item.id)">
                                                 <div class="form-check form-check-info form-check-inline">
                                                     <input
-                                                        class="form-check-input"
+                                                        class="form-check-input checkbox-lg"
                                                         type="checkbox"
                                                         :id="'Check' + item.id"
                                                         :checked="items_sap_seleccionados.some(selectedItem => selectedItem.id == item.id)"
@@ -379,6 +379,12 @@
 <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<style>
+    .checkbox-lg {
+        transform: scale(1.4);
+        transform-origin: center;
+    }
+</style>
 @stop
 @section('js')
 <script src="{{ URL::asset('build/libs/prismjs/prism.js') }}"></script>

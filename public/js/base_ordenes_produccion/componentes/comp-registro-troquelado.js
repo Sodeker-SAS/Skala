@@ -164,7 +164,7 @@ Vue.component("comp-registro-troquelado", {
                 (respuesta) => {
                     this.listaRegistros = respuesta.listaRegistros;
                     console.log(this.registro);
-                    if (this.listaRegistros.length == 0) {
+                    if (this.listaRegistros.length == 0 && this.tipoUser != 'auditoriaProduccion') {
                         this.bandera = 1;
                         this.mostrarFormulario();
                     }
@@ -489,13 +489,13 @@ Vue.component("comp-registro-troquelado", {
             ];
         },
     },
-    props: ["orden", "operarios"],
+    props: ["orden", "operarios","tipoUser"],
     mounted() {
         this.configurarFlatpickr();
     },
     template: /* vue-html */ `
     <div class="accordion custom-accordionwithicon" :id="'accordionWithicon_troquelado' + orden.id">
-    <div class="accordion-item shadow" :class="estadoTroqueladoComp"> 
+    <div class="accordion-item shadow" :class="estadoTroqueladoComp">
         <h2 class="accordion-header" :id="'accordionwithicon_troquelado'+ orden.id">
             <button :id="'btn-troquelado' + orden.id" class="accordion-button collapsed" type="button" data-bs-toggle="collapse" :data-bs-target="'#accor_icon_troquelado'+ orden.id" aria-expanded="false" :aria-controls="'accor_icon_troquelado'+ orden.id"  @click="cambiarEstadoAcordeon()">
                 <i class="ri-tools-fill"></i>&nbsp;Troquelado
@@ -503,7 +503,7 @@ Vue.component("comp-registro-troquelado", {
         </h2>
         <div :id="'accor_icon_troquelado'+ orden.id" class="accordion-collapse collapse" :aria-labelledby="'accordionwithicon_troquelado'+ orden.id" :data-bs-parent="'#accordionWithicon_troquelado'+ orden.id">
             <div class=" px-0 accordion-body">
-                <div v-show="mostrarContenedor ==='tabla'">             
+                <div v-show="mostrarContenedor =='tabla'">
                     <div class=" card-body">
                         <div class="table-responsive ">
                             <table class="table table-centered align-middle table-nowrap">
@@ -516,6 +516,11 @@ Vue.component("comp-registro-troquelado", {
                                     </tr>
                                 </thead>
                                 <tbody>
+                                    <tr v-if="listaRegistros.length == 0">
+                                        <td colspan="4" class="text-center">
+                                            No hay información
+                                        </td>
+                                    </tr>
                                     <tr v-for="item in listaRegistros" :key="item.id">
                                         <td>
                                             <span>{{ formatDate(item.fecha_inicio) }}</span>
@@ -548,13 +553,13 @@ Vue.component("comp-registro-troquelado", {
                                         <td class="">
                                             <span class="me-3 ">
                                                 <i class="ri-eye-line text-success align-items-center" @click="MostrarDetalleTroquelado(item.id, 'listar')"></i>
-                                            </span> 
-                                            <span  class="me-3">
+                                            </span>
+                                            <span  class="me-3" v-show="tipoUser != 'auditoriaProduccion'">
                                                 <i class=" ri-edit-line f-3 text-info" @click="MostrarDetalleTroquelado(item.id,'actualizar')"></i>
                                             </span>
-                                            <span v-if="orden.estado_troquelado !=2 " >
+                                            <span v-if="orden.estado_troquelado != 2 && tipoUser != 'auditoriaProduccion'" >
                                                 <i class=" ri-delete-bin-line f-3 text-danger" @click="AnularDetalleTroquelado(item.id)"></i>
-                                            </span> 
+                                            </span>
                                         </td>
                                     </tr><!-- end tr -->
                                 </tbody> <!-- end tbody -->
@@ -562,7 +567,7 @@ Vue.component("comp-registro-troquelado", {
                         </div>
                     </div>
                 </div> <!-- end card-body -->
-                <div class="m-2" v-show="mostrarContenedor === 'formulario'">
+                <div class="m-2" v-show="mostrarContenedor == 'formulario'">
                     <div class="row">
                         <div class="col-12 mb-3">
                             <label for="" class="form-label">Fecha Inicio</label>
@@ -620,7 +625,7 @@ Vue.component("comp-registro-troquelado", {
                 </div>
                 <div>
             </div>
-            <div v-if="this.orden.estado_troquelado != 2" style="text-align: right;" class="me-2">
+            <div v-if="this.orden.estado_troquelado != 2 && tipoUser != 'auditoriaProduccion'" style="text-align: right;" class="me-2">
 
                 <button v-if="this.mostrarContenedores == 0" class="btn btn-sm btn-info" @click="FinalizarTroquelado(orden.id)">Finalizar</button>
                 <button v-if="this.mostrarContenedores == 0" class="btn btn-sm btn-success" @click="mostrarFormulario('nuevo')">+ Nuevo</button>

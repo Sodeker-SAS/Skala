@@ -9,22 +9,22 @@
 		<div v-if="vistaActiva == 'solicitud_material'" >
 			<div id="validacion-codigo" class="d-flex justify-content-center align-items-center " style="height: 76vh!important;">
 				<div class="row justify-content-center w-100">
-					<div class="col-md-8 col-lg-6 col-xl-5">
+					<div class="col-md-8 col-lg-6 col-xl-5 px-0">
 						<div class="card mt-4 card-bg-fill">
-							<div class="card-body p-4">
+							<div class="card-body " :class="isMobile == true ? 'px-2 py-4' : 'p-4'">
 								<div class="text-center mt-2">
 									<h4>Acceso Solicitud</h4>
 									<p class="text-muted">Ingresa tu PIN para verificar tu identidad y continuar con el proceso.</p>
 								</div>
-								<div class="p-3 mt-4">
+								<div class=" mt-4" :class="isMobile == true ? 'px-1 py-3' : 'p-3'">
 									<form class="digit-group" >
 										<div class="wallet-add">
 											<div class="otp-box">
 												<div class="forms-block text-center">
-													<input type="password" class="digit-input" id="digit-1"  maxlength="1" autocomplete="off" @keyup.enter="ValidarPIN()">
-													<input type="password" class="digit-input" id="digit-2" maxlength="1" autocomplete="off" @keyup.enter="ValidarPIN()">
-													<input type="password" class="digit-input" id="digit-3" maxlength="1" autocomplete="off" @keyup.enter="ValidarPIN()">
-													<input type="password" class="digit-input" id="digit-4" maxlength="1" autocomplete="off" @keyup.enter="ValidarPIN()" >
+													<input type="password" class="digit-input" id="digit-1" :style="isMobile == true ? 'width: 64px; height: 64px;' : 'width: 74px; height: 74px;'" maxlength="1" autocomplete="off" @keyup.enter="ValidarPIN()">
+													<input type="password" class="digit-input" id="digit-2" :style="isMobile == true ? 'width: 64px; height: 64px;' : 'width: 74px; height: 74px;'" maxlength="1" autocomplete="off" @keyup.enter="ValidarPIN()">
+													<input type="password" class="digit-input" id="digit-3" :style="isMobile == true ? 'width: 64px; height: 64px;' : 'width: 74px; height: 74px;'" maxlength="1" autocomplete="off" @keyup.enter="ValidarPIN()">
+													<input type="password" class="digit-input" id="digit-4" style="margin-right: 0px !important;" :style="isMobile == true ? 'width: 64px; height: 64px;' : 'width: 74px; height: 74px;'" maxlength="1" autocomplete="off" @keyup.enter="ValidarPIN()" >
 												</div>
 											</div>
 										</div>
@@ -40,84 +40,112 @@
 					</div>
 				</div>
 			</div>
-			<div id="barraSuperiorSolicitud" class="row oculto">
-				<div class="col-12">
-					<div class="page-title-box d-sm-flex align-items-center">
-						<a style="cursor: pointer" v-show="tipoUser != 'ensamble' || btnMostrarOrdenes == 'ver'" @click="btnMostrarOrdenes == 'ver' ? VolverSolicitudMaterial() : VolverVistaPrincipal()"><i class="ri ri-arrow-left-s-line fs-20"></i></a>
-						<h4 class="mb-2 mt-2" style="margin-left: 15px;">
-							Solicitud Materiales
-						</h4>
-					</div>
-				</div>
-			</div>
-			<div id="listado-principal" class="oculto">
-				<div class="card mb-1">
-					<div class="row">
-						<div class="col-10">
-							<div class="d-flex justify-content-between align-items-center">
-								<ul role="tablist" class="nav nav-tabs nav-tabs-custom nav-success mb-0 flex-grow-1">
-									<li role="presentation" class="nav-item">
-										<a id="radicados" data-bs-toggle="tab" href="#homeRadicados" role="tab" aria-selected="false" tabindex="-1" class="nav-link All py-3" :class="{ 'active': tabActivo == 'radicados' }" @click="CambiarTab('radicados')">
-											<i class="ri-file-edit-line me-1 align-bottom"></i>&nbsp;Radicados &nbsp;
-											<span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="radicados_solicitud_material?.length || 0"></span>
-										</a>
-									</li>
-									<li role="presentation" class="nav-item">
-										<a id="solicitudes" data-bs-toggle="tab" href="#home1Solicitudes" role="tab" aria-selected="false" tabindex="-1" class="nav-link All py-3" :class="{ 'active': tabActivo == 'solicitudes' }" @click="CambiarTab('solicitudes')">
-											<i class="ri-survey-line me-1 align-bottom"></i>&nbsp;Solicitudes &nbsp;
-											<span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1">0</span>
-										</a>
-									</li>
-								</ul>
+			<div v-if="!isMobile">
+				<div id="barraSuperiorSolicitud" class="row oculto">
+					<div class="col-12">
+						<div class="page-title-box d-sm-flex align-items-center justify-content-between">
+							<div class="d-flex align-items-center">
+								<a style="cursor: pointer" v-show="tipoUser != 'ensamble' || btnMostrarOrdenes == 'ver' || btnMostrarSolicitud == 'ver'" @click="manejarClickVolver">
+									<i class="ri ri-arrow-left-s-line fs-20"></i>
+								</a>
+
+								<h4 class="mb-2 mt-2 ms-2">Solicitud Materiales</h4>
 							</div>
-						</div>
-						<div class="col-2 d-flex align-items-center justify-content-end pe-4">
-							<button type="button" class="btn  btn-primary shadow-none" @click="MostrarFiltros()"><i class="ri-filter-line align-bottom fs-14"></i></button>
-						</div>
-					</div>
-				</div>
-				{{-- <div class="card mb-1 p-3" id="filtros" v-show="mostrarFiltros">
-					<div class="row">
-						<div class="col">
-							<label class="label-control">Cod radicado</label>
-							<input type="number" id="txt_cod_rad_filtro" class="form-control" placeholder="Código radicado" @keyup.enter="FiltrarOrdenesEnsamble()">
-						</div>
-						<div class="col">
-							<label class="label-control">Obra</label>
-							<div class="d-flex">
-								<select id="sel_obra" class="form-control select2Filtro" @keyup.enter="FiltrarOrdenesEnsamble()" >
-									<option  value="todos">Todos</option>
-									<option :value="item.id_radicado" v-for="item in obras" v-text="item.consecutivo + ' - ' +item.nombre_obra"></option>
-								</select>
-								<button type="button" class="btn btn-primary mx-3" @click="FiltrarOrdenesEnsamble()">
-									<i class=" ri-search-line me-1 align-bottom"></i>
-								</button>
+							<div class="page-title-right d-flex align-items-center" v-if="registroOperario.nombre">
+								<h4 class="mb-0">Operario: </h6><p class="text-muted mb-0 fs-13 ms-2" v-text="registroOperario.nombre"></p>
 							</div>
 						</div>
 					</div>
-				</div> --}}
-				<div class="card" v-show="tabActivo == 'radicados'">
-					<div class="card-body px-1 pt-0">
-						<div id="tabla-control-ensamble">
+				</div>
+				<div id="listado-principal" class="oculto">
+					<div class="card mb-1">
+						<div class="row">
+							<div class="col-10">
+								<div class="d-flex justify-content-between align-items-center">
+									<ul role="tablist" class="nav nav-tabs nav-tabs-custom nav-success mb-0 flex-grow-1">
+										<li role="presentation" class="nav-item">
+											<a id="radicados" data-bs-toggle="tab" href="#homeRadicados" role="tab" aria-selected="false" tabindex="-1" class="nav-link All py-3" :class="{ 'active': tabActivo == 'radicados' }" @click="CambiarTab('radicados')">
+												<i class="ri-file-edit-line me-1 align-bottom"></i>&nbsp;Radicados &nbsp;
+												<span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="radicados_solicitud_material?.length || 0"></span>
+											</a>
+										</li>
+										<li role="presentation" class="nav-item">
+											<a id="solicitudes" data-bs-toggle="tab" href="#home1Solicitudes" role="tab" aria-selected="false" tabindex="-1" class="nav-link All py-3" :class="{ 'active': tabActivo == 'solicitudes' }" @click="CambiarTab('solicitudes')">
+												<i class="ri-survey-line me-1 align-bottom"></i>&nbsp;Solicitudes &nbsp;
+												<span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="solicitudes_materiales?.length || 0"></span>
+											</a>
+										</li>
+									</ul>
+								</div>
+							</div>
+							<div class="col-2 d-flex align-items-center justify-content-end pe-4">
+								<button type="button" class="btn  btn-primary shadow-none" @click="MostrarFiltros()"><i class="ri-filter-line align-bottom fs-14"></i></button>
+							</div>
+						</div>
+					</div>
+					<div class="card" v-show="tabActivo == 'radicados'">
+						<div class="card-body px-1 pt-0">
+							<div id="tabla-control-ensamble">
+								<div class="row border-bottom mx-1 px-0 ">
+									<div class="col-2 mt-2 pb-2 pt-2 d-flex align-items-center" style="left: 0">
+										<h6 class="mb-0">Consecutivo</h6>
+									</div>
+									<div class="col-4 mt-2 pb-2 pt-2  d-flex align-items-center">
+										<h6 class="mb-0">Fecha Creación</h6>
+									</div>
+									<div class="col-6 mt-2 pb-2 pt-2  d-flex align-items-center">
+										<h6 class="mb-0" >Radicado</h6>
+									</div>
+								</div>
+								<div class="row border-bottom card-radicado mx-1 px-0 d-flex align-items-center" v-for="(item, index) in radicados_solicitud_material" @click="MostrarOrdenes(item.id)" style="cursor: pointer;">
+									<div class="col-2 d-flex align-items-center py-2">
+										<h5 class="fs-13 text-truncate my-2 text-info" v-text="item.consecutivo"></h5>
+									</div>
+									<div class="col-4 d-flex align-items-center py-2" >
+										<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="convertirFechaMostrar(item.fecha)"></p>
+									</div>
+									<div class="col-6 d-flex align-items-center py-2" >
+										<div class="d-flex flex-grow-1 overflow-hidden">
+											<div>
+												<h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" v-text="item.consecutivo_radicado"></h5>
+												<p class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="item.nombre_obra"></p>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="card" v-show="tabActivo == 'solicitudes'">
+						<div class="card-body px-1 pt-0">
 							<div class="row border-bottom mx-1 px-0 ">
 								<div class="col-2 mt-2 pb-2 pt-2 d-flex align-items-center" style="left: 0">
 									<h6 class="mb-0">Consecutivo</h6>
 								</div>
-								<div class="col-4 mt-2 pb-2 pt-2  d-flex align-items-center">
+								<div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center">
 									<h6 class="mb-0">Fecha Creación</h6>
 								</div>
-								<div class="col-6 mt-2 pb-2 pt-2  d-flex align-items-center">
+								<div class="col-3 mt-2 pb-2 pt-2  d-flex align-items-center">
 									<h6 class="mb-0" >Radicado</h6>
 								</div>
+								<div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center">
+									<h6 class="mb-0" >Orden Producción</h6>
+								</div>
+								<div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center">
+									<h6 class="mb-0" >Estado</h6>
+								</div>
+								<div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center">
+									<h6 class="mb-0" >Solicitante</h6>
+								</div>
 							</div>
-							<div class="row border-bottom card-radicado mx-1 px-0 d-flex align-items-center" v-for="(item, index) in radicados_solicitud_material" @click="MostrarOrdenes(item.id)" style="cursor: pointer;">
+							<div class="row border-bottom card-radicado mx-1 px-0 d-flex align-items-center" v-for="(item, index) in solicitudes_materiales" @click="MostrarSolicitud(item.id)" style="cursor: pointer;">
 								<div class="col-2 d-flex align-items-center py-2">
 									<h5 class="fs-13 text-truncate my-2 text-info" v-text="item.consecutivo"></h5>
 								</div>
-								<div class="col-4 d-flex align-items-center py-2" >
+								<div class="col-2 d-flex align-items-center py-2" >
 									<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="convertirFechaMostrar(item.fecha)"></p>
 								</div>
-								<div class="col-6 d-flex align-items-center py-2" >
+								<div class="col-3 d-flex align-items-center py-2" >
 									<div class="d-flex flex-grow-1 overflow-hidden">
 										<div>
 											<h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" v-text="item.consecutivo_radicado"></h5>
@@ -125,143 +153,502 @@
 										</div>
 									</div>
 								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-				<div class="card" v-show="tabActivo == 'solicitudes'">
-					<div class="card-body px-1 pt-0">
-					</div>
-				</div>
-			</div>
-			<div id="listado-ordenes" class="oculto">
-				<div class="card mb-1" style="position: sticky; top: 0; z-index: 11;">
-					<div class="card-body">
-						<div class="row">
-							<div class=" col-2 align-content-center" >
-								<div class="row">
-									<div class="col-12">
-										<h6 class="mb-0" >Consecutivo No:</h6>
-									</div>
-									<div class="col-12">
-										<h5 class="fs-13 text-truncate mb-2 text-info" v-text="registro.consecutivo"></h5>
-									</div>
+								<div class="col-2 d-flex align-items-center py-2" >
+									<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="item.orden_produccion"></p>
 								</div>
-							</div>
-							<div class="align-content-center col-3">
-								<div class="row">
-									<div class="col-12">
-										<h6 class="mb-0">Fecha Creación:</h6>
-									</div>
-									<div class="col-12">
-										<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="convertirFechaMostrar(registro.fecha)"></p>
-									</div>
+								<div class="col-1 d-flex align-items-center py-2" >
+									<span class="badge bg-soft-info my-2  text-info" v-show="item.estado == 1">Creado</span>
+									{{-- <span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2">En Proceso</span>
+									<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 3">Finalizado</span>
+									<span class="badge bg-soft-danger my-2 text-danger" v-show="item.estado == 4">Devolución</span> --}}
 								</div>
-							</div>
-							<div class="align-content-center col-3">
-								<div class="row">
-									<div class="col-12">
-										<h6 class="mb-0">Radicado:</h6>
-									</div>
-									<div class="col-12">
-										<h5 class="fs-13 text-truncate mb-2 text-info" v-text="registro.consecutivo_radicado"></h5>
-									</div>
-								</div>
-							</div>
-							<div class=" align-content-center col-4">
-								<div class="row">
-									<div class="col-12">
-										<h6 class="mb-0">Obra:</h6>
-									</div>
-									<div class="col-12">
-										<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="registro.nombre_obra"></p>
-									</div>
+								<div class="col-2 d-flex align-items-center py-2" >
+									<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="item.nombre_solicitante"></p>
 								</div>
 							</div>
 						</div>
 					</div>
 				</div>
-				<div class="card">
-					<div class="card-header border-bottom-dashed" style="position: sticky; top: 0; z-index: 10;">
-						<div class="d-flex align-items-center">
-							<h3 class="card-title mb-0 flex-grow-1" >Ordenes Producción</h3>
-						</div>
-					</div>
-					<div class="card-body px-1 py-0">
-						<div class="row">
-							<div class="col-12 my-2">
-								<div class="search-box">
-									<input type="text" class="form-control search" id="txt_busqueda" placeholder="Buscar" >
-									<i class="ri-search-line search-icon"></i>
-								</div>
-							</div>
-						</div>
-						<div class="row border-bottom mx-1 px-0 " style="position: sticky; top: 0; z-index: 9;">
-							<div class="col-2 mt-2 pb-2 pt-2" style="left: 0">
-								<div class="row">
-									<div class="col-8 d-flex align-items-center">
-										<h6 class="mb-0">Código Orden</h6>
-									</div>
-									<div class="col-4 d-flex align-items-center justify-content-center px-1">
-										<h6 class="mb-0">Est.</h6>
-									</div>
-								</div>
-							</div>
-							<div class="col-2">
-								<div class="row">
-									<div class="col-8 mt-2 pb-2 pt-2 d-flex align-items-center justify-content-center">
-										<h6 class="mb-0">Sistema</h6>
-									</div>
-									<div class="col-4 mt-2 pb-2 pt-2 d-flex align-items-center justify-content-center">
-										<h6 class="mb-0">Cant.</h6>
-									</div>
-								</div>
-							</div>
-							<div class="col-6 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
-								<h6 class="mb-0">Responsable/s</h6>
-							</div>
-							<div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
-								<h6 class="mb-0">Acciones</h6>
-							</div>
-						</div>
-						<div class="max-height-class">
-							<div class="row border-bottom  d-flex align-items-center card-radicado mx-1 px-0" v-for="(item, index) in ordenes_produccion_radicados">
-								<div class="col-2 py-2">
+				<div id="listado-ordenes" class="oculto">
+					<div class="card mb-1" style="position: sticky; top: 0; z-index: 11;">
+						<div class="card-body">
+							<div class="row">
+								<div class=" col-2 align-content-center" >
 									<div class="row">
-										<div class="col-8 ">
-											<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.orden_produccion" ></p>
+										<div class="col-12">
+											<h6 class="mb-0" >Consecutivo No:</h6>
+										</div>
+										<div class="col-12">
+											<h5 class="fs-13 text-truncate mb-2 text-info" v-text="registro.consecutivo"></h5>
+										</div>
+									</div>
+								</div>
+								<div class="align-content-center col-3">
+									<div class="row">
+										<div class="col-12">
+											<h6 class="mb-0">Fecha Creación:</h6>
+										</div>
+										<div class="col-12">
+											<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="convertirFechaMostrar(registro.fecha)"></p>
+										</div>
+									</div>
+								</div>
+								<div class="align-content-center col-3">
+									<div class="row">
+										<div class="col-12">
+											<h6 class="mb-0">Radicado:</h6>
+										</div>
+										<div class="col-12">
+											<h5 class="fs-13 text-truncate mb-2 text-info" v-text="registro.consecutivo_radicado"></h5>
+										</div>
+									</div>
+								</div>
+								<div class=" align-content-center col-4">
+									<div class="row">
+										<div class="col-12">
+											<h6 class="mb-0">Obra:</h6>
+										</div>
+										<div class="col-12">
+											<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="registro.nombre_obra"></p>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="card">
+						<div class="card-header border-bottom-dashed" style="position: sticky; top: 0; z-index: 10;">
+							<div class="d-flex align-items-center">
+								<h3 class="card-title mb-0 flex-grow-1" >Ordenes Producción</h3>
+							</div>
+						</div>
+						<div class="card-body px-1 py-0">
+							<div class="row">
+								<div class="col-12 my-2">
+									<div class="search-box">
+										<input type="text" class="form-control search" id="txt_busqueda" placeholder="Buscar" >
+										<i class="ri-search-line search-icon"></i>
+									</div>
+								</div>
+							</div>
+							<div class="row border-bottom mx-1 px-0 " style="position: sticky; top: 0; z-index: 9;">
+								<div class="col-2 mt-2 pb-2 pt-2" style="left: 0">
+									<div class="row">
+										<div class="col-8 d-flex align-items-center">
+											<h6 class="mb-0">Código Orden</h6>
 										</div>
 										<div class="col-4 d-flex align-items-center justify-content-center px-1">
-											<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="completarConCeros(item.numero_estructura)" ></p>
+											<h6 class="mb-0">Est.</h6>
 										</div>
 									</div>
 								</div>
 								<div class="col-2">
 									<div class="row">
-										<div class="col-8 py-2 text-center">
-											<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.sistema_produccion"></p>
+										<div class="col-8 mt-2 pb-2 pt-2 d-flex align-items-center justify-content-center">
+											<h6 class="mb-0">Sistema</h6>
 										</div>
-										<div class="col-4 py-2 text-center">
-											<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.cantidad_estructuras"></p>
+										<div class="col-4 mt-2 pb-2 pt-2 d-flex align-items-center justify-content-center">
+											<h6 class="mb-0">Cant.</h6>
 										</div>
 									</div>
 								</div>
-								<div class="col-6 py-2">
-									<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-text="item.nombres_responsables ? item.nombres_responsables : 'SIN DEFINIR'" ></p>
+								<div class="col-5 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
+									<h6 class="mb-0">Responsable/s</h6>
 								</div>
-								<div class="col-2 py-2 d-flex justify-content-center">
-									<button class="btn btn-soft-info btn-sm mt-0 d-flex align-items-center" data-bs-toggle="tooltip" data-bs-placement="top" title="Solicitar Material" @click="AbrirFormularioSolicitudadMaterial(item)">
-										<i class="ri-add-line "></i>&nbsp;Solicitar Material
-									</button>
+								<div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
+									<h6 class="mb-0">Solicitudes</h6>
+								</div>
+								<div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
+									<h6 class="mb-0">Acciones</h6>
+								</div>
+							</div>
+							<div class="max-height-class">
+								<div class="row border-bottom  d-flex align-items-center card-radicado mx-1 px-0" v-for="(item, index) in ordenes_produccion_radicados">
+									<div class="col-2 py-2">
+										<div class="row">
+											<div class="col-8 ">
+												<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.orden_produccion" ></p>
+											</div>
+											<div class="col-4 d-flex align-items-center justify-content-center px-1">
+												<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="completarConCeros(item.numero_estructura)" ></p>
+											</div>
+										</div>
+									</div>
+									<div class="col-2">
+										<div class="row">
+											<div class="col-8 py-2 text-center">
+												<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.sistema_produccion"></p>
+											</div>
+											<div class="col-4 py-2 text-center">
+												<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.cantidad_estructuras"></p>
+											</div>
+										</div>
+									</div>
+									<div class="col-5 py-2">
+										<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-text="item.nombres_responsables ? item.nombres_responsables : 'SIN DEFINIR'" ></p>
+									</div>
+									<div class="col-1 py-2">
+										<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-text="item.cantidad_solicitudes"></p>
+									</div>
+									<div class="col-2 py-2 d-flex justify-content-center">
+										<button class="btn btn-soft-info btn-sm mt-0 d-flex align-items-center fs-12" v-if="materialesold.some(m => m.cantidad > 0)" data-bs-toggle="tooltip" data-bs-placement="top" title="Solicitar Material" @click="AbrirFormularioSolicitudadMaterial(item)">
+											<i class="ri-add-line "></i>&nbsp;Solicitar Material
+										</button>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="card-footer">
+							<div class="align-items-center justify-content-between row text-center text-sm-start">
+								<div class="col-sm d-flex">
+									<div class="text-muted">
+										Mostrando <span class="fw-semibold" v-text="ordenes_produccion_radicados?.length || 0"></span> Resultados
+									</div>
 								</div>
 							</div>
 						</div>
 					</div>
-					<div class="card-footer">
-						<div class="align-items-center justify-content-between row text-center text-sm-start">
-							<div class="col-sm d-flex">
-								<div class="text-muted">
-									Mostrando <span class="fw-semibold" v-text="ordenes_produccion_radicados?.length || 0"></span> Resultados
+				</div>
+				<div id="detalle-solicitud" class="oculto">
+					<div class="card mb-1" style="position: sticky; top: 0; z-index: 11;">
+						<div class="card-body">
+							<div class="row">
+								<div class=" col-2 align-content-center" >
+									<div class="row">
+										<div class="col-12">
+											<h6 class="mb-0" >Consecutivo No:</h6>
+										</div>
+										<div class="col-12">
+											<h5 class="fs-13 text-truncate mb-2 text-info" v-text="registroSolicitudMaterial.consecutivo"></h5>
+										</div>
+									</div>
+								</div>
+								<div class="align-content-center col-2">
+									<div class="row">
+										<div class="col-12">
+											<h6 class="mb-0">Fecha Creación:</h6>
+										</div>
+										<div class="col-12">
+											<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="convertirFechaMostrar(registroSolicitudMaterial.fecha)"></p>
+										</div>
+									</div>
+								</div>
+								<div class="align-content-center col-2">
+									<div class="row">
+										<div class="col-12">
+											<h6 class="mb-0">Radicado:</h6>
+										</div>
+										<div class="col-12">
+											<h5 class="fs-13 text-truncate mb-2 text-info" v-text="registroSolicitudMaterial.consecutivo_radicado"></h5>
+										</div>
+									</div>
+								</div>
+								<div class=" align-content-center col-3">
+									<div class="row">
+										<div class="col-12">
+											<h6 class="mb-0">Obra:</h6>
+										</div>
+										<div class="col-12">
+											<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="registroSolicitudMaterial.nombre_obra"></p>
+										</div>
+									</div>
+								</div>
+								<div class=" align-content-center col-3">
+									<div class="row">
+										<div class="col-12">
+											<h6 class="mb-0">Solicitante:</h6>
+										</div>
+										<div class="col-12">
+											<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="registroSolicitudMaterial.nombre_solicitante"></p>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="card">
+						<div class="card-header border-bottom-dashed" style="position: sticky; top: 0; z-index: 10;">
+							<div class="d-flex align-items-center">
+								<h3 class="card-title mb-0 flex-grow-1" >Materiales Solicitados</h3>
+							</div>
+						</div>
+						<div class="card-body px-1 py-0">
+							{{-- <div class="row">
+								<div class="col-12 my-2">
+									<div class="search-box">
+										<input type="text" class="form-control search" id="txt_busqueda" placeholder="Buscar" >
+										<i class="ri-search-line search-icon"></i>
+									</div>
+								</div>
+							</div> --}}
+							<div class="row border-bottom mx-1 px-0 " style="position: sticky; top: 0; z-index: 9;">
+								<div class="col-4 mt-2 pb-2 pt-2" style="left: 0">
+									<h6 class="mb-0">Referencia</h6>
+								</div>
+								<div class="col-6 mt-2 pb-2 pt-2" style="left: 0">
+									<h6 class="mb-0">Material</h6>
+								</div>
+								<div class="col-2 mt-2 pb-2 pt-2" >
+									<h6 class="mb-0">Cantidad</h6>
+								</div>
+							</div>
+							<div class="max-height-class">
+								<div class="row border-bottom  d-flex align-items-center card-radicado mx-1 px-0" v-for="(item, index) in solicitudes_materiales_lines">
+									<div class="col-4 py-2">
+										<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.referencia"></p>
+									</div>
+									<div class="col-6 py-2">
+										<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.descripcion"></p>
+									</div>
+									<div class="col-2 py-2">
+										<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.cantidad"></p>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="card-footer">
+							<div class="align-items-center justify-content-between row text-center text-sm-start">
+								<div class="col-sm d-flex">
+									<div class="text-muted">
+										Mostrando <span class="fw-semibold" v-text="solicitudes_materiales_lines?.length || 0"></span> Resultados
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div v-if="isMobile">
+				<div class="row oculto" id="barraSuperiorSolicitud" style="position: sticky; top: 0; z-index: 11;">
+					<div class="col-12 px-1">
+						<div class="card mb-1">
+							<div class="card-header p-1">
+								<a v-if="tipoUser != 'ensamble' || btnMostrarOrdenes == 'ver' || btnMostrarSolicitud == 'ver'" @click="manejarClickVolver" style="cursor: pointer; position: absolute; left: 10px; top: 50%; transform: translateY(-50%);" class="d-flex align-items-center text-muted fs-14" >
+									<i class="ri ri-arrow-left-s-line fs-20"></i>
+									<span class="ms-1">Volver</span>
+								</a>
+								<h5 class="text-center my-2">Solicitud Materiales</h5>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div id="listado-principal" class="oculto">
+					<div class="row" style="position: sticky; top: 0; z-index: 11;">
+						<div class="col-12 px-1">
+							<div class="card mb-1" id="card-movil">
+								<div class="card-body px-2">
+									<div class="row">
+										<div class="col-12">
+											<div class="d-flex align-items-center">
+												<!-- Botones de tabs -->
+												<button type="button" @click="CambiarTab('radicados')"
+													:class="['btn btn-sm rounded-pill btn-light waves-effect me-2', { activeBtnFinalizado: tabActivo == 'radicados' }]">
+													Radicados
+													<span class="badge bg-danger ms-1 rounded-pill my-1" v-text="radicados_solicitud_material?.length || 0"></span>
+												</button>
+												<button type="button" @click="CambiarTab('solicitudes')"
+													:class="['btn btn-sm rounded-pill btn-light waves-effect me-auto', { activeBtnFinalizado: tabActivo == 'solicitudes' }]">
+													Solicitudes
+													<span class="badge bg-danger ms-1 rounded-pill my-1" v-text="solicitudes_materiales?.length || 0"></span>
+												</button>
+												<!-- Botón de filtros a la derecha -->
+												<button type="button" class="btn btn-primary shadow-none" @click="MostrarFiltros()">
+													<i class="ri-filter-line align-bottom fs-14"></i>
+												</button>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="row" v-show="tabActivo == 'radicados'">
+						<div class="col-12 px-1">
+							<div class="card">
+								<div class="card-body px-1 pt-0">
+									<div id="tabla-ordenes-produccion" style="white-space: nowrap;">
+										<div class="row border-bottom mx-0 px-0" style="position: sticky; top: 0; z-index: 10;">
+											<div class="col-6 mt-2 pt-2 px-2">
+												<h6>Radicado</h6>
+											</div>
+											<div class="col-3 mt-2 pt-2 text-center">
+												<h6>Consecutivo</h6>
+											</div>
+											<div class="col-3 mt-2 pt-2 text-center">
+												<h6>Fecha</h6>
+											</div>
+										</div>
+										<div style="max-height: 78vh; overflow-y: auto;">
+											<div class="row border-bottom card-radicado mx-0 px-0" v-for="(item, index) in radicados_solicitud_material" @click="MostrarOrdenes(item.id)" style="cursor: pointer;">
+												<div class="col-6 py-2 px-2">
+													<div class="d-flex flex-grow-1 overflow-hidden">
+														<div>
+															<h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" style="cursor: pointer" v-text="item.consecutivo_radicado">-- consecutivo radicado --</h5>
+															<p id="obra" class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="item.nombre_obra" >-- nombre obra --</p>
+														</div>
+													</div>
+												</div>
+												<div class="col-3 align-items-center text-center py-2  px-0">
+													<h5 class="fs-13 text-truncate my-2 text-info" v-text="item.consecutivo"></h5>
+												</div>
+												<div class="col-3 align-items-center text-center py-2  px-0" >
+													<p class="fs-12 text-muted text-truncate my-2 text-uppercase" v-text="convertirFechaMostrar(item.fecha)" ></p>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="row" v-show="tabActivo == 'solicitudes'">
+						<div class="col-12 px-1">
+							<div class="card">
+								<div class="card-body px-1 pt-0">
+									<div id="tabla-ordenes-produccion" style="white-space: nowrap;">
+										<div class="row border-bottom mx-0 px-0" style="position: sticky; top: 0; z-index: 10;">
+											<div class="col-6 mt-2 pt-2 px-2">
+												<h6>Radicado</h6>
+											</div>
+											<div class="col-4 mt-2 pt-2 text-center">
+												<h6>Código Orden</h6>
+											</div>
+											<div class="col-2 mt-2 pt-2 text-center">
+												<h6>Estado</h6>
+											</div>
+										</div>
+										<div style="max-height: 78vh; overflow-y: auto;">
+											<div class="row border-bottom card-radicado mx-0 px-0" v-for="(item, index) in solicitudes_materiales" @click="MostrarSolicitud(item.id)" style="cursor: pointer;">
+												<div class="col-6 py-2 px-2">
+													<div class="d-flex flex-grow-1 overflow-hidden">
+														<div>
+															<h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" style="cursor: pointer" v-text="item.consecutivo_radicado">-- consecutivo radicado --</h5>
+															<p id="obra" class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="item.nombre_obra" >-- nombre obra --</p>
+														</div>
+													</div>
+												</div>
+												<div class="col-4 align-items-center text-center py-2  px-0">
+													<p class="fs-12 text-muted text-truncate my-2 text-uppercase" v-text="item.orden_produccion" ></p>
+												</div>
+												<div class="col-2 align-items-center text-center py-2  px-0" >
+													<span class="badge bg-soft-info my-2  text-info" v-show="item.estado == 1">Creado</span>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="row oculto" id="listado-ordenes" >
+					<div class="col-12 px-1">
+						<div class="accordion lefticon-accordion custom-icon custom-accordionwithicon accordion-border-box accordion-info"  id="accordionBordered">
+							<div class="accordion-item shadow mt-2 mx-0">
+								<h2 class="accordion-header" id="accordionborderedExample2" style="position: sticky; top: 0; z-index: 9;">
+									<button class="accordion-button" type="button" data-bs-toggle="collapse" aria-expanded="true" aria-controls="accor_borderedExamplecollapse2">
+										<div>
+											Radicado: @{{registro.consecutivo_radicado}} <br>
+											@{{ registro.nombre_obra }}
+										</div>
+									</button>
+								</h2>
+								<div class="py-2 border-bottom">
+									<div class="search-box mx-3">
+										<input type="text" class="form-control search" id="txt_busqueda_datatable" placeholder="Buscar" @keyup="Buscar()">
+										<i class="ri-search-line search-icon"></i>
+									</div>
+								</div>
+								<div  class="accordion-collapse collapse show " aria-labelledby="accordionborderedExample2" data-bs-parent="#accordionBordered" style="max-height: 78vh; overflow-y: auto;">
+									<div class="accordion-body" >
+										<div v-for="(item, index) in ordenes_produccion_radicados"  :key="index">
+											<div class="mb-3">
+												<div class="d-flex justify-content-between align-items-center">
+													<div>
+														<h6 class="text-muted">Código Orden:  <span class="text-dark">@{{item.orden_produccion}}</span></h6>
+													</div>
+												</div>
+												<div class="row">
+													<div class="col-6">
+														<h6 class="text-muted">Estructura:  <span class="text-dark">@{{completarConCeros(item.numero_estructura)}}</span></h6>
+													</div>
+													<div class="col-6">
+														<h6 class="text-muted">Sistema:  <span class="text-dark">@{{item.sistema_produccion}}</span></h6>
+													</div>
+												</div>
+												<div class="row">
+													<div class="col-6">
+														<h6 class="text-muted">Cantidad:  <span class="text-dark">@{{item.cantidad_estructuras}}</span></h6>
+													</div>
+													<div class="col-6">
+														<h6 class="text-muted">Solicitudes:  <span class="text-dark">@{{item.cantidad_solicitudes}}</span></h6>
+													</div>
+												</div>
+												<div class="row">
+													<div class="col-12">
+														<h6 class="text-muted">Responsables:</h6>
+														<span class="text-dark h6">@{{item.nombres_responsables ? item.nombres_responsables : 'SIN DEFINIR'}}</span>
+													</div>
+												</div>
+											</div>
+											<div class="row" style="margin-left: 0px;">
+												<div class="col-12 px-0">
+													<button class="btn btn-soft-info btn-sm mt-0 d-flex align-items-center justify-content-center fs-15 w-100" v-if="materialesold.some(m => m.cantidad > 0)" data-bs-toggle="tooltip" data-bs-placement="top" title="Solicitar Material" @click="AbrirFormularioSolicitudadMaterial(item)">
+														<i class="ri-add-line "></i>&nbsp;Solicitar Material
+													</button>
+													{{-- <button class="btn btn-soft-info btn-sm mt-0 d-flex align-items-center justify-content-center fs-15 w-100 " data-bs-toggle="tooltip" data-bs-placement="top" title="Solicitar Material" @click="AbrirFormularioSolicitudadMaterial(item)">
+														<i class="ri-add-line "></i>&nbsp;Solicitar Material
+													</button> --}}
+												</div>
+											</div>
+											<hr>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="row oculto" id="detalle-solicitud" >
+					<div class="col-12 px-1">
+						<div class="accordion lefticon-accordion custom-icon custom-accordionwithicon accordion-border-box accordion-info " id="accordionBordered">
+							<div class="accordion-item shadow mt-2 mx-0">
+								<h2 class="accordion-header" id="accordionborderedExample2" style="position: sticky; top: 0; z-index: 9;">
+									<button class="accordion-button" type="button" data-bs-toggle="collapse" aria-expanded="true" aria-controls="accor_borderedExamplecollapse2">
+										<div>
+											Radicado: @{{registroSolicitudMaterial.consecutivo_radicado}} <br>
+											@{{ registroSolicitudMaterial.nombre_obra }}
+										</div>
+									</button>
+								</h2>
+								{{-- <div class="py-2 border-bottom">
+									<div class="search-box mx-3">
+										<input type="text" class="form-control search" id="txt_busqueda_datatable" placeholder="Buscar" @keyup="Buscar()">
+										<i class="ri-search-line search-icon"></i>
+									</div>
+								</div> --}}
+								<div  class="accordion-collapse collapse show " aria-labelledby="accordionborderedExample2" data-bs-parent="#accordionBordered" style="max-height: 78vh; overflow-y: auto;">
+									<div class="accordion-body" >
+										<div v-for="(item, index) in solicitudes_materiales_lines"  :key="index">
+											<div class="mb-3">
+												<div class="row">
+													<div class="col-6">
+														<h6 class="text-muted">Ref:  <span class="text-dark">@{{item.referencia}}</span></h6>
+													</div>
+													<div class="col-6">
+														<h6 class="text-muted">Cant:  <span class="text-dark">@{{item.cantidad}}</span></h6>
+													</div>
+												</div>
+												<div class="row">
+													<div class="col-12 mb-2">
+														<h6 class="text-muted mb-1">Material:</h6>
+														<span class="text-dark h6">@{{item.descripcion}}</span>
+													</div>
+												</div>
+											</div>
+											<hr>
+										</div>
+									</div>
 								</div>
 							</div>
 						</div>
@@ -340,7 +727,7 @@
 							</div>
 						</div>
 						<div class="col-2 d-flex align-items-center justify-content-end pe-4">
-							<button type="button" class="btn  btn-info shadow-none me-2" @click="MostrarSolicitudMaterial()"><i class="ri-file-add-line align-bottom fs-14"></i></button>
+							{{-- <button type="button" class="btn  btn-info shadow-none me-2" @click="MostrarSolicitudMaterial()"><i class="ri-file-add-line align-bottom fs-14"></i></button> --}}
 							<button type="button" class="btn  btn-primary shadow-none" @click="MostrarFiltros()"><i class="ri-filter-line align-bottom fs-14"></i></button>
 						</div>
 					</div>
@@ -1014,154 +1401,134 @@
                 </div>
             </div>
         </div>
-		<div class="offcanvas offcanvas-end" tabindex="-1" id="canvasFormularioSolicitudMaterial" aria-labelledby="offcanvasRightLabel">
+		<div class="offcanvas offcanvas-end w-100" tabindex="-1" id="canvasFormularioSolicitudMaterial" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="offcanvasRightLabel">
             <div class="offcanvas-header bg-light">
                 <div class="d-flex w-100">
                     <h5 id="offcanvasRightLabel" class="m-0" v-text="'Código Orden - ' + registroOrden.orden_produccion"></h5>
                 </div>
                 <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
             </div>
-            <div class="offcanvas-body">
-				<div class="row border-bottom align-items-center">
-					<div class="col-6 px-2 ">
-						<h6 class="mb-2  text-uppercase fw-semibold">Materiales</h6>
+            <div class="offcanvas-body mx-1">
+				<div class="row border-bottom align-items-center py-2">
+					<div class="px-2 d-flex align-items-center" :class="isMobile == true ? 'col-5' : 'col-6'">
+						<h6 class="mb-0 text-uppercase fw-semibold">Material</h6>
 					</div>
-					<div class="col-2 px-1 text-center">
-						<h6 class="mb-2 text-uppercase fw-semibold">Disp.</h6>
+					<div class="px-1 d-flex justify-content-center align-items-center" :class="isMobile == true ? 'col-2' : 'col-3'" >
+						<h6 class="mb-0 text-uppercase fw-semibold">@{{isMobile == true ? 'Disp.' : 'Disponible'}}</h6>
 					</div>
-					<div class="col-4 px-1 text-center">
-						<h6 class="mb-2 text-uppercase fw-semibold">Cant.</h6>
+					<div class="px-1 d-flex justify-content-center align-items-center" :class="isMobile == true ? 'col-4' : 'col-2'">
+						<h6 class="mb-0 text-uppercase fw-semibold">@{{isMobile == true ? 'Cant.' : 'Cantidad'}}</h6>
+					</div>
+					<div class="col-1 px-1 d-flex justify-content-end align-items-center">
+						<span class="btn btn-sm btn-primary px-1 py-0" @click="mostrarBuscarMaterial = !mostrarBuscarMaterial">
+							<i class="ri-search-line align-bottom fs-17"></i>
+						</span>
 					</div>
 				</div>
-				<div class="row border-bottom">
-					<div class="col-12 my-2">
-						<div class="search-box">
-							<input type="text" class="form-control search"  placeholder="Buscar Material">
+				<div class="row border-bottom" v-show="mostrarBuscarMaterial">
+					<div class="col-12 px-1 my-2">
+						<div class="search-box" v-show="tipoVistaMaterial == 'cantidadesMaterial'">
+							<input type="text" class="form-control search" id="txt_busqueda_material" placeholder="Buscar Material" @keyup="BuscarMaterial()">
+							<i class="ri-search-line search-icon"></i>
+						</div>
+						<div class="search-box" v-show="tipoVistaMaterial != 'cantidadesMaterial'">
+							<input type="text" class="form-control search" id="txt_busqueda_material_confirmar" placeholder="Buscar Material" @keyup="BuscarMaterialConfirmar()">
 							<i class="ri-search-line search-icon"></i>
 						</div>
 					</div>
 				</div>
-				<div class="row">
-					<div class="col-12 px-0">
+				<div class="row" v-show="tipoVistaMaterial == 'cantidadesMaterial'">
+					<div class="col-12 px-1 mt-2" v-for="(material, index) in materiales" :key="index">
+						<div class="form-check card-radio w-100">
+							<input type="checkbox" class="form-check-input d-none" :id="'material_' + index"  :disabled="material.cantidad == 0" />
+							<div class="form-check-label px-2 w-100" :style="material.cantidad_solicitar > 0 ? 'border-left: 3px solid; border-color: #0ab39c;'  : ''">
+								<div class="row align-items-center" v-if="isMobile">
+									<div class="col-5">
+										<span class="text-wrap fs-13" v-text="material.referencia"></span>
+									</div>
+									<div class="col-2 text-center">
+										<span class="fs-13" v-text="material.cantidad"></span>
+									</div>
+									<div class="col-4 px-1 text-center">
+										<div class="input-step-wrapper" v-if="material.cantidad > 0">
+											<div class="input-step d-flex justify-content-center align-items-center w-100" style="margin: 0 auto;">
+												<button type="button" class="minus" style="font-size: 18px;" @click="CambiarValorCantidad(material,'restar')">–</button>
+													<input type="number" class="product-quantity mx-1 w-100" style="text-align: center; font-size: 14px;" min="0" v-model="material.cantidad_solicitar" @focus="$event.target.select()" @input="ValidarCantidad(material)">
+												<button type="button" class="plus" style="font-size: 18px;" @click="CambiarValorCantidad(material,'sumar')">+</button>
+											</div>
+										</div>
+										<span class="fs-13" v-if="material.cantidad == 0" v-text="material.cantidad"></span>
+									</div>
+									<div class="col-1 text-center">
+									</div>
+								</div>
+								<span class="text-muted fw-normal text-wrap d-block fs-12" v-if="isMobile" v-text="material.descripcion"></span>
+								<div class="row align-items-center" v-if="!isMobile">
+									<div class="col-6">
+										<span class="text-wrap fs-14" v-text="material.referencia"></span>
+										<span class="text-muted fw-normal text-wrap d-block fs-13" v-text="material.descripcion"></span>
+									</div>
+									<div class="col-6">
+										<div class="row align-items-center">
+											<div class="col-6 text-center">
+												<span class="fs-15" v-text="material.cantidad"></span>
+											</div>
+											<div class="col-4 px-1 text-center">
+												<div class="input-step-wrapper" v-if="material.cantidad > 0">
+													<div class="input-step d-flex justify-content-center align-items-center w-100" style="margin: 0 auto; height: 42px !important;">
+														<button type="button" class="minus fs-3" @click="CambiarValorCantidad(material,'restar')">–</button>
+															<input type="number" class="product-quantity mx-1 w-100" style="text-align: center; font-size: 16px;" min="0" v-model="material.cantidad_solicitar" @focus="$event.target.select()" @input="ValidarCantidad(material)">
+														<button type="button" class="plus fs-3" @click="CambiarValorCantidad(material,'sumar')">+</button>
+													</div>
+												</div>
+												<span class="fs-15" v-if="material.cantidad == 0" v-text="material.cantidad"></span>
+											</div>
+											<div class="col-2 text-center">
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="row" v-show="tipoVistaMaterial != 'cantidadesMaterial'">
+					<div class="col-12 px-1 mt-2">
 						<ul class="list-unstyled mb-0">
-							<li class="pb-2">
+							<li class="pb-2" v-for="material in materialesConfirmar">
 								<div class="border-bottom py-2 px-2">
-									<div class="row align-items-center mb-2">
-										<div class="col-6">
-											<h5 class="fs-13 mb-0">WWB11010</h5>
+									<div class="row align-items-center" v-if="isMobile">
+										<div class="col-5">
+											<span class="text-wrap fs-13" v-text="material.referencia"></span>
 										</div>
 										<div class="col-2 text-center">
-											<span class="text-muted fs-13 mb-0">15</span>
+											<span class="fs-13" v-text="material.cantidad"></span>
 										</div>
-										<div class="col-4 text-center">
-											<div class="input-step-wrapper">
-												<div class="input-step d-flex justify-content-center align-items-center" style="height: 30px; width: 90px; margin: 0 auto;">
-													<button type="button" class="minus" style="font-size: 18px;">–</button>
-														<input type="text" class="product-quantity mx-1" style="width: 38px; text-align: center; font-size: 13px;" value="0">
-													<button type="button" class="plus" style="font-size: 18px;">+</button>
+										<div class="col-4 px-1 text-center">
+											<span class="fs-13" v-text="material.cantidad_solicitar"></span>
+										</div>
+										<div class="col-1 text-center">
+										</div>
+									</div>
+									<span class="text-muted fw-normal text-wrap d-block fs-12" v-if="isMobile" v-text="material.descripcion"></span>
+									<div class="row align-items-center" v-if="!isMobile">
+										<div class="col-6">
+											<span class="text-wrap fs-14" v-text="material.referencia"></span>
+											<span class="text-muted fw-normal text-wrap d-block fs-13" v-text="material.descripcion"></span>
+										</div>
+										<div class="col-6">
+											<div class="row align-items-center">
+												<div class="col-6 text-center">
+													<span class="fs-15" v-text="material.cantidad"></span>
+												</div>
+												<div class="col-4 px-1 text-center">
+													<span class="fs-15" v-text="material.cantidad_solicitar"></span>
+												</div>
+												<div class="col-2 text-center">
 												</div>
 											</div>
 										</div>
 									</div>
-									<p class="text-muted mb-0 fs-12">
-										ABRAZADERA DE FIJACIÓN / 304 / MIRROR / T=8-12MM OLD CODE: WB1101 *** SAP 0400950007153 ***
-									</p>
-								</div>
-							</li>
-							<li class="pb-2">
-								<div class="border-bottom py-2 px-2">
-									<div class="row align-items-center mb-2">
-										<div class="col-6">
-											<h5 class="fs-13 mb-0">WLS1104B</h5>
-										</div>
-										<div class="col-2 text-center">
-											<span class="text-muted fs-13 mb-0">8</span>
-										</div>
-										<div class="col-4 text-center">
-											<div class="input-step-wrapper">
-												<div class="input-step d-flex justify-content-center align-items-center" style="height: 30px; width: 90px; margin: 0 auto;">
-													<button type="button" class="minus" style="font-size: 18px;">–</button>
-														<input type="text" class="product-quantity mx-1" style="width: 38px; text-align: center; font-size: 13px;" value="0">
-													<button type="button" class="plus" style="font-size: 18px;">+</button>
-												</div>
-											</div>
-										</div>
-									</div>
-									<p class="text-muted mb-0 fs-12">
-										MANIJA HANDLE / DIAMETRO 14MM / L=457MM / 304 / MIRROR OLD CODE: LS501 *** SAP 0400950007107***
-									</p>
-								</div>
-							</li>
-							<li class="pb-2">
-								<div class="border-bottom py-2 px-2">
-									<div class="row align-items-center mb-2">
-										<div class="col-6">
-											<h5 class="fs-13 mb-0">BACKER_ROD_1/4</h5>
-										</div>
-										<div class="col-2 text-center">
-											<span class="text-muted fs-13 mb-0">100</span>
-										</div>
-										<div class="col-4 text-center">
-											<div class="input-step-wrapper">
-												<div class="input-step d-flex justify-content-center align-items-center" style="height: 30px; width: 90px; margin: 0 auto;">
-													<button type="button" class="minus" style="font-size: 18px;">–</button>
-														<input type="text" class="product-quantity mx-1" style="width: 38px; text-align: center; font-size: 13px;" value="0">
-													<button type="button" class="plus" style="font-size: 18px;">+</button>
-												</div>
-											</div>
-										</div>
-									</div>
-									<p class="text-muted mb-0 fs-12">
-										BACKER_ROD_1/4 (ROLLO X 975 M) (SELLALON) SAP **0500050000115**
-									</p>
-								</div>
-							</li>
-							<li class="pb-2">
-								<div class="border-bottom py-2 px-2">
-									<div class="row align-items-center mb-2">
-										<div class="col-6">
-											<h5 class="fs-13 mb-0">COR_348501</h5>
-										</div>
-										<div class="col-2 text-center">
-											<span class="text-muted fs-13 mb-0">26</span>
-										</div>
-										<div class="col-4 text-center">
-											<div class="input-step-wrapper">
-												<div class="input-step d-flex justify-content-center align-items-center" style="height: 30px; width: 90px; margin: 0 auto;">
-													<button type="button" class="minus" style="font-size: 18px;">–</button>
-														<input type="text" class="product-quantity mx-1" style="width: 38px; text-align: center; font-size: 13px;" value="0">
-													<button type="button" class="plus" style="font-size: 18px;">+</button>
-												</div>
-											</div>
-										</div>
-									</div>
-									<p class="text-muted mb-0 fs-12">
-										EMPAQUE JUNTA EXTERIOR MARCA CORTIZO ***SAP 0400950001572***
-									</p>
-								</div>
-							</li>
-							<li class="pb-2">
-								<div class="border-bottom py-2 px-2">
-									<div class="row align-items-center mb-2">
-										<div class="col-6">
-											<h5 class="fs-13 mb-0">WWB11010</h5>
-										</div>
-										<div class="col-2 text-center">
-											<span class="text-muted fs-13 mb-0">5</span>
-										</div>
-										<div class="col-4 text-center">
-											<div class="input-step-wrapper">
-												<div class="input-step d-flex justify-content-center align-items-center" style="height: 30px; width: 90px; margin: 0 auto;">
-													<button type="button" class="minus" style="font-size: 18px;">–</button>
-														<input type="text" class="product-quantity mx-1" style="width: 38px; text-align: center; font-size: 13px;" value="0">
-													<button type="button" class="plus" style="font-size: 18px;">+</button>
-												</div>
-											</div>
-										</div>
-									</div>
-									<p class="text-muted mb-0 fs-12">
-										ABRAZADERA DE FIJACIÓN / 304 / MIRROR / T=8-12MM OLD CODE: WB1101 *** SAP 0400950007153 ***
-									</p>
 								</div>
 							</li>
 						</ul>
@@ -1169,8 +1536,17 @@
 				</div>
             </div>
 			<div class="offcanvas-footer border-top">
-				<div class="p-2">
-					<button class="btn btn-success w-100" >Confirmar Solicitud <span class="badge bg-danger align-middle rounded-pill ms-1">25</span> </button>
+				<div class="p-3">
+					<div class="row"  >
+						<div class="col-6">
+							<button class="btn btn-soft-primary w-100 h-100 d-flex align-items-center justify-content-center fs-14" v-if="tipoVistaMaterial != 'cantidadesMaterial'" @click="tipoVistaMaterial = 'cantidadesMaterial'"><i class="ri ri-arrow-left-s-line fs-14 ms-1"></i>Volver</button>
+							<button class="btn btn-light w-100 h-100 fs-14" v-if="tipoVistaMaterial == 'cantidadesMaterial'" data-bs-dismiss="offcanvas" aria-label="Close">Cerrar</button>
+						</div>
+						<div class="col-6">
+							<button class="btn btn-success w-100 h-100 fs-14" v-if="tipoVistaMaterial != 'cantidadesMaterial'" @click="EnviarSolicitudMaterial()">Enviar Solicitud</button>
+							<button class="btn btn-success w-100 h-100 d-flex align-items-center justify-content-center fs-14" v-if="tipoVistaMaterial == 'cantidadesMaterial'" @click="ContinuarSolicitud()">Continuar Solicitud</button>
+						</div>
+					</div>
 				</div>
 			</div>
         </div>
@@ -1224,8 +1600,6 @@
 			}
 		}
 		.digit-input{
-			width: 74px;
-			height: 74px;
 			background: #ffffff;
 			border: 1px solid #E1E1E1;
 			border-radius: 8px;

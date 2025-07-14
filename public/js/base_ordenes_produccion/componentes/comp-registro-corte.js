@@ -159,7 +159,7 @@ Vue.component("comp-registro-corte", {
             vue_global.ajax_peticion("ListarDetallesCorte", registro, [
                 (respuesta) => {
                     this.listaRegistros = respuesta.listaRegistros;
-                    if (this.listaRegistros.length == 0) {
+                    if (this.listaRegistros.length == 0 && this.tipoUser != 'auditoriaProduccion') {
                         this.bandera = 1;
                         this.mostrarFormulario();
                     }
@@ -504,22 +504,21 @@ Vue.component("comp-registro-corte", {
             ];
         },
     },
-    props: ["orden", "operarios"],
+    props: ["orden", "operarios","tipoUser"],
     mounted() {
         this.configurarFlatpickr();
     },
     template: /* vue-html */ `
     <div class="accordion custom-accordionwithicon" :id="'accordionWithicon_corte' + orden.id">
-        <div class="accordion-item shadow" :class="estadoCorteComp"> 
+        <div class="accordion-item shadow" :class="estadoCorteComp">
             <h2 class="accordion-header" :id="'accordionwithicon_corte'+ orden.id">
                 <button :id="'btn-corte' + orden.id" class="accordion-button collapsed" type="button" data-bs-toggle="collapse" :data-bs-target="'#accor_icon_corte'+ orden.id" aria-expanded="false" :aria-controls="'accor_icon_corte'+ orden.id"  @click="cambiarEstadoAcordeon()">
-                    <i class="ri-scissors-cut-line"></i>&nbsp;Corte 
-                </button> 
-                
+                    <i class="ri-scissors-cut-line"></i>&nbsp;Corte
+                </button>
             </h2>
             <div :id="'accor_icon_corte'+ orden.id" class="accordion-collapse collapse" :aria-labelledby="'accordionwithicon_corte'+ orden.id" :data-bs-parent="'#accordionWithicon_corte'+ orden.id">
                 <div class=" px-0 pt-0 accordion-body">
-                    <div v-show="mostrarContenedor ==='tabla'">             
+                    <div v-show="mostrarContenedor =='tabla'">
                         <div class=" card-body">
                             <div class="row g-0 text-center bg-light">
                                 <div class="col-6">
@@ -538,7 +537,7 @@ Vue.component("comp-registro-corte", {
                             </div>
                             <div class="table-responsive ">
                                 <table class="table table-centered align-middle table-nowrap">
-                                    <thead class="text-muted" style="background-color: white !important;"> 
+                                    <thead class="text-muted" style="background-color: white !important;">
                                         <tr class="border-bottom mx-3">
                                             <th scope="col">Fecha Inicio</th>
                                             <th scope="col">Cantidad</th>
@@ -547,8 +546,8 @@ Vue.component("comp-registro-corte", {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr v-if="listaRegistros.length === 0">
-                                            <td colspan="3" class="text-center">
+                                        <tr v-if="listaRegistros.length == 0">
+                                            <td colspan="4" class="text-center">
                                                 No hay información
                                             </td>
                                         </tr>
@@ -582,14 +581,14 @@ Vue.component("comp-registro-corte", {
                                                 </div>
                                             </td>
                                             <td class="">
-                                                <span class="me-3 ">
+                                                <span class="me-3 " >
                                                     <i class="ri-eye-line text-success align-items-center" @click="MostrarDetalleCorte(item.id, 'listar')"></i>
-                                                </span> 
+                                                </span>
                                                 <!-- v-if="orden.estado_corte != 2" -->
-                                                <span class="me-3">
+                                                <span class="me-3" v-show="tipoUser != 'auditoriaProduccion'">
                                                     <i class=" ri-edit-line f-3 text-info" @click="MostrarDetalleCorte(item.id,'actualizar')"></i>
                                                 </span>
-                                                <span v-if="orden.estado_corte != 2" >
+                                                <span v-if="orden.estado_corte != 2 && tipoUser != 'auditoriaProduccion'">
                                                     <i class="ri-delete-bin-line f-3 text-danger" @click="AnularDetalleCorte(item.id)"></i>
                                                 </span>
                                             </td>
@@ -599,7 +598,7 @@ Vue.component("comp-registro-corte", {
                             </div>
                         </div>
                     </div>
-                    <div class="m-2" v-show="mostrarContenedor === 'formulario'">
+                    <div class="m-2" v-show="mostrarContenedor == 'formulario'">
                         <div class="row g-0 mb-3 text-center bg-light">
                             <div class="col-6">
                                 <div class="p-2 border border-dashed border-start-0">
@@ -677,7 +676,7 @@ Vue.component("comp-registro-corte", {
                     </div>
                     <div>
                 </div>
-                <div v-show="orden.estado_corte != 2 " style="text-align: right;" class="me-2">
+                <div v-show="orden.estado_corte != 2 && tipoUser != 'auditoriaProduccion'" style="text-align: right;" class="me-2">
                     <!--<button v-show="mostrarContenedores == 0" class="btn btn-sm btn-info" @click="FinalizarCorte(orden.id)">Finalizar</button>-->
                     <button v-show="mostrarContenedores == 0" class="btn btn-sm btn-success" @click="mostrarFormulario('nuevo')">+ Nuevo</button>
                 </div>

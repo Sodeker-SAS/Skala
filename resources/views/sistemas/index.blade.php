@@ -115,6 +115,38 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <label class="label-control">Lista Precio Ensamble</label>
+                                <select id="sel_lista_precio_ensamble" class="form-control selectSistemas accion" style="width: 100%;">
+                                    <option value="0">Seleccione...</option>
+                                    <option v-for="lista_ensamble in precios_instalaciones_ensamble" :value="lista_ensamble.id" v-text="lista_ensamble.nombre"></option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="label-control">Item Ensamble</label>
+                                <select id="sel_item_ensamble" class="form-control selectSistemas" style="width: 100%;" :disabled="registroSistemas.id_lista_ensamble == 0 || btnMostrar == 'ver'">
+                                    <option value="0">Seleccione...</option>
+                                    <option v-for="item_ensamble in precios_instalaciones_lines_ensamble" :value="item_ensamble.id" v-text="item_ensamble.titulo + ' - ' + FormatNumber(item_ensamble.valor)"></option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <label class="label-control">Lista Precio Instalación</label>
+                                <select id="sel_lista_precio_instalacion" class="form-control selectSistemas accion" style="width: 100%;">
+                                    <option value="0">Seleccione...</option>
+                                    <option v-for="lista_instalacion in precios_instalaciones_instalacion" :value="lista_instalacion.id" v-text="lista_instalacion.nombre"></option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="label-control">Item Instalación</label>
+                                <select id="sel_item_instalacion" class="form-control selectSistemas" style="width: 100%;" :disabled="registroSistemas.id_lista_instalacion == 0 || btnMostrar == 'ver'">
+                                    <option value="0">Seleccione...</option>
+                                    <option v-for="item_instalacion in precios_instalaciones_lines_instalacion" :value="item_instalacion.id" v-text="item_instalacion.titulo + ' - ' + FormatNumber(item_instalacion.valor)"></option>
+                                </select>
+                            </div>
+                        </div>
                         <div class="col-12 d-flex justify-content-between align-items-stretch w-100 mb-2">
                             <div class="col-9 d-flex align-items-center mt-0">
                                 <label class="form-label mb-0">Tipología</label>
@@ -218,7 +250,7 @@
 <script src="{{ URL::asset('build/libs/prismjs/prism.js') }}"></script>
 <script src="{{ URL::asset('build/libs/sweetalert2/sweetalert2.min.js') }}"></script>
 <script src="{{ URL::asset('build/js/app.js') }}"></script>
- {{-- librerias extgernas --}}
+ {{-- librerias externas --}}
 <script src="https://code.jquery.com/jquery-3.6.4.js" integrity="sha256-a9jBBRygX1Bh5lt8GZjXDzyOB+bWve9EiO7tROUtj/E=" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.21.1/axios.js" integrity="sha512-otOZr2EcknK9a5aa3BbMR9XOjYKtxxscwyRHN6zmdXuRfJ5uApkHB7cz1laWk2g8RKLzV9qv/fl3RPwfCuoxHQ==" crossorigin="anonymous"></script>
@@ -228,5 +260,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dropify/0.2.2/js/dropify.min.js"></script>
 
 <script src="/js/global.js"></script> 
-<script src="/js/sistemas/sistemas.js"></script> 
+<script src="/js/sistemas/tools.js"></script>
+<script src="/js/sistemas/sistemas.js"></script>
 @stop

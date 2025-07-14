@@ -137,7 +137,7 @@ Vue.component("comp-registro-pintura", {
         (respuesta) => {
           this.listaRegistros = respuesta.detallesPintura;
 
-          if (this.listaRegistros.length == 0) {
+          if (this.listaRegistros.length == 0 && this.tipoUser != 'auditoriaProduccion') {
             this.bandera = 1;
             this.mostrarFormulario();
           }
@@ -484,19 +484,20 @@ Vue.component("comp-registro-pintura", {
   computed: {},
   props: [
     "orden", //En este caso la orden corresponde al registro de la tabla radicaciones_pintura
+    "tipoUser"
   ],
   mounted() {
     this.configurarFlatpickr();
   },
   template: /* vue-html */ `
         <div>
-            <div class="mb-3" v-show="!orden.cantidad_barras">
+            <div class="mb-3" v-show="!orden.cantidad_barras && tipoUser != 'auditoriaProduccion'">
                 <label for="basiInput" class="form-label">Saldo inicial barras</label>
                 <div class="input-group">
                     <input type="number" class="form-control" v-model="registroSaldoBarras.cantidad">
                     <button class="btn btn-soft-success" type="button" @click="GuardarSaldoInicialBarras()"><i class="ri  ri-check-line"></i></button>
                 </div>
-            </div> 
+            </div>
             <div class="accordion custom-accordionwithicon" id="accordionWithicon_pintura" v-show="orden.cantidad_barras">
                 <div class="accordion-item shadow">
                     <h2 class="accordion-header" id="accordionwithicon_pintura">
@@ -506,7 +507,7 @@ Vue.component("comp-registro-pintura", {
                     </h2>
                     <div id="accor_icon_pintura" class="accordion-collapse collapse" aria-labelledby="accordionwithicon_pintura" data-bs-parent="#accordionWithicon_pintura">
                         <div class="accordion-body py-0 px-0">
-                            <div v-show="mostrarContenedor =='tabla'">             
+                            <div v-show="mostrarContenedor =='tabla'">
                                 <div class=" card-body">
                                     <div class="row g-0 text-center bg-light">
                                         <div class="col-6">
@@ -554,13 +555,13 @@ Vue.component("comp-registro-pintura", {
                                                     <td class="d-flex align-items-center">
                                                         <span class="me-3 ">
                                                             <i class="ri-eye-line text-success align-items-center" @click="MostrarDetallePintura(item.id, 'ver')"></i>
-                                                        </span> 
-                                                        <span v-if="orden.estado == 1" class="me-3">
+                                                        </span>
+                                                        <span v-if="orden.estado == 1 && tipoUser != 'auditoriaProduccion'" class="me-3">
                                                             <i class=" ri-edit-line f-3 text-info" @click="MostrarDetallePintura(item.id,'editar')"></i>
                                                         </span>
-                                                        <span v-if="orden.estado == 1 " >
+                                                        <span v-if="orden.estado == 1 && tipoUser != 'auditoriaProduccion'" >
                                                             <i class=" ri-delete-bin-line f-3 text-danger" @click="AnularDetallePintura(item.id)"></i>
-                                                        </span> 
+                                                        </span>
                                                     </td>
                                                 </tr>
                                             </tbody>
@@ -570,7 +571,7 @@ Vue.component("comp-registro-pintura", {
                             </div>
 
 
-                            <div class="m-2" v-show="mostrarContenedor === 'formulario'">
+                            <div class="m-2" v-show="mostrarContenedor == 'formulario'">
                                 <div class="row">
                                     <div class="col-12 mb-3">
                                         <label for="" class="form-label">Fecha Inicio</label>
@@ -616,7 +617,7 @@ Vue.component("comp-registro-pintura", {
                                 </div>
                             </div>
                         </div>
-                        <div v-show="finalizar !=2 " style="text-align: right;" class="me-2 p-3">
+                        <div v-show="finalizar != 2 && tipoUser != 'auditoriaProduccion'" style="text-align: right;" class="me-2 p-3">
                             <button v-show="orden.estado == 1 && mostrarContenedor=='tabla'" class="btn btn-sm btn-info" @click="FinalizarPintura(orden.id)">Cambiar Actividad</button>
                             <button v-show="orden.estado == 1 && mostrarContenedor=='tabla'" class="btn btn-sm btn-success" @click="mostrarFormulario">+ Nuevo</button>
                         </div>

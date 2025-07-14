@@ -94,15 +94,18 @@
 								<div class="col-3 mt-2 pb-2 pt-2  d-flex align-items-center">
 									<h6 class="mb-0">Fecha Creación</h6>
 								</div>
-								<div class="col-6 mt-2 pb-2 pt-2  d-flex align-items-center">
+								<div class="col-5 mt-2 pb-2 pt-2  d-flex align-items-center">
 									<h6 class="mb-0" >Radicado</h6>
 								</div>
 								<div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center">
 									<h6 class="mb-0">Estado</h6>
 								</div>
+								<div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
+									<h6 class="mb-0 ">Adjuntos</h6>
+								</div>
 							</div>
-							<div class="row border-bottom card-radicado mx-1 px-0" v-for="(item, index) in control_corte" style="cursor: pointer;" @click="MostrarControlCorte(item.id,'pc')">
-								<div class="col-2 sticky-column py-2">
+							<div class="row border-bottom card-radicado mx-1 px-0" v-for="(item, index) in control_corte" style="cursor: pointer;">
+								<div class="col-2 sticky-column py-2" @click="MostrarControlCorte(item.id,'pc')">
 									<div class="row">
 										<div class="col-2 px-0 d-flex align-items-center justify-content-center">
 											<div class="form-check mt-0">
@@ -114,10 +117,10 @@
 										</div>
 									</div>
 								</div>
-								<div class="col-3 align-items-center py-2">
+								<div class="col-3 align-items-center py-2" @click="MostrarControlCorte(item.id,'pc')">
 									<p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="convertirFecha(item.fecha)" style="cursor:pointer;"></p>
 								</div>
-								<div class="col-6 align-items-center py-2" style="cursor:pointer;">
+								<div class="col-5 align-items-center py-2" style="cursor:pointer;" @click="MostrarControlCorte(item.id,'pc')">
 									<div class="d-flex flex-grow-1 overflow-hidden">
 										<div>
 											<h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" style="cursor: pointer" v-text="item.consecutivo_radicado">-- consecutivo radicado --</h5>
@@ -125,11 +128,17 @@
 										</div>
 									</div>
 								</div>
-								<div class="col-1 align-items-center py-2">
+								<div class="col-1 align-items-center py-2" @click="MostrarControlCorte(item.id,'pc')">
 									<span class="badge bg-soft-info my-2  text-info" v-show="item.estado == 1">Creado</span>
 									<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2">En Proceso</span>
 									<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 3">Finalizado</span>
 									<span class="badge bg-soft-dark my-2 text-dark" v-show="item.estado == 4">Borrador</span>
+								</div>
+								<div class="col-1 py-2 text-center" style="vertical-align: middle;">
+									<button @click="AbrirOffCanvasAdjuntos(item)" type="button" class="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle shadow-none" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver Adjuntos">
+										<i class="ri-archive-line fs-18"></i>
+										<span class="position-absolute topbar-badge cartitem-badge fs-10 translate-middle badge rounded-pill bg-danger" v-text="item.adjuntos?.length || 0"></span>
+									</button>
 								</div>
 							</div>
 						</div>
@@ -373,7 +382,7 @@
 							<div class="card-body px-1 pt-0">
 								<div id="tabla-ordenes-produccion" style="white-space: nowrap;">
 									<div class="row border-bottom mx-0 px-0" style="position: sticky; top: 0; z-index: 10;">
-										<div class="col-6 mt-2 pt-2 px-2">
+										<div class="col-4 mt-2 pt-2 px-2">
 											<h6>Radicado</h6>
 										</div>
 										<div class="col-3 mt-2 pt-2 text-center">
@@ -382,10 +391,13 @@
 										<div class="col-3 mt-2 pb-2 pt-2 text-center">
 											<h6>Estado</h6>
 										</div>
+										<div class="col-2 mt-2 pb-2 pt-2 text-center px-1">
+											<h6>Adjuntos</h6>
+										</div>
 									</div>
 									<div style="max-height: 78vh; overflow-y: auto;">
-										<div class="row border-bottom card-radicado mx-0 px-0" v-for="item in control_corte" @click="MostrarControlCorte(item.id,'movil')" style="cursor: pointer;">
-											<div class="col-6 py-2 px-2">
+										<div class="row border-bottom card-radicado mx-0 px-0" v-for="item in control_corte"  style="cursor: pointer;">
+											<div class="col-4 py-2 px-2" @click="MostrarControlCorte(item.id,'movil')">
 												<div class="d-flex flex-grow-1 overflow-hidden">
 													<div>
 														<h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" style="cursor: pointer" v-text="item.consecutivo_radicado">-- consecutivo radicado --</h5>
@@ -393,13 +405,19 @@
 													</div>
 												</div>
 											</div>
-											<div class="col-3 align-items-center text-center py-2  px-0">
+											<div class="col-3 align-items-center text-center py-2  px-0" @click="MostrarControlCorte(item.id,'movil')">
 												<p class="fs-12 text-muted text-truncate my-2 text-uppercase" v-text="convertirFecha(item.fecha)" ></p>
 											</div>
-											<div class="col-3 align-items-center text-center py-2  px-0">
+											<div class="col-3 align-items-center text-center py-2  px-0" @click="MostrarControlCorte(item.id,'movil')">
 												<span class="badge bg-soft-info my-2 text-info" v-show="item.estado == 1">Creado</span>
 												<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2">En Proceso</span>
 												<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 3">Finalizado</span>
+											</div>
+											<div class="col-2 align-items-center text-center py-2  px-0">
+												<button @click="AbrirOffCanvasAdjuntos(item)" type="button" class="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle shadow-none" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver Adjuntos">
+													<i class="ri-archive-line fs-18"></i>
+													<span class="position-absolute topbar-badge cartitem-badge fs-10 translate-middle badge rounded-pill bg-danger" v-text="item.adjuntos?.length || 0"></span>
+												</button>
 											</div>
 										</div>
 									</div>
@@ -561,6 +579,38 @@
 				</div>
 			</div>
 		</div>
+		<div class="offcanvas offcanvas-end" tabindex="-1" id="canvasAdjuntos" aria-labelledby="offcanvasRightLabel">
+            <div class="offcanvas-header bg-light">
+                <div class="d-flex w-100">
+                    <h5 id="offcanvasRightLabel m-0">Radicado -</h5>&nbsp;
+                    <h5 id="offcanvasRightLabel m-0" v-text="registro.consecutivo_radicado"></h5>
+                </div>
+                <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            </div>
+            <div class="offcanvas-body pt-0">
+                <comp-lista-adjuntos
+					:nombre-carpeta="'Planos producción'"
+					:adjuntos="registro.adjuntos"
+					:modulo="'control-ensamble'"
+					ref="listaAdjuntos"
+				></comp-lista-adjuntos>
+            </div>
+        </div>
+		<div class="modal fade" id="iframeModal" tabindex="-1" role="dialog" aria-labelledby="iframeModalTitle" aria-hidden="true" style="width: 100% !important; ">
+            <div class="modal-dialog modal-fullscreen" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="iframeModalTitle">Detalles del documento</h5>
+                        <button type="button" class="btn btn-sm btn-close" data-bs-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true"></span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <iframe id="frame_vale" src="" frameborder="0" style="width:100% !important;height: 100% !important;"></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
 		<div  class="modal fade" id="modalAsignarCortador" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-lg">
                 <div class="modal-content">
@@ -683,6 +733,7 @@
 
 <script src="{{ URL::asset('build/js/app.js') }}"></script>
 <script src="/js/global.js"></script>
+<script src="/js/base_ordenes_produccion/componentes/comp-lista-adjuntos.js"></script>
 <script src="/js/control_corte/componentes/comp-parciales-corte.js?v=<?php echo date('YmdHis'); ?>"></script>
 <script src="/js/control_corte/tools.js?v=<?php echo date('YmdHis'); ?>"></script>
 <script src="/js/control_corte/control_corte.js?v=<?php echo date('YmdHis'); ?>"></script>

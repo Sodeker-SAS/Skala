@@ -135,7 +135,7 @@ Vue.component("comp-registro-silicona", {
             vue_global.ajax_peticion("ListarDetallesSilicona", registro, [
                 (respuesta) => {
                     this.listaRegistros = respuesta.listaRegistros;
-                    if (this.listaRegistros.length == 0 && this.orden.actividad == 7) {
+                    if (this.listaRegistros.length == 0 && this.orden.actividad == 7 && this.tipoUser != 'auditoriaProduccion') {
                         this.bandera = 1
                         this.mostrarFormulario();
                     }
@@ -403,7 +403,8 @@ Vue.component("comp-registro-silicona", {
     },
     props: [
         "orden",
-        "operarios"
+        "operarios",
+        "tipoUser"
     ],
     mounted() {
         this.configurarFlatpickr();
@@ -411,16 +412,15 @@ Vue.component("comp-registro-silicona", {
     },
     template: /* vue-html */`
     <div class="accordion custom-accordionwithicon" :id="'accordionWithicon_silicona' + orden.id">
-        <div class="accordion-item shadow" :class="estadoSiliconaComp"> 
+        <div class="accordion-item shadow" :class="estadoSiliconaComp">
             <h2 class="accordion-header" :id="'accordionwithicon_silicona'+ orden.id">
                 <button :id="'btn-silicona' + orden.id" class="accordion-button collapsed" type="button" data-bs-toggle="collapse" :data-bs-target="'#accor_icon_silicona'+ orden.id" aria-expanded="false" :aria-controls="'accor_icon_silicona'+ orden.id"  @click="cambiarEstadoAcordeon()">
-                    <i class=" ri-drop-line"></i>&nbsp;Silicona  
-                </button> 
-                
+                    <i class=" ri-drop-line"></i>&nbsp;Silicona
+                </button>
             </h2>
             <div :id="'accor_icon_silicona'+ orden.id" class="accordion-collapse collapse" :aria-labelledby="'accordionwithicon_silicona'+ orden.id" :data-bs-parent="'#accordionWithicon_silicona'+ orden.id">
                 <div class=" px-0 pt-0 accordion-body">
-                    <div v-show="mostrarContenedor ==='tabla'">             
+                    <div v-show="mostrarContenedor =='tabla'">
                         <div class=" card-body">
                             <div class="table-responsive ">
                                 <table class="table table-centered align-middle table-nowrap">
@@ -432,11 +432,11 @@ Vue.component("comp-registro-silicona", {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr v-if="listaRegistros.length === 0">
+                                        <tr v-if="listaRegistros.length == 0">
                                             <td colspan="3" class="text-center">
                                                 No hay información
                                             </td>
-                                        </tr> 
+                                        </tr>
                                         <tr v-for="item in listaRegistros" :key="item.id">
                                             <td>
                                                 <span>{{ formatDate(item.fecha_inicio) }}</span>
@@ -453,13 +453,13 @@ Vue.component("comp-registro-silicona", {
                                             <td class="">
                                                 <span class="me-3 ">
                                                     <i class="ri-eye-line text-success align-items-center" @click="MostrarDetalleSilicona(item.id, 'listar')"></i>
-                                                </span> 
-                                                <span v-if="orden.estado_silicona != 2" class="me-3">
+                                                </span>
+                                                <span v-if="orden.estado_silicona != 2 && tipoUser != 'auditoriaProduccion'" class="me-3">
                                                     <i class=" ri-edit-line f-3 text-info" @click="MostrarDetalleSilicona(item.id,'actualizar')"></i>
                                                 </span>
-                                                <span v-if="orden.estado_silicona != 2 " >
+                                                <span v-if="orden.estado_silicona != 2 && tipoUser != 'auditoriaProduccion' " >
                                                     <i class=" ri-delete-bin-line f-3 text-danger" @click="AnularDetalleSilicona(item.id)"></i>
-                                                </span> 
+                                                </span>
                                             </td>
                                         </tr>
                                     </tbody>
@@ -467,7 +467,7 @@ Vue.component("comp-registro-silicona", {
                             </div>
                         </div>
                     </div>
-                    <div class="m-2" v-show="mostrarContenedor === 'formulario'">
+                    <div class="m-2" v-show="mostrarContenedor == 'formulario'">
                         <div class="row">
                             <div class="col-12 mb-3">
                                 <label for="" class="form-label">Fecha Inicio</label>
@@ -519,7 +519,7 @@ Vue.component("comp-registro-silicona", {
                     </div>
                     <div>
                 </div>
-                <div v-show="this.orden.estado_silicona != 2 && this.orden.actividad == 7" style="text-align: right;" class="me-2">
+                <div v-show="this.orden.estado_silicona != 2 && this.orden.actividad == 7 && tipoUser != 'auditoriaProduccion'" style="text-align: right;" class="me-2">
                     <button v-show="mostrarContenedores == 0" class="btn btn-sm btn-info" @click="FinalizarSilicona(orden.id)">Finalizar</button>
                     <button v-show="mostrarContenedores == 0" class="btn btn-sm btn-success" @click="mostrarFormulario('nuevo')">+ Nuevo</button>
                 </div>
