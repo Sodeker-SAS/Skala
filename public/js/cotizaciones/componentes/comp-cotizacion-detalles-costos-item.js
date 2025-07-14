@@ -91,7 +91,7 @@ Vue.component("comp-cotizacion-detalles-costos-item", {
     <table class="table table-borderless table-sm table-centered align-middle table-nowrap table-hover mb-1">
       <thead class="text-muted border-dashed border border-start-0 border-end-0 bg-light-subtle">
         <tr>
-          <th>Parametro</th>
+          <th>Parámetro</th>
           <th></th>
           <th class="text-end">Valor unitario</th>
           <th class="text-end">Valor total</th>

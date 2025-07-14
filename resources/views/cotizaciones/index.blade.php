@@ -260,20 +260,20 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Dropify/0.2.2/js/dropify.min.js" integrity="sha512-8QFTrG0oeOiyWo/VM9Y8kgxdlCryqhIxVeRpWSezdRRAvarxVtwLnGroJgnVW9/XBRduxO/z1GblzPrMQoeuew==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.0/dist/fancybox/fancybox.umd.js"></script>
   
-  <script src="/js/global.js"></script>
-  <script src="js/app.js"></script>
+  <script src="/js/global.js?v={{ config('app.app_version') }}"></script>
+  <script src="js/app.js?v={{ config('app.app_version') }}"></script>
 
-  <script src="/js/cotizaciones/componentes/comp-lista-cotizaciones.js"></script>
-  <script src="/js/cotizaciones/componentes/comp-cotizacion-form-info-general.js"></script>
-  <script src="/js/cotizaciones/componentes/comp-cotizacion-items.js"></script>
-  <script src="/js/cotizaciones/componentes/comp-cotizacion-item.js"></script>
-  <script src="/js/cotizaciones/componentes/comp-cotizacion-item-composicion.js"></script>
-  <script src="/js/cotizaciones/componentes/comp-cotizacion-item-composicion-line.js"></script>
-  <script src="/js/cotizaciones/componentes/comp-cotizacion-totales.js"></script>
-  <script src="/js/cotizaciones/componentes/comp-cotizacion.js"></script>
-  <script src="/js/cotizaciones/componentes/comp-mostrar-cotizacion.js"></script>
-  <script src="/js/cotizaciones/componentes/comp-cotizacion-detalles-costos-item.js"></script>
+  <script src="/js/cotizaciones/componentes/comp-lista-cotizaciones.js?v={{ config('app.app_version') }}"></script>
+  <script src="/js/cotizaciones/componentes/comp-cotizacion-form-info-general.js?v={{ config('app.app_version') }}"></script>
+  <script src="/js/cotizaciones/componentes/comp-cotizacion-items.js?v={{ config('app.app_version') }}"></script>
+  <script src="/js/cotizaciones/componentes/comp-cotizacion-item.js?v={{ config('app.app_version') }}"></script>
+  <script src="/js/cotizaciones/componentes/comp-cotizacion-item-composicion.js?v={{ config('app.app_version') }}"></script>
+  <script src="/js/cotizaciones/componentes/comp-cotizacion-item-composicion-line.js?v={{ config('app.app_version') }}"></script>
+  <script src="/js/cotizaciones/componentes/comp-cotizacion-totales.js?v={{ config('app.app_version') }}"></script>
+  <script src="/js/cotizaciones/componentes/comp-cotizacion.js?v={{ config('app.app_version') }}"></script>
+  <script src="/js/cotizaciones/componentes/comp-mostrar-cotizacion.js?v={{ config('app.app_version') }}"></script>
+  <script src="/js/cotizaciones/componentes/comp-cotizacion-detalles-costos-item.js?v={{ config('app.app_version') }}"></script>
 
 
-  <script src="/js/cotizaciones/cotizaciones.js"></script>
+  <script src="/js/cotizaciones/cotizaciones.js?v={{ config('app.app_version') }}"></script>
 @stop
