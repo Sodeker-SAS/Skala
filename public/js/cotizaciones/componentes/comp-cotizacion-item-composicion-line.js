@@ -1,6 +1,9 @@
 Vue.component("comp-cotizacion-item-composicion-line", {
   name: "comp-cotizacion-item-composicion-line",
-  inject: ["ActualizarSerieItem"],
+  inject: [
+    "ActualizarSerieItem", 
+    "item", // INFORMACION GENERAL DEL ITEM
+  ],
   data: function () {
     return {
       registro: {
@@ -319,9 +322,22 @@ Vue.component("comp-cotizacion-item-composicion-line", {
           $("#modal-tipologia-" + this.registro.id).modal("show");
         }
 
+        
         setTimeout(() => {
           this.GenerarSerieItemCotizacion();
         }, 1500);
+
+        this.$nextTick(() => {
+
+          this.clearEdits();
+          
+          this.registro.cantidad = this.item.cantidad;
+          this.registro.largo = this.item.largo;
+          this.registro.alto = this.item.alto;
+          
+          this.cargarRegistroEnCeldas();
+          this.initInputs();
+        });
 
       } else if (this.registro.tipoArticulo == 'vidrio' && this.hayVentaneriaActiva == true) {
         
@@ -399,12 +415,20 @@ Vue.component("comp-cotizacion-item-composicion-line", {
     },
 
     AbrirModalArticulo() {
+      if (this.tipoVista == 'ver') {
+        return false;
+      }
+
       $("#modal-articulo-" + this.registro.id).modal("show");
 
       this.$emit("buscar-articulo-ventaneria");
     },
 
     AbrirModalTipologia() {
+      if (this.tipoVista == 'ver') {
+        return false;
+      }
+      
       if (this.registro.tipoArticulo == 'ventaneria') {
         $("#modal-tipologia-" + this.registro.id).modal("show");
         this.ListarTipologiasPorSistema(this.registro.idArticulo);

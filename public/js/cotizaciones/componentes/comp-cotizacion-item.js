@@ -1,6 +1,11 @@
 Vue.component("comp-cotizacion-item", {
   name: "comp-cotizacion-item",
   inject: ["CalcularTotalesCotizacion"],
+  provide() {
+    return {
+      item: this.item,
+    };
+  },
   data: function () {
     return {
       // collapsed: true, // true: colapsado, false: expandido
@@ -18,6 +23,11 @@ Vue.component("comp-cotizacion-item", {
       },
 
       mostrarCostosItem: false, // Para inicializar el componente de costos por item
+
+      alerta: {
+        estado: false, // true: alerta activa, false: alerta inactiva
+        mensaje: "",
+      },
     };
   },
   methods: {
@@ -161,6 +171,14 @@ Vue.component("comp-cotizacion-item", {
       this.mostrarCostosItem = true;
     },
 
+    EvaluarAreaSuperaComp() {
+      if (this.item.area_unit > 0 && this.totales.totalM2 > 0) {
+        const supera =  this.item.area_unit < this.totales.totalM2;
+        this.alerta.estado = supera;
+        this.alerta.mensaje = supera ? "El área total de los detalles supera el área del item." : "";
+      }
+    }
+
   },
   computed: {
     itemColor() {
@@ -171,15 +189,19 @@ Vue.component("comp-cotizacion-item", {
         color = 'info';
       }
 
+      if (this.alerta.estado) {
+        color = 'danger';
+      }
+
       return color;
     },
-
-    areaSuperaComp() {
-      if (this.item.area_unit > 0 && this.totales.totalM2 > 0) {
-        return this.item.area_unit < this.totales.totalM2;
-      }
-      
-      return false;
+  },
+  watch: {
+    'item.area_unit': function(newValue, oldValue) {
+      this.EvaluarAreaSuperaComp();
+    },
+    'totales.totalM2': function(newValue, oldValue) {
+      this.EvaluarAreaSuperaComp();
     }
   },
   props: [
@@ -296,7 +318,7 @@ Vue.component("comp-cotizacion-item", {
                     <b>Composición</b>
                 </div>
                 <div class="flex-shrink-0" >
-                  <a href="#!" class="text-primary text-decoration-underline" @click="AbrirModalCostosItem()">
+                  <a href="#!" class="text-primary text-decoration-underline mx-2" @click="AbrirModalCostosItem()">
                     <b>ver detalles</b>
                   </a>
                   <a href="#!" class="text-success text-decoration-underline" @click="CrearArticuloItemCotizacion()" v-if="tipoVista != 'ver'">
@@ -327,8 +349,8 @@ Vue.component("comp-cotizacion-item", {
                 </comp-cotizacion-item-composicion>
 
                 <!-- Danger Alert -->
-                <div class="alert alert-danger alert-border-left alert-dismissible fade show mx-2" role="alert" v-if="areaSuperaComp">
-                  <i class="ri-error-warning-line me-3 align-middle"></i> <strong>Alerta</strong> - El área total de los detalles supera el área del item.
+                <div class="alert alert-danger alert-border-left alert-dismissible fade show mx-2" role="alert" v-if="alerta.estado == true">
+                  <i class="ri-error-warning-line me-3 align-middle"></i> <strong>Alerta</strong> - {{ alerta.mensaje }}
                 </div>
               </div>
 
