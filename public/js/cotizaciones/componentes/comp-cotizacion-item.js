@@ -17,7 +17,7 @@ Vue.component("comp-cotizacion-item", {
         valorTotal: 0,
       },
 
-      mostrarCostosItem: false, // Para mostrar u ocultar los costos del item
+      mostrarCostosItem: false, // Para inicializar el componente de costos por item
     };
   },
   methods: {
@@ -330,8 +330,13 @@ Vue.component("comp-cotizacion-item", {
                 <div class="alert alert-danger alert-border-left alert-dismissible fade show mx-2" role="alert" v-if="areaSuperaComp">
                   <i class="ri-error-warning-line me-3 align-middle"></i> <strong>Alerta</strong> - El área total de los detalles supera el área del item.
                 </div>
-
               </div>
+
+              <div class="row" v-if="item.notas">
+                <label class="form-label ms-3">Notas</label>
+                <div class="text-muted fs-12" v-html="item.notas"></div>
+              </div>
+
             </div>
           </div>
         </div>
