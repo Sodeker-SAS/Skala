@@ -1162,7 +1162,7 @@
                                         <h6 class="text-center" >Estado</h6>
                                     </div>
                                 </div>
-                                <div class="row border-bottom card-radicado mx-0 px-0" v-for="item in control_pintura_agrupado" @click="MostrarControl(item.id,'Ver','movil')" style="cursor: pointer;">
+                                <div class="row border-bottom card-radicado mx-0 px-0" v-for="item in control_pintura_agrupado"  style="cursor: pointer;">
                                     {{-- <div class="col-2 align-items-center text-center py-2 px-0">
                                         <h5 class="fs-13 text-truncate my-2 text-info consecutivo-radicado" v-text="item.consecutivo"></h5>
                                     </div> --}}
@@ -1173,18 +1173,18 @@
                                                     <input class="form-check-input check-tamano" type="checkbox" v-model="item.check" @input="SeleccionarOrdenPintura(item)" >
                                                 </div>
                                             </div>
-                                            <div class="col-8 " style="cursor: pointer;">
+                                            <div class="col-8 " style="cursor: pointer;" @click="MostrarControl(item.id,'Ver','movil')">
                                                 <h5 class="fs-13 text-truncate my-2 text-info consecutivo-radicado" v-text="item.consecutivo"></h5>
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col-3 align-items-center text-center py-2  px-0">
+                                    <div class="col-3 align-items-center text-center py-2  px-0" @click="MostrarControl(item.id,'Ver','movil')">
                                         <p id="obra" class="fs-12 text-muted text-truncate my-2 text-uppercase" v-text="convertirFecha(item.fecha)" >22 ENE 2024</p>
                                     </div>
-                                    <div class="col-3 align-items-center text-center py-2  px-0">
+                                    <div class="col-3 align-items-center text-center py-2  px-0" @click="MostrarControl(item.id,'Ver','movil')">
                                         <p class="text-muted text-truncate fs-12 my-2 text-uppercase px-0" v-text="convertirHora(item.hora)"></p>
                                     </div>
-                                    <div class="col-3 align-items-center text-center py-2  px-0<">
+                                    <div class="col-3 align-items-center text-center py-2  px-0" @click="MostrarControl(item.id,'Ver','movil')">
                                         <span class="badge bg-soft-info my-2 text-info" v-show="item.estado == 1">Creado</span>
                                         <span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2">En Proceso</span>
                                         <span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 3">Finalizado</span>
