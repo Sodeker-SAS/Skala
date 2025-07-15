@@ -1188,13 +1188,13 @@ Vue.component("card-items-radicados", {
                                 </a>
                             </div>
 
-                            <div v-if="(TipoUser == 'admin' || TipoUser == 'controlalistamiento') && estado">
+                            <div v-if="(TipoUser == 'admin' || TipoUser == 'controlalistamiento' || TipoUser == 'directorTecnicoArketipo' ) && estado">
                                 <a href="#" class="link-danger d-block p-1 px-2" @click="Anular()">
                                     <i class="ri-indeterminate-circle-line align-bottom me-1"></i> Anular
                                 </a>
                             </div>
 
-                            <div v-if="!estado && TipoUser == 'admin'">
+                            <div v-if="!estado">
                                 <span class="text-danger d-block p-1 px-2">
                                     <i class="ri-indeterminate-circle-line align-bottom me-1"></i> Anulado
                                 </span>
@@ -1303,7 +1303,7 @@ Vue.component("card-items-radicados", {
                                 </a>
                             </div>
 
-                            <div v-if="(TipoUser == 'admin' || TipoUser == 'controlalistamiento') && estado">
+                            <div v-if="(TipoUser == 'admin' || TipoUser == 'controlalistamiento' || TipoUser == 'directorTecnicoArketipo' ) && estado">
                                 <a href="#" class="link-danger d-block p-1 px-2" @click="Anular()">
                                     <i class="ri-indeterminate-circle-line align-bottom me-1"></i> Anular
                                 </a>
