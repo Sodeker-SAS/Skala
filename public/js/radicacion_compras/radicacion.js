@@ -1,4 +1,4 @@
-var vue_radicacion_compras = new Vue({
+var vue_radicacion = new Vue({
     el: "#app",
     data: {
         //Objeto agregado por error de "extension"
@@ -47,6 +47,11 @@ var vue_radicacion_compras = new Vue({
         paneles_adjuntos: [],
         usuariosAlmacen: [],
         referencia_paneles_DB: [],
+        solicitudes_materiales: [],
+        solicitudes_materialesold: [],
+        solicitudes_materiales_lines: [],
+        solicitudes_materiales_linesold: [],
+        registroSolicitud:{},
         registro: {},
 
         idUsuario: "",
@@ -210,6 +215,8 @@ var vue_radicacion_compras = new Vue({
             paneles: "",
         },
         idTipoFiltro: "todos",
+        tabActivo: "pendiente",
+        todo_material_seleccionado: false,
     },
     methods: {
         EnvioCorreoRespuesta(
@@ -1176,8 +1183,10 @@ var vue_radicacion_compras = new Vue({
             }),
                 $("#txt_a_seguimientos").removeClass("active show");
             $("#txt_a_adjuntos").removeClass("active show");
+            $("#txt_a_solicitudes").removeClass("active show");
             $("#project-activities").removeClass("fade active show");
             $("#project-documents").removeClass("fade active show");
+            $("#project-solicitudes").removeClass("fade active show");
             $("#txt_a_detalle").addClass("active show");
             $("#project-overview").addClass("fade active show");
             // alert("entro");
@@ -1295,6 +1304,7 @@ var vue_radicacion_compras = new Vue({
                         }
                     }
                     //  --------
+                    //Activarlo al finalizar solicitudes
                     self.ListarArchivosRadicacion();
                     self.ListarArchivosRadicacionAlistamiento();
                     self.ListarItemsRadicado();
@@ -1346,6 +1356,8 @@ var vue_radicacion_compras = new Vue({
                         }, 1000);
                         $(".select2radmate").select2();
                     }
+                    $("#listado-principal-solicitud").css("display", "");
+                    $("#listado-detalles-solicitud").css("display", "none");
                 },
             ]);
         },
@@ -3492,6 +3504,214 @@ var vue_radicacion_compras = new Vue({
             // this.radicaciones = this.radicacionesold;
             // vue_global.ajax_datatable_peticion("table_radicaciones");
         },
+        ListarSolicitudesRadicado(){
+            
+            let registro = {
+                id_radicado: this.registroRadicado.id
+            };
+            this.solicitudes_materiales = [];
+            this.solicitudes_materialesold = [];
+            vue_global.ajax_peticion("ListarSolicitudesRadicado", registro,[
+                (respuesta) => {
+                    this.solicitudes_materiales = respuesta.solicitudes_materiales;
+                    this.solicitudes_materialesold = respuesta.solicitudes_materiales;
+                }
+            ]);
+        },
+        convertirFechaMostrar(fecha) {
+            return vue_global.convertirFechaMostrar(fecha);
+        },
+        MostrarSolicitudMaterial(id) {
+            this.registroSolicitud = {};
+            this.solicitudes_materiales_lines = [];
+            this.solicitudes_materiales_linesold = [];
+            this.registroSolicitud = this.solicitudes_materiales.find(
+                (solicitud) => solicitud.id == id
+            );
+            // this.btnMostrarSolicitud = "ver";
+            vue_global.ajax_peticion("MostrarSolicitudMaterial", { id: id }, [
+                (respuesta) => {
+                    this.solicitudes_materiales_lines =
+                        respuesta.solicitudes_materiales_lines;
+                    this.solicitudes_materiales_linesold =
+                        respuesta.solicitudes_materiales_lines;
+                        $("#listado-principal-solicitud").css("display", "none");
+                        $("#listado-detalles-solicitud").css("display", "");
+                },
+            ]);
+        },
+        CambiarTab(tab) {
+            this.tabActivo = tab;
+            this.solicitudes_materiales = [];
+
+            if (!Array.isArray(this.solicitudes_materialesold)) {
+                console.warn(
+                    "solicitudes_materialesold no está definido o no es un array"
+                );
+                this.solicitudes_materialesold = [];
+            }
+
+            let filtrado = [];
+
+            switch (this.tabActivo) {
+                case "pendiente":
+                    filtrado = this.solicitudes_materialesold.filter(
+                        (item) => item.estado == 1
+                    );
+                    break;
+                case "gestionado":
+                    filtrado = this.solicitudes_materialesold.filter(
+                        (item) => item.estado == 2
+                    );
+                    break;
+                case "todos":
+                    filtrado = this.solicitudes_materialesold.slice(); // copiar todo
+                    break;
+            }
+
+            // Ordenar por consecutivo numéricamente
+            filtrado.sort((a, b) => {
+                return parseInt(a.consecutivo) - parseInt(b.consecutivo);
+            });
+
+            this.solicitudes_materiales = filtrado;
+        },
+        VolerListadoSolicitudes(){
+            $("#listado-principal-solicitud").css("display", "");
+            $("#listado-detalles-solicitud").css("display", "none");
+        },
+        CambiarValorCantidad(material, tipo) {
+            if (tipo == "sumar") {
+                if (material.cantidad_enviar < material.cantidad) {
+                    material.cantidad_enviar++;
+                }
+            } else if (tipo == "restar") {
+                if (material.cantidad_enviar > 1) {
+                    material.cantidad_enviar--;
+                }
+            }
+
+            // Actualizar también la cantidad en solicitudes_materiales_linesold
+            const materialOld = this.solicitudes_materiales_linesold.find(
+                (item) => item.id == material.id
+            );
+            if (materialOld) {
+                materialOld.cantidad_enviar = material.cantidad_enviar;
+            }
+
+
+        },
+        ValidarCantidad(material) {
+            // Eliminar cualquier carácter que no sea número
+            material.cantidad_enviar = String(material.cantidad_enviar)
+                .replace(/[^\d]/g, "")
+                .replace(/,/g, "");
+
+            // Permitir vacío
+            if (material.cantidad_enviar == "") {
+                const materialOld = this.solicitudes_materiales_linesold.find(
+                    (item) => item.id == material.id
+                );
+                if (materialOld) {
+                    materialOld.cantidad_enviar = material.cantidad_enviar;
+                }
+                return;
+            }
+
+            // Convertir a número
+            material.cantidad_enviar = Number(material.cantidad_enviar);
+
+            // Limitar al máximo permitido
+            if (material.cantidad_enviar > material.cantidad) {
+                material.cantidad_enviar = material.cantidad;
+            }
+
+            // Actualizar también la cantidad en solicitudes_materiales_linesold
+            const materialOld = this.solicitudes_materiales_linesold.find(
+                (item) => item.id == material.id
+            );
+            if (materialOld) {
+                materialOld.cantidad_enviar = material.cantidad_enviar;
+            }
+        },
+        SeleccionarTodosMateriales(){
+            this.solicitudes_materiales_lines.forEach((material) => {
+                if (material.estado != 2) {
+                    material.seleccionado = this.todo_material_seleccionado;
+                }
+            });
+            this.solicitudes_materiales_linesold.forEach((material) => {
+                if (material.estado != 2) {
+                    material.seleccionado = this.todo_material_seleccionado;
+                }
+            });
+        },
+        SeleccionarMaterial(material) {
+            const materialOld = this.solicitudes_materiales_linesold.find(
+            (item) => item.id == material.id
+            );
+            if (materialOld) {
+            materialOld.seleccionado = material.seleccionado;
+            }
+
+            // Validar si todos los materiales con estado diferente a 2 tienen seleccionado igual a true
+            const todosSeleccionados = this.solicitudes_materiales_lines.every(
+            (item) => item.estado == 2 || item.seleccionado == true
+            );
+
+            this.todo_material_seleccionado = todosSeleccionados;
+        },
+        EnviarMaterial(material) {
+            if (material.cantidad_enviar == 0) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "¡Alerta!",
+                    text: "Ingrese una cantidad mayor a 0 para continuar."
+                });
+                return false;
+            }
+
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+
+            swalWithBootstrapButtons.fire({
+                title: "Confirmar envío",
+                text: `¿Desea enviar ${material.cantidad_enviar} unidad(es) del material "${material.referencia}"?`,
+                icon: "warning",
+                showCancelButton: true,
+                showCloseButton: true,
+                confirmButtonText: "Sí, enviar",
+                cancelButtonText: "No, cancelar",
+                reverseButtons: true,
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    let registro = {
+                        id_solicitud_material_line: material.id,
+                        cantidad: material.cantidad_enviar,
+                    };
+
+                    vue_global.ajax_peticion("EnviarMaterial", registro, [
+                        (respuesta) => {
+                            Swal.fire({
+                                icon: respuesta.Tipo,
+                                title: respuesta.Titulo,
+                                text: respuesta.Respuesta,
+                                timer: 1500,
+                            });
+                            if (respuesta.Tipo == "success") {
+                                this.ListarSolicitudesRadicado();
+                                this.VolerListadoSolicitudes();
+                            }
+                        },
+                    ]);
+                }
+            });
+        }
     },
     /**
      * Mounted es lo PRIMERO que ocurre cuando se carga la pagina

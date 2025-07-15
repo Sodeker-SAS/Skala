@@ -895,7 +895,7 @@ class ControlEnsambleController extends Controller
                 "materiales"=> $materiales
             ];
         } catch (\Throwable $th) {
-            // dd($th); // Puedes descomentar esto para debug
+            dd($th); // Puedes descomentar esto para debug
             $mensaje = [
                 "Titulo" => "Error",
                 "Respuesta" => "Algo salió mal. Contáctese con el administrador del sistema.",
@@ -1069,13 +1069,15 @@ class ControlEnsambleController extends Controller
             $ultimo = solicitudes_materiales::orderBy('id', 'desc')->first();
             $consecutivoNum = $ultimo && is_numeric($ultimo->consecutivo) ? (int)$ultimo->consecutivo + 1 : 1;
             $consecutivo = str_pad($consecutivoNum, 3, "0", STR_PAD_LEFT);
+            $id_usuario = (!empty($datos->idUsuario) && $datos->idUsuario > 0) ? $datos->idUsuario : Auth::user()->id;
             $solicitud_material = new solicitudes_materiales();
+            $solicitud_material->id_radicado = $datos->id_radicado;
             $solicitud_material->id_orden_produccion = $datos->id_orden;
             $solicitud_material->consecutivo = $consecutivo;
             $solicitud_material->fecha = date('Y-m-d');
             $solicitud_material->estado = 1; // Estado inicial
-            $solicitud_material->id_usuario_crea = $datos->idUsuario ?? Auth::user()->id;
-            $solicitud_material->id_usuario_modifica = $datos->idUsuario ?? Auth::user()->id;
+            $solicitud_material->id_usuario_crea = $id_usuario ;
+            $solicitud_material->id_usuario_modifica = $id_usuario ;
             $solicitud_material->created_at = date('Y-m-d H:i:s');
             $solicitud_material->updated_at = date('Y-m-d H:i:s');
             $solicitud_material->save();
@@ -1085,8 +1087,9 @@ class ControlEnsambleController extends Controller
                 $solicitud_material_detalle->id_solicitud_material = $solicitud_material->id;
                 $solicitud_material_detalle->id_material = $material->id;
                 $solicitud_material_detalle->cantidad = $material->cantidad_solicitar;
-                $solicitud_material_detalle->id_usuario_crea = $datos->idUsuario ?? Auth::user()->id;
-                $solicitud_material_detalle->id_usuario_modifica = $datos->idUsuario ?? Auth::user()->id;
+                $solicitud_material_detalle->estado = 1;
+                $solicitud_material_detalle->id_usuario_crea = $id_usuario;
+                $solicitud_material_detalle->id_usuario_modifica = $id_usuario;
                 $solicitud_material_detalle->created_at = date('Y-m-d H:i:s');
                 $solicitud_material_detalle->updated_at = date('Y-m-d H:i:s');
                 $solicitud_material_detalle->save();
@@ -1120,10 +1123,19 @@ class ControlEnsambleController extends Controller
                     'solicitudes_materiales_lines.id_solicitud_material',
                     'materiales.referencia',
                     'materiales.descripcion',
-                    // 'materiales.cantidad as cantidad_real',
-                    'solicitudes_materiales_lines.cantidad'
+                    'solicitudes_materiales_lines.cantidad',
+                    'solicitudes_materiales_lines.estado'
                 )
-                ->get();
+                ->get()
+                ->map(function ($item) {
+                    $item->seleccionado = false;
+                    $item->cantidad_gestionado = DB::table('solicitudes_materiales_lines_detalles')
+                        ->where('id_solicitud_material_line', $item->id)
+                        ->sum('cantidad') ?? 0;
+                    $item->cantidad_pendiente = max(0, $item->cantidad - $item->cantidad_gestionado);
+                    $item->cantidad_enviar = $item->cantidad_pendiente;
+                    return $item;
+                });
 
             $mensaje = [
                 "Titulo" => "Éxito",

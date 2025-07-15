@@ -429,6 +429,8 @@ Route::get('compras-update', [RadicacionComprasController::class,'ActualizarComp
 
 Route::post('ActualizarRadicadoCompras', [RadicacionComprasController::class,'ActualizarRadicadoCompras'])->middleware('auth');
 Route::post('EnviarRadicadoAlmacen', [RadicacionComprasController::class,'EnviarRadicadoAlmacen'])->middleware('auth');
+Route::post('ListarSolicitudesRadicado', [RadicacionComprasController::class,'ListarSolicitudesRadicado'])->middleware('auth');
+Route::post('EnviarMaterial', [RadicacionComprasController::class,'EnviarMaterial'])->middleware('auth');
 
 // Rutas productos arketipos
 Route::get('/productosArketipos', [ProductosArketiposController::class,'index'])->middleware('auth');

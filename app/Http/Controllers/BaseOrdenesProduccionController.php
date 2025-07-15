@@ -3071,12 +3071,13 @@ class BaseOrdenesProduccionController extends Controller {
                     $troqueladores = DB::table('users')->whereIn('id', $idsTroqueladores)->select('id', 'name')->get()->toArray();
                     $ensambladores = DB::table('users')->whereIn('id', $idsEnsambladores)->select('id', 'name')->get()->toArray();
 
+                    $orden->editar_actividad = false;
                     $ordenArray = (array) $orden;
                     $ordenArray['cortadores'] = $cortadores;
                     $ordenArray['troqueladores'] = $troqueladores;
                     $ordenArray['ensambladores'] = $ensambladores;
-
                     return $ordenArray;
+
                 })->toArray();
 
             $mensaje = [
