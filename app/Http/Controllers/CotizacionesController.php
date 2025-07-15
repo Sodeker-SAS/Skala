@@ -5,6 +5,26 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
+use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Support\Facades\Storage;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use PhpOffice\PhpSpreadsheet\Chart\Chart;
+use PhpOffice\PhpSpreadsheet\Chart\DataSeries;
+use PhpOffice\PhpSpreadsheet\Chart\DataSeriesValues;
+use PhpOffice\PhpSpreadsheet\Chart\Layout;
+use PhpOffice\PhpSpreadsheet\Chart\Legend;
+use PhpOffice\PhpSpreadsheet\Worksheet\Drawing;
+use PhpOffice\PhpSpreadsheet\Chart\PlotArea;
+use PhpOffice\PhpSpreadsheet\Chart\Title;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Font;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Color;
+
 use App\Models\cotizaciones as Cotizacion;
 use App\Models\terceros as Tercero;
 use App\Models\cotizaciones_items as CotizacionItem;
@@ -25,26 +45,6 @@ use App\Models\configuraciones_cotizaciones_zonas as ConfiguracionCotizacionZona
 use App\Models\configuraciones_cotizaciones_lines as ConfiguracionCotizacionLine;
 use App\Models\configuraciones_cotizaciones_rubros as ConfiguracionCotizacionRubro;
 use App\Models\precios_instalaciones_lines as PrecioInstalacionLine;
-
-use Maatwebsite\Excel\Facades\Excel;
-use Illuminate\Support\Facades\Storage;
-use PhpOffice\PhpSpreadsheet\IOFactory;
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
-use PhpOffice\PhpSpreadsheet\Chart\Chart;
-use PhpOffice\PhpSpreadsheet\Chart\DataSeries;
-use PhpOffice\PhpSpreadsheet\Chart\DataSeriesValues;
-use PhpOffice\PhpSpreadsheet\Chart\Layout;
-use PhpOffice\PhpSpreadsheet\Chart\Legend;
-use PhpOffice\PhpSpreadsheet\Worksheet\Drawing;
-use PhpOffice\PhpSpreadsheet\Chart\PlotArea;
-use PhpOffice\PhpSpreadsheet\Chart\Title;
-use PhpOffice\PhpSpreadsheet\Cell\DataType;
-use PhpOffice\PhpSpreadsheet\Style\Alignment;
-use PhpOffice\PhpSpreadsheet\Style\Font;
-use PhpOffice\PhpSpreadsheet\Style\Fill;
-use PhpOffice\PhpSpreadsheet\Style\Border;
-use PhpOffice\PhpSpreadsheet\Style\Color;
 
 
 
@@ -492,7 +492,7 @@ class CotizacionesController extends Controller {
                     ->first();
 
                     
-                $precio_final = $perfil->precio_final ?? 0;
+                $precio_final = $perfil->precio_pintura ?? 0;
                 $total_metros = ($largo / 1000) * $cantidad; // Convertir mm a metros
                 $valor_total = $precio_final * $total_metros;
 
@@ -500,7 +500,7 @@ class CotizacionesController extends Controller {
                     'status' => 'success',
                     'titulo' => 'Éxito',
                     'mensaje' => 'Perfil obtenido exitosamente.',
-                    'valor_unitario' => $perfil->precio_final,
+                    'valor_unitario' => $perfil->precio_pintura,
                     'valor_total' => $valor_total,
                     'total' => $total_metros,
                     'id_precio' => $perfil->id,
