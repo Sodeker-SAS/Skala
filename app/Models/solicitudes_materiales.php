@@ -13,6 +13,7 @@ class solicitudes_materiales extends Model
         'id',
         'consecutivo',
         'fecha',
+        'id_radicado',
         'id_orden_produccion',
         'estado',
         'id_usuario_crea',

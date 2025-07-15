@@ -15,6 +15,7 @@ class solicitudes_materiales_lines extends Model
         'id_solicitud_material',
         'id_material',
         'cantidad',
+        'estado',
         'id_usuario_crea',
         'id_usuario_modifica',
         'created_at',

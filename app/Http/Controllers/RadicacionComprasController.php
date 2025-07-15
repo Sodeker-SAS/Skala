@@ -784,4 +784,56 @@ class RadicacionComprasController extends Controller
 
         return json_encode($mensaje);
     }
+    public function ListarSolicitudesRadicado(){
+        $datos = json_decode($_POST['data']);
+        $id_radicado = $datos->id_radicado ?? null;
+        $solicitudes_materiales = [];
+        try{
+            $solicitudes_materiales = DB::table('solicitudes_materiales')
+                ->join('ordenes_produccion_radicados', 'ordenes_produccion_radicados.id', '=', 'solicitudes_materiales.id_orden_produccion')
+                ->join('radicaciones', 'ordenes_produccion_radicados.id_radicado', '=', 'radicaciones.id')
+                ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
+                ->join('obras', 'contratos.idObra', '=', 'obras.id')
+                ->leftJoin('users', 'users.id', '=', 'solicitudes_materiales.id_usuario_crea')
+                ->select(
+                    'solicitudes_materiales.id',
+                    'solicitudes_materiales.consecutivo',
+                    'solicitudes_materiales.fecha',
+                    'solicitudes_materiales.estado',
+                    'obras.nombre as nombre_obra',
+                    'radicaciones.consecutivo as consecutivo_radicado',
+                    'solicitudes_materiales.id_orden_produccion',
+                    'ordenes_produccion_radicados.orden_produccion',
+                    'users.name as nombre_solicitante'
+                )
+                ->where('solicitudes_materiales.id_radicado', $id_radicado)
+                // ->distinct()
+                ->get();
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo las solicitudes materiales correctamente","Tipo"=>"success","solicitudes_materiales"=>$solicitudes_materiales];
+        } catch (\Throwable $th) {
+            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contacte con al administrador del sistema.","Tipo"=>"error"];
+        }
+        return json_encode($mensaje);
+    }
+    public function EnviarMaterial(){
+        $datos = json_decode[$_POST('data')];
+        try {
+            $fechaActual = date("Y-m-d");
+            $fechaHoraActual = date("Y-m-d H:i:s");
+            DB::table('solicitudes_materiales_lines_detalles')->insert([
+                'id_solicitud_material_line' => $datos->id_solicitud_material_line,
+                'fecha' => $fechaActual,
+                'cantidad' => $datos->cantidad,
+                'id_usuario_crea' => Auth::user()->id,
+                'id_usuario_modifica' => Auth::user()->id,
+                'created_at' => $fechaHoraActual,
+                'updated_at' => $fechaHoraActual,
+            ]);
+
+            $mensaje = ["Titulo" => "Éxito", "Respuesta" => "El material se envio correctamente", "Tipo" => "success"];
+        } catch (\Throwable $th) {
+            $mensaje = ["Titulo" => "Error", "Respuesta" => "Algo salió mal, contacte con el administrador del sistema.", "Tipo" => "error"];
+        }
+        return json_encode($mensaje);
+    }
 }

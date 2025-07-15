@@ -1094,6 +1094,8 @@ var vue_control_pintura = new Vue({
                             window.localStorage.getItem("idOrdenPintura") !=
                             null
                         ) {
+                            console.log('entro');
+                            
                             var id =
                                 window.localStorage.getItem("idOrdenPintura");
                             var accion = "Ver";
@@ -1237,7 +1239,8 @@ var vue_control_pintura = new Vue({
                         $("#card-movil").css("display", "none");
                         // $("#barra-superior-agrupado-movil").css("display", "none");
                         $("#card-detallado-movil").css("display", "");
-                        $("#card-superior-detallado-movil").css("display", "");
+                        // $("#card-superior-detallado-movil").css("display", "");
+                        $("#card-superior-detallado-movil").removeClass("oculto");
                         this.$nextTick(() => {
                             $('[data-bs-toggle="tooltip"]').tooltip("dispose");
                             $('[data-bs-toggle="tooltip"]').tooltip();
@@ -1509,7 +1512,8 @@ var vue_control_pintura = new Vue({
             $("#card-movil").css("display", "");
             // $("#barra-superior-agrupado-movil").css("display", "");
             $("#card-detallado-movil").css("display", "none");
-            $("#card-superior-detallado-movil").css("display", "none");
+            // $("#card-superior-detallado-movil").css("display", "none");
+            $("#card-superior-detallado-movil").addClass("oculto");
         },
         RecibirTodaLaCantida(item) {
             const swalWithBootstrapButtons = Swal.mixin({

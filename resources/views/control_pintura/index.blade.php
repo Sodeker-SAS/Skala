@@ -1043,7 +1043,7 @@
             </div>
         </div>
         <div id="vista-principal-movil" v-if="isMobile">
-            <div id="card-superior-detallado-movil" class="row" style="display: none;">
+            <div id="card-superior-detallado-movil" class="row oculto" >
                 <div class="col-12 px-1">
                     <div class="card mb-1">
                         <div class="card-header ps-2 pe-4 py-1">
@@ -1058,31 +1058,79 @@
             </div>
             <div class="row">
                 <div class="col-12 px-1">
-                    <div class="card mb-1" id="card-movil">
-                        <div class="card-body">
+                    <div id="card-movil">
+                        <div class="card mb-1">
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-12 px-2">
+                                        <div class="d-flex flex-wrap gap-2">
+                                            <button type="button" @click="CambiarNav('creado')"
+                                                :class="['btn btn-sm rounded-pill btn-light waves-effect mb-2', { activeBtnFinalizado: estadoActivo == 'creado' }]">
+                                                Creado
+                                                <span class="badge bg-danger ms-1 rounded-pill my-1 mb-2" v-text="control_pintura_agrupadoold.filter((item) => item.estado == 1).length"></span>
+                                            </button>
+                                            <button type="button" @click="CambiarNav('en_proceso')"
+                                                :class="['btn btn-sm rounded-pill btn-light waves-effect mb-2', { activeBtnFinalizado: estadoActivo == 'en_proceso' }]">
+                                                En Proceso
+                                                <span class="badge bg-danger ms-1 rounded-pill my-1" v-text="control_pintura_agrupadoold.filter((item) => item.estado == 2).length"></span>
+                                            </button>
+                                            <button type="button" @click="CambiarNav('finalizado')"
+                                                :class="['btn btn-sm rounded-pill btn-light waves-effect py-2 mb-2', { activeBtnFinalizado: estadoActivo == 'finalizado' }]">
+                                                Finalizado
+                                            </button>
+                                            <button type="button" @click="CambiarNav('todos')"
+                                                :class="['btn btn-sm rounded-pill btn-light waves-effect py-2 mb-2', { activeBtnFinalizado: estadoActivo == 'todos' }]">
+                                                Todos
+                                            </button>
+                                            <button class="btn btn-sm btn-info d-flex align-items-center py-2 ms-auto mb-2"
+                                                @click="AbrirModalImportarRequerimientosAluminio()"
+                                                v-if="tipoUser != 'pintura' && tipoUser != 'supervisor_pintura' && tipoUser != 'direccionCalidad'">
+                                                <i class="ri-file-upload-line me-1"></i> Importar
+                                            </button>
+                                            <div class="btn-group shadow mb-2">
+                                                <button type="button" class="btn btn-sm btn-primary shadow-none" @click="MostrarFiltros()">
+                                                <i class="ri-filter-line me-1 align-bottom"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-sm btn-primary shadow-none dropdown-toggle dropdown-toggle-split"
+                                                data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></button>
+                                                <div class="dropdown-menu">
+                                                <a class="dropdown-item d-flex align-items-center" @click="GeneraExcelControlPinturaMultiple()" style="cursor: pointer;">
+                                                    <i class="ri-file-excel-2-line me-1 fs-15"></i> Exportar Excel
+                                                </a>
+                                                <a class="dropdown-item d-flex align-items-center" @click="descargarPDFMultiple()" style="cursor: pointer;">
+                                                    <i class="ri-file-pdf-line fs-15"></i> Generar PDF
+                                                </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card mb-1 p-3" id="filtros" v-show="mostrarFiltros">
                             <div class="row">
-                                <div class="col-12">
-                                    <button type="button" @click="CambiarNav('creado')"
-                                        :class="['btn btn-sm rounded-pill btn-light waves-effect', { activeBtnFinalizado: estadoActivo == 'creado' }]">
-                                        Creado
-                                        <span class="badge bg-danger ms-1 rounded-pill my-1" v-text="control_pintura_agrupadoold.filter((item) => item.estado == 1).length"></span>
-                                    </button>
-
-                                    <button type="button" @click="CambiarNav('en_proceso')"
-                                        :class="['btn btn-sm rounded-pill btn-light waves-effect', { activeBtnFinalizado: estadoActivo == 'en_proceso' }]">
-                                        En Proceso
-                                        <span class="badge bg-danger ms-1 rounded-pill my-1" v-text="control_pintura_agrupadoold.filter((item) => item.estado == 2).length"></span>
-                                    </button>
-
-                                    <button type="button" @click="CambiarNav('finalizado')"
-                                        :class="['btn btn-sm rounded-pill btn-light waves-effect py-2', { activeBtnFinalizado: estadoActivo == 'finalizado' }]">
-                                        Finalizado
-                                    </button>
-
-                                    <button type="button" @click="CambiarNav('todos')"
-                                        :class="['btn btn-sm rounded-pill btn-light waves-effect py-2', { activeBtnFinalizado: estadoActivo == 'todos' }]">
-                                        Todos
-                                    </button>
+                                <div class="col-5 col-md-4 mb-3">
+                                    <label class="label-control">Cod radicado</label>
+                                    <input type="number" id="txt_cod_rad_filtro" class="form-control" placeholder="Código radicado" @keyup.enter="FiltrarOrdenesPintura()">
+                                </div>
+                                <div class="col-7 col-md-4 mb-3">
+                                    <label class="label-control">Obra</label>
+                                    <select id="sel_obra" class="form-control select2" @keyup.enter="FiltrarOrdenesPintura()" >
+                                        <option  value="todos">Todos</option>
+                                        <option :value="item.id_radicado" v-for="item in obras" v-text="item.consecutivo + ' - ' +item.nombre_obra"></option>
+                                    </select>
+                                </div>
+                                <div class="col-12 col-md-4 mb-3">
+                                    <label class="label-control">Acabado</label>
+                                    <div class="d-flex">
+                                        <select id="sel_acabado_requerido" class="form-control select2" @keyup.enter="FiltrarOrdenesPintura()" >
+                                            <option  value="todos">Todos</option>
+                                            <option :value="item.nombre_acabado" v-for="item in acabados" v-text="item.nombre_acabado"></option>
+                                        </select>
+                                        <button type="button" class="btn btn-primary mx-3" @click="FiltrarOrdenesPintura()" >
+                                            <i class=" ri-search-line me-1 align-bottom"></i>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -1091,8 +1139,18 @@
                         <div class="card-body px-1 pt-0">
                             <div id="tabla-ordenes-produccion" style="white-space: nowrap;">
                                 <div class="row border-bottom mx-0 px-0">
-                                    <div class="col-2 mt-2 pt-2 align-items-center">
-                                        <h6>Cons.</h6>
+                                    <div class="col-3 mt-2 pt-2 align-items-center">
+                                        {{-- <h6>Cons.</h6> --}}
+                                        <div class="row">
+                                            <div class="col-4 d-flex align-items-center justify-content-center px-0">
+                                                <div class="form-check mt-0">
+                                                    <input class="form-check-input check-tamano" type="checkbox" v-model="todos_check_agrupado" @input="SeleccionarTodosLasOrdenesPintura()">
+                                                </div>
+                                            </div>
+                                            <div class="col-8 d-flex align-items-center justify-content-center">
+                                                <h6 class="mb-0">Cons.</h6> <!-- Eliminamos margen extra del h6 -->
+                                            </div>
+                                        </div>
                                     </div>
                                     <div class="col-3 mt-2 pt-2 align-items-center">
                                         <h6 class="text-center">Fecha</h6>
@@ -1100,13 +1158,25 @@
                                     <div class="col-3 mt-2 pt-2 align-items-center">
                                         <h6 class="text-center">Hora</h6>
                                     </div>
-                                    <div class="col-4 mt-2 pb-2 pt-2 align-items-center">
+                                    <div class="col-3 mt-2 pb-2 pt-2 align-items-center">
                                         <h6 class="text-center" >Estado</h6>
                                     </div>
                                 </div>
                                 <div class="row border-bottom card-radicado mx-0 px-0" v-for="item in control_pintura_agrupado" @click="MostrarControl(item.id,'Ver','movil')" style="cursor: pointer;">
-                                    <div class="col-2 align-items-center text-center py-2 px-0">
+                                    {{-- <div class="col-2 align-items-center text-center py-2 px-0">
                                         <h5 class="fs-13 text-truncate my-2 text-info consecutivo-radicado" v-text="item.consecutivo"></h5>
+                                    </div> --}}
+                                    <div class="col-3 align-items-center text-center py-2 px-0">
+                                        <div class="row">
+                                            <div class="col-4 pe-0 d-flex justify-content-end">
+                                                <div class="form-check mt-0">
+                                                    <input class="form-check-input check-tamano" type="checkbox" v-model="item.check" @input="SeleccionarOrdenPintura(item)" >
+                                                </div>
+                                            </div>
+                                            <div class="col-8 " style="cursor: pointer;">
+                                                <h5 class="fs-13 text-truncate my-2 text-info consecutivo-radicado" v-text="item.consecutivo"></h5>
+                                            </div>
+                                        </div>
                                     </div>
                                     <div class="col-3 align-items-center text-center py-2  px-0">
                                         <p id="obra" class="fs-12 text-muted text-truncate my-2 text-uppercase" v-text="convertirFecha(item.fecha)" >22 ENE 2024</p>
@@ -1114,11 +1184,10 @@
                                     <div class="col-3 align-items-center text-center py-2  px-0">
                                         <p class="text-muted text-truncate fs-12 my-2 text-uppercase px-0" v-text="convertirHora(item.hora)"></p>
                                     </div>
-                                    <div class="col-4 align-items-center text-center py-2  px-0<">
+                                    <div class="col-3 align-items-center text-center py-2  px-0<">
                                         <span class="badge bg-soft-info my-2 text-info" v-show="item.estado == 1">Creado</span>
                                         <span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2">En Proceso</span>
                                         <span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 3">Finalizado</span>
-                                        <span class="badge bg-soft-dark my-2 text-dark" v-show="item.estado == 4">Borrador</span>
                                     </div>
                                 </div>
                             </div>
@@ -1164,10 +1233,12 @@
                                                                 </div>
                                                             </div>
                                                             <div class="row">
-                                                                <div class="col-6 px-1">
+                                                                <div class="col-12 px-1">
                                                                     <h6 class="text-muted">Acabado Requerido: <span class="text-dark">@{{item.acabado_requerido}}</span></h6>
                                                                 </div>
-                                                                <div class="col-6 px-1">
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="col-12 px-1">
                                                                     <h6 class="text-muted">Código SAP: <span class="text-dark">@{{item.codigo_sap}}</span></h6>
                                                                 </div>
                                                             </div>
@@ -1330,6 +1401,9 @@
         integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw=="
         crossorigin="anonymous" referrerpolicy="no-referrer" />
     <style>
+        .oculto{
+            display: none !important;
+        }
         .card-radicado:hover {
             background-color: #f3f6f9 !important;
         }
