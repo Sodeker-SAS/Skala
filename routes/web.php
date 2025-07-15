@@ -66,6 +66,7 @@ use App\Http\Controllers\MaquinasController;
 use App\Http\Controllers\FormularioCalidadController;
 use App\Http\Controllers\ControlCalidadController;
 use App\Http\Controllers\MaterialesController;
+use App\Http\Controllers\PlantillaController;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Artisan;
@@ -1009,6 +1010,14 @@ Route::post('AsignarResponsableMultipleSilicona', [ControlSiliconaController::cl
 Route::post('GuardarDetalleControlSilicona', [ControlSiliconaController::class, 'GuardarDetalleControlSilicona'])->middleware('auth');
 Route::post('ReenviarDevoluvionesSilicona', [ControlSiliconaController::class, 'ReenviarDevoluvionesSilicona'])->middleware('auth');
 Route::post('FinalizarOrdenSilicona', [ControlSiliconaController::class, 'FinalizarOrdenSilicona'])->middleware('auth');
+
+//Plantillas
+Route::get('plantillas', [PlantillaController::class,'index'])->middleware('auth');
+Route::post('ListarPlantillas', [PlantillaController::class,'Listar'])->middleware('auth');
+Route::post('GuardarPlantilla', [PlantillaController::class,'Guardar'])->middleware('auth');
+Route::post('MostrarPlantilla', [PlantillaController::class,'Mostrar'])->middleware('auth');
+Route::post('ActualizarPlantilla', [PlantillaController::class,'Actualizar'])->middleware('auth');
+Route::post('EliminarPlantilla', [PlantillaController::class,'Eliminar'])->middleware('auth');
 
 Route::post('CrearCotizacion', [CotizacionesController::class, 'CrearCotizacion'])->middleware('auth');
 Route::post('ObtenerDatosInicialesCotizacion', [CotizacionesController::class, 'ObtenerDatosInicialesCotizacion'])->middleware('auth');
