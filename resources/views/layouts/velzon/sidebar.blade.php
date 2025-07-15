@@ -88,16 +88,6 @@
                             </a>
                         </li>
                     @endif
-                    @if(Auth::user()->hasRole('admin') ||
-                        Auth::user()->hasRole('residente_obra') ||
-                        Auth::user()->hasRole('supervisorObra')
-                        )
-                        <li class="nav-item">
-                            <a class="nav-link menu-link" href="menu-seleccionar-obra">
-                                <i class="ri-survey-line "></i> <span>Asistencia Obra</span>
-                            </a>
-                        </li>
-                    @endif
 
                     @if(Auth::user()->hasRole('gestion_humana'))
                         <li class="nav-item">
@@ -130,7 +120,17 @@
                             </a>
                         </li>
                     @endif
-
+                    @if(Auth::user()->hasRole('admin') ||
+                        Auth::user()->hasRole('residente_obra') ||
+                        Auth::user()->hasRole('supervisorObra') ||
+                        Auth::user()->id == 90
+                        )
+                        <li class="nav-item">
+                            <a class="nav-link menu-link" href="menu-seleccionar-obra">
+                                <i class="ri-survey-line "></i> <span>Asistencia Obra</span>
+                            </a>
+                        </li>
+                    @endif
                     @if(Auth::user()->hasRole('admin') ||
                         Auth::user()->hasRole('lideringenieria') ||
                         Auth::user()->hasRole('ingenieria') ||

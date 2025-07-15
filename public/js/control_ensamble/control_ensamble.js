@@ -1643,7 +1643,7 @@ let vue_control_ensamble = new Vue({
             // Permitir vacío
             if (material.cantidad_solicitar === "") {
                 // Sincronizar también vacío
-                const old = this.materialesConfirmarold.find(
+                const old = this.materialesold.find(
                     (m) => m.id == material.id
                 );
                 if (old) old.cantidad_solicitar = "";

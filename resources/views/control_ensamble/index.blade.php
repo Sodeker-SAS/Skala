@@ -531,7 +531,8 @@
 													<p class="fs-12 text-muted text-truncate my-2 text-uppercase" v-text="item.orden_produccion" ></p>
 												</div>
 												<div class="col-2 align-items-center text-center py-2  px-0" >
-													<span class="badge bg-soft-info my-2  text-info" v-show="item.estado == 1">Creado</span>
+													<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 1">Pendiente</span>
+													<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 2">Gestionado</span>
 												</div>
 											</div>
 										</div>
@@ -727,7 +728,7 @@
 							</div>
 						</div>
 						<div class="col-2 d-flex align-items-center justify-content-end pe-4">
-							{{-- <button type="button" class="btn  btn-info shadow-none me-2" @click="MostrarSolicitudMaterial()"><i class="ri-file-add-line align-bottom fs-14"></i></button> --}}
+							<button type="button" class="btn  btn-info shadow-none me-2" @click="MostrarSolicitudMaterial()"><i class="ri-file-add-line align-bottom fs-14"></i></button>
 							<button type="button" class="btn  btn-primary shadow-none" @click="MostrarFiltros()"><i class="ri-filter-line align-bottom fs-14"></i></button>
 						</div>
 					</div>
