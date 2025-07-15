@@ -649,6 +649,7 @@ class CotizacionesController extends Controller {
         try {
             $datos = json_decode($request->data);
             $tipo_articulo = $datos -> tipoArticulo;
+            $id_composicion = $datos->idComposicion;
 
             if ($tipo_articulo == 'ventaneria') {
 
@@ -702,10 +703,21 @@ class CotizacionesController extends Controller {
 
             
             } elseif ($tipo_articulo == 'vidrio') {
+
+                // Buscar el articulo de ventaneria asociado a la composición
+                $articulo_ventaneria = CotizacionItemComposicionLine::where('id_composicion', $id_composicion)
+                    ->where('tipo', 1) // Tipo 4 es ventaneria
+                    ->first();
+                
+                $id_articulo_ventaneria = $articulo_ventaneria ? $articulo_ventaneria->id_articulo : 0;
+
+                $sistema = Sistema::find($id_articulo_ventaneria);
+                $grosor_maximo_sistema = $sistema ? $sistema->grosor_maximo : 999; // buscar el grosor maximo permitido por el sistema de ventaneria, en caso de que no haya maximo permitido buscar 999
             
                 // Para vidrio usas la unidad 9
                 $articulos = DB::table('vidrios_paneles')
                     ->where('vidrios_paneles.is_cotizador', 1)
+                    ->where('vidrios_paneles.grosor', '<=', $grosor_maximo_sistema)
                     ->join('unidades as u', function($join) {
                         $join->on('u.id', '=', DB::raw('9'));
                     })

@@ -10,7 +10,7 @@ class vidrios_paneles extends Model
     use HasFactory;
 
     protected $fillable = [
-        'codigo', 'tratamiento', 'descripcion', 'color', 'tipo', 'valorM2', 'porcentaje_ruptura', 'porcentaje_variacion', 'total_m2', 'is_cotizador', 'created_at', 'id_usuario_crea', 'updated_at', 'id_usuario_modifica', 'estado'
+        'codigo', 'tratamiento', 'descripcion', 'color', 'tipo', 'valorM2', 'porcentaje_ruptura', 'porcentaje_variacion', 'total_m2', 'is_cotizador', 'grosor', 'created_at', 'id_usuario_crea', 'updated_at', 'id_usuario_modifica', 'estado'
     ];
 
     public $timestamps = false;

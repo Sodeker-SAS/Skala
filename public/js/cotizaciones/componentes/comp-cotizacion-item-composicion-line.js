@@ -449,6 +449,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
         
         const registro = {
           tipoArticulo: tipo,
+          idComposicion: this.detalle.id_composicion || 0,
         };
 
         vue_global.ajax_peticion("ListarArticulosPorTipo", registro, [
@@ -727,6 +728,15 @@ Vue.component("comp-cotizacion-item-composicion-line", {
         class="py-2" 
         :id="'td-cantidad-' + detalle.id"
         style="cursor: pointer;"
+        v-show="tipoVista != 'ver'"
+      >
+        {{ registro.cantidad }}
+      </td>
+
+      <td 
+        class="py-2"
+        style="cursor: pointer;"
+        v-show="tipoVista == 'ver'"
       >
         {{ registro.cantidad }}
       </td>
@@ -738,22 +748,26 @@ Vue.component("comp-cotizacion-item-composicion-line", {
           'py-2',
           'editable-' + detalle.id,
           'numeric-' + detalle.id,
-          { 'text-danger': fueraRangoLargo }
+          { 'text-danger': fueraRangoLargo },
         ]"
         style="cursor: pointer;"
-        v-show="habilitarLargo"
+        v-show="habilitarLargo && tipoVista != 'ver'"
       >
         {{ registro.largo }}
       </td>
 
       <!-- Lectura de largo -->
       <td
-        class="py-2 bg-light"
-        :class="{ 'text-danger': fueraRangoLargo }"
-        v-show="!habilitarLargo"
+        class="py-2"
+        v-show="!habilitarLargo || tipoVista == 'ver'"
+        :class="{
+          'text-danger': fueraRangoLargo,
+          'bg-light': !habilitarLargo
+        }"
       >
         {{ registro.largo }}
       </td>
+
 
 
       <!-- Cuando el campo es editable -->
@@ -766,16 +780,19 @@ Vue.component("comp-cotizacion-item-composicion-line", {
           { 'text-danger': fueraRangoAlto }
         ]"
         style="cursor: pointer;"
-        v-show="habilitarAlto"
+        v-show="habilitarAlto && tipoVista != 'ver'"
       >
       {{ registro.alto }}
       </td>
 
       <!-- Cuando el campo está en modo sólo lectura -->
       <td
-        class="py-2 bg-light"
-        :class="{ 'text-danger': fueraRangoAlto }"
-        v-show="!habilitarAlto"
+        class="py-2"
+        :class="{
+          'text-danger': fueraRangoAlto,
+          'bg-light': !habilitarAlto
+        }"
+        v-show="!habilitarAlto || tipoVista == 'ver'"
       >
       {{ registro.alto }}
       </td>
@@ -804,6 +821,15 @@ Vue.component("comp-cotizacion-item-composicion-line", {
         class="py-2" 
         :id="'td-notas-' + detalle.id"
         style="cursor: pointer;"
+        v-show="tipoVista != 'ver'"
+      >
+        {{ registro.notas }}
+      </td>
+
+      <td
+        class="py-2"
+        style="cursor: pointer;"
+        v-show="tipoVista == 'ver'"
       >
         {{ registro.notas }}
       </td>
