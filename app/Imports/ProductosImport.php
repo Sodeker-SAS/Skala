@@ -358,6 +358,9 @@ class ProductosImport implements ToCollection, WithStartRow
         });
         $nuevoarray = array_values($nuevoarray);
         //LONUEVO
+
+        $datosAgrupadosNuevo = [];
+
         foreach ($nuevoarray as $elemento) {
             $item = null;
             $detalle = [];
