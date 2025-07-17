@@ -20,18 +20,296 @@ class ControlCorteController extends Controller
     {
         return view('control_corte.index');
     }
+    // public function GenerarOrdenCorte()
+    // {
+    //     $datos = json_decode($_POST['data']);
+    //     try {
+    //         $fechaActual      = date('Y-m-d');
+    //         $fechaHoraActual  = date('Y-m-d H:i:s');
+    //         $id_usuario       = Auth::user()->id;
+    //         $idsControlPinturaCreados = [];
+    //         $radicadosAVerificar = collect();
+    //         $grupos = collect();
+
+    //         // Agrupamos por id_control_pintura y id_radicado
+    //         foreach ($datos->radicados_seleccionados as $item) {
+    //             $grupo = new \stdClass();
+    //             $grupo->id_control_pintura = $item->id_control_pintura;
+    //             $grupo->id_radicado        = $item->id_radicado;
+    //             $grupos->push([
+    //                 $item->id_control_pintura . '-' . $item->id_radicado
+    //                     => collect([$grupo])
+    //             ]);
+    //             $radicadosAVerificar->push($item->id_radicado);
+    //         }
+    //         $grupos = $grupos->collapse();
+
+    //         // 1) Detectar qué radicados YA tienen orden de producción
+    //         $radicadosConOrdenProduccion = DB::table('ordenes_produccion_radicados')
+    //             ->whereIn('id_radicado', $radicadosAVerificar)
+    //             ->pluck('id_radicado')
+    //             ->unique();
+
+    //         // 2) Detectar cuáles NO tienen orden de producción
+    //         $radicadosSinOrdenProduccion = $radicadosAVerificar->diff($radicadosConOrdenProduccion);
+
+    //         // Variables para separar permitidos (idTipo 2/3) e impedidos
+    //         $radicadosPermitir = [];
+    //         $radicadosImpedir  = [];
+    //         $radicadosGeneradosTipo23 = [];
+
+    //         if ($radicadosSinOrdenProduccion->isNotEmpty()) {
+    //             foreach ($radicadosSinOrdenProduccion as $idRad) {
+    //                 $registroRad = DB::table('radicaciones')
+    //                     ->select('id', 'consecutivo', 'idTipo','idContrato')
+    //                     ->where('id', $idRad)
+    //                     ->first();
+
+    //                 if (! $registroRad) {
+    //                     // No existe el radicado en radicaciones
+    //                     $radicadosImpedir[] = "(id $idRad no existe en radicaciones)";
+    //                     continue;
+    //                 }
+
+    //                 if ($registroRad->idTipo == 2 || $registroRad->idTipo == 3) {
+    //                     // 2.a) Creamos automáticamente un registro en ordenes_produccion_radicados
+    //                     // DB::table('ordenes_produccion_radicados')->insert([
+    //                     //     'id_radicado'       => $registroRad->id,
+    //                     //     'id_contrato'       => $registroRad->idContrato,
+    //                     //     'orden_produccion'  => 'Sin Definir',
+    //                     //     'cantidad_perfiles_unit' => 0,
+    //                     //     'cantidad_perfiles_total' => 0,
+    //                     //     'actividad'         => 1,
+    //                     //     'estado'            => 2, // Estado activo
+    //                     //     'id_usuario_crea'   => $id_usuario,
+    //                     //     'id_usuario_modifica' => $id_usuario,
+    //                     //     'created_at'        => $fechaHoraActual,
+    //                     //     'updated_at'        => $fechaHoraActual,
+    //                     // ]);
+    //                     $radicadosPermitir[] = $idRad;
+    //                     $radicadosGeneradosTipo23[] = $idRad;
+    //                 } else {
+    //                     // 2.b) Si no es tipo 2 ni 3, lo marcamos como impedido
+    //                     $radicadosImpedir[] = $registroRad->consecutivo;
+    //                 }
+    //             }
+
+    //             // 3) Recalculamos radicadosConOrdenProduccion para incluir los recién insertados
+    //             $radicadosConOrdenProduccion = DB::table('ordenes_produccion_radicados')
+    //                 ->whereIn('id_radicado', $radicadosAVerificar)
+    //                 ->pluck('id_radicado')
+    //                 ->unique();
+    //         }
+
+    //         // 4) Recorremos cada grupo y solo procesamos los radicados que efectivamente ahora tienen orden.
+    //         foreach ($grupos as $grupo) {
+    //             $first              = $grupo->first();
+    //             $id_control_pintura = $first->id_control_pintura;
+    //             $id_radicado        = $first->id_radicado;
+
+    //             // Si este radicado NO está en $radicadosConOrdenProduccion, lo saltamos
+    //             if (! $radicadosConOrdenProduccion->contains($id_radicado)) {
+    //                 continue;
+    //             }
+
+    //             // Verificar si ya existe control_corte / control_vidrio
+    //             $yaExisteCorte = control_corte::where('id_radicado', $id_radicado)
+    //                 ->exists();
+
+    //             $yaExisteVidrio = control_vidrio::where('id_radicado', $id_radicado)
+    //                 ->exists();
+
+    //             // 1) Si no existe registro en control_corte, lo creamos siempre
+    //             if (!$yaExisteCorte) {
+    //                 $control = control_corte::where('estado', '!=', 0)
+    //                     ->orderBy('id', 'desc')
+    //                     ->first();
+    //                 $consecutivo = $control ? ((int)$control->consecutivo + 1) : 1;
+    //                 $consecutivo = str_pad($consecutivo, 3, "0", STR_PAD_LEFT);
+
+    //                 $control_corte = new control_corte();
+    //                 $control_corte->id_control_pintura  = $id_control_pintura;
+    //                 $control_corte->id_radicado         = $id_radicado;
+    //                 $control_corte->consecutivo         = $consecutivo;
+    //                 $control_corte->fecha               = $fechaActual;
+    //                 $control_corte->estado              = in_array($id_radicado, $radicadosGeneradosTipo23) ? 3 : 1;
+    //                 $control_corte->tipo_orden          = in_array($id_radicado, $radicadosGeneradosTipo23) ? 1 : null;
+    //                 $control_corte->id_usuario_crea     = $id_usuario;
+    //                 $control_corte->id_usuario_modifica = $id_usuario;
+    //                 $control_corte->created_at          = $fechaHoraActual;
+    //                 $control_corte->updated_at          = $fechaHoraActual;
+    //                 $control_corte->save();
+    //             }
+
+    //             // 2) Sólo creamos en control_vidrio si NO es uno de los radicadosGeneradosTipo23
+    //             if (!$yaExisteVidrio) {
+    //                 $controlVidrioAnterior = control_vidrio::where('estado', '!=', 0)
+    //                     ->orderBy('id', 'desc')
+    //                     ->first();
+    //                 $consecutivoVidrio = $controlVidrioAnterior
+    //                     ? ((int)$controlVidrioAnterior->consecutivo + 1)
+    //                     : 1;
+    //                 $consecutivoVidrio = str_pad($consecutivoVidrio, 3, "0", STR_PAD_LEFT);
+
+    //                 $control_vidrio = new control_vidrio();
+    //                 $control_vidrio->id_control_pintura  = $id_control_pintura;
+    //                 $control_vidrio->id_radicado         = $id_radicado;
+    //                 $control_vidrio->consecutivo         = $consecutivoVidrio;
+    //                 $control_vidrio->fecha               = $fechaActual;
+    //                 $control_vidrio->estado              = 1;
+    //                 $control_vidrio->id_usuario_crea     = $id_usuario;
+    //                 $control_vidrio->id_usuario_modifica = $id_usuario;
+    //                 $control_vidrio->created_at          = $fechaHoraActual;
+    //                 $control_vidrio->updated_at          = $fechaHoraActual;
+    //                 $control_vidrio->save();
+    //             }
+
+    //             $idsControlPinturaCreados[] = $id_control_pintura;
+
+    //             // Lógica de estados de corte y troquelado
+    //             $estadosCorte = DB::table('ordenes_produccion_radicados')
+    //                 ->where('id_radicado', $id_radicado)
+    //                 ->whereNotNull('orden_produccion')
+    //                 // ->where('actividad', '!=', 0)
+    //                 ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
+    //                 ->pluck('estado_corte');
+    //             if ($estadosCorte->isNotEmpty()) {
+    //                 if ($estadosCorte->contains(2)) {
+    //                     $existe = control_troquelado::where('id_radicado', $id_radicado)->exists();
+    //                     if (! $existe) {
+    //                         $corte = control_corte::where('id_radicado', $id_radicado)
+    //                             ->orderBy('id')
+    //                             ->first();
+    //                         $control = control_troquelado::orderBy('id', 'desc')->first();
+    //                         $consecutivo = $control
+    //                             ? ((int)$control->consecutivo + 1)
+    //                             : 1;
+    //                         $consecutivo = str_pad($consecutivo, 3, "0", STR_PAD_LEFT);
+
+    //                         $radicadosTroquelado = DB::table('ordenes_produccion_radicados')
+    //                             ->where('id_radicado', $id_radicado)
+    //                             ->whereNotNull('orden_produccion')
+    //                             // ->where('actividad', '!=', 0)
+    //                             ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
+    //                             ->pluck('estado_troquelado');
+
+    //                         $estado_troquelado = 1;
+    //                         if ($radicadosTroquelado->every(fn($estado) => $estado == 2)) {
+    //                             $estado_troquelado = 3;
+    //                         } elseif ($radicadosTroquelado->contains(1) || $radicadosTroquelado->contains(2)) {
+    //                             $estado_troquelado = 2;
+    //                         } elseif ($radicadosTroquelado->every(fn($estado) => is_null($estado))) {
+    //                             $estado_troquelado = 1;
+    //                         }
+
+    //                         control_troquelado::create([
+    //                             'consecutivo'         => $consecutivo,
+    //                             'fecha'               => date('Y-m-d'),
+    //                             'id_control_corte'    => $corte->id,
+    //                             'id_radicado'         => $id_radicado,
+    //                             'estado'              => $estado_troquelado,
+    //                             'id_usuario_crea'     => $id_usuario,
+    //                             'created_at'          => date('Y-m-d H:i:s'),
+    //                             'updated_at'          => date('Y-m-d H:i:s'),
+    //                         ]);
+    //                     }
+    //                 }
+    //                 if ($estadosCorte->every(fn($estado) => $estado == 2)) {
+    //                     $nuevoEstado = 3;
+    //                 } elseif ($estadosCorte->contains(1) || $estadosCorte->contains(2)) {
+    //                     $nuevoEstado = 2;
+    //                 } else {
+    //                     $nuevoEstado = null;
+    //                 }
+    //                 if (! is_null($nuevoEstado)) {
+    //                     control_corte::where('id_radicado', $id_radicado)
+    //                         ->update([
+    //                             'estado'              => $nuevoEstado,
+    //                             'id_usuario_modifica' => $id_usuario,
+    //                             'updated_at'          => $fechaHoraActual
+    //                         ]);
+    //                 }
+
+    //                 DB::table('ordenes_produccion_radicados')
+    //                     ->where('id_radicado', $id_radicado)
+    //                     ->where('actividad', 1)
+    //                     ->update([
+    //                         'actividad'           => 2,
+    //                         'id_usuario_modifica' => $id_usuario,
+    //                         'updated_at'          => $fechaHoraActual,
+    //                     ]);
+    //             }
+    //         }
+
+    //         // 5) Calcular el estado de corte para cada control_pintura
+    //         $idsUnicos = array_unique($idsControlPinturaCreados);
+    //         $estadosOrdenCorte = [];
+
+    //         foreach ($idsUnicos as $idControl) {
+    //             $radicados = DB::table('control_pintura_lines')
+    //                 ->where('id_control_pintura', $idControl)
+    //                 ->whereNotNull('id_radicado')
+    //                 ->pluck('id_radicado')
+    //                 ->unique()
+    //                 ->values();
+
+    //             $estado = null;
+    //             if ($radicados->isNotEmpty()) {
+    //                 $total = $radicados->count();
+
+    //                 $radicadosConOrden = DB::table('control_corte')
+    //                     ->where('id_control_pintura', $idControl)
+    //                     ->whereIn('id_radicado', $radicados)
+    //                     ->select('id_radicado')
+    //                     ->distinct()
+    //                     ->pluck('id_radicado')
+    //                     ->unique()
+    //                     ->count();
+
+    //                 if ($radicadosConOrden == 0) {
+    //                     $estado = null;
+    //                 } elseif ($radicadosConOrden < $total) {
+    //                     $estado = 1;
+    //                 } else {
+    //                     $estado = 2;
+    //                 }
+    //             }
+
+    //             $estadosOrdenCorte[] = [
+    //                 'id'          => $idControl,
+    //                 'orden_corte' => $estado
+    //             ];
+    //         }
+
+    //         $mensaje = [
+    //             "Titulo" => "Éxito",
+    //             "Respuesta" => "Se generó la orden de manera correcta",
+    //             "Tipo" => "success",
+    //             "control_pintura_estados" => $estadosOrdenCorte
+    //         ];
+    //     } catch (\Throwable $th) {
+    //         dd($th);
+    //         $mensaje = [
+    //             "Titulo" => "Error",
+    //             "Respuesta" => "Algo salió mal, contáctese con el administrador del sistema.",
+    //             "Tipo" => "error"
+    //         ];
+    //     }
+
+    //     return json_encode($mensaje);
+    // }
     public function GenerarOrdenCorte()
     {
         $datos = json_decode($_POST['data']);
         try {
             $fechaActual      = date('Y-m-d');
             $fechaHoraActual  = date('Y-m-d H:i:s');
-            $id_usuario       = Auth::user()->id;
+            $id_usuario       = Auth::id();
             $idsControlPinturaCreados = [];
             $radicadosAVerificar = collect();
             $grupos = collect();
 
-            // Agrupamos por id_control_pintura y id_radicado
+            // Agrupar por id_control_pintura e id_radicado
             foreach ($datos->radicados_seleccionados as $item) {
                 $grupo = new \stdClass();
                 $grupo->id_control_pintura = $item->id_control_pintura;
@@ -42,237 +320,122 @@ class ControlCorteController extends Controller
                 ]);
                 $radicadosAVerificar->push($item->id_radicado);
             }
+
             $grupos = $grupos->collapse();
 
-            // 1) Detectar qué radicados YA tienen orden de producción
             $radicadosConOrdenProduccion = DB::table('ordenes_produccion_radicados')
                 ->whereIn('id_radicado', $radicadosAVerificar)
                 ->pluck('id_radicado')
                 ->unique();
 
-            // 2) Detectar cuáles NO tienen orden de producción
             $radicadosSinOrdenProduccion = $radicadosAVerificar->diff($radicadosConOrdenProduccion);
 
-            // Variables para separar permitidos (idTipo 2/3) e impedidos
             $radicadosPermitir = [];
-            $radicadosImpedir  = [];
             $radicadosGeneradosTipo23 = [];
 
             if ($radicadosSinOrdenProduccion->isNotEmpty()) {
                 foreach ($radicadosSinOrdenProduccion as $idRad) {
                     $registroRad = DB::table('radicaciones')
-                        ->select('id', 'consecutivo', 'idTipo','idContrato')
+                        ->select('id', 'consecutivo', 'idTipo', 'idContrato')
                         ->where('id', $idRad)
                         ->first();
 
                     if (! $registroRad) {
-                        // No existe el radicado en radicaciones
-                        $radicadosImpedir[] = "(id $idRad no existe en radicaciones)";
-                        continue;
+                        return response()->json([
+                            "Titulo" => "Alerta",
+                            "Tipo" => "warning",
+                            "Respuesta" => "El radicado con ID $idRad no existe."
+                        ]);
                     }
 
                     if ($registroRad->idTipo == 2 || $registroRad->idTipo == 3) {
-                        // 2.a) Creamos automáticamente un registro en ordenes_produccion_radicados
-                        // DB::table('ordenes_produccion_radicados')->insert([
-                        //     'id_radicado'       => $registroRad->id,
-                        //     'id_contrato'       => $registroRad->idContrato,
-                        //     'orden_produccion'  => 'Sin Definir',
-                        //     'cantidad_perfiles_unit' => 0,
-                        //     'cantidad_perfiles_total' => 0,
-                        //     'actividad'         => 1,
-                        //     'estado'            => 2, // Estado activo
-                        //     'id_usuario_crea'   => $id_usuario,
-                        //     'id_usuario_modifica' => $id_usuario,
-                        //     'created_at'        => $fechaHoraActual,
-                        //     'updated_at'        => $fechaHoraActual,
-                        // ]);
                         $radicadosPermitir[] = $idRad;
                         $radicadosGeneradosTipo23[] = $idRad;
                     } else {
-                        // 2.b) Si no es tipo 2 ni 3, lo marcamos como impedido
-                        $radicadosImpedir[] = $registroRad->consecutivo;
+                        return response()->json([
+                            "Titulo" => "Alerta",
+                            "Tipo" => "warning",
+                            "Respuesta" => "El radicado {$registroRad->consecutivo} no tiene órdenes de producción asignadas."
+                        ]);
                     }
                 }
 
-                // 3) Recalculamos radicadosConOrdenProduccion para incluir los recién insertados
-                $radicadosConOrdenProduccion = DB::table('ordenes_produccion_radicados')
-                    ->whereIn('id_radicado', $radicadosAVerificar)
-                    ->pluck('id_radicado')
-                    ->unique();
+                $radicadosConOrdenProduccion = $radicadosConOrdenProduccion->merge($radicadosGeneradosTipo23);
             }
 
-            // 4) Recorremos cada grupo y solo procesamos los radicados que efectivamente ahora tienen orden.
             foreach ($grupos as $grupo) {
                 $first              = $grupo->first();
                 $id_control_pintura = $first->id_control_pintura;
                 $id_radicado        = $first->id_radicado;
 
-                // Si este radicado NO está en $radicadosConOrdenProduccion, lo saltamos
                 if (! $radicadosConOrdenProduccion->contains($id_radicado)) {
                     continue;
                 }
 
-                // Verificar si ya existe control_corte / control_vidrio
-                $yaExisteCorte = control_corte::where('id_radicado', $id_radicado)
-                    ->exists();
+                $yaExisteCorte = control_corte::where('id_radicado', $id_radicado)->exists();
+                $yaExisteVidrio = control_vidrio::where('id_radicado', $id_radicado)->exists();
 
-                $yaExisteVidrio = control_vidrio::where('id_radicado', $id_radicado)
-                    ->exists();
+                if (! $yaExisteCorte) {
+                    $ultimo = control_corte::where('estado', '!=', 0)->orderBy('id', 'desc')->first();
+                    $consecutivo = $ultimo ? str_pad($ultimo->consecutivo + 1, 3, '0', STR_PAD_LEFT) : '001';
 
-                // 1) Si no existe registro en control_corte, lo creamos siempre
-                if (!$yaExisteCorte) {
-                    $control = control_corte::where('estado', '!=', 0)
-                        ->orderBy('id', 'desc')
-                        ->first();
-                    $consecutivo = $control ? ((int)$control->consecutivo + 1) : 1;
-                    $consecutivo = str_pad($consecutivo, 3, "0", STR_PAD_LEFT);
-
-                    $control_corte = new control_corte();
-                    $control_corte->id_control_pintura  = $id_control_pintura;
-                    $control_corte->id_radicado         = $id_radicado;
-                    $control_corte->consecutivo         = $consecutivo;
-                    $control_corte->fecha               = $fechaActual;
-                    $control_corte->estado              = in_array($id_radicado, $radicadosGeneradosTipo23) ? 3 : 1;
-                    $control_corte->tipo_orden          = in_array($id_radicado, $radicadosGeneradosTipo23) ? 1 : null;
-                    $control_corte->id_usuario_crea     = $id_usuario;
-                    $control_corte->id_usuario_modifica = $id_usuario;
-                    $control_corte->created_at          = $fechaHoraActual;
-                    $control_corte->updated_at          = $fechaHoraActual;
-                    $control_corte->save();
+                    control_corte::create([
+                        'id_control_pintura'  => $id_control_pintura,
+                        'id_radicado'         => $id_radicado,
+                        'consecutivo'         => $consecutivo,
+                        'fecha'               => $fechaActual,
+                        'estado'              => in_array($id_radicado, $radicadosGeneradosTipo23) ? 3 : 1,
+                        'tipo_orden'          => in_array($id_radicado, $radicadosGeneradosTipo23) ? 1 : null,
+                        'id_usuario_crea'     => $id_usuario,
+                        'id_usuario_modifica' => $id_usuario,
+                        'created_at'          => $fechaHoraActual,
+                        'updated_at'          => $fechaHoraActual,
+                    ]);
                 }
 
-                // 2) Sólo creamos en control_vidrio si NO es uno de los radicadosGeneradosTipo23
-                if (!$yaExisteVidrio) {
-                    $controlVidrioAnterior = control_vidrio::where('estado', '!=', 0)
-                        ->orderBy('id', 'desc')
-                        ->first();
-                    $consecutivoVidrio = $controlVidrioAnterior
-                        ? ((int)$controlVidrioAnterior->consecutivo + 1)
-                        : 1;
-                    $consecutivoVidrio = str_pad($consecutivoVidrio, 3, "0", STR_PAD_LEFT);
+                if (! $yaExisteVidrio) {
+                    $ultimo = control_vidrio::where('estado', '!=', 0)->orderBy('id', 'desc')->first();
+                    $consecutivo = $ultimo ? str_pad($ultimo->consecutivo + 1, 3, '0', STR_PAD_LEFT) : '001';
 
-                    $control_vidrio = new control_vidrio();
-                    $control_vidrio->id_control_pintura  = $id_control_pintura;
-                    $control_vidrio->id_radicado         = $id_radicado;
-                    $control_vidrio->consecutivo         = $consecutivoVidrio;
-                    $control_vidrio->fecha               = $fechaActual;
-                    $control_vidrio->estado              = 1;
-                    $control_vidrio->id_usuario_crea     = $id_usuario;
-                    $control_vidrio->id_usuario_modifica = $id_usuario;
-                    $control_vidrio->created_at          = $fechaHoraActual;
-                    $control_vidrio->updated_at          = $fechaHoraActual;
-                    $control_vidrio->save();
+                    control_vidrio::create([
+                        'id_control_pintura'  => $id_control_pintura,
+                        'id_radicado'         => $id_radicado,
+                        'consecutivo'         => $consecutivo,
+                        'fecha'               => $fechaActual,
+                        'estado'              => 1,
+                        'id_usuario_crea'     => $id_usuario,
+                        'id_usuario_modifica' => $id_usuario,
+                        'created_at'          => $fechaHoraActual,
+                        'updated_at'          => $fechaHoraActual,
+                    ]);
                 }
 
                 $idsControlPinturaCreados[] = $id_control_pintura;
-
-                // Lógica de estados de corte y troquelado
-                $estadosCorte = DB::table('ordenes_produccion_radicados')
-                    ->where('id_radicado', $id_radicado)
-                    ->whereNotNull('orden_produccion')
-                    // ->where('actividad', '!=', 0)
-                    ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
-                    ->pluck('estado_corte');
-                if ($estadosCorte->isNotEmpty()) {
-                    if ($estadosCorte->contains(2)) {
-                        $existe = control_troquelado::where('id_radicado', $id_radicado)->exists();
-                        if (! $existe) {
-                            $corte = control_corte::where('id_radicado', $id_radicado)
-                                ->orderBy('id')
-                                ->first();
-                            $control = control_troquelado::orderBy('id', 'desc')->first();
-                            $consecutivo = $control
-                                ? ((int)$control->consecutivo + 1)
-                                : 1;
-                            $consecutivo = str_pad($consecutivo, 3, "0", STR_PAD_LEFT);
-
-                            $radicadosTroquelado = DB::table('ordenes_produccion_radicados')
-                                ->where('id_radicado', $id_radicado)
-                                ->whereNotNull('orden_produccion')
-                                // ->where('actividad', '!=', 0)
-                                ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
-                                ->pluck('estado_troquelado');
-
-                            $estado_troquelado = 1;
-                            if ($radicadosTroquelado->every(fn($estado) => $estado == 2)) {
-                                $estado_troquelado = 3;
-                            } elseif ($radicadosTroquelado->contains(1) || $radicadosTroquelado->contains(2)) {
-                                $estado_troquelado = 2;
-                            } elseif ($radicadosTroquelado->every(fn($estado) => is_null($estado))) {
-                                $estado_troquelado = 1;
-                            }
-
-                            control_troquelado::create([
-                                'consecutivo'         => $consecutivo,
-                                'fecha'               => date('Y-m-d'),
-                                'id_control_corte'    => $corte->id,
-                                'id_radicado'         => $id_radicado,
-                                'estado'              => $estado_troquelado,
-                                'id_usuario_crea'     => $id_usuario,
-                                'created_at'          => date('Y-m-d H:i:s'),
-                                'updated_at'          => date('Y-m-d H:i:s'),
-                            ]);
-                        }
-                    }
-                    if ($estadosCorte->every(fn($estado) => $estado == 2)) {
-                        $nuevoEstado = 3;
-                    } elseif ($estadosCorte->contains(1) || $estadosCorte->contains(2)) {
-                        $nuevoEstado = 2;
-                    } else {
-                        $nuevoEstado = null;
-                    }
-                    if (! is_null($nuevoEstado)) {
-                        control_corte::where('id_radicado', $id_radicado)
-                            ->update([
-                                'estado'              => $nuevoEstado,
-                                'id_usuario_modifica' => $id_usuario,
-                                'updated_at'          => $fechaHoraActual
-                            ]);
-                    }
-
-                    DB::table('ordenes_produccion_radicados')
-                        ->where('id_radicado', $id_radicado)
-                        ->where('actividad', 1)
-                        ->update([
-                            'actividad'           => 2,
-                            'id_usuario_modifica' => $id_usuario,
-                            'updated_at'          => $fechaHoraActual,
-                        ]);
-                }
             }
 
-            // 5) Calcular el estado de corte para cada control_pintura
-            $idsUnicos = array_unique($idsControlPinturaCreados);
+            // Calcular estado de corte por control_pintura
             $estadosOrdenCorte = [];
-
-            foreach ($idsUnicos as $idControl) {
+            foreach (array_unique($idsControlPinturaCreados) as $idControl) {
                 $radicados = DB::table('control_pintura_lines')
                     ->where('id_control_pintura', $idControl)
                     ->whereNotNull('id_radicado')
                     ->pluck('id_radicado')
+                    ->unique();
+
+                $conCorte = DB::table('control_corte')
+                    ->where('id_control_pintura', $idControl)
+                    ->whereIn('id_radicado', $radicados)
+                    ->pluck('id_radicado')
                     ->unique()
-                    ->values();
+                    ->count();
 
                 $estado = null;
-                if ($radicados->isNotEmpty()) {
-                    $total = $radicados->count();
-
-                    $radicadosConOrden = DB::table('control_corte')
-                        ->where('id_control_pintura', $idControl)
-                        ->whereIn('id_radicado', $radicados)
-                        ->select('id_radicado')
-                        ->distinct()
-                        ->pluck('id_radicado')
-                        ->unique()
-                        ->count();
-
-                    if ($radicadosConOrden == 0) {
-                        $estado = null;
-                    } elseif ($radicadosConOrden < $total) {
-                        $estado = 1;
-                    } else {
-                        $estado = 2;
-                    }
+                if ($conCorte == 0) {
+                    $estado = null;
+                } elseif ($conCorte < $radicados->count()) {
+                    $estado = 1;
+                } else {
+                    $estado = 2;
                 }
 
                 $estadosOrdenCorte[] = [
@@ -281,23 +444,21 @@ class ControlCorteController extends Controller
                 ];
             }
 
-            $mensaje = [
+            return response()->json([
                 "Titulo" => "Éxito",
-                "Respuesta" => "Se generó la orden de manera correcta",
+                "Respuesta" => "Se generó la orden de manera correcta.",
                 "Tipo" => "success",
                 "control_pintura_estados" => $estadosOrdenCorte
-            ];
+            ]);
         } catch (\Throwable $th) {
-            dd($th);
-            $mensaje = [
+            return response()->json([
                 "Titulo" => "Error",
-                "Respuesta" => "Algo salió mal, contáctese con el administrador del sistema.",
+                "Respuesta" => "Algo salió mal, contacte con el administrador del sistema.",
                 "Tipo" => "error"
-            ];
+            ]);
         }
-
-        return json_encode($mensaje);
     }
+
 
 
     public function ListarControlCorte(){
