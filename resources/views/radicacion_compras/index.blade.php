@@ -2451,6 +2451,7 @@
                                                 </div>
                                             </div>
                                             <div class="col-2 d-flex align-items-center justify-content-end pe-4">
+
                                                 <button type="button" class="btn  btn-primary shadow-none" @click="MostrarFiltros()"><i class="ri-filter-line align-bottom fs-14"></i></button>
                                             </div>
                                         </div>
@@ -2492,6 +2493,7 @@
                                                 <div class="col-2 d-flex align-items-center py-2" >
                                                     <p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="convertirFechaMostrar(item.fecha)"></p>
                                                 </div>
+
                                                 <div class="col-3 d-flex align-items-center justify-content-center py-2" >
                                                     <p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="item.orden_produccion"></p>
                                                 </div>
@@ -2501,6 +2503,7 @@
                                                     {{-- <span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2">En Proceso</span>
                                                     <span class="badge bg-soft-danger my-2 text-danger" v-show="item.estado == 4">Devolución</span> --}}
                                                 </div>
+
                                                 <div class="col-3 d-flex align-items-center py-2" >
                                                     <p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="item.nombre_solicitante"></p>
                                                 </div>
@@ -2544,6 +2547,7 @@
                                                         </div>
                                                     </div>
                                                 </div>
+
                                                 <div class=" align-content-center col-3">
                                                     <div class="row">
                                                         <div class="col-12">
@@ -2589,6 +2593,7 @@
                                             </div>
                                         </div>
                                         <div class="card-body px-1 py-0" style="margin-left: 0px !important; margin-right: 0px !important;">
+
                                             <div class="row border-bottom border-bottom-dashed">
                                                 <div class="col-12 my-2 ">
                                                     <div class="search-box px-1 mx-1">
@@ -2629,6 +2634,7 @@
                                                 <div class="col-1 mt-2 py-2 px-1 text-center" >
                                                     <h6 class="mb-0">Estado</h6>
                                                 </div>
+
                                                 <div class="col-2 mt-2 py-2 text-center" >
                                                     <h6 class="mb-0">Acciones</h6>
                                                 </div>
@@ -2687,6 +2693,7 @@
                                                                 <i class="ri-eye-line align-middle fs-18"></i
                                                             </button>
                                                         </div>
+
                                                     </div>
                                                 </div>
                                             </div>

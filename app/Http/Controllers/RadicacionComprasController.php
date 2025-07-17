@@ -815,6 +815,7 @@ class RadicacionComprasController extends Controller
         }
         return json_encode($mensaje);
     }
+
     public function EnviarMaterial()
     {
         $datos = json_decode($_POST['data']);
@@ -823,6 +824,7 @@ class RadicacionComprasController extends Controller
         $fechaHoraActual = date("Y-m-d H:i:s");
         try {
             // Insertar en detalles
+
             DB::table('solicitudes_materiales_lines_detalles')->insert([
                 'id_solicitud_material_line' => $datos->id_solicitud_material_line,
                 'fecha' => $fechaActual,
@@ -975,5 +977,6 @@ class RadicacionComprasController extends Controller
                 "Tipo" => "error"
             ]);
         }
+
     }
 }

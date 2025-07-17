@@ -1173,6 +1173,7 @@
                                                     <input class="form-check-input check-tamano" type="checkbox" v-model="item.check" @input="SeleccionarOrdenPintura(item)" >
                                                 </div>
                                             </div>
+
                                             <div class="col-8 " style="cursor: pointer;" @click="MostrarControl(item.id,'Ver','movil')">
                                                 <h5 class="fs-13 text-truncate my-2 text-info consecutivo-radicado" v-text="item.consecutivo"></h5>
                                             </div>

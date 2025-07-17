@@ -1145,9 +1145,11 @@ class ControlEnsambleController extends Controller
                     $item->cantidad_pendiente = max(0, $item->cantidad - $item->cantidad_gestionado);
                     $item->cantidad_enviar = $item->cantidad_pendiente;
                     return $item;
-                })
+
+                });
                 ->sortByDesc('cantidad_pendiente') // 🔥 Aquí está el ordenamiento
                 ->values(); // 🔄 Reindexar (opcional si usas la colección en Vue o JSON)
+
             $mensaje = [
                 "Titulo" => "Éxito",
                 "Respuesta" => "Se obtuvieron los detalles de la solicitud de materiales.",

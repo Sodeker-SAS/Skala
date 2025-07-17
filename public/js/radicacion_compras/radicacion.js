@@ -3506,6 +3506,7 @@ var vue_radicacion = new Vue({
             // this.radicaciones = this.radicacionesold;
             // vue_global.ajax_datatable_peticion("table_radicaciones");
         },
+
         ListarSolicitudesRadicado() {
             let registro = {
                 id_radicado: this.registroRadicado.id,
@@ -3527,6 +3528,7 @@ var vue_radicacion = new Vue({
         },
         MostrarSolicitudMaterial(id) {
             this.todo_material_seleccionado = false;
+
             this.registroSolicitud = {};
             this.solicitudes_materiales_lines = [];
             this.solicitudes_materiales_linesold = [];
@@ -3540,6 +3542,7 @@ var vue_radicacion = new Vue({
                         respuesta.solicitudes_materiales_lines;
                     this.solicitudes_materiales_linesold =
                         respuesta.solicitudes_materiales_lines;
+
                     $("#listado-principal-solicitud").css("display", "none");
                     $("#listado-detalles-solicitud").css("display", "");
                 },
@@ -3583,11 +3586,13 @@ var vue_radicacion = new Vue({
         },
         VolerListadoSolicitudes() {
             this.CambiarTab(this.tabActivo);
+
             $("#listado-principal-solicitud").css("display", "");
             $("#listado-detalles-solicitud").css("display", "none");
         },
         CambiarValorCantidad(material, tipo) {
             if (tipo == "sumar") {
+
                 if (material.cantidad_enviar < material.cantidad_pendiente) {
                     material.cantidad_enviar++;
                 }
@@ -3604,6 +3609,7 @@ var vue_radicacion = new Vue({
             if (materialOld) {
                 materialOld.cantidad_enviar = material.cantidad_enviar;
             }
+
         },
         ValidarCantidad(material) {
             // Eliminar cualquier carácter que no sea número
@@ -3626,6 +3632,7 @@ var vue_radicacion = new Vue({
             material.cantidad_enviar = Number(material.cantidad_enviar);
 
             // Limitar al máximo permitido
+
             if (material.cantidad_enviar > material.cantidad_pendiente) {
                 material.cantidad_enviar = material.cantidad_pendiente;
             }
@@ -3638,6 +3645,7 @@ var vue_radicacion = new Vue({
                 materialOld.cantidad_enviar = material.cantidad_enviar;
             }
         },
+
         SeleccionarTodosMateriales() {
             this.solicitudes_materiales_lines.forEach((material) => {
                 if (material.estado != 2) {
@@ -3682,7 +3690,7 @@ var vue_radicacion = new Vue({
                 },
                 buttonsStyling: false,
             });
-
+          
             swalWithBootstrapButtons
                 .fire({
                     title: "Confirmar envío",

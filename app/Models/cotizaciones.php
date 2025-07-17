@@ -30,4 +30,19 @@ class cotizaciones extends Model
         'id_usuario_modifica',
         'updated_at'
     ];
+
+    protected $hidden = [
+        'id_usuario_modifica',
+        'updated_at',
+    ];
+
+    public function items()
+    {
+        return $this->hasMany(cotizaciones_items::class, 'id_cotizacion');
+    }
+
+    public function totales()
+    {
+        return $this->hasOne(cotizaciones_totales::class, 'id_cotizacion');
+    }
 }

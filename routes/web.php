@@ -433,6 +433,7 @@ Route::post('ListarSolicitudesRadicado', [RadicacionComprasController::class,'Li
 Route::post('EnviarMaterial', [RadicacionComprasController::class,'EnviarMaterial'])->middleware('auth');
 Route::post('EnviarMaterialSeleccionado', [RadicacionComprasController::class,'EnviarMaterialSeleccionado'])->middleware('auth');
 
+
 // Rutas productos arketipos
 Route::get('/productosArketipos', [ProductosArketiposController::class,'index'])->middleware('auth');
 Route::post('ListarProductosM', [ProductosArketiposController::class,'Listar'])->middleware('auth');
@@ -1058,6 +1059,7 @@ Route::post('MostrarCotizacion', [CotizacionesController::class, 'MostrarCotizac
 Route::post('ObtenerTotalesItemCotizacion', [CotizacionesController::class, 'ObtenerTotalesItemCotizacion'])->middleware('auth');
 Route::post('ExportarExcelCotizacion', [CotizacionesController::class, 'ExportarExcelCotizacion'])->middleware('auth');
 Route::post('ObtenerCostosItemCotizacion', [CotizacionesController::class, 'ObtenerCostosItemCotizacion'])->middleware('auth');
+Route::get('snapshotCotizacionQB/{id_cotizacion}', [CotizacionesController::class, 'snapshotCotizacionQB'])->middleware('auth');
 
 
 

@@ -356,7 +356,7 @@ Vue.component("comp-cotizacion-item", {
 
               <div class="row" v-if="item.notas">
                 <label class="form-label ms-3">Notas</label>
-                <div class="text-muted fs-12" v-html="item.notas"></div>
+                <div class="text-muted fs-12 ms-3" v-html="item.notas"></div>
               </div>
 
             </div>

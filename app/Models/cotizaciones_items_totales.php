@@ -59,4 +59,7 @@ class cotizaciones_items_totales extends Model
         'id_usuario_modifica',
         'updated_at'
     ];
+
+    protected $hidden = ['id_usuario_modifica','updated_at'];
+
 }
