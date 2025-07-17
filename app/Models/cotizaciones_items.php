@@ -31,4 +31,16 @@ class cotizaciones_items extends Model
         'notas',
         'serie'
     ];
+
+    protected $hidden = ['id_usuario_modifica','updated_at'];
+
+    public function composiciones()
+    {
+        return $this->hasMany(cotizaciones_items_composiciones::class, 'id_cotizacion_item');
+    }
+
+    public function totales()
+    {
+        return $this->hasOne(cotizaciones_items_totales::class, 'id_cotizacion_item');
+    }
 }

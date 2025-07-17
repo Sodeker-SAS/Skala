@@ -1057,6 +1057,7 @@ Route::post('MostrarCotizacion', [CotizacionesController::class, 'MostrarCotizac
 Route::post('ObtenerTotalesItemCotizacion', [CotizacionesController::class, 'ObtenerTotalesItemCotizacion'])->middleware('auth');
 Route::post('ExportarExcelCotizacion', [CotizacionesController::class, 'ExportarExcelCotizacion'])->middleware('auth');
 Route::post('ObtenerCostosItemCotizacion', [CotizacionesController::class, 'ObtenerCostosItemCotizacion'])->middleware('auth');
+Route::get('snapshotCotizacionQB/{id_cotizacion}', [CotizacionesController::class, 'snapshotCotizacionQB'])->middleware('auth');
 
 
 

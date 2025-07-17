@@ -4510,5 +4510,205 @@ class CotizacionesController extends Controller {
             ], 500);
         }
     }
+
+    public function GenerarJsonCotizacion(Request $request)
+    {
+        $datos = json_decode($request->data);
+        $id_cotizacion = $datos->idCotizacion;
+
+        // 1) Cotización encabezado
+        $cot = DB::table('cotizaciones')
+            ->where('id', $id_cotizacion)
+            ->select([
+                'id',
+                'codigo',
+                'id_tercero',
+                'id_obra',
+                'id_clasificacion_cot',
+                'id_clasificacion_obra',
+                'fecha_estimada_contratacion',
+                'fecha_estimada_instalacion',
+                'id_tipo_iva',
+                'id_configuracion_rango',
+                'id_configuracion_cotizacion',
+                'has_residente_tiempo_completo',
+                'has_contenedor',
+                'has_viaticos_personal',
+                'notas',
+                'id_version_actual',
+                'estado',
+                'id_usuario_crea',
+                'created_at',
+            ])
+            ->first();
+
+        if (! $cot) {
+            return response()->json(['error'=>'Cotización no encontrada'], 404);
+        }
+
+        // 2) Totales generales
+        $totales = DB::table('cotizaciones_totales')
+            ->where('id_cotizacion', $id_cotizacion)
+            ->select([
+                'id',
+                'id_cotizacion',
+                'cant_items',
+                'base',
+                'porcentaje_descuento',
+                'descuento',
+                'sub_total_1',
+                'porcentaje_administracion',
+                'valor_administracion',
+                'porcentaje_imprevistos',
+                'valor_imprevistos',
+                'porcentaje_utilidad',
+                'valor_utilidad',
+                'total_aiu',
+                'sub_total_2',
+                'id_tipo_iva',
+                'porcentaje_iva',
+                'valor_iva',
+                'total',
+                'estado',
+                'id_usuario_crea',
+                'created_at',
+            ])
+            ->first();
+
+        // 3) Items y sus subentidades
+        $items = DB::table('cotizaciones_items')
+            ->where('id_cotizacion', $id_cotizacion)
+            ->select([
+                'id',
+                'id_cotizacion',
+                'referencia',
+                'serie',
+                'cantidad',
+                'largo',
+                'alto',
+                'area_unit',
+                'area_total',
+                'area_composiciones_unit',
+                'area_composiciones_total',
+                'ubicacion',
+                'valor_unit',
+                'valor_m2',
+                'valor_total',
+                'notas',
+                'estado',
+                'id_usuario_crea',
+                'created_at',
+            ])
+            ->get()
+            ->map(function($item) {
+                // 3.1) Totales por item
+                $item->totales = DB::table('cotizaciones_items_totales')
+                    ->where('id_cotizacion_item', $item->id)
+                    ->select([
+                        'id',
+                        'id_cotizacion',
+                        'id_cotizacion_item',
+                        'id_configuracion_cotizacion',
+                        'vlr_unit_ventaneria',
+                        'vlr_total_ventaneria',
+                        'vlr_unit_perfiles',
+                        'vlr_total_perfiles',
+                        'vlr_unit_accesorios',
+                        'vlr_total_accesorios',
+                        'vlr_unit_vidrios',
+                        'vlr_total_vidrios',
+                        'vlr_unitario_materiales',
+                        'vlr_total_materiales',
+                        'vlr_unit_mano_obra_ensamble',
+                        'vlr_total_mano_obra_ensamble',
+                        'vlr_unit_mano_obra_instalacion',
+                        'vlr_total_mano_obra_instalacion',
+                        'vlr_unit_costo_neto',
+                        'vlr_total_costo_neto',
+                        'vlr_unit_gastos_generales',
+                        'vlr_total_gastos_generales',
+                        'vlr_unit_costo_industrial',
+                        'vlr_total_costo_industrial',
+                        'vlr_unit_comision',
+                        'vlr_total_comision',
+                        'sub_total_1_unit',
+                        'sub_total_1_total',
+                        'vlr_unit_aiu',
+                        'vlr_total_aiu',
+                        'vlr_unit_viatico',
+                        'vlr_total_viatico',
+                        'vlr_unit_incremento',
+                        'vlr_total_incremento',
+                        'sub_total_2_unit',
+                        'sub_total_2_total',
+                        'vlr_unit_iva',
+                        'vlr_total_iva',
+                        'vlr_unit',
+                        'vlr_total',
+                        'porcentaje_equivalente_total',
+                        'costo_directo',
+                        'estado',
+                        'id_usuario_crea',
+                        'created_at',
+                    ])
+                    ->first();
+
+                // 3.2) Composiciones de cada item
+                $item->composiciones = DB::table('cotizaciones_items_composiciones')
+                    ->where('id_cotizacion_item', $item->id)
+                    ->select([
+                        'id',
+                        'id_cotizacion_item',
+                        'area_total',
+                        'valor_total',
+                        'estado',
+                        'id_usuario_crea',
+                        'created_at',
+                    ])
+                    ->get()
+                    ->map(function($compo) {
+                        // 3.2.1) Líneas de cada composición
+                        $compo->lines = DB::table('cotizaciones_items_composiciones_lines')
+                            ->where('id_composicion', $compo->id)
+                            ->select([
+                                'id',
+                                'id_composicion',
+                                'tipo',
+                                'id_articulo',
+                                'tipologia',
+                                'cantidad',
+                                'largo',
+                                'alto',
+                                'id_unidad_medida',
+                                'total',
+                                'suma_m2',
+                                'id_precio',
+                                'valor_unit',
+                                'valor_total',
+                                'id_precio_mo',
+                                'valor_unit_mo',
+                                'valor_total_mo',
+                                'notas',
+                                'estado',
+                                'id_usuario_crea',
+                                'created_at',
+                            ])
+                            ->get();
+                        return $compo;
+                    });
+
+                return $item;
+            });
+
+        // 4) Arma el JSON final
+        $snapshot = [
+            'cotizacion' => $cot,
+            'totales'    => $totales,
+            'items'      => $items,
+        ];
+
+        return response()->json($snapshot);
+    }
+
     
 }

@@ -15,4 +15,7 @@ class cotizaciones_items_composiciones extends Model
         'id_cotizacion_item', 'area_total', 'valor_total', 'estado', 'id_usuario_crea', 'created_at', 'id_usuario_modifica', 'updated_at'
     ];
 
+    protected $hidden = ['id_usuario_modifica','updated_at'];
+
+
 }
