@@ -39,7 +39,28 @@ Vue.component("comp-cotizacion", {
     },
 
     FinalizarCotizacion() {
+      let finalizar = true;
+
+      this.$refs.cotizacionItems.$refs.cotizacionItem.forEach(comp => {
+        if (comp.alerta.estado == true) {
+          finalizar = false;
+        }
+      });
+
+      if (!finalizar) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Alerta',
+          text: 'Hay artículos con alertas. Por favor, corrígelos antes de finalizar la cotización.',
+          confirmButtonText: 'Aceptar',
+        });
+      }
+
       vue_cotizaciones.tipoVista = 'lista';
+    },
+
+    PausarCotizacion() {
+      
     },
 
     CalcularItems() {
@@ -84,9 +105,12 @@ Vue.component("comp-cotizacion", {
           
           <div class="card" id="card-botones" >
             <div class="card-body">
-              <div class="d-flex align-items-start gap-3">
-                <button type="button" class="btn btn-success btn-label right ms-auto nexttab nexttab" data-nexttab="pills-experience-tab" @click="FinalizarCotizacion()">
-                  <i class="ri-arrow-right-line label-icon align-middle fs-16 ms-2"></i>Finalizar
+              <div class="d-flex justify-content-end">
+                <button type="button" class="btn btn-primary btn-label waves-effect right waves-light mx-2" @click="PausarCotizacion()">
+                  <i class=" ri-pause-line label-icon align-middle fs-16 ms-2"></i> Pausar
+                </button>
+                <button type="button" class="btn btn-success btn-label waves-effect right waves-light" @click="FinalizarCotizacion()">
+                  <i class="ri-arrow-right-line label-icon align-middle fs-16 ms-2"></i> Finalizar
                 </button>
               </div>
             </div>
