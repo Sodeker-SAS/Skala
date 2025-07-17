@@ -712,7 +712,7 @@ class CotizacionesController extends Controller {
                 $id_articulo_ventaneria = $articulo_ventaneria ? $articulo_ventaneria->id_articulo : 0;
 
                 $sistema = Sistema::find($id_articulo_ventaneria);
-                $grosor_maximo_sistema = $sistema ? $sistema->grosor_maximo : 999; // buscar el grosor maximo permitido por el sistema de ventaneria, en caso de que no haya maximo permitido buscar 999
+                $grosor_maximo_sistema = $sistema ? $sistema->grosor_maximo : 999; // buscar el grosor maximo permitido por el sistema de ventaneria, en caso de que no haya maximo permitido buscar 999 (todos)
             
                 // Para vidrio usas la unidad 9
                 $articulos = DB::table('vidrios_paneles')
