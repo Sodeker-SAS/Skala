@@ -823,9 +823,6 @@ class CotizacionesController extends Controller {
                 ->where('id_unidad_medida', 9)
                 ->sum('total');
             
-            // Redondea a 2 decimales
-            $total_m2 = round($total_m2, 2);
-            
             $valor_total = CotizacionItemComposicionLine::where('id_composicion', $id_composicion)
                 ->sum('valor_total');
             

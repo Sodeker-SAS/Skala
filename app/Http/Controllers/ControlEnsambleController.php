@@ -1129,13 +1129,26 @@ class ControlEnsambleController extends Controller
                 ->get()
                 ->map(function ($item) {
                     $item->seleccionado = false;
+                    $item->solicitudes_materiales_lines_detalles = DB::table('solicitudes_materiales_lines_detalles as sd')
+                        ->leftJoin('users', 'sd.id_usuario_crea', '=', 'users.id')
+                        ->where('sd.id_solicitud_material_line', $item->id)
+                        ->select(
+                            'sd.id',
+                            'sd.fecha',
+                            'sd.cantidad',
+                            'users.name as nombre_responsable'
+                        )
+                        ->get();
                     $item->cantidad_gestionado = DB::table('solicitudes_materiales_lines_detalles')
                         ->where('id_solicitud_material_line', $item->id)
                         ->sum('cantidad') ?? 0;
                     $item->cantidad_pendiente = max(0, $item->cantidad - $item->cantidad_gestionado);
                     $item->cantidad_enviar = $item->cantidad_pendiente;
                     return $item;
+
                 });
+                ->sortByDesc('cantidad_pendiente') // 🔥 Aquí está el ordenamiento
+                ->values(); // 🔄 Reindexar (opcional si usas la colección en Vue o JSON)
 
             $mensaje = [
                 "Titulo" => "Éxito",

@@ -1496,6 +1496,16 @@ class IngenieriasController extends Controller
                             }
                         }
 
+                        // Si no se asignó tipo_orden por composición, validar por color
+                        if (is_null($tipo_orden)) {
+                            $color = strtolower($registro["color"] ?? '');
+
+                            if ((strpos($color, 'monolitico') !== false || strpos($color, 'miniboreal') !== false)
+                                && strpos($composicion ?? '', 'temp_incoloro') === false) {
+                                $tipo_orden = 1;
+                            }
+                        }
+
                         DB::table('consolidado_vidrios')->insert([
                             'id_radicado'         => $datos->id_radicacion,
                             'id_orden_produccion' => $idOrdenProduccion,
@@ -1521,8 +1531,8 @@ class IngenieriasController extends Controller
                             'tipo_orden' => $tipo_orden,
                             'id_usuario_crea'     => $idActual,
                             'id_usuario_modifica' => $idActual,
-                            'created_at'          => now(),
-                            'updated_at'          => now()
+                            'created_at'          => date('Y-m-d H:i:s'),
+                            'updated_at'          => date('Y-m-d H:i:s')
                         ]);
                     }
                 }
