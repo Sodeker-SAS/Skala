@@ -16,6 +16,7 @@
   <comp-mostrar-cotizacion v-if="tipoVista == 'ver'"
     :tipo-vista="tipoVista"
     :id-cotizacion="idCotizacion"
+    :tipo-user="tipoUser"
   ></comp-mostrar-cotizacion>
 
 </div>
@@ -276,6 +277,8 @@
   <script src="/js/cotizaciones/componentes/comp-cotizacion.js?v={{ config('app.app_version') }}"></script>
   <script src="/js/cotizaciones/componentes/comp-mostrar-cotizacion.js?v={{ config('app.app_version') }}"></script>
   <script src="/js/cotizaciones/componentes/comp-cotizacion-detalles-costos-item.js?v={{ config('app.app_version') }}"></script>
+  <script src="/js/chats/componentes/comp-card-main-chats.js?v={{ config('app.app_version') }}"></script>
+  <script src="/js/chats/componentessdk/comp-seguimiento.js?v={{ config('app.app_version') }}"></script>
 
 
   <script src="/js/cotizaciones/cotizaciones.js?v={{ config('app.app_version') }}"></script>

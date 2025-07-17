@@ -1,167 +1,213 @@
 Vue.component("comp-mostrar-cotizacion", {
-  name: "comp-mostrar-cotizacion",
-  provide() {
-    return {
-      CalcularTotalesCotizacion: this.CalcularTotalesCotizacion,
-    };
-  },
-  data: function () {
-    return {
-      encabezadoCotizacion:[],
-      itemsCotizacion:[],
-      informacionGeneral: {
-        cliente: "",
-        proyecto: "",
-        ciudad: "",
-        direccion: "",
-        clasificacionCotizacion: "",
-        clasificacionObra: "",
-        ivaAplicado: "",
-        valorEstimado: "",
-        codigo: "",
-        notas: "",
-
-        fechaCreacion: "",
-      }
-    };
-  },
-  methods: {
-    MostrarCotizacion() {
-      const registro = {
-        idCotizacion: this.idCotizacion
-      };
-
-      vue_global.ajax_peticion("MostrarCotizacion", registro, [
-        (respuesta) => {
-          if (respuesta.status == 'success') {
-            this.informacionGeneral.cliente = respuesta.cotizacion.cliente;
-            this.informacionGeneral.proyecto = respuesta.cotizacion.obra;
-            this.informacionGeneral.ciudad = respuesta.cotizacion.ciudad;
-            this.informacionGeneral.direccion = respuesta.cotizacion.direccion;
-            this.informacionGeneral.clasificacionCotizacion = respuesta.cotizacion.clasificacion_cotizacion;
-            this.informacionGeneral.clasificacionObra = respuesta.cotizacion.clasificacion_obra;
-            this.informacionGeneral.ivaAplicado = respuesta.cotizacion.iva_aplicado;
-            this.informacionGeneral.valorEstimado = respuesta.cotizacion.valor_estimado;
-            this.informacionGeneral.codigo = respuesta.cotizacion.codigo;
-            this.informacionGeneral.fechaCreacion = respuesta.cotizacion.fecha_creacion;
-            this.informacionGeneral.notas = respuesta.cotizacion.notas;
-          }
-        }
-      ]);
+    name: "comp-mostrar-cotizacion",
+    provide() {
+        return {
+            CalcularTotalesCotizacion: this.CalcularTotalesCotizacion,
+        };
     },
+    data: function () {
+        return {
+            encabezadoCotizacion: [],
+            itemsCotizacion: [],
+            informacionGeneral: {
+                cliente: "",
+                proyecto: "",
+                ciudad: "",
+                direccion: "",
+                clasificacionCotizacion: "",
+                clasificacionObra: "",
+                ivaAplicado: "",
+                valorEstimado: "",
+                codigo: "",
+                notas: "",
 
-    CalcularItems() {
-      this.$refs.cotizacionItems.CalcularTotalesItems();
+                fechaCreacion: "",
+            },
+        };
     },
+    methods: {
+        MostrarCotizacion() {
+            const registro = {
+                idCotizacion: this.idCotizacion,
+            };
 
-    CalcularTotalesCotizacion() {
-      this.$refs.cotizacionTotales.Calcular();
-    },
-
-    ExportarExcelCotizacion() {
-      const url = `${window.location.origin}/GenerarExcelCotizacion/${this.idCotizacion}`;
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', `cotizacion_${this.idCotizacion}.xlsx`);
-      // debes añadirlo al DOM y “clicarlo” para que funcione:
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    },
-
-    ExportarExcelCotizacionClientes() {
-      console.log("entra");
-      
-      const url = `${window.location.origin}/GenerarExcelCotizacionClientes/${this.idCotizacion}`;
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', `cotizacion_clientes${this.idCotizacion}.xlsx`);
-      // debes añadirlo al DOM y “clicarlo” para que funcione:
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    },
-
-
-  ExportarPDFCotizacion() {
-    console.log("ExportarPDFCotizacion");
-    new Promise((resolve) => {
-      vue_global.ajax_peticion("GenerarPDFCotizacion", this.idCotizacion, [
-        (respuesta) => {
-          if (respuesta.status === "success") {
-            console.log(respuesta);
-            this.encabezadoCotizacion = respuesta.encabezadoCotizacion;
-            this.itemsCotizacion = respuesta.itemsCotizacion;
-          }
-          resolve();
+            vue_global.ajax_peticion("MostrarCotizacion", registro, [
+                (respuesta) => {
+                    if (respuesta.status == "success") {
+                        this.informacionGeneral.cliente =
+                            respuesta.cotizacion.cliente;
+                        this.informacionGeneral.proyecto =
+                            respuesta.cotizacion.obra;
+                        this.informacionGeneral.ciudad =
+                            respuesta.cotizacion.ciudad;
+                        this.informacionGeneral.direccion =
+                            respuesta.cotizacion.direccion;
+                        this.informacionGeneral.clasificacionCotizacion =
+                            respuesta.cotizacion.clasificacion_cotizacion;
+                        this.informacionGeneral.clasificacionObra =
+                            respuesta.cotizacion.clasificacion_obra;
+                        this.informacionGeneral.ivaAplicado =
+                            respuesta.cotizacion.iva_aplicado;
+                        this.informacionGeneral.valorEstimado =
+                            respuesta.cotizacion.valor_estimado;
+                        this.informacionGeneral.codigo =
+                            respuesta.cotizacion.codigo;
+                        this.informacionGeneral.fechaCreacion =
+                            respuesta.cotizacion.fecha_creacion;
+                        this.informacionGeneral.notas =
+                            respuesta.cotizacion.notas;
+                    }
+                },
+            ]);
         },
-      ]);
-    }).then(() => {
-      window.scrollTo(0, 0);
 
-      setTimeout(() => {
-        const encabezado = this.encabezadoCotizacion;
-        let encabezado_codigo = encabezado.codigo_cotizacion || 0;
-        const items = this.itemsCotizacion || [];
-        const fileName = `Cotizacion-${new Date().toISOString()}.pdf`;
-        const fechaFormateada = new Date().toISOString().split("T")[0];
+        CalcularItems() {
+            this.$refs.cotizacionItems.CalcularTotalesItems();
+        },
 
-        const crearItemHTML = (item, index) => `
+        CalcularTotalesCotizacion() {
+            this.$refs.cotizacionTotales.Calcular();
+        },
+
+        ExportarExcelCotizacion() {
+            const url = `${window.location.origin}/GenerarExcelCotizacion/${this.idCotizacion}`;
+            const link = document.createElement("a");
+            link.href = url;
+            link.setAttribute(
+                "download",
+                `cotizacion_${this.idCotizacion}.xlsx`
+            );
+            // debes añadirlo al DOM y “clicarlo” para que funcione:
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        },
+
+        ExportarExcelCotizacionClientes() {
+            console.log("entra");
+
+            const url = `${window.location.origin}/GenerarExcelCotizacionClientes/${this.idCotizacion}`;
+            const link = document.createElement("a");
+            link.href = url;
+            link.setAttribute(
+                "download",
+                `cotizacion_clientes${this.idCotizacion}.xlsx`
+            );
+            // debes añadirlo al DOM y “clicarlo” para que funcione:
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        },
+
+        ExportarPDFCotizacion() {
+            console.log("ExportarPDFCotizacion");
+            new Promise((resolve) => {
+                vue_global.ajax_peticion(
+                    "GenerarPDFCotizacion",
+                    this.idCotizacion,
+                    [
+                        (respuesta) => {
+                            if (respuesta.status === "success") {
+                                console.log(respuesta);
+                                this.encabezadoCotizacion =
+                                    respuesta.encabezadoCotizacion;
+                                this.itemsCotizacion =
+                                    respuesta.itemsCotizacion;
+                            }
+                            resolve();
+                        },
+                    ]
+                );
+            }).then(() => {
+                window.scrollTo(0, 0);
+
+                setTimeout(() => {
+                    const encabezado = this.encabezadoCotizacion;
+                    let encabezado_codigo = encabezado.codigo_cotizacion || 0;
+                    const items = this.itemsCotizacion || [];
+                    const fileName = `Cotizacion-${new Date().toISOString()}.pdf`;
+                    const fechaFormateada = new Date()
+                        .toISOString()
+                        .split("T")[0];
+
+                    const crearItemHTML = (item, index) => `
         <div style="width: 95%; display: flex; margin-top:10px">
           <div style="text-align: left; padding-left:10px; width: 10%; border-top: 1px solid black; border-bottom: 1px solid black; border-left: 1px solid black;">
             <div style="padding:4px;">
-              <p style="margin: 0; font-size: 8px; "><strong>Item: ${index +1} </strong></p>
+              <p style="margin: 0; font-size: 8px; "><strong>Item: ${
+                  index + 1
+              } </strong></p>
             </div>
           </div>
           <div style="text-align: left; padding-left:10px; width: 30%; border-top: 1px solid black; border-bottom: 1px solid black; border-left: 1px solid black;">
             <div style="padding:4px;">
-              <p style="margin: 0; font-size: 8px; "><strong>Tipo: </strong>${item.tipo}</p>
+              <p style="margin: 0; font-size: 8px; "><strong>Tipo: </strong>${
+                  item.tipo
+              }</p>
             </div>
           </div>
           <div style="text-align: left; padding-left:10px; width: 50%; border-top: 1px solid black; border-bottom: 1px solid black; border-left: 1px solid black;">
             <div style="padding:4px;">
-              <p style="margin: 0; font-size: 8px; "><strong>Serie:</strong> ${item.serie}</p>
+              <p style="margin: 0; font-size: 8px; "><strong>Serie:</strong> ${
+                  item.serie
+              }</p>
             </div>
           </div>
           <div style="text-align: start; width: 40%; padding-left:10px; border: 1px solid black;">
             <div style="padding:4px;">
-              <p style="margin: 0; font-size: 8px; "><strong>Ubicación: </strong>${item.ubicacion}</p>
+              <p style="margin: 0; font-size: 8px; "><strong>Ubicación: </strong>${
+                  item.ubicacion
+              }</p>
             </div>
           </div>
         </div>
         <div style="width: 95%; display: flex;">
           <div style="text-align: left; padding-left:10px; width: 50%; border-bottom: 1px solid black; border-left: 1px solid black;">
             <div style="padding:4px;">
-              <p style="margin: 0; font-size: 8px; "><strong>Largo: </strong> ${item.largo}</p>
+              <p style="margin: 0; font-size: 8px; "><strong>Largo: </strong> ${
+                  item.largo
+              }</p>
             </div>
           </div>
           <div style="text-align: left; padding-left:10px; width: 50%; border-bottom: 1px solid black; border-left: 1px solid black;">
             <div style="padding:4px;">
-              <p style="margin: 0; font-size: 8px; "><strong>Alto: </strong>${item.alto}</p>
+              <p style="margin: 0; font-size: 8px; "><strong>Alto: </strong>${
+                  item.alto
+              }</p>
             </div>
           </div>
           <div style="text-align: left; padding-left:10px; width: 50%; border-bottom: 1px solid black; border-left: 1px solid black;">
             <div style="padding:4px;">
-              <p style="margin: 0; font-size: 8px; "><strong>Cantidad: </strong>${item.cantidad}</p>
+              <p style="margin: 0; font-size: 8px; "><strong>Cantidad: </strong>${
+                  item.cantidad
+              }</p>
             </div>
           </div>
           <div style="text-align: start; width: 50%; padding-left:10px; border: 1px solid black; border-top:0px">
             <div style="padding:4px;">
-              <p style="margin: 0; font-size: 8px; "><strong>Area: </strong>${item.area}</p>
+              <p style="margin: 0; font-size: 8px; "><strong>Area: </strong>${
+                  item.area
+              }</p>
             </div>
           </div>
         </div>
         <div style="width: 95%; display: flex;">
           <div style="text-align: left; padding-left:10px; width: 100%; border-bottom: 1px solid black; border-left: 1px solid black; border-right:1px solid black;">
             <div style="padding:4px;">
-              <p style="margin: 0; font-size: 8px; "><strong>Vidrio: </strong> ${item.vidrio}</p>
+              <p style="margin: 0; font-size: 8px; "><strong>Vidrio: </strong> ${
+                  item.vidrio
+              }</p>
             </div>
           </div>
         </div>
         <div style="width: 95%; display: flex;">
           <div style="text-align: left; padding-left:10px; width: 100%; border-bottom: 1px solid black; border-left: 1px solid black; border-right:1px solid black;">
             <div style="padding:4px;">
-              <p style="margin: 0; font-size: 8px; ">${item.nota.replace(/<[^>]*>/g, '').trim() ? item.nota.replace(/<[^>]*>/g, '').trim() : 'Sin observación'}</p>
+              <p style="margin: 0; font-size: 8px; ">${
+                  item.nota.replace(/<[^>]*>/g, "").trim()
+                      ? item.nota.replace(/<[^>]*>/g, "").trim()
+                      : "Sin observación"
+              }</p>
             </div>
           </div>
         </div>
@@ -169,7 +215,10 @@ Vue.component("comp-mostrar-cotizacion", {
           <div style="text-align: left; padding-left:10px; width: 100%; border-bottom: 1px dashed #b3b3b3; border-left: 1px solid black; border-right:1px solid black;">
             <div style="padding: 4px; display: flex; justify-content: space-between; align-items: center;">
               <span style="font-size: 8px;"><strong>Precio Unitario:</strong></span>
-              <span style="font-size: 8px;">${new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP' }).format(item.precio_unitario || 0)}</span>
+              <span style="font-size: 8px;">${new Intl.NumberFormat("es-CO", {
+                  style: "currency",
+                  currency: "COP",
+              }).format(item.precio_unitario || 0)}</span>
             </div>
           </div>
         </div>
@@ -177,7 +226,10 @@ Vue.component("comp-mostrar-cotizacion", {
           <div style="text-align: left; padding-left:10px; width: 100%; border-bottom: 1px dashed #b3b3b3; border-left: 1px solid black; border-right:1px solid black;">
             <div style="padding: 4px; display: flex; justify-content: space-between; align-items: center;">
               <span style="font-size: 8px;"><strong>Precio $/m2:</strong></span>
-              <span style="font-size: 8px;">${new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP' }).format(item.precio_mt2 || 0)}</span>
+              <span style="font-size: 8px;">${new Intl.NumberFormat("es-CO", {
+                  style: "currency",
+                  currency: "COP",
+              }).format(item.precio_mt2 || 0)}</span>
             </div>
           </div>
         </div>
@@ -185,16 +237,19 @@ Vue.component("comp-mostrar-cotizacion", {
           <div style="text-align: left; padding-left:10px; width: 100%; border-bottom: 1px solid black; border-left: 1px solid black; border-right:1px solid black;">
             <div style="padding: 4px; display: flex; justify-content: space-between; align-items: center;">
               <span style="font-size: 8px;"><strong>Precio Total:</strong></span>
-              <span style="font-size: 8px;">${new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP' }).format(item.precio_total || 0)}</span>
+              <span style="font-size: 8px;">${new Intl.NumberFormat("es-CO", {
+                  style: "currency",
+                  currency: "COP",
+              }).format(item.precio_total || 0)}</span>
             </div>
           </div>
         </div>
         `;
 
-        const bloquesPaginas = [];
+                    const bloquesPaginas = [];
 
-        // Página 1 con encabezado general y 3 ítems
-        let htmlPagina1 = `
+                    // Página 1 con encabezado general y 3 ítems
+                    let htmlPagina1 = `
         <div class="pagina">
           <div style="width: 95%; display: flex; justify-content: space-between; font-size: 9px; margin-top: 20px; padding-top: 5px; margin-bottom:10px; align-items: center; border-bottom: 1px solid black;">
             <div style="text-align: left;">
@@ -218,7 +273,9 @@ Vue.component("comp-mostrar-cotizacion", {
             </div>
             <div style="flex: 1; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: flex-end;">
               <p style="margin: 0; font-size: 9px;"><strong>CÓDIGO: </strong> ${encabezado_codigo}</p>
-              <p style="margin: 0; font-size: 9px;"><strong>FECHA: </strong>${encabezado.fecha_creacion}</p>
+              <p style="margin: 0; font-size: 9px;"><strong>FECHA: </strong>${
+                  encabezado.fecha_creacion
+              }</p>
             </div>
           </div>
 
@@ -232,46 +289,62 @@ Vue.component("comp-mostrar-cotizacion", {
 
           <div style="width: 95%; display: flex; border: 1px solid black; margin-top:5px; border-bottom:0px">
             <div style="text-align: center;  width: 95%;">
-              <p style="margin: 0; font-size: 10px; padding:5px;"><strong>COTIZACIÓN PROYECTO: ${encabezado.nombre_obra}</strong></p>
+              <p style="margin: 0; font-size: 10px; padding:5px;"><strong>COTIZACIÓN PROYECTO: ${
+                  encabezado.nombre_obra
+              }</strong></p>
             </div>
           </div>
 
           <div style="width: 95%; display: flex;">
             <div style="text-align: left; padding-left:10px; width: 50%; border-top: 1px solid black; border-bottom: 1px solid black; border-left: 1px solid black;">
               <div style="padding:5px;">
-                <p style="margin: 0; font-size: 9px; "><strong>Cliente: </strong>${encabezado.nombre_cliente}</p>
+                <p style="margin: 0; font-size: 9px; "><strong>Cliente: </strong>${
+                    encabezado.nombre_cliente
+                }</p>
               </div>
             </div>
             <div style="text-align: left; padding-left:10px; width: 50%; border-top: 1px solid black; border-bottom: 1px solid black; border-left: 1px solid black;">
               <div style="padding:5px;">
-                <p style="margin: 0; font-size: 9px; "><strong>Email: </strong>${encabezado.email_cliente}</p>
+                <p style="margin: 0; font-size: 9px; "><strong>Email: </strong>${
+                    encabezado.email_cliente
+                }</p>
               </div>
             </div>
             <div style="text-align: start; width: 50%; padding-left:10px; border: 1px solid black;">
               <div style="padding:5px;">
-                <p style="margin: 0; font-size: 9px; "><strong>Teléfono: </strong>${encabezado.telefono_cliente}</p>
+                <p style="margin: 0; font-size: 9px; "><strong>Teléfono: </strong>${
+                    encabezado.telefono_cliente
+                }</p>
               </div>
             </div>
           </div>
           <div style="width: 95%; display: flex;">
             <div style="text-align: left; padding-left:10px; width: 50%; border-bottom: 1px solid black; border-left: 1px solid black;">
               <div style="padding:5px;">
-                <p style="margin: 0; font-size: 9px; "><strong>Número: </strong>${encabezado.telefono_cliente}</p>
+                <p style="margin: 0; font-size: 9px; "><strong>Número: </strong>${
+                    encabezado.telefono_cliente
+                }</p>
               </div>
             </div>
             <div style="text-align: left; padding-left:10px; width: 50%; border-bottom: 1px solid black; border-left: 1px solid black;">
               <div style="padding:5px;">
-                <p style="margin: 0; font-size: 9px; "><strong>Móvil: </strong>${encabezado.telefono_cliente}</p>
+                <p style="margin: 0; font-size: 9px; "><strong>Móvil: </strong>${
+                    encabezado.telefono_cliente
+                }</p>
               </div>
             </div>
             <div style="text-align: left; padding-left:10px; width: 50%; border-bottom: 1px solid black; border-left: 1px solid black;">
               <div style="padding:5px;">
-                <p style="margin: 0; font-size: 9px; "><strong>Dirección: </strong>${encabezado.direccion_obra}</p>
+                <p style="margin: 0; font-size: 9px; "><strong>Dirección: </strong>${
+                    encabezado.direccion_obra
+                }</p>
               </div>
             </div>
             <div style="text-align: start; width: 50%; padding-left:10px; border: 1px solid black; border-top:0px">
               <div style="padding:5px;">
-                <p style="margin: 0; font-size: 9px; "><strong>Ciudad: </strong>${(encabezado.ciudad_obra || '').split(',')[0]}</p>
+                <p style="margin: 0; font-size: 9px; "><strong>Ciudad: </strong>${
+                    (encabezado.ciudad_obra || "").split(",")[0]
+                }</p>
               </div>
             </div>
           </div>
@@ -282,46 +355,69 @@ Vue.component("comp-mostrar-cotizacion", {
             </div>
           </div>
           <hr style="width: 95%; margin-left:0px">
-          ${items.slice(0, 4).map((item, i) => crearItemHTML(item, i)).join("")}
+          ${items
+              .slice(0, 4)
+              .map((item, i) => crearItemHTML(item, i))
+              .join("")}
         </div>
         `;
 
-        bloquesPaginas.push(htmlPagina1);
+                    bloquesPaginas.push(htmlPagina1);
 
-        const bloqueResumenTotales = `
+                    const bloqueResumenTotales = `
         <div style="width: 95%; display: flex; margin-top:10px;">
           <div style="text-align: left; padding-left:10px; width: 50%;">
             <div style="padding:5px;">
               <p style="margin: 0; font-size: 10px; "><strong>Nota: Los precios unitarios NO INCLUYEN AIU ni IVA</strong></p>
             </div>
             <div style="padding:5px;">
-              <p style="margin: 0; font-size: 10px; "><strong>Total Áreas: </strong> ${encabezado.area_total.toFixed(2).replace('.', ',')}</p>
+              <p style="margin: 0; font-size: 10px; "><strong>Total Áreas: </strong> ${encabezado.area_total
+                  .toFixed(2)
+                  .replace(".", ",")}</p>
             </div>
           </div>
           <div style="text-align: start; width: 50%; padding-left:10px; padding-right:10px; border: 1px solid black; ">
             <div style="padding:5px; border-bottom: 1px dashed #b3b3b3; display: flex; justify-content: space-between;">
               <span style="margin: 0; font-size: 9px;"><strong>Costo Directo: </strong></span>
-              <span style="margin: 0; font-size: 9px;">${new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP' }).format(encabezado.costo_directo || 0)}</span>
+              <span style="margin: 0; font-size: 9px;">${new Intl.NumberFormat(
+                  "es-CO",
+                  { style: "currency", currency: "COP" }
+              ).format(encabezado.costo_directo || 0)}</span>
             </div>
             <div style="padding:5px; border-bottom: 1px dashed #b3b3b3; display: flex; justify-content: space-between;">
               <span style="margin: 0; font-size: 9px; "><strong>Administración: </strong></span>
-              <span style="margin: 0; font-size: 9px; ">${new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP' }).format(encabezado.valor_administracion || 0)}</span>
+              <span style="margin: 0; font-size: 9px; ">${new Intl.NumberFormat(
+                  "es-CO",
+                  { style: "currency", currency: "COP" }
+              ).format(encabezado.valor_administracion || 0)}</span>
             </div>
             <div style="padding:5px; border-bottom: 1px dashed #b3b3b3; display: flex; justify-content: space-between;">
               <span style="margin: 0; font-size: 9px; "><strong>Imprevistos: </strong></span>
-              <span style="margin: 0; font-size: 9px; ">${new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP' }).format(encabezado.valor_imprevistos || 0)}</span>
+              <span style="margin: 0; font-size: 9px; ">${new Intl.NumberFormat(
+                  "es-CO",
+                  { style: "currency", currency: "COP" }
+              ).format(encabezado.valor_imprevistos || 0)}</span>
             </div>
             <div style="padding:5px; border-bottom: 1px dashed #b3b3b3; display: flex; justify-content: space-between;">
               <span style="margin: 0; font-size: 9px; "><strong>Utilidad: </strong></span>
-              <span style="margin: 0; font-size: 9px; ">${new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP' }).format(encabezado.valor_utilidad || 0)}</span>
+              <span style="margin: 0; font-size: 9px; ">${new Intl.NumberFormat(
+                  "es-CO",
+                  { style: "currency", currency: "COP" }
+              ).format(encabezado.valor_utilidad || 0)}</span>
             </div>
             <div style="padding:5px; border-bottom: 1px dashed #b3b3b3; display: flex; justify-content: space-between;">
               <span style="margin: 0; font-size: 9px; "><strong>Subtotal: </strong></span>
-              <span style="margin: 0; font-size: 9px; ">${new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP' }).format(encabezado.valor_utilidad || 0)}</span>
+              <span style="margin: 0; font-size: 9px; ">${new Intl.NumberFormat(
+                  "es-CO",
+                  { style: "currency", currency: "COP" }
+              ).format(encabezado.valor_utilidad || 0)}</span>
             </div>
             <div style="padding:5px; display: flex; justify-content: space-between;">
               <span style="margin: 0; font-size: 9px; "><strong>IVA sobre utilidad: </strong></span>
-              <span style="margin: 0; font-size: 9px; ">${new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP' }).format(encabezado.valor_iva || 0)}</span>
+              <span style="margin: 0; font-size: 9px; ">${new Intl.NumberFormat(
+                  "es-CO",
+                  { style: "currency", currency: "COP" }
+              ).format(encabezado.valor_iva || 0)}</span>
             </div>
           </div>
         </div>
@@ -330,17 +426,20 @@ Vue.component("comp-mostrar-cotizacion", {
           <div style="text-align: start; width: 50%; padding-left:10px; padding-right:10px; border: 1px solid black; ">
             <div style="padding:5px; display: flex; justify-content: space-between;">
               <span style="margin: 0; font-size: 12px;"><strong>TOTAL: </strong></span>
-              <span style="margin: 0; font-size: 12px;">${new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP' }).format(encabezado.valor_total || 0)}</span>
+              <span style="margin: 0; font-size: 12px;">${new Intl.NumberFormat(
+                  "es-CO",
+                  { style: "currency", currency: "COP" }
+              ).format(encabezado.valor_total || 0)}</span>
             </div>
           </div>
         </div>
         `;
 
-        // Páginas siguientes con 4 ítems cada una
-        for (let i = 4; i < items.length; i += 5) {
-        const pageNumber = Math.floor((i - 4) / 5) + 2;
-        const esUltimaPagina = i + 5 >= items.length;
-        let htmlPagina = `
+                    // Páginas siguientes con 4 ítems cada una
+                    for (let i = 4; i < items.length; i += 5) {
+                        const pageNumber = Math.floor((i - 4) / 5) + 2;
+                        const esUltimaPagina = i + 5 >= items.length;
+                        let htmlPagina = `
           <div class="pagina">
             <div style="width: 95%; display: flex; justify-content: space-between; font-size: 9px; margin-top: 20px; margin-bottom:10px; padding-top: 5px; align-items: center; border-bottom: 1px solid black;">
               <div style="text-align: left;">
@@ -353,16 +452,19 @@ Vue.component("comp-mostrar-cotizacion", {
                 <p style="margin: 0;">Fecha de generación: ${fechaFormateada}</p>
               </div>
             </div>
-            ${items.slice(i, i + 5).map((item, j) => crearItemHTML(item, i + j)).join("")}
+            ${items
+                .slice(i, i + 5)
+                .map((item, j) => crearItemHTML(item, i + j))
+                .join("")}
             ${esUltimaPagina ? bloqueResumenTotales : ""}
           </div>
         `;
-        bloquesPaginas.push(htmlPagina);
-        }
+                        bloquesPaginas.push(htmlPagina);
+                    }
 
-        const numeroUltimaPagina = bloquesPaginas.length + 1;
+                    const numeroUltimaPagina = bloquesPaginas.length + 1;
 
-        const condicionesUsoHTML = `
+                    const condicionesUsoHTML = `
         <div class="pagina">
           <div style="width: 95%; display: flex; justify-content: space-between; font-size: 9px; margin-top: 20px; margin-bottom:10px; padding-top: 5px; align-items: center; border-bottom: 1px solid black;">
             <div style="text-align: left;">
@@ -442,9 +544,9 @@ Vue.component("comp-mostrar-cotizacion", {
         </div>
         `;
 
-        bloquesPaginas.push(condicionesUsoHTML);
+                    bloquesPaginas.push(condicionesUsoHTML);
 
-        const Contenido = `
+                    const Contenido = `
         <style>
           .pagina {
             page-break-after: always;
@@ -457,41 +559,41 @@ Vue.component("comp-mostrar-cotizacion", {
         ${bloquesPaginas.join("")}
         `;
 
-        const div = document.createElement("div");
-        div.id = "pdf-content";
-        div.style.width = "100%";
-        div.innerHTML = Contenido;
-        document.body.appendChild(div);
+                    const div = document.createElement("div");
+                    div.id = "pdf-content";
+                    div.style.width = "100%";
+                    div.innerHTML = Contenido;
+                    document.body.appendChild(div);
 
-        const opciones = {
-          margin: [10, 10, 20, 0],
-          filename: fileName,
-          image: { type: "jpeg", quality: 0.98 },
-          html2canvas: { scale: 2 },
-          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-        };
+                    const opciones = {
+                        margin: [10, 10, 20, 0],
+                        filename: fileName,
+                        image: { type: "jpeg", quality: 0.98 },
+                        html2canvas: { scale: 2 },
+                        jsPDF: {
+                            unit: "mm",
+                            format: "a4",
+                            orientation: "portrait",
+                        },
+                    };
 
-        html2pdf()
-          .from(div)
-          .set(opciones)
-          .save()
-          .then(() => {
-            document.body.removeChild(div);
-          });
-      }, 300);
-    });
-  },
-    
-  },
-  computed: {},
-  props: [
-    "idCotizacion",
-    "tipoVista"
-  ],
-  mounted() {
-    this.MostrarCotizacion();
-  },
-  template: /* vue-html */ `
+                    html2pdf()
+                        .from(div)
+                        .set(opciones)
+                        .save()
+                        .then(() => {
+                            document.body.removeChild(div);
+                        });
+                }, 300);
+            });
+        },
+    },
+    computed: {},
+    props: ["idCotizacion", "tipoVista", "tipoUser"],
+    mounted() {
+        this.MostrarCotizacion();
+    },
+    template: /* vue-html */ `
   <div id="mostrar-cotizacion" class="container-fluid">
     <div class="row" >
       <div class="col-lg-12">
@@ -538,7 +640,7 @@ Vue.component("comp-mostrar-cotizacion", {
                   <a class="nav-link fw-semibold active" data-bs-toggle="tab" href="#project-overview" role="tab" aria-selected="true"> Detalles </a>
                 </li>
                 <li class="nav-item" role="presentation">
-                  <a class="nav-link fw-semibold" data-bs-toggle="tab" href="#project-activities" role="tab" aria-selected="false" tabindex="-1"> Seguimientos </a>
+                  <a class="nav-link fw-semibold" data-bs-toggle="tab" href="#project-seguimientos" role="tab" aria-selected="false" tabindex="-1"> Seguimientos </a>
                 </li>
                 <!-- <li class="nav-item" role="presentation">
                   <a class="nav-link fw-semibold" data-bs-toggle="tab" href="#project-documents" role="tab" aria-selected="false" tabindex="-1"> Documentos </a>
@@ -740,14 +842,14 @@ Vue.component("comp-mostrar-cotizacion", {
             </div>
           </div>
           <!-- end tab pane -->
-          <div class="tab-pane fade" id="project-activities" role="tabpanel">
-            <div class="card">
-              <div class="card-body">
-                <h5 class="card-title">Seguimientos</h5>
-              </div>
-              <!--end card-body-->
-            </div>
-            <!--end card-->
+          <div class="tab-pane fade" id="project-seguimientos" role="tabpanel">
+            <card-main-chats
+              :key ="idCotizacion"
+              :idui ="idCotizacion"
+              :modulo ="'cotizaciones'"
+              :tipo-user="tipoUser"
+            >
+            </card-main-chats>
           </div>
 
 

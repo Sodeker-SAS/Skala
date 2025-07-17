@@ -8,6 +8,7 @@ use App\Models\chats_respuestas_adjuntos;
 use App\Models\respuestas_radicados_adjuntos;
 use App\Models\radicaciones;
 use App\Models\contratos;
+use App\Models\cotizaciones;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
@@ -117,7 +118,7 @@ class chatsController extends Controller
                         'extension'=>$extension,
                         'tamanomb'=>round($tamañoEnMegas, 2),
                         'idSeguimiento'=> $idSeguimiento
-                    ]); 
+                    ]);
             }
         }
         switch ($datos->modulo) {
@@ -126,28 +127,35 @@ class chatsController extends Controller
                 $idRadicacion=$registroSeguimiento->idRegistro;
                 $registroRadicacion=contratos::find($idRadicacion);
 
-                if ($registroRadicacion->consecutivo!="") {                   
+                if ($registroRadicacion->consecutivo!="") {
                     $cuerpoMensaje.='<p> En el  código '.$registroRadicacion->consecutivo.'</p>';
                     $cuerpoMensajeSms.=' '.$registroRadicacion->consecutivo.'';
                 }else{
                     $cuerpoMensaje.='<p> En el  código '.$registroRadicacion->id.'</p>';
                     $cuerpoMensajeSms.=' '.$registroRadicacion->id.'';
                 }
-            break; 
+            break;
             case 'radicaciones':
                 $registroSeguimiento=chats_seguimientos::find($idSeguimiento);
                 $idRadicacion=$registroSeguimiento->idRegistro;
                 $registroRadicacion=radicaciones::find($idRadicacion);
                 $cuerpoMensaje.='<p> En el  código '.$registroRadicacion->consecutivo.'</p>';
                 $cuerpoMensajeSms.=' '.$registroRadicacion->consecutivo.'';
-            break;   
+            break;
             case 'ingenieria':
                 $registroSeguimiento=chats_seguimientos::find($idSeguimiento);
                 $idRadicacion=$registroSeguimiento->idRegistro;
                 $registroRadicacion=radicaciones::find($idRadicacion);
                 $cuerpoMensaje.='<p> En el  código '.$registroRadicacion->consecutivo.'</p>';
                 $cuerpoMensajeSms.=' '.$registroRadicacion->consecutivo.'';
-            break;               
+            break;
+            case 'cotizaciones':
+                $registroSeguimiento=chats_seguimientos::find($idSeguimiento);
+                $idCotizacion=$registroSeguimiento->idRegistro;
+                $registroCotizacion=cotizaciones::find($idCotizacion);
+                $cuerpoMensaje.='<p> En el  código '.$registroCotizacion->codigo.'</p>';
+                $cuerpoMensajeSms.=' '.$registroCotizacion->codigo.'';
+            break;
         }
         $cuerpoMensaje.='<p>Te informamos que se realizó  un seguimiento. Asegúrate de revisar y confirmar cualquier detalle relevante.</p>';
         $cuerpoMensaje.='<p> Usuario : '.ucwords(strtolower($nombreUsuario)).'</p>';
@@ -160,7 +168,7 @@ class chatsController extends Controller
         if (count($correosMiembros) > 0) {
             for ($i=0; $i < count($correosMiembros) ; $i++) {
                     // array_push($arrayCorreosContratos,$correosMiembros[$i]->email);
-                if ($correosMiembros[$i]->emailResponsable != null) {                  
+                if ($correosMiembros[$i]->emailResponsable != null) {
                     array_push($arrayCorreosContratos,$correosMiembros[$i]->emailResponsable);
                 }
             }
@@ -359,14 +367,14 @@ class chatsController extends Controller
         $datos = json_decode($_POST['data']);
         $seguimientos="";
         try {
-            // $seguimientos=chats_seguimientos::where('idRegistro',$datos->idregistro)->where('modulo',$datos->modulo)->get(); 
+            // $seguimientos=chats_seguimientos::where('idRegistro',$datos->idregistro)->where('modulo',$datos->modulo)->get();
             $query=DB::table('chats_seguimientos')
                         ->selectRaw('chats_seguimientos.*,us1.name as creador,us2.name as responsable')
                         ->leftJoin('users as us1', 'us1.id', '=', 'chats_seguimientos.idUsuarioCrea')
-                        ->leftJoin('users as us2', 'us2.id', '=', 'chats_seguimientos.idResponsable') 
+                        ->leftJoin('users as us2', 'us2.id', '=', 'chats_seguimientos.idResponsable')
                         ->where('idRegistro',$datos->idregistro);
                         // ->where('modulo',$datos->modulo)
-                        
+
 
                         switch ($datos->modulo) {
                             case 'radicaciones':
@@ -382,7 +390,7 @@ class chatsController extends Controller
                             $query->where('modulo',$datos->modulo);
                             break;
 
-                                                    
+
                         }
             $consulta= $query->get();
             $consultaConAdjuntos = [];
@@ -391,7 +399,7 @@ class chatsController extends Controller
                     ->where('idSeguimiento', $key->id)
                     ->selectRaw('chats_seguimientos_adjuntos.*')
                     ->get();
-            
+
                 $respuestasSeguimiento = DB::table('chats_respuestas')
                     ->leftJoin('users as us', 'us.id', '=', 'chats_respuestas.idUsuarioCrea')
                     ->where('id_seguimiento', $key->id)
@@ -403,7 +411,7 @@ class chatsController extends Controller
                         $adjuntosRespuesta = DB::table('chats_respuestas_adjuntos')
                                                 ->where('idRespuesta', $adj_rta->id)
                                                 ->selectRaw('chats_respuestas_adjuntos.*')
-                                                ->get(); 
+                                                ->get();
                         // Agregar los adjuntos a cada respuesta
                         $adj_rta->adjuntos = $adjuntosRespuesta->toArray();
                         // Agregar la respuesta con sus adjuntos al array
@@ -420,14 +428,13 @@ class chatsController extends Controller
                 foreach ($pruebas_chats_seguimientos as $prueba) {
                     $prueba->descripcion = json_decode($prueba->descripcion);
                 }
-            
+
                 $key->pruebas_chats_seguimientos = $pruebas_chats_seguimientos;
-            
+
                 $consultaConAdjuntos[] = $key;
             }
-            
+
             $seguimientos = $consultaConAdjuntos;
-            
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se realizó la consulta de manera correcta","Tipo"=>"success", "seguimientos"=>$seguimientos];
         } catch (\Throwable $th) {
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema","Tipo"=>"error", "seguimientos"=>$seguimientos];

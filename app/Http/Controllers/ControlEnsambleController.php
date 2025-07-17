@@ -1146,7 +1146,7 @@ class ControlEnsambleController extends Controller
                     $item->cantidad_enviar = $item->cantidad_pendiente;
                     return $item;
 
-                });
+                })
                 ->sortByDesc('cantidad_pendiente') // 🔥 Aquí está el ordenamiento
                 ->values(); // 🔄 Reindexar (opcional si usas la colección en Vue o JSON)
 

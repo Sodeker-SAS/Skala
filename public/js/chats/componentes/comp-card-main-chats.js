@@ -121,7 +121,7 @@ Vue.component("card-main-chats", {
                         });
                         if (respuesta.Tipo == "success") {
                             var Modulo = localStorage.getItem("modulo");
-                            let datoNotificacion = '';
+                            let datoNotificacion = "";
                             switch (Modulo) {
                                 case "ingenieria":
                                     Modulo = "ingenieria";
@@ -138,7 +138,8 @@ Vue.component("card-main-chats", {
                             }
                             var asunto = "Nuevo seguimiento  en " + Modulo;
 
-                            var destinatariosArray = respuesta.arrayCorreosContratos;
+                            var destinatariosArray =
+                                respuesta.arrayCorreosContratos;
                             var nombreCrea = respuesta.nombreCrea;
                             var codigoContrato = respuesta.codigoContrato;
 
@@ -165,15 +166,24 @@ Vue.component("card-main-chats", {
                             );
 
                             // nueva notificacion
-                            let tipoNotificacion = 'seguimiento';
+                            let tipoNotificacion = "seguimiento";
                             let tituloNotificacion = `Nuevo seguimiento contrato`;
                             let mensajeNotificacion = `Se ha creado un nuevo seguimiento en ${Modulo}: ${datoNotificacion}`;
                             let modulo = Modulo;
                             let idRegistro = this.idui;
 
-                            vue_global.nueva_notificacion(tipoNotificacion, tituloNotificacion, mensajeNotificacion, modulo, destinatariosArray, idRegistro);
+                            vue_global.nueva_notificacion(
+                                tipoNotificacion,
+                                tituloNotificacion,
+                                mensajeNotificacion,
+                                modulo,
+                                destinatariosArray,
+                                idRegistro
+                            );
 
-                            $("#ModalSeguimientos" + this.idSeguimientoUI).modal("hide");
+                            $(
+                                "#ModalSeguimientos" + this.idSeguimientoUI
+                            ).modal("hide");
                             this.vaciarCamposSeguimiento();
                             this.ListarSeguimientosChats(this.modulo);
                         }
@@ -349,27 +359,28 @@ Vue.component("card-main-chats", {
     //         <label class="form-check-label" for="flexSwitchCheckRightDisabled">Para el cliente</label>
     //     </div>
     // </div>
-    template: /* vue-html */ `<div class="card">
-                <div class="row mb-3 p-3"> 
+    template: /* vue-html */ `
+    <div class="card" :class="{ 'px-3': modulo == 'cotizaciones' }">
+                <div class="row mb-3 p-3">
                     <div class="col-xs-6 col-sm-6	col-md-6 col-lg-64" >
-                                            <h4 class="card-title mb-0 flex-grow-1">Seguimientos</h4>
+                        <h4 class="card-title mb-0 flex-grow-1">Seguimientos</h4>
                     </div>
                     <div class="col-xs-6 col-sm-6	col-md-6 col-lg-64  text-end">
                         <button class="btn btn-sm btn-success" @click="Nuevo()"><i class="fas fa-plus"></i>&nbsp;Nuevo</button>
-                    </div>               
+                    </div>
                 </div>
                 <div class="row ">
-                    <card-seguimientos-chats v-for="post in seguimientos" v-if="false" 
-                        v-bind:key = "post.id" 
-                        v-bind:idui = "post.id" 
-                        v-bind:fec="post.fechaCrea" 
-                        v-bind:creador = "post.creador"  
-                        v-bind:descripcion = "post.descripcion" 
+                    <card-seguimientos-chats v-for="post in seguimientos" v-if="false"
+                        v-bind:key = "post.id"
+                        v-bind:idui = "post.id"
+                        v-bind:fec="post.fechaCrea"
+                        v-bind:creador = "post.creador"
+                        v-bind:descripcion = "post.descripcion"
                         v-bind:ext = "post.extension"
                         v-bind:idcli = "post.idCliente"
                         v-bind:idcon = "post.idContrato"
                         v-bind:idres = "post.idResponsable"
-                        v-bind:idusercrea = "post.idUsuarioCrea" 
+                        v-bind:idusercrea = "post.idUsuarioCrea"
                         v-bind:nomcli = "post.nombreCliente"
                         v-bind:parcli = "post.paraCliente"
                         v-bind:respo = "post.responsable"
@@ -411,11 +422,11 @@ Vue.component("card-main-chats", {
                                             <select :id="'sel_responsable_seguimiento'+idSeguimientoUI" class="select2SeguimientoChat" style="width: 100%;">
                                                 <option value="0">Seleccione...</option>
                                                 <option v-for="role in usuarios" :value="role.id">
-                                                    {{ role.name }} 
+                                                    {{ role.name }}
                                                 </option>
-                                            </select> 
+                                            </select>
                                         </div>
-                                    </div> 
+                                    </div>
                                     <div class="col-md-12">
                                         <div>
                                             <label for="" class="form-label">Descripción</label>
@@ -486,7 +497,7 @@ Vue.component("card-main-chats", {
                         </button>
                     </div>
                     <div class="modal-body">
-                        <iframe id="frame_vale_global" src="" frameborder="0" 
+                        <iframe id="frame_vale_global" src="" frameborder="0"
                             style="width:100% !important;height: 100%;"></iframe>
                     </div>
                     <div class="modal-footer">
@@ -498,8 +509,8 @@ Vue.component("card-main-chats", {
         <div class="profile-timeline">
             <div id="todayExample" class="accordion accordion-flush">
 
-     
-                <comp-seguimiento 
+
+                <comp-seguimiento
                     v-for="post in seguimientos"
                     :seguimiento = "post"
                     @ListarSeguimientosChats="ListarSeguimientosChats"
