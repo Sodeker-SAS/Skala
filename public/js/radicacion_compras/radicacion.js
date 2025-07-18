@@ -219,6 +219,8 @@ var vue_radicacion = new Vue({
         tabActivo: "pendiente",
         todo_material_seleccionado: false,
         mostrarFiltros: false,
+        mostrarComponenteSemanal: false,
+        totalGeneral: 0,
     },
     methods: {
         EnvioCorreoRespuesta(
@@ -3592,7 +3594,6 @@ var vue_radicacion = new Vue({
         },
         CambiarValorCantidad(material, tipo) {
             if (tipo == "sumar") {
-
                 if (material.cantidad_enviar < material.cantidad_pendiente) {
                     material.cantidad_enviar++;
                 }
@@ -3609,7 +3610,6 @@ var vue_radicacion = new Vue({
             if (materialOld) {
                 materialOld.cantidad_enviar = material.cantidad_enviar;
             }
-
         },
         ValidarCantidad(material) {
             // Eliminar cualquier carácter que no sea número
@@ -3690,7 +3690,7 @@ var vue_radicacion = new Vue({
                 },
                 buttonsStyling: false,
             });
-          
+
             swalWithBootstrapButtons
                 .fire({
                     title: "Confirmar envío",
@@ -3975,6 +3975,21 @@ var vue_radicacion = new Vue({
                 return false;
             });
             this.solicitudes_materiales_lines = personasFiltradas;
+        },
+        MostrarReporteSemanal() {
+            this.mostrarComponenteSemanal = true;
+            this.$nextTick(() => {
+                this.$refs.compReporteSemanal.GenerarReporteSemanalOpe();
+                $("#offcanvasReporteSemanal").offcanvas("show");
+            });
+        },
+        exportarReporteSemanalOpe() {
+            this.$refs.compReporteSemanal.exportarReporteSemanalOpe();
+        },
+        formatearNumero(numero) {
+            // Redondear el número primero
+            numero = Math.round(numero); // Redondeamos el número al entero más cercano
+            return vue_global.FormatearNumeroMostrar(numero);
         },
     },
     /**

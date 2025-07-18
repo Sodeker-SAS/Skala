@@ -35,7 +35,6 @@ var vue_base_ordenes_produccion = new Vue({
         // ! Reportes
         registrosReporteSemanal: [],
         registrosReporteSemanalSinPaginas: [],
-        reporteSemanalOpe: [],
         totalGeneral: 0,
 
         registroControlPintura: {
@@ -75,8 +74,6 @@ var vue_base_ordenes_produccion = new Vue({
         totalAreaPorLineasProduccion: 0,
         totalCantidadPorLineasProduccion: 0,
 
-        activeAccordions: [],
-        activeAccordionsObra: [],
         mostrarFiltros: false,
         sinResultadosBusqueda: false,
         tipoVista: "",
@@ -126,6 +123,7 @@ var vue_base_ordenes_produccion = new Vue({
         mostrarBloqueo: false,
         cantidadSeleccionados: 0,
         guardandoDatosImportador: false,
+        mostrarComponenteSemanal: false,
     },
     methods: {
         ObtenerRolUsuario() {
@@ -2399,7 +2397,9 @@ var vue_base_ordenes_produccion = new Vue({
                         this.registroFiltro,
                         [
                             (respuesta) => {
-                                actualizarResultados(respuesta.ordenesProduccion);
+                                actualizarResultados(
+                                    respuesta.ordenesProduccion
+                                );
                             },
                         ]
                     );
@@ -2699,227 +2699,15 @@ var vue_base_ordenes_produccion = new Vue({
             // Descargar el archivo Excel
             XLSX.writeFile(workbook, `${fileName}.xlsx`);
         },
-        GenerarReporteSemanalOpe() {
-            this.reporteSemanalOpe = [];
-            vue_global.ajax_peticion("GenerarReporteSemanalOpe", null, [
-                (respuesta) => {
-                    this.reporteSemanalOpe = respuesta.reporteSemanalOpe;
-                    this.totalGeneral = respuesta.totalGeneral;
-                    // Mostrar el offcanvas con jQuery
-                    $("#offcanvasReporteSemanal").offcanvas("show");
-                    // Suponiendo que `this.reporteSemanalOpe` contiene los datos con las actividades y las obras
-                    this.reporteSemanalOpe.forEach((actividad) => {
-                        // Ordenamos el array de 'obras' por el campo 'nombre_obra'
-                        actividad.obras.sort((a, b) => {
-                            if (a.nombre_obra < b.nombre_obra) {
-                                return -1; // 'a' debe ir antes que 'b'
-                            }
-                            if (a.nombre_obra > b.nombre_obra) {
-                                return 1; // 'b' debe ir antes que 'a'
-                            }
-                            return 0; // Si son iguales, no cambian de posición
-                        });
-                    });
-                },
-            ]);
+        MostrarReporteSemanal() {
+            this.mostrarComponenteSemanal = true;
+            this.$nextTick(() => {
+                this.$refs.compReporteSemanal.GenerarReporteSemanalOpe();
+                $("#offcanvasReporteSemanal").offcanvas("show");
+            });
         },
         exportarReporteSemanalOpe() {
-            const fecha = new Date();
-            const fechaActual =
-                fecha.getFullYear() +
-                "-" +
-                String(fecha.getMonth() + 1).padStart(2, "0") +
-                "-" +
-                String(fecha.getDate()).padStart(2, "0");
-            const fileName = `Reporte_Semanal_${fechaActual}.xlsx`;
-
-            // Datos jerárquicos
-            const data = this.reporteSemanalOpe;
-
-            const workbook = new ExcelJS.Workbook();
-            const worksheet = workbook.addWorksheet("Reporte Semanal");
-
-            // Ajustar ancho de columnas y encabezados
-            worksheet.getColumn(2).width = 40; // Columna B (Actividad)
-            worksheet.getColumn(3).width = 30; // Columna C (Área x Cantidad)
-
-            // Fila de encabezado en las columnas B y C
-            worksheet.getRow(1).values = [
-                "",
-                "ACTIVIDAD",
-                "ÁREA X CANTIDAD (M2)",
-            ];
-            worksheet.getRow(1).font = { name: "Arial", size: 12, bold: true }; // Fuente Arial 12 y en negrita
-            worksheet.getRow(1).alignment = {
-                vertical: "middle",
-                horizontal: "center",
-            };
-
-            // Aplicar color azul solo a la columna "Actividad"
-            worksheet.getCell("B1").fill = {
-                type: "pattern",
-                pattern: "solid",
-                fgColor: { argb: "4F81BD" }, // Color de fondo azul para la columna "Actividad"
-            };
-
-            // Aplicar color azul solo a la columna "Área x Cantidad (m2)"
-            worksheet.getCell("C1").fill = {
-                type: "pattern",
-                pattern: "solid",
-                fgColor: { argb: "4F81BD" }, // Color de fondo azul para la columna "Área x Cantidad (m2)"
-            };
-
-            worksheet.addRow(["", "", ""]);
-
-            // Formato de número para la columna C
-            const formatNumber = "#,##0.00"; // Este formato incluye dos decimales
-
-            // Procesar datos jerárquicos
-            data.forEach((actividad) => {
-                // Agregar actividad principal en negrita
-                const actividadRow = worksheet.addRow([
-                    "",
-                    actividad.nombre_actividad.toUpperCase(),
-                    actividad.total,
-                ]);
-                actividadRow.font = { name: "Arial", size: 12, bold: true }; // Fuente Arial 12 en negrita
-                actividadRow.alignment = {
-                    vertical: "middle",
-                    horizontal: "left",
-                };
-                worksheet.getCell(`C${actividadRow.number}`).alignment = {
-                    vertical: "middle",
-                    horizontal: "right",
-                };
-                worksheet.getCell(`C${actividadRow.number}`).numFmt =
-                    formatNumber; // Formato numérico
-
-                // Aplicar color de fondo a la actividad
-                worksheet.getCell(`B${actividadRow.number}`).fill = {
-                    type: "pattern",
-                    pattern: "solid",
-                    fgColor: { argb: "4F81BD" }, // Color de fondo azul para la actividad
-                };
-                worksheet.getCell(`C${actividadRow.number}`).fill = {
-                    type: "pattern",
-                    pattern: "solid",
-                    fgColor: { argb: "4F81BD" }, // Color de fondo azul para la actividad
-                };
-
-                // Agregar obras dentro de la actividad con estilo "text-muted"
-                actividad.obras.forEach((obra) => {
-                    const obraRow = worksheet.addRow([
-                        "",
-                        obra.nombre_obra.toUpperCase(),
-                        obra.total,
-                    ]);
-                    obraRow.font = { name: "Arial", size: 12, italic: false }; // Estilo "text-muted"
-                    obraRow.alignment = {
-                        vertical: "middle",
-                        horizontal: "left",
-                    };
-                    worksheet.getCell(`C${obraRow.number}`).alignment = {
-                        vertical: "middle",
-                        horizontal: "right",
-                    };
-                    worksheet.getCell(`C${obraRow.number}`).numFmt =
-                        formatNumber; // Formato numérico
-
-                    // Agregar sistemas dentro de la obra, sin estilo especial
-                    obra.sistemas.forEach((sistema) => {
-                        const sistemaRow = worksheet.addRow([
-                            "",
-                            String(sistema.nombre_sistema).toUpperCase(),
-                            sistema.total,
-                        ]);
-                        sistemaRow.font = {
-                            name: "Arial",
-                            size: 11,
-                            italic: false,
-                            color: { argb: "FF808080" },
-                        }; // Normal (sin negrita ni color)
-                        sistemaRow.alignment = {
-                            vertical: "middle",
-                            horizontal: "left",
-                        };
-                        worksheet.getCell(`C${sistemaRow.number}`).alignment = {
-                            vertical: "middle",
-                            horizontal: "right",
-                        };
-                        worksheet.getCell(`C${sistemaRow.number}`).numFmt =
-                            formatNumber; // Formato numérico
-                    });
-                });
-
-                // Agregar una fila vacía entre actividades
-                worksheet.addRow(["", "", ""]);
-            });
-
-            // Agregar fila total usando this.totalGeneral en la columna C
-            const totalRow = worksheet.addRow(["", "TOTAL", this.totalGeneral]);
-            totalRow.font = { name: "Arial", size: 12, bold: true }; // Fuente Arial 12 en negrita
-            totalRow.alignment = { vertical: "middle", horizontal: "left" }; // Centrar el total general
-            worksheet.getCell(`C${totalRow.number}`).alignment = {
-                vertical: "middle",
-                horizontal: "right",
-            };
-            worksheet.getCell(`C${totalRow.number}`).numFmt = formatNumber; // Formato numérico
-
-            // Aplicar color de fondo amarillo solo a las celdas de las columnas B y C en la fila total
-            worksheet.getCell(`B${totalRow.number}`).fill = {
-                type: "pattern",
-                pattern: "solid",
-                fgColor: { argb: "4F81BD" }, // Color de fondo amarillo para la columna "Actividad"
-            };
-
-            worksheet.getCell(`C${totalRow.number}`).fill = {
-                type: "pattern",
-                pattern: "solid",
-                fgColor: { argb: "4F81BD" }, // Color de fondo amarillo para la columna "Área x Cantidad (m2)"
-            };
-
-            // Descargar el archivo
-            workbook.xlsx.writeBuffer().then((buffer) => {
-                const blob = new Blob([buffer], {
-                    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                });
-                const link = document.createElement("a");
-                link.href = URL.createObjectURL(blob);
-                link.download = fileName;
-                link.click();
-            });
-        },
-        toggleAccordion(index) {
-            const isActive = this.isAccordionActive(index);
-            if (isActive) {
-                // Si el acordeón ya está activo, lo cerramos
-                this.activeAccordions = this.activeAccordions.filter(
-                    (i) => i != index
-                );
-            } else {
-                // Si no está activo, lo abrimos
-                this.activeAccordions.push(index);
-            }
-        },
-        isAccordionActive(index) {
-            // Verifica si el acordeón con este índice está activo
-            return this.activeAccordions.includes(index);
-        },
-        toggleAccordionObra(index) {
-            const isActive = this.isAccordionActiveObra(index);
-            if (isActive) {
-                // Si el acordeón ya está activo, lo cerramos
-                this.activeAccordionsObra = this.activeAccordionsObra.filter(
-                    (i) => i != index
-                );
-            } else {
-                // Si no está activo, lo abrimos
-                this.activeAccordionsObra.push(index);
-            }
-        },
-        isAccordionActiveObra(index) {
-            // Verifica si el acordeón con este índice está activo
-            return this.activeAccordionsObra.includes(index);
+            this.$refs.compReporteSemanal.exportarReporteSemanalOpe();
         },
         FiltrarOrdenesXActividad(ids_ordenes, id_obra, id_sistema_produccion) {
             this.ordenesProduccion = [];
@@ -3382,7 +3170,7 @@ var vue_base_ordenes_produccion = new Vue({
         formatearNumero(numero) {
             // Redondear el número primero
             numero = Math.round(numero); // Redondeamos el número al entero más cercano
-            return this.formatear_numeros(numero);
+            return vue_global.FormatearNumeroMostrar(numero);
         },
         InicializarComponentes() {
             this.mostrarComponentes = false;
