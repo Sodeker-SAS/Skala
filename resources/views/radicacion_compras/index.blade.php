@@ -1037,8 +1037,9 @@
                                 <a class="text-reset dropdown-btn" href="#" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     <span class="text-muted"><i class="ri-settings-4-line align-middle me-1 fs-15"></i>Configuración</span>
                                 </a>
-                                <div class="dropdown-menu dropdown-menu-end" style="" v-show="TipoUser!='almacen'">
-                                    <a class="dropdown-item" href="#" @click="AbrirModalAlmacenes()">Almacenes</a>
+                                <div class="dropdown-menu dropdown-menu-end" style="" >
+                                    <a class="dropdown-item" href="#" v-show="TipoUser!='almacen'" @click="AbrirModalAlmacenes()">Almacenes</a>
+                                    <a class="dropdown-item" href="#!" v-show="TipoUser=='compras' || TipoUser == 'admin'" @click="MostrarReporteSemanal()" >Reporte Semanal</a>
                                 </div>
                             </div>
                         </div>
@@ -2762,6 +2763,99 @@
 				</div>
 			</div>
 		</div>
+        <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasReporteSemanal" aria-labelledby="offcanvasRightLabel">
+            <div class="offcanvas-header bg-light">
+                <div class="d-flex w-100">
+                    <h5 id="offcanvasRightLabel m-0">Reporte Semanal</h5>
+                </div>
+                <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            </div>
+            <div class="offcanvas-body px-3">
+                {{-- <div class="row">
+                    <div class="col-4 text-center">
+                        <h6 class="text-muted  text-uppercase fw-semibold">Actividad</h6>
+                    </div>
+                    <div class="col-8 text-end">
+                        <h6 class="text-muted  text-uppercase fw-semibold">Área X Cantidad</h6>
+                    </div>
+                </div>
+                <div class="accordion lefticon-accordion custom-icon custom-accordionwithicon accordion-border-box mt-3" v-for="(item, index) in reporteSemanalOpe" :key="index">
+                    <div class="accordion-item shadow">
+                        <h2 class="accordion-header" :id="'accordionHeader' + index">
+                            <button class="accordion-button accordion-icon text-uppercase  d-flex align-items-center justify-content-start"
+                                    type="button"
+                                    :class="{'collapsed': !isAccordionActive(index)}"
+                                    :aria-expanded="isAccordionActive(index)"
+                                    @click="toggleAccordion(index)">  <!-- Evita que se cierre -->
+                                @{{ item.nombre_actividad }}
+                                <span class="ms-auto pe-3" v-text="formatearNumero(item.total)"></span>
+                                <span v-if="isAccordionActive(index)" @click.stop="FiltrarOrdenesXActividad(item.ids_ordenes, null, null)" class="btn btn-sm btn-soft-primary px-1 py-0 me-1">
+                                    <i class="ri-filter-line align-bottom fs-13"></i>
+                                </span>
+                            </button>
+                        </h2>
+                        <div :id="'accordionReporteSemanal' + index" class="accordion-collapse" :class="{'collapse': !isAccordionActive(index)}" :aria-labelledby="'accordionHeader' + index">
+                            <div class="accordion-body px-2 pt-1">
+                                <div class="accordion nesting2-accordion custom-icon custom-accordionwithicon accordion-border-box mt-2" v-for="(obra, obraIndex) in item.obras" :key="obraIndex">
+                                    <div class="accordion-item shadow">
+                                        <h2 class="accordion-header" :id="'accordionHeader' + obraIndex">
+                                            <button class="accordion-button accordion-icon text-uppercase text-muted pe-3"
+                                                :aria-expanded="isAccordionActiveObra(obraIndex)"
+                                                :class="{'collapsed': !isAccordionActiveObra(obraIndex)}"
+                                                @click="toggleAccordionObra(obraIndex)"
+                                                >
+                                                @{{ obra.nombre_obra }}
+                                                <span class="ms-auto pe-3" v-text="formatearNumero(obra.total)"></span>
+                                                <span class="btn btn-sm btn-soft-primary px-1 py-0" @click.stop="FiltrarOrdenesXActividad(item.ids_ordenes,obra.id_obra,null)"><i class="ri-filter-line   align-bottom fs-13"></i></span>
+                                            </button>
+                                        </h2>
+                                        <div :id="'accordionReporteSemanal' + item.nombre_actividad + obraIndex" :class="{'collapse': !isAccordionActiveObra(obraIndex)}" class="accordion-collapse">
+                                            <div class="accordion-body px-2 pt-1">
+                                                <div class="accordion nesting4-accordion custom-icon custom-accordionwithicon accordion-border-box mt-2" v-for="(sistema, sistemaIndex) in obra.sistemas" :key="sistemaIndex">
+                                                    <div class="accordion-item shadow">
+                                                        <h2 class="accordion-header" :id="'accordionHeader' + sistemaIndex">
+                                                            <button class="collapsed text-uppercase pe-2" type="button"
+                                                                style="position: relative;display: flex;align-items: center;width: 100%;padding: var(--vz-accordion-btn-padding-y) var(--vz-accordion-btn-padding-x);font-size: .8125rem;color: var(--vz-accordion-btn-color);text-align: left;background-color: var(--vz-accordion-btn-bg);border: 0;border-radius: 0; overflow-anchor: none; transition: var(--vz-accordion-transition);">
+                                                                @{{ sistema.nombre_sistema }}
+                                                                <span class="ms-auto pe-3" v-text="formatearNumero(sistema.total)"></span>
+                                                                <span class="btn btn-sm btn-soft-primary px-1 py-0" @click="FiltrarOrdenesXActividad(item.ids_ordenes,obra.id_obra,sistema.id_sistema)"><i class="ri-filter-line  align-bottom fs-13"></i></button>
+                                                            </button>
+                                                        </h2>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div> --}}
+                <comp-reporte-semanal
+                    v-if="mostrarComponenteSemanal"
+                    ref="compReporteSemanal"
+                    :modulo="'compras'"
+                >
+                </comp-reporte-semanal>
+            </div>
+            <div class="offcanvas-footer border-top p-3 bg-light text-start">
+                <div class="row mb-2">
+                    <div class="row">
+                        <div class="col-6">
+                            <label class="form-label text-start fs-5 ps-4">Total</label>
+                        </div>
+                        <div class="col-6">
+                            <p class="form-control-plaintext text-end mb-0 py-0 fs-5" v-text="formatearNumero(totalGeneral)"></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-12">
+                        <button type="button" class="btn btn-success w-100 d-flex justify-content-center align-items-center" @click="exportarReporteSemanalOpe()"><i class="ri ri-file-excel-2-line"></i>&nbsp;Exportar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
 
     </div>
 </div>
@@ -2912,6 +3006,7 @@
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Dropify/0.2.2/js/dropify.min.js" integrity="sha512-8QFTrG0oeOiyWo/VM9Y8kgxdlCryqhIxVeRpWSezdRRAvarxVtwLnGroJgnVW9/XBRduxO/z1GblzPrMQoeuew==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="{{ URL::asset('build/libs/flatpickr/flatpickr.min.js') }}"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
     <script src="/js/global.js"></script>
     {{-- <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script> --}}
     <script src="/js/radicacion_compras/tools.js?v=<?php echo date('YmdHis'); ?>"></script>
@@ -2930,5 +3025,6 @@
     <script src="/js/chats/visualizadores/comp-v-card-seguimientos-chats.js?v=<?php echo date('YmdHis'); ?>"></script>
     <script src="/js/chats/visualizadores/comp-v-card-adjuntos-seguimientos-chats.js?v=<?php echo date('YmdHis'); ?>"></script>
     <script src="/js/chats/visualizadores/comp-v-card-adjuntos-respuestas-chats.js?v=<?php echo date('YmdHis'); ?>"></script>
+    <script src="/js/base_ordenes_produccion/componentes/comp-reporte-semanal.js"></script>
     <script src="{{ URL::asset('build/js/app.js') }}"></script>
 @stop

@@ -14,7 +14,7 @@
                 <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
             </div>
             <div class="offcanvas-body px-3">
-                <div class="row">
+                {{-- <div class="row">
                     <div class="col-4 text-center">
                         <h6 class="text-muted  text-uppercase fw-semibold">Actividad</h6>
                     </div>
@@ -73,12 +73,13 @@
                             </div>
                         </div>
                     </div>
-                </div>
-
-
-
-
-
+                </div> --}}
+                <comp-reporte-semanal
+                    v-if="mostrarComponenteSemanal"
+                    ref="compReporteSemanal"
+                    :modulo="'ordenes_produccion'"
+                >
+                </comp-reporte-semanal>
             </div>
             <div class="offcanvas-footer border-top p-3 bg-light text-start">
                 <div class="row mb-2">
@@ -994,7 +995,7 @@
                                         {{-- <a class="dropdown-item" href="#!" @click="filtrarOrdenes('obras')">Obras/líneas</a> --}}
                                         {{-- <a class="dropdown-item" href="#!" @click="filtrarOrdenes('sistemas')">Sistemas/líneas</a> --}}
                                         {{-- <a class="dropdown-item" href="#!" @click="ObtenerInformacionPorLineaProduccion()">líneas</a> --}}
-                                        <a class="dropdown-item" href="#!"  @click="GenerarReporteSemanalOpe()" >Reporte Semanal</a>
+                                        <a class="dropdown-item" href="#!"  @click="MostrarReporteSemanal()" >Reporte Semanal</a>
                                         <a class="dropdown-item" href="#!"  @click="GenerarReporteMensual()"  v-if="tipoUser == 'admin'" >Reporte Mensual</a>
                                     </div>
                                 </div>
@@ -1018,7 +1019,7 @@
                         </div>
                         <div class="row px-3 pb-3 pt-0">
                             <div class="col px-1">
-                                <button class="btn btn-soft-primary w-100" @click="GenerarReporteSemanalOpe()"><i class="ri-file-text-line me-1 align-bottom"></i>Semanal</button>
+                                <button class="btn btn-soft-primary w-100" @click="MostrarReporteSemanal()"><i class="ri-file-text-line me-1 align-bottom"></i>Semanal</button>
                             </div>
                             <div class="col px-1">
                                 <button class="btn btn-soft-primary w-100" @click="VerTodo()"><i class="ri-apps-2-line me-1 align-bottom"></i>Ver todo</button>
@@ -1858,6 +1859,7 @@
     <script src="/js/base_ordenes_produccion/componentes/comp-informe-lineas.js"></script>
     <script src="/js/base_ordenes_produccion/componentes/comp-registro-calidad-parciales.js"></script>
     <script src="/js/base_ordenes_produccion/componentes/comp-reporte-mensual.js"></script>
+    <script src="/js/base_ordenes_produccion/componentes/comp-reporte-semanal.js"></script>
     <script src="/js/base_ordenes_produccion/base_ordenes_produccion.js"></script>
     <script src="/js/base_ordenes_produccion/tools.js"></script>
 @stop
