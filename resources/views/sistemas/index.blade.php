@@ -259,7 +259,7 @@
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dropify/0.2.2/js/dropify.min.js"></script>
 
-<script src="/js/global.js"></script> 
-<script src="/js/sistemas/tools.js"></script>
-<script src="/js/sistemas/sistemas.js"></script>
+<script src="/js/global.js?v={{ config('app.app_version') }}"></script> 
+<script src="/js/sistemas/tools.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/sistemas/sistemas.js?v={{ config('app.app_version') }}"></script>
 @stop
