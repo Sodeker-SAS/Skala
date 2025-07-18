@@ -10,17 +10,7 @@ class perfiles extends Model
     use HasFactory;
 
     protected $fillable = [
-        'codigo',
-        'descripcion',
-        'referencia',
-        'id_serie',
-        'id_unidad',
-        'medida',
-        'precio_final',
-        'kg',
-        'perimetro',
-        'created_at',
-        'updated_at'
+        'id', 'codigo', 'descripcion', 'referencia', 'id_serie', 'id_unidad', 'kg', 'perimetro', 'medida', 'precio_crudo', 'precio_final', 'precio_pintura', 'porcentaje_desperdicio', 'valor_total', 'ultima_compra', 'created_at', 'id_usuario_crea', 'updated_at', 'id_usuario_modifica', 'estado'
     ];
 
     public $timestamps = false;

@@ -492,7 +492,7 @@ class CotizacionesController extends Controller {
                     ->first();
 
                     
-                $precio_final = $perfil->precio_pintura ?? 0;
+                $precio_final = $perfil->valor_total ?? 0;
                 $total_metros = ($largo / 1000) * $cantidad; // Convertir mm a metros
                 $valor_total = $precio_final * $total_metros;
 
@@ -500,7 +500,7 @@ class CotizacionesController extends Controller {
                     'status' => 'success',
                     'titulo' => 'Éxito',
                     'mensaje' => 'Perfil obtenido exitosamente.',
-                    'valor_unitario' => $perfil->precio_pintura,
+                    'valor_unitario' => $perfil->valor_total,
                     'valor_total' => $valor_total,
                     'total' => $total_metros,
                     'id_precio' => $perfil->id,
