@@ -5004,8 +5004,16 @@ class ContratosController extends Controller
             $contratosLines = DB::table('contratos_lines')
                 ->where('idContrato', $idContrato)
                 ->where('estado', 1)
-                ->get(['id','campo2', 'campo6', 'campo14', 'campo16', 'campo20', 'campo18', 'campo22', 'tipoLiquidacion', 'radicacion_metro_cuadrado','saldoM2', 'saldoCantidad', 'estado']);
-
+                ->orderByRaw('CAST(campo2 AS UNSIGNED) DESC') // Ordenar por campo2 de mayor a menor
+                ->get([
+                    'id', 'campo2', 'campo6', 'campo14', 'campo16', 'campo20',
+                    'campo18', 'campo22', 'tipoLiquidacion', 'radicacion_metro_cuadrado',
+                    'saldoM2', 'saldoCantidad', 'estado', 'porcentaje_descuento'
+                ]);
+            $AIU = DB::table('contratos_totales')
+                ->where('idContrato', $idContrato)
+                ->selectRaw('porcentaje_administracion + porcentaje_imprevistos + porcentaje_utilidad AS porcentaje_total')
+                ->value('porcentaje_total');
             $idsContratosLines = $contratosLines->pluck('id');
 
 
@@ -5053,6 +5061,15 @@ class ContratosController extends Controller
                     $item = $radicacionesItemsMap[$linea->id];
                     if (isset($sumasDetallesMap[$item->idItemContrato])) {
                         $suma = $sumasDetallesMap[$item->idItemContrato];
+                        $base = is_numeric($linea->campo20) ? $linea->campo20 : 0;
+                        $porcentajeDescuento = is_numeric($linea->porcentaje_descuento) ? $linea->porcentaje_descuento : 0;
+                        $aiu = is_numeric($AIU) ? $AIU : 0;
+
+                        $valorDescuento = ($base * $porcentajeDescuento) / 100;
+                        $valorContratadoConDescuento = $base - $valorDescuento;
+                        $valorAIU = ($valorContratadoConDescuento * $aiu) / 100;
+                        $valorFinal = $valorContratadoConDescuento + $valorAIU;
+
                         switch ($linea->tipoLiquidacion) {
                             case '1':
                                 $valorTotal = $suma->totalArea * $linea->campo22;
@@ -5072,6 +5089,9 @@ class ContratosController extends Controller
                                     'saldoM2' => $linea->saldoM2,
                                     'saldoCantidad' => $linea->saldoCantidad,
                                     'estado' => $linea->estado,
+                                    'valorDescuento' => $valorDescuento,
+                                    'valorAIU' => $valorAIU,
+                                    'valorFinal' => $valorFinal
                                 ];
                                 break;
                             case '2':
@@ -5092,6 +5112,9 @@ class ContratosController extends Controller
                                     'saldoM2' => $linea->saldoM2,
                                     'saldoCantidad' => $linea->saldoCantidad,
                                     'estado' => $linea->estado,
+                                    'valorDescuento' => $valorDescuento,
+                                    'valorAIU' => $valorAIU,
+                                    'valorFinal' => $valorFinal
                                 ];
                                 break;
                             default:
@@ -5110,6 +5133,9 @@ class ContratosController extends Controller
                                     'saldoM2' => $linea->saldoM2,
                                     'saldoCantidad' => $linea->saldoCantidad,
                                     'estado' => $linea->estado,
+                                    'valorDescuento' => $valorDescuento,
+                                    'valorAIU' => $valorAIU,
+                                    'valorFinal' => $valorFinal
                                 ];
                                 break;
                         }
@@ -5131,6 +5157,9 @@ class ContratosController extends Controller
                         'saldoM2' => $linea->saldoM2,
                         'saldoCantidad' => $linea->saldoCantidad,
                         'estado' => $linea->estado,
+                        'valorDescuento' => $valorDescuento,
+                        'valorAIU' => $valorAIU,
+                        'valorFinal' => $valorFinal
                     ];
                 }
             }
