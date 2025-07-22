@@ -1497,13 +1497,22 @@ class IngenieriasController extends Controller
                         }
 
                         // Si no se asignó tipo_orden por composición, validar por color
-                        if (is_null($tipo_orden)) {
-                            $color = strtolower($registro["color"] ?? '');
+                        // if (is_null($tipo_orden)) {
+                        //     $color = strtolower($registro["color"] ?? '');
 
-                            if ((strpos($color, 'monolitico') !== false || strpos($color, 'miniboreal') !== false)
-                                && strpos($composicion ?? '', 'temp_incoloro') === false) {
-                                $tipo_orden = 1;
-                            }
+                        //     if ((strpos($color, 'monolitico') !== false || strpos($color, 'miniboreal') !== false)
+                        //         && strpos($composicion ?? '', 'temp_incoloro') === false) {
+                        //         $tipo_orden = 1;
+                        //     }
+                        // }
+                        if (
+                            (strpos($color, 'monolitico') !== false || strpos($color, 'miniboreal') !== false) &&
+                            strpos($color, 'templado') === false &&
+                            strpos($color, 'temp_incoloro') === false &&
+                            strpos($composicion ?? '', 'templado') === false &&
+                            strpos($composicion ?? '', 'temp_incoloro') === false
+                        ) {
+                            $tipo_orden = 1;
                         }
 
                         DB::table('consolidado_vidrios')->insert([
