@@ -614,6 +614,7 @@ class ControlPinturaController extends Controller
 
     public function ImportarRequerimientoAluminio(Request $request)
     {
+        DB::beginTransaction();
         try {
             $archivoExcel = $request->file('fileDato');
             if (!$archivoExcel) {
@@ -623,10 +624,68 @@ class ControlPinturaController extends Controller
                     'Tipo' => 'error'
                 ], 400);
             }
+            $hostWithProtocol = $request->getSchemeAndHttpHost();
+            $extension = $archivoExcel->getClientOriginalExtension();
+            $tamañoEnBytes = $archivoExcel->getSize();
+            $tamañoEnMegas = $tamañoEnBytes / 1048576;
+            $nombreCompletoArchivo = $archivoExcel->getClientOriginalName();
+            $nombreDelArchivo = pathinfo($nombreCompletoArchivo, \PATHINFO_FILENAME);
+            $nombreDelArchivo = $this->quitarAcentos($nombreDelArchivo);
+
             $datos = Excel::toArray([], $archivoExcel);
             $filas = $datos[0];
-            array_shift($filas);
-            $insertados = 0; // contador de inserciones exitosas
+            array_shift($filas); // quitar encabezado
+
+            // Detectar todos los radicados del archivo
+            $radicadoIds = [];
+            foreach ($filas as $fila) {
+                $pedidoCompleto = $fila[5] ?? null;
+                $pedido = explode(' - ', $pedidoCompleto, 2)[0] ?? null;
+
+                if ($pedido) {
+                    $radicado = DB::table('radicaciones')
+                        ->select('id')
+                        ->where('consecutivo', 'LIKE', "%$pedido%")
+                        ->first();
+                    if ($radicado && !in_array($radicado->id, $radicadoIds)) {
+                        $radicadoIds[] = $radicado->id;
+                    }
+                }
+            }
+
+            // Eliminar requerimientos anteriores
+            if (!empty($radicadoIds)) {
+                DB::table('requerimiento_aluminio')
+                    ->whereIn('id_radicado', $radicadoIds)
+                    ->delete();
+            }
+
+            // Insertar registro de actualización
+            $id_actualizacion = DB::table('requerimiento_aluminio_actualizacion')->insertGetId([
+                'fecha' => now(),
+                'nombre' => $nombreDelArchivo,
+                'extension' => strtolower($extension),
+                'tamanomb' => round($tamañoEnMegas, 2),
+                'id_usuario_crea'=> auth()->user()->id,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            // Guardar archivo en carpeta con ID
+            $rutaCarpeta = '/documentos/RequerimientoAluminioImports/RAI' . $id_actualizacion;
+            if (!Storage::exists($rutaCarpeta)) {
+                Storage::makeDirectory($rutaCarpeta);
+            }
+            $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
+            $path = $archivoExcel->storeAs($rutaCarpeta, $compPic1);
+            $urlArchivo = $hostWithProtocol . '/storage/' . $path;
+
+            // Actualizar registro con la URL real
+            DB::table('requerimiento_aluminio_actualizacion')
+                ->where('id', $id_actualizacion)
+                ->update(['url' => $urlArchivo]);
+
+            // Insertar requerimientos
             foreach ($filas as $fila) {
                 $codigo = $fila[0];
                 $descripcion = $fila[1];
@@ -639,90 +698,56 @@ class ControlPinturaController extends Controller
                 $acabado = $fila[19];
                 $longitud = $fila[20];
 
-                $partes = explode(' - ', $pedidoCompleto, 2);
-                $pedido = trim($partes[0]);
+                $pedido = explode(' - ', $pedidoCompleto, 2)[0] ?? null;
+                if (!$pedido || !$codigo) continue;
 
-                // Verificar si el código ya existe en la base de datos
                 $radicado = DB::table('radicaciones')
                     ->select('id')
                     ->where('consecutivo', 'LIKE', "%$pedido%")
                     ->first();
-
-                // Si no se encuentra el radicado, se asigna NULL en lugar de generar error
                 $id_radicado = $radicado->id ?? null;
+                if (!$id_radicado) continue;
 
-                $existe = DB::table('requerimiento_aluminio_perfiles')
+                $perfil = DB::table('requerimiento_aluminio_perfiles')
                     ->where('codigo', $codigo)
-                    ->exists();
+                    ->first();
 
-                if (!$existe) {
-                    // Si no existe, se inserta el nuevo registro
+                if (!$perfil) {
                     DB::table('requerimiento_aluminio_perfiles')->insert([
                         'codigo' => $codigo,
                         'descripcion' => $descripcion,
                         'alias' => $alias,
                         'serie' => $serie,
-                        'created_at' => date('Y-m-d H:i:s'),
-                        'updated_at' => date('Y-m-d H:i:s'),
+                        'created_at' => now(),
+                        'updated_at' => now(),
                     ]);
-                }
-                $perfil = DB::table('requerimiento_aluminio_perfiles')
-                    ->where('codigo', $codigo)
-                    ->first();
-                // Evita errores en caso de que no se haya encontrado un perfil
-                $id_perfil = $perfil->id ?? null;
-                if ($id_perfil != null) {
-                    $registroExistente = DB::table('requerimiento_aluminio')
-                        ->where('id_radicado', $id_radicado)
-                        ->where('id_requerimiento_aluminio_perfil', $id_perfil)
-                        ->where('acabado', $acabado)
+                    $perfil = DB::table('requerimiento_aluminio_perfiles')
+                        ->where('codigo', $codigo)
                         ->first();
-                    if ($registroExistente) {
-                        // Actualizar solo campos modificables
-                        DB::table('requerimiento_aluminio')
-                            ->where('id', $registroExistente->id)
-                            ->update([
-                                'cantidad' => $cantidad,
-                                'cantidad_almacen' => $cantidad_almacen,
-                                'cantidad_restante' => $cantidad_restante,
-                                'longitud' => $longitud,
-                                'updated_at' => date('Y-m-d H:i:s'),
-                                'id_usuario_crea' => auth()->user()->id,
-                                'origen' => 1,
-                            ]);
-                    } else {
-                        // Insertar nuevo registro
-                        DB::table('requerimiento_aluminio')->insert([
-                            'id_radicado' => $id_radicado,
-                            'id_requerimiento_aluminio_perfil' => $id_perfil,
-                            'acabado' => $acabado,
-                            'cantidad' => $cantidad,
-                            'cantidad_almacen' => $cantidad_almacen,
-                            'cantidad_restante' => $cantidad_restante,
-                            'longitud' => $longitud,
-                            'created_at' => date('Y-m-d H:i:s'),
-                            'updated_at' => date('Y-m-d H:i:s'),
-                            'id_usuario_crea' => auth()->user()->id,
-                            'origen' => 1,
-                        ]);
-                    }
-                    $insertados++;
                 }
 
+                if ($perfil) {
+                    DB::table('requerimiento_aluminio')->insert([
+                        'id_radicado' => $id_radicado,
+                        'id_requerimiento_aluminio_perfil' => $perfil->id,
+                        'acabado' => $acabado,
+                        'cantidad' => $cantidad,
+                        'cantidad_almacen' => $cantidad_almacen,
+                        'cantidad_restante' => $cantidad_restante,
+                        'longitud' => $longitud,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                        'id_usuario_crea' => auth()->user()->id,
+                        'origen' => 1,
+                    ]);
+                }
             }
-            // ✅ Solo si se insertó al menos un registro
-            if ($insertados > 0) {
-                DB::table('requerimiento_aluminio_actualizacion')->insert([
-                    'fecha' => date('Y-m-d H:i:s'),
-                    'id_usuario_crea'=> auth()->user()->id,
-                    'created_at' => date('Y-m-d H:i:s'),
-                    'updated_at' => date('Y-m-d H:i:s'),
-                ]);
-            }
+
+            DB::commit();
 
             $mensaje = ["Titulo" => "Éxito", "Respuesta" => "Registros importados correctamente", "Tipo" => "success"];
         } catch (\Throwable $th) {
-            // dd($th);
+            dd($th);
             $mensaje = ["Titulo" => "Error", "Respuesta" => "Error al importar los registros", "Tipo" => "error"];
         }
         return json_encode($mensaje);
@@ -786,6 +811,16 @@ class ControlPinturaController extends Controller
                 'Tipo' => 'error'
             ], 500);
         }
+    }
+    public function quitarAcentos($texto) {
+        $acentos = [
+            'á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u',
+            'Á' => 'A', 'É' => 'E', 'Í' => 'I', 'Ó' => 'O', 'Ú' => 'U',
+            'à' => 'a', 'è' => 'e', 'ì' => 'i', 'ò' => 'o', 'ù' => 'u',
+            'À' => 'A', 'È' => 'E', 'Ì' => 'I', 'Ò' => 'O', 'Ù' => 'U',
+            'ñ' => 'n', 'Ñ' => 'N','#' => ''
+        ];
+        return strtr($texto, $acentos);
     }
     public function ListarInformacionRequerimientosAluminio(){
         $datos = json_decode($_POST['data']);

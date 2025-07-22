@@ -222,6 +222,10 @@ class BaseOrdenesProduccionController extends Controller {
                 ->distinct()
                 ->get();
 
+            $produccion_sistemas = DB::table('produccion_sistemas')
+                ->select('id', 'descripcion')
+                ->get();
+
             $mensaje = [
                 "Titulo"=>"Éxito",
                 "Respuesta"=>"la informaci&oacuten satisfatoria",
@@ -232,7 +236,8 @@ class BaseOrdenesProduccionController extends Controller {
                 "operariosTroquelado"=>$operariosTroquelado,
                 "operariosEnsamble"=>$operariosEnsamble,
                 "operariosSupervisores"=>$operariosSupervisores,
-                "obras"=>$obras
+                "obras"=>$obras,
+                "produccion_sistemas"=>$produccion_sistemas
             ];
         } catch (\Throwable $th) {
             $mensaje = [
@@ -3057,7 +3062,7 @@ class BaseOrdenesProduccionController extends Controller {
                     }
                 })
                 ->when($id_obra && $id_obra != 'todos', fn($q) => $q->where('o.id', $id_obra))
-                ->when($sistema && $sistema != '0', fn($q) => $q->where('sp.descripcion', 'like', "%$sistema%"))
+                ->when($sistema && $sistema != '0', fn($q) => $q->where('sp.id', $sistema))
                 ->when($actividad && $actividad != 'todos', fn($q) =>
                     $q->where('opr.actividad', $actividad)
                 )
@@ -4141,6 +4146,9 @@ class BaseOrdenesProduccionController extends Controller {
             $actividadAnterior = $ordenProduccion->actividad;
 
             $ordenProduccion->actividad = $datos->actividad;
+            $ordenProduccion->id_sistema_produccion = $datos->sistema;
+            $ordenProduccion->descripcion = $datos->descripcion ?? null;
+            $ordenProduccion->numero_estructura = $datos->numero_estructura ?? null;
             $ordenProduccion->id_usuario_modifica = Auth::user()->id;
             $ordenProduccion->updated_at = date('Y-m-d H:i:s');
             $ordenProduccion->save();
