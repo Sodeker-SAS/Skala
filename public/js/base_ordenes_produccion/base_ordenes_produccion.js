@@ -31,6 +31,7 @@ var vue_base_ordenes_produccion = new Vue({
         totalPorLineasProduccion: [], // Total de órdenes por línea de producción
         datos_importados: [], // Datos importados de Excel
         obras: [],
+        produccion_sistemas: [],
 
         // ! Reportes
         registrosReporteSemanal: [],
@@ -1927,6 +1928,7 @@ var vue_base_ordenes_produccion = new Vue({
                         respuesta.operariosSupervisores;
                     this.sinResultadosBusqueda = false;
                     this.obras = respuesta.obras;
+                    this.produccion_sistemas = respuesta.produccion_sistemas;
                 },
             ]);
         },
@@ -2349,35 +2351,6 @@ var vue_base_ordenes_produccion = new Vue({
                 sistema,
                 id_obra,
             } = this.registroFiltro;
-            const cumpleFiltro = (orden, filtros) => {
-                console.log(filtros);
-                return (
-                    (filtros.codigoRadicado
-                        ? orden.consecutivo_radicado.includes(
-                              filtros.codigoRadicado
-                          )
-                        : true) &&
-                    (filtros.fecha
-                        ? this.filtrarPorFecha(
-                              orden.fecha_ok_ingenieria,
-                              filtros.fecha
-                          )
-                        : true) &&
-                    (filtros.numeroOrden
-                        ? orden.orden_produccion.includes(filtros.numeroOrden)
-                        : true) &&
-                    (filtros.sistema && filtros.sistema != "0"
-                        ? orden.sistema_produccion.includes(filtros.sistema)
-                        : true) &&
-                    (filtros.actividad && filtros.actividad != "todos"
-                        ? this.filtrarPorActividad(orden, filtros.actividad)
-                        : true) &&
-                    (filtros.id_obra && filtros.id_obra != "todos"
-                        ? Number(orden.id_obra) == Number(filtros.id_obra)
-                        : true)
-                );
-            };
-
             const actualizarResultados = (ordenesFiltradas) => {
                 this.ordenesProduccion = [];
                 this.sinResultadosBusqueda = ordenesFiltradas.length === 0;
@@ -3513,10 +3486,16 @@ var vue_base_ordenes_produccion = new Vue({
                     $("#sel_actividad_orden" + id_orden).select2({
                         dropdownParent: $("#tabla-ordenes-produccion"),
                     });
+                    $("#sel_sistema_orden" + id_orden).select2({
+                        dropdownParent: $("#tabla-ordenes-produccion"),
+                    });
                     console.log(orden.actividad);
 
                     $("#sel_actividad_orden" + id_orden)
                         .val(orden.actividad)
+                        .trigger("change");
+                    $("#sel_sistema_orden" + id_orden)
+                        .val(orden.id_sistema_produccion)
                         .trigger("change");
                 });
                 return;
@@ -3536,9 +3515,15 @@ var vue_base_ordenes_produccion = new Vue({
                         $("#sel_actividad_orden" + id_orden).select2({
                             dropdownParent: $("#tabla-ordenes-produccion"),
                         });
+                        $("#sel_sistema_orden" + id_orden).select2({
+                            dropdownParent: $("#tabla-ordenes-produccion"),
+                        });
                         console.log(ordenEncontrada.actividad);
                         $("#sel_actividad_orden" + id_orden)
                             .val(ordenEncontrada.actividad)
+                            .trigger("change");
+                        $("#sel_sistema_orden" + id_orden)
+                            .val(orden.id_sistema_produccion)
                             .trigger("change");
                     });
                     return;
@@ -3551,6 +3536,7 @@ var vue_base_ordenes_produccion = new Vue({
             if (orden) {
                 orden.editar_actividad = false; // Si la encuentra, actualizar y salir
                 $("#sel_actividad_orden" + id_orden).select2("destroy");
+                $("#sel_sistema_orden" + id_orden).select2("destroy");
                 return;
             }
 
@@ -3564,11 +3550,12 @@ var vue_base_ordenes_produccion = new Vue({
                 if (ordenEncontrada) {
                     ordenEncontrada.editar_actividad = false;
                     $("#sel_actividad_orden" + id_orden).select2("destroy");
+                    $("#sel_sistema_orden" + id_orden).select2("destroy");
                     return;
                 }
             }
         },
-        CambiarActividadOrden(id_orden) {
+        CambiarActividadOrden(op) {
             //mostrar alerta
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
@@ -3580,22 +3567,25 @@ var vue_base_ordenes_produccion = new Vue({
             swalWithBootstrapButtons
                 .fire({
                     title: "!Alerta¡",
-                    text: "¿Está seguro que desea cambiar la actividad de la orden de producción?",
+                    text: "¿Está seguro que desea actualizar la orden de producción?",
                     icon: "warning",
                     showCancelButton: true,
                     showCloseButton: true,
-                    confirmButtonText: "Sí, guardar!",
+                    confirmButtonText: "Sí, actualizar!",
                     cancelButtonText: "No, cancelar!",
                     reverseButtons: true,
                 })
                 .then((result) => {
                     if (result.isConfirmed) {
-                        let actividad = $(
-                            "#sel_actividad_orden" + id_orden
-                        ).val();
+                        let actividad = $("#sel_actividad_orden" + op.id).val();
+                        let sistema = $("#sel_sistema_orden" + op.id).val();
+                        sistema = sistema || op.id_sistema_produccion;
                         let registro = {
-                            id_orden: id_orden,
+                            id_orden: op.id,
                             actividad: actividad,
+                            sistema: sistema,
+                            numero_estructura: op.numero_estructura,
+                            descripcion: op.descripcion,
                         };
                         vue_global.ajax_peticion(
                             "CambiarActividadOrden",
@@ -3609,19 +3599,33 @@ var vue_base_ordenes_produccion = new Vue({
                                         timer: 1500,
                                     });
                                     if (respuesta.Tipo == "success") {
+                                        let sistemaEncontrado =
+                                            this.produccion_sistemas.find(
+                                                (sistemaItem) =>
+                                                    sistemaItem.id == sistema
+                                            );
+                                        let nombreSistema =
+                                            sistemaEncontrado?.descripcion ??
+                                            op.sistema_produccion;
                                         let paginaActual =
                                             this.ordenesProduccion[
                                                 this.paginaActual
                                             ];
                                         let orden = paginaActual.find(
-                                            (o) => o.id == id_orden
+                                            (o) => o.id == op.id
                                         );
                                         if (orden) {
                                             orden.actividad = actividad;
+                                            orden.sistema_produccion =
+                                                nombreSistema;
+                                            orden.id_sistema_produccion =
+                                                sistema;
                                             orden.editar_actividad = false;
                                             $(
-                                                "#sel_actividad_orden" +
-                                                    id_orden
+                                                "#sel_actividad_orden" + op.id
+                                            ).select2("destroy");
+                                            $(
+                                                "#sel_sistema_orden" + op.id
                                             ).select2("destroy");
                                         } else {
                                             // Si no se encontró en la página actual, buscar en las demás páginas
@@ -3638,16 +3642,23 @@ var vue_base_ordenes_produccion = new Vue({
                                                         i
                                                     ].find(
                                                         (o) =>
-                                                            o.id_orden ==
-                                                            id_orden
+                                                            o.id_orden == op.id
                                                     );
                                                 if (ordenEncontrada) {
                                                     ordenEncontrada.actividad =
                                                         actividad;
+                                                    ordenEncontrada.sistema_produccion =
+                                                        nombreSistema;
+                                                    ordenEncontrada.id_sistema_produccion =
+                                                        sistema;
                                                     ordenEncontrada.editar_actividad = false;
                                                     $(
                                                         "#sel_actividad_orden" +
-                                                            id_orden
+                                                            op.id
+                                                    ).select2("destroy");
+                                                    $(
+                                                        "#sel_sistema_orden" +
+                                                            op.id
                                                     ).select2("destroy");
                                                 }
                                             }

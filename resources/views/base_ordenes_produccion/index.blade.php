@@ -1081,7 +1081,8 @@
                                 <div class="d-flex">
                                     <select id="sel_sistema_filtro" class="form-control select2" @keyup.enter="filtrarOrdenes()">
                                         <option class="text-dark" value="0">Todos</option>
-                                        <option value="SVELTE50">SVELTE50</option>
+                                        <option v-for="sistema in produccion_sistemas" :value="sistema.id" v-text="sistema.descripcion"></option>
+                                        {{-- <option value="SVELTE50">SVELTE50</option>
                                         <option value="INOX">INOX</option>
                                         <option value="UNITIZAED">UNITIZAED</option>
                                         <option value="AGP">AGP</option>
@@ -1103,7 +1104,7 @@
                                         <option value="VITRINA">VITRINA</option>
                                         <option value="MILANO">MILANO</option>
                                         <option value="PUERTAS">PUERTAS</option>
-                                        <option value="PASAMANOS">PASAMANOS</option>
+                                        <option value="PASAMANOS">PASAMANOS</option> --}}
                                     </select>
                                     <button type="button" class="btn btn-primary mx-3" @click="filtrarOrdenes()">
                                         <i class=" ri-search-line me-1 align-bottom"></i>
@@ -1237,7 +1238,8 @@
                                     <div class="col-1 align-items-center py-2 px-1">
                                         <div class="row">
                                             <div class="col-5">
-                                                <p class="text-muted text-truncate fs-12  mt-2 mb-0 text-uppercase px-0" v-text="completarConCeros(orden.numero_estructura)">-- Nro estructura --</p>
+                                                <p class="text-muted text-truncate fs-12  mt-2 mb-0 text-uppercase px-0" v-text="completarConCeros(orden.numero_estructura)" v-if="!orden.editar_actividad"></p>
+                                                <input v-if="orden.editar_actividad" type="number" class="form-control px-2" v-model="orden.numero_estructura">
                                             </div>
                                             <div class="col-7">
                                                 <p class="text-muted text-truncate fs-12  mt-2 mb-0 text-uppercase px-0" v-text="orden.orden_produccion">-- cod radicado --</p>
@@ -1264,7 +1266,10 @@
                                                 <p class="text-muted text-truncate fs-12  mt-2 mb-0 text-uppercase" v-text="orden.nombre_municipio">-- Ciudad ubicacion obra --</p>
                                             </div>
                                             <div class="col-6 p-0">
-                                                <p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase " v-text="orden.sistema_produccion">-- Sistema produccion --</p>
+                                                <p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase " v-text="orden.sistema_produccion" v-if="!orden.editar_actividad">-- Sistema produccion --</p>
+                                                <select class="form-control selectActividadGeneral" :id="'sel_sistema_orden' + orden.id" v-if="orden.editar_actividad">
+                                                    <option v-for="sistema in produccion_sistemas" :value="sistema.id" v-text="sistema.descripcion"></option>
+                                                </select>
                                             </div>
                                         </div>
                                     </div>
@@ -1281,7 +1286,9 @@
                                                 <p class="text-muted fs-12 mt-2 mb-0 text-uppercase text-truncate" v-else="!orden.color_aluminio">Sin definir</p>
                                             </div>
                                             <div class="col-5">
-                                                <p class="text-muted  text-truncate fs-12 mt-2 mb-0 text-uppercase " v-text="orden.descripcion">-- Descripcion (Serie) Item --</p>
+                                                <p class="text-muted  text-truncate fs-12 mt-2 mb-0 text-uppercase " v-text="orden.descripcion" v-if="!orden.editar_actividad">-- Descripcion (Serie) Item --</p>
+                                                {{-- <input v-if="orden.editar_actividad" type="text" class="form-control" v-model="orden.descripcion"> --}}
+                                                <textarea class="form-control px-2" style="height: 38px;" v-model="orden.descripcion" v-if="orden.editar_actividad"></textarea>
                                             </div>
                                             <div class="col-3">
                                                 <p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase " v-if="orden.all_remisiones" v-text="orden.all_remisiones">-- Remisión --</p>
@@ -1363,6 +1370,8 @@
                                                     <option value="2" v-if="orden.actividad == 2">Corte</option>
                                                     <option value="3" v-if="orden.actividad == 3">Troquelado</option>
                                                     <option value="4" v-if="orden.actividad == 4">Ensamble</option>
+                                                    <option value="6" v-if="orden.actividad == 6">Despacho</option>
+                                                    <option value="9" v-if="orden.actividad == 9">Calidad</option>
                                                     <option value="12">Inox</option>
                                                     <option value="8">Vidrio</option>
                                                     <option value="10">Lamina</option>
@@ -1379,7 +1388,7 @@
                                                 <button class="btn btn-soft-danger btn-sm mt-1 me-1" v-if="orden.editar_actividad" @click="CancelarCambioActividad(orden.id)">
                                                     <i class="ri-close-fill fs-15"></i>
                                                 </button>
-                                                <button class="btn btn-soft-success btn-sm mt-1" v-if="orden.editar_actividad" @click="CambiarActividadOrden(orden.id)">
+                                                <button class="btn btn-soft-success btn-sm mt-1" v-if="orden.editar_actividad" @click="CambiarActividadOrden(orden)">
                                                     <i class="ri-check-fill fs-15"></i>
                                                 </button>
                                             </div>
