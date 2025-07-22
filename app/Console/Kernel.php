@@ -4,7 +4,7 @@ namespace App\Console;
 
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
-use Illuminate\Support\Facades\Mail; 
+use Illuminate\Support\Facades\Mail;
 
 class Kernel extends ConsoleKernel {
     /**
@@ -17,6 +17,10 @@ class Kernel extends ConsoleKernel {
         $schedule->command('getMailUps:create')->everySixHours();
         // $schedule->command('email:daily')->dailyAt('15:59');
         $schedule->command('envioArchivosNas')->everyTwoMinutes();
+        $schedule->command('sync:materiales')
+            ->everyTenMinutes()
+            ->between('6:00', '22:00')
+            ->timezone('America/Bogota'); // Especifica la zona horaria de Colombia
     }
 
     /**
