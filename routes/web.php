@@ -637,6 +637,7 @@ Route::post('MostrarSistemas', [SistemasController::class, 'Mostrar'])->middlewa
 Route::post('ActualizarSistemas', [SistemasController::class, 'Actualizar'])->middleware('auth');
 Route::post('EliminarSistemas', [SistemasController::class, 'Eliminar'])->middleware('auth');
 Route::post('ELiminarAdjuntoSistemas', [SistemasController::class, 'ELiminarAdjuntoSistemas'])->middleware('auth');
+Route::post('ListarSistemasCategorias', [SistemasController::class, 'ListarSistemasCategorias'])->middleware('auth');
 
 //precios instalaciones unidades
 Route::resource('unidades-medidas', PreciosInstalacionesUnidadesMedidasController::class)->middleware('auth');

@@ -96,6 +96,7 @@ class SistemasController extends Controller
             $sistema->descripcion = $datos->descripcion;
             $sistema->id_item_precio_ensamble = $datos->id_item_ensamble;
             $sistema->id_item_precio_instalacion = $datos->id_item_instalacion;
+            $sistema->id_sistema_categoria = $datos->id_sistema_categoria;
             $sistema->id_usuario_crea = $IdUsuarioCrea;
             $sistema->id_usuario_modifica = $IdUsuarioCrea;
             $sistema->created_at = date('Y-m-d H:i:s');
@@ -227,6 +228,7 @@ class SistemasController extends Controller
             $sistema->descripcion = $datos->descripcion;
             $sistema->id_item_precio_ensamble = $datos->id_item_ensamble;
             $sistema->id_item_precio_instalacion = $datos->id_item_instalacion;
+            $sistema->id_sistema_categoria = $datos->id_sistema_categoria;
             $sistema->id_usuario_modifica = $userId;
             $sistema->updated_at = date('Y-m-d H:i:s');
 
@@ -321,6 +323,25 @@ class SistemasController extends Controller
             dd($th);
             $mensaje = [
                 "titulo"=>"Error", "mensaje"=>"Algo salió mal, contactese con el administrador del sistema", "tipo"=>"error"
+            ];
+        }
+        return json_encode($mensaje);
+    }
+    public function ListarSistemasCategorias() {
+        try {
+            $sistemas_categorias = DB::table('sistemas_categorias')->get();
+            $mensaje = [
+                "Titulo" => "Éxito",
+                "Respuesta" => "Se listó correctamente",
+                "Tipo" => "success",
+                "sistemas_categorias" => $sistemas_categorias
+            ];
+        } catch (\Exception $e) {
+            $mensaje = [
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salió mal, contacte con el administrador del sistema.",
+                "Tipo" => "error",
+                "categorias" => []
             ];
         }
         return json_encode($mensaje);
