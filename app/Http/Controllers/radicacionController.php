@@ -249,161 +249,260 @@ class radicacionController extends Controller{
         try {
             $Tipouser = Auth::user()->roles->first()->name;
             $idUsuario= Auth::user()->id;
-            if ($Tipouser=='admin' || $Tipouser == 'asistentecomercial') {
-                if ($datos->idTipo == null) {
+            // if ($Tipouser=='admin' || $Tipouser == 'asistentecomercial') {
+            //     if ($datos->idTipo == null) {
+            //         if ($idUsuario == 2) {
+            //             // dd('test');
+            //             $radicaciones = DB::table('radicaciones')
+            //                         ->selectRaw("radicaciones.fechaCrea,radicaciones.id, 
+            //                                     contratos.radicado, 
+            //                                     terceros.nombreCompletoBusqueda,
+            //                                     obras.nombre as obra, 
+            //                                     asesor.name as nombreAsesor, 
+            //                                     medido.name as nombreMedido, 
+            //                                     radicaciones.estado, 
+            //                                     radicaciones.consecutivo, 
+            //                                     radicaciones.idTipo, 
+            //                                     contratos.idLinea, 
+            //                                     radicaciones.valor_radicado_total as valorRadicado,
+            //                                     CASE 
+            //                                         WHEN radicaciones.estado_facturacion = 1 THEN 'SI' 
+            //                                         ELSE 'NO' 
+            //                                     END AS estadoFacturacion") 
+            //                         ->leftJoin('contratos', 'contratos.id', '=', 'radicaciones.idContrato')
+            //                         ->leftJoin('obras', 'obras.id', '=', 'contratos.idObra')
+            //                         ->leftJoin('terceros', 'terceros.id', '=', 'radicaciones.idCliente')
+            //                         ->leftJoin('users as asesor', 'asesor.id', '=', 'radicaciones.idAsesor')
+            //                         ->leftJoin('users as medido', 'medido.id', '=', 'radicaciones.idMedido')
+            //                         ->where('radicaciones.idCliente','<>',null)
+            //                         ->whereDate('radicaciones.fechaCrea', '>', '2023-11-30')
+            //                         // ->orderBy('radicaciones.id', 'desc')
+            //                         // ->take(10)
+            //                         ->get();
+            //         } else {
+            //             $radicaciones = DB::table('radicaciones')
+            //                             ->selectRaw('radicaciones.fechaCrea,radicaciones.id, contratos.radicado, terceros.nombreCompletoBusqueda,obras.nombre as obra, asesor.name as nombreAsesor, medido.name as nombreMedido, radicaciones.estado, radicaciones.consecutivo, radicaciones.idTipo, contratos.idLinea, radicaciones.valor_radicado_total as valorRadicado') 
+            //                             ->leftJoin('contratos', 'contratos.id', '=', 'radicaciones.idContrato')
+            //                             ->leftJoin('obras', 'obras.id', '=', 'contratos.idObra')
+            //                             ->leftJoin('terceros', 'terceros.id', '=', 'radicaciones.idCliente')
+            //                             ->leftJoin('users as asesor', 'asesor.id', '=', 'radicaciones.idAsesor')
+            //                             ->leftJoin('users as medido', 'medido.id', '=', 'radicaciones.idMedido')
+            //                             ->where('radicaciones.idCliente','<>',null)
+            //                             // ->where('radicaciones.idCliente','<>','241')
+            //                             ->whereDate('radicaciones.fechaCrea', '>', '2023-11-30')
+            //                             ->get();
+            //         }
+            //     } else {
+            //         $query = DB::table('radicaciones')
+            //                         ->selectRaw('radicaciones.fechaCrea,radicaciones.id, contratos.radicado, terceros.nombreCompletoBusqueda,obras.nombre as obra, asesor.name as nombreAsesor,medido.name as nombreMedido, radicaciones.estado, radicaciones.consecutivo, radicaciones.idTipo, contratos.idLinea') 
+            //                         ->leftJoin('contratos', 'contratos.id', '=', 'radicaciones.idContrato')
+            //                         ->leftJoin('obras', 'obras.id', '=', 'contratos.idObra')
+            //                         ->leftJoin('terceros', 'terceros.id', '=', 'radicaciones.idCliente')
+            //                         ->leftJoin('users as asesor', 'asesor.id', '=', 'radicaciones.idAsesor')
+            //                         ->leftJoin('users as medido', 'medido.id', '=', 'radicaciones.idMedido')
+            //                         ->where('radicaciones.idCliente','<>',null)
+            //                         ->whereDate('radicaciones.fechaCrea', '>', '2023-11-30');
+            //         if ($datos->idTipo != null) {
+            //             $query->where('radicaciones.idTipo','=',$datos->idTipo);
+            //         }
+            //         $radicaciones = $query->get();
+            //     }
+            // }
+            // elseif($Tipouser == 'controlalistamiento'){
+            //     $radicaciones = DB::table('radicaciones')
+            //                             ->selectRaw('radicaciones.fechaCrea,radicaciones.id, contratos.radicado, terceros.nombreCompletoBusqueda,obras.nombre as obra, asesor.name as nombreAsesor, medido.name as nombreMedido, radicaciones.estado, radicaciones.consecutivo, radicaciones.idTipo, contratos.idLinea, radicaciones.valor_radicado_total as valorRadicado') 
+            //                             ->leftJoin('contratos', 'contratos.id', '=', 'radicaciones.idContrato')
+            //                             ->leftJoin('obras', 'obras.id', '=', 'contratos.idObra')
+            //                             ->leftJoin('terceros', 'terceros.id', '=', 'radicaciones.idCliente')
+            //                             ->leftJoin('users as asesor', 'asesor.id', '=', 'radicaciones.idAsesor')
+            //                             ->leftJoin('users as medido', 'medido.id', '=', 'radicaciones.idMedido')
+            //                             ->where('radicaciones.idCliente','<>',null)
+            //                             ->where('radicaciones.idTipo','<>','5')
+            //                             ->whereDate('radicaciones.fechaCrea', '>', '2023-11-30')
+            //                             ->get();
+            // }
+            // elseif ($Tipouser == 'directorTecnicoArketipo') {
+
+            //     $radicaciones = DB::table('radicaciones')
+            //                     ->selectRaw('radicaciones.fechaCrea, radicaciones.id, contratos.radicado, terceros.nombreCompletoBusqueda, obras.nombre as obra, asesor.name as nombreAsesor, medido.name as nombreMedido, radicaciones.estado, radicaciones.consecutivo, radicaciones.idTipo, contratos.idLinea, radicaciones.valor_radicado_total as valorRadicado')
+            //                     ->leftJoin('contratos', 'contratos.id', '=', 'radicaciones.idContrato')
+            //                     ->leftJoin('obras', 'obras.id', '=', 'contratos.idObra')
+            //                     ->leftJoin('terceros', 'terceros.id', '=', 'radicaciones.idCliente')
+            //                     ->leftJoin('users as asesor', 'asesor.id', '=', 'radicaciones.idAsesor')
+            //                     ->leftJoin('users as medido', 'medido.id', '=', 'radicaciones.idMedido')
+            //                     ->where(function($query) use ($idUsuario) {
+            //                         $query->where(function($subQuery) {
+            //                             $subQuery->where('radicaciones.idCliente', '<>', null)
+            //                                     ->whereIn('radicaciones.estado', [1, 2, 3, 4, 7, 8, 9, 5])
+            //                                     ->whereIn('radicaciones.idLinea', [2, 6])
+            //                                     ->whereDate('radicaciones.fechaCrea', '>', '2023-11-30');
+            //                         })->orWhere(function ($subQuery) use ($idUsuario) {
+            //                             $subQuery->where('radicaciones.idUsuarioCrea', '=', $idUsuario)
+            //                                     ->where('radicaciones.idCliente', '<>', null);
+            //                         });
+            //                     })
+            //                     ->get();
+
+            // } elseif ($Tipouser == 'compras') {
+            //     $radicaciones = DB::table('radicaciones')
+            //                     ->selectRaw('radicaciones.fechaCrea, radicaciones.id, contratos.radicado, terceros.nombreCompletoBusqueda, obras.nombre as obra, asesor.name as nombreAsesor, medido.name as nombreMedido, radicaciones.estado, radicaciones.consecutivo, radicaciones.idTipo, contratos.idLinea, radicaciones.valor_radicado_total as valorRadicado, radicaciones.gestion_compras as gestionCompras')
+            //                     ->leftJoin('contratos', 'contratos.id', '=', 'radicaciones.idContrato')
+            //                     ->leftJoin('obras', 'obras.id', '=', 'contratos.idObra')
+            //                     ->leftJoin('terceros', 'terceros.id', '=', 'radicaciones.idCliente')
+            //                     ->leftJoin('users as asesor', 'asesor.id', '=', 'radicaciones.idAsesor')
+            //                     ->leftJoin('users as medido', 'medido.id', '=', 'radicaciones.idMedido')
+            //                     ->where('radicaciones.idCliente', '<>', null)
+            //                     ->whereIn('radicaciones.estado', [1, 2, 3, 4, 7, 8,])
+            //                     ->where('radicaciones.enviado', 2)
+            //                     ->whereDate('radicaciones.fechaCrea', '>', '2023-11-30')
+            //                     ->orWhere(function ($query) {
+            //                         $query->whereIn('radicaciones.estado', [4,9])
+            //                             ->where('radicaciones.enviado', 1);
+            //                     })
+            //                     ->get();
+            //                     //Se consulta si el radicado contiene informacion de accesorios/perfiles/vidrios
+            //                     foreach ($radicaciones as $radicacion) {
+            //                         $idRadicado = $radicacion->id;
+            //                         $existeVidrios = DB::table('vidrios_paneles_radicaciones')
+            //                             ->where('idRadicacion', $idRadicado)
+            //                             ->exists();
+            //                         $existeAccesorios = DB::table('accesorios_radicaciones')
+            //                             ->where('idRadicacion', $idRadicado)
+            //                             ->exists();
+            //                         $existePerfiles = DB::table('perfiles_radicaciones')
+            //                             ->where('idRadicacion', $idRadicado)
+            //                             ->exists();
+            //                         $radicacion->existePerfiles = $existePerfiles;
+            //                         $radicacion->existeAccesorios = $existeAccesorios;
+            //                         $radicacion->existeVidrios = $existeVidrios;
+            //                     }
+            // } 
+            // else {
+            //     if ($datos->idTipo == null) {
+            //         $radicaciones = DB::table('radicaciones')
+            //                         ->selectRaw('radicaciones.fechaCrea,radicaciones.id, contratos.radicado, terceros.nombreCompletoBusqueda,obras.nombre as obra, asesor.name as nombreAsesor,medido.name as nombreMedido, radicaciones.estado, radicaciones.consecutivo, radicaciones.idTipo, contratos.idLinea, radicaciones.valor_radicado_total as valorRadicado')
+            //                         ->leftJoin('contratos', 'contratos.id', '=', 'radicaciones.idContrato')
+            //                         ->leftJoin('obras', 'obras.id', '=', 'contratos.idObra')
+            //                         ->leftJoin('terceros', 'terceros.id', '=', 'radicaciones.idCliente')
+            //                         ->leftJoin('users as asesor', 'asesor.id', '=', 'radicaciones.idAsesor')
+            //                         ->leftJoin('users as medido', 'medido.id', '=', 'radicaciones.idMedido')
+            //                         ->where('radicaciones.idCliente','<>',null)
+            //                         ->where('radicaciones.idUsuarioCrea','=',$idUsuario)
+            //                         ->get();
+            //     } else {
+            //         $radicaciones = DB::table('radicaciones')
+            //                         ->selectRaw('radicaciones.fechaCrea,radicaciones.id, contratos.radicado, terceros.nombreCompletoBusqueda,obras.nombre as obra, asesor.name as nombreAsesor,medido.name as nombreMedido, radicaciones.estado, radicaciones.consecutivo, radicaciones.idTipo, contratos.idLinea')
+            //                         ->leftJoin('contratos', 'contratos.id', '=', 'radicaciones.idContrato')
+            //                         ->leftJoin('obras', 'obras.id', '=', 'contratos.idObra')
+            //                         ->leftJoin('terceros', 'terceros.id', '=', 'radicaciones.idCliente')
+            //                         ->leftJoin('users as asesor', 'asesor.id', '=', 'radicaciones.idAsesor')
+            //                         ->leftJoin('users as medido', 'medido.id', '=', 'radicaciones.idMedido')
+            //                         ->where('radicaciones.idCliente','<>',null)
+            //                         ->where('radicaciones.idTipo','=',$datos->idTipo)
+            //                         ->where('radicaciones.idUsuarioCrea','=',$idUsuario)
+            //                         ->get();
+            //     }
+            // }
+            $selectRadicaciones = [
+                'radicaciones.fechaCrea',
+                'radicaciones.id',
+                'contratos.radicado',
+                'terceros.nombreCompletoBusqueda',
+                'obras.nombre as obra',
+                'asesor.name as nombreAsesor',
+                'medido.name as nombreMedido',
+                'radicaciones.estado',
+                'radicaciones.consecutivo',
+                'radicaciones.idTipo',
+                'contratos.idLinea',
+                'radicaciones.valor_radicado_total as valorRadicado',
+                'radicaciones.radicado_material_reponer',
+                'radicaciones.orden_produccion',
+                'radicaciones.pedido_vidrio',
+                'radicaciones.descripcion_ocurrido',
+                'radicaciones.responsable',
+                'radicaciones.cargo',
+                'radicaciones.quien_reporta',
+                DB::raw('CASE WHEN radicaciones.estado_facturacion = 0 THEN "NO" WHEN radicaciones.estado_facturacion = 1 THEN "SI" ELSE NULL END as estado_facturacion')
+            ];
+
+            $queryBase = DB::table('radicaciones')
+                ->select($selectRadicaciones)
+                ->leftJoin('contratos', 'contratos.id', '=', 'radicaciones.idContrato')
+                ->leftJoin('obras', 'obras.id', '=', 'contratos.idObra')
+                ->leftJoin('terceros', 'terceros.id', '=', 'radicaciones.idCliente')
+                ->leftJoin('users as asesor', 'asesor.id', '=', 'radicaciones.idAsesor')
+                ->leftJoin('users as medido', 'medido.id', '=', 'radicaciones.idMedido')
+                ->whereNotNull('radicaciones.idCliente')
+                ->whereDate('radicaciones.fechaCrea', '>', '2023-11-30');
+
+            if (in_array($Tipouser, ['admin', 'asistentecomercial'])) {
+                if (is_null($datos->idTipo)) {
                     if ($idUsuario == 2) {
-                        // dd('test');
-                        $radicaciones = DB::table('radicaciones')
-                                    ->selectRaw("radicaciones.fechaCrea,radicaciones.id, 
-                                                contratos.radicado, 
-                                                terceros.nombreCompletoBusqueda,
-                                                obras.nombre as obra, 
-                                                asesor.name as nombreAsesor, 
-                                                medido.name as nombreMedido, 
-                                                radicaciones.estado, 
-                                                radicaciones.consecutivo, 
-                                                radicaciones.idTipo, 
-                                                contratos.idLinea, 
-                                                radicaciones.valor_radicado_total as valorRadicado,
-                                                CASE 
-                                                    WHEN radicaciones.estado_facturacion = 1 THEN 'SI' 
-                                                    ELSE 'NO' 
-                                                END AS estadoFacturacion") 
-                                    ->leftJoin('contratos', 'contratos.id', '=', 'radicaciones.idContrato')
-                                    ->leftJoin('obras', 'obras.id', '=', 'contratos.idObra')
-                                    ->leftJoin('terceros', 'terceros.id', '=', 'radicaciones.idCliente')
-                                    ->leftJoin('users as asesor', 'asesor.id', '=', 'radicaciones.idAsesor')
-                                    ->leftJoin('users as medido', 'medido.id', '=', 'radicaciones.idMedido')
-                                    ->where('radicaciones.idCliente','<>',null)
-                                    ->whereDate('radicaciones.fechaCrea', '>', '2023-11-30')
-                                    // ->orderBy('radicaciones.id', 'desc')
-                                    // ->take(10)
-                                    ->get();
+                        $radicaciones = (clone $queryBase)->get();
                     } else {
-                        $radicaciones = DB::table('radicaciones')
-                                        ->selectRaw('radicaciones.fechaCrea,radicaciones.id, contratos.radicado, terceros.nombreCompletoBusqueda,obras.nombre as obra, asesor.name as nombreAsesor, medido.name as nombreMedido, radicaciones.estado, radicaciones.consecutivo, radicaciones.idTipo, contratos.idLinea, radicaciones.valor_radicado_total as valorRadicado') 
-                                        ->leftJoin('contratos', 'contratos.id', '=', 'radicaciones.idContrato')
-                                        ->leftJoin('obras', 'obras.id', '=', 'contratos.idObra')
-                                        ->leftJoin('terceros', 'terceros.id', '=', 'radicaciones.idCliente')
-                                        ->leftJoin('users as asesor', 'asesor.id', '=', 'radicaciones.idAsesor')
-                                        ->leftJoin('users as medido', 'medido.id', '=', 'radicaciones.idMedido')
-                                        ->where('radicaciones.idCliente','<>',null)
-                                        // ->where('radicaciones.idCliente','<>','241')
-                                        ->whereDate('radicaciones.fechaCrea', '>', '2023-11-30')
-                                        ->get();
+                        $radicaciones = (clone $queryBase)->get();
                     }
                 } else {
-                    $query = DB::table('radicaciones')
-                                    ->selectRaw('radicaciones.fechaCrea,radicaciones.id, contratos.radicado, terceros.nombreCompletoBusqueda,obras.nombre as obra, asesor.name as nombreAsesor,medido.name as nombreMedido, radicaciones.estado, radicaciones.consecutivo, radicaciones.idTipo, contratos.idLinea') 
-                                    ->leftJoin('contratos', 'contratos.id', '=', 'radicaciones.idContrato')
-                                    ->leftJoin('obras', 'obras.id', '=', 'contratos.idObra')
-                                    ->leftJoin('terceros', 'terceros.id', '=', 'radicaciones.idCliente')
-                                    ->leftJoin('users as asesor', 'asesor.id', '=', 'radicaciones.idAsesor')
-                                    ->leftJoin('users as medido', 'medido.id', '=', 'radicaciones.idMedido')
-                                    ->where('radicaciones.idCliente','<>',null)
-                                    ->whereDate('radicaciones.fechaCrea', '>', '2023-11-30');
-                    if ($datos->idTipo != null) {
-                        $query->where('radicaciones.idTipo','=',$datos->idTipo);
-                    }
-                    $radicaciones = $query->get();
+                    $radicaciones = (clone $queryBase)
+                        ->where('radicaciones.idTipo', '=', $datos->idTipo)
+                        ->get();
                 }
-            }
-            elseif($Tipouser == 'controlalistamiento'){
+            } elseif ($Tipouser == 'controlalistamiento') {
+                $radicaciones = (clone $queryBase)
+                    ->where('radicaciones.idTipo', '<>', 5)
+                    ->get();
+            } elseif ($Tipouser == 'directorTecnicoArketipo') {
                 $radicaciones = DB::table('radicaciones')
-                                        ->selectRaw('radicaciones.fechaCrea,radicaciones.id, contratos.radicado, terceros.nombreCompletoBusqueda,obras.nombre as obra, asesor.name as nombreAsesor, medido.name as nombreMedido, radicaciones.estado, radicaciones.consecutivo, radicaciones.idTipo, contratos.idLinea, radicaciones.valor_radicado_total as valorRadicado') 
-                                        ->leftJoin('contratos', 'contratos.id', '=', 'radicaciones.idContrato')
-                                        ->leftJoin('obras', 'obras.id', '=', 'contratos.idObra')
-                                        ->leftJoin('terceros', 'terceros.id', '=', 'radicaciones.idCliente')
-                                        ->leftJoin('users as asesor', 'asesor.id', '=', 'radicaciones.idAsesor')
-                                        ->leftJoin('users as medido', 'medido.id', '=', 'radicaciones.idMedido')
-                                        ->where('radicaciones.idCliente','<>',null)
-                                        ->where('radicaciones.idTipo','<>','5')
-                                        ->whereDate('radicaciones.fechaCrea', '>', '2023-11-30')
-                                        ->get();
-            }
-            elseif ($Tipouser == 'directorTecnicoArketipo') {
-
-                $radicaciones = DB::table('radicaciones')
-                                ->selectRaw('radicaciones.fechaCrea, radicaciones.id, contratos.radicado, terceros.nombreCompletoBusqueda, obras.nombre as obra, asesor.name as nombreAsesor, medido.name as nombreMedido, radicaciones.estado, radicaciones.consecutivo, radicaciones.idTipo, contratos.idLinea, radicaciones.valor_radicado_total as valorRadicado')
-                                ->leftJoin('contratos', 'contratos.id', '=', 'radicaciones.idContrato')
-                                ->leftJoin('obras', 'obras.id', '=', 'contratos.idObra')
-                                ->leftJoin('terceros', 'terceros.id', '=', 'radicaciones.idCliente')
-                                ->leftJoin('users as asesor', 'asesor.id', '=', 'radicaciones.idAsesor')
-                                ->leftJoin('users as medido', 'medido.id', '=', 'radicaciones.idMedido')
-                                ->where(function($query) use ($idUsuario) {
-                                    $query->where(function($subQuery) {
-                                        $subQuery->where('radicaciones.idCliente', '<>', null)
-                                                ->whereIn('radicaciones.estado', [1, 2, 3, 4, 7, 8, 9, 5])
-                                                ->whereIn('radicaciones.idLinea', [2, 6])
-                                                ->whereDate('radicaciones.fechaCrea', '>', '2023-11-30');
-                                    })->orWhere(function ($subQuery) use ($idUsuario) {
-                                        $subQuery->where('radicaciones.idUsuarioCrea', '=', $idUsuario)
-                                                ->where('radicaciones.idCliente', '<>', null);
-                                    });
-                                })
-                                ->get();
-
+                    ->select($selectRadicaciones)
+                    ->leftJoin('contratos', 'contratos.id', '=', 'radicaciones.idContrato')
+                    ->leftJoin('obras', 'obras.id', '=', 'contratos.idObra')
+                    ->leftJoin('terceros', 'terceros.id', '=', 'radicaciones.idCliente')
+                    ->leftJoin('users as asesor', 'asesor.id', '=', 'radicaciones.idAsesor')
+                    ->leftJoin('users as medido', 'medido.id', '=', 'radicaciones.idMedido')
+                    ->where(function ($query) use ($idUsuario) {
+                        $query->where(function ($sub) {
+                            $sub->whereNotNull('radicaciones.idCliente')
+                                ->whereIn('radicaciones.estado', [1, 2, 3, 4, 7, 8, 9, 5])
+                                ->whereIn('radicaciones.idLinea', [2, 6])
+                                ->whereDate('radicaciones.fechaCrea', '>', '2023-11-30');
+                        })->orWhere(function ($sub) use ($idUsuario) {
+                            $sub->where('radicaciones.idUsuarioCrea', $idUsuario)
+                                ->whereNotNull('radicaciones.idCliente');
+                        });
+                    })
+                    ->get();
             } elseif ($Tipouser == 'compras') {
-                $radicaciones = DB::table('radicaciones')
-                                ->selectRaw('radicaciones.fechaCrea, radicaciones.id, contratos.radicado, terceros.nombreCompletoBusqueda, obras.nombre as obra, asesor.name as nombreAsesor, medido.name as nombreMedido, radicaciones.estado, radicaciones.consecutivo, radicaciones.idTipo, contratos.idLinea, radicaciones.valor_radicado_total as valorRadicado, radicaciones.gestion_compras as gestionCompras')
-                                ->leftJoin('contratos', 'contratos.id', '=', 'radicaciones.idContrato')
-                                ->leftJoin('obras', 'obras.id', '=', 'contratos.idObra')
-                                ->leftJoin('terceros', 'terceros.id', '=', 'radicaciones.idCliente')
-                                ->leftJoin('users as asesor', 'asesor.id', '=', 'radicaciones.idAsesor')
-                                ->leftJoin('users as medido', 'medido.id', '=', 'radicaciones.idMedido')
-                                ->where('radicaciones.idCliente', '<>', null)
-                                ->whereIn('radicaciones.estado', [1, 2, 3, 4, 7, 8,])
-                                ->where('radicaciones.enviado', 2)
-                                ->whereDate('radicaciones.fechaCrea', '>', '2023-11-30')
-                                ->orWhere(function ($query) {
-                                    $query->whereIn('radicaciones.estado', [4,9])
-                                        ->where('radicaciones.enviado', 1);
-                                })
-                                ->get();
-                                //Se consulta si el radicado contiene informacion de accesorios/perfiles/vidrios
-                                foreach ($radicaciones as $radicacion) {
-                                    $idRadicado = $radicacion->id;
-                                    $existeVidrios = DB::table('vidrios_paneles_radicaciones')
-                                        ->where('idRadicacion', $idRadicado)
-                                        ->exists();
-                                    $existeAccesorios = DB::table('accesorios_radicaciones')
-                                        ->where('idRadicacion', $idRadicado)
-                                        ->exists();
-                                    $existePerfiles = DB::table('perfiles_radicaciones')
-                                        ->where('idRadicacion', $idRadicado)
-                                        ->exists();
-                                    $radicacion->existePerfiles = $existePerfiles;
-                                    $radicacion->existeAccesorios = $existeAccesorios;
-                                    $radicacion->existeVidrios = $existeVidrios;
-                                }
-            } 
-            else {
-                if ($datos->idTipo == null) {
-                    $radicaciones = DB::table('radicaciones')
-                                    ->selectRaw('radicaciones.fechaCrea,radicaciones.id, contratos.radicado, terceros.nombreCompletoBusqueda,obras.nombre as obra, asesor.name as nombreAsesor,medido.name as nombreMedido, radicaciones.estado, radicaciones.consecutivo, radicaciones.idTipo, contratos.idLinea, radicaciones.valor_radicado_total as valorRadicado')
-                                    ->leftJoin('contratos', 'contratos.id', '=', 'radicaciones.idContrato')
-                                    ->leftJoin('obras', 'obras.id', '=', 'contratos.idObra')
-                                    ->leftJoin('terceros', 'terceros.id', '=', 'radicaciones.idCliente')
-                                    ->leftJoin('users as asesor', 'asesor.id', '=', 'radicaciones.idAsesor')
-                                    ->leftJoin('users as medido', 'medido.id', '=', 'radicaciones.idMedido')
-                                    ->where('radicaciones.idCliente','<>',null)
-                                    ->where('radicaciones.idUsuarioCrea','=',$idUsuario)
-                                    ->get();
+                $radicaciones = (clone $queryBase)
+                    ->addSelect('radicaciones.gestion_compras as gestionCompras')
+                    ->whereIn('radicaciones.estado', [1, 2, 3, 4, 7, 8])
+                    ->where('radicaciones.enviado', 2)
+                    ->orWhere(function ($query) {
+                        $query->whereIn('radicaciones.estado', [4, 9])
+                            ->where('radicaciones.enviado', 1);
+                    })
+                    ->get();
+
+                foreach ($radicaciones as $radicacion) {
+                    $idRadicado = $radicacion->id;
+                    $radicacion->existeVidrios = DB::table('vidrios_paneles_radicaciones')->where('idRadicacion', $idRadicado)->exists();
+                    $radicacion->existeAccesorios = DB::table('accesorios_radicaciones')->where('idRadicacion', $idRadicado)->exists();
+                    $radicacion->existePerfiles = DB::table('perfiles_radicaciones')->where('idRadicacion', $idRadicado)->exists();
+                }
+            } else {
+                if (is_null($datos->idTipo)) {
+                    $radicaciones = (clone $queryBase)
+                        ->where('radicaciones.idUsuarioCrea', '=', $idUsuario)
+                        ->get();
                 } else {
-                    $radicaciones = DB::table('radicaciones')
-                                    ->selectRaw('radicaciones.fechaCrea,radicaciones.id, contratos.radicado, terceros.nombreCompletoBusqueda,obras.nombre as obra, asesor.name as nombreAsesor,medido.name as nombreMedido, radicaciones.estado, radicaciones.consecutivo, radicaciones.idTipo, contratos.idLinea')
-                                    ->leftJoin('contratos', 'contratos.id', '=', 'radicaciones.idContrato')
-                                    ->leftJoin('obras', 'obras.id', '=', 'contratos.idObra')
-                                    ->leftJoin('terceros', 'terceros.id', '=', 'radicaciones.idCliente')
-                                    ->leftJoin('users as asesor', 'asesor.id', '=', 'radicaciones.idAsesor')
-                                    ->leftJoin('users as medido', 'medido.id', '=', 'radicaciones.idMedido')
-                                    ->where('radicaciones.idCliente','<>',null)
-                                    ->where('radicaciones.idTipo','=',$datos->idTipo)
-                                    ->where('radicaciones.idUsuarioCrea','=',$idUsuario)
-                                    ->get();
+                    $radicaciones = (clone $queryBase)
+                        ->where('radicaciones.idTipo', '=', $datos->idTipo)
+                        ->where('radicaciones.idUsuarioCrea', '=', $idUsuario)
+                        ->get();
                 }
             }
-            $yesterday = Carbon::yesterday()->toDateString();           
+
+            $yesterday = Carbon::yesterday()->toDateString();
             DB::table('radicaciones')
                 ->where('fechaCrea', '<=', $yesterday)
                 ->whereNull('idContrato')
