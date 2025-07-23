@@ -1140,7 +1140,7 @@
                                         <h4 class="card-title mb-0 flex-grow-1">Documentos</h4>
                                     </div>
                                     <div class="col-xs-8 col-sm-8	col-md-8 col-lg-8" style="float: left;text-align: right;">
-                                        <button type="button"  class="btn btn-sm btn-success" data-bs-toggle="modal"
+                                        <button type="button" @click="listadoVidrioNuevo == []" class="btn btn-sm btn-success" data-bs-toggle="modal"
                                             data-bs-target="#modal_nuevo_archivo" v-show="(registroRadicado.estado!='4' &&  registroRadicado.estado!='6' && isPlano==true ) || (Tipouser == 'lideringenieria' && isPlano == true)" >
                                             <i class="fas fa-upload" ></i>&nbsp;Subir
                                         </button>
@@ -1678,6 +1678,22 @@
                     <div class="modal-footer">
                         <button class="btn btn-sm btn-success" @click="GuardarOpItemIngenieria()" ><i class="fas fa-save"></i>&nbsp;Guardar</button>
                         <button type="button" class="btn btn-sm btn-default" data-bs-dismiss="modal">Cerrar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="modal_listado_vidrio" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog  modal-fullscreen-md-down modal-dialog-scrollable">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Listado Vidrio</h5>
+                        {{-- <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button> --}}
+                    </div>
+                    <div class="modal-body">
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-soft-dark  btn-sm" data-bs-dismiss="modal" >Cerrar</button>
                     </div>
                 </div>
             </div>

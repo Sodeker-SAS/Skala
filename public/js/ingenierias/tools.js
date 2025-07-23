@@ -1,32 +1,41 @@
-$(document).ready(function() {
+$(document).ready(function () {
     var dropzone = new Dropzone(".dropzoneAdjuntosOP", {
-        url: 'GuardarArchivoOrdenProduccion',
+        url: "GuardarArchivoOrdenProduccion",
         method: "post",
-        init: function() {
-            var csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-            this.on("sending", function(file, xhr, formData) {
+        init: function () {
+            var csrfToken = document
+                .querySelector('meta[name="csrf-token"]')
+                .getAttribute("content");
+            this.on("sending", function (file, xhr, formData) {
                 formData.append("_token", csrfToken);
-                formData.append("data", JSON.stringify(vue_ingenierias.registroOrdenProduccion));
+                formData.append(
+                    "data",
+                    JSON.stringify(vue_ingenierias.registroOrdenProduccion)
+                );
             });
-            this.on("complete", function(fileDato) {
+            this.on("complete", function (fileDato) {
                 console.log("Archivo cargado:", fileDato.name);
                 vue_ingenierias.ListarArchivosOrdenProduccion();
                 this.removeFile(fileDato);
             });
-        }
+        },
     });
-
 
     // Guardar un adjunto por todas las OP
     var dropzone = new Dropzone(".dropzoneAdjuntoOrdenProduccionGeneral", {
         url: "GuardarAdjuntosOrdenProduccionGeneral",
         method: "post",
         init: function () {
-            var csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute("content");
+            var csrfToken = document
+                .querySelector('meta[name="csrf-token"]')
+                .getAttribute("content");
             this.on("sending", function (file, xhr, formData) {
                 // Agregar parámetros adicionales al objeto formData
                 formData.append("_token", csrfToken);
-                formData.append("data", JSON.stringify(vue_ingenierias.registroRadicadoData));
+                formData.append(
+                    "data",
+                    JSON.stringify(vue_ingenierias.registroRadicadoData)
+                );
             });
             this.on("complete", function (fileDato) {
                 vue_ingenierias.ListarAdjuntosOrdenProduccionGeneral();
@@ -86,9 +95,11 @@ let dropzonex = new Dropzone(".dropzoneAjuntos", {
             .querySelector('meta[name="csrf-token"]')
             .getAttribute("content");
         this.on("sending", function (file, xhr, formData) {
-            let registro ={
-                tipo_documento: vue_ingenierias.registroAdjuntoIngenieria.tipo_documento,
-                id_radicacion : vue_ingenierias.registroRadicadoData.idRadicado,
+            vue_ingenierias.listadoVidrio = [];
+            let registro = {
+                tipo_documento:
+                    vue_ingenierias.registroAdjuntoIngenieria.tipo_documento,
+                id_radicacion: vue_ingenierias.registroRadicadoData.idRadicado,
             };
             formData.append("_token", csrfToken);
             formData.append("data", JSON.stringify(registro));
@@ -105,11 +116,15 @@ let dropzonex = new Dropzone(".dropzoneAjuntos", {
             if (serverResponse.Tipo == "success") {
                 let adjunto = serverResponse.adjunto;
                 vue_ingenierias.listaAdjuntosNuevos.push(adjunto);
+                vue_ingenierias.listadoVidrio = serverResponse.listadoVidrio;
+                vue_ingenierias.listadoVidrioNuevo.push(
+                    ...serverResponse.listadoVidrioNuevo
+                );
             }
         });
     },
 });
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener("DOMContentLoaded", function () {
     flatpickr("[data-provider='flatpickr']", {
         mode: "range",
         dateFormat: "d M, Y",

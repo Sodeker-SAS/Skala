@@ -1209,6 +1209,8 @@ class IngenieriasController extends Controller
         $datos = json_decode($request->data);
         $idActual = Auth::user()->id;
         $fechaCrea=date('Y-m-d');
+        $listadoVidrio = [];
+        $listadoVidrioNuevo = [];
         try {
             $adjunto = "";
             if ($request->hasFile('file')) {
@@ -1221,6 +1223,10 @@ class IngenieriasController extends Controller
 
                 // Funciones de leer lso excel si cumple con los parametros
                 $this->procesarExcelConsolidadoPerfiles($file, $datos, $idActual);
+                // $listadoVidrioNuevo = $this->procesarExcelConsolidadoCristal($file, $datos, $idActual);
+                // $listadoVidrio = DB::table('consolidado_vidrios')
+                //     ->where('id_radicado', $datos->id_radicacion)
+                //     ->get();
                 $this->procesarExcelConsolidadoCristal($file, $datos, $idActual);
 
                 $nombreDelArchivo = $this->quitarAcentos($nombreDelArchivo);
@@ -1238,7 +1244,14 @@ class IngenieriasController extends Controller
                     'fecha_crea'=>$fechaCrea
                 ]);
             }
-                $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se cargó el archivo de manera correcta","Tipo"=>"success","adjunto"=>$adjunto];
+                $mensaje = [
+                    "Titulo"=>"Éxito",
+                    "Respuesta"=>"Se cargó el archivo de manera correcta",
+                    "Tipo"=>"success",
+                    "adjunto"=>$adjunto,
+                    "listadoVidrioNuevo"=>$listadoVidrioNuevo,
+                    "listadoVidrio"=>$listadoVidrio,
+                ];
             } catch (\Throwable $th) {
                 dd($th);
                 $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema","Tipo"=>"error","adjunto"=>$adjunto];
@@ -1505,14 +1518,18 @@ class IngenieriasController extends Controller
                         //         $tipo_orden = 1;
                         //     }
                         // }
-                        if (
-                            (strpos($color, 'monolitico') !== false || strpos($color, 'miniboreal') !== false) &&
-                            strpos($color, 'templado') === false &&
-                            strpos($color, 'temp_incoloro') === false &&
-                            strpos($composicion ?? '', 'templado') === false &&
-                            strpos($composicion ?? '', 'temp_incoloro') === false
-                        ) {
-                            $tipo_orden = 1;
+                        // Si no se asignó tipo_orden por composición, validar por color
+                        if (is_null($tipo_orden)) {
+                            $color = strtolower($registro["color"] ?? '');
+                            if (
+                                (strpos($color, 'monolitico') !== false || strpos($color, 'miniboreal') !== false) &&
+                                strpos($color, 'templado') === false &&
+                                strpos($color, 'temp_incoloro') === false &&
+                                strpos($composicion ?? '', 'templado') === false &&
+                                strpos($composicion ?? '', 'temp_incoloro') === false
+                            ) {
+                                $tipo_orden = 1;
+                            }
                         }
 
                         DB::table('consolidado_vidrios')->insert([
@@ -1548,6 +1565,193 @@ class IngenieriasController extends Controller
             }
         }
     }
+    // private function procesarExcelConsolidadoCristal($file, $datos, $idActual) {
+    //     $extension = strtolower($file->getClientOriginalExtension());
+    //     $extensionesExcel = ['xls', 'xlsx', 'xlsm', 'xlsb', 'xltx', 'xltm', 'xlam'];
+    //     if (!in_array($extension, $extensionesExcel)) {
+    //         return []; // Devuelve array vacío si no es Excel válido
+    //     }
+
+    //     $spreadsheet = IOFactory::load($file->getPathname());
+    //     $nombreHojaEspecifica = "LISTADO VIDRIO";
+    //     $hoja = $spreadsheet->getSheetByName($nombreHojaEspecifica);
+
+    //     $registrosProcesados = [];
+
+    //     if (in_array($extension, $extensionesExcel) && $datos->tipo_documento == 7 && $hoja) {
+    //         $informacion_excel = $hoja->toArray(null, true, true, true);
+
+    //         $aliasEncabezados = [
+    //             "composicion"        => ["COMPOSICION"],
+    //             "color"              => ["COLOR"],
+    //             "esp"                => ["ESP"],
+    //             "cantidad"           => ["CANT.", "CANT"],
+    //             "ancho"              => ["ANCHO"],
+    //             "alto"               => ["ALTO"],
+    //             "dt"                 => ["DT", "DT."],
+    //             "bp_a"               => ["BP(A)", "BP(A)."],
+    //             "bp_h"               => ["BP(H)", "BP(H)."],
+    //             "bp"                 => ["BP", "BPB"],
+    //             "ch"                 => ["CH.", "CH"],
+    //             "per"                => ["PER.", "PER"],
+    //             "boq"                => ["BOQ.", "BOQ"],
+    //             "orden_produccion"   => ["# OP"],
+    //             "metros_cuadrados"   => ["MTS²"],
+    //             "despacho"           => ["DESPACHO"],
+    //             "fecha_entrega"      => ["FECHA ENTREGA", "FECHA E"],
+    //             "codigo_barras"      => ["CODIGO DE BARRAS"]
+    //         ];
+
+    //         $columnas = [];
+    //         $filaEncabezado = null;
+    //         $minimosRequeridos = ceil(count($aliasEncabezados) * 0.3);
+
+    //         foreach ($informacion_excel as $filaNumero => $fila) {
+    //             $coincidencias = [];
+
+    //             foreach ($fila as $columna => $valor) {
+    //                 $valorLimpio = strtoupper(trim(rtrim($valor, '.')));
+
+    //                 foreach ($aliasEncabezados as $claveLogica => $variantes) {
+    //                     foreach ($variantes as $alias) {
+    //                         if ($valorLimpio == strtoupper($alias)) {
+    //                             $coincidencias[$claveLogica] = $columna;
+    //                             break 2;
+    //                         }
+    //                     }
+    //                 }
+    //             }
+
+    //             if (count($coincidencias) >= $minimosRequeridos) {
+    //                 $columnas = $coincidencias;
+    //                 $filaEncabezado = $filaNumero;
+    //                 break;
+    //             }
+    //         }
+    //         if (!is_null($filaEncabezado)) {
+    //             foreach ($informacion_excel as $filaNumero => $fila) {
+    //                 if ($filaNumero > $filaEncabezado) {
+    //                     $registro = [];
+
+    //                     foreach ($aliasEncabezados as $key => $_) {
+    //                         $col = $columnas[$key] ?? null;
+    //                         $registro[$key] = $col ? ($fila[$col] ?? null) : null;
+    //                     }
+
+    //                     if (is_null($registro["cantidad"]) || is_null($registro["metros_cuadrados"])) {
+    //                         continue;
+    //                     }
+
+    //                     $opProcesada = null;
+    //                     $idOrdenProduccion = null;
+
+    //                     if (!is_null($registro["orden_produccion"])) {
+    //                         $opProcesada = trim($registro["orden_produccion"]);
+    //                     } elseif (!is_null($registro["codigo_barras"])) {
+    //                         $partes = explode('.', $registro["codigo_barras"]);
+    //                         $parteNumerica = ltrim($partes[0] ?? '', '0');
+    //                         $opProcesada = $parteNumerica;
+    //                     }
+
+    //                     if (!is_null($opProcesada)) {
+    //                         $idOrdenProduccion = DB::table('ordenes_produccion_radicados')
+    //                             ->where('orden_produccion', 'like', '%' . $opProcesada . '%')
+    //                             ->where('id_radicado', $datos->id_radicacion)
+    //                             ->value('id');
+
+    //                         if (is_null($idOrdenProduccion) && strlen($opProcesada) > 3 && preg_match('/\.[A-Za-z]/', $registro["codigo_barras"])) {
+    //                             for ($i = 1; $i <= 3; $i++) {
+    //                                 if (strlen($opProcesada) > $i) {
+    //                                     $opRecortada = substr($opProcesada, 0, -$i);
+
+    //                                     $idOrdenProduccion = DB::table('ordenes_produccion_radicados')
+    //                                         ->where('orden_produccion', 'like', '%' . $opRecortada . '%')
+    //                                         ->where('id_radicado', $datos->id_radicacion)
+    //                                         ->value('id');
+
+    //                                     if (!is_null($idOrdenProduccion)) {
+    //                                         break;
+    //                                     }
+    //                                 }
+    //                             }
+    //                         }
+    //                     }
+
+    //                     $fechaEntrega = null;
+
+    //                     if (!is_null($registro["fecha_entrega"])) {
+    //                         try {
+    //                             $raw = trim($registro["fecha_entrega"]);
+    //                             if (is_numeric($raw)) {
+    //                                 $fechaEntrega = Date::excelToDateTimeObject($raw)->format('Y-m-d');
+    //                             } else {
+    //                                 $raw = str_replace(['.', '-'], '/', $raw);
+    //                                 $fechaEntrega = Carbon::createFromFormat('d/m/Y', $raw)->format('Y-m-d');
+    //                             }
+    //                         } catch (\Exception $e) {
+    //                             $fechaEntrega = null;
+    //                         }
+    //                     }
+
+    //                     $tipo_orden = null;
+
+    //                     if (!empty($registro["composicion"])) {
+    //                         $composicion = strtolower($registro["composicion"]);
+
+    //                         if (strpos($composicion, 'crudo') !== false) {
+    //                             if (strpos($composicion, 'laminado') !== false || strpos($composicion, 'incoloro') !== false) {
+    //                                 $tipo_orden = 1;
+    //                             }
+    //                         }
+    //                     }
+
+    //                      if (is_null($tipo_orden)) {
+                            //     $color = strtolower($registro["color"] ?? '');
+                            //     if (
+                            //         (strpos($color, 'monolitico') !== false || strpos($color, 'miniboreal') !== false) &&
+                            //         strpos($color, 'templado') === false &&
+                            //         strpos($color, 'temp_incoloro') === false &&
+                            //         strpos($composicion ?? '', 'templado') === false &&
+                            //         strpos($composicion ?? '', 'temp_incoloro') === false
+                            //     ) {
+                            //         $tipo_orden = 1;
+                            //     }
+                            // }
+
+    //                     $registrosProcesados[] = [
+    //                         'id_radicado'         => $datos->id_radicacion,
+    //                         'id_orden_produccion' => $idOrdenProduccion,
+    //                         'composicion'         => $registro["composicion"],
+    //                         'color'               => $registro["color"],
+    //                         'esp'                 => $registro["esp"],
+    //                         'cantidad'            => (int) $registro["cantidad"],
+    //                         'ancho'               => (int) $registro["ancho"],
+    //                         'alto'                => (int) $registro["alto"],
+    //                         'dt'                  => $registro["dt"],
+    //                         'bp_a'                => $registro["bp_a"],
+    //                         'bp_h'                => $registro["bp_h"],
+    //                         'bp'                  => $registro["bp"],
+    //                         'ch'                  => $registro["ch"],
+    //                         'per'                 => $registro["per"],
+    //                         'boq'                 => $registro["boq"],
+    //                         'orden_produccion'    => $opProcesada,
+    //                         'metros_cuadrados'    => $registro["metros_cuadrados"],
+    //                         'despacho'            => $registro["despacho"],
+    //                         'fecha_entrega'       => $fechaEntrega,
+    //                         'codigo_barras'       => $registro["codigo_barras"],
+    //                         'estado'              => 1,
+    //                         'tipo_orden'          => $tipo_orden,
+    //                         'id_usuario_crea'     => $idActual,
+    //                         'id_usuario_modifica' => $idActual,
+    //                         'created_at'          => now(),
+    //                         'updated_at'          => now()
+    //                     ];
+    //                 }
+    //             }
+    //         }
+    //     }
+    //     return $registrosProcesados; // Devuelve el array con los registros en lugar de insertar
+    // }
 
 
     private function formatNumber($number) {

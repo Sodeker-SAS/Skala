@@ -167,6 +167,10 @@ var vue_ingenierias = new Vue({
         // ---------
 
         idOP: "", //Id de la orden de produccion enviada desde el componente del item (Se obtiene para poder guardar la OP y los archivos).
+
+        //Listado Vidrio
+        listadoVidrioNuevo: [],
+        listadoVidrio: [],
     },
     methods: {
         milesNumerosConDecimales(numero) {
@@ -2517,6 +2521,8 @@ var vue_ingenierias = new Vue({
             ]);
         },
         GuardarAdjuntosNuevos() {
+            if (this.listadoVidrioNuevo.length > 0) {
+            }
             if (this.listaAdjuntosNuevos.length == 0) {
                 return $("#modal_nuevo_archivo").modal("hide");
             }
