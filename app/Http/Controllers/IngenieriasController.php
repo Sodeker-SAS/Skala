@@ -1400,7 +1400,7 @@ class IngenieriasController extends Controller
             $columnas = [];
             $filaEncabezado = null;
 
-            $minimosRequeridos = ceil(count($aliasEncabezados) * 0.6);
+            $minimosRequeridos = ceil(count($aliasEncabezados) * 0.3);
 
             foreach ($informacion_excel as $filaNumero => $fila) {
                 $coincidencias = [];
@@ -1705,18 +1705,18 @@ class IngenieriasController extends Controller
     //                         }
     //                     }
 
-    //                      if (is_null($tipo_orden)) {
-                            //     $color = strtolower($registro["color"] ?? '');
-                            //     if (
-                            //         (strpos($color, 'monolitico') !== false || strpos($color, 'miniboreal') !== false) &&
-                            //         strpos($color, 'templado') === false &&
-                            //         strpos($color, 'temp_incoloro') === false &&
-                            //         strpos($composicion ?? '', 'templado') === false &&
-                            //         strpos($composicion ?? '', 'temp_incoloro') === false
-                            //     ) {
-                            //         $tipo_orden = 1;
-                            //     }
-                            // }
+    //                     if (is_null($tipo_orden)) {
+    //                         $color = strtolower($registro["color"] ?? '');
+    //                         if (
+    //                             (strpos($color, 'monolitico') !== false || strpos($color, 'miniboreal') !== false) &&
+    //                             strpos($color, 'templado') === false &&
+    //                             strpos($color, 'temp_incoloro') === false &&
+    //                             strpos($composicion ?? '', 'templado') === false &&
+    //                             strpos($composicion ?? '', 'temp_incoloro') === false
+    //                         ) {
+    //                             $tipo_orden = 1;
+    //                         }
+    //                     }
 
     //                     $registrosProcesados[] = [
     //                         'id_radicado'         => $datos->id_radicacion,
