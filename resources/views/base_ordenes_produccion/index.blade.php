@@ -1382,7 +1382,7 @@
                                                 </select>
                                             </div>
                                             <div class="col-3">
-                                                <button class="btn btn-soft-info btn-sm mt-1" @click="HabilitarCambiarActividad(orden.id)" v-if="!orden.editar_actividad && (orden.actividad != 9 && orden.actividad != 6) && (orden.actividad != 2 || (orden.actividad == 2 && orden.estado_corte != 1 && orden.estado_corte != 2))  && orden.actividad != 13">
+                                                <button class="btn btn-soft-info btn-sm mt-1" @click="HabilitarCambiarActividad(orden.id)" v-if="!orden.editar_actividad && (orden.actividad != 9 && orden.actividad != 6) && (orden.actividad != 2 || (orden.actividad == 2 && orden.estado_corte != 1 && orden.estado_corte != 2))  && orden.actividad != 13 && (tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')">
                                                     <i class="ri-pencil-line"></i>
                                                 </button>
                                                 <button class="btn btn-soft-danger btn-sm mt-1 me-1" v-if="orden.editar_actividad" @click="CancelarCambioActividad(orden.id)">

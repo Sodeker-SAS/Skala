@@ -1140,7 +1140,7 @@
                                         <h4 class="card-title mb-0 flex-grow-1">Documentos</h4>
                                     </div>
                                     <div class="col-xs-8 col-sm-8	col-md-8 col-lg-8" style="float: left;text-align: right;">
-                                        <button type="button" @click="listadoVidrioNuevo == []" class="btn btn-sm btn-success" data-bs-toggle="modal"
+                                        <button type="button" @click="listadoVidrioNuevo = []" class="btn btn-sm btn-success" data-bs-toggle="modal"
                                             data-bs-target="#modal_nuevo_archivo" v-show="(registroRadicado.estado!='4' &&  registroRadicado.estado!='6' && isPlano==true ) || (Tipouser == 'lideringenieria' && isPlano == true)" >
                                             <i class="fas fa-upload" ></i>&nbsp;Subir
                                         </button>
@@ -1684,16 +1684,92 @@
         </div>
 
         <div class="modal fade" id="modal_listado_vidrio" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-            <div class="modal-dialog  modal-fullscreen-md-down modal-dialog-scrollable">
+            <div class="modal-dialog  modal-fullscreen">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title">Listado Vidrio</h5>
-                        {{-- <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button> --}}
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
+                        <div class="row gy-4">
+                            <!-- Listado Original -->
+                            <div class="col-12 col-lg-6">
+                                <div class="card border border-info shadow-sm">
+                                    <div class="card-header badge bg-info text-white py-2">
+                                        <h6 class="mb-0 text-white">Listado Vidrio Actual</h6>
+                                    </div>
+                                    <div class="card-body p-2 table-responsive" style="overflow-y: auto; height: 76vh !important;">
+                                        <table class="table table-sm table-bordered align-middle mb-0">
+                                            <thead class="table-light text-center">
+                                                <tr>
+                                                    <th>Composición</th>
+                                                    <th>Color</th>
+                                                    <th>Espesor</th>
+                                                    <th>Cantidad</th>
+                                                    <th>Alto</th>
+                                                    <th>Ancho</th>
+                                                    <th>Despacho</th>
+                                                    <th>Código</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr v-for="item in listadoVidrio" >
+                                                    <td>@{{ item.composicion }}</td>
+                                                    <td>@{{ item.color }}</td>
+                                                    <td>@{{ item.esp }}</td>
+                                                    <td>@{{ item.cantidad }}</td>
+                                                    <td>@{{ item.alto }}</td>
+                                                    <td>@{{ item.ancho }}</td>
+                                                    <td>@{{ item.despacho }}</td>
+                                                    <td>@{{ item.codigo_barras }}</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Listado Nuevo -->
+                            <div class="col-12 col-lg-6">
+                                <div class="card border border-success shadow-sm">
+                                    <div class="card-header badge bg-success text-white py-2">
+                                        <h6 class="mb-0 text-white">Listado Vidrio Nuevo</h6>
+                                    </div>
+                                    <div class="card-body p-2 table-responsive" style="overflow-y: auto; height: 76vh !important;">
+                                        <table class="table table-sm table-bordered align-middle mb-0">
+                                            <thead class="table-light text-center">
+                                                <tr>
+                                                    <th>Composición</th>
+                                                    <th>Color</th>
+                                                    <th>Espesor</th>
+                                                    <th>Cantidad</th>
+                                                    <th>Alto</th>
+                                                    <th>Ancho</th>
+                                                    <th>Despacho</th>
+                                                    <th>Código</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr v-for="item in listadoVidrioNuevo" >
+                                                    <td>@{{ item.composicion }}</td>
+                                                    <td>@{{ item.color }}</td>
+                                                    <td>@{{ item.esp }}</td>
+                                                    <td>@{{ item.cantidad }}</td>
+                                                    <td>@{{ item.alto }}</td>
+                                                    <td>@{{ item.ancho }}</td>
+                                                    <td>@{{ item.despacho }}</td>
+                                                    <td>@{{ item.codigo_barras }}</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-soft-dark  btn-sm" data-bs-dismiss="modal" >Cerrar</button>
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal" >Cerrar</button>
+                        <button type="button" class="btn btn-warning">Reemplazar</button>
+                        <button type="button" class="btn btn-success">Agregar</button>
                     </div>
                 </div>
             </div>
@@ -1746,28 +1822,29 @@
 {{-- <script type='text/javascript' src='assets/libs/choices.js/public/assets/scripts/choices.min.js'></script> --}}
 <script src="{{ URL::asset('build/libs/dropzone/dropzone-min.js') }}"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
-<script src="/js/global.js"></script>
-{{-- archivos para el chats global --}}
-<script src="/js/chats/componentes/comp-card-main-chats.js"></script>
-<script src="/js/chats/componentes/comp-card-seguimientos-chats.js"></script>
-<script src="/js/chats/componentes/comp-card-adjuntos-seguimientos-chats.js"></script>
-<script src="/js/chats/componentes/comp-card-adjuntos-respuestas-chats.js"></script>
-<script src="/js/chats/componentessdk/comp-seguimiento.js"></script>
-{{-- //visualizadores --}}
-<script src="/js/chats/visualizadores/comp-v-card-main-chats.js"></script>
-<script src="/js/chats/visualizadores/comp-v-card-seguimientos-chats.js"></script>
-<script src="/js/chats/visualizadores/comp-v-card-adjuntos-seguimientos-chats.js"></script>
-<script src="/js/chats/visualizadores/comp-v-card-adjuntos-respuestas-chats.js"></script>
+<script src="/js/global.js?v={{ config('app.app_version') }}"></script>
 
-{{-- <script src="/js/chats/chats.js"></script>  --}}
-{{-- <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script> --}}
-<script src="/js/ingenierias/ingenierias.js?v=<?php echo date('YmdHis'); ?>"></script>
-{{-- <script src="/js/ingenierias/ingenierias.js?v=<?php echo date('YmdHis'); ?>"></script> --}}
-<script src="/js/ingenierias/componentes/comp-card-items-radicados.js?v=<?php echo date('YmdHis'); ?>"></script>
-<script src="/js/ingenierias/componentes/comp-form-radicacion.js?v=<?php echo date('YmdHis'); ?>"></script>
-<script src="/js/ingenierias/componentes/comp-card-ordenes-produccion.js?v=<?php echo date('YmdHis'); ?>"></script>
-<script src="/js/ingenierias/componentes/comp-form-ordenes-produccion.js?v=<?php echo date('YmdHis'); ?>"></script>
-<script src="/js/ingenierias/tools.js"></script>
+{{-- archivos para el chats global --}}
+<script src="/js/chats/componentes/comp-card-main-chats.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/chats/componentes/comp-card-seguimientos-chats.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/chats/componentes/comp-card-adjuntos-seguimientos-chats.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/chats/componentes/comp-card-adjuntos-respuestas-chats.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/chats/componentessdk/comp-seguimiento.js?v={{ config('app.app_version') }}"></script>
+
+{{-- visualizadores --}}
+<script src="/js/chats/visualizadores/comp-v-card-main-chats.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/chats/visualizadores/comp-v-card-seguimientos-chats.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/chats/visualizadores/comp-v-card-adjuntos-seguimientos-chats.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/chats/visualizadores/comp-v-card-adjuntos-respuestas-chats.js?v={{ config('app.app_version') }}"></script>
+
+{{-- ingenierías --}}
+<script src="/js/ingenierias/ingenierias.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/ingenierias/componentes/comp-card-items-radicados.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/ingenierias/componentes/comp-form-radicacion.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/ingenierias/componentes/comp-card-ordenes-produccion.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/ingenierias/componentes/comp-form-ordenes-produccion.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/ingenierias/tools.js?v={{ config('app.app_version') }}"></script>
+
 {{-- <script src="{{ URL::asset('build/js/pages/select2.init.js')}}"></script> --}}
 <script src="{{ URL::asset('build/js/app.js') }}"></script>
 
