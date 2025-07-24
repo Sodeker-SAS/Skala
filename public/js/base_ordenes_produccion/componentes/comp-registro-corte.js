@@ -159,7 +159,10 @@ Vue.component("comp-registro-corte", {
             vue_global.ajax_peticion("ListarDetallesCorte", registro, [
                 (respuesta) => {
                     this.listaRegistros = respuesta.listaRegistros;
-                    if (this.listaRegistros.length == 0 && this.tipoUser != 'auditoriaProduccion') {
+                    if (
+                        this.listaRegistros.length == 0 &&
+                        this.tipoUser != "auditoriaProduccion"
+                    ) {
                         this.bandera = 1;
                         this.mostrarFormulario();
                     }
@@ -504,7 +507,7 @@ Vue.component("comp-registro-corte", {
             ];
         },
     },
-    props: ["orden", "operarios","tipoUser"],
+    props: ["orden", "operarios", "tipoUser"],
     mounted() {
         this.configurarFlatpickr();
     },
@@ -585,10 +588,10 @@ Vue.component("comp-registro-corte", {
                                                     <i class="ri-eye-line text-success align-items-center" @click="MostrarDetalleCorte(item.id, 'listar')"></i>
                                                 </span>
                                                 <!-- v-if="orden.estado_corte != 2" -->
-                                                <span class="me-3" v-show="tipoUser != 'auditoriaProduccion'">
+                                                <span class="me-3" v-show="tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion'">
                                                     <i class=" ri-edit-line f-3 text-info" @click="MostrarDetalleCorte(item.id,'actualizar')"></i>
                                                 </span>
-                                                <span v-if="orden.estado_corte != 2 && tipoUser != 'auditoriaProduccion'">
+                                                <span v-if="orden.estado_corte != 2 && (tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')">
                                                     <i class="ri-delete-bin-line f-3 text-danger" @click="AnularDetalleCorte(item.id)"></i>
                                                 </span>
                                             </td>

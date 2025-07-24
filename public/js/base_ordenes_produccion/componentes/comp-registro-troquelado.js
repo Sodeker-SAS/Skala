@@ -164,7 +164,10 @@ Vue.component("comp-registro-troquelado", {
                 (respuesta) => {
                     this.listaRegistros = respuesta.listaRegistros;
                     console.log(this.registro);
-                    if (this.listaRegistros.length == 0 && this.tipoUser != 'auditoriaProduccion') {
+                    if (
+                        this.listaRegistros.length == 0 &&
+                        this.tipoUser != "auditoriaProduccion"
+                    ) {
                         this.bandera = 1;
                         this.mostrarFormulario();
                     }
@@ -489,7 +492,7 @@ Vue.component("comp-registro-troquelado", {
             ];
         },
     },
-    props: ["orden", "operarios","tipoUser"],
+    props: ["orden", "operarios", "tipoUser"],
     mounted() {
         this.configurarFlatpickr();
     },
@@ -554,10 +557,10 @@ Vue.component("comp-registro-troquelado", {
                                             <span class="me-3 ">
                                                 <i class="ri-eye-line text-success align-items-center" @click="MostrarDetalleTroquelado(item.id, 'listar')"></i>
                                             </span>
-                                            <span  class="me-3" v-show="tipoUser != 'auditoriaProduccion'">
+                                            <span  class="me-3" v-show="tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion'">
                                                 <i class=" ri-edit-line f-3 text-info" @click="MostrarDetalleTroquelado(item.id,'actualizar')"></i>
                                             </span>
-                                            <span v-if="orden.estado_troquelado != 2 && tipoUser != 'auditoriaProduccion'" >
+                                            <span v-if="orden.estado_troquelado != 2 && (tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')" >
                                                 <i class=" ri-delete-bin-line f-3 text-danger" @click="AnularDetalleTroquelado(item.id)"></i>
                                             </span>
                                         </td>
@@ -627,7 +630,7 @@ Vue.component("comp-registro-troquelado", {
             </div>
             <div v-if="this.orden.estado_troquelado != 2 && tipoUser != 'auditoriaProduccion'" style="text-align: right;" class="me-2">
 
-                <button v-if="this.mostrarContenedores == 0" class="btn btn-sm btn-info" @click="FinalizarTroquelado(orden.id)">Finalizar</button>
+                <button v-if="this.mostrarContenedores == 0 && (tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')" class="btn btn-sm btn-info" @click="FinalizarTroquelado(orden.id)">Finalizar</button>
                 <button v-if="this.mostrarContenedores == 0" class="btn btn-sm btn-success" @click="mostrarFormulario('nuevo')">+ Nuevo</button>
 
             </div>

@@ -5057,16 +5057,16 @@ class ContratosController extends Controller
 
             // Código actualizado para iterar sobre contratosLines
             foreach ($contratosLines as $linea) {
+                $base = is_numeric($linea->campo20) ? $linea->campo20 : 0;
+                $porcentajeDescuento = is_numeric($linea->porcentaje_descuento) ? $linea->porcentaje_descuento : 0;
+                $aiu = is_numeric($AIU) ? $AIU : 0;
+
+                $valorDescuento = ($base * $porcentajeDescuento) / 100;
+                $valorContratadoConDescuento = $base - $valorDescuento;
+                $valorAIU = ($valorContratadoConDescuento * $aiu) / 100;
+                $valorFinal = $valorContratadoConDescuento + $valorAIU;
                 if (isset($radicacionesItemsMap[$linea->id])) {
                     $item = $radicacionesItemsMap[$linea->id];
-                    $base = is_numeric($linea->campo20) ? $linea->campo20 : 0;
-                    $porcentajeDescuento = is_numeric($linea->porcentaje_descuento) ? $linea->porcentaje_descuento : 0;
-                    $aiu = is_numeric($AIU) ? $AIU : 0;
-
-                    $valorDescuento = ($base * $porcentajeDescuento) / 100;
-                    $valorContratadoConDescuento = $base - $valorDescuento;
-                    $valorAIU = ($valorContratadoConDescuento * $aiu) / 100;
-                    $valorFinal = $valorContratadoConDescuento + $valorAIU;
                     if (isset($sumasDetallesMap[$item->idItemContrato])) {
                         $suma = $sumasDetallesMap[$item->idItemContrato];
 

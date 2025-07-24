@@ -32,7 +32,10 @@ Vue.component("comp-control-ensamble", {
             vue_global.ajax_peticion("ListarDetallesEnsamble", registro, [
                 (respuesta) => {
                     this.listaRegistros = respuesta.listaRegistros || []; // Asegúrate de que es un array
-                    if (this.listaRegistros.length == 0 && this.tipoUser != 'auditoriaProduccion') {
+                    if (
+                        this.listaRegistros.length == 0 &&
+                        this.tipoUser != "auditoriaProduccion"
+                    ) {
                         // this.bandera = 1;
                         this.MostrarFormulario("responsables");
                     }
@@ -569,7 +572,7 @@ Vue.component("comp-control-ensamble", {
                                                     <i class="ri-eye-line text-success align-items-center" @click="MostrarDetalleEnsamble('ver')"></i>
                                                 </span>
                                                 <!-- v-if="(orden.estado_ensamble !=2 && finalizado == false) || ordenesSeleccionadas.length == 0" -->
-                                                <span  class="me-3" v-show="orden.estado_ensamble != 2 && orden.estado_ensamble != 3 && tipoUser != 'auditoriaProduccion'">
+                                                <span  class="me-3" v-show="orden.estado_ensamble != 2 && orden.estado_ensamble != 3 && (tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')">
                                                     <i class=" ri-edit-line f-3 text-info" @click="MostrarDetalleEnsamble('responsables')"></i>
                                                 </span>
                                                 <!--<span v-if="(orden.estado_ensamble !=2 && finalizado == false)" >
@@ -669,7 +672,7 @@ Vue.component("comp-control-ensamble", {
                             </div>
                         </div>
                     </div>
-                    <div v-if="orden.estado_ensamble == 1 && mostrarContenedor == 'tabla' && tipoUser != 'auditoriaProduccion'" style="text-align: right;" class="me-2">
+                    <div v-if="orden.estado_ensamble == 1 && mostrarContenedor == 'tabla' && (tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')" style="text-align: right;" class="me-2">
 
                         <button  class="btn btn-sm btn-info" @click="MostrarDetalleEnsamble('finalizar')">Finalizar</button>
 
