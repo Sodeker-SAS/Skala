@@ -4228,23 +4228,25 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
 
     {{-- archivos para el chats global --}}
-    <script src="/js/chats/componentessdk/comp-seguimiento.js?v=<?php echo date('YmdHis'); ?>"></script> 
-    <script src="/js/chats/componentes/comp-card-main-chats.js?v=<?php echo date('YmdHis'); ?>"></script> 
-    <script src="/js/chats/componentes/comp-card-seguimientos-chats.js?v=<?php echo date('YmdHis'); ?>"></script> 
-    <script src="/js/chats/componentes/comp-card-adjuntos-seguimientos-chats.js?v=<?php echo date('YmdHis'); ?>"></script> 
-    <script src="/js/chats/componentes/comp-card-adjuntos-respuestas-chats.js?v=<?php echo date('YmdHis'); ?>"></script> 
+    <script src="/js/chats/componentessdk/comp-seguimiento.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/chats/componentes/comp-card-main-chats.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/chats/componentes/comp-card-seguimientos-chats.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/chats/componentes/comp-card-adjuntos-seguimientos-chats.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/chats/componentes/comp-card-adjuntos-respuestas-chats.js?v={{ config('app.app_version') }}"></script>
 
-    <script src="/js/contratos/componentes/comp-preliquidacion.js?v=<?php echo date('YmdHis'); ?>"></script>
-    <script src="/js/contratos/contratos.js?v=<?php echo date('YmdHis'); ?>"></script>
+    {{-- contratos --}}
+    <script src="/js/contratos/componentes/comp-preliquidacion.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/contratos/contratos.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/contratos/componentes/comp-items-contrato.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/contratos/componentes/comp-items-contrato-editar.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/contratos/componentes/comp-items-contrato-seleccionar.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/contratos/componentes/comp-cotizacion-descuentos.js?v={{ config('app.app_version') }}"></script>
 
-    <script src="/js/contratos/componentes/comp-items-contrato.js?v=<?php echo date('YmdHis'); ?>"></script>
-    <script src="/js/contratos/componentes/comp-items-contrato-editar.js?v=<?php echo date('YmdHis'); ?>"></script>
-    <script src="/js/contratos/componentes/comp-items-contrato-seleccionar.js?v=<?php echo date('YmdHis'); ?>"></script>
-    <script src="/js/contratos/componentes/comp-cotizacion-descuentos.js?v=<?php echo date('YmdHis'); ?>"></script>
+    {{-- sin versión, puede ser intencional o necesita revisión --}}
+    <script src="/js/contratos/componentes/comp-mano-obra-liquidaciones.js?v={{ config('app.app_version') }}"></script>
 
-    <script src="/js/contratos/componentes/comp-mano-obra-liquidaciones.js"></script>
+    <script src="/js/contratos/tools.js?v={{ config('app.app_version') }}"></script>
 
-    <script src="/js/contratos/tools.js?v=<?php echo date('YmdHis'); ?>"></script>
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {

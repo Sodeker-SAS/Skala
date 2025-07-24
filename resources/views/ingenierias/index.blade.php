@@ -1746,28 +1746,29 @@
 {{-- <script type='text/javascript' src='assets/libs/choices.js/public/assets/scripts/choices.min.js'></script> --}}
 <script src="{{ URL::asset('build/libs/dropzone/dropzone-min.js') }}"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
-<script src="/js/global.js"></script>
-{{-- archivos para el chats global --}}
-<script src="/js/chats/componentes/comp-card-main-chats.js"></script>
-<script src="/js/chats/componentes/comp-card-seguimientos-chats.js"></script>
-<script src="/js/chats/componentes/comp-card-adjuntos-seguimientos-chats.js"></script>
-<script src="/js/chats/componentes/comp-card-adjuntos-respuestas-chats.js"></script>
-<script src="/js/chats/componentessdk/comp-seguimiento.js"></script>
-{{-- //visualizadores --}}
-<script src="/js/chats/visualizadores/comp-v-card-main-chats.js"></script>
-<script src="/js/chats/visualizadores/comp-v-card-seguimientos-chats.js"></script>
-<script src="/js/chats/visualizadores/comp-v-card-adjuntos-seguimientos-chats.js"></script>
-<script src="/js/chats/visualizadores/comp-v-card-adjuntos-respuestas-chats.js"></script>
+<script src="/js/global.js?v={{ config('app.app_version') }}"></script>
 
-{{-- <script src="/js/chats/chats.js"></script>  --}}
-{{-- <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script> --}}
-<script src="/js/ingenierias/ingenierias.js?v=<?php echo date('YmdHis'); ?>"></script>
-{{-- <script src="/js/ingenierias/ingenierias.js?v=<?php echo date('YmdHis'); ?>"></script> --}}
-<script src="/js/ingenierias/componentes/comp-card-items-radicados.js?v=<?php echo date('YmdHis'); ?>"></script>
-<script src="/js/ingenierias/componentes/comp-form-radicacion.js?v=<?php echo date('YmdHis'); ?>"></script>
-<script src="/js/ingenierias/componentes/comp-card-ordenes-produccion.js?v=<?php echo date('YmdHis'); ?>"></script>
-<script src="/js/ingenierias/componentes/comp-form-ordenes-produccion.js?v=<?php echo date('YmdHis'); ?>"></script>
-<script src="/js/ingenierias/tools.js"></script>
+{{-- archivos para el chats global --}}
+<script src="/js/chats/componentes/comp-card-main-chats.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/chats/componentes/comp-card-seguimientos-chats.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/chats/componentes/comp-card-adjuntos-seguimientos-chats.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/chats/componentes/comp-card-adjuntos-respuestas-chats.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/chats/componentessdk/comp-seguimiento.js?v={{ config('app.app_version') }}"></script>
+
+{{-- visualizadores --}}
+<script src="/js/chats/visualizadores/comp-v-card-main-chats.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/chats/visualizadores/comp-v-card-seguimientos-chats.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/chats/visualizadores/comp-v-card-adjuntos-seguimientos-chats.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/chats/visualizadores/comp-v-card-adjuntos-respuestas-chats.js?v={{ config('app.app_version') }}"></script>
+
+{{-- ingenierías --}}
+<script src="/js/ingenierias/ingenierias.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/ingenierias/componentes/comp-card-items-radicados.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/ingenierias/componentes/comp-form-radicacion.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/ingenierias/componentes/comp-card-ordenes-produccion.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/ingenierias/componentes/comp-form-ordenes-produccion.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/ingenierias/tools.js?v={{ config('app.app_version') }}"></script>
+
 {{-- <script src="{{ URL::asset('build/js/pages/select2.init.js')}}"></script> --}}
 <script src="{{ URL::asset('build/js/app.js') }}"></script>
 
