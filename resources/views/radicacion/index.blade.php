@@ -973,7 +973,7 @@
                             </div>
                         </div>
                         <div class="col-lg-1 col-md-2">
-                            <a rel="noopener noreferrer" class="btn btn-soft-success" @click="ObtenerDatosExportarRadicados()"><i class="ri ri-file-excel-2-line"></i>&nbsp;Exportar</a>
+                            <a rel="noopener noreferrer" class="btn btn-soft-success" @click="ExportarRadicaciones()"><i class="ri ri-file-excel-2-line"></i>&nbsp;Exportar</a>
                         </div>
                         <div class="col-lg-1 col-md-4">
                             <div class="btn-group shadow">
@@ -1101,7 +1101,7 @@
                                             <td class="text-uppercase text-truncate" style="max-width: 200px" @click='Mostrar(item.id,"ver")'>
                                                 <p class="fs-11 mb-0" v-text="item.nombreAsesor">Asesor</p>
                                                 <p class="fs-11 mb-0" v-text="item.nombreMedido">Medidor</p>
-                                            </td> 
+                                            </td>
                                             <td class="text-uppercase" v-if="TipoUser == 'compras'">
                                                 <span v-if="item.existeAccesorios" class="badge border border-warning text-warning">ACCESORIOS</span>
                                                 <span v-if="item.existePerfiles" class="badge border border-primary text-primary">PERFILES</span>
@@ -3096,35 +3096,27 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Dropify/0.2.2/js/dropify.min.js" integrity="sha512-8QFTrG0oeOiyWo/VM9Y8kgxdlCryqhIxVeRpWSezdRRAvarxVtwLnGroJgnVW9/XBRduxO/z1GblzPrMQoeuew==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script src="/js/global.js"></script>
-    {{-- <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script> --}}
-    <script src="/js/radicacion/radicacion.js?v=<?php echo date('YmdHis'); ?>"></script>
-    <script src="/js/radicacion/tools.js?v=<?php echo date('YmdHis'); ?>"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+    <script src="/js/global.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/radicacion/radicacion.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/radicacion/tools.js?v={{ config('app.app_version') }}"></script>
 
-    {{-- <script src="/js/radicacion/componentes/comp-adjuntos-respuestas.js?v=<?php echo date('YmdHis'); ?>"></script>
-    <script src="/js/radicacion/componentes/comp-adjuntos-seguimientos.js?v=<?php echo date('YmdHis'); ?>"></script>
-    <script src="/js/radicacion/componentes/comp-seguimientos.js?v=<?php echo date('YmdHis'); ?>"></script> --}}
+    <script src="/js/chats/componentes/comp-card-main-chats.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/chats/componentes/comp-card-seguimientos-chats.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/chats/componentes/comp-card-adjuntos-seguimientos-chats.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/chats/componentes/comp-card-adjuntos-respuestas-chats.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/chats/componentessdk/comp-seguimiento.js?v={{ config('app.app_version') }}"></script>
 
-     {{-- archivos para el chats global --}}
-    <script src="/js/chats/componentes/comp-card-main-chats.js?v=<?php echo date('YmdHis'); ?>"></script> 
-    <script src="/js/chats/componentes/comp-card-seguimientos-chats.js?v=<?php echo date('YmdHis'); ?>"></script> 
-    <script src="/js/chats/componentes/comp-card-adjuntos-seguimientos-chats.js?v=<?php echo date('YmdHis'); ?>"></script> 
-    <script src="/js/chats/componentes/comp-card-adjuntos-respuestas-chats.js?v=<?php echo date('YmdHis'); ?>"></script> 
-    <script src="/js/chats/componentessdk/comp-seguimiento.js?v=<?php echo date('YmdHis'); ?>"></script> 
-    
-    
-    
-    <script src="/js/radicacion/componentes/comp-form-radicacion.js?v=<?php echo date('YmdHis'); ?>"></script>
-    <script src="/js/radicacion/componentes/comp-items-contratos.js?v=<?php echo date('YmdHis'); ?>"></script>
-    <script src="/js/radicacion/componentes/comp-items-radicados.js?v=<?php echo date('YmdHis'); ?>"></script>
-    <script src="/js/radicacion/componentes/comp-formato-requisicion-reposicion.js?v=<?php echo date('YmdHis'); ?>"></script> 
-    <script src="/js/dashboardprueba/componentes/comp-indicadores-admin.js?v=<?php echo date('YmdHis'); ?>"></script>
+    <script src="/js/radicacion/componentes/comp-form-radicacion.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/radicacion/componentes/comp-items-contratos.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/radicacion/componentes/comp-items-radicados.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/radicacion/componentes/comp-formato-requisicion-reposicion.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/dashboardprueba/componentes/comp-indicadores-admin.js?v={{ config('app.app_version') }}"></script>
 
-
-    <script src="/js/chats/visualizadores/comp-v-card-main-chats.js?v=<?php echo date('YmdHis'); ?>"></script> 
-    <script src="/js/chats/visualizadores/comp-v-card-seguimientos-chats.js?v=<?php echo date('YmdHis'); ?>"></script> 
-    <script src="/js/chats/visualizadores/comp-v-card-adjuntos-seguimientos-chats.js?v=<?php echo date('YmdHis'); ?>"></script> 
-    <script src="/js/chats/visualizadores/comp-v-card-adjuntos-respuestas-chats.js?v=<?php echo date('YmdHis'); ?>"></script> 
+    <script src="/js/chats/visualizadores/comp-v-card-main-chats.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/chats/visualizadores/comp-v-card-seguimientos-chats.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/chats/visualizadores/comp-v-card-adjuntos-seguimientos-chats.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/chats/visualizadores/comp-v-card-adjuntos-respuestas-chats.js?v={{ config('app.app_version') }}"></script>
 
 
 
