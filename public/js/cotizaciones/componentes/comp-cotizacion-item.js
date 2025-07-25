@@ -86,9 +86,7 @@ Vue.component("comp-cotizacion-item", {
                 [
                     (respuesta) => {
                         if (respuesta.status == "success") {
-                            this.totales.totalM2 = Number(
-                                respuesta.area_total
-                            ).toFixed(3);
+                            this.totales.totalM2 = respuesta.area_total;
 
                             this.CalcularTotalesCotizacion();
                             this.ObtenerTotalesTodosItemsCotizacion();
@@ -166,6 +164,9 @@ Vue.component("comp-cotizacion-item", {
 
         EditarItem() {
             this.$emit("editar-item", this.item.id);
+        },
+        EliminarItem() {
+            this.$emit("eliminar-item", this.item.id);
         },
 
         ExpandirCollapse() {
@@ -337,6 +338,7 @@ Vue.component("comp-cotizacion-item", {
                     <div class="dropdown-menu">
                       <a class="dropdown-item" href="#!" @click="DuplicarItem()">Duplicar</a>
                       <a class="dropdown-item" href="#!" @click="EditarItem()">Editar</a>
+                      <a class="dropdown-item" href="#!" @click="EliminarItem()">Eliminar</a>
                     </div>
                   </div>
                 </div>

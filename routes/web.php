@@ -1043,6 +1043,7 @@ Route::post('ListarItemsCotizacion', [CotizacionesController::class, 'ListarItem
 Route::post('EliminarComposicion', [CotizacionesController::class, 'EliminarComposicion'])->middleware('auth');
 Route::post('EliminarComposicionLine', [CotizacionesController::class, 'EliminarComposicionLine'])->middleware('auth');
 Route::post('ActualizarItemCotizacion', [CotizacionesController::class, 'ActualizarItemCotizacion'])->middleware('auth');
+Route::post('EliminarItemCotizacion', [CotizacionesController::class, 'EliminarItemCotizacion'])->middleware('auth');
 Route::post('CalcularTotalesCotizacion', [CotizacionesController::class, 'CalcularTotalesCotizacion'])->middleware('auth');
 Route::post('ListarCotizaciones', [CotizacionesController::class, 'ListarCotizaciones'])->middleware('auth');
 Route::post('ObtenerInformacionGeneralCotizacion', [CotizacionesController::class, 'ObtenerInformacionGeneralCotizacion'])->middleware('auth');
