@@ -1,347 +1,400 @@
 Vue.component("comp-cotizacion-items", {
-  name: "comp-cotizacion-items",
-  provide() {
-    return {
-      ActualizarSerieItem: this.ActualizarSerieItem,
-    };
-  },
-  data: function () {
-    return {
-      items: [],
-      registroItem: {
-        id: null, // id solo utilizado para editar
-        ref: '',
-        ubicacion: '',
-        cantidad: '',
-        largo: '',
-        alto: '',
-        notas: ''
-      },
-      
-      editor: null, // para CKEditor
-      tipoForm: null, // para saber si es nuevo o editar
-    };
-  },
-  methods: {
-    AbrirModalNuevoItem(tipo, idItem = null) {
-      $("#modal-nuevo-item").modal("show");
-      
-      this.tipoForm = tipo;
-
-      if (tipo == 'nuevo') {
-        this.registroItem = {
-          id: null, // nuevo item no tiene id
-          ref: '',
-          ubicacion: '',
-          cantidad: '',
-          largo: '',
-          alto: '',
-          notas: ''
+    name: "comp-cotizacion-items",
+    provide() {
+        return {
+            ActualizarSerieItem: this.ActualizarSerieItem,
         };
-      } else if (tipo == 'editar') {
-        const registroItem = this.items.find(item => item.id == idItem);
+    },
+    data: function () {
+        return {
+            items: [],
+            registroItem: {
+                id: null, // id solo utilizado para editar
+                ref: "",
+                ubicacion: "",
+                cantidad: "",
+                largo: "",
+                alto: "",
+                notas: "",
+            },
 
-        if (registroItem) {
-          this.registroItem = {
-            id: registroItem.id,
-            ref: registroItem.referencia,
-            ubicacion: registroItem.ubicacion,
-            cantidad: registroItem.cantidad,
-            largo: registroItem.largo,
-            alto: registroItem.alto,
-            notas: registroItem.notas || ''
-          };
+            editor: null, // para CKEditor
+            tipoForm: null, // para saber si es nuevo o editar
         };
-        
-      }
     },
+    methods: {
+        AbrirModalNuevoItem(tipo, idItem = null) {
+            $("#modal-nuevo-item").modal("show");
 
-    initInputs() {
-      let activeTd = null;
-      let origText = '';
+            this.tipoForm = tipo;
 
-      document.querySelectorAll('td.editable').forEach(td => {
-        td.addEventListener('click', e => {
-          e.stopPropagation();
-          // Si ya hay un input abierto, cerrarlo primero
-          if (activeTd) commitEdit();
+            if (tipo == "nuevo") {
+                this.registroItem = {
+                    id: null, // nuevo item no tiene id
+                    ref: "",
+                    ubicacion: "",
+                    cantidad: "",
+                    largo: "",
+                    alto: "",
+                    notas: "",
+                };
+            } else if (tipo == "editar") {
+                const registroItem = this.items.find(
+                    (item) => item.id == idItem
+                );
 
-          startEdit(td);
-        });
-      });
-
-      document.addEventListener('click', e => {
-        if (activeTd && !e.target.classList.contains('floating-input')) {
-          commitEdit();
-        }
-      });
-
-      function startEdit(td) {
-        activeTd = td;
-        origText = td.textContent.trim();
-        td.classList.add('editing');
-
-        const rect = td.getBoundingClientRect();
-        const input = document.createElement('input');
-        input.type = 'text';
-        input.value = origText;
-        input.className = 'floating-input';
-
-        // posición absoluta respecto al viewport
-        input.style.top  = (window.scrollY + rect.top) + 'px';
-        input.style.left = (window.scrollX + rect.left) + 'px';
-
-        document.body.appendChild(input);
-        input.focus();
-
-        // eventos de finalización
-        input.addEventListener('blur', commitEdit);
-        input.addEventListener('keydown', e => {
-          if (e.key === 'Enter') {
-            commitEdit();
-          }
-          if (e.key === 'Escape') {
-            cancelEdit();
-          }
-        });
-      }
-
-      function commitEdit() {
-        if (!activeTd) return;
-        const input = document.querySelector('.floating-input');
-        const newValue = input.value.trim();
-        // reemplaza texto en la celda
-        activeTd.textContent = newValue !== '' ? newValue : origText;
-        cleanup();
-      }
-
-      function cancelEdit() {
-        if (!activeTd) return;
-        activeTd.textContent = origText;
-        cleanup();
-      }
-
-      function cleanup() {
-        const input = document.querySelector('.floating-input');
-        if (input) document.body.removeChild(input);
-        activeTd.classList.remove('editing');
-        activeTd = null;
-        origText = '';
-      }
-
-
-
-
-       // SOLO para celdas .priority-cell
-      document.querySelectorAll('td.priority-cell').forEach(td => {
-        const dd = td.querySelector('.priority-dropdown');
-        const input = dd.querySelector('input');
-        const items = dd.querySelectorAll('li');
-
-        td.addEventListener('click', e => {
-          e.stopPropagation();
-          // cerrar cualquier otro
-          document.querySelectorAll('.priority-dropdown.show').forEach(d => d.classList.remove('show'));
-          dd.classList.toggle('show');
-          input.value = '';
-          filterItems('');
-          input.focus();
-        });
-
-        input.addEventListener('input', ()=> filterItems(input.value));
-
-        function filterItems(text) {
-          const q = text.trim().toLowerCase();
-          items.forEach(li => {
-            const lbl = li.querySelector('.label').textContent.toLowerCase();
-            li.classList.toggle('hidden', !lbl.includes(q));
-          });
-        }
-
-        items.forEach(li => li.addEventListener('click', ()=>{
-          td.firstChild.textContent = li.dataset.value;
-          dd.classList.remove('show');
-        }));
-      });
-
-      // cerrar al clicar fuera (solo afecta dropdowns de .priority-cell)
-      document.addEventListener('click', e => {
-        if (!e.target.closest('td.priority-cell')) {
-          document.querySelectorAll('td.priority-cell .priority-dropdown.show').forEach(dd => dd.classList.remove('show'));
-        }
-      });
-
-    },
-
-    initEditor() {
-      const editorConfig = {
-        toolbar: [ 'bold', 'bulletedList', 'numberedList' ]
-      };
-    
-      let editorElement = document.getElementById("notas_item");
-    
-      if (this.editor) {
-        // Si ya está inicializado, sólo refrescamos el contenido
-        this.editor.setData(this.registroItem.notas || "");
-      } else {
-        ClassicEditor
-          .create(editorElement, editorConfig)
-          .then(editor => {
-            this.editor = editor;
-            if (this.registroItem.notas) {
-              editor.setData(this.registroItem.notas);
+                if (registroItem) {
+                    this.registroItem = {
+                        id: registroItem.id,
+                        ref: registroItem.referencia,
+                        ubicacion: registroItem.ubicacion,
+                        cantidad: registroItem.cantidad,
+                        largo: registroItem.largo,
+                        alto: registroItem.alto,
+                        notas: registroItem.notas || "",
+                    };
+                }
             }
-          })
-          .catch(error => console.error('Error initializing the editor:', error));
-      }
-    },
+        },
 
-    CrearNuevoItemCotizacion() {
-      const registro = {
-        idCotizacion: this.idCotizacion,
-        ref: this.registroItem.ref,
-        ubicacion: this.registroItem.ubicacion,
-        cantidad: this.registroItem.cantidad,
-        largo: this.registroItem.largo,
-        alto: this.registroItem.alto,
-        notas: this.editor ? this.editor.getData() : this.registroItem.notas
-      };
+        initInputs() {
+            let activeTd = null;
+            let origText = "";
 
-      vue_global.ajax_peticion("CrearNuevoItemCotizacion", registro, [
-        (respuesta) => {
-          if (respuesta.status == 'success') {
-            this.items.push(respuesta.item);
-            Swal.fire({
-              title: "Éxito",
-              text: "El nuevo item ha sido creado exitosamente.",
-              icon: "success",
-              timer: 2000,
+            document.querySelectorAll("td.editable").forEach((td) => {
+                td.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    // Si ya hay un input abierto, cerrarlo primero
+                    if (activeTd) commitEdit();
+
+                    startEdit(td);
+                });
             });
-            $("#modal-nuevo-item").modal("hide");
 
-          }
-        } 
-      ]);
-    },
+            document.addEventListener("click", (e) => {
+                if (
+                    activeTd &&
+                    !e.target.classList.contains("floating-input")
+                ) {
+                    commitEdit();
+                }
+            });
 
-    ActualizarItemCotizacion() {
-      const registro = {
-        idCotizacion: this.idCotizacion,
-        idItem: this.registroItem.id,
-        ref: this.registroItem.ref,
-        ubicacion: this.registroItem.ubicacion,
-        cantidad: this.registroItem.cantidad,
-        largo: this.registroItem.largo,
-        alto: this.registroItem.alto,
-        notas: this.editor ? this.editor.getData() : this.registroItem.notas
-      };
+            function startEdit(td) {
+                activeTd = td;
+                origText = td.textContent.trim();
+                td.classList.add("editing");
 
-      vue_global.ajax_peticion("ActualizarItemCotizacion", registro, [
-        (respuesta) => {
-          if (respuesta.status == 'success') {
-            
-            const index = this.items.findIndex(item => item.id == this.registroItem.id);
-            if (index !== -1) {
-              Vue.set(this.items, index, respuesta.item_actualizado); // Actualiza el item en el array
+                const rect = td.getBoundingClientRect();
+                const input = document.createElement("input");
+                input.type = "text";
+                input.value = origText;
+                input.className = "floating-input";
+
+                // posición absoluta respecto al viewport
+                input.style.top = window.scrollY + rect.top + "px";
+                input.style.left = window.scrollX + rect.left + "px";
+
+                document.body.appendChild(input);
+                input.focus();
+
+                // eventos de finalización
+                input.addEventListener("blur", commitEdit);
+                input.addEventListener("keydown", (e) => {
+                    if (e.key === "Enter") {
+                        commitEdit();
+                    }
+                    if (e.key === "Escape") {
+                        cancelEdit();
+                    }
+                });
             }
 
-            this.CalcularTotalesItems();
+            function commitEdit() {
+                if (!activeTd) return;
+                const input = document.querySelector(".floating-input");
+                const newValue = input.value.trim();
+                // reemplaza texto en la celda
+                activeTd.textContent = newValue !== "" ? newValue : origText;
+                cleanup();
+            }
 
+            function cancelEdit() {
+                if (!activeTd) return;
+                activeTd.textContent = origText;
+                cleanup();
+            }
 
-            Swal.fire({
-              title: "Éxito",
-              text: "El item ha sido actualizado exitosamente.",
-              icon: "success",
-              timer: 2000,
+            function cleanup() {
+                const input = document.querySelector(".floating-input");
+                if (input) document.body.removeChild(input);
+                activeTd.classList.remove("editing");
+                activeTd = null;
+                origText = "";
+            }
+
+            // SOLO para celdas .priority-cell
+            document.querySelectorAll("td.priority-cell").forEach((td) => {
+                const dd = td.querySelector(".priority-dropdown");
+                const input = dd.querySelector("input");
+                const items = dd.querySelectorAll("li");
+
+                td.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    // cerrar cualquier otro
+                    document
+                        .querySelectorAll(".priority-dropdown.show")
+                        .forEach((d) => d.classList.remove("show"));
+                    dd.classList.toggle("show");
+                    input.value = "";
+                    filterItems("");
+                    input.focus();
+                });
+
+                input.addEventListener("input", () => filterItems(input.value));
+
+                function filterItems(text) {
+                    const q = text.trim().toLowerCase();
+                    items.forEach((li) => {
+                        const lbl = li
+                            .querySelector(".label")
+                            .textContent.toLowerCase();
+                        li.classList.toggle("hidden", !lbl.includes(q));
+                    });
+                }
+
+                items.forEach((li) =>
+                    li.addEventListener("click", () => {
+                        td.firstChild.textContent = li.dataset.value;
+                        dd.classList.remove("show");
+                    })
+                );
             });
-            $("#modal-nuevo-item").modal("hide");
-          }
-        }
-      ]);
-    },
 
-    DuplicarItem(idItem) {
-      const registro = {
-        idCotizacion: this.idCotizacion,
-        idItem: idItem
-      };
-
-      vue_global.ajax_peticion("DuplicarItemCotizacion", registro, [
-        (respuesta) => {
-          if (respuesta.status == 'success') {
-            this.items.push(respuesta.nuevo_item);
-            Swal.fire({
-              title: "Éxito",
-              text: "El item ha sido duplicado exitosamente.",
-              icon: "success",
-              timer: 2000,
+            // cerrar al clicar fuera (solo afecta dropdowns de .priority-cell)
+            document.addEventListener("click", (e) => {
+                if (!e.target.closest("td.priority-cell")) {
+                    document
+                        .querySelectorAll(
+                            "td.priority-cell .priority-dropdown.show"
+                        )
+                        .forEach((dd) => dd.classList.remove("show"));
+                }
             });
-          }
+        },
+
+        initEditor() {
+            const editorConfig = {
+                toolbar: ["bold", "bulletedList", "numberedList"],
+            };
+
+            let editorElement = document.getElementById("notas_item");
+
+            if (this.editor) {
+                // Si ya está inicializado, sólo refrescamos el contenido
+                this.editor.setData(this.registroItem.notas || "");
+            } else {
+                ClassicEditor.create(editorElement, editorConfig)
+                    .then((editor) => {
+                        this.editor = editor;
+                        if (this.registroItem.notas) {
+                            editor.setData(this.registroItem.notas);
+                        }
+                    })
+                    .catch((error) =>
+                        console.error("Error initializing the editor:", error)
+                    );
+            }
+        },
+
+        CrearNuevoItemCotizacion() {
+            const registro = {
+                idCotizacion: this.idCotizacion,
+                ref: this.registroItem.ref,
+                ubicacion: this.registroItem.ubicacion,
+                cantidad: this.registroItem.cantidad,
+                largo: this.registroItem.largo,
+                alto: this.registroItem.alto,
+                notas: this.editor
+                    ? this.editor.getData()
+                    : this.registroItem.notas,
+            };
+
+            vue_global.ajax_peticion("CrearNuevoItemCotizacion", registro, [
+                (respuesta) => {
+                    if (respuesta.status == "success") {
+                        this.items.push(respuesta.item);
+                        Swal.fire({
+                            title: "Éxito",
+                            text: "El nuevo item ha sido creado exitosamente.",
+                            icon: "success",
+                            timer: 2000,
+                        });
+                        $("#modal-nuevo-item").modal("hide");
+                    }
+                },
+            ]);
+        },
+
+        ActualizarItemCotizacion() {
+            const registro = {
+                idCotizacion: this.idCotizacion,
+                idItem: this.registroItem.id,
+                ref: this.registroItem.ref,
+                ubicacion: this.registroItem.ubicacion,
+                cantidad: this.registroItem.cantidad,
+                largo: this.registroItem.largo,
+                alto: this.registroItem.alto,
+                notas: this.editor
+                    ? this.editor.getData()
+                    : this.registroItem.notas,
+            };
+
+            vue_global.ajax_peticion("ActualizarItemCotizacion", registro, [
+                (respuesta) => {
+                    if (respuesta.status == "success") {
+                        const index = this.items.findIndex(
+                            (item) => item.id == this.registroItem.id
+                        );
+                        if (index !== -1) {
+                            Vue.set(
+                                this.items,
+                                index,
+                                respuesta.item_actualizado
+                            ); // Actualiza el item en el array
+                        }
+
+                        this.CalcularTotalesItems();
+
+                        Swal.fire({
+                            title: "Éxito",
+                            text: "El item ha sido actualizado exitosamente.",
+                            icon: "success",
+                            timer: 2000,
+                        });
+                        $("#modal-nuevo-item").modal("hide");
+                    }
+                },
+            ]);
+        },
+
+        DuplicarItem(idItem) {
+            const registro = {
+                idCotizacion: this.idCotizacion,
+                idItem: idItem,
+            };
+
+            vue_global.ajax_peticion("DuplicarItemCotizacion", registro, [
+                (respuesta) => {
+                    if (respuesta.status == "success") {
+                        this.items.push(respuesta.nuevo_item);
+                        Swal.fire({
+                            title: "Éxito",
+                            text: "El item ha sido duplicado exitosamente.",
+                            icon: "success",
+                            timer: 2000,
+                        });
+                    }
+                },
+            ]);
+        },
+
+        ListarItemsCotizacion() {
+            const registro = {
+                idCotizacion: this.idCotizacion,
+            };
+
+            vue_global.ajax_peticion("ListarItemsCotizacion", registro, [
+                (respuesta) => {
+                    if (respuesta.status == "success") {
+                        this.items = respuesta.items;
+                    }
+                },
+            ]);
+        },
+
+        EditarItem(idItem) {
+            this.AbrirModalNuevoItem("editar", idItem);
+        },
+        EliminarItem(idItem) {
+            Swal.fire({
+                title: "¡Alerta!",
+                text: "¿Está seguro de eliminar este item?",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#0ab39c",
+                cancelButtonColor: "#f06548",
+                confirmButtonText: "Sí, eliminar",
+                cancelButtonText: "Cancelar",
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    let registro = {
+                        idItem: idItem,
+                    };
+                    vue_global.ajax_peticion(
+                        "EliminarItemCotizacion",
+                        registro,
+                        [
+                            (respuesta) => {
+                                if (respuesta.status == "success") {
+                                    this.items = this.items.filter(
+                                        (item) => item.id != idItem
+                                    );
+                                    Swal.fire({
+                                        title: "Éxito",
+                                        text: "El item ha sido eliminado exitosamente.",
+                                        icon: "success",
+                                        timer: 2000,
+                                    });
+                                    this.CalcularTotalesItems();
+                                }
+                            },
+                        ]
+                    );
+                }
+            });
+        },
+
+        CalcularTotalesItems() {
+            (this.$refs.cotizacionItem || []).forEach((comp) => {
+                if (typeof comp.CalcularTotalesItem == "function") {
+                    comp.CalcularTotalesItem();
+                }
+            });
+        },
+
+        ActualizarSerieItem(idItem, serie) {
+            this.items = this.items.map((item) => {
+                if (item.id == idItem) {
+                    return { ...item, serie: serie };
+                }
+                return item;
+            });
+        },
+
+        ObtenerTotalesTodosItemsCotizacion() {
+            (this.$refs.cotizacionItem || []).forEach((comp) => {
+                comp.ObtenerTotalesItemCotizacion();
+            });
+        },
+    },
+    computed: {},
+    props: [
+        "idCotizacion",
+        "tipoVista", // "crear", "editar", "ver"
+    ],
+    mounted() {
+        // this.initInputs();
+        this.initEditor();
+
+        if (this.tipoVista == "ver" || this.tipoVista == "editar") {
+            this.ListarItemsCotizacion();
         }
-      ]);
+
+        $('[data-bs-toggle="tooltip"]').tooltip("dispose");
+        $('[data-bs-toggle="tooltip"]').tooltip();
     },
-
-    ListarItemsCotizacion() {
-      const registro = {
-        idCotizacion: this.idCotizacion,
-      };
-
-      vue_global.ajax_peticion("ListarItemsCotizacion", registro, [
-        (respuesta) => {
-          if (respuesta.status == 'success') {
-            this.items = respuesta.items;
-          }
-        }
-      ]);
-    },
-
-    EditarItem(idItem) {
-      this.AbrirModalNuevoItem('editar', idItem);
-    },
-
-    CalcularTotalesItems() {
-      (this.$refs.cotizacionItem || []).forEach(comp => {
-        if (typeof comp.CalcularTotalesItem == 'function') {
-          comp.CalcularTotalesItem();
-        }
-      });
-    },
-
-    ActualizarSerieItem(idItem, serie) {
-      this.items = this.items.map(item => {
-        if (item.id == idItem) {
-          return { ...item, serie: serie };
-        }
-        return item;
-      });
-    },
-
-    ObtenerTotalesTodosItemsCotizacion() {
-      (this.$refs.cotizacionItem || []).forEach(comp => {
-        comp.ObtenerTotalesItemCotizacion();
-      });
-    }
-
-
-    
-  },
-  computed: {},
-  props: [
-    "idCotizacion",
-    "tipoVista" // "crear", "editar", "ver"
-  ],
-  mounted() {
-    // this.initInputs();
-    this.initEditor();
-
-    if (this.tipoVista == 'ver' || this.tipoVista == 'editar') {
-      this.ListarItemsCotizacion();
-    }
-    
-    $('[data-bs-toggle="tooltip"]').tooltip("dispose");
-    $('[data-bs-toggle="tooltip"]').tooltip();
-  },
-  template: /* vue-html */ `
+    template: /* vue-html */ `
     <div>
 
       <div id="modal-nuevo-item" class="modal fade" tabindex="-1" aria-labelledby="label-modal-nuevo-item" aria-hidden="true" style="display: none;">
@@ -422,6 +475,7 @@ Vue.component("comp-cotizacion-items", {
         :tipo-vista="tipoVista"
         @duplicar-item="DuplicarItem"
         @editar-item="EditarItem"
+        @eliminar-item="EliminarItem"
         @obtener-totales-todos-items-cotizacion="ObtenerTotalesTodosItemsCotizacion"
         >
       </comp-cotizacion-item>

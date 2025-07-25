@@ -264,6 +264,8 @@ class CotizacionesController extends Controller {
 
             $area_unit = ($datos->largo * $datos->alto) / 1000000; // area de mm a m2
             $area_total = $area_unit * $datos->cantidad;
+            $area_total = round($area_total, 3);
+            $area_unit = round($area_unit, 3);
 
             $cotizacionItem->area_unit = $area_unit;
             $cotizacionItem->area_total = $area_total;
@@ -836,7 +838,7 @@ class CotizacionesController extends Controller {
                     'mensaje' => 'Composición no encontrada.'
                 ]);
             }
-
+            $total_m2 = round($total_m2, 3);
             $cotizacion_item_composicion->area_total = $total_m2;
             $cotizacion_item_composicion->valor_total = $valor_total;
             $cotizacion_item_composicion->id_usuario_modifica = auth()->user()->id;
@@ -900,8 +902,19 @@ class CotizacionesController extends Controller {
                 ->sum('l.valor_total');
             
             
-
+            $total_m2_unit = round($total_m2_unit, 3);
             $cotizacion_item = CotizacionItem::find($id_cotizacion_item);
+            if (!$cotizacion_item) {
+                return response()->json([
+                    'status' => 'success',
+                    'titulo' => 'Éxito',
+                    'mensaje' => 'No se encontraron composiciones para el ítem de cotización.',
+                    'total_m2_unit' => 0.00,
+                    'valor_total_unit' => 0.00,
+                    'area_total' => 0.00,
+                    'valor_total' => 0.00
+                ]);
+            }
             $cotizacion_item->area_composiciones_unit = $total_m2_unit;
             $cotizacion_item->valor_unit = $valor_total_unit;
 
@@ -1413,6 +1426,8 @@ class CotizacionesController extends Controller {
 
             $area_unit = ($datos->largo * $datos->alto) / 1000000; // area de mm a m2
             $area_total = $area_unit * $datos->cantidad;
+            $area_unit = round($area_unit, 3);
+            $area_total = round($area_total, 3);
 
             $cotizacionItem->area_unit = $area_unit;
             $cotizacionItem->area_total = $area_total;
@@ -1454,6 +1469,47 @@ class CotizacionesController extends Controller {
         }
     }
 
+    public function EliminarItemCotizacion(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+            $id_item = $datos->idItem;
+
+            $item = CotizacionItem::find($id_item);
+            if (!$item) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Item de cotización no encontrado.'
+                ]);
+            }
+
+            // Eliminar todas las composiciones y líneas asociadas al item
+            $composiciones = CotizacionItemComposicion::where('id_cotizacion_item', $id_item)->get();
+            foreach ($composiciones as $composicion) {
+                CotizacionItemComposicionLine::where('id_composicion', $composicion->id)->delete();
+                $composicion->delete();
+            }
+
+            // Eliminar los totales asociados al item
+            CotizacionItemTotal::where('id_cotizacion_item', $id_item)->delete();
+
+            // Eliminar el item
+            $item->delete();
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Item de cotización eliminado exitosamente.'
+            ]);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudo eliminar el item de cotización.'
+            ]);
+        }
+    }
+
     public function CalcularTotalesCotizacion(Request $request) {
         try {
             $datos = json_decode($request->data);
@@ -1465,22 +1521,8 @@ class CotizacionesController extends Controller {
 
             $cantidad_items = CotizacionItem::where('id_cotizacion', $id_cotizacion)
                 ->count();
-            
-            if (!$costo_total) {
-                return response()->json([
-                    'status' => 'error',
-                    'titulo' => 'Error',
-                    'mensaje' => 'No se encontraron items en la cotización.'
-                ]);
-            };
+                // Respuesta por defecto con valores en 0
 
-            if ($cantidad_items == 0) {
-                return response()->json([
-                    'status' => 'error',
-                    'titulo' => 'Error',
-                    'mensaje' => 'No se encontraron items en la cotización.'
-                ]);
-            }
 
             $totales = CotizacionTotal::where('id_cotizacion', $id_cotizacion)->first();
 
@@ -1496,7 +1538,7 @@ class CotizacionesController extends Controller {
 
             $id_configuracion = Cotizacion::find($id_cotizacion)->id_configuracion_cotizacion;
             $id_tipo_iva = ConfiguracionCotizacion::find($id_configuracion)->id_tipo_iva;
-            
+
             $tipo_iva = TipoIva::find($id_tipo_iva);
             $aplica_sobre = $tipo_iva->aplica_sobre;
 
@@ -1935,9 +1977,23 @@ class CotizacionesController extends Controller {
             $cotizacion_totales = CotizacionTotal::where('id_cotizacion', $id_cotizacion)->first();
             if (!$cotizacion_totales) {
                 return response()->json([
-                    'status' => 'error',
-                    'titulo' => 'Error',
-                    'mensaje' => 'Totales de la cotización no encontrados.'
+                    'status' => 'success',
+                    'titulo' => 'Éxito',
+                    'mensaje' => 'Totales de la cotización no encontrados.',
+                    'porcentaje_descuento' => 0.00,
+                    'porcentaje_administracion' => 0.00,
+                    'porcentaje_imprevistos' => 0.00,
+                    'porcentaje_utilidad' => 0.00,
+                    'valor_descuento' => 0.00,
+                    'valor_administracion' => 0.00,
+                    'valor_imprevistos' => 0.00,
+                    'valor_utilidad' => 0.00,
+                    'valor_iva' => 0.00,
+                    'valor_aiu' => 0.00,
+                    'base' => 0.00,
+                    'sub_total_1' => 0.00,
+                    'sub_total_2' => 0.00,
+                    'total' => 0.00,
                 ]);
             }
 

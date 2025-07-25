@@ -1687,10 +1687,24 @@
             <div class="modal-dialog  modal-fullscreen">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">Listado Vidrio</h5>
+                        <h5 class="modal-title">Listados Vidrios</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
+                        <div class="row">
+                            <div class="col-12 mb-3">
+                                <div role="alert" class="alert alert-warning alert-border-left alert-dismissible fade show">
+                                    <i class="ri-file-text-line me-3 align-middle"></i>
+                                    Atención: <strong>se ha detectado un listado de vidrios existente en el sistema.</strong>
+                                    <p class="mb-2">Por favor, seleccione la acción que desea realizar al cargar el nuevo archivo Excel:</p>
+                                    <ul class="mb-0">
+                                        <li><strong>Agregar:</strong> incorpora los nuevos registros al listado actual.</li>
+                                        <li><strong>Reemplazar:</strong> sustituye completamente el listado actual con el nuevo.</li>
+                                        <li><strong>Cancelar:</strong> anula la operación y no realiza ningún cambio.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
                         <div class="row gy-4">
                             <!-- Listado Original -->
                             <div class="col-12 col-lg-6">
@@ -1698,33 +1712,35 @@
                                     <div class="card-header badge bg-info text-white py-2">
                                         <h6 class="mb-0 text-white">Listado Vidrio Actual</h6>
                                     </div>
-                                    <div class="card-body p-2 table-responsive" style="overflow-y: auto; height: 76vh !important;">
-                                        <table class="table table-sm table-bordered align-middle mb-0">
-                                            <thead class="table-light text-center">
-                                                <tr>
-                                                    <th>Composición</th>
-                                                    <th>Color</th>
-                                                    <th>Espesor</th>
-                                                    <th>Cantidad</th>
-                                                    <th>Alto</th>
-                                                    <th>Ancho</th>
-                                                    <th>Despacho</th>
-                                                    <th>Código</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr v-for="item in listadoVidrio" >
-                                                    <td>@{{ item.composicion }}</td>
-                                                    <td>@{{ item.color }}</td>
-                                                    <td>@{{ item.esp }}</td>
-                                                    <td>@{{ item.cantidad }}</td>
-                                                    <td>@{{ item.alto }}</td>
-                                                    <td>@{{ item.ancho }}</td>
-                                                    <td>@{{ item.despacho }}</td>
-                                                    <td>@{{ item.codigo_barras }}</td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
+                                    <div class="card-body p-2">
+                                        <div class="table-responsive" style="height: 72vh; overflow-y: auto;scrollbar-width: thin;">
+                                            <table class="table table-sm table-bordered align-middle mb-0">
+                                                <thead class="table-light text-center sticky-top bg-white" style="z-index: 1;">
+                                                    <tr>
+                                                        <th>Composición</th>
+                                                        <th>Color</th>
+                                                        <th>Esp</th>
+                                                        <th class="text-end">Cantidad</th>
+                                                        <th class="text-end">Alto</th>
+                                                        <th class="text-end">Ancho</th>
+                                                        <th>Despacho</th>
+                                                        <th>Código</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr v-for="item in listadoVidrio">
+                                                        <td>@{{ item.composicion }}</td>
+                                                        <td>@{{ item.color }}</td>
+                                                        <td>@{{ item.esp }}</td>
+                                                        <td class="text-end">@{{ item.cantidad }}</td>
+                                                        <td class="text-end">@{{ item.alto }}</td>
+                                                        <td class="text-end">@{{ item.ancho }}</td>
+                                                        <td>@{{ item.despacho }}</td>
+                                                        <td>@{{ item.codigo_barras }}</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -1734,40 +1750,42 @@
                                     <div class="card-header badge bg-success text-white py-2">
                                         <h6 class="mb-0 text-white">Listado Vidrio Nuevo</h6>
                                     </div>
-                                    <div class="card-body p-2 table-responsive" style="overflow-y: auto; height: 76vh !important;">
-                                        <table class="table table-sm table-bordered align-middle mb-0">
-                                            <thead class="table-light text-center">
-                                                <tr>
-                                                    <th>Composición</th>
-                                                    <th>Color</th>
-                                                    <th>Espesor</th>
-                                                    <th>Cantidad</th>
-                                                    <th>Alto</th>
-                                                    <th>Ancho</th>
-                                                    <th>Despacho</th>
-                                                    <th>Código</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr v-for="item in listadoVidrioNuevo" >
-                                                    <td>@{{ item.composicion }}</td>
-                                                    <td>@{{ item.color }}</td>
-                                                    <td>@{{ item.esp }}</td>
-                                                    <td>@{{ item.cantidad }}</td>
-                                                    <td>@{{ item.alto }}</td>
-                                                    <td>@{{ item.ancho }}</td>
-                                                    <td>@{{ item.despacho }}</td>
-                                                    <td>@{{ item.codigo_barras }}</td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
+                                    <div class="card-body p-2">
+                                        <div class="table-responsive scroll-thin" style="height: 72vh; overflow-y: auto; scrollbar-width: thin;">
+                                            <table class="table table-sm table-bordered align-middle mb-0">
+                                                <thead class="table-light text-center sticky-top bg-white" style="z-index: 1;">
+                                                    <tr>
+                                                        <th>Composición</th>
+                                                        <th>Color</th>
+                                                        <th>Esp</th>
+                                                        <th class="text-end">Cantidad</th>
+                                                        <th class="text-end">Alto</th>
+                                                        <th class="text-end">Ancho</th>
+                                                        <th>Despacho</th>
+                                                        <th>Código</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr v-for="item in listadoVidrioNuevo">
+                                                        <td>@{{ item.composicion }}</td>
+                                                        <td>@{{ item.color }}</td>
+                                                        <td>@{{ item.esp }}</td>
+                                                        <td class="text-end">@{{ item.cantidad }}</td>
+                                                        <td class="text-end">@{{ item.alto }}</td>
+                                                        <td class="text-end">@{{ item.ancho }}</td>
+                                                        <td>@{{ item.despacho }}</td>
+                                                        <td>@{{ item.codigo_barras }}</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-light" data-bs-dismiss="modal" >Cerrar</button>
+                        <button type="button" class="btn btn-danger" data-bs-dismiss="modal" >Cancelar</button>
                         <button type="button" class="btn btn-warning">Reemplazar</button>
                         <button type="button" class="btn btn-success">Agregar</button>
                     </div>
