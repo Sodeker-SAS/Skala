@@ -2521,11 +2521,11 @@ var vue_ingenierias = new Vue({
             ]);
         },
         GuardarAdjuntosNuevos() {
-            // if (this.listadoVidrio.length > 0) {
-            //     $("#modal_listado_vidrio").modal("show");
-            //     return false;
-            // }
-            // return false;
+            if (this.listadoVidrio.length > 0) {
+                $("#modal_listado_vidrio").modal("show");
+                return false;
+            }
+            return false;
             if (this.listaAdjuntosNuevos.length == 0) {
                 return $("#modal_nuevo_archivo").modal("hide");
             }
