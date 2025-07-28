@@ -256,8 +256,8 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button class="btn btn-sm btn-success" @click="GuardarAdjuntosNuevos()" v-show="listaAdjuntosNuevos.length > 0" ><i class="fas fa-save"></i>&nbsp;Guardar</button>
-                        <button type="button" class="btn btn-sm btn-default"  @click="CerrarModalNuevosAdjuntos()">Cerrar</button>
+                        <button type="button" class="btn btn-sm btn-light"  @click="CerrarModalNuevosAdjuntos()">Cerrar</button>
+                        <button class="btn btn-sm btn-success" @click="ValidarListadoVidrio()" v-show="listaAdjuntosNuevos.length > 0" ><i class="fas fa-save"></i>&nbsp;Guardar</button>
                     </div>
                 </div>
             </div>
@@ -1692,9 +1692,9 @@
                     </div>
                     <div class="modal-body">
                         <div class="row">
-                            <div class="col-12 mb-3">
-                                <div role="alert" class="alert alert-warning alert-border-left alert-dismissible fade show">
-                                    <i class="ri-file-text-line me-3 align-middle"></i>
+                            <div class="col-12">
+                                <div role="alert" class="alert alert-warning alert-border-left alert-dismissible fade show py-2 mb-2">
+                                    <i class="ri-file-text-line me-1 align-middle"></i>
                                     Atención: <strong>se ha detectado un listado de vidrios existente en el sistema.</strong>
                                     <p class="mb-2">Por favor, seleccione la acción que desea realizar al cargar el nuevo archivo Excel:</p>
                                     <ul class="mb-0">
@@ -1708,19 +1708,19 @@
                         <div class="row gy-4">
                             <!-- Listado Original -->
                             <div class="col-12 col-lg-6">
-                                <div class="card border border-info shadow-sm">
-                                    <div class="card-header badge bg-info text-white py-2">
-                                        <h6 class="mb-0 text-white">Listado Vidrio Actual</h6>
+                                <div class="card border border-soft-info shadow-sm">
+                                    <div class="card-header badge bg-soft-info  py-2">
+                                        <h6 class="mb-0 ">Listado Vidrio Actual</h6>
                                     </div>
-                                    <div class="card-body p-2">
-                                        <div class="table-responsive" style="height: 72vh; overflow-y: auto;scrollbar-width: thin;">
-                                            <table class="table table-sm table-bordered align-middle mb-0">
-                                                <thead class="table-light text-center sticky-top bg-white" style="z-index: 1;">
+                                    <div class="card-body pt-0 pb-2 px-0">
+                                        <div class="table-responsive" >
+                                            <table class="table table-sm table-bordered align-middle mb-0 table-striped" id="tabla-listado-actual">
+                                                <thead class="table-light text-muted" >
                                                     <tr>
                                                         <th>Composición</th>
                                                         <th>Color</th>
                                                         <th>Esp</th>
-                                                        <th class="text-end">Cantidad</th>
+                                                        <th class="text-end">Cant.</th>
                                                         <th class="text-end">Alto</th>
                                                         <th class="text-end">Ancho</th>
                                                         <th>Despacho</th>
@@ -1746,19 +1746,19 @@
                             </div>
                             <!-- Listado Nuevo -->
                             <div class="col-12 col-lg-6">
-                                <div class="card border border-success shadow-sm">
-                                    <div class="card-header badge bg-success text-white py-2">
-                                        <h6 class="mb-0 text-white">Listado Vidrio Nuevo</h6>
+                                <div class="card border border-soft-success shadow-sm">
+                                    <div class="card-header badge bg-soft-success  py-2">
+                                        <h6 class="mb-0 ">Listado Vidrio Nuevo</h6>
                                     </div>
-                                    <div class="card-body p-2">
-                                        <div class="table-responsive scroll-thin" style="height: 72vh; overflow-y: auto; scrollbar-width: thin;">
-                                            <table class="table table-sm table-bordered align-middle mb-0">
-                                                <thead class="table-light text-center sticky-top bg-white" style="z-index: 1;">
+                                    <div class="card-body pt-0 pb-2 px-0">
+                                        <div class="table-responsive">
+                                            <table class="table table-sm table-bordered align-middle mb-0 table-hover  table-striped" id="tabla-listado-nuevo">
+                                                <thead class="text-muted table-light " >
                                                     <tr>
                                                         <th>Composición</th>
                                                         <th>Color</th>
                                                         <th>Esp</th>
-                                                        <th class="text-end">Cantidad</th>
+                                                        <th class="text-end">Cant.</th>
                                                         <th class="text-end">Alto</th>
                                                         <th class="text-end">Ancho</th>
                                                         <th>Despacho</th>
@@ -1785,9 +1785,9 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-danger" data-bs-dismiss="modal" >Cancelar</button>
-                        <button type="button" class="btn btn-warning">Reemplazar</button>
-                        <button type="button" class="btn btn-success">Agregar</button>
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal" >Cancelar</button>
+                        <button type="button" class="btn btn-info" @click="ReemplazarListadoVidrio()">Reemplazar</button>
+                        <button type="button" class="btn btn-success" @click="AgregarListadoVidrio(true)">Agregar</button>
                     </div>
                 </div>
             </div>
