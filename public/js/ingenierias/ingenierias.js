@@ -2534,33 +2534,47 @@ var vue_ingenierias = new Vue({
             }
         },
         ReemplazarListadoVidrio() {
-            Swal.fire({
-                title: "¡Alerta!",
-                text: "¿Está seguro que desea reemplazar el listado actual de vidrio?",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonText: "Sí, reemplazar",
-                cancelButtonText: "No, cancelar",
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    let registro = {
-                        id_radicado: this.registroRadicadoData.idRadicado,
-                        listado_vidrio: this.listadoVidrioNuevo,
-                    };
-                    vue_global.ajax_peticion(
-                        "ReemplazarListadoVidrio",
-                        registro,
-                        [
-                            (respuesta) => {
-                                if (respuesta.Tipo == "success") {
-                                    $("#modal_listado_vidrio").modal("hide");
-                                    this.GuardarAdjuntosNuevos();
-                                }
-                            },
-                        ]
-                    );
-                }
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
             });
+
+            swalWithBootstrapButtons
+                .fire({
+                    title: "¡Alerta!",
+                    text: "¿Está seguro que desea reemplazar el listado actual de vidrio?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    cancelButtonText: "No, cancelar",
+                    confirmButtonText: "Sí, reemplazar",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        let registro = {
+                            id_radicado: this.registroRadicadoData.idRadicado,
+                            listado_vidrio: this.listadoVidrioNuevo,
+                        };
+                        vue_global.ajax_peticion(
+                            "ReemplazarListadoVidrio",
+                            registro,
+                            [
+                                (respuesta) => {
+                                    if (respuesta.Tipo == "success") {
+                                        $("#modal_listado_vidrio").modal(
+                                            "hide"
+                                        );
+                                        this.GuardarAdjuntosNuevos();
+                                    }
+                                },
+                            ]
+                        );
+                    }
+                });
         },
         AgregarListadoVidrio(confirmacion) {
             const ejecutarPeticion = () => {
@@ -2580,18 +2594,30 @@ var vue_ingenierias = new Vue({
             };
 
             if (confirmacion == true) {
-                Swal.fire({
-                    title: "¡Alerta!",
-                    text: "¿Está seguro que desea agregar los nuevos registros al listado actual?",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonText: "Sí, agregar",
-                    cancelButtonText: "No, cancelar",
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        ejecutarPeticion();
-                    }
+                const swalWithBootstrapButtons = Swal.mixin({
+                    customClass: {
+                        confirmButton: "btn btn-success",
+                        cancelButton: "btn btn-danger",
+                    },
+                    buttonsStyling: false,
                 });
+
+                swalWithBootstrapButtons
+                    .fire({
+                        title: "¡Alerta!",
+                        text: "¿Está seguro que desea agregar los nuevos registros al listado actual?",
+                        icon: "warning",
+                        showCancelButton: true,
+                        showCloseButton: true,
+                        cancelButtonText: "No, cancelar",
+                        confirmButtonText: "Sí, agregar",
+                        reverseButtons: true,
+                    })
+                    .then((result) => {
+                        if (result.isConfirmed) {
+                            ejecutarPeticion();
+                        }
+                    });
             } else {
                 ejecutarPeticion();
             }

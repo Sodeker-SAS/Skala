@@ -13,6 +13,7 @@ class sistemas extends Model
         'descripcion',
         'nombre_adjunto',
         'url_adjunto',
+        'id_sistema_categoria',
         'id_item_precio_ensamble',
         'id_item_precio_instalacion',
         'grosor_maximo',

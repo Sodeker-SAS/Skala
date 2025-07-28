@@ -32,6 +32,7 @@ var vue_sistemas = new Vue({
             $("#sel_sistema_categoria").val(0).trigger("change");
             $(".accion").prop("disabled", false);
             $("#archivo_sistemas").val("");
+            $("#txt_grosor_maximo").val("");
             const nuevoId = this.generarIdUnico();
             this.registroSistemas.tipologias = [
                 {
@@ -144,6 +145,7 @@ var vue_sistemas = new Vue({
             let id_item_ensamble = $("#sel_item_ensamble").val();
             let id_item_instalacion = $("#sel_item_instalacion").val();
             let id_categoria = $("#sel_sistema_categoria").val();
+            let grosor_maximo = $("#txt_grosor_maximo").val();
             if (this.registroSistemas.descripcion == "") {
                 Swal.fire({
                     icon: "warning",
@@ -157,6 +159,14 @@ var vue_sistemas = new Vue({
                     icon: "warning",
                     title: "Alerta",
                     text: "Por favor, Seleccione Categoría",
+                });
+                return false;
+            }
+            if (!grosor_maximo || isNaN(grosor_maximo)) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Alerta",
+                    text: "Por favor, Ingrese Grosor Máximo",
                 });
                 return false;
             }
@@ -212,6 +222,10 @@ var vue_sistemas = new Vue({
                 })
                 .then((result) => {
                     if (result.isConfirmed) {
+                        let grosor_maximo_formateado = grosor_maximo
+                            .toString()
+                            .replace(/\./g, "")
+                            .replace(/,/g, ".");
                         // let estado = this.registro.estado ? 1 : 0;
                         this.registroSistemas.tipologias.forEach((item) => {
                             const valor = $(`#descripcion-${item.id}`).val();
@@ -231,6 +245,7 @@ var vue_sistemas = new Vue({
                             descripcion: this.registroSistemas.descripcion,
                             tipologias: tipologias,
                             id_sistema_categoria: id_categoria,
+                            grosor_maximo: grosor_maximo_formateado,
                             // "estado": estado,
                         };
                         vue_global.ajax_archivo_peticion(
@@ -291,6 +306,11 @@ var vue_sistemas = new Vue({
                     $("#sel_sistema_categoria")
                         .val(respuesta.sistema.id_sistema_categoria)
                         .trigger("change");
+                    $("#txt_grosor_maximo").val(
+                        vue_global.FormatearNumeroMostrar(
+                            respuesta.sistema.grosor_maximo
+                        )
+                    );
                     this.adjuntos_sistemas = respuesta.adjuntos;
                     this.editarAdjunto = false;
                     this.registroSistemas.tipologias = [];
@@ -337,6 +357,7 @@ var vue_sistemas = new Vue({
             let id_item_ensamble = $("#sel_item_ensamble").val();
             let id_item_instalacion = $("#sel_item_instalacion").val();
             let id_categoria = $("#sel_sistema_categoria").val();
+            let grosor_maximo = $("#txt_grosor_maximo").val();
             if (this.registroSistemas.descripcion == "") {
                 Swal.fire({
                     icon: "warning",
@@ -350,6 +371,14 @@ var vue_sistemas = new Vue({
                     icon: "warning",
                     title: "Alerta",
                     text: "Por favor, Seleccione Categoría",
+                });
+                return false;
+            }
+            if (!grosor_maximo || isNaN(grosor_maximo)) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Alerta",
+                    text: "Por favor, Ingrese Grosor Máximo",
                 });
                 return false;
             }
@@ -405,7 +434,10 @@ var vue_sistemas = new Vue({
                 })
                 .then((result) => {
                     if (result.isConfirmed) {
-                        // let estado = this.registro.estado == 1 ? true : false;
+                        let grosor_maximo_formateado = grosor_maximo
+                            .toString()
+                            .replace(/\./g, "")
+                            .replace(/,/g, ".");
                         this.registroSistemas.tipologias.forEach((item) => {
                             const valor = $(`#descripcion-${item.id}`).val();
                             item.descripcion = valor;
@@ -418,15 +450,12 @@ var vue_sistemas = new Vue({
                             );
                         let registro = {
                             id: this.registroSistemas.id,
-                            // "id_lista_precio_instalacion": id_lista_instalacion,
-                            // "id_lista_precio_ensamble": id_lista_ensamble,
                             id_item_instalacion: id_item_instalacion,
                             id_item_ensamble: id_item_ensamble,
                             descripcion: this.registroSistemas.descripcion,
                             tipologias: tipologias,
                             id_sistema_categoria: id_categoria,
-                            // "adjunto": adjunto,
-                            // "estado": estado,
+                            grosor_maximo: grosor_maximo_formateado,
                         };
                         vue_global.ajax_archivo_peticion(
                             "ActualizarSistemas",
@@ -638,5 +667,6 @@ var vue_sistemas = new Vue({
         this.ListarSistemasCategorias();
         this.ListarListasPrecios();
         this.Listar();
+        vue_global.numeralFormatting("#txt_grosor_maximo");
     },
 });

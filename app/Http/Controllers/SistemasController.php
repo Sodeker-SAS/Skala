@@ -94,6 +94,7 @@ class SistemasController extends Controller
             $sistema = new sistemas();
             // $sistema->nombre = $nombreDelArchivo;
             $sistema->descripcion = $datos->descripcion;
+            $sistema->grosor_maximo = $datos->grosor_maximo;
             $sistema->id_item_precio_ensamble = $datos->id_item_ensamble;
             $sistema->id_item_precio_instalacion = $datos->id_item_instalacion;
             $sistema->id_sistema_categoria = $datos->id_sistema_categoria;
@@ -226,6 +227,7 @@ class SistemasController extends Controller
             $sistema = sistemas::find($datos->id);
 
             $sistema->descripcion = $datos->descripcion;
+            $sistema->grosor_maximo = $datos->grosor_maximo;
             $sistema->id_item_precio_ensamble = $datos->id_item_ensamble;
             $sistema->id_item_precio_instalacion = $datos->id_item_instalacion;
             $sistema->id_sistema_categoria = $datos->id_sistema_categoria;
