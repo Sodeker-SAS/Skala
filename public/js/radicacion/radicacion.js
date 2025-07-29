@@ -685,13 +685,12 @@ var vue_radicacion = new Vue({
                 ) {
                     this.registroRadicado.valorRadicadoTotal = 0;
                 }
-                //Se quita el formato de miles para enviarlo a la base de datos en Limpio
-                let numeroSinFormato = this.revertirFormatoNumero(
-                    this.registroRadicado.valorRadicadoTotal
-                );
-                this.registroRadicado.valorRadicadoTotal = numeroSinFormato;
             }
-
+            //Se quita el formato de miles para enviarlo a la base de datos en Limpio
+            let numeroSinFormato = this.revertirFormatoNumero(
+                this.registroRadicado.valorRadicadoTotal
+            );
+            this.registroRadicado.valorRadicadoTotal = numeroSinFormato;
             if (dato != "actualizar") {
                 this.registroRadicado.tipo = null;
             } else {
@@ -3206,6 +3205,18 @@ var vue_radicacion = new Vue({
             decimalSeparator = ",",
             thousandSeparator = "."
         ) {
+            // Validaciones básicas
+            if (
+                numero == null ||
+                numero == undefined ||
+                numero == "" ||
+                (typeof numero != "string" && typeof numero != "number")
+            ) {
+                return null;
+            }
+
+            // Convertir a string
+            let numeroStr = String(numero);
             // Elimina todos los separadores de miles
             let noCommas = numero.replace(
                 new RegExp("\\" + thousandSeparator, "g"),
