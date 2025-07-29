@@ -494,6 +494,8 @@ Route::post('GuardarOrdenProduccion', [IngenieriasController::class, 'GuardarOrd
 Route::post('guardarRegistroPintura', [IngenieriasController::class, 'GuardarRegistroPintura'])->middleware('auth');
 Route::post('EliminarParticipanteIngenieria', [IngenieriasController::class, 'EliminarParticipanteIngenieria'])->middleware('auth');
 Route::post('AgregarParticipanteIngenieria', [IngenieriasController::class, 'AgregarParticipanteIngenieria'])->middleware('auth');
+Route::post('AgregarListadoVidrio', [IngenieriasController::class, 'AgregarListadoVidrio'])->middleware('auth');
+Route::post('ReemplazarListadoVidrio', [IngenieriasController::class, 'ReemplazarListadoVidrio'])->middleware('auth');
 
 // Produccion
 Route::get('/programacionProduccion', [produccion::class,'index'])->middleware('auth');

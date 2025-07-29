@@ -2520,12 +2520,109 @@ var vue_ingenierias = new Vue({
                 },
             ]);
         },
+        ValidarListadoVidrio() {
+            if (
+                this.listadoVidrio.length > 0 &&
+                this.listadoVidrioNuevo.length > 0
+            ) {
+                this.iniciarTabla("tabla-listado-actual");
+                this.iniciarTabla("tabla-listado-nuevo");
+                $("#modal_listado_vidrio").modal("show");
+            } else {
+                // this.GuardarAdjuntosNuevos();
+                this.AgregarListadoVidrio(false);
+            }
+        },
+        ReemplazarListadoVidrio() {
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+
+            swalWithBootstrapButtons
+                .fire({
+                    title: "¡Alerta!",
+                    text: "¿Está seguro que desea reemplazar el listado actual de vidrio?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    cancelButtonText: "No, cancelar",
+                    confirmButtonText: "Sí, reemplazar",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        let registro = {
+                            id_radicado: this.registroRadicadoData.idRadicado,
+                            listado_vidrio: this.listadoVidrioNuevo,
+                        };
+                        vue_global.ajax_peticion(
+                            "ReemplazarListadoVidrio",
+                            registro,
+                            [
+                                (respuesta) => {
+                                    if (respuesta.Tipo == "success") {
+                                        $("#modal_listado_vidrio").modal(
+                                            "hide"
+                                        );
+                                        this.GuardarAdjuntosNuevos();
+                                    }
+                                },
+                            ]
+                        );
+                    }
+                });
+        },
+        AgregarListadoVidrio(confirmacion) {
+            const ejecutarPeticion = () => {
+                let registro = {
+                    id_radicado: this.registroRadicadoData.idRadicado,
+                    listado_vidrio: this.listadoVidrioNuevo,
+                };
+
+                vue_global.ajax_peticion("AgregarListadoVidrio", registro, [
+                    (respuesta) => {
+                        if (respuesta.Tipo == "success") {
+                            $("#modal_listado_vidrio").modal("hide");
+                            this.GuardarAdjuntosNuevos();
+                        }
+                    },
+                ]);
+            };
+
+            if (confirmacion == true) {
+                const swalWithBootstrapButtons = Swal.mixin({
+                    customClass: {
+                        confirmButton: "btn btn-success",
+                        cancelButton: "btn btn-danger",
+                    },
+                    buttonsStyling: false,
+                });
+
+                swalWithBootstrapButtons
+                    .fire({
+                        title: "¡Alerta!",
+                        text: "¿Está seguro que desea agregar los nuevos registros al listado actual?",
+                        icon: "warning",
+                        showCancelButton: true,
+                        showCloseButton: true,
+                        cancelButtonText: "No, cancelar",
+                        confirmButtonText: "Sí, agregar",
+                        reverseButtons: true,
+                    })
+                    .then((result) => {
+                        if (result.isConfirmed) {
+                            ejecutarPeticion();
+                        }
+                    });
+            } else {
+                ejecutarPeticion();
+            }
+        },
         GuardarAdjuntosNuevos() {
-            // if (this.listadoVidrio.length > 0) {
-            //     $("#modal_listado_vidrio").modal("show");
-            //     return false;
-            // }
-            // return false;
             if (this.listaAdjuntosNuevos.length == 0) {
                 return $("#modal_nuevo_archivo").modal("hide");
             }

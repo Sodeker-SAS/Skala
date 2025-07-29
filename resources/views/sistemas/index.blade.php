@@ -34,16 +34,22 @@
                     </div>
                     <div class="modal-body">
                         <div class="row">
-                            <div class="col-6 mb-3">
+                            <div class="col-12 mb-3">
                                 <label class="form-label">Descripción</label>
                                 <input type="text" v-model="registroSistemas.descripcion" class="form-control accion" placeholder="Ingrese Descripción" :disabled="btnMostrar == 'ver'">
                             </div>
+                        </div>
+                        <div class="row">
                             <div class="col-6 mb-3">
                                 <label class="form-label">Categoría</label>
                                 <select class="form-control selectSistemas" id="sel_sistema_categoria" :disabled="btnMostrar == 'ver'">
                                     <option value="0">Seleccione...</option>
                                     <option v-for="categoria in sistemas_categorias" :value="categoria.id" v-text="categoria.descripcion" ></option>
                                 </select>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <label class="form-label">Grosor máx. (mm)</label>
+                                <input type="text" id="txt_grosor_maximo" class="form-control accion" placeholder="Ingrese Grosor Máximo (mm)" :disabled="btnMostrar == 'ver'" >
                             </div>
                         </div>
                         <div class="row">
@@ -262,6 +268,7 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dropify/0.2.2/js/dropify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/cleave.js@1.6.0/dist/cleave.min.js"></script>
 
 <script src="/js/global.js?v={{ config('app.app_version') }}"></script> 
 <script src="/js/sistemas/tools.js?v={{ config('app.app_version') }}"></script>
