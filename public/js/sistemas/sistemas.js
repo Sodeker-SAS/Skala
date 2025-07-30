@@ -162,7 +162,7 @@ var vue_sistemas = new Vue({
                 });
                 return false;
             }
-            if (!grosor_maximo || isNaN(grosor_maximo)) {
+            if (!grosor_maximo) {
                 Swal.fire({
                     icon: "warning",
                     title: "Alerta",
@@ -374,7 +374,7 @@ var vue_sistemas = new Vue({
                 });
                 return false;
             }
-            if (!grosor_maximo || isNaN(grosor_maximo)) {
+            if (!grosor_maximo) {
                 Swal.fire({
                     icon: "warning",
                     title: "Alerta",
