@@ -221,6 +221,7 @@ var vue_radicacion = new Vue({
         mostrarFiltros: false,
         mostrarComponenteSemanal: false,
         totalGeneral: 0,
+        tabSolicitud: false,
     },
     methods: {
         EnvioCorreoRespuesta(
@@ -1127,6 +1128,17 @@ var vue_radicacion = new Vue({
                 vue_global.ajax_datatable_peticion("table_radicaciones");
                 return false;
             }
+            if (dato == "solicitudes") {
+                this.tabSolicitud = false;
+                let arrayItems = this.radicacionesold;
+                const result = arrayItems.filter(
+                    (word) => word.conSolicitudes === 1
+                );
+                this.tabSolicitud = true;
+                this.radicaciones = result;
+                vue_global.ajax_datatable_peticion("table_radicaciones");
+                return false;
+            }
             let arrayItems = this.radicacionesold;
             const result = arrayItems.filter(
                 (word) => word.gestionCompras == dato
@@ -1362,6 +1374,13 @@ var vue_radicacion = new Vue({
                     }
                     $("#listado-principal-solicitud").css("display", "");
                     $("#listado-detalles-solicitud").css("display", "none");
+                    if (this.tabSolicitud == true) {
+                        $("#txt_a_solicitudes").addClass("active show");
+                        $("#project-solicitudes").addClass("fade active show");
+                        $("#txt_a_detalle").removeClass("active show");
+                        $("#project-overview").removeClass("fade active show");
+                        this.ListarSolicitudesRadicado();
+                    }
                 },
             ]);
         },

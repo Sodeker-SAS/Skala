@@ -157,7 +157,9 @@
 									<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="item.orden_produccion"></p>
 								</div>
 								<div class="col-1 d-flex align-items-center py-2" >
-									<span class="badge bg-soft-info my-2  text-info" v-show="item.estado == 1">Creado</span>
+									{{-- <span class="badge bg-soft-info my-2  text-info" v-show="item.estado == 1">Creado</span> --}}
+									<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 1">Pendiente</span>
+									<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 2">Gestionado</span>
 									{{-- <span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2">En Proceso</span>
 									<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 3">Finalizado</span>
 									<span class="badge bg-soft-danger my-2 text-danger" v-show="item.estado == 4">Devolución</span> --}}
@@ -382,26 +384,38 @@
 								</div>
 							</div> --}}
 							<div class="row border-bottom mx-1 px-0 " style="position: sticky; top: 0; z-index: 9;">
-								<div class="col-4 mt-2 pb-2 pt-2" style="left: 0">
+								<div class="col-3 mt-2 pb-2 pt-2" style="left: 0">
 									<h6 class="mb-0">Referencia</h6>
 								</div>
 								<div class="col-6 mt-2 pb-2 pt-2" style="left: 0">
 									<h6 class="mb-0">Material</h6>
 								</div>
-								<div class="col-2 mt-2 pb-2 pt-2" >
-									<h6 class="mb-0">Cantidad</h6>
+								<div class="col-1 mt-2 pb-2 pt-2" >
+									<h6 class="mb-0 text-end">Cantidad</h6>
+								</div>
+								<div class="col-1 mt-2 pb-2 pt-2" >
+									<h6 class="mb-0 text-end">Gestionado</h6>
+								</div>
+								<div class="col-1 mt-2 pb-2 pt-2" >
+									<h6 class="mb-0 text-end">Pendiente</h6>
 								</div>
 							</div>
 							<div class="max-height-class">
 								<div class="row border-bottom  d-flex align-items-center card-radicado mx-1 px-0" v-for="(item, index) in solicitudes_materiales_lines">
-									<div class="col-4 py-2">
+									<div class="col-3 py-2">
 										<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.referencia"></p>
 									</div>
 									<div class="col-6 py-2">
 										<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.descripcion"></p>
 									</div>
-									<div class="col-2 py-2">
-										<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.cantidad"></p>
+									<div class="col-1 py-2">
+										<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0 text-end" v-text="item.cantidad"></p>
+									</div>
+									<div class="col-1 py-2">
+										<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0 text-end" v-text="item.cantidad_gestionado"></p>
+									</div>
+									<div class="col-1 py-2">
+										<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0 text-end" v-text="item.cantidad_pendiente"></p>
 									</div>
 								</div>
 							</div>
@@ -1448,7 +1462,7 @@
 										<span class="text-wrap fs-13" v-text="material.referencia"></span>
 									</div>
 									<div class="col-2 text-center">
-										<span class="fs-13" v-text="material.cantidad"></span>
+										<span class="fs-13" v-text="FormatearNumeroMostrar(material.cantidad)"></span>
 									</div>
 									<div class="col-4 px-1 text-center">
 										<div class="input-step-wrapper" v-if="material.cantidad > 0">
@@ -1472,7 +1486,7 @@
 									<div class="col-6">
 										<div class="row align-items-center">
 											<div class="col-6 text-center">
-												<span class="fs-15" v-text="material.cantidad"></span>
+												<span class="fs-15" v-text="FormatearNumeroMostrar(material.cantidad)"></span>
 											</div>
 											<div class="col-4 px-1 text-center">
 												<div class="input-step-wrapper" v-if="material.cantidad > 0">
@@ -1503,10 +1517,10 @@
 											<span class="text-wrap fs-13" v-text="material.referencia"></span>
 										</div>
 										<div class="col-2 text-center">
-											<span class="fs-13" v-text="material.cantidad"></span>
+											<span class="fs-13" v-text="FormatearNumeroMostrar(material.cantidad)"></span>
 										</div>
 										<div class="col-4 px-1 text-center">
-											<span class="fs-13" v-text="material.cantidad_solicitar"></span>
+											<span class="fs-13" v-text="FormatearNumeroMostrar(material.cantidad_solicitar)"></span>
 										</div>
 										<div class="col-1 text-center">
 										</div>
@@ -1520,10 +1534,10 @@
 										<div class="col-6">
 											<div class="row align-items-center">
 												<div class="col-6 text-center">
-													<span class="fs-15" v-text="material.cantidad"></span>
+													<span class="fs-15" v-text="FormatearNumeroMostrar(material.cantidad)"></span>
 												</div>
 												<div class="col-4 px-1 text-center">
-													<span class="fs-15" v-text="material.cantidad_solicitar"></span>
+													<span class="fs-15" v-text="FormatearNumeroMostrar(material.cantidad_solicitar)"></span>
 												</div>
 												<div class="col-2 text-center">
 												</div>
