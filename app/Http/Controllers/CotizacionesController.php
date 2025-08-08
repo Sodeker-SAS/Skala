@@ -1418,6 +1418,8 @@ class CotizacionesController extends Controller {
                     'mensaje' => 'Item de cotización no encontrado.'
                 ]);
             }
+            $altoAnterior = $cotizacionItem->alto;
+            $largoAnterior = $cotizacionItem->largo;
             $cotizacionItem->referencia = $datos->ref;
             $cotizacionItem->ubicacion = $datos->ubicacion;
             $cotizacionItem->cantidad = $datos->cantidad;
@@ -1435,6 +1437,32 @@ class CotizacionesController extends Controller {
             $cotizacionItem->id_usuario_modifica = auth()->user()->id;
             $cotizacionItem->updated_at = date('Y-m-d H:i:s');
             $cotizacionItem->save();
+
+            $idsComposiciones = CotizacionItemComposicion::where('id_cotizacion_item', $datos->idItem)
+            ->pluck('id');
+
+            foreach ($idsComposiciones as $idComposicion) {
+                $lines = CotizacionItemComposicionLine::where('id_composicion', $idComposicion)->get();
+
+                foreach ($lines as $line) {
+                    $debeActualizar = false;
+
+                    if ($line->alto == $altoAnterior) {
+                        $line->alto = $datos->alto;
+                        $debeActualizar = true;
+                    }
+
+                    if ($line->largo == $largoAnterior) {
+                        $line->largo = $datos->largo;
+                        $debeActualizar = true;
+                    }
+
+                    if ($debeActualizar) {
+                        $line->total = round(($line->alto * $line->largo) / 1000000, 3); // m²
+                        $line->save();
+                    }
+                }
+            }
 
             $item = [
                 'id_cotizacion' => $cotizacionItem->id_cotizacion,

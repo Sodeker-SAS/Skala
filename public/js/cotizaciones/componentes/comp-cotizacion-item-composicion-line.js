@@ -345,7 +345,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
                 this.$nextTick(() => {
                     this.clearEdits();
 
-                    this.registro.cantidad = this.item.cantidad;
+                    this.registro.cantidad = 1;
                     this.registro.largo = this.item.largo;
                     this.registro.alto = this.item.alto;
 
@@ -718,7 +718,8 @@ Vue.component("comp-cotizacion-item-composicion-line", {
                 const areaVidrio = this.registroArticuloVidrio.areaTotal || 0;
                 const areaVentaneria =
                     this.registroArticuloVentaneria.areaTotal || 0;
-                const estado = areaVidrio > areaVentaneria;
+                const estado =
+                    areaVidrio.toFixed(3) > areaVentaneria.toFixed(3);
                 const mensaje = estado
                     ? "El área de vidrio supera el área de ventanería."
                     : "";
@@ -753,13 +754,14 @@ Vue.component("comp-cotizacion-item-composicion-line", {
 
     template: /* vue-html */ `
     <tr :class="{'bg-danger bg-opacity-10' : alerta.estado}">
-      <td 
-        class="py-2 text-uppercase" 
-        style="cursor: pointer;"
+        <td 
+        class="py-2 text-uppercase text-truncate" 
+        style="cursor: pointer; max-width: 320px !important;"
         @click="AbrirModalArticulo()"
       >
         {{ registro.descripcionArticulo }}
       </td>
+
 
       <td 
         class="py-2 text-uppercase"  
@@ -873,6 +875,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
         {{ registro.notas }}
       </td>
 
+
       <td
         class="py-2"
         style="cursor: pointer;"
@@ -915,7 +918,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
 
 
       <div :id="'modal-articulo-' + registro.id" class="modal fade" tabindex="-1" :aria-labelledby="'modal-articulo-label-' + registro.id" aria-hidden="true" style="display: none;">
-        <div class="modal-dialog">
+        <div class="modal-dialog modal-lg">
           <div class="modal-content">
             <div class="modal-header">
               <h5 class="modal-title" :id="'modal-articulo-label-' + registro.id">Artículo</h5>
@@ -1010,12 +1013,12 @@ Vue.component("comp-cotizacion-item-composicion-line", {
 
             </div>
           </div><!-- /.modal-content -->
-        </div><!-- /.modal-dialog -->
+        </div><!-- /.modal-dialog modal-lg -->
       </div><!-- /.modal -->
 
 
       <div :id="'modal-tipologia-' + registro.id" class="modal fade" tabindex="-1" :aria-labelledby="'modal-tipologia-label-' + registro.id" aria-hidden="true" style="display: none;">
-        <div class="modal-dialog">
+        <div class="modal-dialog modal-lg">
           <div class="modal-content">
             <div class="modal-header">
               <h5 class="modal-title" :id="'modal-tipologia-label-' + registro.id">Tipología</h5>
@@ -1044,7 +1047,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
 
             </div>
           </div><!-- /.modal-content -->
-        </div><!-- /.modal-dialog -->
+        </div><!-- /.modal-dialog modal-lg -->
       </div><!-- /.modal -->
 
       

@@ -55,6 +55,7 @@ Vue.component("comp-cotizacion-items", {
                     };
                 }
             }
+            this.initEditor();
         },
 
         initInputs() {
@@ -262,6 +263,15 @@ Vue.component("comp-cotizacion-items", {
                                 index,
                                 respuesta.item_actualizado
                             ); // Actualiza el item en el array
+
+                            if (
+                                this.$refs.cotizacionItem &&
+                                this.$refs.cotizacionItem[index]
+                            ) {
+                                this.$refs.cotizacionItem[
+                                    index
+                                ].ObtenerComposicionesCotizacion();
+                            }
                         }
 
                         this.CalcularTotalesItems();
@@ -385,7 +395,7 @@ Vue.component("comp-cotizacion-items", {
     ],
     mounted() {
         // this.initInputs();
-        this.initEditor();
+        // this.initEditor();
 
         if (this.tipoVista == "ver" || this.tipoVista == "editar") {
             this.ListarItemsCotizacion();
