@@ -1,0 +1,119 @@
+[
+    {
+    "item": "6.1.3",
+    "codigo_sap": "SC006001003",
+    "titulo": "Fachadas SVELTE 50, CW50, PANELEX, entre vanos semiarmadas entreplacas clásica y verticales ocultos   INCLUYE VIDRIO HASTA 8+8 ",
+    "descripcion": "tornos,basculantes o cualquier sistema de apertura o ventilación, rejillas niveles y plomos. *Incluye cristal hasta 16mm.",
+    "precio_antiguo": 39100,
+    "unidad": "m²",
+    "precio_actual": 43010
+    },
+    {
+    "item": "6.1.3.1",
+    "codigo_sap": "SC006001031",
+    "titulo": "Fachadas SVELTE 50, CW50, PANELEX, entre vanos semiarmadas entreplacas clásica y verticales ocultos   INCLUYE VIDRIO HASTA 8+8 ",
+    "descripcion": "Chazos expansivos tornos,basculantes o cualquier sistema de apertura o ventilación, rejillas niveles y plomos. *Cristal después de 16mm 20% adicional.",
+    "precio_antiguo": 46920,
+    "unidad": "m²",
+    "precio_actual": 51612
+    },
+    {
+    "item": "6.2.5",
+    "codigo_sap": "SC006002005",
+    "titulo": "SISTEMA SVELTE 50, MDV, VTL, TORNO. SEMIFLOTADA CLÁSICA Y VERTICALES OCULTOS",
+    "descripcion": "(Incluye tapas, sellos totales, chapetas, silicona perimetral y en uniones, chazos expansivos, tornos, basculantes, o cualquier sistema de apertura o ventilación, rejillas, niveles y plomos. *Incluye cristal hasta 16mm.",
+    "precio_antiguo": 50600,
+    "unidad": "m²",
+    "precio_actual": 55660
+    },
+    {
+    "item": "6.2.5.1",
+    "codigo_sap": "SC006002051",
+    "titulo": "SISTEMA SVELTE 50, MDV, VTL, TORNO. SEMIFLOTADA CLÁSICA Y VERTICALES OCULTOS",
+    "descripcion": "(Incluye tapas, sellos totales, chapetas, silicona perimetral y en uniones, chazos expansivos, tornos, basculantes, o cualquier sistema de apertura o ventilación, rejillas, niveles y plomos. *Cristal después de 16mm 20% adicional.",
+    "precio_antiguo": 60720,
+    "unidad": "m²",
+    "precio_actual": 66792
+    },
+    {
+    "item": "6.3.5",
+    "codigo_sap": "SC006003005",
+    "titulo": "Fachada Flotantes SISTEMA MODULAR UNITIZED FLOTADA 4 Y 6",
+    "descripcion": "incluye remates externos, anclajes, rieles y \/o cabezales, tapas internas o externas, cortafuegos, flanches (Si vienen incorporados al modulo desde la planta. *Incluye cristal hasta 16mm. ",
+    "precio_antiguo": 50600,
+    "unidad": "m²",
+    "precio_actual": 55660
+    },
+    {
+    "item": "6.3.5.1",
+    "codigo_sap": "SC006003051",
+    "titulo": "Fachada Flotantes SISTEMA MODULAR UNITIZED FLOTADA 4 Y 6",
+    "descripcion": "incluye remates externos, anclajes, rieles y \/o cabezales, tapas internas o externas, cortafuegos, flanches (Si vienen incorporados al modulo desde la planta. *Para otros espesores después de 16mm y cristal cámara, 15% adicional.",
+    "precio_antiguo": 58190,
+    "unidad": "m²",
+    "precio_actual": 64009
+    },
+    {
+    "item": "6.3.6",
+    "codigo_sap": "SC006003006",
+    "titulo": "SISTEMA PIEL DE VIDRIO",
+    "descripcion": "con siliconas en las juntas obligatorio, (Incluye: Tapas sellos totales, silicona perimetral  y en uniones, anclajes, chazos expansivos, tornos, basculantes o cualquier apertura o ventilació, rejillas, niveles, plomos, cortafuego estándar con lata inferior, lana, tubo adicional, con chapeta deslizable. *Incluye cristal hasta 16mm.",
+    "precio_antiguo": 67900,
+    "unidad": "m²",
+    "precio_actual": 74690
+    },
+    {
+    "item": "6.3.6.1",
+    "codigo_sap": "SC006003061",
+    "titulo": "SISTEMA PIEL DE VIDRIO",
+    "descripcion": "con siliconas en las juntas obligatorio, (Incluye: Tapas sellos totales, silicona perimetral  y en uniones, anclajes, chazos expansivos, tornos, basculantes o cualquier apertura o ventilació, rejillas, niveles, plomos, cortafuego estándar con lata inferior, lana, tubo adicional, con chapeta deslizable. *Para otros espesores después de 16mm y cristal cámara, 20% adicional.",
+    "precio_antiguo": 81480,
+    "unidad": "m²",
+    "precio_actual": 89628
+    },
+    {
+    "item": "6.3.7",
+    "codigo_sap": "SC006003007",
+    "titulo": "SISTEMA FACHADA CLÁSICA FLOTADA",
+    "descripcion": "con horizontales y verticales a la vista, silicona perimetral y en uniones, anclajes, chazos expansivos, tornos, basculantes o cualquier apertura o ventilación, rejillas, niveles, plomos, cortafuego estándar con lata inferior, lana, tubo adicional, con chapeta deslizable. *Incluye cristal hasta 16mm.",
+    "precio_antiguo": 67900,
+    "unidad": "m²",
+    "precio_actual": 74690
+    },
+    {
+    "item": "6.3.7.1",
+    "codigo_sap": "SC006003071",
+    "titulo": "SISTEMA FACHADA CLÁSICA FLOTADA",
+    "descripcion": "con horizontales y verticales a la vista, silicona perimetral y en uniones, anclajes, chazos expansivos, tornos, basculantes o cualquier apertura o ventilación, rejillas, niveles, plomos, cortafuego estándar con lata inferior, lana, tubo adicional, con chapeta deslizable. *Para otros espesores después de 16mm y cristal cámara, 20% adicional.",
+    "precio_antiguo": 81480,
+    "unidad": "m²",
+    "precio_actual": 89628
+    },
+    {
+    "item": "6.3.8",
+    "codigo_sap": "SC006003008",
+    "titulo": "SISTEMA CON VERTICALES OCULTOS",
+    "descripcion": "horizontales a la vista, (Sellamiento vertical, tapa y pisa vidrio horizontal, chazos expansivos,  tornos, basculantes o cualquier apertura o ventilación, rejillas, niveles, plomos, cortafuego estándar con lata inferior, lana, tubo adicional, con chapeta deslizable. *Incluye cristal hasta 16mm.",
+    "precio_antiguo": 67900,
+    "unidad": "m²",
+    "precio_actual": 74690
+    },
+    {
+    "item": "6.3.8.1",
+    "codigo_sap": "SC006003081",
+    "titulo": "SISTEMA CON VERTICALES OCULTOS;",
+    "descripcion": "horizontales a la vista, (Sellamiento vertical, tapa y pisa vidrio horizontal, chazos expansivos,  tornos, basculantes o cualquier apertura o ventilación, rejillas, niveles, plomos, cortafuego estándar con lata inferior, lana, tubo adicional, con chapeta deslizable. *Para otros espesores después de 16mm y cristal cámara, 20% adicional.",
+    "precio_antiguo": 81480,
+    "unidad": "m²",
+    "precio_actual": 89628
+    },
+    {
+    "item": "8.1.1",
+    "codigo_sap": "SC008001001",
+    "titulo": "Ascensores panorámicos y sistemas tensoestructurales. ",
+    "descripcion": "Ascensores panorámicos y sistemas tensoestructurales. ",
+    "precio_antiguo": 67900,
+    "unidad": "m²",
+    "precio_actual": 74690
+    }
+]

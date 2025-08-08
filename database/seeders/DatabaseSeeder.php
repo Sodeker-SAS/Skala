@@ -16,8 +16,9 @@ class DatabaseSeeder extends Seeder
     {
         // \App\Models\User::factory(10)->create();
         // La creación de datos de roles debe ejecutarse primero
-        $this->call(RoleTableSeeder::class);   
+        $this->call(RoleTableSeeder::class);
         // Los usuarios necesitarán los roles previamente generados
         $this->call(UserTableSeeder::class);
+        // $this->call(ItemsSapSeeder::class); // Seeder para los items SAP - Crea Items con el JSON
     }
 }
