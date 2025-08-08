@@ -634,11 +634,33 @@ var vue_sistemas = new Vue({
         //     $('#descripcion-' + id).prop("disabled", false);
         // },
         EliminarFila(id) {
-            // Eliminar la fila con el id correspondiente
-            this.registroSistemas.tipologias =
-                this.registroSistemas.tipologias.filter(
-                    (tipologia) => tipologia.id != id
-                );
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+            swalWithBootstrapButtons
+                .fire({
+                    title: "¿Está seguro que desea eliminar esta tipología?",
+                    text: "El registro se eliminará permanentemente",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    confirmButtonText: "Sí, eliminar!",
+                    cancelButtonText: "Cancelar",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                    // Eliminar la fila con el id correspondiente
+                        this.registroSistemas.tipologias =
+                            this.registroSistemas.tipologias.filter(
+                                (tipologia) => tipologia.id != id
+                            );
+                    }
+                });
         },
         FormatNumber(num) {
             if (num === null || num === undefined || isNaN(num)) return "";
