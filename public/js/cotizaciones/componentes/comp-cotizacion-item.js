@@ -40,7 +40,7 @@ Vue.component("comp-cotizacion-item", {
             const registro = {
                 idItem: this.item.id,
             };
-
+            this.composiciones = [];
             vue_global.ajax_peticion(
                 "ObtenerComposicionesCotizacion",
                 registro,
@@ -185,7 +185,9 @@ Vue.component("comp-cotizacion-item", {
 
         EvaluarAreaSuperaComp() {
             if (this.item.area_unit > 0 && this.totales.totalM2 > 0) {
-                const supera = this.item.area_unit < this.totales.totalM2;
+                const supera =
+                    this.item.area_unit.toFixed(3) <
+                    this.totales.totalM2.toFixed(3);
                 this.alerta.estado = supera;
                 this.alerta.mensaje = supera
                     ? "El área total de los detalles supera el área del item."

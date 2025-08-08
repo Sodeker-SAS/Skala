@@ -225,7 +225,7 @@ Vue.component("comp-cotizacion-item-composicion", {
           <th class="py-1">Total</th>
           <th class="py-1">Unidad</th>
           <th class="py-1">$/Total</th>
-          <th class="py-1" style="min-width: 200px">Notas</th>
+          <th class="py-1" style="min-width: 160px">Notas</th>
           <th class="py-1 text-center" style="width: 10px">M2</th>
           <th class="py-0" v-if="tipoVista != 'ver' ">
             <div class="hstack gap-3 fs-15">
