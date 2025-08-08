@@ -1032,10 +1032,21 @@ class CotizacionesController extends Controller {
     
                     $precio_ensamble = PrecioInstalacionLine::find($id_item_precio_ensamble)->valor ?? 0;
                     $precio_instalacion = PrecioInstalacionLine::find($id_item_precio_instalacion)->valor ?? 0;
-    
-                    $total_ensamble = $precio_ensamble * $area;
-                    $total_instalacion = $precio_instalacion * $area;
+                    
 
+
+                    $area_unit_item = $cotizacion_item->area_unit; //Area del item principal
+
+                    // Si el áre total del item es inferior a 1.00, se toma el valor de mano de obra por 1.00 m2 completo
+                    if ($area_unit_item > 0 && $area_unit_item >= 1.00) {
+                        $total_ensamble = $precio_ensamble * $area;
+                        $total_instalacion = $precio_instalacion * $area;
+
+                    } elseif ($area_unit_item > 0 && $area_unit_item < 1.00) {
+                        $total_ensamble = $precio_ensamble * 1;
+                        $total_instalacion = $precio_instalacion * 1;
+                    }
+                    
                     $vlr_unit_mano_obra_ensamble += $total_ensamble;
                     $vlr_unit_mano_obra_instalacion += $total_instalacion;
                 }
