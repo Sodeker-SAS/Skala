@@ -1050,7 +1050,7 @@ class radicacionController extends Controller{
         try {
             $idRadicado=$datos->idRadicado;
             $itemsRadicado = DB::table('radicaciones_items')
-                ->join('contratos_lines', 'radicaciones_items.idItemContrato', '=', 'contratos_lines.id')
+                ->leftJoin('contratos_lines', 'radicaciones_items.idItemContrato', '=', 'contratos_lines.id')
                 ->where('radicaciones_items.idRadicacion', $idRadicado)
                 ->select(
                     'radicaciones_items.id',
