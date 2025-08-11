@@ -254,19 +254,38 @@ class SistemasController extends Controller
                 $sistema->url_adjunto = $urlArchivo;
             }
             $sistema->save();
-            sistemas_tipologias::where('id_sistema', $sistema->id)->delete();
-            if (count($tipologias) > 0) {
-                foreach ($tipologias as $tipologia) {
-                    $sistemas_tipologia = new sistemas_tipologias();
-                    $sistemas_tipologia->id_sistema = $sistema->id;
-                    $sistemas_tipologia->descripcion = $tipologia->descripcion;
-                    $sistemas_tipologia->id_usuario_crea = $userId;
-                    $sistemas_tipologia->id_usuario_modifica = $userId;
-                    $sistemas_tipologia->created_at = date('Y-m-d H:i:s');
-                    $sistemas_tipologia->updated_at = date('Y-m-d H:i:s');
-                    $sistemas_tipologia->save();
+            // === Sincronización de tipologías ===
+            $idsExistentes = sistemas_tipologias::where('id_sistema', $sistema->id)->pluck('id')->toArray();
+            $idsDelRequest = [];
+
+            foreach ($tipologias as $tipologia) {
+                if (!empty($tipologia->id)) {
+                    $idsDelRequest[] = $tipologia->id;
+                }
+
+                if (!empty($tipologia->id) && in_array($tipologia->id, $idsExistentes)) {
+                    sistemas_tipologias::where('id', $tipologia->id)->update([
+                        'descripcion' => $tipologia->descripcion,
+                        'id_usuario_modifica' => $userId,
+                        'updated_at' => now(),
+                    ]);
+                } else {
+                    sistemas_tipologias::create([
+                        'id_sistema' => $sistema->id,
+                        'descripcion' => $tipologia->descripcion,
+                        'id_usuario_crea' => $userId,
+                        'id_usuario_modifica' => $userId,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
                 }
             }
+
+            $idsParaEliminar = array_diff($idsExistentes, $idsDelRequest);
+            if (!empty($idsParaEliminar)) {
+                sistemas_tipologias::whereIn('id', $idsParaEliminar)->delete();
+            }
+
             $mensaje = [
                 "titulo" => "Éxito", "mensaje" => "Se ha actualizado correctamente", "tipo" => "success"
             ];

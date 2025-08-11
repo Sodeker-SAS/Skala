@@ -159,7 +159,17 @@ class RadicacionComprasController extends Controller
                             'RC.has_accesorios as existeAccesorios',
                             'RC.has_perfiles as existePerfiles',
                             'RC.has_vidrios as existeVidrios',
-                            'RC.has_paneles as existePaneles'
+                            'RC.has_paneles as existePaneles',
+                            DB::raw('
+                                CASE
+                                    WHEN EXISTS (
+                                        SELECT 1
+                                        FROM solicitudes_materiales SM
+                                        WHERE SM.id_radicado = R.id
+                                    ) THEN 1
+                                    ELSE 0
+                                END as conSolicitudes
+                            ')
                         ])
                         ->leftJoin('radicaciones_compras as RC', 'R.id', '=', 'RC.idRadicacion')
                         ->leftJoin('contratos as C', 'C.id', '=', 'R.idContrato')

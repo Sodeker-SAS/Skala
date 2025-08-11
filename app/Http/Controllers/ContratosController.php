@@ -1336,8 +1336,9 @@ class ContratosController extends Controller
                 $id_contratos_adjuntos=$registroAdjuntoContrato->id;
                 //fin Guardar Excel
 
+                // cotizacion arketipo = formato = 2
                 if ($formato_cotizacion == 2) {
-                        // dd('llega x');
+
                     $rutaCarpeta = public_path('ruta');
                     if (!is_dir($rutaCarpeta)) {
                             // Definir la ruta de la carpeta

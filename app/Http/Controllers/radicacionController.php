@@ -968,6 +968,7 @@ class radicacionController extends Controller{
             if ($datos -> idLineaIng != 4) {
                 $itemsContratos = contratos_lines::where('idContrato', $datos->idContrato)
                         ->where('formato_cotizacion', '<>', 2)
+                        ->where('estado', 1)
                         ->where(function ($query) use ($datos) {
                             $query->where('radicacion_metro_cuadrado', 0)
                                     ->where('saldoCantidad', '>', 0)
@@ -982,6 +983,7 @@ class radicacionController extends Controller{
             } else {
                 $itemsContratos = contratos_lines::where('idContrato', $datos->idContrato)
                         ->where('formato_cotizacion', 2)
+                        ->where('estado', 1)
                         ->where(function ($query) use ($datos) {
                             $query->where('radicacion_metro_cuadrado', 0)
                                     ->where('saldoCantidad', '>', 0);
