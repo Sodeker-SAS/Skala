@@ -25,6 +25,9 @@ app/storage/
 /storage/framework/views/*.php
 /bootstrap/cache/*.php
 
+# Ignorar caché de Laravel Excel
+/storage/framework/cache/laravel-excel/
+
 # Ignorar archivos generados por composer
 composer.lock
 npm-debug.log
