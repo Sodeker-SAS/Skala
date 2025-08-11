@@ -147,37 +147,65 @@ class PreciosInstalacionesController extends Controller
                     'id_usuario_modifica' => $id_usuario,
                     'updated_at' => $fecha_actual,
                 ]);
-    
-                // Eliminar lines si existen
-                $lineas_existentes = precios_instalaciones_lines::where('id_precios_instalaciones', $datos->id)->count();
-                if ($lineas_existentes > 0) {
-                    precios_instalaciones_lines::where('id_precios_instalaciones', $datos->id)->delete();
+            }
+            // Obtener ID correcto para las líneas (nuevo o existente)
+            $idLista = $precios_instalacion->id;
+             // 2) Indexar líneas existentes por id_item_sap
+            $existentes = precios_instalaciones_lines::where('id_precios_instalaciones', $idLista)
+                        ->get()
+                        ->keyBy('id_item_sap'); // <-- clave es el item SAP
+
+            // 3) Normalizar entrada y recoger ids SAP entrantes
+            $entrantes = collect($datos->precios_instalaciones_lines ?? [])
+                ->mapWithKeys(function ($line) {
+                    // $line->id == id de precios_instalaciones_sap_items
+                    return [(int)$line->id => [
+                        'valor' => (string)$line->valor, // si viene string decimal
+                    ]];
+                });
+
+            $idsSapEntrantes = $entrantes->keys()->all();
+
+            // 4) Upsert manual por id_item_sap
+            foreach ($entrantes as $idItemSap => $payload) {
+                if ($existentes->has($idItemSap)) {
+                    // Actualizar solo si cambió algo (opcional)
+                    $line = $existentes->get($idItemSap);
+                    $line->update([
+                        'valor'               => $payload['valor'],
+                        'id_usuario_modifica' => $id_usuario,
+                        'updated_at'          => $fecha_actual,
+                    ]);
+                } else {
+                    // Crear nueva línea
+                    precios_instalaciones_lines::create([
+                        'id_precios_instalaciones' => $idLista,
+                        'id_item_sap'              => $idItemSap,
+                        'valor'                    => $payload['valor'],
+                        'id_usuario_crea'          => $id_usuario,
+                        'id_usuario_modifica'      => $id_usuario,
+                        'created_at'               => $fecha_actual,
+                        'updated_at'               => $fecha_actual,
+                    ]);
                 }
             }
-    
-            // Obtener ID correcto para las líneas (nuevo o existente)
-            $id_lista = $precios_instalacion->id;
-    
-            // Crear las nuevas líneas
-            foreach ($datos->precios_instalaciones_lines as $line) {
-                precios_instalaciones_lines::create([
-                    'id_precios_instalaciones' => $id_lista,
-                    'id_item_sap' => $line->id,
-                    'valor' => $line->valor,
-                    'id_usuario_crea' => $id_usuario,
-                    'id_usuario_modifica' => $id_usuario,
-                    'created_at' => $fecha_actual,
-                    'updated_at' => $fecha_actual,
-                ]);
+
+            // 5) Eliminar las líneas que ya no vienen en el payload
+            if (!empty($idsSapEntrantes)) {
+                precios_instalaciones_lines::where('id_precios_instalaciones', $idLista)
+                    ->whereNotIn('id_item_sap', $idsSapEntrantes)
+                    ->delete();
+            } else {
+                // Si viene vacío, borra todas las líneas de esa lista
+                precios_instalaciones_lines::where('id_precios_instalaciones', $idLista)->delete();
             }
             $mensaje = ["Titulo" => "Éxito", "Respuesta" => "Se guardó de manera correcta", "Tipo" => "success"];
         } catch (\Throwable $th) {
             dd($th);
             $mensaje = ["Titulo" => "Error", "Respuesta" => "Algo salió mal. Contacte con el administrador del sistema.", "Tipo" => "error"];
         }
-    
         return json_encode($mensaje);
-    }    
+    }
     public function ListarListasPrecios(){
         try {
             $precios_instalaciones = DB::table('precios_instalaciones')
