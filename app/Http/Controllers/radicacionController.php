@@ -965,38 +965,72 @@ class radicacionController extends Controller{
         $itemsContratos="";
         $Tipouser = Auth::user()->roles->first()->name;
         try {
-            if ($datos -> idLineaIng != 4) {
+            // if ($datos -> idLineaIng != 4) {
+            //     $itemsContratos = contratos_lines::where('idContrato', $datos->idContrato)
+            //             ->where('formato_cotizacion', '<>', 2)
+            //             ->where('estado', 1)
+            //             ->where(function ($query) use ($datos) {
+            //                 $query->where('radicacion_metro_cuadrado', 0)
+            //                         ->where('saldoCantidad', '>', 0)
+            //                         ->where('formato_cotizacion', '<>', 2);
+            //             })
+            //             ->orWhere(function ($query) use ($datos) {
+            //                 $query->where('idContrato', $datos->idContrato)
+            //                         ->where('radicacion_metro_cuadrado', 1)
+            //                         ->where('saldoM2', '>', 0);
+            //             })
+            //             ->get();
+            // } else {
+            //     $itemsContratos = contratos_lines::where('idContrato', $datos->idContrato)
+            //             ->where('formato_cotizacion', 2)
+            //             ->where('estado', 1)
+            //             ->where(function ($query) use ($datos) {
+            //                 $query->where('radicacion_metro_cuadrado', 0)
+            //                         ->where('saldoCantidad', '>', 0);
+            //             })
+            //             ->orWhere(function ($query) use ($datos) {
+            //                 $query->where('idContrato', $datos->idContrato)
+            //                         ->where('radicacion_metro_cuadrado', 1)
+            //                         ->where('saldoM2', '>', 0)
+            //                         ->where('formato_cotizacion', 2);
+            //             })
+            //             ->get();
+            //     // dd($itemsContratos);
+            // }
+
+            if ($datos->idLineaIng != 4) {
+                // formato_cotizacion <> 2
                 $itemsContratos = contratos_lines::where('idContrato', $datos->idContrato)
-                        ->where('formato_cotizacion', '<>', 2)
-                        ->where('estado', 1)
-                        ->where(function ($query) use ($datos) {
-                            $query->where('radicacion_metro_cuadrado', 0)
-                                    ->where('saldoCantidad', '>', 0)
-                                    ->where('formato_cotizacion', '<>', 2);
-                        })
-                        ->orWhere(function ($query) use ($datos) {
-                            $query->where('idContrato', $datos->idContrato)
-                                    ->where('radicacion_metro_cuadrado', 1)
-                                    ->where('saldoM2', '>', 0);
-                        })
-                        ->get();
+                    ->where('estado', 1)
+                    ->where('formato_cotizacion', '<>', 2)
+                    ->where(function ($q) {
+                        $q->where(function ($q1) {
+                            $q1->where('radicacion_metro_cuadrado', 0)
+                                ->where('saldoCantidad', '>', 0);
+                        })->orWhere(function ($q2) {
+                            $q2->where('radicacion_metro_cuadrado', 1)
+                                ->where('saldoM2', '>', 0);
+                        });
+                    })
+                    ->get();
+            
             } else {
+                // formato_cotizacion = 2
                 $itemsContratos = contratos_lines::where('idContrato', $datos->idContrato)
-                        ->where('formato_cotizacion', 2)
-                        ->where('estado', 1)
-                        ->where(function ($query) use ($datos) {
-                            $query->where('radicacion_metro_cuadrado', 0)
-                                    ->where('saldoCantidad', '>', 0);
-                        })
-                        ->orWhere(function ($query) use ($datos) {
-                            $query->where('idContrato', $datos->idContrato)
-                                    ->where('radicacion_metro_cuadrado', 1)
-                                    ->where('saldoM2', '>', 0)
-                                    ->where('formato_cotizacion', 2);
-                        })
-                        ->get();
-                // dd($itemsContratos);
+                    ->where('estado', 1)
+                    ->where('formato_cotizacion', 2)
+                    ->where(function ($q) {
+                        $q->where(function ($q1) {
+                            $q1->where('radicacion_metro_cuadrado', 0)
+                                ->where('saldoCantidad', '>', 0);
+                        })->orWhere(function ($q2) {
+                            $q2->where('radicacion_metro_cuadrado', 1)
+                                ->where('saldoM2', '>', 0);
+                        });
+                    })
+                    ->get();
             }
+
             if ($datos -> radicacionObraCompensar == true) {
                 $itemsContratos = contratos_lines::where('idContrato', $datos->idContrato)
                         ->get();
