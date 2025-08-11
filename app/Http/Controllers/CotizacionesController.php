@@ -1015,40 +1015,58 @@ class CotizacionesController extends Controller {
                 ->where('l.tipo', 1)
                 ->get();
             
-                
+            
             if (count($composiciones_lines_ventaneria) > 0) {
 
                 $vlr_unit_mano_obra_ensamble = 0.00;
                 $vlr_unit_mano_obra_instalacion = 0.00;
                     
                 foreach ($composiciones_lines_ventaneria as $line) {
-                    $id_articulo = $line->id_articulo;
-                    $area = $line->total;
-    
-                    //Obtener valores de mano obra instalacion y ensamble
-                    $sistema = Sistema::find($id_articulo);
-                    $id_item_precio_ensamble = $sistema->id_item_precio_ensamble ?? 0;
-                    $id_item_precio_instalacion = $sistema->id_item_precio_instalacion ?? 0;
-    
-                    $precio_ensamble = PrecioInstalacionLine::find($id_item_precio_ensamble)->valor ?? 0;
-                    $precio_instalacion = PrecioInstalacionLine::find($id_item_precio_instalacion)->valor ?? 0;
                     
-
-
                     $area_unit_item = $cotizacion_item->area_unit; //Area del item principal
 
-                    // Si el áre total del item es inferior a 1.00, se toma el valor de mano de obra por 1.00 m2 completo
+                    // si el area total del item es superior a 1.00 calcula mano de obra proporcional al área real.
                     if ($area_unit_item > 0 && $area_unit_item >= 1.00) {
+
+                        $id_articulo = $line->id_articulo;
+                        $area = $line->total;
+        
+                        //Obtener valores de mano obra instalacion y ensamble
+                        $sistema = Sistema::find($id_articulo);
+                        $id_item_precio_ensamble = $sistema->id_item_precio_ensamble ?? 0;
+                        $id_item_precio_instalacion = $sistema->id_item_precio_instalacion ?? 0;
+        
+                        $precio_ensamble = PrecioInstalacionLine::find($id_item_precio_ensamble)->valor ?? 0;
+                        $precio_instalacion = PrecioInstalacionLine::find($id_item_precio_instalacion)->valor ?? 0;
+
                         $total_ensamble = $precio_ensamble * $area;
                         $total_instalacion = $precio_instalacion * $area;
 
+                        $vlr_unit_mano_obra_ensamble += $total_ensamble;
+                        $vlr_unit_mano_obra_instalacion += $total_instalacion;
+
+
+                    // si el area total del item es inferior a 1.00 calcula mano de obra toma el registro con mayor área y cobra como si fuera 1 m2
                     } elseif ($area_unit_item > 0 && $area_unit_item < 1.00) {
+
+                        $registro_con_area_mayor = $composiciones_lines_ventaneria->sortByDesc('total')->first();
+                        $id_articulo = $registro_con_area_mayor->id_articulo;
+                        $sistema = Sistema::find($id_articulo);
+                        $id_item_precio_ensamble = $sistema->id_item_precio_ensamble ?? 0;
+                        $id_item_precio_instalacion = $sistema->id_item_precio_instalacion ?? 0;
+
+                        $precio_ensamble = PrecioInstalacionLine::find($id_item_precio_ensamble)->valor ?? 0;
+                        $precio_instalacion = PrecioInstalacionLine::find($id_item_precio_instalacion)->valor ?? 0;
+
                         $total_ensamble = $precio_ensamble * 1;
                         $total_instalacion = $precio_instalacion * 1;
+                        
+                        $vlr_unit_mano_obra_ensamble += $total_ensamble;
+                        $vlr_unit_mano_obra_instalacion += $total_instalacion;
+
+                        break; // Salir del bucle ya que solo se necesita un registro para el cálculo de mano de obra (el registro con area mayor)
                     }
                     
-                    $vlr_unit_mano_obra_ensamble += $total_ensamble;
-                    $vlr_unit_mano_obra_instalacion += $total_instalacion;
                 }
 
             } else {
