@@ -11,6 +11,7 @@ use App\Models\precios_instalaciones;
 use App\Models\precios_instalaciones_lines;
 use App\Models\precios_instalaciones_sap_items;
 use App\Models\mano_obra_liquidaciones;
+use App\Models\contratos_lines_historial;
 use PhpOffice\PhpSpreadsheet\Cell\Cell;
 use PhpOffice\PhpSpreadsheet\Cell\DataType; 
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -103,39 +104,6 @@ class ProductosImport implements ToCollection, WithStartRow
         $dataArray = $data; // Tu array de datos aquí
 
 
-        // -----GRUPOS 
-        // $grupos = [];
-        // $grupoActual = [];
-
-        // dd(json_encode($dataArray));
-        // foreach ($dataArray as $item) {
-
-        //     if (isset($item[0]) && $item[0] === "Mano De Obra Utilizada") { // no tener en cuenta los items de mano de obra instalacion.
-        //         break; // Salir del foreach
-        //     }
-
-        //     if (isset($item[0]) && $item[0] === "Item") {
-        //         // Si encontramos la palabra "Item", creamos un nuevo grupo y reiniciamos el grupo actual
-        //         if (!empty($grupoActual)) {
-        //             $grupos[] = $grupoActual;
-        //             $grupoActual = [];
-        //         }
-        //     }
-        //     // Agregamos el item actual al grupo actual
-        //     $grupoActual[] = $item;
-        // }
-
-        // // Agregamos el último grupo al array de grupos (si hay algún item en el grupo actual)
-        // if (!empty($grupoActual)) {
-        //     $grupos[] = $grupoActual;
-        // }
-
-
-
-        // FIN GRUPOS ------
-
-
-
         $grupos = [];
         $manoObra = [];
         $grupoActual = [];
@@ -191,41 +159,6 @@ class ProductosImport implements ToCollection, WithStartRow
 
         $manoObraEstructurada = [];
 
-        // foreach ($manoObra as $grupo) {
-        //     $itemData = [
-        //         'Item' => null,
-        //         'Cantidad' => null,
-        //         'Descripcion' => null,
-        //         'tipo' => null,
-        //         'Area Item' => null,
-        //         'Codificacion SAP' => null
-        //     ];
-
-        //     foreach ($grupo as $linea) {
-        //         // Línea con Item y Cantidad
-        //         if (isset($linea[0]) && strtolower($linea[0]) === 'item') {
-        //             $itemData['Item'] = $linea[1] ?? null;
-        //             $itemData['Cantidad'] = $linea[3] ?? null;
-        //             $itemData['Descripcion'] = $linea[4] ?? null;
-        //         }
-
-        //         // Línea con tipo y área
-        //         elseif (isset($linea[0]) && strtolower($linea[0]) === 'tipo') {
-        //             $itemData['tipo'] = $linea[1] ?? null;
-        //             $itemData['Area Item'] = $linea[3] ?? null;
-        //         }
-
-        //         // Línea con codificación SAP (solo texto plano)
-        //         elseif (count($linea) === 1 && is_string($linea[0])) {
-        //             $itemData['Codificacion SAP'] = $linea[0];
-        //         }
-        //     }
-
-        //     // Validar que sea un grupo válido con Item
-        //     if (!empty($itemData['Item'])) {
-        //         $manoObraEstructurada[] = $itemData;
-        //     }
-        // }
 
         foreach ($manoObra as $grupo) {
             $itemData = [
@@ -565,6 +498,8 @@ class ProductosImport implements ToCollection, WithStartRow
                 $idCreacion = $registro->id;
                 array_push($arrayidsNuevosProductos,$idCreacion);
             };
+
+
             $cont=1;  
             $actualizarRegistro=contratos_lines::find($idCreacion);
             $actualizarRegistro->campo7='Ubicacion';
@@ -634,9 +569,10 @@ class ProductosImport implements ToCollection, WithStartRow
                             $value=number_format($value, 0, '.', '');                        
                             $actualizarRegistro->campo20=$value;
                         }
+
                         $totalPrecio=$value;
                         $precioTotalCalculado=$value;
-                    break;
+                        break;
                     case 'Precio $/m2':
                         $actualizarRegistro->campo21=$key;
                         $value = floatval($value);
@@ -718,6 +654,26 @@ class ProductosImport implements ToCollection, WithStartRow
             // dd($actualizarRegistro);
             $actualizarRegistro->idAdjuntoCotizacion= $this->idAdjuntoCotizacion;
             $actualizarRegistro->save();
+
+            // Guardar el registro en la tabla contratos_lines_historial
+            $registro_historial = new contratos_lines_historial();
+            $registro_historial->id_contrato = $this->idContrato;
+            $registro_historial->id_contrato_line = $registro->id;
+            $registro_historial->tipo = 1; // 1 para creación
+            $registro_historial->json = json_encode($item);
+            $registro_historial->color = $desiredValue;
+            $registro_historial->estado = 1;
+            $registro_historial->id_usuario_crea = Auth()->id();
+            $registro_historial->created_at = date('Y-m-d H:i:s');
+            $registro_historial->id_usuario_modifica = Auth()->id();
+            $registro_historial->updated_at = date('Y-m-d H:i:s');
+            $registro_historial->cantidad = $actualizarRegistro->campo14;
+            $registro_historial->area = $actualizarRegistro->campo16;
+            $registro_historial->precio_total = $actualizarRegistro->campo20;
+            $registro_historial->color = $actualizarRegistro->linea_8;
+            $registro_historial->save();
+            // ------
+            
             $contondorTemporal++;
             $contadorItem++;
         }
