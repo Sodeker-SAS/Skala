@@ -16,6 +16,7 @@ class contratos_lines_historial extends Model
         'id_contrato_line',
         'tipo', // 	1=cot inicial, 2=descontratación, 3=adicional, 4=anulado	
         'json',
+        'descripcion',
         'cantidad',
         'area',
         'precio_total',

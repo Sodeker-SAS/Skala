@@ -661,6 +661,7 @@ class ProductosImport implements ToCollection, WithStartRow
             $registro_historial->id_contrato_line = $registro->id;
             $registro_historial->tipo = 1; // 1 para creación
             $registro_historial->json = json_encode($item);
+            $registro_historial->descripcion = '+' . $actualizarRegistro->campo14;
             $registro_historial->color = $desiredValue;
             $registro_historial->estado = 1;
             $registro_historial->id_usuario_crea = Auth()->id();

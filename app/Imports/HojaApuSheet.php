@@ -11,6 +11,7 @@ use PhpOffice\PhpSpreadsheet\Reader\BaseReader;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use App\Models\contratos_lines;
 use App\Models\contratos_totales;
+use App\Models\contratos_lines_historial;
 use Illuminate\Support\Facades\Log;
 class HojaApuSheet implements ToCollection
 {
@@ -388,6 +389,26 @@ class HojaApuSheet implements ToCollection
             $registro->color=$colorApu;
             $registro->linea_8=$colorApu;
             $registro->save();
+            
+            // Guardar el registro en la tabla contratos_lines_historial
+            $registro_historial = new contratos_lines_historial();
+            $registro_historial->id_contrato = $this->idContrato;
+            $registro_historial->id_contrato_line = $registro->id;
+            $registro_historial->tipo = 1; // 1 para creación
+            $registro_historial->json = json_encode($datos);
+            $registro_historial->descripcion = '+' . $registro->campo14;
+            $registro_historial->color = $colorApu;
+            $registro_historial->estado = 1;
+            $registro_historial->id_usuario_crea = Auth()->id();
+            $registro_historial->created_at = date('Y-m-d H:i:s');
+            $registro_historial->id_usuario_modifica = Auth()->id();
+            $registro_historial->updated_at = date('Y-m-d H:i:s');
+            $registro_historial->cantidad = $registro->campo14;
+            $registro_historial->area = $registro->campo16;
+            $registro_historial->precio_total = $registro->campo20;
+            $registro_historial->color = $colorApu;
+            $registro_historial->save();
+            // ------
         }
         $precioTotalContrato = contratos_totales::where('idContrato', $this->idContrato)->first();
         if ($precioTotalContrato) {
