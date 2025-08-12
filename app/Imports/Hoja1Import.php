@@ -8,6 +8,7 @@ use Maatwebsite\Excel\Concerns\WithCustomValueBinder;
 use App\Models\json_productos;
 use App\Models\contratos_lines;
 use App\Models\contratos_totales;
+use App\Models\contratos_lines_historial;
 use Illuminate\Support\Facades\Log;
 class Hoja1Import implements ToCollection,WithCustomValueBinder
 {
@@ -78,6 +79,35 @@ class Hoja1Import implements ToCollection,WithCustomValueBinder
                 $actualizarRegistro->idLinea=2;
                 $actualizarRegistro->tipoLiquidacion = 2;
                 $actualizarRegistro->save();
+
+                $json = [
+                    'tipo' => 'arketipo',
+                    'item' => $actualizarRegistro->campo2,
+                    'descripcion' => $actualizarRegistro->campo4,
+                    'codigo' => $actualizarRegistro->campo6,
+                    'cantidad' => $actualizarRegistro->campo14,
+                    'precio_total' => $actualizarRegistro->campo20,
+                ];
+
+                // Guardar el registro en la tabla contratos_lines_historial
+                $registro_historial = new contratos_lines_historial();
+                $registro_historial->id_contrato = $this->idContrato;
+                $registro_historial->id_contrato_line = $actualizarRegistro->id;
+                $registro_historial->tipo = 1; // 1 para creación
+                $registro_historial->json = json_encode($json);
+                $registro_historial->descripcion = '+' . $actualizarRegistro->campo14;
+                $registro_historial->color = null;
+                $registro_historial->estado = 1;
+                $registro_historial->id_usuario_crea = Auth()->id();
+                $registro_historial->created_at = date('Y-m-d H:i:s');
+                $registro_historial->id_usuario_modifica = Auth()->id();
+                $registro_historial->updated_at = date('Y-m-d H:i:s');
+                $registro_historial->cantidad = $actualizarRegistro->campo14;
+                $registro_historial->area = null;
+                $registro_historial->precio_total = $actualizarRegistro->campo20;
+                $registro_historial->color = null;
+                $registro_historial->save();
+                // ------
             }
             $contador++;
         }
