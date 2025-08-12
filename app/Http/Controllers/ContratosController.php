@@ -25,6 +25,7 @@ use App\Models\User;
 use App\Models\paises;
 use App\Models\precios_instalaciones_sap_items;
 use App\Models\precios_instalaciones_lines;
+use App\Models\contratos_lines_historial;
 
 
 use App\Imports\ProductosImport;
@@ -3989,6 +3990,8 @@ class ContratosController extends Controller
                         unlink($rutaArchivo);
                     }
 
+                    $opcion = "nueva"; // para indicar que es una nueva cotizacion 
+
                     Excel::import(new ArketiposImport($idContrato,$opcion,$id_contratos_adjuntos),request()->file('fileDato'));
                      //asignar valores originales
                     $registrosProductos=DB::table('contratos_lines')
@@ -4058,7 +4061,9 @@ class ContratosController extends Controller
                     ->where('estado',1)
                     ->update(['formato_cotizacion' => 2]);
                 } else {
-                    // //dd('llega a importacion ProductosImport');
+
+                    $opcion = "nueva"; // para indicar que es una nueva cotizacion
+                    
                     Excel::import(new ProductosImport($idContrato,$linea,$opcion,$id_contratos_adjuntos),request()->file('fileDato'));
                     //asignar valores originales
                     $registrosProductos=DB::table('contratos_lines')
@@ -4281,7 +4286,7 @@ class ContratosController extends Controller
                 ]);
                 // dd($registroAdjuntoContrato);
                 $linea=$datos->idLinea;
-                $opcion=0;
+                $opcion = "nueva";
                 $id_contratos_adjuntos= $registroAdjuntoContrato->id;
                 Excel::import(new ProductosApuImport($idContrato,$linea,$opcion,$id_contratos_adjuntos),request()->file('fileDato'));
                 if (session()->has('tiene_formula')) {
@@ -4384,6 +4389,9 @@ class ContratosController extends Controller
                 $kardexContrato -> id_contrato = $idContrato;
                 $kardexContrato -> estado = 1;
                 $kardexContrato->save();
+
+                $this->CrearHistorialItem('adicional', $item, null, $idContrato);
+
             }
             foreach ($cambios as $cambio){
                 $nuevoMovimiento = new kardex_contratos();
@@ -4393,12 +4401,16 @@ class ContratosController extends Controller
                 $nuevoMovimiento -> estado = 1;
                 $nuevoMovimiento -> save();
 
+                $this->CrearHistorialItem('adicional', $cambio->itemEntrada, null, $idContrato);
+
                 $productoEliminado = contratos_lines::find($cambio -> itemSalida);
                 $productoEliminado -> estado = 0;
                 $productoEliminado -> saldoM2 = 0;
                 $productoEliminado -> saldoCantidad = 0;
                 $productoEliminado->updated_at=$fechaTime;
                 $productoEliminado -> save();
+
+                $this->CrearHistorialItem('descontratacion', $cambio->itemSalida, $cambio->itemEntrada, $idContrato);
                 
 
                 // si el producto cambiado (eliminado) es de la cotizacion inicial del contrato, reemplazar el nuevo como si fuera inicial tambien.
@@ -4459,6 +4471,98 @@ class ContratosController extends Controller
         }
         return json_encode($mensaje);
     }
+
+
+    public function CrearHistorialItem($tipo, $id_item, $id_item_cambio, $id_contrato) {
+        /* 
+        Esta función crea un historial de cambios para un item en un contrato.
+            Parámetros:
+            - $tipo: Tipo de cambio ('adicional', 'descontratacion', etc.)
+            - $id_item: ID del item que se está modificando o agregando.
+            - $id_item_cambio: ID del item que se está reemplazando (si aplica).
+            - $id_contrato: ID del contrato al que pertenece el item.
+        */
+
+        try {
+
+            $producto = contratos_lines::find($id_item);
+            $formato_cotizacion = $producto->formato_cotizacion;
+
+            // Verifica si el producto adicional es de tipo FP-PRO o APU
+            if ($formato_cotizacion == 1 || $formato_cotizacion == 3) {
+                $json_item_adicional = [
+                    "Item" => $producto->campo2,
+                    "Serie" => $producto->campo4,
+                    "Tipo" => $producto->campo6 ,
+                    "Ubicacion" => $producto->campo8 ,
+                    "L" => $producto->campo10 ,
+                    "H" => $producto->campo12 ,
+                    "Cantidad" => $producto->campo14 ,
+                    "Area m2" => $producto->campo16 ,
+                    "Precio unit." => $producto->campo18 ,
+                    "precio total" => $producto->campo20 ,
+                    "Precio m2" => $producto->campo22 ,
+                    "Vidrio" => $producto->campo24,
+                    "Color" => $producto->color,
+                ];
+            }
+            elseif ($formato_cotizacion == 2) {
+                // Verifica si el producto adicional es de tipo ARKETIPO
+                $json_item_adicional = [
+                    'tipo' => 'arketipo',
+                    'item' => $producto->campo2,
+                    'descripcion' => $producto->campo4,
+                    'codigo' => $producto->campo6,
+                    'cantidad' => $producto->campo14,
+                    'precio_total' => $producto->campo20,
+                ];
+            }
+
+            // Determinar el signo según el tipo original
+            $signo = ($tipo === 'adicional') ? '+' : (($tipo === 'descontratacion') ? '-' : '');
+
+            if ($tipo == 'adicional') {
+                $tipo = 3; // 3 = adicional
+            }elseif ($tipo == 'descontratacion') {
+                $tipo = 2; // 2 = descontratacion
+            }
+
+            // Guardar el registro en la tabla contratos_lines_historial
+            $registro_historial = new contratos_lines_historial();
+            $registro_historial->id_contrato = $id_contrato;
+            $registro_historial->id_contrato_line = $producto->id;
+            $registro_historial->id_contrato_line_cambio = $id_item_cambio;
+            $registro_historial->tipo =  $tipo;
+            $registro_historial->json = json_encode($json_item_adicional);
+            $registro_historial->descripcion = $signo . $producto->campo14;
+            $registro_historial->estado = 1;
+            $registro_historial->id_usuario_crea = Auth()->id();
+            $registro_historial->created_at = date('Y-m-d H:i:s');
+            $registro_historial->id_usuario_modifica = Auth()->id();
+            $registro_historial->updated_at = date('Y-m-d H:i:s');
+            $registro_historial->cantidad = $producto->campo14;
+            $registro_historial->area = $producto->campo16;
+            $registro_historial->precio_total = $producto->campo20;
+            $registro_historial->color = $producto->color;
+            $registro_historial->save();
+            // ------
+
+            Log::info('Historial de item creado exitosamente', [
+                'tipo' => $tipo,
+                'id_item' => $id_item,
+                'id_contrato' => $id_contrato,
+                'json_item_adicional' => $json_item_adicional
+            ]);
+
+            return true;
+
+        } catch (\Throwable $th) {
+            Log::error('Error al crear historial de item: ' . $th->getMessage());
+
+            return false;
+        }
+    }
+
 
     public function CancelarCambiosItems() {
         $datos = json_decode($_POST['data']);
