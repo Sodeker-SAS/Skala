@@ -1391,7 +1391,7 @@
                                             Adjuntos
                                         </a>
                                     </li>
-                                    <li class="nav-item" @click="ListarRadicadosContratos()">
+                                    <li class="nav-item" @click="ObtenerinformacionControl()">
                                         <a class="nav-link fw-semibold" data-bs-toggle="tab" href="#project-control"
                                             role="tab" aria-selected="false" tabindex="-1">
                                             Control
@@ -3384,6 +3384,58 @@
                                                             <span class="badge bg-soft-danger text-danger" v-if="item.estado == 6">ANULADO</span>
                                                             <span class="badge bg-soft-info text-info" v-if="(item.estado == 2 || item.estado == 7 || item.estado == 8)">EN INGENIERÍA</span>
                                                             <span class="badge bg-soft-primary text-primary" v-if="item.estado == 9">EN PLANTA</span>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                    <div class="card text-muted mb-3">
+                                        <div class="card-header align-items-center d-flex">
+                                            <h4 class="card-title mb-0 flex-grow-1">Historial</h4>
+                                        </div>
+                                        <div class="card-body px-0 pt-0">
+                                            {{-- <!-- Rounded Buttons -->
+                                            <button type="button" class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light my-2 active">Todo</button>        
+                                            <button type="button" class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light my-2">Cot. Inicial</button>        
+                                            <button type="button" class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light my-2">Descontratación</button>        
+                                            <button type="button" class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light my-2">Adicional</button>        
+                                            <button type="button" class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light my-2">Cambio color</button>         --}}
+                                            <table class="table table-hover table-sm nowrap dataTable mb-0 table-striped" id="table_historial">
+                                                <thead class="text-muted table-lightel table-hover">
+                                                    <tr>
+                                                        <th>Item</th>
+                                                        <th>Referencia</th>
+                                                        <th>Movimiento</th>
+                                                        <th>Fecha</th>
+                                                        <th>Estado</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody class="list form-check-all">
+                                                    <tr v-for="item in historialCotizacion">
+                                                        <td>
+                                                            <strong class="text-info" v-text="item.item"></strong>
+                                                        </td>
+                                                        <td>
+                                                            <strong class="text-info" v-text="item.referencia"></strong>
+                                                        </td>
+                                                        <td class="text-uppercase">
+                                                            <p class="fw-medium fs-12 mb-0" :class="{ 'text-info': item.tipo == 1, 'text-danger': item.tipo == 2, 'text-success': item.tipo == 3 }">
+                                                                <i class="ri-arrow-up-s-fill fs-5 align-middle" v-if="item.tipo != 5"></i>
+                                                                <strong v-text="item.descripcion"></strong> 
+                                                            </p>
+                                                        </td>
+
+                                                        <td>
+                                                            <span v-text="item.created_at"></span>
+                                                        </td>
+                                                        <td style="max-width: 50px">
+                                                            <span class="badge bg-soft-info text-info" v-if="item.tipo == 1">COT INICIAL</span>
+                                                            <span class="badge bg-soft-danger text-danger" v-if="item.tipo == 2">DESCONTRATACIÓN</span>
+                                                            <span class="badge bg-soft-success text-success" v-if="item.tipo == 3">ADICIONAL</span>
+                                                            <span class="badge bg-soft-danger text-danger" v-if="item.tipo == 4">ANULADO</span>
+                                                            <span class="badge bg-soft-primary text-primary" v-if="item.tipo == 5">CAMBIO COLOR</span>
                                                         </td>
                                                     </tr>
                                                 </tbody>

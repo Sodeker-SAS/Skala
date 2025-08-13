@@ -3881,13 +3881,19 @@ class ContratosController extends Controller
                         $productoContrato -> saldoM2 -= ((($productoContrato -> campo10 * $productoContrato -> campo12) / 1000000) * $item -> cantidadItem);
 
                         $productoContrato -> campo14 -= $item -> cantidadItem; // Actualizar campo CANTIDAD (campo14)
-                        $productoContrato -> campo16 -= ((($productoContrato -> campo10 * $productoContrato -> campo12) / 1000000) * $item -> cantidadItem); // Actualizar campo AREA (campo16)
+                        $productoContrato -> campo16 = ((($productoContrato -> campo10 * $productoContrato -> campo12) / 1000000) * $productoContrato -> campo14); // Actualizar campo AREA (campo16)
 
                         $precio_unitario = $productoContrato -> campo18;
                         $productoContrato -> campo20 = $precio_unitario * $productoContrato -> campo14; // Actualizar campo PRECIO TOTAL (campo20)
 
-                        $precio_m2 = $productoContrato -> campo20 / $productoContrato -> campo16;
-                        $productoContrato -> campo22 = $precio_m2; // Actualizar campo PRECIO M2 (campo22)
+                        $formato_cotizacion = $productoContrato -> formato_cotizacion;
+
+                        if ($formato_cotizacion != 2) { // Aplica solo para cotizaciones diferentes a arketipo (Arketipo formato = 2)
+                            $precio_m2 = $productoContrato -> campo20 / $productoContrato -> campo16;
+                            $productoContrato -> campo22 = $precio_m2; // Actualizar campo PRECIO M2 (campo22)
+                        }else {
+                            $productoContrato -> campo22 = 0; // Actualizar campo PRECIO M2 (campo22)
+                        }
 
                         $productoContrato->updated_at=$fechaTime;
                         $productoContrato -> save();
@@ -3948,7 +3954,7 @@ class ContratosController extends Controller
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se creó de manera correcta el registro","Tipo"=>"success"];
         } catch (\Throwable $th) {
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contacte con al administrador del sistema.","Tipo"=>"error"];
-            //dd($th);
+            dd($th);
         }
         return json_encode($mensaje);
     }
@@ -4582,7 +4588,7 @@ class ContratosController extends Controller
 
             }elseif ($tipo == 'cambio_color') {
                 $tipo = 5; // 5 = cambio de color
-                $descripcion = 'Cambio de color del item a: ' . $producto->color; // Descripción del cambio
+                $descripcion = 'Color: ' . $producto->color; // Descripción del cambio
             }
 
             // Guardar el registro en la tabla contratos_lines_historial
@@ -5726,6 +5732,43 @@ class ContratosController extends Controller
 
         return json_encode($mensaje);
 
+    }
+
+    public function ListarHistorialCotizacion() {
+        try {
+            $datos = json_decode($_POST['data']);
+            $id_contrato = $datos->idContrato;
+
+            $historial = DB::table('contratos_lines_historial AS h')
+                ->join('contratos_lines AS l', 'l.id', '=', 'h.id_contrato_line')
+                ->leftJoin('users AS u', 'u.id', '=', 'h.id_usuario_crea')
+                ->where('h.id_contrato', $id_contrato)
+                ->select(
+                    'h.*',                         // todos los campos del historial
+                    'l.campo6 as referencia',      // referencia de contratos_lines
+                    'l.campo2 as item',            // item de contratos_lines
+                    'l.formato_cotizacion',        // formato de contratos_lines
+                    'u.name as usuario_crea'       // nombre del usuario creador
+                )
+                ->get();
+            
+            $mensaje = [
+                "Titulo" => "Éxito",
+                "Respuesta" => "Se realizó la consulta correctamente",
+                "Tipo" => "success",
+                "historial" => $historial
+            ];
+        } catch (\Throwable $th) {
+            $mensaje = [
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salió mal, contacte con el administrador del sistema",
+                "Tipo" => "error",
+                "historial" => []
+            ];
+            // dd($th);
+        }
+
+        return json_encode($mensaje);
     }
 
 
