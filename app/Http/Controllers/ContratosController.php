@@ -4537,7 +4537,7 @@ class ContratosController extends Controller
 
             // Verifica si el producto adicional es de tipo FP-PRO o APU
             if ($formato_cotizacion == 1 || $formato_cotizacion == 3) {
-                $json_item_adicional = [
+                $json_item = [
                     "Item" => $producto->campo2,
                     "Serie" => $producto->campo4,
                     "Tipo" => $producto->campo6 ,
@@ -4555,7 +4555,7 @@ class ContratosController extends Controller
             }
             elseif ($formato_cotizacion == 2) {
                 // Verifica si el producto adicional es de tipo ARKETIPO
-                $json_item_adicional = [
+                $json_item = [
                     'tipo' => 'arketipo',
                     'item' => $producto->campo2,
                     'descripcion' => $producto->campo4,
@@ -4571,9 +4571,18 @@ class ContratosController extends Controller
             if ($tipo == 'adicional') {
                 $tipo = 3; // 3 = adicional
                 $cantidad_descripcion = $producto->campo14;
+
+                $descripcion = $signo . $cantidad_descripcion; // Descripción del cambio
+
             }elseif ($tipo == 'descontratacion') {
                 $tipo = 2; // 2 = descontratacion
                 $cantidad_descripcion = $cantidad_descontratada; // Cantidad descontratada
+                
+                $descripcion = $signo . $cantidad_descripcion; // Descripción del cambio
+
+            }elseif ($tipo == 'cambio_color') {
+                $tipo = 5; // 5 = cambio de color
+                $descripcion = 'Cambio de color del item a: ' . $producto->color; // Descripción del cambio
             }
 
             // Guardar el registro en la tabla contratos_lines_historial
@@ -4582,8 +4591,8 @@ class ContratosController extends Controller
             $registro_historial->id_contrato_line = $producto->id;
             $registro_historial->id_contrato_line_cambio = $id_item_cambio;
             $registro_historial->tipo =  $tipo;
-            $registro_historial->json = json_encode($json_item_adicional);
-            $registro_historial->descripcion = $signo . $cantidad_descripcion;
+            $registro_historial->json = json_encode($json_item);
+            $registro_historial->descripcion = $descripcion;
             $registro_historial->estado = 1;
             $registro_historial->id_usuario_crea = Auth()->id();
             $registro_historial->created_at = date('Y-m-d H:i:s');
@@ -4600,7 +4609,7 @@ class ContratosController extends Controller
                 'tipo' => $tipo,
                 'id_item' => $id_item,
                 'id_contrato' => $id_contrato,
-                'json_item_adicional' => $json_item_adicional
+                'json_item' => $json_item
             ]);
 
             return true;
@@ -5126,19 +5135,47 @@ class ContratosController extends Controller
     public function GuardarCambioColor() {
         $datos = json_decode($_POST['data']);
         try {
-            if ($datos -> tipoCambio == 'total') {
-                contratos_lines::where('idContrato',$datos->idContrato)
-                ->update([
-                    'color' => $datos -> colorNuevo,
-                    'linea_8' => $datos -> colorNuevo
-                ]);
-            } elseif ($datos -> tipoCambio == 'parcial') {
-                contratos_lines::whereIn('id',$datos->itemsSeleccionadosCambioColor)
-                ->update([
-                    'color' => $datos -> colorNuevo,
-                    'linea_8' => $datos -> colorNuevo
-                ]);
+            $ids_contratos_lines = [];
+
+            if ($datos->tipoCambio == 'total') {
+                // Obtener los IDs afectados y luego actualizar
+                $ids_contratos_lines = contratos_lines::where('idContrato', $datos->idContrato)
+                    ->pluck('id')
+                    ->all();
+
+                if (!empty($ids_contratos_lines)) {
+                    contratos_lines::whereIn('id', $ids_contratos_lines)->update([
+                        'color'   => $datos->colorNuevo,
+                        'linea_8' => $datos->colorNuevo,
+                    ]);
+                }
+
+            } elseif ($datos->tipoCambio == 'parcial') {
+                // Normalizar a array (por si viene null o un tipo distinto)
+                $ids_contratos_lines = collect($datos->itemsSeleccionadosCambioColor ?? [])
+                    ->filter()
+                    ->values()
+                    ->all();
+
+                if (!empty($ids_contratos_lines)) {
+                    contratos_lines::whereIn('id', $ids_contratos_lines)->update([
+                        'color'   => $datos->colorNuevo,
+                        'linea_8' => $datos->colorNuevo,
+                    ]);
+                }
             }
+
+            foreach ($ids_contratos_lines as $id_item) {
+                $producto = contratos_lines::find($id_item);
+                if ($producto) {
+
+                    $tipo = 'cambio_color';
+                    $id_contrato = $producto->idContrato;
+
+                    $this->CrearHistorialItem($tipo, $id_item, null, $id_contrato, null);
+                }
+            }
+
 
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Cambios guardados exitosamente.","Tipo"=>"success"];
         } catch (\Throwable $th) {
