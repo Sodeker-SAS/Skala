@@ -230,6 +230,9 @@ var vue_contratos = new Vue({
         preliquidacionManoObra: [], // lista de items de la liquidacion mano obra.
         descuentosContrato: [], // lista de descuentos del contrato.
         modalManoObraLiquidacion: false,
+
+        historialCotizacion: [], // Lista de historial de cotizaciones del contrato.
+        jsonHistorialCotizacion: {}, // Lista de historial de cotizaciones del contrato.
     },
     methods: {
         handleRadioChange() {},
@@ -2562,6 +2565,10 @@ var vue_contratos = new Vue({
                 },
             ]);
         },
+        ObtenerinformacionControl() {
+            this.ListarRadicadosContratos();
+            this.ListarHistorialCotizacion();
+        },
         ListarRadicadosContratos() {
             this.radicados = [];
             // return
@@ -2578,6 +2585,19 @@ var vue_contratos = new Vue({
                     this.totalesEjecucion.totalDescontratados = this.formatear_numeros(respuesta.totalDescontratados);
                     this.totalesEjecucion.porcentajeAdicionales = this.formatear_numeros((respuesta.totalAdicionales / respuesta.totalCotizacionInicial) * 100);
                     this.totalesEjecucion.porcentajeEjecucion = this.formatear_numeros((this.TotalRadicado() / respuesta.totalCotizacionInicial) * 100);
+                },
+            ]);
+        },
+        ListarHistorialCotizacion() {
+            this.historialCotizacion = [];
+            let idContrato = this.registro.id;
+            let registro = {
+                idContrato: idContrato,
+            };
+            vue_global.ajax_peticion("ListarHistorialCotizacion", registro, [
+                (respuesta) => {
+                    this.historialCotizacion = respuesta.historial;
+                    this.cargandoHistorialCotizacion = 0;
                 },
             ]);
         },

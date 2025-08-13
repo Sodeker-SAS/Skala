@@ -25,6 +25,7 @@ use App\Models\User;
 use App\Models\paises;
 use App\Models\precios_instalaciones_sap_items;
 use App\Models\precios_instalaciones_lines;
+use App\Models\contratos_lines_historial;
 
 
 use App\Imports\ProductosImport;
@@ -3853,6 +3854,7 @@ class ContratosController extends Controller
         return json_encode($mensaje);
     }
     public function GuardarCambiosContratacion() {
+
         $datos = json_decode($_POST['data']);
         $timezone='America/Bogota';
         date_default_timezone_set($timezone);
@@ -3868,6 +3870,7 @@ class ContratosController extends Controller
                     $nuevoMovimiento -> saldo_inicial_cantidad = $productoContrato -> saldoCantidad; // bien
                     $nuevoMovimiento -> id_item_contrato = $item -> idItem;
                     $nuevoMovimiento -> estado = 1;
+
                     if ($item -> seleccionParcial && is_numeric($item -> cantidadItem)) {
                         $nuevoMovimiento -> salida_m2 = ((($productoContrato -> campo10 * $productoContrato -> campo12) / 1000000) * $item -> cantidadItem);
                         $nuevoMovimiento -> total_m2 = $nuevoMovimiento -> saldo_inicial_m2 - $nuevoMovimiento -> salida_m2;
@@ -3876,7 +3879,25 @@ class ContratosController extends Controller
                         // Restar la cantidadItem al campo saldoCantidad
                         $productoContrato -> saldoCantidad -= $item -> cantidadItem;
                         $productoContrato -> saldoM2 -= ((($productoContrato -> campo10 * $productoContrato -> campo12) / 1000000) * $item -> cantidadItem);
+
+                        $productoContrato -> campo14 -= $item -> cantidadItem; // Actualizar campo CANTIDAD (campo14)
+                        $productoContrato -> campo16 = ((($productoContrato -> campo10 * $productoContrato -> campo12) / 1000000) * $productoContrato -> campo14); // Actualizar campo AREA (campo16)
+
+                        $precio_unitario = $productoContrato -> campo18;
+                        $productoContrato -> campo20 = $precio_unitario * $productoContrato -> campo14; // Actualizar campo PRECIO TOTAL (campo20)
+
+                        $formato_cotizacion = $productoContrato -> formato_cotizacion;
+
+                        if ($formato_cotizacion != 2) { // Aplica solo para cotizaciones diferentes a arketipo (Arketipo formato = 2)
+                            $precio_m2 = $productoContrato -> campo20 / $productoContrato -> campo16;
+                            $productoContrato -> campo22 = $precio_m2; // Actualizar campo PRECIO M2 (campo22)
+                        }else {
+                            $productoContrato -> campo22 = 0; // Actualizar campo PRECIO M2 (campo22)
+                        }
+
+                        $productoContrato->updated_at=$fechaTime;
                         $productoContrato -> save();
+
                         // Verificar si saldoCantidad es igual a 0
                         if ($productoContrato -> saldoCantidad == 0) {
                             $productoContrato -> saldoM2 = 0;
@@ -3884,6 +3905,15 @@ class ContratosController extends Controller
                             $productoContrato->updated_at=$fechaTime;
                             $productoContrato -> save();
                         }
+
+                        // $tipo = "descontratacion";
+                        // $id_item = $item->idItem;
+                        // $id_item_cambio = null;
+                        // $id_contrato = $item->idContrato;
+                        $cantidad_descontratada = $item->cantidadItem;
+
+                        // $this->CrearHistorialItem($tipo, $id_item, $id_item_cambio, $id_contrato, $cantidad_descontratada);
+
                     } elseif ($item -> seleccionTotal && !$item -> seleccionParcial) {
                         $nuevoMovimiento -> salida_m2 = $nuevoMovimiento -> saldo_inicial_m2;
                         $nuevoMovimiento -> total_m2 = 0;
@@ -3893,9 +3923,26 @@ class ContratosController extends Controller
                         $productoContrato -> estado = 0;
                         $productoContrato -> saldoCantidad = 0;
                         $productoContrato -> saldoM2 = 0;
+                        
+                        $cantidad_descontratada = $productoContrato -> campo14; // Cantidad total descontratada
+
+                        $productoContrato -> campo14 = 0;
+                        $productoContrato -> campo16 = 0;
+                        $productoContrato -> campo20 = 0;
                         $productoContrato->updated_at=$fechaTime;
                         $productoContrato -> save();
+
+
                     }
+
+                    $tipo = "descontratacion";
+                    $id_item = $item->idItem;
+                    $id_item_cambio = null;
+                    $id_contrato = $item->idContrato;
+
+                    $this->CrearHistorialItem($tipo, $id_item, $id_item_cambio, $id_contrato, $cantidad_descontratada);
+
+
                     $nuevoMovimiento -> id_contrato = $item -> idContrato;
                     $nuevoMovimiento -> save();
 
@@ -3907,7 +3954,7 @@ class ContratosController extends Controller
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se creó de manera correcta el registro","Tipo"=>"success"];
         } catch (\Throwable $th) {
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contacte con al administrador del sistema.","Tipo"=>"error"];
-            //dd($th);
+            dd($th);
         }
         return json_encode($mensaje);
     }
@@ -3989,6 +4036,8 @@ class ContratosController extends Controller
                         unlink($rutaArchivo);
                     }
 
+                    $opcion = "nueva"; // para indicar que es una nueva cotizacion 
+
                     Excel::import(new ArketiposImport($idContrato,$opcion,$id_contratos_adjuntos),request()->file('fileDato'));
                      //asignar valores originales
                     $registrosProductos=DB::table('contratos_lines')
@@ -4058,7 +4107,9 @@ class ContratosController extends Controller
                     ->where('estado',1)
                     ->update(['formato_cotizacion' => 2]);
                 } else {
-                    // //dd('llega a importacion ProductosImport');
+
+                    $opcion = "nueva"; // para indicar que es una nueva cotizacion
+                    
                     Excel::import(new ProductosImport($idContrato,$linea,$opcion,$id_contratos_adjuntos),request()->file('fileDato'));
                     //asignar valores originales
                     $registrosProductos=DB::table('contratos_lines')
@@ -4281,7 +4332,7 @@ class ContratosController extends Controller
                 ]);
                 // dd($registroAdjuntoContrato);
                 $linea=$datos->idLinea;
-                $opcion=0;
+                $opcion = "nueva";
                 $id_contratos_adjuntos= $registroAdjuntoContrato->id;
                 Excel::import(new ProductosApuImport($idContrato,$linea,$opcion,$id_contratos_adjuntos),request()->file('fileDato'));
                 if (session()->has('tiene_formula')) {
@@ -4384,6 +4435,9 @@ class ContratosController extends Controller
                 $kardexContrato -> id_contrato = $idContrato;
                 $kardexContrato -> estado = 1;
                 $kardexContrato->save();
+
+                $this->CrearHistorialItem('adicional', $item, null, $idContrato, null);
+
             }
             foreach ($cambios as $cambio){
                 $nuevoMovimiento = new kardex_contratos();
@@ -4393,12 +4447,22 @@ class ContratosController extends Controller
                 $nuevoMovimiento -> estado = 1;
                 $nuevoMovimiento -> save();
 
+                $this->CrearHistorialItem('adicional', $cambio->itemEntrada, null, $idContrato, null);
+
                 $productoEliminado = contratos_lines::find($cambio -> itemSalida);
                 $productoEliminado -> estado = 0;
                 $productoEliminado -> saldoM2 = 0;
                 $productoEliminado -> saldoCantidad = 0;
                 $productoEliminado->updated_at=$fechaTime;
+
+                $cantidad_descontratada = $productoEliminado->campo14;
+
+                $productoEliminado->campo14 = 0;
+                $productoEliminado->campo16 = 0;
+                $productoEliminado->campo20 = 0;
                 $productoEliminado -> save();
+
+                $this->CrearHistorialItem('descontratacion', $cambio->itemSalida, $cambio->itemEntrada, $idContrato, $cantidad_descontratada);
                 
 
                 // si el producto cambiado (eliminado) es de la cotizacion inicial del contrato, reemplazar el nuevo como si fuera inicial tambien.
@@ -4459,6 +4523,110 @@ class ContratosController extends Controller
         }
         return json_encode($mensaje);
     }
+
+
+    public function CrearHistorialItem($tipo, $id_item, $id_item_cambio, $id_contrato, $cantidad_descontratada = null) {
+        /* 
+        Esta función crea un historial de cambios para un item en un contrato.
+            Parámetros:
+            - $tipo: Tipo de cambio ('adicional', 'descontratacion', etc.)
+            - $id_item: ID del item que se está modificando o agregando.
+            - $id_item_cambio: ID del item que se está reemplazando (si aplica).
+            - $id_contrato: ID del contrato al que pertenece el item.
+            - $cantidad_descontratada: Cantidad descontratada (opcional, solo para descontrataciones).
+        */
+
+        try {
+
+            $producto = contratos_lines::find($id_item);
+            $formato_cotizacion = $producto->formato_cotizacion;
+
+            // Verifica si el producto adicional es de tipo FP-PRO o APU
+            if ($formato_cotizacion == 1 || $formato_cotizacion == 3) {
+                $json_item = [
+                    "Item" => $producto->campo2,
+                    "Serie" => $producto->campo4,
+                    "Tipo" => $producto->campo6 ,
+                    "Ubicacion" => $producto->campo8 ,
+                    "L" => $producto->campo10 ,
+                    "H" => $producto->campo12 ,
+                    "Cantidad" => $producto->campo14 ,
+                    "Area m2" => $producto->campo16 ,
+                    "Precio unit." => $producto->campo18 ,
+                    "precio total" => $producto->campo20 ,
+                    "Precio m2" => $producto->campo22 ,
+                    "Vidrio" => $producto->campo24,
+                    "Color" => $producto->color,
+                ];
+            }
+            elseif ($formato_cotizacion == 2) {
+                // Verifica si el producto adicional es de tipo ARKETIPO
+                $json_item = [
+                    'tipo' => 'arketipo',
+                    'item' => $producto->campo2,
+                    'descripcion' => $producto->campo4,
+                    'codigo' => $producto->campo6,
+                    'cantidad' => $producto->campo14,
+                    'precio_total' => $producto->campo20,
+                ];
+            }
+
+            // Determinar el signo según el tipo original
+            $signo = ($tipo === 'adicional') ? '+' : (($tipo === 'descontratacion') ? '-' : '');
+
+            if ($tipo == 'adicional') {
+                $tipo = 3; // 3 = adicional
+                $cantidad_descripcion = $producto->campo14;
+
+                $descripcion = $signo . $cantidad_descripcion; // Descripción del cambio
+
+            }elseif ($tipo == 'descontratacion') {
+                $tipo = 2; // 2 = descontratacion
+                $cantidad_descripcion = $cantidad_descontratada; // Cantidad descontratada
+                
+                $descripcion = $signo . $cantidad_descripcion; // Descripción del cambio
+
+            }elseif ($tipo == 'cambio_color') {
+                $tipo = 5; // 5 = cambio de color
+                $descripcion = 'Color: ' . $producto->color; // Descripción del cambio
+            }
+
+            // Guardar el registro en la tabla contratos_lines_historial
+            $registro_historial = new contratos_lines_historial();
+            $registro_historial->id_contrato = $id_contrato;
+            $registro_historial->id_contrato_line = $producto->id;
+            $registro_historial->id_contrato_line_cambio = $id_item_cambio;
+            $registro_historial->tipo =  $tipo;
+            $registro_historial->json = json_encode($json_item);
+            $registro_historial->descripcion = $descripcion;
+            $registro_historial->estado = 1;
+            $registro_historial->id_usuario_crea = Auth()->id();
+            $registro_historial->created_at = date('Y-m-d H:i:s');
+            $registro_historial->id_usuario_modifica = Auth()->id();
+            $registro_historial->updated_at = date('Y-m-d H:i:s');
+            $registro_historial->cantidad = $producto->campo14;
+            $registro_historial->area = $producto->campo16;
+            $registro_historial->precio_total = $producto->campo20;
+            $registro_historial->color = $producto->color;
+            $registro_historial->save();
+            // ------
+
+            Log::info('Historial de item creado exitosamente', [
+                'tipo' => $tipo,
+                'id_item' => $id_item,
+                'id_contrato' => $id_contrato,
+                'json_item' => $json_item
+            ]);
+
+            return true;
+
+        } catch (\Throwable $th) {
+            Log::error('Error al crear historial de item: ' . $th->getMessage());
+
+            return false;
+        }
+    }
+
 
     public function CancelarCambiosItems() {
         $datos = json_decode($_POST['data']);
@@ -4973,19 +5141,47 @@ class ContratosController extends Controller
     public function GuardarCambioColor() {
         $datos = json_decode($_POST['data']);
         try {
-            if ($datos -> tipoCambio == 'total') {
-                contratos_lines::where('idContrato',$datos->idContrato)
-                ->update([
-                    'color' => $datos -> colorNuevo,
-                    'linea_8' => $datos -> colorNuevo
-                ]);
-            } elseif ($datos -> tipoCambio == 'parcial') {
-                contratos_lines::whereIn('id',$datos->itemsSeleccionadosCambioColor)
-                ->update([
-                    'color' => $datos -> colorNuevo,
-                    'linea_8' => $datos -> colorNuevo
-                ]);
+            $ids_contratos_lines = [];
+
+            if ($datos->tipoCambio == 'total') {
+                // Obtener los IDs afectados y luego actualizar
+                $ids_contratos_lines = contratos_lines::where('idContrato', $datos->idContrato)
+                    ->pluck('id')
+                    ->all();
+
+                if (!empty($ids_contratos_lines)) {
+                    contratos_lines::whereIn('id', $ids_contratos_lines)->update([
+                        'color'   => $datos->colorNuevo,
+                        'linea_8' => $datos->colorNuevo,
+                    ]);
+                }
+
+            } elseif ($datos->tipoCambio == 'parcial') {
+                // Normalizar a array (por si viene null o un tipo distinto)
+                $ids_contratos_lines = collect($datos->itemsSeleccionadosCambioColor ?? [])
+                    ->filter()
+                    ->values()
+                    ->all();
+
+                if (!empty($ids_contratos_lines)) {
+                    contratos_lines::whereIn('id', $ids_contratos_lines)->update([
+                        'color'   => $datos->colorNuevo,
+                        'linea_8' => $datos->colorNuevo,
+                    ]);
+                }
             }
+
+            foreach ($ids_contratos_lines as $id_item) {
+                $producto = contratos_lines::find($id_item);
+                if ($producto) {
+
+                    $tipo = 'cambio_color';
+                    $id_contrato = $producto->idContrato;
+
+                    $this->CrearHistorialItem($tipo, $id_item, null, $id_contrato, null);
+                }
+            }
+
 
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Cambios guardados exitosamente.","Tipo"=>"success"];
         } catch (\Throwable $th) {
@@ -5536,6 +5732,43 @@ class ContratosController extends Controller
 
         return json_encode($mensaje);
 
+    }
+
+    public function ListarHistorialCotizacion() {
+        try {
+            $datos = json_decode($_POST['data']);
+            $id_contrato = $datos->idContrato;
+
+            $historial = DB::table('contratos_lines_historial AS h')
+                ->join('contratos_lines AS l', 'l.id', '=', 'h.id_contrato_line')
+                ->leftJoin('users AS u', 'u.id', '=', 'h.id_usuario_crea')
+                ->where('h.id_contrato', $id_contrato)
+                ->select(
+                    'h.*',                         // todos los campos del historial
+                    'l.campo6 as referencia',      // referencia de contratos_lines
+                    'l.campo2 as item',            // item de contratos_lines
+                    'l.formato_cotizacion',        // formato de contratos_lines
+                    'u.name as usuario_crea'       // nombre del usuario creador
+                )
+                ->get();
+            
+            $mensaje = [
+                "Titulo" => "Éxito",
+                "Respuesta" => "Se realizó la consulta correctamente",
+                "Tipo" => "success",
+                "historial" => $historial
+            ];
+        } catch (\Throwable $th) {
+            $mensaje = [
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salió mal, contacte con el administrador del sistema",
+                "Tipo" => "error",
+                "historial" => []
+            ];
+            // dd($th);
+        }
+
+        return json_encode($mensaje);
     }
 
 
