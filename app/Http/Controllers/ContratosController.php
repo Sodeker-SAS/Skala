@@ -3854,6 +3854,7 @@ class ContratosController extends Controller
         return json_encode($mensaje);
     }
     public function GuardarCambiosContratacion() {
+
         $datos = json_decode($_POST['data']);
         $timezone='America/Bogota';
         date_default_timezone_set($timezone);
@@ -3869,6 +3870,7 @@ class ContratosController extends Controller
                     $nuevoMovimiento -> saldo_inicial_cantidad = $productoContrato -> saldoCantidad; // bien
                     $nuevoMovimiento -> id_item_contrato = $item -> idItem;
                     $nuevoMovimiento -> estado = 1;
+
                     if ($item -> seleccionParcial && is_numeric($item -> cantidadItem)) {
                         $nuevoMovimiento -> salida_m2 = ((($productoContrato -> campo10 * $productoContrato -> campo12) / 1000000) * $item -> cantidadItem);
                         $nuevoMovimiento -> total_m2 = $nuevoMovimiento -> saldo_inicial_m2 - $nuevoMovimiento -> salida_m2;
@@ -3877,7 +3879,19 @@ class ContratosController extends Controller
                         // Restar la cantidadItem al campo saldoCantidad
                         $productoContrato -> saldoCantidad -= $item -> cantidadItem;
                         $productoContrato -> saldoM2 -= ((($productoContrato -> campo10 * $productoContrato -> campo12) / 1000000) * $item -> cantidadItem);
+
+                        $productoContrato -> campo14 -= $item -> cantidadItem; // Actualizar campo CANTIDAD (campo14)
+                        $productoContrato -> campo16 -= ((($productoContrato -> campo10 * $productoContrato -> campo12) / 1000000) * $item -> cantidadItem); // Actualizar campo AREA (campo16)
+
+                        $precio_unitario = $productoContrato -> campo18;
+                        $productoContrato -> campo20 = $precio_unitario * $productoContrato -> campo14; // Actualizar campo PRECIO TOTAL (campo20)
+
+                        $precio_m2 = $productoContrato -> campo20 / $productoContrato -> campo16;
+                        $productoContrato -> campo22 = $precio_m2; // Actualizar campo PRECIO M2 (campo22)
+
+                        $productoContrato->updated_at=$fechaTime;
                         $productoContrato -> save();
+
                         // Verificar si saldoCantidad es igual a 0
                         if ($productoContrato -> saldoCantidad == 0) {
                             $productoContrato -> saldoM2 = 0;
@@ -3885,6 +3899,15 @@ class ContratosController extends Controller
                             $productoContrato->updated_at=$fechaTime;
                             $productoContrato -> save();
                         }
+
+                        // $tipo = "descontratacion";
+                        // $id_item = $item->idItem;
+                        // $id_item_cambio = null;
+                        // $id_contrato = $item->idContrato;
+                        $cantidad_descontratada = $item->cantidadItem;
+
+                        // $this->CrearHistorialItem($tipo, $id_item, $id_item_cambio, $id_contrato, $cantidad_descontratada);
+
                     } elseif ($item -> seleccionTotal && !$item -> seleccionParcial) {
                         $nuevoMovimiento -> salida_m2 = $nuevoMovimiento -> saldo_inicial_m2;
                         $nuevoMovimiento -> total_m2 = 0;
@@ -3894,9 +3917,26 @@ class ContratosController extends Controller
                         $productoContrato -> estado = 0;
                         $productoContrato -> saldoCantidad = 0;
                         $productoContrato -> saldoM2 = 0;
+                        
+                        $cantidad_descontratada = $productoContrato -> campo14; // Cantidad total descontratada
+
+                        $productoContrato -> campo14 = 0;
+                        $productoContrato -> campo16 = 0;
+                        $productoContrato -> campo20 = 0;
                         $productoContrato->updated_at=$fechaTime;
                         $productoContrato -> save();
+
+
                     }
+
+                    $tipo = "descontratacion";
+                    $id_item = $item->idItem;
+                    $id_item_cambio = null;
+                    $id_contrato = $item->idContrato;
+
+                    $this->CrearHistorialItem($tipo, $id_item, $id_item_cambio, $id_contrato, $cantidad_descontratada);
+
+
                     $nuevoMovimiento -> id_contrato = $item -> idContrato;
                     $nuevoMovimiento -> save();
 
@@ -4390,7 +4430,7 @@ class ContratosController extends Controller
                 $kardexContrato -> estado = 1;
                 $kardexContrato->save();
 
-                $this->CrearHistorialItem('adicional', $item, null, $idContrato);
+                $this->CrearHistorialItem('adicional', $item, null, $idContrato, null);
 
             }
             foreach ($cambios as $cambio){
@@ -4401,16 +4441,22 @@ class ContratosController extends Controller
                 $nuevoMovimiento -> estado = 1;
                 $nuevoMovimiento -> save();
 
-                $this->CrearHistorialItem('adicional', $cambio->itemEntrada, null, $idContrato);
+                $this->CrearHistorialItem('adicional', $cambio->itemEntrada, null, $idContrato, null);
 
                 $productoEliminado = contratos_lines::find($cambio -> itemSalida);
                 $productoEliminado -> estado = 0;
                 $productoEliminado -> saldoM2 = 0;
                 $productoEliminado -> saldoCantidad = 0;
                 $productoEliminado->updated_at=$fechaTime;
+
+                $cantidad_descontratada = $productoEliminado->campo14;
+
+                $productoEliminado->campo14 = 0;
+                $productoEliminado->campo16 = 0;
+                $productoEliminado->campo20 = 0;
                 $productoEliminado -> save();
 
-                $this->CrearHistorialItem('descontratacion', $cambio->itemSalida, $cambio->itemEntrada, $idContrato);
+                $this->CrearHistorialItem('descontratacion', $cambio->itemSalida, $cambio->itemEntrada, $idContrato, $cantidad_descontratada);
                 
 
                 // si el producto cambiado (eliminado) es de la cotizacion inicial del contrato, reemplazar el nuevo como si fuera inicial tambien.
@@ -4473,7 +4519,7 @@ class ContratosController extends Controller
     }
 
 
-    public function CrearHistorialItem($tipo, $id_item, $id_item_cambio, $id_contrato) {
+    public function CrearHistorialItem($tipo, $id_item, $id_item_cambio, $id_contrato, $cantidad_descontratada = null) {
         /* 
         Esta función crea un historial de cambios para un item en un contrato.
             Parámetros:
@@ -4481,6 +4527,7 @@ class ContratosController extends Controller
             - $id_item: ID del item que se está modificando o agregando.
             - $id_item_cambio: ID del item que se está reemplazando (si aplica).
             - $id_contrato: ID del contrato al que pertenece el item.
+            - $cantidad_descontratada: Cantidad descontratada (opcional, solo para descontrataciones).
         */
 
         try {
@@ -4523,8 +4570,10 @@ class ContratosController extends Controller
 
             if ($tipo == 'adicional') {
                 $tipo = 3; // 3 = adicional
+                $cantidad_descripcion = $producto->campo14;
             }elseif ($tipo == 'descontratacion') {
                 $tipo = 2; // 2 = descontratacion
+                $cantidad_descripcion = $cantidad_descontratada; // Cantidad descontratada
             }
 
             // Guardar el registro en la tabla contratos_lines_historial
@@ -4534,7 +4583,7 @@ class ContratosController extends Controller
             $registro_historial->id_contrato_line_cambio = $id_item_cambio;
             $registro_historial->tipo =  $tipo;
             $registro_historial->json = json_encode($json_item_adicional);
-            $registro_historial->descripcion = $signo . $producto->campo14;
+            $registro_historial->descripcion = $signo . $cantidad_descripcion;
             $registro_historial->estado = 1;
             $registro_historial->id_usuario_crea = Auth()->id();
             $registro_historial->created_at = date('Y-m-d H:i:s');
