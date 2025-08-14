@@ -48,8 +48,8 @@
 									<td>@{{item.id}}</td>
 									<td>@{{item.nombre_sistema}}</td>
 									<td>@{{item.nombre_tipologia}}</td>
-                                    <td>@{{item.minimo_largo}} mm - @{{item.maximo_alto}} mm</td>
-                                    <td>@{{item.minimo_alto}} mm - @{{item.maximo_largo}} mm</td>
+                                    <td>@{{item.minimo_largo}} mm - @{{item.maximo_largo}} mm</td>
+                                    <td>@{{item.minimo_alto}} mm - @{{item.maximo_alto}} mm</td>
 									<td>
 										<a class="link-primary" style="margin-inline: 5px; cursor:pointer;" @click="MostrarPrecioTipologia(item.id,'ver')"><i class="ri-eye-line align-middle fs-16"></i></a>
 										{{-- <a class="link-primary" style="margin-inline: 5px"><i class="ri-pencil-line align-middle fs-16"></i></a>
