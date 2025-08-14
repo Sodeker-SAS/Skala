@@ -605,7 +605,7 @@ Vue.component("comp-mostrar-cotizacion", {
                   <div class="row align-items-center g-3">
                     <div class="col-md">
                       <div>
-                        <h4 class="fw-bold">Cotización # 012436 - V01</h4>
+                        <h4 class="fw-bold">Cotización # {{ informacionGeneral.codigo }} - V01</h4>
                         <div class="hstack gap-3 flex-wrap">
                           <div>
                             <i class="ri-building-line align-bottom me-1"></i> Sodeker SAS
