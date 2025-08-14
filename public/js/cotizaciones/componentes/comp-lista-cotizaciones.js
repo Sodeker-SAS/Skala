@@ -207,8 +207,8 @@ Vue.component("comp-lista-cotizaciones", {
               </thead>
               <tbody class="list form-check-all" id="tboby">
                 <tr style="cursor: pointer" v-for="(item, index) in cotizaciones">
-                  <td class="text-uppercase">{{ item.id_cotizacion }}</td>
-                  <td class="text-uppercase">00</td>
+                  <td class="text-uppercase text-info">{{ (!item.codigo || isNaN(item.codigo)) ? 'Sin Código' : item.codigo }}</td>
+                  <td class="text-uppercase">01</td>
                   <td class="text-uppercase">{{ item.obra }}</td>
                   <td class="text-uppercase">{{ item.cliente }}</td>
                   <td class="text-uppercase">{{ item.asesor }}</td>

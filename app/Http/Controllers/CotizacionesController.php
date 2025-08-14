@@ -66,6 +66,7 @@ class CotizacionesController extends Controller {
                 ->leftJoin('cotizaciones_totales as ct', 'c.id',             '=', 'ct.id_cotizacion')
                 ->select([
                     'c.id             AS id_cotizacion',
+                    'c.codigo         AS codigo',
                     'o.nombre         AS obra',
                     't.nombreCompletoBusqueda        AS cliente',
                     'u.name           AS asesor',
@@ -175,6 +176,7 @@ class CotizacionesController extends Controller {
                 ]);
             }
 
+            $cotizacion->codigo = $datos->codigo; 
             $cotizacion->id_tercero = $datos->idTercero;
             $cotizacion->id_obra = $datos->idObra;
             $cotizacion->id_clasificacion_cot = $datos->clasificacionCot;

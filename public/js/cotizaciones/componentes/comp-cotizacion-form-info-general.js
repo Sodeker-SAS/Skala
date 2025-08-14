@@ -13,6 +13,7 @@ Vue.component("comp-cotizacion-form-info-general", {
       registro: {
         idTercero: '',
         idObra: '',
+        codigo: '',
         clasificacionCot: '',
         clasificacionObra: '',
         fechaContratacion: '',
@@ -283,6 +284,7 @@ Vue.component("comp-cotizacion-form-info-general", {
         idCotizacion: this.idCotizacion,
         idTercero: this.registro.idTercero,
         idObra: this.registro.idObra,
+        codigo: this.registro.codigo,
         clasificacionCot: this.registro.clasificacionCot,
         clasificacionObra: this.registro.clasificacionObra,
         fechaContratacion: this.registro.fechaContratacion,
@@ -717,6 +719,12 @@ Vue.component("comp-cotizacion-form-info-general", {
                   <div class="row">
                     <div class="col-6">
                       <div class="mb-3">
+                        <label class="form-label">Código</label>
+                        <input type="text" class="form-control" placeholder="Ingrese código" v-model="registro.codigo">
+                      </div>
+                    </div>
+                    <div class="col-3">
+                      <div class="mb-3">
                         <label class="form-label" for="project-title-input">Clasificación cotización</label>
                         <select class="form-select select2-form-cotizacion" id="sel-clasificacion-cotizacion">
                           <option selected>SELECCIONE...</option>
@@ -727,7 +735,7 @@ Vue.component("comp-cotizacion-form-info-general", {
                         </select>
                       </div>
                     </div>
-                    <div class="col-6">
+                    <div class="col-3">
                       <div class="mb-3">
                         <label class="form-label" for="project-title-input">Clasificación obra</label>
                         <select class="form-select select2-form-cotizacion" id="sel-clasificacion-obra">
