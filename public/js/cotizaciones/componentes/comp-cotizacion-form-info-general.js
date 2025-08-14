@@ -457,6 +457,7 @@ Vue.component("comp-cotizacion-form-info-general", {
               const cot = respuesta.cotizacion;
               this.registro.idTercero = cot.id_tercero;
               this.registro.idObra    = cot.id_obra;
+              this.registro.codigo   = cot.codigo;
               this.registro.clasificacionCot = cot.id_clasificacion_cot;
               this.registro.clasificacionObra = cot.id_clasificacion_obra;
               this.registro.fechaContratacion = cot.fecha_estimada_contratacion;
