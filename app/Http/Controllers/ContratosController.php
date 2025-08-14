@@ -3899,7 +3899,7 @@ class ContratosController extends Controller
                         $productoContrato -> save();
 
                         // Verificar si saldoCantidad es igual a 0
-                        if ($productoContrato -> saldoCantidad == 0) {
+                        if ($productoContrato -> campo14 == 0) {
                             $productoContrato -> saldoM2 = 0;
                             $productoContrato -> estado = 0;
                             $productoContrato->updated_at=$fechaTime;
