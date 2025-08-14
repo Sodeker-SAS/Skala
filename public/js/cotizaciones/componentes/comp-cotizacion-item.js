@@ -179,8 +179,9 @@ Vue.component("comp-cotizacion-item", {
         },
 
         AbrirModalCostosItem() {
-            $("#modal-costos-item-" + this.item.id).modal("show");
-            this.mostrarCostosItem = true;
+          $("#modal-costos-item-" + this.item.id).modal("show");
+          this.mostrarCostosItem = true; // Para inicializar el componente de costos por item
+          this.$refs["detalles-costos-item-" + this.item.id].ObtenerCostosItemCotizacion();
         },
 
         EvaluarAreaSuperaComp() {
@@ -386,7 +387,8 @@ Vue.component("comp-cotizacion-item", {
               
               <comp-cotizacion-detalles-costos-item 
                 :id-item-cotizacion="item.id" 
-                :key="'detalles-costos-item' + item.id"
+                :key="'detalles-costos-item-' + item.id"
+                :ref="'detalles-costos-item-' + item.id"
                 v-if="mostrarCostosItem"
               ></comp-cotizacion-detalles-costos-item>
 

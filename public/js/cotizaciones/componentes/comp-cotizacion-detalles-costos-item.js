@@ -80,6 +80,7 @@ Vue.component("comp-cotizacion-detalles-costos-item", {
     }
   },
   computed: {},
+  watch: {},  
   props: [
     "idItemCotizacion"
   ],

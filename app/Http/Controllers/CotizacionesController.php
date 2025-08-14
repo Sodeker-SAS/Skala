@@ -1026,9 +1026,12 @@ class CotizacionesController extends Controller {
                 foreach ($composiciones_lines_ventaneria as $line) {
                     
                     $area_unit_item = $cotizacion_item->area_unit; //Area del item principal
+                    
+                    $suma_m2 = $line->suma_m2 == 1 ? true : false; // Solo estructuras de ventaneria que suman área al item de la cotización se les aplica valor de mano obra instalacion/ensamble
+                    $estructura_aplica_area = $suma_m2;
 
                     // si el area total del item es superior a 1.00 calcula mano de obra proporcional al área real.
-                    if ($area_unit_item > 0 && $area_unit_item >= 1.00) {
+                    if ($area_unit_item > 0 && $area_unit_item >= 1.00 && $estructura_aplica_area == true) {
 
                         $id_articulo = $line->id_articulo;
                         $area = $line->total;
@@ -1049,7 +1052,7 @@ class CotizacionesController extends Controller {
 
 
                     // si el area total del item es inferior a 1.00 calcula mano de obra toma el registro con mayor área y cobra como si fuera 1 m2
-                    } elseif ($area_unit_item > 0 && $area_unit_item < 1.00) {
+                    } elseif ($area_unit_item > 0 && $area_unit_item < 1.00 && $estructura_aplica_area == true) {
 
                         $registro_con_area_mayor = $composiciones_lines_ventaneria->sortByDesc('total')->first();
                         $id_articulo = $registro_con_area_mayor->id_articulo;
