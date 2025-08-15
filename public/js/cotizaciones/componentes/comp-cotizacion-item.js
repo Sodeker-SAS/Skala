@@ -1,230 +1,305 @@
 Vue.component("comp-cotizacion-item", {
-    name: "comp-cotizacion-item",
-    inject: ["CalcularTotalesCotizacion"],
-    provide() {
-        return {
-            item: this.item,
-        };
+  name: "comp-cotizacion-item",
+  inject: ["CalcularTotalesCotizacion"],
+  provide() {
+    return {
+      item: this.item,
+    };
+  },
+  data: function () {
+    return {
+      // collapsed: true, // true: colapsado, false: expandido
+      initData: false,
+      areaTotal: 0,
+      valor_unitario: 0,
+      valor_total: 0,
+
+      composiciones: [],
+
+      totales: {
+        totalM2: 0,
+        valorUnitario: 0,
+        valorTotal: 0,
+      },
+
+      mostrarCostosItem: false, // Para inicializar el componente de costos por item
+
+      alerta: {
+        estado: false, // true: alerta activa, false: alerta inactiva
+        mensaje: "",
+      },
+
+      editor: null, // para CKEditor
+      notas: "", // para almacenar las notas del item
+      notasDebounceMs: 800, // retraso para guardar notas (ms)
+      __notasTimer: null, // id del temporizador para debounce
+    };
+  },
+  methods: {
+    formatear_numeros(numero) {
+      return vue_global.formatear_numeros(numero);
     },
-    data: function () {
-        return {
-            // collapsed: true, // true: colapsado, false: expandido
-            initData: false,
-            areaTotal: 0,
-            valor_unitario: 0,
-            valor_total: 0,
 
-            composiciones: [],
+    // ObtenerArticulosItemCotizacion
+    ObtenerComposicionesCotizacion() {
+      const registro = {
+        idItem: this.item.id,
+      };
+      this.composiciones = [];
+      vue_global.ajax_peticion(
+        "ObtenerComposicionesCotizacion",
+        registro,
+        [
+          (respuesta) => {
+            if (respuesta.status == "success") {
+              this.composiciones = respuesta.composiciones;
 
-            totales: {
-                totalM2: 0,
-                valorUnitario: 0,
-                valorTotal: 0,
-            },
-
-            mostrarCostosItem: false, // Para inicializar el componente de costos por item
-
-            alerta: {
-                estado: false, // true: alerta activa, false: alerta inactiva
-                mensaje: "",
-            },
-        };
+              if (this.composiciones.length == 0) {
+                this.CrearArticuloItemCotizacion();
+              } else {
+                this.CalcularTotalesItem();
+              }
+            }
+          },
+        ]
+      );
     },
-    methods: {
-        formatear_numeros(numero) {
-            return vue_global.formatear_numeros(numero);
+
+    CrearArticuloItemCotizacion() {
+      const registro = {
+        idItem: this.item.id,
+      };
+
+      vue_global.ajax_peticion("CrearArticuloItemCotizacion", registro, [
+        (respuesta) => {
+          if (respuesta.status == "success") {
+            this.composiciones.push(respuesta.articulo);
+          }
         },
+      ]);
+    },
 
-        // ObtenerArticulosItemCotizacion
-        ObtenerComposicionesCotizacion() {
-            const registro = {
-                idItem: this.item.id,
-            };
-            this.composiciones = [];
-            vue_global.ajax_peticion(
-                "ObtenerComposicionesCotizacion",
-                registro,
-                [
-                    (respuesta) => {
-                        if (respuesta.status == "success") {
-                            this.composiciones = respuesta.composiciones;
+    CalcularTotalesItem() {
+      const registro = {
+        idCotizacion: this.idCotizacion,
+        idItem: this.item.id,
+      };
 
-                            if (this.composiciones.length == 0) {
-                                this.CrearArticuloItemCotizacion();
-                            } else {
-                                this.CalcularTotalesItem();
-                            }
-                        }
-                    },
-                ]
-            );
+      vue_global.ajax_peticion(
+        "CalcularTotalesItemCotizacion",
+        registro,
+        [
+          (respuesta) => {
+            if (respuesta.status == "success") {
+              this.totales.totalM2 = respuesta.area_total;
+
+              this.CalcularTotalesCotizacion();
+              this.ObtenerTotalesTodosItemsCotizacion();
+            }
+          },
+        ]
+      );
+    },
+
+    ObtenerTotalesTodosItemsCotizacion() {
+      this.$emit("obtener-totales-todos-items-cotizacion");
+    },
+
+    ObtenerTotalesItemCotizacion() {
+      const registro = {
+        idCotizacion: this.idCotizacion,
+        idItem: this.item.id,
+      };
+
+      vue_global.ajax_peticion("ObtenerTotalesItemCotizacion", registro, [
+        (respuesta) => {
+          if (respuesta.status == "success") {
+            this.totales.valorTotal = Number(
+              respuesta.valor_total
+            ).toFixed(2);
+            this.totales.valorUnitario = Number(
+              respuesta.valor_unit
+            ).toFixed(2);
+          }
         },
+      ]);
+    },
 
-        CrearArticuloItemCotizacion() {
-            const registro = {
-                idItem: this.item.id,
-            };
+    DuplicarItem() {
+      this.$emit("duplicar-item", this.item.id);
+    },
 
-            vue_global.ajax_peticion("CrearArticuloItemCotizacion", registro, [
-                (respuesta) => {
-                    if (respuesta.status == "success") {
-                        this.composiciones.push(respuesta.articulo);
-                    }
-                },
-            ]);
-        },
+    EliminarComposicion(idComposicion) {
+      const registro = {
+        idComposicion: idComposicion,
+      };
 
-        CalcularTotalesItem() {
-            const registro = {
-                idCotizacion: this.idCotizacion,
-                idItem: this.item.id,
-            };
+      Swal.fire({
+        title: "¿Estás seguro?",
+        text: "¿Deseas eliminar esta composición?",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#0ab39c",
+        cancelButtonColor: "#f06548",
+        confirmButtonText: "Sí, eliminar",
+        cancelButtonText: "Cancelar",
+      }).then((result) => {
+        if (result.isConfirmed) {
+          vue_global.ajax_peticion("EliminarComposicion", registro, [
+            (respuesta) => {
+              if (respuesta.status == "success") {
+                Swal.fire({
+                  title: "¡Eliminado!",
+                  text: "La línea de composición ha sido eliminada.",
+                  icon: "success",
+                  confirmButtonColor: "#0ab39c",
+                  timer: 1500,
+                });
 
-            vue_global.ajax_peticion(
-                "CalcularTotalesItemCotizacion",
-                registro,
-                [
-                    (respuesta) => {
-                        if (respuesta.status == "success") {
-                            this.totales.totalM2 = respuesta.area_total;
+                this.composiciones = this.composiciones.filter(
+                  (item) => item.id != idComposicion
+                );
+                this.CalcularTotalesItem();
+              }
+            },
+          ]);
+        }
+      });
+    },
 
-                            this.CalcularTotalesCotizacion();
-                            this.ObtenerTotalesTodosItemsCotizacion();
-                        }
-                    },
-                ]
-            );
-        },
+    EditarItem() {
+      this.$emit("editar-item", this.item.id);
+    },
+    EliminarItem() {
+      this.$emit("eliminar-item", this.item.id);
+    },
 
-        ObtenerTotalesTodosItemsCotizacion() {
-            this.$emit("obtener-totales-todos-items-cotizacion");
-        },
+    ExpandirCollapse() {
+      if (this.initData == true) {
+        return;
+      } else {
+        this.ObtenerComposicionesCotizacion();
+        this.initData = true;
+      }
+    },
 
-        ObtenerTotalesItemCotizacion() {
-            const registro = {
-                idCotizacion: this.idCotizacion,
-                idItem: this.item.id,
-            };
+    AbrirModalCostosItem() {
+      $("#modal-costos-item-" + this.item.id).modal("show");
+      this.mostrarCostosItem = true; // Para inicializar el componente de costos por item
+      this.$refs["detalles-costos-item-" + this.item.id].ObtenerCostosItemCotizacion();
+    },
 
-            vue_global.ajax_peticion("ObtenerTotalesItemCotizacion", registro, [
-                (respuesta) => {
-                    if (respuesta.status == "success") {
-                        this.totales.valorTotal = Number(
-                            respuesta.valor_total
-                        ).toFixed(2);
-                        this.totales.valorUnitario = Number(
-                            respuesta.valor_unit
-                        ).toFixed(2);
-                    }
-                },
-            ]);
-        },
+    EvaluarAreaSuperaComp() {
+      if (this.item.area_unit > 0 && this.totales.totalM2 > 0) {
+        const supera =
+          this.item.area_unit.toFixed(3) <
+          this.totales.totalM2.toFixed(3);
+        this.alerta.estado = supera;
+        this.alerta.mensaje = supera
+          ? "El área total de los detalles supera el área del item."
+          : "";
+      }
+    },
 
-        DuplicarItem() {
-            this.$emit("duplicar-item", this.item.id);
-        },
+    initEditor() {
+      
+      this.notas = this.item.notas || "";
 
-        EliminarComposicion(idComposicion) {
-            const registro = {
-                idComposicion: idComposicion,
-            };
+      const editorConfig = {
+        toolbar: ["bold", "bulletedList", "numberedList"],
+      };
 
-            Swal.fire({
-                title: "¿Estás seguro?",
-                text: "¿Deseas eliminar esta composición?",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonColor: "#0ab39c",
-                cancelButtonColor: "#f06548",
-                confirmButtonText: "Sí, eliminar",
-                cancelButtonText: "Cancelar",
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    vue_global.ajax_peticion("EliminarComposicion", registro, [
-                        (respuesta) => {
-                            if (respuesta.status == "success") {
-                                Swal.fire({
-                                    title: "¡Eliminado!",
-                                    text: "La línea de composición ha sido eliminada.",
-                                    icon: "success",
-                                    confirmButtonColor: "#0ab39c",
-                                    timer: 1500,
-                                });
+      let idEditor = "notas_item" + this.item.id;
+      let editorElement = document.getElementById(idEditor);
 
-                                this.composiciones = this.composiciones.filter(
-                                    (item) => item.id != idComposicion
-                                );
-                                this.CalcularTotalesItem();
-                            }
-                        },
-                    ]);
-                }
+      if (this.editor) {
+        // Si ya está inicializado, sólo refrescamos el contenido
+        this.editor.setData(this.notas || "");
+      } else {
+        ClassicEditor.create(editorElement, editorConfig)
+          .then((editor) => {
+            this.editor = editor;
+            editor.editing.view.change(writer => {
+              writer.setStyle('min-height', '50px', editor.editing.view.document.getRoot());
             });
-        },
-
-        EditarItem() {
-            this.$emit("editar-item", this.item.id);
-        },
-        EliminarItem() {
-            this.$emit("eliminar-item", this.item.id);
-        },
-
-        ExpandirCollapse() {
-            if (this.initData == true) {
-                return;
-            } else {
-                this.ObtenerComposicionesCotizacion();
-                this.initData = true;
+            if (this.notas) {
+              editor.setData(this.notas);
             }
-        },
-
-        AbrirModalCostosItem() {
-          $("#modal-costos-item-" + this.item.id).modal("show");
-          this.mostrarCostosItem = true; // Para inicializar el componente de costos por item
-          this.$refs["detalles-costos-item-" + this.item.id].ObtenerCostosItemCotizacion();
-        },
-
-        EvaluarAreaSuperaComp() {
-            if (this.item.area_unit > 0 && this.totales.totalM2 > 0) {
-                const supera =
-                    this.item.area_unit.toFixed(3) <
-                    this.totales.totalM2.toFixed(3);
-                this.alerta.estado = supera;
-                this.alerta.mensaje = supera
-                    ? "El área total de los detalles supera el área del item."
-                    : "";
-            }
-        },
+          })
+          .catch((error) =>
+            console.error("Error initializing the editor:", error)
+          );
+      }
     },
-    computed: {
-        itemColor() {
-            let color = "";
-            if (this.item.estado == 0) {
-                color = "warning";
-            } else {
-                color = "info";
-            }
 
-            if (this.alerta.estado) {
-                color = "danger";
-            }
+    ActualizarNotasItem() {
+      const registro = {
+        idItem: this.item.id,
+        notas: this.notas,
+      };
 
-            return color;
+      vue_global.ajax_peticion("ActualizarNotasItem", registro, [
+        (respuesta) => {
+          if (respuesta.status == "success") {
+            this.item.notas = this.notas;
+          }
         },
+      ]);
     },
-    watch: {
-        "item.area_unit": function (newValue, oldValue) {
-            this.EvaluarAreaSuperaComp();
-        },
-        "totales.totalM2": function (newValue, oldValue) {
-            this.EvaluarAreaSuperaComp();
-        },
+
+    ProgramarActualizacionNotasItem() {
+      // Cancela el temporizador previo y programa uno nuevo
+      if (this.__notasTimer) {
+        clearTimeout(this.__notasTimer);
+        this.__notasTimer = null;
+      }
+      this.__notasTimer = setTimeout(() => {
+        this.ActualizarNotasItem();
+      }, this.notasDebounceMs);
     },
-    props: ["item", "index", "idCotizacion", "tipoVista"],
-    mounted() {
-        // this.ObtenerComposicionesCotizacion();
+  },
+  computed: {
+    itemColor() {
+      let color = "";
+      if (this.item.estado == 0) {
+        color = "warning";
+      } else {
+        color = "info";
+      }
+
+      if (this.alerta.estado) {
+        color = "danger";
+      }
+
+      return color;
     },
-    template: /* vue-html */ `
+  },
+  watch: {
+    "item.area_unit": function (newValue, oldValue) {
+      this.EvaluarAreaSuperaComp();
+    },
+    "totales.totalM2": function (newValue, oldValue) {
+      this.EvaluarAreaSuperaComp();
+    },
+    editor: {
+      deep: true,
+      handler(newEditor) {
+        if (newEditor) {
+          // Guarda con debounce cuando cambia el contenido
+          newEditor.model.document.on("change:data", () => {
+            this.notas = newEditor.getData();
+            this.ProgramarActualizacionNotasItem();
+          });
+        }
+      },
+      
+    },
+  },
+  props: ["item", "index", "idCotizacion", "tipoVista"],
+  mounted() {
+    this.initEditor();
+  },
+  template: /* vue-html */ `
   <div>
     <div class="card mb-2">
       <div class="card-body p-2 ps-0" style="margin-inline: 0px !important;">
@@ -366,9 +441,16 @@ Vue.component("comp-cotizacion-item", {
                 </div>
               </div>
 
-              <div class="row" v-if="item.notas">
+              <div class="row" v-if="item.notas && tipoVista == 'ver' ">
                 <label class="form-label ms-3">Notas</label>
-                <div class="text-muted fs-12 ms-3" v-html="item.notas"></div>
+                <div class="text-muted fs-12 ms-3 notas-item" v-html="item.notas"></div>
+              </div>
+
+              <div class="row my-2 mx-1" v-if="tipoVista != 'ver' ">
+                <div class="col-12">
+                  <label class="form-label">Notas</label>
+                  <textarea :id="'notas_item' + item.id"></textarea>
+                </div>
               </div>
 
             </div>
@@ -405,3 +487,14 @@ Vue.component("comp-cotizacion-item", {
   </div>
   `,
 });
+
+// Scoped style for .notas-item p
+// Estilo para quitarle el margen inferior a los párrafos dentro de .notas-item
+const style = document.createElement('style');
+style.setAttribute('scoped', '');
+style.textContent = `
+.notas-item p {
+  margin-bottom: 0.25rem;
+}
+`;
+document.head.appendChild(style);
