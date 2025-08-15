@@ -444,12 +444,12 @@ Vue.component("comp-cotizacion-items", {
                   <input type="text" class="form-control" id="item-input" v-model="registroItem.alto">
                 </div>
               </div>
-              <div class="row mt-3">
+              <!-- <div class="row mt-3">
                 <div class="col-12">
                   <label class="form-label" for="item-input">Notas</label>
                   <textarea id="notas_item" v-model="registroItem.notas"></textarea>
                 </div>
-              </div>
+              </div> -->
             </div>
             <div class="modal-footer">
               <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>

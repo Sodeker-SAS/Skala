@@ -235,6 +235,10 @@
       cursor: pointer;
     }
 
+    .ck-rounded-corners .ck.ck-editor__editable {
+        min-height: 100px !important;
+    }
+
   </style>
 @stop
 @section('js')

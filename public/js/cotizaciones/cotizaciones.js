@@ -2,7 +2,7 @@ var vue_cotizaciones = new Vue({
     el: "#app",
     name: "app",
     data: {
-        tipoVista: "lista", // "lista", "crear", "mostrar", "editar"
+        tipoVista: "lista", // "lista", "crear", "ver", "editar"
         idCotizacion: null, // ID de la cotización a editar o mostrar
         items: [],
         tipoUser: "",

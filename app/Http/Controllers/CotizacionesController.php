@@ -4626,8 +4626,7 @@ class CotizacionesController extends Controller {
         }
     }
 
-    public function GenerarJsonCotizacion(Request $request)
-    {
+    public function GenerarJsonCotizacion(Request $request) {
         $datos = json_decode($request->data);
         $id_cotizacion = $datos->idCotizacion;
 
@@ -4823,6 +4822,38 @@ class CotizacionesController extends Controller {
         ];
 
         return response()->json($snapshot);
+    }
+
+    public function ActualizarNotasItem(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+            $id_item_cotizacion = $datos->idItem;
+            $notas = $datos->notas;
+
+            $item_cotizacion = CotizacionItem::find($id_item_cotizacion);
+
+            if (!$item_cotizacion) {
+                return response()->json(['error' => 'Item de cotización no encontrado'], 404);
+            }
+
+            $item_cotizacion->notas = $notas;
+            $item_cotizacion->save();
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Notas del item de cotización actualizadas exitosamente.',
+                'id_item' => $id_item_cotizacion,
+                'notas' => $item_cotizacion->notas,
+            ]);
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'Ocurrió un error al actualizar las notas del item de cotización: ' . $th->getMessage(),
+            ], 500);
+        }
     }
 
     
