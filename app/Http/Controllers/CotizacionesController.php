@@ -4314,6 +4314,7 @@ class CotizacionesController extends Controller {
                 // Datos de obra y cotización
                 'o.nombre                           AS nombre_obra',
                 'c.codigo                           AS codigo_cotizacion',
+                'c.id_tipo_iva                      AS tipo_iva',
 
                 // Datos de cliente
                 't.nombreCompletoBusqueda           AS nombre_cliente',
@@ -4325,6 +4326,7 @@ class CotizacionesController extends Controller {
                 DB::raw("CONCAT(UPPER(m.municipio), ', ', UPPER(d.departamento)) AS ciudad_obra"),
 
                 // Porcentajes
+                'ct.porcentaje_descuento            AS porcentaje_descuento',
                 'ct.porcentaje_administracion       AS porcentaje_administracion',
                 'ct.porcentaje_imprevistos          AS porcentaje_imprevistos',
                 'ct.porcentaje_utilidad             AS porcentaje_utilidad',
@@ -4332,6 +4334,9 @@ class CotizacionesController extends Controller {
 
                 // Valores de AIU y totales
                 'ct.base                            AS costo_directo',
+                'ct.descuento                       AS valor_descuento',
+                'ct.sub_total_1                     AS sub_total_1',
+                'ct.sub_total_2                     AS sub_total_2',
                 'ct.valor_administracion            AS valor_administracion',
                 'ct.valor_imprevistos               AS valor_imprevistos',
                 'ct.valor_utilidad                  AS valor_utilidad',
