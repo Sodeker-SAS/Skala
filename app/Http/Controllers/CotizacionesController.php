@@ -4861,5 +4861,182 @@ class CotizacionesController extends Controller {
         }
     }
 
+
+    /*
+    * Método para mostrar los items de una cotización específica.
+    * Este método obtiene los items de la cotización, sus composiciones y las líneas de cada composición. (TODA LA DATA)
+    */
+    public function MostrarItemsCotizacion(Request $request) {
+        try {
+
+            $datos = json_decode($request->data);
+
+            $id_cotizacion = $datos->idCotizacion;
+
+            // 1) ITEMS
+            $items = DB::table('cotizaciones_items as i')
+                ->where('i.id_cotizacion', $id_cotizacion)
+                ->select([
+                    'i.id',
+                    'i.id_cotizacion',
+                    'i.referencia',
+                    'i.serie',
+                    'i.cantidad',
+                    'i.largo',
+                    'i.alto',
+                    'i.area_unit',
+                    'i.area_total',
+                    'i.area_composiciones_unit',
+                    'i.area_composiciones_total',
+                    'i.ubicacion',
+                    'i.valor_unit',
+                    'i.valor_m2',
+                    'i.valor_total',
+                    'i.notas',
+                    'i.estado',
+                    'i.id_usuario_crea',
+                    'i.created_at',
+                    'i.id_usuario_modifica',
+                    'i.updated_at',
+                ])
+                ->orderBy('i.created_at', 'desc')
+                ->get();
+
+            // Si no hay items, devolvemos vacío
+            if ($items->isEmpty()) {
+                $resultado = collect();
+                // return response()->json($resultado); // si lo quieres devolver como JSON
+            }
+
+            // 2) COMPOSICIONES por item
+            $item_ids = $items->pluck('id');
+
+            $composiciones = DB::table('cotizaciones_items_composiciones as c')
+                ->whereIn('c.id_cotizacion_item', $item_ids)
+                ->select([
+                    'c.id',
+                    'c.id_cotizacion_item',
+                    'c.area_total',
+                    'c.valor_total',
+                    'c.estado',
+                    'c.id_usuario_crea',
+                    'c.created_at',
+                    'c.id_usuario_modifica',
+                    'c.updated_at',
+                    'c.estado'
+                ])
+                ->orderBy('c.created_at', 'asc')
+                ->get();
+
+            // 3) LINES por composición (resolviendo nombre de artículo y tipología)
+            $compo_ids = $composiciones->pluck('id');
+
+            $lines = DB::table('cotizaciones_items_composiciones_lines as l')
+                // joins condicionales (LEFT) para cada tipo
+                ->leftJoin('sistemas as s', function($j) {
+                    $j->on('s.id', '=', 'l.id_articulo')
+                    ->where('l.tipo', 1);
+                })
+                ->leftJoin('sistemas_tipologias as st', function($j) {
+                    $j->on('st.id', '=', 'l.tipologia')
+                    ->where('l.tipo', 1);
+                })
+                ->leftJoin('accesorios as a', function($j) {
+                    $j->on('a.id', '=', 'l.id_articulo')
+                    ->where('l.tipo', 2);
+                })
+                ->leftJoin('perfiles as p', function($j) {
+                    $j->on('p.id', '=', 'l.id_articulo')
+                    ->where('l.tipo', 3);
+                })
+                ->leftJoin('vidrios_paneles as v', function($j) {
+                    $j->on('v.id', '=', 'l.id_articulo')
+                    ->where('l.tipo', 4);
+                })
+                ->leftJoin('unidades as u', 'u.id', '=', 'l.id_unidad_medida')
+                ->whereIn('l.id_composicion', $compo_ids)
+                ->select([
+                    'l.id',
+                    'l.id_composicion',
+                    'l.tipo',
+                    'l.id_articulo',
+                    'l.tipologia',
+                    'l.cantidad',
+                    'l.largo',
+                    'l.alto',
+                    'l.id_unidad_medida',
+                    'l.total',
+                    DB::raw("
+                        CASE 
+                            WHEN l.suma_m2 = 1 THEN true
+                            ELSE false
+                        END AS suma_m2
+                    "),
+                    'l.id_precio',
+                    'l.valor_unit',
+                    'l.valor_total',
+                    'l.id_precio_mo',
+                    'l.valor_unit_mo',
+                    'l.valor_total_mo',
+                    'l.notas',
+                    'l.estado',
+                    'l.id_usuario_crea',
+                    'l.created_at',
+                    'l.id_usuario_modifica',
+                    'l.updated_at',
+                    // Nombre del artículo según tipo
+                    DB::raw("
+                        CASE l.tipo
+                            WHEN 1 THEN s.descripcion
+                            WHEN 2 THEN a.descripcion
+                            WHEN 3 THEN p.descripcion
+                            WHEN 4 THEN v.descripcion
+                            ELSE NULL
+                        END AS nombre_articulo
+                    "),
+                    // Tipología solo aplica para tipo=1
+                    DB::raw("
+                        CASE 
+                            WHEN l.tipo = 1 THEN st.descripcion
+                            ELSE NULL
+                        END AS nombre_tipologia
+                    "),
+                    'u.codigo as nombre_unidad_medida',
+                ])
+                ->orderBy('l.id_composicion')
+                ->orderBy('l.id')
+                ->get();
+
+            // 4) Armar estructura anidada: lines -> composiciones -> items
+            $lines_por_compo = $lines->groupBy('id_composicion');
+
+            $composiciones_con_lines = $composiciones->map(function($c) use ($lines_por_compo) {
+                $c->lines = ($lines_por_compo->get($c->id) ?? collect())->values();
+                return $c;
+            });
+
+            $compos_por_item = $composiciones_con_lines->groupBy('id_cotizacion_item');
+
+            $resultado = $items->map(function($i) use ($compos_por_item) {
+                $i->composiciones = ($compos_por_item->get($i->id) ?? collect())->values();
+                return $i;
+            });
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Items de cotización obtenidos exitosamente.',
+                'items' => $resultado,
+            ]);
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'Ocurrió un error al obtener los items de la cotización: ' . $th->getMessage(),
+            ], 500);
+        }
+    }
+
     
 }

@@ -202,7 +202,7 @@ Vue.component("comp-cotizacion-item", {
     },
 
     initEditor() {
-      
+
       this.notas = this.item.notas || "";
 
       const editorConfig = {
@@ -292,12 +292,14 @@ Vue.component("comp-cotizacion-item", {
           });
         }
       },
-      
+
     },
   },
   props: ["item", "index", "idCotizacion", "tipoVista"],
   mounted() {
-    this.initEditor();
+    if (this.tipoVista != 'ver') {
+      this.initEditor();
+    }
   },
   template: /* vue-html */ `
   <div>
