@@ -275,6 +275,7 @@
   <script src="/js/cotizaciones/componentes/comp-cotizacion-form-info-general.js?v={{ config('app.app_version') }}"></script>
   <script src="/js/cotizaciones/componentes/comp-cotizacion-items.js?v={{ config('app.app_version') }}"></script>
   <script src="/js/cotizaciones/componentes/comp-cotizacion-item.js?v={{ config('app.app_version') }}"></script>
+  <script src="/js/cotizaciones/componentes/comp-cotizacion-mostrar-item.js?v={{ config('app.app_version') }}"></script>
   <script src="/js/cotizaciones/componentes/comp-cotizacion-item-composicion.js?v={{ config('app.app_version') }}"></script>
   <script src="/js/cotizaciones/componentes/comp-cotizacion-item-composicion-line.js?v={{ config('app.app_version') }}"></script>
   <script src="/js/cotizaciones/componentes/comp-cotizacion-totales.js?v={{ config('app.app_version') }}"></script>

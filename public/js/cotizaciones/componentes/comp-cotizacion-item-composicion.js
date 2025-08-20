@@ -1,217 +1,217 @@
 Vue.component("comp-cotizacion-item-composicion", {
-    name: "comp-cotizacion-item-composicion",
-    data: function () {
-        return {
-            detalles: [],
-            total: 0,
+  name: "comp-cotizacion-item-composicion",
+  data: function () {
+    return {
+      detalles: [],
+      total: 0,
 
-            hayVentaneriaActiva: false, // Variable para controlar si hay ventanería activa
-            registroArticuloVentaneria: {
-                cantidad: 0,
-                largo: 0,
-                alto: 0,
-                areaTotal: 0,
-            },
+      hayVentaneriaActiva: false, // Variable para controlar si hay ventanería activa
+      registroArticuloVentaneria: {
+        cantidad: 0,
+        largo: 0,
+        alto: 0,
+        areaTotal: 0,
+      },
 
-            // Registro para el artículo de vidrio
-            registroArticuloVidrio: {
-                areaTotal: 0,
-            },
+      // Registro para el artículo de vidrio
+      registroArticuloVidrio: {
+        areaTotal: 0,
+      },
 
-            totales: {
-                totalM2: 0,
-                valorTotal: 0,
-            },
-        };
-    },
+      totales: {
+        totalM2: 0,
+        valorTotal: 0,
+      },
+    };
+  },
 
-    methods: {
-        ObtenerLinesComposicionItemCotizacion() {
-            const registro = {
-                idComposicion: this.composicion.id,
-            };
+  methods: {
+    ObtenerLinesComposicionItemCotizacion() {
+      const registro = {
+        idComposicion: this.composicion.id,
+      };
 
-            vue_global.ajax_peticion(
-                "ObtenerLinesComposicionItemCotizacion",
-                registro,
-                [
-                    (respuesta) => {
-                        if (respuesta.status == "success") {
-                            this.detalles = respuesta.lines_composicion;
+      vue_global.ajax_peticion(
+        "ObtenerLinesComposicionItemCotizacion",
+        registro,
+        [
+          (respuesta) => {
+            if (respuesta.status == "success") {
+              this.detalles = respuesta.lines_composicion;
 
-                            if (this.detalles.length == 0) {
-                                this.CrearComposicionLineCotizacion();
-                            } else {
-                                this.CalcularTotalesComposicion();
-                                // this.BuscarArticuloVentaneria();
-                                // this.BuscarArticulosVidrio();
-                            }
-                        }
-                    },
-                ]
-            );
-        },
-
-        CrearComposicionLineCotizacion() {
-            const registro = {
-                idComposicion: this.composicion.id,
-            };
-
-            vue_global.ajax_peticion(
-                "CrearComposicionLineCotizacion",
-                registro,
-                [
-                    (respuesta) => {
-                        this.detalles.push(respuesta.line_composicion);
-                    },
-                ]
-            );
-        },
-
-        SumarTotal(valor) {
-            this.total += valor;
-        },
-
-        formatear_numeros(numero) {
-            return vue_global.formatear_numeros(numero);
-        },
-
-        BuscarArticuloVentaneria() {
-            let cont = 0;
-            this.$refs.cotizacionItemComposicionLine.forEach((line) => {
-                if (line.registro.tipoArticulo == "ventaneria") {
-                    this.hayVentaneriaActiva = true;
-                    cont++;
-                    this.registroArticuloVentaneria.cantidad =
-                        line.registro.cantidad;
-                    this.registroArticuloVentaneria.largo = line.registro.largo;
-                    this.registroArticuloVentaneria.alto = line.registro.alto;
-                    this.registroArticuloVentaneria.areaTotal = Number(
-                        line.registro.total
-                    ).toFixed(3);
-                }
-            });
-
-            if (cont == 0) {
-                this.hayVentaneriaActiva = false;
-                this.registroArticuloVentaneria.cantidad = 0;
-                this.registroArticuloVentaneria.largo = 0;
-                this.registroArticuloVentaneria.alto = 0;
+              if (this.detalles.length == 0) {
+                this.CrearComposicionLineCotizacion();
+              } else {
+                this.CalcularTotalesComposicion();
+                // this.BuscarArticuloVentaneria();
+                // this.BuscarArticulosVidrio();
+              }
             }
+          },
+        ]
+      );
+    },
 
-            this.BuscarArticulosVidrio();
+    CrearComposicionLineCotizacion() {
+      const registro = {
+        idComposicion: this.composicion.id,
+      };
+
+      vue_global.ajax_peticion(
+        "CrearComposicionLineCotizacion",
+        registro,
+        [
+          (respuesta) => {
+            this.detalles.push(respuesta.line_composicion);
+          },
+        ]
+      );
+    },
+
+    SumarTotal(valor) {
+      this.total += valor;
+    },
+
+    formatear_numeros(numero) {
+      return vue_global.formatear_numeros(numero);
+    },
+
+    BuscarArticuloVentaneria() {
+      let cont = 0;
+      this.$refs.cotizacionItemComposicionLine.forEach((line) => {
+        if (line.registro.tipoArticulo == "ventaneria") {
+          this.hayVentaneriaActiva = true;
+          cont++;
+          this.registroArticuloVentaneria.cantidad =
+            line.registro.cantidad;
+          this.registroArticuloVentaneria.largo = line.registro.largo;
+          this.registroArticuloVentaneria.alto = line.registro.alto;
+          this.registroArticuloVentaneria.areaTotal = Number(
+            line.registro.total
+          ).toFixed(3);
+        }
+      });
+
+      if (cont == 0) {
+        this.hayVentaneriaActiva = false;
+        this.registroArticuloVentaneria.cantidad = 0;
+        this.registroArticuloVentaneria.largo = 0;
+        this.registroArticuloVentaneria.alto = 0;
+      }
+
+      this.BuscarArticulosVidrio();
+    },
+
+    BuscarArticulosVidrio() {
+      let areaVidrio = 0;
+
+      this.$refs.cotizacionItemComposicionLine.forEach((line) => {
+        if (line.registro.tipoArticulo == "vidrio") {
+          const area = line.registro.total;
+          areaVidrio += area;
+        }
+      });
+
+      this.registroArticuloVidrio.areaTotal = areaVidrio;
+    },
+
+    CalcularTotalesComposicion() {
+      const registro = {
+        idComposicion: this.composicion.id,
+      };
+
+      vue_global.ajax_peticion("CalcularTotalesComposicion", registro, [
+        (respuesta) => {
+          if (respuesta.status == "success") {
+            this.totales.totalM2 = respuesta.total_m2;
+            this.totales.valorTotal = respuesta.valor_total;
+          }
         },
+      ]);
+    },
 
-        BuscarArticulosVidrio() {
-            let areaVidrio = 0;
+    EliminarComposicionLine(idLine) {
+      const registro = {
+        idLine: idLine,
+      };
 
-            this.$refs.cotizacionItemComposicionLine.forEach((line) => {
-                if (line.registro.tipoArticulo == "vidrio") {
-                    const area = line.registro.total;
-                    areaVidrio += area;
+      Swal.fire({
+        title: "¿Estás seguro?",
+        text: "¿Deseas eliminar esta línea de composición?",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#0ab39c",
+        cancelButtonColor: "#f06548",
+        confirmButtonText: "Sí, eliminar",
+        cancelButtonText: "Cancelar",
+      }).then((result) => {
+        if (result.isConfirmed) {
+          vue_global.ajax_peticion(
+            "EliminarComposicionLine",
+            registro,
+            [
+              (respuesta) => {
+                if (respuesta.status == "success") {
+                  Swal.fire({
+                    title: "¡Eliminado!",
+                    text: "La línea de composición ha sido eliminada.",
+                    icon: "success",
+                    confirmButtonColor: "#0ab39c",
+                    timer: 1500,
+                  });
+                  this.detalles = this.detalles.filter(
+                    (item) => item.id != idLine
+                  );
+                  this.CalcularTotalesComposicion();
+                  this.BuscarArticuloVentaneria();
                 }
-            });
-
-            this.registroArticuloVidrio.areaTotal = areaVidrio;
-        },
-
-        CalcularTotalesComposicion() {
-            const registro = {
-                idComposicion: this.composicion.id,
-            };
-
-            vue_global.ajax_peticion("CalcularTotalesComposicion", registro, [
-                (respuesta) => {
-                    if (respuesta.status == "success") {
-                        this.totales.totalM2 = respuesta.total_m2;
-                        this.totales.valorTotal = respuesta.valor_total;
-                    }
-                },
-            ]);
-        },
-
-        EliminarComposicionLine(idLine) {
-            const registro = {
-                idLine: idLine,
-            };
-
-            Swal.fire({
-                title: "¿Estás seguro?",
-                text: "¿Deseas eliminar esta línea de composición?",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonColor: "#0ab39c",
-                cancelButtonColor: "#f06548",
-                confirmButtonText: "Sí, eliminar",
-                cancelButtonText: "Cancelar",
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    vue_global.ajax_peticion(
-                        "EliminarComposicionLine",
-                        registro,
-                        [
-                            (respuesta) => {
-                                if (respuesta.status == "success") {
-                                    Swal.fire({
-                                        title: "¡Eliminado!",
-                                        text: "La línea de composición ha sido eliminada.",
-                                        icon: "success",
-                                        confirmButtonColor: "#0ab39c",
-                                        timer: 1500,
-                                    });
-                                    this.detalles = this.detalles.filter(
-                                        (item) => item.id != idLine
-                                    );
-                                    this.CalcularTotalesComposicion();
-                                    this.BuscarArticuloVentaneria();
-                                }
-                            },
-                        ]
-                    );
-                }
-            });
-        },
-
-        EliminarComposicion() {
-            this.$emit("eliminar-composicion", this.composicion.id);
-        },
+              },
+            ]
+          );
+        }
+      });
     },
 
-    computed: {},
-
-    watch: {
-        totales: {
-            deep: true,
-            handler() {
-                this.$emit("calcular-totales-item");
-            },
-        },
+    EliminarComposicion() {
+      this.$emit("eliminar-composicion", this.composicion.id);
     },
+  },
 
-    props: ["composicion", "idCotizacion", "tipoVista"],
+  computed: {},
 
-    mounted() {
-        this.ObtenerLinesComposicionItemCotizacion();
-
-        this.$nextTick(() => {
-            // 1) Selecciona todas las tablas
-            const tablas = Array.from(
-                document.querySelectorAll(".tables-composiciones table")
-            );
-            if (!tablas.length) return;
-
-            // 2) Calcula el ancho máximo
-            const maxAncho = tablas.reduce((max, tabla) => {
-                return Math.max(max, tabla.offsetWidth);
-            }, 0);
-
-            // 3) Aplica ese ancho como min-width a todas
-            tablas.forEach((tabla) => {
-                tabla.style.minWidth = maxAncho + "px";
-            });
-        });
+  watch: {
+    totales: {
+      deep: true,
+      handler() {
+        this.$emit("calcular-totales-item");
+      },
     },
-    template: /* vue-html */ `
+  },
+
+  props: ["composicion", "idCotizacion", "tipoVista"],
+
+  mounted() {
+    this.ObtenerLinesComposicionItemCotizacion();
+
+    this.$nextTick(() => {
+      // 1) Selecciona todas las tablas
+      const tablas = Array.from(
+        document.querySelectorAll(".tables-composiciones table")
+      );
+      if (!tablas.length) return;
+
+      // 2) Calcula el ancho máximo
+      const maxAncho = tablas.reduce((max, tabla) => {
+        return Math.max(max, tabla.offsetWidth);
+      }, 0);
+
+      // 3) Aplica ese ancho como min-width a todas
+      tablas.forEach((tabla) => {
+        tabla.style.minWidth = maxAncho + "px";
+      });
+    });
+  },
+  template: /* vue-html */ `
 
 
     <table class="table table-bordered table-nowrap nowrap fs-12 mb-3">
