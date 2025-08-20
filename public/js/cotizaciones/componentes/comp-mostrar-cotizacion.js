@@ -520,7 +520,7 @@ Vue.component("comp-mostrar-cotizacion", {
                         </span>
                       </div>
 
-                      <div style="padding:5px; border-bottom:1px dashed #b3b3b3; display:flex; align-items:center;">
+                      <div style="padding:5px; display:flex; align-items:center;">
                         <span style="flex:0.5; font-size:9px;"><strong>Sub Total:</strong></span>
                         <span style="flex:0.3;"></span>
                         <span style="flex:1; font-size:9px; text-align:right;">
@@ -845,7 +845,7 @@ Vue.component("comp-mostrar-cotizacion", {
                     <div class="pt-3 border-top border-top-dashed mt-3">
                       <h6 class="mb-3 fw-semibold text-uppercase">Recursos</h6>
                       <div class="row g-3">
-                        <div class="col-xxl-4 col-lg-4">
+                        <div class="col-xxl-6 col-lg-6">
                           <div class="border rounded border-dashed p-2">
                             <div class="d-flex align-items-center">
                               <div class="flex-shrink-0 me-3">
@@ -871,7 +871,7 @@ Vue.component("comp-mostrar-cotizacion", {
                             </div>
                           </div>
                         </div>
-                        <div class="col-xxl-4 col-lg-4">
+                        <div class="col-xxl-4 col-lg-4" style="display: none;">
                           <div class="border rounded border-dashed p-2">
                             <div class="d-flex align-items-center">
                               <div class="flex-shrink-0 me-3">
@@ -897,7 +897,7 @@ Vue.component("comp-mostrar-cotizacion", {
                             </div>
                           </div>
                         </div>
-                        <div class="col-xxl-4 col-lg-4">
+                        <div class="col-xxl-6 col-lg-6">
                           <div class="border rounded border-dashed p-2">
                             <div class="d-flex align-items-center">
                               <div class="flex-shrink-0 me-3">
