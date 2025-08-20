@@ -1067,6 +1067,7 @@ Route::post('ObtenerCostosItemCotizacion', [CotizacionesController::class, 'Obte
 Route::get('snapshotCotizacionQB/{id_cotizacion}', [CotizacionesController::class, 'snapshotCotizacionQB'])->middleware('auth');
 Route::post('ActualizarNotasItem', [CotizacionesController::class, 'ActualizarNotasItem'])->middleware('auth');
 Route::post('MostrarItemsCotizacion', [CotizacionesController::class, 'MostrarItemsCotizacion'])->middleware('auth');
+Route::post('ObtenerDetallesCostosCotizacion', [CotizacionesController::class, 'ObtenerDetallesCostosCotizacion'])->middleware('auth');
 
 
 

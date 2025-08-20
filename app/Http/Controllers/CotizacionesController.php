@@ -5277,5 +5277,66 @@ class CotizacionesController extends Controller {
         }
     }
 
+    public function ObtenerDetallesCostosCotizacion(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+            $id_cotizacion = $datos->idCotizacion;
+
+            $items = DB::table('cotizaciones_items as i')
+                ->leftJoin('cotizaciones_items_totales as t', function ($join) {
+                    $join->on('t.id_cotizacion_item', '=', 'i.id')
+                        ->where('t.estado', 1);
+                })
+                ->where('i.id_cotizacion', $id_cotizacion)
+                ->select([
+                    // Campos del item
+                    'i.id',
+                    'i.referencia',
+                    'i.serie',
+                    'i.cantidad',
+                    'i.area_total',
+                    'i.valor_unit',
+                    'i.valor_m2',
+                    'i.valor_total',
+
+                    // Totales del item
+                    't.vlr_total_materiales',
+                    't.vlr_total_mano_obra_ensamble',
+                    't.vlr_total_mano_obra_instalacion',
+                    't.vlr_total_aiu',
+
+                    // incremento_viaticos = incremento + viático
+                    DB::raw('COALESCE(t.vlr_total_incremento,0) + COALESCE(t.vlr_total_viatico,0) AS incremento_viaticos'),
+                ])
+                ->orderBy('i.id', 'asc')
+                ->get();
+
+            $totales = [
+                'cantidad' => $items->sum('cantidad'),
+                'area_total' => $items->sum('area_total'),
+                'valor_unit' => $items->sum('valor_unit'),
+                'valor_m2' => $items->sum('valor_m2'),
+                'valor_total' => $items->sum('valor_total'),
+                'vlr_total_materiales' => $items->sum('vlr_total_materiales'),
+                'vlr_total_mano_obra_ensamble' => $items->sum('vlr_total_mano_obra_ensamble'),
+                'vlr_total_mano_obra_instalacion' => $items->sum('vlr_total_mano_obra_instalacion'),
+                'vlr_total_aiu' => $items->sum('vlr_total_aiu'),
+                'incremento_viaticos' => $items->sum('incremento_viaticos'),
+            ];
+        
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Detalles de costos de la cotización obtenidos exitosamente.',
+                'resumen' => $items,
+                'totales' => $totales,
+            ]);
+
+    
+        } catch (\Throwable $th) {
+            //throw $th;
+        }
+    }
+
     
 }
