@@ -499,7 +499,8 @@ Vue.component("comp-cotizacion-items", {
         
       </div>
       
-      <!-- <comp-cotizacion-item v-for="(item, index) in items" v-if="items.length > 0"
+      <comp-cotizacion-item v-if="tipoVista != 'ver' && items.length > 0"
+        v-for="(item, index) in items"
         ref="cotizacionItem"
         :item="item"
         :index="index"
@@ -512,9 +513,9 @@ Vue.component("comp-cotizacion-items", {
         @obtener-totales-todos-items-cotizacion="ObtenerTotalesTodosItemsCotizacion"
         >
       </comp-cotizacion-item>
-      -->
 
-      <comp-cotizacion-mostrar-item v-for="(reg, i) in itemsMostrar"
+      <comp-cotizacion-mostrar-item v-if="tipoVista == 'ver' && itemsMostrar.length > 0"
+        v-for="(reg, i) in itemsMostrar"
         :item="reg"
       ></comp-cotizacion-mostrar-item>
 
