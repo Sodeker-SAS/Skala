@@ -2420,6 +2420,7 @@ class CotizacionesController extends Controller {
                 // Datos de obra y cotización
                 'o.nombre                           AS nombre_obra',
                 'c.codigo                           AS codigo_cotizacion',
+                'c.id_tipo_iva                           AS tipo_iva',
 
                 // Datos de cliente
                 't.nombreCompletoBusqueda           AS nombre_cliente',
@@ -2431,6 +2432,7 @@ class CotizacionesController extends Controller {
                 DB::raw("CONCAT(UPPER(m.municipio), ', ', UPPER(d.departamento)) AS ciudad_obra"),
 
                 // Porcentajes
+                'ct.porcentaje_descuento            AS porcentaje_descuento',
                 'ct.porcentaje_administracion       AS porcentaje_administracion',
                 'ct.porcentaje_imprevistos          AS porcentaje_imprevistos',
                 'ct.porcentaje_utilidad             AS porcentaje_utilidad',
@@ -2438,6 +2440,9 @@ class CotizacionesController extends Controller {
 
                 // Valores de AIU y totales
                 'ct.base                            AS costo_directo',
+                'ct.descuento                       AS valor_descuento',
+                'ct.sub_total_1                     AS sub_total_1',
+                'ct.sub_total_2                     AS sub_total_2',
                 'ct.valor_administracion            AS valor_administracion',
                 'ct.valor_imprevistos               AS valor_imprevistos',
                 'ct.valor_utilidad                  AS valor_utilidad',
@@ -2451,6 +2456,7 @@ class CotizacionesController extends Controller {
                         ) AS area_total"),
             ])
             ->first();
+
 
                 
         $datosItems = DB::table('cotizaciones_items AS i')
@@ -2504,12 +2510,15 @@ class CotizacionesController extends Controller {
             
             ->get()
             ->map(function($item){
-                return (array) $item;
+                $item = (array) $item;
+                $item['nota'] = strip_tags($item['nota']);
+                return $item;
             })
             ->all();  // ahora es array[0] => [ 'cantidad' => …, … ]
             
         //EJEMPLO DE ARREGLO ESPERADO:
         $datosEncabezado = [
+            'tipo_iva' => $informacion_general->tipo_iva,
             'codigo_configuracion' => 'ORD123456',
             // 'fecha' => '2025-07-03',
             'fecha' =>  $informacion_general->fecha_creacion,
@@ -2542,6 +2551,12 @@ class CotizacionesController extends Controller {
             'costo_sobre_utilidad' => $informacion_general->valor_iva,
             'costo_total' => $informacion_general->valor_total,
             'total_areas' => $informacion_general->area_total,
+            'porcentaje_descuento' => $informacion_general->porcentaje_descuento,
+            'descuento' => $informacion_general->valor_descuento,
+            'sub_total_1' => $informacion_general->sub_total_1,
+            'sub_total_2' => $informacion_general->sub_total_2,
+            'porcentaje_iva' => $informacion_general->porcentaje_iva,
+            'valor_iva' => $informacion_general->valor_iva,
             'condiciones' =>"CONDICIONES DE VENTA\n\n
             1. PLAZO DE ENTREGA TOTAL: _91_ DIAS_ El programa de montaje se definirá entre las partes de acuerdo con el avance de la obra civil. Los vanos deberán estar correctamente nivelados y plomados. El cumplimiento del plazo dependerá del cumplimiento en el pago del anticipo y cortes parciales de obra. Las obras adicionales generan plazos adicionales, no inferiores a 45 días para producción e instalación.\n\n
             2.    FORMA DE PAGO:  Un anticipo del 60% del valor total antes de IVA pagadero contra cuenta de cobro en un plazo no mayor a 15 días a la fecha de presentación; un 20% mediante facturas de despacho de material a obra; un 20% mediante cortes mensuales de obra instalada debidamente facturados. A cada uno de las facturas se les amortizará proporcionalmente el anticipo recibido.  El fondo de retención en garantía será el 5% del valor total de cada factura antes de IVA, esta suma se retendrá hasta máximo 60 días posterior a la firma del acta de entrega y liquidacion del contrato
@@ -2921,7 +2936,7 @@ class CotizacionesController extends Controller {
                 ->setFormatCode('_("$"* #,##0.00_);_("$"* (#,##0.00);_("$"* "-"??_);_(@_)');
 
             $sheet->getStyle("B$row:K$row")->applyFromArray([
-                "font" => ["bold" => true],
+                "font" => ["bold" => true, "size" => 12,],
                 "alignment" => [
                     "vertical" => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
                     "horizontal" => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
@@ -2969,7 +2984,7 @@ class CotizacionesController extends Controller {
             ]);
 
             $sheet->getStyle("B$row:K$row")->applyFromArray([
-                "font" => ["bold" => true],
+                "font" => ["bold" => true , "size" => 12],
                 "alignment" => [
                     "vertical" => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
                     "horizontal" => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
@@ -2981,25 +2996,25 @@ class CotizacionesController extends Controller {
             ]);
 
             $sheet->getStyle("B".$row_sub1)->applyFromArray([
-                "font" => ["bold" => true],
+                "font" => ["bold" => true , "size" => 12],
             ]);
             $sheet->getStyle("E".$row_sub1)->applyFromArray([
-                "font" => ["bold" => true],
+                "font" => ["bold" => true , "size" => 12],
             ]);
             $sheet->getStyle("H".$row_sub1)->applyFromArray([
-                "font" => ["bold" => true],
+                "font" => ["bold" => true , "size" => 12],
             ]);
             $sheet->getStyle("J".$row_sub1)->applyFromArray([
-                "font" => ["bold" => true],
+                "font" => ["bold" => true , "size" => 12],
             ]);
             $sheet->getStyle("B".$row_sub4)->applyFromArray([
-                "font" => ["bold" => true],
+                "font" => ["bold" => true , "size" => 12],
             ]);
             $sheet->getStyle($row_sub2)->applyFromArray([
-                "font" => ["bold" => true],
+                "font" => ["bold" => true , "size" => 12],
             ]);
             $sheet->getStyle($row_sub3)->applyFromArray([
-                "font" => ["bold" => true],
+                "font" => ["bold" => true , "size" => 12],
             ]);
 
             $row = $row + 8;
@@ -3019,6 +3034,7 @@ class CotizacionesController extends Controller {
             $row_sub3 = $row + 3;
             $row_sub4 = $row + 4;
             $row_sub5 = $row + 5;
+            $row_sub6 = $row + 6;
             $row_sub7 = $row + 7;
             $row_sub8 = $row + 8;
             $row_sub9 = $row + 10;
@@ -3033,36 +3049,146 @@ class CotizacionesController extends Controller {
             $sheet->mergeCells("J". $row_sub3 . ":K" . $row_sub3);
             $sheet->mergeCells("J". $row_sub4 . ":K" . $row_sub4);
             $sheet->mergeCells("J". $row_sub5 . ":K" . $row_sub5);
-            $sheet->mergeCells("I". $row_sub7 . ":K" . $row_sub7);
+            $sheet->mergeCells("J". $row_sub6 . ":K" . $row_sub6);
+            $sheet->mergeCells("J". $row_sub7 . ":K" . $row_sub7);
             $sheet->mergeCells("B". $row_sub8 . ":K" . $row_sub8);
             // $sheet->mergeCells("B". $row_sub9 . ":K" . $row_sub9);
             // $sheet->mergeCells("J". $row_sub6 . ":K" . $row_sub6);
             $sheet->setCellValue("B" . $row, "NOTA: Los precios unitarios NO INCLUYEN AIU ni IVA");
-            $sheet->setCellValue("H" . $row, "Costo Directo:");
-            $sheet->setCellValue("J" . $row, $datosEncabezado['costo_directo']);
-            $sheet->setCellValue("H" . $row_sub1, "Administración:");
-            $sheet->setCellValue("I" . $row_sub1, $datosEncabezado['administracion'] . "%");
-            $sheet->setCellValue("J" . $row_sub1, $datosEncabezado['costo_administracion']);
-            $sheet->setCellValue("B" . $row_sub2, "Area total de las estructuras:");
-            $sheet->setCellValue("D" . $row_sub2, $datosEncabezado['total_areas']);
-            $sheet->setCellValue("H" . $row_sub2, "Imprevistos:");
-            $sheet->setCellValue("I" . $row_sub2, $datosEncabezado['imprevistos'] . "%");
-            $sheet->setCellValue("J" . $row_sub2, $datosEncabezado['costo_imprevistos']);
-            $sheet->setCellValue("H" . $row_sub3, "Utilidad:");
-            $sheet->setCellValue("I" . $row_sub3, $datosEncabezado['utilidad'] . "%");
-            $sheet->setCellValue("J" . $row_sub3, $datosEncabezado['costo_utilidad']);
-            $sheet->setCellValue("H" . $row_sub4, "Subtotal:");
-            $sheet->setCellValue("J" . $row_sub4, $datosEncabezado['costo_utilidad']);
-            $sheet->setCellValue("H" . $row_sub5, "Iva:");
-            $sheet->setCellValue("I" . $row_sub5, $datosEncabezado['iva_sobre_utilidad'] . "%");
-            $sheet->setCellValue("J" . $row_sub5, $datosEncabezado['costo_sobre_utilidad']);
-            $sheet->setCellValue("H" . $row_sub7, "TOTAL:");
-            $sheet->setCellValue("I" . $row_sub7, $datosEncabezado['costo_total']);
-            // $sheet->setCellValue("B" . $row_sub9, $datosEncabezado['condiciones']);
+            if ($datosEncabezado['tipo_iva'] == 1) {
+                // Caso tipo IVA 1 -> solo mostrar: costo directo, administración, subtotal, iva y total
+    
+                $sheet->setCellValue("H" . $row, "Costo Directo:");
+                $sheet->setCellValue("J" . $row, $datosEncabezado['costo_directo']);
+
+                $sheet->setCellValue("H" . $row_sub1, "Descuento:");
+                $sheet->setCellValue("I" . $row_sub1, ($datosEncabezado['porcentaje_descuento'] ?? 0) . "%");
+                $sheet->setCellValue("J" . $row_sub1, $datosEncabezado['descuento'] ?? 0);
+
+                $sheet->setCellValue("B" . $row_sub2, "Area total de las estructuras:");
+                $sheet->setCellValue("D" . $row_sub2, $datosEncabezado['total_areas']);
+
+                $sheet->setCellValue("H" . $row_sub2, "Sub Total:");
+                $sheet->setCellValue("J" . $row_sub2, $datosEncabezado['sub_total_1'] ?? 0);
+
+                $sheet->setCellValue("H" . $row_sub3, "Iva Pleno:");
+                $sheet->setCellValue("I" . $row_sub3, ($datosEncabezado['porcentaje_iva'] ?? 0.00) . "%");
+                $sheet->setCellValue("J" . $row_sub3, $datosEncabezado['valor_iva'] ?? 0);
+
+                $sheet->setCellValue("H" . $row_sub5, "TOTAL:");
+                $sheet->setCellValue("I" . $row_sub5, $datosEncabezado['costo_total']);
+
+                $sheet->mergeCells("I". $row_sub5 . ":K" . $row_sub5);
+
+                $sheet->getStyle("I" . $row_sub5)
+                ->getNumberFormat()
+                ->setFormatCode('_("$"* #,##0.00_);_("$"* (#,##0.00);_("$"* "-"??_);_(@_)');
+
+                $sheet->getStyle("H$row_sub5:K$row_sub5")->applyFromArray([
+                    "font" => ["bold" => true, "size" => 12,],
+                    "alignment" => [
+                        "vertical" => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                    ],
+                    "fill" => [
+                        "fillType" => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
+                        "startColor" => ["rgb" => "D9E1F2"],
+                    ],
+                    'borders' => [
+                        'outline' => [
+                            'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
+                        ],
+                    ],
+                
+                ]);
+
+                $sheet->getStyle("H$row:K$row_sub3")->applyFromArray([
+                    "font" => ["bold" => true, "size" => 12,],
+                    'borders' => [
+                        'outline' => [
+                            'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
+                        ],
+                    ],
+                ]);
+
+                $sheet->getRowDimension($row_sub5)->setRowHeight(20);
+
+
+            } elseif ($datosEncabezado['tipo_iva'] == 2) {
+                // Caso tipo IVA 2 -> mostrar todo
+                $sheet->setCellValue("H" . $row, "Costo Directo:");
+                $sheet->setCellValue("J" . $row, $datosEncabezado['costo_directo']);
+
+                $sheet->setCellValue("H" . $row_sub1, "Descuento:");
+                $sheet->setCellValue("I" . $row_sub1, ($datosEncabezado['porcentaje_descuento'] ?? 0) . "%");
+                $sheet->setCellValue("J" . $row_sub1, $datosEncabezado['descuento'] ?? 0);
+
+                $sheet->setCellValue("H" . $row_sub2, "Sub Total:");
+                $sheet->setCellValue("J" . $row_sub2, $datosEncabezado['sub_total_1'] ?? 0);
+
+                $sheet->setCellValue("H" . $row_sub3, "Administración:");
+                $sheet->setCellValue("I" . $row_sub3, $datosEncabezado['administracion'] . "%");
+                $sheet->setCellValue("J" . $row_sub3, $datosEncabezado['costo_administracion']);
+
+                $sheet->setCellValue("H" . $row_sub4, "Imprevistos:");
+                $sheet->setCellValue("I" . $row_sub4, $datosEncabezado['imprevistos'] . "%");
+                $sheet->setCellValue("J" . $row_sub4, $datosEncabezado['costo_imprevistos']);
+
+                $sheet->setCellValue("B" . $row_sub2, "Area total de las estructuras:");
+                $sheet->setCellValue("D" . $row_sub2, $datosEncabezado['total_areas']);
+
+                $sheet->setCellValue("H" . $row_sub5, "Utilidad:");
+                $sheet->setCellValue("I" . $row_sub5, $datosEncabezado['utilidad'] . "%");
+                $sheet->setCellValue("J" . $row_sub5, $datosEncabezado['costo_utilidad']);
+
+                $sheet->setCellValue("H" . $row_sub6, "Subtotal:");
+                $sheet->setCellValue("J" . $row_sub6, $datosEncabezado['sub_total_2']); // idem, valida subtotal real
+
+                $sheet->setCellValue("H" . $row_sub7, "Iva sobre Utilidad:");
+                $sheet->setCellValue("I" . $row_sub7, $datosEncabezado['iva_sobre_utilidad'] . "%");
+                $sheet->setCellValue("J" . $row_sub7, $datosEncabezado['costo_sobre_utilidad']);
+
+                $sheet->setCellValue("H" . $row_sub9, "TOTAL:");
+                $sheet->setCellValue("I" . $row_sub9, $datosEncabezado['costo_total']);
+
+                $sheet->getStyle("H$row:K$row_sub7")->applyFromArray([
+                    "font" => ["bold" => true, "size" => 12,],
+                    'borders' => [
+                        'outline' => [
+                            'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
+                        ],
+                    ],
+                ]);
+
+                $sheet->mergeCells("I". $row_sub9 . ":K" . $row_sub9);
+
+                $sheet->getStyle("I" . $row_sub9)
+                ->getNumberFormat()
+                ->setFormatCode('_("$"* #,##0.00_);_("$"* (#,##0.00);_("$"* "-"??_);_(@_)');
+
+                $sheet->getStyle("H$row_sub9:K$row_sub9")->applyFromArray([
+                    "font" => ["bold" => true, "size" => 12,],
+                    "alignment" => [
+                        "vertical" => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                    ],
+                    "fill" => [
+                        "fillType" => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
+                        "startColor" => ["rgb" => "D9E1F2"],
+                    ],
+                    'borders' => [
+                        'outline' => [
+                            'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
+                        ],
+                    ],
+                
+                ]);
+
+                $sheet->getRowDimension($row_sub9)->setRowHeight(20);
+
+                $row_sub9 = $row_sub9 + 2; // Ajustar fila para el total
+            }
             $texto = $datosEncabezado['condiciones'];
 
-            // Calcula líneas reales por saltos de línea
-            $lineasEstimadas = substr_count($texto, "\n") + 2; // +2 para asegurar un margen justo
+            $lineasEstimadas = substr_count($texto, "\n") + 2; 
 
             $filaInicio = $row_sub9;
             $filaFin = $filaInicio + $lineasEstimadas;
@@ -3127,15 +3253,7 @@ class CotizacionesController extends Controller {
                 ],
             ]);
 
-            $sheet->getStyle("H$row:K$row_sub5")->applyFromArray([
-                'borders' => [
-                    'outline' => [
-                        'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
-                    ],
-                ],
-            ]);
-
-            $sheet->getStyle("B$row_sub8:K$row_sub8")->applyFromArray($styleArray);
+            $sheet->getStyle("B$row_sub9:K$row_sub9")->applyFromArray($styleArray);
 
             $sheet->getStyle("B$row_sub2:D$row_sub2")->applyFromArray([
                 'borders' => [
@@ -3146,7 +3264,7 @@ class CotizacionesController extends Controller {
             ]);
 
             $sheet->getStyle("B".$row)->applyFromArray([
-                "font" => ["bold" => true],
+                "font" => ["bold" => true , "size" => 12,],
             ]);
 
             $sheet->getStyle("J" . $row)
@@ -3170,7 +3288,7 @@ class CotizacionesController extends Controller {
             $sheet->getStyle("J" . $row_sub6)
                 ->getNumberFormat()
                 ->setFormatCode('_("$"* #,##0.00_);_("$"* (#,##0.00);_("$"* "-"??_);_(@_)');
-            $sheet->getStyle("I" . $row_sub7)
+            $sheet->getStyle("J" . $row_sub7)
                 ->getNumberFormat()
                 ->setFormatCode('_("$"* #,##0.00_);_("$"* (#,##0.00);_("$"* "-"??_);_(@_)');
 
@@ -3184,32 +3302,13 @@ class CotizacionesController extends Controller {
                 ],
             ]);
 
-            $sheet->getStyle("H$row_sub7:K$row_sub7")->applyFromArray([
-                "font" => ["bold" => true, "size" => 12,],
-                "alignment" => [
-                    "vertical" => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
-                ],
-                "fill" => [
-                    "fillType" => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
-                    "startColor" => ["rgb" => "D9E1F2"],
-                ],
-                'borders' => [
-                    'outline' => [
-                        'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
-                    ],
-                ],
-                
-            ]);
-
             $sheet->getRowDimension($row)->setRowHeight(15);
-            $sheet->getRowDimension($row_sub7)->setRowHeight(20);
-
             
 
         // ESTILOS
         $sheet->getStyle('B4')->getAlignment()->setWrapText(true);
         $sheet->getStyle("B2")->applyFromArray([
-            "font" => ["bold" => true, "size" => 11,],
+            "font" => ["bold" => true,"size" => 12],
             "alignment" => ["vertical" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,],
         ]);
         $sheet->getStyle("B4")->applyFromArray([
@@ -3217,19 +3316,19 @@ class CotizacionesController extends Controller {
             "alignment" => ["vertical" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_TOP, "horizontal" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,],
         ]);
         $sheet->getStyle("B6")->applyFromArray([
-            "font" => ["bold" => true, "size" => 11,],
+            "font" => ["bold" => true, "size" => 12,],
             "alignment" => ["vertical" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER, "horizontal" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,],
         ]);
         $sheet->getStyle("B7")->applyFromArray([
-            "font" => ["bold" => true, "size" => 11,],
+            "font" => ["bold" => true, "size" => 12,],
             "alignment" => ["vertical" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER, "horizontal" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,],
         ]);
         $sheet->getStyle("B11")->applyFromArray([
-            "font" => ["bold" => true, "size" => 11,],
+            "font" => ["bold" => true, "size" => 12,],
             "alignment" => ["vertical" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER, "horizontal" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,],
         ]);
         $sheet->getStyle("C2")->applyFromArray([
-            "font" => ["size" => 11,],
+            "font" => ["size" => 12,],
             "alignment" => ["vertical" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,],
         ]);
         $sheet->getStyle("D2")->applyFromArray([
@@ -3241,19 +3340,19 @@ class CotizacionesController extends Controller {
             "alignment" => ["vertical" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_TOP, "horizontal" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,],
         ]);
         $sheet->getStyle("J2")->applyFromArray([
-            "font" => ["bold" => true, "size" => 11,],
+            "font" => ["bold" => true, "size" => 12,],
             "alignment" => ["vertical" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,],
         ]);
         $sheet->getStyle("K2")->applyFromArray([
-            "font" => ["size" => 11,],
+            "font" => ["size" => 12,],
             "alignment" => ["vertical" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,],
         ]);
         $sheet->getStyle("8")->applyFromArray([
-            "font" => ["size" => 11,],
+            "font" => ["size" => 12,],
             "alignment" => ["vertical" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER, "horizontal" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,],
         ]);
         $sheet->getStyle("9")->applyFromArray([
-            "font" => ["size" => 11,],
+            "font" => ["size" => 12,],
             "alignment" => ["vertical" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER, "horizontal" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,],
         ]);
         $sheet->getStyle("B8")->applyFromArray([
@@ -3359,6 +3458,9 @@ class CotizacionesController extends Controller {
         $writer->save($filePath);
 
         return response()->download($filePath)->deleteFileAfterSend(true);
+
+
+        
     }
 
     public function GenerarExcelCotizacionClientes($id_cotizacion) {
@@ -3427,7 +3529,7 @@ class CotizacionesController extends Controller {
             ->select([
                 'i.id            AS id_item',
                 'i.serie',
-                'i.referencia        AS tipo',            // ahora viene sólo de la línea tipo=4
+                'i.referencia        AS tipo',        
                 'i.ubicacion',
                 'i.largo',
                 'i.alto',
@@ -3733,6 +3835,7 @@ class CotizacionesController extends Controller {
 
             $rowTable = $row + 3;
 
+            dd($detallesItem);
             foreach ($detallesItem['detalles'] as $dato) {
                 $sheet->setCellValue("B" . $rowTable, $dato['articulo']);
                 $sheet->setCellValue("F" . $rowTable, $dato['tipologia']);
