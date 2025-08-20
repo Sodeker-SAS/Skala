@@ -3781,6 +3781,7 @@ var vue_radicacion = new Vue({
                                             estado == 2 ? false : true;
                                     }
                                     this.verificarSeleccionGlobal();
+                                    this.ListarSolicitudesRadicado();
                                 }
                             },
                         ]);
@@ -3924,6 +3925,7 @@ var vue_radicacion = new Vue({
                                     this.registroSolicitud.estado =
                                         respuesta.estado_solicitud;
                                     this.verificarSeleccionGlobal();
+                                    this.ListarSolicitudesRadicado();
                                 }
                             },
                         ]

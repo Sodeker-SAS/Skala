@@ -43,6 +43,19 @@
 			<div v-if="!isMobile">
 				<div id="barraSuperiorSolicitud" class="row oculto">
 					<div class="col-12">
+						{{-- <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+							<div class="d-flex align-items-center">
+								<a style="cursor: pointer" v-show="tipoUser != 'ensamble' || btnMostrarOrdenes == 'ver' || btnMostrarSolicitud == 'ver'" @click="manejarClickVolver">
+									<i class="ri ri-arrow-left-s-line fs-20"></i>
+								</a>
+
+								<h4 class="mb-2 mt-2 ms-2">Solicitud Materiales</h4>
+							</div>
+							<div class="page-title-right d-flex align-items-center" v-if="registroOperario.nombre">
+								<h4 class="mb-0"  v-text="registroOperario.nombre"></h6>
+							</div>
+							<button type="button" v-if="registroOperario.nombre" class="btn btn-soft-primary">Cerrar Sesion</button>
+						</div> --}}
 						<div class="page-title-box d-sm-flex align-items-center justify-content-between">
 							<div class="d-flex align-items-center">
 								<a style="cursor: pointer" v-show="tipoUser != 'ensamble' || btnMostrarOrdenes == 'ver' || btnMostrarSolicitud == 'ver'" @click="manejarClickVolver">
@@ -52,8 +65,9 @@
 								<h4 class="mb-2 mt-2 ms-2">Solicitud Materiales</h4>
 							</div>
 							<div class="page-title-right d-flex align-items-center" v-if="registroOperario.nombre">
-								<h4 class="mb-0">Operario: </h6><p class="text-muted mb-0 fs-13 ms-2" v-text="registroOperario.nombre"></p>
+								<h4 class="mb-0"  v-text="registroOperario.nombre"></h6>
 							</div>
+							<button type="submit" v-if="registroOperario.nombre" class="btn btn-sm btn-soft-primary ms-5" @click="CerrarSesion()"><i class="bx bx-power-off font-size-16 align-middle me-1"></i>Cerrar acceso</button>
 						</div>
 					</div>
 				</div>

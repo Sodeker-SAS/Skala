@@ -1559,9 +1559,7 @@ let vue_control_ensamble = new Vue({
                 });
         },
         BuscarMaterial() {
-            let dato = $("#txt_busqueda_material")
-                .val()
-                .toLowerCase();
+            let dato = $("#txt_busqueda_material").val().toLowerCase();
             if (dato == "") {
                 this.materiales = this.materialesold;
                 return false;
@@ -1588,7 +1586,9 @@ let vue_control_ensamble = new Vue({
             this.materiales = personasFiltradas;
         },
         BuscarMaterialConfirmar() {
-            let dato = $("#txt_busqueda_material_confirmar").val().toLowerCase();
+            let dato = $("#txt_busqueda_material_confirmar")
+                .val()
+                .toLowerCase();
             if (dato == "") {
                 this.materialesConfirmar = this.materialesConfirmarold;
                 return false;
@@ -1626,9 +1626,7 @@ let vue_control_ensamble = new Vue({
             }
 
             // Sincronizar con materialesold
-            const old = this.materialesold.find(
-                (m) => m.id == material.id
-            );
+            const old = this.materialesold.find((m) => m.id == material.id);
             if (old) {
                 old.cantidad_solicitar = material.cantidad_solicitar;
             }
@@ -1643,9 +1641,7 @@ let vue_control_ensamble = new Vue({
             // Permitir vacío
             if (material.cantidad_solicitar === "") {
                 // Sincronizar también vacío
-                const old = this.materialesold.find(
-                    (m) => m.id == material.id
-                );
+                const old = this.materialesold.find((m) => m.id == material.id);
                 if (old) old.cantidad_solicitar = "";
                 return;
             }
@@ -1659,9 +1655,7 @@ let vue_control_ensamble = new Vue({
             }
 
             // Sincronizar con materialesConfirmarold
-            const old = this.materialesold.find(
-                (m) => m.id == material.id
-            );
+            const old = this.materialesold.find((m) => m.id == material.id);
             if (old) {
                 old.cantidad_solicitar = material.cantidad_solicitar;
             }
@@ -1690,6 +1684,9 @@ let vue_control_ensamble = new Vue({
             } else {
                 this.VolverVistaPrincipal();
             }
+        },
+        CerrarSesion() {
+            location.reload();
         },
     },
     created() {
