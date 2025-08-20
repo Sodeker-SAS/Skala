@@ -1,9 +1,20 @@
 // comp-cotizacion-mostrar-item.js
 Vue.component('comp-cotizacion-mostrar-item', {
   name: 'comp-cotizacion-mostrar-item',
+  data() {
+    return {
+      mostrarCostosItem: false, // Para inicializar el componente de costos por item
+    };
+  },
   methods: {
     formatear_numeros(numero) {
       return vue_global.formatear_numeros(numero);
+    },
+
+    AbrirModalCostosItem() {
+      $("#modal-costos-item-" + this.item.id).modal("show");
+      this.mostrarCostosItem = true; // Para inicializar el componente de costos por item
+      this.$refs["detalles-costos-item-" + this.item.id].ObtenerCostosItemCotizacion();
     },
   },
   props: ['item'],
@@ -257,6 +268,31 @@ Vue.component('comp-cotizacion-mostrar-item', {
             </div>
           </div>
         </div>
+      </div>
+      <div :id="'modal-costos-item-' + item.id " class="modal fade" tabindex="-1" :aria-labelledby="'modal-costos-item-label-' + item.id " aria-hidden="true" style="display: none;">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title text-uppercase" :id="'modal-costos-item-label-' + item.id ">{{ item.referencia }}</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              
+              <comp-cotizacion-detalles-costos-item 
+                :id-item-cotizacion="item.id" 
+                :key="'detalles-costos-item-' + item.id"
+                :ref="'detalles-costos-item-' + item.id"
+                v-if="mostrarCostosItem"
+              ></comp-cotizacion-detalles-costos-item>
+
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+          </div>
+          <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
       </div>
     </div>
   
