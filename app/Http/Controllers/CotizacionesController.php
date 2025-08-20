@@ -2661,7 +2661,7 @@ class CotizacionesController extends Controller {
             // 'nombre_cotizacion_proyecto' => 'CENTRO COMERCIAL CAÑAVERAL TORRE 2',
             'nombre_cotizacion_proyecto' => $informacion_general->nombre_obra,
             // 'numero_cotizacion'=>'28272A',
-            'numero_cotizacion'=> $informacion_general->codigo_cotizacion,
+            'numero_cotizacion' => (empty($informacion_general->codigo_cotizacion) || $informacion_general->codigo_cotizacion == 0 ? 'Sin código' : $informacion_general->codigo_cotizacion),
             // 'cliente'=>'MENSULA',
             'cliente'=> $informacion_general->nombre_cliente,
             // 'movil'=>'3026367717',
@@ -2938,28 +2938,28 @@ class CotizacionesController extends Controller {
         $rango = 'B3:K4';
 
         //VALORES
-        $sheet->setCellValue("B2", "Codigo:");
+        $sheet->setCellValue("B2", "Código:");
         $sheet->setCellValue("C2", $datosEncabezado['numero_cotizacion']);
         $sheet->setCellValue("D2", "PROPUESTA DE PRESUPUESTO");
         $sheet->setCellValue("J2", "Fecha:");
         $sheet->setCellValue("K2", $datosEncabezado['fecha']);
         $sheet->setCellValue("D3", "Ventanar S.A.S.");
         $sheet->setCellValue("B4", "PLANTA DE PRODUCCION PRINCIPAL - GIRON - Cra 17 No 59-51 Int. 2 PBX (7) 6898007\nOFICINAS DE BOGOTÁ - Av Cra 68 # 75ª-50, Torre Ofiespacios del CC Metropolis, Oficina 427");
-        $sheet->setCellValue("B6", "COTIZACION PROYECTO: " . $datosEncabezado['nombre_cotizacion_proyecto']);
-        $sheet->setCellValue("B7", "Numero Cotizacion: " . $datosEncabezado['numero_cotizacion']);
+        $sheet->setCellValue("B6", "COTIZACIÓN PROYECTO: " . $datosEncabezado['nombre_cotizacion_proyecto']);
+        $sheet->setCellValue("B7", "Número Cotización: " . $datosEncabezado['numero_cotizacion']);
         $sheet->setCellValue("B8", "Cliente:");
         $sheet->setCellValue("C8", $datosEncabezado['cliente']);
         $sheet->setCellValue("E8", "Email:");
         $sheet->setCellValue("F8", $datosEncabezado['email']);
         $sheet->setCellValue("J8", "Tel:");
         $sheet->setCellValue("K8", $datosEncabezado['telefono']);
-        $sheet->setCellValue("B9", "Numero:");
+        $sheet->setCellValue("B9", "Número:");
         $sheet->setCellValue("C9", $datosEncabezado['numero']);
-        $sheet->setCellValue("D9", "Direccion:");
+        $sheet->setCellValue("D9", "Dirección:");
         $sheet->setCellValue("E9", $datosEncabezado['direccion']);
         $sheet->setCellValue("H9", "Ciudad:");
         $sheet->setCellValue("I9", $datosEncabezado['ciudad']);
-        $sheet->setCellValue("B11", "Consolidado de carpinteria en aluminio con acabado: " . $datosEncabezado['consolidado']);
+        $sheet->setCellValue("B11", "Consolidado de carpintería en aluminio con acabado: " . $datosEncabezado['consolidado']);
         $row = 13;
         $item =1;
         $costo_directo = 0.00;
@@ -2997,7 +2997,7 @@ class CotizacionesController extends Controller {
             $sheet->setCellValue("D" . $row, $dato['tipo']);
             $sheet->setCellValue("E" . $row, "Serie:");
             $sheet->setCellValue("F" . $row, $dato['serie']);
-            $sheet->setCellValue("I" . $row, "Ubicacion:");
+            $sheet->setCellValue("I" . $row, "Ubicación:");
             $sheet->setCellValue("J" . $row, $dato['ubicacion']);
             $sheet->setCellValue("B" . $row_sub1, "Largo:");
             $sheet->setCellValue("D" . $row_sub1, $dato['largo']);
@@ -3005,7 +3005,7 @@ class CotizacionesController extends Controller {
             $sheet->setCellValue("F" . $row_sub1, $dato['alto']);
             $sheet->setCellValue("H" . $row_sub1, "Cantidad:");
             $sheet->setCellValue("I" . $row_sub1, $dato['cantidad']);
-            $sheet->setCellValue("J" . $row_sub1, "Area:");
+            $sheet->setCellValue("J" . $row_sub1, "Área:");
             $sheet->setCellValue("K" . $row_sub1, $dato['area']);
             $sheet->setCellValue("B" . $row_sub2, "Precio Unit:");
             $sheet->setCellValue("D" . $row_sub2, $dato['precio_unitario']);
@@ -3191,7 +3191,7 @@ class CotizacionesController extends Controller {
                 $sheet->setCellValue("I" . $row_sub1, ($datosEncabezado['porcentaje_descuento'] ?? 0) . "%");
                 $sheet->setCellValue("J" . $row_sub1, $datosEncabezado['descuento'] ?? 0);
 
-                $sheet->setCellValue("B" . $row_sub2, "Area total de las estructuras:");
+                $sheet->setCellValue("B" . $row_sub2, "Área total de las estructuras:");
                 $sheet->setCellValue("D" . $row_sub2, $datosEncabezado['total_areas']);
 
                 $sheet->setCellValue("H" . $row_sub2, "Sub Total:");
@@ -3258,7 +3258,7 @@ class CotizacionesController extends Controller {
                 $sheet->setCellValue("I" . $row_sub4, $datosEncabezado['imprevistos'] . "%");
                 $sheet->setCellValue("J" . $row_sub4, $datosEncabezado['costo_imprevistos']);
 
-                $sheet->setCellValue("B" . $row_sub2, "Area total de las estructuras:");
+                $sheet->setCellValue("B" . $row_sub2, "Área total de las estructuras:");
                 $sheet->setCellValue("D" . $row_sub2, $datosEncabezado['total_areas']);
 
                 $sheet->setCellValue("H" . $row_sub5, "Utilidad:");
@@ -3578,7 +3578,7 @@ class CotizacionesController extends Controller {
         $date = date('Y-m-d');
         // Guardar archivo y descargar
         $writer = new Xlsx($spreadsheet);
-        $fileName = "cotizacion{$date}.xlsx";
+        $fileName = !empty($informacion_general->codigo_cotizacion) && $informacion_general->codigo_cotizacion != 0 ? "COT_{$informacion_general->codigo_cotizacion}_{$date}.xlsx" : "COT_{$date}.xlsx";
         $filePath = storage_path("app/public/{$fileName}");
         $writer->save($filePath);
 
