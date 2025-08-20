@@ -2534,7 +2534,7 @@ class CotizacionesController extends Controller {
             'email'=> $informacion_general->email_cliente,
             // 'telefono'=>'3026367717',
             'telefono'=> $informacion_general->telefono_cliente,
-            'numero'=> '123456789',
+            'numero'=> $informacion_general->telefono_cliente,
             // 'direccion'=>'Calle 123 # 45-67',
             'direccion'=> $informacion_general->direccion_obra,
             // 'ciudad'=>'Bucaramanga',
@@ -2785,7 +2785,7 @@ class CotizacionesController extends Controller {
         $sheet->mergeCells("B6:K6");
         $sheet->mergeCells("B7:K7");
         $sheet->mergeCells("C8:D8");
-        $sheet->mergeCells("H8:I8");
+        $sheet->mergeCells("F8:I8");
         $sheet->mergeCells("E9:G9");
         $sheet->mergeCells("I9:K9");
         $sheet->mergeCells("B11:K11");
@@ -2803,7 +2803,7 @@ class CotizacionesController extends Controller {
 
         //VALORES
         $sheet->setCellValue("B2", "Codigo:");
-        $sheet->setCellValue("C2", $datosEncabezado['codigo_configuracion']);
+        $sheet->setCellValue("C2", $datosEncabezado['numero_cotizacion']);
         $sheet->setCellValue("D2", "PROPUESTA DE PRESUPUESTO");
         $sheet->setCellValue("J2", "Fecha:");
         $sheet->setCellValue("K2", $datosEncabezado['fecha']);
@@ -2813,10 +2813,8 @@ class CotizacionesController extends Controller {
         $sheet->setCellValue("B7", "Numero Cotizacion: " . $datosEncabezado['numero_cotizacion']);
         $sheet->setCellValue("B8", "Cliente:");
         $sheet->setCellValue("C8", $datosEncabezado['cliente']);
-        $sheet->setCellValue("E8", "Movil:");
-        $sheet->setCellValue("F8", $datosEncabezado['movil']);
-        $sheet->setCellValue("G8", "Email:");
-        $sheet->setCellValue("H8", $datosEncabezado['email']);
+        $sheet->setCellValue("E8", "Email:");
+        $sheet->setCellValue("F8", $datosEncabezado['email']);
         $sheet->setCellValue("J8", "Tel:");
         $sheet->setCellValue("K8", $datosEncabezado['telefono']);
         $sheet->setCellValue("B9", "Numero:");
@@ -2859,10 +2857,12 @@ class CotizacionesController extends Controller {
             $row_sub7 = $row + 7;
 
             $sheet->setCellValue("B" . $row, "Item: " . $item);
-            $sheet->setCellValue("C" . $row, "Serie:");
-            $sheet->setCellValue("D" . $row, $dato['serie']);
-            $sheet->setCellValue("G" . $row, "Tipo:" . $dato['tipo']);
-            $sheet->setCellValue("H" . $row, "Ubicacion:" . $dato['ubicacion']);
+            $sheet->setCellValue("C" . $row, "Tipo:");
+            $sheet->setCellValue("D" . $row, $dato['tipo']);
+            $sheet->setCellValue("E" . $row, "Serie:");
+            $sheet->setCellValue("F" . $row, $dato['serie']);
+            $sheet->setCellValue("I" . $row, "Ubicacion:");
+            $sheet->setCellValue("J" . $row, $dato['ubicacion']);
             $sheet->setCellValue("B" . $row_sub1, "Largo:");
             $sheet->setCellValue("D" . $row_sub1, $dato['largo']);
             $sheet->setCellValue("E" . $row_sub1, "Alto:");
@@ -2880,10 +2880,9 @@ class CotizacionesController extends Controller {
             $sheet->setCellValue("B" . $row_sub4, "Vidrio:");
             $sheet->setCellValue("D" . $row_sub4, $dato['vidrio']);
             $sheet->setCellValue("B" . $row_sub5, $dato['nota']);
-            $sheet->setCellValue("B" . $row_sub6, $dato['observacion']);
 
-            $sheet->mergeCells("D". $row . ":F" . $row);
-            $sheet->mergeCells("H". $row . ":K" . $row);
+            $sheet->mergeCells("F". $row . ":H" . $row);
+            $sheet->mergeCells("J". $row . ":K" . $row);
             $sheet->mergeCells("B". $row_sub1 . ":C" . $row_sub1);
             $sheet->mergeCells("B". $row_sub2 . ":C" . $row_sub2);
             $sheet->mergeCells("D". $row_sub2 . ":I" . $row_sub2);
@@ -2892,16 +2891,12 @@ class CotizacionesController extends Controller {
             $sheet->mergeCells("B". $row_sub4 . ":C" . $row_sub4);
             $sheet->mergeCells("D". $row_sub4 . ":K" . $row_sub4);
             $sheet->mergeCells("B". $row_sub5 . ":K" . $row_sub5);
-            $sheet->mergeCells("B". $row_sub6 . ":K" . $row_sub6);
-            $sheet->mergeCells("B". $row_sub6 +1 . ":K" . $row_sub6 +1);
 
             $sheet->getRowDimension($row_sub1)->setRowHeight(20);
             $sheet->getRowDimension($row_sub2)->setRowHeight(20);
             $sheet->getRowDimension($row_sub3)->setRowHeight(20);
             $sheet->getRowDimension($row_sub4)->setRowHeight(20);
             $sheet->getRowDimension($row_sub5)->setRowHeight(20);
-            $sheet->getRowDimension($row_sub6)->setRowHeight(40);
-            $sheet->getRowDimension($row_sub6 +1)->setRowHeight(10);
 
             $styleArray = [
             'borders' => [
@@ -2911,10 +2906,10 @@ class CotizacionesController extends Controller {
                 ],
             ],
         ];  
-        $sheet->getStyle("B$row_sub7:K$row_sub7")->applyFromArray($styleArray);
+        $sheet->getStyle("B$row_sub6:K$row_sub6")->applyFromArray($styleArray);
 
 
-            foreach (range($row, $row + 6) as $r) {
+            foreach (range($row, $row + 5) as $r) {
                 foreach (["B", "C", "D", "E", "F", "G", "H", "I", "J", "K"] as $col) {
                     $sheet->getStyle($col . $r)->getBorders()->getAllBorders()
                         ->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
@@ -2975,13 +2970,7 @@ class CotizacionesController extends Controller {
                     "vertical" => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
                 ],
             ]);
-            $sheet->getStyle("B$row_sub6:K$row_sub6")->applyFromArray([
-                "alignment" => [
-                    "vertical" => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_TOP,
-                    "horizontal" => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT,
-                    "wrapText" => true,
-                ],
-            ]);
+
 
             $sheet->getStyle("B$row:K$row")->applyFromArray([
                 "font" => ["bold" => true , "size" => 12],
@@ -2991,7 +2980,7 @@ class CotizacionesController extends Controller {
                 ],
                 "fill" => [
                     "fillType" => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
-                    "startColor" => ["rgb" => "D9E1F2"],
+                    "startColor" => ["rgb" => "d9d9d9"],
                 ],
             ]);
 
@@ -3048,10 +3037,11 @@ class CotizacionesController extends Controller {
             $sheet->mergeCells("B". $row_sub2 . ":C" . $row_sub2);
             $sheet->mergeCells("J". $row_sub3 . ":K" . $row_sub3);
             $sheet->mergeCells("J". $row_sub4 . ":K" . $row_sub4);
-            $sheet->mergeCells("J". $row_sub5 . ":K" . $row_sub5);
             $sheet->mergeCells("J". $row_sub6 . ":K" . $row_sub6);
             $sheet->mergeCells("J". $row_sub7 . ":K" . $row_sub7);
             $sheet->mergeCells("B". $row_sub8 . ":K" . $row_sub8);
+            $sheet->mergeCells("I". $row_sub5 . ":K" . $row_sub5);
+
             // $sheet->mergeCells("B". $row_sub9 . ":K" . $row_sub9);
             // $sheet->mergeCells("J". $row_sub6 . ":K" . $row_sub6);
             $sheet->setCellValue("B" . $row, "NOTA: Los precios unitarios NO INCLUYEN AIU ni IVA");
@@ -3078,7 +3068,6 @@ class CotizacionesController extends Controller {
                 $sheet->setCellValue("H" . $row_sub5, "TOTAL:");
                 $sheet->setCellValue("I" . $row_sub5, $datosEncabezado['costo_total']);
 
-                $sheet->mergeCells("I". $row_sub5 . ":K" . $row_sub5);
 
                 $sheet->getStyle("I" . $row_sub5)
                 ->getNumberFormat()
