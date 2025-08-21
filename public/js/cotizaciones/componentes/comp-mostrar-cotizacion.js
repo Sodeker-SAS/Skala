@@ -21,6 +21,7 @@ Vue.component("comp-mostrar-cotizacion", {
         codigo: "",
         notas: "",
         fechaCreacion: "",
+        estado: "",
       },
 
       resumenCostos: [],
@@ -44,6 +45,10 @@ Vue.component("comp-mostrar-cotizacion", {
     };
   },
   methods: {
+    EditarCotizacion() {
+      vue_cotizaciones.tipoVista = "editar";
+      vue_cotizaciones.idCotizacion = this.idCotizacion;
+    },
     MostrarCotizacion() {
       const registro = {
         idCotizacion: this.idCotizacion,
@@ -63,6 +68,7 @@ Vue.component("comp-mostrar-cotizacion", {
             this.informacionGeneral.codigo = respuesta.cotizacion.codigo;
             this.informacionGeneral.fechaCreacion = respuesta.cotizacion.fecha_creacion;
             this.informacionGeneral.notas = respuesta.cotizacion.notas;
+            this.informacionGeneral.estado = respuesta.cotizacion.estado;
           }
         },
       ]);
@@ -688,6 +694,133 @@ Vue.component("comp-mostrar-cotizacion", {
     formatear_numeros(numero) {
       return vue_global.formatear_numeros(numero);
     },
+
+    EmpezarRevisionCotizacion() {
+      Swal.fire({
+        icon: 'warning',
+        title: '¿Está seguro de empezar la revisión?',
+        text: 'La revisión de la cotización se iniciará.',
+        showCancelButton: true,
+        confirmButtonText: 'Aceptar',
+        cancelButtonText: 'Cancelar',
+      }).then((result) => {
+        if (result.isConfirmed) {
+          
+          const registro = {
+            idCotizacion: this.idCotizacion,
+            estado: 2 // Estado 2 para "En revisión"
+          };
+    
+          vue_global.ajax_peticion("CambiarEstadoCotizacion", registro, [
+            (respuesta) => {
+              if (respuesta.status == 'success') {
+                this.MostrarCotizacion(this.idCotizacion);
+                Swal.fire({
+                  icon: 'success',
+                  title: 'Éxito',
+                  text: 'La cotización ha sido puesta en revisión.',
+                  timer: 1500,
+                });
+
+              } else {
+                Swal.fire({
+                  icon: 'error',
+                  title: 'Error',
+                  text: respuesta.mensaje,
+                  confirmButtonText: 'Aceptar',
+                });
+              }
+            }
+          ]);
+
+
+        }
+      });
+
+    },
+
+    AprobarCotizacion() {
+      Swal.fire({
+        icon: 'warning',
+        title: '¿Está seguro de aprobar la cotización?',
+        text: 'La cotización será aprobada y no podrá ser modificada.',
+        showCancelButton: true,
+        confirmButtonText: 'Aceptar',
+        cancelButtonText: 'Cancelar',
+      }).then((result) => {
+        if (result.isConfirmed) {
+          
+          const registro = {
+            idCotizacion: this.idCotizacion,
+            estado: 3 // Estado 3 para "Aprobado"
+          };
+    
+          vue_global.ajax_peticion("CambiarEstadoCotizacion", registro, [
+            (respuesta) => {
+              if (respuesta.status == 'success') {
+                this.MostrarCotizacion(this.idCotizacion);
+                Swal.fire({
+                  icon: 'success',
+                  title: 'Éxito',
+                  text: 'La cotización ha sido aprobada.',
+                  timer: 1500,
+                });
+
+              } else {
+                Swal.fire({
+                  icon: 'error',
+                  title: 'Error',
+                  text: respuesta.mensaje,
+                  confirmButtonText: 'Aceptar',
+                });
+              }
+            }
+          ]);
+        }
+      });
+    },
+
+    RechazarCotizacion() {
+      Swal.fire({
+        icon: 'warning',
+        title: '¿Está seguro de rechazar la cotización?',
+        text: 'La cotización será rechazada y no podrá ser modificada.',
+        showCancelButton: true,
+        confirmButtonText: 'Aceptar',
+        cancelButtonText: 'Cancelar',
+      }).then((result) => {
+        if (result.isConfirmed) {
+          
+          const registro = {
+            idCotizacion: this.idCotizacion,
+            estado: 4 // Estado 4 para "Rechazado"
+          };
+    
+          vue_global.ajax_peticion("CambiarEstadoCotizacion", registro, [
+            (respuesta) => {
+              if (respuesta.status == 'success') {
+                this.MostrarCotizacion(this.idCotizacion);
+                Swal.fire({
+                  icon: 'success',
+                  title: 'Éxito',
+                  text: 'La cotización ha sido rechazada.',
+                  timer: 1500,
+                });
+
+              } else {
+                Swal.fire({
+                  icon: 'error',
+                  title: 'Error',
+                  text: respuesta.mensaje,
+                  confirmButtonText: 'Aceptar',
+                });
+              }
+            }
+          ]);
+        }
+      });
+    }
+
   },
   computed: {},
   props: ["idCotizacion", "tipoVista", "tipoUser"],
@@ -707,10 +840,16 @@ Vue.component("comp-mostrar-cotizacion", {
                   <div class="row align-items-center g-3">
                     <div class="col-md">
                       <div>
-                        <h4 class="fw-bold">Cotización # {{ informacionGeneral.codigo }} - V01</h4>
+                        <h4 class="fw-bold">
+                          Cotización # 
+                          {{ informacionGeneral.codigo
+                            ? informacionGeneral.codigo
+                            : 'SIN CÓDIGO' 
+                          }} - V01
+                        </h4>
                         <div class="hstack gap-3 flex-wrap">
                           <div>
-                            <i class="ri-building-line align-bottom me-1"></i> Sodeker SAS
+                            <i class="ri-building-line align-bottom me-1"></i> {{ informacionGeneral.cliente }}
                           </div>
                           <div class="vr"></div>
                           <div>Fecha creación : <span class="fw-medium">{{ informacionGeneral.fechaCreacion }}</span>
@@ -719,8 +858,12 @@ Vue.component("comp-mostrar-cotizacion", {
                           <div>Fecha aprobación : <span class="fw-medium">{{ informacionGeneral.fechaCreacion }}</span>
                           </div>
                           <div class="vr"></div>
-                          <div class="badge rounded-pill bg-warning fs-12">Pendiente</div>
-                          <div class="badge rounded-pill bg-success fs-12">Aprobado</div>
+                          <div class="badge rounded-pill bg-dark fs-12" v-if="informacionGeneral.estado == 0" >BORRADOR</div>
+                          <div class="badge rounded-pill bg-info fs-12" v-if="informacionGeneral.estado == 1" >CREADO</div>
+                          <div class="badge rounded-pill bg-warning fs-12" v-if="informacionGeneral.estado == 2" >EN REVISIÓN</div>
+                          <div class="badge rounded-pill bg-success fs-12" v-if="informacionGeneral.estado == 3" >APROBADO</div>
+                          <div class="badge rounded-pill bg-danger fs-12" v-if="informacionGeneral.estado == 4" >RECHAZADO</div>
+                          <div class="badge rounded-pill bg-danger fs-12" v-if="informacionGeneral.estado == 5" >ANULADO</div>
                         </div>
                       </div>
                     </div>
@@ -773,9 +916,18 @@ Vue.component("comp-mostrar-cotizacion", {
                           </span>
                         </a>
                         <div class="dropdown-menu dropdown-menu-end">
-                          <a class="dropdown-item" href="#">Recent</a>
-                          <a class="dropdown-item" href="#">Top Rated</a>
-                          <a class="dropdown-item" href="#">Previous</a>
+                          <a class="dropdown-item" href="#!" v-if="informacionGeneral.estado == 1" @click="EmpezarRevisionCotizacion()"> 
+                            <i class="ri ri-time-line fs-16 align-middle"></i> Empezar revisión 
+                          </a>
+                          <a class="dropdown-item text-success" href="#!" v-if="informacionGeneral.estado == 2" @click="AprobarCotizacion()"> 
+                            <i class="ri ri-checkbox-circle-line fs-16 align-middle"></i> Aprobar 
+                          </a>
+                          <a class="dropdown-item text-danger" href="#!" v-if="informacionGeneral.estado == 2" @click="RechazarCotizacion()"> 
+                            <i class="ri ri-close-circle-line fs-16 align-middle"></i> Rechazar 
+                          </a>
+                          <a class="dropdown-item" href="#!" @click="EditarCotizacion()"> 
+                            <i class="ri ri-pencil-line fs-16 align-middle"></i> Editar 
+                          </a>
                         </div>
                       </div>
                     </div>
@@ -982,7 +1134,7 @@ Vue.component("comp-mostrar-cotizacion", {
                     <tfoot style="background-color: #f1f1f173;">
                       <tr>
                         <th scope="col" colspan="3">Totales</th>
-                        <td >{{ totalesCostos.cantidad }}</td>
+                        <td class="text-center" >{{ totalesCostos.cantidad }}</td>
                         <td >{{ formatear_numeros(totalesCostos.area_total) }}</td>
                         <td >$ {{ formatear_numeros(totalesCostos.valor_unit) }}</td>
                         <td >$ {{ formatear_numeros(totalesCostos.valor_m2) }}</td>

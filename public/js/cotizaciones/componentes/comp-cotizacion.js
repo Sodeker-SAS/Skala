@@ -54,6 +54,8 @@ Vue.component("comp-cotizacion", {
           text: 'Hay artículos con alertas. Por favor, corrígelos antes de finalizar la cotización.',
           confirmButtonText: 'Aceptar',
         });
+
+        return false;
       }
 
       vue_cotizaciones.tipoVista = 'lista';
