@@ -335,6 +335,9 @@
                                         <a href="configuraciones" class="nav-link">Configuraciones</a>
                                     </li>
                                     <li class="nav-item">
+                                        <a href="adicionales" class="nav-link">Adicionales</a>
+                                    </li>
+                                    <li class="nav-item">
                                         <a href="plantillas" class="nav-link">Plantillas</a>
                                     </li>
                                     <li class="nav-item">

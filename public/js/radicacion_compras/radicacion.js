@@ -216,7 +216,7 @@ var vue_radicacion = new Vue({
             paneles: "",
         },
         idTipoFiltro: "todos",
-        tabActivo: "pendiente",
+        tabActivo: "en_proceso",
         todo_material_seleccionado: false,
         mostrarFiltros: false,
         mostrarComponenteSemanal: false,
@@ -3563,9 +3563,19 @@ var vue_radicacion = new Vue({
                         respuesta.solicitudes_materiales_lines;
                     this.solicitudes_materiales_linesold =
                         respuesta.solicitudes_materiales_lines;
-
-                    $("#listado-principal-solicitud").css("display", "none");
-                    $("#listado-detalles-solicitud").css("display", "");
+                    this.$nextTick(() => {
+                        this.solicitudes_materiales_lines.forEach(
+                            (material) => {
+                                const inputId = `#txt_cantidad_enviar${material.id}`;
+                                $(inputId).val(material.cantidad_enviar);
+                            }
+                        );
+                        $("#listado-principal-solicitud").css(
+                            "display",
+                            "none"
+                        );
+                        $("#listado-detalles-solicitud").css("display", "");
+                    });
                 },
             ]);
         },
@@ -3583,14 +3593,24 @@ var vue_radicacion = new Vue({
             let filtrado = [];
 
             switch (this.tabActivo) {
-                case "pendiente":
+                case "creado":
                     filtrado = this.solicitudes_materialesold.filter(
                         (item) => item.estado == 1
                     );
                     break;
-                case "gestionado":
+                case "en_proceso":
                     filtrado = this.solicitudes_materialesold.filter(
                         (item) => item.estado == 2
+                    );
+                    break;
+                case "gestionado":
+                    filtrado = this.solicitudes_materialesold.filter(
+                        (item) => item.estado == 3
+                    );
+                    break;
+                case "finalizado":
+                    filtrado = this.solicitudes_materialesold.filter(
+                        (item) => item.estado == 4
                     );
                     break;
                 case "todos":
@@ -3612,67 +3632,71 @@ var vue_radicacion = new Vue({
             $("#listado-detalles-solicitud").css("display", "none");
         },
         CambiarValorCantidad(material, tipo) {
-            if (tipo == "sumar") {
-                if (material.cantidad_enviar < material.cantidad_pendiente) {
-                    material.cantidad_enviar++;
-                }
-            } else if (tipo == "restar") {
-                if (material.cantidad_enviar > 1) {
-                    material.cantidad_enviar--;
-                }
+            const $input = $("#txt_cantidad_enviar" + material.id);
+            let valor = parseFloat($input.val()) || 0; // Lee el valor actual del input
+
+            if (tipo == "sumar" && valor < material.cantidad_pendiente) {
+                valor++;
+            } else if (tipo == "restar" && valor > 0) {
+                valor--;
             }
 
-            // Actualizar también la cantidad en solicitudes_materiales_linesold
-            const materialOld = this.solicitudes_materiales_linesold.find(
-                (item) => item.id == material.id
+            // Actualizar input en el DOM
+            $input.val(valor);
+
+            // Actualizar el objeto material
+            material.cantidad_enviar = valor;
+
+            // Sincronizar con solicitudes_materiales_linesold
+            const old = this.solicitudes_materiales_linesold.find(
+                (m) => m.id == material.id
             );
-            if (materialOld) {
-                materialOld.cantidad_enviar = material.cantidad_enviar;
-            }
+            if (old) old.cantidad_enviar = valor;
         },
         ValidarCantidad(material) {
-            // Eliminar cualquier carácter que no sea número
-            material.cantidad_enviar = String(material.cantidad_enviar)
-                .replace(/[^\d]/g, "")
-                .replace(/,/g, "");
-
-            // Permitir vacío
-            if (material.cantidad_enviar == "") {
-                const materialOld = this.solicitudes_materiales_linesold.find(
-                    (item) => item.id == material.id
-                );
-                if (materialOld) {
-                    materialOld.cantidad_enviar = material.cantidad_enviar;
-                }
-                return;
-            }
-
-            // Convertir a número
-            material.cantidad_enviar = Number(material.cantidad_enviar);
-
-            // Limitar al máximo permitido
-
-            if (material.cantidad_enviar > material.cantidad_pendiente) {
-                material.cantidad_enviar = material.cantidad_pendiente;
-            }
-
-            // Actualizar también la cantidad en solicitudes_materiales_linesold
-            const materialOld = this.solicitudes_materiales_linesold.find(
-                (item) => item.id == material.id
+            let input = document.getElementById(
+                `txt_cantidad_enviar${material.id}`
             );
-            if (materialOld) {
-                materialOld.cantidad_enviar = material.cantidad_enviar;
+            let valorOriginal = String(input.value || "");
+
+            // Detectar si hay caracteres no permitidos
+            if (/[^0-9.,\s]/.test(valorOriginal)) {
+                console.log(valorOriginal);
+                // Limpiar y actualizar el input antes de seguir
+                valorOriginal = valorOriginal.replace(/[^0-9.,\s]/g, "");
+                input.value = valorOriginal; // Mostrarlo limpio de inmediato
+            }
+
+            // Ahora quitar puntos de miles y convertir coma a punto decimal
+            let cantidad = valorOriginal
+                .replace(/\./g, "") // quitar puntos (miles)
+                .replace(",", "."); // cambiar coma por punto decimal
+
+            if (cantidad > material.cantidad_pendiente) {
+                cantidad = material.cantidad_pendiente;
+                input.value = this.formatearNumero(cantidad);
+            }
+
+            // Actualizar el objeto
+            material.cantidad_enviar = cantidad;
+
+            // También actualizar para reflejar los cambios
+            const materialOriginal = this.solicitudes_materiales_linesold.find(
+                (p) => p.id == material.id
+            );
+            if (materialOriginal) {
+                materialOriginal.cantidad_enviar = cantidad;
             }
         },
 
         SeleccionarTodosMateriales() {
             this.solicitudes_materiales_lines.forEach((material) => {
-                if (material.estado != 2) {
+                if (material.estado != 3 && material.estado != 4) {
                     material.seleccionado = this.todo_material_seleccionado;
                 }
             });
             this.solicitudes_materiales_linesold.forEach((material) => {
-                if (material.estado != 2) {
+                if (material.estado != 3 && material.estado != 4) {
                     material.seleccionado = this.todo_material_seleccionado;
                 }
             });
@@ -3687,7 +3711,10 @@ var vue_radicacion = new Vue({
 
             // Validar si todos los materiales con estado diferente a 2 tienen seleccionado igual a true
             const todosSeleccionados = this.solicitudes_materiales_lines.every(
-                (item) => item.estado == 2 || item.seleccionado == true
+                (item) =>
+                    item.estado == 3 ||
+                    item.estado == 4 ||
+                    item.seleccionado == true
             );
 
             this.todo_material_seleccionado = todosSeleccionados;
@@ -3726,8 +3753,8 @@ var vue_radicacion = new Vue({
                         let estado =
                             Number(material.cantidad_enviar) ==
                             Number(material.cantidad_pendiente)
-                                ? 2
-                                : 1;
+                                ? 3
+                                : 2;
                         let registro = {
                             id_solicitud_material_line: material.id,
                             cantidad: material.cantidad_enviar,
@@ -3745,24 +3772,24 @@ var vue_radicacion = new Vue({
                                     material.estado = estado;
                                     this.registroSolicitud.estado =
                                         respuesta.estado_solicitud;
-                                    // Restar solo si la cantidad_enviar es válida y menor o igual a la pendiente
-                                    if (
-                                        material.cantidad_enviar <=
-                                        material.cantidad_pendiente
-                                    ) {
-                                        material.cantidad_pendiente -=
-                                            material.cantidad_enviar;
-                                    } else {
-                                        material.cantidad_enviar = 0; // protección si viene mal
-                                    }
+                                    material.cantidad_pendiente -= Number(
+                                        material.cantidad_enviar || 0
+                                    );
 
                                     // Reiniciar la cantidad a enviar
                                     material.cantidad_enviar =
                                         material.cantidad_pendiente;
+                                    $("#txt_cantidad_enviar" + material.id).val(
+                                        material.cantidad_pendiente
+                                    );
                                     material.solicitudes_materiales_lines_detalles =
                                         respuesta.solicitudes_materiales_lines_detalles;
-                                    material.seleccionado =
-                                        estado == 2 ? false : true;
+                                    if (
+                                        material.estado == 3 ||
+                                        materil.estado == 4
+                                    ) {
+                                        material.seleccionado = false;
+                                    }
 
                                     // Buscar y actualizar también en la lista "old"
                                     const item =
@@ -3777,10 +3804,15 @@ var vue_radicacion = new Vue({
                                             material.cantidad_enviar;
                                         item.solicitudes_materiales_lines_detalles =
                                             respuesta.solicitudes_materiales_lines_detalles;
-                                        item.seleccionado =
-                                            estado == 2 ? false : true;
+                                        if (
+                                            material.estado == 3 ||
+                                            materil.estado == 4
+                                        ) {
+                                            item.seleccionado = false;
+                                        }
                                     }
                                     this.verificarSeleccionGlobal();
+                                    this.ListarSolicitudesRadicado();
                                 }
                             },
                         ]);
@@ -3848,8 +3880,8 @@ var vue_radicacion = new Vue({
                         const estado =
                             Number(mat.cantidad_enviar) ==
                             Number(mat.cantidad_pendiente)
-                                ? 2
-                                : 1;
+                                ? 3
+                                : 2;
                         return {
                             id_solicitud_material_line: mat.id,
                             cantidad: mat.cantidad_enviar,
@@ -3887,11 +3919,15 @@ var vue_radicacion = new Vue({
                                         if (material) {
                                             material.estado = registro.estado;
                                             material.cantidad_pendiente -=
-                                                registro.cantidad;
+                                                Number(registro.cantidad || 0);
                                             material.cantidad_enviar =
                                                 material.cantidad_pendiente;
+                                            $(
+                                                "#txt_cantidad_enviar" +
+                                                    material.id
+                                            ).val(material.cantidad_pendiente);
                                             material.seleccionado =
-                                                registro.estado == 2
+                                                registro.estado == 3
                                                     ? false
                                                     : true;
 
@@ -3924,6 +3960,7 @@ var vue_radicacion = new Vue({
                                     this.registroSolicitud.estado =
                                         respuesta.estado_solicitud;
                                     this.verificarSeleccionGlobal();
+                                    this.ListarSolicitudesRadicado();
                                 }
                             },
                         ]
@@ -3932,7 +3969,10 @@ var vue_radicacion = new Vue({
         },
         verificarSeleccionGlobal() {
             const todosSeleccionados = this.solicitudes_materiales_lines.every(
-                (item) => item.estado == 2 || item.seleccionado == true
+                (item) =>
+                    item.estado == 3 ||
+                    item.estado == 4 ||
+                    item.seleccionado == true
             );
             this.todo_material_seleccionado = todosSeleccionados;
         },

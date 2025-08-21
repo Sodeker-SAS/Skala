@@ -67,6 +67,7 @@ use App\Http\Controllers\FormularioCalidadController;
 use App\Http\Controllers\ControlCalidadController;
 use App\Http\Controllers\MaterialesController;
 use App\Http\Controllers\PlantillaController;
+use App\Http\Controllers\AdicionalesCotizacionesController;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Artisan;
@@ -934,6 +935,8 @@ Route::post('ListarRadicadosSolicitudMateriales', [ControlEnsambleController::cl
 Route::post('EnviarSolicitudMaterial', [ControlEnsambleController::class, 'EnviarSolicitudMaterial'])->middleware('auth');
 Route::post('ListarSolicitudesMateriales', [ControlEnsambleController::class, 'ListarSolicitudesMateriales'])->middleware('auth');
 Route::post('MostrarSolicitudMaterial', [ControlEnsambleController::class, 'MostrarSolicitudMaterial'])->middleware('auth');
+Route::post('ConfirmarCantidadSolicitud', [ControlEnsambleController::class, 'ConfirmarCantidadSolicitud'])->middleware('auth');
+Route::post('ConfirmarMaterialSeleccionado', [ControlEnsambleController::class, 'ConfirmarMaterialSeleccionado'])->middleware('auth');
 
 //=========FIN CONTROL PRODUCCION=========
 // Notificaciones
@@ -1079,3 +1082,12 @@ Route::post('GuardarConfiguracionCotizacion', [ConfiguracionesCotizacionesContro
 Route::post('MostrarConfiguracionCotizacion', [ConfiguracionesCotizacionesController::class, 'Mostrar'])->middleware('auth');
 Route::post('ActualizarConfiguracionCotizacion', [ConfiguracionesCotizacionesController::class, 'Actualizar'])->middleware('auth');
 Route::post('EliminarConfiguracionCotizacion', [ConfiguracionesCotizacionesController::class, 'Eliminar'])->middleware('auth');
+
+//Rutas Adicionales Contizaciones
+Route::get('adicionales', [AdicionalesCotizacionesController::class, 'index'])->middleware('auth');
+Route::post('ListarAdicionalesCotizaciones', [AdicionalesCotizacionesController::class, 'Listar'])->middleware('auth');
+Route::post('GuardarAdicionalCotizacion', [AdicionalesCotizacionesController::class, 'Guardar'])->middleware('auth');
+Route::post('MostrarAdicionalCotizacion', [AdicionalesCotizacionesController::class, 'Mostrar'])->middleware('auth');
+Route::post('ActualizarAdicionalCotizacion', [AdicionalesCotizacionesController::class, 'Actualizar'])->middleware('auth');
+Route::post('EliminarAdicionalCotizacion', [AdicionalesCotizacionesController::class, 'Eliminar'])->middleware('auth');
+Route::post('CambiarEstadoAdicionalCotizacion', [AdicionalesCotizacionesController::class, 'CambiarEstadoAdicionalCotizacion'])->middleware('auth');
