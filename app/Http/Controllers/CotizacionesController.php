@@ -5363,12 +5363,37 @@ class CotizacionesController extends Controller {
             $cotizacion->id_usuario_modifica = auth()->user()->id;
             $cotizacion->save();
 
+            $arrayCorreos=[];
+            // $correosAdministradores=DB::table('users')
+            //     ->selectRaw('users.email')
+            //     ->join('role_user', 'role_user.user_id', '=', 'users.id')
+            //     ->join('roles', 'role_user.role_id', '=', 'roles.id')
+            //     ->where('roles.id', '=', 1)
+            //     ->get();
+
+            $correosAdministradores = DB::table('users')
+                ->select('email')
+                ->where('id', 2)
+                ->get();
+
+            if (count($correosAdministradores) > 0) {
+                for ($i=0; $i < count($correosAdministradores) ; $i++) {
+                    array_push($arrayCorreos, $correosAdministradores[$i]->email);
+                }
+            }
+
+            $obra = Obra::find($cotizacion->id_obra);
+            $nombre_obra = $obra ? $obra->nombre : 'Obra no encontrada';
+
             return response()->json([
                 'status' => 'success',
                 'titulo' => 'Éxito',
                 'mensaje' => 'Estado de la cotización actualizado exitosamente.',
                 'id_cotizacion' => $id_cotizacion,
                 'nuevo_estado' => $estado,
+                'obra' => $nombre_obra,
+                'correos' => $arrayCorreos,
+                'codigo_cotizacion' => $cotizacion->codigo,
             ]);
 
 

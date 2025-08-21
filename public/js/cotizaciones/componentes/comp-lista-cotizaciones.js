@@ -77,7 +77,7 @@ Vue.component("comp-lista-cotizaciones", {
 
   },
   computed: {},
-  props: [],
+  props: ["tipoUser"],
   mounted() {
     this.ListarCotizaciones();
   },
@@ -278,7 +278,7 @@ Vue.component("comp-lista-cotizaciones", {
                     <a class="link-primary" href="#!" style="margin-inline: 5px" @click="EditarCotizacion(item.id_cotizacion)" data-bs-toggle="tooltip" data-bs-placement="top" title="Editar">
                       <i class="ri-pencil-line align-middle fs-16"></i>
                     </a>
-                    <a class="link-primary" href="#!" style="margin-inline: 5px" data-bs-toggle="tooltip" data-bs-placement="top" title="Empezar revisión" @click="EmpezarRevisionCotizacion(item.id_cotizacion)">
+                    <a class="link-primary" href="#!" style="margin-inline: 5px" data-bs-toggle="tooltip" data-bs-placement="top" title="Empezar revisión" v-if="tipoUser == 'admin' && item.estado == 1" @click="EmpezarRevisionCotizacion(item.id_cotizacion)">
                       <i class="ri-time-line align-middle fs-16"></i>
                     </a>
                   </td>

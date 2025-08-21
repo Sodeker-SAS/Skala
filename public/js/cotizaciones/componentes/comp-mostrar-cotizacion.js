@@ -916,13 +916,13 @@ Vue.component("comp-mostrar-cotizacion", {
                           </span>
                         </a>
                         <div class="dropdown-menu dropdown-menu-end">
-                          <a class="dropdown-item" href="#!" v-if="informacionGeneral.estado == 1" @click="EmpezarRevisionCotizacion()"> 
-                            <i class="ri ri-time-line fs-16 align-middle"></i> Empezar revisión 
+                          <a class="dropdown-item" href="#!" v-if="informacionGeneral.estado == 1 && tipoUser == 'admin' " @click="EmpezarRevisionCotizacion()"> 
+                            <i class="ri ri-time-line fs-16 align-middle"></i> Empezar revisión
                           </a>
-                          <a class="dropdown-item text-success" href="#!" v-if="informacionGeneral.estado == 2" @click="AprobarCotizacion()"> 
+                          <a class="dropdown-item text-success" href="#!" v-if="informacionGeneral.estado == 2 && tipoUser == 'admin' " @click="AprobarCotizacion()"> 
                             <i class="ri ri-checkbox-circle-line fs-16 align-middle"></i> Aprobar 
                           </a>
-                          <a class="dropdown-item text-danger" href="#!" v-if="informacionGeneral.estado == 2" @click="RechazarCotizacion()"> 
+                          <a class="dropdown-item text-danger" href="#!" v-if="informacionGeneral.estado == 2 && tipoUser == 'admin'" @click="RechazarCotizacion()"> 
                             <i class="ri ri-close-circle-line fs-16 align-middle"></i> Rechazar 
                           </a>
                           <a class="dropdown-item" href="#!" @click="EditarCotizacion()"> 
@@ -1091,7 +1091,7 @@ Vue.component("comp-mostrar-cotizacion", {
             <div class="card">
               <!-- card header -->
               <div class="card-header align-items-center d-flex">
-                <h4 class="card-title mb-0 flex-grow-1">Detalles</h4>
+                <h4 class="card-title mb-0 flex-grow-1">Detalles - Costos</h4>
               </div>
 
               <div class="card-body px-1" style="margin-inline: 0px !important;">
