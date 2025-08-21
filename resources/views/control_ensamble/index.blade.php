@@ -397,6 +397,10 @@
 						<div class="card-header border-bottom-dashed" style="position: sticky; top: 0; z-index: 10;">
 							<div class="d-flex align-items-center">
 								<h3 class="card-title mb-0 flex-grow-1" >Materiales Solicitados</h3>
+								<button type="button" class="btn btn-success" @click="ConfirmarMaterialSeleccionado()" v-show="solicitudes_materiales_lines.filter(item => item.seleccionado == true).length > 0">
+									<i class="ri-check-line me-1 align-middle"></i>Enviar Material
+									<span class="badge bg-danger align-middle rounded-pill ms-1" v-text="solicitudes_materiales_lines.filter(item => item.seleccionado == true).length"></span>
+								</button>
 							</div>
 						</div>
 						<div class="card-body px-1 py-0">
@@ -410,63 +414,82 @@
 							</div> --}}
 							<div class="row border-bottom mx-1 px-0 " style="position: sticky; top: 0; z-index: 9;">
 								<div class="mt-2 pb-2 pt-2" style="left: 0" :class="registroSolicitudMaterial.estado == 1 ? 'col-6' : 'col-5'">
-									<h6 class="mb-0">Material</h6>
+									<div class="row">
+										<div class="col-1 d-flex align-items-center justify-content-center px-0">
+											<div class="form-check mt-0"  v-show="solicitudes_materiales_lines.filter(item => item.estado == 3 || item.estado == 2 && item.cantidad_pendiente_confirmarold > 0).length > 0">
+												<input class="form-check-input check-tamano" type="checkbox" v-model="todo_material_seleccionado" @change="SeleccionarTodosMateriales()">
+											</div>
+										</div>
+										<div class="col-11 d-flex align-items-center">
+											<h6 class="mb-0">Material</h6>
+										</div>
+									</div>
 								</div>
-								<div class="mt-2 pb-2 pt-2" :class="registroSolicitudMaterial.estado == 1 ? 'col-2' : 'col-1 '">
-									<h6 class="mb-0 text-end">Solicitado</h6>
+								<div class="mt-2 pb-2 pt-2 d-flex align-items-center justify-content-end " :class="registroSolicitudMaterial.estado == 1 ? 'col-2' : 'col-1 '">
+									<h6 class="mb-0">Solicitado</h6>
 								</div>
-								<div class="mt-2 pb-2 pt-2" :class="registroSolicitudMaterial.estado == 1 ? 'col-2' : 'col-1 '">
-									<h6 class="mb-0 text-end">Gestionado</h6>
+								<div class="mt-2 pb-2 pt-2 d-flex align-items-center justify-content-end " :class="registroSolicitudMaterial.estado == 1 ? 'col-2' : 'col-1 '">
+									<h6 class="mb-0">Gestionado</h6>
 								</div>
-								<div class="col-1 mt-2 pb-2 pt-2" v-if="registroSolicitudMaterial.estado != 1">
-									<h6 class="mb-0 text-end">Confirmado</h6>
+								<div class="col-1 mt-2 pb-2 pt-2 d-flex align-items-center justify-content-end " v-if="registroSolicitudMaterial.estado != 1">
+									<h6 class="mb-0">Confirmado</h6>
 								</div>
-								<div class="col-2 mt-2 pb-2 pt-2" v-if="registroSolicitudMaterial.estado != 1">
-									<h6 class="mb-0 text-center">Pendiente</h6>
+								<div class="col-2 mt-2 pb-2 pt-2 d-flex align-items-center justify-content-center " v-if="registroSolicitudMaterial.estado != 1">
+									<h6 class="mb-0">Pendiente</h6>
 								</div>
-								<div class="mt-2 pb-2 pt-2"  :class="registroSolicitudMaterial.estado == 1 ? 'col-2' : 'col-1 '">
-									<h6 class="mb-0 text-center">Estado</h6>
+								<div class="mt-2 pb-2 pt-2 d-flex align-items-center justify-content-center "  :class="registroSolicitudMaterial.estado == 1 ? 'col-2' : 'col-1 '">
+									<h6 class="mb-0">Estado</h6>
 								</div>
-								<div class="col-1 mt-2 pb-2 pt-2" v-if="registroSolicitudMaterial.estado != 1">
-									<h6 class="mb-0 text-center">Acciones</h6>
+								<div class="col-1 mt-2 pb-2 pt-2 d-flex align-items-center justify-content-center " v-if="registroSolicitudMaterial.estado != 1">
+									<h6 class="mb-0 ">Acciones</h6>
 								</div>
 							</div>
 							<div class="max-height-class">
 								<div class="row border-bottom d-flex align-items-center card-radicado mx-1 px-0" v-for="(item, index) in solicitudes_materiales_lines">
-									<div class="d-flex align-items-center py-2" :class="registroSolicitudMaterial.estado == 1 ? 'col-6' : 'col-5'">
-										<div class="d-flex flex-grow-1 overflow-hidden">
-											<div>
-												<h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" v-text="item.referencia"></h5>
-												<p class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="item.descripcion"></p>
+									<div class="py-2" :class="registroSolicitudMaterial.estado == 1 ? 'col-6' : 'col-5'">
+										<div class="row">
+											<div class="col-1 d-flex  justify-content-center align-items-center px-0">
+												<div class="form-check mt-0" v-show="item.estado == 3 || item.estado == 2 && item.cantidad_pendiente_confirmarold > 0">
+													<input class="form-check-input check-tamano" v-model="item.seleccionado" type="checkbox" @change="SeleccionarMaterial(item)">
+												</div>
+											</div>
+											<div class="col-11 d-flex">
+												<div class="d-flex flex-grow-1 overflow-hidden">
+													<div>
+														<h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" v-text="item.referencia"></h5>
+														<p class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="item.descripcion"></p>
+													</div>
+												</div>
 											</div>
 										</div>
 									</div>
 									<div class="py-2" :class="registroSolicitudMaterial.estado == 1 ? 'col-2' : 'col-1 '">
-										<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0 text-end" v-text="item.cantidad"></p>
+										<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0 text-end" v-text="FormatearNumeroMostrar(item.cantidad)"></p>
 									</div>
 									<div class="py-2" :class="registroSolicitudMaterial.estado == 1 ? 'col-2' : 'col-1 '">
-										<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0 text-end" v-text="item.cantidad_gestionado"></p>
+										<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0 text-end" v-text="FormatearNumeroMostrar(item.cantidad_gestionado)"></p>
 									</div>
 									<div class="col-1 py-2" v-if="registroSolicitudMaterial.estado != 1">
-										<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0 text-end" v-text="item.cantidad_confirmada"></p>
+										<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0 text-end" v-text="FormatearNumeroMostrar(item.cantidad_confirmada)"></p>
 									</div>
 									<div class="col-2 py-2" v-if="registroSolicitudMaterial.estado != 1">
-										<div class="input-step-wrapper" v-if="item.estado == 2">
+										<div class="input-step-wrapper" v-if="item.estado == 3 || item.estado == 2">
 											<div class="input-step d-flex justify-content-center align-items-center w-100" style="margin: 0 auto;">
 												<button type="button" class="minus" style="font-size: 19px;" @click="CambiarCantidadPendiente(item,'restar')">-</button>
 													<input type="text" class="product-quantity mx-1 w-100 formato-miles" style="text-align: center; font-size: 14px;" :id="'txt_pendiente_confirmar_'+item.id" @input="ValidarCantidadPendiente(item)">
 												<button type="button" class="plus" style="font-size: 19px;" @click="CambiarCantidadPendiente(item,'sumar')">+</button>
 											</div>
 										</div>
-										<p v-else class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0 text-center" v-text="item.cantidad_pendiente_confirmar || 0"></p>
+										<p v-else class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0 text-center" v-text="FormatearNumeroMostrar(item.cantidad_pendiente_confirmar) || 0"></p>
 									</div>
 									<div class="py-2 text-center" :class="registroSolicitudMaterial.estado == 1 ? 'col-2' : 'col-1 '">
 										<span class="badge bg-soft-info my-2  text-info" v-show="item.estado == 1">Creado</span>
-										<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2">Gestionado</span>
-										<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 3">Finalizado</span>
+										<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2">En proceso</span>
+										<span class="badge bg-soft-primary my-2 text-primary" v-show="item.estado == 3">Gestionado</span>
+										<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 4">Finalizado</span>
 									</div>
 									<div class="col-1 py-2 text-center" v-if="registroSolicitudMaterial.estado != 1">
-										<button class="btn btn-soft-success btn-sm" @click="ConfirmarCantidadSolicitud(item)" v-if="item.estado == 2">
+										<button class="btn btn-soft-success btn-sm" @click="ConfirmarCantidadSolicitud(item)" v-if="item.estado == 3 || item.estado == 2 && item.cantidad_pendiente_confirmarold > 0">
 											Confirmar
 										</button>
 									</div>

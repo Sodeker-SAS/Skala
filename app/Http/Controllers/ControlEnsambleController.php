@@ -1179,6 +1179,7 @@ class ControlEnsambleController extends Controller
         $userId = Auth::id();
         $fechaActual = date("Y-m-d");
         $fechaHoraActual = date("Y-m-d H:i:s");
+        $estado = $datos->estado;
         try {
             // Insertar en detalles
 
@@ -1193,55 +1194,168 @@ class ControlEnsambleController extends Controller
                 'updated_at' => $fechaHoraActual,
             ]);
 
-            // Obtener id_solicitud_material y actualizar la línea
-            $line = DB::table('solicitudes_materiales_lines')
-                ->select('id_solicitud_material')
-                ->where('id', $datos->id)
-                ->first();
+            if ($datos->estado != 2) {
+                // Obtener id_solicitud_material y actualizar la línea
+                $line = DB::table('solicitudes_materiales_lines')
+                    ->select('id_solicitud_material')
+                    ->where('id', $datos->id)
+                    ->first();
+                DB::table('solicitudes_materiales_lines')
+                    ->where('id', $datos->id)
+                    ->update([
+                        'estado' => $datos->estado,
+                        'id_usuario_modifica' => $userId,
+                        'updated_at' => $fechaHoraActual,
+                    ]);
 
-            DB::table('solicitudes_materiales_lines')
-                ->where('id', $datos->id)
-                ->update([
-                    'estado' => $datos->estado,
-                    'id_usuario_modifica' => $userId,
-                    'updated_at' => $fechaHoraActual,
-                ]);
+                if($datos->estado_solicitud != 2){
+                    // Verificar si todas las líneas están completadas
+                    $allLinesCompleted = !DB::table('solicitudes_materiales_lines')
+                        ->where('id_solicitud_material', $line->id_solicitud_material)
+                        ->where('estado', '<>', 4)
+                        ->exists();
 
-            // Verificar si todas las líneas están completadas
-            $allLinesCompleted = !DB::table('solicitudes_materiales_lines')
-                ->where('id_solicitud_material', $line->id_solicitud_material)
-                ->where('estado', '<>', 3)
-                ->exists();
+                    // Actualizar estado de la solicitud principal
+                    DB::table('solicitudes_materiales')
+                        ->where('id', $line->id_solicitud_material)
+                        ->update([
+                            'estado' => $allLinesCompleted ? 4 : 3,
+                            'updated_at' => $fechaHoraActual,
+                            'id_usuario_modifica' => $userId,
+                        ]);
 
-            // Actualizar estado de la solicitud principal
-            DB::table('solicitudes_materiales')
-                ->where('id', $line->id_solicitud_material)
-                ->update([
-                    'estado' => $allLinesCompleted ? 3 : 2,
-                    'updated_at' => $fechaHoraActual,
-                ]);
+                        $estado = $allLinesCompleted ? 4 : 3;
 
-            // Obtener todos los registros de solicitudes_materiales_lines_detalles por id_solicitud_material_line
-            $solicitudes_materiales_lines_detalles = DB::table('solicitudes_materiales_lines_detalles as sd')
-                ->leftJoin('users', 'sd.id_usuario_crea', '=', 'users.id')
-                ->where('sd.id_solicitud_material_line', $datos->id)
-                ->where('sd.tipo', 2)
-                ->select(
-                    'sd.id',
-                    'sd.fecha',
-                    'sd.cantidad',
-                    'users.name as nombre_responsable'
-                )
-                ->get();
-            return json_encode([
+                }
+                }
+                // Obtener todos los registros de solicitudes_materiales_lines_detalles por id_solicitud_material_line
+                $solicitudes_materiales_lines_detalles = DB::table('solicitudes_materiales_lines_detalles as sd')
+                    ->leftJoin('users', 'sd.id_usuario_crea', '=', 'users.id')
+                    ->where('sd.id_solicitud_material_line', $datos->id)
+                    ->where('sd.tipo', 2)
+                    ->select(
+                        'sd.id',
+                        'sd.fecha',
+                        'sd.cantidad',
+                        'users.name as nombre_responsable'
+                    )
+                    ->get();
+                return json_encode([
                 "Titulo" => "Éxito",
                 "Respuesta" => "El material se confirmo correctamente.",
                 "Tipo" => "success",
                 "solicitudes_materiales_lines_detalles" => $solicitudes_materiales_lines_detalles,
-                "estado_solicitud" => $allLinesCompleted ? 3 : 2
+                "estado_solicitud" => $estado
             ]);
         } catch (\Throwable $th) {
             return json_encode([
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salió mal, contacte con el administrador del sistema.",
+                "Tipo" => "error"
+            ]);
+        }
+    }
+    public function ConfirmarMaterialSeleccionado(){
+        $datos = json_decode($_POST['data'] ?? '{}');
+        $userId = Auth::id();
+        $fechaActual = date("Y-m-d");
+        $fechaHoraActual = date("Y-m-d H:i:s");
+
+        DB::beginTransaction();
+
+        try {
+            $idSolicitud = null;
+            $detallesPorLinea = [];
+            $hayEstado2 = false;
+
+            foreach ($datos->registros as $registro) {
+                $estado_solicitud = $registro->estado_solicitud;
+                // Insertar en detalles (tipo = 2, confirmación)
+                DB::table('solicitudes_materiales_lines_detalles')->insert([
+                    'id_solicitud_material_line' => $registro->id,
+                    'tipo'=> 2,
+                    'fecha' => $fechaActual,
+                    'cantidad' => $registro->cantidad,
+                    'id_usuario_crea' => $userId,
+                    'id_usuario_modifica' => $userId,
+                    'created_at' => $fechaHoraActual,
+                    'updated_at' => $fechaHoraActual,
+                ]);
+
+                // Obtener ID solicitud una sola vez
+                if (is_null($idSolicitud)) {
+                    $line = DB::table('solicitudes_materiales_lines')
+                        ->select('id_solicitud_material')
+                        ->where('id', $registro->id)
+                        ->first();
+                    $idSolicitud = $line->id_solicitud_material ?? null;
+                }
+
+                // Flag si algún registro viene en estado 2
+                if (isset($registro->estado) && (int)$registro->estado === 2) {
+                    $hayEstado2 = true;
+                }
+
+                // Actualizar línea con el estado recibido
+                DB::table('solicitudes_materiales_lines')
+                    ->where('id', $registro->id)
+                    ->update([
+                        'estado' => $registro->estado,
+                        'id_usuario_modifica' => $userId,
+                        'updated_at' => $fechaHoraActual,
+                    ]);
+
+                // Detalles actualizados de esta línea (solo tipo = 2)
+                $detalles = DB::table('solicitudes_materiales_lines_detalles as sd')
+                    ->leftJoin('users', 'sd.id_usuario_crea', '=', 'users.id')
+                    ->where('sd.id_solicitud_material_line', $registro->id)
+                    ->where('sd.tipo', 2)
+                    ->select(
+                        'sd.id',
+                        'sd.fecha',
+                        'sd.cantidad',
+                        'users.name as nombre_responsable'
+                    )
+                    ->get();
+
+                $detallesPorLinea[$registro->id] = $detalles;
+            }
+
+            // Si alguna línea quedó en estado 2 → solicitud = 2
+            // De lo contrario, si TODAS las líneas están en 4 → solicitud = 4
+            // Si no, solicitud = 3
+            if ($estado_solicitud != 2) {
+                $allLinesCompleted = !DB::table('solicitudes_materiales_lines')
+                    ->where('id_solicitud_material', $idSolicitud)
+                    ->where('estado', '<>', 4)
+                    ->exists();
+                $estadoSolicitud = $hayEstado2 ? 2 : ($allLinesCompleted ? 4 : 3);
+                if ($estadoSolicitud != 2) {
+                    DB::table('solicitudes_materiales')
+                        ->where('id', $idSolicitud)
+                        ->update([
+                            'estado' => $estadoSolicitud,
+                            'updated_at' => $fechaHoraActual,
+                            'id_usuario_modifica' => $userId,
+                        ]);
+                }
+            }else{
+                $estadoSolicitud = $estado_solicitud;
+            }
+
+            DB::commit();
+
+            return response()->json([
+                "Titulo" => "Éxito",
+                "Respuesta" => "Los materiales fueron confirmados correctamente.",
+                "Tipo" => "success",
+                "estado_solicitud" => $estadoSolicitud,
+                "solicitudes_materiales_lines_detalles" => $detallesPorLinea,
+            ]);
+        } catch (\Throwable $th) {
+            dd($th);
+            DB::rollBack();
+            return response()->json([
                 "Titulo" => "Error",
                 "Respuesta" => "Algo salió mal, contacte con el administrador del sistema.",
                 "Tipo" => "error"

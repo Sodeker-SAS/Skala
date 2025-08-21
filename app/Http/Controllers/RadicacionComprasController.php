@@ -872,6 +872,7 @@ class RadicacionComprasController extends Controller
                 ->update([
                     'estado' => $allLinesCompleted ? 3 : 2,
                     'updated_at' => $fechaHoraActual,
+                    'id_usuario_modifica' => $userId,
                 ]);
 
             // Obtener todos los registros de solicitudes_materiales_lines_detalles por id_solicitud_material_line
@@ -918,6 +919,7 @@ class RadicacionComprasController extends Controller
                 // Insertar en detalles
                 DB::table('solicitudes_materiales_lines_detalles')->insert([
                     'id_solicitud_material_line' => $registro->id_solicitud_material_line,
+                    'tipo'=> 1,
                     'fecha' => $fechaActual,
                     'cantidad' => $registro->cantidad,
                     'id_usuario_crea' => $userId,
@@ -948,6 +950,7 @@ class RadicacionComprasController extends Controller
                 $detalles = DB::table('solicitudes_materiales_lines_detalles as sd')
                     ->leftJoin('users', 'sd.id_usuario_crea', '=', 'users.id')
                     ->where('sd.id_solicitud_material_line', $registro->id_solicitud_material_line)
+                    ->where('sd.tipo', 1)
                     ->select(
                         'sd.id',
                         'sd.fecha',
@@ -962,14 +965,15 @@ class RadicacionComprasController extends Controller
             // Verificar si toda la solicitud está completada
             $completada = !DB::table('solicitudes_materiales_lines')
                 ->where('id_solicitud_material', $idSolicitud)
-                ->where('estado', '<>', 2)
+                ->whereNotIn('estado', [3, 4])
                 ->exists();
 
             DB::table('solicitudes_materiales')
                 ->where('id', $idSolicitud)
                 ->update([
-                    'estado' => $completada ? 2 : 1,
+                    'estado' => $completada ? 3 : 2,
                     'updated_at' => $fechaHoraActual,
+                    'id_usuario_modifica' => $userId,
                 ]);
 
             DB::commit();
@@ -978,7 +982,7 @@ class RadicacionComprasController extends Controller
                 "Titulo" => "Éxito",
                 "Respuesta" => "Los materiales fueron enviados correctamente.",
                 "Tipo" => "success",
-                "estado_solicitud" => $completada ? 2 : 1,
+                "estado_solicitud" => $completada ? 3 : 2,
                 "solicitudes_materiales_lines_detalles" => $detallesPorLinea,
             ]);
         } catch (\Throwable $th) {

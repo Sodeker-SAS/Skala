@@ -2623,7 +2623,7 @@
                                                 <div class="col-3 mt-2 py-2" style="left: 0">
                                                     <div class="row">
                                                         <div class="col-2 d-flex align-items-center justify-content-center px-0">
-                                                            <div class="form-check mt-0"  v-show="solicitudes_materiales_linesold.filter(item => item.estado == 1).length > 0">
+                                                            <div class="form-check mt-0"  v-show="solicitudes_materiales_linesold.filter(item => item.estado == 1 || item.estado == 2).length > 0">
                                                                 <input class="form-check-input check-tamano" type="checkbox" v-model="todo_material_seleccionado" @change="SeleccionarTodosMateriales()">
                                                             </div>
                                                         </div>
@@ -2640,13 +2640,19 @@
                                                         <div class="col-6 text-center">
                                                             <h6 class="mb-0">Solicitado</h6>
                                                         </div>
-                                                        <div class="col-6 text-center">
+                                                        <div class="col-6 text-center" v-if="registroSolicitud.estado != 3 && registroSolicitud.estado != 4">
                                                             <h6 class="mb-0">Pendiente</h6>
+                                                        </div>
+                                                        <div class="col-6 text-center" v-if="registroSolicitud.estado == 3 || registroSolicitud.estado == 4">
+                                                            <h6 class="mb-0">Enviado</h6>
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div class="col-1 mt-2 py-2 px-1 text-center" >
+                                                <div class="col-1 mt-2 py-2 px-1 text-center" v-if="registroSolicitud.estado != 3 && registroSolicitud.estado != 4">
                                                     <h6 class="mb-0">Enviar</h6>
+                                                </div>
+                                                <div class="col-1 mt-2 py-2 px-1 text-center" v-if="registroSolicitud.estado == 3 || registroSolicitud.estado == 4">
+                                                    <h6 class="mb-0">Confirmado</h6>
                                                 </div>
                                                 <div class="col-1 mt-2 py-2 px-1 text-center" >
                                                     <h6 class="mb-0">Estado</h6>
@@ -2676,22 +2682,28 @@
                                                     <div class="col-2 py-2">
                                                         <div class="row ">
                                                             <div class="col-6 text-center">
-                                                                <p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.cantidad"></p>
+                                                                <p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="formatearNumero(item.cantidad)"></p>
                                                             </div>
-                                                            <div class="col-6 text-center">
-                                                                <p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.cantidad_pendiente"></p>
+                                                            <div class="col-6 text-center" v-if="registroSolicitud.estado != 3 && registroSolicitud.estado != 4">
+                                                                <p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="formatearNumero(item.cantidad_pendiente)"></p>
+                                                            </div>
+                                                            <div class="col-6 text-center" v-if="registroSolicitud.estado == 3 || registroSolicitud.estado == 4">
+                                                                <p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="formatearNumero(item.cantidad_gestionado)"></p>
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    <div class="col-1 py-2 px-1 text-center">
+                                                    <div class="col-1 py-2 px-1 text-center" v-if="registroSolicitud.estado != 3 && registroSolicitud.estado != 4">
                                                         <div class="input-step-wrapper" v-if="item.estado != 3 && item.estado != 4">
                                                             <div class="input-step d-flex justify-content-center align-items-center w-100" style="margin: 0 auto;">
                                                                 <button type="button" class="minus" style="font-size: 19px;" @click="CambiarValorCantidad(item,'restar')">–</button>
-                                                                    <input type="number" class="product-quantity mx-1 w-100" style="text-align: center; font-size: 14px;" min="0" v-model="item.cantidad_enviar" @focus="$event.target.select()" @input="ValidarCantidad(material)">
+                                                                    <input type="number" class="product-quantity mx-1 w-100" style="text-align: center; font-size: 14px;" min="0" :id="'txt_cantidad_enviar'+item.id"  @focus="$event.target.select()" @input="ValidarCantidad(item)">
                                                                 <button type="button" class="plus" style="font-size: 19px;" @click="CambiarValorCantidad(item,'sumar')">+</button>
                                                             </div>
                                                         </div>
-                                                        <p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-if="item.estado == 3 && item.estado == 4" v-text="item.cantidad_enviar || 0"></p>
+                                                        <p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-if="item.estado == 3 && item.estado == 4" v-text="formatearNumero(item.cantidad_enviar)"></p>
+                                                    </div>
+                                                    <div class="col-1 py-2 px-1 text-center" v-if="registroSolicitud.estado == 3 || registroSolicitud.estado == 4">
+                                                        <p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="formatearNumero(item.cantidad_confirmada)"></p>
                                                     </div>
                                                     <div class="col-1 py-2 px-1 text-center">
                                                         <span class="badge bg-soft-info my-2  text-info" v-show="item.estado == 1">Creado</span>
