@@ -3040,7 +3040,7 @@ class CotizacionesController extends Controller {
             $sheet->mergeCells("J". $row_sub6 . ":K" . $row_sub6);
             $sheet->mergeCells("J". $row_sub7 . ":K" . $row_sub7);
             $sheet->mergeCells("B". $row_sub8 . ":K" . $row_sub8);
-            $sheet->mergeCells("I". $row_sub5 . ":K" . $row_sub5);
+            $sheet->mergeCells("J". $row_sub5 . ":K" . $row_sub5);
 
             // $sheet->mergeCells("B". $row_sub9 . ":K" . $row_sub9);
             // $sheet->mergeCells("J". $row_sub6 . ":K" . $row_sub6);
