@@ -71,6 +71,7 @@ class CotizacionesController extends Controller {
                     't.nombreCompletoBusqueda        AS cliente',
                     'u.name           AS asesor',
                     'ct.total         AS total',
+                    'c.estado         AS estado',
                 ])
                 ->get();
 
@@ -2399,6 +2400,7 @@ class CotizacionesController extends Controller {
                     'c.fecha_estimada_instalacion               AS fecha_estimada_instalacion',
                     DB::raw('DATE(c.created_at)          AS fecha_creacion'),
                     'c.notas                        AS notas',
+                    'c.estado                        AS estado',
                 ])
                 ->first();
 
@@ -5323,7 +5325,85 @@ class CotizacionesController extends Controller {
 
     
         } catch (\Throwable $th) {
-            //throw $th;
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'Ocurrió un error al obtener los detalles de costos de la cotización: ' . $th->getMessage(),
+            ], 500);
+        }
+    }
+
+    public function CambiarEstadoCotizacion(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+            $id_cotizacion = $datos->idCotizacion;
+            $estado = $datos->estado;
+
+            $cotizacion = Cotizacion::find($id_cotizacion);
+            if (!$cotizacion) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Cotización no encontrada.',
+                ], 404);
+            }
+
+            // Validar estado
+            $estados_validos = [0, 1, 2, 3, 4, 5]; // Borrador, Creado, En revisión, Aprobado, Rechazado, Anulado
+            if (!in_array($estado, $estados_validos)) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Estado inválido.',
+                ], 400);
+            }
+
+            // Actualizar estado
+            $cotizacion->estado = $estado;
+            $cotizacion->id_usuario_modifica = auth()->user()->id;
+            $cotizacion->save();
+
+            $arrayCorreos=[];
+            // $correosAdministradores=DB::table('users')
+            //     ->selectRaw('users.email')
+            //     ->join('role_user', 'role_user.user_id', '=', 'users.id')
+            //     ->join('roles', 'role_user.role_id', '=', 'roles.id')
+            //     ->where('roles.id', '=', 1)
+            //     ->get();
+
+            $correosAdministradores = DB::table('users')
+                ->select('email')
+                ->where('id', 2)
+                ->get();
+
+            if (count($correosAdministradores) > 0) {
+                for ($i=0; $i < count($correosAdministradores) ; $i++) {
+                    array_push($arrayCorreos, $correosAdministradores[$i]->email);
+                }
+            }
+
+            $obra = Obra::find($cotizacion->id_obra);
+            $nombre_obra = $obra ? $obra->nombre : 'Obra no encontrada';
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Estado de la cotización actualizado exitosamente.',
+                'id_cotizacion' => $id_cotizacion,
+                'nuevo_estado' => $estado,
+                'obra' => $nombre_obra,
+                'correos' => $arrayCorreos,
+                'codigo_cotizacion' => $cotizacion->codigo,
+            ]);
+
+
+            
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'Ocurrió un error al cambiar el estado de la cotización: ' . $th->getMessage(),
+            ], 500);
         }
     }
 

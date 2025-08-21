@@ -25,6 +25,10 @@ Vue.component("comp-lista-cotizaciones", {
         (respuesta) => {
           if (respuesta.status == 'success') {
             this.cotizaciones = respuesta.cotizaciones;
+
+            this.$nextTick(() => {
+              $('[data-bs-toggle="tooltip"]').tooltip();
+            });
           }
         }
       ]);
@@ -34,9 +38,46 @@ Vue.component("comp-lista-cotizaciones", {
       return vue_global.formatear_numeros(numero);
     },
 
+    EmpezarRevisionCotizacion(idCotizacion) {
+      Swal.fire({
+        icon: 'warning',
+        title: '¿Está seguro de empezar la revisión?',
+        text: 'La revisión de la cotización se iniciará.',
+        showCancelButton: true,
+        confirmButtonText: 'Aceptar',
+        cancelButtonText: 'Cancelar',
+      }).then((result) => {
+        if (result.isConfirmed) {
+          
+          const registro = {
+            idCotizacion: idCotizacion,
+            estado: 2 // Estado 2 para "En revisión"
+          };
+    
+          vue_global.ajax_peticion("CambiarEstadoCotizacion", registro, [
+            (respuesta) => {
+              if (respuesta.status == 'success') {
+                this.MostrarCotizacion(idCotizacion);
+              } else {
+                Swal.fire({
+                  icon: 'error',
+                  title: 'Error',
+                  text: respuesta.mensaje,
+                  confirmButtonText: 'Aceptar',
+                });
+              }
+            }
+          ]);
+
+
+        }
+      });
+
+    }
+
   },
   computed: {},
-  props: [],
+  props: ["tipoUser"],
   mounted() {
     this.ListarCotizaciones();
   },
@@ -207,21 +248,38 @@ Vue.component("comp-lista-cotizaciones", {
               </thead>
               <tbody class="list form-check-all" id="tboby">
                 <tr style="cursor: pointer" v-for="(item, index) in cotizaciones">
-                  <td class="text-uppercase text-info">{{ (!item.codigo) ? 'Sin Código' : item.codigo }}</td>
-                  <td class="text-uppercase">01</td>
-                  <td class="text-uppercase">{{ item.obra }}</td>
-                  <td class="text-uppercase">{{ item.cliente }}</td>
-                  <td class="text-uppercase">{{ item.asesor }}</td>
-                  <td class="text-uppercase">$ {{ formatear_numeros(item.total) }}</td>
-                  <td class="text-uppercase">
-                    <span class="badge bg-soft-info text-info">CREADO</span>
+                  <td class="text-uppercase text-info" style="cursor:pointer;" @click="MostrarCotizacion(item.id_cotizacion)">
+                    {{ (!item.codigo) ? 'Sin Código' : item.codigo }}
+                  </td>
+                  <td class="text-uppercase" style="cursor:pointer;" @click="MostrarCotizacion(item.id_cotizacion)">
+                    00
+                  </td>
+                  <td class="text-uppercase" style="cursor:pointer;" @click="MostrarCotizacion(item.id_cotizacion)">
+                    {{ item.obra }}
+                  </td>
+                  <td class="text-uppercase" style="cursor:pointer;" @click="MostrarCotizacion(item.id_cotizacion)">
+                    {{ item.cliente }}
+                  </td>
+                  <td class="text-uppercase" style="cursor:pointer;" @click="MostrarCotizacion(item.id_cotizacion)">
+                    {{ item.asesor }}
+                  </td>
+                  <td class="text-uppercase" style="cursor:pointer;" @click="MostrarCotizacion(item.id_cotizacion)">
+                    $ {{ formatear_numeros(item.total) }}
+                  </td>
+                  <td class="text-uppercase" style="cursor:pointer;" @click="MostrarCotizacion(item.id_cotizacion)">
+                    <span class="badge bg-soft-dark text-dark" v-if="item.estado == 0">BORRADOR</span>
+                    <span class="badge bg-soft-info text-info" v-if="item.estado == 1">CREADO</span>
+                    <span class="badge bg-soft-warning text-warning" v-if="item.estado == 2">EN REVISIÓN</span>
+                    <span class="badge bg-soft-success text-success" v-if="item.estado == 3">APROBADO</span>
+                    <span class="badge bg-soft-danger text-danger" v-if="item.estado == 4">RECHAZADO</span>
+                    <span class="badge bg-danger" v-if="item.estado == 5">ANULADO</span>
                   </td>
                   <td>
-                    <a class="link-primary" href="#!" title="Editar" style="margin-inline: 5px" @click="EditarCotizacion(item.id_cotizacion)">
+                    <a class="link-primary" href="#!" style="margin-inline: 5px" @click="EditarCotizacion(item.id_cotizacion)" data-bs-toggle="tooltip" data-bs-placement="top" title="Editar">
                       <i class="ri-pencil-line align-middle fs-16"></i>
                     </a>
-                    <a class="link-primary" href="#!" title="Editar" style="margin-inline: 5px" @click="MostrarCotizacion(item.id_cotizacion)">
-                      <i class=" ri-information-line align-middle fs-16"></i>
+                    <a class="link-primary" href="#!" style="margin-inline: 5px" data-bs-toggle="tooltip" data-bs-placement="top" title="Empezar revisión" v-if="tipoUser == 'admin' && item.estado == 1" @click="EmpezarRevisionCotizacion(item.id_cotizacion)">
+                      <i class="ri-time-line align-middle fs-16"></i>
                     </a>
                   </td>
                 </tr>

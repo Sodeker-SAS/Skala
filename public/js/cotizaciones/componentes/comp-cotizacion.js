@@ -40,13 +40,13 @@ Vue.component("comp-cotizacion", {
 
     FinalizarCotizacion() {
       let finalizar = true;
-
+  
       this.$refs.cotizacionItems.$refs.cotizacionItem.forEach(comp => {
         if (comp.alerta.estado == true) {
           finalizar = false;
         }
       });
-
+  
       if (!finalizar) {
         Swal.fire({
           icon: 'warning',
@@ -54,13 +54,77 @@ Vue.component("comp-cotizacion", {
           text: 'Hay artículos con alertas. Por favor, corrígelos antes de finalizar la cotización.',
           confirmButtonText: 'Aceptar',
         });
+  
+        return false;
       }
 
-      vue_cotizaciones.tipoVista = 'lista';
+      Swal.fire({
+        icon: 'warning',
+        title: '¿Está seguro de Finalizar?',
+        text: 'La cotización se marcará como finalizada y pasará a revisión.',
+        showCancelButton: true,
+        confirmButtonText: 'Aceptar',
+        cancelButtonText: 'Cancelar',
+      }).then((result) => {
+        if (result.isConfirmed) {
+
+          const registro = {
+            idCotizacion: this.id,
+            estado: 1 // Estado 1 para "Creado"
+          };
+    
+          vue_global.ajax_peticion("CambiarEstadoCotizacion", registro, [
+            (respuesta) => {
+              if (respuesta.status == 'success') {
+                Swal.fire({
+                  icon: 'success',
+                  title: 'Éxito',
+                  text: 'La cotización ha sido creada.',
+                  timer: 1500,
+                });
+
+                vue_cotizaciones.tipoVista = 'lista';
+
+                let asunto = `Nueva Cotización - ${respuesta.codigo_cotizacion}`;
+                let cuerpoMensaje = `
+                  <p>Se ha creado una nueva cotización y ya se encuentra disponible para revisión. Asegúrate de revisar y confirmar cualquier detalle relevante.</p>
+                  <p><strong>Código: </strong> ${respuesta.codigo_cotizacion}</p>
+                  <p><strong>Obra: </strong> ${respuesta.obra}</p>
+                `;
+
+                vue_global.enviar_correo_estandar(
+                    respuesta.correos,
+                    asunto,
+                    cuerpoMensaje
+                );
+
+                // nueva notificacion
+                let tipoNotificacion = 'alerta';
+                let tituloNotificacion = 'Nueva Cotización';
+                let mensajeNotificacion = `Se ha creado una nueva cotización: ${respuesta.codigo_cotizacion} - ${respuesta.obra}`;
+                let modulo = 'cotizaciones';
+                let idRegistro = this.id;
+
+                vue_global.nueva_notificacion(tipoNotificacion, tituloNotificacion, mensajeNotificacion, modulo, respuesta.correos, idRegistro);
+
+              } else {
+                Swal.fire({
+                  icon: 'error',
+                  title: 'Error',
+                  text: respuesta.mensaje,
+                  confirmButtonText: 'Aceptar',
+                });
+              }
+            }
+          ]);
+        }
+      });
+
+
     },
 
     PausarCotizacion() {
-      
+      vue_cotizaciones.tipoVista = 'lista';
     },
 
     CalcularItems() {

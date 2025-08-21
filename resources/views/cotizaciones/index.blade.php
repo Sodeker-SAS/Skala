@@ -6,7 +6,7 @@
 @section('content')
 <div id="app" style="padding: 0%;" class="">
 
-  <comp-lista-cotizaciones v-if="tipoVista == 'lista'"></comp-lista-cotizaciones>
+  <comp-lista-cotizaciones v-if="tipoVista == 'lista'" :tipo-user="tipoUser"></comp-lista-cotizaciones>
 
   <comp-cotizacion v-if="tipoVista == 'crear' || tipoVista == 'editar'"
     :tipo-vista="tipoVista"
