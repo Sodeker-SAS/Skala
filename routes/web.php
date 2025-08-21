@@ -934,6 +934,7 @@ Route::post('ListarRadicadosSolicitudMateriales', [ControlEnsambleController::cl
 Route::post('EnviarSolicitudMaterial', [ControlEnsambleController::class, 'EnviarSolicitudMaterial'])->middleware('auth');
 Route::post('ListarSolicitudesMateriales', [ControlEnsambleController::class, 'ListarSolicitudesMateriales'])->middleware('auth');
 Route::post('MostrarSolicitudMaterial', [ControlEnsambleController::class, 'MostrarSolicitudMaterial'])->middleware('auth');
+Route::post('ConfirmarCantidadSolicitud', [ControlEnsambleController::class, 'ConfirmarCantidadSolicitud'])->middleware('auth');
 
 //=========FIN CONTROL PRODUCCION=========
 // Notificaciones

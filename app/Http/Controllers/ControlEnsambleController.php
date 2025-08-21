@@ -1132,6 +1132,7 @@ class ControlEnsambleController extends Controller
                     $item->solicitudes_materiales_lines_detalles = DB::table('solicitudes_materiales_lines_detalles as sd')
                         ->leftJoin('users', 'sd.id_usuario_crea', '=', 'users.id')
                         ->where('sd.id_solicitud_material_line', $item->id)
+                        ->where('sd.tipo', 1)
                         ->select(
                             'sd.id',
                             'sd.fecha',
@@ -1141,9 +1142,16 @@ class ControlEnsambleController extends Controller
                         ->get();
                     $item->cantidad_gestionado = DB::table('solicitudes_materiales_lines_detalles')
                         ->where('id_solicitud_material_line', $item->id)
+                        ->where('tipo', 1)
+                        ->sum('cantidad') ?? 0;
+                    $item->cantidad_confirmada = DB::table('solicitudes_materiales_lines_detalles')
+                        ->where('id_solicitud_material_line', $item->id)
+                        ->where('tipo', 2)
                         ->sum('cantidad') ?? 0;
                     $item->cantidad_pendiente = max(0, $item->cantidad - $item->cantidad_gestionado);
                     $item->cantidad_enviar = $item->cantidad_pendiente;
+                    $item->cantidad_pendiente_confirmar = max(0, $item->cantidad_gestionado - $item->cantidad_confirmada);
+                    $item->cantidad_pendiente_confirmarold = $item->cantidad_pendiente_confirmar;
                     return $item;
 
                 })
@@ -1165,5 +1173,79 @@ class ControlEnsambleController extends Controller
             ];
         }
         return json_encode($mensaje);
+    }
+    public function ConfirmarCantidadSolicitud(){
+        $datos = json_decode($_POST['data']);
+        $userId = Auth::id();
+        $fechaActual = date("Y-m-d");
+        $fechaHoraActual = date("Y-m-d H:i:s");
+        try {
+            // Insertar en detalles
+
+            DB::table('solicitudes_materiales_lines_detalles')->insert([
+                'id_solicitud_material_line' => $datos->id,
+                'tipo' => 2,
+                'fecha' => $fechaActual,
+                'cantidad' => $datos->cantidad,
+                'id_usuario_crea' => $userId,
+                'id_usuario_modifica' => $userId,
+                'created_at' => $fechaHoraActual,
+                'updated_at' => $fechaHoraActual,
+            ]);
+
+            // Obtener id_solicitud_material y actualizar la línea
+            $line = DB::table('solicitudes_materiales_lines')
+                ->select('id_solicitud_material')
+                ->where('id', $datos->id)
+                ->first();
+
+            DB::table('solicitudes_materiales_lines')
+                ->where('id', $datos->id)
+                ->update([
+                    'estado' => $datos->estado,
+                    'id_usuario_modifica' => $userId,
+                    'updated_at' => $fechaHoraActual,
+                ]);
+
+            // Verificar si todas las líneas están completadas
+            $allLinesCompleted = !DB::table('solicitudes_materiales_lines')
+                ->where('id_solicitud_material', $line->id_solicitud_material)
+                ->where('estado', '<>', 3)
+                ->exists();
+
+            // Actualizar estado de la solicitud principal
+            DB::table('solicitudes_materiales')
+                ->where('id', $line->id_solicitud_material)
+                ->update([
+                    'estado' => $allLinesCompleted ? 3 : 2,
+                    'updated_at' => $fechaHoraActual,
+                ]);
+
+            // Obtener todos los registros de solicitudes_materiales_lines_detalles por id_solicitud_material_line
+            $solicitudes_materiales_lines_detalles = DB::table('solicitudes_materiales_lines_detalles as sd')
+                ->leftJoin('users', 'sd.id_usuario_crea', '=', 'users.id')
+                ->where('sd.id_solicitud_material_line', $datos->id)
+                ->where('sd.tipo', 2)
+                ->select(
+                    'sd.id',
+                    'sd.fecha',
+                    'sd.cantidad',
+                    'users.name as nombre_responsable'
+                )
+                ->get();
+            return json_encode([
+                "Titulo" => "Éxito",
+                "Respuesta" => "El material se confirmo correctamente.",
+                "Tipo" => "success",
+                "solicitudes_materiales_lines_detalles" => $solicitudes_materiales_lines_detalles,
+                "estado_solicitud" => $allLinesCompleted ? 3 : 2
+            ]);
+        } catch (\Throwable $th) {
+            return json_encode([
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salió mal, contacte con el administrador del sistema.",
+                "Tipo" => "error"
+            ]);
+        }
     }
 }

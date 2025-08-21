@@ -216,7 +216,7 @@ var vue_radicacion = new Vue({
             paneles: "",
         },
         idTipoFiltro: "todos",
-        tabActivo: "pendiente",
+        tabActivo: "en_proceso",
         todo_material_seleccionado: false,
         mostrarFiltros: false,
         mostrarComponenteSemanal: false,
@@ -3583,14 +3583,24 @@ var vue_radicacion = new Vue({
             let filtrado = [];
 
             switch (this.tabActivo) {
-                case "pendiente":
+                case "creado":
                     filtrado = this.solicitudes_materialesold.filter(
                         (item) => item.estado == 1
                     );
                     break;
-                case "gestionado":
+                case "en_proceso":
                     filtrado = this.solicitudes_materialesold.filter(
                         (item) => item.estado == 2
+                    );
+                    break;
+                case "gestionado":
+                    filtrado = this.solicitudes_materialesold.filter(
+                        (item) => item.estado == 3
+                    );
+                    break;
+                case "finalizado":
+                    filtrado = this.solicitudes_materialesold.filter(
+                        (item) => item.estado == 4
                     );
                     break;
                 case "todos":
@@ -3726,8 +3736,8 @@ var vue_radicacion = new Vue({
                         let estado =
                             Number(material.cantidad_enviar) ==
                             Number(material.cantidad_pendiente)
-                                ? 2
-                                : 1;
+                                ? 3
+                                : 2;
                         let registro = {
                             id_solicitud_material_line: material.id,
                             cantidad: material.cantidad_enviar,
@@ -3762,7 +3772,7 @@ var vue_radicacion = new Vue({
                                     material.solicitudes_materiales_lines_detalles =
                                         respuesta.solicitudes_materiales_lines_detalles;
                                     material.seleccionado =
-                                        estado == 2 ? false : true;
+                                        estado == 3 ? false : true;
 
                                     // Buscar y actualizar también en la lista "old"
                                     const item =
@@ -3778,7 +3788,7 @@ var vue_radicacion = new Vue({
                                         item.solicitudes_materiales_lines_detalles =
                                             respuesta.solicitudes_materiales_lines_detalles;
                                         item.seleccionado =
-                                            estado == 2 ? false : true;
+                                            estado == 3 ? false : true;
                                     }
                                     this.verificarSeleccionGlobal();
                                     this.ListarSolicitudesRadicado();
@@ -3934,7 +3944,7 @@ var vue_radicacion = new Vue({
         },
         verificarSeleccionGlobal() {
             const todosSeleccionados = this.solicitudes_materiales_lines.every(
-                (item) => item.estado == 2 || item.seleccionado == true
+                (item) => item.estado == 3 || item.seleccionado == true
             );
             this.todo_material_seleccionado = todosSeleccionados;
         },
