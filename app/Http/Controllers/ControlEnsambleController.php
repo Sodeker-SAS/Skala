@@ -1362,4 +1362,44 @@ class ControlEnsambleController extends Controller
             ]);
         }
     }
+    public function ListarSolicitudesGestionadas()
+    {
+        try {
+            $solicitudes_materiales = DB::table('solicitudes_materiales')
+                ->join('ordenes_produccion_radicados', 'ordenes_produccion_radicados.id', '=', 'solicitudes_materiales.id_orden_produccion')
+                ->join('radicaciones', 'ordenes_produccion_radicados.id_radicado', '=', 'radicaciones.id')
+                ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
+                ->join('obras', 'contratos.idObra', '=', 'obras.id')
+                ->leftJoin('users', 'users.id', '=', 'solicitudes_materiales.id_usuario_crea')
+                ->whereIn('solicitudes_materiales.estado', [2, 3])
+                ->select(
+                    'solicitudes_materiales.id',
+                    'solicitudes_materiales.consecutivo',
+                    'solicitudes_materiales.fecha',
+                    'solicitudes_materiales.estado',
+                    'obras.nombre as nombre_obra',
+                    'radicaciones.consecutivo as consecutivo_radicado',
+                    'solicitudes_materiales.id_orden_produccion',
+                    'ordenes_produccion_radicados.orden_produccion',
+                    'users.name as nombre_solicitante',
+                    'solicitudes_materiales.id_usuario_crea as id_solicitante'
+                )
+                ->distinct()
+                ->get();
+
+            $mensaje = [
+                "Titulo" => "Éxito",
+                "Respuesta" => "Se obtuvieron las solicitudes gestionadas.",
+                "Tipo" => "success",
+                "solicitudes_materiales" => $solicitudes_materiales
+            ];
+        } catch (\Throwable $th) {
+            $mensaje = [
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salió mal. Contáctese con el administrador del sistema.",
+                "Tipo" => "error"
+            ];
+        }
+        return json_encode($mensaje);
+    }
 }
