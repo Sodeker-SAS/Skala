@@ -618,9 +618,6 @@ Vue.component("comp-cotizacion-totales", {
       <!-- /.modal-dialog -->
     </div>
     <!-- /.modal -->
-
-    <!-- Default Modals -->
-    <button type="button" class="btn btn-primary " data-bs-toggle="modal" data-bs-target="#modal-adicionales">Standard Modal</button>
     <div id="modal-adicionales" class="modal fade" tabindex="-1" aria-labelledby="modal-adicionales-label" aria-hidden="true" style="display: none;">
         <div class="modal-dialog">
             <div class="modal-content">
