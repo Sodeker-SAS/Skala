@@ -5372,14 +5372,14 @@ class CotizacionesController extends Controller {
             if ($total_cotizacion > 0 && $total_cotizacion <= 500_000_000) {
                 $correosAdministradores = DB::table('users')
                     ->select('email')
-                    ->where('id', 1) // id 71 silvia
+                    ->where('id', 71) // id 71 silvia
                     ->get();
             }
 
             if ($total_cotizacion > 500_000_000) {
                 $correosAdministradores = DB::table('users')
                     ->select('email')
-                    ->where('id', 2) // id 174 carlos
+                    ->where('id', 174) // id 174 carlos
                     ->get();
             }
 
