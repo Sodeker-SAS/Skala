@@ -88,12 +88,12 @@ Vue.component("comp-cotizacion-totales", {
       return vue_global.formatear_numeros(numero);
     },
 
-    ObtenerAdicionalesCotizacion() {
+    ObtenerViaticosCotizacion() {
       const registro = {
         idCotizacion: this.idCotizacion
       };
 
-      vue_global.ajax_peticion("ObtenerAdicionalesCotizacion", registro, [
+      vue_global.ajax_peticion("ObtenerViaticosCotizacion", registro, [
         (respuesta) => {
           if (respuesta.status == 'success') {
             this.adicionales.residenteTiempoCompleto.estado = respuesta.has_residente_tiempo_completo == 1 ? true : false;
@@ -200,6 +200,22 @@ Vue.component("comp-cotizacion-totales", {
           }
         }
       ]);
+    },
+
+    AbrirModalAdicionales() {
+      $("#modal-adicionales").modal("show");
+
+      const registro = {
+        idCotizacion: this.idCotizacion
+      };
+
+      vue_global.ajax_peticion("ObtenerAdicionalesCotizacion", registro, [
+        (respuesta) => {
+          if (respuesta.status == 'success') {
+            
+          }
+        }
+      ])
     }
   },
   computed: {},
@@ -218,7 +234,7 @@ Vue.component("comp-cotizacion-totales", {
   },
   mounted() {
     // this.Calcular();
-    this.ObtenerAdicionalesCotizacion();
+    this.ObtenerViaticosCotizacion();
     this.ObtenerConfiguracionCotizacion();
     this.ObtenerParametrosCotizacion();
   },
@@ -391,7 +407,7 @@ Vue.component("comp-cotizacion-totales", {
       <div class="card-header align-items-center d-flex">
         <h5 class="card-title mb-0 flex-grow-1">Adicionales</h5>
         <div class="flex-shrink-0">
-          <button type="button" class="btn btn-soft-primary btn-sm">
+          <button type="button" class="btn btn-soft-primary btn-sm" @click="AbrirModalAdicionales()">
             <i class="ri-add-line align-middle"></i>&nbsp;Agregar
           </button>
         </div>
@@ -524,6 +540,45 @@ Vue.component("comp-cotizacion-totales", {
       <!-- /.modal-dialog -->
     </div>
     <!-- /.modal -->
+
+    <!-- Default Modals -->
+    <button type="button" class="btn btn-primary " data-bs-toggle="modal" data-bs-target="#modal-adicionales">Standard Modal</button>
+    <div id="modal-adicionales" class="modal fade" tabindex="-1" aria-labelledby="modal-adicionales-label" aria-hidden="true" style="display: none;">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modal-adicionales-label">Adicionales</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"> </button>
+                </div>
+                <div class="modal-body">
+                  <table class="table align-middle table-borderless table-centered table-nowrap mb-0">
+                    <thead class="text-muted table-light">
+                        <tr>
+                            <th scope="col" style="width: 62;">Adicional</th>
+                            <th scope="col">Unidad</th>
+                            <th scope="col">Precio</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                              
+                            </td>
+                            <td>99</td>
+                            <td>25.3%</td>
+                        </tr><!-- end -->
+                    </tbody><!-- end tbody -->
+                </table>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary ">Save Changes</button>
+                </div>
+
+            </div><!-- /.modal-content -->
+        </div><!-- /.modal-dialog -->
+    </div><!-- /.modal -->
   
   </div>
   `,

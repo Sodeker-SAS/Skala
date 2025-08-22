@@ -2102,7 +2102,7 @@ class CotizacionesController extends Controller {
         }
     }
 
-    public function ObtenerAdicionalesCotizacion(Request $request) {
+    public function ObtenerViaticosCotizacion(Request $request) {
         try {
             $datos = json_decode($request->data);
 
