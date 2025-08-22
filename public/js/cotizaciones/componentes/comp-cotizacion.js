@@ -123,6 +123,97 @@ Vue.component("comp-cotizacion", {
 
     },
 
+    // CambiarEstadoCotizacionPromesa(registro) {
+    //   return new Promise((resolve, reject) => {
+    //     vue_global.ajax_peticion("CambiarEstadoCotizacion", registro, [
+    //       (respuesta) => {
+    //         if (respuesta.status === "success") {
+    //           resolve(respuesta);
+    //         } else {
+    //           reject(respuesta);
+    //         }
+    //       }
+    //     ]);
+    //   });
+    // },
+  
+    // async FinalizarCotizacion() {
+    //   // 1) Validación de alertas
+    //   let puede = this.$refs.cotizacionItems.$refs.cotizacionItem.every(
+    //     comp => !comp.alerta.estado
+    //   );
+    //   if (!puede) {
+    //     await Swal.fire({
+    //       icon: 'warning',
+    //       title: 'Alerta',
+    //       text: 'Hay artículos con alertas. Por favor, corrígelos antes de finalizar la cotización.',
+    //       confirmButtonText: 'Aceptar',
+    //     });
+    //     return;
+    //   }
+  
+    //   // 2) Confirmación
+    //   const { isConfirmed } = await Swal.fire({
+    //     icon: 'warning',
+    //     title: '¿Está seguro de Finalizar?',
+    //     text: 'La cotización se marcará como finalizada y pasará a revisión.',
+    //     showCancelButton: true,
+    //     confirmButtonText: 'Aceptar',
+    //     cancelButtonText: 'Cancelar',
+    //   });
+    //   if (!isConfirmed) return;
+  
+    //   // 3) Llamada al servidor para cambiar estado
+    //   const registro = { idCotizacion: this.id, estado: 1 };
+
+    //   let respuesta;
+
+    //   try {
+    //     respuesta = await this.CambiarEstadoCotizacionPromesa(registro);
+    //   } catch (err) {
+    //     return Swal.fire({
+    //       icon: 'error',
+    //       title: 'Error',
+    //       text: err.mensaje || 'No se pudo finalizar la cotización.',
+    //       confirmButtonText: 'Aceptar',
+    //     });
+    //   }
+  
+    //   // 4) Mostrar éxito localmente
+    //   await Swal.fire({
+    //     icon: 'success',
+    //     title: 'Éxito',
+    //     text: 'La cotización ha sido creada.',
+    //     timer: 1500,
+    //   });
+  
+    //   // 5) Ahora que ya termina la petición de estado y tienes
+    //   //    todos los datos en `respuesta`, envías el correo
+    //   const asunto = `Nueva Cotización - ${respuesta.codigo_cotizacion}`;
+    //   const cuerpoMensaje = `
+    //     <p>Se ha creado una nueva cotización y ya se encuentra disponible para revisión. Asegúrate de revisar y confirmar cualquier detalle relevante.</p>
+    //     <p><strong>Código: </strong> ${respuesta.codigo_cotizacion}</p>
+    //     <p><strong>Obra: </strong> ${respuesta.obra}</p>
+    //   `;
+    //   // Si enviar_correo_estandar devuelve promesa, haz:
+    //   // await vue_global.enviar_correo_estandar(respuesta.correos, asunto, cuerpoMensaje);
+    //   // Si no, simplemente llamarlo — ya no interferirá con el flujo:
+    //   vue_global.enviar_correo_estandar(respuesta.correos, asunto, cuerpoMensaje);
+  
+    //   // 6) Y por último la notificación
+    //   vue_global.nueva_notificacion(
+    //     'alerta',
+    //     'Nueva Cotización',
+    //     `Se ha creado una nueva cotización: ${respuesta.codigo_cotizacion} - ${respuesta.obra}`,
+    //     'cotizaciones',
+    //     respuesta.correos,
+    //     this.id
+    //   );
+  
+    //   // 7) Finalmente vuelves a la vista de lista
+    //   vue_cotizaciones.tipoVista = 'lista';
+    // },
+    
     PausarCotizacion() {
       vue_cotizaciones.tipoVista = 'lista';
     },

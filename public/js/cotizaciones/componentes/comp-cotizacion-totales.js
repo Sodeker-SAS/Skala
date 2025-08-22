@@ -225,7 +225,7 @@ Vue.component("comp-cotizacion-totales", {
   template: /* vue-html */ `
   <div>
   
-    <div class="card">
+    <div class="card mb-3">
       <div class="card-header">
         <h5 class="card-title mb-0">Totales</h5>
       </div>
@@ -388,8 +388,37 @@ Vue.component("comp-cotizacion-totales", {
 
 
     <div class="card">
+      <div class="card-header align-items-center d-flex">
+        <h5 class="card-title mb-0 flex-grow-1">Adicionales</h5>
+        <div class="flex-shrink-0">
+          <button type="button" class="btn btn-soft-primary btn-sm">
+            <i class="ri-add-line align-middle"></i>&nbsp;Agregar
+          </button>
+        </div>
+      </div>
+      <div class="card-body p-0" style="margin-inline: 0px !important;">
+        <div class="list-group-item px-0">
+          <div class="d-flex py-2 px-2 border-bottom">
+            <div class="flex-grow-1 ms-2">
+              <h6 class="mb-1">Aseo completo</h6>
+              <p class="fs-12 mb-0 text-muted">$/m2 19.800</p>
+            </div>
+            <div class="flex-shrink-0 text-end">
+              <h6 class="mb-1 mt-2"><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">$ 27.016.070,00</font></font></h6>
+            </div>
+          </div>
+
+        </div>
+      </div>
+      <div class="card-footer d-flex justify-content-between" id="footer-totales" style="display: none !important">
+        <button type="button" class="btn btn-success w-100" @click="Guardar()">Guardar</button>
+      </div>
+    </div>
+
+
+    <div class="card">
       <div class="card-header">
-        <h5 class="card-title mb-0">Adicionales</h5>
+        <h5 class="card-title mb-0">Viáticos</h5>
       </div>
       <div class="card-body" style="margin-inline: 0px !important;">
         <div class="list-group-item px-0">
