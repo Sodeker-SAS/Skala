@@ -49,6 +49,12 @@ Vue.component("comp-mostrar-cotizacion", {
       vue_cotizaciones.tipoVista = "editar";
       vue_cotizaciones.idCotizacion = this.idCotizacion;
     },
+
+    Volver() {
+      vue_cotizaciones.tipoVista = "lista";
+      vue_cotizaciones.idCotizacion = null;
+    },
+
     MostrarCotizacion() {
       const registro = {
         idCotizacion: this.idCotizacion,
@@ -841,6 +847,7 @@ Vue.component("comp-mostrar-cotizacion", {
                     <div class="col-md">
                       <div>
                         <h4 class="fw-bold">
+                          <i class="bx bx-left-arrow-alt" style="font-size: 20px; cursor: pointer" @click="Volver()"></i>&nbsp;
                           Cotización # 
                           {{ informacionGeneral.codigo
                             ? informacionGeneral.codigo
