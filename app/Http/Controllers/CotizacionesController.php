@@ -5555,7 +5555,127 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
             ]);
 
         } catch (\Throwable $th) {
-            //throw $th;
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'Ocurrió un error al eliminar el adicional de la cotización: ' . $th->getMessage(),
+            ], 500);
+        }
+    }
+
+    public function DuplicarCotizacion($id_cotizacion_get) {
+        try {
+            $id_cotizacion = $id_cotizacion_get;
+
+            $cotizacion_referencia = Cotizacion::find($id_cotizacion);
+
+            if (!$cotizacion_referencia) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Cotización no encontrada.',
+                ], 404);
+            }
+
+            $items_cotizacion_ref = CotizacionItem::where('id_cotizacion', $id_cotizacion)->get();
+
+            // Crear nueva cotización
+            $nueva_cotizacion = $cotizacion_referencia->replicate();
+            $nueva_cotizacion->id_usuario_crea = auth()->user()->id;
+            $nueva_cotizacion->id_usuario_modifica = auth()->user()->id;
+            $nueva_cotizacion->created_at = date('Y-m-d H:i:s');
+            $nueva_cotizacion->updated_at = date('Y-m-d H:i:s');
+            $nueva_cotizacion->save();
+            
+            foreach ($items_cotizacion_ref as $item) {
+                $id_item_ref = $item->id;
+
+                $nuevo_item = $item->replicate();
+                $nuevo_item->id_cotizacion = $nueva_cotizacion->id;
+                $nuevo_item->id_usuario_crea = auth()->user()->id;
+                $nuevo_item->id_usuario_modifica = auth()->user()->id;
+                $nuevo_item->created_at = date('Y-m-d H:i:s');
+                $nuevo_item->updated_at = date('Y-m-d H:i:s');
+                $nuevo_item->save();
+
+                $items_cotizacion_composiciones_ref = CotizacionItemComposicion::where('id_cotizacion_item', $id_item_ref)->get();
+
+                foreach ($items_cotizacion_composiciones_ref as $composicion) {
+                    $nueva_composicion = $composicion->replicate();
+                    $nueva_composicion->id_cotizacion_item = $nuevo_item->id;
+                    $nueva_composicion->id_usuario_crea = auth()->user()->id;
+                    $nueva_composicion->id_usuario_modifica = auth()->user()->id;
+                    $nueva_composicion->created_at = date('Y-m-d H:i:s');
+                    $nueva_composicion->updated_at = date('Y-m-d H:i:s');
+                    $nueva_composicion->save();
+
+                    $items_cotizacion_lines_ref = CotizacionItemComposicionLine::where('id_composicion', $composicion->id)->get();
+
+                    foreach ($items_cotizacion_lines_ref as $line) {
+                        $nueva_linea = $line->replicate();
+                        $nueva_linea->id_composicion = $nueva_composicion->id;
+                        $nueva_linea->id_usuario_crea = auth()->user()->id;
+                        $nueva_linea->id_usuario_modifica = auth()->user()->id;
+                        $nueva_linea->created_at = date('Y-m-d H:i:s');
+                        $nueva_linea->updated_at = date('Y-m-d H:i:s');
+                        $nueva_linea->save();
+                    }
+
+                }
+
+                $totales_cotizacion_items_ref = CotizacionItemTotal::where('id_cotizacion_item', $id_item_ref)->first();
+                
+                if ($totales_cotizacion_items_ref) {
+                    $nuevo_total_item = $totales_cotizacion_items_ref->replicate();
+                    $nuevo_total_item->id_cotizacion = $nueva_cotizacion->id;
+                    $nuevo_total_item->id_cotizacion_item = $nuevo_item->id;
+                    $nuevo_total_item->id_usuario_crea = auth()->user()->id;
+                    $nuevo_total_item->id_usuario_modifica = auth()->user()->id;
+                    $nuevo_total_item->created_at = date('Y-m-d H:i:s');
+                    $nuevo_total_item->updated_at = date('Y-m-d H:i:s');
+                    $nuevo_total_item->save();
+                }
+
+            }
+
+            $totales_cotizacion_ref = CotizacionTotal::where('id_cotizacion', $id_cotizacion)->first();
+
+            if ($totales_cotizacion_ref) {
+                $nuevo_total_cotizacion = $totales_cotizacion_ref->replicate();
+                $nuevo_total_cotizacion->id_cotizacion = $nueva_cotizacion->id;
+                $nuevo_total_cotizacion->id_usuario_crea = auth()->user()->id;
+                $nuevo_total_cotizacion->id_usuario_modifica = auth()->user()->id;
+                $nuevo_total_cotizacion->created_at = date('Y-m-d H:i:s');
+                $nuevo_total_cotizacion->updated_at = date('Y-m-d H:i:s');
+                $nuevo_total_cotizacion->save();
+            }
+
+            $adicionales_cotizacion = CotizacionAdicional::where('id_cotizacion', $id_cotizacion)->get();
+            foreach ($adicionales_cotizacion as $adicional) {
+                $nuevo_adicional = $adicional->replicate();
+                $nuevo_adicional->id_cotizacion = $nueva_cotizacion->id;
+                $nuevo_adicional->id_usuario_crea = auth()->user()->id;
+                $nuevo_adicional->id_usuario_modifica = auth()->user()->id;
+                $nuevo_adicional->created_at = date('Y-m-d H:i:s');
+                $nuevo_adicional->updated_at = date('Y-m-d H:i:s');
+                $nuevo_adicional->save();
+            }
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Cotización duplicada exitosamente.',
+                'id_nueva_cotizacion' => $nueva_cotizacion->id,
+                'codigo_nueva_cotizacion' => $nueva_cotizacion->codigo,
+            ]);
+
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'Ocurrió un error al duplicar la cotización: ' . $th->getMessage(),
+            ], 500);
         }
     }
     
