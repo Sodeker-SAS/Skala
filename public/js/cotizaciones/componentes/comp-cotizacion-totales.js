@@ -37,7 +37,7 @@ Vue.component("comp-cotizacion-totales", {
 
       cantidadItems: 0,
 
-      adicionales: {
+      viaticos: {
         residenteTiempoCompleto: {
           estado: false,
           codigo: null,
@@ -61,7 +61,10 @@ Vue.component("comp-cotizacion-totales", {
         porcentajeAdministracion: null,
         porcentajeImprevistos: null,
         porcentajeUtilidad: null,
-      }
+      },
+
+      adicionales: [],
+      listaAdicionales: [], // Lista de adicionales que se mostrarán en la card
     };
   },
   methods: {
@@ -88,17 +91,17 @@ Vue.component("comp-cotizacion-totales", {
       return vue_global.formatear_numeros(numero);
     },
 
-    ObtenerAdicionalesCotizacion() {
+    ObtenerViaticosCotizacion() {
       const registro = {
         idCotizacion: this.idCotizacion
       };
 
-      vue_global.ajax_peticion("ObtenerAdicionalesCotizacion", registro, [
+      vue_global.ajax_peticion("ObtenerViaticosCotizacion", registro, [
         (respuesta) => {
           if (respuesta.status == 'success') {
-            this.adicionales.residenteTiempoCompleto.estado = respuesta.has_residente_tiempo_completo == 1 ? true : false;
-            this.adicionales.contenedor.estado = respuesta.has_contenedor == 1 ? true : false;
-            this.adicionales.viaticosPersonal.estado = respuesta.has_viaticos_personal == 1 ? true : false;
+            this.viaticos.residenteTiempoCompleto.estado = respuesta.has_residente_tiempo_completo == 1 ? true : false;
+            this.viaticos.contenedor.estado = respuesta.has_contenedor == 1 ? true : false;
+            this.viaticos.viaticosPersonal.estado = respuesta.has_viaticos_personal == 1 ? true : false;
           }
         }
       ]);
@@ -107,9 +110,9 @@ Vue.component("comp-cotizacion-totales", {
     ActualizarAdicionalesCotizacion() {
       const registro = {
         idCotizacion: this.idCotizacion,
-        has_residente_tiempo_completo: this.adicionales.residenteTiempoCompleto.estado ? 1 : 0,
-        has_contenedor: this.adicionales.contenedor.estado ? 1 : 0,
-        has_viaticos_personal: this.adicionales.viaticosPersonal.estado ? 1 : 0
+        has_residente_tiempo_completo: this.viaticos.residenteTiempoCompleto.estado ? 1 : 0,
+        has_contenedor: this.viaticos.contenedor.estado ? 1 : 0,
+        has_viaticos_personal: this.viaticos.viaticosPersonal.estado ? 1 : 0
       };
 
       vue_global.ajax_peticion("ActualizarAdicionalesCotizacion", registro, [
@@ -130,12 +133,12 @@ Vue.component("comp-cotizacion-totales", {
       vue_global.ajax_peticion("ObtenerConfiguracionCotizacion", registro, [
         (respuesta) => {
           if (respuesta.status == 'success') {
-            this.adicionales.residenteTiempoCompleto.codigo = respuesta.codigo_residente_tiempo_completo;
-            this.adicionales.contenedor.codigo = respuesta.codigo_contenedor;
-            this.adicionales.viaticosPersonal.codigo = respuesta.codigo_viaticos_personal;
-            this.adicionales.residenteTiempoCompleto.porcentaje = respuesta.porcentaje_residente_tiempo_completo;
-            this.adicionales.contenedor.porcentaje = respuesta.porcentaje_contenedor;
-            this.adicionales.viaticosPersonal.porcentaje = respuesta.porcentaje_viaticos_personal;
+            this.viaticos.residenteTiempoCompleto.codigo = respuesta.codigo_residente_tiempo_completo;
+            this.viaticos.contenedor.codigo = respuesta.codigo_contenedor;
+            this.viaticos.viaticosPersonal.codigo = respuesta.codigo_viaticos_personal;
+            this.viaticos.residenteTiempoCompleto.porcentaje = respuesta.porcentaje_residente_tiempo_completo;
+            this.viaticos.contenedor.porcentaje = respuesta.porcentaje_contenedor;
+            this.viaticos.viaticosPersonal.porcentaje = respuesta.porcentaje_viaticos_personal;
             this.totales.iva.tipo = respuesta.descripcion_tipo_iva;
             this.totales.iva.porcentaje = respuesta.porcentaje_tipo_iva;
             this.totales.iva.aplicaSobre = respuesta.iva_aplica_sobre;
@@ -200,7 +203,79 @@ Vue.component("comp-cotizacion-totales", {
           }
         }
       ]);
+    },
+
+    AbrirModalAdicionales() {
+      $("#modal-adicionales").modal("show");
+
+      const registro = {
+        idCotizacion: this.idCotizacion
+      };
+
+      vue_global.ajax_peticion("ListarAdicionalesCotizacion", registro, [
+        (respuesta) => {
+          if (respuesta.status == 'success') {
+            this.adicionales = respuesta.adicionales;
+          }
+        }
+      ])
+    },
+
+    GuardarAdicionalesSeleccionados() {
+      const adicionalesSeleccionados = this.adicionales.filter(adicional => adicional.check).map(adicional => adicional.id);
+
+      const registro = {
+        idCotizacion: this.idCotizacion,
+        adicionales: adicionalesSeleccionados
+      };
+
+      vue_global.ajax_peticion("GuardarAdicionalesSeleccionadosCotizacion", registro, [
+        (respuesta) => {
+          if (respuesta.status == 'success') {
+            $("#modal-adicionales").modal("hide");
+            this.MostrarAdicionalesCotizacion();
+            // this.Calcular();
+            // this.$emit("calcular-items");
+          }
+        }
+      ])
+    },
+
+    MostrarAdicionalesCotizacion() {
+      const registro = {
+        idCotizacion: this.idCotizacion
+      };
+
+      vue_global.ajax_peticion("MostrarAdicionalesCotizacion", registro, [
+        (respuesta) => {
+          if (respuesta.status == 'success') {
+            this.listaAdicionales = respuesta.adicionales;
+          }
+        }
+      ])
+    },
+
+    EliminarAdicionalCotizacion(idAdicional) {
+      const registro = {
+        idAdicional: idAdicional
+      };
+
+      vue_global.ajax_peticion("EliminarCotizacionAdicional", registro, [
+        (respuesta) => {
+          if (respuesta.status == 'success') {
+            Swal.fire({
+              title: "Éxito",
+              text: "Adicional eliminado correctamente.",
+              icon: "success",
+              timer: 1500
+            }).then(() => {
+              this.MostrarAdicionalesCotizacion();
+            })
+          }
+        }
+      ])
     }
+
   },
   computed: {},
   props: [
@@ -209,7 +284,7 @@ Vue.component("comp-cotizacion-totales", {
   ],
 
   watch: {
-    adicionales: {
+    viaticos: {
       handler(newVal, oldVal) {
         this.ActualizarAdicionalesCotizacion();
       },
@@ -218,9 +293,10 @@ Vue.component("comp-cotizacion-totales", {
   },
   mounted() {
     // this.Calcular();
-    this.ObtenerAdicionalesCotizacion();
+    this.ObtenerViaticosCotizacion();
     this.ObtenerConfiguracionCotizacion();
     this.ObtenerParametrosCotizacion();
+    this.MostrarAdicionalesCotizacion();
   },
   template: /* vue-html */ `
   <div>
@@ -387,33 +463,51 @@ Vue.component("comp-cotizacion-totales", {
     </div>
 
 
+
+
+
+
     <div class="card">
       <div class="card-header align-items-center d-flex">
         <h5 class="card-title mb-0 flex-grow-1">Adicionales</h5>
         <div class="flex-shrink-0">
-          <button type="button" class="btn btn-soft-primary btn-sm">
+          <button type="button" class="btn btn-soft-primary btn-sm" @click="AbrirModalAdicionales()" v-if="tipoVista != 'ver'">
             <i class="ri-add-line align-middle"></i>&nbsp;Agregar
           </button>
         </div>
       </div>
       <div class="card-body p-0" style="margin-inline: 0px !important;">
         <div class="list-group-item px-0">
-          <div class="d-flex py-2 px-2 border-bottom">
+          <div class="d-flex py-2 px-2 border-bottom" v-for="adicional in listaAdicionales">
             <div class="flex-grow-1 ms-2">
-              <h6 class="mb-1">Aseo completo</h6>
-              <p class="fs-12 mb-0 text-muted">$/m2 19.800</p>
+              <h6 class="mb-1">{{ adicional.descripcion }}</h6>
+              <div>
+                <span class="fs-12 mb-0 text-muted">$/{{ adicional.unidad_codigo }} {{ formatear_numeros(adicional.precio) }}</span>
+                <span 
+                  class="fs-12 mb-0 text-muted text-decoration-underline ms-1" 
+                  data-bs-toggle="modal" 
+                  data-bs-target="#modal-aiu" 
+                  style="cursor: pointer" 
+                  @click="EliminarAdicionalCotizacion(adicional.id)"
+                  v-if="tipoVista != 'ver'"
+                >
+                  Eliminar
+                </span>
+              </div>
             </div>
             <div class="flex-shrink-0 text-end">
-              <h6 class="mb-1 mt-2"><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">$ 27.016.070,00</font></font></h6>
+              <h6 class="mb-1 mt-2"><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">$ {{ formatear_numeros(adicional.valor_total) }}</font></font></h6>
             </div>
           </div>
 
         </div>
       </div>
-      <div class="card-footer d-flex justify-content-between" id="footer-totales" style="display: none !important">
-        <button type="button" class="btn btn-success w-100" @click="Guardar()">Guardar</button>
-      </div>
     </div>
+
+
+
+
+
 
 
     <div class="card">
@@ -425,12 +519,12 @@ Vue.component("comp-cotizacion-totales", {
           <div class="d-flex py-2 border-bottom">
             <div class="flex-grow-1 ms-2">
               <h6 class="mb-1">Residente tiempo completo</h6>
-              <p class="fs-12 mb-0 text-muted">{{ adicionales.residenteTiempoCompleto.codigo }} - {{ adicionales.residenteTiempoCompleto.porcentaje }} %</p>
+              <p class="fs-12 mb-0 text-muted">{{ viaticos.residenteTiempoCompleto.codigo }} - {{ viaticos.residenteTiempoCompleto.porcentaje }} %</p>
             </div>
             <div class="flex-shrink-0 text-end">
               <h6 class="mb-1 mt-2">
                 <div class="form-check form-switch form-switch-md form-switch-success" dir="ltr">
-                    <input type="checkbox" class="form-check-input" id="res_tiempo_completo" v-model="adicionales.residenteTiempoCompleto.estado" :disabled="tipoVista == 'ver' ">
+                    <input type="checkbox" class="form-check-input" id="res_tiempo_completo" v-model="viaticos.residenteTiempoCompleto.estado" :disabled="tipoVista == 'ver' ">
                 </div>
               </h6>
             </div>
@@ -439,12 +533,12 @@ Vue.component("comp-cotizacion-totales", {
           <div class="d-flex py-2 border-bottom">
             <div class="flex-grow-1 ms-2">
               <h6 class="mb-1">Contenedor y baño</h6>
-              <p class="fs-12 mb-0 text-muted">{{ adicionales.contenedor.codigo }} - {{ adicionales.contenedor.porcentaje }} %</p>
+              <p class="fs-12 mb-0 text-muted">{{ viaticos.contenedor.codigo }} - {{ viaticos.contenedor.porcentaje }} %</p>
             </div>
             <div class="flex-shrink-0 text-end">
               <h6 class="mb-1 mt-2">
                 <div class="form-check form-switch form-switch-md form-switch-success" dir="ltr">
-                    <input type="checkbox" class="form-check-input" id="contenedor" v-model="adicionales.contenedor.estado" :disabled="tipoVista == 'ver' ">
+                    <input type="checkbox" class="form-check-input" id="contenedor" v-model="viaticos.contenedor.estado" :disabled="tipoVista == 'ver' ">
                 </div>
               </h6>
             </div>
@@ -454,12 +548,12 @@ Vue.component("comp-cotizacion-totales", {
           <div class="d-flex py-2 border-bottom">
             <div class="flex-grow-1 ms-2">
               <h6 class="mb-1">Viaticos personal</h6>
-              <p class="fs-12 mb-0 text-muted">{{ adicionales.viaticosPersonal.codigo }} - {{ adicionales.viaticosPersonal.porcentaje }} %</p>
+              <p class="fs-12 mb-0 text-muted">{{ viaticos.viaticosPersonal.codigo }} - {{ viaticos.viaticosPersonal.porcentaje }} %</p>
             </div>
             <div class="flex-shrink-0 text-end">
               <h6 class="mb-1 mt-2">
                 <div class="form-check form-switch form-switch-md form-switch-success" dir="ltr">
-                    <input type="checkbox" class="form-check-input" id="viaticos" v-model="adicionales.viaticosPersonal.estado" :disabled="tipoVista == 'ver' ">
+                    <input type="checkbox" class="form-check-input" id="viaticos" v-model="viaticos.viaticosPersonal.estado" :disabled="tipoVista == 'ver' ">
                 </div>
               </h6>
             </div>
@@ -524,6 +618,51 @@ Vue.component("comp-cotizacion-totales", {
       <!-- /.modal-dialog -->
     </div>
     <!-- /.modal -->
+
+    <!-- Default Modals -->
+    <button type="button" class="btn btn-primary " data-bs-toggle="modal" data-bs-target="#modal-adicionales">Standard Modal</button>
+    <div id="modal-adicionales" class="modal fade" tabindex="-1" aria-labelledby="modal-adicionales-label" aria-hidden="true" style="display: none;">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modal-adicionales-label">Adicionales</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"> </button>
+                </div>
+                <div class="modal-body px-1">
+                  <table class="table align-middle table-borderless table-centered table-nowrap mb-0">
+                    <thead class="text-muted table-light">
+                      <tr>
+                        <th></th>
+                        <th scope="col" style="width: 62;">Adicional</th>
+                        <th scope="col">Unidad</th>
+                        <th scope="col">Precio</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="reg in adicionales">
+                        <td>
+                          <div class="form-check ps-0 flex-sharink-0">
+                            <input type="checkbox" class="form-check-input ms-0" style="width: 1.5em; height: 1.5em;" v-model="reg.check">
+                          </div>
+                        </td>
+                        <td>
+                          {{ reg.descripcion }}
+                        </td>
+                        <td>{{ reg.unidad_codigo }}</td>
+                        <td>$ {{ formatear_numeros(reg.precio) }}</td>
+                      </tr><!-- end -->
+                    </tbody><!-- end tbody -->
+                  </table>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cerrar</button>
+                    <button type="button" class="btn btn-primary" @click="GuardarAdicionalesSeleccionados()">Guardar</button>
+                </div>
+
+            </div><!-- /.modal-content -->
+        </div><!-- /.modal-dialog -->
+    </div><!-- /.modal -->
   
   </div>
   `,

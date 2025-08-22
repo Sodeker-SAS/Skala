@@ -1057,7 +1057,7 @@ Route::post('ObtenerUrlSistema', [CotizacionesController::class, 'ObtenerUrlSist
 Route::get('GenerarExcelCotizacion/{id_cotizacion}', [CotizacionesController::class, 'GenerarExcelCotizacion'])->middleware('auth');
 Route::get('GenerarExcelCotizacionClientes/{id_cotizacion}', [CotizacionesController::class, 'GenerarExcelCotizacionClientes'])->middleware('auth');
 Route::post('GenerarPDFCotizacion', [CotizacionesController::class, 'GenerarPDFCotizacion'])->middleware('auth');
-Route::post('ObtenerAdicionalesCotizacion', [CotizacionesController::class, 'ObtenerAdicionalesCotizacion'])->middleware('auth');
+Route::post('ObtenerViaticosCotizacion', [CotizacionesController::class, 'ObtenerViaticosCotizacion'])->middleware('auth');
 Route::post('ActualizarAdicionalesCotizacion', [CotizacionesController::class, 'ActualizarAdicionalesCotizacion'])->middleware('auth');
 Route::post('ObtenerConfiguracionCotizacion', [CotizacionesController::class, 'ObtenerConfiguracionCotizacion'])->middleware('auth');
 Route::post('ObtenerParametrosCotizacion', [CotizacionesController::class, 'ObtenerParametrosCotizacion'])->middleware('auth');
@@ -1072,6 +1072,10 @@ Route::post('ActualizarNotasItem', [CotizacionesController::class, 'ActualizarNo
 Route::post('MostrarItemsCotizacion', [CotizacionesController::class, 'MostrarItemsCotizacion'])->middleware('auth');
 Route::post('ObtenerDetallesCostosCotizacion', [CotizacionesController::class, 'ObtenerDetallesCostosCotizacion'])->middleware('auth');
 Route::post('CambiarEstadoCotizacion', [CotizacionesController::class, 'CambiarEstadoCotizacion'])->middleware('auth');
+Route::post('ListarAdicionalesCotizacion', [CotizacionesController::class, 'ListarAdicionalesCotizacion'])->middleware('auth');
+Route::post('GuardarAdicionalesSeleccionadosCotizacion', [CotizacionesController::class, 'GuardarAdicionalesSeleccionadosCotizacion'])->middleware('auth');
+Route::post('MostrarAdicionalesCotizacion', [CotizacionesController::class, 'MostrarAdicionalesCotizacion'])->middleware('auth');
+Route::post('EliminarCotizacionAdicional', [CotizacionesController::class, 'EliminarCotizacionAdicional'])->middleware('auth');
 
 
 
