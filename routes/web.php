@@ -1072,6 +1072,10 @@ Route::post('ActualizarNotasItem', [CotizacionesController::class, 'ActualizarNo
 Route::post('MostrarItemsCotizacion', [CotizacionesController::class, 'MostrarItemsCotizacion'])->middleware('auth');
 Route::post('ObtenerDetallesCostosCotizacion', [CotizacionesController::class, 'ObtenerDetallesCostosCotizacion'])->middleware('auth');
 Route::post('CambiarEstadoCotizacion', [CotizacionesController::class, 'CambiarEstadoCotizacion'])->middleware('auth');
+Route::post('ListarAdicionalesCotizacion', [CotizacionesController::class, 'ListarAdicionalesCotizacion'])->middleware('auth');
+Route::post('GuardarAdicionalesSeleccionadosCotizacion', [CotizacionesController::class, 'GuardarAdicionalesSeleccionadosCotizacion'])->middleware('auth');
+Route::post('MostrarAdicionalesCotizacion', [CotizacionesController::class, 'MostrarAdicionalesCotizacion'])->middleware('auth');
+Route::post('EliminarCotizacionAdicional', [CotizacionesController::class, 'EliminarCotizacionAdicional'])->middleware('auth');
 
 
 

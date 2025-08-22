@@ -45,6 +45,8 @@ use App\Models\configuraciones_cotizaciones_zonas as ConfiguracionCotizacionZona
 use App\Models\configuraciones_cotizaciones_lines as ConfiguracionCotizacionLine;
 use App\Models\configuraciones_cotizaciones_rubros as ConfiguracionCotizacionRubro;
 use App\Models\precios_instalaciones_lines as PrecioInstalacionLine;
+use App\Models\cotizaciones_adicionales as CotizacionAdicional;
+use App\Models\adicionales_cotizaciones as Adicional;
 
 
 
@@ -5413,5 +5415,164 @@ class CotizacionesController extends Controller {
         }
     }
 
+    public function ListarAdicionalesCotizacion(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+            $id_cotizacion = $datos->idCotizacion;
+
+            $adicionales_activos = CotizacionAdicional::where('id_cotizacion', $id_cotizacion)->where('estado', 1)->pluck('id_adicional');
+
+            // $adicionales = Adicional::where('estado', 1)->whereNotIn('id', $adicionales_activos)->get();
+            $adicionales = Adicional::where('adicionales_cotizaciones.estado', 1)
+                ->whereNotIn('adicionales_cotizaciones.id', $adicionales_activos)
+                ->join('unidades', 'unidades.id', '=', 'adicionales_cotizaciones.id_unidad')
+                ->select('adicionales_cotizaciones.*', 'unidades.codigo as unidad_codigo')
+                ->get();
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Adicionales disponibles obtenidos exitosamente.',
+                'adicionales' => $adicionales,
+            ]);
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'Ocurrió un error al listar los adicionales de la cotización: ' . $th->getMessage(),
+            ], 500);
+        }
+    }
+
+    public function GuardarAdicionalesSeleccionadosCotizacion(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+            $id_cotizacion = $datos->idCotizacion;
+            $adicionales_seleccionados = $datos->adicionales; // array de ids
+
+            foreach ($adicionales_seleccionados as $adicional) {
+                $cotizacion_adicional =  new CotizacionAdicional();
+                $cotizacion_adicional->id_cotizacion = $id_cotizacion;
+                $cotizacion_adicional->id_adicional = $adicional;
+                
+                $adicional = Adicional::find($adicional);
+                if (!$adicional) {
+                    return response()->json([
+                        'status' => 'error',
+                        'titulo' => 'Error',
+                        'mensaje' => 'Adicional no encontrado: ' . $adicional,
+                    ], 404);
+                }
+
+                $precio_adicional = $adicional->precio;
+                $id_unidad = $adicional->id_unidad;
+
+                if ($id_unidad == 9) { // Si la unidad es "m2"
+                    $total_area_cotizacion = CotizacionItem::where('id_cotizacion', $id_cotizacion)->sum('area_total');
+                    $total_adicional = $total_area_cotizacion * $precio_adicional;
+                }elseif ($id_unidad == 2) { // Si la unidad es "UND"
+                    $total_cantidad_cotizacion = CotizacionItem::where('id_cotizacion', $id_cotizacion)->sum('cantidad');
+                    $total_adicional = $total_cantidad_cotizacion * $precio_adicional; // Valor unitario
+                }
+
+                $cotizacion_adicional->valor_total = $total_adicional;
+                $cotizacion_adicional->id_usuario_crea = auth()->user()->id;
+                $cotizacion_adicional->created_at = date('Y-m-d H:i:s');
+                $cotizacion_adicional->id_usuario_modifica = auth()->user()->id;
+                $cotizacion_adicional->updated_at = date('Y-m-d H:i:s');
+                $cotizacion_adicional->estado = 1; // Activo
+                $cotizacion_adicional->save();
+            }
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Adicionales seleccionados guardados exitosamente en la cotización.',
+                'id_cotizacion' => $id_cotizacion,
+                'adicionales_seleccionados' => $adicionales_seleccionados,
+            ]);
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'Ocurrió un error al guardar los adicionales seleccionados de la cotización: ' . $th->getMessage(),
+            ], 500);
+        }
+    }
+
+    public function MostrarAdicionalesCotizacion(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+            $id_cotizacion = $datos->idCotizacion;
+
+            $adicionales = DB::table('cotizaciones_adicionales as ca')
+                ->join('adicionales_cotizaciones as ac', 'ca.id_adicional', '=', 'ac.id')
+                ->join('unidades as u', 'u.id', '=', 'ac.id_unidad')
+                ->where('ca.id_cotizacion', $id_cotizacion)
+                ->where('ca.estado', 1) // Solo activos
+                ->select([
+                    'ca.id',
+                    'ca.id_cotizacion',
+                    'ca.id_adicional',
+                    'ac.descripcion',
+                    'ac.precio',
+                    'u.codigo as unidad_codigo',
+                    'ca.valor_total',
+                    'ca.estado',
+                    'ca.id_usuario_crea',
+                    'ca.created_at',
+                    'ca.id_usuario_modifica',
+                    'ca.updated_at',
+                ])
+                ->get();
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Adicionales de la cotización obtenidos exitosamente.',
+                'adicionales' => $adicionales,
+            ]);
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'Ocurrió un error al mostrar los adicionales de la cotización: ' . $th->getMessage(),
+            ], 500);
+        }
+    }
+
+    public function EliminarCotizacionAdicional(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+            $id_adicional = $datos->idAdicional;
+            $cotizacion_adicional = CotizacionAdicional::find($id_adicional);
+
+            if (!$cotizacion_adicional) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Adicional de cotización no encontrado.',
+                ], 404);
+            }
+
+            $cotizacion_adicional->estado = 0; // Inactivo
+            $cotizacion_adicional->id_usuario_modifica = auth()->user()->id;
+            $cotizacion_adicional->updated_at = date('Y-m-d H:i:s');
+            $cotizacion_adicional->save();
+            
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Adicional de cotización eliminado exitosamente.',
+                'id_adicional' => $id_adicional,
+            ]);
+
+        } catch (\Throwable $th) {
+            //throw $th;
+        }
+    }
     
 }
