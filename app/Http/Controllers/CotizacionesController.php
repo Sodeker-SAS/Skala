@@ -2651,10 +2651,24 @@ class CotizacionesController extends Controller {
             ->get()
             ->map(function($item){
                 $item = (array) $item;
-                $item['nota'] = strip_tags($item['nota']);
+    
+                $nota = preg_replace('/<\/p>\s*<p>/', "\n", $item['nota']);
+                $nota = strip_tags($nota);
+                $nota = trim($nota);
+
+                $lineas = explode("\n", $nota);
+
+                foreach ($lineas as $i => &$linea) {
+                    if ($i > 0) {
+                        $linea = '* ' . trim($linea);
+                    }
+                }
+
+                $item['nota'] = implode("\n", $lineas);
+
                 return $item;
             })
-            ->all();  // ahora es array[0] => [ 'cantidad' => …, … ]
+            ->all(); 
             
         //EJEMPLO DE ARREGLO ESPERADO:
         $datosEncabezado = [
@@ -2743,212 +2757,64 @@ class CotizacionesController extends Controller {
             En los eventos en que existe invitación a cotizar con pliego de condiciones y/o términos de referencia los términos de garantía serán ajustados dependiendo de cada documento.\n\n"
         ];
 
-        // $datosItems = [
-        //     [
-        //         'serie' =>'ALN_3890,ALFAJIA,ALN_C',
-        //         'tipo' =>'V-01',
-        //         'ubicacion'=> ' FFA NORTE-ORIENTE',
-        //         'largo' => '370',
-        //         'alto' => '3,44',
-        //         'cantidad' => '20',
-        //         'area' => '25,46',
-        //         'precio_unitario' => '631543',
-        //         'precio_total' => '631543',
-        //         'precio_mt2' => '631543',
-        //         'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
-        //         'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
-        //         'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
-        //     ],
-        //     [
-        //         'serie' =>'ALN_3890,ALFAJIA,ALN_C',
-        //         'tipo' =>'V-01',
-        //         'ubicacion'=> ' FFA NORTE-ORIENTE',
-        //         'largo' => '370',
-        //         'alto' => '3,44',
-        //         'cantidad' => '20',
-        //         'area' => '25,46',
-        //         'precio_unitario' => '631543',
-        //         'precio_total' => '631543',
-        //         'precio_mt2' => '631543',
-        //         'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
-        //         'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
-        //         'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
-        //     ],
-        //     [
-        //         'serie' =>'ALN_3890,ALFAJIA,ALN_C',
-        //         'tipo' =>'V-01',
-        //         'ubicacion'=> ' FFA NORTE-ORIENTE',
-        //         'largo' => '370',
-        //         'alto' => '3,44',
-        //         'cantidad' => '20',
-        //         'area' => '25,46',
-        //         'precio_unitario' => '631543',
-        //         'precio_total' => '631543',
-        //         'precio_mt2' => '631543',
-        //         'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
-        //         'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
-        //         'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
-        //     ],
-        //     [
-        //         'serie' =>'ALN_3890,ALFAJIA,ALN_C',
-        //         'tipo' =>'V-01',
-        //         'ubicacion'=> ' FFA NORTE-ORIENTE',
-        //         'largo' => '370',
-        //         'alto' => '3,44',
-        //         'cantidad' => '20',
-        //         'area' => '25,46',
-        //         'precio_unitario' => '631543',
-        //         'precio_total' => '631543',
-        //         'precio_mt2' => '631543',
-        //         'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
-        //         'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
-        //         'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
-        //     ],
-        //     [
-        //         'serie' =>'ALN_3890,ALFAJIA,ALN_C',
-        //         'tipo' =>'V-01',
-        //         'ubicacion'=> ' FFA NORTE-ORIENTE',
-        //         'largo' => '370',
-        //         'alto' => '3,44',
-        //         'cantidad' => '20',
-        //         'area' => '25,46',
-        //         'precio_unitario' => '631543',
-        //         'precio_total' => '631543',
-        //         'precio_mt2' => '631543',
-        //         'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
-        //         'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
-        //         'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
-        //     ],
-        //     [
-        //         'serie' =>'ALN_3890,ALFAJIA,ALN_C',
-        //         'tipo' =>'V-01',
-        //         'ubicacion'=> ' FFA NORTE-ORIENTE',
-        //         'largo' => '370',
-        //         'alto' => '3,44',
-        //         'cantidad' => '20',
-        //         'area' => '25,46',
-        //         'precio_unitario' => '631543',
-        //         'precio_total' => '631543',
-        //         'precio_mt2' => '631543',
-        //         'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
-        //         'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
-        //         'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
-        //     ],
-        //     [
-        //         'serie' =>'ALN_3890,ALFAJIA,ALN_C',
-        //         'tipo' =>'V-01',
-        //         'ubicacion'=> ' FFA NORTE-ORIENTE',
-        //         'largo' => '370',
-        //         'alto' => '3,44',
-        //         'cantidad' => '20',
-        //         'area' => '25,46',
-        //         'precio_unitario' => '631543',
-        //         'precio_total' => '631543',
-        //         'precio_mt2' => '631543',
-        //         'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
-        //         'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
-        //         'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
-        //     ],
-        //     [
-        //         'serie' =>'ALN_3890,ALFAJIA,ALN_C',
-        //         'tipo' =>'V-01',
-        //         'ubicacion'=> ' FFA NORTE-ORIENTE',
-        //         'largo' => '370',
-        //         'alto' => '3,44',
-        //         'cantidad' => '20',
-        //         'area' => '25,46',
-        //         'precio_unitario' => '631543',
-        //         'precio_total' => '631543',
-        //         'precio_mt2' => '631543',
-        //         'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
-        //         'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
-        //         'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
-        //     ],
-        //     [
-        //         'serie' =>'ALN_3890,ALFAJIA,ALN_C',
-        //         'tipo' =>'V-01',
-        //         'ubicacion'=> ' FFA NORTE-ORIENTE',
-        //         'largo' => '370',
-        //         'alto' => '3,44',
-        //         'cantidad' => '20',
-        //         'area' => '25,46',
-        //         'precio_unitario' => '631543',
-        //         'precio_total' => '631543',
-        //         'precio_mt2' => '631543',
-        //         'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
-        //         'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
-        //         'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
-        //     ],
-        //     [
-        //         'serie' =>'ALN_3890,ALFAJIA,ALN_C',
-        //         'tipo' =>'V-01',
-        //         'ubicacion'=> ' FFA NORTE-ORIENTE',
-        //         'largo' => '370',
-        //         'alto' => '3,44',
-        //         'cantidad' => '20',
-        //         'area' => '25,46',
-        //         'precio_unitario' => '631543',
-        //         'precio_total' => '631543',
-        //         'precio_mt2' => '631543',
-        //         'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
-        //         'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
-        //         'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
-        //     ],
-        //     [
-        //         'serie' =>'ALN_3890,ALFAJIA,ALN_C',
-        //         'tipo' =>'V-01',
-        //         'ubicacion'=> ' FFA NORTE-ORIENTE',
-        //         'largo' => '370',
-        //         'alto' => '3,44',
-        //         'cantidad' => '20',
-        //         'area' => '25,46',
-        //         'precio_unitario' => '631543',
-        //         'precio_total' => '631543',
-        //         'precio_mt2' => '631543',
-        //         'vidrio' =>'LAMINADO CRUDO 4MM INC + PVB 0.38 INC +4MM INC',
-        //         'nota' =>'[370x3440] SISTEMA SERIE VENTANA 3890',
-        //         'observacion'=>'***CINTA POLYMASK POR UNA CARA,PISAVIDRIO RECTO POR D,PERFIL ZOCALO EN LA PARTE INFERIOR,ALFAJIA EN ALUMINIO DE 11.5 CMS,VIDRIO A TOPE HORIZONTAL A 1560MM DEL PISO,NO INCLUYE ASEO GENERAL*Son 37 unidades ffa norte y 8 unidades ffa oriente'
-        //     ],
-            
-        // ];
-
-        // dd($datosItems);
-
-
         $spreadsheet = new Spreadsheet();
         $spreadsheet->removeSheetByIndex(0);
         $sheet = $spreadsheet->createSheet()->setTitle("cotizacion");
 
         $sheet->mergeCells("D2:I2");
         $sheet->mergeCells("D3:I3");
-        $sheet->mergeCells("B4:K4");
+        $sheet->mergeCells("D4:I4");
+        $sheet->mergeCells("B2:C3");
         $sheet->mergeCells("B6:K6");
         $sheet->mergeCells("B7:K7");
         $sheet->mergeCells("C8:D8");
         $sheet->mergeCells("F8:I8");
-        $sheet->mergeCells("E9:G9");
+        $sheet->mergeCells("B9:C9");
+        $sheet->mergeCells("D9:G9");
         $sheet->mergeCells("I9:K9");
         $sheet->mergeCells("B11:K11");
 
         $sheet->getRowDimension("2")->setRowHeight(25);
-        $sheet->getRowDimension("3")->setRowHeight(20);
-        $sheet->getRowDimension("4")->setRowHeight(35);
+        $sheet->getRowDimension("3")->setRowHeight(35);
+        $sheet->getRowDimension("4")->setRowHeight(20);
         $sheet->getRowDimension("6")->setRowHeight(25);
         $sheet->getRowDimension("7")->setRowHeight(25);
         $sheet->getRowDimension("8")->setRowHeight(25);
         $sheet->getRowDimension("9")->setRowHeight(25);
         $sheet->getRowDimension("11")->setRowHeight(25);
         $sheet->getRowDimension("13")->setRowHeight(20);
-        $rango = 'B3:K4';
+        $rango = 'B2:K4';
 
         //VALORES
-        $sheet->setCellValue("B2", "Código:");
-        $sheet->setCellValue("C2", $datosEncabezado['numero_cotizacion']);
-        $sheet->setCellValue("D2", "PROPUESTA DE PRESUPUESTO");
-        $sheet->setCellValue("J2", "Fecha:");
-        $sheet->setCellValue("K2", $datosEncabezado['fecha']);
-        $sheet->setCellValue("D3", "Ventanar S.A.S.");
-        $sheet->setCellValue("B4", "PLANTA DE PRODUCCION PRINCIPAL - GIRON - Cra 17 No 59-51 Int. 2 PBX (7) 6898007\nOFICINAS DE BOGOTÁ - Av Cra 68 # 75ª-50, Torre Ofiespacios del CC Metropolis, Oficina 427");
+
+        if (app()->environment('local')) {
+            $logoPath = public_path('build/images/ventanar_logo_2.png'); 
+        } else {
+            $logoPath = sys_get_temp_dir() . '/ventanar_logo.png';
+            file_put_contents(
+                $logoPath,
+                file_get_contents('https://skala.sodeker.com.co/build/images/ventanar_logo_2.png')
+            );
+        }
+        $drawing = new Drawing();
+        $drawing->setName('Logo Ventanar');
+        $drawing->setDescription('Logo Ventanar');
+        $drawing->setPath($logoPath);
+        $drawing->setHeight(50);
+        $drawing->setWorksheet($sheet);
+        $cell = $sheet->getCell('B2');
+        $coordinate = $cell->getCoordinate();
+        $drawing->setCoordinates($coordinate);
+        $drawing->setOffsetX(20); 
+        $drawing->setOffsetY(10);
+        
+        $sheet->setCellValue("D2", "Ventanar S.A.S.");
+        $sheet->setCellValue("B4", "Código:");
+        $sheet->setCellValue("C4", $datosEncabezado['numero_cotizacion']);
+        $sheet->setCellValue("D4", "PROPUESTA DE PRESUPUESTO");
+        $sheet->setCellValue("J4", "Fecha:");
+        $sheet->setCellValue("K4", $datosEncabezado['fecha']);
+        $sheet->setCellValue("D3", "PLANTA DE PRODUCCION PRINCIPAL - GIRON - Cra 17 No 59-51 Int. 2 PBX (7) 6898007\nOFICINAS DE BOGOTÁ - Av Cra 68 # 75ª-50, Torre Ofiespacios del CC Metropolis, Oficina 427");
         $sheet->setCellValue("B6", "COTIZACIÓN PROYECTO: " . $datosEncabezado['nombre_cotizacion_proyecto']);
         $sheet->setCellValue("B7", "Número Cotización: " . $datosEncabezado['numero_cotizacion']);
         $sheet->setCellValue("B8", "Cliente:");
@@ -2957,10 +2823,8 @@ class CotizacionesController extends Controller {
         $sheet->setCellValue("F8", $datosEncabezado['email']);
         $sheet->setCellValue("J8", "Tel:");
         $sheet->setCellValue("K8", $datosEncabezado['telefono']);
-        $sheet->setCellValue("B9", "Número:");
-        $sheet->setCellValue("C9", $datosEncabezado['numero']);
-        $sheet->setCellValue("D9", "Dirección:");
-        $sheet->setCellValue("E9", $datosEncabezado['direccion']);
+        $sheet->setCellValue("B9", "Dirección:");
+        $sheet->setCellValue("D9", $datosEncabezado['direccion']);
         $sheet->setCellValue("H9", "Ciudad:");
         $sheet->setCellValue("I9", $datosEncabezado['ciudad']);
         $sheet->setCellValue("B11", "Consolidado de carpintería en aluminio con acabado: " . $datosEncabezado['consolidado']);
@@ -2994,7 +2858,6 @@ class CotizacionesController extends Controller {
             $row_sub4 = $row + 4;
             $row_sub5 = $row + 5;
             $row_sub6 = $row + 6;
-            $row_sub7 = $row + 7;
 
             $sheet->setCellValue("B" . $row, "Item: " . $item);
             $sheet->setCellValue("C" . $row, "Tipo:");
@@ -3007,36 +2870,46 @@ class CotizacionesController extends Controller {
             $sheet->setCellValue("D" . $row_sub1, $dato['largo']);
             $sheet->setCellValue("E" . $row_sub1, "Alto:");
             $sheet->setCellValue("F" . $row_sub1, $dato['alto']);
-            $sheet->setCellValue("H" . $row_sub1, "Cantidad:");
-            $sheet->setCellValue("I" . $row_sub1, $dato['cantidad']);
-            $sheet->setCellValue("J" . $row_sub1, "Área:");
-            $sheet->setCellValue("K" . $row_sub1, $dato['area']);
-            $sheet->setCellValue("B" . $row_sub2, "Precio Unit:");
-            $sheet->setCellValue("D" . $row_sub2, $dato['precio_unitario']);
-            $sheet->setCellValue("B" . $row_sub3, "Precio Total:");
-            $sheet->setCellValue("D" . $row_sub3, $dato['precio_total']);
-            $sheet->setCellValue("J" . $row_sub3, "Precio $/m2:");
-            $sheet->setCellValue("K" . $row_sub3, $dato['precio_mt2']);
-            $sheet->setCellValue("B" . $row_sub4, "Vidrio:");
-            $sheet->setCellValue("D" . $row_sub4, $dato['vidrio']);
-            $sheet->setCellValue("B" . $row_sub5, $dato['nota']);
+            $sheet->setCellValue("G" . $row_sub1, "Precio Unit:");
+            $sheet->setCellValue("I" . $row_sub1, $dato['precio_unitario']);
+            $valorArea = (float) $dato['area'];
+            $sheet->setCellValue("B" . $row_sub2, "Cantidad:");
+            $sheet->setCellValue("D" . $row_sub2, $dato['cantidad']);
+            $sheet->setCellValue("E" . $row_sub2, "Área:");
+            $sheet->setCellValue("F" . $row_sub2, $valorArea);
+            $sheet->setCellValue("G" . $row_sub2, "Precio Total:");
+            $sheet->setCellValue("I" . $row_sub2, $dato['precio_total']);
+            $sheet->setCellValue("J" . $row_sub2, "Precio $/m2:");
+            $sheet->setCellValue("K" . $row_sub2, $dato['precio_mt2']);
+            $sheet->setCellValue("B" . $row_sub3, "Vidrio:");
+            $sheet->setCellValue("D" . $row_sub3, $dato['vidrio']);
+            $sheet->setCellValue("B" . $row_sub4, $dato['nota']);
+
 
             $sheet->mergeCells("F". $row . ":H" . $row);
             $sheet->mergeCells("J". $row . ":K" . $row);
             $sheet->mergeCells("B". $row_sub1 . ":C" . $row_sub1);
+            $sheet->mergeCells("G". $row_sub1 . ":H" . $row_sub1);
             $sheet->mergeCells("B". $row_sub2 . ":C" . $row_sub2);
-            $sheet->mergeCells("D". $row_sub2 . ":I" . $row_sub2);
+            $sheet->mergeCells("G". $row_sub2 . ":H" . $row_sub2);
+
             $sheet->mergeCells("B". $row_sub3 . ":C" . $row_sub3);
-            $sheet->mergeCells("D". $row_sub3 . ":I" . $row_sub3);
-            $sheet->mergeCells("B". $row_sub4 . ":C" . $row_sub4);
-            $sheet->mergeCells("D". $row_sub4 . ":K" . $row_sub4);
-            $sheet->mergeCells("B". $row_sub5 . ":K" . $row_sub5);
+            $sheet->mergeCells("D". $row_sub3 . ":K" . $row_sub3);
+            $sheet->mergeCells("B". $row_sub4 . ":K" . $row_sub4);
+
+            $lineas = substr_count($dato['nota'], "\n") + 1; 
+            $altoBase = 21; // alto de fila típico para fuente 11
+            $sheet->getRowDimension($row_sub4)->setRowHeight($lineas * $altoBase);
+            $sheet->getStyle("B" . $row_sub4)
+            ->getAlignment()
+            ->setWrapText(true);
+            $sheet->getStyle("K" . $row_sub1)
+                ->getNumberFormat()
+                ->setFormatCode('0.00');
 
             $sheet->getRowDimension($row_sub1)->setRowHeight(20);
             $sheet->getRowDimension($row_sub2)->setRowHeight(20);
             $sheet->getRowDimension($row_sub3)->setRowHeight(20);
-            $sheet->getRowDimension($row_sub4)->setRowHeight(20);
-            $sheet->getRowDimension($row_sub5)->setRowHeight(20);
 
             $styleArray = [
             'borders' => [
@@ -3046,29 +2919,112 @@ class CotizacionesController extends Controller {
                 ],
             ],
         ];  
-        $sheet->getStyle("B$row_sub6:K$row_sub6")->applyFromArray($styleArray);
+        
 
 
-            foreach (range($row, $row + 5) as $r) {
-                foreach (["B", "C", "D", "E", "F", "G", "H", "I", "J", "K"] as $col) {
-                    $sheet->getStyle($col . $r)->getBorders()->getAllBorders()
-                        ->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
-                    $sheet->getStyle($col . $r)->getAlignment()
-                        ->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
-                }
-            }
+$sheet->getStyle("B" . ($row+1) . ":F" . ($row+2))
+    ->applyFromArray([
+        'borders' => [
+            'outline' => [
+                'borderStyle' => Border::BORDER_THIN,
+            ],
+        ],
+        'alignment' => [
+            'horizontal' => Alignment::HORIZONTAL_LEFT,
+        ],
+    ]);
 
-            $sheet->getStyle("D" . $row_sub2)
-                ->getNumberFormat()
-                ->setFormatCode('_("$"* #,##0.00_);_("$"* (#,##0.00);_("$"* "-"??_);_(@_)');
+$sheet->getStyle("G" . ($row+1) . ":I" . ($row+2))
+    ->applyFromArray([
+        'borders' => [
+            'outline' => [
+                'borderStyle' => Border::BORDER_THIN,
+            ],
+        ],
+        'alignment' => [
+            'horizontal' => Alignment::HORIZONTAL_LEFT,
+        ],
+    ]);
+
+$sheet->getStyle("J" . ($row+1) . ":K" . ($row+2))
+    ->applyFromArray([
+        'borders' => [
+            'outline' => [
+                'borderStyle' => Border::BORDER_THIN,
+            ],
+        ],
+        'alignment' => [
+            'horizontal' => Alignment::HORIZONTAL_LEFT,
+        ],
+    ]);
+
+// === resto de filas con todos los bordes ===
+foreach (range($row, $row + 4) as $r) {
+    if ($r == $row+1 || $r == $row+2) {
+        // estas filas ya tienen configuración especial
+        continue;
+    }
+
+    foreach (["B","C","D","E","F","G","H","I","J","K"] as $col) {
+        $sheet->getStyle($col . $r)->getBorders()->getAllBorders()
+            ->setBorderStyle(Border::BORDER_THIN);
+        $sheet->getStyle($col . $r)->getAlignment()
+            ->setHorizontal(Alignment::HORIZONTAL_LEFT);
+    }
+}
+
+$sheet->getStyle("C" . $row . ":D" . $row)->applyFromArray([
+    'borders' => [
+        'outline' => ['borderStyle' => Border::BORDER_THIN],
+        'inside'  => ['borderStyle' => Border::BORDER_NONE], // quita líneas internas
+    ],
+    'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+]);
+
+$sheet->getStyle("E" . $row . ":H" . $row)->applyFromArray([
+    'borders' => [
+        'outline' => ['borderStyle' => Border::BORDER_THIN],
+        'inside'  => ['borderStyle' => Border::BORDER_NONE],
+    ],
+    'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+]);
+
+$sheet->getStyle("I" . $row . ":J" . $row)->applyFromArray([
+    'borders' => [
+        'outline' => ['borderStyle' => Border::BORDER_THIN],
+        'inside'  => ['borderStyle' => Border::BORDER_NONE],
+    ],
+    'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+]);
+
+// Fila $row+3: bloque completo B–K con SOLO bordes externos
+$sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
+    'borders' => [
+        'outline' => ['borderStyle' => Border::BORDER_THIN],
+        'inside'  => ['borderStyle' => Border::BORDER_NONE],
+    ],
+    'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+]);
+
+            $sheet->getStyle("B$row_sub5:K$row_sub5")->applyFromArray($styleArray);
+
 
             $sheet->getStyle("D" . $row_sub3)
                 ->getNumberFormat()
-                ->setFormatCode('_("$"* #,##0.00_);_("$"* (#,##0.00);_("$"* "-"??_);_(@_)');
+                ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
 
-            $sheet->getStyle("K" . $row_sub3)
+            $sheet->getStyle("I" . $row_sub1)
                 ->getNumberFormat()
-                ->setFormatCode('_("$"* #,##0.00_);_("$"* (#,##0.00);_("$"* "-"??_);_(@_)');
+                ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
+
+            $sheet->getStyle("I" . $row_sub2)
+                ->getNumberFormat()
+                ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
+
+
+            $sheet->getStyle("K" . $row_sub2)
+                ->getNumberFormat()
+                ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
 
             $sheet->getStyle("B$row:K$row")->applyFromArray([
                 "font" => ["bold" => true, "size" => 12,],
@@ -3099,12 +3055,6 @@ class CotizacionesController extends Controller {
                     "horizontal" => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
                 ],
             ]);
-            $sheet->getStyle("B$row_sub4:K$row_sub4")->applyFromArray([
-                "alignment" => [
-                    "vertical" => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
-                    "horizontal" => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
-                ],
-            ]);
             $sheet->getStyle("B$row_sub5:K$row_sub5")->applyFromArray([
                 "alignment" => [
                     "vertical" => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
@@ -3127,7 +3077,25 @@ class CotizacionesController extends Controller {
             $sheet->getStyle("B".$row_sub1)->applyFromArray([
                 "font" => ["bold" => true , "size" => 12],
             ]);
+            $sheet->getStyle("B".$row_sub2)->applyFromArray([
+                "font" => ["bold" => true , "size" => 12],
+            ]);
+            $sheet->getStyle("B".$row_sub3)->applyFromArray([
+                "font" => ["bold" => true , "size" => 12],
+            ]);
             $sheet->getStyle("E".$row_sub1)->applyFromArray([
+                "font" => ["bold" => true , "size" => 12],
+            ]);
+            $sheet->getStyle("G".$row_sub1)->applyFromArray([
+                "font" => ["bold" => true , "size" => 12],
+            ]);
+            $sheet->getStyle("G".$row_sub2)->applyFromArray([
+                "font" => ["bold" => true , "size" => 12],
+            ]);
+            $sheet->getStyle("J".$row_sub2)->applyFromArray([
+                "font" => ["bold" => true , "size" => 12],
+            ]);
+            $sheet->getStyle("E".$row_sub2)->applyFromArray([
                 "font" => ["bold" => true , "size" => 12],
             ]);
             $sheet->getStyle("H".$row_sub1)->applyFromArray([
@@ -3136,17 +3104,9 @@ class CotizacionesController extends Controller {
             $sheet->getStyle("J".$row_sub1)->applyFromArray([
                 "font" => ["bold" => true , "size" => 12],
             ]);
-            $sheet->getStyle("B".$row_sub4)->applyFromArray([
-                "font" => ["bold" => true , "size" => 12],
-            ]);
-            $sheet->getStyle($row_sub2)->applyFromArray([
-                "font" => ["bold" => true , "size" => 12],
-            ]);
-            $sheet->getStyle($row_sub3)->applyFromArray([
-                "font" => ["bold" => true , "size" => 12],
-            ]);
+        
 
-            $row = $row + 8;
+            $row = $row + 6;
             $item ++;
             $row++;
         }
@@ -3180,7 +3140,7 @@ class CotizacionesController extends Controller {
             $sheet->mergeCells("J". $row_sub6 . ":K" . $row_sub6);
             $sheet->mergeCells("J". $row_sub7 . ":K" . $row_sub7);
             $sheet->mergeCells("B". $row_sub8 . ":K" . $row_sub8);
-            $sheet->mergeCells("J". $row_sub5 . ":K" . $row_sub5);
+            $sheet->mergeCells("I". $row_sub5 . ":K" . $row_sub5);
 
             // $sheet->mergeCells("B". $row_sub9 . ":K" . $row_sub9);
             // $sheet->mergeCells("J". $row_sub6 . ":K" . $row_sub6);
@@ -3192,7 +3152,7 @@ class CotizacionesController extends Controller {
                 $sheet->setCellValue("J" . $row, $datosEncabezado['costo_directo']);
 
                 $sheet->setCellValue("H" . $row_sub1, "Descuento:");
-                $sheet->setCellValue("I" . $row_sub1, ($datosEncabezado['porcentaje_descuento'] ?? 0) . "%");
+                $sheet->setCellValue("I" . $row_sub1, intval($datosEncabezado['porcentaje_descuento'] ?? 0) . "%");
                 $sheet->setCellValue("J" . $row_sub1, $datosEncabezado['descuento'] ?? 0);
 
                 $sheet->setCellValue("B" . $row_sub2, "Área total de las estructuras:");
@@ -3202,16 +3162,19 @@ class CotizacionesController extends Controller {
                 $sheet->setCellValue("J" . $row_sub2, $datosEncabezado['sub_total_1'] ?? 0);
 
                 $sheet->setCellValue("H" . $row_sub3, "Iva Pleno:");
-                $sheet->setCellValue("I" . $row_sub3, ($datosEncabezado['porcentaje_iva'] ?? 0.00) . "%");
+                $sheet->setCellValue("I" . $row_sub3, intval($datosEncabezado['porcentaje_iva'] ?? 0) . "%");
                 $sheet->setCellValue("J" . $row_sub3, $datosEncabezado['valor_iva'] ?? 0);
 
                 $sheet->setCellValue("H" . $row_sub5, "TOTAL:");
                 $sheet->setCellValue("I" . $row_sub5, $datosEncabezado['costo_total']);
+                $sheet->getStyle("D" . $row_sub2)
+                ->getNumberFormat()
+                ->setFormatCode('0.00');
 
 
                 $sheet->getStyle("I" . $row_sub5)
                 ->getNumberFormat()
-                ->setFormatCode('_("$"* #,##0.00_);_("$"* (#,##0.00);_("$"* "-"??_);_(@_)');
+                ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
 
                 $sheet->getStyle("H$row_sub5:K$row_sub5")->applyFromArray([
                     "font" => ["bold" => true, "size" => 12,],
@@ -3248,32 +3211,36 @@ class CotizacionesController extends Controller {
                 $sheet->setCellValue("J" . $row, $datosEncabezado['costo_directo']);
 
                 $sheet->setCellValue("H" . $row_sub1, "Descuento:");
-                $sheet->setCellValue("I" . $row_sub1, ($datosEncabezado['porcentaje_descuento'] ?? 0) . "%");
+                $sheet->setCellValue("I" . $row_sub1, intval($datosEncabezado['porcentaje_descuento'] ?? 0) . "%");
                 $sheet->setCellValue("J" . $row_sub1, $datosEncabezado['descuento'] ?? 0);
 
                 $sheet->setCellValue("H" . $row_sub2, "Sub Total:");
                 $sheet->setCellValue("J" . $row_sub2, $datosEncabezado['sub_total_1'] ?? 0);
 
                 $sheet->setCellValue("H" . $row_sub3, "Administración:");
-                $sheet->setCellValue("I" . $row_sub3, $datosEncabezado['administracion'] . "%");
+                $sheet->setCellValue("I" . $row_sub3, intval($datosEncabezado['administracion'] ?? 0) . "%");
                 $sheet->setCellValue("J" . $row_sub3, $datosEncabezado['costo_administracion']);
 
                 $sheet->setCellValue("H" . $row_sub4, "Imprevistos:");
-                $sheet->setCellValue("I" . $row_sub4, $datosEncabezado['imprevistos'] . "%");
+                $sheet->setCellValue("I" . $row_sub4, intval($datosEncabezado['imprevistos'] ?? 0) . "%");
                 $sheet->setCellValue("J" . $row_sub4, $datosEncabezado['costo_imprevistos']);
 
                 $sheet->setCellValue("B" . $row_sub2, "Área total de las estructuras:");
                 $sheet->setCellValue("D" . $row_sub2, $datosEncabezado['total_areas']);
 
+                $sheet->getStyle("D" . $row_sub2)
+                    ->getNumberFormat()
+                    ->setFormatCode('0.00');
+
                 $sheet->setCellValue("H" . $row_sub5, "Utilidad:");
-                $sheet->setCellValue("I" . $row_sub5, $datosEncabezado['utilidad'] . "%");
+                $sheet->setCellValue("I" . $row_sub5, intval($datosEncabezado['utilidad'] ?? 0) . "%");
                 $sheet->setCellValue("J" . $row_sub5, $datosEncabezado['costo_utilidad']);
 
                 $sheet->setCellValue("H" . $row_sub6, "Subtotal:");
                 $sheet->setCellValue("J" . $row_sub6, $datosEncabezado['sub_total_2']); // idem, valida subtotal real
 
                 $sheet->setCellValue("H" . $row_sub7, "Iva sobre Utilidad:");
-                $sheet->setCellValue("I" . $row_sub7, $datosEncabezado['iva_sobre_utilidad'] . "%");
+                $sheet->setCellValue("I" . $row_sub7, intval($datosEncabezado['iva_sobre_utilidad'] ?? 0) . "%");
                 $sheet->setCellValue("J" . $row_sub7, $datosEncabezado['costo_sobre_utilidad']);
 
                 $sheet->setCellValue("H" . $row_sub9, "TOTAL:");
@@ -3292,7 +3259,8 @@ class CotizacionesController extends Controller {
 
                 $sheet->getStyle("I" . $row_sub9)
                 ->getNumberFormat()
-                ->setFormatCode('_("$"* #,##0.00_);_("$"* (#,##0.00);_("$"* "-"??_);_(@_)');
+                ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
+
 
                 $sheet->getStyle("H$row_sub9:K$row_sub9")->applyFromArray([
                     "font" => ["bold" => true, "size" => 12,],
@@ -3398,28 +3366,28 @@ class CotizacionesController extends Controller {
 
             $sheet->getStyle("J" . $row)
                 ->getNumberFormat()
-                ->setFormatCode('_("$"* #,##0.00_);_("$"* (#,##0.00);_("$"* "-"??_);_(@_)');
+                ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
             $sheet->getStyle("J" . $row_sub1)
                 ->getNumberFormat()
-                ->setFormatCode('_("$"* #,##0.00_);_("$"* (#,##0.00);_("$"* "-"??_);_(@_)');
+                ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
             $sheet->getStyle("J" . $row_sub2)
                 ->getNumberFormat()
-                ->setFormatCode('_("$"* #,##0.00_);_("$"* (#,##0.00);_("$"* "-"??_);_(@_)');
+                ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
             $sheet->getStyle("J" . $row_sub3)
                 ->getNumberFormat()
-                ->setFormatCode('_("$"* #,##0.00_);_("$"* (#,##0.00);_("$"* "-"??_);_(@_)');
+                ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
             $sheet->getStyle("J" . $row_sub4)
                 ->getNumberFormat()
-                ->setFormatCode('_("$"* #,##0.00_);_("$"* (#,##0.00);_("$"* "-"??_);_(@_)');
+                ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
             $sheet->getStyle("J" . $row_sub5)
                 ->getNumberFormat()
-                ->setFormatCode('_("$"* #,##0.00_);_("$"* (#,##0.00);_("$"* "-"??_);_(@_)');
+                ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
             $sheet->getStyle("J" . $row_sub6)
                 ->getNumberFormat()
-                ->setFormatCode('_("$"* #,##0.00_);_("$"* (#,##0.00);_("$"* "-"??_);_(@_)');
+                ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
             $sheet->getStyle("J" . $row_sub7)
                 ->getNumberFormat()
-                ->setFormatCode('_("$"* #,##0.00_);_("$"* (#,##0.00);_("$"* "-"??_);_(@_)');
+                ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
 
             $sheet->getStyle("H$row:K$row")->applyFromArray([
                 "alignment" => [
@@ -3435,12 +3403,12 @@ class CotizacionesController extends Controller {
             
 
         // ESTILOS
-        $sheet->getStyle('B4')->getAlignment()->setWrapText(true);
-        $sheet->getStyle("B2")->applyFromArray([
+        $sheet->getStyle('D3')->getAlignment()->setWrapText(true);
+        $sheet->getStyle("B4")->applyFromArray([
             "font" => ["bold" => true,"size" => 12],
             "alignment" => ["vertical" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,],
         ]);
-        $sheet->getStyle("B4")->applyFromArray([
+        $sheet->getStyle("D2")->applyFromArray([
             "font" => ["size" => 10,],
             "alignment" => ["vertical" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_TOP, "horizontal" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,],
         ]);
@@ -3456,7 +3424,7 @@ class CotizacionesController extends Controller {
             "font" => ["bold" => true, "size" => 12,],
             "alignment" => ["vertical" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER, "horizontal" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,],
         ]);
-        $sheet->getStyle("C2")->applyFromArray([
+        $sheet->getStyle("C4")->applyFromArray([
             "font" => ["size" => 12,],
             "alignment" => ["vertical" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,],
         ]);
@@ -3464,15 +3432,19 @@ class CotizacionesController extends Controller {
             "font" => ["bold" => true, "size" => 12,],
             "alignment" => ["vertical" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER, "horizontal" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,],
         ]);
-        $sheet->getStyle("D3")->applyFromArray([
+        $sheet->getStyle("D4")->applyFromArray([
             "font" => ["bold" => true, "size" => 12,],
+            "alignment" => ["vertical" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER, "horizontal" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,],
+        ]);
+        $sheet->getStyle("D3")->applyFromArray([
+            "font" => ["size" => 10,],
             "alignment" => ["vertical" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_TOP, "horizontal" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,],
         ]);
-        $sheet->getStyle("J2")->applyFromArray([
+        $sheet->getStyle("J4")->applyFromArray([
             "font" => ["bold" => true, "size" => 12,],
             "alignment" => ["vertical" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,],
         ]);
-        $sheet->getStyle("K2")->applyFromArray([
+        $sheet->getStyle("K4")->applyFromArray([
             "font" => ["size" => 12,],
             "alignment" => ["vertical" =>\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,],
         ]);
@@ -3505,12 +3477,6 @@ class CotizacionesController extends Controller {
         $sheet->getStyle("H9")->applyFromArray([
             "font" => ["bold" => true],
         ]);
-        $sheet
-            ->getStyle("B2:K2")
-            ->getBorders()
-            ->getAllBorders()
-            ->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
-
 
         $sheet->getStyle($rango)->getFill()->setFillType(Fill::FILL_SOLID)
             ->getStartColor()->setRGB('FFFFFF');
@@ -3541,6 +3507,24 @@ class CotizacionesController extends Controller {
             ->getBorders()
             ->getAllBorders()
             ->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
+        $sheet
+            ->getStyle("B4:K4")
+            ->getBorders()
+            ->getAllBorders()
+            ->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
+
+        $sheet->getStyle("B4:K4")->getBorders()->getBottom()
+            ->setBorderStyle(Border::BORDER_DOUBLE);
+
+        $sheet->getStyle("B5:K5")->getFill()->setFillType(Fill::FILL_SOLID)
+            ->getStartColor()->setRGB('FFFFFF');
+
+        $sheet->getStyle("B10:K10")->getFill()->setFillType(Fill::FILL_SOLID)
+            ->getStartColor()->setRGB('FFFFFF');
+
+        $sheet->getStyle("B12:K12")->getFill()->setFillType(Fill::FILL_SOLID)
+            ->getStartColor()->setRGB('FFFFFF');
+
         $sheet
             ->getStyle("B7:K7")
             ->getBorders()
