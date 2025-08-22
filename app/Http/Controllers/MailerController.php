@@ -23,6 +23,11 @@ class MailerController extends Controller
         $asunto = $datos->asunto;
         $cuerpo = $datos->cuerpoHtml;
         try {
+            Log::info('Sending email with Brevo', [
+                'destinatarios' => $destinatarios,
+                'asunto' => $asunto,
+                'cuerpo' => $cuerpo
+            ]);
             $to = [];
             foreach ($destinatarios as $destinatario) {
                 $to[] = ['email' => $destinatario];
@@ -30,6 +35,7 @@ class MailerController extends Controller
             $subject = $asunto;
             $body = $cuerpo;
             $response = $this->brevoService->sendEmail($to, $subject, $body);
+            return response()->json($response);
         } catch (\Throwable $th) {
             $response = $th;
             \Log::error('Error sending email: ' . $th->getMessage(), ['exception' => $th]);

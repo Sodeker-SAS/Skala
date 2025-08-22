@@ -5363,18 +5363,24 @@ class CotizacionesController extends Controller {
             $cotizacion->id_usuario_modifica = auth()->user()->id;
             $cotizacion->save();
 
-            $arrayCorreos=[];
-            // $correosAdministradores=DB::table('users')
-            //     ->selectRaw('users.email')
-            //     ->join('role_user', 'role_user.user_id', '=', 'users.id')
-            //     ->join('roles', 'role_user.role_id', '=', 'roles.id')
-            //     ->where('roles.id', '=', 1)
-            //     ->get();
+            $total_cotizacion = CotizacionTotal::where('id_cotizacion', $id_cotizacion)->first()->total;
 
-            $correosAdministradores = DB::table('users')
-                ->select('email')
-                ->where('id', 2)
-                ->get();
+            $arrayCorreos=[];
+
+            if ($total_cotizacion > 0 && $total_cotizacion <= 500_000_000) {
+                $correosAdministradores = DB::table('users')
+                    ->select('email')
+                    ->where('id', 1) // id 71 silvia
+                    ->get();
+            }
+
+            if ($total_cotizacion > 500_000_000) {
+                $correosAdministradores = DB::table('users')
+                    ->select('email')
+                    ->where('id', 2) // id 174 carlos
+                    ->get();
+            }
+
 
             if (count($correosAdministradores) > 0) {
                 for ($i=0; $i < count($correosAdministradores) ; $i++) {
