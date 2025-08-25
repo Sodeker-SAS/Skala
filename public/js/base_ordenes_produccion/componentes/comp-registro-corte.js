@@ -413,10 +413,31 @@ Vue.component("comp-registro-corte", {
             let fechaInicio = this.registro.fechaInicio;
             let fechaFin = this.registro.fechaFin;
             let cantidadDias = this.registro.cantidadDias;
-            let totalCortes = this.registro.totalCortes;
-            let numeroPerfiles = this.registro.numeroPerfiles;
+            let totalCortes = parseInt(this.registro.totalCortes);
+            let numeroPerfiles = totalCortes;
             let observaciones = this.registro.observaciones;
+            // Suma todo MENOS el registro que se está editando
+            const totalSinEste = this.listaRegistros
+                .filter((item) => item.id != id)
+                .reduce(
+                    (sum, item) => sum + parseInt(item.cantidad_perfiles),
+                    0
+                );
 
+            // Nuevo total = los demás + el valor nuevo
+            const nuevoTotal = totalSinEste + totalCortes;
+
+            // Límite permitido
+            const permitido = parseInt(this.orden.cantidad_perfiles);
+            if (nuevoTotal > permitido) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "¡Alerta!",
+                    text: "No puedes actualizar porque excede el total permitido.",
+                });
+                return false;
+            }
+            const estado = nuevoTotal < permitido ? 1 : 2;
             let registro = {
                 id: id,
                 fechaInicio: fechaInicio,
@@ -426,6 +447,7 @@ Vue.component("comp-registro-corte", {
                 numeroPerfiles: numeroPerfiles,
                 idsCortadores: s,
                 observaciones: observaciones,
+                estado: estado,
             };
             vue_global.ajax_peticion("ActualizarDetalleCorte", registro, [
                 (respuesta) => {
@@ -433,33 +455,6 @@ Vue.component("comp-registro-corte", {
                         this.botonMostrar = 1;
                         this.mostrarFormulario();
                         this.ListarDetallesCorte();
-                        this.$nextTick(() => {
-                            $("#sel_cortador" + this.orden.id)
-                                .val(this.registro.idsCortadores)
-                                .trigger("change");
-                            if (this.registro.fechaInicio != "0000-00-00") {
-                                const fechaInicioPicker = flatpickr(
-                                    "#sel_fecha_inicio_corte" + this.orden.id,
-                                    vue_global.configurarFlatpickr()
-                                );
-                                fechaInicioPicker.setDate(
-                                    this.registro.fechaInicio,
-                                    true,
-                                    "Y-m-d"
-                                );
-                            }
-                            if (this.registro.fechaFin != "0000-00-00") {
-                                const fechaFinPicker = flatpickr(
-                                    "#sel_fecha_fin_corte" + this.orden.id,
-                                    vue_global.configurarFlatpickr()
-                                );
-                                fechaFinPicker.setDate(
-                                    this.registro.fechaFin,
-                                    true,
-                                    "Y-m-d"
-                                );
-                            }
-                        });
                         Swal.fire({
                             icon: "success",
                             title: "Éxito",
@@ -468,6 +463,18 @@ Vue.component("comp-registro-corte", {
                         });
                         this.Vaciar();
                         this.mostrarTabla();
+                        this.orden.estado_corte = estado;
+                        if (
+                            this.orden.actividad == 1 ||
+                            this.orden.actividad == 2
+                        ) {
+                            if (this.orden.estado_corte == 1) {
+                                this.orden.actividad = 2;
+                            } else if (this.orden.estado_corte == 2) {
+                                this.orden.actividad = 3;
+                            }
+                        }
+                        vue_base_ordenes_produccion.InicializarComponentes();
                     } else {
                         Swal.fire({
                             icon: respuesta.Tipo,
