@@ -47,6 +47,7 @@ use App\Models\configuraciones_cotizaciones_rubros as ConfiguracionCotizacionRub
 use App\Models\precios_instalaciones_lines as PrecioInstalacionLine;
 use App\Models\cotizaciones_adicionales as CotizacionAdicional;
 use App\Models\adicionales_cotizaciones as Adicional;
+use App\Models\cotizaciones_versiones as CotizacionVersion;
 
 
 
@@ -92,30 +93,62 @@ class CotizacionesController extends Controller {
         }
     }
 
-    public function CrearCotizacion() {
+    
+    public function CrearCotizacion()
+    {
         try {
+            
+            $resultado = DB::transaction(function () {
+                // 1) Crear cotización
+                $cotizacion = new Cotizacion();
+                $cotizacion->estado = 0;
+                $cotizacion->id_usuario_crea = auth()->id();
+                $cotizacion->created_at = now();
+                $cotizacion->updated_at = now();
+                $cotizacion->save(); 
 
-            $cotizacion = new Cotizacion();
-            $cotizacion->id_version_actual = 0;
-            $cotizacion->estado = 0;
-            $cotizacion->id_usuario_crea = auth()->user()->id;
-            $cotizacion->created_at = date('Y-m-d H:i:s');
-            $cotizacion->updated_at = date('Y-m-d H:i:s');
-            $cotizacion->save();
+                $ultima = CotizacionVersion::where('id_cotizacion', $cotizacion->id)
+                    ->lockForUpdate()
+                    ->orderByDesc('id')
+                    ->first();
+
+                $codigoNuevaVersion = $ultima ? ($ultima->version + 1) : 1;
+
+                // 3) Crear versión
+                $version = new CotizacionVersion();
+                $version->id_cotizacion = $cotizacion->id;
+                $version->version = $codigoNuevaVersion;
+                $version->estado = 0;
+                $version->id_usuario_crea = auth()->id();
+                $version->id_usuario_modifica = auth()->id();
+                $version->created_at = now();
+                $version->updated_at = now();
+                $version->save();
+
+                // 4) Actualizar id_version_actual en la cotización
+                $cotizacion->id_version_actual = $version->id;
+                $cotizacion->updated_at = now();
+                $cotizacion->save();
+
+                return [$cotizacion, $version];
+            });
+
+            [$cotizacion, $version] = $resultado;
 
             return response()->json([
-                'status' => 'success',
-                'titulo' => 'Éxito',
-                'mensaje' => 'Cotización creada exitosamente.',
-                'id_cotizacion' => $cotizacion->id
+                'status'       => 'success',
+                'titulo'       => 'Éxito',
+                'mensaje'      => 'Cotización y versión creadas correctamente.',
+                'id_cotizacion'=> $cotizacion->id,
+                'id_version'   => $version->id,
+                'version'      => $version->version,
             ]);
-
         } catch (\Throwable $th) {
             return response()->json([
-                'status' => 'error',
-                'titulo' => 'Error',
-                'mensaje' => 'No se pudo crear la cotización. Error: ' . $th->getMessage()
-            ]);
+                'status'  => 'error',
+                'titulo'  => 'Error',
+                'mensaje' => 'Fallo creando la cotización/versión: '.$th->getMessage(),
+            ], 500);
         }
     }
 
