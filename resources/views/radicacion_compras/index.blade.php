@@ -2489,7 +2489,7 @@
                                     <div class="card">
                                         <div class="card-body px-1 pt-0" style="margin-left: 0px !important; margin-right: 0px !important;">
                                             <div class="row border-bottom mx-1 px-0 ">
-                                                <div class="col-2 mt-2 py-2 d-flex align-items-center" style="left: 0">
+                                                <div class="col-1 mt-2 py-2 d-flex align-items-center"  style="left: 0">
                                                     <h6 class="mb-0">Consecutivo</h6>
                                                 </div>
                                                 <div class="col-2 mt-2 py-2  d-flex align-items-center">
@@ -2504,9 +2504,12 @@
                                                 <div class="col-3 mt-2 py-2  d-flex align-items-center">
                                                     <h6 class="mb-0" >Solicitante</h6>
                                                 </div>
+                                                <div class="col-1 mt-2 py-2  d-flex align-items-center justify-content-center" >
+                                                    <h6 class="mb-0" >Recibido</h6>
+                                                </div>
                                             </div>
                                             <div class="row border-bottom card-radicado mx-1 px-0 d-flex align-items-center" v-for="(item, index) in solicitudes_materiales" @click="MostrarSolicitudMaterial(item.id)" style="cursor: pointer;">
-                                                <div class="col-2 d-flex align-items-center py-2">
+                                                <div class="col-1 d-flex align-items-center py-2" >
                                                     <h5 class="fs-13 text-truncate my-2 text-info" v-text="item.consecutivo"></h5>
                                                 </div>
                                                 <div class="col-2 d-flex align-items-center py-2" >
@@ -2522,9 +2525,12 @@
                                                     <span class="badge bg-soft-primary my-2 text-primary" v-show="item.estado == 3">Gestionado</span>
                                                     <span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 4">Finalizado</span>
                                                 </div>
-
                                                 <div class="col-3 d-flex align-items-center py-2" >
                                                     <p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="item.nombre_solicitante"></p>
+                                                </div>
+                                                <div class="col-1 d-flex align-items-center justify-content-center py-2"  >
+                                                    <span class="badge bg-light text-dark my-2 " v-show="item.is_recibido == 0">Pendiente</span>
+                                                    <span class="badge bg-success my-2 " v-show="item.is_recibido == 1">Recibido</span>
                                                 </div>
                                             </div>
                                         </div>

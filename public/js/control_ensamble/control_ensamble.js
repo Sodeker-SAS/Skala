@@ -59,6 +59,7 @@ let vue_control_ensamble = new Vue({
         idSolicitudGenerada: null,
         intervalo: null, // aquí guardamos el id del intervalo
         vacible: true,
+        mostrarSolicitud: false,
     },
     methods: {
         esDispositivoMovil() {
@@ -119,6 +120,11 @@ let vue_control_ensamble = new Vue({
             }
         },
         MostrarValidacionCodigo(id) {
+            document.querySelectorAll(".digit-input").forEach((input) => {
+                input.value = "";
+                input.style.border = "1px solid #E1E1E1";
+            });
+            document.getElementById("mensaje-error").textContent = "";
             this.idSolicitudGenerada = id;
             const modalEl = document.getElementById("validacion-codigo");
 
@@ -1278,6 +1284,30 @@ let vue_control_ensamble = new Vue({
             vue_global.ajax_peticion("ValidarPIN", registro, [
                 (respuesta) => {
                     if (respuesta.Tipo == "success") {
+                        if (this.idSolicitudGenerada != null) {
+                            this.tabActivo = "solicitudes";
+                            this.estadoActivoMaterial = "gestionado";
+                            if (
+                                this.solicitudes_materiales_gestionadas.some(
+                                    (solicitud) =>
+                                        solicitud.id ==
+                                            this.idSolicitudGenerada &&
+                                        solicitud.id_solicitante ==
+                                            respuesta.registroOperario.id
+                                )
+                            ) {
+                                this.mostrarSolicitud = true;
+                            } else {
+                                this.mostrarSolicitud = false;
+                                $("#mensaje-error").text(
+                                    "Lo sentimos, usted no es el responsable de la solicitud."
+                                );
+                                $(".digit-input").each(function () {
+                                    $(this).css("border", "1px solid #f06548");
+                                });
+                                return false;
+                            }
+                        }
                         this.detenerIntervalo();
                         this.vistaActiva = "solicitud_material";
                         this.registroOperario = respuesta.registroOperario;
@@ -1463,18 +1493,8 @@ let vue_control_ensamble = new Vue({
                     this.solicitudes_materialesold =
                         respuesta.solicitudes_materiales;
                     this.CambiarEstadoMaterial(this.estadoActivoMaterial);
-                    if (this.idSolicitudGenerada != null) {
-                        this.tabActivo = "solicitudes";
-                        if (
-                            this.solicitudes_materiales_gestionadas.some(
-                                (solicitud) =>
-                                    solicitud.id == this.idSolicitudGenerada &&
-                                    solicitud.id_solicitante ==
-                                        this.registroOperario.id
-                            )
-                        ) {
-                            this.MostrarSolicitud(this.idSolicitudGenerada);
-                        }
+                    if (this.mostrarSolicitud == true) {
+                        this.MostrarSolicitud(this.idSolicitudGenerada);
                     }
                 },
             ]);
@@ -1793,6 +1813,7 @@ let vue_control_ensamble = new Vue({
         },
 
         MostrarSolicitud(id) {
+            this.mostrarSolicitud = false;
             this.todo_material_seleccionado = false;
             this.registroSolicitudMaterial = {};
             this.solicitudes_materiales_lines = [];
@@ -1803,8 +1824,19 @@ let vue_control_ensamble = new Vue({
             this.btnMostrarSolicitud = "ver";
             vue_global.ajax_peticion("MostrarSolicitudMaterial", { id: id }, [
                 (respuesta) => {
-                    this.solicitudes_materiales_lines =
-                        respuesta.solicitudes_materiales_lines;
+                    const orden = (e) =>
+                        e == 2 || e == 3 ? 0 : e == 1 ? 1 : 2;
+
+                    this.solicitudes_materiales_lines = (
+                        respuesta.solicitudes_materiales_lines || []
+                    ).sort((a, b) => {
+                        const pa = orden(Number(a.estado));
+                        const pb = orden(Number(b.estado));
+                        // Primero por prioridad de estado
+                        if (pa != pb) return pa - pb;
+                        // (opcional) segundo criterio para consistencia visual
+                        return Number(a.id) - Number(b.id);
+                    });
                     $("#listado-principal").addClass("oculto");
                     $("#detalle-solicitud").removeClass("oculto");
                     this.$nextTick(() => {
@@ -2121,6 +2153,7 @@ let vue_control_ensamble = new Vue({
                                                 material.solicitudes_materiales_lines_detalles =
                                                     respuesta.solicitudes_materiales_lines_detalles;
                                                 material.seleccionado = false;
+                                                this.todo_material_seleccionado = false;
                                             }
                                         });
                                         this.registroSolicitudMaterial.estado =
@@ -2159,7 +2192,7 @@ let vue_control_ensamble = new Vue({
                     break;
                 case "gestionado":
                     filtrado = this.solicitudes_materialesold.filter(
-                        (item) => item.estado == 3
+                        (item) => item.estado == 2 || item.estado == 3
                     );
                     break;
                 case "finalizado":
