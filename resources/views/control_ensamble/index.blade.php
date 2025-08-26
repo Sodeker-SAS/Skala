@@ -56,10 +56,7 @@
 							<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="item.orden_produccion"></p>
 						</div>
 						<div class="col-1 d-flex align-items-center py-2" >
-							<span class="badge bg-soft-info my-2  text-info" v-show="item.estado == 1">Creado</span>
-							<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2">En proceso</span>
-							<span class="badge bg-soft-primary my-2 text-primary" v-show="item.estado == 3">Gestionado</span>
-							<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 4">Finalizado</span>
+							<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2 || item.estado == 3">Gestionado</span>
 						</div>
 						<div class="col-2 d-flex align-items-center py-2" >
 							<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="item.nombre_solicitante"></p>
@@ -164,7 +161,7 @@
 							<div class="page-title-right d-flex align-items-center" v-if="registroOperario.nombre">
 								<h4 class="mb-0"  v-text="registroOperario.nombre"></h6>
 							</div>
-							<button type="submit" v-if="registroOperario.nombre" class="btn btn-sm btn-soft-primary ms-5" @click="CerrarSesion()"><i class="bx bx-power-off font-size-16 align-middle me-1"></i>Cerrar acceso</button>
+							<button type="submit" v-if="registroOperario.nombre" class="btn btn-sm btn-soft-primary ms-5" @click="CerrarSesion()"><i class="bx bx-power-off font-size-16 align-middle me-1"></i>Salir</button>
 						</div>
 					</div>
 				</div>
@@ -243,15 +240,15 @@
 												Creado
 												<span class="badge bg-light text-info ms-1 rounded-pill my-1" v-text="solicitudes_materialesold?.filter(item => item.estado == 1).length || 0"></span>
 											</button>
-											<button type="button" @click="CambiarEstadoMaterial('en_proceso')"
+											{{-- <button type="button" @click="CambiarEstadoMaterial('en_proceso')"
 												:class="['btn btn-sm rounded-pill btn-light waves-effect me-2', { activeBtn: estadoActivoMaterial == 'en_proceso' }]">
 												En Proceso
 												<span class="badge bg-light text-info ms-1 rounded-pill my-1" v-text="solicitudes_materialesold?.filter(item => item.estado == 2).length || 0"></span>
-											</button>
+											</button> --}}
 											<button type="button" @click="CambiarEstadoMaterial('gestionado')"
 												:class="['btn btn-sm rounded-pill btn-light waves-effect me-2', { activeBtn: estadoActivoMaterial == 'gestionado' }]">
 												Gestionado
-												<span class="badge bg-light text-info ms-1 rounded-pill my-1" v-text="solicitudes_materialesold?.filter(item => item.estado == 3).length || 0"></span>
+												<span class="badge bg-light text-info ms-1 rounded-pill my-1" v-text="solicitudes_materialesold?.filter(item => item.estado == 2 || item.estado == 3).length || 0"></span>
 											</button>
 											<button type="button" @click="CambiarEstadoMaterial('finalizado')"
 												:class="['btn btn-sm rounded-pill btn-light waves-effect me-auto', { activeBtn: estadoActivoMaterial == 'finalizado' }]">
@@ -266,27 +263,30 @@
 						<div class="card">
 							<div class="card-body px-1 pt-0">
 								<div class="row border-bottom mx-1 px-0 ">
-									<div class="col-2 mt-2 pb-2 pt-2 d-flex align-items-center" style="left: 0">
+									<div class=" col-1 mt-2 pb-2 pt-2 d-flex align-items-center"  style="left: 0">
 										<h6 class="mb-0">Consecutivo</h6>
 									</div>
 									<div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center">
 										<h6 class="mb-0">Fecha Creación</h6>
 									</div>
 									<div class="col-3 mt-2 pb-2 pt-2  d-flex align-items-center">
-										<h6 class="mb-0" >Radicado</h6>
+										<h6 class="mb-0">Radicado</h6>
 									</div>
 									<div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center">
-										<h6 class="mb-0" >Orden Producción</h6>
+										<h6 class="mb-0">Orden Producción</h6>
 									</div>
 									<div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center">
-										<h6 class="mb-0" >Estado</h6>
+										<h6 class="mb-0">Estado</h6>
 									</div>
 									<div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center">
-										<h6 class="mb-0" >Solicitante</h6>
+										<h6 class="mb-0">Solicitante</h6>
+									</div>
+									<div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center" >
+										<h6 class="mb-0">Recibido</h6>
 									</div>
 								</div>
 								<div class="row border-bottom card-radicado mx-1 px-0 d-flex align-items-center" v-for="(item, index) in solicitudes_materiales" @click="MostrarSolicitud(item.id)" style="cursor: pointer;">
-									<div class="col-2 d-flex align-items-center py-2">
+									<div class="col-1 d-flex align-items-center py-2" >
 										<h5 class="fs-13 text-truncate my-2 text-info" v-text="item.consecutivo"></h5>
 									</div>
 									<div class="col-2 d-flex align-items-center py-2" >
@@ -305,12 +305,16 @@
 									</div>
 									<div class="col-1 d-flex align-items-center py-2" >
 										<span class="badge bg-soft-info my-2  text-info" v-show="item.estado == 1">Creado</span>
-										<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2">En proceso</span>
-										<span class="badge bg-soft-primary my-2 text-primary" v-show="item.estado == 3">Gestionado</span>
+										<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2 || item.estado == 3">Gestionado</span>
+										{{-- <span class="badge bg-soft-primary my-2 text-primary" v-show="item.estado == 3">Gestionado</span> --}}
 										<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 4">Finalizado</span>
 									</div>
 									<div class="col-2 d-flex align-items-center py-2" >
 										<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="item.nombre_solicitante"></p>
+									</div>
+									<div class="col-1 d-flex align-items-center py-2" >
+										<span class="badge bg-light text-dark my-2 " v-show="item.is_recibido == 0">Pendiente</span>
+										<span class="badge bg-success my-2 " v-show="item.is_recibido == 1">Recibido</span>
 									</div>
 								</div>
 							</div>
@@ -518,8 +522,8 @@
 										</div>
 										<div class="col-12">
 											<span class="badge bg-soft-info my-2  text-info" v-show="registroSolicitudMaterial.estado == 1">Creado</span>
-											<span class="badge bg-soft-warning my-2 text-warning" v-show="registroSolicitudMaterial.estado == 2">En proceso</span>
-											<span class="badge bg-soft-primary my-2 text-primary" v-show="registroSolicitudMaterial.estado == 3">Gestionado</span>
+											<span class="badge bg-soft-warning my-2 text-warning" v-show="registroSolicitudMaterial.estado == 2 || registroSolicitudMaterial.estado == 3">Gestionado</span>
+											{{-- <span class="badge bg-soft-primary my-2 text-primary" v-show="registroSolicitudMaterial.estado == 3">Gestionado</span> --}}
 											<span class="badge bg-soft-success my-2 text-success" v-show="registroSolicitudMaterial.estado == 4">Finalizado</span>
 										</div>
 									</div>
@@ -532,7 +536,7 @@
 							<div class="d-flex align-items-center">
 								<h3 class="card-title mb-0 flex-grow-1" >Materiales Solicitados</h3>
 								<button type="button" class="btn btn-success" @click="ConfirmarMaterialSeleccionado()" v-show="solicitudes_materiales_lines.filter(item => item.seleccionado == true).length > 0">
-									<i class="ri-check-line me-1 align-middle"></i>Enviar Material
+									<i class="ri-check-line me-1 align-middle"></i>Confirmar Material
 									<span class="badge bg-danger align-middle rounded-pill ms-1" v-text="solicitudes_materiales_lines.filter(item => item.seleccionado == true).length"></span>
 								</button>
 							</div>
@@ -569,7 +573,7 @@
 									<h6 class="mb-0">Confirmado</h6>
 								</div>
 								<div class="col-2 mt-2 pb-2 pt-2 d-flex align-items-center justify-content-center " v-if="registroSolicitudMaterial.estado != 1">
-									<h6 class="mb-0">Pendiente</h6>
+									<h6 class="mb-0">Recibir</h6>
 								</div>
 								<div class="mt-2 pb-2 pt-2 d-flex align-items-center justify-content-center "  :class="registroSolicitudMaterial.estado == 1 ? 'col-2' : 'col-1 '">
 									<h6 class="mb-0">Estado</h6>
@@ -618,8 +622,8 @@
 									</div>
 									<div class="py-2 text-center" :class="registroSolicitudMaterial.estado == 1 ? 'col-2' : 'col-1 '">
 										<span class="badge bg-soft-info my-2  text-info" v-show="item.estado == 1">Creado</span>
-										<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2">En proceso</span>
-										<span class="badge bg-soft-primary my-2 text-primary" v-show="item.estado == 3">Gestionado</span>
+										<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2 || item.estado == 3">Gestionado</span>
+										{{-- <span class="badge bg-soft-primary my-2 text-primary" v-show="item.estado == 3">Gestionado</span> --}}
 										<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 4">Finalizado</span>
 									</div>
 									<div class="col-1 py-2 text-center" v-if="registroSolicitudMaterial.estado != 1">
@@ -756,7 +760,7 @@
 												</div>
 												<div class="col-2 align-items-center text-center py-2  px-0" >
 													<span class="badge bg-soft-info my-2  text-info" v-show="item.estado == 1">Creado</span>
-													<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2">Gestionado</span>
+													<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2 || item.estado == 3">Gestionado</span>
 													<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 3">Finalizado</span>
 												</div>
 											</div>

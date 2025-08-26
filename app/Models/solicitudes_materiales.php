@@ -16,6 +16,7 @@ class solicitudes_materiales extends Model
         'id_radicado',
         'id_orden_produccion',
         'estado',
+        'is_recibido',
         'id_usuario_crea',
         'id_usuario_modifica',
         'created_at',

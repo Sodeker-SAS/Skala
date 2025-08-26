@@ -4082,7 +4082,7 @@ var vue_radicacion = new Vue({
         },
         async GenerarPDFMateriales(encabezado, detalles) {
             window.scrollTo(0, 0);
-            const ROWS_PER_PAGE = 23;
+            const ROWS_PER_PAGE = 36;
             const fechaHoy = new Date().toISOString().slice(0, 10);
             const fileName = `solicitud_materiales_${fechaHoy}.pdf`;
             // 1) Pie de página (lo usaremos en cada página)
@@ -4188,18 +4188,18 @@ var vue_radicacion = new Vue({
                     .map(
                         (detalle) => `
                     <tr>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; border-left: 1px solid black; padding: 3px; word-wrap: break-word;">${
-                        detalle.referencia ?? ""
-                    }</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px;">${
-                        detalle.descripcion ?? ""
-                    }</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">${
-                        this.FormatearNumeroMostrar(
-                            detalle.cantidad_pendiente
-                        ) ?? ""
-                    }</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; word-wrap: break-word;">&nbsp;</td>
+                        <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; border-left: 1px solid black; padding: 3px; text-align: left; text-transform: uppercase;">${
+                            truncarTexto(detalle.referencia, 30) ?? ""
+                        }</td>
+                        <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; text-align: left; text-transform: uppercase;">
+                            ${truncarTexto(detalle.descripcion, 80) ?? ""}
+                        </td>
+                        <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; text-align: right;">${
+                            this.FormatearNumeroMostrar(
+                                detalle.cantidad_pendiente
+                            ) ?? ""
+                        }</td>
+                        <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px;">&nbsp;</td>
                     </tr>
                 `
                     )
@@ -4208,11 +4208,11 @@ var vue_radicacion = new Vue({
                 return `
                     <table border="1" style="width: 98%; text-align: center;">
                     <thead>
-                        <tr style="text-align: center; background-color: #ffffff">
-                        <th style="width:20%;font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; border-left: 1px solid black; padding: 3px; word-wrap: break-word;">REFERENCIA</th>
-                        <th style="width:55%; font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; max-width: 50px; padding: 3px;">MATERIAL</th>
-                        <th style="width:15%;font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; max-width: 50px; padding: 3px;">PENDIENTE</th>
-                        <th style="width:10%;font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; word-wrap: break-word;"></th>
+                        <tr style=background-color: #ffffff">
+                            <th style="width:18%;font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; border-left: 1px solid black; padding: 3px; word-wrap: break-word; text-align: left;">REFERENCIA</th>
+                            <th style="width:57%; font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; text-align: left;">MATERIAL</th>
+                            <th style="width:10%;font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; text-align: right;">PENDIENTE</th>
+                            <th style="width:10%;font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; word-wrap: break-word;"></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -4221,6 +4221,13 @@ var vue_radicacion = new Vue({
                     </table>
             `;
             };
+
+            function truncarTexto(texto, maxLength = 50) {
+                if (!texto) return "";
+                return texto.length > maxLength
+                    ? texto.substring(0, maxLength) + "..."
+                    : texto;
+            }
 
             // 4) Dividir detalles en páginas de 24
             const chunks = [];
@@ -4279,8 +4286,8 @@ var vue_radicacion = new Vue({
                 html2canvas: { scale: 2 },
                 jsPDF: {
                     unit: "mm",
-                    format: "a4",
-                    orientation: "landscape",
+                    format: "letter",
+                    orientation: "portrait",
                 },
                 pagebreak: { mode: ["css", "legacy"] },
             };
