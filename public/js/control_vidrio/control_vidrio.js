@@ -1459,7 +1459,7 @@ let vue_control_vidrio = new Vue({
                                     filas.push(`
                             <tr>
                                 <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; border-left: 1px solid black; padding: 3px; word-wrap: break-word; font-weight: bold;">
-                                    ${vidrio.orden_produccion || ""}</td>
+                                    ${orden.orden_produccion || ""}</td>
                                 <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; ">
                                     ${vidrio.composicion || ""}</td>
                                 <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; ">

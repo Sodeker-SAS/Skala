@@ -1150,7 +1150,7 @@
                                     <i class=" ri-checkbox-circle-line me-1 align-bottom"></i>Gestionado
                                 </a>
                             </li>
-                            <li class="nav-item" role="presentation" @click="FiltrarPorEstadoCompras('solicitudes')">
+                            <li class="nav-item" role="presentation" @click="FiltrarPorEstadoCompras('solicitudes')" v-show="TipoUser == 'admin'">
                                 <a class="nav-link py-3" data-bs-toggle="tab"  role="tab" aria-selected="false" tabindex="-1">
                                     <i class="ri-survey-line me-1 align-bottom"></i>Con Solicitudes
                                     <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="radicacionesold.filter(item => item.conSolicitudes == 1).length"></span>
