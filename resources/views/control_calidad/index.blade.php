@@ -71,7 +71,7 @@
 						</div>
 					</div>
 				</div>
-				<div class="card mb-1 p-3" id="filtros" v-show="mostrarFiltros">
+				<div class="card mb-1 p-3" id="filtros" v-if="mostrarFiltros">
 					<div class="row">
 						<div class="col">
 							<label class="label-control">Cod radicado</label>
@@ -316,7 +316,7 @@
 								<div class="col-1 text-center py-2">
 									<span class="badge bg-soft-warning text-warning" v-show="(!item.estado_calidad || item.estado_calidad == 0 || item.estado_calidad == 1)  && item.actividad != 0 && item.estado_ensamble == 2  && (item.origen != 2 || item.estado_silicona == 2)">Pendiente</span>
 									<span class="badge bg-soft-success text-success" v-show="item.estado_calidad == 2 && item.actividad != 0">Finalizado</span>
-									<span class="badge bg-soft-dark text-dark" v-show="item.actividad != 0 && item.estado_ensamble != 2 && item.estado_ensamble != 3">Pendiente Ensamble</span>
+									<span class="badge bg-soft-dark text-dark" v-show="item.actividad != 0 && item.estado_ensamble != 2 && item.estado_ensamble != 3 && item.estado_calidad != 2">Pendiente Ensamble</span>
 									<span class="badge bg-soft-dark text-dark" v-show="item.origen == 2 && item.estado_silicona != 2 && item.estado_silicona != 3">Pendiente Silicona</span>
 									<span class="badge bg-soft-danger text-danger" v-show="item.actividad == 0">Anulado</span>
 									<span class="badge bg-soft-danger text-danger" v-show="item.actividad != 0 && (item.estado_ensamble == 3 || item.estado_silicona == 3)">Devolución</span>
@@ -386,7 +386,7 @@
 								</div>
 							</div>
 						</div>
-						<div class="card mb-1 p-3" id="filtros" v-show="mostrarFiltros">
+						<div class="card mb-1 p-3" id="filtros" v-if="mostrarFiltros">
 							<div class="row">
 								<div class="col-12 col-md-6 mb-3">
 									<label class="label-control">Cod radicado</label>
@@ -398,7 +398,7 @@
 											<label class="label-control">Obra</label>
 											<select id="sel_obra" class="form-control select2Filtro" @keyup.enter="FiltrarOrdenesCalidad()" >
 												<option  value="todos">Todos</option>
-												<option :value="item.id_radicado" v-for="item in obras" v-text="item.consecutivo + ' - ' +item.nombre_obra"></option>
+												<option :value="item.id" v-for="item in obras" v-text="item.consecutivo + ' - ' +item.nombre_obra"></option>
 											</select>
 										</div>
 										<div class="col-3 pe-0 mt-auto">

@@ -652,15 +652,15 @@ class ControlVidrioController extends Controller
                     ->update(['estado_vidrio' => 1]); // Asignar estado 1 (en proceso)
 
                 // Obtener el id_radicado relacionado a la orden de producción
-                $ordenProduccion = DB::table('ordenes_produccion_radicados')
-                    ->select('id_radicado')
-                    ->where('id', $consolidado->id_orden_produccion)
-                    ->first();
+                // $ordenProduccion = DB::table('ordenes_produccion_radicados')
+                //     ->select('id_radicado')
+                //     ->where('id', $consolidado->id_orden_produccion)
+                //     ->first();
 
-                if ($ordenProduccion && $ordenProduccion->id_radicado) {
+                if ($consolidado->id_radicado) {
                     // Actualizar el estado en control_vidrio a 2
                     DB::table('control_vidrio')
-                        ->where('id_radicado', $ordenProduccion->id_radicado)
+                        ->where('id_radicado', $consolidado->id_radicado)
                         ->update(['estado' => 2]);
                 }
             }
@@ -705,10 +705,10 @@ class ControlVidrioController extends Controller
                         ->where('id', $consolidado->id_orden_produccion)
                         ->first();
 
-                    if ($ordenProduccion && $ordenProduccion->id_radicado) {
+                    if ($consolidado->id_radicado) {
                         // Actualizar el estado en control_vidrio a 2
                         DB::table('control_vidrio')
-                            ->where('id_radicado', $ordenProduccion->id_radicado)
+                            ->where('id_radicado', $consolidado->id_radicado)
                             ->update(['estado' => 2]);
                     }
                 }
