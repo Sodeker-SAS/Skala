@@ -48,6 +48,7 @@ use App\Models\precios_instalaciones_lines as PrecioInstalacionLine;
 use App\Models\cotizaciones_adicionales as CotizacionAdicional;
 use App\Models\adicionales_cotizaciones as Adicional;
 use App\Models\cotizaciones_versiones as CotizacionVersion;
+use App\Models\cotizaciones_parametros as CotizacionParametro;
 
 
 
@@ -97,7 +98,7 @@ class CotizacionesController extends Controller {
     public function CrearCotizacion()
     {
         try {
-            
+
             $resultado = DB::transaction(function () {
                 // 1) Crear cotización
                 $cotizacion = new Cotizacion();
@@ -198,93 +199,163 @@ class CotizacionesController extends Controller {
         }
     }
 
-    public function GuardarInformacionGeneralCotizacion(Request $request) {
+    public function GuardarInformacionGeneralCotizacion(Request $request)
+    {
         try {
             $datos = json_decode($request->data);
 
-            $cotizacion = Cotizacion::find($datos->idCotizacion);
-            
-            if (!$cotizacion) {
+            // Validación básica
+            if (!$datos || empty($datos->idCotizacion)) {
                 return response()->json([
                     'status' => 'error',
                     'titulo' => 'Error',
-                    'mensaje' => 'Cotización no encontrada.'
-                ]);
+                    'mensaje' => 'Datos inválidos o id de cotización faltante.'
+                ], 422);
             }
 
-            $cotizacion->codigo = $datos->codigo; 
-            $cotizacion->id_tercero = $datos->idTercero;
-            $cotizacion->id_obra = $datos->idObra;
-            $cotizacion->id_clasificacion_cot = $datos->clasificacionCot;
-            $cotizacion->id_clasificacion_obra = $datos->clasificacionObra;
-            $cotizacion->fecha_estimada_contratacion = $datos->fechaContratacion;
-            $cotizacion->fecha_estimada_instalacion = $datos->fechaInstalacion;
-            
-            $id_tipo_iva = $datos->idTipoIva;
-            $id_rango_valor_estimado = $datos->idRangoValorEstimado;
+            $now = now();
 
-            $id_municipio = Obra::find($datos->idObra)->idMunicipio ?? 0;
-            $id_zona = DB::table('configuraciones_cotizaciones_zonas')
-                ->where('estado', 1)
-                ->whereJsonContains('ids_municipios', $id_municipio)
-                ->first()->id;
-            
-            $configuracion = ConfiguracionCotizacion::where('id_zona', $id_zona)
-                ->where('id_tipo_iva', $id_tipo_iva)
-                ->where('id_rango', $id_rango_valor_estimado)
-                ->where('estado', 1)
-                ->first();
-            
-            $id_configuracion = $configuracion ? $configuracion->id : 0;
+            [$configuracion] = DB::transaction(function () use ($datos, $now) {
 
-            $porcentaje_iva = TipoIva::where('id', $id_tipo_iva)->value('porcentaje');
-            
-            $cotizacion_totales = CotizacionTotal::where('id_cotizacion', $datos->idCotizacion)->first();
+                // 1) Cargar y bloquear la cotización
+                $cotizacion = Cotizacion::where('id', $datos->idCotizacion)
+                    ->lockForUpdate()
+                    ->first();
 
-            if (!$cotizacion_totales ) {
-                $cotizacion_totales = new CotizacionTotal();
-                $cotizacion_totales->id_cotizacion = $datos->idCotizacion;
-                $cotizacion_totales->id_tipo_iva = $id_tipo_iva;
-                $cotizacion_totales->porcentaje_iva = $porcentaje_iva;
-                $cotizacion_totales->total = 0.00; // Inicializar en 0
-                $cotizacion_totales->id_usuario_crea = auth()->user()->id;
-                $cotizacion_totales->created_at = date('Y-m-d H:i:s');
-                $cotizacion_totales->id_usuario_modifica = auth()->user()->id;
-                $cotizacion_totales->updated_at = date('Y-m-d H:i:s');
-                $cotizacion_totales->save();
-            } else {
-                $cotizacion_totales->id_tipo_iva = $id_tipo_iva;
-                $cotizacion_totales->porcentaje_iva = $porcentaje_iva;
-                $cotizacion_totales->id_usuario_modifica = auth()->user()->id;
-                $cotizacion_totales->updated_at = date('Y-m-d H:i:s');
-                $cotizacion_totales->save();
-            };
+                if (!$cotizacion) {
+                    throw new \RuntimeException('Cotización no encontrada.');
+                }
 
-            $cotizacion->id_tipo_iva = $id_tipo_iva;
-            $cotizacion->id_configuracion_rango = $id_rango_valor_estimado;
-            $cotizacion->id_configuracion_cotizacion = $id_configuracion;
+                // 2) Cargar y bloquear la versión actual (si existe)
+                $versionActual = null;
+                if (!empty($cotizacion->id_version_actual)) {
+                    $versionActual = CotizacionVersion::where('id', $cotizacion->id_version_actual)
+                        ->lockForUpdate()
+                        ->first();
+                }
 
-            $cotizacion->notas = $datos->notas;
-            $cotizacion->id_usuario_modifica = auth()->user()->id;
-            $cotizacion->updated_at = date('Y-m-d H:i:s');
-            $cotizacion->save();
+                // 3) Datos base desde request
+                $cotizacion->codigo                   = $datos->codigo;
+                $cotizacion->id_tercero               = $datos->idTercero;
+                $cotizacion->id_obra                  = $datos->idObra;
+                $cotizacion->id_clasificacion_cot     = $datos->clasificacionCot;
+                $cotizacion->id_clasificacion_obra    = $datos->clasificacionObra;
+                $cotizacion->fecha_estimada_contratacion = $datos->fechaContratacion;
+                $cotizacion->fecha_estimada_instalacion  = $datos->fechaInstalacion;
+                $cotizacion->notas                    = $datos->notas ?? null;
+                $cotizacion->id_usuario_modifica      = auth()->id();
+                $cotizacion->updated_at               = $now;
+                $cotizacion->save();
 
+                // 4) Determinar configuración aplicable
+                $id_tipo_iva             = (int) ($datos->idTipoIva ?? 0);
+                $id_rango_valor_estimado = (int) ($datos->idRangoValorEstimado ?? 0);
+
+                $obra         = Obra::find($datos->idObra);
+                $id_municipio = $obra->idMunicipio ?? null;
+
+                // zona por municipio (json array en BD)
+                $zonaRow = DB::table('configuraciones_cotizaciones_zonas')
+                    ->where('estado', 1)
+                    ->when($id_municipio !== null, fn($q) =>
+                        $q->whereJsonContains('ids_municipios', (int)$id_municipio)
+                    )
+                    ->lockForUpdate()
+                    ->first();
+
+                $id_zona = $zonaRow->id ?? null;
+
+                // configuración (puede ser null si no hay match)
+                $configuracion = ConfiguracionCotizacion::when($id_zona, fn($q) => $q->where('id_zona', $id_zona))
+                    ->where('id_tipo_iva', $id_tipo_iva)
+                    ->where('id_rango', $id_rango_valor_estimado)
+                    ->where('estado', 1)
+                    ->lockForUpdate()
+                    ->first();
+
+                $id_configuracion = $configuracion->id ?? 0;
+
+                // 5) IVA vigente
+                $porcentaje_iva = (float) (TipoIva::where('id', $id_tipo_iva)->value('porcentaje') ?? 0);
+
+                // 6) Upsert totales de cotización
+                $cotizacionTotales = CotizacionTotal::where('id_cotizacion', $cotizacion->id)
+                    ->lockForUpdate()
+                    ->first();
+
+                if (!$cotizacionTotales) {
+                    $cotizacionTotales = new CotizacionTotal();
+                    $cotizacionTotales->id_cotizacion      = $cotizacion->id;
+                    $cotizacionTotales->id_tipo_iva         = $id_tipo_iva;
+                    $cotizacionTotales->porcentaje_iva      = $porcentaje_iva;
+                    $cotizacionTotales->total               = 0.00;
+                    $cotizacionTotales->id_usuario_crea     = auth()->id();
+                    $cotizacionTotales->created_at          = $now;
+                } else {
+                    $cotizacionTotales->id_tipo_iva         = $id_tipo_iva;
+                    $cotizacionTotales->porcentaje_iva      = $porcentaje_iva;
+                }
+
+                $cotizacionTotales->id_usuario_modifica = auth()->id();
+                $cotizacionTotales->updated_at          = $now;
+                $cotizacionTotales->save();
+
+                // 7) Upsert parámetros de la versión actual
+                //    (si la cotización aún no tiene versión actual, protegemos el flujo)
+                if (!$versionActual) {
+                    // Si no hay versión actual, no podemos colgar parámetros;
+                    // podrías decidir crear una versión aquí o lanzar un error.
+                    // Aquí lanzo excepción descriptiva:
+                    throw new \RuntimeException('La cotización no tiene versión actual para asociar parámetros.');
+                }
+
+                $paramId = $versionActual->id_parametros ?? null;
+
+                $param = $paramId
+                    ? CotizacionParametro::where('id', $paramId)->lockForUpdate()->first()
+                    : null;
+
+                if (!$param) {
+                    $param = new CotizacionParametro();
+                    $param->id_cotizacion             = $cotizacion->id;
+                    $param->estado                    = 1;
+                    $param->id_usuario_crea           = auth()->id();
+                    $param->created_at                = $now;
+                }
+
+                $param->id_tipo_iva                 = $id_tipo_iva;
+                $param->id_configuracion_rango      = $id_rango_valor_estimado;
+                $param->id_configuracion_cotizacion = $id_configuracion;
+                $param->id_usuario_modifica         = auth()->id();
+                $param->updated_at                  = $now;
+                $param->save();
+
+                // 8) Asegurar que la versión apunte a los parámetros
+                if ((int)($versionActual->id_parametros ?? 0) !== (int)$param->id) {
+                    $versionActual->id_parametros       = $param->id;
+                }
+                $versionActual->id_usuario_modifica = auth()->id();
+                $versionActual->updated_at          = $now;
+                $versionActual->save();
+
+                // Lo que quieras retornar fuera de la transacción:
+                return [$configuracion];
+            });
 
             return response()->json([
-                'status' => 'success',
-                'titulo' => 'Éxito',
-                'mensaje' => 'Información general de la cotización guardada exitosamente.',
+                'status'        => 'success',
+                'titulo'        => 'Éxito',
+                'mensaje'       => 'Información general de la cotización guardada exitosamente.',
                 'configuracion' => $configuracion,
             ]);
+
         } catch (\Throwable $th) {
-            dd($th);
             return response()->json([
-                'status' => 'error',
-                'titulo' => 'Error',
+                'status'  => 'error',
+                'titulo'  => 'Error',
                 'mensaje' => 'No se pudo guardar la información general. Error: ' . $th->getMessage()
-            ]);
+            ], 500);
         }
-        
     }
 
     public function CrearNuevoItemCotizacion(Request $request) {
@@ -1114,7 +1185,8 @@ class CotizacionesController extends Controller {
 
             // totales item
             $cotizacion = Cotizacion::find($id_cotizacion);
-            $id_configuracion_cotizacion = $cotizacion->id_configuracion_cotizacion;
+            $parametros_cotizacion = CotizacionParametro::where('id_cotizacion', $id_cotizacion)->where('estado', 1)->first();
+            $id_configuracion_cotizacion = $parametros_cotizacion->id_configuracion_cotizacion;
 
             $configuracion_cotizacion = ConfiguracionCotizacion::find($id_configuracion_cotizacion);
             $id_tipo_iva = $configuracion_cotizacion->id_tipo_iva;
@@ -1320,9 +1392,9 @@ class CotizacionesController extends Controller {
                 ->where('rubro.tipo', 4) // tipo rubro 4 = viaticos
                 ->sum('line.porcentaje');
             
-            $has_residente_tiempo_completo = $cotizacion->has_residente_tiempo_completo ?? 0;
-            $has_contenedor = $cotizacion->has_contenedor ?? 0;
-            $has_viaticos_personal = $cotizacion->has_viaticos_personal ?? 0;
+            $has_residente_tiempo_completo = $parametros_cotizacion->has_residente_tiempo_completo ?? 0;
+            $has_contenedor = $parametros_cotizacion->has_contenedor ?? 0;
+            $has_viaticos_personal = $parametros_cotizacion->has_viaticos_personal ?? 0;
 
             if ($has_residente_tiempo_completo == 1) {
 
@@ -1770,7 +1842,7 @@ class CotizacionesController extends Controller {
             $totales->total = $costo_total;
             $totales->cant_items = $cantidad_items;
 
-            $id_configuracion = Cotizacion::find($id_cotizacion)->id_configuracion_cotizacion;
+            $id_configuracion = CotizacionParametro::where('id_cotizacion', $id_cotizacion)->where('estado', 1)->first()->id_configuracion_cotizacion;
             $id_tipo_iva = ConfiguracionCotizacion::find($id_configuracion)->id_tipo_iva;
 
             $tipo_iva = TipoIva::find($id_tipo_iva);
@@ -1865,6 +1937,7 @@ class CotizacionesController extends Controller {
             ]);
 
         } catch (\Throwable $th) {
+            dd($th);
             return response()->json([
                 'status' => 'error',
                 'titulo' => 'Error',
@@ -1954,6 +2027,8 @@ class CotizacionesController extends Controller {
             $id_cotizacion = $datos->idCotizacion;
 
             $cotizacion = Cotizacion::find($id_cotizacion);
+            $parametros_cotizacion = CotizacionParametro::where('id_cotizacion', $id_cotizacion)->where('estado', 1)->first();
+
             if (!$cotizacion) {
                 return response()->json([
                     'status' => 'error',
@@ -1966,7 +2041,8 @@ class CotizacionesController extends Controller {
                 'status' => 'success',
                 'titulo' => 'Éxito',
                 'mensaje' => 'Información general de la cotización obtenida exitosamente.',
-                'cotizacion' => $cotizacion
+                'cotizacion' => $cotizacion,
+                'parametros_cotizacion' => $parametros_cotizacion
             ]);
 
         } catch (\Throwable $th) {
@@ -2050,7 +2126,9 @@ class CotizacionesController extends Controller {
 
             // dd($cotizacion);
 
-            $id_configuracion_cotizacion = $cotizacion->id_configuracion_cotizacion;
+            $parametros_cotizacion = CotizacionParametro::where('id_cotizacion', $id_cotizacion)->where('estado', 1)->first();
+            $id_configuracion_cotizacion = $parametros_cotizacion->id_configuracion_cotizacion;
+            
             // dd($id_configuracion_cotizacion);
             $configuracion = ConfiguracionCotizacion::find($id_configuracion_cotizacion);
             if (!$configuracion) {
@@ -2142,11 +2220,12 @@ class CotizacionesController extends Controller {
             $datos = json_decode($request->data);
 
             $id_cotizacion = $datos->idCotizacion;
-            
-            $cotizacion = Cotizacion::find($id_cotizacion);
-            $has_residente_tiempo_completo = $cotizacion->has_residente_tiempo_completo;
-            $has_contenedor = $cotizacion->has_contenedor;
-            $has_viaticos_personal = $cotizacion->has_viaticos_personal;
+            $parametros_cotizacion = CotizacionParametro::where('id_cotizacion', $id_cotizacion)->where('estado', 1)->first();
+
+            // $cotizacion = Cotizacion::find($id_cotizacion);
+            $has_residente_tiempo_completo = $parametros_cotizacion->has_residente_tiempo_completo;
+            $has_contenedor = $parametros_cotizacion->has_contenedor;
+            $has_viaticos_personal = $parametros_cotizacion->has_viaticos_personal;
 
             return response()->json([
                 'status' => 'success',
@@ -2171,9 +2250,10 @@ class CotizacionesController extends Controller {
         try {
             $datos = json_decode($request->data);
             $id_cotizacion = $datos->idCotizacion;
-
-            $cotizacion = Cotizacion::find($id_cotizacion);
-            if (!$cotizacion) {
+            
+            $parametros_cotizacion = CotizacionParametro::where('id_cotizacion', $id_cotizacion)->where('estado', 1)->first();
+            // $cotizacion = Cotizacion::find($id_cotizacion);
+            if (!$parametros_cotizacion) {
                 return response()->json([
                     'status' => 'error',
                     'titulo' => 'Error',
@@ -2181,18 +2261,18 @@ class CotizacionesController extends Controller {
                 ]);
             }
 
-            $cotizacion->has_residente_tiempo_completo = $datos->has_residente_tiempo_completo ? 1 : 0;
-            $cotizacion->has_contenedor = $datos->has_contenedor ? 1 : 0;
-            $cotizacion->has_viaticos_personal = $datos->has_viaticos_personal ? 1 : 0;
-            $cotizacion->id_usuario_modifica = auth()->user()->id;
-            $cotizacion->updated_at = date('Y-m-d H:i:s');
-            $cotizacion->save();
+            $parametros_cotizacion->has_residente_tiempo_completo = $datos->has_residente_tiempo_completo ? 1 : 0;
+            $parametros_cotizacion->has_contenedor = $datos->has_contenedor ? 1 : 0;
+            $parametros_cotizacion->has_viaticos_personal = $datos->has_viaticos_personal ? 1 : 0;
+            $parametros_cotizacion->id_usuario_modifica = auth()->user()->id;
+            $parametros_cotizacion->updated_at = date('Y-m-d H:i:s');
+            $parametros_cotizacion->save();
 
             return response()->json([
                 'status' => 'success',
                 'titulo' => 'Éxito',
                 'mensaje' => 'Adicionales de la cotización actualizados exitosamente.',
-                'cotizacion' => $cotizacion
+                'cotizacion' => $parametros_cotizacion
             ]);
         } catch (\Throwable $th) {
             return response()->json([
@@ -4683,9 +4763,10 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
                 ->first();
 
             $id_cotizacion = $totales_item->id_cotizacion;
-            $cotizacion = Cotizacion::find($id_cotizacion);
-            $id_configuracion_cotizacion = $cotizacion->id_configuracion_cotizacion;
-            $id_tipo_iva = $cotizacion->id_tipo_iva;
+            // $cotizacion = Cotizacion::find($id_cotizacion);
+            $parametros_cotizacion = CotizacionParametro::where('id_cotizacion', $id_cotizacion)->where('estado', 1)->first();
+            $id_configuracion_cotizacion = $parametros_cotizacion->id_configuracion_cotizacion;
+            $id_tipo_iva = $parametros_cotizacion->id_tipo_iva;
 
             $tipo_iva = TipoIva::find($id_tipo_iva);
             $porcentaje_iva = $tipo_iva->porcentaje ?? 0;
@@ -4773,9 +4854,9 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
                 ->where('rubro.tipo', 4) // tipo rubro 4 = viaticos
                 ->sum('line.porcentaje');
             
-            $has_residente_tiempo_completo = $cotizacion->has_residente_tiempo_completo ?? 0;
-            $has_contenedor = $cotizacion->has_contenedor ?? 0;
-            $has_viaticos_personal = $cotizacion->has_viaticos_personal ?? 0;
+            $has_residente_tiempo_completo = $parametros_cotizacion->has_residente_tiempo_completo ?? 0;
+            $has_contenedor = $parametros_cotizacion->has_contenedor ?? 0;
+            $has_viaticos_personal = $parametros_cotizacion->has_viaticos_personal ?? 0;
 
             if ($has_residente_tiempo_completo == 1) {
 
@@ -5386,7 +5467,7 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
 
             $arrayCorreos=[];
 
-            if ($total_cotizacion > 0 && $total_cotizacion <= 500_000_000) {
+            if ($total_cotizacion <= 500_000_000) {
                 $correosAdministradores = DB::table('users')
                     ->select('email')
                     ->where('id', 71) // id 71 silvia

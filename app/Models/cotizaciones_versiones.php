@@ -12,7 +12,7 @@ class cotizaciones_versiones extends Model
     protected $fillable = [
         'version',
         'id_cotizacion',
-        'id_configuracion',
+        'id_parametros',
         'ids_items',
         'id_totales_cotizacion',
         'ids_adicionales',

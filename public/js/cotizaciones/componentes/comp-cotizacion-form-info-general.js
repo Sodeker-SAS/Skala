@@ -455,6 +455,8 @@ Vue.component("comp-cotizacion-form-info-general", {
           (respuesta) => {
             if (respuesta.status === 'success') {
               const cot = respuesta.cotizacion;
+              const parametros = respuesta.parametros_cotizacion;
+
               this.registro.idTercero = cot.id_tercero;
               this.registro.idObra    = cot.id_obra;
               this.registro.codigo   = cot.codigo;
@@ -462,8 +464,8 @@ Vue.component("comp-cotizacion-form-info-general", {
               this.registro.clasificacionObra = cot.id_clasificacion_obra;
               this.registro.fechaContratacion = cot.fecha_estimada_contratacion;
               this.registro.fechaInstalacion  = cot.fecha_estimada_instalacion;
-              this.registro.idTipoIva = cot.id_tipo_iva;
-              this.registro.idRangoValorEstimado = cot.id_configuracion_rango;
+              this.registro.idTipoIva = parametros.id_tipo_iva;
+              this.registro.idRangoValorEstimado = parametros.id_configuracion_rango;
               this.registro.notas             = cot.notas || '';
 
               $("#sel-clasificacion-cotizacion").val(this.registro.clasificacionCot).trigger('change');
