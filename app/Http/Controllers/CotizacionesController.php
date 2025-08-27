@@ -1796,6 +1796,9 @@ class CotizacionesController extends Controller {
             $id_item = $datos->idItem;
 
             $item = CotizacionItem::find($id_item);
+
+            $id_cotizacion = $item->id_cotizacion;
+
             if (!$item) {
                 return response()->json([
                     'status' => 'error',
@@ -1807,15 +1810,46 @@ class CotizacionesController extends Controller {
             // Eliminar todas las composiciones y líneas asociadas al item
             $composiciones = CotizacionItemComposicion::where('id_cotizacion_item', $id_item)->get();
             foreach ($composiciones as $composicion) {
-                CotizacionItemComposicionLine::where('id_composicion', $composicion->id)->delete();
-                $composicion->delete();
+                $composicion_lines = CotizacionItemComposicionLine::where('id_composicion', $composicion->id)->get();
+                foreach ($composicion_lines as $line) {
+                    $line->estado = 0; // Cambiar estado a 0 (inactivo)
+                    $line->id_usuario_modifica = auth()->user()->id;
+                    $line->updated_at = date('Y-m-d H:i:s');
+                    $line->save();
+                }
+                $composicion->estado = 0; // Cambiar estado a 0 (inactivo)
+                $composicion->id_usuario_modifica = auth()->user()->id;
+                $composicion->updated_at = date('Y-m-d H:i:s');
+                $composicion->save();
             }
 
             // Eliminar los totales asociados al item
-            CotizacionItemTotal::where('id_cotizacion_item', $id_item)->delete();
+            $totales_item = CotizacionItemTotal::where('id_cotizacion_item', $id_item)->first();
+            if ($totales_item) {
+                $totales_item->estado = 0; // Cambiar estado a 0 (inactivo)
+                $totales_item->id_usuario_modifica = auth()->user()->id;
+                $totales_item->updated_at = date('Y-m-d H:i:s');
+                $totales_item->save();
+            }
 
             // Eliminar el item
-            $item->delete();
+            $item->estado = 0; // Cambiar estado a 0 (inactivo) en lugar de eliminar físicamente
+            $item->id_usuario_modifica = auth()->user()->id;
+            $item->updated_at = date('Y-m-d H:i:s');
+            $item->save();
+
+            $id_version_cotizacion_actual = Cotizacion::find($id_cotizacion)->id_version_actual ?? null;
+
+            $version = CotizacionVersion::find($id_version_cotizacion_actual);
+            $ids_items = $version ? json_decode($version->ids_items ?? '[]', true) : [];
+            $ids_items = array_filter($ids_items, function($id) use ($id_item) {
+                return $id != $id_item;
+            });
+            $version->ids_items = json_encode(array_values($ids_items));
+            $version->id_usuario_modifica = auth()->user()->id;
+            $version->updated_at = date('Y-m-d H:i:s');
+            $version->save();
+            
 
             return response()->json([
                 'status' => 'success',
