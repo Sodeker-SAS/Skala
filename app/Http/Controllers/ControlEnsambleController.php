@@ -875,6 +875,7 @@ class ControlEnsambleController extends Controller
                     ->where('sml.id_radicado', '=', $id_radicado);
             })
             ->where('m.id_radicado', $id_radicado)
+            ->where('m.id_categoria_material', 1)
             ->select(
                 'm.id',
                 'm.referencia',
@@ -1198,12 +1199,12 @@ class ControlEnsambleController extends Controller
                     'updated_at' => $fechaHoraActual,
                 ]);
 
+                $line = DB::table('solicitudes_materiales_lines')
+                    ->select('id_solicitud_material')
+                    ->where('id', $datos->id)
+                    ->first();
                 if ($datos->estado != 2) {
                     // Obtener id_solicitud_material y actualizar la línea
-                    $line = DB::table('solicitudes_materiales_lines')
-                        ->select('id_solicitud_material')
-                        ->where('id', $datos->id)
-                        ->first();
                     DB::table('solicitudes_materiales_lines')
                         ->where('id', $datos->id)
                         ->update([
