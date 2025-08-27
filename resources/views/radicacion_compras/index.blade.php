@@ -2489,7 +2489,7 @@
                                     <div class="card">
                                         <div class="card-body px-1 pt-0" style="margin-left: 0px !important; margin-right: 0px !important;">
                                             <div class="row border-bottom mx-1 px-0 ">
-                                                <div class="col-2 mt-2 py-2 d-flex align-items-center" style="left: 0">
+                                                <div class="col-1 mt-2 py-2 d-flex align-items-center"  style="left: 0">
                                                     <h6 class="mb-0">Consecutivo</h6>
                                                 </div>
                                                 <div class="col-2 mt-2 py-2  d-flex align-items-center">
@@ -2504,9 +2504,12 @@
                                                 <div class="col-3 mt-2 py-2  d-flex align-items-center">
                                                     <h6 class="mb-0" >Solicitante</h6>
                                                 </div>
+                                                <div class="col-1 mt-2 py-2  d-flex align-items-center justify-content-center" >
+                                                    <h6 class="mb-0" >Recibido</h6>
+                                                </div>
                                             </div>
                                             <div class="row border-bottom card-radicado mx-1 px-0 d-flex align-items-center" v-for="(item, index) in solicitudes_materiales" @click="MostrarSolicitudMaterial(item.id)" style="cursor: pointer;">
-                                                <div class="col-2 d-flex align-items-center py-2">
+                                                <div class="col-1 d-flex align-items-center py-2" >
                                                     <h5 class="fs-13 text-truncate my-2 text-info" v-text="item.consecutivo"></h5>
                                                 </div>
                                                 <div class="col-2 d-flex align-items-center py-2" >
@@ -2522,9 +2525,12 @@
                                                     <span class="badge bg-soft-primary my-2 text-primary" v-show="item.estado == 3">Gestionado</span>
                                                     <span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 4">Finalizado</span>
                                                 </div>
-
                                                 <div class="col-3 d-flex align-items-center py-2" >
                                                     <p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="item.nombre_solicitante"></p>
+                                                </div>
+                                                <div class="col-1 d-flex align-items-center justify-content-center py-2"  >
+                                                    <span class="badge bg-light text-dark my-2 " v-show="item.is_recibido == 0">Pendiente</span>
+                                                    <span class="badge bg-success my-2 " v-show="item.is_recibido == 1">Recibido</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -2532,11 +2538,24 @@
                                 </div>
                                 <div id="listado-detalles-solicitud" style="display: none;">
                                     <div class="card mb-1">
-                                        <div class="card-header p-4">
-                                            <a style="cursor: pointer; position: absolute; left: 10px; top: 50%; transform: translateY(-50%);" @click="VolerListadoSolicitudes()" class="d-flex align-items-center text-muted fs-14" >
+                                        <div class="card-header py-2 d-flex align-items-center">
+                                            <a @click="VolverListadoSolicitudes()"
+                                                class="d-flex align-items-center text-muted fs-14 me-auto"
+                                                style="cursor:pointer;">
                                                 <i class="ri ri-arrow-left-s-line fs-20"></i>
                                                 <span class="ms-1">Volver</span>
                                             </a>
+
+                                            <button type="button"
+                                                    class="btn btn-sm btn-soft-success me-2"
+                                                    @click="ExportSolicitudMaterialesExcel(registroSolicitud, solicitudes_materiales_lines)">
+                                                    <i class="ri-file-excel-line fs-13 align-middle me-1"></i> Generar Excel
+                                            </button>
+                                            <button type="button"
+                                                    class="btn btn-sm btn-soft-danger"
+                                                    @click="GenerarPDFMateriales(registroSolicitud, solicitudes_materiales_lines)">
+                                                    <i class="ri-file-pdf-line fs-13 align-middle me-1"></i> Generar PDF
+                                            </button>
                                         </div>
                                     </div>
                                     <div class="card mb-1" style="position: sticky; top: 0; z-index: 11;">
@@ -2682,13 +2701,13 @@
                                                     <div class="col-2 py-2">
                                                         <div class="row ">
                                                             <div class="col-6 text-center">
-                                                                <p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="formatearNumero(item.cantidad)"></p>
+                                                                <p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(item.cantidad)"></p>
                                                             </div>
                                                             <div class="col-6 text-center" v-if="registroSolicitud.estado != 3 && registroSolicitud.estado != 4">
-                                                                <p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="formatearNumero(item.cantidad_pendiente)"></p>
+                                                                <p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(item.cantidad_pendiente)"></p>
                                                             </div>
                                                             <div class="col-6 text-center" v-if="registroSolicitud.estado == 3 || registroSolicitud.estado == 4">
-                                                                <p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="formatearNumero(item.cantidad_gestionado)"></p>
+                                                                <p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(item.cantidad_gestionado)"></p>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -2696,14 +2715,14 @@
                                                         <div class="input-step-wrapper" v-if="item.estado != 3 && item.estado != 4">
                                                             <div class="input-step d-flex justify-content-center align-items-center w-100" style="margin: 0 auto;">
                                                                 <button type="button" class="minus" style="font-size: 19px;" @click="CambiarValorCantidad(item,'restar')">–</button>
-                                                                    <input type="number" class="product-quantity mx-1 w-100" style="text-align: center; font-size: 14px;" min="0" :id="'txt_cantidad_enviar'+item.id"  @focus="$event.target.select()" @input="ValidarCantidad(item)">
+                                                                    <input type="text" class="product-quantity mx-1 w-100 formato-miles" style="text-align: center; font-size: 14px;" min="0" :id="'txt_cantidad_enviar'+item.id"  @focus="$event.target.select()" @input="ValidarCantidad(item)">
                                                                 <button type="button" class="plus" style="font-size: 19px;" @click="CambiarValorCantidad(item,'sumar')">+</button>
                                                             </div>
                                                         </div>
-                                                        <p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-if="item.estado == 3 && item.estado == 4" v-text="formatearNumero(item.cantidad_enviar)"></p>
+                                                        <p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-if="item.estado == 3 && item.estado == 4" v-text="FormatearNumeroMostrar(item.cantidad_enviar)"></p>
                                                     </div>
                                                     <div class="col-1 py-2 px-1 text-center" v-if="registroSolicitud.estado == 3 || registroSolicitud.estado == 4">
-                                                        <p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="formatearNumero(item.cantidad_confirmada)"></p>
+                                                        <p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(item.cantidad_confirmada)"></p>
                                                     </div>
                                                     <div class="col-1 py-2 px-1 text-center">
                                                         <span class="badge bg-soft-info my-2  text-info" v-show="item.estado == 1">Creado</span>
@@ -2780,7 +2799,7 @@
 										</div>
 									</td>
 									<td class="px-1">
-										<p class="text-muted text-center text-truncate fs-14 mb-0 text-uppercase px-0" v-text="item.cantidad"></p>
+										<p class="text-muted text-center text-truncate fs-14 mb-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(item.cantidad)"></p>
 									</td>
 								</tr>
 							</tbody>
@@ -3037,6 +3056,9 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Dropify/0.2.2/js/dropify.min.js" integrity="sha512-8QFTrG0oeOiyWo/VM9Y8kgxdlCryqhIxVeRpWSezdRRAvarxVtwLnGroJgnVW9/XBRduxO/z1GblzPrMQoeuew==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="{{ URL::asset('build/libs/flatpickr/flatpickr.min.js') }}"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdn.jsdelivr.net/npm/cleave.js@1.6.0/dist/cleave.min.js"></script>
     <script src="/js/global.js"></script>
     {{-- <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script> --}}
     <script src="/js/radicacion_compras/tools.js?v=<?php echo date('YmdHis'); ?>"></script>

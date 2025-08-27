@@ -3567,7 +3567,11 @@ var vue_radicacion = new Vue({
                         this.solicitudes_materiales_lines.forEach(
                             (material) => {
                                 const inputId = `#txt_cantidad_enviar${material.id}`;
-                                $(inputId).val(material.cantidad_enviar);
+                                $(inputId).val(
+                                    this.FormatearNumeroMostrar(
+                                        material.cantidad_enviar
+                                    )
+                                );
                             }
                         );
                         $("#listado-principal-solicitud").css(
@@ -3575,6 +3579,7 @@ var vue_radicacion = new Vue({
                             "none"
                         );
                         $("#listado-detalles-solicitud").css("display", "");
+                        vue_global.numeralFormatting(".formato-miles");
                     });
                 },
             ]);
@@ -3625,7 +3630,7 @@ var vue_radicacion = new Vue({
 
             this.solicitudes_materiales = filtrado;
         },
-        VolerListadoSolicitudes() {
+        VolverListadoSolicitudes() {
             this.CambiarTab(this.tabActivo);
 
             $("#listado-principal-solicitud").css("display", "");
@@ -3633,25 +3638,40 @@ var vue_radicacion = new Vue({
         },
         CambiarValorCantidad(material, tipo) {
             const $input = $("#txt_cantidad_enviar" + material.id);
-            let valor = parseFloat($input.val()) || 0; // Lee el valor actual del input
+            let valor = $input.val(); // Lee el valor actual del input
+            let valorOriginal = String(valor);
 
-            if (tipo == "sumar" && valor < material.cantidad_pendiente) {
-                valor++;
-            } else if (tipo == "restar" && valor > 0) {
-                valor--;
+            // Detectar si hay caracteres no permitidos
+            if (/[^0-9.,\s]/.test(valorOriginal)) {
+                console.log(valorOriginal);
+                // Limpiar y actualizar el input antes de seguir
+                valorOriginal = valorOriginal.replace(/[^0-9.,\s]/g, "");
             }
 
+            // Ahora quitar puntos de miles y convertir coma a punto decimal
+            let cantidad = valorOriginal
+                .replace(/\./g, "") // quitar puntos (miles)
+                .replace(",", "."); // cambiar coma por punto decimal
+
+            cantidad = Number(cantidad);
+            if (tipo == "sumar" && cantidad < material.cantidad_pendiente) {
+                cantidad++;
+            } else if (tipo == "restar" && cantidad > 0) {
+                cantidad--;
+            }
+            console.log(cantidad);
+
             // Actualizar input en el DOM
-            $input.val(valor);
+            $input.val(this.FormatearNumeroMostrar(cantidad));
 
             // Actualizar el objeto material
-            material.cantidad_enviar = valor;
+            material.cantidad_enviar = cantidad;
 
             // Sincronizar con solicitudes_materiales_linesold
             const old = this.solicitudes_materiales_linesold.find(
                 (m) => m.id == material.id
             );
-            if (old) old.cantidad_enviar = valor;
+            if (old) old.cantidad_enviar = cantidad;
         },
         ValidarCantidad(material) {
             let input = document.getElementById(
@@ -3674,7 +3694,7 @@ var vue_radicacion = new Vue({
 
             if (cantidad > material.cantidad_pendiente) {
                 cantidad = material.cantidad_pendiente;
-                input.value = this.formatearNumero(cantidad);
+                input.value = this.FormatearNumeroMostrar(cantidad);
             }
 
             // Actualizar el objeto
@@ -3780,7 +3800,9 @@ var vue_radicacion = new Vue({
                                     material.cantidad_enviar =
                                         material.cantidad_pendiente;
                                     $("#txt_cantidad_enviar" + material.id).val(
-                                        material.cantidad_pendiente
+                                        this.FormatearNumeroMostrar(
+                                            material.cantidad_pendiente
+                                        )
                                     );
                                     material.solicitudes_materiales_lines_detalles =
                                         respuesta.solicitudes_materiales_lines_detalles;
@@ -3925,7 +3947,11 @@ var vue_radicacion = new Vue({
                                             $(
                                                 "#txt_cantidad_enviar" +
                                                     material.id
-                                            ).val(material.cantidad_pendiente);
+                                            ).val(
+                                                this.FormatearNumeroMostrar(
+                                                    material.cantidad_pendiente
+                                                )
+                                            );
                                             material.seleccionado =
                                                 registro.estado == 3
                                                     ? false
@@ -4049,6 +4075,532 @@ var vue_radicacion = new Vue({
             // Redondear el número primero
             numero = Math.round(numero); // Redondeamos el número al entero más cercano
             return vue_global.FormatearNumeroMostrar(numero);
+        },
+        FormatearNumeroMostrar(numero) {
+            // Redondear el número primero
+            return vue_global.FormatearNumeroMostrar(numero);
+        },
+        async GenerarPDFMateriales(encabezado, detalles) {
+            window.scrollTo(0, 0);
+            const ROWS_PER_PAGE = 36;
+            const fechaHoy = new Date().toISOString().slice(0, 10);
+            const fileName = `solicitud_materiales_${fechaHoy}.pdf`;
+            // 1) Pie de página (lo usaremos en cada página)
+            const totalFinalHTML = `
+                <div style="width: 98%; display: flex; justify-content: space-between; font-size: 9px; margin-top: 20px; border-top: 1px solid black; padding-top: 5px;">
+                    <div style="text-align: left;">
+                    <p style="margin: 0;">Documento generado automáticamente</p>
+                    </div>
+                    <div style="text-align: right;">
+                    <p style="margin: 0;">Skala - Sodeker SAS</p>
+                    </div>
+                </div>
+            `;
+
+            // 2) Función para construir el encabezado (idéntico en cada página)
+            const construirEncabezado = (numPagina, totalPaginas) => `
+                <div class="pagina" >
+                    <div style="width: 98%; display: flex; justify-content: space-between; font-size: 9px; margin-top: 20px; padding-top: 5px; align-items: center;">
+                    <div style="text-align: left;">
+                        <p style="margin: 0;">Solicitud Materiales : ${
+                            encabezado.consecutivo
+                        }</p>
+                    </div>
+                    <div style="text-align: center; flex-grow: 1;">
+                        <p style="margin: 0;">Página ${numPagina} de ${totalPaginas}</p>
+                    </div>
+                    <div style="text-align: right;">
+                        <p style="margin: 0;">Fecha de generación: ${fechaHoy}</p>
+                    </div>
+                    </div>
+
+                    <div style="width: 98%; padding-left:20px; padding-right:20px; display: flex; justify-content: space-between; text-align: center; gap: 20px; margin-bottom: 5px; border: 1px solid black;">
+                    <div style="flex: 1; display: flex; justify-content: flex-start; align-items: center; padding-top:5px">
+                        <img src="/build/images/ventanar_logo_2.png" alt="Logo" style="width: 150px; height: auto;">
+                    </div>
+                    <div style="flex: 1; text-align: center; justify-content: center; padding-top:5px">
+                        <p style="margin: 0; font-size: 12px">${
+                            encabezado.nombre_obra
+                        }</p>
+                        <p style="margin: 0; font-size: 14px; font-weight:bold;">${
+                            encabezado.consecutivo_radicado ?? ""
+                        }</p>
+                    </div>
+                    <div style="flex: 1; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: flex-end;">
+                        <p style="margin: 0; font-size: 9px;"> <strong>CODIGO:</strong> F-DES-003 </p>
+                        <p style="margin: 0; font-size: 9px;"> <strong>VERSIÓN:</strong> 05 </p>
+                        <p style="margin: 0; font-size: 9px;"> <strong>FECHA:</strong> 15-11-2022 </p>
+                    </div>
+                    </div>
+
+                    <div style="width: 98%; display: flex;">
+                        <div style="text-align: left; padding-left:10px; width: 50%; border-top: 1px solid black; border-bottom: 1px solid black; border-left: 1px solid black;">
+                            <div style="padding:10px;">
+                                <p style="margin: 0; font-size: 11px; "> <strong>FECHA</strong>
+                                    <br> ${this.convertirFechaMostrar(
+                                        encabezado.fecha
+                                    )} </p>
+                            </div>
+                        </div>
+                        <div style="text-align: left; padding-left:10px; width: 50%; border-top: 1px solid black; border-bottom: 1px solid black; border-left: 1px solid black;">
+                            <div style="padding:10px;">
+                                <p style="margin: 0; font-size: 11px; "> <strong>ORDEN PRODUCCIÓN</strong>
+                                    <br> ${encabezado.orden_produccion} </p>
+                            </div>
+                        </div>
+                        <div style="text-align: left; padding-left:10px; width: 50%; border-top: 1px solid black; border-bottom: 1px solid black; border-left: 1px solid black;">
+                            <div style="padding:10px;">
+                                <p style="margin: 0; font-size: 11px;" class="text-uppercase"> <strong>SOLICITANTE</strong>
+                                    <br>${encabezado.nombre_solicitante}</p>
+                            </div>
+                        </div>
+                        <div style="text-align: start; width: 50%; padding-left:10px; border: 1px solid black;">
+                            <div style="padding:10px;">
+                                <p style="margin: 0; font-size: 11px;"> <strong>CONSECUTIVO Nº</strong>
+                                    <br>${encabezado.consecutivo}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="width: 98%; display: flex; border: 1px solid black; margin-top:5px; margin-bottom:5px;">
+                    <div style="text-align: center; width: 98%;">
+                        <p style="margin: 0; font-size: 11px; padding:5px; font-weight:bold;">SOLICITUD MATERIALES</p>
+                    </div>
+                    </div>
+
+                    <style>
+                        th { background-color: #f8f8f8; }
+                        tr:nth-child(even) { background-color: #f8f8f8; }
+                        tr:nth-child(odd) { background-color: #ffffff; }
+                        /* nuevo: normaliza y evita cortes raros */
+                        .pdf-page { 
+                            margin: 0;            /* evita que el margin colapse distinto en la 2ª hoja */
+                            padding: 0; 
+                            break-inside: avoid; 
+                            page-break-inside: avoid;
+                        }
+                    </style>
+                `;
+
+            // 3) Función para construir la tabla de una página con hasta 24 filas
+            const construirTabla = (filas) => {
+                const filasHTML = filas
+                    .map(
+                        (detalle) => `
+                    <tr>
+                        <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; border-left: 1px solid black; padding: 3px; text-align: left; text-transform: uppercase;">${
+                            truncarTexto(detalle.referencia, 30) ?? ""
+                        }</td>
+                        <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; text-align: left; text-transform: uppercase;">
+                            ${truncarTexto(detalle.descripcion, 80) ?? ""}
+                        </td>
+                        <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; text-align: right;">${
+                            this.FormatearNumeroMostrar(
+                                detalle.cantidad_pendiente
+                            ) ?? ""
+                        }</td>
+                        <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px;">&nbsp;</td>
+                    </tr>
+                `
+                    )
+                    .join("");
+
+                return `
+                    <table border="1" style="width: 98%; text-align: center;">
+                    <thead>
+                        <tr style=background-color: #ffffff">
+                            <th style="width:18%;font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; border-left: 1px solid black; padding: 3px; word-wrap: break-word; text-align: left;">REFERENCIA</th>
+                            <th style="width:57%; font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; text-align: left;">MATERIAL</th>
+                            <th style="width:10%;font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; text-align: right;">PENDIENTE</th>
+                            <th style="width:10%;font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; word-wrap: break-word;"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${filasHTML}
+                    </tbody>
+                    </table>
+            `;
+            };
+
+            function truncarTexto(texto, maxLength = 50) {
+                if (!texto) return "";
+                return texto.length > maxLength
+                    ? texto.substring(0, maxLength) + "..."
+                    : texto;
+            }
+
+            // 4) Dividir detalles en páginas de 24
+            const chunks = [];
+            for (let i = 0; i < detalles.length; i += ROWS_PER_PAGE) {
+                chunks.push(detalles.slice(i, i + ROWS_PER_PAGE));
+            }
+            const totalPaginas = Math.max(chunks.length, 1);
+
+            // Si no hay detalles, igual generamos una página vacía
+            if (chunks.length === 0) chunks.push([]);
+
+            // 5) Construir el HTML completo con saltos de página
+            const paginasHTML = chunks.map((bloque, idx) => {
+                const numeroPagina = idx + 1;
+                const esUltima = numeroPagina === totalPaginas;
+
+                const pagina = `
+                  <section class="pdf-page">
+                    ${construirEncabezado(numeroPagina, totalPaginas)}
+                    ${construirTabla(bloque)}
+                    ${totalFinalHTML}
+                  </section>
+                  ${esUltima ? "" : '<div class="html2pdf__page-break"></div>'}
+                `;
+
+                return pagina;
+            });
+
+            const contenedor = document.createElement("div");
+            contenedor.innerHTML = paginasHTML.join("");
+
+            // --- REINICIO TEMPORAL DEL SCROLL ---
+            const prevScroll =
+                window.pageYOffset ||
+                document.documentElement.scrollTop ||
+                document.body.scrollTop ||
+                0;
+            const prevBehavior = document.documentElement.style.scrollBehavior;
+
+            // salto instantáneo a 0,0
+            document.documentElement.style.scrollBehavior = "auto";
+            window.scrollTo(0, 0);
+            document.documentElement.scrollTop = 0;
+            document.body.scrollTop = 0;
+
+            // esperar a que el layout se estabilice
+            await new Promise((r) =>
+                requestAnimationFrame(() => requestAnimationFrame(r))
+            );
+
+            // 6) Exportar a PDF con html2pdf (ajusta opciones si ya usas otras)
+            // Asegúrate de tener html2pdf.js cargado en tu proyecto
+            const opt = {
+                margin: [5, 10, 0, 10],
+                image: { type: "jpeg", quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: {
+                    unit: "mm",
+                    format: "letter",
+                    orientation: "portrait",
+                },
+                pagebreak: { mode: ["css", "legacy"] },
+            };
+
+            try {
+                await html2pdf()
+                    .set(opt)
+                    .from(contenedor)
+                    .toPdf()
+                    .get("pdf")
+                    .then(function (pdf) {
+                        pdf.save(fileName); // Se fuerza el nombre del archivo
+                    });
+            } finally {
+                // Restaurar scroll del usuario
+                document.documentElement.style.scrollBehavior =
+                    prevBehavior || "";
+                window.scrollTo(0, prevScroll);
+            }
+        },
+        async ExportSolicitudMaterialesExcel(
+            encabezado,
+            detalles,
+            logoUrl = "/build/images/ventanar_logo_2.png"
+        ) {
+            const fechaHoy = new Date().toISOString().slice(0, 10);
+            const fileName = `solicitud_materiales_${fechaHoy}.xlsx`;
+
+            const wb = new ExcelJS.Workbook();
+            wb.creator = "Skala - Sodeker SAS";
+            wb.created = new Date();
+
+            const ws = wb.addWorksheet("Solicitud Materiales", {
+                pageSetup: {
+                    paperSize: 9,
+                    orientation: "landscape",
+                    fitToPage: true,
+                    fitToWidth: 1,
+                    fitToHeight: 0,
+                    margins: {
+                        left: 0.3,
+                        right: 0.3,
+                        top: 0.5,
+                        bottom: 0.5,
+                        header: 0.2,
+                        footer: 0.2,
+                    },
+                    printTitlesRow: "7:7",
+                    printGridlines: false,
+                },
+                views: [{ state: "frozen", ySplit: 7, showGridLines: true }],
+            });
+
+            // --------- COLUMNAS ----------
+            // A margen; B más ancha (referencia); C..G = material; H = pendiente; I = bloque derecho
+            ws.columns = [
+                { header: "", key: "A", width: 8 }, // margen
+                { header: "", key: "B", width: 32 }, // REFERENCIA (más ancho)
+                { header: "", key: "C", width: 14 },
+                { header: "", key: "D", width: 22 },
+                { header: "", key: "E", width: 24 },
+                { header: "", key: "F", width: 12 },
+                { header: "", key: "G", width: 20 },
+                { header: "", key: "H", width: 16 }, // PENDIENTE
+                { header: "", key: "I", width: 18 }, // CÓDIGO/Versión/Fecha
+            ];
+
+            ws.getRow(1).height = 6; // fila 1 vacía
+
+            // --------- CABECERA SUPERIOR ---------
+            // Logo: combinar B2:B4 y centrar
+            ws.mergeCells("B2:B4");
+            ws.getCell("B2").alignment = {
+                vertical: "middle",
+                horizontal: "center",
+            };
+            try {
+                const base64 = await fetchAsBase64(logoUrl);
+                const imgId = wb.addImage({ base64, extension: "png" });
+                ws.addImage(imgId, "B2:B4");
+            } catch (_) {}
+            box(ws, "B2:B4");
+
+            // Obra 2 filas (C2:G3) centrado + borde
+            ws.mergeCells("C2:G3");
+            ws.getCell("C2").value = (encabezado?.nombre_obra ?? "").toString();
+            ws.getCell("C2").alignment = {
+                vertical: "middle",
+                horizontal: "center",
+                wrapText: true,
+            };
+            ws.getCell("C2").font = { size: 12 };
+            box(ws, "C2:G3");
+
+            // Radicado 1 fila (C4:G4) centrado + borde
+            ws.mergeCells("C4:G4");
+            ws.getCell("C4").value = (
+                encabezado?.consecutivo_radicado ?? ""
+            ).toString();
+            ws.getCell("C4").alignment = {
+                vertical: "middle",
+                horizontal: "center",
+            };
+            ws.getCell("C4").font = { size: 14, bold: true };
+            box(ws, "C4:G4");
+
+            // Bloque derecho (I2:I4) alineado a la derecha + borde
+            ws.mergeCells("H2:H4");
+            ws.getCell("H2").value =
+                "CÓDIGO: F-DES-003\nVERSIÓN: 05\nFECHA: 15-11-2022";
+            ws.getCell("H2").alignment = {
+                vertical: "middle",
+                horizontal: "right",
+                wrapText: true,
+            };
+            ws.getCell("H2").font = { size: 9 };
+            box(ws, "H2:H4");
+
+            ws.getRow(2).height = 22;
+            ws.getRow(3).height = 22;
+            ws.getRow(4).height = 18;
+
+            // --------- FILA DE CAJAS (B..G) ---------
+            // (B:C)=FECHA, D=ORDEN, (E:F)=SOLICITANTE, G=CONSECUTIVO
+            ws.mergeCells("C5:D5");
+            ws.mergeCells("E5:F5");
+            ws.mergeCells("G5:H5");
+            setRich(
+                ws.getCell("B5"),
+                "FECHA",
+                (encabezado?.fecha_texto ?? encabezado?.fecha ?? "").toString()
+            );
+            setRich(
+                ws.getCell("C5"),
+                "ORDEN PRODUCCIÓN",
+                (encabezado?.orden_produccion ?? "").toString()
+            );
+            setRich(
+                ws.getCell("E5"),
+                "SOLICITANTE",
+                (encabezado?.nombre_solicitante ?? "").toString()
+            );
+            setRich(
+                ws.getCell("G5"),
+                "CONSECUTIVO Nº",
+                (encabezado?.consecutivo ?? "").toString()
+            );
+
+            ["B5", "C5", "D5", "E5", "F5", "G5", "H5"].forEach(
+                (a) =>
+                    (ws.getCell(a).alignment = {
+                        vertical: "middle",
+                        horizontal: "left",
+                        wrapText: true,
+                    })
+            );
+            ws.getRow(5).height = 32;
+            box(ws, "B5:B5");
+            box(ws, "C5:D5");
+            box(ws, "E5:F5");
+            box(ws, "G5:H5");
+
+            // --------- BARRA "SOLICITUD MATERIALES" ---------
+            ws.mergeCells("B6:H6");
+            ws.getCell("B6").value = "SOLICITUD MATERIALES";
+            ws.getCell("B6").alignment = {
+                vertical: "middle",
+                horizontal: "center",
+            };
+            ws.getRow(6).font = { bold: true };
+            ws.getRow(6).height = 20;
+            box(ws, "B6:H6");
+
+            // --------- ENCABEZADO DE TABLA ---------
+            ws.getCell("B7").value = "REFERENCIA";
+            ws.mergeCells("C7:G7");
+            ws.getCell("C7").value = "MATERIAL";
+            ws.getCell("H7").value = "PENDIENTE";
+
+            ["B7", "C7", "H7"].forEach((addr) => {
+                const c = ws.getCell(addr);
+                c.font = { bold: true };
+                c.alignment = {
+                    vertical: "middle",
+                    horizontal: "center",
+                    wrapText: true,
+                };
+                c.fill = {
+                    type: "pattern",
+                    pattern: "solid",
+                    fgColor: { argb: "FFF2F2F2" },
+                };
+            });
+            ws.getRow(7).height = 20;
+            box(ws, "B7:H7");
+
+            // --------- DATOS (desde fila 8) ---------
+            let r = 8;
+            (detalles || []).forEach((d, i) => {
+                // REFERENCIA
+                ws.getCell(`B${r}`).value = d?.referencia ?? "";
+                ws.getCell(`B${r}`).alignment = {
+                    vertical: "middle",
+                    horizontal: "left",
+                    wrapText: true,
+                };
+
+                // MATERIAL (C..G)
+                ws.mergeCells(`C${r}:G${r}`);
+                ws.getCell(`C${r}`).value = d?.descripcion ?? "";
+                ws.getCell(`C${r}`).alignment = {
+                    vertical: "middle",
+                    horizontal: "left",
+                    wrapText: true,
+                };
+
+                // PENDIENTE (H) numérico
+                const num = toNumber(d?.cantidad_pendiente);
+                ws.getCell(`H${r}`).value = num;
+                // ws.getCell(`H${r}`).numFmt = "#,##0.###";
+                ws.getCell(`H${r}`).alignment = {
+                    vertical: "middle",
+                    horizontal: "right",
+                };
+
+                ws.getRow(r).height = 18;
+
+                // cebra
+                if (i % 2 === 1)
+                    ["B", "C", "D", "E", "F", "G", "H"].forEach((col) => {
+                        ws.getCell(`${col}${r}`).fill = {
+                            type: "pattern",
+                            pattern: "solid",
+                            fgColor: { argb: "FFF8F8F8" },
+                        };
+                    });
+
+                // bordes
+                box(ws, `B${r}:H${r}`);
+                r++;
+            });
+
+            // --------- DESCARGA ---------
+            const buffer = await wb.xlsx.writeBuffer();
+            const blob = new Blob([buffer], {
+                type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+
+            // ===== Helpers =====
+            function box(sheet, range) {
+                const [s, e] = range.split(":");
+                const start = sheet.getCell(s),
+                    end = sheet.getCell(e || s);
+                for (let rr = start.row; rr <= end.row; rr++) {
+                    for (let cc = start.col; cc <= end.col; cc++) {
+                        const cell = sheet.getCell(rr, cc);
+                        const isTop = rr === start.row,
+                            isBottom = rr === end.row,
+                            isLeft = cc === start.col,
+                            isRight = cc === end.col;
+                        cell.border = {
+                            top: isTop
+                                ? { style: "thin" }
+                                : cell.border?.top || undefined,
+                            bottom: isBottom
+                                ? { style: "thin" }
+                                : cell.border?.bottom || undefined,
+                            left: isLeft
+                                ? { style: "thin" }
+                                : cell.border?.left || undefined,
+                            right: isRight
+                                ? { style: "thin" }
+                                : cell.border?.right || undefined,
+                        };
+                    }
+                }
+            }
+            function setRich(cell, label, value) {
+                cell.value = {
+                    richText: [
+                        { text: `${label}\n`, font: { bold: true } },
+                        { text: `${value ?? ""}` },
+                    ],
+                };
+            }
+            async function fetchAsBase64(url) {
+                const res = await fetch(url, { mode: "cors" });
+                const blob = await res.blob();
+                return await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onloadend = () =>
+                        resolve(reader.result.split(",")[1]);
+                    reader.onerror = reject;
+                    reader.readAsDataURL(blob);
+                });
+            }
+            function toNumber(v) {
+                if (typeof v === "number") return v;
+                if (typeof v === "string") {
+                    const cleaned = v.replace(/\./g, "").replace(",", ".");
+                    const n = Number(cleaned);
+                    return isNaN(n) ? null : n;
+                }
+                return v == null ? null : Number(v);
+            }
         },
     },
     /**

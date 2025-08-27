@@ -875,6 +875,7 @@ class ControlEnsambleController extends Controller
                     ->where('sml.id_radicado', '=', $id_radicado);
             })
             ->where('m.id_radicado', $id_radicado)
+            ->where('m.id_categoria_material', 1)
             ->select(
                 'm.id',
                 'm.referencia',
@@ -1016,7 +1017,8 @@ class ControlEnsambleController extends Controller
                         'radicaciones.consecutivo as consecutivo_radicado',
                         'solicitudes_materiales.id_orden_produccion',
                         'ordenes_produccion_radicados.orden_produccion',
-                        'users.name as nombre_solicitante'
+                        'users.name as nombre_solicitante',
+                        'solicitudes_materiales.is_recibido'
                     )
                     ->distinct()
                     ->get();
@@ -1041,7 +1043,8 @@ class ControlEnsambleController extends Controller
                         'radicaciones.consecutivo as consecutivo_radicado',
                         'solicitudes_materiales.id_orden_produccion',
                         'ordenes_produccion_radicados.orden_produccion',
-                        'users.name as nombre_solicitante'
+                        'users.name as nombre_solicitante',
+                        'solicitudes_materiales.is_recibido'
                     )
                     ->distinct()
                     ->get();
@@ -1076,6 +1079,7 @@ class ControlEnsambleController extends Controller
             $solicitud_material->consecutivo = $consecutivo;
             $solicitud_material->fecha = date('Y-m-d');
             $solicitud_material->estado = 1; // Estado inicial
+            $solicitud_material->is_recibido = 0; // inicial
             $solicitud_material->id_usuario_crea = $id_usuario ;
             $solicitud_material->id_usuario_modifica = $id_usuario ;
             $solicitud_material->created_at = date('Y-m-d H:i:s');
@@ -1124,8 +1128,9 @@ class ControlEnsambleController extends Controller
                     'materiales.referencia',
                     'materiales.descripcion',
                     'solicitudes_materiales_lines.cantidad',
-                    'solicitudes_materiales_lines.estado'
+                    'solicitudes_materiales_lines.estado',
                 )
+                ->orderByRaw('FIELD(solicitudes_materiales_lines.estado, 2, 3, 1, 4)')
                 ->get()
                 ->map(function ($item) {
                     $item->seleccionado = false;
@@ -1155,7 +1160,6 @@ class ControlEnsambleController extends Controller
                     return $item;
 
                 })
-                ->sortByDesc('cantidad_pendiente') // 🔥 Aquí está el ordenamiento
                 ->values(); // 🔄 Reindexar (opcional si usas la colección en Vue o JSON)
 
             $mensaje = [
@@ -1179,55 +1183,81 @@ class ControlEnsambleController extends Controller
         $userId = Auth::id();
         $fechaActual = date("Y-m-d");
         $fechaHoraActual = date("Y-m-d H:i:s");
-        $estado = $datos->estado;
+        $estado = $datos->estado_solicitud;
+        DB::beginTransaction();
         try {
-            // Insertar en detalles
+                // Insertar en detalles
 
-            DB::table('solicitudes_materiales_lines_detalles')->insert([
-                'id_solicitud_material_line' => $datos->id,
-                'tipo' => 2,
-                'fecha' => $fechaActual,
-                'cantidad' => $datos->cantidad,
-                'id_usuario_crea' => $userId,
-                'id_usuario_modifica' => $userId,
-                'created_at' => $fechaHoraActual,
-                'updated_at' => $fechaHoraActual,
-            ]);
+                DB::table('solicitudes_materiales_lines_detalles')->insert([
+                    'id_solicitud_material_line' => $datos->id,
+                    'tipo' => 2,
+                    'fecha' => $fechaActual,
+                    'cantidad' => $datos->cantidad,
+                    'id_usuario_crea' => $userId,
+                    'id_usuario_modifica' => $userId,
+                    'created_at' => $fechaHoraActual,
+                    'updated_at' => $fechaHoraActual,
+                ]);
 
-            if ($datos->estado != 2) {
-                // Obtener id_solicitud_material y actualizar la línea
                 $line = DB::table('solicitudes_materiales_lines')
                     ->select('id_solicitud_material')
                     ->where('id', $datos->id)
                     ->first();
-                DB::table('solicitudes_materiales_lines')
-                    ->where('id', $datos->id)
-                    ->update([
-                        'estado' => $datos->estado,
-                        'id_usuario_modifica' => $userId,
-                        'updated_at' => $fechaHoraActual,
-                    ]);
-
-                if($datos->estado_solicitud != 2){
-                    // Verificar si todas las líneas están completadas
-                    $allLinesCompleted = !DB::table('solicitudes_materiales_lines')
-                        ->where('id_solicitud_material', $line->id_solicitud_material)
-                        ->where('estado', '<>', 4)
-                        ->exists();
-
-                    // Actualizar estado de la solicitud principal
-                    DB::table('solicitudes_materiales')
-                        ->where('id', $line->id_solicitud_material)
+                if ($datos->estado != 2) {
+                    // Obtener id_solicitud_material y actualizar la línea
+                    DB::table('solicitudes_materiales_lines')
+                        ->where('id', $datos->id)
                         ->update([
-                            'estado' => $allLinesCompleted ? 4 : 3,
-                            'updated_at' => $fechaHoraActual,
+                            'estado' => $datos->estado,
                             'id_usuario_modifica' => $userId,
+                            'updated_at' => $fechaHoraActual,
                         ]);
 
-                        $estado = $allLinesCompleted ? 4 : 3;
+                    if($datos->estado_solicitud != 2){
+                        // Verificar si todas las líneas están completadas
+                        $allLinesCompleted = !DB::table('solicitudes_materiales_lines')
+                            ->where('id_solicitud_material', $line->id_solicitud_material)
+                            ->where('estado', '<>', 4)
+                            ->exists();
 
+                        // Actualizar estado de la solicitud principal
+                        DB::table('solicitudes_materiales')
+                            ->where('id', $line->id_solicitud_material)
+                            ->update([
+                                'estado' => $allLinesCompleted ? 4 : 3,
+                                'updated_at' => $fechaHoraActual,
+                                'id_usuario_modifica' => $userId,
+                            ]);
+
+                            $estado = $allLinesCompleted ? 4 : 3;
+
+                    }
                 }
-                }
+                // ¿Existe alguna línea donde total gestionado != total confirmado?
+                $diffExists = DB::table('solicitudes_materiales_lines as sml')
+                ->leftJoin('solicitudes_materiales_lines_detalles as d', 'sml.id', '=', 'd.id_solicitud_material_line')
+                ->where('sml.id_solicitud_material', $line->id_solicitud_material)
+                ->selectRaw("
+                    sml.id,
+                    COALESCE(SUM(CASE WHEN d.tipo = 1 THEN d.cantidad ELSE 0 END), 0) AS total_gestionado,
+                    COALESCE(SUM(CASE WHEN d.tipo = 2 THEN d.cantidad ELSE 0 END), 0) AS total_confirmado
+                ")
+                ->groupBy('sml.id')
+                ->havingRaw('total_gestionado <> total_confirmado')
+                ->exists();
+
+                $allLinesMatched = !$diffExists;
+
+                // Actualizar el campo is_recibido en la solicitud
+                DB::table('solicitudes_materiales')
+                ->where('id', $line->id_solicitud_material)
+                ->update([
+                    'is_recibido' => $allLinesMatched ? 1 : 0,
+                    'updated_at' => $fechaHoraActual,
+                    'id_usuario_modifica' => $userId,
+                ]);
+
+
                 // Obtener todos los registros de solicitudes_materiales_lines_detalles por id_solicitud_material_line
                 $solicitudes_materiales_lines_detalles = DB::table('solicitudes_materiales_lines_detalles as sd')
                     ->leftJoin('users', 'sd.id_usuario_crea', '=', 'users.id')
@@ -1240,6 +1270,7 @@ class ControlEnsambleController extends Controller
                         'users.name as nombre_responsable'
                     )
                     ->get();
+            DB::commit();
                 return json_encode([
                 "Titulo" => "Éxito",
                 "Respuesta" => "El material se confirmo correctamente.",
@@ -1248,6 +1279,7 @@ class ControlEnsambleController extends Controller
                 "estado_solicitud" => $estado
             ]);
         } catch (\Throwable $th) {
+            dd($th);
             return json_encode([
                 "Titulo" => "Error",
                 "Respuesta" => "Algo salió mal, contacte con el administrador del sistema.",
@@ -1343,6 +1375,30 @@ class ControlEnsambleController extends Controller
                 $estadoSolicitud = $estado_solicitud;
             }
 
+            // ¿Existe alguna línea donde total gestionado != total confirmado?
+            $diffExists = DB::table('solicitudes_materiales_lines as sml')
+                ->leftJoin('solicitudes_materiales_lines_detalles as d', 'sml.id', '=', 'd.id_solicitud_material_line')
+                ->where('sml.id_solicitud_material', $idSolicitud)
+                ->selectRaw("
+                    sml.id,
+                    COALESCE(SUM(CASE WHEN d.tipo = 1 THEN d.cantidad ELSE 0 END), 0) AS total_gestionado,
+                    COALESCE(SUM(CASE WHEN d.tipo = 2 THEN d.cantidad ELSE 0 END), 0) AS total_confirmado
+                ")
+                ->groupBy('sml.id')
+                ->havingRaw('total_gestionado <> total_confirmado')
+                ->exists();
+
+            $allLinesMatched = !$diffExists;
+
+            // Actualizar el campo is_recibido en la solicitud
+            DB::table('solicitudes_materiales')
+                ->where('id', $idSolicitud)
+                ->update([
+                    'is_recibido' => $allLinesMatched ? 1 : 0,
+                    'updated_at' => $fechaHoraActual,
+                    'id_usuario_modifica' => $userId,
+                ]);
+
             DB::commit();
 
             return response()->json([
@@ -1361,5 +1417,46 @@ class ControlEnsambleController extends Controller
                 "Tipo" => "error"
             ]);
         }
+    }
+    public function ListarSolicitudesGestionadas()
+    {
+        try {
+            $solicitudes_materiales = DB::table('solicitudes_materiales')
+                ->join('ordenes_produccion_radicados', 'ordenes_produccion_radicados.id', '=', 'solicitudes_materiales.id_orden_produccion')
+                ->join('radicaciones', 'ordenes_produccion_radicados.id_radicado', '=', 'radicaciones.id')
+                ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
+                ->join('obras', 'contratos.idObra', '=', 'obras.id')
+                ->leftJoin('users', 'users.id', '=', 'solicitudes_materiales.id_usuario_crea')
+                ->where('solicitudes_materiales.is_recibido', 0)
+                ->whereIn('solicitudes_materiales.estado', [2,3])
+                ->select(
+                    'solicitudes_materiales.id',
+                    'solicitudes_materiales.consecutivo',
+                    'solicitudes_materiales.fecha',
+                    'solicitudes_materiales.estado',
+                    'obras.nombre as nombre_obra',
+                    'radicaciones.consecutivo as consecutivo_radicado',
+                    'solicitudes_materiales.id_orden_produccion',
+                    'ordenes_produccion_radicados.orden_produccion',
+                    'users.name as nombre_solicitante',
+                    'solicitudes_materiales.id_usuario_crea as id_solicitante'
+                )
+                ->distinct()
+                ->get();
+
+            $mensaje = [
+                "Titulo" => "Éxito",
+                "Respuesta" => "Se obtuvieron las solicitudes gestionadas.",
+                "Tipo" => "success",
+                "solicitudes_materiales" => $solicitudes_materiales
+            ];
+        } catch (\Throwable $th) {
+            $mensaje = [
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salió mal. Contáctese con el administrador del sistema.",
+                "Tipo" => "error"
+            ];
+        }
+        return json_encode($mensaje);
     }
 }
