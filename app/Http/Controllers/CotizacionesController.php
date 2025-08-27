@@ -382,7 +382,7 @@ class CotizacionesController extends Controller {
             $cotizacionItem->valor_unit = 0;
             $cotizacionItem->valor_total = 0;
             $cotizacionItem->notas = $datos->notas;
-            $cotizacionItem->estado = 0;
+            $cotizacionItem->estado = 1;
             $cotizacionItem->id_usuario_crea = auth()->user()->id;
             $cotizacionItem->created_at = date('Y-m-d H:i:s');
             $cotizacionItem->id_usuario_modifica = auth()->user()->id;
