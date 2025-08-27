@@ -115,19 +115,18 @@ let vue_control_calidad = new Vue({
         },
         FiltrarOrdenesCalidad() {
             let id_radicado = $("#sel_obra").val();
+            console.log(id_radicado);
+
             let consecutivo_radicado =
                 $("#txt_cod_rad_filtro").val()?.toLowerCase() || "";
             this.estadoActivo = "todos";
 
             let resultado = [];
 
-            if (
-                (id_radicado && id_radicado != "todos") ||
-                consecutivo_radicado != ""
-            ) {
+            if (id_radicado != "todos" || consecutivo_radicado != "") {
                 resultado = this.control_calidadold.filter((item) => {
                     let cumpleIdRadicado =
-                        id_radicado && id_radicado != "todos"
+                        id_radicado != "todos"
                             ? item.id_radicado == id_radicado
                             : true;
 
@@ -141,6 +140,8 @@ let vue_control_calidad = new Vue({
                     return cumpleIdRadicado && cumpleConsecutivo;
                 });
             } else {
+                console.log("entro");
+
                 resultado = this.control_calidadold.slice(); // copia completa
             }
 
@@ -173,6 +174,7 @@ let vue_control_calidad = new Vue({
             );
             this.ordenes_produccion_radicados = [];
             this.ordenes_produccion_radicadosold = [];
+            this.mostrarFiltros = false;
             vue_global.ajax_peticion("MostrarControlCalidad", registro, [
                 (respuesta) => {
                     this.btnMostrar = "Ver";
@@ -798,6 +800,17 @@ let vue_control_calidad = new Vue({
         },
         MostrarFiltros() {
             this.mostrarFiltros = !this.mostrarFiltros;
+            this.$nextTick(() => {
+                // Destruir cualquier instancia previa de Select2
+                $(".select2Filtro").each(function () {
+                    if ($(this).hasClass("select2-hidden-accessible")) {
+                        $(this).select2("destroy");
+                    }
+                });
+                $(".select2Filtro").select2({
+                    dropdownParent: $("#filtros"),
+                });
+            });
         },
         Buscar() {
             let dato = $("#txt_busqueda_datatable").val().toLowerCase().trim();
@@ -978,10 +991,5 @@ let vue_control_calidad = new Vue({
         this.ObtenerRolUsuario();
         this.ListarControlCalidad();
         this.ListarDatosIniciales();
-        this.$nextTick(() => {
-            $(".select2Filtro").select2({
-                dropdownParent: $("#filtros"),
-            });
-        });
     },
 });
