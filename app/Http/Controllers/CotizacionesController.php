@@ -5685,6 +5685,10 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
             $id_cotizacion = $datos->idCotizacion;
             $adicionales_seleccionados = $datos->adicionales; // array de ids
 
+            $id_version_cotizacion_actual = Cotizacion::find($id_cotizacion)->id_version_actual;
+            
+            $version = CotizacionVersion::find($id_version_cotizacion_actual);
+
             foreach ($adicionales_seleccionados as $adicional) {
                 $cotizacion_adicional =  new CotizacionAdicional();
                 $cotizacion_adicional->id_cotizacion = $id_cotizacion;
@@ -5717,6 +5721,16 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
                 $cotizacion_adicional->updated_at = date('Y-m-d H:i:s');
                 $cotizacion_adicional->estado = 1; // Activo
                 $cotizacion_adicional->save();
+
+                $ids_adicionales = $version ? json_decode($version->ids_adicionales ?? '[]', true) : [];
+                $ids_adicionales[] = $cotizacion_adicional->id;
+                $ids_adicionales = array_values(array_unique($ids_adicionales));
+                if ($version) {
+                    $version->ids_adicionales = json_encode($ids_adicionales);
+                    $version->id_usuario_modifica = auth()->user()->id;
+                    $version->updated_at = date('Y-m-d H:i:s');
+                    $version->save();
+                }
             }
 
             return response()->json([
