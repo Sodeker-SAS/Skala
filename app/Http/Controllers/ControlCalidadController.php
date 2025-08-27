@@ -99,6 +99,7 @@ class ControlCalidadController extends Controller
                         'ordenes_produccion_radicados.estado_silicona',
                     )
                     ->where('ordenes_produccion_radicados.id_radicado', $id_radicado)
+                    ->whereNotIn('ordenes_produccion_radicados.actividad', [10, 11, 12, 8, 14, 15])
                     ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
                     ->groupBy(
                         'ordenes_produccion_radicados.id',
@@ -400,7 +401,8 @@ class ControlCalidadController extends Controller
                 $estadoCalidad = DB::table('ordenes_produccion_radicados')
                     ->where('id_radicado', $id_radicado)
                     ->whereNotNull('orden_produccion')
-                    ->where('actividad', '!=', 0)
+                    // ->where('actividad', '!=', 0)
+                    ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
                     ->pluck('estado_calidad');
 
                 if ($estadoCalidad->isNotEmpty()) {
@@ -459,4 +461,90 @@ class ControlCalidadController extends Controller
         }
         return json_encode($mensaje);
     }
+    //Funcion de generar ordenes de calidad desde 0
+    public function CrearOrdenesControlCalidad()
+    {
+        try {
+            $noProcesadas = [];
+    
+            $ordenes = DB::table('ordenes_produccion_radicados as opr')
+                ->leftJoin('control_ensamble as ce', 'ce.id_radicado', '=', 'opr.id_radicado')
+                ->leftJoin('control_silicona as cs', 'cs.id_radicado', '=', 'opr.id_radicado')
+                ->whereNotNull('opr.orden_produccion')
+                ->where('opr.actividad', 9)
+                ->select('opr.id_radicado', 'cs.id as id_control_silicona', 'ce.id as id_control_ensamble')
+                ->distinct()
+                ->get();
+    
+            foreach ($ordenes as $orden) {
+                $id_radicado = $orden->id_radicado;
+    
+                // Verificar si ya existe un control de calidad para este radicado
+                $existeCalidad = control_calidad::where('id_radicado', $id_radicado)->exists();
+                if ($existeCalidad) continue;
+    
+                // Determinar origen y id_control_origen
+                if ($orden->id_control_silicona) {
+                    $id_control_origen = $orden->id_control_silicona;
+                    $origen = 2;
+                } elseif ($orden->id_control_ensamble) {
+                    $id_control_origen = $orden->id_control_ensamble;
+                    $origen = 1;
+                } else {
+                    // No existe ni en silicona ni en ensamble
+                    $noProcesadas[] = $id_radicado;
+                    continue;
+                }
+    
+                // Generar consecutivo
+                $ultimo = control_calidad::orderBy('id', 'desc')->first();
+                $consecutivo = $ultimo ? (int) $ultimo->consecutivo + 1 : 1;
+                $consecutivo = str_pad($consecutivo, 3, "0", STR_PAD_LEFT);
+    
+                // Calcular estado_calidad para el radicado
+                $estados = DB::table('ordenes_produccion_radicados')
+                    ->where('id_radicado', $id_radicado)
+                    ->whereNotNull('orden_produccion')
+                    ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
+                    ->pluck('estado_calidad');
+    
+                $estado_calidad = 1;
+                if ($estados->every(fn($e) => $e == 2)) {
+                    $estado_calidad = 3;
+                } elseif ($estados->contains(1) || $estados->contains(2)) {
+                    $estado_calidad = 2;
+                }
+    
+                // Crear el control de calidad
+                control_calidad::create([
+                    'id_control_origen'   => $id_control_origen,
+                    'id_radicado'         => $id_radicado,
+                    'fecha'               => date('Y-m-d'),
+                    'consecutivo'         => $consecutivo,
+                    'estado'              => $estado_calidad,
+                    'origen'              => $origen,
+                    'id_usuario_crea'     => Auth::id(),
+                    'id_usuario_modifica' => Auth::id(),
+                    'created_at'          => date('Y-m-d H:i:s'),
+                    'updated_at'          => date('Y-m-d H:i:s'),
+                ]);
+            }
+    
+            // Mostrar array de radicados que no se pudieron procesar
+            return response()->json([
+                'status' => 'finalizado',
+                'no_procesadas' => $noProcesadas,
+                'total_no_procesadas' => count($noProcesadas),
+            ]);
+    
+        } catch (\Throwable $th) {
+            report($th);
+            return response()->json([
+                'status' => 'error',
+                'mensaje' => 'Ocurrió un error al crear las órdenes de calidad.',
+                'error' => $th->getMessage(),
+            ], 500);
+        }
+    }
+    
 }
