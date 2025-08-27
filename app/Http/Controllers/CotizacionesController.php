@@ -334,6 +334,7 @@ class CotizacionesController extends Controller {
                 if ((int)($versionActual->id_parametros ?? 0) !== (int)$param->id) {
                     $versionActual->id_parametros       = $param->id;
                 }
+                $versionActual->id_totales_cotizacion = $cotizacionTotales->id;
                 $versionActual->id_usuario_modifica = auth()->id();
                 $versionActual->updated_at          = $now;
                 $versionActual->save();
@@ -387,6 +388,20 @@ class CotizacionesController extends Controller {
             $cotizacionItem->id_usuario_modifica = auth()->user()->id;
             $cotizacionItem->updated_at = date('Y-m-d H:i:s');
             $cotizacionItem->save();
+
+
+            $id_version_cotizacion_actual = Cotizacion::find($datos->idCotizacion)->id_version_actual ?? null;
+
+            $version = CotizacionVersion::find($id_version_cotizacion_actual);
+            $ids_items = $version ? json_decode($version->ids_items ?? '[]', true) : [];
+            $ids_items[] = $cotizacionItem->id;
+            $ids_items = array_values(array_unique($ids_items));
+            if ($version) {
+                $version->ids_items = json_encode($ids_items);
+                $version->id_usuario_modifica = auth()->user()->id;
+                $version->updated_at = date('Y-m-d H:i:s');
+                $version->save();
+            }
 
 
             // Preparar el item para la respuesta y usarlo en el JS
@@ -1910,6 +1925,15 @@ class CotizacionesController extends Controller {
             $totales->id_usuario_modifica = auth()->user()->id;
             $totales->updated_at = date('Y-m-d H:i:s');
             $totales->save();
+
+            // Guardar id_totales en la version actual
+            $id_version_cotizacion_actual = Cotizacion::find($id_cotizacion)->id_version_actual;
+
+            $version = CotizacionVersion::find($id_version_cotizacion_actual);
+            $version->id_totales_cotizacion = $totales->id;
+            $version->id_usuario_modifica = auth()->user()->id;
+            $version->updated_at = date('Y-m-d H:i:s');
+            $version->save();
 
             $this->CalcularItemsEquivalencia($id_cotizacion, $costo_total); 
 
