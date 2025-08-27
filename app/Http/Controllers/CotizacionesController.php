@@ -5661,6 +5661,18 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
             $obra = Obra::find($cotizacion->id_obra);
             $nombre_obra = $obra ? $obra->nombre : 'Obra no encontrada';
 
+            // Si el nuevo estado es "Creado" (1), actualizar estado de la versión actual (version finalizado`)
+            if ($estado == 1) {
+                $id_version_cotizacion_actual = $cotizacion->id_version_actual;
+                $version = CotizacionVersion::find($id_version_cotizacion_actual);
+                if ($version) {
+                    $version->estado = 1; // Cambia estado de versión a "Aprobada"
+                    $version->id_usuario_modifica = auth()->user()->id;
+                    $version->updated_at = date('Y-m-d H:i:s');
+                    $version->save();
+                }
+            }
+
             return response()->json([
                 'status' => 'success',
                 'titulo' => 'Éxito',
