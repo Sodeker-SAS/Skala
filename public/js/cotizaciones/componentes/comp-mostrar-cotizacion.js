@@ -7,6 +7,10 @@ Vue.component("comp-mostrar-cotizacion", {
   },
   data: function () {
     return {
+      
+      versionesCotizacion: [],
+      idVersionSeleccionada: null, // ID de la versión seleccionada
+
       encabezadoCotizacion: [],
       itemsCotizacion: [],
       informacionGeneral: {
@@ -58,6 +62,7 @@ Vue.component("comp-mostrar-cotizacion", {
     MostrarCotizacion() {
       const registro = {
         idCotizacion: this.idCotizacion,
+        idVersion: this.idVersionSeleccionada
       };
 
       vue_global.ajax_peticion("MostrarCotizacion", registro, [
@@ -825,12 +830,35 @@ Vue.component("comp-mostrar-cotizacion", {
           ]);
         }
       });
-    }
+    },
+
+    ObtenerVersionesCotizacion() {
+      const registro = {
+        idCotizacion: this.idCotizacion
+      };
+
+      return new Promise((resolve, reject) => {
+        vue_global.ajax_peticion("ObtenerVersionesCotizacion", registro, [
+          (respuesta) => {
+            if (respuesta.status == 'success') {
+              this.versionesCotizacion = respuesta.versiones;
+              this.idVersionSeleccionada = respuesta.id_version_actual;
+              resolve(respuesta);
+            }else {
+              reject(new Error("Error al obtener versiones"));
+            }
+          }
+        ], (error) => { 
+          reject(error)
+        });
+      });
+    },
 
   },
   computed: {},
   props: ["idCotizacion", "tipoVista", "tipoUser"],
-  mounted() {
+  async mounted() {
+    await this.ObtenerVersionesCotizacion();
     this.MostrarCotizacion();
     this.ObtenerDetallesCostosCotizacion();
   },

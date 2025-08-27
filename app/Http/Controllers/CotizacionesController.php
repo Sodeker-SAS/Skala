@@ -2473,24 +2473,132 @@ class CotizacionesController extends Controller {
         }
     }
 
-    public function MostrarCotizacion(Request $request) {
+    // public function MostrarCotizacion(Request $request) {
+    //     try {
+    //         $datos = json_decode($request->data);
+    //         $id_cotizacion = $datos->idCotizacion;
+    //         $id_version_cotizacion = $datos->idVersion; 
+
+    //         $cotizacion = DB::table('cotizaciones as c')
+    //             ->join('terceros as t', 'c.id_tercero',             '=', 't.id')
+    //             ->join('obras as o',      'c.id_obra',               '=', 'o.id')
+    //             ->join('municipios as m','o.idMunicipio',            '=', 'm.id_municipio')
+    //             ->join('departamentos as d','m.departamento_id',     '=', 'd.id_departamento')
+    //             ->join('tipos_iva as ti', 'c.id_tipo_iva',           '=', 'ti.id')
+    //             ->join('configuraciones_cotizaciones_rangos as r','c.id_configuracion_rango','=','r.id')
+    //             ->where('c.id', $id_cotizacion)
+    //             ->select([
+    //                 'c.id                             AS id_cotizacion',
+    //                 't.nombreCompletoBusqueda         AS cliente',
+    //                 'o.nombre                         AS obra',
+    //                 DB::raw("CONCAT(UPPER(m.municipio), ', ', UPPER(d.departamento)) AS ciudad"),
+    //                 'o.direccion                      AS direccion',
+    //                 DB::raw("
+    //                     CASE c.id_clasificacion_cot
+    //                         WHEN 1 THEN 'PROYECTO NUEVO'
+    //                         WHEN 2 THEN 'EXPORTACION'
+    //                         WHEN 3 THEN 'RECOTIZACION'
+    //                         WHEN 4 THEN 'ADICIONAL'
+    //                         ELSE 'DESCONOCIDO'
+    //                     END AS clasificacion_cotizacion
+    //                 "),
+    //                 DB::raw("
+    //                     CASE c.id_clasificacion_obra
+    //                         WHEN 1 THEN 'VIVIENDA'
+    //                         WHEN 2 THEN 'INSTITUCIONAL'
+    //                         ELSE 'DESCONOCIDO'
+    //                     END AS clasificacion_obra
+    //                 "),
+    //                 'ti.descripcion                   AS iva_aplicado',
+    //                 'r.descripcion                    AS valor_estimado',
+    //                 'c.codigo                         AS codigo',
+    //                 'c.fecha_estimada_contratacion AS fecha_estimada_contratacion',
+    //                 'c.fecha_estimada_instalacion               AS fecha_estimada_instalacion',
+    //                 DB::raw('DATE(c.created_at)          AS fecha_creacion'),
+    //                 'c.notas                        AS notas',
+    //                 'c.estado                        AS estado',
+    //             ])
+    //             ->first();
+
+    //         if (!$cotizacion) {
+    //             return response()->json([
+    //                 'status' => 'error',
+    //                 'titulo' => 'Error',
+    //                 'mensaje' => 'Cotización no encontrada.'
+    //             ]);
+    //         }
+
+    //         return response()->json([
+    //             'status' => 'success',
+    //             'titulo' => 'Éxito',
+    //             'mensaje' => 'Cotización obtenida exitosamente.',
+    //             'cotizacion' => $cotizacion
+    //         ]);
+
+
+
+    //     } catch (\Throwable $th) {
+    //         return response()->json([
+    //             'status' => 'error',
+    //             'titulo' => 'Error',
+    //             'mensaje' => 'No se pudo mostrar la cotización. Error: ' . $th->getMessage()
+    //         ]);
+    //     }
+    // }
+
+    public function MostrarCotizacion(Request $request)
+    {
         try {
             $datos = json_decode($request->data);
-            $id_cotizacion = $datos->idCotizacion;
+            $id_cotizacion         = $datos->idCotizacion ?? null;
+            $id_version_cotizacion = $datos->idVersion   ?? null;
+
+            if (!$id_cotizacion) {
+                return response()->json([
+                    'status'  => 'error',
+                    'titulo'  => 'Error',
+                    'mensaje' => 'Falta el id de la cotización.',
+                ], 422);
+            }
+
+            // Si no mandan la versión, usa la versión actual de la cotización
+            if (!$id_version_cotizacion) {
+                $id_version_cotizacion = DB::table('cotizaciones')
+                    ->where('id', $id_cotizacion)
+                    ->value('id_version_actual');
+            }
 
             $cotizacion = DB::table('cotizaciones as c')
-                ->join('terceros as t', 'c.id_tercero',             '=', 't.id')
-                ->join('obras as o',      'c.id_obra',               '=', 'o.id')
-                ->join('municipios as m','o.idMunicipio',            '=', 'm.id_municipio')
-                ->join('departamentos as d','m.departamento_id',     '=', 'd.id_departamento')
-                ->join('tipos_iva as ti', 'c.id_tipo_iva',           '=', 'ti.id')
-                ->join('configuraciones_cotizaciones_rangos as r','c.id_configuracion_rango','=','r.id')
+                // datos de tercero/obra/ubicación
+                ->leftJoin('terceros as t',   'c.id_tercero',     '=', 't.id')
+                ->leftJoin('obras as o',      'c.id_obra',        '=', 'o.id')
+                ->leftJoin('municipios as m', 'o.idMunicipio',    '=', 'm.id_municipio')
+                ->leftJoin('departamentos as d','m.departamento_id','=','d.id_departamento')
+
+                // versión solicitada (o la actual)
+                ->leftJoin('cotizaciones_versiones as v', function ($join) use ($id_version_cotizacion) {
+                    $join->on('v.id_cotizacion', '=', 'c.id');
+                    if ($id_version_cotizacion) {
+                        $join->where('v.id', '=', $id_version_cotizacion);
+                    } else {
+                        // si no hay versión, este left join igual no filtrará; quedarán nulos
+                    }
+                })
+
+                // parámetros tomados desde la versión (clave del requerimiento)
+                ->leftJoin('cotizaciones_parametros as p', 'p.id', '=', 'v.id_parametros')
+
+                // descripciones de IVA y rango a partir de p.*
+                ->leftJoin('tipos_iva as ti', 'ti.id', '=', 'p.id_tipo_iva')
+                ->leftJoin('configuraciones_cotizaciones_rangos as r', 'r.id', '=', 'p.id_configuracion_rango')
+
                 ->where('c.id', $id_cotizacion)
+
                 ->select([
                     'c.id                             AS id_cotizacion',
                     't.nombreCompletoBusqueda         AS cliente',
                     'o.nombre                         AS obra',
-                    DB::raw("CONCAT(UPPER(m.municipio), ', ', UPPER(d.departamento)) AS ciudad"),
+                    DB::raw("CONCAT(UPPER(COALESCE(m.municipio,'')), ', ', UPPER(COALESCE(d.departamento,''))) AS ciudad"),
                     'o.direccion                      AS direccion',
                     DB::raw("
                         CASE c.id_clasificacion_cot
@@ -2508,40 +2616,44 @@ class CotizacionesController extends Controller {
                             ELSE 'DESCONOCIDO'
                         END AS clasificacion_obra
                     "),
-                    'ti.descripcion                   AS iva_aplicado',
-                    'r.descripcion                    AS valor_estimado',
-                    'c.codigo                         AS codigo',
-                    'c.fecha_estimada_contratacion AS fecha_estimada_contratacion',
-                    'c.fecha_estimada_instalacion               AS fecha_estimada_instalacion',
-                    DB::raw('DATE(c.created_at)          AS fecha_creacion'),
-                    'c.notas                        AS notas',
-                    'c.estado                        AS estado',
+                    'c.codigo',
+                    'c.fecha_estimada_contratacion',
+                    'c.fecha_estimada_instalacion',
+                    DB::raw('DATE(c.created_at) AS fecha_creacion'),
+                    'c.notas',
+                    'c.estado',
+
+                    // desde parámetros de la versión:
+                    'ti.descripcion as iva_aplicado',
+                    'r.descripcion  as valor_estimado',
                 ])
                 ->first();
 
             if (!$cotizacion) {
                 return response()->json([
-                    'status' => 'error',
-                    'titulo' => 'Error',
-                    'mensaje' => 'Cotización no encontrada.'
-                ]);
+                    'status'  => 'error',
+                    'titulo'  => 'Error',
+                    'mensaje' => 'Cotización no encontrada.',
+                ], 404);
             }
 
+            // sanea etiquetas si no hubo parámetros/version
+            $cotizacion->iva_aplicado  = $cotizacion->iva_aplicado  ?? 'SIN DEFINIR';
+            $cotizacion->valor_estimado = $cotizacion->valor_estimado ?? 'SIN DEFINIR';
+
             return response()->json([
-                'status' => 'success',
-                'titulo' => 'Éxito',
-                'mensaje' => 'Cotización obtenida exitosamente.',
-                'cotizacion' => $cotizacion
+                'status'     => 'success',
+                'titulo'     => 'Éxito',
+                'mensaje'    => 'Cotización obtenida exitosamente.',
+                'cotizacion' => $cotizacion,
             ]);
-
-
 
         } catch (\Throwable $th) {
             return response()->json([
-                'status' => 'error',
-                'titulo' => 'Error',
-                'mensaje' => 'No se pudo mostrar la cotización. Error: ' . $th->getMessage()
-            ]);
+                'status'  => 'error',
+                'titulo'  => 'Error',
+                'mensaje' => 'No se pudo mostrar la cotización. Error: ' . $th->getMessage(),
+            ], 500);
         }
     }
 
@@ -5789,6 +5901,40 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
                 'status' => 'error',
                 'titulo' => 'Error',
                 'mensaje' => 'Ocurrió un error al duplicar la cotización: ' . $th->getMessage(),
+            ], 500);
+        }
+    }
+
+    public function ObtenerVersionesCotizacion(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+            $id_cotizacion = $datos->idCotizacion;
+
+            $versiones = DB::table('cotizaciones_versiones as v')
+                ->join('users as u', 'v.id_usuario_crea', '=', 'u.id')
+                ->where('v.id_cotizacion', $id_cotizacion)
+                ->select([
+                    'v.*',
+                    'u.name as nombre_usuario_crea'
+                ])
+                ->orderBy('v.id', 'desc')
+                ->get();
+            
+            $version_actual = Cotizacion::find($id_cotizacion)->id_version_actual;
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Versiones de la cotización obtenidas exitosamente.',
+                'versiones' => $versiones,
+                'id_version_actual' => $version_actual,
+            ]);
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'Ocurrió un error al obtener las versiones de la cotización: ' . $th->getMessage(),
             ], 500);
         }
     }
