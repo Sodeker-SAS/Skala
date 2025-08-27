@@ -17,10 +17,10 @@ class Kernel extends ConsoleKernel {
         $schedule->command('getMailUps:create')->everySixHours();
         // $schedule->command('email:daily')->dailyAt('15:59');
         $schedule->command('envioArchivosNas')->everyTwoMinutes();
-        // $schedule->command('sync:materiales')
-        //     ->everyTenMinutes()
-        //     ->between('6:00', '22:00')
-        //     ->timezone('America/Bogota'); // Especifica la zona horaria de Colombia
+        $schedule->command('sync:materiales')
+            ->everyTenMinutes()
+            ->between('6:00', '22:00')
+            ->timezone('America/Bogota'); // Especifica la zona horaria de Colombia
     }
 
     /**

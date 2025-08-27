@@ -136,11 +136,14 @@
 								<div class="col-3 mt-2 pb-2 pt-2  d-flex align-items-center">
 									<h6 class="mb-0">Fecha Creación</h6>
 								</div>
-								<div class="col-5 mt-2 pb-2 pt-2  d-flex align-items-center">
+								<div class="col-4 mt-2 pb-2 pt-2  d-flex align-items-center">
 									<h6 class="mb-0" >Radicado</h6>
 								</div>
 								<div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center">
 									<h6 class="mb-0">Estado</h6>
+								</div>
+								<div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center">
+									<h6 class="mb-0">Tipo</h6>
 								</div>
 								<div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
 									<h6 class="mb-0 ">Adjuntos</h6>
@@ -159,10 +162,10 @@
 										</div>
 									</div>
 								</div>
-								<div class="col-3 align-items-center py-2" @click="MostrarControlVidrio(item.id,'pc')">
-									<p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="convertirFechaMostrar(item.fecha)" style="cursor:pointer;"></p>
+								<div class="col-3 d-flex align-items-center py-2" @click="MostrarControlVidrio(item.id,'pc')">
+									<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="convertirFechaMostrar(item.fecha)" style="cursor:pointer;"></p>
 								</div>
-								<div class="col-5 align-items-center py-2" style="cursor:pointer;" @click="MostrarControlVidrio(item.id,'pc')">
+								<div class="col-4 align-items-center py-2" style="cursor:pointer;" @click="MostrarControlVidrio(item.id,'pc')">
 									<div class="d-flex flex-grow-1 overflow-hidden">
 										<div>
 											<h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" style="cursor: pointer" v-text="item.consecutivo_radicado">-- consecutivo radicado --</h5>
@@ -170,11 +173,16 @@
 										</div>
 									</div>
 								</div>
-								<div class="col-1 align-items-center py-2" @click="MostrarControlVidrio(item.id,'pc')">
-									<span class="badge bg-soft-info my-2  text-info" v-show="item.estado == 1">Creado</span>
-									<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2">En Proceso</span>
-									<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 3">Finalizado</span>
-									<span class="badge bg-soft-dark my-2 text-dark" v-show="item.estado == 4">Borrador</span>
+								<div class="col-1 d-flex align-items-center py-2" @click="MostrarControlVidrio(item.id,'pc')">
+									<span class="badge bg-soft-info  text-info" v-show="item.estado == 1">Creado</span>
+									<span class="badge bg-soft-warning text-warning" v-show="item.estado == 2">En Proceso</span>
+									<span class="badge bg-soft-success text-success" v-show="item.estado == 3">Finalizado</span>
+									<span class="badge bg-soft-dark text-dark" v-show="item.estado == 4">Borrador</span>
+								</div>
+								<div class="col-1 d-flex align-items-center py-2" @click="MostrarControlVidrio(item.id,'pc')">
+									<span class="text-success text-uppercase" v-show="item.tipo_radicado == 1">Fabricación</span>
+									<span class="text-warning text-uppercase" v-show="item.tipo_radicado == 2">Requisición</span>
+									<span class="text-danger text-uppercase" v-show="item.tipo_radicado == 3">Reposición</span>
 								</div>
 								<div class="col-1 py-2 text-center" style="vertical-align: middle;">
 									<button @click="AbrirOffCanvasAdjuntos(item)" type="button" class="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle shadow-none" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver Adjuntos">
@@ -194,7 +202,7 @@
 							<div class=" col-2 align-content-center" >
 								<div class="row">
 									<div class="col-12">
-										<h6 class="mb-0" >Consecutivo No:</h6>
+										<h6 class="mb-0" >Consecutivo No</h6>
 									</div>
 									<div class="col-12">
 										<h5 class="fs-13 text-truncate mb-2 text-info" v-text="registro.consecutivo"></h5>
@@ -204,7 +212,7 @@
 							<div class="align-content-center col-3">
 								<div class="row">
 									<div class="col-12">
-										<h6 class="mb-0">Fecha Creación:</h6>
+										<h6 class="mb-0">Fecha Creación</h6>
 									</div>
 									<div class="col-12">
 										<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="convertirFechaMostrar(registro.fecha)"></p>
@@ -214,20 +222,32 @@
 							<div class="align-content-center col-2">
 								<div class="row">
 									<div class="col-12">
-										<h6 class="mb-0">Radicado:</h6>
+										<h6 class="mb-0">Radicado</h6>
 									</div>
 									<div class="col-12">
 										<h5 class="fs-13 text-truncate mb-2 text-info" v-text="registro.consecutivo_radicado"></h5>
 									</div>
 								</div>
 							</div>
-							<div class="col-4 align-content-center">
+							<div class="col-3 align-content-center">
 								<div class="row">
 									<div class="col-12">
-										<h6 class="mb-0">Obra:</h6>
+										<h6 class="mb-0">Obra</h6>
 									</div>
 									<div class="col-12">
 										<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="registro.nombre_obra"></p>
+									</div>
+								</div>
+							</div>
+							<div class="col-1 align-content-center">
+								<div class="row">
+									<div class="col-12">
+										<h6 class="mb-0">Tipo</h6>
+									</div>
+									<div class="col-12">
+										<span class="text-success text-uppercase" v-show="registro.tipo_radicado == 1">Fabricación</span>
+										<span class="text-warning text-uppercase" v-show="registro.tipo_radicado == 2">Requisición</span>
+										<span class="text-danger text-uppercase" v-show="registro.tipo_radicado == 3">Reposición</span>
 									</div>
 								</div>
 							</div>
@@ -286,15 +306,15 @@
 													</div>
 												</div>
 												<div class="mx-auto">
-													<h5 class="fs-13 text-truncate mb-1 text-center" v-text="orden.orden_produccion"></h5>
+													<h5 class="fs-13 text-truncate mb-1 text-center" :class="orden.orden_produccion == 'Sin Orden' ? 'text-danger' : ''" v-text="orden.orden_produccion"></h5>
 													<p class="text-muted mb-0 text-center">Código Orden</p>
 												</div>
 												<div class="mx-auto">
-													<h5 class="fs-13 text-truncate mb-1 text-center" v-text="completarConCeros(orden.numero_estructura)"></h5>
+													<h5 class="fs-13 text-truncate mb-1 text-center" :class="orden.orden_produccion == 'Sin Orden' ? 'text-danger' : ''" v-text="completarConCeros(orden.numero_estructura)"></h5>
 													<p class="text-muted mb-0 text-center">Estructura</p>
 												</div>
 												<div class="mx-auto">
-													<h5 class="fs-13 text-truncate mb-1 text-center" v-text="FormatearNumeroMostrar(CalcularTotalMetros(orden))"></h5>
+													<h5 class="fs-13 text-truncate mb-1 text-center" :class="orden.orden_produccion == 'Sin Orden' ? 'text-danger' : ''" v-text="FormatearNumeroMostrar(CalcularTotalMetros(orden))"></h5>
 													<p class="text-muted mb-0 text-center">Total Mts²</p>
 												</div>
 
