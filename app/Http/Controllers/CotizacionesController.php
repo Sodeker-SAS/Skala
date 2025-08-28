@@ -6011,10 +6011,12 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
 
             $versiones = DB::table('cotizaciones_versiones as v')
                 ->join('users as u', 'v.id_usuario_crea', '=', 'u.id')
+                ->leftJoin('cotizaciones_totales as ct', 'v.id_totales_cotizacion', '=', 'ct.id')
                 ->where('v.id_cotizacion', $id_cotizacion)
                 ->select([
                     'v.*',
-                    'u.name as nombre_usuario_crea'
+                    'u.name as nombre_usuario_crea',
+                    'ct.total as valor_cotizacion',
                 ])
                 ->orderBy('v.id', 'desc')
                 ->get();

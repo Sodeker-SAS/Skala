@@ -9,7 +9,6 @@ Vue.component("comp-mostrar-cotizacion", {
     return {
       
       versionesCotizacion: [],
-      idVersionSeleccionada: null, // ID de la versión seleccionada
 
       encabezadoCotizacion: [],
       itemsCotizacion: [],
@@ -62,7 +61,7 @@ Vue.component("comp-mostrar-cotizacion", {
     MostrarCotizacion() {
       const registro = {
         idCotizacion: this.idCotizacion,
-        idVersion: this.idVersionSeleccionada
+        idVersion: this.$refs.cotizacionVersiones.idVersionSeleccionada
       };
 
       vue_global.ajax_peticion("MostrarCotizacion", registro, [
@@ -832,33 +831,11 @@ Vue.component("comp-mostrar-cotizacion", {
       });
     },
 
-    ObtenerVersionesCotizacion() {
-      const registro = {
-        idCotizacion: this.idCotizacion
-      };
-
-      return new Promise((resolve, reject) => {
-        vue_global.ajax_peticion("ObtenerVersionesCotizacion", registro, [
-          (respuesta) => {
-            if (respuesta.status == 'success') {
-              this.versionesCotizacion = respuesta.versiones;
-              this.idVersionSeleccionada = respuesta.id_version_actual;
-              resolve(respuesta);
-            }else {
-              reject(new Error("Error al obtener versiones"));
-            }
-          }
-        ], (error) => { 
-          reject(error)
-        });
-      });
-    },
-
   },
   computed: {},
   props: ["idCotizacion", "tipoVista", "tipoUser"],
   async mounted() {
-    await this.ObtenerVersionesCotizacion();
+    // await this.ObtenerVersionesCotizacion();
     this.MostrarCotizacion();
     this.ObtenerDetallesCostosCotizacion();
   },
@@ -1114,6 +1091,7 @@ Vue.component("comp-mostrar-cotizacion", {
               </div>
               <!-- ene col -->
               <div class="col-xl-3 col-lg-4">
+                <comp-cotizacion-versiones :id-cotizacion="idCotizacion" :tipo-vista="tipoVista" ref="cotizacionVersiones" @mostrar-cotizacion="MostrarCotizacion"></comp-cotizacion-versiones>
                 <comp-cotizacion-totales :id-cotizacion="idCotizacion" :tipo-vista="tipoVista" ref="cotizacionTotales" @calcular-items="CalcularItems" />
               </div>
               <!-- end col -->

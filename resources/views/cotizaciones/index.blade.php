@@ -239,6 +239,11 @@
         min-height: 100px !important;
     }
 
+    .version-item:hover {
+      background-color: #f2f8ff;
+      cursor: pointer;
+    }
+
   </style>
 @stop
 @section('js')
@@ -275,6 +280,7 @@
   <script src="/js/cotizaciones/componentes/comp-cotizacion-form-info-general.js?v={{ config('app.app_version') }}"></script>
   <script src="/js/cotizaciones/componentes/comp-cotizacion-items.js?v={{ config('app.app_version') }}"></script>
   <script src="/js/cotizaciones/componentes/comp-cotizacion-item.js?v={{ config('app.app_version') }}"></script>
+  <script src="/js/cotizaciones/componentes/comp-cotizacion-versiones.js?v={{ config('app.app_version') }}"></script>
   <script src="/js/cotizaciones/componentes/comp-cotizacion-mostrar-item.js?v={{ config('app.app_version') }}"></script>
   <script src="/js/cotizaciones/componentes/comp-cotizacion-item-composicion.js?v={{ config('app.app_version') }}"></script>
   <script src="/js/cotizaciones/componentes/comp-cotizacion-item-composicion-line.js?v={{ config('app.app_version') }}"></script>

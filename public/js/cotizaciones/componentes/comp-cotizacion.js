@@ -275,6 +275,7 @@ Vue.component("comp-cotizacion", {
 
 
         <div class="col-3">
+          <comp-cotizacion-versiones :id-cotizacion="id" :tipo-vista="tipoVista"></comp-cotizacion-versiones>
           <comp-cotizacion-totales :id-cotizacion="id" :tipo-vista="tipoVista" ref="cotizacionTotales" @calcular-items="CalcularItems" />
         </div>
 
