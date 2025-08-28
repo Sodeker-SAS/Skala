@@ -7,9 +7,7 @@ Vue.component("comp-mostrar-cotizacion", {
   },
   data: function () {
     return {
-      
-      versionesCotizacion: [],
-
+      idVersionSeleccionada: null,
       encabezadoCotizacion: [],
       itemsCotizacion: [],
       informacionGeneral: {
@@ -58,10 +56,13 @@ Vue.component("comp-mostrar-cotizacion", {
       vue_cotizaciones.idCotizacion = null;
     },
 
-    MostrarCotizacion() {
+    MostrarCotizacion(idVersion) {
+      
+      this.idVersionSeleccionada = idVersion;  
+      
       const registro = {
         idCotizacion: this.idCotizacion,
-        idVersion: this.$refs.cotizacionVersiones.idVersionSeleccionada
+        idVersion: idVersion
       };
 
       vue_global.ajax_peticion("MostrarCotizacion", registro, [
@@ -79,6 +80,24 @@ Vue.component("comp-mostrar-cotizacion", {
             this.informacionGeneral.fechaCreacion = respuesta.cotizacion.fecha_creacion;
             this.informacionGeneral.notas = respuesta.cotizacion.notas;
             this.informacionGeneral.estado = respuesta.cotizacion.estado;
+
+
+            // Reiniciar los componentes de items y totales
+            if (this.$refs.cotizacionItems && typeof this.$refs.cotizacionItems.MostrarItemsCotizacion === "function") {
+              this.$refs.cotizacionItems.MostrarItemsCotizacion();
+            }
+            if (this.$refs.cotizacionTotales && typeof this.$refs.cotizacionTotales.ObtenerViaticosCotizacion === "function") {
+              this.$refs.cotizacionTotales.ObtenerViaticosCotizacion();
+            } 
+            if (this.$refs.cotizacionTotales && typeof this.$refs.cotizacionTotales.ObtenerConfiguracionCotizacion === "function") {
+              this.$refs.cotizacionTotales.ObtenerConfiguracionCotizacion();
+            } 
+            if (this.$refs.cotizacionTotales && typeof this.$refs.cotizacionTotales.ObtenerTotalesCotizacion === "function") {
+              this.$refs.cotizacionTotales.ObtenerTotalesCotizacion();
+            } 
+            if (this.$refs.cotizacionTotales && typeof this.$refs.cotizacionTotales.MostrarAdicionalesCotizacion === "function") {
+              this.$refs.cotizacionTotales.MostrarAdicionalesCotizacion();
+            } 
           }
         },
       ]);
@@ -724,7 +743,7 @@ Vue.component("comp-mostrar-cotizacion", {
           vue_global.ajax_peticion("CambiarEstadoCotizacion", registro, [
             (respuesta) => {
               if (respuesta.status == 'success') {
-                this.MostrarCotizacion(this.idCotizacion);
+                this.MostrarCotizacion(this.idVersionSeleccionada);
                 Swal.fire({
                   icon: 'success',
                   title: 'Éxito',
@@ -768,7 +787,7 @@ Vue.component("comp-mostrar-cotizacion", {
           vue_global.ajax_peticion("CambiarEstadoCotizacion", registro, [
             (respuesta) => {
               if (respuesta.status == 'success') {
-                this.MostrarCotizacion(this.idCotizacion);
+                this.MostrarCotizacion(this.idVersionSeleccionada);
                 Swal.fire({
                   icon: 'success',
                   title: 'Éxito',
@@ -809,7 +828,7 @@ Vue.component("comp-mostrar-cotizacion", {
           vue_global.ajax_peticion("CambiarEstadoCotizacion", registro, [
             (respuesta) => {
               if (respuesta.status == 'success') {
-                this.MostrarCotizacion(this.idCotizacion);
+                this.MostrarCotizacion(this.idVersionSeleccionada);
                 Swal.fire({
                   icon: 'success',
                   title: 'Éxito',
@@ -831,12 +850,15 @@ Vue.component("comp-mostrar-cotizacion", {
       });
     },
 
+    onVersionesMounted(idVersion) {
+      this.idVersionSeleccionada = idVersion;
+      this.MostrarCotizacion(idVersion);
+    },
+
   },
   computed: {},
   props: ["idCotizacion", "tipoVista", "tipoUser"],
   async mounted() {
-    // await this.ObtenerVersionesCotizacion();
-    this.MostrarCotizacion();
     this.ObtenerDetallesCostosCotizacion();
   },
   template: /* vue-html */ `
@@ -1087,12 +1109,12 @@ Vue.component("comp-mostrar-cotizacion", {
                   <!-- end card body -->
                 </div>
                 <!-- end card -->
-                <comp-cotizacion-items :id-cotizacion="idCotizacion" :tipo-vista="tipoVista" ref="cotizacionItems"/>
+                <comp-cotizacion-items :id-cotizacion="idCotizacion" :tipo-vista="tipoVista" :id-version="idVersionSeleccionada" ref="cotizacionItems"/>
               </div>
               <!-- ene col -->
               <div class="col-xl-3 col-lg-4">
-                <comp-cotizacion-versiones :id-cotizacion="idCotizacion" :tipo-vista="tipoVista" ref="cotizacionVersiones" @mostrar-cotizacion="MostrarCotizacion"></comp-cotizacion-versiones>
-                <comp-cotizacion-totales :id-cotizacion="idCotizacion" :tipo-vista="tipoVista" ref="cotizacionTotales" @calcular-items="CalcularItems" />
+                <comp-cotizacion-versiones :id-cotizacion="idCotizacion" :tipo-vista="tipoVista" ref="cotizacionVersiones" @mostrar-cotizacion="MostrarCotizacion" @versiones-mounted="onVersionesMounted"></comp-cotizacion-versiones>
+                <comp-cotizacion-totales :id-cotizacion="idCotizacion" :tipo-vista="tipoVista" :id-version="idVersionSeleccionada" ref="cotizacionTotales" @calcular-items="CalcularItems" />
               </div>
               <!-- end col -->
             </div>

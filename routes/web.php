@@ -1060,7 +1060,7 @@ Route::post('GenerarPDFCotizacion', [CotizacionesController::class, 'GenerarPDFC
 Route::post('ObtenerViaticosCotizacion', [CotizacionesController::class, 'ObtenerViaticosCotizacion'])->middleware('auth');
 Route::post('ActualizarAdicionalesCotizacion', [CotizacionesController::class, 'ActualizarAdicionalesCotizacion'])->middleware('auth');
 Route::post('ObtenerConfiguracionCotizacion', [CotizacionesController::class, 'ObtenerConfiguracionCotizacion'])->middleware('auth');
-Route::post('ObtenerParametrosCotizacion', [CotizacionesController::class, 'ObtenerParametrosCotizacion'])->middleware('auth');
+Route::post('ObtenerTotalesCotizacion', [CotizacionesController::class, 'ObtenerTotalesCotizacion'])->middleware('auth');
 Route::post('GuardarParametrosCotizacion', [CotizacionesController::class, 'GuardarParametrosCotizacion'])->middleware('auth');
 Route::post('GenerarSerieItemCotizacion', [CotizacionesController::class, 'GenerarSerieItemCotizacion'])->middleware('auth');
 Route::post('MostrarCotizacion', [CotizacionesController::class, 'MostrarCotizacion'])->middleware('auth');

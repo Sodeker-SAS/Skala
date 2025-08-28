@@ -2172,8 +2172,13 @@ class CotizacionesController extends Controller {
         try {
             $datos = json_decode($request->data);
             $id_cotizacion = $datos->idCotizacion;
+            $id_version = $datos->idVersion ?? null;
 
-            $cotizacion = Cotizacion::find($id_cotizacion);
+            if (!$id_version) {
+                $cotizacion = Cotizacion::find($id_cotizacion);
+                $id_version = $cotizacion->id_version_actual;
+            }
+
             if (!$cotizacion) {
                 return response()->json([
                     'status' => 'error',
@@ -2182,9 +2187,26 @@ class CotizacionesController extends Controller {
                 ]);
             }
 
-            // dd($cotizacion);
+            $version = CotizacionVersion::find($id_version);
+            if (!$version) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Versión de cotización no encontrada.'
+                ]);
+            }
 
-            $parametros_cotizacion = CotizacionParametro::where('id_cotizacion', $id_cotizacion)->where('estado', 1)->first();
+            $id_parametros_cotizacion = $version->id_parametros;
+
+            $parametros_cotizacion = CotizacionParametro::find($id_parametros_cotizacion);
+            if (!$parametros_cotizacion) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Parámetros de cotización no encontrados.'
+                ]);
+            }
+
             $id_configuracion_cotizacion = $parametros_cotizacion->id_configuracion_cotizacion;
             
             // dd($id_configuracion_cotizacion);
@@ -2276,9 +2298,28 @@ class CotizacionesController extends Controller {
     public function ObtenerViaticosCotizacion(Request $request) {
         try {
             $datos = json_decode($request->data);
-
+            
             $id_cotizacion = $datos->idCotizacion;
-            $parametros_cotizacion = CotizacionParametro::where('id_cotizacion', $id_cotizacion)->where('estado', 1)->first();
+            $id_version = $datos->idVersion ?? null;
+
+            if (!$id_version) {
+                $cotizacion = Cotizacion::find($id_cotizacion);
+                $id_version = $cotizacion->id_version_actual;
+            }
+
+            $version = CotizacionVersion::find($id_version);
+
+            if (!$version) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Versión de cotización no encontrada.'
+                ]);
+            }
+
+            $id_parametros_cotizacion = $version->id_parametros;
+
+            $parametros_cotizacion = CotizacionParametro::find($id_parametros_cotizacion);
 
             // $cotizacion = Cotizacion::find($id_cotizacion);
             $has_residente_tiempo_completo = $parametros_cotizacion->has_residente_tiempo_completo;
@@ -2341,12 +2382,29 @@ class CotizacionesController extends Controller {
         }
     }
 
-    public function ObtenerParametrosCotizacion(Request $request)  {
+    public function ObtenerTotalesCotizacion(Request $request)  {
         try {
             $datos = json_decode($request->data);
             $id_cotizacion = $datos->idCotizacion;
+            $id_version = $datos->idVersion ?? null;
 
-            $cotizacion_totales = CotizacionTotal::where('id_cotizacion', $id_cotizacion)->first();
+            if (!$id_version) {
+                $cotizacion = Cotizacion::find($id_cotizacion);
+                $id_version = $cotizacion->id_version_actual;
+            }
+
+            $version = CotizacionVersion::find($id_version);
+            if (!$version) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Versión de cotización no encontrada.'
+                ]);
+            }
+
+            $id_totales_cotizacion = $version->id_totales_cotizacion;
+
+            $cotizacion_totales = CotizacionTotal::find($version->id_totales_cotizacion);
             if (!$cotizacion_totales) {
                 return response()->json([
                     'status' => 'success',
@@ -5372,10 +5430,34 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
             $datos = json_decode($request->data);
 
             $id_cotizacion = $datos->idCotizacion;
+            $id_version = $datos->idVersion ?? null;
+
+            if (!$id_version) {
+                $cotizacion = Cotizacion::find($id_cotizacion);
+                $id_version = $cotizacion->id_version_actual;
+            }
+
+            $version = CotizacionVersion::find($id_version);    
+
+            if (!$version) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Versión de cotización no encontrada.',
+                ], 404);
+            }
+
+            $ids_items = $version->ids_items;
+            if (!$ids_items) {
+                $ids_items = [];
+            } else {
+                $ids_items = json_decode($ids_items, true);
+            }
 
             // 1) ITEMS
             $items = DB::table('cotizaciones_items as i')
                 ->where('i.id_cotizacion', $id_cotizacion)
+                ->whereIn('i.id', $ids_items)
                 ->select([
                     'i.id',
                     'i.id_cotizacion',
@@ -5800,12 +5882,21 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
         try {
             $datos = json_decode($request->data);
             $id_cotizacion = $datos->idCotizacion;
+            $id_version = $datos->idVersion ?? null;
+
+            if (!$id_version) {
+                $cotizacion = Cotizacion::find($id_cotizacion);
+                $id_version = $cotizacion->id_version_actual;
+            }
+
+            $version = CotizacionVersion::find($id_version);
+            $ids_adicionales = $version ? json_decode($version->ids_adicionales ?? '[]', true) : [];
 
             $adicionales = DB::table('cotizaciones_adicionales as ca')
                 ->join('adicionales_cotizaciones as ac', 'ca.id_adicional', '=', 'ac.id')
                 ->join('unidades as u', 'u.id', '=', 'ac.id_unidad')
                 ->where('ca.id_cotizacion', $id_cotizacion)
-                ->where('ca.estado', 1) // Solo activos
+                ->whereIn('ca.id', $ids_adicionales)
                 ->select([
                     'ca.id',
                     'ca.id_cotizacion',

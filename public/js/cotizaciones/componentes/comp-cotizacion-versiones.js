@@ -43,8 +43,10 @@ Vue.component("comp-cotizacion-versiones", {
               this.idVersionSeleccionada = respuesta.id_version_actual;
               this.numeroVersionSeleccionada = this.versiones.find(version => version.id == this.idVersionSeleccionada).version;
               this.estadoVersionSeleccionada = this.versiones.find(version => version.id == this.idVersionSeleccionada).estado;
+              // Emitir el evento cuando ya se tiene la idVersionSeleccionada lista
+              this.$emit('versiones-mounted', this.idVersionSeleccionada);
               resolve(respuesta);
-            }else {
+            } else {
               reject(new Error("Error al obtener versiones"));
             }
           }

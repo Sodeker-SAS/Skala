@@ -392,6 +392,7 @@ Vue.component("comp-cotizacion-items", {
     MostrarItemsCotizacion() {
       const registro = {
         idCotizacion: this.idCotizacion,
+        idVersion: this.idVersion
       };
 
       vue_global.ajax_peticion("MostrarItemsCotizacion", registro, [
@@ -414,6 +415,7 @@ Vue.component("comp-cotizacion-items", {
   props: [
     "idCotizacion",
     "tipoVista", // "crear", "editar", "ver"
+    "idVersion",
   ],
   mounted() {
     // this.initInputs();
