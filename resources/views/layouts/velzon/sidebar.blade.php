@@ -167,6 +167,7 @@
                         Auth::user()->hasRole('almacen_aluminio') ||
                         Auth::user()->hasRole('supervisor_ensamble') ||
                         Auth::user()->hasRole('supervisor_vidrio') ||
+                        Auth::user()->hasRole('supervisor_calidad') ||
                         Auth::user()->hasRole('ensamble') ||
                         Auth::user()->hasRole('auditoriaProduccion')
                         )
@@ -192,6 +193,7 @@
                                         !Auth::user()->hasRole('corte') &&
                                         !Auth::user()->hasRole('almacen_aluminio') &&
                                         !Auth::user()->hasRole('supervisor_vidrio') &&
+                                        !Auth::user()->hasRole('supervisor_calidad') &&
                                         !Auth::user()->hasRole('ensamble') &&
                                         !Auth::user()->hasRole('auditoriaProduccion')
                                         )
@@ -205,6 +207,7 @@
                                     !Auth::user()->hasRole('pintura') &&
                                     !Auth::user()->hasRole('almacen_aluminio') &&
                                     !Auth::user()->hasRole('supervisor_vidrio') &&
+                                    !Auth::user()->hasRole('supervisor_calidad') &&
                                     !Auth::user()->hasRole('ensamble')
                                     )
                                     <li class="nav-item">
