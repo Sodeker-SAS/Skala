@@ -68,6 +68,7 @@ class CotizacionesController extends Controller {
                 ->join('terceros as t',              'c.id_tercero',        '=', 't.id')
                 ->join('users as u',                 'c.id_usuario_crea',   '=', 'u.id')
                 ->leftJoin('cotizaciones_totales as ct', 'c.id',             '=', 'ct.id_cotizacion')
+                ->where('ct.estado', 1)
                 ->select([
                     'c.id             AS id_cotizacion',
                     'c.codigo         AS codigo',
