@@ -17,6 +17,7 @@ class cotizaciones_versiones extends Model
         'id_totales_cotizacion',
         'ids_adicionales',
         'json_cotizacion',
+        'id_version_origen', // id de la version de la cual se duplico (id_self)
         'estado', // 0: en ejecuciòn (creando), 1:finalizada
         'id_usuario_crea',
         'created_at',

@@ -849,7 +849,11 @@ Vue.component("comp-mostrar-cotizacion", {
         }
       });
     },
-
+    
+    /**
+     * Es una función que se ejecuta cuando se monta el componente de versiones
+     * Funcion para montar la cotizacion cuando se selecciona una version
+     */
     onVersionesMounted(idVersion) {
       this.idVersionSeleccionada = idVersion;
       this.MostrarCotizacion(idVersion);

@@ -43,6 +43,7 @@ Vue.component("comp-cotizacion-versiones", {
               this.idVersionSeleccionada = respuesta.id_version_actual;
               this.numeroVersionSeleccionada = this.versiones.find(version => version.id == this.idVersionSeleccionada).version;
               this.estadoVersionSeleccionada = this.versiones.find(version => version.id == this.idVersionSeleccionada).estado;
+              
               // Emitir el evento cuando ya se tiene la idVersionSeleccionada lista
               this.$emit('versiones-mounted', this.idVersionSeleccionada);
               resolve(respuesta);
@@ -93,12 +94,12 @@ Vue.component("comp-cotizacion-versiones", {
         <div class="d-flex gap-3 align-items-center" v-if="versiones.length > 0">
           <div class="avatar-sm">
             <div :class="estadoVersionSeleccionada == 1 ? 'avatar-title border bg-soft-success border-success text-success border-opacity-25 rounded-2 fs-17' : 'avatar-title border bg-soft-danger border-danger text-danger border-opacity-25 rounded-2 fs-17'">
-              <i class="ri-file-text-line fs-20"></i>
+              <i :class="estadoVersionSeleccionada == 1 ? 'ri-git-branch-line fs-24' : 'ri-git-pull-request-line fs-24'"></i>
             </div>
           </div>
           <div class="flex-grow-1">
             <h5 class="fs-15 mb-0">
-              {{ estadoVersionSeleccionada == 1 ? 'Actual' : 'Antigua' }}
+              {{ estadoVersionSeleccionada == 1 ? 'Última' : 'Antigua' }}
             </h5>
             <p class="mb-0 text-muted">
               Versión {{ numeroVersionSeleccionada ? (numeroVersionSeleccionada.toString().padStart(3, '0')) : 'Sin versión' }}
@@ -120,14 +121,14 @@ Vue.component("comp-cotizacion-versiones", {
             <h5 class="modal-title" id="modal-versiones-label">Versión</h5>
           </div>
           <div class="modal-body">
-            <div class="d-flex gap-3 align-items-center mb-2 version-item" v-for="version in versiones" @click="MostrarVersion(version.id)"  >
+            <div class="d-flex gap-3 align-items-center mb-2 version-item p-2" v-for="version in versiones" @click="MostrarVersion(version.id)"  >
               <div class="avatar-sm">
                 <div :class="version.estado == 1 ? 'avatar-title border bg-soft-success border-success text-success border-opacity-25 rounded-2 fs-17' : 'avatar-title border bg-soft-danger border-danger text-danger border-opacity-25 rounded-2 fs-17'">
-                  <i class="ri-file-text-line fs-20"></i>
+                  <i :class="version.estado == 1 ? 'ri-git-branch-line fs-24' : 'ri-git-pull-request-line fs-24'"></i>
                 </div>
               </div>
               <div class="flex-grow-1">
-                <h5 class="fs-15 mb-0">{{ version.estado == 1 ? 'Actual' : 'Antigua' }}</h5>
+                <h5 class="fs-15 mb-0">{{ version.estado == 1 ? 'Última' : 'Antigua' }}</h5>
                 <p class="mb-0 text-muted">Versión {{ version.version ? (version.version.toString().padStart(3, '0')) : 'Sin versión' }}</p>
               </div>
               <div class="text-end" style="min-width: 120px;">

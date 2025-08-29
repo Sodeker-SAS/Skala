@@ -6130,5 +6130,233 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
             ], 500);
         }
     }
+
+    public function DuplicarVersionCotizacion() {
+        try {
+            // $datos = json_decode($request->data);
+            // $id_cotizacion = $datos->idCotizacion;
+            // $id_version = $datos->idVersion;
+            $id_cotizacion = 1;
+            $id_version = 1;
+
+            $version_actual = CotizacionVersion::find($id_version);
+
+            if (!$version_actual) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Versión de cotización no encontrada.',
+                ], 404);
+            }
+
+            $version_actual->estado = 0; // Inactivo
+            $version_actual->id_usuario_modifica = auth()->user()->id;
+            $version_actual->updated_at = date('Y-m-d H:i:s');
+            $version_actual->save();
+
+            $nueva_version = $version_actual->replicate();
+            $nueva_version->id_cotizacion = $id_cotizacion;
+            $nueva_version->estado = 1;
+            $nueva_version->id_version_origen = $id_version; // id de la version de la cual se duplico (id_self)
+            $nueva_version->id_usuario_crea = auth()->user()->id;
+            $nueva_version->id_usuario_modifica = auth()->user()->id;
+            $nueva_version->created_at = date('Y-m-d H:i:s');
+            $nueva_version->updated_at = date('Y-m-d H:i:s');
+
+
+
+
+            $id_parametros_referencia = $version_actual->id_parametros;
+
+            $ids_items_referencia = $version_actual->ids_items;
+            if (!$ids_items_referencia) {
+                $ids_items_referencia = [];
+            } else {
+                $ids_items_referencia = json_decode($ids_items_referencia, true);
+            }
+
+            $id_totales_cotizacion_referencia = $version_actual->id_totales_cotizacion;
+
+            $ids_adicionales_referencia = $version_actual->ids_adicionales;
+            if (!$ids_adicionales_referencia) {
+                $ids_adicionales_referencia = [];
+            } else {
+                $ids_adicionales_referencia = json_decode($ids_adicionales_referencia, true);
+            }
+
+            $parametros_version_actual = CotizacionParametro::find($id_parametros_referencia);
+
+            if ($parametros_version_actual) {
+                $parametros_version_actual->estado = 0;
+                $parametros_version_actual->id_usuario_modifica = auth()->user()->id;
+                $parametros_version_actual->updated_at = date('Y-m-d H:i:s');
+                $parametros_version_actual->save();
+
+                $parametros_nueva_version = $parametros_version_actual->replicate();
+                $parametros_nueva_version->estado = 1;
+                $parametros_nueva_version->id_usuario_crea = auth()->user()->id;
+                $parametros_nueva_version->id_usuario_modifica = auth()->user()->id;
+                $parametros_nueva_version->created_at = date('Y-m-d H:i:s');
+                $parametros_nueva_version->updated_at = date('Y-m-d H:i:s');
+                $parametros_nueva_version->save();
+
+                $nueva_version->id_parametros = $parametros_nueva_version->id;
+            }
+
+            $items_version_actual = CotizacionItem::whereIn('id', $ids_items_referencia)->get();
+            
+            $ids_items_nueva_version = [];
+            foreach ($items_version_actual as $item_version_actual) {
+                $item_version_actual->estado = 0;
+                $item_version_actual->id_usuario_modifica = auth()->user()->id;
+                $item_version_actual->updated_at = date('Y-m-d H:i:s');
+                $item_version_actual->save();
+
+                $nuevo_item = $item_version_actual->replicate();
+                $nuevo_item->id_cotizacion = $id_cotizacion;
+                $nuevo_item->estado = 1;
+                $nuevo_item->id_usuario_crea = auth()->user()->id;
+                $nuevo_item->id_usuario_modifica = auth()->user()->id;
+                $nuevo_item->created_at = date('Y-m-d H:i:s'); 
+                $nuevo_item->updated_at = date('Y-m-d H:i:s');
+                $nuevo_item->save();
+
+                $composiciones_item_version_actual = CotizacionItemComposicion::where('id_cotizacion_item', $item_version_actual->id)->get();
+                foreach ($composiciones_item_version_actual as $composicion_item_version_actual) {
+                    $composicion_item_version_actual->estado = 0;
+                    $composicion_item_version_actual->id_usuario_modifica = auth()->user()->id;
+                    $composicion_item_version_actual->updated_at = date('Y-m-d H:i:s');
+                    $composicion_item_version_actual->save();
+
+                    $nuevo_composicion = $composicion_item_version_actual->replicate();
+                    $nuevo_composicion->id_cotizacion_item = $nuevo_item->id;
+                    $nuevo_composicion->estado = 1;
+                    $nuevo_composicion->id_usuario_crea = auth()->user()->id;
+                    $nuevo_composicion->id_usuario_modifica = auth()->user()->id;
+                    $nuevo_composicion->created_at = date('Y-m-d H:i:s');
+                    $nuevo_composicion->updated_at = date('Y-m-d H:i:s');
+                    $nuevo_composicion->save();
+
+                    $lines_composicion_item_version_actual = CotizacionItemComposicionLine::where('id_composicion', $composicion_item_version_actual->id)->get();
+                    foreach ($lines_composicion_item_version_actual as $line_composicion_item_version_actual) {
+                        $line_composicion_item_version_actual->estado = 0;
+                        $line_composicion_item_version_actual->id_usuario_modifica = auth()->user()->id;
+                        $line_composicion_item_version_actual->updated_at = date('Y-m-d H:i:s');
+                        $line_composicion_item_version_actual->save();
+
+                        $nuevo_line = $line_composicion_item_version_actual->replicate();
+                        $nuevo_line->id_composicion = $nuevo_composicion->id;
+                        $nuevo_line->estado = 1;
+                        $nuevo_line->id_usuario_crea = auth()->user()->id;
+                        $nuevo_line->id_usuario_modifica = auth()->user()->id;
+                        $nuevo_line->created_at = date('Y-m-d H:i:s');
+                        $nuevo_line->updated_at = date('Y-m-d H:i:s');
+                        $nuevo_line->save();
+                    }
+                }
+
+                $totales_item_version_actual = CotizacionItemTotal::where('id_cotizacion_item', $item_version_actual->id)->first();
+
+                if ($totales_item_version_actual) {
+                    $totales_item_version_actual->estado = 0;
+                    $totales_item_version_actual->id_usuario_modifica = auth()->user()->id;
+                    $totales_item_version_actual->updated_at = date('Y-m-d H:i:s');
+                    $totales_item_version_actual->save();
+
+                    $nuevo_total_item = $totales_item_version_actual->replicate();
+                    $nuevo_total_item->id_cotizacion = $id_cotizacion;
+                    $nuevo_total_item->id_cotizacion_item = $nuevo_item->id;
+                    $nuevo_total_item->estado = 1;
+                    $nuevo_total_item->id_usuario_crea = auth()->user()->id;
+                    $nuevo_total_item->id_usuario_modifica = auth()->user()->id;
+                    $nuevo_total_item->created_at = date('Y-m-d H:i:s');
+                    $nuevo_total_item->updated_at = date('Y-m-d H:i:s');
+                    $nuevo_total_item->save();
+                }
+
+
+
+                $ids_items_nueva_version[] = $nuevo_item->id;
+            }
+
+            $ids_items_nueva_version = array_values(array_unique($ids_items_nueva_version));
+            $nueva_version->ids_items = json_encode($ids_items_nueva_version);
+
+            
+            $totales_cotizacion_version_actual = CotizacionTotal::find($id_totales_cotizacion_referencia);
+
+            if ($totales_cotizacion_version_actual) {
+                $totales_cotizacion_version_actual->estado = 0;
+                $totales_cotizacion_version_actual->id_usuario_modifica = auth()->user()->id;
+                $totales_cotizacion_version_actual->updated_at = date('Y-m-d H:i:s');
+                $totales_cotizacion_version_actual->save();
+
+                $totales_cotizacion_nueva_version = $totales_cotizacion_version_actual->replicate();
+                $totales_cotizacion_nueva_version->id_cotizacion = $id_cotizacion;
+                $totales_cotizacion_nueva_version->estado = 1;
+                $totales_cotizacion_nueva_version->id_usuario_crea = auth()->user()->id;
+                $totales_cotizacion_nueva_version->id_usuario_modifica = auth()->user()->id;
+                $totales_cotizacion_nueva_version->created_at = date('Y-m-d H:i:s');
+                $totales_cotizacion_nueva_version->updated_at = date('Y-m-d H:i:s');
+                $totales_cotizacion_nueva_version->save();
+            }
+
+            $nueva_version->id_totales_cotizacion = $totales_cotizacion_nueva_version->id;
+
+            $adicionales_version_actual = CotizacionAdicional::whereIn('id', $ids_adicionales_referencia)->get();
+            $ids_adicionales_nueva_version = [];
+            foreach ($adicionales_version_actual as $adicional_version_actual) {
+                $adicional_version_actual->estado = 0;
+                $adicional_version_actual->id_usuario_modifica = auth()->user()->id;
+                $adicional_version_actual->updated_at = date('Y-m-d H:i:s');
+                $adicional_version_actual->save();
+
+                $nuevo_adicional = $adicional_version_actual->replicate();
+                $nuevo_adicional->id_cotizacion = $id_cotizacion;
+                $nuevo_adicional->estado = 1;
+                $nuevo_adicional->id_usuario_crea = auth()->user()->id;
+                $nuevo_adicional->id_usuario_modifica = auth()->user()->id;
+                $nuevo_adicional->created_at = date('Y-m-d H:i:s');
+                $nuevo_adicional->updated_at = date('Y-m-d H:i:s');
+                $nuevo_adicional->save();
+
+                $ids_adicionales_nueva_version[] = $nuevo_adicional->id;
+            }
+
+            $ids_adicionales_nueva_version = array_values(array_unique($ids_adicionales_nueva_version));
+            $nueva_version->ids_adicionales = json_encode($ids_adicionales_nueva_version);
+
+
+            $nueva_version->id_usuario_modifica = auth()->user()->id;
+            $nueva_version->updated_at = date('Y-m-d H:i:s');
+            $nueva_version->save();
+
+            
+            
+            
+
+            $cotizacion = Cotizacion::find($id_cotizacion);
+            $cotizacion->id_version_actual = $nueva_version->id;
+            $cotizacion->id_usuario_modifica = auth()->user()->id;
+            $cotizacion->updated_at = date('Y-m-d H:i:s');
+            $cotizacion->save();
+
+
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Versión de cotización duplicada exitosamente.',
+                'id_version' => $id_version,
+            ]);
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'Ocurrió un error al duplicar la versión de la cotización: ' . $th->getMessage(),
+            ], 500);
+        }
+    }
     
 }
