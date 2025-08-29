@@ -1080,7 +1080,7 @@ Route::post('MostrarAdicionalesCotizacion', [CotizacionesController::class, 'Mos
 Route::post('EliminarCotizacionAdicional', [CotizacionesController::class, 'EliminarCotizacionAdicional'])->middleware('auth');
 Route::get('DuplicarCotizacion/{id_cotizacion_get}', [CotizacionesController::class, 'DuplicarCotizacion'])->middleware('auth');
 Route::post('ObtenerVersionesCotizacion', [CotizacionesController::class, 'ObtenerVersionesCotizacion'])->middleware('auth');
-Route::get('DuplicarVersionCotizacion', [CotizacionesController::class, 'DuplicarVersionCotizacion'])->middleware('auth');
+Route::post('DuplicarVersionCotizacion', [CotizacionesController::class, 'DuplicarVersionCotizacion'])->middleware('auth');
 
 
 

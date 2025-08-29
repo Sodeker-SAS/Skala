@@ -2507,7 +2507,9 @@ class CotizacionesController extends Controller {
             $porcentaje_imprevistos = $datos->porcentajeImprevistos;
             $porcentaje_utilidad = $datos->porcentajeUtilidad; 
 
-            $cotizacion_totales = CotizacionTotal::where('id_cotizacion', $id_cotizacion)->first();
+            $cotizacion_totales = CotizacionTotal::where('id_cotizacion', $id_cotizacion)
+                ->where('estado', 1)
+                ->first();
 
             if (!$cotizacion_totales) {
                 return response()->json([
@@ -6158,13 +6160,11 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
         }
     }
 
-    public function DuplicarVersionCotizacion() {
+    public function DuplicarVersionCotizacion(Request $request) {
         try {
-            // $datos = json_decode($request->data);
-            // $id_cotizacion = $datos->idCotizacion;
-            // $id_version = $datos->idVersion;
-            $id_cotizacion = 1;
-            $id_version = 1;
+            $datos = json_decode($request->data);
+            $id_cotizacion = $datos->idCotizacion;
+            $id_version = $datos->idVersion;
 
             $version_actual = CotizacionVersion::find($id_version);
 
@@ -6183,6 +6183,7 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
 
             $nueva_version = $version_actual->replicate();
             $nueva_version->id_cotizacion = $id_cotizacion;
+            $nueva_version->version = $version_actual->version + 1;
             $nueva_version->estado = 1;
             $nueva_version->id_version_origen = $id_version; // id de la version de la cual se duplico (id_self)
             $nueva_version->id_usuario_crea = auth()->user()->id;

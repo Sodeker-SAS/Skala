@@ -849,6 +849,28 @@ Vue.component("comp-mostrar-cotizacion", {
         }
       });
     },
+
+    DuplicarVersionCotizacion() {
+      const registro = {
+        idCotizacion: this.idCotizacion,
+        idVersion: this.idVersionSeleccionada
+      };
+
+      vue_global.ajax_peticion("DuplicarVersionCotizacion", registro, [
+        (respuesta) => {
+          if (respuesta.status == 'success') {
+            this.EditarCotizacion();
+          } else {
+            Swal.fire({
+              icon: 'error',
+              title: 'Error',
+              text: respuesta.mensaje,
+              confirmButtonText: 'Aceptar',
+            });
+          }
+        }
+      ]);
+    },  
     
     /**
      * Es una función que se ejecuta cuando se monta el componente de versiones
@@ -965,6 +987,9 @@ Vue.component("comp-mostrar-cotizacion", {
                           </a>
                           <a class="dropdown-item" href="#!" @click="EditarCotizacion()"> 
                             <i class="ri ri-pencil-line fs-16 align-middle"></i> Editar 
+                          </a>
+                          <a class="dropdown-item" href="#!" @click="DuplicarVersionCotizacion()"> 
+                            <i class="ri ri-pencil-line fs-16 align-middle"></i> Duplicar 
                           </a>
                         </div>
                       </div>
