@@ -94,7 +94,7 @@ Vue.component("comp-cotizacion-totales", {
     ObtenerViaticosCotizacion() {
       const registro = {
         idCotizacion: this.idCotizacion,
-        idVersion: this.idVersion
+        idVersion: this.idVersion ?? null
       };
 
       vue_global.ajax_peticion("ObtenerViaticosCotizacion", registro, [

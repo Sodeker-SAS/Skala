@@ -1166,8 +1166,8 @@ class CotizacionesController extends Controller {
             $cotizacion_item = CotizacionItem::find($id_cotizacion_item);
             if (!$cotizacion_item) {
                 return response()->json([
-                    'status' => 'success',
-                    'titulo' => 'Éxito',
+                    'status' => 'error',
+                    'titulo' => 'Error',
                     'mensaje' => 'No se encontraron composiciones para el ítem de cotización.',
                     'total_m2_unit' => 0.00,
                     'valor_total_unit' => 0.00,
@@ -1200,7 +1200,10 @@ class CotizacionesController extends Controller {
 
             // totales item
             $cotizacion = Cotizacion::find($id_cotizacion);
-            $parametros_cotizacion = CotizacionParametro::where('id_cotizacion', $id_cotizacion)->where('estado', 1)->first();
+            $id_version = $cotizacion->id_version_actual;
+            $version = CotizacionVersion::find($id_version);
+
+            $parametros_cotizacion = CotizacionParametro::find($version->id_parametros);
             $id_configuracion_cotizacion = $parametros_cotizacion->id_configuracion_cotizacion;
 
             $configuracion_cotizacion = ConfiguracionCotizacion::find($id_configuracion_cotizacion);
@@ -1617,6 +1620,7 @@ class CotizacionesController extends Controller {
                     'cotizaciones_items_totales.id_cotizacion_item'
                 )
                 ->where('cotizaciones_items.id_cotizacion', $id_cotizacion)
+                ->where('cotizaciones_items.estado', 1)
                 ->orderBy('cotizaciones_items.created_at', 'desc')
                 ->get();
 
@@ -1875,11 +1879,14 @@ class CotizacionesController extends Controller {
                 ->sum('vlr_total');
 
             $cantidad_items = CotizacionItem::where('id_cotizacion', $id_cotizacion)
+                ->where('estado', 1)
                 ->count();
                 // Respuesta por defecto con valores en 0
 
 
-            $totales = CotizacionTotal::where('id_cotizacion', $id_cotizacion)->first();
+            $totales = CotizacionTotal::where('id_cotizacion', $id_cotizacion)
+                ->where('estado', 1)
+                ->first();
 
             if (!$totales) {
                 $totales = new CotizacionTotal();
@@ -2014,7 +2021,10 @@ class CotizacionesController extends Controller {
                 ->where('estado', 1)
                 ->get();
             
-            $totales_cotizacion = CotizacionTotal::where('id_cotizacion', $id_cotizacion)->first();
+            $totales_cotizacion = CotizacionTotal::where('id_cotizacion', $id_cotizacion)
+                ->where('estado', 1)
+                ->first();
+            
             $costo_directo = $totales_cotizacion->base ?? 0;
 
             $costo_total = $costo_total ?? 0;
@@ -2057,9 +2067,9 @@ class CotizacionesController extends Controller {
                 }
             }
 
-            $items = CotizacionItem::where('id_cotizacion', $id_cotizacion)
-                ->select('id', 'valor_total', 'valor_m2', 'valor_unit')
-                ->get();
+            // $items = CotizacionItem::where('id_cotizacion', $id_cotizacion)
+            //     ->select('id', 'valor_total', 'valor_m2', 'valor_unit')
+            //     ->get();
 
             // dd($items);
 
@@ -2085,7 +2095,13 @@ class CotizacionesController extends Controller {
             $id_cotizacion = $datos->idCotizacion;
 
             $cotizacion = Cotizacion::find($id_cotizacion);
-            $parametros_cotizacion = CotizacionParametro::where('id_cotizacion', $id_cotizacion)->where('estado', 1)->first();
+            $id_version = $cotizacion->id_version_actual;
+
+            $version = CotizacionVersion::find($id_version);
+
+            $id_parametros_cotizacion = $version->id_parametros;
+
+            $parametros_cotizacion = CotizacionParametro::find($id_parametros_cotizacion);
 
             if (!$cotizacion) {
                 return response()->json([
@@ -2349,8 +2365,15 @@ class CotizacionesController extends Controller {
         try {
             $datos = json_decode($request->data);
             $id_cotizacion = $datos->idCotizacion;
+
+            $cotizacion = Cotizacion::find($id_cotizacion);
+            $id_version = $cotizacion->id_version_actual;
+
+            $version = CotizacionVersion::find($id_version);
+
+            $id_parametros_cotizacion = $version->id_parametros;
             
-            $parametros_cotizacion = CotizacionParametro::where('id_cotizacion', $id_cotizacion)->where('estado', 1)->first();
+            $parametros_cotizacion = CotizacionParametro::find($id_parametros_cotizacion);
             // $cotizacion = Cotizacion::find($id_cotizacion);
             if (!$parametros_cotizacion) {
                 return response()->json([
@@ -5782,11 +5805,14 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
             $datos = json_decode($request->data);
             $id_cotizacion = $datos->idCotizacion;
 
-            $adicionales_activos = CotizacionAdicional::where('id_cotizacion', $id_cotizacion)->where('estado', 1)->pluck('id_adicional');
+            $id_version_cotizacion_actual = Cotizacion::find($id_cotizacion)->id_version_actual;
+            $version = CotizacionVersion::find($id_version_cotizacion_actual);
+            $ids_adicionales = $version ? json_decode($version->ids_adicionales ?? '[]', true) : [];
 
-            // $adicionales = Adicional::where('estado', 1)->whereNotIn('id', $adicionales_activos)->get();
+            $adicionales_cotizaciones = CotizacionAdicional::whereIn('id', $ids_adicionales)->pluck('id_adicional');
+
             $adicionales = Adicional::where('adicionales_cotizaciones.estado', 1)
-                ->whereNotIn('adicionales_cotizaciones.id', $adicionales_activos)
+                ->whereNotIn('adicionales_cotizaciones.id', $adicionales_cotizaciones)
                 ->join('unidades', 'unidades.id', '=', 'adicionales_cotizaciones.id_unidad')
                 ->select('adicionales_cotizaciones.*', 'unidades.codigo as unidad_codigo')
                 ->get();
