@@ -2191,8 +2191,8 @@ class CotizacionesController extends Controller {
             $id_cotizacion = $datos->idCotizacion;
             $id_version = $datos->idVersion ?? null;
 
+            $cotizacion = Cotizacion::find($id_cotizacion);
             if (!$id_version) {
-                $cotizacion = Cotizacion::find($id_cotizacion);
                 $id_version = $cotizacion->id_version_actual;
             }
 
@@ -2304,6 +2304,7 @@ class CotizacionesController extends Controller {
 
 
         } catch (\Throwable $th) {
+            dd($th);
             return response()->json([
                 'status' => 'error',
                 'titulo' => 'Error',
@@ -6384,6 +6385,37 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
                 'titulo' => 'Error',
                 'mensaje' => 'Ocurrió un error al duplicar la versión de la cotización: ' . $th->getMessage(),
             ], 500);
+        }
+    }
+
+    public function FinalizarNuevaVersion(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+            $id_cotizacion = $datos->idCotizacion;
+
+            $cotizacion = Cotizacion::find($id_cotizacion);
+
+            $id_ultima_version = $cotizacion->id_version_actual;
+            $version_actual = CotizacionVersion::find($id_ultima_version);
+
+            $id_version_referencia = $version_actual->id_version_origen;
+            $version_referencia = CotizacionVersion::find($id_version_referencia);
+
+            $id_parametros_referencia = $version_referencia->id_parametros;
+            $ids_items_referencia = $version_referencia->ids_items ? json_decode($version_referencia->ids_items, true) : [];
+            $id_totales_cotizacion_referencia = $version_referencia->id_totales_cotizacion;
+            $ids_adicionales_referencia = $version_referencia->ids_adicionales ? json_decode($version_referencia->ids_adicionales, true) : [];
+
+            $id_parametros_version_actual = $version_actual->id_parametros;
+            $ids_items_version_actual = $version_actual->ids_items ? json_decode($version_actual->ids_items, true) : [];
+            $id_totales_cotizacion_version_actual = $version_actual->id_totales_cotizacion;
+            $ids_adicionales_version_actual = $version_actual->ids_adicionales ? json_decode($version_actual->ids_adicionales, true) : [];
+            
+
+            
+            
+        } catch (\Throwable $th) {
+            //throw $th;
         }
     }
     

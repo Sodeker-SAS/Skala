@@ -53,6 +53,7 @@ use App\Http\Controllers\ControlCorteController;
 use App\Http\Controllers\ControlTroqueladoController;
 use App\Http\Controllers\NotificacionesController;
 use App\Http\Controllers\CotizacionesController;
+use App\Http\Controllers\CotizacionComparadorController;
 use App\Http\Controllers\ControlVidrioController;
 use App\Http\Controllers\ControlEnsambleController;
 use App\Http\Controllers\OperariosController;
@@ -1081,6 +1082,12 @@ Route::post('EliminarCotizacionAdicional', [CotizacionesController::class, 'Elim
 Route::get('DuplicarCotizacion/{id_cotizacion_get}', [CotizacionesController::class, 'DuplicarCotizacion'])->middleware('auth');
 Route::post('ObtenerVersionesCotizacion', [CotizacionesController::class, 'ObtenerVersionesCotizacion'])->middleware('auth');
 Route::post('DuplicarVersionCotizacion', [CotizacionesController::class, 'DuplicarVersionCotizacion'])->middleware('auth');
+
+// Rutas Comparador de Cotizaciones
+// Route::post('CompararVersionesCotizacion', [CotizacionComparadorController::class, 'compararVersionesCotizacion'])->middleware('auth');
+Route::get('CompararVersionesCotizacion/{id_version_actual}/{id_version_nueva}', [CotizacionComparadorController::class, 'compararVersionesCotizacion'])->middleware('auth');
+Route::post('ObtenerVersionCotizacion', [CotizacionComparadorController::class, 'obtenerVersionCotizacion'])->middleware('auth');
+Route::post('GenerarJsonsVersionesCotizacion', [CotizacionComparadorController::class, 'generarJsonsVersionesCotizacion'])->middleware('auth');
 
 
 
