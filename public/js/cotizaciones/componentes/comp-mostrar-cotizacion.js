@@ -881,6 +881,33 @@ Vue.component("comp-mostrar-cotizacion", {
       this.MostrarCotizacion(idVersion);
     },
 
+    DuplicarCotizacion() {
+
+
+      Swal.fire({
+        icon: 'warning',
+        title: '¿Está seguro de duplicar la cotización?',
+        text: 'La cotización será duplicada y no podrá ser modificada.',
+        showCancelButton: true,
+        confirmButtonText: 'Aceptar',
+        cancelButtonText: 'Cancelar',
+      }).then((result) => {
+        if (result.isConfirmed) {
+          const registro = {
+            idCotizacion: this.idCotizacion
+          };
+          
+          vue_global.ajax_peticion("DuplicarCotizacion", registro, [
+            (respuesta) => {
+              if (respuesta.status == 'success') {
+                this.Volver();
+              }
+            }
+          ]);
+        }
+      });
+    },
+
   },
   computed: {},
   props: ["idCotizacion", "tipoVista", "tipoUser"],
@@ -985,11 +1012,14 @@ Vue.component("comp-mostrar-cotizacion", {
                           <a class="dropdown-item text-danger" href="#!" v-if="informacionGeneral.estado == 2 && tipoUser == 'admin'" @click="RechazarCotizacion()"> 
                             <i class="ri ri-close-circle-line fs-16 align-middle"></i> Rechazar 
                           </a>
-                          <a class="dropdown-item" href="#!" @click="EditarCotizacion()"> 
+                          <a class="dropdown-item" href="#!" @click="EditarCotizacion()" v-if="informacionGeneral.estado == 0 || informacionGeneral.estado == 1"> 
                             <i class="ri ri-pencil-line fs-16 align-middle"></i> Editar 
                           </a>
-                          <a class="dropdown-item" href="#!" @click="DuplicarVersionCotizacion()"> 
-                            <i class="ri ri-pencil-line fs-16 align-middle"></i> Duplicar 
+                          <a class="dropdown-item" href="#!" @click="DuplicarVersionCotizacion()" v-if="informacionGeneral.estado == 3 || informacionGeneral.estado == 4" > 
+                            <i class="ri ri-pencil-line fs-16 align-middle"></i> Crear nueva versión 
+                          </a>
+                          <a class="dropdown-item" href="#!" @click="DuplicarCotizacion()"> 
+                            <i class="ri  ri-file-copy-line fs-16 align-middle"></i> Duplicar cotización
                           </a>
                         </div>
                       </div>

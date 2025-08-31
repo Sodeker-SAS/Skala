@@ -281,6 +281,7 @@ class CotizacionesController extends Controller {
 
                 // 6) Upsert totales de cotización
                 $cotizacionTotales = CotizacionTotal::where('id_cotizacion', $cotizacion->id)
+                    ->where('estado', 1)
                     ->lockForUpdate()
                     ->first();
 
@@ -1254,6 +1255,7 @@ class CotizacionesController extends Controller {
                 $totales_item = new CotizacionItemTotal();
                 $totales_item->id_cotizacion = $id_cotizacion;
                 $totales_item->id_cotizacion_item = $id_cotizacion_item;
+                $totales_item->estado = 1;
                 $totales_item->id_usuario_crea = auth()->user()->id;
                 $totales_item->created_at = date('Y-m-d H:i:s');
             }
@@ -1488,8 +1490,6 @@ class CotizacionesController extends Controller {
 
             $totales_item->vlr_unit = $total_unit;
             $totales_item->vlr_total = $total;
-
-            $totales_item->estado = 1;
 
             $totales_item->id_usuario_modifica = auth()->user()->id;
             $totales_item->updated_at = date('Y-m-d H:i:s');
@@ -1831,12 +1831,13 @@ class CotizacionesController extends Controller {
 
             // Eliminar los totales asociados al item
             $totales_item = CotizacionItemTotal::where('id_cotizacion_item', $id_item)->first();
-            if ($totales_item) {
-                $totales_item->estado = 0; // Cambiar estado a 0 (inactivo)
-                $totales_item->id_usuario_modifica = auth()->user()->id;
-                $totales_item->updated_at = date('Y-m-d H:i:s');
-                $totales_item->save();
-            }
+            $totales_item->estado = 0; // Cambiar estado a 0 (inactivo)
+            $totales_item->id_usuario_modifica = auth()->user()->id;
+            $totales_item->updated_at = date('Y-m-d H:i:s');
+            $totales_item->save();
+            // dd($totales_item);
+            // if ($totales_item) {
+            // }
 
             // Eliminar el item
             $item->estado = 0; // Cambiar estado a 0 (inactivo) en lugar de eliminar físicamente
@@ -5777,6 +5778,12 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
                 $id_version_cotizacion_actual = $cotizacion->id_version_actual;
                 $version = CotizacionVersion::find($id_version_cotizacion_actual);
                 if ($version) {
+                    // QUEMAR ITEMS Y ADICIONALES DE LA NUEVA VERSION
+                    $ids_items = CotizacionItem::where('id_cotizacion', $id_cotizacion)->where('estado', 1)->get()->pluck('id');
+                    $ids_adicionales = CotizacionAdicional::where('id_cotizacion', $id_cotizacion)->where('estado', 1)->get()->pluck('id');
+                    $version->ids_items = json_encode($ids_items);
+                    $version->ids_adicionales = json_encode($ids_adicionales);
+
                     $version->estado = 1; // Cambia estado de versión a "Aprobada"
                     $version->id_usuario_modifica = auth()->user()->id;
                     $version->updated_at = date('Y-m-d H:i:s');
@@ -6011,9 +6018,10 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
         }
     }
 
-    public function DuplicarCotizacion($id_cotizacion_get) {
+    public function DuplicarCotizacion(Request $request) {
         try {
-            $id_cotizacion = $id_cotizacion_get;
+            $datos = json_decode($request->data);
+            $id_cotizacion = $datos->idCotizacion;
 
             $cotizacion_referencia = Cotizacion::find($id_cotizacion);
 
@@ -6025,10 +6033,12 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
                 ], 404);
             }
 
-            $items_cotizacion_ref = CotizacionItem::where('id_cotizacion', $id_cotizacion)->get();
+            $items_cotizacion_ref = CotizacionItem::where('id_cotizacion', $id_cotizacion)->where('estado', 1)->get();
 
             // Crear nueva cotización
             $nueva_cotizacion = $cotizacion_referencia->replicate();
+            $nueva_cotizacion->estado = 0;
+            $nueva_cotizacion->codigo = $nueva_cotizacion->codigo.'-DUPLICADA';
             $nueva_cotizacion->id_usuario_crea = auth()->user()->id;
             $nueva_cotizacion->id_usuario_modifica = auth()->user()->id;
             $nueva_cotizacion->created_at = date('Y-m-d H:i:s');
@@ -6040,6 +6050,7 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
 
                 $nuevo_item = $item->replicate();
                 $nuevo_item->id_cotizacion = $nueva_cotizacion->id;
+                $nuevo_item->estado = 1;
                 $nuevo_item->id_usuario_crea = auth()->user()->id;
                 $nuevo_item->id_usuario_modifica = auth()->user()->id;
                 $nuevo_item->created_at = date('Y-m-d H:i:s');
@@ -6051,6 +6062,7 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
                 foreach ($items_cotizacion_composiciones_ref as $composicion) {
                     $nueva_composicion = $composicion->replicate();
                     $nueva_composicion->id_cotizacion_item = $nuevo_item->id;
+                    $nueva_composicion->estado = 1;
                     $nueva_composicion->id_usuario_crea = auth()->user()->id;
                     $nueva_composicion->id_usuario_modifica = auth()->user()->id;
                     $nueva_composicion->created_at = date('Y-m-d H:i:s');
@@ -6062,6 +6074,7 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
                     foreach ($items_cotizacion_lines_ref as $line) {
                         $nueva_linea = $line->replicate();
                         $nueva_linea->id_composicion = $nueva_composicion->id;
+                        $nueva_linea->estado = 1;
                         $nueva_linea->id_usuario_crea = auth()->user()->id;
                         $nueva_linea->id_usuario_modifica = auth()->user()->id;
                         $nueva_linea->created_at = date('Y-m-d H:i:s');
@@ -6077,6 +6090,7 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
                     $nuevo_total_item = $totales_cotizacion_items_ref->replicate();
                     $nuevo_total_item->id_cotizacion = $nueva_cotizacion->id;
                     $nuevo_total_item->id_cotizacion_item = $nuevo_item->id;
+                    $nuevo_total_item->estado = 1;
                     $nuevo_total_item->id_usuario_crea = auth()->user()->id;
                     $nuevo_total_item->id_usuario_modifica = auth()->user()->id;
                     $nuevo_total_item->created_at = date('Y-m-d H:i:s');
@@ -6086,11 +6100,12 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
 
             }
 
-            $totales_cotizacion_ref = CotizacionTotal::where('id_cotizacion', $id_cotizacion)->first();
+            $totales_cotizacion_ref = CotizacionTotal::where('id_cotizacion', $id_cotizacion)->where('estado', 1)->first();
 
             if ($totales_cotizacion_ref) {
                 $nuevo_total_cotizacion = $totales_cotizacion_ref->replicate();
                 $nuevo_total_cotizacion->id_cotizacion = $nueva_cotizacion->id;
+                $nuevo_total_cotizacion->estado = 1;
                 $nuevo_total_cotizacion->id_usuario_crea = auth()->user()->id;
                 $nuevo_total_cotizacion->id_usuario_modifica = auth()->user()->id;
                 $nuevo_total_cotizacion->created_at = date('Y-m-d H:i:s');
@@ -6098,16 +6113,59 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
                 $nuevo_total_cotizacion->save();
             }
 
-            $adicionales_cotizacion = CotizacionAdicional::where('id_cotizacion', $id_cotizacion)->get();
+            $adicionales_cotizacion = CotizacionAdicional::where('id_cotizacion', $id_cotizacion)->where('estado', 1)->get();
             foreach ($adicionales_cotizacion as $adicional) {
                 $nuevo_adicional = $adicional->replicate();
                 $nuevo_adicional->id_cotizacion = $nueva_cotizacion->id;
+                $nuevo_adicional->estado = 1;
                 $nuevo_adicional->id_usuario_crea = auth()->user()->id;
                 $nuevo_adicional->id_usuario_modifica = auth()->user()->id;
                 $nuevo_adicional->created_at = date('Y-m-d H:i:s');
                 $nuevo_adicional->updated_at = date('Y-m-d H:i:s');
                 $nuevo_adicional->save();
             }
+
+            $parametros_cotizacion_ref = CotizacionParametro::where('id_cotizacion', $id_cotizacion)->where('estado', 1)->first();
+            if ($parametros_cotizacion_ref) {
+                $nuevo_parametro = $parametros_cotizacion_ref->replicate();
+                $nuevo_parametro->id_cotizacion = $nueva_cotizacion->id;
+                $nuevo_parametro->estado = 1;
+                $nuevo_parametro->id_usuario_crea = auth()->user()->id;
+                $nuevo_parametro->id_usuario_modifica = auth()->user()->id;
+                $nuevo_parametro->created_at = date('Y-m-d H:i:s');
+                $nuevo_parametro->updated_at = date('Y-m-d H:i:s');
+                $nuevo_parametro->save();
+            }
+
+            $ultima = CotizacionVersion::where('id_cotizacion', $nueva_cotizacion->id)
+                ->lockForUpdate()
+                ->orderByDesc('id')
+                ->first();
+
+            $codigoNuevaVersion = $ultima ? ($ultima->version + 1) : 1;
+
+            $ids_items = CotizacionItem::where('id_cotizacion', $nueva_cotizacion->id)->where('estado', 1)->get()->pluck('id');
+            $ids_adicionales = CotizacionAdicional::where('id_cotizacion', $nueva_cotizacion->id)->where('estado', 1)->get()->pluck('id');
+            
+            // 3) Crear versión
+            $version = new CotizacionVersion();
+            $version->id_cotizacion = $nueva_cotizacion->id;
+            $version->version = $codigoNuevaVersion;
+            $version->id_parametros = $nuevo_parametro->id;
+            $version->ids_items = json_encode($ids_items);
+            $version->id_totales_cotizacion = $nuevo_total_cotizacion->id;
+            $version->ids_adicionales = json_encode($ids_adicionales);
+            $version->estado = 0;
+            $version->id_usuario_crea = auth()->id();
+            $version->id_usuario_modifica = auth()->id();
+            $version->created_at = now();
+            $version->updated_at = now();
+            $version->save();
+
+            // 4) Actualizar id_version_actual en la cotización
+            $nueva_cotizacion->id_version_actual = $version->id;
+            $nueva_cotizacion->updated_at = now();
+            $nueva_cotizacion->save();
 
             return response()->json([
                 'status' => 'success',

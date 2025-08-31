@@ -1079,7 +1079,7 @@ Route::post('ListarAdicionalesCotizacion', [CotizacionesController::class, 'List
 Route::post('GuardarAdicionalesSeleccionadosCotizacion', [CotizacionesController::class, 'GuardarAdicionalesSeleccionadosCotizacion'])->middleware('auth');
 Route::post('MostrarAdicionalesCotizacion', [CotizacionesController::class, 'MostrarAdicionalesCotizacion'])->middleware('auth');
 Route::post('EliminarCotizacionAdicional', [CotizacionesController::class, 'EliminarCotizacionAdicional'])->middleware('auth');
-Route::get('DuplicarCotizacion/{id_cotizacion_get}', [CotizacionesController::class, 'DuplicarCotizacion'])->middleware('auth');
+Route::post('DuplicarCotizacion', [CotizacionesController::class, 'DuplicarCotizacion'])->middleware('auth');
 Route::post('ObtenerVersionesCotizacion', [CotizacionesController::class, 'ObtenerVersionesCotizacion'])->middleware('auth');
 Route::post('DuplicarVersionCotizacion', [CotizacionesController::class, 'DuplicarVersionCotizacion'])->middleware('auth');
 
