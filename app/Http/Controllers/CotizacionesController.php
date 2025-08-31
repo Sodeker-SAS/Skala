@@ -287,6 +287,7 @@ class CotizacionesController extends Controller {
                 if (!$cotizacionTotales) {
                     $cotizacionTotales = new CotizacionTotal();
                     $cotizacionTotales->id_cotizacion      = $cotizacion->id;
+                    $cotizacionTotales->estado              = 1;
                     $cotizacionTotales->id_tipo_iva         = $id_tipo_iva;
                     $cotizacionTotales->porcentaje_iva      = $porcentaje_iva;
                     $cotizacionTotales->total               = 0.00;
@@ -1893,6 +1894,7 @@ class CotizacionesController extends Controller {
                 $totales = new CotizacionTotal();
                 $totales->id_cotizacion = $id_cotizacion;
                 $totales->id_usuario_crea = auth()->user()->id;
+                $totales->estado = 1;
                 $totales->created_at = date('Y-m-d H:i:s');
             };
 

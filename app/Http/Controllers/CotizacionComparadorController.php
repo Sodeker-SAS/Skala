@@ -14,6 +14,32 @@ use App\Models\cotizaciones_items_composiciones as CotizacionComposicion;
 use App\Models\cotizaciones_items_composiciones_lines as CotizacionComposicionLine;
 use App\Models\cotizaciones_adicionales as CotizacionAdicional;
 
+/**
+ * Controlador para comparar versiones de cotizaciones
+ * 
+ * Este controlador proporciona funcionalidades para:
+ * 1. Comparar dos versiones de cotización completas
+ * 2. Generar JSONs de versiones si no existen
+ * 3. Obtener solo las diferencias entre versiones
+ * 
+ * LÓGICA DE COMPARACIÓN:
+ * - ITEMS Y ADICIONALES: Busca elementos de la nueva versión que NO coincidan con ninguno de la versión anterior
+ * - TOTALES Y PARÁMETROS: Comparación directa entre objetos
+ * - Si hay diferencias, retorna el elemento COMPLETO de la nueva versión
+ * - Excluye automáticamente campos de auditoría y relaciones
+ * - Comparación recursiva para estructuras anidadas
+ * 
+ * Estructura de datos comparados:
+ * - totales: información completa de totales si hay diferencias
+ * - items: items completos que tengan cualquier diferencia
+ * - adicionales: adicionales completos que tengan diferencias
+ * - parametros: parámetros completos si hay diferencias
+ * 
+ * Rutas disponibles:
+ * - GET: CompararVersionesCotizacion/{id_version_actual}/{id_version_nueva}
+ * - POST: CompararVersionesCotizacionSoloDiferencias
+ * - POST: GenerarJsonsVersionesCotizacion
+ */
 class CotizacionComparadorController extends Controller
 {
     /**
@@ -24,15 +50,19 @@ class CotizacionComparadorController extends Controller
         'id_usuario_modifica', 
         'created_at',
         'updated_at',
-        // Campos de relación (IDs de foreign keys)
-        'id',
+        // IDs de registro de base de datos (que no se deben comparar)
+        'id',                      // ID del item
         'id_cotizacion',
-        'id_cotizacion_item',
-        'id_composicion',
+        'id_cotizacion_item',      // ID en totales del item
+        'id_composicion',          // ID de la composición y en lines
         'id_parametros',
         'id_totales_cotizacion',
         'id_version_actual',
-        'id_version_origen'
+        'id_version_origen',
+        'porcentaje_equivalente_total'
+        // NOTA: Los siguientes SÍ se comparan (configuración de negocio):
+        // id_articulo, id_unidad_medida, id_precio, id_precio_mo, 
+        // id_tipo_iva, id_configuracion_rango, id_configuracion_cotizacion, id_adicional
     ];
 
     /**
@@ -74,23 +104,58 @@ class CotizacionComparadorController extends Controller
             $datosActuales = $this->obtenerDatosVersion($versionActual);
             $datosNuevos = $this->obtenerDatosVersion($versionNueva);
 
+            // dd($datosActuales, $datosNuevos);
+
             if (!$datosActuales || !$datosNuevos) {
                 return response()->json([
                     'status' => 'error',
                     'titulo' => 'Error',
-                    'mensaje' => 'Error al obtener los datos de las versiones.'
+                    'mensaje' => 'Error al obtener los datos de las versiones.',
+                    'datosActuales' => $datosActuales,
+                    'datosNuevos' => $datosNuevos
                 ], 500);
             }
 
             // Realizar la comparación
-            // $cambios = $this->compararDatos($datosActuales, $datosNuevos);
+            $cambios = $this->compararDatos($datosActuales, $datosNuevos);
+
+            // if ($cambios['totales'] == null) {
+            //     $versionNueva->id_totales_cotizacion = $versionActual->id_totales_cotizacion;
+            //     $versionNueva->id_usuario_modifica = auth()->user()->id;
+            //     $versionNueva->updated_at = date('Y-m-d H:i:s');
+            //     $versionNueva->save();
+            // }
+
+            // if ($cambios['items'] == [] || $cambios['items'] == null) {
+            //     $versionNueva->ids_items = $versionActual->ids_items;
+            //     $versionNueva->id_usuario_modifica = auth()->user()->id;
+            //     $versionNueva->updated_at = date('Y-m-d H:i:s');
+            //     $versionNueva->save();
+            // }
+
+            // if ($cambios['adicionales'] == [] || $cambios['adicionales'] == null) {
+            //     $versionNueva->ids_adicionales = $versionActual->ids_adicionales;
+            //     $versionNueva->id_usuario_modifica = auth()->user()->id;
+            //     $versionNueva->updated_at = date('Y-m-d H:i:s');
+            //     $versionNueva->save();
+            // }
+
+            // if ($cambios['parametros'] == null) {
+            //     $versionNueva->id_parametros = $versionActual->id_parametros;
+            //     $versionNueva->id_usuario_modifica = auth()->user()->id;
+            //     $versionNueva->updated_at = date('Y-m-d H:i:s');
+            //     $versionNueva->save();
+            // }
 
             return response()->json([
                 'status' => 'success',
                 'titulo' => 'Éxito',
                 'mensaje' => 'Comparación realizada exitosamente.',
                 'version_actual' => $versionActual->version,
-                'version_nueva' => $versionNueva->version
+                'version_nueva' => $versionNueva->version,
+                'cambios' => $cambios,
+                'datos_actuales' => $datosActuales,
+                'datos_nuevos' => $datosNuevos
             ]);
 
         } catch (\Throwable $th) {
@@ -144,7 +209,6 @@ class CotizacionComparadorController extends Controller
             $cotizacion = DB::table('cotizaciones')
                 ->where('id', $id_cotizacion)
                 ->select([
-                    'id',
                     'codigo',
                     'id_tercero',
                     'id_obra',
@@ -152,17 +216,8 @@ class CotizacionComparadorController extends Controller
                     'id_clasificacion_obra',
                     'fecha_estimada_contratacion',
                     'fecha_estimada_instalacion',
-                    'id_tipo_iva',
-                    'id_configuracion_rango',
-                    'id_configuracion_cotizacion',
-                    'has_residente_tiempo_completo',
-                    'has_contenedor',
-                    'has_viaticos_personal',
                     'notas',
-                    'id_version_actual',
-                    'estado',
-                    'id_usuario_crea',
-                    'created_at',
+                    'estado'
                 ])
                 ->first();
 
@@ -176,9 +231,6 @@ class CotizacionComparadorController extends Controller
                 $totales = DB::table('cotizaciones_totales')
                     ->where('id', $version->id_totales_cotizacion)
                     ->select([
-                        'id',
-                        'id_cotizacion',
-                        'cant_items',
                         'base',
                         'porcentaje_descuento',
                         'descuento',
@@ -194,10 +246,7 @@ class CotizacionComparadorController extends Controller
                         'id_tipo_iva',
                         'porcentaje_iva',
                         'valor_iva',
-                        'total',
-                        'estado',
-                        'id_usuario_crea',
-                        'created_at',
+                        'total'
                     ])
                     ->first();
             }
@@ -211,7 +260,6 @@ class CotizacionComparadorController extends Controller
                         ->whereIn('id', $idsItems)
                         ->select([
                             'id',
-                            'id_cotizacion',
                             'referencia',
                             'serie',
                             'cantidad',
@@ -226,9 +274,6 @@ class CotizacionComparadorController extends Controller
                             'valor_m2',
                             'valor_total',
                             'notas',
-                            'estado',
-                            'id_usuario_crea',
-                            'created_at',
                         ])
                         ->get();
 
@@ -240,9 +285,7 @@ class CotizacionComparadorController extends Controller
                             ->where('id_cotizacion_item', $item->id)
                             ->select([
                                 'id',
-                                'id_cotizacion',
                                 'id_cotizacion_item',
-                                'id_configuracion_cotizacion',
                                 'vlr_unit_ventaneria',
                                 'vlr_total_ventaneria',
                                 'vlr_unit_perfiles',
@@ -281,9 +324,6 @@ class CotizacionComparadorController extends Controller
                                 'vlr_total',
                                 'porcentaje_equivalente_total',
                                 'costo_directo',
-                                'estado',
-                                'id_usuario_crea',
-                                'created_at',
                             ])
                             ->first();
 
@@ -292,12 +332,8 @@ class CotizacionComparadorController extends Controller
                             ->where('id_cotizacion_item', $item->id)
                             ->select([
                                 'id',
-                                'id_cotizacion_item',
                                 'area_total',
                                 'valor_total',
-                                'estado',
-                                'id_usuario_crea',
-                                'created_at',
                             ])
                             ->get();
 
@@ -327,9 +363,6 @@ class CotizacionComparadorController extends Controller
                                     'valor_unit_mo',
                                     'valor_total_mo',
                                     'notas',
-                                    'estado',
-                                    'id_usuario_crea',
-                                    'created_at',
                                 ])
                                 ->get()
                                 ->toArray();
@@ -352,13 +385,8 @@ class CotizacionComparadorController extends Controller
                     $adicionales = DB::table('cotizaciones_adicionales')
                         ->whereIn('id', $idsAdicionales)
                         ->select([
-                            'id',
-                            'id_cotizacion',
                             'id_adicional',
                             'valor_total',
-                            'estado',
-                            'id_usuario_crea',
-                            'created_at'
                         ])
                         ->get()
                         ->toArray();
@@ -371,23 +399,18 @@ class CotizacionComparadorController extends Controller
                 $parametros = DB::table('cotizaciones_parametros')
                     ->where('id', $version->id_parametros)
                     ->select([
-                        'id',
-                        'id_cotizacion',
                         'id_tipo_iva',
                         'id_configuracion_rango',
                         'id_configuracion_cotizacion',
                         'has_residente_tiempo_completo',
                         'has_contenedor',
                         'has_viaticos_personal',
-                        'estado',
-                        'id_usuario_crea',
-                        'created_at'
                     ])
                     ->first();
             }
 
             $version->json_cotizacion = json_encode([
-                'cotizacion' => $cotizacion,
+                // 'cotizacion' => $cotizacion,
                 'totales' => $totales,
                 'items' => $items,
                 'adicionales' => $adicionales,
@@ -397,7 +420,7 @@ class CotizacionComparadorController extends Controller
 
             // Armar estructura final
             return [
-                'cotizacion' => $cotizacion,
+                // 'cotizacion' => $cotizacion,
                 'totales' => $totales,
                 'items' => $items,
                 'adicionales' => $adicionales,
@@ -405,7 +428,7 @@ class CotizacionComparadorController extends Controller
             ];
 
         } catch (\Throwable $th) {
-            \Log::error('Error generando JSON de cotización: ' . $th->getMessage());
+            dd($th);
             return null;
         }
     }
@@ -474,4 +497,301 @@ class CotizacionComparadorController extends Controller
             ], 500);
         }
     }
+
+    /**
+     * Compara dos estructuras de datos JSON y retorna las diferencias
+     * 
+     * @param array $datosActuales
+     * @param array $datosNuevos
+     * @return array
+     */
+    private function compararDatos($datosActuales, $datosNuevos)
+    {
+        $diferencias = [];
+
+        // Comparar totales
+        $diferencias['totales'] = $this->compararTotales($datosActuales['totales'] ?? null, $datosNuevos['totales'] ?? null);
+
+        // Comparar items
+        $diferencias['items'] = $this->compararItems($datosActuales['items'] ?? [], $datosNuevos['items'] ?? []);
+
+        // Comparar adicionales
+        $diferencias['adicionales'] = $this->compararAdicionales($datosActuales['adicionales'] ?? [], $datosNuevos['adicionales'] ?? []);
+
+        // Comparar parametros
+        $diferencias['parametros'] = $this->compararParametros($datosActuales['parametros'] ?? null, $datosNuevos['parametros'] ?? null);
+
+        return $diferencias;
+    }
+
+    /**
+     * Compara los totales entre dos versiones
+     * 
+     * @param object|null $totalesActuales
+     * @param object|null $totalesNuevos
+     * @return array|null
+     */
+    private function compararTotales($totalesActuales, $totalesNuevos)
+    {
+        if (!$totalesNuevos) {
+            return null;
+        }
+
+        if (!$totalesActuales) {
+            return $this->limpiarCamposExcluidos((array) $totalesNuevos);
+        }
+
+        // Comparar si son iguales - si hay diferencias, retornar totales completos
+        if (!$this->sonIguales((array) $totalesActuales, (array) $totalesNuevos)) {
+            return $this->limpiarCamposExcluidos((array) $totalesNuevos);
+        }
+
+        return null;
+    }
+
+    /**
+     * Compara los items entre dos versiones
+     * Busca en la nueva versión los items que NO coincidan con ninguno de la versión anterior
+     * 
+     * @param array $itemsActuales
+     * @param array $itemsNuevos
+     * @return array
+     */
+    private function compararItems($itemsActuales, $itemsNuevos)
+    {
+        $itemsDiferentes = [];
+
+        // Para cada item de la nueva versión, verificar si coincide con alguno de la versión actual
+        foreach ($itemsNuevos as $itemNuevo) {
+            $coincideConAlguno = false;
+            
+            // Buscar si este item coincide con alguno de la versión actual
+            foreach ($itemsActuales as $itemActual) {
+                if ($this->sonIguales($itemActual, $itemNuevo)) {
+                    $coincideConAlguno = true;
+                    break;
+                }
+            }
+            
+            // Si no coincide con ninguno, agregarlo a las diferencias
+            if (!$coincideConAlguno) {
+                $itemsDiferentes[] = $this->limpiarCamposExcluidos($itemNuevo);
+            }
+        }
+
+        return $itemsDiferentes;
+    }
+
+    /**
+     * Compara si dos elementos son iguales excluyendo campos específicos
+     * 
+     * @param array $elemento1
+     * @param array $elemento2
+     * @return bool
+     */
+    private function sonIguales($elemento1, $elemento2)
+    {
+        // Limpiar campos excluidos de ambos elementos
+        $elemento1Limpio = $this->limpiarCamposExcluidosRecursivo($elemento1);
+        $elemento2Limpio = $this->limpiarCamposExcluidosRecursivo($elemento2);
+        
+        // Para debugging temporal - comentar después
+        if (isset($elemento1['referencia'])) {
+            \Log::info('Comparando item ' . $elemento1['referencia']);
+            \Log::info('Elemento1 limpio: ' . json_encode($elemento1Limpio));
+            \Log::info('Elemento2 limpio: ' . json_encode($elemento2Limpio));
+        }
+        
+        // Comparar usando serialización para comparación profunda
+        return serialize($elemento1Limpio) === serialize($elemento2Limpio);
+    }
+
+
+
+    /**
+     * Compara los adicionales entre dos versiones
+     * Busca en la nueva versión los adicionales que NO coincidan con ninguno de la versión anterior
+     * 
+     * @param array $adicionalesActuales
+     * @param array $adicionalesNuevos
+     * @return array
+     */
+    private function compararAdicionales($adicionalesActuales, $adicionalesNuevos)
+    {
+        $adicionalesDiferentes = [];
+
+        // Para cada adicional de la nueva versión, verificar si coincide con alguno de la versión actual
+        foreach ($adicionalesNuevos as $adicionalNuevo) {
+            $coincideConAlguno = false;
+            
+            // Buscar si este adicional coincide con alguno de la versión actual
+            foreach ($adicionalesActuales as $adicionalActual) {
+                if ($this->sonIguales((array) $adicionalActual, (array) $adicionalNuevo)) {
+                    $coincideConAlguno = true;
+                    break;
+                }
+            }
+            
+            // Si no coincide con ninguno, agregarlo a las diferencias
+            if (!$coincideConAlguno) {
+                $adicionalesDiferentes[] = (array) $adicionalNuevo;
+            }
+        }
+
+        return $adicionalesDiferentes;
+    }
+
+
+
+    /**
+     * Compara los parametros entre dos versiones
+     * 
+     * @param object|null $parametrosActuales
+     * @param object|null $parametrosNuevos
+     * @return array|null
+     */
+    private function compararParametros($parametrosActuales, $parametrosNuevos)
+    {
+        if (!$parametrosNuevos) {
+            return null;
+        }
+
+        if (!$parametrosActuales) {
+            return $this->limpiarCamposExcluidos((array) $parametrosNuevos);
+        }
+
+        // Comparar si son iguales - si hay diferencias, retornar parámetros completos
+        if (!$this->sonIguales((array) $parametrosActuales, (array) $parametrosNuevos)) {
+            return $this->limpiarCamposExcluidos((array) $parametrosNuevos);
+        }
+
+        return null;
+    }
+
+    /**
+     * Elimina campos excluidos de un array
+     * 
+     * @param array $datos
+     * @return array
+     */
+    private function limpiarCamposExcluidos($datos)
+    {
+        $datosLimpios = [];
+
+        foreach ($datos as $campo => $valor) {
+            if (!in_array($campo, $this->camposExcluidos)) {
+                $datosLimpios[$campo] = $valor;
+            }
+        }
+
+        return $datosLimpios;
+    }
+
+    /**
+     * Elimina campos excluidos de un array de forma recursiva
+     * 
+     * @param mixed $datos
+     * @return mixed
+     */
+    private function limpiarCamposExcluidosRecursivo($datos)
+    {
+        // Si es un objeto, convertir a array
+        if (is_object($datos)) {
+            $datos = (array) $datos;
+        }
+        
+        // Si no es array, retornar tal como está
+        if (!is_array($datos)) {
+            return $datos;
+        }
+
+        $datosLimpios = [];
+
+        foreach ($datos as $campo => $valor) {
+            if (!in_array($campo, $this->camposExcluidos)) {
+                if (is_array($valor) || is_object($valor)) {
+                    $datosLimpios[$campo] = $this->limpiarCamposExcluidosRecursivo($valor);
+                } else {
+                    $datosLimpios[$campo] = $valor;
+                }
+            }
+        }
+
+        return $datosLimpios;
+    }
+
+    /**
+     * Versión alternativa de comparación que retorna solo las diferencias sin los datos completos
+     * 
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function compararVersionesCotizacionSoloDiferencias(Request $request)
+    {
+        try {
+            $datos = json_decode($request->data);
+            
+            $idVersionActual = $datos->idVersionActual ?? null;
+            $idVersionNueva = $datos->idVersionNueva ?? null;
+
+            if (!$idVersionActual || !$idVersionNueva) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Se requieren ambas versiones para la comparación.'
+                ], 422);
+            }
+
+            // Obtener las versiones
+            $versionActual = CotizacionVersion::find($idVersionActual);
+            $versionNueva = CotizacionVersion::find($idVersionNueva);
+
+            if (!$versionActual || !$versionNueva) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'No se encontró una o ambas versiones especificadas.'
+                ], 404);
+            }
+
+            // Generar JSONs si no existen
+            $datosActuales = $this->obtenerDatosVersion($versionActual);
+            $datosNuevos = $this->obtenerDatosVersion($versionNueva);
+
+            if (!$datosActuales || !$datosNuevos) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Error al obtener los datos de las versiones.'
+                ], 500);
+            }
+
+            // Realizar la comparación
+            $cambios = $this->compararDatos($datosActuales, $datosNuevos);
+
+            // Verificar si hay cambios
+            $hayCambios = !empty(array_filter($cambios, function($valor) {
+                return !empty($valor);
+            }));
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => $hayCambios ? 'Se encontraron diferencias entre las versiones.' : 'No se encontraron diferencias entre las versiones.',
+                'version_actual' => $versionActual->version,
+                'version_nueva' => $versionNueva->version,
+                'hay_cambios' => $hayCambios,
+                'diferencias' => $cambios
+            ]);
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'Error al comparar las versiones: ' . $th->getMessage()
+            ], 500);
+        }
+    }
+
+    
 }

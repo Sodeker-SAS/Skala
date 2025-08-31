@@ -1086,6 +1086,7 @@ Route::post('DuplicarVersionCotizacion', [CotizacionesController::class, 'Duplic
 // Rutas Comparador de Cotizaciones
 // Route::post('CompararVersionesCotizacion', [CotizacionComparadorController::class, 'compararVersionesCotizacion'])->middleware('auth');
 Route::get('CompararVersionesCotizacion/{id_version_actual}/{id_version_nueva}', [CotizacionComparadorController::class, 'compararVersionesCotizacion'])->middleware('auth');
+Route::post('CompararVersionesCotizacionSoloDiferencias', [CotizacionComparadorController::class, 'compararVersionesCotizacionSoloDiferencias'])->middleware('auth');
 Route::post('ObtenerVersionCotizacion', [CotizacionComparadorController::class, 'obtenerVersionCotizacion'])->middleware('auth');
 Route::post('GenerarJsonsVersionesCotizacion', [CotizacionComparadorController::class, 'generarJsonsVersionesCotizacion'])->middleware('auth');
 
