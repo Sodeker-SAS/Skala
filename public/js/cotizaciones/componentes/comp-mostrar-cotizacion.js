@@ -2,7 +2,7 @@ Vue.component("comp-mostrar-cotizacion", {
   name: "comp-mostrar-cotizacion",
   provide() {
     return {
-      CalcularTotalesCotizacion: this.CalcularTotalesCotizacion,
+      CalcularTotalesCotizacionPost: this.CalcularTotalesCotizacionPost,
     };
   },
   data: function () {
@@ -107,7 +107,7 @@ Vue.component("comp-mostrar-cotizacion", {
       this.$refs.cotizacionItems.CalcularTotalesItems();
     },
 
-    CalcularTotalesCotizacion() {
+    CalcularTotalesCotizacionPost() {
       this.$refs.cotizacionTotales.Calcular();
     },
 
@@ -1290,6 +1290,12 @@ Vue.component("comp-mostrar-cotizacion", {
       </div>
       <!-- /.modal-dialog -->
     </div>
+
+    <comp-cotizacion-cambios-masivos
+      :id-cotizacion="idCotizacion"
+      key="cambios-masivos"
+      ref="cambios-masivos"
+    ></comp-cotizacion-cambios-masivos>
 
   </div>
   `,

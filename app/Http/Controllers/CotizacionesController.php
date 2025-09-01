@@ -469,20 +469,51 @@ class CotizacionesController extends Controller {
         }
     }
 
-    public function CalcularValoresItemComposicionLine(Request $request) {
+    public function CalcularValoresItemComposicionLinePost(Request $request) {
+        $datos = json_decode($request->data);
+        
+        // Convertir a array para pasarlo a la función interna
+        $parametros = [
+            'idCotizacionItem' => $datos->idCotizacionItem,
+            'tipoArticulo' => $datos->tipoArticulo,
+            'idArticulo' => (int) $datos->idArticulo,
+            'idTipologia' => (int) $datos->idTipologia,
+            'cantidad' => (float) $datos->cantidad,
+            'largo' => (float) $datos->largo,
+            'alto' => (float) $datos->alto,
+        ];
+        
+        // Llamar a la función interna
+        $resultado = $this->CalcularValoresItemComposicionLine($parametros);
+        
+        // Retornar respuesta JSON para peticiones HTTP
+        return response()->json($resultado);
+    }
+    
+    public function CalcularValoresItemComposicionLine($parametros) {
         try {
-            $datos = json_decode($request->data);
+            
+            $id_item_cotizacion = $parametros['idCotizacionItem'];
+            $tipo_articulo = $parametros['tipoArticulo'];
+            $id_articulo = $parametros['idArticulo'];
+            $id_tipologia = $parametros['idTipologia'];
+            $cantidad = $parametros['cantidad'];
+            $largo = $parametros['largo'];
+            $alto =  $parametros['alto'];
 
-            $id_item_cotizacion = $datos->idCotizacionItem;
-            $tipo_articulo = $datos->tipoArticulo;
-            $id_articulo   = (int) $datos->idArticulo;
-            $id_tipologia = (int) $datos->idTipologia;
-            $cantidad     = (float) $datos->cantidad;
-            $largo        = (float) $datos->largo;
-            $alto         = (float) $datos->alto;
+            // dd([
+            //     'id_item_cotizacion' => $id_item_cotizacion,
+            //     'tipo_articulo' => $tipo_articulo,
+            //     'id_articulo' => $id_articulo,
+            //     'id_tipologia' => $id_tipologia,
+            //     'cantidad' => $cantidad,
+            //     'largo' => $largo,
+            //     'alto' => $alto,
+            // ]);
 
             if ($tipo_articulo == 'ventaneria') {
-
+                // dd("entro a ventaneria");
+    
                 // 2) Obtén la lista de precios padre (ya lo hiciste):
                 $lista_precios = PrecioTipologia::where('id_sistema',   $id_articulo)
                     ->where('id_tipologia', $id_tipologia)
@@ -490,11 +521,11 @@ class CotizacionesController extends Controller {
                     ->first();
                 
                 if (! $lista_precios) {
-                    return response()->json([
+                    return [
                         'status'  => 'error',
                         'titulo'  => 'No hay lista de precios',
                         'mensaje' => "No se encontró ninguna lista de precios activa para sistema {$id_articulo} y tipología {$id_tipologia}."
-                    ]);
+                    ];
                 }
     
                 // 3) Busca la “fila” de precio que más se ajuste a tu alto y tu largo
@@ -537,12 +568,12 @@ class CotizacionesController extends Controller {
                 
                 $fuera_rango_largo = false;
                 $fuera_rango_alto = false;
-
+    
                 if (($diferenciaLargo > 50 || $diferenciaLargo < -50)) {
                     $fuera_rango_largo = true;
-
+    
                 } 
-
+    
                 if (($diferenciaAlto > 50 || $diferenciaAlto < -50)) {
                     $fuera_rango_alto = true;
                 }
@@ -554,11 +585,11 @@ class CotizacionesController extends Controller {
                     ->first();
     
                 if (! $filaPrecio) {
-                    return response()->json([
+                    return [
                         'status'  => 'error',
                         'titulo'  => 'Precio no encontrado',
                         'mensaje' => "No se encontró una fila de precio para alto={$altoMatch} y largo={$largoMatch}."
-                    ]);
+                    ];
                 }
     
                 // 4) Ahora tienes el precio unitario
@@ -569,9 +600,9 @@ class CotizacionesController extends Controller {
                 // (supongamos que $largo y $alto vienen en mm, de ahí dividir por 1e6 para m²)
                 
                 $valorTotal = $precioUnitario * $cantidad;
-
-
-                return response()->json([
+    
+    
+                return [
                     'status'        => 'success',
                     'alto_seleccionado'  => $altoMatch,
                     'largo_seleccionado' => $largoMatch,
@@ -581,8 +612,8 @@ class CotizacionesController extends Controller {
                     'fuera_rango_largo'    => $fuera_rango_largo,
                     'total' => $total_m2,
                     'id_precio' => $filaPrecio->id,
-                ]);
-
+                ];
+    
                 
             }
             elseif ($tipo_articulo == 'accesorio') {
@@ -591,9 +622,9 @@ class CotizacionesController extends Controller {
                     ->first();
                 
                 $id_unidad_medida = $accesorio->id_unidad ?? 0;
-
+    
                 $precio_und = $accesorio->precio_und ?? 0;
-
+    
                 if ($id_unidad_medida == 9) { // M2
                     $cantidad = ($largo * $alto) / 1_000_000 * $cantidad; // Convertir mm² a m²
                 } elseif ($id_unidad_medida == 17) { // ML
@@ -602,10 +633,10 @@ class CotizacionesController extends Controller {
                     // Si no es M2 ni ML, se asume que es una unidad simple
                     $cantidad = $cantidad;
                 }
-
+    
                 $valor_total = $precio_und * $cantidad;
                 
-                return response()->json([
+                return [
                     'status' => 'success',
                     'titulo' => 'Éxito',
                     'mensaje' => 'Accesorio obtenido exitosamente.',
@@ -613,19 +644,19 @@ class CotizacionesController extends Controller {
                     'valor_total' => $valor_total,
                     'total' => $cantidad,
                     'id_precio' => $accesorio->id,
-                ]);
+                ];
             }
             elseif ($tipo_articulo == 'perfil') {
                 $perfil = DB::table('perfiles')
                     ->where('id', $id_articulo)
                     ->first();
-
+    
                     
                 $precio_final = $perfil->valor_total ?? 0;
                 $total_metros = ($largo / 1000) * $cantidad; // Convertir mm a metros
                 $valor_total = $precio_final * $total_metros;
-
-                return response()->json([
+    
+                return [
                     'status' => 'success',
                     'titulo' => 'Éxito',
                     'mensaje' => 'Perfil obtenido exitosamente.',
@@ -633,10 +664,10 @@ class CotizacionesController extends Controller {
                     'valor_total' => $valor_total,
                     'total' => $total_metros,
                     'id_precio' => $perfil->id,
-                ]);
+                ];
             }
             elseif ($tipo_articulo == 'vidrio') {
-
+    
                 $vidrio = DB::table('vidrios_paneles')
                     ->where('id', $id_articulo)
                     ->first();
@@ -644,8 +675,8 @@ class CotizacionesController extends Controller {
                 $precio_m2 = $vidrio->total_m2 ?? 0;
                 $total_m2 = (($largo * $alto) / 1_000_000) * $cantidad; // Convertir mm² a m²
                 $valor_total = $precio_m2 * $total_m2;
-
-                return response()->json([
+    
+                return [
                     'status' => 'success',
                     'titulo' => 'Éxito',
                     'mensaje' => 'Vidrio obtenido exitosamente.',
@@ -653,16 +684,16 @@ class CotizacionesController extends Controller {
                     'valor_total' => $valor_total,
                     'total' => $total_m2,
                     'id_precio' => $vidrio->id,
-                ]);
+                ];
             }
             
         }
         catch (\Throwable $th) {
-            return response()->json([
+            return [
                 'status'  => 'error',
                 'titulo'  => 'Error',
                 'mensaje' => 'Ocurrió un error al calcular el valor total. Error: ' . $th->getMessage()
-            ]);
+            ];
         }
     }
 
@@ -1077,12 +1108,26 @@ class CotizacionesController extends Controller {
         }
     }
 
-    public function CalcularTotalesComposicion(Request $request) {
+    public function CalcularTotalesComposicionPost(Request $request) {
         try {
             $datos = json_decode($request->data);
-
             $id_composicion = $datos->idComposicion;
 
+            $resultado = $this->CalcularTotalesComposicion($id_composicion);
+
+            return response()->json($resultado);
+        } catch (\Throwable $th) {
+            return [
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudieron calcular los totales de la composición. Error: ' . $th->getMessage()
+            ];
+        }
+    }
+
+    public function CalcularTotalesComposicion($id_composicion) {
+        try {
+            
             $total_m2 = CotizacionItemComposicionLine::where('id_composicion', $id_composicion)
                 ->where('suma_m2', 1) // Solo ventanería
                 ->where('id_unidad_medida', 9)
@@ -1095,11 +1140,11 @@ class CotizacionesController extends Controller {
             $cotizacion_item_composicion = CotizacionItemComposicion::find($id_composicion);
             
             if (!$cotizacion_item_composicion) {
-                return response()->json([
+                return [
                     'status' => 'error',
                     'titulo' => 'Error',
                     'mensaje' => 'Composición no encontrada.'
-                ]);
+                ];
             }
             $total_m2 = round($total_m2, 3);
             $cotizacion_item_composicion->area_total = $total_m2;
@@ -1108,30 +1153,51 @@ class CotizacionesController extends Controller {
             $cotizacion_item_composicion->updated_at = date('Y-m-d H:i:s');
             $cotizacion_item_composicion->save();
             
-            return response()->json([
+            return [
                 'status' => 'success',
                 'titulo' => 'Éxito',
                 'mensaje' => 'Totales calculados exitosamente.',
                 'total_m2' => $total_m2 ? $total_m2 : 0.00,
                 'valor_total' => $valor_total ? $valor_total : 0.00
-            ]);
+            ];
 
         } catch (\Throwable $th) {
-            return response()->json([
+            return [
                 'status' => 'error',
                 'titulo' => 'Error',
                 'mensaje' => 'No se pudieron calcular los totales de la composición. Error: ' . $th->getMessage()
-            ]);
+            ];
         }
     }
 
-    public function CalcularTotalesItemCotizacion(Request $request) {
+    public function CalcularTotalesItemCotizacionPost(Request $request) {
         try {
             $datos = json_decode($request->data);
-
             $id_cotizacion = $datos->idCotizacion;
             $id_cotizacion_item = $datos->idItem;
+    
+            $parametros = [
+                'idCotizacion' => $id_cotizacion,
+                'idItem' => $id_cotizacion_item,
+            ];
 
+            $resultado = $this->CalcularTotalesItemCotizacion($parametros);
+
+            return response()->json($resultado);
+        } catch (\Throwable $th) {
+            return [
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudieron calcular los totales del item de cotización. Error: ' . $th->getMessage()
+            ];
+        }
+    }
+    
+    public function CalcularTotalesItemCotizacion($parametros) {
+        try {
+            $id_cotizacion = $parametros['idCotizacion'];
+            $id_cotizacion_item = $parametros['idItem'];
+    
             // Sumar los totales de las composiciones del item
             $total_m2_unit = CotizacionItemComposicion::where('id_cotizacion_item', $id_cotizacion_item)
             ->sum('area_total');
@@ -1145,7 +1211,7 @@ class CotizacionesController extends Controller {
                 ->where('c.id_cotizacion_item', $id_cotizacion_item)
                 ->where('l.tipo', 1)
                 ->sum('l.valor_total');
-
+    
             $valor_total_unit_accesorios = DB::table('cotizaciones_items_composiciones_lines AS l')
                 ->join('cotizaciones_items_composiciones AS c', 'l.id_composicion', '=', 'c.id')
                 ->where('c.id_cotizacion_item', $id_cotizacion_item)
@@ -1157,7 +1223,7 @@ class CotizacionesController extends Controller {
                 ->where('c.id_cotizacion_item', $id_cotizacion_item)
                 ->where('l.tipo', 3)
                 ->sum('l.valor_total');
-
+    
             $valor_total_unit_vidrios = DB::table('cotizaciones_items_composiciones_lines AS l')
                 ->join('cotizaciones_items_composiciones AS c', 'l.id_composicion', '=', 'c.id')
                 ->where('c.id_cotizacion_item', $id_cotizacion_item)
@@ -1168,7 +1234,7 @@ class CotizacionesController extends Controller {
             $total_m2_unit = round($total_m2_unit, 3);
             $cotizacion_item = CotizacionItem::find($id_cotizacion_item);
             if (!$cotizacion_item) {
-                return response()->json([
+                return [
                     'status' => 'error',
                     'titulo' => 'Error',
                     'mensaje' => 'No se encontraron composiciones para el ítem de cotización.',
@@ -1176,11 +1242,11 @@ class CotizacionesController extends Controller {
                     'valor_total_unit' => 0.00,
                     'area_total' => 0.00,
                     'valor_total' => 0.00
-                ]);
+                ];
             }
             $cotizacion_item->area_composiciones_unit = $total_m2_unit;
             $cotizacion_item->valor_unit = $valor_total_unit;
-
+    
             $cantidad = $cotizacion_item->cantidad;
             $area_total = $total_m2_unit;
             $valor_total = $valor_total_unit * $cantidad;
@@ -1188,7 +1254,7 @@ class CotizacionesController extends Controller {
             $valor_total_accesorios = $valor_total_unit_accesorios * $cantidad;
             $valor_total_perfiles = $valor_total_unit_perfiles * $cantidad;
             $valor_total_vidrios = $valor_total_unit_vidrios * $cantidad;
-
+    
             $cotizacion_item->area_composiciones_total = $area_total;
             $cotizacion_item->valor_total = $valor_total;
             // $cotizacion_item->valor_m2 = $valor_total / $area_total;
@@ -1198,59 +1264,59 @@ class CotizacionesController extends Controller {
             $cotizacion_item->id_usuario_modifica = auth()->user()->id;
             $cotizacion_item->updated_at = date('Y-m-d H:i:s');
             $cotizacion_item->save();
-
-
-
+    
+    
+    
             // totales item
             $cotizacion = Cotizacion::find($id_cotizacion);
             $id_version = $cotizacion->id_version_actual;
             $version = CotizacionVersion::find($id_version);
-
+    
             $parametros_cotizacion = CotizacionParametro::find($version->id_parametros);
             $id_configuracion_cotizacion = $parametros_cotizacion->id_configuracion_cotizacion;
-
+    
             $configuracion_cotizacion = ConfiguracionCotizacion::find($id_configuracion_cotizacion);
             $id_tipo_iva = $configuracion_cotizacion->id_tipo_iva;
-
+    
             $tipo_iva = TipoIva::find($id_tipo_iva);
             $porcentaje_iva = $tipo_iva->porcentaje ?? 0;
-
+    
             $aplica_sobre = $tipo_iva->aplica_sobre;
-
+    
             if ($aplica_sobre == 'utilidad') {
                 $valor_total_unit = $valor_total_unit * (1 + ($porcentaje_iva / 100));
                 $valor_total = $valor_total * (1 + ($porcentaje_iva / 100));
-
+    
                 $valor_unit_ventaneria = $valor_total_unit_ventaneria * (1 + ($porcentaje_iva / 100));
                 $valor_total_ventaneria = $valor_total_ventaneria * (1 + ($porcentaje_iva / 100));
-
+    
                 $valor_unit_accesorios = $valor_total_unit_accesorios * (1 + ($porcentaje_iva / 100));
                 $valor_total_accesorios = $valor_total_accesorios * (1 + ($porcentaje_iva / 100));
-
+    
                 $valor_unit_perfiles = $valor_total_unit_perfiles * (1 + ($porcentaje_iva / 100));
                 $valor_total_perfiles = $valor_total_perfiles * (1 + ($porcentaje_iva / 100));
-
+    
                 $valor_unit_vidrios = $valor_total_unit_vidrios * (1 + ($porcentaje_iva / 100));
                 $valor_total_vidrios = $valor_total_vidrios * (1 + ($porcentaje_iva / 100));
             } else {
                 $valor_unit_ventaneria = $valor_total_unit_ventaneria;
                 $valor_total_ventaneria = $valor_total_ventaneria;
-
+    
                 $valor_unit_accesorios = $valor_total_unit_accesorios;
                 $valor_total_accesorios = $valor_total_accesorios;
-
+    
                 $valor_unit_perfiles = $valor_total_unit_perfiles;
                 $valor_total_perfiles = $valor_total_perfiles;
-
+    
                 $valor_unit_vidrios = $valor_total_unit_vidrios;
                 $valor_total_vidrios = $valor_total_vidrios;
             }
-
-
-
-
+    
+    
+    
+    
             $totales_item = CotizacionItemTotal::where('id_cotizacion_item', $id_cotizacion_item)->first();
-
+    
             if (!$totales_item) {
                 $totales_item = new CotizacionItemTotal();
                 $totales_item->id_cotizacion = $id_cotizacion;
@@ -1265,18 +1331,18 @@ class CotizacionesController extends Controller {
             
             $totales_item->vlr_unit_perfiles = $valor_unit_perfiles;
             $totales_item->vlr_total_perfiles = $valor_total_perfiles;
-
+    
             $totales_item->vlr_unit_accesorios = $valor_unit_accesorios;
             $totales_item->vlr_total_accesorios = $valor_total_accesorios;
-
+    
             $totales_item->vlr_unit_vidrios = $valor_unit_vidrios;
             $totales_item->vlr_total_vidrios = $valor_total_vidrios;
-
+    
             $totales_item->vlr_unitario_materiales = $valor_total_unit;
             $totales_item->vlr_total_materiales = $valor_total;
-
-
-
+    
+    
+    
             $composiciones_lines_ventaneria = DB::table('cotizaciones_items_composiciones_lines AS l')
                 ->join('cotizaciones_items_composiciones AS c', 'l.id_composicion', '=', 'c.id')
                 ->where('c.id_cotizacion_item', $id_cotizacion_item)
@@ -1285,7 +1351,7 @@ class CotizacionesController extends Controller {
             
             
             if (count($composiciones_lines_ventaneria) > 0) {
-
+    
                 $vlr_unit_mano_obra_ensamble = 0.00;
                 $vlr_unit_mano_obra_instalacion = 0.00;
                     
@@ -1295,10 +1361,10 @@ class CotizacionesController extends Controller {
                     
                     $suma_m2 = $line->suma_m2 == 1 ? true : false; // Solo estructuras de ventaneria que suman área al item de la cotización se les aplica valor de mano obra instalacion/ensamble
                     $estructura_aplica_area = $suma_m2;
-
+    
                     // si el area total del item es superior a 1.00 calcula mano de obra proporcional al área real.
                     if ($area_unit_item > 0 && $area_unit_item >= 1.00 && $estructura_aplica_area == true) {
-
+    
                         $id_articulo = $line->id_articulo;
                         $area = $line->total;
         
@@ -1309,56 +1375,56 @@ class CotizacionesController extends Controller {
         
                         $precio_ensamble = PrecioInstalacionLine::find($id_item_precio_ensamble)->valor ?? 0;
                         $precio_instalacion = PrecioInstalacionLine::find($id_item_precio_instalacion)->valor ?? 0;
-
+    
                         $total_ensamble = $precio_ensamble * $area;
                         $total_instalacion = $precio_instalacion * $area;
-
+    
                         $vlr_unit_mano_obra_ensamble += $total_ensamble;
                         $vlr_unit_mano_obra_instalacion += $total_instalacion;
-
-
+    
+    
                     // si el area total del item es inferior a 1.00 calcula mano de obra toma el registro con mayor área y cobra como si fuera 1 m2
                     } elseif ($area_unit_item > 0 && $area_unit_item < 1.00 && $estructura_aplica_area == true) {
-
+    
                         $registro_con_area_mayor = $composiciones_lines_ventaneria->sortByDesc('total')->first();
                         $id_articulo = $registro_con_area_mayor->id_articulo;
                         $sistema = Sistema::find($id_articulo);
                         $id_item_precio_ensamble = $sistema->id_item_precio_ensamble ?? 0;
                         $id_item_precio_instalacion = $sistema->id_item_precio_instalacion ?? 0;
-
+    
                         $precio_ensamble = PrecioInstalacionLine::find($id_item_precio_ensamble)->valor ?? 0;
                         $precio_instalacion = PrecioInstalacionLine::find($id_item_precio_instalacion)->valor ?? 0;
-
+    
                         $total_ensamble = $precio_ensamble * 1;
                         $total_instalacion = $precio_instalacion * 1;
                         
                         $vlr_unit_mano_obra_ensamble += $total_ensamble;
                         $vlr_unit_mano_obra_instalacion += $total_instalacion;
-
+    
                         break; // Salir del bucle ya que solo se necesita un registro para el cálculo de mano de obra (el registro con area mayor)
                     }
                     
                 }
-
+    
             } else {
                 $vlr_unit_mano_obra_ensamble = 0.00;
                 $vlr_unit_mano_obra_instalacion = 0.00;
             }
-
+    
             $vlr_unit_mano_obra_ensamble = $vlr_unit_mano_obra_ensamble ?? 0.00;
             $vlr_total_mano_obra_ensamble = $vlr_unit_mano_obra_ensamble * $cantidad;
             $vlr_unit_mano_obra_instalacion = $vlr_unit_mano_obra_instalacion ?? 0.00;
             $vlr_total_mano_obra_instalacion = $vlr_unit_mano_obra_instalacion * $cantidad; 
-
+    
             $totales_item->vlr_unit_mano_obra_ensamble = $vlr_unit_mano_obra_ensamble;
             $totales_item->vlr_total_mano_obra_ensamble = $vlr_total_mano_obra_ensamble;
             $totales_item->vlr_unit_mano_obra_instalacion = $vlr_unit_mano_obra_instalacion;
             $totales_item->vlr_total_mano_obra_instalacion = $vlr_total_mano_obra_instalacion;
             
-
+    
             $costo_neto_unit = $valor_total_unit + $vlr_unit_mano_obra_ensamble + $vlr_unit_mano_obra_instalacion;
             $costo_neto_total = $valor_total + $vlr_total_mano_obra_ensamble + $vlr_total_mano_obra_instalacion;
-
+    
             $totales_item->vlr_unit_costo_neto = $costo_neto_unit; // materiales + mano de obra ensamble + mano de obra instalación
             $totales_item->vlr_total_costo_neto = $costo_neto_total; // materiales + mano de obra ensamble + mano de obra instalación
             // dd($totales_item);
@@ -1370,16 +1436,16 @@ class CotizacionesController extends Controller {
             
             $vlr_unit_gastos_generales = $valor_total_unit * ($porcentaje_gastos_generales / 100);
             $vlr_total_gastos_generales = $valor_total * ($porcentaje_gastos_generales / 100);
-
+    
             $totales_item->vlr_unit_gastos_generales = $vlr_unit_gastos_generales;
             $totales_item->vlr_total_gastos_generales = $vlr_total_gastos_generales;
-
+    
             $vlr_unit_costo_industrial = $totales_item->vlr_unit_costo_neto + $vlr_unit_gastos_generales;
             $vlr_total_costo_industrial = $totales_item->vlr_total_costo_neto + $vlr_total_gastos_generales;
-
+    
             $totales_item->vlr_unit_costo_industrial = $vlr_unit_costo_industrial;
             $totales_item->vlr_total_costo_industrial = $vlr_total_costo_industrial;
-
+    
             $porcentaje_comision = DB::table('configuraciones_cotizaciones_lines AS line')
                 ->join('configuraciones_cotizaciones_rubros AS rubro', 'line.id_rubro', '=', 'rubro.id')
                 ->where('line.id_configuracion_cotizacion', $id_configuracion_cotizacion)
@@ -1388,25 +1454,25 @@ class CotizacionesController extends Controller {
             
             $vlr_unit_comision = $vlr_unit_costo_industrial * ($porcentaje_comision / 100);
             $vlr_total_comision = $vlr_total_costo_industrial * ($porcentaje_comision / 100);
-
+    
             $totales_item->vlr_unit_comision = $vlr_unit_comision;
             $totales_item->vlr_total_comision = $vlr_total_comision;
-
+    
             $sub_total_1_unit = $totales_item->vlr_unit_costo_industrial + $totales_item->vlr_unit_comision;
             $sub_total_1_total = $totales_item->vlr_total_costo_industrial + $totales_item->vlr_total_comision;
-
+    
             $totales_item->sub_total_1_unit = $sub_total_1_unit;
             $totales_item->sub_total_1_total = $sub_total_1_total;
-
+    
             $porcentaje_aiu = DB::table('configuraciones_cotizaciones_lines AS line')
                 ->join('configuraciones_cotizaciones_rubros AS rubro', 'line.id_rubro', '=', 'rubro.id')
                 ->where('line.id_configuracion_cotizacion', $id_configuracion_cotizacion)
                 ->where('rubro.tipo', 3) // tipo rubro 3 = AIU
                 ->sum('line.porcentaje');
-
+    
             $vlr_unit_aiu = $sub_total_1_unit * ($porcentaje_aiu / 100);
             $vlr_total_aiu = $sub_total_1_total * ($porcentaje_aiu / 100);
-
+    
             $porcentaje_viaticos_fijos = DB::table('configuraciones_cotizaciones_lines AS line')
                 ->join('configuraciones_cotizaciones_rubros AS rubro', 'line.id_rubro', '=', 'rubro.id')
                 ->where('line.id_configuracion_cotizacion', $id_configuracion_cotizacion)
@@ -1417,40 +1483,40 @@ class CotizacionesController extends Controller {
             $has_residente_tiempo_completo = $parametros_cotizacion->has_residente_tiempo_completo ?? 0;
             $has_contenedor = $parametros_cotizacion->has_contenedor ?? 0;
             $has_viaticos_personal = $parametros_cotizacion->has_viaticos_personal ?? 0;
-
+    
             if ($has_residente_tiempo_completo == 1) {
-
+    
                 $porcentaje_residente_tiempo_completo = ConfiguracionCotizacionLine::where('id_configuracion_cotizacion', $id_configuracion_cotizacion)
                     ->where('id_rubro', 8) // Rubro 8 = Residente tiempo completo
                     ->value('porcentaje');
-
+    
                 $porcentaje_viaticos_fijos += $porcentaje_residente_tiempo_completo;
-
+    
             }
             
             if ($has_contenedor == 1) {
-
+    
                 $porcentaje_contenedor = ConfiguracionCotizacionLine::where('id_configuracion_cotizacion', $id_configuracion_cotizacion)
                     ->where('id_rubro', 9) // Rubro 9 = Contenedor
                     ->value('porcentaje');
-
+    
                 $porcentaje_viaticos_fijos += $porcentaje_contenedor;
-
+    
             }
             
             if ($has_viaticos_personal == 1) {
-
+    
                 $porcentaje_viaticos_personal = ConfiguracionCotizacionLine::where('id_configuracion_cotizacion', $id_configuracion_cotizacion)
                     ->where('id_rubro', 10) // Rubro 10 = Viáticos personal
                     ->value('porcentaje');
-
+    
                 $porcentaje_viaticos_fijos += $porcentaje_viaticos_personal;
-
+    
             }
-
+    
             $vlr_unit_viaticos = $sub_total_1_unit * ($porcentaje_viaticos_fijos / 100);
             $vlr_total_viaticos = $sub_total_1_total * ($porcentaje_viaticos_fijos / 100);
-
+    
             $porcentaje_incremento = DB::table('configuraciones_cotizaciones_lines AS line')
                 ->join('configuraciones_cotizaciones_rubros AS rubro', 'line.id_rubro', '=', 'rubro.id')
                 ->where('line.id_configuracion_cotizacion', $id_configuracion_cotizacion)
@@ -1459,72 +1525,59 @@ class CotizacionesController extends Controller {
             
             $vlr_unit_incremento = $sub_total_1_unit * ($porcentaje_incremento / 100);
             $vlr_total_incremento = $sub_total_1_total * ($porcentaje_incremento / 100);
-
+    
             $totales_item->vlr_unit_aiu = $vlr_unit_aiu;
             $totales_item->vlr_total_aiu = $vlr_total_aiu;
             $totales_item->vlr_unit_viatico = $vlr_unit_viaticos;
             $totales_item->vlr_total_viatico = $vlr_total_viaticos;
             $totales_item->vlr_unit_incremento = $vlr_unit_incremento;
             $totales_item->vlr_total_incremento = $vlr_total_incremento;
-
+    
             $sub_total_2_unit = $sub_total_1_unit + $vlr_unit_aiu + $vlr_unit_viaticos + $vlr_unit_incremento;
             $sub_total_2_total = $sub_total_1_total + $vlr_total_aiu + $vlr_total_viaticos + $vlr_total_incremento;
-
+    
             $totales_item->sub_total_2_unit = $sub_total_2_unit;
             $totales_item->sub_total_2_total = $sub_total_2_total;
-
+    
             if ($aplica_sobre == 'utilidad') {
                 $pocentaje_iva = 0.95;
             }else {
                 $pocentaje_iva = $porcentaje_iva;
             };
-
+    
             $vlr_unit_iva = $sub_total_2_unit * ($pocentaje_iva / 100);
             $vlr_total_iva = $sub_total_2_total * ($pocentaje_iva / 100);
-
+    
             $totales_item->vlr_unit_iva = $vlr_unit_iva;
             $totales_item->vlr_total_iva = $vlr_total_iva;
-
+    
             $total_unit = $sub_total_2_unit + $vlr_unit_iva;
             $total = $sub_total_2_total + $vlr_total_iva;
-
+    
             $totales_item->vlr_unit = $total_unit;
             $totales_item->vlr_total = $total;
-
+    
             $totales_item->id_usuario_modifica = auth()->user()->id;
             $totales_item->updated_at = date('Y-m-d H:i:s');
             $totales_item->save();
-
-
+    
+    
             $costo_total = CotizacionItemTotal::where('id_cotizacion', $id_cotizacion)
                 ->where('estado', 1)
                 ->sum('vlr_total');
             
             
-
-
+    
+    
             $this->CalcularItemsEquivalencia($id_cotizacion, $costo_total);
-
+    
             $item = CotizacionItem::find($id_cotizacion_item);
-
+    
             $valor_total_item = $item->valor_total;
             $valor_m2_item = $item->valor_m2;
             $valor_unit_item = $item->valor_unit;
-
-            // dd($valor_total_item, $valor_m2_item, $valor_unit_item);
-
-
-            // return response()->json([
-            //     'status' => 'success',
-            //     'titulo' => 'Éxito',
-            //     'mensaje' => 'Totales del item de cotización calculados exitosamente.',
-            //     'total_m2_unit' => $total_m2_unit ? $total_m2_unit : 0.00,
-            //     'valor_total_unit' => $totales_item->vlr_unit ? $totales_item->vlr_unit : 0.00,
-            //     'area_total' => $area_total ? $area_total : 0.00,
-            //     'valor_total' => $totales_item->vlr_total ? $totales_item->vlr_total : 0.00
-            // ]);
-
-            return response()->json([
+    
+            return [
                 'status' => 'success',
                 'titulo' => 'Éxito',
                 'mensaje' => 'Totales del item de cotización calculados exitosamente.',
@@ -1532,16 +1585,16 @@ class CotizacionesController extends Controller {
                 'valor_total_unit' => $valor_unit_item ? $valor_unit_item : 0.00,
                 'area_total' => $area_total ? $area_total : 0.00,
                 'valor_total' => $valor_total_item ? $valor_total_item : 0.00
-            ]);
+            ];
             
         } catch (\Throwable $th) {
-
+    
             dd($th);
-            return response()->json([
+            return [
                 'status' => 'error',
                 'titulo' => 'Error',
                 'mensaje' => 'No se pudieron calcular los totales del item de cotización. Error: ' . $th->getMessage()
-            ]);
+            ];
         }
     }
 
@@ -1872,25 +1925,40 @@ class CotizacionesController extends Controller {
         }
     }
 
-    public function CalcularTotalesCotizacion(Request $request) {
+    public function CalcularTotalesCotizacionPost(Request $request) {
         try {
             $datos = json_decode($request->data);
             $id_cotizacion = $datos->idCotizacion;
 
+            $resultado = $this->CalcularTotalesCotizacion($id_cotizacion);
+
+            return response()->json($resultado);
+        } catch (\Throwable $th) {
+            return [
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudieron calcular los totales de la cotización. Error: ' . $th->getMessage()
+            ];
+        }
+    }
+    
+    public function CalcularTotalesCotizacion($id_cotizacion) {
+        try {
+    
             $costo_total = CotizacionItemTotal::where('id_cotizacion', $id_cotizacion)
                 ->where('estado', 1)
                 ->sum('vlr_total');
-
+    
             $cantidad_items = CotizacionItem::where('id_cotizacion', $id_cotizacion)
                 ->where('estado', 1)
                 ->count();
                 // Respuesta por defecto con valores en 0
-
-
+    
+    
             $totales = CotizacionTotal::where('id_cotizacion', $id_cotizacion)
                 ->where('estado', 1)
                 ->first();
-
+    
             if (!$totales) {
                 $totales = new CotizacionTotal();
                 $totales->id_cotizacion = $id_cotizacion;
@@ -1898,24 +1966,24 @@ class CotizacionesController extends Controller {
                 $totales->estado = 1;
                 $totales->created_at = date('Y-m-d H:i:s');
             };
-
+    
             $totales->total = $costo_total;
             $totales->cant_items = $cantidad_items;
-
+    
             $id_configuracion = CotizacionParametro::where('id_cotizacion', $id_cotizacion)->where('estado', 1)->first()->id_configuracion_cotizacion;
             $id_tipo_iva = ConfiguracionCotizacion::find($id_configuracion)->id_tipo_iva;
-
+    
             $tipo_iva = TipoIva::find($id_tipo_iva);
             $aplica_sobre = $tipo_iva->aplica_sobre;
-
+    
             $totales->id_tipo_iva = $id_tipo_iva;
-
+    
             $porcentaje_administracion = $totales->porcentaje_administracion ?? 0;
             $porcentaje_imprevistos = $totales->porcentaje_imprevistos ?? 0;
             $porcentaje_utilidad = $totales->porcentaje_utilidad ?? 0;
             $porcentaje_iva = $totales->porcentaje_iva ?? 0;
             $porcentaje_descuento = $totales->porcentaje_descuento ?? 0;
-
+    
             if ( $aplica_sobre == 'utilidad' ) {
                 $factor = ( 1 + ($porcentaje_administracion / 100) + ($porcentaje_imprevistos / 100) + ( ($porcentaje_utilidad / 100)) * (1 + ($porcentaje_iva / 100)) );
             }elseif ($aplica_sobre == 'total' ) {
@@ -1924,36 +1992,36 @@ class CotizacionesController extends Controller {
                 $porcentaje_utilidad = 0;
                 $factor = 1 + ($porcentaje_iva / 100);
             };
-
+    
             $denominador = (1 - ($porcentaje_descuento / 100)) * $factor;
-
+    
             // dd($total, $factor, $denominador);
             $costo_directo = $costo_total / $denominador;
             $totales->base = $costo_directo;
-
+    
             $totales->porcentaje_descuento = $porcentaje_descuento;
             $totales->descuento = $costo_directo * ($porcentaje_descuento / 100);
-
+    
             $sub_total_1 = $costo_directo - $totales->descuento;
             $totales->sub_total_1 = $sub_total_1;
-
+    
             $totales->porcentaje_administracion = $porcentaje_administracion;
             $totales->valor_administracion = $sub_total_1 * ($porcentaje_administracion / 100);
-
+    
             $totales->porcentaje_imprevistos = $porcentaje_imprevistos;
             $totales->valor_imprevistos = $sub_total_1 * ($porcentaje_imprevistos / 100);
-
+    
             $totales->porcentaje_utilidad = $porcentaje_utilidad;
             $totales->valor_utilidad = $sub_total_1 * ($porcentaje_utilidad / 100);
-
+    
             $total_aiu = $totales->valor_administracion + $totales->valor_imprevistos + $totales->valor_utilidad;
             $totales->total_aiu = $total_aiu;
-
+    
             $sub_total_2 = $sub_total_1 + $total_aiu;
             $totales->sub_total_2 = $sub_total_2;
-
+    
             $porcentaje_iva = $totales->porcentaje_iva ?? 0;
-
+    
             if ($aplica_sobre == 'utilidad') {
                 $valor_iva = $totales->valor_utilidad * ($porcentaje_iva / 100);
             } elseif ($aplica_sobre == 'total') {
@@ -1961,28 +2029,28 @@ class CotizacionesController extends Controller {
             } else {
                 $valor_iva = 0;
             };
-
+    
             $totales->valor_iva = $valor_iva;
-
+    
             $total = $sub_total_2 + $valor_iva;
             $totales->total = $total;
-
+    
             $totales->id_usuario_modifica = auth()->user()->id;
             $totales->updated_at = date('Y-m-d H:i:s');
             $totales->save();
-
+    
             // Guardar id_totales en la version actual
             $id_version_cotizacion_actual = Cotizacion::find($id_cotizacion)->id_version_actual;
-
+    
             $version = CotizacionVersion::find($id_version_cotizacion_actual);
             $version->id_totales_cotizacion = $totales->id;
             $version->id_usuario_modifica = auth()->user()->id;
             $version->updated_at = date('Y-m-d H:i:s');
             $version->save();
-
+    
             $this->CalcularItemsEquivalencia($id_cotizacion, $costo_total); 
-
-            return response()->json([
+    
+            return [
                 'status' => 'success',
                 'titulo' => 'Éxito',
                 'mensaje' => 'Totales de la cotización calculados exitosamente.',
@@ -2003,8 +2071,8 @@ class CotizacionesController extends Controller {
                 'total' => $totales->total,
                 'cant_items' => $totales->cant_items,
                 'iva_aplica_sobre' => $aplica_sobre,
-            ]);
-
+            ];
+    
         } catch (\Throwable $th) {
             dd($th);
             return response()->json([
@@ -6476,6 +6544,315 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
             
         } catch (\Throwable $th) {
             //throw $th;
+        }
+    }
+
+
+    public function ListarArticulosPorTipoParaCambiosMasivos(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+            $id_cotizacion = $datos->idCotizacion;
+            $tipo_articulo = $datos->tipoArticulo;
+
+            $articulos_ids = DB::table('cotizaciones_items_composiciones_lines as cicl')
+                ->join('cotizaciones_items_composiciones as cic', 'cicl.id_composicion', '=', 'cic.id')
+                ->join('cotizaciones_items as ci', 'cic.id_cotizacion_item', '=', 'ci.id')
+                ->where('ci.id_cotizacion', $id_cotizacion)
+                ->where('ci.estado', 1)
+                ->where('cicl.tipo', $tipo_articulo)
+                ->distinct()
+                ->pluck('cicl.id_articulo')
+                ->toArray();
+
+
+            if ($tipo_articulo == 1) { // ventaneria
+
+                // Para ventanería siempre usas la unidad 9 (M2)
+                $articulos_actual = DB::table('sistemas')
+                    ->join('sistemas_categorias', 'sistemas.id_sistema_categoria', '=', 'sistemas_categorias.id')
+                    // Unimos con unidades filtrando por el id constante
+                    ->join('unidades as u', function($join) {
+                        $join->on('u.id', '=', DB::raw('9'));
+                    })
+                    ->whereIn('sistemas.id', $articulos_ids)
+                    ->select([
+                        'sistemas.id as id_articulo',
+                        'sistemas.descripcion',
+                        'sistemas_categorias.descripcion as categoria',
+                        DB::raw('9 as id_unidad_medida'),
+                        'u.codigo as unidad_medida',
+                    ])
+                    ->get();
+                
+
+                $articulos_todos = DB::table('sistemas')
+                    ->join('sistemas_categorias', 'sistemas.id_sistema_categoria', '=', 'sistemas_categorias.id')
+                    ->join('unidades as u', function($join) {
+                        $join->on('u.id', '=', DB::raw('9'));
+                    })
+                    ->select([
+                        'sistemas.id as id_articulo',
+                        'sistemas.descripcion',
+                        'sistemas_categorias.descripcion as categoria',
+                        DB::raw('9 as id_unidad_medida'),
+                        'u.codigo as unidad_medida',
+                    ])
+                    ->get();
+            
+            } elseif ($tipo_articulo == 2) { // accesorio
+            
+                // Aquí ya unes con unidades por el FK real
+                $articulos_actual = DB::table('accesorios as a')
+                    ->join('accesorios_categorias as c', 'a.id_categoria', '=', 'c.id')
+                    ->join('unidades as u',              'a.id_unidad',     '=', 'u.id')
+                    ->whereIn('a.id', $articulos_ids)
+                    ->select([
+                        'c.descripcion AS categoria',
+                        DB::raw("CONCAT(a.referencia, ' ', a.descripcion) AS descripcion"),
+                        'a.id           AS id_articulo',
+                        'a.id_unidad    AS id_unidad_medida',
+                        'u.codigo       AS unidad_medida',
+                    ])
+                    ->get();
+                
+
+                $articulos_todos = DB::table('accesorios as a')
+                    ->join('accesorios_categorias as c', 'a.id_categoria', '=', 'c.id')
+                    ->join('unidades as u',              'a.id_unidad',     '=', 'u.id')
+                    ->select([
+                        'c.descripcion AS categoria',
+                        DB::raw("CONCAT(a.referencia, ' ', a.descripcion) AS descripcion"),
+                        'a.id           AS id_articulo',
+                        'a.id_unidad    AS id_unidad_medida',
+                        'u.codigo       AS unidad_medida',
+                    ])
+                    ->get();
+            
+            } elseif ($tipo_articulo == 3) { // perfil
+            
+                // Para perfil usas la unidad 17
+                $articulos_actual = DB::table('perfiles')
+                    ->join('unidades as u', function($join) {
+                        $join->on('u.id', '=', DB::raw('17'));
+                    })
+                    ->whereIn('perfiles.id', $articulos_ids)
+                    ->select([
+                        'perfiles.id as id_articulo',  
+                        DB::raw('17 as id_unidad_medida'),
+                        'u.codigo as unidad_medida',
+                        DB::raw("'PERFIL' as categoria"),
+                        // califica referencia y descripción:
+                        DB::raw("CONCAT(perfiles.referencia, ' ', perfiles.descripcion) AS descripcion"),
+                    ])
+                    ->get();
+                
+
+                $articulos_todos = DB::table('perfiles')
+                    ->join('unidades as u', function($join) {
+                        $join->on('u.id', '=', DB::raw('17'));
+                    })
+                    ->select([
+                        'perfiles.id as id_articulo',  
+                        DB::raw('17 as id_unidad_medida'),
+                        'u.codigo as unidad_medida',
+                        DB::raw("'PERFIL' as categoria"),
+                        // califica referencia y descripción:
+                        DB::raw("CONCAT(perfiles.referencia, ' ', perfiles.descripcion) AS descripcion"),
+                    ])
+                    ->get();
+
+            
+            } elseif ($tipo_articulo == 4) { // vidrio
+                // Para vidrio usas la unidad 9
+                $articulos_actual = DB::table('vidrios_paneles')
+                    ->where('vidrios_paneles.is_cotizador', 1)
+                    ->whereIn('vidrios_paneles.id', $articulos_ids)
+                    ->join('unidades as u', function($join) {
+                        $join->on('u.id', '=', DB::raw('9'));
+                    })
+                    ->select([
+                        'vidrios_paneles.id        AS id_articulo',      // tabla calificada
+                        'vidrios_paneles.descripcion',                   // calificado por seguridad aunque no ambigua
+                        DB::raw('9 AS id_unidad_medida'),
+                        'u.codigo                  AS unidad_medida',
+                        DB::raw("'VIDRIO' AS categoria"),
+                    ])
+                    ->get();
+
+                $articulos_todos = DB::table('vidrios_paneles')
+                    ->where('vidrios_paneles.is_cotizador', 1)
+                    ->join('unidades as u', function($join) {
+                        $join->on('u.id', '=', DB::raw('9'));
+                    })
+                    ->select([
+                        'vidrios_paneles.id        AS id_articulo',      // tabla calificada
+                        'vidrios_paneles.descripcion',                   // calificado por seguridad aunque no ambigua
+                        DB::raw('9 AS id_unidad_medida'),
+                        'u.codigo                  AS unidad_medida',
+                        DB::raw("'VIDRIO' AS categoria"),
+                    ])
+                    ->get();
+
+            
+            }
+
+    
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Artículos obtenidos exitosamente.',
+                'articulos_actual' => $articulos_actual,
+                'articulos_todos' => $articulos_todos,
+                // 'items_con_articulos_actual' => $items_con_articulos_actual
+            ]);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'Error al obtener los artículos: ' . $th->getMessage()
+            ]);
+        }
+    }
+
+
+    public function ListarItemsPorArticulo(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+            $id_cotizacion = $datos->idCotizacion;
+            $id_articulo = $datos->idArticulo;
+            $tipo_articulo = $datos->tipoArticulo;
+
+            $items = DB::table('cotizaciones_items_composiciones_lines as cicl')
+                ->join('cotizaciones_items_composiciones as cic', 'cicl.id_composicion', '=', 'cic.id')
+                ->join('cotizaciones_items as ci', 'cic.id_cotizacion_item', '=', 'ci.id')
+                ->where('ci.id_cotizacion', $id_cotizacion)
+                ->where('ci.estado', 1)
+                ->where('cicl.id_articulo', $id_articulo)
+                ->where('cicl.tipo', $tipo_articulo)
+                ->select([
+                    'ci.id as id_item',
+                    'ci.referencia as referencia_item',
+                    'ci.serie as serie_item',
+                    'ci.cantidad as cantidad_item',
+                    'ci.largo as largo_item',
+                    'ci.alto as alto_item',
+                    'ci.area_unit as area_unit_item',
+                    'ci.area_total as area_total_item',
+                    'ci.area_composiciones_unit as area_composiciones_unit_item',
+                    'cicl.id_articulo'
+                ])
+                ->get();
+
+                
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Items obtenidos exitosamente.',
+                'items' => $items
+            ]);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'Error al obtener los items por artículo: ' . $th->getMessage()
+            ]);
+        }
+    }
+
+    public function GuardarCambiosMasivos(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+            $id_cotizacion = $datos->idCotizacion;
+            $id_articulo_actual = $datos->idArticuloActual;
+            $id_articulo_nuevo = $datos->idArticuloNuevo;
+            $id_tipologia_nueva = $datos->idTipologiaNueva;
+            $items = $datos->items;
+            $tipo_articulo = $datos->categoria;
+
+            // dd([
+            //     'id_cotizacion' => $id_cotizacion,
+            //     'id_articulo_actual' => $id_articulo_actual,
+            //     'id_articulo_nuevo' => $id_articulo_nuevo,
+            //     'id_tipologia_nueva' => $id_tipologia_nueva,
+            //     'items' => $items,
+            //     'tipo_articulo' => $tipo_articulo,
+            // ]);
+
+            
+            foreach ($items as $item) {
+                $composiciones = CotizacionItemComposicion::where('id_cotizacion_item', $item->id_item)->get();
+                foreach ($composiciones as $composicion) {
+
+                    if ($tipo_articulo == 'ventaneria') {
+                        $tipo = 1;
+                    }elseif ($tipo_articulo == 'accesorio') {
+                        $tipo = 2;
+                    }elseif ($tipo_articulo == 'perfil') {
+                        $tipo = 3;
+                    }elseif ($tipo_articulo == 'vidrio') {
+                        $tipo = 4;
+                    };
+
+                    $composicion_lines = CotizacionItemComposicionLine::where('id_composicion', $composicion->id)->where('tipo', $tipo)->get();
+                    foreach ($composicion_lines as $line) {
+                        $line->id_articulo = $id_articulo_nuevo;
+                        $line->tipologia = $id_tipologia_nueva;
+                        $line->id_usuario_modifica = auth()->user()->id;
+                        $line->updated_at = date('Y-m-d H:i:s');
+                        $line->save();
+
+                        // dd($line);
+
+                        $parametros = [
+                            'idCotizacionItem' => $item->id_item,
+                            'tipoArticulo' => $tipo_articulo,
+                            'idArticulo' => (int) $line->id_articulo,
+                            'idTipologia' => (int) $line->tipologia,
+                            'cantidad' => (float) $line->cantidad,
+                            'largo' => (float) $line->largo,
+                            'alto' => (float) $line->alto,
+                        ];
+
+                        // dd($parametros);
+                        
+                        $response_valores_line = $this->CalcularValoresItemComposicionLine($parametros);
+                        // dd($response_valores_line);
+                        if ($response_valores_line['status'] == 'success') {
+                            $line->valor_unit = $response_valores_line['valor_unitario'];
+                            $line->valor_total = $response_valores_line['valor_total'];
+                            $line->id_usuario_modifica = auth()->user()->id;
+                            $line->updated_at = date('Y-m-d H:i:s');
+                            $line->save();
+                        }
+                    }
+                    
+                    $response_calcular_totales = $this->CalcularTotalesComposicion($composicion->id);
+                }
+                
+                $response_totales_item = $this->CalcularTotalesItemCotizacion([
+                    'idCotizacion' => $id_cotizacion,
+                    'idItem' => $item->id_item,
+                ]);
+            }
+
+            $response_totales_cotizacion = $this->CalcularTotalesCotizacion($id_cotizacion);
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Cambios masivos guardados exitosamente.',
+                'response_valores_line' => $response_valores_line,
+                'response_calcular_totales' => $response_calcular_totales,
+                'response_totales_item' => $response_totales_item,
+                'response_totales_cotizacion' => $response_totales_cotizacion,
+            ]);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'Error al guardar los cambios masivos: ' . $th->getMessage()
+            ]);
         }
     }
     

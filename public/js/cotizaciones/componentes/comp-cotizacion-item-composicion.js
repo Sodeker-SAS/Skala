@@ -42,7 +42,7 @@ Vue.component("comp-cotizacion-item-composicion", {
               if (this.detalles.length == 0) {
                 this.CrearComposicionLineCotizacion();
               } else {
-                this.CalcularTotalesComposicion();
+                this.CalcularTotalesComposicionPost();
                 // this.BuscarArticuloVentaneria();
                 // this.BuscarArticulosVidrio();
               }
@@ -115,12 +115,12 @@ Vue.component("comp-cotizacion-item-composicion", {
       this.registroArticuloVidrio.areaTotal = areaVidrio;
     },
 
-    CalcularTotalesComposicion() {
+    CalcularTotalesComposicionPost() {
       const registro = {
         idComposicion: this.composicion.id,
       };
 
-      vue_global.ajax_peticion("CalcularTotalesComposicion", registro, [
+      vue_global.ajax_peticion("CalcularTotalesComposicionPost", registro, [
         (respuesta) => {
           if (respuesta.status == "success") {
             this.totales.totalM2 = respuesta.total_m2;
@@ -162,7 +162,7 @@ Vue.component("comp-cotizacion-item-composicion", {
                   this.detalles = this.detalles.filter(
                     (item) => item.id != idLine
                   );
-                  this.CalcularTotalesComposicion();
+                  this.CalcularTotalesComposicionPost();
                   this.BuscarArticuloVentaneria();
                 }
               },
@@ -255,7 +255,7 @@ Vue.component("comp-cotizacion-item-composicion", {
           @sumar-total="SumarTotal"
           @buscar-articulo-ventaneria="BuscarArticuloVentaneria"
           @buscar-articulos-vidrio="BuscarArticulosVidrio"
-          @calcular-totales-composicion="CalcularTotalesComposicion"
+          @calcular-totales-composicion="CalcularTotalesComposicionPost"
           @eliminar-composicion-line="EliminarComposicionLine"
         >
         </comp-cotizacion-item-composicion-line>

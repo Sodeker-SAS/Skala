@@ -1,6 +1,6 @@
 Vue.component("comp-cotizacion-item", {
   name: "comp-cotizacion-item",
-  inject: ["CalcularTotalesCotizacion"],
+  inject: ["CalcularTotalesCotizacionPost"],
   provide() {
     return {
       item: this.item,
@@ -86,14 +86,14 @@ Vue.component("comp-cotizacion-item", {
       };
 
       vue_global.ajax_peticion(
-        "CalcularTotalesItemCotizacion",
+        "CalcularTotalesItemCotizacionPost",
         registro,
         [
           (respuesta) => {
             if (respuesta.status == "success") {
               this.totales.totalM2 = respuesta.area_total;
 
-              this.CalcularTotalesCotizacion();
+              this.CalcularTotalesCotizacionPost();
               this.ObtenerTotalesTodosItemsCotizacion();
             }
           },

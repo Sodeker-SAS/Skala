@@ -73,7 +73,7 @@ Vue.component("comp-cotizacion-totales", {
         idCotizacion: this.idCotizacion
       };
 
-      vue_global.ajax_peticion("CalcularTotalesCotizacion", registro, [
+      vue_global.ajax_peticion("CalcularTotalesCotizacionPost", registro, [
         (respuesta) => {
           if (respuesta.status == 'success') {
             this.totales.total = respuesta.total;

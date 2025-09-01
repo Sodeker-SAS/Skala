@@ -3,7 +3,7 @@ Vue.component("comp-cotizacion", {
 
   provide() {
     return {
-      CalcularTotalesCotizacion: this.CalcularTotalesCotizacion,
+      CalcularTotalesCotizacionPost: this.CalcularTotalesCotizacionPost,
     };
   },
 
@@ -34,7 +34,7 @@ Vue.component("comp-cotizacion", {
       ])
     },
 
-    CalcularTotalesCotizacion() {
+    CalcularTotalesCotizacionPost() {
       this.$refs.cotizacionTotales.Calcular();
     },
 
