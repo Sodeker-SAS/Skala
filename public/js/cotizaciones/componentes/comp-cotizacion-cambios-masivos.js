@@ -134,7 +134,8 @@ Vue.component("comp-cotizacion-cambios-masivos", {
       vue_global.ajax_peticion("GuardarCambiosMasivos", registro, [
         (respuesta) => {
           if (respuesta.status == "success") {
-            this.items = respuesta.items;
+            $("#modal-cambios").modal("hide");
+            this.$emit("mostrar-cotizacion");
           }
         }
       ])
@@ -403,8 +404,8 @@ Vue.component("comp-cotizacion-cambios-masivos", {
 
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
-            <button type="button" class="btn btn-primary " @click="GuardarCambiosMasivos">Save Changes</button>
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cerrar</button>
+            <button type="button" class="btn btn-primary " @click="GuardarCambiosMasivos">Guardar</button>
           </div>
         </div>
         <!-- /.modal-content -->

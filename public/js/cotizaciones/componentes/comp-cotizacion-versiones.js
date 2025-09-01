@@ -65,7 +65,8 @@ Vue.component("comp-cotizacion-versiones", {
       this.$emit('mostrar-cotizacion', this.idVersionSeleccionada);
 
       $('#modal-versiones').modal('hide');
-      
+      this.$emit('is-version-actual', this.estadoVersionSeleccionada == 1 ? true : false);
+
       Swal.fire({
         title: 'Versión actualizada',
         text: 'La versión ha sido actualizada correctamente',

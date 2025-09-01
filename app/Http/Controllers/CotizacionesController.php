@@ -68,6 +68,7 @@ class CotizacionesController extends Controller {
                 ->join('terceros as t',              'c.id_tercero',        '=', 't.id')
                 ->join('users as u',                 'c.id_usuario_crea',   '=', 'u.id')
                 ->leftJoin('cotizaciones_totales as ct', 'c.id',             '=', 'ct.id_cotizacion')
+                ->leftJoin('cotizaciones_versiones as cv', 'c.id_version_actual', '=', 'cv.id')
                 ->where('ct.estado', 1)
                 ->select([
                     'c.id             AS id_cotizacion',
@@ -77,6 +78,7 @@ class CotizacionesController extends Controller {
                     'u.name           AS asesor',
                     'ct.total         AS total',
                     'c.estado         AS estado',
+                    'cv.version       AS version_actual'
                 ])
                 ->get();
 
@@ -1677,7 +1679,7 @@ class CotizacionesController extends Controller {
                 )
                 ->where('cotizaciones_items.id_cotizacion', $id_cotizacion)
                 ->where('cotizaciones_items.estado', 1)
-                ->orderBy('cotizaciones_items.created_at', 'desc')
+                ->orderBy('cotizaciones_items.id', 'asc')
                 ->get();
 
             return response()->json([
@@ -2940,6 +2942,7 @@ class CotizacionesController extends Controller {
                     ->leftJoin('vidrios_paneles AS vp', 'vp.id', '=', 'lv.id_articulo')
                     
                     ->where('i.id_cotizacion', $id_cotizacion)
+                    ->where('i.estado', 1)
                     
                     ->select([
                         'i.id            AS id_item',
@@ -2993,6 +2996,7 @@ class CotizacionesController extends Controller {
             ->join('municipios AS m','o.idMunicipio',    '=', 'm.id_municipio')
             ->join('departamentos AS d','m.departamento_id','=','d.id_departamento')
             ->join('cotizaciones_totales AS ct','ct.id_cotizacion','=','c.id')
+            ->where('ct.estado', 1)
             ->where('c.id', $id_cotizacion)
             ->select([
                 // Fecha de creación (solo fecha)
@@ -3054,7 +3058,7 @@ class CotizacionesController extends Controller {
             ->leftJoin('vidrios_paneles AS vp', 'vp.id', '=', 'lv.id_articulo')
             
             ->where('i.id_cotizacion', $id_cotizacion)
-            
+            ->where('i.estado', 1)
             ->select([
                 'i.id            AS id_item',
                 'i.serie',
@@ -5581,7 +5585,7 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
                     'i.id_usuario_modifica',
                     'i.updated_at',
                 ])
-                ->orderBy('i.created_at', 'desc')
+                ->orderBy('i.id', 'asc')
                 ->get();
 
             // Si no hay items, devolvemos vacío
