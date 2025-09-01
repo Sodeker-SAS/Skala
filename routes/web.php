@@ -416,6 +416,7 @@ Route::post('CrearAdjuntoOrdenCarpetaRadicado', [radicacionController::class, 'C
 Route::post('CrearAdjuntoRemisionCarpetaRadicado', [radicacionController::class, 'CrearAdjuntoRemisionCarpetaRadicado'])->middleware('auth');
 Route::post('GenerarOkProduccion', [radicacionController::class, 'GenerarOkProduccion'])->middleware('auth');
 Route::post('CambiarValorRadicado', [radicacionController::class, 'CambiarValorRadicado'])->middleware('auth');
+Route::post('BuscarPlanosRadicado', [radicacionController::class, 'BuscarPlanosRadicado'])->middleware('auth');
 
 // Radicacion Compras
 Route::get('radicacion-compras',[RadicacionComprasController::class,'index'])->middleware('auth');

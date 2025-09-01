@@ -52,6 +52,7 @@ let vue_control_vidrio = new Vue({
             estado: "",
             nombres_responsables: "",
             ids_responsables: "",
+            actividad: "",
         },
     },
     methods: {
@@ -297,7 +298,7 @@ let vue_control_vidrio = new Vue({
                 }
             }
         },
-        AbrirCanvasControlVidrio(item, orden_produccion, accion) {
+        AbrirCanvasControlVidrio(item, orden, accion) {
             //vaciar campos registroControl
             this.registroControl = {
                 total_vidrio: "",
@@ -326,13 +327,15 @@ let vue_control_vidrio = new Vue({
                 estado: "",
                 nombres_responsables: "",
                 ids_responsables: "",
+                actividad: "",
             };
 
             //llenar campos registroControl
             this.mostrarComponente = false;
             this.accion = accion;
             this.registroControl = item;
-            this.registroControl.orden_produccion = orden_produccion;
+            this.registroControl.orden_produccion = orden.orden_produccion;
+            this.registroControl.actividad = orden.actividad;
             this.$nextTick(() => {
                 this.mostrarComponente = true;
                 $("#sel_responsables")
@@ -456,8 +459,11 @@ let vue_control_vidrio = new Vue({
             }
         },
         getClassOrden(item) {
+            let estadoOrden = parseInt(item.actividad);
+            if (estadoOrden == 0) {
+                return "alert-danger";
+            }
             let estado = parseInt(item.estado_vidrio);
-
             switch (estado) {
                 case 1:
                     return "alert-warning";

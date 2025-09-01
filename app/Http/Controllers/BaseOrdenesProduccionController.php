@@ -4332,7 +4332,15 @@ class BaseOrdenesProduccionController extends Controller {
                                     'id_usuario_modifica' => Auth::id(),
                                     'updated_at' =>  date('y-m-d H:i:s')
                                 ]);
-                        }
+                        }else {
+                                DB::table($tablaControl)
+                                    ->where('id_radicado', $id_radicado)
+                                    ->update([
+                                        'estado' => 1,
+                                        'id_usuario_modifica' => Auth::id(),
+                                        'updated_at' => date('y-m-d H:i:s')
+                                    ]);
+                            }
                     } else {
                         if ($estados->every(fn($estado) => $estado == 2)) {
                             DB::table($tablaControl)
@@ -4340,7 +4348,7 @@ class BaseOrdenesProduccionController extends Controller {
                                 ->update([
                                     'estado' => 3,
                                     'id_usuario_modifica' => Auth::id(),
-                                    'updated_at' =>  date('y-m-d H:i:s')
+                                    'updated_at' => date('y-m-d H:i:s')
                                 ]);
                         } elseif ($estados->contains(1) || $estados->contains(2)) {
                             DB::table($tablaControl)
@@ -4348,7 +4356,15 @@ class BaseOrdenesProduccionController extends Controller {
                                 ->update([
                                     'estado' => 2,
                                     'id_usuario_modifica' => Auth::id(),
-                                    'updated_at' =>  date('y-m-d H:i:s')
+                                    'updated_at' => date('y-m-d H:i:s')
+                                ]);
+                        } else {
+                            DB::table($tablaControl)
+                                ->where('id_radicado', $id_radicado)
+                                ->update([
+                                    'estado' => 1,
+                                    'id_usuario_modifica' => Auth::id(),
+                                    'updated_at' => date('y-m-d H:i:s')
                                 ]);
                         }
                     }

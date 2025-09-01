@@ -28,6 +28,8 @@ let vue_control_calidad = new Vue({
         },
         registroOrden: {},
         evitarCambioResponsable: false,
+        buscarAdjuntos: false,
+        mostrarComponenteAdjuntos: false,
     },
     methods: {
         esDispositivoMovil() {
@@ -44,6 +46,10 @@ let vue_control_calidad = new Vue({
                     pageContent.style.paddingTop = "80px";
                 }
             }
+            this.$nextTick(() => {
+                $('[data-bs-toggle="tooltip"]').tooltip("dispose");
+                $('[data-bs-toggle="tooltip"]').tooltip();
+            });
         },
         ObtenerRolUsuario() {
             vue_global.ajax_peticion("ObtenerRolUsuario", null, [
@@ -607,12 +613,20 @@ let vue_control_calidad = new Vue({
                     }
                 });
         },
-        AbrirOffCanvasAdjuntos(radicado) {
+        AbrirOffCanvasAdjuntos(radicado, tipo) {
+            this.buscarAdjuntos = tipo;
+            this.mostrarComponenteAdjuntos = false;
+            $("#txt_codigo_radicado").val("");
             this.LimpiarRegistro();
-            this.$nextTick(() => {
+            if (!tipo) {
                 this.registro = radicado;
+                this.mostrarComponenteAdjuntos = true;
+            }
+            this.$nextTick(() => {
                 $("#canvasAdjuntos").offcanvas("show");
-                this.$refs.listaAdjuntos.estadoCarpeta = true; // o false, o !this.$refs.listaAdjuntos.carpetaAbierta
+                if (!tipo) {
+                    this.$refs.listaAdjuntos.estadoCarpeta = true; // o false, o !this.$refs.listaAdjuntos.carpetaAbierta
+                }
             });
         },
         SeleccionarOrden(orden) {
@@ -960,6 +974,40 @@ let vue_control_calidad = new Vue({
                     },
                 ]
             );
+        },
+        BuscarPlanosRadicado() {
+            let consecutivo_radiado = $("#txt_codigo_radicado").val();
+            if (!consecutivo_radiado || consecutivo_radiado == "") {
+                Swal.fire({
+                    icon: "warning",
+                    title: "¡Alerta!",
+                    text: "Por favor, ingrese código radicado.",
+                });
+                return false;
+            }
+            let registro = {
+                consecutivo_radiado: consecutivo_radiado,
+            };
+            this.mostrarComponenteAdjuntos = false;
+            vue_global.ajax_peticion("BuscarPlanosRadicado", registro, [
+                (respuesta) => {
+                    if (respuesta.status == "success") {
+                        this.mostrarComponenteAdjuntos = true;
+                        this.registro.adjuntos = respuesta.adjuntos || [];
+                        this.$nextTick(() => {
+                            this.$refs.listaAdjuntos.estadoCarpeta = true; // o false, o !this.$refs.listaAdjuntos.carpetaAbierta
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: respuesta.status,
+                            title: respuesta.title,
+                            text: respuesta.message,
+                            timer: 2000,
+                        });
+                        this.registro.adjuntos = [];
+                    }
+                },
+            ]);
         },
     },
     created() {
