@@ -416,6 +416,7 @@ Vue.component("comp-cotizacion-items", {
     "idCotizacion",
     "tipoVista", // "crear", "editar", "ver"
     "idVersion",
+    "isVersionActual",
   ],
   mounted() {
     // this.initInputs();
@@ -498,7 +499,7 @@ Vue.component("comp-cotizacion-items", {
                 <button type="button" class="btn btn-sm btn-outline-success waves-effect waves-light me-2" @click="AbrirModalNuevoItem('nuevo')" v-if="tipoVista != 'ver' "> 
                   <i class="ri ri-add-line fs-15 align-middle"></i>Nuevo
                 </button>
-                <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modal-cambios" v-if="tipoVista == 'ver' "> 
+                <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modal-cambios" v-if="tipoVista == 'ver' && isVersionActual"> 
                   <i class="ri  ri-arrow-left-right-line"></i> &nbsp;  Cambios
                 </button>
               </div>

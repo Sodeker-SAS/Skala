@@ -316,7 +316,7 @@ Vue.component("comp-lista-cotizaciones", {
                     {{ (!item.codigo) ? 'Sin Código' : item.codigo }}
                   </td>
                   <td class="text-uppercase" style="cursor:pointer;" @click="MostrarCotizacion(item.id_cotizacion)">
-                    00
+                    {{ item.version_actual ? (item.version_actual.toString().padStart(3, '0')) : 'Sin versión' }}
                   </td>
                   <td class="text-uppercase" style="cursor:pointer;" @click="MostrarCotizacion(item.id_cotizacion)">
                     {{ item.obra }}

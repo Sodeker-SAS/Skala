@@ -8,6 +8,7 @@ Vue.component("comp-mostrar-cotizacion", {
   data: function () {
     return {
       idVersionSeleccionada: null,
+      isVersionActual: true,
       encabezadoCotizacion: [],
       itemsCotizacion: [],
       informacionGeneral: {
@@ -921,7 +922,7 @@ Vue.component("comp-mostrar-cotizacion", {
     <div class="row" >
       <div class="col-lg-12">
         <div class="card mt-n4 mx-n4">
-          <div class="bg-soft-info">
+          <div :class="isVersionActual ? 'bg-soft-info' : 'bg-soft-danger'">
             <div class="card-body pb-0 px-4">
               <div class="row mb-3">
                 <div class="col-md">
@@ -1177,11 +1178,18 @@ Vue.component("comp-mostrar-cotizacion", {
                   <!-- end card body -->
                 </div>
                 <!-- end card -->
-                <comp-cotizacion-items :id-cotizacion="idCotizacion" :tipo-vista="tipoVista" :id-version="idVersionSeleccionada" ref="cotizacionItems"/>
+                <comp-cotizacion-items :id-cotizacion="idCotizacion" :tipo-vista="tipoVista" :id-version="idVersionSeleccionada" :is-version-actual="isVersionActual" ref="cotizacionItems"/>
               </div>
               <!-- ene col -->
               <div class="col-xl-3 col-lg-4">
-                <comp-cotizacion-versiones :id-cotizacion="idCotizacion" :tipo-vista="tipoVista" ref="cotizacionVersiones" @mostrar-cotizacion="MostrarCotizacion" @versiones-mounted="onVersionesMounted"></comp-cotizacion-versiones>
+                <comp-cotizacion-versiones 
+                  :id-cotizacion="idCotizacion" 
+                  :tipo-vista="tipoVista" 
+                  ref="cotizacionVersiones" 
+                  @mostrar-cotizacion="MostrarCotizacion" 
+                  @versiones-mounted="onVersionesMounted"
+                  @is-version-actual="(valor) => { isVersionActual = valor }"
+                ></comp-cotizacion-versiones>
                 <comp-cotizacion-totales :id-cotizacion="idCotizacion" :tipo-vista="tipoVista" :id-version="idVersionSeleccionada" ref="cotizacionTotales" @calcular-items="CalcularItems" />
               </div>
               <!-- end col -->
@@ -1304,6 +1312,7 @@ Vue.component("comp-mostrar-cotizacion", {
       :id-cotizacion="idCotizacion"
       key="cambios-masivos"
       ref="cambios-masivos"
+      @mostrar-cotizacion="MostrarCotizacion"
     ></comp-cotizacion-cambios-masivos>
 
   </div>
