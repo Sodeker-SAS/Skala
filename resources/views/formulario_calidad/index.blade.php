@@ -81,7 +81,7 @@
                                     <div class="hstack gap-3 fs-15">
                                         <a class="link-primary" title="Ver" @click="MostrarFormularioCalidad(item.id, 'Ver')"><i class=" ri-eye-line" style="cursor: pointer;"></i></a>
                                         <a class="link-primary" title="Editar" @click="MostrarFormularioCalidad(item.id, 'Editar')"><i class=" ri-pencil-line" style="cursor: pointer;"></i></a>
-                                        <a class="link-danger" title="Eliminar" @click="EliminarFormularioCalidad(item.id)"><i class="ri-delete-bin-5-line" style="cursor: pointer;"></i></a>
+                                        {{-- <a class="link-danger" title="Eliminar" @click="EliminarFormularioCalidad(item.id)"><i class="ri-delete-bin-5-line" style="cursor: pointer;"></i></a> --}}
                                     </div>
                                 </td>
                             </tr>

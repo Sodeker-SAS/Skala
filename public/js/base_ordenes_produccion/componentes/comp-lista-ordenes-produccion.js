@@ -253,11 +253,16 @@ Vue.component("comp-lista-ordenes-produccion", {
                     <small class="mb-0 text-muted">16 Nov</small>
                 </div>
             </div>-->
-            <comp-registro-calidad-parciales
+            <!--<comp-registro-calidad-parciales
                 :orden="orden"
                 :operarios="operariosSupervisores"
                 :tipo-user="tipoUser"
-            ></comp-registro-calidad-parciales>
+            ></comp-registro-calidad-parciales>-->
+            <comp-registro-calidad
+                :orden="orden"
+                :operarios="operariosSupervisores"
+                :tipo-user="tipoUser"
+            ></comp-registro-calidad>
         </div>
 
         <div class="row mb-3" v-if="ordenesSeleccionadas.length == 0 && (tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion' || tipoUser == 'auditoriaProduccion')">

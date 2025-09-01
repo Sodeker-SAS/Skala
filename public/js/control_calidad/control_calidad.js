@@ -263,11 +263,15 @@ let vue_control_calidad = new Vue({
         },
         ListarFormularioCalidad() {
             this.formulario_calidad = [];
-            vue_global.ajax_peticion("ListarFormularioCalidad", null, [
-                (respuesta) => {
-                    this.formulario_calidad = respuesta.formulario_calidad;
-                },
-            ]);
+            vue_global.ajax_peticion(
+                "ListarFormularioCalidad",
+                { modulo: "control-calidad" },
+                [
+                    (respuesta) => {
+                        this.formulario_calidad = respuesta.formulario_calidad;
+                    },
+                ]
+            );
         },
         AsignarResponsableCalidad(orden) {
             let ids_responsable = orden.responsables || [];
@@ -525,6 +529,7 @@ let vue_control_calidad = new Vue({
                                 this.registroOrden.marca_bodega == true ? 1 : 0,
                             observaciones: this.registroOrden.observaciones,
                             origen: this.registroOrden.origen,
+                            modulo: "control-calidad",
                         };
                         vue_global.ajax_peticion(
                             "GuardarControlMaterial",
