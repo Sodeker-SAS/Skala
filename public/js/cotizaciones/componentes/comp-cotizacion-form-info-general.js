@@ -20,6 +20,7 @@ Vue.component("comp-cotizacion-form-info-general", {
         fechaInstalacion: '',
         idTipoIva: '',
         idRangoValorEstimado: '',
+        colorAluminio: '',
         notas: '',
       },
 
@@ -291,6 +292,7 @@ Vue.component("comp-cotizacion-form-info-general", {
         fechaInstalacion: this.registro.fechaInstalacion,
         idTipoIva: this.registro.idTipoIva,
         idRangoValorEstimado: this.registro.idRangoValorEstimado,
+        colorAluminio: this.registro.colorAluminio,
         notas: this.registro.notas,
       }
 
@@ -466,6 +468,7 @@ Vue.component("comp-cotizacion-form-info-general", {
               this.registro.fechaInstalacion  = cot.fecha_estimada_instalacion;
               this.registro.idTipoIva = parametros.id_tipo_iva;
               this.registro.idRangoValorEstimado = parametros.id_configuracion_rango;
+              this.registro.colorAluminio = parametros.color_aluminio;
               this.registro.notas             = cot.notas || '';
 
               $("#sel-clasificacion-cotizacion").val(this.registro.clasificacionCot).trigger('change');
@@ -786,6 +789,15 @@ Vue.component("comp-cotizacion-form-info-general", {
                             {{ item.descripcion }}
                           </option>
                         </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="row">
+                    <div class="col-12">
+                      <div class="mb-3">
+                        <label class="form-label" for="form-date-contratacion">Color aluminio</label>
+                        <input type="text" class="form-control" id="form-color-aluminio"  placeholder="Ingrese color" v-model="registro.colorAluminio">
                       </div>
                     </div>
                   </div>

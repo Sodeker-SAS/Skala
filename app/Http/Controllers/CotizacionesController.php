@@ -329,6 +329,7 @@ class CotizacionesController extends Controller {
                 $param->id_tipo_iva                 = $id_tipo_iva;
                 $param->id_configuracion_rango      = $id_rango_valor_estimado;
                 $param->id_configuracion_cotizacion = $id_configuracion;
+                $param->color_aluminio              = $datos->colorAluminio;
                 $param->id_usuario_modifica         = auth()->id();
                 $param->updated_at                  = $now;
                 $param->save();
@@ -2840,6 +2841,7 @@ class CotizacionesController extends Controller {
                     // desde parámetros de la versión:
                     'ti.descripcion as iva_aplicado',
                     'r.descripcion  as valor_estimado',
+                    'p.color_aluminio as color_aluminio',
                 ])
                 ->first();
 

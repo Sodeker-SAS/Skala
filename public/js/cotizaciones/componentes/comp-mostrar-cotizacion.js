@@ -20,6 +20,7 @@ Vue.component("comp-mostrar-cotizacion", {
         ivaAplicado: "",
         valorEstimado: "",
         codigo: "",
+        colorAluminio: "",
         notas: "",
         fechaCreacion: "",
         estado: "",
@@ -79,6 +80,7 @@ Vue.component("comp-mostrar-cotizacion", {
             this.informacionGeneral.codigo = respuesta.cotizacion.codigo;
             this.informacionGeneral.fechaCreacion = respuesta.cotizacion.fecha_creacion;
             this.informacionGeneral.notas = respuesta.cotizacion.notas;
+            this.informacionGeneral.colorAluminio = respuesta.cotizacion.color_aluminio;
             this.informacionGeneral.estado = respuesta.cotizacion.estado;
 
 
@@ -1069,6 +1071,13 @@ Vue.component("comp-mostrar-cotizacion", {
                       <div class="col-4">
                         <h6 class="mb-1 fw-semibold">Código</h6> 
                         <p class="text-uppercase">{{ informacionGeneral.codigo }}</p>
+                      </div>
+                    </div>
+
+                    <div class="row">
+                      <div class="col-12">
+                        <h6 class="mb-1 fw-semibold">Color Aluminio</h6> 
+                        <p class="text-uppercase">{{ informacionGeneral.colorAluminio }}</p>
                       </div>
                     </div>
 

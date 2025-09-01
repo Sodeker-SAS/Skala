@@ -107,7 +107,7 @@ Vue.component("comp-cotizacion-versiones", {
           </div>
         </div>
 
-        <div class="mt-2 text-center">
+        <div class="mt-2 text-center" v-if="tipoVista == 'ver'">
           <a href="javascript:void(0);" class="text-muted text-decoration-underline" @click="MostrarModalVersiones">Ver todas</a>
         </div>
 
