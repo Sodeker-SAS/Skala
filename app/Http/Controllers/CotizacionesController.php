@@ -63,7 +63,10 @@ class CotizacionesController extends Controller {
     public function ListarCotizaciones() {
         try {
 
-            $cotizaciones = DB::table('cotizaciones as c')
+            $id_usuario = auth()->id();
+            $rol_usuario = auth()->user()->roles->first()->name;
+
+            $query = DB::table('cotizaciones as c')
                 ->join('obras as o',                 'c.id_obra',           '=', 'o.id')
                 ->join('terceros as t',              'c.id_tercero',        '=', 't.id')
                 ->join('users as u',                 'c.id_usuario_crea',   '=', 'u.id')
@@ -79,8 +82,14 @@ class CotizacionesController extends Controller {
                     'ct.total         AS total',
                     'c.estado         AS estado',
                     'cv.version       AS version_actual'
-                ])
-                ->get();
+                ]);
+
+            // Si el usuario no es admin, solo mostrar las cotizaciones que él creó
+            if ($rol_usuario !== 'admin') {
+                $query->where('c.id_usuario_crea', $id_usuario);
+            }
+
+            $cotizaciones = $query->get();
 
             return response()->json([
                 'status' => 'success',
