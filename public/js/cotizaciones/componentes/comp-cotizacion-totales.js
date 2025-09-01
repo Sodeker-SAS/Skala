@@ -73,14 +73,14 @@ Vue.component("comp-cotizacion-totales", {
         idCotizacion: this.idCotizacion
       };
 
-      vue_global.ajax_peticion("CalcularTotalesCotizacion", registro, [
+      vue_global.ajax_peticion("CalcularTotalesCotizacionPost", registro, [
         (respuesta) => {
           if (respuesta.status == 'success') {
             this.totales.total = respuesta.total;
             this.totales.base = respuesta.base;
             this.cantidadItems = respuesta.cant_items;
             this.totales.iva.aplicaSobre = respuesta.iva_aplica_sobre;
-            this.ObtenerParametrosCotizacion();
+            this.ObtenerTotalesCotizacion();
           }
         }
       ]);
@@ -93,7 +93,8 @@ Vue.component("comp-cotizacion-totales", {
 
     ObtenerViaticosCotizacion() {
       const registro = {
-        idCotizacion: this.idCotizacion
+        idCotizacion: this.idCotizacion,
+        idVersion: this.idVersion ?? null
       };
 
       vue_global.ajax_peticion("ObtenerViaticosCotizacion", registro, [
@@ -108,6 +109,11 @@ Vue.component("comp-cotizacion-totales", {
     },
 
     ActualizarAdicionalesCotizacion() {
+      
+      if (this.tipoVista == 'ver') {
+        return;
+      }
+
       const registro = {
         idCotizacion: this.idCotizacion,
         has_residente_tiempo_completo: this.viaticos.residenteTiempoCompleto.estado ? 1 : 0,
@@ -127,7 +133,8 @@ Vue.component("comp-cotizacion-totales", {
 
     ObtenerConfiguracionCotizacion() {
       const registro = {
-        idCotizacion: this.idCotizacion
+        idCotizacion: this.idCotizacion,
+        idVersion: this.idVersion
       };
 
       vue_global.ajax_peticion("ObtenerConfiguracionCotizacion", registro, [
@@ -170,19 +177,20 @@ Vue.component("comp-cotizacion-totales", {
         (respuesta) => {
           if (respuesta.status == 'success') {
             $("#modal-parametros-cotizacion").modal("hide");
-            this.ObtenerParametrosCotizacion();
+            this.ObtenerTotalesCotizacion();
             this.Calcular();
           }
         }
       ]);
     },
 
-    ObtenerParametrosCotizacion() {
+    ObtenerTotalesCotizacion() {
       const registro = {
         idCotizacion: this.idCotizacion,
+        idVersion: this.idVersion
       };
 
-      vue_global.ajax_peticion("ObtenerParametrosCotizacion", registro, [
+      vue_global.ajax_peticion("ObtenerTotalesCotizacion", registro, [
         (respuesta) => {
           if (respuesta.status == 'success') {
             this.totales.base = respuesta.base;
@@ -243,7 +251,8 @@ Vue.component("comp-cotizacion-totales", {
 
     MostrarAdicionalesCotizacion() {
       const registro = {
-        idCotizacion: this.idCotizacion
+        idCotizacion: this.idCotizacion,
+        idVersion: this.idVersion
       };
 
       vue_global.ajax_peticion("MostrarAdicionalesCotizacion", registro, [
@@ -280,7 +289,8 @@ Vue.component("comp-cotizacion-totales", {
   computed: {},
   props: [
     "idCotizacion",
-    "tipoVista" // crear, editar, ver
+    "tipoVista", // crear, editar, ver
+    "idVersion",
   ],
 
   watch: {
@@ -295,7 +305,7 @@ Vue.component("comp-cotizacion-totales", {
     // this.Calcular();
     this.ObtenerViaticosCotizacion();
     this.ObtenerConfiguracionCotizacion();
-    this.ObtenerParametrosCotizacion();
+    this.ObtenerTotalesCotizacion();
     this.MostrarAdicionalesCotizacion();
   },
   template: /* vue-html */ `

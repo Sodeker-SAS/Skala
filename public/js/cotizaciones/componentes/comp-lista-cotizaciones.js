@@ -12,6 +12,17 @@ Vue.component("comp-lista-cotizaciones", {
     },
 
     EditarCotizacion(idCotizacion) {
+
+      const registro = {
+        idCotizacion: idCotizacion
+      };
+
+      vue_global.ajax_peticion("VerificarEdicionCotizacion", registro, [
+        (respuesta) => {
+          
+        }
+      ]);
+
       vue_cotizaciones.tipoVista = "editar";
       vue_cotizaciones.idCotizacion = idCotizacion;
     },
