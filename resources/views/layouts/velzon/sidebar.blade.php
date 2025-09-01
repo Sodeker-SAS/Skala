@@ -315,41 +315,39 @@
                         </li>
                     @endif
                     
-                    @if( Auth::user()->hasRole('presupuestos') || Auth::user()->id == 2)
-                        <li class="nav-item">
-                            <a class="nav-link menu-link" href="#cotizador" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarApps">
-                                <i class="ri ri-currency-line"></i> <span>Cotizador</span>
-                            </a>
-                            <div class="collapse menu-dropdown" id="cotizador">
-                                <ul class="nav nav-sm flex-column">
-                                    <li class="nav-item">
-                                        <a href="programacionProduccion" class="nav-link">Materiales</a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a href="sistemas" class="nav-link">Sistemas</a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a href="programacionProduccion" class="nav-link">Tipologias</a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a href="precios-tipologias" class="nav-link">Precios</a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a href="configuraciones" class="nav-link">Configuraciones</a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a href="adicionales" class="nav-link">Adicionales</a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a href="plantillas" class="nav-link">Plantillas</a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a href="cotizaciones" class="nav-link">Cotizaciones</a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </li>
-                    @endif
+                    <li class="nav-item">
+                        <a class="nav-link menu-link" href="#cotizador" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarApps">
+                            <i class="ri ri-currency-line"></i> <span>Cotizador</span>
+                        </a>
+                        <div class="collapse menu-dropdown" id="cotizador">
+                            <ul class="nav nav-sm flex-column">
+                                <li class="nav-item">
+                                    <a href="cotizaciones" class="nav-link">Cotizaciones</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="programacionProduccion" class="nav-link">Materiales</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="sistemas" class="nav-link">Sistemas</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="programacionProduccion" class="nav-link">Tipologias</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="precios-tipologias" class="nav-link">Precios</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="configuraciones" class="nav-link">Configuraciones</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="adicionales" class="nav-link">Adicionales</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="plantillas" class="nav-link">Plantillas</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
                     @if(Auth::user()->hasRole('admin') || Auth::user()->hasRole('contratacion') || Auth::user()->hasRole('contabilidad') || Auth::user()->hasRole('asistentecomercial') || Auth::user()->hasRole('direccionCalidad') || Auth::user()->hasRole('direccionCalidadPruebaSodeker'))
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="terceros">
