@@ -1679,7 +1679,7 @@ class CotizacionesController extends Controller {
                 )
                 ->where('cotizaciones_items.id_cotizacion', $id_cotizacion)
                 ->where('cotizaciones_items.estado', 1)
-                ->orderBy('cotizaciones_items.created_at', 'desc')
+                ->orderBy('cotizaciones_items.id', 'asc')
                 ->get();
 
             return response()->json([
@@ -5583,7 +5583,7 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
                     'i.id_usuario_modifica',
                     'i.updated_at',
                 ])
-                ->orderBy('i.created_at', 'desc')
+                ->orderBy('i.id', 'asc')
                 ->get();
 
             // Si no hay items, devolvemos vacío

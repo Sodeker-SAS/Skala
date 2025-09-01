@@ -527,6 +527,7 @@ Vue.component("comp-cotizacion-items", {
       <comp-cotizacion-mostrar-item v-if="tipoVista == 'ver' && itemsMostrar.length > 0"
         v-for="(reg, i) in itemsMostrar"
         :item="reg"
+        :index="i"
       ></comp-cotizacion-mostrar-item>
 
       <div class="card mb-2" v-if="items.length === 0">

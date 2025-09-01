@@ -321,7 +321,7 @@ Vue.component("comp-cotizacion-item", {
                 <div class="col-auto d-flex ps-0">
                   <div class="avatar-sm p-1 py-2 h-auto rounded-3 border" :class="'bg-soft-' + itemColor + ' border-' + itemColor ">
                     <div class="text-center">
-                      <h5 class="mb-0" :class="'text-' + itemColor">{{ item.id }}</h5>
+                      <h5 class="mb-0" :class="'text-' + itemColor">{{ index + 1 }}</h5>
                       <div  :class="'text-' + itemColor">Item</div>
                     </div>
                   </div>
