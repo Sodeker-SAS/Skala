@@ -2942,6 +2942,7 @@ class CotizacionesController extends Controller {
                     ->leftJoin('vidrios_paneles AS vp', 'vp.id', '=', 'lv.id_articulo')
                     
                     ->where('i.id_cotizacion', $id_cotizacion)
+                    ->where('i.estado', 1)
                     
                     ->select([
                         'i.id            AS id_item',
@@ -2995,6 +2996,7 @@ class CotizacionesController extends Controller {
             ->join('municipios AS m','o.idMunicipio',    '=', 'm.id_municipio')
             ->join('departamentos AS d','m.departamento_id','=','d.id_departamento')
             ->join('cotizaciones_totales AS ct','ct.id_cotizacion','=','c.id')
+            ->where('ct.estado', 1)
             ->where('c.id', $id_cotizacion)
             ->select([
                 // Fecha de creación (solo fecha)
@@ -3056,7 +3058,7 @@ class CotizacionesController extends Controller {
             ->leftJoin('vidrios_paneles AS vp', 'vp.id', '=', 'lv.id_articulo')
             
             ->where('i.id_cotizacion', $id_cotizacion)
-            
+            ->where('i.estado', 1)
             ->select([
                 'i.id            AS id_item',
                 'i.serie',
