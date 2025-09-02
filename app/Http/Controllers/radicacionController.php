@@ -34,6 +34,7 @@ use App\Models\perfiles_radicaciones_adjuntos;
 use App\Models\vidrios_radicaciones_adjuntos;
 use App\Models\paneles_radicaciones_adjuntos;
 use App\Models\vidrios_cotizaciones_saps;
+use App\Models\control_vidrio;
 use App\Exports\AccesoriosRadicadosExport;
 use App\Exports\VidriosRadicadosExport;
 use App\Exports\PerfilesRadicadosExport;
@@ -2389,10 +2390,88 @@ class radicacionController extends Controller{
                             }
                         }
                     }
+
+
+                    $vidrios_paneles_radicaciones = DB::table('vidrios_paneles_radicaciones')
+                    ->where('idRadicacion',$idRadicado)
+                    ->get();
+                    foreach ($vidrios_paneles_radicaciones as $vidrio) {
+                        $tipo_orden = null;
+
+                        if (!empty($vidrio->descripcion)) {
+                            $composicion = strtolower($vidrio->descripcion);
+
+                            if (strpos($composicion, 'crudo') !== false) {
+                                if (strpos($composicion, 'laminado') !== false || strpos($composicion, 'incoloro') !== false) {
+                                    $tipo_orden = 1;
+                                }
+                            }
+                        }
+
+                        if (is_null($tipo_orden)) {
+                            $color = strtolower("" ?? '');
+                            if (
+                                (strpos($color, 'monolitico') !== false || strpos($color, 'miniboreal') !== false) &&
+                                strpos($color, 'templado') === false &&
+                                strpos($color, 'temp_incoloro') === false &&
+                                strpos($composicion ?? '', 'templado') === false &&
+                                strpos($composicion ?? '', 'temp_incoloro') === false
+                            ) {
+                                $tipo_orden = 1;
+                            }
+                        }
+                        $ancho    = (float) ($vidrio->ancho ?? 0);
+                        $alto     = (float) ($vidrio->alto ?? 0);
+                        $cantidad = (int)   ($vidrio->cantidad ?? 0);
+
+                        // m² por pieza (mm² → m²)
+                        $m2_por_pieza = ($ancho * $alto) / 1_000_000;
+
+                        // m² total
+                        $metros_cuadrados = $m2_por_pieza * $cantidad;
+
+                        // si necesitas redondeo para mostrar/facturar
+                        $metros_cuadrados = round($metros_cuadrados, 3); // o 2
+
+                        DB::table('consolidado_vidrios')->insert([
+                            'id_radicado'         => $idRadicado,
+                            'composicion'         => $composicion,
+                            'color'               => null,
+                            'esp'                 => null,
+                            'cantidad'            => $cantidad,
+                            'ancho'               => $ancho,
+                            'alto'                => $alto,
+                            'per'                 => $vidrio->per,
+                            'boq'                 => $vidrio->boq,
+                            'metros_cuadrados'    => $metros_cuadrados,
+                            'estado'              => 1,
+                            'tipo_orden'          => $tipo_orden,
+                            'id_usuario_crea'     => Auth::user()->id,
+                            'id_usuario_modifica' => Auth::user()->id,
+                            'created_at'          =>  date('Y-m-d H:i:s'),
+                            'updated_at'          =>  date('Y-m-d H:i:s')
+                        ]);
+                    }
+                    $yaExisteVidrio = control_vidrio::where('id_radicado', $idRadicado)->exists();
+                    if (!$yaExisteVidrio && count($vidrios_paneles_radicaciones) > 0) {
+                        $ultimo = control_vidrio::where('estado', '!=', 0)->orderBy('id', 'desc')->first();
+                        $consecutivo = $ultimo ? str_pad($ultimo->consecutivo + 1, 3, '0', STR_PAD_LEFT) : '001';
+
+                        control_vidrio::create([
+                            'id_radicado'         => $idRadicado,
+                            'consecutivo'         => $consecutivo,
+                            'fecha'               => date('Y-m-d'),
+                            'estado'              => 1,
+                            'id_usuario_crea'     => Auth::user()->id,
+                            'id_usuario_modifica' => Auth::user()->id,
+                            'created_at'          => date('Y-m-d H:i:s'),
+                            'updated_at'          => date('Y-m-d H:i:s'),
+                        ]);
+                    }
                 $mensaje = [
-                    "Titulo" => "Éxito", 
-                    "Respuesta" => "Se actualizo el estado correctamente", 
-                    "Tipo" => "success", 
+                    "Titulo" => "Éxito",
+                    "Respuesta" => "Se actualizo el estado correctamente",
+                    "Tipo" => "success",
                     "confirmaciones" => $confirmaciones,
                     "envio"=>$datos -> enviado,
                     "consecutivoRadicado"=>$radicacion->consecutivo,
@@ -2401,8 +2480,8 @@ class radicacionController extends Controller{
                 $mensaje = ["Titulo" => "Error", "Respuesta" => "El radicado no ha sido aprobado por el area comercial", "Tipo" => "error"];
             }
         } catch (\Throwable $th) {
-            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contacte con al administrador del sistema.","Tipo"=>"error"];
             dd($th);
+            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contacte con al administrador del sistema.","Tipo"=>"error"];
         }
         return json_encode($mensaje);
     }
@@ -3936,11 +4015,48 @@ function getInformacionRadicado() {
                 'status' => 'success',
                 'total' => count($diferencias),
                 'diferencias' => $diferencias,
-                
             ]);
 
         } catch (\Throwable $th) {
             dd($th);
+        }
+    }
+    public function BuscarPlanosRadicado(){
+        $datos = json_decode($_POST['data']);
+        $consecutivo_radicado = $datos->consecutivo_radiado;
+        $adjuntos = [];
+        try {
+            //buscar el consecutivo en radicaciones si existe el codigo buscar los adjuntos
+            $idRadicado = DB::table('radicaciones')
+                ->where('consecutivo', 'like', '%' . $consecutivo_radicado . '%')
+                ->pluck('id');
+
+            if ($idRadicado->count() > 1) {
+                return response()->json([
+                    'status'  => 'warning',
+                    'title'   => 'Alerta',
+                    'message' => 'Se encontraron múltiples radicados con el mismo consecutivo. Por favor, complete el código para continuar.',
+                ]);
+            }
+            if ($idRadicado->count() == 1) {
+                $adjuntos = DB::table('ingenierias_adjuntos')
+                    ->where('tipo_documento', 2)
+                    ->where('id_radicacion', $idRadicado)
+                    ->get();
+            }
+            return response()->json([
+                'status'  => 'success',
+                'title'   => 'Éxito',
+                'message' => 'Se encontraron los planos asociados al radicado.',
+                'adjuntos' => $adjuntos,
+            ]);
+        } catch (\Throwable $th) {
+            dd($th);
+            return response()->json([
+                'status'  => 'error',
+                'title'   => 'Error',
+                'message' => 'Algo salió mal, contáctese con el administrador del sistema.',
+            ]);
         }
     }
 }

@@ -239,6 +239,11 @@
         min-height: 100px !important;
     }
 
+    .version-item:hover {
+      background-color: #f2f8ff;
+      cursor: pointer;
+    }
+
   </style>
 @stop
 @section('js')
@@ -275,10 +280,12 @@
   <script src="/js/cotizaciones/componentes/comp-cotizacion-form-info-general.js?v={{ config('app.app_version') }}"></script>
   <script src="/js/cotizaciones/componentes/comp-cotizacion-items.js?v={{ config('app.app_version') }}"></script>
   <script src="/js/cotizaciones/componentes/comp-cotizacion-item.js?v={{ config('app.app_version') }}"></script>
+  <script src="/js/cotizaciones/componentes/comp-cotizacion-versiones.js?v={{ config('app.app_version') }}"></script>
   <script src="/js/cotizaciones/componentes/comp-cotizacion-mostrar-item.js?v={{ config('app.app_version') }}"></script>
   <script src="/js/cotizaciones/componentes/comp-cotizacion-item-composicion.js?v={{ config('app.app_version') }}"></script>
   <script src="/js/cotizaciones/componentes/comp-cotizacion-item-composicion-line.js?v={{ config('app.app_version') }}"></script>
   <script src="/js/cotizaciones/componentes/comp-cotizacion-totales.js?v={{ config('app.app_version') }}"></script>
+  <script src="/js/cotizaciones/componentes/comp-cotizacion-cambios-masivos.js?v={{ config('app.app_version') }}"></script>
   <script src="/js/cotizaciones/componentes/comp-cotizacion.js?v={{ config('app.app_version') }}"></script>
   <script src="/js/cotizaciones/componentes/comp-mostrar-cotizacion.js?v={{ config('app.app_version') }}"></script>
   <script src="/js/cotizaciones/componentes/comp-cotizacion-detalles-costos-item.js?v={{ config('app.app_version') }}"></script>

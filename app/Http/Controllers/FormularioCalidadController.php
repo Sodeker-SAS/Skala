@@ -14,9 +14,14 @@ class FormularioCalidadController extends Controller
         return view('formulario_calidad.index');
     }
     public function ListarFormularioCalidad(){
+        $datos = json_decode($_POST['data']);
         $formulario_calidad = [];
         try {
-            $formulario_calidad = DB::table('formulario_calidad')->get();
+            $query = DB::table('formulario_calidad');
+            if (!isset($datos->modulo) || $datos->modulo != 'formulario-calidad') {
+                $query->where('estado', 1);
+            }
+            $formulario_calidad = $query->get();
             $mensaje = [
                 "Titulo" => "Éxito", "Respuesta" => "Se listó correctamente", "Tipo" => "success", "formulario_calidad" => $formulario_calidad
             ];

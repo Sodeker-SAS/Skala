@@ -67,11 +67,12 @@
 							</div>
 						</div>
 						<div class="col-2 d-flex align-items-center justify-content-end pe-4">
-							<button type="button" class="btn  btn-primary shadow-none" @click="MostrarFiltros()"><i class="ri-filter-line align-bottom fs-14"></i></button>
+							<button type="button" class="btn  btn-soft-info shadow-none me-1 py-1" @click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip" data-bs-placement="top" title="Buscar Plano"><i class="ri-file-search-line fs-20"></i></button>
+							<button type="button" class="btn  btn-primary shadow-none" @click="MostrarFiltros()" data-bs-toggle="tooltip" data-bs-placement="top" title="Filtros"><i class="ri-filter-line align-bottom fs-14"></i></button>
 						</div>
 					</div>
 				</div>
-				<div class="card mb-1 p-3" id="filtros" v-show="mostrarFiltros">
+				<div class="card mb-1 p-3" id="filtros" v-if="mostrarFiltros">
 					<div class="row">
 						<div class="col">
 							<label class="label-control">Cod radicado</label>
@@ -151,7 +152,7 @@
 									<span class="badge bg-soft-dark my-2 text-dark" v-show="item.estado == 4">Borrador</span>
 								</div>
 								<div class="col-1 py-2 text-center" style="vertical-align: middle;">
-									<button @click="AbrirOffCanvasAdjuntos(item)" type="button" class="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle shadow-none" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver Adjuntos">
+									<button @click="AbrirOffCanvasAdjuntos(item, false)" type="button" class="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle shadow-none" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver Adjuntos">
 										<i class="ri-archive-line fs-18"></i>
 										<span class="position-absolute topbar-badge cartitem-badge fs-10 translate-middle badge rounded-pill bg-danger" v-text="item.adjuntos?.length || 0"></span>
 									</button>
@@ -175,7 +176,7 @@
 									</div>
 								</div>
 							</div>
-							<div class="align-content-center" :class="(countSeleccionados > 0 && mostrarBtnAsignarResponsable && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin')) ? 'col-2' : 'col-3'">
+							<div class="align-content-center" :class="(countSeleccionados > 0 && mostrarBtnAsignarResponsable && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble')) ? 'col-2' : 'col-3'">
 								<div class="row">
 									<div class="col-12">
 										<h6 class="mb-0">Fecha Creación:</h6>
@@ -185,7 +186,7 @@
 									</div>
 								</div>
 							</div>
-							<div class="align-content-center" :class="(countSeleccionados > 0 && mostrarBtnAsignarResponsable && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin')) ? 'col-2' : 'col-3'">
+							<div class="align-content-center" :class="(countSeleccionados > 0 && mostrarBtnAsignarResponsable && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble')) ? 'col-2' : 'col-3'">
 								<div class="row">
 									<div class="col-12">
 										<h6 class="mb-0">Radicado:</h6>
@@ -195,7 +196,7 @@
 									</div>
 								</div>
 							</div>
-							<div class="col-3 align-content-center" :class="(countSeleccionados > 0 && mostrarBtnAsignarResponsable && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin')) ? 'col-3' : 'col-4'">
+							<div class="col-3 align-content-center" :class="(countSeleccionados > 0 && mostrarBtnAsignarResponsable && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble')) ? 'col-3' : 'col-4'">
 								<div class="row">
 									<div class="col-12">
 										<h6 class="mb-0">Obra:</h6>
@@ -205,8 +206,8 @@
 									</div>
 								</div>
 							</div>
-							<div class="col-3 align-content-center text-end" v-if="countSeleccionados > 0 && mostrarBtnAsignarResponsable && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin')">
-								<button type="button" class="btn btn-secondary btn-label waves-effect right waves-light" v-show="countSeleccionados > 0 && mostrarBtnAsignarResponsable && (tipoUser == 'troquelador' || tipoUser == 'admin')" @click="AbrirModalAsignarResponsables()">
+							<div class="col-3 align-content-center text-end" v-if="countSeleccionados > 0 && mostrarBtnAsignarResponsable && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble')">
+								<button type="button" class="btn btn-secondary btn-label waves-effect right waves-light" v-show="countSeleccionados > 0 && mostrarBtnAsignarResponsable" @click="AbrirModalAsignarResponsables()">
 									<span class="badge bg-danger me-2">@{{countSeleccionados}}</span>
 									<i class="ri-arrow-right-s-line label-icon align-middle fs-16 ms-2"></i>
 									Asignar Responsable/s
@@ -234,7 +235,7 @@
 							<div class="col-2 mt-2 pb-2 pt-2" style="left: 0">
 								<div class="row">
 									<div class="col-1 px-0 d-flex align-items-center justify-content-center">
-										<div class="form-check mt-0">
+										<div class="form-check mt-0" v-show="tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble'">
 											<input class="form-check-input check-tamano" type="checkbox" v-model="todos_seleccionados" @change="SeleccionarTodos()">
 										</div>
 									</div>
@@ -277,7 +278,7 @@
 								<div class="col-2 py-2">
 									<div class="row">
 										<div class="col-1 px-0 d-flex align-items-center justify-content-center">
-											<div class="form-check mt-0" v-show="item.estado_ensamble == 2 && item.actividad != 0 && item.estado_calidad != 2  && (item.origen != 2 || item.estado_silicona == 2)">
+											<div class="form-check mt-0" v-show="item.estado_ensamble == 2 && item.actividad != 0 && item.estado_calidad != 2  && (item.origen != 2 || item.estado_silicona == 2) && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble')">
 												<input class="form-check-input check-tamano" type="checkbox" v-model="item.seleccionado" @change="SeleccionarOrden(item)">
 											</div>
 										</div>
@@ -306,26 +307,26 @@
 									<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-text="item.origen == 2 ? 'Silicona' : 'Ensamble'" ></p>
 								</div>
 								<div class="col-3 py-2">
-									<div v-if="item.estado_calidad != 2 && item.estado_ensamble == 2 && (item.origen != 2 || item.estado_silicona == 2)">
+									<div v-if="item.estado_calidad != 2 && item.estado_ensamble == 2 && (item.origen != 2 || item.estado_silicona == 2) && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble')">
 										<select class="form-control select2"  :id="'sel_responsables_calidad'+item.id" multiple="multiple">
 											<option :value="operario.id" v-for="operario in operariosSupervisores" v-text="operario.name"></option>
 										</select>
 									</div>
-									<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-if="item.estado_calidad == 2 || item.estado_ensamble != 2 || item.origen == 2 && item.estado_silicona != 2" v-text="item.nombres_responsables ? item.nombres_responsables : 'SIN DEFINIR'" ></p>
+									<p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-if="item.estado_calidad == 2 || item.estado_ensamble != 2 || item.origen == 2 && item.estado_silicona != 2 || tipoUser != 'admin' && tipoUser != 'supervisor_calidad' &&  tipoUser != 'calidad' && tipoUser != 'supervisor_ensamble'" v-text="item.nombres_responsables ? item.nombres_responsables : 'SIN DEFINIR'" ></p>
 								</div>
 								<div class="col-1 text-center py-2">
 									<span class="badge bg-soft-warning text-warning" v-show="(!item.estado_calidad || item.estado_calidad == 0 || item.estado_calidad == 1)  && item.actividad != 0 && item.estado_ensamble == 2  && (item.origen != 2 || item.estado_silicona == 2)">Pendiente</span>
 									<span class="badge bg-soft-success text-success" v-show="item.estado_calidad == 2 && item.actividad != 0">Finalizado</span>
-									<span class="badge bg-soft-dark text-dark" v-show="item.actividad != 0 && item.estado_ensamble != 2 && item.estado_ensamble != 3">Pendiente Ensamble</span>
+									<span class="badge bg-soft-dark text-dark" v-show="item.actividad != 0 && item.estado_ensamble != 2 && item.estado_ensamble != 3 && item.estado_calidad != 2">Pendiente Ensamble</span>
 									<span class="badge bg-soft-dark text-dark" v-show="item.origen == 2 && item.estado_silicona != 2 && item.estado_silicona != 3">Pendiente Silicona</span>
 									<span class="badge bg-soft-danger text-danger" v-show="item.actividad == 0">Anulado</span>
-									<span class="badge bg-soft-danger text-danger" v-show="item.actividad != 0 && (item.estado_ensamble == 3 || item.estado_silicona == 3)">Devolución</span>
+									<span class="badge bg-soft-danger text-danger" v-show="item.actividad != 0 && (item.estado_ensamble == 3 || item.estado_silicona == 3) && item.estado_calidad != 2">Devolución</span>
 								</div>
 								<div class="col-2 py-2 text-center">
-									<button class="btn btn-soft-success btn-sm mt-0" @click="AbrirOffCanvasControlCalidad(item,'finalizar')" v-show="item.estado_calidad == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin')  && item.actividad != 0 && item.estado_ensamble == 2 && !item.nuevoResponsable && (item.origen != 2 || item.estado_silicona == 2)" data-bs-toggle="tooltip" data-bs-placement="top" title="Finalizar">
+									<button class="btn btn-soft-success btn-sm mt-0" @click="AbrirOffCanvasControlCalidad(item,'finalizar')" v-show="item.estado_calidad == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble')  && item.actividad != 0 && item.estado_ensamble == 2 && !item.nuevoResponsable && (item.origen != 2 || item.estado_silicona == 2)" data-bs-toggle="tooltip" data-bs-placement="top" title="Finalizar">
 										<i class="ri-check-fill fs-15"></i>
 									</button>
-									<button class="btn btn-soft-success btn-sm mt-0" v-show="(!item.estado_calidad || item.nuevoResponsable) && item.responsables.length > 0 && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin') && item.actividad != 0" @click="AsignarResponsableCalidad(item)" data-bs-toggle="tooltip" data-bs-placement="top" title="Asignar Responsable/s">
+									<button class="btn btn-soft-success btn-sm mt-0" v-show="(!item.estado_calidad || item.nuevoResponsable) && item.responsables.length > 0 && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble') && item.actividad != 0" @click="AsignarResponsableCalidad(item)" data-bs-toggle="tooltip" data-bs-placement="top" title="Asignar Responsable/s">
 										Asignar Responsable/s
 									</button>
 									<button class="btn btn-soft-dark btn-sm mt-0" @click="AbrirOffCanvasControlCalidad(item,'ver')" v-show="item.estado_ensamble == 2 && item.actividad != 0 && item.estado_calidad == 2 || item.estado_ensamble == 3 || item.estado_silicona == 3" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver">
@@ -379,14 +380,15 @@
 										</button>
 									</div>
 									<div class="col-12 col-md-2 text-end">
-										<button type="button" class="btn btn-primary shadow-none" @click="MostrarFiltros()">
+										<button type="button" class="btn  btn-soft-info shadow-none me-1 py-1" @click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip" data-bs-placement="top" title="Buscar Plano"><i class="ri-file-search-line fs-20"></i></button>
+										<button type="button" class="btn btn-primary shadow-none" data-bs-toggle="tooltip" data-bs-placement="top" title="Filtros" @click="MostrarFiltros()">
 											<i class="ri-filter-line align-bottom fs-14"></i>
 										</button>
 									</div>
 								</div>
 							</div>
 						</div>
-						<div class="card mb-1 p-3" id="filtros" v-show="mostrarFiltros">
+						<div class="card mb-1 p-3" id="filtros" v-if="mostrarFiltros">
 							<div class="row">
 								<div class="col-12 col-md-6 mb-3">
 									<label class="label-control">Cod radicado</label>
@@ -398,7 +400,7 @@
 											<label class="label-control">Obra</label>
 											<select id="sel_obra" class="form-control select2Filtro" @keyup.enter="FiltrarOrdenesCalidad()" >
 												<option  value="todos">Todos</option>
-												<option :value="item.id_radicado" v-for="item in obras" v-text="item.consecutivo + ' - ' +item.nombre_obra"></option>
+												<option :value="item.id" v-for="item in obras" v-text="item.consecutivo + ' - ' +item.nombre_obra"></option>
 											</select>
 										</div>
 										<div class="col-3 pe-0 mt-auto">
@@ -450,7 +452,7 @@
 												<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 3">Finalizado</span>
 											</div>
 											<div class="col-2 align-items-center text-center py-2  px-0">
-												<button @click="AbrirOffCanvasAdjuntos(item)" type="button" class="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle shadow-none" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver Adjuntos">
+												<button @click="AbrirOffCanvasAdjuntos(item, false)" type="button" class="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle shadow-none" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver Adjuntos">
 													<i class="ri-archive-line fs-18"></i>
 													<span class="position-absolute topbar-badge cartitem-badge fs-10 translate-middle badge rounded-pill bg-danger" v-text="item.adjuntos?.length || 0"></span>
 												</button>
@@ -479,7 +481,7 @@
 						</div>
 					</div>
 				</div>
-				<div class="row" v-if="countSeleccionados > 0 && mostrarBtnAsignarResponsable && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin')" style="position: sticky; top: 0; z-index: 10;">
+				<div class="row" v-if="countSeleccionados > 0 && mostrarBtnAsignarResponsable && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble')" style="position: sticky; top: 0; z-index: 10;">
 					<div class="col-12 px-1 mt-2">
 						<div class="card mb-1">
 							<div class="card-header p-2 d-flex justify-content-end align-items-center gap-2">
@@ -504,7 +506,7 @@
 											Radicado: @{{registro.consecutivo_radicado}} <br>
 											@{{ registro.nombre_obra }}
 										</div>
-										<div class="form-check mt-0 ms-auto">
+										<div class="form-check mt-0 ms-auto" v-show="tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble'">
 											<input class="form-check-input input-check check-tamano" @change="SeleccionarTodos()" v-model="todos_seleccionados" type="checkbox">
 										</div>
 									</button>
@@ -524,20 +526,21 @@
 													<div>
 														<h6 class="text-muted">Código Orden:  <span class="text-dark">@{{item.orden_produccion}}</span></h6>
 													</div>
-													<div class="form-check mt-0" v-show="item.estado_ensamble == 2 && item.actividad != 0 && item.estado_calidad != 2  && (item.origen != 2 || item.estado_silicona == 2)">
+													<div class="form-check mt-0" v-show="item.estado_ensamble == 2 && item.actividad != 0 && item.estado_calidad != 2  && (item.origen != 2 || item.estado_silicona == 2) && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble')">
 														<input class="form-check-input check-tamano" type="checkbox" v-model="item.seleccionado" @change="SeleccionarOrden(item)">
 													</div>
 												</div>
 												<h6 class="text-muted">Estructura:   <span class="text-dark">@{{completarConCeros(item.numero_estructura)}}</span></h6>
+												<h6 class="text-muted">Origen:   <span class="text-dark">@{{item.origen == 2 ? 'Silicona' : 'Ensamble'}}</span></h6>
 												<span>
 													<h6 class="text-muted">Responsable/s</h6>
 													<div class="mt-1 mb-2">
-														<div v-if="item.estado_calidad != 2 && item.estado_ensamble == 2 && (item.origen != 2 || item.estado_silicona == 2)">
+														<div v-if="item.estado_calidad != 2 && item.estado_ensamble == 2 && (item.origen != 2 || item.estado_silicona == 2) && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble')">
 															<select class="form-control select2"  :id="'sel_responsables_calidad'+item.id" multiple="multiple">
 																<option :value="operario.id" v-for="operario in operariosSupervisores" v-text="operario.name"></option>
 															</select>
 														</div>
-														<h6 v-if="item.estado_calidad == 2 || item.estado_ensamble != 2 || item.origen == 2 && item.estado_silicona != 2"> <span class="text-dark text-truncate py-1 my-1 mb-0 text-uppercase px-0"  v-text="item.nombres_responsables ? item.nombres_responsables : 'SIN DEFINIR'" ></span></h6>
+														<h6 v-if="item.estado_calidad == 2 || item.estado_ensamble != 2 || item.origen == 2 && item.estado_silicona != 2 || tipoUser != 'admin' && tipoUser != 'supervisor_calidad' && tipoUser != 'calidad' && tipoUser != 'supervisor_ensamble'"> <span class="text-dark text-truncate py-1 my-1 mb-0 text-uppercase px-0"  v-text="item.nombres_responsables ? item.nombres_responsables : 'SIN DEFINIR'" ></span></h6>
 													</div>
 												</span>
 												<div class="d-flex align-items-center">
@@ -547,15 +550,15 @@
 													<span class="badge bg-soft-dark text-dark ms-2 mb-2" v-show="item.actividad != 0 && item.estado_ensamble != 2 && item.estado_ensamble != 3">Pendiente Ensamble</span>
 													<span class="badge bg-soft-dark text-dark ms-2 mb-2" v-show="item.origen == 2 && item.estado_silicona != 2">Pendiente Silicona</span>
 													<span class="badge bg-soft-danger text-danger ms-2 mb-2" v-show="item.actividad == 0">Anulado</span>
-													<span class="badge bg-soft-danger text-danger ms-2 mb-2" v-show="item.actividad != 0 && item.estado_ensamble == 3">Devolución</span>
+													<span class="badge bg-soft-danger text-danger ms-2 mb-2" v-show="item.actividad != 0 && (item.estado_ensamble == 3 || item.estado_silicona == 3) && item.estado_calidad != 2">Devolución</span>
 												</div>
 											</div>
 											<div class="row" style="margin-left: 0px;">
 												<div class="col-12">
-													<button class="btn btn-soft-success btn-sm mt-0 w-100 py-2" @click="AbrirOffCanvasControlCalidad(item,'finalizar')" v-show="item.estado_calidad == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin')  && item.actividad != 0 && item.estado_ensamble == 2 && !item.nuevoResponsable" data-bs-toggle="tooltip" data-bs-placement="top" title="Finalizar">
+													<button class="btn btn-soft-success btn-sm mt-0 w-100 py-2" @click="AbrirOffCanvasControlCalidad(item,'finalizar')" v-show="item.estado_calidad == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble')  && item.actividad != 0 && item.estado_ensamble == 2 && !item.nuevoResponsable" data-bs-toggle="tooltip" data-bs-placement="top" title="Finalizar">
 														<i class="ri-check-fill fs-17"></i>
 													</button>
-													<button class="btn btn-soft-success btn-sm mt-0 w-100 fs-15 py-2" v-show="(!item.estado_calidad || item.nuevoResponsable) && item.responsables.length > 0 && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin') && item.actividad != 0" @click="AsignarResponsableCalidad(item)" data-bs-toggle="tooltip" data-bs-placement="top" title="Asignar Responsable/s">
+													<button class="btn btn-soft-success btn-sm mt-0 w-100 fs-15 py-2" v-show="(!item.estado_calidad || item.nuevoResponsable) && item.responsables.length > 0 && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble') && item.actividad != 0" @click="AsignarResponsableCalidad(item)" data-bs-toggle="tooltip" data-bs-placement="top" title="Asignar Responsable/s">
 														Asignar Responsable/s
 													</button>
 													<button class="btn btn-soft-dark btn-sm mt-0 w-100 py-2" @click="AbrirOffCanvasControlCalidad(item,'ver')" v-show="item.estado_ensamble == 2 && item.actividad != 0 && item.estado_calidad == 2 || item.estado_ensamble == 3" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver">
@@ -641,19 +644,35 @@
 		</div>
 		<div class="offcanvas offcanvas-end" tabindex="-1" id="canvasAdjuntos" aria-labelledby="offcanvasRightLabel">
             <div class="offcanvas-header bg-light">
-                <div class="d-flex w-100">
-                    <h5 id="offcanvasRightLabel m-0">Radicado -</h5>&nbsp;
-                    <h5 id="offcanvasRightLabel m-0" v-text="registro.consecutivo_radicado"></h5>
-                </div>
-                <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+				<div class="d-flex w-100">
+					<h5 id="offcanvasRightLabel" class="m-0" v-if="!buscarAdjuntos">Radicado -</h5>&nbsp;
+					<h5 id="offcanvasRightLabel" class="m-0" v-if="!buscarAdjuntos" v-text="registro.consecutivo_radicado"></h5>
+					<h5 id="offcanvasRightLabel" class="m-0" v-else>Buscar Plano</h5>
+				</div>
+				<button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
             </div>
             <div class="offcanvas-body pt-0">
-                <comp-lista-adjuntos
-					:nombre-carpeta="'Planos producción'"
-					:adjuntos="registro.adjuntos"
-					:modulo="'control-ensamble'"
-					ref="listaAdjuntos"
-				></comp-lista-adjuntos>
+				<div class="row">
+					<div class="col-12 mt-3 mb-1">
+						<h6>Código Radicado</h6>
+						<div class="d-flex">
+							<input type="number" id="txt_codigo_radicado" class="form-control" placeholder="Código Radicado" @keyup.enter="BuscarPlanosRadicado()">
+							<button type="button" class="btn btn-primary mx-2" @click="BuscarPlanosRadicado()">
+								<i class=" ri-search-line me-1 align-bottom"></i>
+							</button>
+						</div>
+					</div>
+				</div>
+				<div class="row" v-if="mostrarComponenteAdjuntos">
+					<div class="col-12 mb-3">
+						<comp-lista-adjuntos
+							:nombre-carpeta="'Planos producción'"
+							:adjuntos="registro.adjuntos"
+							:modulo="'control-ensamble'"
+							ref="listaAdjuntos"
+						></comp-lista-adjuntos>
+					</div>
+				</div>
             </div>
         </div>
 		<div class="modal fade" id="iframeModal" tabindex="-1" role="dialog" aria-labelledby="iframeModalTitle" aria-hidden="true" style="width: 100% !important; ">

@@ -161,15 +161,16 @@ class RadicacionComprasController extends Controller
                             'RC.has_vidrios as existeVidrios',
                             'RC.has_paneles as existePaneles',
                             DB::raw('
-                                CASE
-                                    WHEN EXISTS (
-                                        SELECT 1
-                                        FROM solicitudes_materiales SM
-                                        WHERE SM.id_radicado = R.id
-                                    ) THEN 1
-                                    ELSE 0
-                                END as conSolicitudes
-                            ')
+                            CASE
+                                WHEN EXISTS (
+                                    SELECT 1
+                                    FROM solicitudes_materiales SM
+                                    WHERE SM.id_radicado = R.id
+                                      AND SM.estado IN (1, 2)
+                                ) THEN 1
+                                ELSE 0
+                            END as conSolicitudes
+                        ')
                         ])
                         ->leftJoin('radicaciones_compras as RC', 'R.id', '=', 'RC.idRadicacion')
                         ->leftJoin('contratos as C', 'C.id', '=', 'R.idContrato')
@@ -814,7 +815,8 @@ class RadicacionComprasController extends Controller
                     'radicaciones.consecutivo as consecutivo_radicado',
                     'solicitudes_materiales.id_orden_produccion',
                     'ordenes_produccion_radicados.orden_produccion',
-                    'users.name as nombre_solicitante'
+                    'users.name as nombre_solicitante',
+                    'solicitudes_materiales.is_recibido',
                 )
                 ->where('solicitudes_materiales.id_radicado', $id_radicado)
                 // ->distinct()
@@ -870,6 +872,7 @@ class RadicacionComprasController extends Controller
             DB::table('solicitudes_materiales')
                 ->where('id', $line->id_solicitud_material)
                 ->update([
+                    'is_recibido' => 0,
                     'estado' => $allLinesCompleted ? 3 : 2,
                     'updated_at' => $fechaHoraActual,
                     'id_usuario_modifica' => $userId,
@@ -974,6 +977,7 @@ class RadicacionComprasController extends Controller
                     'estado' => $completada ? 3 : 2,
                     'updated_at' => $fechaHoraActual,
                     'id_usuario_modifica' => $userId,
+                    'is_recibido' => 0,
                 ]);
 
             DB::commit();

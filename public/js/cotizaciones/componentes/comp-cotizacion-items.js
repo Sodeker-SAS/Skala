@@ -392,6 +392,7 @@ Vue.component("comp-cotizacion-items", {
     MostrarItemsCotizacion() {
       const registro = {
         idCotizacion: this.idCotizacion,
+        idVersion: this.idVersion
       };
 
       vue_global.ajax_peticion("MostrarItemsCotizacion", registro, [
@@ -414,6 +415,8 @@ Vue.component("comp-cotizacion-items", {
   props: [
     "idCotizacion",
     "tipoVista", // "crear", "editar", "ver"
+    "idVersion",
+    "isVersionActual",
   ],
   mounted() {
     // this.initInputs();
@@ -489,11 +492,18 @@ Vue.component("comp-cotizacion-items", {
       <div class="card mb-2">
         <div class="card-header py-2">
           <div class="d-flex align-items-center">
-            <i class="ri ri-stack-line fs-16 text-primary me-2"></i>
-            <h5 class="card-title mb-0">Items</h5>
-            <button type="button" class="btn btn-sm btn-outline-success waves-effect waves-light ms-auto" @click="AbrirModalNuevoItem('nuevo')" v-if="tipoVista != 'ver' "> 
-              <i class="ri ri-add-line fs-15 align-middle"></i>Nuevo
-            </button>
+            <div class="d-flex w-100 justify-content-end align-items-center">
+              <i class="ri ri-stack-line fs-16 text-primary me-2"></i>
+              <h5 class="card-title mb-0 me-auto">Items</h5>
+              <div class="ms-auto d-flex">
+                <button type="button" class="btn btn-sm btn-outline-success waves-effect waves-light me-2" @click="AbrirModalNuevoItem('nuevo')" v-if="tipoVista != 'ver' "> 
+                  <i class="ri ri-add-line fs-15 align-middle"></i>Nuevo
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modal-cambios" v-if="tipoVista == 'ver' && isVersionActual"> 
+                  <i class="ri  ri-arrow-left-right-line"></i> &nbsp;  Cambios
+                </button>
+              </div>
+            </div>
           </div>
         </div>
         
@@ -517,6 +527,7 @@ Vue.component("comp-cotizacion-items", {
       <comp-cotizacion-mostrar-item v-if="tipoVista == 'ver' && itemsMostrar.length > 0"
         v-for="(reg, i) in itemsMostrar"
         :item="reg"
+        :index="i"
       ></comp-cotizacion-mostrar-item>
 
       <div class="card mb-2" v-if="items.length === 0">

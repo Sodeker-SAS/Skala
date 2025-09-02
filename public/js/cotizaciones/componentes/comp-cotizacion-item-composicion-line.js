@@ -510,7 +510,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
         };
 
         vue_global.ajax_peticion(
-          "CalcularValoresItemComposicionLine",
+          "CalcularValoresItemComposicionLinePost",
           registro,
           [
             (respuesta) => {

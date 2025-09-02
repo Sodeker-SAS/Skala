@@ -72,6 +72,9 @@ class HomeController extends Controller
         if ($Tipouser == 'supervisor_silicona') {
             return redirect()->route('control-silicona');
         }
+        if ($Tipouser == 'supervisor_calidad') {
+            return redirect()->route('control-calidad');
+        }
         if ($Tipouser == 'liderproduccion' || $Tipouser == 'asistenteproduccion' || $Tipouser == 'auditoriaProduccion') {
             return redirect()->route('base-ordenes-produccion');
         }

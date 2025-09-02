@@ -136,11 +136,14 @@
 								<div class="col-3 mt-2 pb-2 pt-2  d-flex align-items-center">
 									<h6 class="mb-0">Fecha Creación</h6>
 								</div>
-								<div class="col-5 mt-2 pb-2 pt-2  d-flex align-items-center">
+								<div class="col-4 mt-2 pb-2 pt-2  d-flex align-items-center">
 									<h6 class="mb-0" >Radicado</h6>
 								</div>
 								<div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center">
 									<h6 class="mb-0">Estado</h6>
+								</div>
+								<div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center">
+									<h6 class="mb-0">Tipo</h6>
 								</div>
 								<div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
 									<h6 class="mb-0 ">Adjuntos</h6>
@@ -159,10 +162,10 @@
 										</div>
 									</div>
 								</div>
-								<div class="col-3 align-items-center py-2" @click="MostrarControlVidrio(item.id,'pc')">
-									<p class="text-muted text-truncate fs-12 mt-2 mb-0 text-uppercase px-0" v-text="convertirFechaMostrar(item.fecha)" style="cursor:pointer;"></p>
+								<div class="col-3 d-flex align-items-center py-2" @click="MostrarControlVidrio(item.id,'pc')">
+									<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="convertirFechaMostrar(item.fecha)" style="cursor:pointer;"></p>
 								</div>
-								<div class="col-5 align-items-center py-2" style="cursor:pointer;" @click="MostrarControlVidrio(item.id,'pc')">
+								<div class="col-4 align-items-center py-2" style="cursor:pointer;" @click="MostrarControlVidrio(item.id,'pc')">
 									<div class="d-flex flex-grow-1 overflow-hidden">
 										<div>
 											<h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" style="cursor: pointer" v-text="item.consecutivo_radicado">-- consecutivo radicado --</h5>
@@ -170,11 +173,16 @@
 										</div>
 									</div>
 								</div>
-								<div class="col-1 align-items-center py-2" @click="MostrarControlVidrio(item.id,'pc')">
-									<span class="badge bg-soft-info my-2  text-info" v-show="item.estado == 1">Creado</span>
-									<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2">En Proceso</span>
-									<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 3">Finalizado</span>
-									<span class="badge bg-soft-dark my-2 text-dark" v-show="item.estado == 4">Borrador</span>
+								<div class="col-1 d-flex align-items-center py-2" @click="MostrarControlVidrio(item.id,'pc')">
+									<span class="badge bg-soft-info  text-info" v-show="item.estado == 1">Creado</span>
+									<span class="badge bg-soft-warning text-warning" v-show="item.estado == 2">En Proceso</span>
+									<span class="badge bg-soft-success text-success" v-show="item.estado == 3">Finalizado</span>
+									<span class="badge bg-soft-dark text-dark" v-show="item.estado == 4">Borrador</span>
+								</div>
+								<div class="col-1 d-flex align-items-center py-2" @click="MostrarControlVidrio(item.id,'pc')">
+									<span class="text-success text-uppercase" v-show="item.tipo_radicado == 1">Fabricación</span>
+									<span class="text-warning text-uppercase" v-show="item.tipo_radicado == 2">Requisición</span>
+									<span class="text-danger text-uppercase" v-show="item.tipo_radicado == 3">Reposición</span>
 								</div>
 								<div class="col-1 py-2 text-center" style="vertical-align: middle;">
 									<button @click="AbrirOffCanvasAdjuntos(item)" type="button" class="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle shadow-none" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver Adjuntos">
@@ -194,7 +202,7 @@
 							<div class=" col-2 align-content-center" >
 								<div class="row">
 									<div class="col-12">
-										<h6 class="mb-0" >Consecutivo No:</h6>
+										<h6 class="mb-0" >Consecutivo No</h6>
 									</div>
 									<div class="col-12">
 										<h5 class="fs-13 text-truncate mb-2 text-info" v-text="registro.consecutivo"></h5>
@@ -204,7 +212,7 @@
 							<div class="align-content-center col-3">
 								<div class="row">
 									<div class="col-12">
-										<h6 class="mb-0">Fecha Creación:</h6>
+										<h6 class="mb-0">Fecha Creación</h6>
 									</div>
 									<div class="col-12">
 										<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="convertirFechaMostrar(registro.fecha)"></p>
@@ -214,20 +222,32 @@
 							<div class="align-content-center col-2">
 								<div class="row">
 									<div class="col-12">
-										<h6 class="mb-0">Radicado:</h6>
+										<h6 class="mb-0">Radicado</h6>
 									</div>
 									<div class="col-12">
 										<h5 class="fs-13 text-truncate mb-2 text-info" v-text="registro.consecutivo_radicado"></h5>
 									</div>
 								</div>
 							</div>
-							<div class="col-4 align-content-center">
+							<div class="col-3 align-content-center">
 								<div class="row">
 									<div class="col-12">
-										<h6 class="mb-0">Obra:</h6>
+										<h6 class="mb-0">Obra</h6>
 									</div>
 									<div class="col-12">
 										<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" v-text="registro.nombre_obra"></p>
+									</div>
+								</div>
+							</div>
+							<div class="col-1 align-content-center">
+								<div class="row">
+									<div class="col-12">
+										<h6 class="mb-0">Tipo</h6>
+									</div>
+									<div class="col-12">
+										<span class="text-success text-uppercase" v-show="registro.tipo_radicado == 1">Fabricación</span>
+										<span class="text-warning text-uppercase" v-show="registro.tipo_radicado == 2">Requisición</span>
+										<span class="text-danger text-uppercase" v-show="registro.tipo_radicado == 3">Reposición</span>
 									</div>
 								</div>
 							</div>
@@ -282,19 +302,19 @@
 											<div class="d-flex flex-wrap align-items-center w-100 gap-3">
 												<div>
 													<div class="form-check mt-1 ms-2">
-														<input type="checkbox" id="Checkbox" class="form-check-input fs-17" v-model="orden.todos_seleccionados" @change="SeleccionarTodosOrden(orden.id)" v-show="orden.consolidado_vidrios.some(ref => ref.estado != 2)" >
+														<input type="checkbox" id="Checkbox" class="form-check-input fs-17" v-model="orden.todos_seleccionados" @change="SeleccionarTodosOrden(orden.id)" v-show="orden.consolidado_vidrios.some(ref => ref.estado != 2) && orden.actividad != 0 && (tipoUser == 'admin' || tipoUser == 'supervisor_vidrio')" >
 													</div>
 												</div>
 												<div class="mx-auto">
-													<h5 class="fs-13 text-truncate mb-1 text-center" v-text="orden.orden_produccion"></h5>
+													<h5 class="fs-13 text-truncate mb-1 text-center" :class="orden.orden_produccion == 'Sin Orden' ? 'text-danger' : ''" v-text="orden.orden_produccion"></h5>
 													<p class="text-muted mb-0 text-center">Código Orden</p>
 												</div>
 												<div class="mx-auto">
-													<h5 class="fs-13 text-truncate mb-1 text-center" v-text="completarConCeros(orden.numero_estructura)"></h5>
+													<h5 class="fs-13 text-truncate mb-1 text-center" :class="orden.orden_produccion == 'Sin Orden' ? 'text-danger' : ''" v-text="completarConCeros(orden.numero_estructura)"></h5>
 													<p class="text-muted mb-0 text-center">Estructura</p>
 												</div>
 												<div class="mx-auto">
-													<h5 class="fs-13 text-truncate mb-1 text-center" v-text="FormatearNumeroMostrar(CalcularTotalMetros(orden))"></h5>
+													<h5 class="fs-13 text-truncate mb-1 text-center" :class="orden.orden_produccion == 'Sin Orden' ? 'text-danger' : ''" v-text="FormatearNumeroMostrar(CalcularTotalMetros(orden))"></h5>
 													<p class="text-muted mb-0 text-center">Total Mts²</p>
 												</div>
 
@@ -367,7 +387,7 @@
 													<div class="row">
 														<div class="col-2 d-flex align-items-center justify-content-center">
 															<div class="form-check mt-1 ms-2">
-																<input type="checkbox" id="Checkbox" class="form-check-input fs-17"  v-model="item.seleccionado" v-show="item.estado != 2" @change="SeleccionarDetalleOrden(orden.id,item.id)">
+																<input type="checkbox" id="Checkbox" class="form-check-input fs-17"  v-model="item.seleccionado" v-show="item.estado != 2 && orden.actividad != 0 && (tipoUser == 'admin' || tipoUser == 'supervisor_vidrio')" @change="SeleccionarDetalleOrden(orden.id,item.id)">
 															</div>
 														</div>
 														<div class="col-10 d-flex align-items-center justify-content-center">
@@ -419,21 +439,22 @@
 																v-text="convertirFechaMostrar(item.fecha_entrega)"></p>
 														</div>
 														<div class="col-3 d-flex align-items-center  px-1">
-															<span class="badge bg-soft-warning my-2  text-warning" v-show="item.estado != 2">Pendiente</span>
-															<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 2">Finalizado</span>
+															<span class="badge bg-soft-warning my-2  text-warning" v-show="item.estado != 2 && orden.actividad != 0">Pendiente</span>
+															<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 2  && orden.actividad != 0">Finalizado</span>
+															<span class="badge bg-soft-danger my-2 text-danger" v-show="orden.actividad == 0">Anulado</span>
 														</div>
 													</div>
 												</div>
 												<div class="col-1 d-flex align-items-center justify-content-center px-1">
-													<button class="btn btn-soft-info btn-sm me-1" v-show="item.estado != 2 && (tipoUser == 'supervisor_vidrio' || tipoUser == 'admin' ||  tipoUser == 'vidrio' )" data-bs-toggle="tooltip" data-bs-placement="top" title="Responsable" @click="AbrirCanvasControlVidrio(item,orden.orden_produccion,'responsable')"><i class="ri-group-line fs-15"></i></button>
-													<button class="btn btn-soft-danger btn-sm mt-0 me-1" v-show="item.estado != 2 && item.ids_responsables && item.ids_responsables.length > 0  && (tipoUser == 'supervisor_vidrio' || tipoUser == 'admin' ||  tipoUser == 'vidrio' )" data-bs-toggle="tooltip" data-bs-placement="top" title="Parcial"  @click="AbrirCanvasControlVidrio(item,orden.orden_produccion,'parcial')">
+													<button class="btn btn-soft-info btn-sm me-1" v-show="item.estado != 2 && (tipoUser == 'supervisor_vidrio' || tipoUser == 'admin' ||  tipoUser == 'vidrio' ) && orden.actividad != 0" data-bs-toggle="tooltip" data-bs-placement="top" title="Responsable" @click="AbrirCanvasControlVidrio(item,orden,'responsable')"><i class="ri-group-line fs-15"></i></button>
+													<button class="btn btn-soft-danger btn-sm mt-0 me-1" v-show="item.estado != 2 && item.ids_responsables && item.ids_responsables.length > 0  && (tipoUser == 'supervisor_vidrio' || tipoUser == 'admin' ||  tipoUser == 'vidrio' ) && orden.actividad != 0" data-bs-toggle="tooltip" data-bs-placement="top" title="Parcial"  @click="AbrirCanvasControlVidrio(item,orden,'parcial')">
 														<i class="ri-close-fill fs-15"></i>
 													</button>
-													<button class="btn btn-soft-success btn-sm mt-0" v-show="item.estado != 2 && item.ids_responsables && item.ids_responsables.length > 0  && (tipoUser == 'supervisor_vidrio' || tipoUser == 'admin' ||  tipoUser == 'vidrio' )" data-bs-toggle="tooltip" data-bs-placement="top" title="Pendiente" @click="GuardarDetalleControlVidrio(item)">
+													<button class="btn btn-soft-success btn-sm mt-0" v-show="item.estado != 2 && item.ids_responsables && item.ids_responsables.length > 0  && (tipoUser == 'supervisor_vidrio' || tipoUser == 'admin' ||  tipoUser == 'vidrio' ) && orden.actividad != 0" data-bs-toggle="tooltip" data-bs-placement="top" title="Pendiente" @click="GuardarDetalleControlVidrio(item)">
 														<i class="ri-check-fill fs-15"></i>
 													</button>
-													<button class="btn btn-soft-dark btn-sm" v-show="item.estado == 2" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver" @click="AbrirCanvasControlVidrio(item,orden.orden_produccion,'ver')"><i class="ri-eye-line fs-13"></i></button>
-													{{-- <button class="btn btn-soft-dark btn-sm" v-show="item.estado == 2" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver" @click="AbrirCanvasControlVidrio(item,orden.orden_produccion,'ver')"><i class="ri-eye-line fs-13"></i></button> --}}
+													<button class="btn btn-soft-dark btn-sm" v-show="item.estado == 2" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver" @click="AbrirCanvasControlVidrio(item,orden,'ver')"><i class="ri-eye-line fs-13"></i></button>
+													{{-- <button class="btn btn-soft-dark btn-sm" v-show="item.estado == 2" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver" @click="AbrirCanvasControlVidrio(item,orden,'ver')"><i class="ri-eye-line fs-13"></i></button> --}}
 												</div>
 											</div>
 										</div>
@@ -646,7 +667,7 @@
 														</div>
 														<div class="ms-auto">
 															<div class="form-check mt-0 ">
-																<input class="form-check-input input-check check-tamano" type="checkbox" type="checkbox"  v-model="orden.todos_seleccionados" @change="SeleccionarTodosOrden(orden.id)" v-show="orden.consolidado_vidrios.some(ref => ref.estado != 2)" >
+																<input class="form-check-input input-check check-tamano" type="checkbox" type="checkbox"  v-model="orden.todos_seleccionados" @change="SeleccionarTodosOrden(orden.id)" v-show="orden.consolidado_vidrios.some(ref => ref.estado != 2) && orden.actividad != 0 && (tipoUser == 'admin' || tipoUser == 'supervisor_vidrio')" >
 															</div>
 														</div>
 													</div>
@@ -660,7 +681,7 @@
 																<div>
 																	<h6 class="text-muted me-2">Composición: <span class="text-dark">@{{item.composicion}}</span></h6>
 																</div>
-																<div class="form-check mt-0 pe-2 me-1" v-show="item.estado != 2 ">
+																<div class="form-check mt-0 pe-2 me-1" v-show="item.estado != 2 && orden.actividad != 0 && (tipoUser == 'admin' || tipoUser == 'supervisor_vidrio')">
 																	<input class="form-check-input input-check check-tamano " type="checkbox" type="checkbox" v-model="item.seleccionado" @change="SeleccionarDetalleOrden(orden.id,item.id)">
 																</div>
 															</div>
@@ -710,21 +731,21 @@
 																</div>
 															</div>
 															<div class="d-flex align-items-center">
-																<div class=" px-1" :class="item.estado != 2 && item.ids_responsables && item.ids_responsables.length > 0 ? 'col-4' : 'col-12'" v-show="item.estado != 2  && (tipoUser == 'supervisor_vidrio' || tipoUser == 'admin' ||  tipoUser == 'vidrio' )">
-																	<button class="btn btn-soft-info btn-sm  w-100"  data-bs-toggle="tooltip" data-bs-placement="top" title="Responsable" @click="AbrirCanvasControlVidrio(item,orden.orden_produccion,'responsable')"><i class="ri-group-line fs-15"></i></button>
+																<div class=" px-1" :class="item.estado != 2 && item.ids_responsables && item.ids_responsables.length > 0 ? 'col-4' : 'col-12'" v-show="item.estado != 2  && (tipoUser == 'supervisor_vidrio' || tipoUser == 'admin' ||  tipoUser == 'vidrio' ) && orden.actividad != 0">
+																	<button class="btn btn-soft-info btn-sm  w-100"  data-bs-toggle="tooltip" data-bs-placement="top" title="Responsable" @click="AbrirCanvasControlVidrio(item,orden,'responsable')"><i class="ri-group-line fs-15"></i></button>
 																</div>
-																<div class="col-4 px-1"  v-show="item.estado != 2 && item.ids_responsables && item.ids_responsables.length > 0  && (tipoUser == 'supervisor_vidrio' || tipoUser == 'admin' ||  tipoUser == 'vidrio' )">
-																	<button class="btn btn-soft-danger btn-sm mt-0  w-100" data-bs-toggle="tooltip" data-bs-placement="top" title="Parcial"  @click="AbrirCanvasControlVidrio(item,orden.orden_produccion,'parcial')">
+																<div class="col-4 px-1"  v-show="item.estado != 2 && item.ids_responsables && item.ids_responsables.length > 0  && (tipoUser == 'supervisor_vidrio' || tipoUser == 'admin' ||  tipoUser == 'vidrio' ) && orden.actividad != 0">
+																	<button class="btn btn-soft-danger btn-sm mt-0  w-100" data-bs-toggle="tooltip" data-bs-placement="top" title="Parcial"  @click="AbrirCanvasControlVidrio(item,orden,'parcial')">
 																		<i class="ri-close-fill fs-15"></i>
 																	</button>
 																</div>
-																<div class="col-4 px-1" v-show="item.estado != 2 && item.ids_responsables && item.ids_responsables.length > 0  && (tipoUser == 'supervisor_vidrio' || tipoUser == 'admin' ||  tipoUser == 'vidrio' )">
+																<div class="col-4 px-1" v-show="item.estado != 2 && item.ids_responsables && item.ids_responsables.length > 0  && (tipoUser == 'supervisor_vidrio' || tipoUser == 'admin' ||  tipoUser == 'vidrio' ) && orden.actividad != 0">
 																	<button class="btn btn-soft-success btn-sm mt-0 w-100"  data-bs-toggle="tooltip" data-bs-placement="top" title="Pendiente" @click="GuardarDetalleControlVidrio(item)">
 																		<i class="ri-check-fill fs-15"></i>
 																	</button>
 																</div>
 																<div class="col-12 px-1" v-show="item.estado == 2">
-																	<button class="btn btn-soft-dark btn-sm w-100"  data-bs-toggle="tooltip" data-bs-placement="top" title="Ver" @click="AbrirCanvasControlVidrio(item,orden.orden_produccion,'ver')"><i class="ri-eye-line fs-13"></i></button>
+																	<button class="btn btn-soft-dark btn-sm w-100"  data-bs-toggle="tooltip" data-bs-placement="top" title="Ver" @click="AbrirCanvasControlVidrio(item,orden,'ver')"><i class="ri-eye-line fs-13"></i></button>
 																</div>
 															</div>
 														</div>
@@ -841,7 +862,7 @@
 
 					<div class="col-12 border-bottom mb-3 ">
 						<h6 class="mb-2" style="font-weight: 600;">Responsable/s:</h6>
-						<div v-if="registroControl.estado != 2">
+						<div v-if="registroControl.estado != 2 && registroControl.actividad != 0">
 							<select id="sel_responsables" class="form-control select2Vidrio" multiple="multiple">
 								<option :value="operario.id" v-for="operario in operariosVidrio" v-text="operario.name"></option>
 							</select>
@@ -849,7 +870,7 @@
 								Asignar Responsable/s
 							</button>
 						</div>
-						<h6 ><span class="text-muted fs-13 mb-1 text-uppercase px-0" v-if="registroControl.estado == 2" v-text="registroControl.nombres_responsables"></span></h6>
+						<h6 ><span class="text-muted fs-13 mb-1 text-uppercase px-0" v-if="registroControl.estado == 2 || registroControl.actividad == 0" v-text="registroControl.nombres_responsables"></span></h6>
 					</div>
 				</div>
 

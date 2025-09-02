@@ -2,11 +2,13 @@ Vue.component("comp-mostrar-cotizacion", {
   name: "comp-mostrar-cotizacion",
   provide() {
     return {
-      CalcularTotalesCotizacion: this.CalcularTotalesCotizacion,
+      CalcularTotalesCotizacionPost: this.CalcularTotalesCotizacionPost,
     };
   },
   data: function () {
     return {
+      idVersionSeleccionada: null,
+      isVersionActual: true,
       encabezadoCotizacion: [],
       itemsCotizacion: [],
       informacionGeneral: {
@@ -19,6 +21,7 @@ Vue.component("comp-mostrar-cotizacion", {
         ivaAplicado: "",
         valorEstimado: "",
         codigo: "",
+        colorAluminio: "",
         notas: "",
         fechaCreacion: "",
         estado: "",
@@ -55,9 +58,13 @@ Vue.component("comp-mostrar-cotizacion", {
       vue_cotizaciones.idCotizacion = null;
     },
 
-    MostrarCotizacion() {
+    MostrarCotizacion(idVersion) {
+      
+      this.idVersionSeleccionada = idVersion;  
+      
       const registro = {
         idCotizacion: this.idCotizacion,
+        idVersion: idVersion
       };
 
       vue_global.ajax_peticion("MostrarCotizacion", registro, [
@@ -74,7 +81,26 @@ Vue.component("comp-mostrar-cotizacion", {
             this.informacionGeneral.codigo = respuesta.cotizacion.codigo;
             this.informacionGeneral.fechaCreacion = respuesta.cotizacion.fecha_creacion;
             this.informacionGeneral.notas = respuesta.cotizacion.notas;
+            this.informacionGeneral.colorAluminio = respuesta.cotizacion.color_aluminio;
             this.informacionGeneral.estado = respuesta.cotizacion.estado;
+
+
+            // Reiniciar los componentes de items y totales
+            if (this.$refs.cotizacionItems && typeof this.$refs.cotizacionItems.MostrarItemsCotizacion === "function") {
+              this.$refs.cotizacionItems.MostrarItemsCotizacion();
+            }
+            if (this.$refs.cotizacionTotales && typeof this.$refs.cotizacionTotales.ObtenerViaticosCotizacion === "function") {
+              this.$refs.cotizacionTotales.ObtenerViaticosCotizacion();
+            } 
+            if (this.$refs.cotizacionTotales && typeof this.$refs.cotizacionTotales.ObtenerConfiguracionCotizacion === "function") {
+              this.$refs.cotizacionTotales.ObtenerConfiguracionCotizacion();
+            } 
+            if (this.$refs.cotizacionTotales && typeof this.$refs.cotizacionTotales.ObtenerTotalesCotizacion === "function") {
+              this.$refs.cotizacionTotales.ObtenerTotalesCotizacion();
+            } 
+            if (this.$refs.cotizacionTotales && typeof this.$refs.cotizacionTotales.MostrarAdicionalesCotizacion === "function") {
+              this.$refs.cotizacionTotales.MostrarAdicionalesCotizacion();
+            } 
           }
         },
       ]);
@@ -84,7 +110,7 @@ Vue.component("comp-mostrar-cotizacion", {
       this.$refs.cotizacionItems.CalcularTotalesItems();
     },
 
-    CalcularTotalesCotizacion() {
+    CalcularTotalesCotizacionPost() {
       this.$refs.cotizacionTotales.Calcular();
     },
 
@@ -824,7 +850,7 @@ Vue.component("comp-mostrar-cotizacion", {
           vue_global.ajax_peticion("CambiarEstadoCotizacion", registro, [
             (respuesta) => {
               if (respuesta.status == 'success') {
-                this.MostrarCotizacion(this.idCotizacion);
+                this.MostrarCotizacion(this.idVersionSeleccionada);
                 Swal.fire({
                   icon: 'success',
                   title: 'Éxito',
@@ -868,7 +894,7 @@ Vue.component("comp-mostrar-cotizacion", {
           vue_global.ajax_peticion("CambiarEstadoCotizacion", registro, [
             (respuesta) => {
               if (respuesta.status == 'success') {
-                this.MostrarCotizacion(this.idCotizacion);
+                this.MostrarCotizacion(this.idVersionSeleccionada);
                 Swal.fire({
                   icon: 'success',
                   title: 'Éxito',
@@ -909,7 +935,7 @@ Vue.component("comp-mostrar-cotizacion", {
           vue_global.ajax_peticion("CambiarEstadoCotizacion", registro, [
             (respuesta) => {
               if (respuesta.status == 'success') {
-                this.MostrarCotizacion(this.idCotizacion);
+                this.MostrarCotizacion(this.idVersionSeleccionada);
                 Swal.fire({
                   icon: 'success',
                   title: 'Éxito',
@@ -929,13 +955,70 @@ Vue.component("comp-mostrar-cotizacion", {
           ]);
         }
       });
-    }
+    },
+
+    DuplicarVersionCotizacion() {
+      const registro = {
+        idCotizacion: this.idCotizacion,
+        idVersion: this.idVersionSeleccionada
+      };
+
+      vue_global.ajax_peticion("DuplicarVersionCotizacion", registro, [
+        (respuesta) => {
+          if (respuesta.status == 'success') {
+            this.EditarCotizacion();
+          } else {
+            Swal.fire({
+              icon: 'error',
+              title: 'Error',
+              text: respuesta.mensaje,
+              confirmButtonText: 'Aceptar',
+            });
+          }
+        }
+      ]);
+    },  
+    
+    /**
+     * Es una función que se ejecuta cuando se monta el componente de versiones
+     * Funcion para montar la cotizacion cuando se selecciona una version
+     */
+    onVersionesMounted(idVersion) {
+      this.idVersionSeleccionada = idVersion;
+      this.MostrarCotizacion(idVersion);
+    },
+
+    DuplicarCotizacion() {
+
+
+      Swal.fire({
+        icon: 'warning',
+        title: '¿Está seguro de duplicar la cotización?',
+        text: 'La cotización será duplicada y no podrá ser modificada.',
+        showCancelButton: true,
+        confirmButtonText: 'Aceptar',
+        cancelButtonText: 'Cancelar',
+      }).then((result) => {
+        if (result.isConfirmed) {
+          const registro = {
+            idCotizacion: this.idCotizacion
+          };
+          
+          vue_global.ajax_peticion("DuplicarCotizacion", registro, [
+            (respuesta) => {
+              if (respuesta.status == 'success') {
+                this.Volver();
+              }
+            }
+          ]);
+        }
+      });
+    },
 
   },
   computed: {},
   props: ["idCotizacion", "tipoVista", "tipoUser"],
-  mounted() {
-    this.MostrarCotizacion();
+  async mounted() {
     this.ObtenerDetallesCostosCotizacion();
   },
   template: /* vue-html */ `
@@ -943,7 +1026,7 @@ Vue.component("comp-mostrar-cotizacion", {
     <div class="row" >
       <div class="col-lg-12">
         <div class="card mt-n4 mx-n4">
-          <div class="bg-soft-info">
+          <div :class="isVersionActual ? 'bg-soft-info' : 'bg-soft-danger'">
             <div class="card-body pb-0 px-4">
               <div class="row mb-3">
                 <div class="col-md">
@@ -1036,8 +1119,14 @@ Vue.component("comp-mostrar-cotizacion", {
                           <a class="dropdown-item text-danger" href="#!" v-if="informacionGeneral.estado == 2 && tipoUser == 'admin'" @click="RechazarCotizacion()"> 
                             <i class="ri ri-close-circle-line fs-16 align-middle"></i> Rechazar 
                           </a>
-                          <a class="dropdown-item" href="#!" @click="EditarCotizacion()"> 
+                          <a class="dropdown-item" href="#!" @click="EditarCotizacion()" v-if="informacionGeneral.estado == 0 || informacionGeneral.estado == 1"> 
                             <i class="ri ri-pencil-line fs-16 align-middle"></i> Editar 
+                          </a>
+                          <a class="dropdown-item" href="#!" @click="DuplicarVersionCotizacion()" v-if="informacionGeneral.estado == 3 || informacionGeneral.estado == 4" > 
+                            <i class="ri ri-pencil-line fs-16 align-middle"></i> Crear nueva versión 
+                          </a>
+                          <a class="dropdown-item" href="#!" @click="DuplicarCotizacion()"> 
+                            <i class="ri  ri-file-copy-line fs-16 align-middle"></i> Duplicar cotización
                           </a>
                         </div>
                       </div>
@@ -1087,6 +1176,13 @@ Vue.component("comp-mostrar-cotizacion", {
                       <div class="col-4">
                         <h6 class="mb-1 fw-semibold">Código</h6> 
                         <p class="text-uppercase">{{ informacionGeneral.codigo }}</p>
+                      </div>
+                    </div>
+
+                    <div class="row">
+                      <div class="col-12">
+                        <h6 class="mb-1 fw-semibold">Color Aluminio</h6> 
+                        <p class="text-uppercase">{{ informacionGeneral.colorAluminio }}</p>
                       </div>
                     </div>
 
@@ -1186,11 +1282,19 @@ Vue.component("comp-mostrar-cotizacion", {
                   <!-- end card body -->
                 </div>
                 <!-- end card -->
-                <comp-cotizacion-items :id-cotizacion="idCotizacion" :tipo-vista="tipoVista" ref="cotizacionItems"/>
+                <comp-cotizacion-items :id-cotizacion="idCotizacion" :tipo-vista="tipoVista" :id-version="idVersionSeleccionada" :is-version-actual="isVersionActual" ref="cotizacionItems"/>
               </div>
               <!-- ene col -->
               <div class="col-xl-3 col-lg-4">
-                <comp-cotizacion-totales :id-cotizacion="idCotizacion" :tipo-vista="tipoVista" ref="cotizacionTotales" @calcular-items="CalcularItems" />
+                <comp-cotizacion-versiones 
+                  :id-cotizacion="idCotizacion" 
+                  :tipo-vista="tipoVista" 
+                  ref="cotizacionVersiones" 
+                  @mostrar-cotizacion="MostrarCotizacion" 
+                  @versiones-mounted="onVersionesMounted"
+                  @is-version-actual="(valor) => { isVersionActual = valor }"
+                ></comp-cotizacion-versiones>
+                <comp-cotizacion-totales :id-cotizacion="idCotizacion" :tipo-vista="tipoVista" :id-version="idVersionSeleccionada" ref="cotizacionTotales" @calcular-items="CalcularItems" />
               </div>
               <!-- end col -->
             </div>
@@ -1307,6 +1411,13 @@ Vue.component("comp-mostrar-cotizacion", {
       </div>
       <!-- /.modal-dialog -->
     </div>
+
+    <comp-cotizacion-cambios-masivos
+      :id-cotizacion="idCotizacion"
+      key="cambios-masivos"
+      ref="cambios-masivos"
+      @mostrar-cotizacion="MostrarCotizacion"
+    ></comp-cotizacion-cambios-masivos>
 
   </div>
   `,
