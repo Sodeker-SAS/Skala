@@ -2546,6 +2546,7 @@ class CotizacionesController extends Controller {
 
     public function GenerarExcelCotizacion($id_cotizacion) {
 
+        // INFORMACION DE COTIZACION ENCABEZADO Y TOTALES//
         $informacion_general = DB::table('cotizaciones AS c')
             ->join('obras AS o',   'c.id_obra',          '=', 'o.id')
             ->join('terceros AS t','c.id_tercero',       '=', 't.id')
@@ -2554,13 +2555,12 @@ class CotizacionesController extends Controller {
             ->join('cotizaciones_totales AS ct','ct.id_cotizacion','=','c.id')
             ->where('c.id', $id_cotizacion)
             ->select([
-                // Fecha de creación (solo fecha)
                 DB::raw('DATE(c.created_at) AS fecha_creacion'),
 
                 // Datos de obra y cotización
                 'o.nombre                           AS nombre_obra',
                 'c.codigo                           AS codigo_cotizacion',
-                'c.id_tipo_iva                           AS tipo_iva',
+                'c.id_tipo_iva                      AS tipo_iva',
 
                 // Datos de cliente
                 't.nombreCompletoBusqueda           AS nombre_cliente',
@@ -2597,9 +2597,9 @@ class CotizacionesController extends Controller {
             ])
             ->first();
 
-
-                
+        // INFORMACION DE LOS ITEMS DE LA COTIZACION//
         $datosItems = DB::table('cotizaciones_items AS i')
+
             // Primero, un join a las composiciones (sin filtrar)
             ->leftJoin('cotizaciones_items_composiciones AS c', 'c.id_cotizacion_item', '=', 'i.id')
             
@@ -2611,13 +2611,11 @@ class CotizacionesController extends Controller {
             
             // Y de lv sacamos directamente el vidrio y el tipo
             ->leftJoin('vidrios_paneles AS vp', 'vp.id', '=', 'lv.id_articulo')
-            
             ->where('i.id_cotizacion', $id_cotizacion)
-            
             ->select([
                 'i.id            AS id_item',
                 'i.serie',
-                'i.referencia        AS tipo',            // ahora viene sólo de la línea tipo=4
+                'i.referencia        AS tipo',
                 'i.ubicacion',
                 'i.largo',
                 'i.alto',
@@ -2626,6 +2624,7 @@ class CotizacionesController extends Controller {
                 'i.valor_unit as precio_unitario',
                 'i.valor_total as precio_total',
                 'i.valor_m2 as precio_mt2',
+
                 // concatena las descripciones de VIDRIO (puede haber varias líneas tipo=4)
                 DB::raw("GROUP_CONCAT(DISTINCT vp.descripcion SEPARATOR ', ') AS vidrio"),
                 'i.notas as nota',
@@ -2647,15 +2646,14 @@ class CotizacionesController extends Controller {
                 'i.valor_m2',
                 'i.notas',
             ])
-            
             ->get()
+
+            // mapea las descripciones para agregar saltos de linea y asteriscos al inicio de cada linea
             ->map(function($item){
                 $item = (array) $item;
-    
                 $nota = preg_replace('/<\/p>\s*<p>/', "\n", $item['nota']);
                 $nota = strip_tags($nota);
                 $nota = trim($nota);
-
                 $lineas = explode("\n", $nota);
 
                 foreach ($lineas as $i => &$linea) {
@@ -2663,14 +2661,22 @@ class CotizacionesController extends Controller {
                         $linea = '* ' . trim($linea);
                     }
                 }
-
                 $item['nota'] = implode("\n", $lineas);
 
                 return $item;
             })
-            ->all(); 
-            
+        ->all(); 
+
+        $datosAdicionales = DB::table('cotizaciones_adicionales')
+            ->select('adicionales_cotizaciones.descripcion as descripcion',
+                    'adicionales_cotizaciones.precio as precio',
+                    'cotizaciones_adicionales.valor_total as total_adicional')
+            ->leftJoin('adicionales_cotizaciones','adicionales_cotizaciones.id','cotizaciones_adicionales.id_adicional')
+            ->where('cotizaciones_adicionales.id_cotizacion', $id_cotizacion)
+        ->get();
+
         //EJEMPLO DE ARREGLO ESPERADO:
+        $total_global_adicionales =0;
         $datosEncabezado = [
             'tipo_iva' => $informacion_general->tipo_iva,
             'codigo_configuracion' => 'ORD123456',
@@ -2757,10 +2763,12 @@ class CotizacionesController extends Controller {
             En los eventos en que existe invitación a cotizar con pliego de condiciones y/o términos de referencia los términos de garantía serán ajustados dependiendo de cada documento.\n\n"
         ];
 
+        // CREACION DEL EXCEL//
         $spreadsheet = new Spreadsheet();
         $spreadsheet->removeSheetByIndex(0);
         $sheet = $spreadsheet->createSheet()->setTitle("cotizacion");
 
+        //FORMATO DE CELDAS Y ESTILOS//
         $sheet->mergeCells("D2:I2");
         $sheet->mergeCells("D3:I3");
         $sheet->mergeCells("D4:I4");
@@ -2783,10 +2791,22 @@ class CotizacionesController extends Controller {
         $sheet->getRowDimension("9")->setRowHeight(25);
         $sheet->getRowDimension("11")->setRowHeight(25);
         $sheet->getRowDimension("13")->setRowHeight(20);
+
+        $formatoMoneda = '_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)';
+
+        $styleArray = [
+            'borders' => [
+                'bottom' => [
+                    'borderStyle' => Border::BORDER_DOUBLE,
+                    'color' => ['rgb' => '000000'],
+                ],
+            ],
+        ]; 
+
         $rango = 'B2:K4';
 
-        //VALORES
-
+        //CONSTRUCCION DEL EXCEL//
+        // imagen 
         if (app()->environment('local')) {
             $logoPath = public_path('build/images/ventanar_logo_2.png'); 
         } else {
@@ -2807,7 +2827,8 @@ class CotizacionesController extends Controller {
         $drawing->setCoordinates($coordinate);
         $drawing->setOffsetX(20); 
         $drawing->setOffsetY(10);
-        
+
+        // encabezado y totales
         $sheet->setCellValue("D2", "Ventanar S.A.S.");
         $sheet->setCellValue("B4", "Código:");
         $sheet->setCellValue("C4", $datosEncabezado['numero_cotizacion']);
@@ -2837,20 +2858,11 @@ class CotizacionesController extends Controller {
         $iva_sobre_utilidad = floatval($datosEncabezado['iva_sobre_utilidad']);
         $total_areas = 0.00;
 
+        // items de cotizacion 
         foreach ($datosItems as $dato) {
+
+            // ESTILOS 
             $sheet->getRowDimension($row)->setRowHeight(20);
-            $cantidad = 0;
-            $valor_total_unit = 0.00;
-            $valor_total = 0.00;
-
-            $cantidad = (int) $dato['cantidad'];
-            $precio_unitario = (float) $dato['precio_unitario'];
-            $area = (float) str_replace(',', '.', $dato['area']);
-            $total_areas += $area;
-            $precio_total = $cantidad * $precio_unitario;
-            $precio_mt2 = $area > 0 ? $precio_total / $area : 0;
-            $costo_directo += $precio_total;
-
 
             $row_sub1 = $row + 1;
             $row_sub2 = $row + 2;
@@ -2858,6 +2870,140 @@ class CotizacionesController extends Controller {
             $row_sub4 = $row + 4;
             $row_sub5 = $row + 5;
             $row_sub6 = $row + 6;
+
+            $sheet->mergeCells("F". $row . ":H" . $row);
+            $sheet->mergeCells("J". $row . ":K" . $row);
+            $sheet->mergeCells("B". $row_sub1 . ":C" . $row_sub1);
+            $sheet->mergeCells("G". $row_sub1 . ":H" . $row_sub1);
+            $sheet->mergeCells("B". $row_sub2 . ":C" . $row_sub2);
+            $sheet->mergeCells("G". $row_sub2 . ":H" . $row_sub2);
+            $sheet->mergeCells("B". $row_sub3 . ":C" . $row_sub3);
+            $sheet->mergeCells("D". $row_sub3 . ":K" . $row_sub3);
+            $sheet->mergeCells("B". $row_sub4 . ":K" . $row_sub4);
+
+            $sheet->getStyle("B$row_sub5:K$row_sub5")->applyFromArray($styleArray);
+
+            // estilos para la fila de notas 
+            $lineas = substr_count($dato['nota'], "\n") + 1; 
+            $altoBase = 21;
+            $sheet->getRowDimension($row_sub4)->setRowHeight($lineas * $altoBase);
+            $sheet->getStyle("B" . $row_sub4)
+            ->getAlignment()
+            ->setWrapText(true);
+            $sheet->getStyle("K" . $row_sub1)
+                ->getNumberFormat()
+                ->setFormatCode('0.00');
+
+            $sheet->getRowDimension($row_sub1)->setRowHeight(20);
+            $sheet->getRowDimension($row_sub2)->setRowHeight(20);
+            $sheet->getRowDimension($row_sub3)->setRowHeight(20); 
+
+            $sheet->getStyle("B" . ($row+1) . ":F" . ($row+2))
+            ->applyFromArray([
+                'borders' => [
+                    'outline' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                    ],
+                ],
+                'alignment' => [
+                    'horizontal' => Alignment::HORIZONTAL_LEFT,
+                ],
+            ]);
+
+            $sheet->getStyle("G" . ($row+1) . ":I" . ($row+2))
+            ->applyFromArray([
+                'borders' => [
+                    'outline' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                    ],
+                ],
+                'alignment' => [
+                    'horizontal' => Alignment::HORIZONTAL_LEFT,
+                ],
+            ]);
+
+            $sheet->getStyle("J" . ($row+1) . ":K" . ($row+2))
+            ->applyFromArray([
+                'borders' => [
+                    'outline' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                    ],
+                ],
+                'alignment' => [
+                    'horizontal' => Alignment::HORIZONTAL_LEFT,
+                ],
+            ]);
+
+            foreach (range($row, $row + 4) as $r) {
+                if ($r == $row+1 || $r == $row+2) {
+                    continue;
+                }
+
+                foreach (["B","C","D","E","F","G","H","I","J","K"] as $col) {
+                    $sheet->getStyle($col . $r)->getBorders()->getAllBorders()
+                        ->setBorderStyle(Border::BORDER_THIN);
+                    $sheet->getStyle($col . $r)->getAlignment()
+                        ->setHorizontal(Alignment::HORIZONTAL_LEFT);
+                }
+            }
+
+            $sheet->getStyle("C" . $row . ":D" . $row)->applyFromArray([
+                'borders' => [
+                    'outline' => ['borderStyle' => Border::BORDER_THIN],
+                    'inside'  => ['borderStyle' => Border::BORDER_NONE],
+                ],
+                'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+            ]);
+
+            $sheet->getStyle("E" . $row . ":H" . $row)->applyFromArray([
+                'borders' => [
+                    'outline' => ['borderStyle' => Border::BORDER_THIN],
+                    'inside'  => ['borderStyle' => Border::BORDER_NONE],
+                ],
+                'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+            ]);
+
+            $sheet->getStyle("I" . $row . ":J" . $row)->applyFromArray([
+                'borders' => [
+                    'outline' => ['borderStyle' => Border::BORDER_THIN],
+                    'inside'  => ['borderStyle' => Border::BORDER_NONE],
+                ],
+                'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+            ]);
+
+            $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
+                'borders' => [
+                    'outline' => ['borderStyle' => Border::BORDER_THIN],
+                    'inside'  => ['borderStyle' => Border::BORDER_NONE],
+                ],
+                'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+            ]);
+
+            $celdasMoneda = [
+                "D{$row_sub3}",
+                "I{$row_sub1}",
+                "I{$row_sub2}",
+                "K{$row_sub2}",
+            ];
+
+            foreach ($celdasMoneda as $cell) {
+                $sheet->getStyle($cell)
+                ->getNumberFormat()
+                ->setFormatCode($formatoMoneda);
+            }
+
+            // VALORES 
+            $cantidad = 0;
+            $valor_total_unit = 0.00;
+            $valor_total = 0.00;
+            $cantidad = (int) $dato['cantidad'];
+            $precio_unitario = (float) $dato['precio_unitario'];
+            $area = (float) str_replace(',', '.', $dato['area']);
+            $total_areas += $area;
+            $precio_total = $cantidad * $precio_unitario;
+            $precio_mt2 = $area > 0 ? $precio_total / $area : 0;
+            $costo_directo += $precio_total;
+            $valorArea = (float) $dato['area'];
 
             $sheet->setCellValue("B" . $row, "Item: " . $item);
             $sheet->setCellValue("C" . $row, "Tipo:");
@@ -2872,7 +3018,6 @@ class CotizacionesController extends Controller {
             $sheet->setCellValue("F" . $row_sub1, $dato['alto']);
             $sheet->setCellValue("G" . $row_sub1, "Precio Unit:");
             $sheet->setCellValue("I" . $row_sub1, $dato['precio_unitario']);
-            $valorArea = (float) $dato['area'];
             $sheet->setCellValue("B" . $row_sub2, "Cantidad:");
             $sheet->setCellValue("D" . $row_sub2, $dato['cantidad']);
             $sheet->setCellValue("E" . $row_sub2, "Área:");
@@ -2884,147 +3029,6 @@ class CotizacionesController extends Controller {
             $sheet->setCellValue("B" . $row_sub3, "Vidrio:");
             $sheet->setCellValue("D" . $row_sub3, $dato['vidrio']);
             $sheet->setCellValue("B" . $row_sub4, $dato['nota']);
-
-
-            $sheet->mergeCells("F". $row . ":H" . $row);
-            $sheet->mergeCells("J". $row . ":K" . $row);
-            $sheet->mergeCells("B". $row_sub1 . ":C" . $row_sub1);
-            $sheet->mergeCells("G". $row_sub1 . ":H" . $row_sub1);
-            $sheet->mergeCells("B". $row_sub2 . ":C" . $row_sub2);
-            $sheet->mergeCells("G". $row_sub2 . ":H" . $row_sub2);
-
-            $sheet->mergeCells("B". $row_sub3 . ":C" . $row_sub3);
-            $sheet->mergeCells("D". $row_sub3 . ":K" . $row_sub3);
-            $sheet->mergeCells("B". $row_sub4 . ":K" . $row_sub4);
-
-            $lineas = substr_count($dato['nota'], "\n") + 1; 
-            $altoBase = 21; // alto de fila típico para fuente 11
-            $sheet->getRowDimension($row_sub4)->setRowHeight($lineas * $altoBase);
-            $sheet->getStyle("B" . $row_sub4)
-            ->getAlignment()
-            ->setWrapText(true);
-            $sheet->getStyle("K" . $row_sub1)
-                ->getNumberFormat()
-                ->setFormatCode('0.00');
-
-            $sheet->getRowDimension($row_sub1)->setRowHeight(20);
-            $sheet->getRowDimension($row_sub2)->setRowHeight(20);
-            $sheet->getRowDimension($row_sub3)->setRowHeight(20);
-
-            $styleArray = [
-            'borders' => [
-                'bottom' => [
-                    'borderStyle' => Border::BORDER_DOUBLE,
-                    'color' => ['rgb' => '000000'],
-                ],
-            ],
-        ];  
-        
-
-
-$sheet->getStyle("B" . ($row+1) . ":F" . ($row+2))
-    ->applyFromArray([
-        'borders' => [
-            'outline' => [
-                'borderStyle' => Border::BORDER_THIN,
-            ],
-        ],
-        'alignment' => [
-            'horizontal' => Alignment::HORIZONTAL_LEFT,
-        ],
-    ]);
-
-$sheet->getStyle("G" . ($row+1) . ":I" . ($row+2))
-    ->applyFromArray([
-        'borders' => [
-            'outline' => [
-                'borderStyle' => Border::BORDER_THIN,
-            ],
-        ],
-        'alignment' => [
-            'horizontal' => Alignment::HORIZONTAL_LEFT,
-        ],
-    ]);
-
-$sheet->getStyle("J" . ($row+1) . ":K" . ($row+2))
-    ->applyFromArray([
-        'borders' => [
-            'outline' => [
-                'borderStyle' => Border::BORDER_THIN,
-            ],
-        ],
-        'alignment' => [
-            'horizontal' => Alignment::HORIZONTAL_LEFT,
-        ],
-    ]);
-
-// === resto de filas con todos los bordes ===
-foreach (range($row, $row + 4) as $r) {
-    if ($r == $row+1 || $r == $row+2) {
-        // estas filas ya tienen configuración especial
-        continue;
-    }
-
-    foreach (["B","C","D","E","F","G","H","I","J","K"] as $col) {
-        $sheet->getStyle($col . $r)->getBorders()->getAllBorders()
-            ->setBorderStyle(Border::BORDER_THIN);
-        $sheet->getStyle($col . $r)->getAlignment()
-            ->setHorizontal(Alignment::HORIZONTAL_LEFT);
-    }
-}
-
-$sheet->getStyle("C" . $row . ":D" . $row)->applyFromArray([
-    'borders' => [
-        'outline' => ['borderStyle' => Border::BORDER_THIN],
-        'inside'  => ['borderStyle' => Border::BORDER_NONE], // quita líneas internas
-    ],
-    'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
-]);
-
-$sheet->getStyle("E" . $row . ":H" . $row)->applyFromArray([
-    'borders' => [
-        'outline' => ['borderStyle' => Border::BORDER_THIN],
-        'inside'  => ['borderStyle' => Border::BORDER_NONE],
-    ],
-    'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
-]);
-
-$sheet->getStyle("I" . $row . ":J" . $row)->applyFromArray([
-    'borders' => [
-        'outline' => ['borderStyle' => Border::BORDER_THIN],
-        'inside'  => ['borderStyle' => Border::BORDER_NONE],
-    ],
-    'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
-]);
-
-// Fila $row+3: bloque completo B–K con SOLO bordes externos
-$sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
-    'borders' => [
-        'outline' => ['borderStyle' => Border::BORDER_THIN],
-        'inside'  => ['borderStyle' => Border::BORDER_NONE],
-    ],
-    'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
-]);
-
-            $sheet->getStyle("B$row_sub5:K$row_sub5")->applyFromArray($styleArray);
-
-
-            $sheet->getStyle("D" . $row_sub3)
-                ->getNumberFormat()
-                ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
-
-            $sheet->getStyle("I" . $row_sub1)
-                ->getNumberFormat()
-                ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
-
-            $sheet->getStyle("I" . $row_sub2)
-                ->getNumberFormat()
-                ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
-
-
-            $sheet->getStyle("K" . $row_sub2)
-                ->getNumberFormat()
-                ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
 
             $sheet->getStyle("B$row:K$row")->applyFromArray([
                 "font" => ["bold" => true, "size" => 12,],
@@ -3060,7 +3064,6 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
                     "vertical" => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
                 ],
             ]);
-
 
             $sheet->getStyle("B$row:K$row")->applyFromArray([
                 "font" => ["bold" => true , "size" => 12],
@@ -3127,9 +3130,11 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
             $row_sub7 = $row + 7;
             $row_sub8 = $row + 8;
             $row_sub9 = $row + 10;
+            $row_sub10 = $row + 12;
+            $row_sub11 = $row + 13;
+            $row_borde_texto = $row + 8;
             // $row_sub6 = $row + 6;
             
-
             $sheet->mergeCells("B". $row . ":G" . $row);
             $sheet->mergeCells("J". $row . ":K" . $row);
             $sheet->mergeCells("J". $row_sub1 . ":K" . $row_sub1);
@@ -3138,12 +3143,8 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
             $sheet->mergeCells("J". $row_sub3 . ":K" . $row_sub3);
             $sheet->mergeCells("J". $row_sub4 . ":K" . $row_sub4);
             $sheet->mergeCells("J". $row_sub6 . ":K" . $row_sub6);
-            $sheet->mergeCells("J". $row_sub7 . ":K" . $row_sub7);
-            $sheet->mergeCells("B". $row_sub8 . ":K" . $row_sub8);
             $sheet->mergeCells("I". $row_sub5 . ":K" . $row_sub5);
 
-            // $sheet->mergeCells("B". $row_sub9 . ":K" . $row_sub9);
-            // $sheet->mergeCells("J". $row_sub6 . ":K" . $row_sub6);
             $sheet->setCellValue("B" . $row, "NOTA: Los precios unitarios NO INCLUYEN AIU ni IVA");
             if ($datosEncabezado['tipo_iva'] == 1) {
                 // Caso tipo IVA 1 -> solo mostrar: costo directo, administración, subtotal, iva y total
@@ -3167,10 +3168,112 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
 
                 $sheet->setCellValue("H" . $row_sub5, "TOTAL:");
                 $sheet->setCellValue("I" . $row_sub5, $datosEncabezado['costo_total']);
+
+                if ($datosAdicionales->isEmpty()) {
+                    $row_texto = $row_borde_texto;
+                } else {
+                    $sheet->mergeCells("J". $row_sub7 . ":K" . $row_sub7);
+                    $sheet->mergeCells("B". $row_sub7 . ":G" . $row_sub7);
+                    $sheet->mergeCells("H". $row_sub7 . ":I" . $row_sub7);
+                    $sheet->setCellValue("B" . $row_sub7, "ADICIONALES OPCIONALES: ");
+                    $sheet->setCellValue("H" . $row_sub7, "PRECIO");
+                    $sheet->getRowDimension($row_sub7)->setRowHeight(20);
+                
+                    $sheet->getStyle("B$row_sub7:K$row_sub7")->applyFromArray([
+                    "alignment" => [
+                        "vertical" => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                    ],
+                    'font' => ['bold' => true, 'size' => 12],
+                    ]);
+
+                    $sheet
+                        ->getStyle("B{$row_sub7}:K{$row_sub7}")
+                        ->getBorders()
+                        ->getAllBorders()
+                        ->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
+                
+                    $startRow = $row_sub8;
+
+                    foreach ($datosAdicionales as $dato) {
+                        $sheet->mergeCells("B{$row_sub8}:G{$row_sub8}");
+                        $sheet->mergeCells("H{$row_sub8}:I{$row_sub8}");
+                        $sheet->mergeCells("J{$row_sub8}:K{$row_sub8}");
+
+                        // Valores
+                        $sheet->setCellValue("B{$row_sub8}", $dato->descripcion);
+                        $sheet->setCellValue("H{$row_sub8}", $dato->precio);
+                        $sheet->setCellValue("J{$row_sub8}", $dato->total_adicional);
+
+                        // Formatos numéricos
+                        $sheet->getStyle("H{$row_sub8}")
+                            ->getNumberFormat()
+                            ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
+                        $sheet->getStyle("J{$row_sub8}")
+                            ->getNumberFormat()
+                            ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
+
+                        $sheet->getStyle("B$row_sub8:K$row_sub8")->applyFromArray([
+                            "alignment" => [
+                                "vertical" => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                            ],
+                            'font' => ['bold' => true, 'size' => 12],
+                        ]);
+                        $sheet->getRowDimension($row_sub8)->setRowHeight(20);
+
+                        $total_global_adicionales += $dato->total_adicional;
+                        $row_sub8++; 
+                    }
+                    $row_texto = $row_sub8 +3;
+                    $totalConAdicion = $total_global_adicionales + $datosEncabezado['costo_total'];
+                    $endRow = $row_sub8 - 1;
+                    if ($endRow >= $startRow) {
+                        $outlineThin = [
+                            'borders' => [
+                                'outline' => [
+                                    'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
+                                ],
+                            ],
+                        ];
+
+                        $sheet->getStyle("B{$startRow}:G{$endRow}")->applyFromArray($outlineThin);
+                        $sheet->getStyle("H{$startRow}:I{$endRow}")->applyFromArray($outlineThin);
+                        $sheet->getStyle("J{$startRow}:K{$endRow}")->applyFromArray($outlineThin);
+                    };
+
+                    $row_sub12 = $row_sub8;
+                    $row_borde = $row_sub12 +1;
+                    $sheet->getStyle("B$row_borde:K$row_borde")->applyFromArray($styleArray);
+
+                    $row_texto = $row_sub12 +3;
+                    $sheet->mergeCells("B{$row_sub12}:G{$row_sub12}");
+                    $sheet->mergeCells("H{$row_sub12}:K{$row_sub12}");
+                    $sheet->getRowDimension($row_sub8)->setRowHeight(20);
+                    $sheet->getRowDimension($row_sub12)->setRowHeight(20);
+                    $sheet->setCellValue("B" . $row_sub12, "TOTAL + ADICIONALES:");
+                    $sheet->setCellValue("H" . $row_sub12, $totalConAdicion);
+                    $sheet->getStyle("H" . $row_sub12)
+                    ->getNumberFormat()
+                    ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
+                    $sheet->getStyle("B$row_sub12:K$row_sub12")->applyFromArray([
+                        "font" => ["bold" => true, "size" => 12,],
+                        "alignment" => [
+                            "vertical" => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                        ],
+                        'borders' => [
+                            'outline' => [
+                                'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
+                            ],
+                        ],
+                        "fill" => [
+                            "fillType" => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
+                            "startColor" => ["rgb" => "D9E1F2"],
+                        ],
+                    ]);
+                }
+
                 $sheet->getStyle("D" . $row_sub2)
                 ->getNumberFormat()
                 ->setFormatCode('0.00');
-
 
                 $sheet->getStyle("I" . $row_sub5)
                 ->getNumberFormat()
@@ -3190,7 +3293,6 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
                             'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
                         ],
                     ],
-                
                 ]);
 
                 $sheet->getStyle("H$row:K$row_sub3")->applyFromArray([
@@ -3203,9 +3305,12 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
                 ]);
 
                 $sheet->getRowDimension($row_sub5)->setRowHeight(20);
-
-
             } elseif ($datosEncabezado['tipo_iva'] == 2) {
+                $sheet->mergeCells("B". $row_sub10 . ":G" . $row_sub10);
+                $sheet->mergeCells("H". $row_sub10 . ":I" . $row_sub10);
+                $sheet->mergeCells("J". $row_sub10 . ":K" . $row_sub10);
+                $sheet->mergeCells("J". $row_sub7 . ":K" . $row_sub7);
+                
                 // Caso tipo IVA 2 -> mostrar todo
                 $sheet->setCellValue("H" . $row, "Costo Directo:");
                 $sheet->setCellValue("J" . $row, $datosEncabezado['costo_directo']);
@@ -3246,6 +3351,10 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
                 $sheet->setCellValue("H" . $row_sub9, "TOTAL:");
                 $sheet->setCellValue("I" . $row_sub9, $datosEncabezado['costo_total']);
 
+                $sheet->getStyle("I{$row_sub9}")
+                    ->getNumberFormat()
+                    ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
+
                 $sheet->getStyle("H$row:K$row_sub7")->applyFromArray([
                     "font" => ["bold" => true, "size" => 12,],
                     'borders' => [
@@ -3255,12 +3364,118 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
                     ],
                 ]);
 
-                $sheet->mergeCells("I". $row_sub9 . ":K" . $row_sub9);
+                if ($datosAdicionales->isEmpty()) {
+                    $row_texto = $row + 13;
+                } else{
+                    $sheet->setCellValue("B" . $row_sub10, "ADICIONALES OPCIONALES: ");
+                    $sheet->setCellValue("H" . $row_sub10, "PRECIO");
+                    $sheet->getRowDimension($row_sub10)->setRowHeight(20);
 
-                $sheet->getStyle("I" . $row_sub9)
+                    $sheet->getStyle("B$row_sub10:K$row_sub10")->applyFromArray([
+                        "alignment" => [
+                            "vertical" => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                        ],
+                        'font' => ['bold' => true, 'size' => 12],
+                    ]);
+                                    $sheet
+                    ->getStyle("B{$row_sub10}:K{$row_sub10}")
+                    ->getBorders()
+                    ->getAllBorders()
+                    ->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
+
+                    
+
+                                        foreach ($datosAdicionales as $dato) {
+                        // 2) Merges de esa fila
+                    $sheet->mergeCells("B{$row_sub11}:G{$row_sub11}");
+                    $sheet->mergeCells("H{$row_sub11}:I{$row_sub11}");
+                    $sheet->mergeCells("J{$row_sub11}:K{$row_sub11}");
+
+                    // Valores
+                    $sheet->setCellValue("B{$row_sub11}", $dato->descripcion);
+                    $sheet->setCellValue("H{$row_sub11}", $dato->precio);
+                    $sheet->setCellValue("J{$row_sub11}", $dato->total_adicional);
+
+                    // Formatos numéricos
+                    $sheet->getStyle("H{$row_sub11}")
+                        ->getNumberFormat()
+                        ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
+                    $sheet->getStyle("J{$row_sub11}")
+                        ->getNumberFormat()
+                        ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
+
+                    $sheet->getStyle("B$row_sub11:K$row_sub11")->applyFromArray([
+                        "alignment" => [
+                            "vertical" => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                        ],
+                        'font' => ['bold' => true, 'size' => 12],
+                    ]);
+                    $sheet->getRowDimension($row_sub11)->setRowHeight(20);
+
+                    $total_global_adicionales += $dato->total_adicional;
+                    $row_sub11++; 
+                }
+                                $startRow = $row_sub11;
+                $totalConAdicion = $total_global_adicionales + $datosEncabezado['costo_total'];
+                $endRow = $row_sub11 - 1;
+                if ($endRow >= $startRow) {
+                    $outlineThin = [
+                        'borders' => [
+                            'outline' => [
+                                'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
+                            ],
+                        ],
+                    ];
+
+                    $sheet->getStyle("B{$startRow}:G{$endRow}")->applyFromArray($outlineThin);
+                    $sheet->getStyle("H{$startRow}:I{$endRow}")->applyFromArray($outlineThin);
+                    $sheet->getStyle("J{$startRow}:K{$endRow}")->applyFromArray($outlineThin);
+                };
+
+                $row_sub12 = $row_sub11;
+                $row_borde = $row_sub12 +1;
+                $sheet->getStyle("B$row_borde:K$row_borde")->applyFromArray($styleArray);
+
+                $row_texto = $row_sub12 +3;
+                $sheet->mergeCells("B{$row_sub12}:G{$row_sub12}");
+                $sheet->mergeCells("H{$row_sub12}:K{$row_sub12}");
+                $sheet->getRowDimension($row_sub11)->setRowHeight(20);
+                $sheet->getRowDimension($row_sub12)->setRowHeight(20);
+                $sheet->setCellValue("B" . $row_sub12, "TOTAL + ADICIONALES:");
+                $sheet->setCellValue("H" . $row_sub12, $totalConAdicion);
+                $sheet->getStyle("H" . $row_sub12)
+                ->getNumberFormat()
+                ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
+                $sheet->getStyle("B$row_sub12:K$row_sub12")->applyFromArray([
+                    "font" => ["bold" => true, "size" => 12,],
+                    "alignment" => [
+                        "vertical" => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                    ],
+                    'borders' => [
+                        'outline' => [
+                            'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
+                        ],
+                    ],
+                    "fill" => [
+                        "fillType" => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
+                        "startColor" => ["rgb" => "D9E1F2"],
+                    ],
+                ]);
+                                $sheet->getStyle("J{$row_sub11}")
                 ->getNumberFormat()
                 ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
 
+             
+
+                $sheet->getStyle("I" . $row_sub12)
+                ->getNumberFormat()
+                ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
+                
+
+                };
+
+
+                $sheet->mergeCells("I". $row_sub9 . ":K" . $row_sub9);
 
                 $sheet->getStyle("H$row_sub9:K$row_sub9")->applyFromArray([
                     "font" => ["bold" => true, "size" => 12,],
@@ -3283,13 +3498,13 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
 
                 $row_sub9 = $row_sub9 + 2; // Ajustar fila para el total
             }
+
             $texto = $datosEncabezado['condiciones'];
 
             $lineasEstimadas = substr_count($texto, "\n") + 2; 
 
-            $filaInicio = $row_sub9;
+            $filaInicio = $row_texto;
             $filaFin = $filaInicio + $lineasEstimadas;
-
             $sheet->mergeCells("B{$filaInicio}:K{$filaFin}");
             $sheet->setCellValue("B{$filaInicio}", $texto);
 
@@ -3350,7 +3565,7 @@ $sheet->getStyle("B" . ($row+3) . ":K" . ($row+3))->applyFromArray([
                 ],
             ]);
 
-            $sheet->getStyle("B$row_sub9:K$row_sub9")->applyFromArray($styleArray);
+            // $sheet->getStyle("B$row_sub9:K$row_sub9")->applyFromArray($styleArray);
 
             $sheet->getStyle("B$row_sub2:D$row_sub2")->applyFromArray([
                 'borders' => [
