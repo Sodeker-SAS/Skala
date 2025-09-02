@@ -161,112 +161,121 @@ Vue.component("comp-mostrar-cotizacion", {
             .split("T")[0];
 
           const crearItemHTML = (item, index) => `
-                <div style="width: 95%; display: flex; margin-top:10px">
-                  <div style="text-align: left; padding-left:10px; width: 10%; border-top: 1px solid black; border-bottom: 1px solid black; border-left: 1px solid black;">
-                    <div style="padding:4px;">
-                      <p style="margin: 0; font-size: 8px; "><strong>Item: ${index + 1
-            } </strong></p>
-                    </div>
-                  </div>
-                  <div style="text-align: left; padding-left:10px; width: 30%; border-top: 1px solid black; border-bottom: 1px solid black; border-left: 1px solid black;">
-                    <div style="padding:4px;">
-                      <p style="margin: 0; font-size: 8px; "><strong>Tipo: </strong>${item.tipo
-            }</p>
-                    </div>
-                  </div>
-                  <div style="text-align: left; padding-left:10px; width: 50%; border-top: 1px solid black; border-bottom: 1px solid black; border-left: 1px solid black;">
-                    <div style="padding:4px;">
-                      <p style="margin: 0; font-size: 8px; "><strong>Serie:</strong> ${item.serie
-            }</p>
-                    </div>
-                  </div>
-                  <div style="text-align: start; width: 40%; padding-left:10px; border: 1px solid black;">
-                    <div style="padding:4px;">
-                      <p style="margin: 0; font-size: 8px; "><strong>Ubicación: </strong>${item.ubicacion
-            }</p>
-                    </div>
-                  </div>
+            <div style="width: 95%; display: flex; margin-top:20px; background-color: #e0e0e0ff;">
+              <div style="text-align: left; padding-left:10px; width: 10%; border-top: 1px solid black; border-bottom: 1px solid black; border-left: 1px solid black;">
+                <div style="padding:4px;">
+                  <p style="margin: 0; font-size: 8px; "><strong>Item: ${index + 1} </strong></p>
                 </div>
-                <div style="width: 95%; display: flex;">
-                  <div style="text-align: left; padding-left:10px; width: 50%; border-bottom: 1px solid black; border-left: 1px solid black;">
-                    <div style="padding:4px;">
-                      <p style="margin: 0; font-size: 8px; "><strong>Largo: </strong> ${item.largo
-            }</p>
-                    </div>
-                  </div>
-                  <div style="text-align: left; padding-left:10px; width: 50%; border-bottom: 1px solid black; border-left: 1px solid black;">
-                    <div style="padding:4px;">
-                      <p style="margin: 0; font-size: 8px; "><strong>Alto: </strong>${item.alto
-            }</p>
-                    </div>
-                  </div>
-                  <div style="text-align: left; padding-left:10px; width: 50%; border-bottom: 1px solid black; border-left: 1px solid black;">
-                    <div style="padding:4px;">
-                      <p style="margin: 0; font-size: 8px; "><strong>Cantidad: </strong>${item.cantidad
-            }</p>
-                    </div>
-                  </div>
-                  <div style="text-align: start; width: 50%; padding-left:10px; border: 1px solid black; border-top:0px">
-                    <div style="padding:4px;">
-                      <p style="margin: 0; font-size: 8px; "><strong>Area: </strong>${item.area
-            }</p>
-                    </div>
-                  </div>
+              </div>
+              <div style="text-align: left; padding-left:10px; width: 30%; border-top: 1px solid black; border-bottom: 1px solid black; border-left: 1px solid black;">
+                <div style="padding:4px;">
+                  <p style="margin: 0; font-size: 8px; "><strong>Tipo: </strong>${item.tipo}</p>
                 </div>
-                <div style="width: 95%; display: flex;">
-                  <div style="text-align: left; padding-left:10px; width: 100%; border-bottom: 1px solid black; border-left: 1px solid black; border-right:1px solid black;">
-                    <div style="padding:4px;">
-                      <p style="margin: 0; font-size: 8px; "><strong>Vidrio: </strong> ${item.vidrio
-            }</p>
-                    </div>
-                  </div>
+              </div>
+              <div style="text-align: left; padding-left:10px; width: 50%; border-top: 1px solid black; border-bottom: 1px solid black; border-left: 1px solid black;">
+                <div style="padding:4px;">
+                  <p style="margin: 0; font-size: 8px; "><strong>Serie:</strong> ${item.serie}</p>
                 </div>
-                <div style="width: 95%; display: flex;">
-                  <div style="text-align: left; padding-left:10px; width: 100%; border-bottom: 1px solid black; border-left: 1px solid black; border-right:1px solid black;">
-                    <div style="padding:4px;">
-                      <p style="margin: 0; font-size: 8px; ">${item.nota.replace(/<[^>]*>/g, "").trim()
-              ? item.nota.replace(/<[^>]*>/g, "").trim()
-              : "Sin observación"
-            }</p>
-                    </div>
-                  </div>
+              </div>
+              <div style="text-align: start; width: 40%; padding-left:10px; border: 1px solid black;">
+                <div style="padding:4px;">
+                  <p style="margin: 0; font-size: 8px; "><strong>Ubicación: </strong>${item.ubicacion}</p>
                 </div>
-                <div style="width: 95%; display: flex;">
-                  <div style="text-align: left; padding-left:10px; width: 100%; border-bottom: 1px dashed #b3b3b3; border-left: 1px solid black; border-right:1px solid black;">
-                    <div style="padding: 4px; display: flex; justify-content: space-between; align-items: center;">
-                      <span style="font-size: 8px;"><strong>Precio Unitario:</strong></span>
-                      <span style="font-size: 8px;">${new Intl.NumberFormat("es-CO", {
-              style: "currency",
-              currency: "COP",
-            }).format(item.precio_unitario || 0)}
-                      </span>
-                    </div>
-                  </div>
+              </div>
+            </div>
+            <div style="width: 95%; display: flex;">
+              <div style="text-align: left; padding-left:10px; width: 50%; border-left: 1px solid black;">
+                <div style="padding:4px;">
+                  <p style="margin: 0; font-size: 8px; "><strong>Largo: </strong> ${item.largo}</p>
                 </div>
-                <div style="width: 95%; display: flex;">
-                  <div style="text-align: left; padding-left:10px; width: 100%; border-bottom: 1px dashed #b3b3b3; border-left: 1px solid black; border-right:1px solid black;">
-                    <div style="padding: 4px; display: flex; justify-content: space-between; align-items: center;">
-                      <span style="font-size: 8px;"><strong>Precio $/m2:</strong></span>
-                      <span style="font-size: 8px;">${new Intl.NumberFormat("es-CO", {
-              style: "currency",
-              currency: "COP",
-            }).format(item.precio_mt2 || 0)}
-                      </span>
-                    </div>
-                  </div>
+              </div>
+              <div style="text-align: left; padding-left:10px; width: 50%; border-left: 1px solid black;">
+                <div style="padding:4px;">
+                  <p style="margin: 0; font-size: 8px; "><strong>Alto: </strong>${item.alto}</p>
                 </div>
-                <div style="width: 95%; display: flex;">
-                  <div style="text-align: left; padding-left:10px; width: 100%; border-bottom: 1px solid black; border-left: 1px solid black; border-right:1px solid black;">
-                    <div style="padding: 4px; display: flex; justify-content: space-between; align-items: center;">
-                      <span style="font-size: 8px;"><strong>Precio Total:</strong></span>
-                      <span style="font-size: 8px;">${new Intl.NumberFormat("es-CO", {
-              style: "currency",
-              currency: "COP",
-            }).format(item.precio_total || 0)}</span>
-                    </div>
-                  </div>
+              </div>
+              <div style="text-align: left; padding-left:10px; width: 50%; border-left: 1px solid black;">
+                <div style="padding:4px;">
+                  <p style="margin: 0; font-size: 8px;">
+                    <strong>Precio Unit: </strong>
+                      ${ new Intl.NumberFormat("es-CO", {
+                        style: "currency",
+                        currency: "COP",
+                        minimumFractionDigits: 0, 
+                        maximumFractionDigits: 0 
+                      }).format(item.precio_unitario || 0) }
+                  </p>
                 </div>
-              `;
+              </div>
+              <div style="text-align: left; padding-left:10px; width: 50%; border-left: 1px solid black; border-right: 1px solid black;">
+                <div style="padding:4px;">
+                  <p style="margin: 0; font-size: 8px; "></p>
+                </div>
+              </div>
+            </div>
+            <div style="width: 95%; display: flex;">
+              <div style="text-align: left; padding-left:10px; width: 50%; border-bottom: 1px solid black; border-left: 1px solid black;">
+                <div style="padding:4px;">
+                  <p style="margin: 0; font-size: 8px; "><strong>Cantidad: </strong>${item.cantidad}</p>
+                </div>
+              </div>
+              <div style="text-align: start; width: 50%; padding-left:10px; border-bottom: 1px solid black; border-left: 1px solid black;">
+                <div style="padding:4px;">
+                  <p style="margin: 0; font-size: 8px; "><strong>Area: </strong>${item.area}</p>
+                </div>
+              </div>
+              <div style="text-align: start; width: 50%; padding-left:10px; border-bottom: 1px solid black; border-left: 1px solid black;">
+                <div style="padding:4px;">
+                  <p style="margin: 0; font-size: 8px;">
+                    <strong>Precio Total: </strong>
+                      ${ new Intl.NumberFormat("es-CO", {
+                        style: "currency",
+                        currency: "COP",
+                        minimumFractionDigits: 0, 
+                        maximumFractionDigits: 0 
+                      }).format(item.precio_total || 0) }
+                  </p>
+                </div>
+              </div>
+              <div style="text-align: start; width: 50%; padding-left:10px; border: 1px solid black; border-top:0px">
+                <div style="padding:4px;">
+                  <p style="margin: 0; font-size: 8px;">
+                    <strong>Precio $/m2:  </strong>
+                      ${ new Intl.NumberFormat("es-CO", {
+                        style: "currency",
+                        currency: "COP",
+                        minimumFractionDigits: 0, 
+                        maximumFractionDigits: 0 
+                      }).format(item.precio_mt2 || 0) }
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div style="width: 95%; display: flex;">
+              <div style="text-align: left; padding-left:10px; width: 100%; border-bottom: 1px dashed  black; border-left: 1px solid black; border-right:1px solid black;">
+                <div style="padding:4px;">
+                  <p style="margin: 0; font-size: 8px; "><strong>Vidrio: </strong> ${item.vidrio}</p>
+                </div>
+              </div>
+            </div>
+            <div style="width: 95%; display: flex;">
+              <div style="text-align: left; padding-left:10px; width: 100%; border-bottom: 1px solid black; border-left: 1px solid black; border-right:1px solid black;">
+                <div style="padding:4px;">
+                  <p style="margin: 0; font-size: 8px;">
+                    ${ item.nota 
+                      ? item.nota
+                      .replace(/<\/p>\s*<p>/gi, "\n")
+                      .replace(/<\/?[^>]+(>|$)/g, "")
+                      .split("\n")
+                      .map((linea, i) => i === 0 ? linea.trim() : `* ${linea.trim()}`)
+                      .join("<br>")
+                      : "Sin observación" 
+                    }
+                  </p>
+                </div>
+              </div>
+            </div>
+          `;
 
           const bloquesPaginas = [];
 
@@ -295,8 +304,7 @@ Vue.component("comp-mostrar-cotizacion", {
                     </div>
                     <div style="flex: 1; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: flex-end;">
                       <p style="margin: 0; font-size: 9px;"><strong>CÓDIGO: </strong> ${encabezado_codigo}</p>
-                      <p style="margin: 0; font-size: 9px;"><strong>FECHA: </strong>${encabezado.fecha_creacion
-            }</p>
+                      <p style="margin: 0; font-size: 9px;"><strong>FECHA: </strong>${encabezado.fecha_creacion}</p>
                     </div>
                   </div>
 
@@ -310,54 +318,37 @@ Vue.component("comp-mostrar-cotizacion", {
 
                   <div style="width: 95%; display: flex; border: 1px solid black; margin-top:5px; border-bottom:0px">
                     <div style="text-align: center;  width: 95%;">
-                      <p style="margin: 0; font-size: 10px; padding:5px;"><strong>COTIZACIÓN PROYECTO: ${encabezado.nombre_obra
-            }</strong></p>
+                      <p style="margin: 0; font-size: 10px; padding:5px;"><strong>COTIZACIÓN PROYECTO: ${encabezado.nombre_obra}</strong></p>
                     </div>
                   </div>
 
                   <div style="width: 95%; display: flex;">
                     <div style="text-align: left; padding-left:10px; width: 50%; border-top: 1px solid black; border-bottom: 1px solid black; border-left: 1px solid black;">
                       <div style="padding:5px;">
-                        <p style="margin: 0; font-size: 9px; "><strong>Cliente: </strong>${encabezado.nombre_cliente
-            }</p>
+                        <p style="margin: 0; font-size: 9px; "><strong>Cliente: </strong>${encabezado.nombre_cliente}</p>
                       </div>
                     </div>
                     <div style="text-align: left; padding-left:10px; width: 50%; border-top: 1px solid black; border-bottom: 1px solid black; border-left: 1px solid black;">
                       <div style="padding:5px;">
-                        <p style="margin: 0; font-size: 9px; "><strong>Email: </strong>${encabezado.email_cliente
-            }</p>
+                        <p style="margin: 0; font-size: 9px; "><strong>Email: </strong>${encabezado.email_cliente}</p>
                       </div>
                     </div>
                     <div style="text-align: start; width: 50%; padding-left:10px; border: 1px solid black;">
                       <div style="padding:5px;">
-                        <p style="margin: 0; font-size: 9px; "><strong>Teléfono: </strong>${encabezado.telefono_cliente
-            }</p>
+                        <p style="margin: 0; font-size: 9px; "><strong>Teléfono: </strong>${encabezado.telefono_cliente}</p>
                       </div>
                     </div>
                   </div>
+
                   <div style="width: 95%; display: flex;">
                     <div style="text-align: left; padding-left:10px; width: 50%; border-bottom: 1px solid black; border-left: 1px solid black;">
                       <div style="padding:5px;">
-                        <p style="margin: 0; font-size: 9px; "><strong>Número: </strong>${encabezado.telefono_cliente
-            }</p>
-                      </div>
-                    </div>
-                    <div style="text-align: left; padding-left:10px; width: 50%; border-bottom: 1px solid black; border-left: 1px solid black;">
-                      <div style="padding:5px;">
-                        <p style="margin: 0; font-size: 9px; "><strong>Móvil: </strong>${encabezado.telefono_cliente
-            }</p>
-                      </div>
-                    </div>
-                    <div style="text-align: left; padding-left:10px; width: 50%; border-bottom: 1px solid black; border-left: 1px solid black;">
-                      <div style="padding:5px;">
-                        <p style="margin: 0; font-size: 9px; "><strong>Dirección: </strong>${encabezado.direccion_obra
-            }</p>
+                        <p style="margin: 0; font-size: 9px; "><strong>Dirección: </strong>${encabezado.direccion_obra}</p>
                       </div>
                     </div>
                     <div style="text-align: start; width: 50%; padding-left:10px; border: 1px solid black; border-top:0px">
                       <div style="padding:5px;">
-                        <p style="margin: 0; font-size: 9px; "><strong>Ciudad: </strong>${(encabezado.ciudad_obra || "").split(",")[0]
-            }</p>
+                        <p style="margin: 0; font-size: 9px; "><strong>Ciudad: </strong>${(encabezado.ciudad_obra || "").split(",")[0]}</p>
                       </div>
                     </div>
                   </div>
@@ -384,9 +375,7 @@ Vue.component("comp-mostrar-cotizacion", {
                       <p style="margin: 0; font-size: 10px; "><strong>Nota: Los precios unitarios NO INCLUYEN AIU ni IVA</strong></p>
                     </div>
                     <div style="padding:5px;">
-                      <p style="margin: 0; font-size: 10px; "><strong>Total Áreas: </strong> ${encabezado.area_total
-              .toFixed(2)
-              .replace(".", ",")}</p>
+                      <p style="margin: 0; font-size: 10px; "><strong>Total Áreas: </strong> ${encabezado.area_total.toFixed(2).replace(".", ",")}</p>
                     </div>
                   </div>
 
@@ -397,15 +386,30 @@ Vue.component("comp-mostrar-cotizacion", {
                         <span style="flex:0.5; font-size:9px;"><strong>Costo Directo:</strong></span>
                         <span style="flex:0.3; font-size:9px; text-align:right;"></span>
                         <span style="flex:1; font-size:9px; text-align:right;">
-                          ${new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP" }).format(encabezado.costo_directo || 0)}
+                          ${new Intl.NumberFormat("es-CO", {
+                            style: "currency",
+                            currency: "COP",
+                            minimumFractionDigits: 0, 
+                            maximumFractionDigits: 0 
+                          }).format(encabezado.costo_directo || 0) }
                         </span>
                       </div>
 
                       <div style="padding:5px; border-bottom:1px dashed #b3b3b3; display:flex; align-items:center;">
                         <span style="flex:0.5; font-size:9px;"><strong>Descuento:</strong></span>
-                        <span style="flex:0.3; font-size:9px; text-align:right;">${encabezado.porcentaje_descuento || 0.00}%</span>
+                        <span style="flex:0.3; font-size:9px; text-align:right;">
+                          ${ new Intl.NumberFormat("es-CO", {
+                            minimumFractionDigits: 0, 
+                            maximumFractionDigits: 2
+                          }).format(encabezado.porcentaje_descuento || 0) }%
+                        </span>
                         <span style="flex:1; font-size:9px; text-align:right;">
-                          ${new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP" }).format(encabezado.valor_descuento || 0)}
+                          ${new Intl.NumberFormat("es-CO", {
+                            style: "currency",
+                            currency: "COP",
+                            minimumFractionDigits: 0, 
+                            maximumFractionDigits: 0 
+                          }).format(encabezado.valor_descuento || 0) }
                         </span>
                       </div>
 
@@ -413,15 +417,30 @@ Vue.component("comp-mostrar-cotizacion", {
                         <span style="flex:0.5; font-size:9px;"><strong>Subtotal:</strong></span>
                         <span style="flex:0.3;"></span>
                         <span style="flex:1; font-size:9px; text-align:right;">
-                          ${new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP" }).format(encabezado.sub_total_1 || 0)}
+                          ${new Intl.NumberFormat("es-CO", {
+                            style: "currency",
+                            currency: "COP",
+                            minimumFractionDigits: 0, 
+                            maximumFractionDigits: 0 
+                          }).format(encabezado.sub_total_1 || 0) }
                         </span>
                       </div>
 
                       <div style="padding:5px; border-bottom:1px dashed #b3b3b3; display:flex; align-items:center;">
                         <span style="flex:0.5; font-size:9px;"><strong>IVA Pleno:</strong></span>
-                        <span style="flex:0.3; font-size:9px; text-align:right;">${encabezado.porcentaje_iva || 0.00}%</span>
+                        <span style="flex:0.3; font-size:9px; text-align:right;">
+                          ${ new Intl.NumberFormat("es-CO", {
+                            minimumFractionDigits: 0, 
+                            maximumFractionDigits: 2
+                          }).format(encabezado.porcentaje_iva || 0) }%
+                        </span>
                         <span style="flex:1; font-size:9px; text-align:right;">
-                          ${new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP" }).format(encabezado.valor_iva || 0)}
+                          ${new Intl.NumberFormat("es-CO", {
+                            style: "currency",
+                            currency: "COP",
+                            minimumFractionDigits: 0, 
+                            maximumFractionDigits: 0 
+                          }).format(encabezado.valor_iva || 0) }
                         </span>
                       </div>
 
@@ -434,15 +453,30 @@ Vue.component("comp-mostrar-cotizacion", {
                         <span style="flex:0.5; font-size:9px;"><strong>Costo Directo:</strong></span>
                         <span style="flex:0.3; font-size:9px; text-align:right;"></span>
                         <span style="flex:1; font-size:9px; text-align:right;">
-                          ${new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP" }).format(encabezado.costo_directo || 0)}
+                          ${new Intl.NumberFormat("es-CO", {
+                            style: "currency",
+                            currency: "COP",
+                            minimumFractionDigits: 0, 
+                            maximumFractionDigits: 0 
+                          }).format(encabezado.costo_directo || 0) }
                         </span>
                       </div>
 
                       <div style="padding:5px; border-bottom: 1px dashed #b3b3b3; display:flex;">
                         <span style="flex:0.5; font-size:9px;"><strong>Descuento:</strong></span>
-                        <span style="flex:0.3; font-size:9px; text-align:right;">${encabezado.porcentaje_descuento || 0.00}%</span>
+                        <span style="flex:0.3; font-size:9px; text-align:right;">
+                          ${ new Intl.NumberFormat("es-CO", {
+                            minimumFractionDigits: 0, 
+                            maximumFractionDigits: 2
+                          }).format(encabezado.porcentaje_descuento || 0) }%
+                        </span>
                         <span  style="flex:1; font-size:9px; text-align:right;">
-                          ${new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP" }).format(encabezado.valor_descuento || 0)}
+                          ${new Intl.NumberFormat("es-CO", {
+                            style: "currency",
+                            currency: "COP",
+                            minimumFractionDigits: 0, 
+                            maximumFractionDigits: 0 
+                          }).format(encabezado.valor_descuento || 0) }
                         </span>
                       </div>
 
@@ -450,31 +484,66 @@ Vue.component("comp-mostrar-cotizacion", {
                         <span style="flex:0.5; font-size:9px;"><strong>Sub Total:</strong></span>
                         <span style="flex:0.3;"></span>
                         <span style="flex:1; font-size:9px; text-align:right;">
-                          ${new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP" }).format(encabezado.sub_total_1 || 0)}
+                          ${new Intl.NumberFormat("es-CO", {
+                            style: "currency",
+                            currency: "COP",
+                            minimumFractionDigits: 0, 
+                            maximumFractionDigits: 0 
+                          }).format(encabezado.sub_total_1 || 0) }
                         </span>
                       </div>
                     
                       <div style="padding:5px; border-bottom: 1px dashed #b3b3b3; display:flex;">
                         <span style="flex:0.5; font-size:9px;"><strong>Administracion:</strong></span>
-                        <span style="flex:0.3; font-size:9px; text-align:right;">${encabezado.porcentaje_administracion || 0.00}%</span>
+                        <span style="flex:0.3; font-size:9px; text-align:right;">
+                          ${ new Intl.NumberFormat("es-CO", {
+                            minimumFractionDigits: 0, 
+                            maximumFractionDigits: 2
+                          }).format(encabezado.porcentaje_administracion || 0) }%
+                        </span>
                         <span  style="flex:1;font-size:9px; text-align:right;">
-                          ${new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP" }).format(encabezado.valor_administracion || 0)}
+                          ${new Intl.NumberFormat("es-CO", {
+                            style: "currency",
+                            currency: "COP",
+                            minimumFractionDigits: 0, 
+                            maximumFractionDigits: 0 
+                          }).format(encabezado.valor_administracion || 0) }
                         </span>
                       </div>
                     
                       <div style="padding:5px; border-bottom: 1px dashed #b3b3b3; display:flex;">
                         <span style="flex:0.5; font-size:9px;"><strong>Imprevistos:</strong></span>
-                        <span style="flex:0.3; font-size:9px; text-align:right;">${encabezado.porcentaje_imprevistos || 0.00}%</span>
+                        <span style="flex:0.3; font-size:9px; text-align:right;">
+                          ${ new Intl.NumberFormat("es-CO", {
+                            minimumFractionDigits: 0, 
+                            maximumFractionDigits: 2
+                          }).format(encabezado.porcentaje_imprevistos || 0) }%
+                        </span>
                         <span style="flex:1; font-size:9px; text-align:right;">
-                          ${new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP" }).format(encabezado.valor_imprevistos || 0)}
+                          ${new Intl.NumberFormat("es-CO", {
+                            style: "currency",
+                            currency: "COP",
+                            minimumFractionDigits: 0, 
+                            maximumFractionDigits: 0 
+                          }).format(encabezado.valor_imprevistos || 0) }
                         </span>
                       </div>
                     
                       <div style="padding:5px; border-bottom: 1px dashed #b3b3b3; display:flex;">
                         <span style="flex:0.5; font-size:9px;"><strong>Utilidad:</strong></span>
-                        <span style="flex:0.3; font-size:9px; text-align:right;">${encabezado.porcentaje_utilidad || 0.00}%</span>
+                        <span style="flex:0.3; font-size:9px; text-align:right;">
+                          ${ new Intl.NumberFormat("es-CO", {
+                            minimumFractionDigits: 0, 
+                            maximumFractionDigits: 2
+                          }).format(encabezado.porcentaje_utilidad || 0) }%
+                        </span>
                         <span style="flex:1; font-size:9px; text-align:right;">
-                          ${new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP" }).format(encabezado.valor_utilidad || 0)}
+                          ${new Intl.NumberFormat("es-CO", {
+                            style: "currency",
+                            currency: "COP",
+                            minimumFractionDigits: 0, 
+                            maximumFractionDigits: 0 
+                          }).format(encabezado.valor_utilidad || 0) }
                         </span>
                       </div>
                     
@@ -482,15 +551,30 @@ Vue.component("comp-mostrar-cotizacion", {
                         <span style="flex:0.5; font-size:9px;"><strong>Sub Total:</strong></span>
                         <span style="flex:0.3;"></span>
                         <span style="flex:1; font-size:9px; text-align:right;">
-                          ${new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP" }).format(encabezado.sub_total_2 || 0)}
+                          ${new Intl.NumberFormat("es-CO", {
+                            style: "currency",
+                            currency: "COP",
+                            minimumFractionDigits: 0, 
+                            maximumFractionDigits: 0 
+                          }).format(encabezado.sub_total_2 || 0) }
                         </span>
                       </div>
                                         
                       <div style="padding:5px; display:flex;">
                         <span style="flex:0.5; font-size:9px;"><strong>IVA Utilidad:</strong></span>
-                        <span style="flex:0.3; font-size:9px; text-align:right;">${encabezado.porcentaje_iva || 0.00}%</span>
+                        <span style="flex:0.3; font-size:9px; text-align:right;">
+                          ${ new Intl.NumberFormat("es-CO", {
+                            minimumFractionDigits: 0, 
+                            maximumFractionDigits: 2
+                          }).format(encabezado.porcentaje_iva || 0) }%
+                        </span>
                         <span style="flex:1; font-size:9px; text-align:right;">
-                          ${new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP" }).format(encabezado.valor_iva || 0)}
+                          ${new Intl.NumberFormat("es-CO", {
+                            style: "currency",
+                            currency: "COP",
+                            minimumFractionDigits: 0, 
+                            maximumFractionDigits: 0 
+                          }).format(encabezado.valor_iva || 0) }
                         </span>
                       </div>
 
@@ -504,15 +588,30 @@ Vue.component("comp-mostrar-cotizacion", {
                         <span style="flex:0.5; font-size:9px;"><strong>Costo Directo:</strong></span>
                         <span style="flex:0.3; font-size:9px; text-align:right;"></span>
                         <span style="flex:1; font-size:9px; text-align:right;">
-                          ${new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP" }).format(encabezado.costo_directo || 0)}
+                          ${new Intl.NumberFormat("es-CO", {
+                            style: "currency",
+                            currency: "COP",
+                            minimumFractionDigits: 0, 
+                            maximumFractionDigits: 0 
+                          }).format(encabezado.costo_directo || 0) }
                         </span>
                       </div>
 
                       <div style="padding:5px; border-bottom:1px dashed #b3b3b3; display:flex; align-items:center;">
                         <span style="flex:0.5; font-size:9px;"><strong>Descuento:</strong></span>
-                        <span style="flex:0.3; font-size:9px; text-align:right;">${encabezado.porcentaje_descuento || 0.00}%</span>
+                        <span style="flex:0.3; font-size:9px; text-align:right;">
+                          ${ new Intl.NumberFormat("es-CO", {
+                            minimumFractionDigits: 0, 
+                            maximumFractionDigits: 2
+                          }).format(encabezado.porcentaje_descuento || 0) }%
+                        </span>
                         <span style="flex:1; font-size:9px; text-align:right;">
-                          ${new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP" }).format(encabezado.valor_descuento || 0)}
+                          ${new Intl.NumberFormat("es-CO", {
+                            style: "currency",
+                            currency: "COP",
+                            minimumFractionDigits: 0, 
+                            maximumFractionDigits: 0 
+                          }).format(encabezado.valor_descuento || 0) }
                         </span>
                       </div>
 
@@ -520,7 +619,12 @@ Vue.component("comp-mostrar-cotizacion", {
                         <span style="flex:0.5; font-size:9px;"><strong>Sub Total:</strong></span>
                         <span style="flex:0.3;"></span>
                         <span style="flex:1; font-size:9px; text-align:right;">
-                          ${new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP" }).format(encabezado.sub_total_1 || 0)}
+                          ${new Intl.NumberFormat("es-CO", {
+                            style: "currency",
+                            currency: "COP",
+                            minimumFractionDigits: 0, 
+                            maximumFractionDigits: 0 
+                          }).format(encabezado.sub_total_1 || 0) }
                         </span>
                       </div>
                     </div>
@@ -532,39 +636,39 @@ Vue.component("comp-mostrar-cotizacion", {
                   <div style="text-align: start; width: 50%; padding-left:10px; padding-right:10px; border: 1px solid black; ">
                     <div style="padding:5px; display: flex; justify-content: space-between;">
                       <span style="margin: 0; font-size: 12px;"><strong>TOTAL: </strong></span>
-                      <span style="margin: 0; font-size: 12px;">${new Intl.NumberFormat(
-                "es-CO",
-                { style: "currency", currency: "COP" }
-              ).format(encabezado.valor_total || 0)}
+                      <span style="margin: 0; font-size: 12px;">
+                        ${new Intl.NumberFormat("es-CO", {
+                          style: "currency",
+                          currency: "COP",
+                          minimumFractionDigits: 0, 
+                          maximumFractionDigits: 0 
+                        }).format(encabezado.valor_total || 0) }
                       </span>
                     </div>
                   </div>
                 </div>
               `;
 
-          for (let i = 4; i < items.length; i += 5) {
-            const pageNumber = Math.floor((i - 4) / 5) + 2;
-            const esUltimaPagina = i + 5 >= items.length;
+          for (let i = 6; i < items.length; i += 7) {
+            const pageNumber = Math.floor((i - 6) / 7) + 2;
+            const esUltimaPagina = i + 6 >= items.length;
             let htmlPagina = `
-                  <div class="pagina">
-                    <div style="width: 95%; display: flex; justify-content: space-between; font-size: 9px; margin-top: 20px; margin-bottom:10px; padding-top: 5px; align-items: center; border-bottom: 1px solid black;">
-                      <div style="text-align: left;">
-                        <p style="margin: 0;">Cotización: ${encabezado_codigo}</p>
-                      </div>
-                      <div style="text-align: center; margin-left:80px; flex-grow: 1;">
-                        <p style="margin: 0;"> Página: ${pageNumber}</p>
-                      </div>
-                      <div style="text-align: right;">
-                        <p style="margin: 0;">Fecha de generación: ${fechaFormateada}</p>
-                      </div>
-                    </div>
-                    ${items
-                .slice(i, i + 5)
-                .map((item, j) => crearItemHTML(item, i + j))
-                .join("")}
-                    ${esUltimaPagina ? bloqueResumenTotales : ""}
+              <div class="pagina">
+                <div style="width: 95%; display: flex; justify-content: space-between; font-size: 9px; margin-top: 20px; margin-bottom:10px; padding-top: 5px; align-items: center; border-bottom: 1px solid black;">
+                  <div style="text-align: left;">
+                    <p style="margin: 0;">Cotización: ${encabezado_codigo}</p>
                   </div>
-                `;
+                  <div style="text-align: center; margin-left:80px; flex-grow: 1;">
+                    <p style="margin: 0;"> Página: ${pageNumber}</p>
+                  </div>
+                  <div style="text-align: right;">
+                    <p style="margin: 0;">Fecha de generación: ${fechaFormateada}</p>
+                  </div>
+                </div>
+                ${items.slice(i, i + 7).map((item, j) => crearItemHTML(item, i + j)).join("")}
+                ${esUltimaPagina ? bloqueResumenTotales : ""}
+              </div>
+            `;
             bloquesPaginas.push(htmlPagina);
           }
 
