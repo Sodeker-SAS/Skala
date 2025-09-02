@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\control_calidad;
 use App\Models\ordenes_produccion_radicados;
 use App\Models\ordenes_produccion_calidad;
+use App\Models\control_ensamble;
+use App\Models\control_silicona;
 date_default_timezone_set('America/Bogota');
 
 class ControlCalidadController extends Controller
@@ -485,6 +487,89 @@ class ControlCalidadController extends Controller
                 ordenes_produccion_radicados::where('id_radicado', $id_radicado)
                     ->where('id', $id_orden)
                     ->update(['estado_ensamble' => 3]);
+            }else{
+                if ($datos->origen == 1) {
+                    ordenes_produccion_radicados::where('id_radicado', $id_radicado)
+                    ->where('id', $id_orden)
+                    ->update(['estado_ensamble' => 2]);
+                    $estadosEnsamble = DB::table('ordenes_produccion_radicados')
+                    ->where('id_radicado', $id_radicado)
+                    ->whereNotNull('orden_produccion')
+                    ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
+                    ->pluck('estado_ensamble');
+                    if ($estadosEnsamble->isNotEmpty()) {
+                        $estadosEnsamble = $estadosEnsamble->map(fn($estado) => (int) $estado);
+                        // 👉 Si alguno tiene estado_ensamble = 3 → actualizar a estado 4
+                        if ($estadosEnsamble->contains(3)) {
+                            control_ensamble::where('id_radicado', $id_radicado)
+                                ->update([
+                                    'estado' => 4,
+                                    'id_usuario_modifica' => Auth::user()->id,
+                                    'updated_at' => date('Y-m-d H:i:s')
+                                ]);
+                        }
+                        // ✅ Todos son 2 → actualizar a estado 3
+                        elseif ($estadosEnsamble->every(fn($estado) => $estado === 2)) {
+                            control_ensamble::where('id_radicado', $id_radicado)
+                                ->update([
+                                    'estado' => 3,
+                                    'id_usuario_modifica' => Auth::user()->id,
+                                    'updated_at' => date('Y-m-d H:i:s')
+                                ]);
+                        }
+                        // 🔁 Si hay mezcla de 1 y 2 → actualizar a estado 2
+                        elseif ($estadosEnsamble->contains(1) || $estadosEnsamble->contains(2)) {
+                            control_ensamble::where('id_radicado', $id_radicado)
+                                ->update([
+                                    'estado' => 2,
+                                    'id_usuario_modifica' => Auth::user()->id,
+                                    'updated_at' => date('Y-m-d H:i:s')
+                                ]);
+                        }
+                    }
+                }else{
+                    ordenes_produccion_radicados::where('id_radicado', $id_radicado)
+                        ->where('id', $id_orden)
+                        ->update(['estado_silicona' => 2]);
+
+                    $estadosSilicona = DB::table('ordenes_produccion_radicados')
+                        ->where('id_radicado', $id_radicado)
+                        ->whereNotNull('orden_produccion')
+                        ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
+                        ->pluck('estado_silicona');
+
+                    if ($estadosSilicona->isNotEmpty()) {
+                        $estadosSilicona = $estadosSilicona->map(fn($estado) => (int) $estado);
+
+                        // 👉 Si alguno tiene estado_silicona = 3 → actualizar a estado 4
+                        if ($estadosSilicona->contains(3)) {
+                            control_silicona::where('id_radicado', $id_radicado)
+                                ->update([
+                                    'estado' => 4,
+                                    'id_usuario_modifica' => Auth::user()->id,
+                                    'updated_at' => date('Y-m-d H:i:s')
+                                ]);
+                        }
+                        // ✅ Todos son 2 → actualizar a estado 3
+                        elseif ($estadosSilicona->every(fn($estado) => $estado === 2)) {
+                            control_silicona::where('id_radicado', $id_radicado)
+                                ->update([
+                                    'estado' => 3,
+                                    'id_usuario_modifica' => Auth::user()->id,
+                                    'updated_at' => date('Y-m-d H:i:s')
+                                ]);
+                        }
+                        // 🔁 Si hay mezcla de 1 y 2 → actualizar a estado 2
+                        elseif ($estadosSilicona->contains(1) || $estadosSilicona->contains(2)) {
+                            control_silicona::where('id_radicado', $id_radicado)
+                                ->update([
+                                    'estado' => 2,
+                                    'id_usuario_modifica' => Auth::user()->id,
+                                    'updated_at' => date('Y-m-d H:i:s')
+                                ]);
+                        }
+                    }
+                }
             }
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardo el registro de manera correcta","Tipo"=>"success", "descripcionJson"=>$descripcionJson,"estadoActual"=>$estadoActual];
         } catch (\Throwable $th) {
