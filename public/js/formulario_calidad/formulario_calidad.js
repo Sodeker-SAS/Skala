@@ -27,13 +27,18 @@ let vue_formulario_calidad = new Vue({
                 table.destroy();
             }
             this.formulario_calidad = [];
-            vue_global.ajax_peticion("ListarFormularioCalidad", null, [
-                (respuesta) => {
-                    this.formulario_calidad = respuesta.formulario_calidad;
-                    this.formulario_calidadold = respuesta.formulario_calidad;
-                    this.IniciarTabla("tabla_formulario_calidad");
-                },
-            ]);
+            vue_global.ajax_peticion(
+                "ListarFormularioCalidad",
+                { modulo: "formulario-calidad" },
+                [
+                    (respuesta) => {
+                        this.formulario_calidad = respuesta.formulario_calidad;
+                        this.formulario_calidadold =
+                            respuesta.formulario_calidad;
+                        this.IniciarTabla("tabla_formulario_calidad");
+                    },
+                ]
+            );
         },
         BuscarFormularioCalidad() {
             let dato = $("#txt_busqueda_formulario_calidad")

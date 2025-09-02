@@ -4015,11 +4015,48 @@ function getInformacionRadicado() {
                 'status' => 'success',
                 'total' => count($diferencias),
                 'diferencias' => $diferencias,
-                
             ]);
 
         } catch (\Throwable $th) {
             dd($th);
+        }
+    }
+    public function BuscarPlanosRadicado(){
+        $datos = json_decode($_POST['data']);
+        $consecutivo_radicado = $datos->consecutivo_radiado;
+        $adjuntos = [];
+        try {
+            //buscar el consecutivo en radicaciones si existe el codigo buscar los adjuntos
+            $idRadicado = DB::table('radicaciones')
+                ->where('consecutivo', 'like', '%' . $consecutivo_radicado . '%')
+                ->pluck('id');
+
+            if ($idRadicado->count() > 1) {
+                return response()->json([
+                    'status'  => 'warning',
+                    'title'   => 'Alerta',
+                    'message' => 'Se encontraron múltiples radicados con el mismo consecutivo. Por favor, complete el código para continuar.',
+                ]);
+            }
+            if ($idRadicado->count() == 1) {
+                $adjuntos = DB::table('ingenierias_adjuntos')
+                    ->where('tipo_documento', 2)
+                    ->where('id_radicacion', $idRadicado)
+                    ->get();
+            }
+            return response()->json([
+                'status'  => 'success',
+                'title'   => 'Éxito',
+                'message' => 'Se encontraron los planos asociados al radicado.',
+                'adjuntos' => $adjuntos,
+            ]);
+        } catch (\Throwable $th) {
+            dd($th);
+            return response()->json([
+                'status'  => 'error',
+                'title'   => 'Error',
+                'message' => 'Algo salió mal, contáctese con el administrador del sistema.',
+            ]);
         }
     }
 }

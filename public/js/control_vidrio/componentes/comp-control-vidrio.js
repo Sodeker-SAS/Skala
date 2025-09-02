@@ -11,6 +11,7 @@ Vue.component("comp-control-vidrio", {
             estadosActividadClass: {
                 en_proceso: "alert-warning alert-border-left",
                 finalizado: "alert-success alert-border-left",
+                anulado: "alert-danger alert-border-left",
             },
             estado: null,
             tipo: "nuevo",
@@ -170,8 +171,10 @@ Vue.component("comp-control-vidrio", {
                     this.ordenes_produccion_vidrio =
                         respuesta.ordenes_produccion_vidrio;
                     if (
-                        !Array.isArray(respuesta.ordenes_produccion_vidrio) ||
-                        respuesta.ordenes_produccion_vidrio.length == 0
+                        (!Array.isArray(respuesta.ordenes_produccion_vidrio) &&
+                            this.referencia.actividad != 0) ||
+                        (respuesta.ordenes_produccion_vidrio.length == 0 &&
+                            this.referencia.actividad != 0)
                     ) {
                         this.mostrarFormulario = true;
                     }
@@ -182,6 +185,9 @@ Vue.component("comp-control-vidrio", {
     props: ["referencia", "fecha"], //Todo lo que se envia desde el index
     computed: {
         estadoComp() {
+            if (this.referencia.actividad == 0) {
+                return this.estadosActividadClass["anulado"];
+            }
             return this.estadosActividadClass[
                 !this.estado || this.estado == 1 ? "en_proceso" : "finalizado"
             ];
@@ -305,7 +311,7 @@ Vue.component("comp-control-vidrio", {
 								</div>
 							</div>
 						</div>
-						<div style="text-align: right;" class="me-2" v-if="mostrarFormulario == false && this.estado != 2 && this.tipoAccion != 'ver'">
+						<div style="text-align: right;" class="me-2" v-if="mostrarFormulario == false && this.estado != 2 && this.tipoAccion != 'ver' && this.referencia.actividad != 0">
 							<button class="btn btn-sm btn-success"  @click="Nuevo()" >+ Nuevo</button>
 						</div>
 					</div>

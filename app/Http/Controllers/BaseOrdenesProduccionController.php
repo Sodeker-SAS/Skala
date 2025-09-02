@@ -72,6 +72,7 @@ class BaseOrdenesProduccionController extends Controller {
                     'opr.actividad',
                     'opr.ids_cortadores',
                     'opr.valor_liquidacion_ensamble',
+                    'opr.origen',
                     DB::raw('CASE WHEN opr.estado_pintura = 0 THEN NULL ELSE opr.estado_pintura END as estado_pintura'),
                     DB::raw('CASE WHEN opr.estado_corte = 0 THEN NULL ELSE opr.estado_corte END as estado_corte'),
                     DB::raw('CASE WHEN opr.estado_troquelado = 0 THEN NULL ELSE opr.estado_troquelado END as estado_troquelado'),
@@ -2732,17 +2733,62 @@ class BaseOrdenesProduccionController extends Controller {
     }
     // ! =========
 
-
-    // ! CALIDAD 
     public function MostrarCalidad() {
         $datos = json_decode($_POST['data']);
         try {
-            $calidad = ordenes_produccion_radicados::where('id', $datos->idOrdenProduccion)->first();
+            // $calidad = ordenes_produccion_radicados::where('id', $datos->idOrdenProduccion)->first();ç
+            $ordenCalidad = DB::table('ordenes_produccion_calidad')
+                ->where('id', $datos->id)
+                ->first();
+            if ($ordenCalidad && !empty($ordenCalidad->ids_revisadores)) {
+                // Convertir el string "220,222" en array
+                $ids = explode(',', $ordenCalidad->ids_revisadores);
+                // Buscar los usuarios en tabla users
+                $nombres = DB::table('users')
+                    ->whereIn('id', $ids)
+                    ->pluck('name')
+                    ->toArray();
+                // Unir los nombres con guiones
+                $ordenCalidad->nombres_revisadores = implode(' - ', $nombres);
+            } else {
+                $ordenCalidad->nombres_revisadores = '';
+            }
+            // 1) Último registro (el más reciente) para usar como $formulario_calidad
+            $ultimo = DB::table('ordenes_produccion_calidad_historial')
+                ->where('id_orden_produccion', $ordenCalidad->id_orden_produccion)
+                ->orderByDesc('id')
+                ->first(['id', 'descripcion', 'created_at']);
+
+            $formulario_calidad = $ultimo?->descripcion; // JSON string o null
+
+            // 2) Todo el historial EXCEPTO el último, decodificado a arrays
+            $historial_formulario = [];
+
+            if ($ultimo) {
+            $historial_formulario = DB::table('ordenes_produccion_calidad_historial')
+                ->where('id_orden_produccion', $ordenCalidad->id_orden_produccion)
+                ->where('id', '<', $ultimo->id)                 // excluye el último
+                ->orderByDesc('id')
+                ->get(['id', 'descripcion', 'created_at', 'id_usuario_crea'])
+                ->map(function ($row) {
+                    return [
+                        'id'         => $row->id,
+                        'fecha'      => $row->created_at,       // opcional, por si quieres mostrar fecha
+                        'materiales' => json_decode($row->descripcion, true) ?: [], // <-- array de materiales
+                    ];
+                })
+                ->values()
+                ->all();
+            }
+
+
             $mensaje = [
                 "Titulo"=>"Éxito",
                 "Respuesta"=>"Registro encontrado",
                 "Tipo"=>"success",
-                "registroCalidad"=>$calidad
+                "ordenCalidad"=>$ordenCalidad,
+                "formulario_calidad"=>$formulario_calidad,
+                "historial_formulario"=>$historial_formulario
             ];
         } catch (\Throwable $th) {
             $mensaje = [
@@ -2751,10 +2797,8 @@ class BaseOrdenesProduccionController extends Controller {
                 "Tipo"=>"error"];
             dd($th);
         }
-
         return json_encode($mensaje);
     }
-
     public function GuardarCalidad() {
         $datos = json_decode($_POST['data']);
         $idUsuarioCrea = Auth::user()->id;
@@ -3088,6 +3132,7 @@ class BaseOrdenesProduccionController extends Controller {
                     'opr.actividad',
                     'opr.ids_cortadores',
                     'opr.valor_liquidacion_ensamble',
+                    'opr.origen',
                     DB::raw('CASE WHEN opr.estado_pintura = 0 THEN NULL ELSE opr.estado_pintura END as estado_pintura'),
                     DB::raw('CASE WHEN opr.estado_corte = 0 THEN NULL ELSE opr.estado_corte END as estado_corte'),
                     DB::raw('CASE WHEN opr.estado_troquelado = 0 THEN NULL ELSE opr.estado_troquelado END as estado_troquelado'),
@@ -4287,7 +4332,15 @@ class BaseOrdenesProduccionController extends Controller {
                                     'id_usuario_modifica' => Auth::id(),
                                     'updated_at' =>  date('y-m-d H:i:s')
                                 ]);
-                        }
+                        }else {
+                                DB::table($tablaControl)
+                                    ->where('id_radicado', $id_radicado)
+                                    ->update([
+                                        'estado' => 1,
+                                        'id_usuario_modifica' => Auth::id(),
+                                        'updated_at' => date('y-m-d H:i:s')
+                                    ]);
+                            }
                     } else {
                         if ($estados->every(fn($estado) => $estado == 2)) {
                             DB::table($tablaControl)
@@ -4295,7 +4348,7 @@ class BaseOrdenesProduccionController extends Controller {
                                 ->update([
                                     'estado' => 3,
                                     'id_usuario_modifica' => Auth::id(),
-                                    'updated_at' =>  date('y-m-d H:i:s')
+                                    'updated_at' => date('y-m-d H:i:s')
                                 ]);
                         } elseif ($estados->contains(1) || $estados->contains(2)) {
                             DB::table($tablaControl)
@@ -4303,7 +4356,15 @@ class BaseOrdenesProduccionController extends Controller {
                                 ->update([
                                     'estado' => 2,
                                     'id_usuario_modifica' => Auth::id(),
-                                    'updated_at' =>  date('y-m-d H:i:s')
+                                    'updated_at' => date('y-m-d H:i:s')
+                                ]);
+                        } else {
+                            DB::table($tablaControl)
+                                ->where('id_radicado', $id_radicado)
+                                ->update([
+                                    'estado' => 1,
+                                    'id_usuario_modifica' => Auth::id(),
+                                    'updated_at' => date('y-m-d H:i:s')
                                 ]);
                         }
                     }

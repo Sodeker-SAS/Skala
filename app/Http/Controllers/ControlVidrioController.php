@@ -171,7 +171,7 @@ class ControlVidrioController extends Controller
 
             // 1) OPR reales
             $ordenes_produccion_radicados = DB::table('ordenes_produccion_radicados')
-                ->select('id', 'numero_estructura', 'orden_produccion', 'estado_vidrio')
+                ->select('id', 'numero_estructura', 'orden_produccion', 'estado_vidrio','actividad')
                 ->where('id_radicado', $id_radicado)
                 ->whereNotNull('orden_produccion')
                 ->get()
@@ -274,6 +274,7 @@ class ControlVidrioController extends Controller
                                 'numero_estructura'   => null,
                                 'orden_produccion'    => "Sin Orden",
                                 'estado_vidrio'       => $estadoFalso,
+                                'actividad'           => null,
                                 'todos_seleccionados' => false,
                                 'consolidado_vidrios' => $consolidadosRaw->values(),
                             ],

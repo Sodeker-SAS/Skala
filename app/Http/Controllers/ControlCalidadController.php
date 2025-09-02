@@ -108,21 +108,23 @@ class ControlCalidadController extends Controller
                     )
                     ->orderByRaw("
                         CASE
-                            -- Prioridad 0: Si actividad es 0, va primero sin importar cualquier otro estado
+                            -- Prioridad 0: actividad = 0
                             WHEN ordenes_produccion_radicados.actividad = 0 THEN 0
 
-                            -- Prioridad 1: Si no cumple lo anterior, pero estado_ensamble = 3
-                            WHEN ordenes_produccion_radicados.estado_ensamble = 3 THEN 1
+                            -- Prioridad 1: devoluciones según origen
+                            WHEN (ordenes_produccion_radicados.origen = 1 AND ordenes_produccion_radicados.estado_ensamble = 3)
+                                OR (ordenes_produccion_radicados.origen = 2 AND ordenes_produccion_radicados.estado_silicona = 3) THEN 1
 
-                            -- Prioridad 2: Si no cumple anteriores, pero origen = 2 y estado_silicona != 2
-                            WHEN ordenes_produccion_radicados.origen = 2 AND
-                                (ordenes_produccion_radicados.estado_silicona IS NULL OR ordenes_produccion_radicados.estado_silicona != 2) THEN 3
+                            -- Prioridad 2: estado_calidad null/0/vacío Y procesos completados
+                            WHEN (ordenes_produccion_radicados.estado_calidad IS NULL OR ordenes_produccion_radicados.estado_calidad IN (0, ''))
+                                AND ((ordenes_produccion_radicados.origen = 1 AND ordenes_produccion_radicados.estado_ensamble = 2)
+                                    OR (ordenes_produccion_radicados.origen = 2 AND ordenes_produccion_radicados.estado_silicona = 2)) THEN 2
 
-                            -- Prioridad 3: Si no cumple anteriores, pero estado_calidad IS NULL o 0 o 1
-                            WHEN ordenes_produccion_radicados.estado_calidad IS NULL
-                                OR ordenes_produccion_radicados.estado_calidad IN (0, 1) THEN 2
+                            -- Prioridad 3: procesos incompletos según origen
+                            WHEN (ordenes_produccion_radicados.origen = 1 AND ordenes_produccion_radicados.estado_ensamble != 2)
+                                OR (ordenes_produccion_radicados.origen = 2 AND ordenes_produccion_radicados.estado_silicona != 2) THEN 3
 
-                            -- Prioridad 4: Si no cumple anteriores, pero estado_calidad = 2
+                            -- Prioridad 4: estado_calidad = 2
                             WHEN ordenes_produccion_radicados.estado_calidad = 2 THEN 4
 
                             -- Prioridad 5: Todo lo demás
@@ -183,7 +185,7 @@ class ControlCalidadController extends Controller
         try {
             $ids_revisadores = implode(',', $datos->ids_responsables);
             $id_orden = $datos->id_orden;
-            $codigo_supervisor = $datos->codigo_supervisor ?? null;
+            $codigo_supervisor = $datos->codigos_supervisores ?? null;
             $id_usuario = auth()->user()->id;
 
             $ordenCalidad = DB::table('ordenes_produccion_calidad')
@@ -309,11 +311,40 @@ class ControlCalidadController extends Controller
     }
     public function GuardarControlMaterial(){
         $datos = json_decode($_POST['data']);
+        // dd($datos);
         try {
             $id_orden = $datos->id_orden;
             $formulario_calidad = $datos->formulario_calidad;
             $id_usuario = auth()->user()->id;
             $date = date('y-m-d H:i:s');
+            //si el modulo es ordenes de produccion verificar si ya existe elencabezado o si no crearlo
+            if ($datos->modulo == "ordenes-produccion") {
+                // Buscar si ya existe un registro en la tabla 'ordenes_produccion_calidad' para la orden actual
+                $registroCalidad = ordenes_produccion_calidad::where('id_orden_produccion', $id_orden)->first();
+
+                if ($registroCalidad) {
+                    // Si existe, actualizar los campos correspondientes
+                    $registroCalidad->ids_revisadores = $datos->ids_revisadores;
+                    $registroCalidad->codigo_supervisor = $datos->codigo_supervisor ?? null;
+                    $registroCalidad->estado = 1;
+                    $registroCalidad->id_usuario_modifica = $id_usuario;
+                    $registroCalidad->updated_at = $date;
+                    $registroCalidad->save();
+                } else {
+                    // Si no existe, crear un nuevo registro
+                    ordenes_produccion_calidad::create([
+                        'id_orden_produccion'  => $id_orden,
+                        'fecha'                => date('Y-m-d'),
+                        'ids_revisadores'      => $datos->ids_revisadores,
+                        'codigo_supervisor'    => $datos->codigo_supervisor ?? null,
+                        'estado'               => 1,
+                        'id_usuario_crea'      => $id_usuario,
+                        'id_usuario_modifica'  => $id_usuario,
+                        'created_at'           => $date,
+                        'updated_at'           => $date,
+                    ]);
+                }
+            }
             // 1. Buscar el último registro por id_orden
             $registroAnterior = ordenes_produccion_calidad::where('id_orden_produccion', $id_orden)
                 ->orderBy('id', 'desc')
@@ -457,6 +488,7 @@ class ControlCalidadController extends Controller
             }
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardo el registro de manera correcta","Tipo"=>"success", "descripcionJson"=>$descripcionJson,"estadoActual"=>$estadoActual];
         } catch (\Throwable $th) {
+            dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema.","Tipo"=>"error"];
         }
         return json_encode($mensaje);
