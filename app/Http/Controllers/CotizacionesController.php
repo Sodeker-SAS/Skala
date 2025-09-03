@@ -3082,7 +3082,7 @@ class CotizacionesController extends Controller {
                         WHERE id_cotizacion = c.id
                         ) AS area_total"),
             ])
-            ->first();
+        ->first();
 
         // INFORMACION DE LOS ITEMS DE LA COTIZACION//
         $datosItems = DB::table('cotizaciones_items AS i')
@@ -5217,60 +5217,94 @@ class CotizacionesController extends Controller {
     }
 
     public function GenerarPDFCotizacion(Request $request) {
-        $id_cotizacion = json_decode($request->data);
+        $datos = json_decode($request->data);
+        $id_cotizacion = $datos->idCotizacion;
+        $idVersion = $datos->idVersion;
         $informacion_general ="";
         $datosItems ="";
         $mensaje = "";
         try {
+
+            $versionCotizacion = DB::table('cotizaciones_versiones')
+            ->select('cotizaciones_versiones.id_parametros as parametro',
+                'cotizaciones_versiones.ids_items',
+                'cotizaciones_versiones.ids_adicionales',
+                'cotizaciones_versiones.id_totales_cotizacion')
+            ->where('id_cotizacion','=', $id_cotizacion)
+            ->where('id', $idVersion)
+            ->first();
+        
+            $ids = [];
+            $ids_adicionales = [];
+
+            if ($versionCotizacion && $versionCotizacion->ids_items) {
+                $ids = json_decode($versionCotizacion->ids_items, true);
+            }
+            if ($versionCotizacion && $versionCotizacion->ids_adicionales) {
+                $ids_adicionales = json_decode($versionCotizacion->ids_adicionales, true);
+            }
+
+            $parametros = DB::table('cotizaciones_parametros')
+                ->select('cotizaciones_parametros.*')
+                ->where('id',$versionCotizacion->parametro)
+            ->first();
+
+            $costos_totales =DB::table('cotizaciones_totales as ct')
+                ->select(        
+
+                    // Porcentajes
+                    'ct.porcentaje_descuento            AS porcentaje_descuento',
+                    'ct.porcentaje_administracion       AS porcentaje_administracion',
+                    'ct.porcentaje_imprevistos          AS porcentaje_imprevistos',
+                    'ct.porcentaje_utilidad             AS porcentaje_utilidad',
+                    'ct.porcentaje_iva                  AS porcentaje_iva',
+
+                    // Valores de AIU y totales
+                    'ct.base                            AS costo_directo',
+                    'ct.descuento                       AS valor_descuento',
+                    'ct.sub_total_1                     AS sub_total_1',
+                    'ct.sub_total_2                     AS sub_total_2',
+                    'ct.valor_administracion            AS valor_administracion',
+                    'ct.valor_imprevistos               AS valor_imprevistos',
+                    'ct.valor_utilidad                  AS valor_utilidad',
+                    'ct.valor_iva                       AS valor_iva',
+                    'ct.total                           AS valor_total',)
+
+                ->where('ct.id', $versionCotizacion->id_totales_cotizacion)
+            ->first();
+
+
+            // INFORMACION DE COTIZACION ENCABEZADO Y TOTALES//
             $informacion_general = DB::table('cotizaciones AS c')
-            ->join('obras AS o',   'c.id_obra',          '=', 'o.id')
-            ->join('terceros AS t','c.id_tercero',       '=', 't.id')
-            ->join('municipios AS m','o.idMunicipio',    '=', 'm.id_municipio')
-            ->join('departamentos AS d','m.departamento_id','=','d.id_departamento')
-            ->join('cotizaciones_totales AS ct','ct.id_cotizacion','=','c.id')
-            ->where('c.id', $id_cotizacion)
-            ->select([
-                // Fecha de creación (solo fecha)
-                DB::raw('DATE(c.created_at) AS fecha_creacion'),
+                ->join('obras AS o',   'c.id_obra',          '=', 'o.id')
+                ->join('terceros AS t','c.id_tercero',       '=', 't.id')
+                ->join('municipios AS m','o.idMunicipio',    '=', 'm.id_municipio')
+                ->join('departamentos AS d','m.departamento_id','=','d.id_departamento')
+                ->join('cotizaciones_totales AS ct','ct.id_cotizacion','=','c.id')
 
-                // Datos de obra y cotización
-                'o.nombre                           AS nombre_obra',
-                'c.codigo                           AS codigo_cotizacion',
-                'c.id_tipo_iva                      AS tipo_iva',
+                ->where('c.id', $parametros->id_cotizacion)
+                ->select([
+                    DB::raw('DATE(c.created_at) AS fecha_creacion'),
 
-                // Datos de cliente
-                't.nombreCompletoBusqueda           AS nombre_cliente',
-                't.telefono                         AS telefono_cliente',
-                't.email                            AS email_cliente',
+                    // Datos de obra y cotización
+                    'o.nombre                           AS nombre_obra',
+                    'c.codigo                           AS codigo_cotizacion',
 
-                // Dirección y ciudad de la obra
-                'o.direccion                        AS direccion_obra',
-                DB::raw("CONCAT(UPPER(m.municipio), ', ', UPPER(d.departamento)) AS ciudad_obra"),
+                    // Datos de cliente
+                    't.nombreCompletoBusqueda           AS nombre_cliente',
+                    't.telefono                         AS telefono_cliente',
+                    't.email                            AS email_cliente',
 
-                // Porcentajes
-                'ct.porcentaje_descuento            AS porcentaje_descuento',
-                'ct.porcentaje_administracion       AS porcentaje_administracion',
-                'ct.porcentaje_imprevistos          AS porcentaje_imprevistos',
-                'ct.porcentaje_utilidad             AS porcentaje_utilidad',
-                'ct.porcentaje_iva                  AS porcentaje_iva',
+                    // Dirección y ciudad de la obra
+                    'o.direccion                        AS direccion_obra',
+                    DB::raw("CONCAT(UPPER(m.municipio), ', ', UPPER(d.departamento)) AS ciudad_obra"),
 
-                // Valores de AIU y totales
-                'ct.base                            AS costo_directo',
-                'ct.descuento                       AS valor_descuento',
-                'ct.sub_total_1                     AS sub_total_1',
-                'ct.sub_total_2                     AS sub_total_2',
-                'ct.valor_administracion            AS valor_administracion',
-                'ct.valor_imprevistos               AS valor_imprevistos',
-                'ct.valor_utilidad                  AS valor_utilidad',
-                'ct.valor_iva                       AS valor_iva',
-                'ct.total                           AS valor_total',
-
-                // Suma de area_total de los items de la cotización
-                DB::raw("(SELECT SUM(area_total) 
+                    // Suma de area_total de los items de la cotización
+                    DB::raw("(SELECT SUM(area_total) 
                         FROM cotizaciones_items 
                         WHERE id_cotizacion = c.id
                         ) AS area_total"),
-            ])
+                ])
             ->first();  
 
                 
@@ -5287,7 +5321,7 @@ class CotizacionesController extends Controller {
             // Y de lv sacamos directamente el vidrio y el tipo
             ->leftJoin('vidrios_paneles AS vp', 'vp.id', '=', 'lv.id_articulo')
             
-            ->where('i.id_cotizacion', $id_cotizacion)
+            ->whereIn('i.id', $ids)
             
             ->select([
                 'i.id            AS id_item',
@@ -5329,6 +5363,14 @@ class CotizacionesController extends Controller {
             })
             ->all(); 
 
+            $datosAdicionales = DB::table('cotizaciones_adicionales')
+                ->select('adicionales_cotizaciones.descripcion as descripcion',
+                    'adicionales_cotizaciones.precio as precio',
+                    'cotizaciones_adicionales.valor_total as total_adicional')
+                ->leftJoin('adicionales_cotizaciones','adicionales_cotizaciones.id','cotizaciones_adicionales.id_adicional')
+                ->whereIn('cotizaciones_adicionales.id', $ids_adicionales)
+            ->get();
+
 
             return response()->json([
                 'status' => 'success',
@@ -5336,6 +5378,9 @@ class CotizacionesController extends Controller {
                 'mensaje' => 'Datos de cotización obtenida exitosamente.',
                 'encabezadoCotizacion' => $informacion_general,
                 'itemsCotizacion' => $datosItems,
+                'adicionales' =>$datosAdicionales,
+                'costos_totales' =>$costos_totales,
+                'parametros' =>$parametros,
             ]);
 
         } catch (\Throwable $th) {
