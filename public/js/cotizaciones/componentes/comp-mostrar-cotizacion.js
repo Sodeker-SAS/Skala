@@ -115,10 +115,9 @@ Vue.component("comp-mostrar-cotizacion", {
     },
 
     ExportarExcelCotizacion() {
-      const url = `${window.location.origin}/GenerarExcelCotizacion/${this.idCotizacion}`;
-      console.log('URL', url, 'id', this.idCotizacion);
-      // Quita el "download" y abre la URL para ver el dd()
-      window.open(url, '_blank'); // o location.href = url;
+      const url = `${window.location.origin}/GenerarExcelCotizacion/${this.idCotizacion}/${this.idVersionSeleccionada}`;
+      console.log('URL', url, 'id', this.idCotizacion, 'version', this.idVersionSeleccionada);
+      window.open(url, '_blank'); 
     },
 
     ExportarExcelCotizacionClientes() {

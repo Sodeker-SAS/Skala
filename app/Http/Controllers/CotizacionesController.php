@@ -3002,33 +3002,36 @@ class CotizacionesController extends Controller {
         }
     }
 
-    public function GenerarExcelCotizacion($id_cotizacion) {
+    public function GenerarExcelCotizacion($id_cotizacion, $id_version) {
 
-        // INFORMACION DE COTIZACION ENCABEZADO Y TOTALES//
-        $informacion_general = DB::table('cotizaciones AS c')
-            ->join('obras AS o',   'c.id_obra',          '=', 'o.id')
-            ->join('terceros AS t','c.id_tercero',       '=', 't.id')
-            ->join('municipios AS m','o.idMunicipio',    '=', 'm.id_municipio')
-            ->join('departamentos AS d','m.departamento_id','=','d.id_departamento')
-            ->join('cotizaciones_totales AS ct','ct.id_cotizacion','=','c.id')
-            ->where('ct.estado', 1)
-            ->where('c.id', $id_cotizacion)
-            ->select([
-                DB::raw('DATE(c.created_at) AS fecha_creacion'),
+        $versionCotizacion = DB::table('cotizaciones_versiones')
+            ->select('cotizaciones_versiones.id_parametros as parametro',
+                'cotizaciones_versiones.ids_items',
+                'cotizaciones_versiones.ids_adicionales',
+                'cotizaciones_versiones.id_totales_cotizacion')
+            ->where('id_cotizacion','=', $id_cotizacion)
+            ->where('id', $id_version)
+            ->first();
+        
+        
+        $ids = [];
+        $ids_adicionales = [];
 
-                // Datos de obra y cotización
-                'o.nombre                           AS nombre_obra',
-                'c.codigo                           AS codigo_cotizacion',
-                'c.id_tipo_iva                      AS tipo_iva',
+        if ($versionCotizacion && $versionCotizacion->ids_items) {
+            $ids = json_decode($versionCotizacion->ids_items, true);
+        }
+        if ($versionCotizacion && $versionCotizacion->ids_adicionales) {
+            $ids_adicionales = json_decode($versionCotizacion->ids_adicionales, true);
+        }
 
-                // Datos de cliente
-                't.nombreCompletoBusqueda           AS nombre_cliente',
-                't.telefono                         AS telefono_cliente',
-                't.email                            AS email_cliente',
 
-                // Dirección y ciudad de la obra
-                'o.direccion                        AS direccion_obra',
-                DB::raw("CONCAT(UPPER(m.municipio), ', ', UPPER(d.departamento)) AS ciudad_obra"),
+        $parametros = DB::table('cotizaciones_parametros')
+            ->select('cotizaciones_parametros.*')
+            ->where('id',$versionCotizacion->parametro)
+            ->first();
+
+        $costos_totales =DB::table('cotizaciones_totales as ct')
+            ->select(        
 
                 // Porcentajes
                 'ct.porcentaje_descuento            AS porcentaje_descuento',
@@ -3046,7 +3049,37 @@ class CotizacionesController extends Controller {
                 'ct.valor_imprevistos               AS valor_imprevistos',
                 'ct.valor_utilidad                  AS valor_utilidad',
                 'ct.valor_iva                       AS valor_iva',
-                'ct.total                           AS valor_total',
+                'ct.total                           AS valor_total',)
+
+            ->where('ct.id', $versionCotizacion->id_totales_cotizacion)
+            ->first();
+        // dd($costos_totales);
+
+
+        // INFORMACION DE COTIZACION ENCABEZADO Y TOTALES//
+        $informacion_general = DB::table('cotizaciones AS c')
+            ->join('obras AS o',   'c.id_obra',          '=', 'o.id')
+            ->join('terceros AS t','c.id_tercero',       '=', 't.id')
+            ->join('municipios AS m','o.idMunicipio',    '=', 'm.id_municipio')
+            ->join('departamentos AS d','m.departamento_id','=','d.id_departamento')
+            ->join('cotizaciones_totales AS ct','ct.id_cotizacion','=','c.id')
+
+            ->where('c.id', $parametros->id_cotizacion)
+            ->select([
+                DB::raw('DATE(c.created_at) AS fecha_creacion'),
+
+                // Datos de obra y cotización
+                'o.nombre                           AS nombre_obra',
+                'c.codigo                           AS codigo_cotizacion',
+
+                // Datos de cliente
+                't.nombreCompletoBusqueda           AS nombre_cliente',
+                't.telefono                         AS telefono_cliente',
+                't.email                            AS email_cliente',
+
+                // Dirección y ciudad de la obra
+                'o.direccion                        AS direccion_obra',
+                DB::raw("CONCAT(UPPER(m.municipio), ', ', UPPER(d.departamento)) AS ciudad_obra"),
 
                 // Suma de area_total de los items de la cotización
                 DB::raw("(SELECT SUM(area_total) 
@@ -3070,8 +3103,7 @@ class CotizacionesController extends Controller {
             
             // Y de lv sacamos directamente el vidrio y el tipo
             ->leftJoin('vidrios_paneles AS vp', 'vp.id', '=', 'lv.id_articulo')
-            ->where('i.id_cotizacion', $id_cotizacion)
-            ->where('i.estado', 1)
+            ->whereIn('i.id', $ids)
             ->select([
                 'i.id            AS id_item',
                 'i.serie',
@@ -3132,13 +3164,14 @@ class CotizacionesController extends Controller {
                     'adicionales_cotizaciones.precio as precio',
                     'cotizaciones_adicionales.valor_total as total_adicional')
             ->leftJoin('adicionales_cotizaciones','adicionales_cotizaciones.id','cotizaciones_adicionales.id_adicional')
-            ->where('cotizaciones_adicionales.id_cotizacion', $id_cotizacion)
+            ->whereIn('cotizaciones_adicionales.id', $ids_adicionales)
         ->get();
+
 
         //EJEMPLO DE ARREGLO ESPERADO:
         $total_global_adicionales =0;
         $datosEncabezado = [
-            'tipo_iva' => $informacion_general->tipo_iva,
+            'tipo_iva' => $parametros->id_tipo_iva,
             'codigo_configuracion' => 'ORD123456',
             // 'fecha' => '2025-07-03',
             'fecha' =>  $informacion_general->fecha_creacion,
@@ -3159,24 +3192,24 @@ class CotizacionesController extends Controller {
             'direccion'=> $informacion_general->direccion_obra,
             // 'ciudad'=>'Bucaramanga',
             'ciudad'=> $informacion_general->ciudad_obra,
-            'consolidado'=>'POL GRIS ASTRAL MATE',
-            'administracion' => $informacion_general->porcentaje_administracion,
-            'imprevistos'=> $informacion_general->porcentaje_imprevistos,
-            'utilidad'=> $informacion_general->porcentaje_utilidad,
-            'iva_sobre_utilidad' => $informacion_general->porcentaje_iva,
-            'costo_directo' => $informacion_general->costo_directo,
-            'costo_administracion' => $informacion_general->valor_administracion,
-            'costo_imprevistos' => $informacion_general->valor_imprevistos,
-            'costo_utilidad' => $informacion_general->valor_utilidad,
-            'costo_sobre_utilidad' => $informacion_general->valor_iva,
-            'costo_total' => $informacion_general->valor_total,
+            'consolidado'=> $parametros->color_aluminio,
+            'administracion' => $costos_totales->porcentaje_administracion,
+            'imprevistos'=> $costos_totales->porcentaje_imprevistos,
+            'utilidad'=> $costos_totales->porcentaje_utilidad,
+            'iva_sobre_utilidad' => $costos_totales->porcentaje_iva,
+            'costo_directo' => $costos_totales->costo_directo,
+            'costo_administracion' => $costos_totales->valor_administracion,
+            'costo_imprevistos' => $costos_totales->valor_imprevistos,
+            'costo_utilidad' => $costos_totales->valor_utilidad,
+            'costo_sobre_utilidad' => $costos_totales->valor_iva,
+            'costo_total' => $costos_totales->valor_total,
             'total_areas' => $informacion_general->area_total,
-            'porcentaje_descuento' => $informacion_general->porcentaje_descuento,
-            'descuento' => $informacion_general->valor_descuento,
-            'sub_total_1' => $informacion_general->sub_total_1,
-            'sub_total_2' => $informacion_general->sub_total_2,
-            'porcentaje_iva' => $informacion_general->porcentaje_iva,
-            'valor_iva' => $informacion_general->valor_iva,
+            'porcentaje_descuento' => $costos_totales->porcentaje_descuento,
+            'descuento' => $costos_totales->valor_descuento,
+            'sub_total_1' => $costos_totales->sub_total_1,
+            'sub_total_2' => $costos_totales->sub_total_2,
+            'porcentaje_iva' => $costos_totales->porcentaje_iva,
+            'valor_iva' => $costos_totales->valor_iva,
             'condiciones' =>"CONDICIONES DE VENTA\n\n
             1. PLAZO DE ENTREGA TOTAL: _91_ DIAS_ El programa de montaje se definirá entre las partes de acuerdo con el avance de la obra civil. Los vanos deberán estar correctamente nivelados y plomados. El cumplimiento del plazo dependerá del cumplimiento en el pago del anticipo y cortes parciales de obra. Las obras adicionales generan plazos adicionales, no inferiores a 45 días para producción e instalación.\n\n
             2.    FORMA DE PAGO:  Un anticipo del 60% del valor total antes de IVA pagadero contra cuenta de cobro en un plazo no mayor a 15 días a la fecha de presentación; un 20% mediante facturas de despacho de material a obra; un 20% mediante cortes mensuales de obra instalada debidamente facturados. A cada uno de las facturas se les amortizará proporcionalmente el anticipo recibido.  El fondo de retención en garantía será el 5% del valor total de cada factura antes de IVA, esta suma se retendrá hasta máximo 60 días posterior a la firma del acta de entrega y liquidacion del contrato
@@ -3603,10 +3636,11 @@ class CotizacionesController extends Controller {
             $sheet->mergeCells("J". $row_sub3 . ":K" . $row_sub3);
             $sheet->mergeCells("J". $row_sub4 . ":K" . $row_sub4);
             $sheet->mergeCells("J". $row_sub6 . ":K" . $row_sub6);
-            $sheet->mergeCells("I". $row_sub5 . ":K" . $row_sub5);
 
             $sheet->setCellValue("B" . $row, "NOTA: Los precios unitarios NO INCLUYEN AIU ni IVA");
             if ($datosEncabezado['tipo_iva'] == 1) {
+                $sheet->mergeCells("I". $row_sub5 . ":K" . $row_sub5);
+
                 // Caso tipo IVA 1 -> solo mostrar: costo directo, administración, subtotal, iva y total
     
                 $sheet->setCellValue("H" . $row, "Costo Directo:");
@@ -3770,6 +3804,8 @@ class CotizacionesController extends Controller {
                 $sheet->mergeCells("H". $row_sub10 . ":I" . $row_sub10);
                 $sheet->mergeCells("J". $row_sub10 . ":K" . $row_sub10);
                 $sheet->mergeCells("J". $row_sub7 . ":K" . $row_sub7);
+                $sheet->mergeCells("J". $row_sub5 . ":K" . $row_sub5);
+
                 
                 // Caso tipo IVA 2 -> mostrar todo
                 $sheet->setCellValue("H" . $row, "Costo Directo:");

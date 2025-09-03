@@ -89,6 +89,8 @@ Vue.component("comp-lista-cotizaciones", {
     },
 
     FiltrarCotizacionesEstado(estado) {
+      console.log("entra aqui");
+      
       if (estado == 'todos') {
         this.cotizaciones = this.todosCotizaciones;
       } else {
