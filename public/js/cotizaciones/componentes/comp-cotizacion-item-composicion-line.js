@@ -682,6 +682,12 @@ Vue.component("comp-cotizacion-item-composicion-line", {
         },
       ]);
     },
+
+    RecargarComposicionLine() {
+      this.CalcularValorTotal();
+      this.GuardarComposicionLine();
+      this.$emit("calcular-totales-composicion");
+    },
   },
 
   computed: {
@@ -910,6 +916,9 @@ Vue.component("comp-cotizacion-item-composicion-line", {
             <i class="ri-settings-4-line"></i>
           </a>
           <a v-show="urlImagenSistema == ''" href="#!" class="link-primary">
+            <i class="ri-settings-4-line"></i>
+          </a>
+          <a class="link-info" href="#!" @click="RecargarComposicionLine()">
             <i class="ri-settings-4-line"></i>
           </a>
           <a href="javascript:void(0);" class="link-primary" @click="EliminarComposicionLine()">

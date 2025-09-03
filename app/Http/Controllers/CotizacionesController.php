@@ -85,7 +85,7 @@ class CotizacionesController extends Controller {
                 ]);
 
             // Si el usuario no es admin, solo mostrar las cotizaciones que él creó
-            if ($rol_usuario !== 'admin') {
+            if ($rol_usuario !== 'admin' && $rol_usuario !== 'presupuestos') {
                 $query->where('c.id_usuario_crea', $id_usuario);
             }
 
@@ -667,6 +667,11 @@ class CotizacionesController extends Controller {
                 $precio_final = $perfil->valor_total ?? 0;
                 $total_metros = ($largo / 1000) * $cantidad; // Convertir mm a metros
                 $valor_total = $precio_final * $total_metros;
+                
+                $id_usuario_crea = auth()->user()->id;
+                if ($id_usuario_crea == 2) {
+                    // dd($largo, $perfil, $valor_total, $total_metros, $precio_final);
+                }
     
                 return [
                     'status' => 'success',

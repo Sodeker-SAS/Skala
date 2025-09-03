@@ -80,7 +80,7 @@
                                                 </div>
                                             </div>
                                             <div class="flex-grow-1 overflow-hidden">
-                                                <h5 class="fs-13 mb-1"><a href="#" @click="MostrarArchivoSistema(role.url_adjunto, role.nombre_adjunto)" class="text-body text-truncate d-block">@{{role.nombre_adjunto}}</a></h5>
+                                                <h5 class="fs-13 mb-1"><a href="#" class="text-body text-truncate d-block">@{{role.nombre_adjunto}}</a></h5>
                                                 <!-- <div><span v-if="role.tamanomb!=null" > @{{role.tamanomb}}MB </span>  <span v-else>1MB</span></div> -->
                                             </div>
                                             <div class="flex-shrink-0 ms-2">
@@ -92,11 +92,7 @@
                                                             <i class="ri-more-fill"></i>
                                                         </a>
                                                         <ul class="dropdown-menu dropdown-menu-end">
-                                                            <li>
-                                                                <a class="dropdown-item" @click="MostrarArchivoSistema(role.url_adjunto,role.nombre_adjunto)">
-                                                                    <i class="ri-eye-fill me-2 align-bottom text-muted"></i>Ver
-                                                                </a>
-                                                            </li>
+                                                            
                                                             <li>
                                                                 <a class="dropdown-item" :href='role.url_adjunto' download target="_blank" rel="noopener noreferrer">
                                                                     <i class="ri-download-2-fill me-2 align-bottom text-muted"></i>Descargar
