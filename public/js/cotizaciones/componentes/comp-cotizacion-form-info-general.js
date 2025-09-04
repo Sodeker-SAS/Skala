@@ -2,6 +2,7 @@ Vue.component("comp-cotizacion-form-info-general", {
   name: "comp-cotizacion-form-info-general",
   data: function () {
     return {
+      codigoCotizacion: '',
       terceros: [],
       obras: [],
       tiposIva: [], // Lista de tipos de IVA
@@ -13,7 +14,6 @@ Vue.component("comp-cotizacion-form-info-general", {
       registro: {
         idTercero: '',
         idObra: '',
-        codigo: '',
         clasificacionCot: '',
         clasificacionObra: '',
         fechaContratacion: '',
@@ -285,7 +285,6 @@ Vue.component("comp-cotizacion-form-info-general", {
         idCotizacion: this.idCotizacion,
         idTercero: this.registro.idTercero,
         idObra: this.registro.idObra,
-        codigo: this.registro.codigo,
         clasificacionCot: this.registro.clasificacionCot,
         clasificacionObra: this.registro.clasificacionObra,
         fechaContratacion: this.registro.fechaContratacion,
@@ -299,7 +298,7 @@ Vue.component("comp-cotizacion-form-info-general", {
       vue_global.ajax_peticion("GuardarInformacionGeneralCotizacion", registro, [
         (respuesta) => {
           if (respuesta.status == 'success') {
-            console.info("Información general de la cotización guardada correctamente.");
+            this.codigoCotizacion = respuesta.codigo;
           }
         }
       ])
@@ -461,7 +460,6 @@ Vue.component("comp-cotizacion-form-info-general", {
 
               this.registro.idTercero = cot.id_tercero;
               this.registro.idObra    = cot.id_obra;
-              this.registro.codigo   = cot.codigo;
               this.registro.clasificacionCot = cot.id_clasificacion_cot;
               this.registro.clasificacionObra = cot.id_clasificacion_obra;
               this.registro.fechaContratacion = cot.fecha_estimada_contratacion;
@@ -646,7 +644,7 @@ Vue.component("comp-cotizacion-form-info-general", {
 
               aria-controls="collapseOne">
                 <i class="ri ri-file-list-2-line fs-16 text-primary me-2"></i>
-                <h5 class="card-title mb-0 flex-fill">Información general</h5>
+                <h5 class="card-title mb-0 flex-fill">Información general - COT {{ codigoCotizacion }}</h5>
 
                 <i class="ri ri-arrow-down-s-line fs-18 ms-auto"></i>
               </div>
@@ -723,21 +721,16 @@ Vue.component("comp-cotizacion-form-info-general", {
                   </div>
       
                   <div class="row">
-                    <div class="col-6">
-                      <div class="mb-3">
-                        <label class="form-label">Código</label>
-                        <input type="text" class="form-control" placeholder="Ingrese código" v-model="registro.codigo">
-                      </div>
-                    </div>
                     <div class="col-3">
                       <div class="mb-3">
                         <label class="form-label" for="project-title-input">Clasificación cotización</label>
                         <select class="form-select select2-form-cotizacion" id="sel-clasificacion-cotizacion">
                           <option selected>SELECCIONE...</option>
                           <option value="1">PROYECTO NUEVO</option>
-                          <option value="2">EXPORTACIÓN</option>
-                          <option value="3">RECOTIZACIÓN</option>
+                          <option value="2">RECOTIZACIÓN</option>
+                          <option value="3">ACTUALIZACIÓN</option>
                           <option value="4">ADICIONAL</option>
+                          <option value="5">LICITACIÓN</option>
                         </select>
                       </div>
                     </div>
@@ -751,25 +744,24 @@ Vue.component("comp-cotizacion-form-info-general", {
                         </select>
                       </div>
                     </div>
-                  </div>
-      
-                  <div class="row">
-                    <div class="col-6">
+
+                    <div class="col-3">
                       <div class="mb-3">
                         <label class="form-label" for="form-date-contratacion">Fecha estimada contratación</label>
                         <input type="text" class="form-control flatpickr-form-cotizacion" id="form-date-contratacion"  placeholder="Seleccione fecha" v-model="registro.fechaContratacion">
                       </div>
                     </div>
-                    <div class="col-6">
+                    <div class="col-3">
                       <div class="mb-3">
                         <label class="form-label" for="form-date-instalacion">Fecha estimada instalación</label>
                         <input type="text" class="form-control flatpickr-form-cotizacion" id="form-date-instalacion"  placeholder="Seleccione fecha" v-model="registro.fechaInstalacion">
                       </div>
                     </div>
+
                   </div>
 
                   <div class="row">
-                    <div class="col-6">
+                    <div class="col-3">
                       <div class="mb-3">
                         <label class="form-label" for="form-date-contratacion">Iva aplicado</label>
                         <select class="form-select select2-form-cotizacion" id="sel-iva">
@@ -780,7 +772,7 @@ Vue.component("comp-cotizacion-form-info-general", {
                         </select>
                       </div>
                     </div>
-                    <div class="col-6">
+                    <div class="col-3">
                       <div class="mb-3">
                         <label class="form-label" for="form-date-instalacion">Valor estimado</label>
                         <select class="form-select select2-form-cotizacion" id="sel-valor-estimado">
@@ -791,10 +783,7 @@ Vue.component("comp-cotizacion-form-info-general", {
                         </select>
                       </div>
                     </div>
-                  </div>
-
-                  <div class="row">
-                    <div class="col-12">
+                    <div class="col-6">
                       <div class="mb-3">
                         <label class="form-label" for="form-date-contratacion">Color aluminio</label>
                         <input type="text" class="form-control" id="form-color-aluminio"  placeholder="Ingrese color" v-model="registro.colorAluminio">

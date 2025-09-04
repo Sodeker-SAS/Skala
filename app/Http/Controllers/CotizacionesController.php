@@ -246,8 +246,15 @@ class CotizacionesController extends Controller {
                         ->first();
                 }
 
+                if ($cotizacion->codigo == null) {
+                    $ultima_cotizacion = Cotizacion::orderBy('id', 'desc')->where('codigo', '!=', null)->first();
+                    $ultimo_codigo_cotizacion = $ultima_cotizacion->codigo;
+                    $ultimo_codigo_cotizacion = (int)$ultimo_codigo_cotizacion + 1;
+
+                    $cotizacion->codigo                   = $ultimo_codigo_cotizacion;
+                }
+                
                 // 3) Datos base desde request
-                $cotizacion->codigo                   = $datos->codigo;
                 $cotizacion->id_tercero               = $datos->idTercero;
                 $cotizacion->id_obra                  = $datos->idObra;
                 $cotizacion->id_clasificacion_cot     = $datos->clasificacionCot;
@@ -358,14 +365,18 @@ class CotizacionesController extends Controller {
                 return [$configuracion];
             });
 
+            $codigo = Cotizacion::find($datos->idCotizacion)->codigo;
+
             return response()->json([
                 'status'        => 'success',
                 'titulo'        => 'Éxito',
                 'mensaje'       => 'Información general de la cotización guardada exitosamente.',
                 'configuracion' => $configuracion,
+                'codigo' => $codigo,
             ]);
 
         } catch (\Throwable $th) {
+            dd($th);
             return response()->json([
                 'status'  => 'error',
                 'titulo'  => 'Error',
@@ -2834,9 +2845,10 @@ class CotizacionesController extends Controller {
                     DB::raw("
                         CASE c.id_clasificacion_cot
                             WHEN 1 THEN 'PROYECTO NUEVO'
-                            WHEN 2 THEN 'EXPORTACION'
-                            WHEN 3 THEN 'RECOTIZACION'
+                            WHEN 2 THEN 'RECOTIZACIÓN'
+                            WHEN 3 THEN 'ACTUALIZACIÓN'
                             WHEN 4 THEN 'ADICIONAL'
+                            WHEN 5 THEN 'LICITACIÓN'
                             ELSE 'DESCONOCIDO'
                         END AS clasificacion_cotizacion
                     "),

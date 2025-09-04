@@ -239,13 +239,13 @@ Vue.component("comp-cotizacion", {
       <div class="row">
         <div class="col-12">
           <div class="page-title-box d-sm-flex align-items-center justify-content-between" id="encabezado-cot">
-            <h4 class="mb-sm-0">Cotización - 012435 V.01</h4>
+            <h4 class="mb-sm-0">Crear cotización</h4>
             <div class="page-title-right">
               <ol class="breadcrumb m-0">
                 <li class="breadcrumb-item">
-                  <a href="javascript: void(0);">Projects</a>
+                  <a href="javascript: void(0);">Cotizaciones</a>
                 </li>
-                <li class="breadcrumb-item active">Create Project</li>
+                <li class="breadcrumb-item active">Crear cotización</li>
               </ol>
             </div>
           </div>
