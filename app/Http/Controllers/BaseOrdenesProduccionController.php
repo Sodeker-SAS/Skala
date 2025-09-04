@@ -4094,12 +4094,14 @@ class BaseOrdenesProduccionController extends Controller {
 
                 // Cargar todos los consolidados sin id_orden_produccion y tipo_orden = 1
                 $consolidados = DB::table('consolidado_vidrios')
-                    // ->where('tipo_orden', 1)
                     ->whereNull('id_orden_produccion')
+                    ->whereNotNull('orden_produccion')
+                    ->whereNotNull('id_radicado')
                     ->get();
 
                 foreach ($consolidados as $consolidado) {
                     $opConsolidado = $consolidado->orden_produccion;
+                    $idRadicado = $consolidado->id_radicado;
                     $codigo_barras = $consolidado->codigo_barras;
                     $coincidenciaEncontrada = false;
 
@@ -4108,6 +4110,7 @@ class BaseOrdenesProduccionController extends Controller {
                         DB::table('ordenes_produccion_radicados')
                             ->where('id', $ordenProduccion->id)
                             ->where('orden_produccion', 'like', '%' . $opConsolidado . '%')
+                            ->where('id_radicado', $idRadicado)
                             ->exists()
                     ) {
                         $coincidenciaEncontrada = true;
@@ -4120,6 +4123,7 @@ class BaseOrdenesProduccionController extends Controller {
                                 if (
                                     DB::table('ordenes_produccion_radicados')
                                         ->where('id', $ordenProduccion->id)
+                                        ->where('id_radicado', $idRadicado)
                                         ->where('orden_produccion', 'like', '%' . $opRecortado . '%')
                                         ->exists()
                                 ) {
