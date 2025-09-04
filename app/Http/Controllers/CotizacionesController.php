@@ -3153,20 +3153,43 @@ class CotizacionesController extends Controller {
             ->get()
 
             // mapea las descripciones para agregar saltos de linea y asteriscos al inicio de cada linea
-            ->map(function($item){
+            ->map(function($item) {
                 $item = (array) $item;
-                $nota = preg_replace('/<\/p>\s*<p>/', "\n", $item['nota']);
-                $nota = strip_tags($nota);
-                $nota = trim($nota);
-                $lineas = explode("\n", $nota);
 
-                foreach ($lineas as $i => &$linea) {
-                    if ($i > 0) {
-                        $linea = '* ' . trim($linea);
+                // --- Limpieza HTML -> texto plano ---
+                $nota = (string) ($item['nota'] ?? '');
+                $nota = preg_replace('/<\/p>\s*<p>/i', "\n", $nota);     // p -> salto
+                $nota = preg_replace('/<\s*br\s*\/?>/i', "\n", $nota);   // br -> salto
+                $nota = strip_tags($nota);
+                $nota = html_entity_decode($nota, ENT_QUOTES | ENT_HTML5, 'UTF-8'); // &nbsp; etc.
+                $nota = str_replace("\xC2\xA0", ' ', $nota); // NBSP real
+                $nota = str_replace('&nbsp;', ' ', $nota);   // NBSP literal
+                $nota = preg_replace('/[ \t]+/u', ' ', $nota);
+                $nota = preg_replace("/(\r\n|\r|\n){2,}/u", "\n", $nota);
+                $nota = trim($nota);
+
+                // --- Detectar si venía como un solo párrafo ---
+                $teniaParrafos = (strpos($nota, "\n") !== false);
+
+                // Si NO había párrafos reales, hacer "soft wrap" por longitud
+                if (!$teniaParrafos) {
+                    // Ajusta 60 según tu ancho de columna aprox.
+                    $nota = wordwrap($nota, 160, "\n", false);
+                }
+
+                // --- Formateo de líneas ---
+                $lineas = array_values(array_filter(array_map('trim', explode("\n", $nota)), fn($l) => $l !== ''));
+
+                // Agregar viñetas solo si originalmente había párrafos reales
+                if ($teniaParrafos) {
+                    foreach ($lineas as $i => &$linea) {
+                        if ($i > 0) {
+                            $linea = '* ' . $linea;
+                        }
                     }
                 }
-                $item['nota'] = implode("\n", $lineas);
 
+                $item['nota'] = implode("\n", $lineas);
                 return $item;
             })
         ->all(); 
@@ -3390,11 +3413,11 @@ class CotizacionesController extends Controller {
 
             // estilos para la fila de notas 
             $lineas = substr_count($dato['nota'], "\n") + 1; 
-            $altoBase = 21;
+            $altoBase = 18;
             $sheet->getRowDimension($row_sub4)->setRowHeight($lineas * $altoBase);
             $sheet->getStyle("B" . $row_sub4)
             ->getAlignment()
-            ->setWrapText(true);
+            ->setWrapText(true)->setVertical(Alignment::VERTICAL_TOP);
             $sheet->getStyle("K" . $row_sub1)
                 ->getNumberFormat()
                 ->setFormatCode('0.00');
@@ -3527,6 +3550,7 @@ class CotizacionesController extends Controller {
             $sheet->setCellValue("D" . $row_sub2, $dato['cantidad']);
             $sheet->setCellValue("E" . $row_sub2, "Área:");
             $sheet->setCellValue("F" . $row_sub2, $valorArea);
+            $sheet->getStyle("F" . $row_sub2)->getNumberFormat()->setFormatCode('0.00');
             $sheet->setCellValue("G" . $row_sub2, "Precio Total:");
             $sheet->setCellValue("I" . $row_sub2, $dato['precio_total']);
             $sheet->setCellValue("J" . $row_sub2, "Precio $/m2:");
@@ -3658,9 +3682,14 @@ class CotizacionesController extends Controller {
                 $sheet->setCellValue("H" . $row, "Costo Directo:");
                 $sheet->setCellValue("J" . $row, $datosEncabezado['costo_directo']);
 
-                $sheet->setCellValue("H" . $row_sub1, "Descuento:");
-                $sheet->setCellValue("I" . $row_sub1, intval($datosEncabezado['porcentaje_descuento'] ?? 0) . "%");
-                $sheet->setCellValue("J" . $row_sub1, $datosEncabezado['descuento'] ?? 0);
+                $porcentaje = intval($datosEncabezado['porcentaje_descuento'] ?? 0);
+                $descuento  = $datosEncabezado['descuento'] ?? 0;
+
+                if ($porcentaje != 0 || $descuento != 0) {
+                    $sheet->setCellValue("H" . $row_sub1, "Descuento:");
+                    $sheet->setCellValue("I" . $row_sub1, $porcentaje . "%");
+                    $sheet->setCellValue("J" . $row_sub1, $descuento);
+                }
 
                 $sheet->setCellValue("B" . $row_sub2, "Área total de las estructuras:");
                 $sheet->setCellValue("D" . $row_sub2, $datosEncabezado['total_areas']);
@@ -3717,12 +3746,18 @@ class CotizacionesController extends Controller {
                         $sheet->getStyle("J{$row_sub8}")
                             ->getNumberFormat()
                             ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
+                            
 
                         $sheet->getStyle("B$row_sub8:K$row_sub8")->applyFromArray([
                             "alignment" => [
                                 "vertical" => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
                             ],
                             'font' => ['bold' => true, 'size' => 12],
+                            'borders' => [
+                                'outline' => [
+                                    'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
+                                ],
+                            ],
                         ]);
                         $sheet->getRowDimension($row_sub8)->setRowHeight(20);
 
@@ -3823,9 +3858,14 @@ class CotizacionesController extends Controller {
                 $sheet->setCellValue("H" . $row, "Costo Directo:");
                 $sheet->setCellValue("J" . $row, $datosEncabezado['costo_directo']);
 
-                $sheet->setCellValue("H" . $row_sub1, "Descuento:");
-                $sheet->setCellValue("I" . $row_sub1, intval($datosEncabezado['porcentaje_descuento'] ?? 0) . "%");
-                $sheet->setCellValue("J" . $row_sub1, $datosEncabezado['descuento'] ?? 0);
+                $porcentaje = intval($datosEncabezado['porcentaje_descuento'] ?? 0);
+                $descuento  = $datosEncabezado['descuento'] ?? 0;
+
+                if ($porcentaje != 0 || $descuento != 0) {
+                    $sheet->setCellValue("H" . $row_sub1, "Descuento:");
+                    $sheet->setCellValue("I" . $row_sub1, $porcentaje . "%");
+                    $sheet->setCellValue("J" . $row_sub1, $descuento);
+                }
 
                 $sheet->setCellValue("H" . $row_sub2, "Sub Total:");
                 $sheet->setCellValue("J" . $row_sub2, $datosEncabezado['sub_total_1'] ?? 0);
