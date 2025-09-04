@@ -14,7 +14,7 @@ class cotizaciones_parametros extends Model
         'id_tipo_iva',
         'id_configuracion_rango',
         'id_configuracion_cotizacion',
-        'color_aluminio',
+        'id_acabado_aluminio',
         'has_residente_tiempo_completo',
         'has_contenedor',
         'has_viaticos_personal',

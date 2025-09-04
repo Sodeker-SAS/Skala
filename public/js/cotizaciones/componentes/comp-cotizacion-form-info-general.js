@@ -2,10 +2,12 @@ Vue.component("comp-cotizacion-form-info-general", {
   name: "comp-cotizacion-form-info-general",
   data: function () {
     return {
+      codigoCotizacion: '',
       terceros: [],
       obras: [],
       tiposIva: [], // Lista de tipos de IVA
       rangosValoresEstimados: [], // Lista de rangos de valores estimados
+      acabadosAluminio: [], // Lista de acabados aluminio
       autoCompleteTercero: null,
       autoCompleteObra: null,
       seleccionado: null,
@@ -13,14 +15,13 @@ Vue.component("comp-cotizacion-form-info-general", {
       registro: {
         idTercero: '',
         idObra: '',
-        codigo: '',
         clasificacionCot: '',
         clasificacionObra: '',
         fechaContratacion: '',
         fechaInstalacion: '',
         idTipoIva: '',
         idRangoValorEstimado: '',
-        colorAluminio: '',
+        idAcabadoAluminio: '',
         notas: '',
       },
 
@@ -77,6 +78,11 @@ Vue.component("comp-cotizacion-form-info-general", {
         self.registro.idRangoValorEstimado = dato;
       });
 
+      $("#sel-color-aluminio").change(function () {
+        var dato = $("#sel-color-aluminio").val();
+        self.registro.idAcabadoAluminio = dato;
+      });
+
       $(".flatpickr-form-cotizacion").flatpickr({
         minDate: "today",
         locale: {
@@ -104,6 +110,7 @@ Vue.component("comp-cotizacion-form-info-general", {
               this.ciudades = respuesta.municipios || [];
               this.tiposIva = respuesta.tipos_iva || [];
               this.rangosValoresEstimados = respuesta.rangos || [];
+              this.acabadosAluminio = respuesta.acabados || [];
               this.initAutocompleteTerceros();
             }
 
@@ -285,21 +292,20 @@ Vue.component("comp-cotizacion-form-info-general", {
         idCotizacion: this.idCotizacion,
         idTercero: this.registro.idTercero,
         idObra: this.registro.idObra,
-        codigo: this.registro.codigo,
         clasificacionCot: this.registro.clasificacionCot,
         clasificacionObra: this.registro.clasificacionObra,
         fechaContratacion: this.registro.fechaContratacion,
         fechaInstalacion: this.registro.fechaInstalacion,
         idTipoIva: this.registro.idTipoIva,
         idRangoValorEstimado: this.registro.idRangoValorEstimado,
-        colorAluminio: this.registro.colorAluminio,
+        idAcabadoAluminio: this.registro.idAcabadoAluminio,
         notas: this.registro.notas,
       }
 
       vue_global.ajax_peticion("GuardarInformacionGeneralCotizacion", registro, [
         (respuesta) => {
           if (respuesta.status == 'success') {
-            console.info("Información general de la cotización guardada correctamente.");
+            this.codigoCotizacion = respuesta.codigo;
           }
         }
       ])
@@ -459,22 +465,23 @@ Vue.component("comp-cotizacion-form-info-general", {
               const cot = respuesta.cotizacion;
               const parametros = respuesta.parametros_cotizacion;
 
+              this.codigoCotizacion = cot.codigo;
               this.registro.idTercero = cot.id_tercero;
               this.registro.idObra    = cot.id_obra;
-              this.registro.codigo   = cot.codigo;
               this.registro.clasificacionCot = cot.id_clasificacion_cot;
               this.registro.clasificacionObra = cot.id_clasificacion_obra;
               this.registro.fechaContratacion = cot.fecha_estimada_contratacion;
               this.registro.fechaInstalacion  = cot.fecha_estimada_instalacion;
               this.registro.idTipoIva = parametros.id_tipo_iva;
               this.registro.idRangoValorEstimado = parametros.id_configuracion_rango;
-              this.registro.colorAluminio = parametros.color_aluminio;
+              this.registro.idAcabadoAluminio = parametros.id_acabado_aluminio;
               this.registro.notas             = cot.notas || '';
 
               $("#sel-clasificacion-cotizacion").val(this.registro.clasificacionCot).trigger('change');
               $("#sel-clasificacion-obra").val(this.registro.clasificacionObra).trigger('change');
               $("#sel-iva").val(this.registro.idTipoIva).trigger('change');
               $("#sel-valor-estimado").val(this.registro.idRangoValorEstimado).trigger('change');
+              $("#sel-color-aluminio").val(this.registro.idAcabadoAluminio).trigger('change');
             }
             resolve();
           }
@@ -646,7 +653,7 @@ Vue.component("comp-cotizacion-form-info-general", {
 
               aria-controls="collapseOne">
                 <i class="ri ri-file-list-2-line fs-16 text-primary me-2"></i>
-                <h5 class="card-title mb-0 flex-fill">Información general</h5>
+                <h5 class="card-title mb-0 flex-fill">Información general - COT {{ codigoCotizacion }}</h5>
 
                 <i class="ri ri-arrow-down-s-line fs-18 ms-auto"></i>
               </div>
@@ -723,21 +730,16 @@ Vue.component("comp-cotizacion-form-info-general", {
                   </div>
       
                   <div class="row">
-                    <div class="col-6">
-                      <div class="mb-3">
-                        <label class="form-label">Código</label>
-                        <input type="text" class="form-control" placeholder="Ingrese código" v-model="registro.codigo">
-                      </div>
-                    </div>
                     <div class="col-3">
                       <div class="mb-3">
                         <label class="form-label" for="project-title-input">Clasificación cotización</label>
                         <select class="form-select select2-form-cotizacion" id="sel-clasificacion-cotizacion">
                           <option selected>SELECCIONE...</option>
                           <option value="1">PROYECTO NUEVO</option>
-                          <option value="2">EXPORTACIÓN</option>
-                          <option value="3">RECOTIZACIÓN</option>
+                          <option value="2">RECOTIZACIÓN</option>
+                          <option value="3">ACTUALIZACIÓN</option>
                           <option value="4">ADICIONAL</option>
+                          <option value="5">LICITACIÓN</option>
                         </select>
                       </div>
                     </div>
@@ -751,25 +753,24 @@ Vue.component("comp-cotizacion-form-info-general", {
                         </select>
                       </div>
                     </div>
-                  </div>
-      
-                  <div class="row">
-                    <div class="col-6">
+
+                    <div class="col-3">
                       <div class="mb-3">
                         <label class="form-label" for="form-date-contratacion">Fecha estimada contratación</label>
                         <input type="text" class="form-control flatpickr-form-cotizacion" id="form-date-contratacion"  placeholder="Seleccione fecha" v-model="registro.fechaContratacion">
                       </div>
                     </div>
-                    <div class="col-6">
+                    <div class="col-3">
                       <div class="mb-3">
                         <label class="form-label" for="form-date-instalacion">Fecha estimada instalación</label>
                         <input type="text" class="form-control flatpickr-form-cotizacion" id="form-date-instalacion"  placeholder="Seleccione fecha" v-model="registro.fechaInstalacion">
                       </div>
                     </div>
+
                   </div>
 
                   <div class="row">
-                    <div class="col-6">
+                    <div class="col-3">
                       <div class="mb-3">
                         <label class="form-label" for="form-date-contratacion">Iva aplicado</label>
                         <select class="form-select select2-form-cotizacion" id="sel-iva">
@@ -780,7 +781,7 @@ Vue.component("comp-cotizacion-form-info-general", {
                         </select>
                       </div>
                     </div>
-                    <div class="col-6">
+                    <div class="col-3">
                       <div class="mb-3">
                         <label class="form-label" for="form-date-instalacion">Valor estimado</label>
                         <select class="form-select select2-form-cotizacion" id="sel-valor-estimado">
@@ -791,13 +792,15 @@ Vue.component("comp-cotizacion-form-info-general", {
                         </select>
                       </div>
                     </div>
-                  </div>
-
-                  <div class="row">
-                    <div class="col-12">
+                    <div class="col-6">
                       <div class="mb-3">
-                        <label class="form-label" for="form-date-contratacion">Color aluminio</label>
-                        <input type="text" class="form-control" id="form-color-aluminio"  placeholder="Ingrese color" v-model="registro.colorAluminio">
+                        <label class="form-label" for="form-date-instalacion">Color aluminio</label>
+                        <select class="form-select select2-form-cotizacion" id="sel-color-aluminio">
+                          <option selected value="0">SELECCIONE...</option>
+                          <option v-for="item in acabadosAluminio" :value="item.id">
+                            {{ item.nombre_acabado }}
+                          </option>
+                        </select>
                       </div>
                     </div>
                   </div>
