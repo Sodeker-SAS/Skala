@@ -7,6 +7,7 @@ Vue.component("comp-cotizacion-form-info-general", {
       obras: [],
       tiposIva: [], // Lista de tipos de IVA
       rangosValoresEstimados: [], // Lista de rangos de valores estimados
+      acabadosAluminio: [], // Lista de acabados aluminio
       autoCompleteTercero: null,
       autoCompleteObra: null,
       seleccionado: null,
@@ -20,7 +21,7 @@ Vue.component("comp-cotizacion-form-info-general", {
         fechaInstalacion: '',
         idTipoIva: '',
         idRangoValorEstimado: '',
-        colorAluminio: '',
+        idAcabadoAluminio: '',
         notas: '',
       },
 
@@ -77,6 +78,11 @@ Vue.component("comp-cotizacion-form-info-general", {
         self.registro.idRangoValorEstimado = dato;
       });
 
+      $("#sel-color-aluminio").change(function () {
+        var dato = $("#sel-color-aluminio").val();
+        self.registro.idAcabadoAluminio = dato;
+      });
+
       $(".flatpickr-form-cotizacion").flatpickr({
         minDate: "today",
         locale: {
@@ -104,6 +110,7 @@ Vue.component("comp-cotizacion-form-info-general", {
               this.ciudades = respuesta.municipios || [];
               this.tiposIva = respuesta.tipos_iva || [];
               this.rangosValoresEstimados = respuesta.rangos || [];
+              this.acabadosAluminio = respuesta.acabados || [];
               this.initAutocompleteTerceros();
             }
 
@@ -291,7 +298,7 @@ Vue.component("comp-cotizacion-form-info-general", {
         fechaInstalacion: this.registro.fechaInstalacion,
         idTipoIva: this.registro.idTipoIva,
         idRangoValorEstimado: this.registro.idRangoValorEstimado,
-        colorAluminio: this.registro.colorAluminio,
+        idAcabadoAluminio: this.registro.idAcabadoAluminio,
         notas: this.registro.notas,
       }
 
@@ -458,6 +465,7 @@ Vue.component("comp-cotizacion-form-info-general", {
               const cot = respuesta.cotizacion;
               const parametros = respuesta.parametros_cotizacion;
 
+              this.codigoCotizacion = cot.codigo;
               this.registro.idTercero = cot.id_tercero;
               this.registro.idObra    = cot.id_obra;
               this.registro.clasificacionCot = cot.id_clasificacion_cot;
@@ -466,13 +474,14 @@ Vue.component("comp-cotizacion-form-info-general", {
               this.registro.fechaInstalacion  = cot.fecha_estimada_instalacion;
               this.registro.idTipoIva = parametros.id_tipo_iva;
               this.registro.idRangoValorEstimado = parametros.id_configuracion_rango;
-              this.registro.colorAluminio = parametros.color_aluminio;
+              this.registro.idAcabadoAluminio = parametros.id_acabado_aluminio;
               this.registro.notas             = cot.notas || '';
 
               $("#sel-clasificacion-cotizacion").val(this.registro.clasificacionCot).trigger('change');
               $("#sel-clasificacion-obra").val(this.registro.clasificacionObra).trigger('change');
               $("#sel-iva").val(this.registro.idTipoIva).trigger('change');
               $("#sel-valor-estimado").val(this.registro.idRangoValorEstimado).trigger('change');
+              $("#sel-color-aluminio").val(this.registro.idAcabadoAluminio).trigger('change');
             }
             resolve();
           }
@@ -785,8 +794,13 @@ Vue.component("comp-cotizacion-form-info-general", {
                     </div>
                     <div class="col-6">
                       <div class="mb-3">
-                        <label class="form-label" for="form-date-contratacion">Color aluminio</label>
-                        <input type="text" class="form-control" id="form-color-aluminio"  placeholder="Ingrese color" v-model="registro.colorAluminio">
+                        <label class="form-label" for="form-date-instalacion">Color aluminio</label>
+                        <select class="form-select select2-form-cotizacion" id="sel-color-aluminio">
+                          <option selected value="0">SELECCIONE...</option>
+                          <option v-for="item in acabadosAluminio" :value="item.id">
+                            {{ item.nombre_acabado }}
+                          </option>
+                        </select>
                       </div>
                     </div>
                   </div>

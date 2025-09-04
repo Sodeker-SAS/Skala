@@ -49,6 +49,7 @@ use App\Models\cotizaciones_adicionales as CotizacionAdicional;
 use App\Models\adicionales_cotizaciones as Adicional;
 use App\Models\cotizaciones_versiones as CotizacionVersion;
 use App\Models\cotizaciones_parametros as CotizacionParametro;
+use App\Models\acabados as Acabado;
 
 
 
@@ -193,6 +194,11 @@ class CotizacionesController extends Controller {
                 'maximo'
             )->where('estado', 1)->get();
 
+            $acabados = Acabado::select(
+                'id',
+                'tratamiento_fppro as nombre_acabado'
+            )->where('estado', 1)->get();
+
             return response()->json([
                 'status' => 'success',
                 'titulo' => 'Éxito',
@@ -200,7 +206,8 @@ class CotizacionesController extends Controller {
                 'terceros' => $terceros,
                 'municipios' => $municipios,
                 'tipos_iva' => $tipos_iva,
-                'rangos' => $rangos
+                'rangos' => $rangos,
+                'acabados' => $acabados
             ]);
         } catch (\Throwable $th) {
             return response()->json([
@@ -347,7 +354,7 @@ class CotizacionesController extends Controller {
                 $param->id_tipo_iva                 = $id_tipo_iva;
                 $param->id_configuracion_rango      = $id_rango_valor_estimado;
                 $param->id_configuracion_cotizacion = $id_configuracion;
-                $param->color_aluminio              = $datos->colorAluminio;
+                $param->id_acabado_aluminio              = $datos->idAcabadoAluminio;
                 $param->id_usuario_modifica         = auth()->id();
                 $param->updated_at                  = $now;
                 $param->save();
@@ -2833,7 +2840,7 @@ class CotizacionesController extends Controller {
                 // descripciones de IVA y rango a partir de p.*
                 ->leftJoin('tipos_iva as ti', 'ti.id', '=', 'p.id_tipo_iva')
                 ->leftJoin('configuraciones_cotizaciones_rangos as r', 'r.id', '=', 'p.id_configuracion_rango')
-
+                ->leftJoin('acabados as a', 'a.id', '=', 'p.id_acabado_aluminio')
                 ->where('c.id', $id_cotizacion)
 
                 ->select([
@@ -2869,7 +2876,7 @@ class CotizacionesController extends Controller {
                     // desde parámetros de la versión:
                     'ti.descripcion as iva_aplicado',
                     'r.descripcion  as valor_estimado',
-                    'p.color_aluminio as color_aluminio',
+                    'a.tratamiento_fppro as color_aluminio',
                 ])
                 ->first();
 
@@ -3202,6 +3209,8 @@ class CotizacionesController extends Controller {
             ->whereIn('cotizaciones_adicionales.id', $ids_adicionales)
         ->get();
 
+        $acabado_aluminio = DB::table('acabados')->where('id', $parametros->id_acabado_aluminio)->first()->tratamiento_fppro;
+
 
         //EJEMPLO DE ARREGLO ESPERADO:
         $total_global_adicionales =0;
@@ -3227,7 +3236,7 @@ class CotizacionesController extends Controller {
             'direccion'=> $informacion_general->direccion_obra,
             // 'ciudad'=>'Bucaramanga',
             'ciudad'=> $informacion_general->ciudad_obra,
-            'consolidado'=> $parametros->color_aluminio,
+            'consolidado'=> $acabado_aluminio,
             'administracion' => $costos_totales->porcentaje_administracion,
             'imprevistos'=> $costos_totales->porcentaje_imprevistos,
             'utilidad'=> $costos_totales->porcentaje_utilidad,
@@ -5306,6 +5315,8 @@ class CotizacionesController extends Controller {
                 ->where('id',$versionCotizacion->parametro)
             ->first();
 
+            $acabado_aluminio = DB::table('acabados')->where('id', $parametros->id_acabado_aluminio)->first()->tratamiento_fppro;
+
             $costos_totales =DB::table('cotizaciones_totales as ct')
                 ->select(        
 
@@ -5438,6 +5449,7 @@ class CotizacionesController extends Controller {
                 'adicionales' =>$datosAdicionales,
                 'costos_totales' =>$costos_totales,
                 'parametros' =>$parametros,
+                'acabado_aluminio' =>$acabado_aluminio,
             ]);
 
         } catch (\Throwable $th) {
