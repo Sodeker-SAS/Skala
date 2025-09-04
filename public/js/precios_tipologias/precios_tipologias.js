@@ -17,14 +17,15 @@ var vue_precios_tipologias = new Vue({
             minimo_largo: "",
             maximo_largo: "",
             observaciones: "",
+            estado: 1,
         },
-        btnMostrar: "",
+        tipoVista: "",
         hoveredCell: { row: null, col: null },
     },
     methods: {
         AbrirModalImportar() {
             $("#modal-importar").modal("show");
-            this.btnMostrar = "importar";
+            this.tipoVista = "importar";
             this.LimpiarFormulario();
         },
         LimpiarFormulario() {
@@ -36,6 +37,7 @@ var vue_precios_tipologias = new Vue({
                 minimo_largo: "",
                 maximo_largo: "",
                 observaciones: "",
+                estado: 1,
             };
             this.precios_tipologias_lines = [];
             $("#file_archivo_precios_tipologias").val("");
@@ -61,14 +63,6 @@ var vue_precios_tipologias = new Vue({
             vue_global.ajax_datatable_peticion(id_tabla);
         },
         ImportarPreciosTipologias() {
-            // let { minimo_largo, maximo_largo, minimo_alto, maximo_alto } =
-            //     this.registro;
-
-            // // Convertir a enteros
-            // minimo_largo = parseInt(minimo_largo);
-            // maximo_largo = parseInt(maximo_largo);
-            // minimo_alto = parseInt(minimo_alto);
-            // maximo_alto = parseInt(maximo_alto);
             let id_tipologia = $("#sel_tipologia").val();
             let id_sistema = $("#sel_sistema").val();
             let archivo = $("#file_archivo_precios_tipologias").val();
@@ -88,40 +82,6 @@ var vue_precios_tipologias = new Vue({
                 return mostrarAlerta("Seleccione una tipología.");
             if (esVacio(id_sistema) || id_sistema == 0)
                 return mostrarAlerta("Seleccione un sistema.");
-
-            // let camposNumericos = [
-            //     { nombre: "mínimo largo", valor: minimo_largo },
-            //     { nombre: "máximo largo", valor: maximo_largo },
-            //     { nombre: "mínimo alto", valor: minimo_alto },
-            //     { nombre: "máximo alto", valor: maximo_alto },
-            // ];
-
-            // for (let campo of camposNumericos) {
-            //     if (esVacio(campo.valor))
-            //         return mostrarAlerta(`Ingrese el ${campo.nombre}.`);
-            //     if (campo.valor < 0)
-            //         return mostrarAlerta(
-            //             `El ${campo.nombre} no puede ser menor a 0.`
-            //         );
-            // }
-
-            // if (minimo_largo > maximo_largo)
-            //     return mostrarAlerta(
-            //         "El mínimo largo no puede ser mayor al máximo largo."
-            //     );
-            // if (minimo_alto > maximo_alto)
-            //     return mostrarAlerta(
-            //         "El mínimo alto no puede ser mayor al máximo alto."
-            //     );
-
-            // if (minimo_largo == maximo_largo)
-            //     return mostrarAlerta(
-            //         "El mínimo largo no puede ser igual al máximo largo."
-            //     );
-            // if (minimo_alto == maximo_alto)
-            //     return mostrarAlerta(
-            //         "El mínimo alto no puede ser igual al máximo alto."
-            //     );
 
             if (esVacio(archivo))
                 return mostrarAlerta("Seleccione un archivo para importar.");
@@ -154,7 +114,7 @@ var vue_precios_tipologias = new Vue({
                             id_sistema,
                             observaciones: this.registro.observaciones,
                         };
-                        this.showLoading();
+                        this.showLoading("Importanto");
 
                         vue_global.ajax_archivo_peticion(
                             "ImportarPreciosTipologias",
@@ -190,10 +150,11 @@ var vue_precios_tipologias = new Vue({
             ]);
         },
         MostrarPrecioTipologia(id, tipo) {
+            this.LimpiarFormulario();
             let registro = {
                 id: id,
             };
-            this.btnMostrar = tipo;
+            this.tipoVista = tipo;
             vue_global.ajax_peticion("MostrarPrecioTipologia", registro, [
                 (respuesta) => {
                     $("#sel_sistema")
@@ -233,9 +194,9 @@ var vue_precios_tipologias = new Vue({
         FormatearNumeroMostrar(numero) {
             return vue_global.FormatearNumeroMostrar(numero);
         },
-        showLoading() {
+        showLoading(mensaje) {
             Swal.fire({
-                title: "Importando",
+                title: mensaje,
                 text: "Por favor, espere...",
                 allowOutsideClick: false,
                 didOpen: () => {
@@ -294,14 +255,129 @@ var vue_precios_tipologias = new Vue({
             this.precios_tipologias = personasFiltradas;
             this.InicializarTabla("tabla-precios-tipologias");
         },
+        HabilitarEdicion(){
+            this.tipoVista = "editar";
+        },
+        initSelect2(){
+            $(".select2").select2({
+                dropdownParent: $("#modal-importar"),
+            });
+        },
+        HideCargando(){
+            $("#layout-wrapper").css("display", "");
+            $("#cargando-skala").css("display", "none");
+        },
+        ActualizarPrecioTipologia() {
+            let archivo = $("#file_archivo_precios_tipologias").val();
+            let esVacio = (valor) =>
+                valor == "" || valor == null || valor == undefined;
+            let mostrarAlerta = (mensaje) => {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Alerta",
+                    text: mensaje,
+                });
+            };
+            if (esVacio(archivo))
+                return mostrarAlerta("Seleccione un archivo para importar.");
+            let swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+            swalWithBootstrapButtons
+                .fire({
+                    title: "Alerta",
+                    text: "¿Está seguro que desea actualizar este registro?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    confirmButtonText: "Sí, actualizar!",
+                    cancelButtonText: "No, cancelar!",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        let registro = {
+                            id: this.registro.id,
+                            observaciones: this.registro.observaciones,
+                        };
+                        this.showLoading("Actualizando");
+
+                        vue_global.ajax_archivo_peticion(
+                            "ActualizarPrecioTipologia",
+                            "file_archivo_precios_tipologias",
+                            registro,
+                            [
+                                (respuesta) => {
+                                    Swal.fire({
+                                        icon: respuesta.Tipo,
+                                        title: respuesta.Titulo,
+                                        text: respuesta.Respuesta,
+                                        timer:
+                                            respuesta.Tipo == "success"
+                                                ? 1500
+                                                : "",
+                                    });
+                                    this.hideLoading();
+                                    if (respuesta.Tipo == "success") {
+                                        $("#modal-importar").modal("hide");
+                                        this.ListarPreciosTipologias();
+                                    }
+                                },
+                            ]
+                        );
+                    }
+                });
+        },
+        AnularPrecioTipologia(){
+            let swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+            swalWithBootstrapButtons
+                .fire({
+                    title: "Alerta",
+                    text: "¿Está seguro que desea anular este registro?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    confirmButtonText: "Sí, anular!",
+                    cancelButtonText: "No, cancelar!",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                if (result.isConfirmed) {
+                    let registro = {
+                        id: this.registro.id,
+                    };
+                    vue_global.ajax_peticion("AnularPrecioTipologia", registro, [
+                        (respuesta) => {
+                            Swal.fire({
+                                icon: respuesta.Tipo,
+                                title: respuesta.Titulo,
+                                text: respuesta.Respuesta,
+                                timer: respuesta.Tipo == "success" ? 1500 : "",
+                            });
+                            if (respuesta.Tipo == "success") {
+                                $("#modal-importar").modal("hide");
+                                this.ListarPreciosTipologias();
+                            }
+                        },
+                    ]);
+                }
+            });
+        }
     },
     mounted() {
-        $("#layout-wrapper").css("display", "");
-        $("#cargando-skala").css("display", "none");
+        this.HideCargando();
         this.ListarPreciosTipologias();
         this.ListarSistemas();
-        $(".select2").select2({
-            dropdownParent: $("#modal-importar"),
-        });
+        this.initSelect2();
     },
 });
