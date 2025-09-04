@@ -207,10 +207,10 @@ Vue.component("comp-mostrar-cotizacion", {
             `
           : "";
           
-          const fileName = `Cotizacion-${new Date().toISOString()}.pdf`;
           const fechaFormateada = new Date()
-            .toISOString()
+          .toISOString()
             .split("T")[0];
+            const fileName = `COT_${encabezado_codigo}_${fechaFormateada}.pdf`;
 
           const crearItemHTML = (item, index) => `
             <div style="width: 95%; display: flex; margin-top:20px; background-color: #e0e0e0ff;">
@@ -273,7 +273,7 @@ Vue.component("comp-mostrar-cotizacion", {
               </div>
               <div style="text-align: start; width: 50%; padding-left:10px; border-bottom: 1px solid black; border-left: 1px solid black;">
                 <div style="padding:4px;">
-                  <p style="margin: 0; font-size: 8px; "><strong>Area: </strong>${item.area}</p>
+                  <p style="margin: 0; font-size: 8px; "><strong>Area: </strong>${item.area.toFixed(2).replace(".", ",")}
                 </div>
               </div>
               <div style="text-align: start; width: 50%; padding-left:10px; border-bottom: 1px solid black; border-left: 1px solid black;">
@@ -446,23 +446,25 @@ Vue.component("comp-mostrar-cotizacion", {
                         </span>
                       </div>
 
-                      <div style="padding:5px; border-bottom:1px dashed #b3b3b3; display:flex; align-items:center;">
-                        <span style="flex:0.5; font-size:9px;"><strong>Descuento:</strong></span>
-                        <span style="flex:0.3; font-size:9px; text-align:right;">
-                          ${ new Intl.NumberFormat("es-CO", {
-                            minimumFractionDigits: 0, 
-                            maximumFractionDigits: 2
-                          }).format(costos_totales.porcentaje_descuento || 0) }%
-                        </span>
-                        <span style="flex:1; font-size:9px; text-align:right;">
-                          ${new Intl.NumberFormat("es-CO", {
-                            style: "currency",
-                            currency: "COP",
-                            minimumFractionDigits: 0, 
-                            maximumFractionDigits: 0 
-                          }).format(costos_totales.valor_descuento || 0) }
-                        </span>
-                      </div>
+                      ${ (costos_totales.valor_descuento != "0.00" || costos_totales.porcentaje_descuento != "0.00") ? `
+                        <div style="padding:5px; border-bottom:1px dashed #b3b3b3; display:flex; align-items:center;">
+                          <span style="flex:0.5; font-size:9px;"><strong>Descuento:</strong></span>
+                          <span style="flex:0.3; font-size:9px; text-align:right;">
+                            ${ new Intl.NumberFormat("es-CO", {
+                              minimumFractionDigits: 0, 
+                              maximumFractionDigits: 2
+                            }).format(costos_totales.porcentaje_descuento || 0) }%
+                          </span>
+                          <span style="flex:1; font-size:9px; text-align:right;">
+                            ${ new Intl.NumberFormat("es-CO", {
+                              style: "currency",
+                              currency: "COP",
+                              minimumFractionDigits: 0, 
+                              maximumFractionDigits: 0 
+                            }).format(costos_totales.valor_descuento || 0) }
+                          </span>
+                        </div>
+                      ` : '' }
 
                       <div style="padding:5px; border-bottom:1px dashed #b3b3b3; display:flex; align-items:center;">
                         <span style="flex:0.5; font-size:9px;"><strong>Subtotal:</strong></span>
@@ -513,23 +515,25 @@ Vue.component("comp-mostrar-cotizacion", {
                         </span>
                       </div>
 
-                      <div style="padding:5px; border-bottom: 1px dashed #b3b3b3; display:flex;">
-                        <span style="flex:0.5; font-size:9px;"><strong>Descuento:</strong></span>
-                        <span style="flex:0.3; font-size:9px; text-align:right;">
-                          ${ new Intl.NumberFormat("es-CO", {
-                            minimumFractionDigits: 0, 
-                            maximumFractionDigits: 2
-                          }).format(costos_totales.porcentaje_descuento || 0) }%
-                        </span>
-                        <span  style="flex:1; font-size:9px; text-align:right;">
-                          ${new Intl.NumberFormat("es-CO", {
-                            style: "currency",
-                            currency: "COP",
-                            minimumFractionDigits: 0, 
-                            maximumFractionDigits: 0 
-                          }).format(costos_totales.valor_descuento || 0) }
-                        </span>
-                      </div>
+                      ${ (costos_totales.valor_descuento != "0.00" || costos_totales.porcentaje_descuento != "0.00") ? `
+                        <div style="padding:5px; border-bottom:1px dashed #b3b3b3; display:flex; align-items:center;">
+                          <span style="flex:0.5; font-size:9px;"><strong>Descuento:</strong></span>
+                          <span style="flex:0.3; font-size:9px; text-align:right;">
+                            ${ new Intl.NumberFormat("es-CO", {
+                              minimumFractionDigits: 0, 
+                              maximumFractionDigits: 2
+                            }).format(costos_totales.porcentaje_descuento || 0) }%
+                          </span>
+                          <span style="flex:1; font-size:9px; text-align:right;">
+                            ${ new Intl.NumberFormat("es-CO", {
+                              style: "currency",
+                              currency: "COP",
+                              minimumFractionDigits: 0, 
+                              maximumFractionDigits: 0 
+                            }).format(costos_totales.valor_descuento || 0) }
+                          </span>
+                        </div>
+                      ` : '' }
 
                       <div style="padding:5px; border-bottom: 1px dashed #b3b3b3; display:flex;">
                         <span style="flex:0.5; font-size:9px;"><strong>Sub Total:</strong></span>
@@ -647,23 +651,25 @@ Vue.component("comp-mostrar-cotizacion", {
                         </span>
                       </div>
 
-                      <div style="padding:5px; border-bottom:1px dashed #b3b3b3; display:flex; align-items:center;">
-                        <span style="flex:0.5; font-size:9px;"><strong>Descuento:</strong></span>
-                        <span style="flex:0.3; font-size:9px; text-align:right;">
-                          ${ new Intl.NumberFormat("es-CO", {
-                            minimumFractionDigits: 0, 
-                            maximumFractionDigits: 2
-                          }).format(costos_totales.porcentaje_descuento || 0) }%
-                        </span>
-                        <span style="flex:1; font-size:9px; text-align:right;">
-                          ${new Intl.NumberFormat("es-CO", {
-                            style: "currency",
-                            currency: "COP",
-                            minimumFractionDigits: 0, 
-                            maximumFractionDigits: 0 
-                          }).format(costos_totales.valor_descuento || 0) }
-                        </span>
-                      </div>
+                      ${ (costos_totales.valor_descuento != "0.00" || costos_totales.porcentaje_descuento != "0.00") ? `
+                        <div style="padding:5px; border-bottom:1px dashed #b3b3b3; display:flex; align-items:center;">
+                          <span style="flex:0.5; font-size:9px;"><strong>Descuento:</strong></span>
+                          <span style="flex:0.3; font-size:9px; text-align:right;">
+                            ${ new Intl.NumberFormat("es-CO", {
+                              minimumFractionDigits: 0, 
+                              maximumFractionDigits: 2
+                            }).format(costos_totales.porcentaje_descuento || 0) }%
+                          </span>
+                          <span style="flex:1; font-size:9px; text-align:right;">
+                            ${ new Intl.NumberFormat("es-CO", {
+                              style: "currency",
+                              currency: "COP",
+                              minimumFractionDigits: 0, 
+                              maximumFractionDigits: 0 
+                            }).format(costos_totales.valor_descuento || 0) }
+                          </span>
+                        </div>
+                      ` : '' }
 
                       <div style="padding:5px; display:flex; align-items:center;">
                         <span style="flex:0.5; font-size:9px;"><strong>Sub Total:</strong></span>
@@ -737,21 +743,23 @@ Vue.component("comp-mostrar-cotizacion", {
                         </div>
                       </div>
                       ${bloqueResumenTotales}
-                      <div style="width: 95%; display: flex; margin-top:10px;">
-                        <div style="text-align: start; width: 100%; padding-left:10px; padding-right:10px; border: 1px solid black; ">
-                          <div style="padding:5px; display: flex; justify-content: space-between;">
-                            <span style="margin: 0; font-size: 12px;"><strong>TOTAL CON ADICIONALES: </strong></span>
-                            <span style="margin: 0; font-size: 12px;">
-                              ${new Intl.NumberFormat("es-CO", {
-                                style: "currency",
-                                currency: "COP",
-                                minimumFractionDigits: 0, 
-                                maximumFractionDigits: 0 
-                              }).format(totalGlobal || 0) }
-                            </span>
+                      ${ (adicionales.length > 0) ? `
+                        <div style="width: 95%; display: flex; margin-top:10px;">
+                          <div style="text-align: start; width: 100%; padding-left:10px; padding-right:10px; border: 1px solid black; ">
+                            <div style="padding:5px; display: flex; justify-content: space-between;">
+                              <span style="margin: 0; font-size: 12px;"><strong>TOTAL CON ADICIONALES: </strong></span>
+                              <span style="margin: 0; font-size: 12px;">
+                                ${new Intl.NumberFormat("es-CO", {
+                                  style: "currency",
+                                  currency: "COP",
+                                  minimumFractionDigits: 0, 
+                                  maximumFractionDigits: 0 
+                                }).format(totalGlobal || 0) }
+                              </span>
+                            </div>
                           </div>
                         </div>
-                      </div>
+                      ` : '' }
                     </div>
                   `;
                 bloquesPaginas.push(htmlResumen);
@@ -772,21 +780,23 @@ Vue.component("comp-mostrar-cotizacion", {
                     </div>
                   </div>
                   ${bloqueResumenTotales}
-                  <div style="width: 95%; display: flex; margin-top:10px;">
-                    <div style="text-align: start; width: 100%; padding-left:10px; padding-right:10px; border: 1px solid black; ">
-                      <div style="padding:5px; display: flex; justify-content: space-between;">
-                        <span style="margin: 0; font-size: 12px;"><strong>TOTAL CON ADICIONALES: </strong></span>
-                        <span style="margin: 0; font-size: 12px;">
-                          ${new Intl.NumberFormat("es-CO", {
-                            style: "currency",
-                            currency: "COP",
-                            minimumFractionDigits: 0, 
-                            maximumFractionDigits: 0 
-                          }).format(totalGlobal || 0) }
-                        </span>
+                  ${ (adicionales.length > 0) ? `
+                    <div style="width: 95%; display: flex; margin-top:10px;">
+                      <div style="text-align: start; width: 100%; padding-left:10px; padding-right:10px; border: 1px solid black; ">
+                        <div style="padding:5px; display: flex; justify-content: space-between;">
+                          <span style="margin: 0; font-size: 12px;"><strong>TOTAL CON ADICIONALES: </strong></span>
+                          <span style="margin: 0; font-size: 12px;">
+                            ${new Intl.NumberFormat("es-CO", {
+                              style: "currency",
+                              currency: "COP",
+                              minimumFractionDigits: 0, 
+                              maximumFractionDigits: 0 
+                            }).format(totalGlobal || 0) }
+                          </span>
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  ` : '' }
                 </div>
               `;
               bloquesPaginas.push(htmlResumenUnica);
