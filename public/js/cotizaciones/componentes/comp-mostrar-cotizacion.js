@@ -121,6 +121,11 @@ Vue.component("comp-mostrar-cotizacion", {
     },
 
     ExportarExcelCotizacion() {
+      
+      if (this.informacionGeneral.estado != 3) { // Solo se puede exportar si la cotización está aprobada
+        return;
+      }
+
       const url = `${window.location.origin}/GenerarExcelCotizacion/${this.idCotizacion}/${this.idVersionSeleccionada}`;
       console.log('URL', url, 'id', this.idCotizacion, 'version', this.idVersionSeleccionada);
       window.open(url, '_blank'); 
@@ -134,6 +139,11 @@ Vue.component("comp-mostrar-cotizacion", {
     },
 
     ExportarPDFCotizacion() {
+
+      if (this.informacionGeneral.estado != 3) { // Solo se puede exportar si la cotización está aprobada
+        return;
+      }
+
       let registro ={
         idCotizacion: this.idCotizacion,
         idVersion: this.idVersionSeleccionada
@@ -1336,7 +1346,7 @@ Vue.component("comp-mostrar-cotizacion", {
                             <div class="d-flex align-items-center">
                               <div class="flex-shrink-0 me-3">
                                 <div class="avatar-sm">
-                                  <div class="avatar-title bg-light text-success rounded fs-24">
+                                  <div :class="informacionGeneral.estado == 3 ? 'avatar-title bg-light text-success rounded fs-24' : 'avatar-title bg-light text-muted rounded fs-24'">
                                     <i class="ri-file-excel-2-line"></i>
                                   </div>
                                 </div>
@@ -1345,11 +1355,21 @@ Vue.component("comp-mostrar-cotizacion", {
                                 <h5 class="fs-13 mb-1">
                                   <a href="#" class="text-body text-truncate d-block" @click="ExportarExcelCotizacion()">cotizacion.xls</a>
                                 </h5>
-                                <div>2.2MB</div>
+                                <div>
+                                  2.2MB [
+                                  {{
+                                    informacionGeneral.estado == 3
+                                      ? 'Aprobado'
+                                      : (informacionGeneral.estado == 4
+                                        ? 'Rechazado'
+                                        : 'Pendiente por aprobación')
+                                  }}
+                                  ]
+                                </div>
                               </div>
                               <div class="flex-shrink-0 ms-2">
                                 <div class="d-flex gap-1">
-                                  <button type="button" class="btn btn-icon text-muted btn-sm fs-18" @click="ExportarExcelCotizacion()">
+                                  <button type="button" class="btn btn-icon text-muted btn-sm fs-18" @click="ExportarExcelCotizacion()" v-if="informacionGeneral.estado == 3">
                                     <i class="ri-download-2-line"></i>
                                   </button>
                                 </div>
@@ -1388,7 +1408,7 @@ Vue.component("comp-mostrar-cotizacion", {
                             <div class="d-flex align-items-center">
                               <div class="flex-shrink-0 me-3">
                                 <div class="avatar-sm">
-                                  <div class="avatar-title bg-light text-danger rounded fs-24">
+                                  <div :class="informacionGeneral.estado == 3 ? 'avatar-title bg-light text-success rounded fs-24' : 'avatar-title bg-light text-muted rounded fs-24'">
                                     <i class="ri-file-ppt-2-line"></i>
                                   </div>
                                 </div>
@@ -1397,11 +1417,21 @@ Vue.component("comp-mostrar-cotizacion", {
                                 <h5 class="fs-13 mb-1">
                                   <a href="#" class="text-body text-truncate d-block" @click="ExportarPDFCotizacion()">cotizacion.pdf</a>
                                 </h5>
-                                <div>2.2MB</div>
+                                <div>
+                                  2.2MB [
+                                  {{
+                                    informacionGeneral.estado == 3
+                                      ? 'Aprobado'
+                                      : (informacionGeneral.estado == 4
+                                        ? 'Rechazado'
+                                        : 'Pendiente por aprobación')
+                                  }}
+                                  ]
+                                </div>
                               </div>
                               <div class="flex-shrink-0 ms-2">
                                 <div class="d-flex gap-1">
-                                  <button type="button" class="btn btn-icon text-muted btn-sm fs-18" @click="ExportarPDFCotizacion()">
+                                  <button type="button" class="btn btn-icon text-muted btn-sm fs-18" @click="ExportarPDFCotizacion()" v-if="informacionGeneral.estado == 3">
                                     <i class="ri-download-2-line"></i>
                                   </button>
                                 </div>
