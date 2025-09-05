@@ -119,7 +119,7 @@ var vue_precios_tipologias = new Vue({
                             id_sistema,
                             observaciones: this.registro.observaciones,
                         };
-                        this.showLoading("Importanto");
+                        this.showLoading("Importando");
 
                         vue_global.ajax_archivo_peticion(
                             "ImportarPreciosTipologias",
