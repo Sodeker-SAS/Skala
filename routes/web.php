@@ -996,7 +996,7 @@ Route::post('ListarPreciosTipologias', [PreciosTipologiasController::class,'List
 Route::post('ImportarPreciosTipologias', [PreciosTipologiasController::class,'ImportarPreciosTipologias'])->middleware('auth');
 Route::post('MostrarPrecioTipologia', [PreciosTipologiasController::class,'MostrarPrecioTipologia'])->middleware('auth');
 Route::post('ActualizarPrecioTipologia', [PreciosTipologiasController::class,'ActualizarPrecioTipologia'])->middleware('auth');
-Route::post('AnularPrecioTipologia', [PreciosTipologiasController::class,'AnularPrecioTipologia'])->middleware('auth');
+Route::post('CambiarEstadoPrecioTipologia', [PreciosTipologiasController::class,'CambiarEstadoPrecioTipologia'])->middleware('auth');
 
 // Cotizaciones
 Route::get('cotizaciones', [CotizacionesController::class, 'index'])->middleware('auth')->name('cotizaciones');

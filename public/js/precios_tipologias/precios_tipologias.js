@@ -20,6 +20,7 @@ var vue_precios_tipologias = new Vue({
             estado: 1,
         },
         tipoVista: "",
+        tipoUser: "",
         hoveredCell: { row: null, col: null },
     },
     methods: {
@@ -332,7 +333,7 @@ var vue_precios_tipologias = new Vue({
                     }
                 });
         },
-        AnularPrecioTipologia(){
+        CambiarEstadoPrecioTipologia(estado, title){
             let swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
                     confirmButton: "btn btn-success",
@@ -343,11 +344,11 @@ var vue_precios_tipologias = new Vue({
             swalWithBootstrapButtons
                 .fire({
                     title: "Alerta",
-                    text: "¿Está seguro que desea anular este registro?",
+                    text: `¿Está seguro que desea ${title} este registro?`,
                     icon: "warning",
                     showCancelButton: true,
                     showCloseButton: true,
-                    confirmButtonText: "Sí, anular!",
+                    confirmButtonText: `Sí, ${title}!`,
                     cancelButtonText: "No, cancelar!",
                     reverseButtons: true,
                 })
@@ -355,8 +356,9 @@ var vue_precios_tipologias = new Vue({
                 if (result.isConfirmed) {
                     let registro = {
                         id: this.registro.id,
+                        estado: estado,
                     };
-                    vue_global.ajax_peticion("AnularPrecioTipologia", registro, [
+                    vue_global.ajax_peticion("CambiarEstadoPrecioTipologia", registro, [
                         (respuesta) => {
                             Swal.fire({
                                 icon: respuesta.Tipo,
@@ -372,9 +374,17 @@ var vue_precios_tipologias = new Vue({
                     ]);
                 }
             });
-        }
+        },
+        ObtenerRolUsuario() {
+            vue_global.ajax_peticion("ObtenerRolUsuario", null, [
+                (respuesta) => {
+                    this.tipoUser = respuesta.tipoUser;
+                },
+            ]);
+        },
     },
     mounted() {
+        this.ObtenerRolUsuario();
         this.HideCargando();
         this.ListarPreciosTipologias();
         this.ListarSistemas();
