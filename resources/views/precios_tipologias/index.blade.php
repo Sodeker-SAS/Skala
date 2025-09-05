@@ -88,6 +88,9 @@
                                         <option value="0">Seleccione...</option>
                                         <option v-for="tipologia in tipologias" :value="tipologia.id" v-text="tipologia.descripcion"></option>
                                     </select>
+                                    <span class="text-danger fs-12 d-flex align-items-center" v-if="mostrarAlerta">
+                                        <i class="ri-error-warning-line me-1"></i>Ya existe una lista de precios activa para esta tipología.
+                                    </span>
                                 </div>
                             </div>
                             <div class="row" v-show="tipoVista == 'ver'">
@@ -125,7 +128,7 @@
                                     <div class="d-flex justify-content-end mb-3">
                                         <button type="button" class="btn btn-soft-warning me-2" @click="HabilitarEdicion()" v-if="registro.estado == 1 && (tipoUser == 'admin' || tipoUser == 'presupuestos')"><i class="ri-edit-box-line align-middle me-1"></i>Editar</button>
                                         <button type="button" class="btn btn-soft-danger" @click="CambiarEstadoPrecioTipologia(0, 'inactivar')" v-if="registro.estado == 1 && (tipoUser == 'admin' || tipoUser == 'presupuestos')"><i class="ri-close-circle-line align-middle me-1"></i>Inactivar</button>
-                                        <button type="button" class="btn btn-soft-success" @click="CambiarEstadoPrecioTipologia(1, 'activar')" v-if="registro.estado == 0 && (tipoUser == 'admin' || tipoUser == 'presupuestos')"><i class="ri-checkbox-circle-line align-middle me-1"></i>Activar</button>
+                                        <button type="button" class="btn btn-soft-success" @click="CambiarEstadoPrecioTipologia(1, 'activar')" v-if="registro.estado == 0 && (tipoUser == 'admin' || tipoUser == 'presupuestos') && registro.existeOtraListaActiva == false"><i class="ri-checkbox-circle-line align-middle me-1"></i>Activar</button>
                                     </div>
                                     <template>
                                         <div class="table-responsive" style="overflow: auto; max-height: 500px; position: relative;">

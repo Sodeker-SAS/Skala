@@ -18,9 +18,11 @@ var vue_precios_tipologias = new Vue({
             maximo_largo: "",
             observaciones: "",
             estado: 1,
+            existeOtraListaActiva: false,
         },
         tipoVista: "",
         tipoUser: "",
+        mostrarAlerta: false,
         hoveredCell: { row: null, col: null },
     },
     methods: {
@@ -39,6 +41,7 @@ var vue_precios_tipologias = new Vue({
                 maximo_largo: "",
                 observaciones: "",
                 estado: 1,
+                existeOtraListaActiva: false,
             };
             this.precios_tipologias_lines = [];
             $("#file_archivo_precios_tipologias").val("");
@@ -86,6 +89,7 @@ var vue_precios_tipologias = new Vue({
 
             if (esVacio(archivo))
                 return mostrarAlerta("Seleccione un archivo para importar.");
+            if (this.mostrarAlerta) return mostrarAlerta("Ya existe una lista de precios activa para esta tipología.");
 
             this.registro.id_tipologia = id_tipologia;
             this.registro.id_sistema = id_sistema;
@@ -382,6 +386,32 @@ var vue_precios_tipologias = new Vue({
                 },
             ]);
         },
+        ValidarTipologia(id_tipologia) {
+            this.registro.id_tipologia = id_tipologia;
+
+            // Si no hay tipología seleccionada (0 o vacío), no mostrar alerta
+            if (!id_tipologia || id_tipologia == 0) {
+                this.mostrarAlerta = false;
+                return;
+            }
+
+            let encontrada = this.precios_tipologiasold.find((item) => {
+                // Condición base: misma tipología, mismo sistema, estado activo
+                let coincide =
+                    item.id_tipologia == id_tipologia &&
+                    item.id_sistema == this.registro.id_sistema &&
+                    item.estado == 1;
+
+                // Si estamos editando un registro, excluir el mismo
+                if (this.registro.id && this.registro.id != "") {
+                    return coincide && item.id != this.registro.id;
+                }
+
+                return coincide;
+            });
+
+            this.mostrarAlerta = !!encontrada;
+        }
     },
     mounted() {
         this.ObtenerRolUsuario();

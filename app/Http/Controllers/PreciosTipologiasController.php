@@ -734,6 +734,7 @@ class PreciosTipologiasController extends Controller
         $precio_tipologia = [];
         $precios_tipologias_lines = [];
         try {
+            // Obtener el registro base
             $precio_tipologia = DB::table('precios_tipologias')
                 ->leftJoin('sistemas', 'precios_tipologias.id_sistema', '=', 'sistemas.id')
                 ->leftJoin('sistemas_tipologias', 'precios_tipologias.id_tipologia', '=', 'sistemas_tipologias.id')
@@ -752,6 +753,23 @@ class PreciosTipologiasController extends Controller
                 )
                 ->where('precios_tipologias.id', $datos->id)
                 ->first();
+
+            // Bandera: ¿existe otra lista activa con la misma tipología y sistema?
+            $existeOtraListaActiva = false;
+
+            if ($precio_tipologia) {
+                $existeOtraListaActiva = DB::table('precios_tipologias as p2')
+                    ->where('p2.id_sistema',  $precio_tipologia->id_sistema)
+                    ->where('p2.id_tipologia', $precio_tipologia->id_tipologia)
+                    ->where('p2.estado', 1)
+                    ->where('p2.id', '<>', $precio_tipologia->id) // excluir el actual
+                    ->exists();
+            }
+
+            // Opcional: adjuntar la bandera al objeto o responder en JSON
+            if ($precio_tipologia) {
+                $precio_tipologia->existeOtraListaActiva = $existeOtraListaActiva;
+            }
 
             $precios_tipologias_lines = DB::table('precios_tipologias_lines')
                 ->where('id_precio_tipologia', $datos->id)
