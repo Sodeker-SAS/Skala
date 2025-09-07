@@ -18,8 +18,11 @@ var vue_precios_tipologias = new Vue({
             maximo_largo: "",
             observaciones: "",
             estado: 1,
+            existeOtraListaActiva: false,
         },
         tipoVista: "",
+        tipoUser: "",
+        mostrarAlerta: false,
         hoveredCell: { row: null, col: null },
     },
     methods: {
@@ -38,6 +41,7 @@ var vue_precios_tipologias = new Vue({
                 maximo_largo: "",
                 observaciones: "",
                 estado: 1,
+                existeOtraListaActiva: false,
             };
             this.precios_tipologias_lines = [];
             $("#file_archivo_precios_tipologias").val("");
@@ -85,6 +89,7 @@ var vue_precios_tipologias = new Vue({
 
             if (esVacio(archivo))
                 return mostrarAlerta("Seleccione un archivo para importar.");
+            if (this.mostrarAlerta) return mostrarAlerta("Ya existe una lista de precios activa para esta tipología.");
 
             this.registro.id_tipologia = id_tipologia;
             this.registro.id_sistema = id_sistema;
@@ -114,7 +119,7 @@ var vue_precios_tipologias = new Vue({
                             id_sistema,
                             observaciones: this.registro.observaciones,
                         };
-                        this.showLoading("Importanto");
+                        this.showLoading("Importando");
 
                         vue_global.ajax_archivo_peticion(
                             "ImportarPreciosTipologias",
@@ -332,7 +337,7 @@ var vue_precios_tipologias = new Vue({
                     }
                 });
         },
-        AnularPrecioTipologia(){
+        CambiarEstadoPrecioTipologia(estado, title){
             let swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
                     confirmButton: "btn btn-success",
@@ -343,11 +348,11 @@ var vue_precios_tipologias = new Vue({
             swalWithBootstrapButtons
                 .fire({
                     title: "Alerta",
-                    text: "¿Está seguro que desea anular este registro?",
+                    text: `¿Está seguro que desea ${title} este registro?`,
                     icon: "warning",
                     showCancelButton: true,
                     showCloseButton: true,
-                    confirmButtonText: "Sí, anular!",
+                    confirmButtonText: `Sí, ${title}!`,
                     cancelButtonText: "No, cancelar!",
                     reverseButtons: true,
                 })
@@ -355,8 +360,9 @@ var vue_precios_tipologias = new Vue({
                 if (result.isConfirmed) {
                     let registro = {
                         id: this.registro.id,
+                        estado: estado,
                     };
-                    vue_global.ajax_peticion("AnularPrecioTipologia", registro, [
+                    vue_global.ajax_peticion("CambiarEstadoPrecioTipologia", registro, [
                         (respuesta) => {
                             Swal.fire({
                                 icon: respuesta.Tipo,
@@ -372,9 +378,43 @@ var vue_precios_tipologias = new Vue({
                     ]);
                 }
             });
+        },
+        ObtenerRolUsuario() {
+            vue_global.ajax_peticion("ObtenerRolUsuario", null, [
+                (respuesta) => {
+                    this.tipoUser = respuesta.tipoUser;
+                },
+            ]);
+        },
+        ValidarTipologia(id_tipologia) {
+            this.registro.id_tipologia = id_tipologia;
+
+            // Si no hay tipología seleccionada (0 o vacío), no mostrar alerta
+            if (!id_tipologia || id_tipologia == 0) {
+                this.mostrarAlerta = false;
+                return;
+            }
+
+            let encontrada = this.precios_tipologiasold.find((item) => {
+                // Condición base: misma tipología, mismo sistema, estado activo
+                let coincide =
+                    item.id_tipologia == id_tipologia &&
+                    item.id_sistema == this.registro.id_sistema &&
+                    item.estado == 1;
+
+                // Si estamos editando un registro, excluir el mismo
+                if (this.registro.id && this.registro.id != "") {
+                    return coincide && item.id != this.registro.id;
+                }
+
+                return coincide;
+            });
+
+            this.mostrarAlerta = !!encontrada;
         }
     },
     mounted() {
+        this.ObtenerRolUsuario();
         this.HideCargando();
         this.ListarPreciosTipologias();
         this.ListarSistemas();

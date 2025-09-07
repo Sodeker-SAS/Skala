@@ -53,7 +53,7 @@
                                     <td>@{{item.minimo_alto}} mm - @{{item.maximo_alto}} mm</td>
                                     <td>
                                         <span class="badge badge-soft-success" v-if="item.estado == 1">Activo</span>
-                                        <span class="badge badge-soft-danger" v-else>Anulado</span>
+                                        <span class="badge badge-soft-danger" v-else>Inactivo</span>
                                     </td>
 									{{-- <td>
 										<a class="link-primary" style="margin-inline: 5px; cursor:pointer;" @click="MostrarPrecioTipologia(item.id,'ver')"><i class="ri-eye-line align-middle fs-16"></i></a>
@@ -88,6 +88,9 @@
                                         <option value="0">Seleccione...</option>
                                         <option v-for="tipologia in tipologias" :value="tipologia.id" v-text="tipologia.descripcion"></option>
                                     </select>
+                                    <span class="text-danger fs-12 d-flex align-items-center" v-if="mostrarAlerta">
+                                        <i class="ri-error-warning-line me-1"></i>Ya existe una lista de precios activa para esta tipología.
+                                    </span>
                                 </div>
                             </div>
                             <div class="row" v-show="tipoVista == 'ver'">
@@ -122,10 +125,11 @@
                             </div>
                             <div class="row" v-show="tipoVista == 'ver'">
                                 <div class="col-12 mb-3">
-                                    <!--<div class="d-flex justify-content-end mb-3">
-                                        <button type="button" class="btn btn-soft-warning me-2" @click="HabilitarEdicion()" v-if="registro.estado == 1"><i class="ri-edit-box-line align-middle me-1"></i>Editar</button>
-                                        <button type="button" class="btn btn-soft-danger" @click="AnularPrecioTipologia()" v-if="registro.estado == 1"><i class="ri-close-circle-line align-middle me-1"></i>Anular</button>
-                                    </div>-->
+                                    <div class="d-flex justify-content-end mb-3">
+                                        <button type="button" class="btn btn-soft-warning me-2" @click="HabilitarEdicion()" v-if="registro.estado == 1 && (tipoUser == 'admin' || tipoUser == 'presupuestos')"><i class="ri-edit-box-line align-middle me-1"></i>Editar</button>
+                                        <button type="button" class="btn btn-soft-danger" @click="CambiarEstadoPrecioTipologia(0, 'inactivar')" v-if="registro.estado == 1 && (tipoUser == 'admin' || tipoUser == 'presupuestos')"><i class="ri-close-circle-line align-middle me-1"></i>Inactivar</button>
+                                        <button type="button" class="btn btn-soft-success" @click="CambiarEstadoPrecioTipologia(1, 'activar')" v-if="registro.estado == 0 && (tipoUser == 'admin' || tipoUser == 'presupuestos') && registro.existeOtraListaActiva == false"><i class="ri-checkbox-circle-line align-middle me-1"></i>Activar</button>
+                                    </div>
                                     <template>
                                         <div class="table-responsive" style="overflow: auto; max-height: 500px; position: relative;">
                                             <table class="table nowrap dataTable mb-0" id="tabla-precios-tipologias"
@@ -211,7 +215,7 @@
 	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 	<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
-	<script src="/js/global.js"></script>
-    <script src="/js/precios_tipologias/tools.js"></script>
-	<script src="/js/precios_tipologias/precios_tipologias.js"></script>
+	<script src="/js/global.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/precios_tipologias/tools.js?v={{ config('app.app_version') }}"></script>
+	<script src="/js/precios_tipologias/precios_tipologias.js?v={{ config('app.app_version') }}"></script>
 @stop

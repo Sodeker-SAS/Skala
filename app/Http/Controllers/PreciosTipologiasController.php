@@ -734,6 +734,7 @@ class PreciosTipologiasController extends Controller
         $precio_tipologia = [];
         $precios_tipologias_lines = [];
         try {
+            // Obtener el registro base
             $precio_tipologia = DB::table('precios_tipologias')
                 ->leftJoin('sistemas', 'precios_tipologias.id_sistema', '=', 'sistemas.id')
                 ->leftJoin('sistemas_tipologias', 'precios_tipologias.id_tipologia', '=', 'sistemas_tipologias.id')
@@ -752,6 +753,23 @@ class PreciosTipologiasController extends Controller
                 )
                 ->where('precios_tipologias.id', $datos->id)
                 ->first();
+
+            // Bandera: ¿existe otra lista activa con la misma tipología y sistema?
+            $existeOtraListaActiva = false;
+
+            if ($precio_tipologia) {
+                $existeOtraListaActiva = DB::table('precios_tipologias as p2')
+                    ->where('p2.id_sistema',  $precio_tipologia->id_sistema)
+                    ->where('p2.id_tipologia', $precio_tipologia->id_tipologia)
+                    ->where('p2.estado', 1)
+                    ->where('p2.id', '<>', $precio_tipologia->id) // excluir el actual
+                    ->exists();
+            }
+
+            // Opcional: adjuntar la bandera al objeto o responder en JSON
+            if ($precio_tipologia) {
+                $precio_tipologia->existeOtraListaActiva = $existeOtraListaActiva;
+            }
 
             $precios_tipologias_lines = DB::table('precios_tipologias_lines')
                 ->where('id_precio_tipologia', $datos->id)
@@ -828,7 +846,7 @@ class PreciosTipologiasController extends Controller
                     'Tipo'      => 'warning'
                 ], 200);
             }
-
+            DB::beginTransaction();
             // Actualizar encabezado de precios_tipologias
             $precio_tipologia = precios_tipologias::find($id);
             if (!$precio_tipologia) {
@@ -857,7 +875,49 @@ class PreciosTipologiasController extends Controller
             ]);
 
             // Eliminar los lines existentes
-            precios_tipologias_lines::where('id_precio_tipologia', $id)->delete();
+            $precios_tipologias_lines = DB::table('precios_tipologias_lines')
+                                ->where('id_precio_tipologia', $id)
+                                ->get();
+            $historial = [];
+            // Por cada línea de precios_tipologias_lines, verificar si está siendo usada en cotizaciones_items_composiciones_lines
+            foreach ($precios_tipologias_lines as $line) {
+                $existeEnCotizaciones = DB::table('cotizaciones_items_composiciones_lines')
+                    ->where('id_precio', $line->id)
+                    ->exists();
+
+                if ($existeEnCotizaciones) {
+                    // Si existe, agregar al historial antes de eliminar
+                    $historial[] = [
+                        'id' => $line->id,
+                        'id_precio_tipologia'      => $line->id_precio_tipologia,
+                        'alto'                     => $line->alto,
+                        'largo'                    => $line->largo,
+                        'precio'                   => $line->precio,
+                        'porcentaje'               => $line->porcentaje,
+                        'id_usuario_crea'          => $line->id_usuario_crea,
+                        'id_usuario_modifica'      => $line->id_usuario_modifica,
+                        'is_import'                => $line->is_import,
+                        'created_at'               => $line->created_at,
+                        'updated_at'               => $line->updated_at,
+                        'deleted_at'               => date('Y-m-d H:i:s'),
+                    ];
+                }
+                // Eliminar el registro de precios_tipologias_lines
+                DB::table('precios_tipologias_lines')->where('id', $line->id)->delete();
+            }
+
+            if (!empty($historial)) {
+                // Insertar un registro en precios_tipologias_historial solo si hay historial
+                DB::table('precios_tipologias_historial')->insert([
+                    'id_precio_tipologia' => $precio_tipologia->id,
+                    'fecha'               => date('Y-m-d'),
+                    'descripcion'         => json_encode($historial),
+                    'id_usuario_crea'     => auth()->id(),
+                    'id_usuario_modifica' => auth()->id(),
+                    'created_at'          => date('Y-m-d H:i:s'),
+                    'updated_at'          => date('Y-m-d H:i:s'),
+                ]);
+            }
 
             // Crear los nuevos lines
             foreach ($resultado['registros'] as $registro) {
@@ -874,7 +934,7 @@ class PreciosTipologiasController extends Controller
                     'updated_at'          => date('Y-m-d H:i:s'),
                 ]);
             }
-
+            DB::commit();
             return response()->json([
                 'Titulo'    => 'Éxito',
                 'Respuesta' => 'Se actualizaron los precios tipologías de manera correcta',
@@ -892,7 +952,7 @@ class PreciosTipologiasController extends Controller
     {
         $datos = json_decode($_POST['data']);
         $id = $datos->id;
-        $estado = $datos->id;
+        $estado = $datos->estado;
         try {
             if (!$id) {
                 return response()->json([
