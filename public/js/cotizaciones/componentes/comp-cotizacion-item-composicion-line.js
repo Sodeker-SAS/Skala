@@ -470,6 +470,9 @@ Vue.component("comp-cotizacion-item-composicion-line", {
     },
 
     AbrirModalArticulo() {
+      this.articulos = [];
+      this.todosArticulosModal = [];
+
       if (this.tipoVista == "ver") {
         return false;
       }
