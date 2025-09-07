@@ -499,6 +499,29 @@ class CotizacionesController extends Controller {
         }
     }
 
+    public function ListarTodosTipologias() {
+        try {
+            $tipologias = SistemaTipologia::select(
+                    'id',
+                    'id_sistema',
+                    'descripcion',
+                )->get();
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Tipologías obtenidas exitosamente.',
+                'tipologias' => $tipologias
+            ]);
+            
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudieron obtener las tipologías. Error: ' . $th->getMessage()
+            ]);
+        }
+    }
+
     public function CalcularValoresItemComposicionLinePost(Request $request) {
         $datos = json_decode($request->data);
         
@@ -929,8 +952,56 @@ class CotizacionesController extends Controller {
     public function ObtenerLinesComposicionItemCotizacion(Request $request) {
         try {
             $datos = json_decode($request->data);
+            $id_composicion = $datos->idComposicion;
 
-            $lines_composicion = CotizacionItemComposicionLine::where('id_composicion', $datos->idComposicion)->get();
+            // $lines_composicion = CotizacionItemComposicionLine::where('id_composicion', $datos->idComposicion)->get();
+            $lines_composicion = DB::table('cotizaciones_items_composiciones_lines as l')
+                    // joins condicionales (LEFT) para cada tipo
+                    ->leftJoin('sistemas as s', function($j) {
+                        $j->on('s.id', '=', 'l.id_articulo')
+                        ->where('l.tipo', 1);
+                    })
+                    ->leftJoin('sistemas_tipologias as st', function($j) {
+                        $j->on('st.id', '=', 'l.tipologia')
+                        ->where('l.tipo', 1);
+                    })
+                    ->leftJoin('accesorios as a', function($j) {
+                        $j->on('a.id', '=', 'l.id_articulo')
+                        ->where('l.tipo', 2);
+                    })
+                    ->leftJoin('perfiles as p', function($j) {
+                        $j->on('p.id', '=', 'l.id_articulo')
+                        ->where('l.tipo', 3);
+                    })
+                    ->leftJoin('vidrios_paneles as v', function($j) {
+                        $j->on('v.id', '=', 'l.id_articulo')
+                        ->where('l.tipo', 4);
+                    })
+                    ->leftJoin('unidades as u', 'u.id', '=', 'l.id_unidad_medida')
+                    ->where('l.id_composicion', $id_composicion) // Filtrar por composición específica
+                    ->select([
+                        'l.*', // Todos los campos de la tabla principal
+                        // Nombre del artículo según tipo
+                        DB::raw("
+                            CASE l.tipo
+                                WHEN 1 THEN s.descripcion
+                                WHEN 2 THEN a.descripcion
+                                WHEN 3 THEN p.descripcion
+                                WHEN 4 THEN v.descripcion
+                                ELSE NULL
+                            END AS nombre_articulo
+                        "),
+                        // Tipología solo aplica para tipo=1
+                        DB::raw("
+                            CASE 
+                                WHEN l.tipo = 1 THEN st.descripcion
+                                ELSE NULL
+                            END AS nombre_tipologia
+                        "),
+                        'u.codigo as nombre_unidad_medida'
+                    ])
+                    ->orderBy('l.id')
+                    ->get();
 
             return response()->json([
                 'status' => 'success',
@@ -1078,6 +1149,93 @@ class CotizacionesController extends Controller {
                 'articulos' => $articulos
             ]);
 
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudieron obtener los artículos. Error: ' . $th->getMessage()
+            ]);
+        }
+    }
+
+    public function ListarTodosArticulos() {
+        try {
+
+            $articulos_ventaneria = DB::table('sistemas')
+                ->join('sistemas_categorias', 'sistemas.id_sistema_categoria', '=', 'sistemas_categorias.id')
+                // Unimos con unidades filtrando por el id constante
+                ->join('unidades as u', function($join) {
+                    $join->on('u.id', '=', DB::raw('9'));
+                })
+                ->select([
+                    'sistemas.id as id_articulo',
+                    'sistemas.descripcion',
+                    'sistemas_categorias.descripcion as categoria',
+                    DB::raw('9 as id_unidad_medida'),
+                    'u.codigo as unidad_medida',
+                    DB::raw('1 as tipo_articulo'),
+                ])
+                ->get();
+
+            $articulos_accesorios = DB::table('accesorios as a')
+                ->join('accesorios_categorias as c', 'a.id_categoria', '=', 'c.id')
+                ->join('unidades as u',              'a.id_unidad',     '=', 'u.id')
+                ->select([
+                    'c.descripcion AS categoria',
+                    DB::raw("CONCAT(a.referencia, ' ', a.descripcion) AS descripcion"),
+                    'a.id           AS id_articulo',
+                    'a.id_unidad    AS id_unidad_medida',
+                    'u.codigo       AS unidad_medida',
+                    DB::raw('2 as tipo_articulo'),
+                ])
+                ->get();
+
+            $articulos_perfiles = DB::table('perfiles')
+                ->join('unidades as u', function($join) {
+                    $join->on('u.id', '=', DB::raw('17'));
+                })
+                ->select([
+                    'perfiles.id as id_articulo',  
+                    DB::raw('17 as id_unidad_medida'),
+                    'u.codigo as unidad_medida',
+                    DB::raw("'PERFIL' as categoria"),
+                    // califica referencia y descripción:
+                    DB::raw("CONCAT(perfiles.referencia, ' ', perfiles.descripcion) AS descripcion"),
+                    DB::raw('3 as tipo_articulo'),
+                ])
+                ->get();
+            
+            // Para vidrio usas la unidad 9
+            $articulos_vidrios = DB::table('vidrios_paneles')
+                ->where('vidrios_paneles.is_cotizador', 1)
+                ->where('vidrios_paneles.grosor', '<=', 999)
+                ->join('unidades as u', function($join) {
+                    $join->on('u.id', '=', DB::raw('9'));
+                })
+                ->select([
+                    'vidrios_paneles.id        AS id_articulo',      // tabla calificada
+                    'vidrios_paneles.descripcion',                   // calificado por seguridad aunque no ambigua
+                    DB::raw('9 AS id_unidad_medida'),
+                    'u.codigo                  AS unidad_medida',
+                    DB::raw("'VIDRIO' AS categoria"),
+                    DB::raw('4 as tipo_articulo'),
+                ])
+                ->get();
+            
+            $todos_articulos = array_merge(
+                $articulos_ventaneria->toArray(), 
+                $articulos_accesorios->toArray(), 
+                $articulos_perfiles->toArray(), 
+                $articulos_vidrios->toArray()
+            );
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Artículos obtenidos exitosamente.',
+                'articulos' => $todos_articulos
+            ]);
+            
         } catch (\Throwable $th) {
             return response()->json([
                 'status' => 'error',

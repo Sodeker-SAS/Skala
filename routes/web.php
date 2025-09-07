@@ -1088,6 +1088,8 @@ Route::post('DuplicarVersionCotizacion', [CotizacionesController::class, 'Duplic
 Route::post('ListarArticulosPorTipoParaCambiosMasivos', [CotizacionesController::class, 'ListarArticulosPorTipoParaCambiosMasivos'])->middleware('auth');
 Route::post('ListarItemsPorArticulo', [CotizacionesController::class, 'ListarItemsPorArticulo'])->middleware('auth');
 Route::post('GuardarCambiosMasivos', [CotizacionesController::class, 'GuardarCambiosMasivos'])->middleware('auth');
+Route::post('ListarTodosArticulos', [CotizacionesController::class, 'ListarTodosArticulos'])->middleware('auth');
+Route::post('ListarTodosTipologias', [CotizacionesController::class, 'ListarTodosTipologias'])->middleware('auth');
 
 // Rutas Comparador de Cotizaciones
 // Route::post('CompararVersionesCotizacion', [CotizacionComparadorController::class, 'compararVersionesCotizacion'])->middleware('auth');

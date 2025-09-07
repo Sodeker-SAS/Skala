@@ -295,7 +295,7 @@ Vue.component("comp-cotizacion-item", {
 
     },
   },
-  props: ["item", "index", "idCotizacion", "tipoVista"],
+  props: ["item", "index", "idCotizacion", "tipoVista", "todosArticulos", "todosTipologias"],
   mounted() {
     if (this.tipoVista != 'ver') {
       this.initEditor();
@@ -432,6 +432,8 @@ Vue.component("comp-cotizacion-item", {
                   :composicion="composicion"
                   :id-cotizacion="idCotizacion"
                   :tipo-vista="tipoVista"
+                  :todos-articulos="todosArticulos"
+                  :todos-tipologias="todosTipologias"
                   @calcular-totales-item="CalcularTotalesItem"
                   @eliminar-composicion="EliminarComposicion"
                 >
