@@ -295,7 +295,7 @@ Vue.component("comp-cotizacion-item", {
 
     },
   },
-  props: ["item", "index", "idCotizacion", "tipoVista"],
+  props: ["item", "index", "idCotizacion", "tipoVista", "todosArticulos", "todosTipologias"],
   mounted() {
     if (this.tipoVista != 'ver') {
       this.initEditor();
@@ -432,6 +432,8 @@ Vue.component("comp-cotizacion-item", {
                   :composicion="composicion"
                   :id-cotizacion="idCotizacion"
                   :tipo-vista="tipoVista"
+                  :todos-articulos="todosArticulos"
+                  :todos-tipologias="todosTipologias"
                   @calcular-totales-item="CalcularTotalesItem"
                   @eliminar-composicion="EliminarComposicion"
                 >
@@ -444,13 +446,13 @@ Vue.component("comp-cotizacion-item", {
               </div>
 
               <div class="row" v-if="item.notas && tipoVista == 'ver' ">
-                <label class="form-label ms-3">Notas</label>
+                <label class="form-label ms-3">Descripción</label>
                 <div class="text-muted fs-12 ms-3 notas-item" v-html="item.notas"></div>
               </div>
 
               <div class="row my-2 mx-1" v-if="tipoVista != 'ver' ">
                 <div class="col-12">
-                  <label class="form-label">Notas</label>
+                  <label class="form-label">Descripción</label>
                   <textarea :id="'notas_item' + item.id"></textarea>
                 </div>
               </div>

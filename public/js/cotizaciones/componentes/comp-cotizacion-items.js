@@ -9,6 +9,8 @@ Vue.component("comp-cotizacion-items", {
     return {
       items: [],
       itemsMostrar: [], // para mostrar los items en la vista de cotización
+      todosArticulos: [],
+      todosTipologias: [],
       registroItem: {
         id: null, // id solo utilizado para editar
         ref: "",
@@ -409,7 +411,29 @@ Vue.component("comp-cotizacion-items", {
           }
         },
       ]);
-    }
+    },
+
+    ListarTodosArticulos() {
+      vue_global.ajax_peticion("ListarTodosArticulos", null, [
+        (respuesta) => {
+          if (respuesta.status == "success") {
+            this.todosArticulos = respuesta.articulos;
+          }
+        },
+      ]);
+    },
+
+    ListarTodosTipologias() {
+      vue_global.ajax_peticion("ListarTodosTipologias", null, [
+        (respuesta) => {
+          if (respuesta.status == "success") {
+            this.todosTipologias = respuesta.tipologias;
+          }
+        },
+      ]);
+    },
+
+
   },
   computed: {},
   props: [
@@ -425,6 +449,11 @@ Vue.component("comp-cotizacion-items", {
     if (this.tipoVista == "ver" || this.tipoVista == "editar") {
       this.ListarItemsCotizacion();
       this.MostrarItemsCotizacion();
+    }
+
+    if (this.tipoVista == "crear" || this.tipoVista == "editar") {
+      this.ListarTodosArticulos();
+      this.ListarTodosTipologias();
     }
 
     $('[data-bs-toggle="tooltip"]').tooltip("dispose");
@@ -517,6 +546,8 @@ Vue.component("comp-cotizacion-items", {
         :key="'item-' + item.id"
         :id-cotizacion="idCotizacion"
         :tipo-vista="tipoVista"
+        :todos-articulos="todosArticulos"
+        :todos-tipologias="todosTipologias"
         @duplicar-item="DuplicarItem"
         @editar-item="EditarItem"
         @eliminar-item="EliminarItem"
