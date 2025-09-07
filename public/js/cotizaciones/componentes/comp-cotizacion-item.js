@@ -94,7 +94,7 @@ Vue.component("comp-cotizacion-item", {
               this.totales.totalM2 = respuesta.area_total;
 
               this.CalcularTotalesCotizacionPost();
-              this.ObtenerTotalesTodosItemsCotizacion();
+              // this.ObtenerTotalesTodosItemsCotizacion();
             }
           },
         ]
@@ -299,6 +299,7 @@ Vue.component("comp-cotizacion-item", {
   mounted() {
     if (this.tipoVista != 'ver') {
       this.initEditor();
+      this.ObtenerTotalesItemCotizacion();
     }
   },
   template: /* vue-html */ `
@@ -436,6 +437,7 @@ Vue.component("comp-cotizacion-item", {
                   :todos-tipologias="todosTipologias"
                   @calcular-totales-item="CalcularTotalesItem"
                   @eliminar-composicion="EliminarComposicion"
+                  @obtener-totales-item-cotizacion="ObtenerTotalesItemCotizacion"
                 >
                 </comp-cotizacion-item-composicion>
 
