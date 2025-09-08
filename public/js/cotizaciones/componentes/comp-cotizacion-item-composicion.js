@@ -125,6 +125,10 @@ Vue.component("comp-cotizacion-item-composicion", {
           if (respuesta.status == "success") {
             this.totales.totalM2 = respuesta.total_m2;
             this.totales.valorTotal = respuesta.valor_total;
+
+            setTimeout(() => {
+              this.$emit("obtener-totales-item-cotizacion");
+            }, 1000);
           }
         },
       ]);

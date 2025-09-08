@@ -2832,7 +2832,8 @@ class CotizacionesController extends Controller {
 
             $ids_composiciones_item = CotizacionItemComposicion::where('id_cotizacion_item', $id_cotizacion_item)->get()->pluck('id')->toArray();
 
-            $serie = "";
+            // Array para almacenar descripciones únicas
+            $descripciones_unicas = [];
 
             foreach ($ids_composiciones_item as $id_composicion_item) {
                 $cotizacion_item_composicion_line = CotizacionItemComposicionLine::where('id_composicion', $id_composicion_item)
@@ -2845,8 +2846,24 @@ class CotizacionesController extends Controller {
                     $descripcion = $sistema ? $sistema->descripcion : null;
 
                     if ($descripcion) {
-                        $serie .= $descripcion . " , ";
+                        // Limpiar la descripción (trim y convertir a minúsculas para comparación)
+                        $descripcion_limpia = strtolower(trim($descripcion));
+                        
+                        // Solo agregar si no existe ya en el array (evitar duplicados)
+                        if (!in_array($descripcion_limpia, array_map('strtolower', $descripciones_unicas))) {
+                            $descripciones_unicas[] = $descripcion;
+                        }
                     }
+                }
+            }
+
+            // Generar la serie concatenando las descripciones únicas
+            $serie = "";
+            if (!empty($descripciones_unicas)) {
+                $serie = implode(" , ", $descripciones_unicas);
+                // Agregar coma al final si hay elementos
+                if (count($descripciones_unicas) > 0) {
+                    $serie .= " , ";
                 }
             }
 
