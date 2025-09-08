@@ -511,6 +511,8 @@ Vue.component("comp-cotizacion-item-composicion-line", {
         tipo_articulo = 3;
       } else if (tipo == "vidrio") {
         tipo_articulo = 4;
+      }else {
+        tipo_articulo = 0;
       }
 
       this.articulos = this.todosArticulos.filter((articulo) => {
