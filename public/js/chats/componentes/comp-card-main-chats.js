@@ -404,7 +404,7 @@ Vue.component("card-main-chats", {
                                             <label  class="form-label">Tipo Seguimiento</label>
                                             <select :id="'sel_tipo_seguimiento'+idSeguimientoUI" class=" select2SeguimientoChat " style="width: 100%;">
                                                 <option value="0">Seleccione...</option>
-                                                <option value="1">Comentario</option>
+                                                <option value="1" v-if="modulo != 'cotizaciones'">Comentario</option>
                                                 <option value="2">Compromiso</option>
                                                 <option value="3">Tareas</option>
                                             </select>
