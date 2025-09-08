@@ -474,7 +474,9 @@ Vue.component("comp-cotizacion-item", {
             <div class="modal-body">
               
               <comp-cotizacion-detalles-costos-item 
-                :id-item-cotizacion="item.id" 
+                :id-item-cotizacion="item.id"
+                :id-cotizacion="idCotizacion"
+                :tipo-costos="'unitario'"
                 :key="'detalles-costos-item-' + item.id"
                 :ref="'detalles-costos-item-' + item.id"
                 v-if="mostrarCostosItem"

@@ -42,15 +42,24 @@ Vue.component("comp-mostrar-cotizacion", {
       totalesCostos: {
         cantidad: 0,
         area_total: 0,
+        ventaneria: 0,
+        perfiles: 0,
+        accesorios: 0,
+        vidrios: 0,
+        materiales: 0,
+        mano_obra_ensamble: 0,
+        mano_obra_instalacion: 0,
+        incrementos: 0,
+        costo_m2: 0,
+        costo_unitario: 0,
+        costo_total: 0,
+        porcentaje_equivalente: 0,
         valor_unit: 0,
         valor_m2: 0,
         valor_total: 0,
-        vlr_total_materiales: 0,
-        vlr_total_mano_obra_ensamble: 0,
-        vlr_total_mano_obra_instalacion: 0,
-        vlr_total_aiu: 0,
-        incremento_viaticos: 0,
-      }
+      },
+
+      tipoCostos: "unitario", // unitario, total se usa para mostrar los costos totales en el modal de costos
     };
   },
   methods: {
@@ -958,18 +967,37 @@ Vue.component("comp-mostrar-cotizacion", {
       ])
     },
 
-    AbrirModalCostosItem(idItem, referencia) {
-      this.mostrarCostosItem.referenciaItem = referencia;
-      this.mostrarCostosItem.mostrarCostos = true;
-      setTimeout(() => {
+    AbrirModalCostosItem(idItem, referencia, tipoCostos) {
+      this.tipoCostos = tipoCostos;
+      
+      if (tipoCostos == 'unitario') {
+        this.mostrarCostosItem.referenciaItem = referencia;
         this.mostrarCostosItem.mostrarCostos = true;
-      }, 500);
 
-      $("#modal-costos-item").modal("show");
-      this.mostrarCostosItem.idItemCotizacionMostrarCostos = idItem;
-      setTimeout(() => {
-        this.$refs["detalles-costos-item"].ObtenerCostosItemCotizacion();
-      }, 500);
+        setTimeout(() => {
+          this.mostrarCostosItem.mostrarCostos = true;
+        }, 500);
+
+        $("#modal-costos-item").modal("show");
+        this.mostrarCostosItem.idItemCotizacionMostrarCostos = idItem;
+        setTimeout(() => {
+          this.$refs["detalles-costos-item"].ObtenerCostosItemCotizacion();
+        }, 500);
+
+      } else if (tipoCostos == 'total') {
+        this.mostrarCostosItem.referenciaItem = 'Totales';
+        this.mostrarCostosItem.mostrarCostos = true;
+
+        setTimeout(() => {
+          this.mostrarCostosItem.mostrarCostos = true;
+        }, 500);
+
+        $("#modal-costos-item").modal("show");
+        this.mostrarCostosItem.idItemCotizacionMostrarCostos = null;
+        setTimeout(() => {
+          this.$refs["detalles-costos-item"].ObtenerCostosTotalesCotizacion();
+        }, 500);
+      }
     },
 
     formatear_numeros(numero) {
@@ -1478,52 +1506,127 @@ Vue.component("comp-mostrar-cotizacion", {
                 <div class="table-responsive">
                   <table class="table table-sm table-bordered table-nowrap table-hover table-striped">
                     <thead>
+                      <!-- Encabezado de agrupación -->
+                      <tr class="table-primary">
+                        <th colspan="5" class="text-center" style="background-color: #e3f2fd; font-weight: bold;">INFORMACIÓN GENERAL</th>
+                        <th colspan="5" class="text-center" style="background-color: #f3e5f5; font-weight: bold;">MATERIALES</th>
+                        <th colspan="3" class="text-center" style="background-color: #e8f5e8; font-weight: bold;">PARÁMETROS</th>
+                        <th colspan="3" class="text-center" style="background-color: #fff3e0; font-weight: bold;">COSTOS FINAL</th>
+                        <th colspan="4" class="text-center" style="background-color: #fce4ec; font-weight: bold;">VALORES VENTA ANTES DE IVA Y AIU</th>
+                      </tr>
+                      <!-- Encabezado de columnas -->
                       <tr>
-                        <th scope="col">Item</th>
-                        <th scope="col">Tipo</th>
-                        <th scope="col">Serie</th>
-                        <th scope="col">Cant.</th>
-                        <th scope="col">Área</th>
-                        <th scope="col">Precio. unit</th>
-                        <th scope="col">Precio. m2</th>
-                        <th scope="col" style="border-right: 1px solid #c1c1c1;">Precio. total</th>
-                        <th scope="col">Materiales</th>
-                        <th scope="col">M.O ensamble</th>
-                        <th scope="col">M.O instalación</th>
-                        <th scope="col">AIU</th>
-                        <th scope="col">Inc + Viaticos</th>
+                        <th scope="col" style="background-color: #e3f2fd;" class="pe-2">Tipo</th>
+                        <th scope="col" style="background-color: #e3f2fd;" class="pe-2">Serie</th>
+                        <th scope="col" style="background-color: #e3f2fd;" class="pe-2">Vidrio</th>
+                        <th scope="col" style="background-color: #e3f2fd;" class="pe-2">Cant.</th>
+                        <th scope="col" style="background-color: #e3f2fd;" class="pe-2">Área</th>
+
+                        <th style="background-color: #f3e5f5;" class="pe-2">Ventanería</th>
+                        <th style="background-color: #f3e5f5;" class="pe-2">Vidrios</th>
+                        <th style="background-color: #f3e5f5;" class="pe-2">Perfiles</th>
+                        <th style="background-color: #f3e5f5;" class="pe-2">Accesorios</th>
+                        <th style="background-color: #f3e5f5;" class="pe-2">Tot. Materiales</th>
+
+                        <th scope="col" style="background-color: #e8f5e8;" class="pe-2">M.O ensamble</th>
+                        <th scope="col" style="background-color: #e8f5e8;" class="pe-2">M.O instalación</th>
+                        <th scope="col" style="background-color: #e8f5e8;" class="pe-2">Inc + Viaticos + AIU</th>
+
+                        <th scope="col" style="background-color: #fff3e0;" class="pe-2">Costo M2</th>
+                        <th scope="col" style="background-color: #fff3e0;" class="pe-2">Costo Unit</th>
+                        <th scope="col" style="background-color: #fff3e0;" class="pe-2">Costo Total</th>
+
+                        <th scope="col" style="background-color: #fce4ec;" class="pe-2">% Equivalente</th>
+                        <th scope="col" style="background-color: #fce4ec;" class="pe-2">Precio. M2</th>
+                        <th scope="col" style="background-color: #fce4ec;" class="pe-2">Precio. Unit</th>
+                        <th scope="col" style="background-color: #fce4ec; border-right: 1px solid #c1c1c1;" class="pe-2">Precio. Total</th>
                       </tr>
                     </thead>
                     <tbody>
-                      <tr style="cursor: pointer;" v-for="reg in resumenCostos" @click="AbrirModalCostosItem(reg.id, reg.referencia)">
-                        <th scope="row" class="text-center">{{ reg.id }}</th>
-                        <td>{{ reg.referencia }}</td>
+                      <tr style="cursor: pointer;" v-for="reg in resumenCostos" @click="AbrirModalCostosItem(reg.id, reg.referencia, 'unitario')">
+                        <th scope="row" class="text-center">{{ reg.referencia }}</th>
                         <td>{{ reg.serie }}</td>
+                        <td class="text-uppercase">{{ reg.vidrio }}</td>
                         <td class="text-center">{{ reg.cantidad }}</td>
                         <td>{{ formatear_numeros(reg.area_total) }}</td>
-                        <td>$ {{ formatear_numeros(reg.valor_unit) }}</td>
-                        <td>$ {{ formatear_numeros(reg.valor_m2) }}</td>
-                        <td style="border-right: 1px solid #c1c1c1;">$ {{ formatear_numeros(reg.valor_total) }}</td>
+
+                        <td>
+                          <div class="d-flex justify-content-between align-items-center">
+                            <span>$ {{ formatear_numeros(reg.vlr_total_ventaneria) }}</span>
+                            <span class="text-muted fs-12 ms-2" style="margin-left:auto;">  ({{ formatear_numeros(reg.porcentaje_ventaneria) }}%)</span>
+                          </div>
+                        </td> 
+                        <td>
+                          <div class="d-flex justify-content-between align-items-center">
+                            <span>$ {{ formatear_numeros(reg.vlr_total_vidrios) }}</span>
+                            <span class="text-muted fs-12 ms-2" style="margin-left:auto;">  ({{ formatear_numeros(reg.porcentaje_vidrios) }}%)</span>
+                          </div>
+                        </td>
+                        <td>
+                          <div class="d-flex justify-content-between align-items-center">
+                            <span>$ {{ formatear_numeros(reg.vlr_total_perfiles) }}</span>
+                            <span class="text-muted fs-12 ms-2" style="margin-left:auto;">  ({{ formatear_numeros(reg.porcentaje_perfiles) }}%)</span>
+                          </div>
+                        </td>
+                        <td>
+                          <div class="d-flex justify-content-between align-items-center">
+                            <span>$ {{ formatear_numeros(reg.vlr_total_accesorios) }}</span>
+                            <span class="text-muted fs-12 ms-2" style="margin-left:auto;">  ({{ formatear_numeros(reg.porcentaje_accesorios) }}%)</span>
+                          </div>
+                        </td>
+
+
+
                         <td>$ {{ formatear_numeros(reg.vlr_total_materiales) }}</td>
-                        <td>$ {{ formatear_numeros(reg.vlr_total_mano_obra_ensamble) }}</td>
-                        <td>$ {{ formatear_numeros(reg.vlr_total_mano_obra_instalacion) }}</td>
-                        <td>$ {{ formatear_numeros(reg.vlr_total_aiu) }}</td>
-                        <td>$ {{ formatear_numeros(reg.incremento_viaticos) }}</td>
+
+                        <td>
+                          <div class="d-flex justify-content-between align-items-center">
+                            <span>$ {{ formatear_numeros(reg.vlr_total_mano_obra_ensamble) }}</span>
+                            <span class="text-muted fs-12 ms-2" style="margin-left:auto;"> ({{ formatear_numeros(reg.porcentaje_mano_obra_ensamble) }}%)</span>
+                          </div>
+                        </td>
+
+                        <td>
+                          <div class="d-flex justify-content-between align-items-center">
+                            <span>$ {{ formatear_numeros(reg.vlr_total_mano_obra_instalacion) }}</span>
+                            <span class="text-muted fs-12 ms-2" style="margin-left:auto;"> ({{ formatear_numeros(reg.porcentaje_mano_obra_instalacion) }}%)</span>
+                          </div>
+                        </td>
+
+                        <td>
+                          <span>$ {{ formatear_numeros(reg.suma_incrementos) }}</span>
+                        </td>
+
+                        <td>$ {{ formatear_numeros(reg.costo_m2) }}</td>
+                        <td>$ {{ formatear_numeros(reg.costo_unitario) }}</td>
+
+                        <td>$ {{ formatear_numeros(reg.costo_total) }}</td>
+                        <td>% {{ formatear_numeros(reg.porcentaje_equivalente_total) }}</td>
+                        <td>$ {{ formatear_numeros(reg.valor_m2) }}</td>
+                        <td>$ {{ formatear_numeros(reg.valor_unit) }}</td>
+                        <td>$ {{ formatear_numeros(reg.valor_total) }}</td>
                       </tr>
                     </tbody>
-                    <tfoot style="background-color: #f1f1f173;">
+                    <tfoot style="background-color: #f1f1f173; cursor: pointer;" @click="AbrirModalCostosItem(totalesCostos.id, totalesCostos.referencia, 'total')">
                       <tr>
                         <th scope="col" colspan="3">Totales</th>
                         <td class="text-center" >{{ totalesCostos.cantidad }}</td>
                         <td >{{ formatear_numeros(totalesCostos.area_total) }}</td>
-                        <td >$ {{ formatear_numeros(totalesCostos.valor_unit) }}</td>
-                        <td >$ {{ formatear_numeros(totalesCostos.valor_m2) }}</td>
-                        <td style="border-right: 1px solid #c1c1c1;">$ {{ formatear_numeros(totalesCostos.valor_total) }}</td>
-                        <td>$ {{ formatear_numeros(totalesCostos.vlr_total_materiales) }}</td>
-                        <td>$ {{ formatear_numeros(totalesCostos.vlr_total_mano_obra_ensamble) }}</td>
-                        <td>$ {{ formatear_numeros(totalesCostos.vlr_total_mano_obra_instalacion) }}</td>
-                        <td>$ {{ formatear_numeros(totalesCostos.vlr_total_aiu) }}</td>
-                        <td>$ {{ formatear_numeros(totalesCostos.incremento_viaticos) }}</td>
+                        <td >$ {{ formatear_numeros(totalesCostos.ventaneria) }}</td>
+                        <td >$ {{ formatear_numeros(totalesCostos.vidrios) }}</td>
+                        <td >$ {{ formatear_numeros(totalesCostos.perfiles) }}</td>
+                        <td >$ {{ formatear_numeros(totalesCostos.accesorios) }}</td>
+                        <td >$ {{ formatear_numeros(totalesCostos.materiales) }}</td>
+                        <td>$ {{ formatear_numeros(totalesCostos.mano_obra_ensamble) }}</td>
+                        <td>$ {{ formatear_numeros(totalesCostos.mano_obra_instalacion) }}</td>
+                        <td>$ {{ formatear_numeros(totalesCostos.incrementos) }}</td>
+                        <td>$ {{ formatear_numeros(totalesCostos.costo_m2) }}</td>
+                        <td>$ {{ formatear_numeros(totalesCostos.costo_unitario) }}</td>
+                        <td>$ {{ formatear_numeros(totalesCostos.costo_total) }}</td>
+                        <td>% {{ formatear_numeros(totalesCostos.porcentaje_equivalente) }}</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
                       </tr>
                     </tfoot>
                   </table>
@@ -1561,7 +1664,9 @@ Vue.component("comp-mostrar-cotizacion", {
           <div class="modal-body">
             
             <comp-cotizacion-detalles-costos-item 
+              :id-cotizacion="idCotizacion"
               :id-item-cotizacion="mostrarCostosItem.idItemCotizacionMostrarCostos" 
+              :tipo-costos="tipoCostos"
               key="detalles-costos-item"
               ref="detalles-costos-item"
               v-if="mostrarCostosItem.mostrarCostos"

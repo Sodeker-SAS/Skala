@@ -14,7 +14,9 @@ Vue.component('comp-cotizacion-mostrar-item', {
     AbrirModalCostosItem() {
       $("#modal-costos-item-" + this.item.id).modal("show");
       this.mostrarCostosItem = true; // Para inicializar el componente de costos por item
-      this.$refs["detalles-costos-item-" + this.item.id].ObtenerCostosItemCotizacion();
+      setTimeout(() => {
+        this.$refs["detalles-costos-item-" + this.item.id].ObtenerCostosItemCotizacion();
+      }, 500);
     },
   },
   props: ['item', 'index'],
@@ -280,6 +282,8 @@ Vue.component('comp-cotizacion-mostrar-item', {
               
               <comp-cotizacion-detalles-costos-item 
                 :id-item-cotizacion="item.id" 
+                :id-cotizacion="null"
+                :tipo-costos="'unitario'"
                 :key="'detalles-costos-item-' + item.id"
                 :ref="'detalles-costos-item-' + item.id"
                 v-if="mostrarCostosItem"
