@@ -22,6 +22,7 @@ class cotizaciones_items extends Model
         'valor_unit', 
         'valor_m2', 
         'valor_total', 
+        'vidrio_concat',
         'estado', 
         'id_usuario_crea', 
         'created_at', 

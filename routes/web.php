@@ -1090,6 +1090,8 @@ Route::post('ListarItemsPorArticulo', [CotizacionesController::class, 'ListarIte
 Route::post('GuardarCambiosMasivos', [CotizacionesController::class, 'GuardarCambiosMasivos'])->middleware('auth');
 Route::post('ListarTodosArticulos', [CotizacionesController::class, 'ListarTodosArticulos'])->middleware('auth');
 Route::post('ListarTodosTipologias', [CotizacionesController::class, 'ListarTodosTipologias'])->middleware('auth');
+Route::get('ConcatenarVidriosItemCotizacion/{id_cotizacion_item}', [CotizacionesController::class, 'ConcatenarVidriosItemCotizacion'])->middleware('auth');
+Route::post('ObtenerCostosTotalesCotizacion', [CotizacionesController::class, 'ObtenerCostosTotalesCotizacion'])->middleware('auth');
 
 // Rutas Comparador de Cotizaciones
 // Route::post('CompararVersionesCotizacion', [CotizacionComparadorController::class, 'compararVersionesCotizacion'])->middleware('auth');
