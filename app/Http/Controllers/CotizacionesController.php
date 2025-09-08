@@ -2913,6 +2913,27 @@ class CotizacionesController extends Controller {
         }
     }
 
+    public function ConcatenarMultipleVidriosItemCotizacion() {
+        try {
+            $ids_cotizacion_items = CotizacionItem::get()->pluck('id')->toArray();
+            foreach ($ids_cotizacion_items as $id_cotizacion_item) {
+                $this->ConcatenarVidriosItemCotizacion($id_cotizacion_item);
+            }
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Vidrios concatenados exitosamente.',
+            ]);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'No se pudieron concatenar los vidrios del item de cotización. Error: ' . $th->getMessage()
+            ]);
+        }
+    }
+
     public function ConcatenarVidriosItemCotizacion($id_cotizacion_item) {
         try {
             // Obtener los vidrios únicos del item de cotización
