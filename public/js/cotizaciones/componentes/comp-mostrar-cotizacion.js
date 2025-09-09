@@ -204,13 +204,10 @@ Vue.component("comp-mostrar-cotizacion", {
                   `).join("")}
                 </div>
               </div>
-            `
-          : "";
+            `: "";
           
-          const fechaFormateada = new Date()
-          .toISOString()
-            .split("T")[0];
-            const fileName = `COT_${encabezado_codigo}_${fechaFormateada}.pdf`;
+          const fechaFormateada = new Date().toISOString().split("T")[0];
+          const fileName = `COT_${encabezado_codigo}_${fechaFormateada}.pdf`;
 
           const crearItemHTML = (item, index) => `
             <div style="width: 95%; display: flex; margin-top:20px; background-color: #e0e0e0ff;">
@@ -331,481 +328,479 @@ Vue.component("comp-mostrar-cotizacion", {
 
           const bloquesPaginas = [];
 
-          // Página 1 con encabezado general y 3 ítems
           let htmlPagina1 = `
-                <div class="pagina">
-                  <div style="width: 95%; display: flex; justify-content: space-between; font-size: 9px; margin-top: 20px; padding-top: 5px; margin-bottom:10px; align-items: center; border-bottom: 1px solid black;">
-                    <div style="text-align: left;">
-                      <p style="margin: 0;">Cotización: ${encabezado_codigo}</p>
-                    </div>
-                    <div style="text-align: center; margin-left:80px; flex-grow: 1;">
-                      <p style="margin: 0;">Página: 1</p>
-                    </div>
-                    <div style="text-align: right;">
-                      <p style="margin: 0;">Fecha de generación: ${fechaFormateada}</p>
-                    </div>
-                  </div>
-
-                  <div style="width: 95%; padding-left:20px; padding-right:20px; padding-bottom: 5px;  display: flex; justify-content: space-between; text-align: center; gap: 20px; margin-bottom: 5px; border: 1px solid black;">
-                    <div style="flex: 1; display: flex; justify-content: flex-start; align-items: center; padding-top:5px; ">
-                      <img src="http://localhost:8000/build/images/ventanar_logo_2.png" alt="Logo" style="width: 140px; height: auto;">
-                    </div>
-                    <div style="flex: 1; text-align: center; justify-content: center; padding-top:5px">
-                      <p style="margin: 0; font-size: 12px"><strong>PROPUESTA DE PRESUPUESTO</strong></p>
-                      <p style="margin: 0; font-size: 12px;">N° Cotización: ${encabezado_codigo}</p>
-                    </div>
-                    <div style="flex: 1; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: flex-end;">
-                      <p style="margin: 0; font-size: 9px;"><strong>CÓDIGO: </strong> ${encabezado_codigo}</p>
-                      <p style="margin: 0; font-size: 9px;"><strong>FECHA: </strong>${encabezado.fecha_creacion}</p>
-                    </div>
-                  </div>
-
-                  <div style="width: 100%; display: flex; margin: 0; padding: 0;">
-                    <div style="width: 95%; font-size: 9px; text-align: center; border: 1px solid black; padding: 4px; box-sizing: border-box;">
-                      <p style="margin: 0; font-weight: bold;">VENTANAR S.A.S.</p>
-                      <p style="margin: 2px 0;">PLANTA DE PRODUCCIÓN PRINCIPAL - GIRON - Cra 17 No 59-51 Int. 2 PBX (7) 6898007</p>
-                      <p style="margin: 2px 0;">OFICINAS DE BOGOTÁ - Av Cra 68 # 75ª-50, Torre Ofiespacios del CC Metropolis, Oficina 427</p>
-                    </div>
-                  </div>
-
-                  <div style="width: 95%; display: flex; border: 1px solid black; margin-top:5px; border-bottom:0px">
-                    <div style="text-align: center;  width: 95%;">
-                      <p style="margin: 0; font-size: 10px; padding:5px;"><strong>COTIZACIÓN PROYECTO: ${encabezado.nombre_obra}</strong></p>
-                    </div>
-                  </div>
-
-                  <div style="width: 95%; display: flex;">
-                    <div style="text-align: left; padding-left:10px; width: 50%; border-top: 1px solid black; border-bottom: 1px solid black; border-left: 1px solid black;">
-                      <div style="padding:5px;">
-                        <p style="margin: 0; font-size: 9px; "><strong>Cliente: </strong>${encabezado.nombre_cliente}</p>
-                      </div>
-                    </div>
-                    <div style="text-align: left; padding-left:10px; width: 50%; border-top: 1px solid black; border-bottom: 1px solid black; border-left: 1px solid black;">
-                      <div style="padding:5px;">
-                        <p style="margin: 0; font-size: 9px; "><strong>Email: </strong>${encabezado.email_cliente}</p>
-                      </div>
-                    </div>
-                    <div style="text-align: start; width: 50%; padding-left:10px; border: 1px solid black;">
-                      <div style="padding:5px;">
-                        <p style="margin: 0; font-size: 9px; "><strong>Teléfono: </strong>${encabezado.telefono_cliente}</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div style="width: 95%; display: flex;">
-                    <div style="text-align: left; padding-left:10px; width: 50%; border-bottom: 1px solid black; border-left: 1px solid black;">
-                      <div style="padding:5px;">
-                        <p style="margin: 0; font-size: 9px; "><strong>Dirección: </strong>${encabezado.direccion_obra}</p>
-                      </div>
-                    </div>
-                    <div style="text-align: start; width: 50%; padding-left:10px; border: 1px solid black; border-top:0px">
-                      <div style="padding:5px;">
-                        <p style="margin: 0; font-size: 9px; "><strong>Ciudad: </strong>${(encabezado.ciudad_obra || "").split(",")[0]}</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div style="width: 95%; display: flex; border: 1px solid black; margin-top:5px; margin-bottom:5px;">
-                    <div style="text-align: center;  width: 95%;">
-                      <p style="margin: 0; font-size: 9px; padding:5px; font-weight:bold;">CONSOLIDADO DE CARPINTERÍA EN ALUMINIO CON ACABADO: ${parametros.color_aluminio}</p>
-                    </div>
-                  </div>
-                  <hr style="width: 95%; margin-left:0px">
-                  ${items
-                    .slice(0, 4)
-                    .map((item, i) => crearItemHTML(item, i))
-                    .join("")}
+            <div class="pagina">
+              <div style="width: 95%; display: flex; justify-content: space-between; font-size: 9px; margin-top: 20px; padding-top: 5px; margin-bottom:10px; align-items: center; border-bottom: 1px solid black;">
+                <div style="text-align: left;">
+                  <p style="margin: 0;">Cotización: ${encabezado_codigo}</p>
                 </div>
-              `;
+                <div style="text-align: center; margin-left:80px; flex-grow: 1;">
+                  <p style="margin: 0;">Página: 1</p>
+                </div>
+                <div style="text-align: right;">
+                  <p style="margin: 0;">Fecha de generación: ${fechaFormateada}</p>
+                </div>
+              </div>
+
+              <div style="width: 95%; padding-left:20px; padding-right:20px; padding-bottom: 5px;  display: flex; justify-content: space-between; text-align: center; gap: 20px; margin-bottom: 5px; border: 1px solid black;">
+                <div style="flex: 1; display: flex; justify-content: flex-start; align-items: center; padding-top:5px; ">
+                  <img src="http://localhost:8000/build/images/ventanar_logo_2.png" alt="Logo" style="width: 140px; height: auto;">
+                </div>
+                <div style="flex: 1; text-align: center; justify-content: center; padding-top:5px">
+                  <p style="margin: 0; font-size: 12px"><strong>PROPUESTA DE PRESUPUESTO</strong></p>
+                  <p style="margin: 0; font-size: 12px;">N° Cotización: ${encabezado_codigo}</p>
+                </div>
+                <div style="flex: 1; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: flex-end;">
+                  <p style="margin: 0; font-size: 9px;"><strong>CÓDIGO: </strong> ${encabezado_codigo}</p>
+                  <p style="margin: 0; font-size: 9px;"><strong>FECHA: </strong>${encabezado.fecha_creacion}</p>
+                </div>
+              </div>
+
+              <div style="width: 100%; display: flex; margin: 0; padding: 0;">
+                <div style="width: 95%; font-size: 9px; text-align: center; border: 1px solid black; padding: 4px; box-sizing: border-box;">
+                  <p style="margin: 0; font-weight: bold;">VENTANAR S.A.S.</p>
+                  <p style="margin: 2px 0;">PLANTA DE PRODUCCIÓN PRINCIPAL - GIRON - Cra 17 No 59-51 Int. 2 PBX (7) 6898007</p>
+                  <p style="margin: 2px 0;">OFICINAS DE BOGOTÁ - Av Cra 68 # 75ª-50, Torre Ofiespacios del CC Metropolis, Oficina 427</p>
+                </div>
+              </div>
+
+              <div style="width: 95%; display: flex; border: 1px solid black; margin-top:5px; border-bottom:0px">
+                <div style="text-align: center;  width: 95%;">
+                  <p style="margin: 0; font-size: 10px; padding:5px;"><strong>COTIZACIÓN PROYECTO: ${encabezado.nombre_obra}</strong></p>
+                </div>
+              </div>
+
+              <div style="width: 95%; display: flex;">
+                <div style="text-align: left; padding-left:10px; width: 50%; border-top: 1px solid black; border-bottom: 1px solid black; border-left: 1px solid black;">
+                  <div style="padding:5px;">
+                    <p style="margin: 0; font-size: 9px; "><strong>Cliente: </strong>${encabezado.nombre_cliente}</p>
+                  </div>
+                </div>
+                <div style="text-align: left; padding-left:10px; width: 50%; border-top: 1px solid black; border-bottom: 1px solid black; border-left: 1px solid black;">
+                  <div style="padding:5px;">
+                    <p style="margin: 0; font-size: 9px; "><strong>Email: </strong>${encabezado.email_cliente}</p>
+                  </div>
+                </div>
+                <div style="text-align: start; width: 50%; padding-left:10px; border: 1px solid black;">
+                  <div style="padding:5px;">
+                    <p style="margin: 0; font-size: 9px; "><strong>Teléfono: </strong>${encabezado.telefono_cliente}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div style="width: 95%; display: flex;">
+                <div style="text-align: left; padding-left:10px; width: 50%; border-bottom: 1px solid black; border-left: 1px solid black;">
+                  <div style="padding:5px;">
+                    <p style="margin: 0; font-size: 9px; "><strong>Dirección: </strong>${encabezado.direccion_obra}</p>
+                  </div>
+                </div>
+                <div style="text-align: start; width: 50%; padding-left:10px; border: 1px solid black; border-top:0px">
+                  <div style="padding:5px;">
+                    <p style="margin: 0; font-size: 9px; "><strong>Ciudad: </strong>${(encabezado.ciudad_obra || "").split(",")[0]}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div style="width: 95%; display: flex; border: 1px solid black; margin-top:5px; margin-bottom:5px;">
+                <div style="text-align: center;  width: 95%;">
+                  <p style="margin: 0; font-size: 9px; padding:5px; font-weight:bold;">CONSOLIDADO DE CARPINTERÍA EN ALUMINIO CON ACABADO: ${parametros.color_aluminio}</p>
+                </div>
+              </div>
+              <hr style="width: 95%; margin-left:0px">
+              ${items
+                .slice(0, 4)
+                .map((item, i) => crearItemHTML(item, i))
+                .join("")}
+            </div>
+          `;
 
           bloquesPaginas.push(htmlPagina1);
 
           const bloqueResumenTotales = `
-                <div style="width: 95%; display: flex; margin-top:10px;">
-                  <div style="text-align: left; padding-left:10px; width: 50%;">
-                    <div style="padding:5px;">
-                      <p style="margin: 0; font-size: 10px; "><strong>Nota: Los precios unitarios NO INCLUYEN AIU ni IVA</strong></p>
-                    </div>
-                    <div style="padding:5px;">
-                      <p style="margin: 0; font-size: 10px; "><strong>Total Áreas: </strong> ${encabezado.area_total.toFixed(2).replace(".", ",")}</p>
-                    </div>
+            <div style="width: 95%; display: flex; margin-top:10px;">
+              <div style="text-align: left; padding-left:10px; width: 50%;">
+                <div style="padding:5px;">
+                  <p style="margin: 0; font-size: 10px; "><strong>Nota: Los precios unitarios NO INCLUYEN AIU ni IVA</strong></p>
+                </div>
+                <div style="padding:5px;">
+                  <p style="margin: 0; font-size: 10px; "><strong>Total Áreas: </strong> ${encabezado.area_total.toFixed(2).replace(".", ",")}</p>
+                </div>
+              </div>
+
+              ${(id_tipo_iva == 1 || id_tipo_iva == 3) ? `
+                <div style="text-align:start; width:50%; padding:10px; border:1px solid black;">
+                  <div style="padding:5px; border-bottom:1px dashed #b3b3b3; display:flex; align-items:center;">
+                    <span style="flex:0.5; font-size:9px;"><strong>Costo Directo:</strong></span>
+                    <span style="flex:0.3; font-size:9px; text-align:right;"></span>
+                    <span style="flex:1; font-size:9px; text-align:right;">
+                      ${new Intl.NumberFormat("es-CO", {
+                        style: "currency",
+                        currency: "COP",
+                        minimumFractionDigits: 0, 
+                        maximumFractionDigits: 0 
+                      }).format(costos_totales.costo_directo || 0) }
+                    </span>
                   </div>
 
-                  ${(id_tipo_iva == 1 || id_tipo_iva == 3) ? `
-                    <div style="text-align:start; width:50%; padding:10px; border:1px solid black;">
-                      <div style="padding:5px; border-bottom:1px dashed #b3b3b3; display:flex; align-items:center;">
-                        <span style="flex:0.5; font-size:9px;"><strong>Costo Directo:</strong></span>
-                        <span style="flex:0.3; font-size:9px; text-align:right;"></span>
-                        <span style="flex:1; font-size:9px; text-align:right;">
-                          ${new Intl.NumberFormat("es-CO", {
-                            style: "currency",
-                            currency: "COP",
-                            minimumFractionDigits: 0, 
-                            maximumFractionDigits: 0 
-                          }).format(costos_totales.costo_directo || 0) }
-                        </span>
-                      </div>
-
-                      ${ (costos_totales.valor_descuento != "0.00" || costos_totales.porcentaje_descuento != "0.00") ? `
-                        <div style="padding:5px; border-bottom:1px dashed #b3b3b3; display:flex; align-items:center;">
-                          <span style="flex:0.5; font-size:9px;"><strong>Descuento:</strong></span>
-                          <span style="flex:0.3; font-size:9px; text-align:right;">
-                            ${ new Intl.NumberFormat("es-CO", {
-                              minimumFractionDigits: 0, 
-                              maximumFractionDigits: 2
-                            }).format(costos_totales.porcentaje_descuento || 0) }%
-                          </span>
-                          <span style="flex:1; font-size:9px; text-align:right;">
-                            ${ new Intl.NumberFormat("es-CO", {
-                              style: "currency",
-                              currency: "COP",
-                              minimumFractionDigits: 0, 
-                              maximumFractionDigits: 0 
-                            }).format(costos_totales.valor_descuento || 0) }
-                          </span>
-                        </div>
-                      ` : '' }
-
-                      <div style="padding:5px; border-bottom:1px dashed #b3b3b3; display:flex; align-items:center;">
-                        <span style="flex:0.5; font-size:9px;"><strong>Subtotal:</strong></span>
-                        <span style="flex:0.3;"></span>
-                        <span style="flex:1; font-size:9px; text-align:right;">
-                          ${new Intl.NumberFormat("es-CO", {
-                            style: "currency",
-                            currency: "COP",
-                            minimumFractionDigits: 0, 
-                            maximumFractionDigits: 0 
-                          }).format(costos_totales.sub_total_1 || 0) }
-                        </span>
-                      </div>
-
-                      <div style="padding:5px; border-bottom:1px dashed #b3b3b3; display:flex; align-items:center;">
-                        <span style="flex:0.5; font-size:9px;"><strong>IVA Pleno:</strong></span>
-                        <span style="flex:0.3; font-size:9px; text-align:right;">
-                          ${ new Intl.NumberFormat("es-CO", {
-                            minimumFractionDigits: 0, 
-                            maximumFractionDigits: 2
-                          }).format(costos_totales.porcentaje_iva || 0) }%
-                        </span>
-                        <span style="flex:1; font-size:9px; text-align:right;">
-                          ${new Intl.NumberFormat("es-CO", {
-                            style: "currency",
-                            currency: "COP",
-                            minimumFractionDigits: 0, 
-                            maximumFractionDigits: 0 
-                          }).format(costos_totales.valor_iva || 0) }
-                        </span>
-                      </div>
-                    </div>
-                    ${bloqueAdicionales}
-                  ` : ``}
-
-                  ${id_tipo_iva == 2 ? `
-                    <div style="text-align: start; width: 50%; padding:10px; border: 1px solid black;">
-                      <div style="padding:5px; border-bottom: 1px dashed #b3b3b3; display:flex;">
-                        <span style="flex:0.5; font-size:9px;"><strong>Costo Directo:</strong></span>
-                        <span style="flex:0.3; font-size:9px; text-align:right;"></span>
-                        <span style="flex:1; font-size:9px; text-align:right;">
-                          ${new Intl.NumberFormat("es-CO", {
-                            style: "currency",
-                            currency: "COP",
-                            minimumFractionDigits: 0, 
-                            maximumFractionDigits: 0 
-                          }).format(costos_totales.costo_directo || 0) }
-                        </span>
-                      </div>
-
-                      ${ (costos_totales.valor_descuento != "0.00" || costos_totales.porcentaje_descuento != "0.00") ? `
-                        <div style="padding:5px; border-bottom:1px dashed #b3b3b3; display:flex; align-items:center;">
-                          <span style="flex:0.5; font-size:9px;"><strong>Descuento:</strong></span>
-                          <span style="flex:0.3; font-size:9px; text-align:right;">
-                            ${ new Intl.NumberFormat("es-CO", {
-                              minimumFractionDigits: 0, 
-                              maximumFractionDigits: 2
-                            }).format(costos_totales.porcentaje_descuento || 0) }%
-                          </span>
-                          <span style="flex:1; font-size:9px; text-align:right;">
-                            ${ new Intl.NumberFormat("es-CO", {
-                              style: "currency",
-                              currency: "COP",
-                              minimumFractionDigits: 0, 
-                              maximumFractionDigits: 0 
-                            }).format(costos_totales.valor_descuento || 0) }
-                          </span>
-                        </div>
-                      ` : '' }
-
-                      <div style="padding:5px; border-bottom: 1px dashed #b3b3b3; display:flex;">
-                        <span style="flex:0.5; font-size:9px;"><strong>Sub Total:</strong></span>
-                        <span style="flex:0.3;"></span>
-                        <span style="flex:1; font-size:9px; text-align:right;">
-                          ${new Intl.NumberFormat("es-CO", {
-                            style: "currency",
-                            currency: "COP",
-                            minimumFractionDigits: 0, 
-                            maximumFractionDigits: 0 
-                          }).format(costos_totales.sub_total_1 || 0) }
-                        </span>
-                      </div>
-                    
-                      <div style="padding:5px; border-bottom: 1px dashed #b3b3b3; display:flex;">
-                        <span style="flex:0.5; font-size:9px;"><strong>Administracion:</strong></span>
-                        <span style="flex:0.3; font-size:9px; text-align:right;">
-                          ${ new Intl.NumberFormat("es-CO", {
-                            minimumFractionDigits: 0, 
-                            maximumFractionDigits: 2
-                          }).format(costos_totales.porcentaje_administracion || 0) }%
-                        </span>
-                        <span  style="flex:1;font-size:9px; text-align:right;">
-                          ${new Intl.NumberFormat("es-CO", {
-                            style: "currency",
-                            currency: "COP",
-                            minimumFractionDigits: 0, 
-                            maximumFractionDigits: 0 
-                          }).format(costos_totales.valor_administracion || 0) }
-                        </span>
-                      </div>
-                    
-                      <div style="padding:5px; border-bottom: 1px dashed #b3b3b3; display:flex;">
-                        <span style="flex:0.5; font-size:9px;"><strong>Imprevistos:</strong></span>
-                        <span style="flex:0.3; font-size:9px; text-align:right;">
-                          ${ new Intl.NumberFormat("es-CO", {
-                            minimumFractionDigits: 0, 
-                            maximumFractionDigits: 2
-                          }).format(costos_totales.porcentaje_imprevistos || 0) }%
-                        </span>
-                        <span style="flex:1; font-size:9px; text-align:right;">
-                          ${new Intl.NumberFormat("es-CO", {
-                            style: "currency",
-                            currency: "COP",
-                            minimumFractionDigits: 0, 
-                            maximumFractionDigits: 0 
-                          }).format(costos_totales.valor_imprevistos || 0) }
-                        </span>
-                      </div>
-                    
-                      <div style="padding:5px; border-bottom: 1px dashed #b3b3b3; display:flex;">
-                        <span style="flex:0.5; font-size:9px;"><strong>Utilidad:</strong></span>
-                        <span style="flex:0.3; font-size:9px; text-align:right;">
-                          ${ new Intl.NumberFormat("es-CO", {
-                            minimumFractionDigits: 0, 
-                            maximumFractionDigits: 2
-                          }).format(costos_totales.porcentaje_utilidad || 0) }%
-                        </span>
-                        <span style="flex:1; font-size:9px; text-align:right;">
-                          ${new Intl.NumberFormat("es-CO", {
-                            style: "currency",
-                            currency: "COP",
-                            minimumFractionDigits: 0, 
-                            maximumFractionDigits: 0 
-                          }).format(costos_totales.valor_utilidad || 0) }
-                        </span>
-                      </div>
-                    
-                      <div style="padding:5px; border-bottom: 1px dashed #b3b3b3; display:flex;">
-                        <span style="flex:0.5; font-size:9px;"><strong>Sub Total:</strong></span>
-                        <span style="flex:0.3;"></span>
-                        <span style="flex:1; font-size:9px; text-align:right;">
-                          ${new Intl.NumberFormat("es-CO", {
-                            style: "currency",
-                            currency: "COP",
-                            minimumFractionDigits: 0, 
-                            maximumFractionDigits: 0 
-                          }).format(costos_totales.sub_total_2 || 0) }
-                        </span>
-                      </div>
-                                        
-                      <div style="padding:5px; display:flex;">
-                        <span style="flex:0.5; font-size:9px;"><strong>IVA Utilidad:</strong></span>
-                        <span style="flex:0.3; font-size:9px; text-align:right;">
-                          ${ new Intl.NumberFormat("es-CO", {
-                            minimumFractionDigits: 0, 
-                            maximumFractionDigits: 2
-                          }).format(costos_totales.porcentaje_iva || 0) }%
-                        </span>
-                        <span style="flex:1; font-size:9px; text-align:right;">
-                          ${new Intl.NumberFormat("es-CO", {
-                            style: "currency",
-                            currency: "COP",
-                            minimumFractionDigits: 0, 
-                            maximumFractionDigits: 0 
-                          }).format(costos_totales.valor_iva || 0) }
-                        </span>
-                      </div>
-                    </div>
-                  ` : ``}
-
-                  ${id_tipo_iva == 4 ? `
-                    <div style="text-align:start; width:50%; padding:10px; border:1px solid black;">
-
-                      <div style="padding:5px; border-bottom:1px dashed #b3b3b3; display:flex; align-items:center;">
-                        <span style="flex:0.5; font-size:9px;"><strong>Costo Directo:</strong></span>
-                        <span style="flex:0.3; font-size:9px; text-align:right;"></span>
-                        <span style="flex:1; font-size:9px; text-align:right;">
-                          ${new Intl.NumberFormat("es-CO", {
-                            style: "currency",
-                            currency: "COP",
-                            minimumFractionDigits: 0, 
-                            maximumFractionDigits: 0 
-                          }).format(costos_totales.costo_directo || 0) }
-                        </span>
-                      </div>
-
-                      ${ (costos_totales.valor_descuento != "0.00" || costos_totales.porcentaje_descuento != "0.00") ? `
-                        <div style="padding:5px; border-bottom:1px dashed #b3b3b3; display:flex; align-items:center;">
-                          <span style="flex:0.5; font-size:9px;"><strong>Descuento:</strong></span>
-                          <span style="flex:0.3; font-size:9px; text-align:right;">
-                            ${ new Intl.NumberFormat("es-CO", {
-                              minimumFractionDigits: 0, 
-                              maximumFractionDigits: 2
-                            }).format(costos_totales.porcentaje_descuento || 0) }%
-                          </span>
-                          <span style="flex:1; font-size:9px; text-align:right;">
-                            ${ new Intl.NumberFormat("es-CO", {
-                              style: "currency",
-                              currency: "COP",
-                              minimumFractionDigits: 0, 
-                              maximumFractionDigits: 0 
-                            }).format(costos_totales.valor_descuento || 0) }
-                          </span>
-                        </div>
-                      ` : '' }
-
-                      <div style="padding:5px; display:flex; align-items:center;">
-                        <span style="flex:0.5; font-size:9px;"><strong>Sub Total:</strong></span>
-                        <span style="flex:0.3;"></span>
-                        <span style="flex:1; font-size:9px; text-align:right;">
-                          ${new Intl.NumberFormat("es-CO", {
-                            style: "currency",
-                            currency: "COP",
-                            minimumFractionDigits: 0, 
-                            maximumFractionDigits: 0 
-                          }).format(costos_totales.sub_total_1 || 0) }
-                        </span>
-                      </div>
-                    </div>
-                  ` : ``}
-
-                </div>
-                <div style="width: 95%; display: flex; margin-top:10px;">
-                  <div style="text-align: left; padding-left:10px; width: 50%;"></div>
-                  <div style="text-align: start; width: 50%; padding-left:10px; padding-right:10px; border: 1px solid black; ">
-                    <div style="padding:5px; display: flex; justify-content: space-between;">
-                      <span style="margin: 0; font-size: 12px;"><strong>TOTAL: </strong></span>
-                      <span style="margin: 0; font-size: 12px;">
-                        ${new Intl.NumberFormat("es-CO", {
+                  ${ (costos_totales.valor_descuento != "0.00" || costos_totales.porcentaje_descuento != "0.00") ? `
+                    <div style="padding:5px; border-bottom:1px dashed #b3b3b3; display:flex; align-items:center;">
+                      <span style="flex:0.5; font-size:9px;"><strong>Descuento:</strong></span>
+                      <span style="flex:0.3; font-size:9px; text-align:right;">
+                        ${ new Intl.NumberFormat("es-CO", {
+                        minimumFractionDigits: 0, 
+                        maximumFractionDigits: 2
+                        }).format(costos_totales.porcentaje_descuento || 0) }%
+                      </span>
+                      <span style="flex:1; font-size:9px; text-align:right;">
+                        ${ new Intl.NumberFormat("es-CO", {
                           style: "currency",
                           currency: "COP",
                           minimumFractionDigits: 0, 
                           maximumFractionDigits: 0 
-                        }).format(costos_totales.valor_total || 0) }
+                        }).format(costos_totales.valor_descuento || 0) }
                       </span>
                     </div>
+                  ` : '' }
+
+                  <div style="padding:5px; border-bottom:1px dashed #b3b3b3; display:flex; align-items:center;">
+                    <span style="flex:0.5; font-size:9px;"><strong>Subtotal:</strong></span>
+                    <span style="flex:0.3;"></span>
+                    <span style="flex:1; font-size:9px; text-align:right;">
+                      ${new Intl.NumberFormat("es-CO", {
+                        style: "currency",
+                        currency: "COP",
+                        minimumFractionDigits: 0, 
+                        maximumFractionDigits: 0 
+                      }).format(costos_totales.sub_total_1 || 0) }
+                    </span>
+                  </div>
+
+                  <div style="padding:5px; border-bottom:1px dashed #b3b3b3; display:flex; align-items:center;">
+                    <span style="flex:0.5; font-size:9px;"><strong>IVA Pleno:</strong></span>
+                    <span style="flex:0.3; font-size:9px; text-align:right;">
+                      ${ new Intl.NumberFormat("es-CO", {
+                        minimumFractionDigits: 0, 
+                        maximumFractionDigits: 2
+                      }).format(costos_totales.porcentaje_iva || 0) }%
+                    </span>
+                    <span style="flex:1; font-size:9px; text-align:right;">
+                      ${new Intl.NumberFormat("es-CO", {
+                        style: "currency",
+                        currency: "COP",
+                        minimumFractionDigits: 0, 
+                        maximumFractionDigits: 0 
+                      }).format(costos_totales.valor_iva || 0) }
+                    </span>
                   </div>
                 </div>
                 ${bloqueAdicionales}
-              `;
+              ` : ``}
 
-              for (let i = 5; i < items.length; i += 6) {
-                const pageNumber = Math.floor((i - 5) / 6) + 2;
-                const esUltimaPagina = i + 5 >= items.length;
-
-                let htmlPagina = `
-                  <div class="pagina">
-                    <div style="width: 95%; display: flex; justify-content: space-between; font-size: 9px; margin-top: 20px; margin-bottom:10px; padding-top: 5px; align-items: center; border-bottom: 1px solid black;">
-                      <div style="text-align: left;">
-                        <p style="margin: 0;">Cotización: ${encabezado_codigo}</p>
-                      </div>
-                      <div style="text-align: center; margin-left:80px; flex-grow: 1;">
-                        <p style="margin: 0;"> Página: ${pageNumber}</p>
-                      </div>
-                      <div style="text-align: right;">
-                        <p style="margin: 0;">Fecha de generación: ${fechaFormateada}</p>
-                      </div>
-                    </div>
-                    ${items.slice(i, i + 6).map((item, j) => crearItemHTML(item, i + j)).join("")}
+              ${id_tipo_iva == 2 ? `
+                <div style="text-align: start; width: 50%; padding:10px; border: 1px solid black;">
+                  <div style="padding:5px; border-bottom: 1px dashed #b3b3b3; display:flex;">
+                    <span style="flex:0.5; font-size:9px;"><strong>Costo Directo:</strong></span>
+                    <span style="flex:0.3; font-size:9px; text-align:right;"></span>
+                    <span style="flex:1; font-size:9px; text-align:right;">
+                      ${new Intl.NumberFormat("es-CO", {
+                        style: "currency",
+                        currency: "COP",
+                        minimumFractionDigits: 0, 
+                        maximumFractionDigits: 0 
+                      }).format(costos_totales.costo_directo || 0) }
+                    </span>
                   </div>
-                `;
-                bloquesPaginas.push(htmlPagina);
 
-                if (esUltimaPagina) {
-                  const htmlResumen = `
-                    <div class="pagina">
-                      <div style="width: 95%; display: flex; justify-content: space-between; font-size: 9px; margin-top: 20px; margin-bottom:10px; padding-top: 5px; align-items: center; border-bottom: 1px solid black;">
-                        <div style="text-align: left;">
-                          <p style="margin: 0;">Cotización: ${encabezado_codigo}</p>
-                        </div>
-                        <div style="text-align: center; margin-left:80px; flex-grow: 1;">
-                          <p style="margin: 0;"> Página: ${pageNumber + 1}</p>
-                        </div>
-                        <div style="text-align: right;">
-                          <p style="margin: 0;">Fecha de generación: ${fechaFormateada}</p>
-                        </div>
-                      </div>
-                      ${bloqueResumenTotales}
-                      ${ (adicionales.length > 0) ? `
-                        <div style="width: 95%; display: flex; margin-top:10px;">
-                          <div style="text-align: start; width: 100%; padding-left:10px; padding-right:10px; border: 1px solid black; ">
-                            <div style="padding:5px; display: flex; justify-content: space-between;">
-                              <span style="margin: 0; font-size: 12px;"><strong>TOTAL CON ADICIONALES: </strong></span>
-                              <span style="margin: 0; font-size: 12px;">
-                                ${new Intl.NumberFormat("es-CO", {
-                                  style: "currency",
-                                  currency: "COP",
-                                  minimumFractionDigits: 0, 
-                                  maximumFractionDigits: 0 
-                                }).format(totalGlobal || 0) }
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                      ` : '' }
-                    </div>
-                  `;
-                bloquesPaginas.push(htmlResumen);
-              }
-            }
-            if (items.length <= 5 && bloquesPaginas.length > 0) {
-              const htmlResumenUnica = `
-                <div class="pagina">
-                  <div style="width: 95%; display: flex; justify-content: space-between; font-size: 9px; margin-top: 20px; margin-bottom:10px; padding-top: 5px; align-items: center; border-bottom: 1px solid black;">
-                    <div style="text-align: left;">
-                      <p style="margin: 0;">Cotización: ${encabezado_codigo}</p>
-                    </div>
-                    <div style="text-align: center; margin-left:80px; flex-grow: 1;">
-                      <p style="margin: 0;"> Página: 2</p>
-                    </div>
-                    <div style="text-align: right;">
-                      <p style="margin: 0;">Fecha de generación: ${fechaFormateada}</p>
-                    </div>
-                  </div>
-                  ${bloqueResumenTotales}
-                  ${ (adicionales.length > 0) ? `
-                    <div style="width: 95%; display: flex; margin-top:10px;">
-                      <div style="text-align: start; width: 100%; padding-left:10px; padding-right:10px; border: 1px solid black; ">
-                        <div style="padding:5px; display: flex; justify-content: space-between;">
-                          <span style="margin: 0; font-size: 12px;"><strong>TOTAL CON ADICIONALES: </strong></span>
-                          <span style="margin: 0; font-size: 12px;">
-                            ${new Intl.NumberFormat("es-CO", {
-                              style: "currency",
-                              currency: "COP",
-                              minimumFractionDigits: 0, 
-                              maximumFractionDigits: 0 
-                            }).format(totalGlobal || 0) }
-                          </span>
-                        </div>
-                      </div>
+                  ${ (costos_totales.valor_descuento != "0.00" || costos_totales.porcentaje_descuento != "0.00") ? `
+                    <div style="padding:5px; border-bottom:1px dashed #b3b3b3; display:flex; align-items:center;">
+                      <span style="flex:0.5; font-size:9px;"><strong>Descuento:</strong></span>
+                      <span style="flex:0.3; font-size:9px; text-align:right;">
+                        ${ new Intl.NumberFormat("es-CO", {
+                          minimumFractionDigits: 0, 
+                          maximumFractionDigits: 2
+                        }).format(costos_totales.porcentaje_descuento || 0) }%
+                      </span>
+                      <span style="flex:1; font-size:9px; text-align:right;">
+                        ${ new Intl.NumberFormat("es-CO", {
+                          style: "currency",
+                          currency: "COP",
+                          minimumFractionDigits: 0, 
+                          maximumFractionDigits: 0 
+                        }).format(costos_totales.valor_descuento || 0) }
+                      </span>
                     </div>
                   ` : '' }
+
+                  <div style="padding:5px; border-bottom: 1px dashed #b3b3b3; display:flex;">
+                    <span style="flex:0.5; font-size:9px;"><strong>Sub Total:</strong></span>
+                    <span style="flex:0.3;"></span>
+                    <span style="flex:1; font-size:9px; text-align:right;">
+                      ${new Intl.NumberFormat("es-CO", {
+                        style: "currency",
+                        currency: "COP",
+                        minimumFractionDigits: 0, 
+                        maximumFractionDigits: 0 
+                      }).format(costos_totales.sub_total_1 || 0) }
+                    </span>
+                  </div>
+
+                  <div style="padding:5px; border-bottom: 1px dashed #b3b3b3; display:flex;">
+                    <span style="flex:0.5; font-size:9px;"><strong>Administracion:</strong></span>
+                    <span style="flex:0.3; font-size:9px; text-align:right;">
+                      ${ new Intl.NumberFormat("es-CO", {
+                        minimumFractionDigits: 0, 
+                        maximumFractionDigits: 2
+                      }).format(costos_totales.porcentaje_administracion || 0) }%
+                    </span>
+                    <span  style="flex:1;font-size:9px; text-align:right;">
+                      ${new Intl.NumberFormat("es-CO", {
+                        style: "currency",
+                        currency: "COP",
+                        minimumFractionDigits: 0, 
+                        maximumFractionDigits: 0 
+                      }).format(costos_totales.valor_administracion || 0) }
+                    </span>
+                  </div>
+
+                  <div style="padding:5px; border-bottom: 1px dashed #b3b3b3; display:flex;">
+                    <span style="flex:0.5; font-size:9px;"><strong>Imprevistos:</strong></span>
+                    <span style="flex:0.3; font-size:9px; text-align:right;">
+                      ${ new Intl.NumberFormat("es-CO", {
+                        minimumFractionDigits: 0, 
+                        maximumFractionDigits: 2
+                      }).format(costos_totales.porcentaje_imprevistos || 0) }%
+                    </span>
+                    <span style="flex:1; font-size:9px; text-align:right;">
+                      ${new Intl.NumberFormat("es-CO", {
+                        style: "currency",
+                        currency: "COP",
+                        minimumFractionDigits: 0, 
+                        maximumFractionDigits: 0 
+                      }).format(costos_totales.valor_imprevistos || 0) }
+                    </span>
+                  </div>
+
+                  <div style="padding:5px; border-bottom: 1px dashed #b3b3b3; display:flex;">
+                    <span style="flex:0.5; font-size:9px;"><strong>Utilidad:</strong></span>
+                    <span style="flex:0.3; font-size:9px; text-align:right;">
+                      ${ new Intl.NumberFormat("es-CO", {
+                        minimumFractionDigits: 0, 
+                        maximumFractionDigits: 2
+                      }).format(costos_totales.porcentaje_utilidad || 0) }%
+                    </span>
+                    <span style="flex:1; font-size:9px; text-align:right;">
+                      ${new Intl.NumberFormat("es-CO", {
+                        style: "currency",
+                        currency: "COP",
+                        minimumFractionDigits: 0, 
+                        maximumFractionDigits: 0 
+                      }).format(costos_totales.valor_utilidad || 0) }
+                    </span>
+                  </div>
+
+                  <div style="padding:5px; border-bottom: 1px dashed #b3b3b3; display:flex;">
+                    <span style="flex:0.5; font-size:9px;"><strong>Sub Total:</strong></span>
+                    <span style="flex:0.3;"></span>
+                    <span style="flex:1; font-size:9px; text-align:right;">
+                      ${new Intl.NumberFormat("es-CO", {
+                        style: "currency",
+                        currency: "COP",
+                        minimumFractionDigits: 0, 
+                        maximumFractionDigits: 0 
+                      }).format(costos_totales.sub_total_2 || 0) }
+                    </span>
+                  </div>
+
+                  <div style="padding:5px; display:flex;">
+                    <span style="flex:0.5; font-size:9px;"><strong>IVA Utilidad:</strong></span>
+                    <span style="flex:0.3; font-size:9px; text-align:right;">
+                      ${ new Intl.NumberFormat("es-CO", {
+                        minimumFractionDigits: 0, 
+                        maximumFractionDigits: 2
+                      }).format(costos_totales.porcentaje_iva || 0) }%
+                    </span>
+                    <span style="flex:1; font-size:9px; text-align:right;">
+                      ${new Intl.NumberFormat("es-CO", {
+                        style: "currency",
+                        currency: "COP",
+                        minimumFractionDigits: 0, 
+                        maximumFractionDigits: 0 
+                      }).format(costos_totales.valor_iva || 0) }
+                    </span>
+                  </div>
                 </div>
-              `;
-              bloquesPaginas.push(htmlResumenUnica);
-            }
+              ` : ``}
+
+              ${id_tipo_iva == 4 ? `
+                <div style="text-align:start; width:50%; padding:10px; border:1px solid black;">
+                  <div style="padding:5px; border-bottom:1px dashed #b3b3b3; display:flex; align-items:center;">
+                    <span style="flex:0.5; font-size:9px;"><strong>Costo Directo:</strong></span>
+                    <span style="flex:0.3; font-size:9px; text-align:right;"></span>
+                    <span style="flex:1; font-size:9px; text-align:right;">
+                      ${new Intl.NumberFormat("es-CO", {
+                        style: "currency",
+                        currency: "COP",
+                        minimumFractionDigits: 0, 
+                        maximumFractionDigits: 0 
+                      }).format(costos_totales.costo_directo || 0) }
+                    </span>
+                  </div>
+
+                  ${ (costos_totales.valor_descuento != "0.00" || costos_totales.porcentaje_descuento != "0.00") ? `
+                    <div style="padding:5px; border-bottom:1px dashed #b3b3b3; display:flex; align-items:center;">
+                      <span style="flex:0.5; font-size:9px;"><strong>Descuento:</strong></span>
+                      <span style="flex:0.3; font-size:9px; text-align:right;">
+                        ${ new Intl.NumberFormat("es-CO", {
+                          minimumFractionDigits: 0, 
+                          maximumFractionDigits: 2
+                        }).format(costos_totales.porcentaje_descuento || 0) }%
+                      </span>
+                      <span style="flex:1; font-size:9px; text-align:right;">
+                        ${ new Intl.NumberFormat("es-CO", {
+                          style: "currency",
+                          currency: "COP",
+                          minimumFractionDigits: 0, 
+                          maximumFractionDigits: 0 
+                        }).format(costos_totales.valor_descuento || 0) }
+                      </span>
+                    </div>
+                  ` : '' }
+
+                  <div style="padding:5px; display:flex; align-items:center;">
+                    <span style="flex:0.5; font-size:9px;"><strong>Sub Total:</strong></span>
+                    <span style="flex:0.3;"></span>
+                    <span style="flex:1; font-size:9px; text-align:right;">
+                      ${new Intl.NumberFormat("es-CO", {
+                        style: "currency",
+                        currency: "COP",
+                        minimumFractionDigits: 0, 
+                        maximumFractionDigits: 0 
+                      }).format(costos_totales.sub_total_1 || 0) }
+                    </span>
+                  </div>
+                </div>
+              ` : ``}
+            </div>
+
+            <div style="width: 95%; display: flex; margin-top:10px;">
+              <div style="text-align: left; padding-left:10px; width: 50%;"></div>
+              <div style="text-align: start; width: 50%; padding-left:10px; padding-right:10px; border: 1px solid black; ">
+                <div style="padding:5px; display: flex; justify-content: space-between;">
+                  <span style="margin: 0; font-size: 12px;"><strong>TOTAL: </strong></span>
+                  <span style="margin: 0; font-size: 12px;">
+                    ${new Intl.NumberFormat("es-CO", {
+                      style: "currency",
+                      currency: "COP",
+                      minimumFractionDigits: 0, 
+                      maximumFractionDigits: 0 
+                    }).format(costos_totales.valor_total || 0) }
+                  </span>
+                </div>
+              </div>
+            </div>
+            ${bloqueAdicionales}
+          `;
+
+          for (let i = 4; i < items.length; i += 5) {
+            const pageNumber = Math.floor((i - 4) / 5) + 2;
+            // const esUltimaPagina = i + 4 >= items.length;
+
+            let htmlPagina = `
+              <div class="pagina">
+                <div style="width: 95%; display: flex; justify-content: space-between; font-size: 9px; margin-top: 20px; margin-bottom:10px; padding-top: 5px; align-items: center; border-bottom: 1px solid black;">
+                  <div style="text-align: left;">
+                    <p style="margin: 0;">Cotización: ${encabezado_codigo}</p>
+                  </div>
+                  <div style="text-align: center; margin-left:80px; flex-grow: 1;">
+                    <p style="margin: 0;"> Página: ${pageNumber}</p>
+                  </div>
+                  <div style="text-align: right;">
+                    <p style="margin: 0;">Fecha de generación: ${fechaFormateada}</p>
+                  </div>
+                </div>
+                ${items.slice(i, i + 5).map((item, j) => crearItemHTML(item, i + j)).join("")}
+              </div>
+            `;
+            bloquesPaginas.push(htmlPagina);
+              //   if (esUltimaPagina) {
+              //     const htmlResumen = `
+              //       <div class="pagina">
+              //         <div style="width: 95%; display: flex; justify-content: space-between; font-size: 9px; margin-top: 20px; margin-bottom:10px; padding-top: 5px; align-items: center; border-bottom: 1px solid black;">
+              //           <div style="text-align: left;">
+              //             <p style="margin: 0;">Cotización: ${encabezado_codigo}</p>
+              //           </div>
+              //           <div style="text-align: center; margin-left:80px; flex-grow: 1;">
+              //             <p style="margin: 0;"> Página: ${pageNumber + 1}</p>
+              //           </div>
+              //           <div style="text-align: right;">
+              //             <p style="margin: 0;">Fecha de generación: ${fechaFormateada}</p>
+              //           </div>
+              //         </div>
+              //         ${bloqueResumenTotales}
+              //         ${ (adicionales.length > 0) ? `
+              //           <div style="width: 95%; display: flex; margin-top:10px;">
+              //             <div style="text-align: start; width: 100%; padding-left:10px; padding-right:10px; border: 1px solid black; ">
+              //               <div style="padding:5px; display: flex; justify-content: space-between;">
+              //                 <span style="margin: 0; font-size: 12px;"><strong>TOTAL CON ADICIONALES: </strong></span>
+              //                 <span style="margin: 0; font-size: 12px;">
+              //                   ${new Intl.NumberFormat("es-CO", {
+              //                     style: "currency",
+              //                     currency: "COP",
+              //                     minimumFractionDigits: 0, 
+              //                     maximumFractionDigits: 0 
+              //                   }).format(totalGlobal || 0) }
+              //                 </span>
+              //               </div>
+              //             </div>
+              //           </div>
+              //         ` : '' }
+              //       </div>
+              //     `;
+              //   bloquesPaginas.push(htmlResumen);
+              // }
+          }
+          bloquesPaginas.push(bloqueResumenTotales);
+            // if (items.length <= 4 && bloquesPaginas.length > 0) {
+            //   const htmlResumenUnica = `
+            //     <div class="pagina">
+            //       <div style="width: 95%; display: flex; justify-content: space-between; font-size: 9px; margin-top: 20px; margin-bottom:10px; padding-top: 5px; align-items: center; border-bottom: 1px solid black;">
+            //         <div style="text-align: left;">
+            //           <p style="margin: 0;">Cotización: ${encabezado_codigo}</p>
+            //         </div>
+            //         <div style="text-align: center; margin-left:80px; flex-grow: 1;">
+            //           <p style="margin: 0;"> Página: 2</p>
+            //         </div>
+            //         <div style="text-align: right;">
+            //           <p style="margin: 0;">Fecha de generación: ${fechaFormateada}</p>
+            //         </div>
+            //       </div>
+            //       ${bloqueResumenTotales}
+            //       ${ (adicionales.length > 0) ? `
+            //         <div style="width: 95%; display: flex; margin-top:10px;">
+            //           <div style="text-align: start; width: 100%; padding-left:10px; padding-right:10px; border: 1px solid black; ">
+            //             <div style="padding:5px; display: flex; justify-content: space-between;">
+            //               <span style="margin: 0; font-size: 12px;"><strong>TOTAL CON ADICIONALES: </strong></span>
+            //               <span style="margin: 0; font-size: 12px;">
+            //                 ${new Intl.NumberFormat("es-CO", {
+            //                   style: "currency",
+            //                   currency: "COP",
+            //                   minimumFractionDigits: 0, 
+            //                   maximumFractionDigits: 0 
+            //                 }).format(totalGlobal || 0) }
+            //               </span>
+            //             </div>
+            //           </div>
+            //         </div>
+            //       ` : '' }
+            //     </div>
+            //   `;
+            //   bloquesPaginas.push(htmlResumenUnica);
+            // }
 
           const numeroUltimaPagina = bloquesPaginas.length + 1;
 
           const condicionesUsoHTML = `
-        <div class="pagina">
+        <div class="pagina" style="page-break-before: always; break-before: page;">
           <div style="width: 95%; display: flex; justify-content: space-between; font-size: 9px; margin-top: 20px; margin-bottom:10px; padding-top: 5px; align-items: center; border-bottom: 1px solid black;">
             <div style="text-align: left;">
               <p style="margin: 0;">Cotización: ${encabezado_codigo}</p>
@@ -882,22 +877,22 @@ Vue.component("comp-mostrar-cotizacion", {
             </div>
           </div>
         </div>
-        `;
+          `;
 
           bloquesPaginas.push(condicionesUsoHTML);
 
           const Contenido = `
-        <style>
-          .pagina {
-            page-break-after: always;
-            width: 100%;
-          }
-          .pagina:last-child {
-            page-break-after: auto;
-          }
-        </style>
-        ${bloquesPaginas.join("")}
-        `;
+            <style>
+              .pagina {
+                page-break-after: always;
+                width: 100%;
+              }
+              .pagina:last-child {
+                page-break-after: auto;
+              }
+            </style>
+            ${bloquesPaginas.join("")}
+          `;
 
           const div = document.createElement("div");
           div.id = "pdf-content";
