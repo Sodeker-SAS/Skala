@@ -4901,6 +4901,132 @@ var vue_contratos = new Vue({
         ExportarTablaCotizacion(){
             this.$refs.compManoObraLiquidaciones.ExportarTablaCotizacion();
         },
+        ExportarRadicadosContrato() {
+            const cdnUrl = "https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js";
+            
+            const run = () => {
+                const workbook = new ExcelJS.Workbook();
+                const ws = workbook.addWorksheet("Radicados");
+            
+                // === Estilos (mismos que obra) ===
+                const HEADER_BG = "FF405189"; // #405189
+                const WHITE = "FFFFFFFF";
+                const BLACK = "FF000000";
+                const headerCellStyle = (cell) => {
+                cell.font = { bold: true, color: { argb: WHITE }, size: 12 };
+                cell.alignment = { horizontal: "center", vertical: "middle" };
+                cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: HEADER_BG } };
+                cell.border = {
+                    top: { style: "thin", color: { argb: BLACK } },
+                    left: { style: "thin", color: { argb: BLACK } },
+                    right: { style: "thin", color: { argb: BLACK } },
+                    bottom: { style: "thin", color: { argb: BLACK } },
+                };
+                };
+                const bodyBorder = {
+                top: { style: "thin", color: { argb: BLACK } },
+                left: { style: "thin", color: { argb: BLACK } },
+                right: { style: "thin", color: { argb: BLACK } },
+                bottom: { style: "thin", color: { argb: BLACK } },
+                };
+            
+                // === Columnas (como tu tabla) ===
+                ws.columns = [
+                { header: "CÓDIGO",             key: "consecutivo",        width: 16 },
+                { header: "FECHA",              key: "fecha",              width: 14 },
+                { header: "TIPO",               key: "tipo",               width: 16 },
+                { header: "ESTADO FACTURACIÓN", key: "estado_facturacion", width: 20 },
+                { header: "VALOR",              key: "valor",              width: 18, style: { numFmt: "$#,##0.00" } },
+                { header: "ESTADO",             key: "estado",             width: 18 },
+                ];
+
+                // Encabezado y vista
+                ws.getRow(1).eachCell(headerCellStyle);
+                ws.views = [{ state: "frozen", ySplit: 1 }];
+
+                // ⚠️ FIX: calcular el rango de AutoFilter sin usar lastCell
+                const lastColIdx = ws.columns.length;
+                const lastColLetter = ws.getColumn(lastColIdx).letter; // p.ej. 'F'
+                ws.autoFilter = { from: "A1", to: `${lastColLetter}1` };
+
+                // === Helpers (todo texto en MAYÚSCULA) ===
+                const tipoLabel = (idTipo) => {
+                let txt = "";
+                switch (Number(idTipo)) {
+                    case 1: txt = "Fabricación"; break;
+                    case 2: txt = "Requisición"; break;
+                    case 3: txt = "Reposición"; break;
+                    case 4: txt = "Suministros"; break;
+                    case 5: txt = "Mantenimiento"; break;
+                }
+                return txt.toUpperCase();
+                };
+                const estadoFactLabel = (f) => (Number(f) === 1 ? "FACTURABLE" : "NO FACTURABLE");
+                const estadoLabel = (e) => {
+                e = Number(e);
+                if (e === 0) return "PENDIENTE";
+                if (e === 1) return "OK TÉCNICO";
+                if (e === 4) return "OK INGENIERIA";
+                if (e === 5) return "OK COMERCIAL";
+                if (e === 6) return "ANULADO";
+                if ([2,7,8].includes(e)) return "EN INGENIERÍA";
+                if (e === 9) return "EN PLANTA";
+                return "";
+                };
+
+                // === Filas ===
+                (this.radicados || []).forEach((item) => {
+                    const row = ws.addRow({
+                        // Si quieres también el código en MAYÚSCULA:
+                        consecutivo: String(item.consecutivo || "").toUpperCase(),
+                        // Si necesitas fecha real de Excel:
+                        // fecha: new Date(item.fecha); ws.getColumn('B').numFmt = 'yyyy-mm-dd';
+                        fecha: String(item.fecha || ""),
+                        tipo: tipoLabel(item.idTipo),
+                        estado_facturacion: estadoFactLabel(item.estado_facturacion),
+                        valor: Number(item.valor_radicado_total || 0),
+                        estado: estadoLabel(item.estado),
+                    });
+
+                    // Bordes
+                    row.eachCell((cell) => { cell.border = bodyBorder; });
+
+                    // Alineaciones
+                    row.getCell("A").alignment = { horizontal: "center" };
+                    row.getCell("B").alignment = { horizontal: "center" };
+                    row.getCell("E").alignment = { horizontal: "right" };
+                    row.getCell("C").alignment = { horizontal: "center" };
+                    row.getCell("D").alignment = { horizontal: "center" };
+                    row.getCell("F").alignment = { horizontal: "center" };
+
+                });
+
+                // Asegura formato moneda
+                ws.getColumn("E").numFmt = "$#,##0.00";
+
+                // Descargar
+                const fechaColombia = new Date()
+                .toLocaleDateString("es-CO", { timeZone: "America/Bogota", year: "numeric", month: "2-digit", day: "2-digit" })
+                .replace(/\//g, "-");
+
+                workbook.xlsx.writeBuffer().then((buffer) => {
+                const blob = new Blob([buffer], { type: "application/octet-stream" });
+                const link = document.createElement("a");
+                link.href = URL.createObjectURL(blob);
+                link.download = `radicados-contratos-${fechaColombia}.xlsx`;
+                link.click();
+                });
+            };
+
+            if (!window.ExcelJS) {
+                const script = document.createElement("script");
+                script.src = cdnUrl;
+                script.onload = run;
+                document.head.appendChild(script);
+            } else {
+                run();
+            }
+        },
     },
     created() {
         $("#layout-wrapper").css("display", "");

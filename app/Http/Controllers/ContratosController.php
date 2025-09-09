@@ -4893,54 +4893,123 @@ class ContratosController extends Controller
             array_push( $ArrayIds,$key->id);
         }
 
-        $contratos = DB::table('contratos')
+        // $contratos = DB::table('contratos')
+        //     ->selectRaw('
+        //         contratos.consecutivo as codigo,
+        //         YEAR(contratos.fechaInicio) as anio,
+        //         terceros.identificacion as nit,
+        //         terceros.nombres as cliente,
+        //         obras.nombre as nombreObra,
+        //         municipios.municipio as ciudad,
+        //         departamentos.departamento,
+        //         lineas.descripcion as nombreLinea,
+        //         terceros.razon_social as razonSocial,
+        //         contratos_totales.precio_total as valor,
+        //         contratos.fechaInicio,
+        //         contratos.fechaFin,
+        //         users.name as asesor,
+        //         SUM(contratos_lines.campo16) as totalAreaContratada,
+        //         DATE(contratos.fechaCrea) as fechaCreacion,
+        //         COALESCE(SUBSTRING(radicaciones_primero.consecutivo, -3), "000") as consecutivo_radicado,
+        //         contratos_totales.sub_total_2 as valor_antes_iva
+        //     ')
+        //     ->leftJoin('terceros', 'terceros.id', '=', 'contratos.idCliente')
+        //     ->leftJoin('obras', 'obras.id', '=', 'contratos.idObra')
+        //     ->leftJoin('lineas', 'lineas.id', '=', 'contratos.idLinea')
+        //     ->leftJoin('municipios', 'municipios.id_municipio', '=', 'contratos.idMunicipio')
+        //     ->leftJoin('departamentos', 'departamentos.id_departamento', '=', 'municipios.departamento_id')
+        //     ->leftJoin('contratos_totales', 'contratos_totales.idContrato', '=', 'contratos.id')
+        //     ->leftJoin('users', 'users.id', '=', 'contratos.idUsuarioCrea')
+        //     ->leftJoin('contratos_lines', 'contratos_lines.idContrato', '=', 'contratos.id')
+        //     ->leftJoin(DB::raw('(SELECT idContrato, MIN(consecutivo) as consecutivo FROM radicaciones GROUP BY idContrato) as radicaciones_primero'), 'radicaciones_primero.idContrato', '=', 'contratos.id')
+        //     ->whereIn('contratos.id', $ArrayIds)
+        //     ->groupBy(
+        //         'contratos.consecutivo',
+        //         'contratos.fechaInicio',
+        //         'terceros.identificacion',
+        //         'terceros.nombres',
+        //         'obras.nombre',
+        //         'municipios.municipio',
+        //         'departamentos.departamento',
+        //         'lineas.descripcion',
+        //         'terceros.razon_social',
+        //         'contratos_totales.precio_total',
+        //         'contratos.fechaInicio',
+        //         'contratos.fechaFin',
+        //         'users.name',
+        //         'radicaciones_primero.consecutivo'
+        //     )
+        //     ->orderBy('fechaCreacion', 'desc')
+        //     ->get();
+        // 1) Suma de área contratada (contratos_lines) por contrato
+        $sumAreaContratadaSub = DB::table('contratos_lines as cl')
+            ->select('cl.idContrato', DB::raw('SUM(COALESCE(cl.campo16,0)) as totalAreaContratada'))
+            ->whereIn('cl.idContrato', $ArrayIds)
+            ->groupBy('cl.idContrato');
+
+        // 2) Suma de área radicada con filtros de estado
+        $areaRadicadaSub = DB::table('radicaciones as r')
+            ->leftjoin('radicaciones_items as ri', 'ri.idRadicacion', '=', 'r.id')
+            ->leftjoin('radicaciones_items_detalles as rid', 'rid.idItemRadicacion', '=', 'ri.id')
+            ->whereIn('r.idContrato', $ArrayIds)
+            ->where('r.estado', '!=', 6)
+            ->where('ri.estadoItem', 1)
+            ->where('rid.estado', 1)
+            ->groupBy('r.idContrato')
+            ->select('r.idContrato', DB::raw('SUM(COALESCE(rid.area,0)) as areaRadicada'));
+
+        // 3) Primer radicado (mínimo consecutivo) por contrato
+        $radicadoPrimeroSub = DB::table('radicaciones as rp')
+            ->whereIn('rp.idContrato', $ArrayIds)
+            ->groupBy('rp.idContrato')
+            ->select('rp.idContrato', DB::raw('MIN(rp.consecutivo) as consecutivo_min'));
+
+        // 4) Totales del contrato (si pudiera haber >1 fila por contrato, pre-agrega)
+        $contratoTotalesSub = DB::table('contratos_totales as ct')
+            ->whereIn('ct.idContrato', $ArrayIds)
+            ->groupBy('ct.idContrato')
+            ->select(
+                'ct.idContrato',
+                DB::raw('MAX(ct.precio_total) as precio_total'),
+                DB::raw('MAX(ct.sub_total_2) as sub_total_2')
+            );
+
+        // 5) Consulta principal SIN GROUP BY
+        $contratos = DB::table('contratos as c')
             ->selectRaw('
-                contratos.consecutivo as codigo,
-                YEAR(contratos.fechaInicio) as anio,
-                terceros.identificacion as nit,
-                terceros.nombres as cliente,
-                obras.nombre as nombreObra,
-                municipios.municipio as ciudad,
-                departamentos.departamento,
-                lineas.descripcion as nombreLinea,
-                terceros.razon_social as razonSocial,
-                contratos_totales.precio_total as valor,
-                contratos.fechaInicio,
-                contratos.fechaFin,
-                users.name as asesor,
-                SUM(contratos_lines.campo16) as totalAreaContratada,
-                DATE(contratos.fechaCrea) as fechaCreacion,
-                COALESCE(SUBSTRING(radicaciones_primero.consecutivo, -3), "000") as consecutivo_radicado,
-                contratos_totales.sub_total_2 as valor_antes_iva
+                c.consecutivo as codigo,
+                YEAR(c.fechaInicio) as anio,
+                t.identificacion as nit,
+                t.nombres as cliente,
+                o.nombre as nombreObra,
+                m.municipio as ciudad,
+                d.departamento,
+                l.descripcion as nombreLinea,
+                t.razon_social as razonSocial,
+                ct_agg.precio_total as valor,
+                c.fechaInicio,
+                c.fechaFin,
+                u.name as asesor,
+                COALESCE(cls.totalAreaContratada, 0) as totalAreaContratada,
+                DATE(c.fechaCrea) as fechaCreacion,
+                COALESCE(SUBSTRING(rp.consecutivo_min, -3), "000") as consecutivo_radicado,
+                ct_agg.sub_total_2 as valor_antes_iva,
+                COALESCE(ar.areaRadicada, 0) as areaRadicada
             ')
-            ->leftJoin('terceros', 'terceros.id', '=', 'contratos.idCliente')
-            ->leftJoin('obras', 'obras.id', '=', 'contratos.idObra')
-            ->leftJoin('lineas', 'lineas.id', '=', 'contratos.idLinea')
-            ->leftJoin('municipios', 'municipios.id_municipio', '=', 'contratos.idMunicipio')
-            ->leftJoin('departamentos', 'departamentos.id_departamento', '=', 'municipios.departamento_id')
-            ->leftJoin('contratos_totales', 'contratos_totales.idContrato', '=', 'contratos.id')
-            ->leftJoin('users', 'users.id', '=', 'contratos.idUsuarioCrea')
-            ->leftJoin('contratos_lines', 'contratos_lines.idContrato', '=', 'contratos.id')
-            ->leftJoin(DB::raw('(SELECT idContrato, MIN(consecutivo) as consecutivo FROM radicaciones GROUP BY idContrato) as radicaciones_primero'), 'radicaciones_primero.idContrato', '=', 'contratos.id')
-            ->whereIn('contratos.id', $ArrayIds)
-            ->groupBy(
-                'contratos.consecutivo',
-                'contratos.fechaInicio',
-                'terceros.identificacion',
-                'terceros.nombres',
-                'obras.nombre',
-                'municipios.municipio',
-                'departamentos.departamento',
-                'lineas.descripcion',
-                'terceros.razon_social',
-                'contratos_totales.precio_total',
-                'contratos.fechaInicio',
-                'contratos.fechaFin',
-                'users.name',
-                'radicaciones_primero.consecutivo'
-            )
+            ->leftJoin('terceros as t', 't.id', '=', 'c.idCliente')
+            ->leftJoin('obras as o', 'o.id', '=', 'c.idObra')
+            ->leftJoin('lineas as l', 'l.id', '=', 'c.idLinea')
+            ->leftJoin('municipios as m', 'm.id_municipio', '=', 'c.idMunicipio')
+            ->leftJoin('departamentos as d', 'd.id_departamento', '=', 'm.departamento_id')
+            ->leftJoin('users as u', 'u.id', '=', 'c.idUsuarioCrea')
+            ->leftJoinSub($contratoTotalesSub, 'ct_agg', fn($j) => $j->on('ct_agg.idContrato', '=', 'c.id'))
+            ->leftJoinSub($sumAreaContratadaSub, 'cls', fn($j) => $j->on('cls.idContrato', '=', 'c.id'))
+            ->leftJoinSub($radicadoPrimeroSub, 'rp', fn($j) => $j->on('rp.idContrato', '=', 'c.id'))
+            ->leftJoinSub($areaRadicadaSub, 'ar', fn($j) => $j->on('ar.idContrato', '=', 'c.id'))
+            ->whereIn('c.id', $ArrayIds)
             ->orderBy('fechaCreacion', 'desc')
             ->get();
+
 
             // dd($contratos);
         // Crea una instancia de la clase AccesoriosRadicadosExport
