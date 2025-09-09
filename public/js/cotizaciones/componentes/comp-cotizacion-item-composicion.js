@@ -125,6 +125,10 @@ Vue.component("comp-cotizacion-item-composicion", {
           if (respuesta.status == "success") {
             this.totales.totalM2 = respuesta.total_m2;
             this.totales.valorTotal = respuesta.valor_total;
+
+            setTimeout(() => {
+              this.$emit("obtener-totales-item-cotizacion");
+            }, 1000);
           }
         },
       ]);
@@ -188,7 +192,7 @@ Vue.component("comp-cotizacion-item-composicion", {
     },
   },
 
-  props: ["composicion", "idCotizacion", "tipoVista"],
+  props: ["composicion", "idCotizacion", "tipoVista", "todosArticulos", "todosTipologias"],
 
   mounted() {
     this.ObtenerLinesComposicionItemCotizacion();
@@ -252,6 +256,8 @@ Vue.component("comp-cotizacion-item-composicion", {
           :registro-articulo-ventaneria="registroArticuloVentaneria"
           :registro-articulo-vidrio="registroArticuloVidrio"
           :tipo-vista="tipoVista"
+          :todos-articulos="todosArticulos"
+          :todos-tipologias="todosTipologias"
           @sumar-total="SumarTotal"
           @buscar-articulo-ventaneria="BuscarArticuloVentaneria"
           @buscar-articulos-vidrio="BuscarArticulosVidrio"

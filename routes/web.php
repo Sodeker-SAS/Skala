@@ -995,6 +995,8 @@ Route::get('precios-tipologias', [PreciosTipologiasController::class,'index'])->
 Route::post('ListarPreciosTipologias', [PreciosTipologiasController::class,'ListarPreciosTipologias'])->middleware('auth');
 Route::post('ImportarPreciosTipologias', [PreciosTipologiasController::class,'ImportarPreciosTipologias'])->middleware('auth');
 Route::post('MostrarPrecioTipologia', [PreciosTipologiasController::class,'MostrarPrecioTipologia'])->middleware('auth');
+Route::post('ActualizarPrecioTipologia', [PreciosTipologiasController::class,'ActualizarPrecioTipologia'])->middleware('auth');
+Route::post('CambiarEstadoPrecioTipologia', [PreciosTipologiasController::class,'CambiarEstadoPrecioTipologia'])->middleware('auth');
 
 // Cotizaciones
 Route::get('cotizaciones', [CotizacionesController::class, 'index'])->middleware('auth')->name('cotizaciones');
@@ -1086,6 +1088,11 @@ Route::post('DuplicarVersionCotizacion', [CotizacionesController::class, 'Duplic
 Route::post('ListarArticulosPorTipoParaCambiosMasivos', [CotizacionesController::class, 'ListarArticulosPorTipoParaCambiosMasivos'])->middleware('auth');
 Route::post('ListarItemsPorArticulo', [CotizacionesController::class, 'ListarItemsPorArticulo'])->middleware('auth');
 Route::post('GuardarCambiosMasivos', [CotizacionesController::class, 'GuardarCambiosMasivos'])->middleware('auth');
+Route::post('ListarTodosArticulos', [CotizacionesController::class, 'ListarTodosArticulos'])->middleware('auth');
+Route::post('ListarTodosTipologias', [CotizacionesController::class, 'ListarTodosTipologias'])->middleware('auth');
+Route::get('ConcatenarVidriosItemCotizacion/{id_cotizacion_item}', [CotizacionesController::class, 'ConcatenarVidriosItemCotizacion'])->middleware('auth');
+Route::post('ObtenerCostosTotalesCotizacion', [CotizacionesController::class, 'ObtenerCostosTotalesCotizacion'])->middleware('auth');
+Route::get('ConcatenarMultipleVidriosItemCotizacion', [CotizacionesController::class, 'ConcatenarMultipleVidriosItemCotizacion'])->middleware('auth');
 
 // Rutas Comparador de Cotizaciones
 // Route::post('CompararVersionesCotizacion', [CotizacionComparadorController::class, 'compararVersionesCotizacion'])->middleware('auth');

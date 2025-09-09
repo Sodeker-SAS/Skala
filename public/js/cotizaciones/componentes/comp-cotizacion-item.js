@@ -94,7 +94,7 @@ Vue.component("comp-cotizacion-item", {
               this.totales.totalM2 = respuesta.area_total;
 
               this.CalcularTotalesCotizacionPost();
-              this.ObtenerTotalesTodosItemsCotizacion();
+              // this.ObtenerTotalesTodosItemsCotizacion();
             }
           },
         ]
@@ -295,10 +295,11 @@ Vue.component("comp-cotizacion-item", {
 
     },
   },
-  props: ["item", "index", "idCotizacion", "tipoVista"],
+  props: ["item", "index", "idCotizacion", "tipoVista", "todosArticulos", "todosTipologias"],
   mounted() {
     if (this.tipoVista != 'ver') {
       this.initEditor();
+      this.ObtenerTotalesItemCotizacion();
     }
   },
   template: /* vue-html */ `
@@ -432,8 +433,11 @@ Vue.component("comp-cotizacion-item", {
                   :composicion="composicion"
                   :id-cotizacion="idCotizacion"
                   :tipo-vista="tipoVista"
+                  :todos-articulos="todosArticulos"
+                  :todos-tipologias="todosTipologias"
                   @calcular-totales-item="CalcularTotalesItem"
                   @eliminar-composicion="EliminarComposicion"
+                  @obtener-totales-item-cotizacion="ObtenerTotalesItemCotizacion"
                 >
                 </comp-cotizacion-item-composicion>
 
@@ -444,13 +448,13 @@ Vue.component("comp-cotizacion-item", {
               </div>
 
               <div class="row" v-if="item.notas && tipoVista == 'ver' ">
-                <label class="form-label ms-3">Notas</label>
+                <label class="form-label ms-3">Descripción</label>
                 <div class="text-muted fs-12 ms-3 notas-item" v-html="item.notas"></div>
               </div>
 
               <div class="row my-2 mx-1" v-if="tipoVista != 'ver' ">
                 <div class="col-12">
-                  <label class="form-label">Notas</label>
+                  <label class="form-label">Descripción</label>
                   <textarea :id="'notas_item' + item.id"></textarea>
                 </div>
               </div>
@@ -470,7 +474,9 @@ Vue.component("comp-cotizacion-item", {
             <div class="modal-body">
               
               <comp-cotizacion-detalles-costos-item 
-                :id-item-cotizacion="item.id" 
+                :id-item-cotizacion="item.id"
+                :id-cotizacion="idCotizacion"
+                :tipo-costos="'unitario'"
                 :key="'detalles-costos-item-' + item.id"
                 :ref="'detalles-costos-item-' + item.id"
                 v-if="mostrarCostosItem"

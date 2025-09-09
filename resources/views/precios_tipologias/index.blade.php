@@ -41,20 +41,25 @@
                                 <th>Tipología</th>
                                 <th>Largo</th>
                                 <th>Alto</th>
-                                <th class="all"> Acciones</th>
+                                <th>Estado</th>
+                                {{-- <th class="all"> Acciones</th> --}}
                             </thead>
                             <tbody>
-								<tr v-for="item in precios_tipologias">
+								<tr v-for="item in precios_tipologias"  @click="MostrarPrecioTipologia(item.id,'ver')" style="cursor:pointer;">
 									<td>@{{item.id}}</td>
 									<td>@{{item.nombre_sistema}}</td>
 									<td>@{{item.nombre_tipologia}}</td>
                                     <td>@{{item.minimo_largo}} mm - @{{item.maximo_largo}} mm</td>
                                     <td>@{{item.minimo_alto}} mm - @{{item.maximo_alto}} mm</td>
-									<td>
+                                    <td>
+                                        <span class="badge badge-soft-success" v-if="item.estado == 1">Activo</span>
+                                        <span class="badge badge-soft-danger" v-else>Inactivo</span>
+                                    </td>
+									{{-- <td>
 										<a class="link-primary" style="margin-inline: 5px; cursor:pointer;" @click="MostrarPrecioTipologia(item.id,'ver')"><i class="ri-eye-line align-middle fs-16"></i></a>
-										{{-- <a class="link-primary" style="margin-inline: 5px"><i class="ri-pencil-line align-middle fs-16"></i></a>
-										<a class="link-danger" style="margin-inline: 5px"><i class="ri-delete-bin-6-line align-middle fs-16"></i></a> --}}
-									</td>
+										<a class="link-primary" style="margin-inline: 5px"><i class="ri-pencil-line align-middle fs-16"></i></a>
+										<a class="link-danger" style="margin-inline: 5px"><i class="ri-delete-bin-6-line align-middle fs-16"></i></a>
+									</td> --}}
 								</tr>
                             </tbody>
                         </table>
@@ -62,7 +67,7 @@
             </div>
 
 			<div class="modal fade" id="modal-importar" tabindex="-1" role="dialog" aria-labelledby="modal-importar" aria-hidden="true" style="width: 100% !important; ">
-				<div class="modal-dialog" :class="btnMostrar == 'ver' ? 'modal-fullscreen' : 'modal-lg'">
+				<div class="modal-dialog" :class="tipoVista == 'ver' ? 'modal-fullscreen' : 'modal-lg'">
 					<div class="modal-content">
 						<div class="modal-header pb-3 bg-light">
 							<h5 class="modal-title">Precios Tipologías</h5>
@@ -72,150 +77,93 @@
                             <div class="row">
                                 <div class="col-6 mb-3">
                                     <Label class="form-label">Sistema</Label>
-                                    <select class="form-control select2" id="sel_sistema" style="width: 100%;" :disabled="btnMostrar == 'ver'">
+                                    <select class="form-control select2" id="sel_sistema" style="width: 100%;" :disabled="tipoVista == 'ver' || tipoVista == 'editar'">
                                         <option value="0">Seleccione...</option>
                                         <option v-for="sistema in sistemas" :value="sistema.id" v-text="sistema.descripcion"></option>
                                     </select>
                                 </div>
                                 <div class="col-6 mb-3">
                                     <label class="form-label">Tipología</label>
-                                    <select class="form-control select2" id="sel_tipologia" style="width: 100%;" :disabled="btnMostrar == 'ver' || (registro.id_sistema == '' ||registro.id_sistema == null || registro.id_sistema == 0)">
+                                    <select class="form-control select2" id="sel_tipologia" style="width: 100%;" :disabled="tipoVista == 'ver' || (registro.id_sistema == '' ||registro.id_sistema == null || registro.id_sistema == 0) || tipoVista == 'editar'">
                                         <option value="0">Seleccione...</option>
                                         <option v-for="tipologia in tipologias" :value="tipologia.id" v-text="tipologia.descripcion"></option>
                                     </select>
+                                    <span class="text-danger fs-12 d-flex align-items-center" v-if="mostrarAlerta">
+                                        <i class="ri-error-warning-line me-1"></i>Ya existe una lista de precios activa para esta tipología.
+                                    </span>
                                 </div>
                             </div>
-                            <div class="row" v-show="btnMostrar == 'ver'">
+                            <div class="row" v-show="tipoVista == 'ver'">
                                 <div class="col-3 mb-3">
                                     <label class="form-label">Mínimo Largo <span class="text-muted">(mm)</span></label>
-                                    <input type="number" class="form-control" v-model="registro.minimo_largo" placeholder="Mínimo Largo" :disabled="btnMostrar == 'ver'">
+                                    <input type="number" class="form-control" v-model="registro.minimo_largo" placeholder="Mínimo Largo" :disabled="tipoVista == 'ver'">
                                 </div>
                                 <div class="col-3 mb-3">
                                     <label class="form-label">Máximo Largo <span class="text-muted">(mm)</span></label>
-                                    <input type="number" class="form-control" v-model="registro.maximo_largo" placeholder="Máximo Largo" :disabled="btnMostrar == 'ver'">
+                                    <input type="number" class="form-control" v-model="registro.maximo_largo" placeholder="Máximo Largo" :disabled="tipoVista == 'ver'">
                                 </div>
                                 <div class="col-3 mb-3">
                                     <label class="form-label">Mínimo Alto <span class="text-muted">(mm)</span></label>
-                                    <input type="number" class="form-control" v-model="registro.minimo_alto" placeholder="Mínimo Alto" :disabled="btnMostrar == 'ver'">
+                                    <input type="number" class="form-control" v-model="registro.minimo_alto" placeholder="Mínimo Alto" :disabled="tipoVista == 'ver'">
                                 </div>
                                 <div class="col-3 mb-3">
                                     <label class="form-label">Máximo Alto <span class="text-muted">(mm)</span></label>
-                                    <input type="number" class="form-control" v-model="registro.maximo_alto" placeholder="Máximo Alto" :disabled="btnMostrar == 'ver'">
+                                    <input type="number" class="form-control" v-model="registro.maximo_alto" placeholder="Máximo Alto" :disabled="tipoVista == 'ver'">
                                 </div>
                             </div>
                             <div class="row">
                                 <div class="col-12 mb-3">
                                     <label class="form-label">Observaciones</label>
-                                    <textarea class="form-control" v-model="registro.observaciones" rows="3" placeholder="Ingrese Observaciones" :disabled="btnMostrar == 'ver'"></textarea>
+                                    <textarea class="form-control" v-model="registro.observaciones" rows="3" placeholder="Ingrese Observaciones" :disabled="tipoVista == 'ver'"></textarea>
                                 </div>
                             </div>
-                            <div class="row" v-show="btnMostrar != 'ver'">
+                            <div class="row" v-show="tipoVista != 'ver' || tipoVista == 'editar'">
                                 <div class="col-12 mb-3">
                                     <label class="form-label">Adjunto</label>
                                     <input type="file" id="file_archivo_precios_tipologias" name="file_archivo" class="dropify form-control" data-default-file accept=".xls,.xlsx,.xlsm" />
                                 </div>
                             </div>
-                            <div class="row " v-show="btnMostrar == 'ver'">
+                            <div class="row" v-show="tipoVista == 'ver'">
                                 <div class="col-12 mb-3">
-                                    {{-- <div class="table-responsive" style="overflow: auto; max-height: 500px; position: relative;">
-                                        <table class="table nowrap dataTable mb-0" id="tabla-precios-tipologias"
-                                            style="border-collapse: collapse; border-spacing: 0; width: 100%;">
-                                            <thead class="thead-light text-muted">
-                                                <tr>
-                                                    <th
-                                                        style="position: sticky; top: 0; left: 0; z-index: 11; background: #f8f9fa; border: 1px solid #dee2e6; padding: 8px; text-align: center; white-space: nowrap;">
-                                                    </th>
-                                                    <th v-for="largo in largosUnicos" :key="largo"
-                                                        style="position: sticky; top: 0; z-index: 10; background: #f8f9fa; border: 1px solid #dee2e6; padding: 8px; text-align: center; white-space: nowrap;">
-                                                        @{{ FormatearNumeroMostrar(largo) }}
-                                                    </th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr v-for="alto in altosUnicos" :key="alto">
-                                                    <td
-                                                        class="text-muted"
-                                                        style="position: sticky; left: 0; z-index: 9;font-weight: bold; background: rgb(248, 249, 250);border: 1px solid rgb(222, 226, 230);padding: 8px; text-align: center; white-space: nowrap;">
-                                                        @{{ FormatearNumeroMostrar(alto) }}
-                                                    </td>
-                                                    <td v-for="largo in largosUnicos" :key="largo"
-                                                        style="border: 1px solid #dee2e6; padding: 8px; text-align: center;">
-                                                        @{{ mapaPrecios[alto] && mapaPrecios[alto][largo] ? FormatearNumeroMostrar(mapaPrecios[alto][largo]) : '0,00' }}
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div> --}}
-                                    {{-- <div class="table-responsive" style="overflow: auto; max-height: 500px; position: relative;">
-                                        <table class="table nowrap dataTable mb-0" id="tabla-precios-tipologias"
-                                            style="border-collapse: collapse; border-spacing: 0; width: 100%;">
-                                            <thead class="thead-light text-muted">
-                                                <tr>
-                                                    <th
-                                                        style="position: sticky; top: 0; left: 0; z-index: 11; background: #f8f9fa; border: 1px solid #dee2e6; padding: 8px; text-align: center; white-space: nowrap;">
-                                                    </th>
-                                                    <th v-for="(largo, colIndex) in largosUnicos" :key="largo"
-                                                        :class="{ 'highlight-col': hoveredCol == colIndex }"
-                                                        style="position: sticky; top: 0; z-index: 10; background: #f8f9fa; border: 1px solid #dee2e6; padding: 8px; text-align: center; white-space: nowrap;">
-                                                        @{{ FormatearNumeroMostrar(largo) }}
-                                                    </th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr v-for="(alto, rowIndex) in altosUnicos" :key="alto">
-                                                    <td class="text-muted"
-                                                        :class="{ 'highlight-row': hoveredRow == rowIndex }"
-                                                        style="position: sticky; left: 0; z-index: 9; font-weight: bold; background: #f8f9fa; border: 1px solid #dee2e6; padding: 8px; text-align: center; white-space: nowrap;">
-                                                        @{{ FormatearNumeroMostrar(alto) }}
-                                                    </td>
-                                                    <td v-for="(largo, colIndex) in largosUnicos" :key="largo"
-                                                        :class="{
-                                                            'highlight-row': hoveredRow == rowIndex,
-                                                            'highlight-col': hoveredCol == colIndex
-                                                        }"
-                                                        @mouseover="hoveredRow = rowIndex; hoveredCol = colIndex"
-                                                        @mouseleave="hoveredRow = null; hoveredCol = null"
-                                                        style="border: 1px solid #dee2e6; padding: 8px; text-align: center;">
-                                                        @{{ mapaPrecios[alto] && mapaPrecios[alto][largo] ? FormatearNumeroMostrar(mapaPrecios[alto][largo]) : '0,00' }}
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div> --}}
+                                    <div class="d-flex justify-content-end mb-3">
+                                        <button type="button" class="btn btn-soft-warning me-2" @click="HabilitarEdicion()" v-if="registro.estado == 1 && (tipoUser == 'admin' || tipoUser == 'presupuestos')"><i class="ri-edit-box-line align-middle me-1"></i>Editar</button>
+                                        <button type="button" class="btn btn-soft-danger" @click="CambiarEstadoPrecioTipologia(0, 'inactivar')" v-if="registro.estado == 1 && (tipoUser == 'admin' || tipoUser == 'presupuestos')"><i class="ri-close-circle-line align-middle me-1"></i>Inactivar</button>
+                                        <button type="button" class="btn btn-soft-success" @click="CambiarEstadoPrecioTipologia(1, 'activar')" v-if="registro.estado == 0 && (tipoUser == 'admin' || tipoUser == 'presupuestos') && registro.existeOtraListaActiva == false"><i class="ri-checkbox-circle-line align-middle me-1"></i>Activar</button>
+                                    </div>
                                     <template>
                                         <div class="table-responsive" style="overflow: auto; max-height: 500px; position: relative;">
                                             <table class="table nowrap dataTable mb-0" id="tabla-precios-tipologias"
                                                     style="border-collapse: collapse; border-spacing: 0; width: 100%;">
-                                            <thead class="thead-light text-muted">
-                                                <tr>
-                                                <th
-                                                    style="position: sticky; top: 0; left: 0; z-index: 11; background: #f8f9fa; border: 1px solid #dee2e6; padding: 8px; text-align: center; white-space: nowrap;">
-                                                </th>
-                                                <th v-for="(largo, colIndex) in largosUnicos" :key="largo"
-                                                    style="position: sticky; top: 0; z-index: 10; background: #f8f9fa; border: 1px solid #dee2e6; padding: 8px; text-align: center; white-space: nowrap;">
-                                                    @{{ FormatearNumeroMostrar(largo) }}
-                                                </th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr v-for="(alto, rowIndex) in altosUnicos" :key="alto">
-                                                <td class="text-muted"
-                                                    style="position: sticky; left: 0; z-index: 9; font-weight: bold; background: #f8f9fa; border: 1px solid #dee2e6; padding: 8px; text-align: center; white-space: nowrap;">
-                                                    @{{ FormatearNumeroMostrar(alto) }}
-                                                </td>
-                                                <td v-for="(largo, colIndex) in largosUnicos" :key="largo"
-                                                    :class="{
-                                                        'highlight-row': hoveredCell.row === rowIndex,
-                                                        'highlight-col': hoveredCell.col === colIndex,
-                                                        'highlight-cell': hoveredCell.row === rowIndex && hoveredCell.col === colIndex
-                                                    }"
-                                                    @mouseover="hoveredCell = { row: rowIndex, col: colIndex }"
-                                                    @mouseleave="hoveredCell = { row: null, col: null }"
-                                                    style="border: 1px solid #dee2e6; padding: 8px; text-align: center;">
-                                                    @{{ mapaPrecios[alto] && mapaPrecios[alto][largo] ? FormatearNumeroMostrar(mapaPrecios[alto][largo]) : '0,00' }}
-                                                </td>
-                                                </tr>
-                                            </tbody>
+                                                <thead class="thead-light text-muted">
+                                                    <tr>
+                                                        <th
+                                                            style="position: sticky; top: 0; left: 0; z-index: 11; background: #f8f9fa; border: 1px solid #dee2e6; padding: 8px; text-align: center; white-space: nowrap;">
+                                                        </th>
+                                                        <th v-for="(largo, colIndex) in largosUnicos" :key="largo"
+                                                            style="position: sticky; top: 0; z-index: 10; background: #f8f9fa; border: 1px solid #dee2e6; padding: 8px; text-align: center; white-space: nowrap;">
+                                                            @{{ FormatearNumeroMostrar(largo) }}
+                                                        </th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr v-for="(alto, rowIndex) in altosUnicos" :key="alto">
+                                                        <td class="text-muted"
+                                                            style="position: sticky; left: 0; z-index: 9; font-weight: bold; background: #f8f9fa; border: 1px solid #dee2e6; padding: 8px; text-align: center; white-space: nowrap;">
+                                                            @{{ FormatearNumeroMostrar(alto) }}
+                                                        </td>
+                                                        <td v-for="(largo, colIndex) in largosUnicos" :key="largo"
+                                                            :class="{
+                                                                'highlight-row': hoveredCell.row === rowIndex,
+                                                                'highlight-col': hoveredCell.col === colIndex,
+                                                                'highlight-cell': hoveredCell.row === rowIndex && hoveredCell.col === colIndex
+                                                            }"
+                                                            @mouseover="hoveredCell = { row: rowIndex, col: colIndex }"
+                                                            @mouseleave="hoveredCell = { row: null, col: null }"
+                                                            style="border: 1px solid #dee2e6; padding: 8px; text-align: center;">
+                                                            @{{ mapaPrecios[alto] && mapaPrecios[alto][largo] ? FormatearNumeroMostrar(mapaPrecios[alto][largo]) : '0,00' }}
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
                                             </table>
                                         </div>
                                     </template>
@@ -224,7 +172,8 @@
 						</div>
 						<div class="modal-footer">
 							<button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancelar</button>
-							<button type="button" class="btn btn-success btn-sm" v-show="btnMostrar != 'ver'" @click="ImportarPreciosTipologias()">Guardar</button>
+							<button type="button" class="btn btn-success btn-sm" v-show="tipoVista == 'importar'" @click="ImportarPreciosTipologias()">Guardar</button>
+							<button type="button" class="btn btn-success btn-sm" v-show="tipoVista == 'editar'" @click="ActualizarPrecioTipologia()">Actualizar</button>
 						</div>
 					</div>
 				</div>
@@ -266,7 +215,7 @@
 	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 	<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
-	<script src="/js/global.js"></script>
-    <script src="/js/precios_tipologias/tools.js"></script>
-	<script src="/js/precios_tipologias/precios_tipologias.js"></script>
+	<script src="/js/global.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/precios_tipologias/tools.js?v={{ config('app.app_version') }}"></script>
+	<script src="/js/precios_tipologias/precios_tipologias.js?v={{ config('app.app_version') }}"></script>
 @stop

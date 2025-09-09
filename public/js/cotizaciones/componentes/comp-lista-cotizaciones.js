@@ -208,7 +208,7 @@ Vue.component("comp-lista-cotizaciones", {
                 </span>
               </div>
               <div class="flex-grow-1 ms-3">
-                <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">Aprobado</p>
+                <p class="text-uppercase fw-semibold fs-12 text-muted mb-1">Aprobado -</p>
                 <h4 class=" mb-0">$ <span class="counter-value" data-target="14799.44">{{ formatear_numeros(totalValorCotizacionesAprobado) }}</span>
                 </h4>
               </div>
