@@ -1502,11 +1502,11 @@ Vue.component("comp-mostrar-cotizacion", {
                     <thead>
                       <!-- Encabezado de agrupación -->
                       <tr class="table-primary">
-                        <th colspan="5" class="text-center" style="background-color: #e3f2fd; font-weight: bold;">INFORMACIÓN GENERAL</th>
-                        <th colspan="5" class="text-center" style="background-color: #f3e5f5; font-weight: bold;">MATERIALES</th>
-                        <th colspan="3" class="text-center" style="background-color: #e8f5e8; font-weight: bold;">PARÁMETROS</th>
-                        <th colspan="3" class="text-center" style="background-color: #fff3e0; font-weight: bold;">COSTOS FINAL</th>
-                        <th colspan="4" class="text-center" style="background-color: #fce4ec; font-weight: bold;">VALORES VENTA ANTES DE IVA Y AIU</th>
+                        <th colspan="5" class="text-center" style="background-color: #e3f2fd; font-weight: bold; border-right: 2px solid #c1c1c1;">INFORMACIÓN GENERAL</th>
+                        <th colspan="4" class="text-center" style="background-color: #fff3e0; font-weight: bold; border-right: 2px solid #c1c1c1;">VALORES VENTA ANTES DE IVA Y AIU</th>
+                        <th colspan="5" class="text-center" style="background-color: #f3e5f5; font-weight: bold; border-right: 2px solid #c1c1c1;">MATERIALES</th>
+                        <th colspan="3" class="text-center" style="background-color: #e8f5e8; font-weight: bold; border-right: 2px solid #c1c1c1;">PARÁMETROS</th>
+                        <!--<th colspan="3" class="text-center" style="background-color: #fff3e0; font-weight: bold;">COSTOS FINAL</th>-->
                       </tr>
                       <!-- Encabezado de columnas -->
                       <tr>
@@ -1514,26 +1514,26 @@ Vue.component("comp-mostrar-cotizacion", {
                         <th scope="col" style="background-color: #e3f2fd;" class="pe-2">Serie</th>
                         <th scope="col" style="background-color: #e3f2fd;" class="pe-2">Vidrio</th>
                         <th scope="col" style="background-color: #e3f2fd;" class="pe-2">Cant.</th>
-                        <th scope="col" style="background-color: #e3f2fd;" class="pe-2">Área</th>
+                        <th scope="col" style="background-color: #e3f2fd; border-right: 2px solid #c1c1c1;" class="pe-2">Área</th>
+
+                        <th scope="col" style="background-color: #fff3e0;" class="pe-2">% del total</th>
+                        <th scope="col" style="background-color: #fff3e0;" class="pe-2">Precio. M2</th>
+                        <th scope="col" style="background-color: #fff3e0;" class="pe-2">Precio. Unit</th>
+                        <th scope="col" style="background-color: #fff3e0; border-right: 2px solid #c1c1c1;" class="pe-2">Precio. Total</th>
 
                         <th style="background-color: #f3e5f5;" class="pe-2">Ventanería</th>
                         <th style="background-color: #f3e5f5;" class="pe-2">Vidrios</th>
                         <th style="background-color: #f3e5f5;" class="pe-2">Perfiles</th>
                         <th style="background-color: #f3e5f5;" class="pe-2">Accesorios</th>
-                        <th style="background-color: #f3e5f5;" class="pe-2">Tot. Materiales</th>
+                        <th style="background-color: #f3e5f5; border-right: 2px solid #c1c1c1;" class="pe-2">Tot. Materiales</th>
 
                         <th scope="col" style="background-color: #e8f5e8;" class="pe-2">M.O ensamble</th>
                         <th scope="col" style="background-color: #e8f5e8;" class="pe-2">M.O instalación</th>
-                        <th scope="col" style="background-color: #e8f5e8;" class="pe-2">Inc + Viaticos + AIU</th>
+                        <th scope="col" style="background-color: #e8f5e8; border-right: 2px solid #c1c1c1;" class="pe-2">Inc + Viaticos + AIU</th>
 
-                        <th scope="col" style="background-color: #fff3e0;" class="pe-2">Costo M2</th>
-                        <th scope="col" style="background-color: #fff3e0;" class="pe-2">Costo Unit</th>
-                        <th scope="col" style="background-color: #fff3e0;" class="pe-2">Costo Total</th>
-
-                        <th scope="col" style="background-color: #fce4ec;" class="pe-2">% Equivalente</th>
-                        <th scope="col" style="background-color: #fce4ec;" class="pe-2">Precio. M2</th>
-                        <th scope="col" style="background-color: #fce4ec;" class="pe-2">Precio. Unit</th>
-                        <th scope="col" style="background-color: #fce4ec; border-right: 1px solid #c1c1c1;" class="pe-2">Precio. Total</th>
+                        <!--<th scope="col" style="background-color: #fff3e0;" class="pe-2">Costo M2</th>-->
+                        <!--<th scope="col" style="background-color: #fff3e0;" class="pe-2">Costo Unit</th>-->
+                        <!--<th scope="col" style="background-color: #fff3e0;" class="pe-2">Costo Total</th>-->
                       </tr>
                     </thead>
                     <tbody>
@@ -1542,7 +1542,12 @@ Vue.component("comp-mostrar-cotizacion", {
                         <td>{{ reg.serie }}</td>
                         <td class="text-uppercase">{{ reg.vidrio }}</td>
                         <td class="text-center">{{ reg.cantidad }}</td>
-                        <td>{{ formatear_numeros(reg.area_total) }}</td>
+                        <td style="border-right: 2px solid #c1c1c1;">{{ formatear_numeros(reg.area_total) }}</td>
+
+                        <td>% {{ formatear_numeros(reg.porcentaje_equivalente_total) }}</td>
+                        <td>$ {{ formatear_numeros(reg.valor_m2) }}</td>
+                        <td>$ {{ formatear_numeros(reg.valor_unit) }}</td>
+                        <td style="border-right: 2px solid #c1c1c1;">$ {{ formatear_numeros(reg.valor_total) }}</td>
 
                         <td>
                           <div class="d-flex justify-content-between align-items-center">
@@ -1571,56 +1576,51 @@ Vue.component("comp-mostrar-cotizacion", {
 
 
 
-                        <td>$ {{ formatear_numeros(reg.vlr_total_materiales) }}</td>
+                        <td style="border-right: 2px solid #c1c1c1;">$ {{ formatear_numeros(reg.vlr_total_materiales) }}</td>
 
                         <td>
                           <div class="d-flex justify-content-between align-items-center">
                             <span>$ {{ formatear_numeros(reg.vlr_total_mano_obra_ensamble) }}</span>
-                            <span class="text-muted fs-12 ms-2" style="margin-left:auto;"> ({{ formatear_numeros(reg.porcentaje_mano_obra_ensamble) }}%)</span>
+                            <!--<span class="text-muted fs-12 ms-2" style="margin-left:auto;"> ({{ formatear_numeros(reg.porcentaje_mano_obra_ensamble) }}%)</span>-->
                           </div>
                         </td>
 
                         <td>
                           <div class="d-flex justify-content-between align-items-center">
                             <span>$ {{ formatear_numeros(reg.vlr_total_mano_obra_instalacion) }}</span>
-                            <span class="text-muted fs-12 ms-2" style="margin-left:auto;"> ({{ formatear_numeros(reg.porcentaje_mano_obra_instalacion) }}%)</span>
+                            <!--<span class="text-muted fs-12 ms-2" style="margin-left:auto;"> ({{ formatear_numeros(reg.porcentaje_mano_obra_instalacion) }}%)</span>-->
                           </div>
                         </td>
 
-                        <td>
+                        <td style="border-right: 2px solid #c1c1c1;">
                           <span>$ {{ formatear_numeros(reg.suma_incrementos) }}</span>
                         </td>
 
-                        <td>$ {{ formatear_numeros(reg.costo_m2) }}</td>
-                        <td>$ {{ formatear_numeros(reg.costo_unitario) }}</td>
-
-                        <td>$ {{ formatear_numeros(reg.costo_total) }}</td>
-                        <td>% {{ formatear_numeros(reg.porcentaje_equivalente_total) }}</td>
-                        <td>$ {{ formatear_numeros(reg.valor_m2) }}</td>
-                        <td>$ {{ formatear_numeros(reg.valor_unit) }}</td>
-                        <td>$ {{ formatear_numeros(reg.valor_total) }}</td>
+                        <!--<td>$ {{ formatear_numeros(reg.costo_m2) }}</td>--> 
+                        <!--<td>$ {{ formatear_numeros(reg.costo_unitario) }}</td>-->
+                        <!--<td>$ {{ formatear_numeros(reg.costo_total) }}</td>-->
                       </tr>
                     </tbody>
                     <tfoot style="background-color: #f1f1f173; cursor: pointer;" @click="AbrirModalCostosItem(totalesCostos.id, totalesCostos.referencia, 'total')">
                       <tr>
                         <th scope="col" colspan="3">Totales</th>
                         <td class="text-center" >{{ totalesCostos.cantidad }}</td>
-                        <td >{{ formatear_numeros(totalesCostos.area_total) }}</td>
+                        <td style="border-right: 2px solid #c1c1c1;">{{ formatear_numeros(totalesCostos.area_total) }}</td>
+                        <td>{{ formatear_numeros(totalesCostos.porcentaje_equivalente) }} %</td>
+                        <td></td>
+                        <td></td>
+                        <td style="border-right: 2px solid #c1c1c1;">$ {{ formatear_numeros(totalesCostos.valor_total) }}</td>
                         <td >$ {{ formatear_numeros(totalesCostos.ventaneria) }}</td>
                         <td >$ {{ formatear_numeros(totalesCostos.vidrios) }}</td>
                         <td >$ {{ formatear_numeros(totalesCostos.perfiles) }}</td>
                         <td >$ {{ formatear_numeros(totalesCostos.accesorios) }}</td>
-                        <td >$ {{ formatear_numeros(totalesCostos.materiales) }}</td>
+                        <td style="border-right: 2px solid #c1c1c1;">$ {{ formatear_numeros(totalesCostos.materiales) }}</td>
                         <td>$ {{ formatear_numeros(totalesCostos.mano_obra_ensamble) }}</td>
                         <td>$ {{ formatear_numeros(totalesCostos.mano_obra_instalacion) }}</td>
-                        <td>$ {{ formatear_numeros(totalesCostos.incrementos) }}</td>
-                        <td>$ {{ formatear_numeros(totalesCostos.costo_m2) }}</td>
-                        <td>$ {{ formatear_numeros(totalesCostos.costo_unitario) }}</td>
-                        <td>$ {{ formatear_numeros(totalesCostos.costo_total) }}</td>
-                        <td>% {{ formatear_numeros(totalesCostos.porcentaje_equivalente) }}</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
+                        <td style="border-right: 2px solid #c1c1c1;">$ {{ formatear_numeros(totalesCostos.incrementos) }}</td>
+                        <!--<td>$ {{ formatear_numeros(totalesCostos.costo_m2) }}</td>-->
+                        <!--<td>$ {{ formatear_numeros(totalesCostos.costo_unitario) }}</td>--> 
+                        <!--<td>$ {{ formatear_numeros(totalesCostos.costo_total) }}</td>-->
                       </tr>
                     </tfoot>
                   </table>

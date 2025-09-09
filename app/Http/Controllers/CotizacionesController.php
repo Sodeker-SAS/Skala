@@ -6606,7 +6606,7 @@ class CotizacionesController extends Controller {
                     DB::raw('CASE WHEN COALESCE(t.vlr_total_costo_neto,0) > 0 THEN (COALESCE(t.vlr_total_mano_obra_instalacion,0) / t.vlr_total_costo_neto * 100) ELSE 0 END AS porcentaje_mano_obra_instalacion'),
 
                     // Suma de incrementos
-                    DB::raw('COALESCE(t.vlr_total_gastos_generales,0) + COALESCE(t.vlr_total_comision,0) + COALESCE(t.vlr_total_aiu,0) + COALESCE(t.vlr_total_viatico,0) + COALESCE(t.vlr_total_incremento,0) + COALESCE(t.vlr_total_iva,0) AS suma_incrementos'),
+                    DB::raw('COALESCE(t.vlr_total_aiu,0) + COALESCE(t.vlr_total_viatico,0) + COALESCE(t.vlr_total_incremento,0) AS suma_incrementos'),
 
                     // Costos unitarios y totales
                     't.vlr_unit as costo_unitario',
