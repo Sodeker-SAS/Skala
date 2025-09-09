@@ -188,6 +188,7 @@ class MaterialesController extends Controller
                                 'precio_final' => $precio_final,
                                 'precio_pintura' => $precio_pintura,
                                 'ultima_compra' => $ultima_compra,
+                                'is_cotizador' => 1,
                                 'estado' => 1,
                             ];
 
@@ -211,10 +212,11 @@ class MaterialesController extends Controller
                                     $actualizado = $nuevo;
                                     $actualizado['id_usuario_modifica'] = $id_usuario;
                                     $actualizado['updated_at'] = $date;
+                                    $actualizado['is_cotizador'] = 1;
 
                                     DB::table('perfiles')->where('codigo', $codigo)->update($actualizado);
                                 } else {
-                                    DB::table('perfiles')->where('codigo', $codigo)->update(['estado' => 1]);
+                                    DB::table('perfiles')->where('codigo', $codigo)->update(['estado' => 1, 'is_cotizador' => 1]);
                                 }
                             } 
                             DB::table('perfiles')
