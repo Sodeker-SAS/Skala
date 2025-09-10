@@ -86,10 +86,22 @@ Vue.component("comp-cotizacion", {
                 vue_cotizaciones.tipoVista = 'lista';
 
                 let asunto = `Nueva Cotización - ${respuesta.codigo_cotizacion}`;
+                const urlBase = window.location.origin;
+                const enlace = `${urlBase}/cotizaciones?id=${this.id}`;
+                let cuerpoBoton = `
+                    <div style="text-align: center; margin: 20px 0;">
+                        <a href="${enlace}"
+                        style="background-color: #3577f1; color: white; padding: 12px 24px; text-decoration: none;
+                                border-radius: 6px; display: inline-block; font-weight: bold;">
+                            Ir a Skala
+                        </a>
+                    </div>
+                `;
                 let cuerpoMensaje = `
                   <p>Se ha creado una nueva cotización y ya se encuentra disponible para revisión. Asegúrate de revisar y confirmar cualquier detalle relevante.</p>
                   <p><strong>Código: </strong> ${respuesta.codigo_cotizacion}</p>
                   <p><strong>Obra: </strong> ${respuesta.obra}</p>
+                  ${cuerpoBoton}
                 `;
 
                 vue_global.enviar_correo_estandar(

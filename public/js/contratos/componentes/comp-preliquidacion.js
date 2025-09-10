@@ -338,10 +338,10 @@ Vue.component("comp-preliquidacion", {
                         <h3 class="card-title mb-0 flex-grow-1">Resumen obra  <span v-text="' ' + codigoObra"></span></h3>
                         <div class="flex-shrink-0">
                             <div class="d-flex gap-2 flex-wrap">
-                                <button class="btn btn-sm btn-soft-success text-success" @click="ExportarResumenObra()">
+                                <button class="btn btn-sm btn-soft-success" @click="ExportarResumenObra()">
                                     <i class="ri-file-excel-2-line fs-14 align-middle"></i>&nbsp;Exportar
                                 </button>
-                                <button class="btn btn-sm btn-soft-success text-success" @click="ImprimirPreliquidacion()">
+                                <button class="btn btn-sm btn-soft-success" @click="ImprimirPreliquidacion()">
                                     <i class="mdi mdi-printer fs-16"></i>&nbsp;
                                 </button>
                             </div>

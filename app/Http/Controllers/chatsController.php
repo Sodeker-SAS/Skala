@@ -128,10 +128,10 @@ class chatsController extends Controller
                 $registroRadicacion=contratos::find($idRadicacion);
 
                 if ($registroRadicacion->consecutivo!="") {
-                    $cuerpoMensaje.='<p> En el  código '.$registroRadicacion->consecutivo.'</p>';
+                    $cuerpoMensaje.='<p> En el  código <strong>'.$registroRadicacion->consecutivo.'</strong></p>';
                     $cuerpoMensajeSms.=' '.$registroRadicacion->consecutivo.'';
                 }else{
-                    $cuerpoMensaje.='<p> En el  código '.$registroRadicacion->id.'</p>';
+                    $cuerpoMensaje.='<p> En el  código <strong>'.$registroRadicacion->id.'</strong></p>';
                     $cuerpoMensajeSms.=' '.$registroRadicacion->id.'';
                 }
             break;
@@ -139,26 +139,26 @@ class chatsController extends Controller
                 $registroSeguimiento=chats_seguimientos::find($idSeguimiento);
                 $idRadicacion=$registroSeguimiento->idRegistro;
                 $registroRadicacion=radicaciones::find($idRadicacion);
-                $cuerpoMensaje.='<p> En el  código '.$registroRadicacion->consecutivo.'</p>';
+                $cuerpoMensaje.='<p> En el  código <strong>'.$registroRadicacion->consecutivo.'</strong></p>';
                 $cuerpoMensajeSms.=' '.$registroRadicacion->consecutivo.'';
             break;
             case 'ingenieria':
                 $registroSeguimiento=chats_seguimientos::find($idSeguimiento);
                 $idRadicacion=$registroSeguimiento->idRegistro;
                 $registroRadicacion=radicaciones::find($idRadicacion);
-                $cuerpoMensaje.='<p> En el  código '.$registroRadicacion->consecutivo.'</p>';
+                $cuerpoMensaje.='<p> En el  código <strong>'.$registroRadicacion->consecutivo.'</strong></p>';
                 $cuerpoMensajeSms.=' '.$registroRadicacion->consecutivo.'';
             break;
             case 'cotizaciones':
                 $registroSeguimiento=chats_seguimientos::find($idSeguimiento);
                 $idCotizacion=$registroSeguimiento->idRegistro;
                 $registroCotizacion=cotizaciones::find($idCotizacion);
-                $cuerpoMensaje.='<p> En el  código '.$registroCotizacion->codigo.'</p>';
+                $cuerpoMensaje.='<p> En el  código <strong>'.$registroCotizacion->codigo.'</strong></p>';
                 $cuerpoMensajeSms.=' '.$registroCotizacion->codigo.'';
             break;
         }
         $cuerpoMensaje.='<p>Te informamos que se realizó  un seguimiento. Asegúrate de revisar y confirmar cualquier detalle relevante.</p>';
-        $cuerpoMensaje.='<p> Usuario : '.ucwords(strtolower($nombreUsuario)).'</p>';
+        $cuerpoMensaje.='<p> Usuario : <strong>'.ucwords(strtolower($nombreUsuario)).'</strong></p>';
         $correosMiembros=DB::table('chats_seguimientos')
                     ->selectRaw('users.email ,us2.email as emailResponsable')
                     ->Leftjoin('users', 'users.id', '=', 'chats_seguimientos.idUsuarioCrea')
@@ -244,10 +244,10 @@ class chatsController extends Controller
                     $registroRadicacion=contratos::find($idRadicacion);
                     // $cuerpoMensaje.='<p> En el código '.$registroRadicacion->consecutivo.'</p>';
                     if ($registroRadicacion->consecutivo!="") {                   
-                        $cuerpoMensaje.='<p> En el  código '.$registroRadicacion->consecutivo.'</p>';
+                        $cuerpoMensaje.='<p> En el  código <strong>'.$registroRadicacion->consecutivo.'</strong></p>';
                         $cuerpoMensajeSms.=''.$registroRadicacion->consecutivo.'';
                     }else{
-                        $cuerpoMensaje.='<p> En el  código '.$registroRadicacion->id.'</p>';
+                        $cuerpoMensaje.='<p> En el  código <strong>'.$registroRadicacion->id.'</strong></p>';
                         $cuerpoMensajeSms.=''.$registroRadicacion->id.'';
                     }
                 break; 
@@ -255,19 +255,26 @@ class chatsController extends Controller
                     $registroSeguimiento=chats_seguimientos::find($datos->id_seguimiento);
                     $idRadicacion=$registroSeguimiento->idRegistro;
                     $registroRadicacion=radicaciones::find($idRadicacion);
-                    $cuerpoMensaje.='<p> En el código '.$registroRadicacion->consecutivo.'</p>';
+                    $cuerpoMensaje.='<p> En el código <strong>'.$registroRadicacion->consecutivo.'</strong></p>';
                     $cuerpoMensajeSms.=''.$registroRadicacion->consecutivo.'';
                 break;   
                 case 'ingenieria':
                     $registroSeguimiento=chats_seguimientos::find($datos->id_seguimiento);
                     $idRadicacion=$registroSeguimiento->idRegistro;
                     $registroRadicacion=radicaciones::find($idRadicacion);
-                    $cuerpoMensaje.='<p> En el código '.$registroRadicacion->consecutivo.'</p>';
+                    $cuerpoMensaje.='<p> En el código <strong>'.$registroRadicacion->consecutivo.'</strong></p>';
                     $cuerpoMensajeSms.=''.$registroRadicacion->consecutivo.'';
-                break;               
+                break;
+                case 'cotizaciones':
+                    $registroSeguimiento=chats_seguimientos::find($datos->id_seguimiento);
+                    $idCotizacion=$registroSeguimiento->idRegistro;
+                    $registroCotizacion=cotizaciones::find($idCotizacion);
+                    $cuerpoMensaje.='<p> En el  código <strong>'.$registroCotizacion->codigo.'</strong></p>';
+                    $cuerpoMensajeSms.=' '.$registroCotizacion->codigo.'';
+                break;
             }
             $cuerpoMensaje.='<p>Te informamos que se realizó  una respuesta a tu seguimiento. Asegúrate de revisar y confirmar cualquier detalle relevante.</p>';
-            $cuerpoMensaje.='<p> Usuario : '.ucwords(strtolower($nombreUsuario)).'</p>';
+            $cuerpoMensaje.='<p> Usuario: <strong>'.ucwords(strtolower($nombreUsuario)).'</strong></p>';
             $correosMiembros=DB::table('chats_seguimientos')
                             ->selectRaw('users.email ,us2.email as emailResponsable')
                             ->Leftjoin('users', 'users.id', '=', 'chats_seguimientos.idUsuarioCrea')

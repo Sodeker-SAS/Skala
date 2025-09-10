@@ -42,6 +42,7 @@ Vue.component("comp-lista-cotizaciones", {
 
             this.$nextTick(() => {
               $('[data-bs-toggle="tooltip"]').tooltip();
+              this.VerificarRuta();
             });
           }
         }
@@ -107,7 +108,24 @@ Vue.component("comp-lista-cotizaciones", {
       this.$nextTick(() => {
         $('[data-bs-toggle="tooltip"]').tooltip();
       });
+    },
+    VerificarRuta() {
+      const params = new URLSearchParams(window.location.search);
+      const idCotizacion = params.get('id');
+    
+      if (idCotizacion && /^\d+$/.test(idCotizacion)) {
+        // Limpiar la URL quitando el parámetro id
+        history.replaceState(null, '', window.location.pathname);
+    
+        // Ejecutar la función para mostrar la cotización
+        if (typeof this.MostrarCotizacion === "function") {
+          this.MostrarCotizacion(idCotizacion);
+        } else {
+          console.log("No se encontró la función MostrarCotizacion");
+        }
+      }
     }
+    
 
   },
   computed: {

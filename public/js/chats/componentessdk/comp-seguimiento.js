@@ -174,17 +174,26 @@ Vue.component("comp-seguimiento", {
                             let Modulo = localStorage.getItem("modulo");
                             let datoNotificacion = '';
                             this.Listar(Modulo);
+                            let ruta = "";
                             switch (Modulo) {
                                 case "ingenieria":
                                     Modulo = "ingeniería";
+                                    ruta = "ingenierias";
                                     datoNotificacion = this.consecutivo;
                                     break;
                                 case "contratos":
                                     Modulo = "contrato";
+                                    ruta = "contratos";
                                     datoNotificacion = this.nombreObra;
                                     break;
                                 case "radicaciones":
                                     Modulo = "radicado";
+                                    ruta = "radicaciones";
+                                    datoNotificacion = this.consecutivo;
+                                    break;
+                                case "cotizaciones":
+                                    Modulo = "cotizaciones";
+                                    ruta = "cotizaciones";
                                     datoNotificacion = this.consecutivo;
                                     break;
                             }
@@ -193,12 +202,33 @@ Vue.component("comp-seguimiento", {
                             let destinatariosArray = respuesta.arrayCorreosContratos;
                             let cuerpoMensaje = respuesta.cuerpoMensaje;
                             let cuerpoMensajeSms = respuesta.cuerpoMensajeSms;
-                            
                             let comentario = this.registroSeguimiento.comentario;
+                            const urlBase = window.location.origin;
+                            const enlace = `${urlBase}/${ruta}?id=${this.registroSeguimiento.idRegistro}`;
+
+                            let cuerpoBoton = '';
+                            if (ruta == 'contratos' || ruta == 'cotizaciones') {
+                            cuerpoBoton = `
+                                <div style="text-align: center; margin: 20px 0;">
+                                    <a href="${enlace}"
+                                    style="background-color: #3577f1; color: white; padding: 12px 24px; text-decoration: none;
+                                            border-radius: 6px; display: inline-block; font-weight: bold;">
+                                        Ir a Skala
+                                    </a>
+                                </div>
+                            `;
+                            }
+
+                            const cuerpoMensajeConBoton = `
+                            <p>${cuerpoMensaje}</p>
+                            <p><strong>Comentario:</strong> ${comentario}</p>
+                            ${cuerpoBoton}
+                            `;
                             vue_global.enviar_correo_estandar(
                                 destinatariosArray,
                                 asunto,
-                                cuerpoMensaje + " Comentario : " + comentario
+                                // cuerpoMensaje + " Comentario : " + comentario
+                                cuerpoMensajeConBoton
                             );
 
                             var descripcion = `${asunto}--${cuerpoMensajeSms}--${comentario}.`;
@@ -215,7 +245,6 @@ Vue.component("comp-seguimiento", {
                             let idRegistro = this.registroSeguimiento.idRegistro;
 
                             vue_global.nueva_notificacion(tipoNotificacion, tituloNotificacion, mensajeNotificacion, modulo, destinatariosArray, idRegistro);
-                            
                         } else {
                             Swal.fire({
                                 icon: respuesta.Tipo,

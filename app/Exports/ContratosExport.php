@@ -133,18 +133,19 @@ class ContratosExport implements FromCollection {
         $sheet->setCellValue('H1', 'Fecha Inicio');
         $sheet->setCellValue('I1', 'Fecha fin');
         $sheet->setCellValue('J1', 'Asesor');
-        $sheet->setCellValue('K1', 'Area Contratada');
-        $sheet->setCellValue('L1', 'Primer radicado');
+        $sheet->setCellValue('K1', 'Área Contratada');
+        $sheet->setCellValue('L1', 'Área Radicada');
+        $sheet->setCellValue('M1', 'Primer radicado');
     
         // Estilo encabezado
-        $headers = range('A', 'L');
+        $headers = range('A', 'M');
         foreach ($headers as $header) {
             $sheet->getStyle($header . '1')->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID);
             $sheet->getStyle($header . '1')->getFill()->getStartColor()->setARGB($colorHex);
             $sheet->getStyle($header . '1')->getFont()->setColor(new Color(Color::COLOR_WHITE));
         }
     
-        foreach (range('A', 'L') as $column) {
+        foreach (range('A', 'M') as $column) {
             $sheet->getColumnDimension($column)->setAutoSize(true); 
         }
     
@@ -175,8 +176,9 @@ class ContratosExport implements FromCollection {
             $sheet->setCellValue('I' . $row, $item->fechaFin);
             $sheet->setCellValue('J' . $row, strtoupper($item->asesor));
             $sheet->setCellValue('K' . $row, strtoupper($item->totalAreaContratada));
-            $sheet->setCellValue('L' . $row, strtoupper($item->consecutivo_radicado));
-            $sheet->getStyle('A' . $row . ':L' . $row)->getAlignment()->setWrapText(true);
+            $sheet->setCellValue('L' . $row, strtoupper($item->areaRadicada));
+            $sheet->setCellValue('M' . $row, strtoupper($item->consecutivo_radicado));
+            $sheet->getStyle('A' . $row . ':M' . $row)->getAlignment()->setWrapText(true);
             $row++;
         }
     

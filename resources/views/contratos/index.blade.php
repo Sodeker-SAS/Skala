@@ -3341,13 +3341,20 @@
                                 </div>
                                 <div class="col-xl-9 col-lg-8">
                                     <div class="card text-muted mb-3">
-                                        <div class="card-header align-items-center d-flex">
-                                            <h4 class="card-title mb-0 flex-grow-1">Radicados <span class="text-muted fs-6 fw-normal" v-text="' ( '+radicados.length+' ) '"></span></h4>
+                                        <div class="card-header border-bottom-dashed">
+                                            <div class="d-flex align-items-center">
+                                                <h4 class="card-title mb-0 flex-grow-1">Radicados <span class="text-muted fs-6 fw-normal" v-text="' ( '+radicados.length+' ) '"></span></h4>
 
-                                            <div class="flex-shrink-0 d-flex">
-                                                <a href="#!" class="text-reset dropdown-btn" @click="VerPreliquidacion()">
-                                                    <span class="text-muted">Ver resumen<i class="mdi mdi-chevron-right ms-1"></i></span>
-                                                </a>
+                                                <div class="flex-shrink-0">
+                                                    <div class="d-flex gap-2 flex-wrap">
+                                                        <button class="btn btn-sm btn-soft-success me-1" @click="ExportarRadicadosContrato()">
+                                                            <i class="ri-file-excel-2-line fs-14 align-middle"></i>&nbsp;Exportar
+                                                        </button>
+                                                        <a href="#!" class="text-reset dropdown-btn d-flex align-items-center" @click="VerPreliquidacion()">
+                                                            <span class="text-muted">Ver resumen<i class="mdi mdi-chevron-right ms-1"></i></span>
+                                                        </a>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                         <div class="card-body">
@@ -3357,7 +3364,8 @@
                                                         <th>Código</th>
                                                         <th>Fecha</th>
                                                         <th>Tipo</th>
-                                                        <th class="text-end mx-4">Valor</th> 
+                                                        <th>Estado Facturación</th>
+                                                        <th class="text-end mx-4">Valor</th>
                                                         <th>Estado</th>
                                                     </tr>
                                                 </thead>
@@ -3372,6 +3380,7 @@
                                                         <td class="text-uppercase text-danger" v-if="item.idTipo == 3">Reposición</td>
                                                         <td class="text-uppercase text-info" v-if="item.idTipo == 4">Suministros</td>
                                                         <td class="text-uppercase text-primary" v-if="item.idTipo == 5">Mantenimiento</td>
+                                                        <td class="text-uppercase">@{{item.estado_facturacion == 1 ? 'Facturable' : 'No Facturable' }}</td>
 
                                                         <td style="max-width: 50px">
                                                             <strong class="d-flex justify-content-end">@{{ formatear_numeros(item.valor_radicado_total) }}</strong>
