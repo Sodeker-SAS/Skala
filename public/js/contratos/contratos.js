@@ -5027,6 +5027,22 @@ var vue_contratos = new Vue({
                 run();
             }
         },
+        VerificarRuta() {
+            const params = new URLSearchParams(window.location.search);
+            const idContrato = params.get('id');
+
+            if (idContrato && /^\d+$/.test(idContrato)) {
+              // Limpiar la URL quitando el parámetro id
+                history.replaceState(null, '', window.location.pathname);
+
+              // Ejecutar la función para mostrar la cotización
+                if (typeof this.Mostrar === "function") {
+                this.Mostrar(idContrato,"ver");
+                } else {
+                console.log("No se encontró la función Mostrar");
+                }
+            }
+        }
     },
     created() {
         $("#layout-wrapper").css("display", "");
@@ -5051,6 +5067,7 @@ var vue_contratos = new Vue({
         /**
          * Cuando se carga la pagina necesito recibir
          */
+        this.VerificarRuta();
         vue_global.ajax_peticion("buscarIdUsuarioCrea", null, [
             (respuesta) => {
                 vue_contratos.idUsuario = respuesta.idUsuarioCrea;

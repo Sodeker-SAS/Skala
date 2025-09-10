@@ -122,17 +122,26 @@ Vue.component("card-main-chats", {
                         if (respuesta.Tipo == "success") {
                             var Modulo = localStorage.getItem("modulo");
                             let datoNotificacion = "";
+                            let ruta = "";
                             switch (Modulo) {
                                 case "ingenieria":
                                     Modulo = "ingenieria";
                                     datoNotificacion = this.consecutivo;
+                                    ruta = "ingenierias";
                                     break;
                                 case "contratos":
                                     Modulo = "contrato";
                                     datoNotificacion = this.nombreObra;
+                                    ruta = "contratos";
                                     break;
                                 case "radicaciones":
                                     Modulo = "radicado";
+                                    datoNotificacion = this.consecutivo;
+                                    ruta = "radicaciones";
+                                    break;
+                                case "cotizaciones":
+                                    Modulo = "cotizaciones";
+                                    ruta = "cotizaciones";
                                     datoNotificacion = this.consecutivo;
                                     break;
                             }
@@ -145,18 +154,39 @@ Vue.component("card-main-chats", {
 
                             if (destinatariosArray.length == 0) {
                                 destinatariosArray = [
-                                    "heynerlbr@gmail.com",
                                     "derinjos2436@hotmail.com",
                                 ];
                             }
                             var cuerpoMensaje = respuesta.cuerpoMensaje;
                             var cuerpoMensajeSms = respuesta.cuerpoMensajeSms;
                             var cuerpo = this.registroSeguimiento.descripcion;
+                            const urlBase = window.location.origin;
+                            const enlace = `${urlBase}/${ruta}?id=${this.registroSeguimiento.idRegistro}`;
+
+                            let cuerpoBoton = '';
+                            if (ruta == 'contratos' || ruta == 'cotizaciones') {
+                            cuerpoBoton = `
+                                <div style="text-align: center; margin: 20px 0;">
+                                    <a href="${enlace}"
+                                    style="background-color: #3577f1; color: white; padding: 12px 24px; text-decoration: none;
+                                            border-radius: 6px; display: inline-block; font-weight: bold;">
+                                        Ir a Skala
+                                    </a>
+                                </div>
+                            `;
+                            }
+
+                            const cuerpoMensajeConBoton = `
+                            <p>${cuerpoMensaje}</p>
+                            <p><strong>Descripción:</strong> ${cuerpo}</p>
+                            ${cuerpoBoton}
+                            `;
 
                             vue_global.enviar_correo_estandar(
                                 destinatariosArray,
                                 asunto,
-                                cuerpoMensaje + " Descripción : " + cuerpo
+                                // cuerpoMensaje + " Descripción : " + cuerpo
+                                cuerpoMensajeConBoton
                             );
 
                             var descripcion = `${asunto}--${cuerpoMensajeSms}-- ${cuerpo}.`;
@@ -167,7 +197,7 @@ Vue.component("card-main-chats", {
 
                             // nueva notificacion
                             let tipoNotificacion = "seguimiento";
-                            let tituloNotificacion = `Nuevo seguimiento contrato`;
+                            let tituloNotificacion = `Nuevo seguimiento en ${Modulo}`;
                             let mensajeNotificacion = `Se ha creado un nuevo seguimiento en ${Modulo}: ${datoNotificacion}`;
                             let modulo = Modulo;
                             let idRegistro = this.idui;
