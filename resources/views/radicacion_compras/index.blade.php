@@ -4083,24 +4083,24 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js" crossorigin="anonymous"
         referrerpolicy="no-referrer"></script>
     <script src="https://cdn.jsdelivr.net/npm/cleave.js@1.6.0/dist/cleave.min.js"></script>
-    <script src="/js/global.js"></script>
-    {{-- <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script> --}}
-    <script src="/js/radicacion_compras/tools.js?v=<?php echo date('YmdHis'); ?>"></script>
-    <script src="/js/radicacion_compras/radicacion.js?v=<?php echo date('YmdHis'); ?>"></script>
-    <script src="/js/radicacion/tools.js?v=<?php echo date('YmdHis'); ?>"></script>
-    <script src="/js/chats/componentes/comp-card-main-chats.js?v=<?php echo date('YmdHis'); ?>"></script>
-    <script src="/js/chats/componentessdk/comp-seguimiento.js?v=<?php echo date('YmdHis'); ?>"></script>
-    <script src="/js/radicacion/componentes/comp-adjuntos-respuestas.js?v=<?php echo date('YmdHis'); ?>"></script>
-    <script src="/js/radicacion/componentes/comp-adjuntos-seguimientos.js?v=<?php echo date('YmdHis'); ?>"></script>
-    <script src="/js/radicacion/componentes/comp-form-radicacion.js?v=<?php echo date('YmdHis'); ?>"></script>
-    <script src="/js/radicacion/componentes/comp-items-contratos.js?v=<?php echo date('YmdHis'); ?>"></script>
-    <script src="/js/radicacion/componentes/comp-items-radicados.js?v=<?php echo date('YmdHis'); ?>"></script>
-    <script src="/js/radicacion/componentes/comp-seguimientos.js?v=<?php echo date('YmdHis'); ?>"></script>
+    <script src="/js/global.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/radicacion_compras/tools.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/radicacion_compras/radicacion.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/radicacion/tools.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/chats/componentes/comp-card-main-chats.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/chats/componentessdk/comp-seguimiento.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/radicacion/componentes/comp-adjuntos-respuestas.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/radicacion/componentes/comp-adjuntos-seguimientos.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/radicacion/componentes/comp-form-radicacion.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/radicacion/componentes/comp-items-contratos.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/radicacion/componentes/comp-items-radicados.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/radicacion/componentes/comp-seguimientos.js?v={{ config('app.app_version') }}"></script>
 
-    <script src="/js/chats/visualizadores/comp-v-card-main-chats.js?v=<?php echo date('YmdHis'); ?>"></script>
-    <script src="/js/chats/visualizadores/comp-v-card-seguimientos-chats.js?v=<?php echo date('YmdHis'); ?>"></script>
-    <script src="/js/chats/visualizadores/comp-v-card-adjuntos-seguimientos-chats.js?v=<?php echo date('YmdHis'); ?>"></script>
-    <script src="/js/chats/visualizadores/comp-v-card-adjuntos-respuestas-chats.js?v=<?php echo date('YmdHis'); ?>"></script>
-    <script src="/js/base_ordenes_produccion/componentes/comp-reporte-semanal.js"></script>
+    <script src="/js/chats/visualizadores/comp-v-card-main-chats.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/chats/visualizadores/comp-v-card-seguimientos-chats.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/chats/visualizadores/comp-v-card-adjuntos-seguimientos-chats.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/chats/visualizadores/comp-v-card-adjuntos-respuestas-chats.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/base_ordenes_produccion/componentes/comp-reporte-semanal.js?v={{ config('app.app_version') }}"></script>
+
     <script src="{{ URL::asset('build/js/app.js') }}"></script>
 @stop
