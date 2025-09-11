@@ -69,6 +69,7 @@ use App\Http\Controllers\ControlCalidadController;
 use App\Http\Controllers\MaterialesController;
 use App\Http\Controllers\PlantillaController;
 use App\Http\Controllers\AdicionalesCotizacionesController;
+use App\Http\Controllers\SolicitudCotizacionController;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Artisan;
@@ -1123,3 +1124,7 @@ Route::post('MostrarAdicionalCotizacion', [AdicionalesCotizacionesController::cl
 Route::post('ActualizarAdicionalCotizacion', [AdicionalesCotizacionesController::class, 'Actualizar'])->middleware('auth');
 Route::post('EliminarAdicionalCotizacion', [AdicionalesCotizacionesController::class, 'Eliminar'])->middleware('auth');
 Route::post('CambiarEstadoAdicionalCotizacion', [AdicionalesCotizacionesController::class, 'CambiarEstadoAdicionalCotizacion'])->middleware('auth');
+
+//Rutas Solicitudes Cotizaciones
+Route::get('solicitudes-cotizaciones', [SolicitudCotizacionController::class, 'index'])->middleware('auth');
+Route::post('ListarSolicitudesCotizaciones', [SolicitudCotizacionController::class, 'Listar'])->middleware('auth');
