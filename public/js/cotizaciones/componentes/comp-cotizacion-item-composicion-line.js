@@ -971,13 +971,10 @@ Vue.component("comp-cotizacion-item-composicion-line", {
 
       <td class="py-1" v-if="tipoVista != 'ver' ">
         <div class="hstack gap-3 fs-15">
-          <a v-show="urlFichaTecnica != ''" href="#!" class="link-primary" @click="MostrarFichaTecnica()">
+          <a v-show="urlFichaTecnica != ''" href="#!" class="link-primary" data-bs-toggle="tooltip" data-bs-placement="top" title="Ficha técnica" @click="MostrarFichaTecnica()">
             <i class="ri-settings-4-line"></i>
           </a>
-          <a v-show="urlFichaTecnica == ''" href="#!" class="link-primary">
-            <i class="ri-settings-4-line"></i>
-          </a>
-          <a class="link-info" href="#!" @click="RecargarComposicionLine()">
+          <a v-show="urlFichaTecnica == ''" href="#!" class="link-primary text-muted">
             <i class="ri-settings-4-line"></i>
           </a>
           <a href="javascript:void(0);" class="link-primary" @click="EliminarComposicionLine()">
