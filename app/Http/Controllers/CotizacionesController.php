@@ -1113,6 +1113,7 @@ class CotizacionesController extends Controller {
                     ->join('unidades as u', function($join) {
                         $join->on('u.id', '=', DB::raw('17'));
                     })
+                    ->where('perfiles.is_cotizador', 1)
                     ->select([
                         'perfiles.id as id_articulo',  
                         DB::raw('17 as id_unidad_medida'),
@@ -1214,6 +1215,7 @@ class CotizacionesController extends Controller {
                 ->join('unidades as u', function($join) {
                     $join->on('u.id', '=', DB::raw('17'));
                 })
+                ->where('perfiles.is_cotizador', 1)
                 ->select([
                     'perfiles.id as id_articulo',  
                     DB::raw('17 as id_unidad_medida'),
