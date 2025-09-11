@@ -2429,7 +2429,7 @@ class CotizacionesController extends Controller {
                 ]);
             }
 
-            $url = $sistema->url_configuracion ?? '';
+            $url = $sistema->url_adjunto ?? '';
             
             return response()->json([
                 'status' => 'success',
