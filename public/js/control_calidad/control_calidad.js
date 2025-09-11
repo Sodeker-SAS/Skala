@@ -1009,6 +1009,468 @@ let vue_control_calidad = new Vue({
                 },
             ]);
         },
+        // Requiere jsPDF y html2canvas disponibles globalmente (html2pdf ya trae html2canvas)
+        // async  GenerarPdfEtiquetas() {
+        //     // Buscar los códigos en el array de ordenes_produccion_radicadosold donde el campo 'seleccionado' sea true
+        //     // y tomar el campo 'orden_produccion' para el código
+        //     const codigos = (this.ordenes_produccion_radicadosold || [])
+        //         .filter(item => item.seleccionado == true)
+        //         .map(item => item.orden_produccion);
+
+        //     // 50 mm a puntos (pt)
+        //     const PT_50MM = 141.732;
+        //     // ====== STYLES ======
+        //     const estilos = `
+        //     <style>
+        //       :root {
+        //         --offsetY: -1.1mm;   /* mueve todo el bloque hacia arriba/abajo */
+        //         --gap: 1.5mm;        /* espacio entre logo, QR, código y marca */
+        //       }
+
+        //       *{margin:0;padding:0;box-sizing:border-box}
+        //       .pagina-etiqueta{
+        //         position: relative;
+        //         width: 50mm; height: 50mm;
+        //         background:#fff; overflow:hidden;
+        //       }
+        //       .etiqueta{
+        //         position:absolute; inset:0;
+        //         display:flex; justify-content:center; align-items:center;
+        //         overflow:hidden;
+        //       }
+        //       .etiqueta-content{
+        //         display:flex; flex-direction:column;
+        //         justify-content:center; align-items:center; text-align:center;
+        //         gap: var(--gap);
+        //         transform: translateY(var(--offsetY));
+        //       }
+        //       .logo{ width:35mm; max-height:7.5mm; object-fit:contain; display:block; }
+        //       .qr{ width:32mm; height:29mm; object-fit:contain; display:block; }
+        //       .codigo{ font-size:13px; line-height:1; letter-spacing:.4px; }
+        //       .marca{
+        //         font-size:9px;  line-height:1;
+        //         letter-spacing:.3px;             /* si la térmica imprime muy claro, quita esta línea */
+        //         /* color:#000; */        /* por si prefieres 100% negro */
+        //       }
+        //     </style>
+        //   `;
+
+        //     // ====== STAGE OCULTO ======
+        //     const stage = document.createElement("div");
+        //     stage.style.position = "fixed";
+        //     stage.style.left = "-10000px";   // fuera del viewport
+        //     stage.style.top = "0";
+        //     stage.style.opacity = "0";       // invisible
+        //     stage.style.pointerEvents = "none";
+        //     stage.innerHTML = `
+        //     ${estilos}
+        //     <div class="pagina-etiqueta">
+        //         <div class="etiqueta">
+        //             <div class="etiqueta-content">
+        //                 <img class="logo" alt="Logo">
+        //                 <img class="qr" alt="QR">
+        //                 <div class="codigo"></div>
+        //                 <div class="marca">Sodeker SAS</div>
+        //             </div>
+        //         </div>
+        //     </div>
+        //     `;
+        //     document.body.appendChild(stage);
+
+        //     const pagina = stage.querySelector(".pagina-etiqueta");
+        //     const imgLogo = stage.querySelector(".logo");
+        //     const imgQR   = stage.querySelector(".qr");
+        //     const divCodigo = stage.querySelector(".codigo");
+
+        //     // ====== PRECARGAR LOGO UNA VEZ ======
+        //     const loadImage = (src) =>
+        //     new Promise((res, rej) => {
+        //         const im = new Image();
+        //         im.crossOrigin = "anonymous";
+        //         im.onload = () => res(im);
+        //         im.onerror = rej;
+        //         im.src = src;
+        //     });
+
+        //     const logoSrc = "/build/images/ventanar_logo_2.png";
+        //     const logo = await loadImage(logoSrc);
+        //     imgLogo.src = logo.src;
+
+        //     // ====== INICIALIZAR PDF ======
+        //     const { jsPDF } = window.jspdf || {};
+        //     const doc = new jsPDF({
+        //     unit: "pt",
+        //     format: [PT_50MM, PT_50MM],
+        //     orientation: "portrait",
+        //     compress: true,
+        //     });
+
+        //     for (let i = 0; i < codigos.length; i++) {
+        //     const code = codigos[i];
+
+        //     // Cargar QR de este código (mejor esperar carga → evita re-render lento)
+        //     const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(code)}&format=png`;
+        //     const qrImg = await loadImage(qrUrl);
+        //     imgQR.src = qrImg.src;
+        //     divCodigo.textContent = code;
+
+        //     // Render rápido (scale=2). Sube a 3 si necesitas más nitidez.
+        //     const canvas = await html2canvas(pagina, {
+        //         scale: 2,
+        //         useCORS: true,
+        //         backgroundColor: "#ffffff",
+        //         scrollX: 0,
+        //         scrollY: 0,
+        //     });
+
+        //     const imgData = canvas.toDataURL("image/jpeg", 0.92);
+        //     if (i > 0) doc.addPage([PT_50MM, PT_50MM], "portrait");
+        //     doc.addImage(imgData, "JPEG", 0, 0, PT_50MM, PT_50MM);
+        //     }
+
+        //     // Limpieza y descarga
+        //     document.body.removeChild(stage);
+        //     const fecha = new Date().toISOString().split("T")[0];
+        //     doc.save(`Etiquetas_${fecha}.pdf`);
+        // }
+        // async GenerarPdfEtiquetas() {
+        //     const codigos = (this.ordenes_produccion_radicadosold || [])
+        //         .filter(i => i.seleccionado == true)
+        //         .map(i => i.orden_produccion);
+
+        //     const PT_50MM = 141.732;
+
+        //     const estilos = `
+        //         <style>
+        //             :root{
+        //                 --offsetY: -1.1mm;   /* bloque central */
+        //                 --gap: 1.5mm;
+        //                 --brandShiftY: 7.5mm;  /* ↑ mueve la marca hacia ARRIBA; sube/baja este valor */
+        //             }
+
+        //             *{margin:0;padding:0;box-sizing:border-box}
+        //             .pagina-etiqueta{
+        //                 position: relative; width:50mm; height:50mm;
+        //                 background:#fff; overflow:hidden;
+        //             }
+        //             .etiqueta{
+        //                 position:absolute; inset:0;
+        //                 display:flex; justify-content:center; align-items:center;
+        //                 overflow:hidden;
+        //             }
+        //             .etiqueta-content{
+        //                 display:flex; flex-direction:column;
+        //                 justify-content:center; align-items:center; text-align:center;
+        //                 gap: var(--gap);
+        //                 transform: translateY(var(--offsetY));
+        //             }
+        //             .logo{ width:35mm; max-height:7.5mm; object-fit:contain; display:block; }
+        //             .qr{ width:32mm; height:32mm; object-fit:contain; display:block; }
+        //             .codigo{ font-size:13px; line-height:1; letter-spacing:.4px; }
+
+        //             /* Marca lateral derecha, centrada verticalmente */
+        //             .marca-lateral{
+        //                 position: absolute;
+        //                 top: calc(50% - var(--brandShiftY)); /* centrada menos el desplazamiento */
+        //                 right: 2.5mm;                        /* acércala/sepárala del borde derecho */
+        //                 transform: translateY(-50%) rotate(-90deg);
+        //                 transform-origin: 100% 50%;
+        //                 font-size: 10px; line-height: 1; letter-spacing: .3px;
+        //                 white-space: nowrap;                 /* evita cortes en vertical */
+        //             }
+        //         </style>
+        //     `;
+
+        //     // Stage oculto
+        //     const stage = document.createElement("div");
+        //         stage.style.position = "fixed";
+        //         stage.style.left = "-10000px";
+        //         stage.style.top = "0";
+        //         stage.style.opacity = "0";
+        //         stage.style.pointerEvents = "none";
+        //         stage.innerHTML = `
+        //         ${estilos}
+        //         <div class="pagina-etiqueta">
+        //             <div class="etiqueta">
+        //             <div class="etiqueta-content">
+        //                 <img class="logo" alt="Logo">
+        //                 <img class="qr" alt="QR">
+        //                 <div class="codigo"></div>
+        //             </div>
+        //             <div class="marca-lateral">Sodeker SAS</div>
+        //             </div>
+        //         </div>
+        //     `;
+        //     document.body.appendChild(stage);
+
+        //     const pagina    = stage.querySelector(".pagina-etiqueta");
+        //     const imgLogo   = stage.querySelector(".logo");
+        //     const imgQR     = stage.querySelector(".qr");
+        //     const divCodigo = stage.querySelector(".codigo");
+
+        //     const loadImage = (src) => new Promise((res, rej) => {
+        //     const im = new Image();
+        //     im.crossOrigin = "anonymous";
+        //     im.onload = () => res(im);
+        //     im.onerror = rej;
+        //     im.src = src;
+        //     });
+
+        //     const logo = await loadImage("/build/images/ventanar_logo_2.png");
+        //     imgLogo.src = logo.src;
+
+        //     const { jsPDF } = window.jspdf || {};
+        //     const doc = new jsPDF({
+        //     unit: "pt",
+        //     format: [PT_50MM, PT_50MM],
+        //     orientation: "portrait",
+        //     compress: true,
+        //     });
+
+        //     for (let i = 0; i < codigos.length; i++) {
+        //     const code = codigos[i];
+        //     const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(code)}&format=png`;
+        //     const qrImg = await loadImage(qrUrl);
+        //     imgQR.src = qrImg.src;
+        //     divCodigo.textContent = code;
+
+        //     const canvas = await html2canvas(pagina, {
+        //         scale: 2,
+        //         useCORS: true,
+        //         backgroundColor: "#ffffff",
+        //         scrollX: 0,
+        //         scrollY: 0,
+        //     });
+
+        //     const imgData = canvas.toDataURL("image/jpeg", 0.92);
+        //     if (i > 0) doc.addPage([PT_50MM, PT_50MM], "portrait");
+        //     doc.addImage(imgData, "JPEG", 0, 0, PT_50MM, PT_50MM);
+        //     }
+
+        //     document.body.removeChild(stage);
+        //     const fecha = new Date().toISOString().split("T")[0];
+        //     doc.save(`Etiquetas_${fecha}.pdf`);
+        // }
+        async GenerarPdfEtiquetas() {
+            // ===== Resolver librerías ya cargadas =====
+            const jsPDFCtor =
+                (window.jspdf && window.jspdf.jsPDF) || window.jsPDF || null;
+            const h2c =
+                window.html2canvas || window.html2canvas?.default || null;
+            const QRCodeLib = window.QRCode || window.qrcode || null;
+
+            if (!jsPDFCtor || !h2c || !QRCodeLib) {
+                console.error("Faltan librerías:", {
+                    jsPDF: !!jsPDFCtor,
+                    html2canvas: !!h2c,
+                    QR: !!QRCodeLib,
+                });
+                alert(
+                    "Aún no están disponibles jsPDF/html2canvas/QR. Verifica el ORDEN de los <script> CDN (colócalos antes de tu bundle y con defer)."
+                );
+                return;
+            }
+
+            // === Helpers de sincronización ===
+            function setImgAndWait(img, src) {
+                return new Promise((resolve, reject) => {
+                    const onload = () => {
+                        cleanup();
+                        resolve();
+                    };
+                    const onerror = (e) => {
+                        cleanup();
+                        reject(e);
+                    };
+                    const cleanup = () => {
+                        img.removeEventListener("load", onload);
+                        img.removeEventListener("error", onerror);
+                    };
+                    img.addEventListener("load", onload, { once: true });
+                    img.addEventListener("error", onerror, { once: true });
+                    img.src = src;
+                    // En navegadores modernos, decode() asegura que está decodificada para pintar
+                    if (typeof img.decode === "function") {
+                        img.decode()
+                            .then(() => {})
+                            .catch(() => {}); // no reemplaza los eventos, solo ayuda
+                    }
+                });
+            }
+            const nextPaint = () =>
+                new Promise((r) =>
+                    requestAnimationFrame(() => requestAnimationFrame(r))
+                );
+
+            // === Helper: DataURL del QR con la lib que haya ===
+            async function getQrDataUrl(text, opts = {}) {
+                const widthPx = opts.width || 600;
+                const ecLevel = opts.errorCorrectionLevel || "M";
+
+                // 1) qrcode (soldair) con toDataURL
+                if (QRCodeLib && typeof QRCodeLib.toDataURL === "function") {
+                    return await QRCodeLib.toDataURL(text, {
+                        errorCorrectionLevel: ecLevel,
+                        margin: 1,
+                        width: widthPx,
+                        color: { dark: "#000000", light: "#FFFFFF" },
+                    });
+                }
+                // 2) qrcode (soldair) con toCanvas
+                if (QRCodeLib && typeof QRCodeLib.toCanvas === "function") {
+                    const cv = document.createElement("canvas");
+                    await QRCodeLib.toCanvas(cv, text, {
+                        errorCorrectionLevel: ecLevel,
+                        margin: 1,
+                        width: widthPx,
+                        color: { dark: "#000000", light: "#FFFFFF" },
+                    });
+                    return cv.toDataURL("image/png");
+                }
+                // 3) qrcode-generator (función global qrcode)
+                if (typeof window.qrcode === "function") {
+                    const ec = ecLevel.toUpperCase(); // 'L','M','Q','H'
+                    const qr = window.qrcode(0, ec);
+                    qr.addData(text);
+                    qr.make();
+                    const modules = qr.getModuleCount();
+                    const cell = Math.max(1, Math.floor(widthPx / modules));
+                    const margin = 2; // celdas
+                    return qr.createDataURL(cell, margin);
+                }
+
+                throw new Error("No hay implementación de QR disponible.");
+            }
+
+            // ===== Datos =====
+            const codigos = (this.ordenes_produccion_radicadosold || [])
+                .filter((i) => i.seleccionado == true)
+                .map((i) => i.orden_produccion);
+
+            if (!codigos.length) {
+                alert("Selecciona al menos un código para generar etiquetas.");
+                return;
+            }
+
+            // ===== Helpers =====
+            const loadImage = (src) =>
+                new Promise((res, rej) => {
+                    const im = new Image();
+                    im.crossOrigin = "anonymous";
+                    im.onload = () => res(im);
+                    im.onerror = rej;
+                    im.src = src;
+                });
+
+            // ===== Estilos y estructura =====
+            const PT_50MM = 141.732; // 50 mm a puntos
+            const estilos = `
+                <style>
+                    :root{
+                        --offsetY: -1.1mm;
+                        --gap: 1.5mm;
+                        --brandShiftY: 8.5mm;
+                    }
+                    *{margin:0;padding:0;box-sizing:border-box}
+                    .pagina-etiqueta{ position:relative; width:50mm; height:50mm; background:#fff; overflow:hidden; }
+                    .etiqueta{ position:absolute; inset:0; display:flex; justify-content:center; align-items:center; overflow:hidden; }
+                    .etiqueta-content{ display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; gap: var(--gap); transform: translateY(var(--offsetY)); }
+                    .logo{ width:35mm; max-height:7.5mm; object-fit:contain; display:block; }
+                    .qr{ width:32mm; height:32mm; object-fit:contain; display:block; }
+                    .codigo{ font-size:13px; line-height:1; letter-spacing:.4px; }
+                    .marca-lateral{
+                        position: absolute;
+                        top: calc(50% - var(--brandShiftY));
+                        right: 2.5mm;
+                        transform: translateY(-50%) rotate(-90deg);
+                        transform-origin: 100% 50%;
+                        font-size: 10px; line-height: 1; letter-spacing: .3px;
+                        white-space: nowrap;
+                    }
+                </style>
+            `;
+
+            const stage = document.createElement("div");
+            stage.style.position = "fixed";
+            stage.style.left = "-10000px";
+            stage.style.top = "0";
+            stage.style.opacity = "0";
+            stage.style.pointerEvents = "none";
+            stage.innerHTML = `
+                ${estilos}
+                <div class="pagina-etiqueta">
+                <div class="etiqueta">
+                    <div class="etiqueta-content">
+                    <img class="logo" alt="Logo">
+                    <img class="qr" alt="QR">
+                    <div class="codigo"></div>
+                    </div>
+                    <div class="marca-lateral">Sodeker SAS</div>
+                </div>
+                </div>
+            `;
+            document.body.appendChild(stage);
+
+            const pagina = stage.querySelector(".pagina-etiqueta");
+            const imgLogo = stage.querySelector(".logo");
+            const imgQR = stage.querySelector(".qr");
+            const divCodigo = stage.querySelector(".codigo");
+
+            // Precargar logo superior
+            try {
+                const logoTop = await loadImage(
+                    "/build/images/ventanar_logo_2.png"
+                );
+                await setImgAndWait(imgLogo, logoTop.src);
+            } catch (e) {
+                console.warn("No se pudo cargar el logo superior:", e);
+                imgLogo.remove();
+            }
+
+            // PDF 50x50mm
+            const doc = new jsPDFCtor({
+                unit: "pt",
+                format: [PT_50MM, PT_50MM],
+                orientation: "portrait",
+                compress: true,
+            });
+
+            // ===== Render por cada código =====
+            for (let i = 0; i < codigos.length; i++) {
+                const code = codigos[i];
+
+                // 1) Generar QR (DataURL)
+                const qrDataUrl = await getQrDataUrl(code, {
+                    errorCorrectionLevel: "M",
+                    width: 600,
+                });
+
+                // 2) Poner QR y texto y ESPERAR que cargue y pinte
+                await setImgAndWait(imgQR, qrDataUrl);
+                divCodigo.textContent = code;
+
+                // Asegura layout/paint antes de capturar
+                await nextPaint();
+
+                // 3) Rasterizar la página ya actualizada
+                const canvas = await h2c(pagina, {
+                    scale: 2,
+                    useCORS: true,
+                    backgroundColor: "#ffffff",
+                    scrollX: 0,
+                    scrollY: 0,
+                });
+
+                const imgData = canvas.toDataURL("image/jpeg", 0.92);
+                if (i > 0) doc.addPage([PT_50MM, PT_50MM], "portrait");
+                doc.addImage(imgData, "JPEG", 0, 0, PT_50MM, PT_50MM);
+            }
+
+            // Limpieza y descarga
+            document.body.removeChild(stage);
+            const fecha = new Date().toISOString().split("T")[0];
+            doc.save(`Etiquetas_${fecha}.pdf`);
+        },
     },
     created() {
         $("#layout-wrapper").css("display", "");

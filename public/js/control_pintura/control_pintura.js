@@ -2450,6 +2450,10 @@ var vue_control_pintura = new Vue({
                 this.control_pintura_lines = control_pintura_lines;
                 const fechaHoy = new Date();
                 const fechaFormateada = fechaHoy.toISOString().split("T")[0];
+                const protocol = window.location.protocol; // "http:" o "https:"
+                const host = window.location.host;         // ejemplo: "localhost:8000" o "miapp.com"
+                const logoPath = "/build/images/ventanar_logo_2.png";
+                const LOGO_URL = `${protocol}//${host}${logoPath}`;
                 let consecutivo = control_pintura.consecutivo;
                 let fecha = control_pintura.fecha;
                 let hora = control_pintura.hora;
@@ -2748,7 +2752,7 @@ var vue_control_pintura = new Vue({
               </div>
                   <div style="width: 95%; padding-left:20px; padding-right:20px;  display: flex; justify-content: space-between; text-align: center; gap: 20px; margin-bottom: 5px; border: 1px solid black;">
                     <div style="flex: 1; display: flex; justify-content: flex-start; align-items: center; padding-top:5px">
-                      <img src="https://skala.sodeker.com/build/images/ventanar_logo_2.png" alt="Logo" style="width: 150px; height: auto;">
+                      <img src="${LOGO_URL}" alt="Logo" style="width: 150px; height: auto;">
                     </div>
                     <div style="flex: 1; text-align: center; justify-content: center; padding-top:5px">
                       <p style="margin: 0; font-size: 12px">CONTROL PRODUCTO TERMINADO PLANTA PINTURA</p>
