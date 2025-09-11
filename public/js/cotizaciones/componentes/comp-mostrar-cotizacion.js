@@ -149,14 +149,11 @@ Vue.component("comp-mostrar-cotizacion", {
 
     ExportarPDFCotizacion() {
 
-      if (this.informacionGeneral.estado != 3) { // Solo se puede exportar si la cotización está aprobada
-        return;
-      }
-
       let registro ={
         idCotizacion: this.idCotizacion,
         idVersion: this.idVersionSeleccionada
       }
+
       new Promise((resolve) => {
         vue_global.ajax_peticion(
           "GenerarPDFCotizacion",
@@ -181,16 +178,18 @@ Vue.component("comp-mostrar-cotizacion", {
         setTimeout(() => {
           const encabezado = this.formatoPDF.encabezadoCotizacion;
           let encabezado_codigo = encabezado.codigo_cotizacion || 0;
-          const items = this.formatoPDF.itemsCotizacion || [];
-          const adicionales = this.formatoPDF.adicionales || [];
-          const costos_totales = this.formatoPDF.costos_totales || [];
-          let valor_total = this.formatoPDF.costos_totales.valor_total
-          const parametros = this.formatoPDF.parametros || [];
-          const acabadoAluminio = this.formatoPDF.acabadoAluminio || "";
+          const items = this.itemsCotizacion || [];
+          const adicionales = this.adicionales || [];
+          const costos_totales = this.costos_totales || [];
+          let valor_total = this.costos_totales.valor_total
+          const parametros = this.parametros || [];
+          let altoItem = 0; 
           let id_tipo_iva = parametros.id_tipo_iva;
-          console.log(id_tipo_iva);
-          let totalGlobal = parseFloat(valor_total) + 
-            adicionales.reduce((acc, item) => acc + parseFloat(item.total_adicional), 0);
+          let totalGlobal = parseFloat(valor_total) + adicionales.reduce((acc, item) => acc + parseFloat(item.total_adicional), 0);
+          let largoHoja = 270;
+
+          const fechaFormateada = new Date().toISOString().split("T")[0];
+          const fileName = `COT_${encabezado_codigo}_${fechaFormateada}.pdf`;
 
           const bloqueAdicionales = adicionales.length > 0
             ? `
@@ -229,11 +228,9 @@ Vue.component("comp-mostrar-cotizacion", {
                 </div>
               </div>
             `: "";
-          
-          const fechaFormateada = new Date().toISOString().split("T")[0];
-          const fileName = `COT_${encabezado_codigo}_${fechaFormateada}.pdf`;
 
           const crearItemHTML = (item, index) => `
+          <div>
             <div style="width: 95%; display: flex; margin-top:20px; background-color: #e0e0e0ff;">
               <div style="text-align: left; padding-left:10px; width: 10%; border-top: 1px solid black; border-bottom: 1px solid black; border-left: 1px solid black;">
                 <div style="padding:4px;">
@@ -348,6 +345,7 @@ Vue.component("comp-mostrar-cotizacion", {
                 </div>
               </div>
             </div>
+          </div>
           `;
 
           const bloquesPaginas = [];
@@ -430,14 +428,8 @@ Vue.component("comp-mostrar-cotizacion", {
                 </div>
               </div>
               <hr style="width: 95%; margin-left:0px">
-              ${items
-                .slice(0, 4)
-                .map((item, i) => crearItemHTML(item, i))
-                .join("")}
             </div>
           `;
-
-          bloquesPaginas.push(htmlPagina1);
 
           const bloqueResumenTotales = `
             <div style="width: 95%; display: flex; margin-top:10px;">
@@ -483,20 +475,19 @@ Vue.component("comp-mostrar-cotizacion", {
                         }).format(costos_totales.valor_descuento || 0) }
                       </span>
                     </div>
+                    <div style="padding:5px; border-bottom:1px dashed #b3b3b3; display:flex; align-items:center;">
+                      <span style="flex:0.5; font-size:9px;"><strong>Subtotal:</strong></span>
+                      <span style="flex:0.3;"></span>
+                      <span style="flex:1; font-size:9px; text-align:right;">
+                        ${new Intl.NumberFormat("es-CO", {
+                          style: "currency",
+                          currency: "COP",
+                          minimumFractionDigits: 0, 
+                          maximumFractionDigits: 0 
+                        }).format(costos_totales.sub_total_1 || 0) }
+                      </span>
+                    </div>
                   ` : '' }
-
-                  <div style="padding:5px; border-bottom:1px dashed #b3b3b3; display:flex; align-items:center;">
-                    <span style="flex:0.5; font-size:9px;"><strong>Subtotal:</strong></span>
-                    <span style="flex:0.3;"></span>
-                    <span style="flex:1; font-size:9px; text-align:right;">
-                      ${new Intl.NumberFormat("es-CO", {
-                        style: "currency",
-                        currency: "COP",
-                        minimumFractionDigits: 0, 
-                        maximumFractionDigits: 0 
-                      }).format(costos_totales.sub_total_1 || 0) }
-                    </span>
-                  </div>
 
                   <div style="padding:5px; border-bottom:1px dashed #b3b3b3; display:flex; align-items:center;">
                     <span style="flex:0.5; font-size:9px;"><strong>IVA Pleno:</strong></span>
@@ -552,20 +543,19 @@ Vue.component("comp-mostrar-cotizacion", {
                         }).format(costos_totales.valor_descuento || 0) }
                       </span>
                     </div>
+                    <div style="padding:5px; border-bottom: 1px dashed #b3b3b3; display:flex;">
+                      <span style="flex:0.5; font-size:9px;"><strong>Sub Total:</strong></span>
+                      <span style="flex:0.3;"></span>
+                      <span style="flex:1; font-size:9px; text-align:right;">
+                        ${new Intl.NumberFormat("es-CO", {
+                          style: "currency",
+                          currency: "COP",
+                          minimumFractionDigits: 0, 
+                          maximumFractionDigits: 0 
+                        }).format(costos_totales.sub_total_1 || 0) }
+                      </span>
+                    </div>
                   ` : '' }
-
-                  <div style="padding:5px; border-bottom: 1px dashed #b3b3b3; display:flex;">
-                    <span style="flex:0.5; font-size:9px;"><strong>Sub Total:</strong></span>
-                    <span style="flex:0.3;"></span>
-                    <span style="flex:1; font-size:9px; text-align:right;">
-                      ${new Intl.NumberFormat("es-CO", {
-                        style: "currency",
-                        currency: "COP",
-                        minimumFractionDigits: 0, 
-                        maximumFractionDigits: 0 
-                      }).format(costos_totales.sub_total_1 || 0) }
-                    </span>
-                  </div>
 
                   <div style="padding:5px; border-bottom: 1px dashed #b3b3b3; display:flex;">
                     <span style="flex:0.5; font-size:9px;"><strong>Administracion:</strong></span>
@@ -687,20 +677,20 @@ Vue.component("comp-mostrar-cotizacion", {
                         }).format(costos_totales.valor_descuento || 0) }
                       </span>
                     </div>
+                    <div style="padding:5px; display:flex; align-items:center;">
+                      <span style="flex:0.5; font-size:9px;"><strong>Sub Total:</strong></span>
+                      <span style="flex:0.3;"></span>
+                      <span style="flex:1; font-size:9px; text-align:right;">
+                        ${new Intl.NumberFormat("es-CO", {
+                          style: "currency",
+                          currency: "COP",
+                          minimumFractionDigits: 0, 
+                          maximumFractionDigits: 0 
+                        }).format(costos_totales.sub_total_1 || 0) }
+                      </span>
+                    </div>
                   ` : '' }
 
-                  <div style="padding:5px; display:flex; align-items:center;">
-                    <span style="flex:0.5; font-size:9px;"><strong>Sub Total:</strong></span>
-                    <span style="flex:0.3;"></span>
-                    <span style="flex:1; font-size:9px; text-align:right;">
-                      ${new Intl.NumberFormat("es-CO", {
-                        style: "currency",
-                        currency: "COP",
-                        minimumFractionDigits: 0, 
-                        maximumFractionDigits: 0 
-                      }).format(costos_totales.sub_total_1 || 0) }
-                    </span>
-                  </div>
                 </div>
               ` : ``}
             </div>
@@ -723,119 +713,27 @@ Vue.component("comp-mostrar-cotizacion", {
             </div>
             ${bloqueAdicionales}
           `;
-
-          for (let i = 4; i < items.length; i += 5) {
-            const pageNumber = Math.floor((i - 4) / 5) + 2;
-            // const esUltimaPagina = i + 4 >= items.length;
-
-            let htmlPagina = `
+          let pageNumber =1;
+          const crearSalto = (num) => `
+            <div class="salto"></div>
               <div class="pagina">
-                <div style="width: 95%; display: flex; justify-content: space-between; font-size: 9px; margin-top: 20px; margin-bottom:10px; padding-top: 5px; align-items: center; border-bottom: 1px solid black;">
-                  <div style="text-align: left;">
-                    <p style="margin: 0;">Cotización: ${encabezado_codigo}</p>
+                <div style="width:95%; display:flex; justify-content:space-between; font-size:9px; margin-top:20px; margin-bottom:10px; padding-top:5px; align-items:center; border-bottom:1px solid black;">
+                  <div style="text-align:left;">
+                    <p style="margin:0;">Cotización: ${encabezado_codigo}</p>
+                  </div>  
+                  <div style="text-align:center; margin-left:80px; flex-grow:1;">
+                    <p style="margin:0;">Página: ${num}</p>
                   </div>
-                  <div style="text-align: center; margin-left:80px; flex-grow: 1;">
-                    <p style="margin: 0;"> Página: ${pageNumber}</p>
-                  </div>
-                  <div style="text-align: right;">
-                    <p style="margin: 0;">Fecha de generación: ${fechaFormateada}</p>
+                  <div style="text-align:right;">
+                    <p style="margin:0;">Fecha de generación: ${fechaFormateada}</p>
                   </div>
                 </div>
-                ${items.slice(i, i + 5).map((item, j) => crearItemHTML(item, i + j)).join("")}
               </div>
-            `;
-            bloquesPaginas.push(htmlPagina);
-              //   if (esUltimaPagina) {
-              //     const htmlResumen = `
-              //       <div class="pagina">
-              //         <div style="width: 95%; display: flex; justify-content: space-between; font-size: 9px; margin-top: 20px; margin-bottom:10px; padding-top: 5px; align-items: center; border-bottom: 1px solid black;">
-              //           <div style="text-align: left;">
-              //             <p style="margin: 0;">Cotización: ${encabezado_codigo}</p>
-              //           </div>
-              //           <div style="text-align: center; margin-left:80px; flex-grow: 1;">
-              //             <p style="margin: 0;"> Página: ${pageNumber + 1}</p>
-              //           </div>
-              //           <div style="text-align: right;">
-              //             <p style="margin: 0;">Fecha de generación: ${fechaFormateada}</p>
-              //           </div>
-              //         </div>
-              //         ${bloqueResumenTotales}
-              //         ${ (adicionales.length > 0) ? `
-              //           <div style="width: 95%; display: flex; margin-top:10px;">
-              //             <div style="text-align: start; width: 100%; padding-left:10px; padding-right:10px; border: 1px solid black; ">
-              //               <div style="padding:5px; display: flex; justify-content: space-between;">
-              //                 <span style="margin: 0; font-size: 12px;"><strong>TOTAL CON ADICIONALES: </strong></span>
-              //                 <span style="margin: 0; font-size: 12px;">
-              //                   ${new Intl.NumberFormat("es-CO", {
-              //                     style: "currency",
-              //                     currency: "COP",
-              //                     minimumFractionDigits: 0, 
-              //                     maximumFractionDigits: 0 
-              //                   }).format(totalGlobal || 0) }
-              //                 </span>
-              //               </div>
-              //             </div>
-              //           </div>
-              //         ` : '' }
-              //       </div>
-              //     `;
-              //   bloquesPaginas.push(htmlResumen);
-              // }
-          }
-          bloquesPaginas.push(bloqueResumenTotales);
-            // if (items.length <= 4 && bloquesPaginas.length > 0) {
-            //   const htmlResumenUnica = `
-            //     <div class="pagina">
-            //       <div style="width: 95%; display: flex; justify-content: space-between; font-size: 9px; margin-top: 20px; margin-bottom:10px; padding-top: 5px; align-items: center; border-bottom: 1px solid black;">
-            //         <div style="text-align: left;">
-            //           <p style="margin: 0;">Cotización: ${encabezado_codigo}</p>
-            //         </div>
-            //         <div style="text-align: center; margin-left:80px; flex-grow: 1;">
-            //           <p style="margin: 0;"> Página: 2</p>
-            //         </div>
-            //         <div style="text-align: right;">
-            //           <p style="margin: 0;">Fecha de generación: ${fechaFormateada}</p>
-            //         </div>
-            //       </div>
-            //       ${bloqueResumenTotales}
-            //       ${ (adicionales.length > 0) ? `
-            //         <div style="width: 95%; display: flex; margin-top:10px;">
-            //           <div style="text-align: start; width: 100%; padding-left:10px; padding-right:10px; border: 1px solid black; ">
-            //             <div style="padding:5px; display: flex; justify-content: space-between;">
-            //               <span style="margin: 0; font-size: 12px;"><strong>TOTAL CON ADICIONALES: </strong></span>
-            //               <span style="margin: 0; font-size: 12px;">
-            //                 ${new Intl.NumberFormat("es-CO", {
-            //                   style: "currency",
-            //                   currency: "COP",
-            //                   minimumFractionDigits: 0, 
-            //                   maximumFractionDigits: 0 
-            //                 }).format(totalGlobal || 0) }
-            //               </span>
-            //             </div>
-            //           </div>
-            //         </div>
-            //       ` : '' }
-            //     </div>
-            //   `;
-            //   bloquesPaginas.push(htmlResumenUnica);
-            // }
+              `;
 
-          const numeroUltimaPagina = bloquesPaginas.length + 1;
-
-          const condicionesUsoHTML = `
-        <div class="pagina" style="page-break-before: always; break-before: page;">
-          <div style="width: 95%; display: flex; justify-content: space-between; font-size: 9px; margin-top: 20px; margin-bottom:10px; padding-top: 5px; align-items: center; border-bottom: 1px solid black;">
-            <div style="text-align: left;">
-              <p style="margin: 0;">Cotización: ${encabezado_codigo}</p>
-            </div>
-            <div style="text-align: center; margin-left:80px; flex-grow: 1;">
-              <p style="margin: 0;"> Página: ${numeroUltimaPagina}</p>
-            </div>
-            <div style="text-align: right;">
-              <p style="margin: 0;">Fecha de generación: ${fechaFormateada}</p>
-            </div>
-          </div>
-          <div style="width: 100%; display: flex;">
+        const condicionesUsoHTML = `
+        <div class="pagina">
+          <div style="width: 100%; display: flex; margin-top:20px;">
             <div style="width: 95%; font-size: 9px; text-align: center; border: 1px solid black; padding: 4px; box-sizing: border-box;">
               <p style="margin: 0; font-weight: bold;">CONDICIONES DE VENTA: </p>
               <p style="margin: 2px 0; padding:10px;">            1. PLAZO DE ENTREGA TOTAL: _91_ DIAS_ El programa de montaje se definirá entre las partes de acuerdo con el avance de la obra civil. Los vanos deberán estar correctamente nivelados y plomados. El cumplimiento del plazo dependerá del cumplimiento en el pago del anticipo y cortes parciales de obra. Las obras adicionales generan plazos adicionales, no inferiores a 45 días para producción e instalación.
@@ -902,15 +800,42 @@ Vue.component("comp-mostrar-cotizacion", {
         </div>
           `;
 
-          bloquesPaginas.push(condicionesUsoHTML);
+          let largoEncabezado = this.medirBloque(htmlPagina1);
+          largoHoja = largoHoja - largoEncabezado;
+          bloquesPaginas.push(htmlPagina1);
+
+          items.forEach((item, i) => {
+            const htmlItem = crearItemHTML(item, i); 
+            altoItem = this.medirBloque(htmlItem); 
+
+            if (altoItem > largoHoja) {
+              pageNumber ++
+              bloquesPaginas.push(crearSalto(pageNumber)); 
+              largoHoja = 240; 
+            }
+
+            bloquesPaginas.push(htmlItem); 
+            largoHoja -= altoItem;
+          });
+
+          altoItem = this.medirBloque(bloqueResumenTotales); 
+          if (altoItem > largoHoja) {
+              pageNumber ++
+              bloquesPaginas.push(crearSalto(pageNumber)); 
+              largoHoja = 240; 
+          }
+          bloquesPaginas.push(bloqueResumenTotales); 
+          pageNumber ++
+          bloquesPaginas.push(crearSalto(pageNumber)); 
+          bloquesPaginas.push(condicionesUsoHTML); 
 
           const Contenido = `
             <style>
-              .pagina {
+              .salto {
                 page-break-after: always;
                 width: 100%;
               }
-              .pagina:last-child {
+              .salto:last-child {
                 page-break-after: auto;
               }
             </style>
@@ -924,7 +849,7 @@ Vue.component("comp-mostrar-cotizacion", {
           document.body.appendChild(div);
 
           const opciones = {
-            margin: [10, 10, 20, 0],
+            margin: [10, 10, 10, 0],
             filename: fileName,
             image: { type: "jpeg", quality: 0.98 },
             html2canvas: { scale: 2 },
@@ -945,6 +870,31 @@ Vue.component("comp-mostrar-cotizacion", {
         }, 300);
       });
     },
+
+    medirBloque(htmlString) {
+      // Crear contenedor temporal
+      const temp = document.createElement("div");
+      temp.style.position = "absolute";
+      temp.style.visibility = "hidden";
+      temp.style.width = "95%"; // mismo ancho que en el PDF
+      temp.innerHTML = htmlString;
+
+      document.body.appendChild(temp);
+
+      // Medir altura en píxeles
+      const heightPx = temp.getBoundingClientRect().height;
+
+      // Convertir a milímetros
+      const pxToMm = 0.264583;
+      const heightMm = heightPx * pxToMm;
+
+      // Limpiar
+      document.body.removeChild(temp);
+
+      return heightMm;
+    },
+
+
 
     ObtenerDetallesCostosCotizacion() {
       const registro = {

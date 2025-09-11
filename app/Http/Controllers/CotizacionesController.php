@@ -3377,7 +3377,7 @@ class CotizacionesController extends Controller {
                 // Si NO había párrafos reales, hacer "soft wrap" por longitud
                 if (!$teniaParrafos) {
                     // Ajusta 60 según tu ancho de columna aprox.
-                    $nota = wordwrap($nota, 160, "\n", false);
+                    $nota = wordwrap($nota, 120, "\n", false);
                 }
 
                 // --- Formateo de líneas ---
@@ -3618,7 +3618,7 @@ class CotizacionesController extends Controller {
 
             // estilos para la fila de notas 
             $lineas = substr_count($dato['nota'], "\n") + 1; 
-            $altoBase = 18;
+            $altoBase = 20;
             $sheet->getRowDimension($row_sub4)->setRowHeight($lineas * $altoBase);
             $sheet->getStyle("B" . $row_sub4)
             ->getAlignment()
@@ -3894,13 +3894,15 @@ class CotizacionesController extends Controller {
                     $sheet->setCellValue("H" . $row_sub1, "Descuento:");
                     $sheet->setCellValue("I" . $row_sub1, $porcentaje . "%");
                     $sheet->setCellValue("J" . $row_sub1, $descuento);
+
+                    $sheet->setCellValue("H" . $row_sub2, "Sub Total:");
+                    $sheet->setCellValue("J" . $row_sub2, $datosEncabezado['sub_total_1'] ?? 0);
                 }
 
                 $sheet->setCellValue("B" . $row_sub2, "Área total de las estructuras:");
                 $sheet->setCellValue("D" . $row_sub2, $datosEncabezado['total_areas']);
 
-                $sheet->setCellValue("H" . $row_sub2, "Sub Total:");
-                $sheet->setCellValue("J" . $row_sub2, $datosEncabezado['sub_total_1'] ?? 0);
+
 
                 $sheet->setCellValue("H" . $row_sub3, "Iva Pleno:");
                 $sheet->setCellValue("I" . $row_sub3, intval($datosEncabezado['porcentaje_iva'] ?? 0) . "%");
@@ -4070,10 +4072,11 @@ class CotizacionesController extends Controller {
                     $sheet->setCellValue("H" . $row_sub1, "Descuento:");
                     $sheet->setCellValue("I" . $row_sub1, $porcentaje . "%");
                     $sheet->setCellValue("J" . $row_sub1, $descuento);
+                    $sheet->setCellValue("H" . $row_sub2, "Sub Total:");
+                    $sheet->setCellValue("J" . $row_sub2, $datosEncabezado['sub_total_1'] ?? 0);
                 }
 
-                $sheet->setCellValue("H" . $row_sub2, "Sub Total:");
-                $sheet->setCellValue("J" . $row_sub2, $datosEncabezado['sub_total_1'] ?? 0);
+
 
                 $sheet->setCellValue("H" . $row_sub3, "Administración:");
                 $sheet->setCellValue("I" . $row_sub3, intval($datosEncabezado['administracion'] ?? 0) . "%");
