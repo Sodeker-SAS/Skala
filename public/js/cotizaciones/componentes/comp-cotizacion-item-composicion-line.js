@@ -52,7 +52,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
       fueraRangoAlto: false,
       fueraRangoLargo: false,
 
-      urlImagenSistema: "",
+      urlFichaTecnica: "",
 
       cargandoInformacionLine: false,
     };
@@ -67,10 +67,14 @@ Vue.component("comp-cotizacion-item-composicion-line", {
       vue_global.ajax_peticion("ObtenerUrlSistema", registro, [
         (respuesta) => {
           if (respuesta.status == "success") {
-            this.urlImagenSistema = respuesta.url || "";
+            this.urlFichaTecnica = respuesta.url || "";
           }
         },
       ]);
+    },
+
+    MostrarFichaTecnica() {
+      vue_global.mostrar_archivo_frame(this.urlFichaTecnica, "pdf");
     },
 
     initInputs() {
@@ -389,7 +393,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
         this.registro.tipoArticulo == "vidrio" &&
         this.hayVentaneriaActiva == true
       ) {
-        this.urlImagenSistema = "";
+        this.urlFichaTecnica = "";
 
         this.$emit("buscar-articulo-ventaneria");
 
@@ -967,10 +971,10 @@ Vue.component("comp-cotizacion-item-composicion-line", {
 
       <td class="py-1" v-if="tipoVista != 'ver' ">
         <div class="hstack gap-3 fs-15">
-          <a v-show="urlImagenSistema != ''" :href="urlImagenSistema" data-fancybox="gallery" data-caption="" class="link-primary">
+          <a v-show="urlFichaTecnica != ''" href="#!" class="link-primary" @click="MostrarFichaTecnica()">
             <i class="ri-settings-4-line"></i>
           </a>
-          <a v-show="urlImagenSistema == ''" href="#!" class="link-primary">
+          <a v-show="urlFichaTecnica == ''" href="#!" class="link-primary">
             <i class="ri-settings-4-line"></i>
           </a>
           <a class="link-info" href="#!" @click="RecargarComposicionLine()">

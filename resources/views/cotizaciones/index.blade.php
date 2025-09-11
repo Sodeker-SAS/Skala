@@ -19,6 +19,26 @@
     :tipo-user="tipoUser"
   ></comp-mostrar-cotizacion>
 
+
+  <div class="modal fade" id="iframeModal" tabindex="-1" role="dialog" aria-labelledby="iframeModalTitle" aria-hidden="true" style="width: 100% !important; ">
+    <div class="modal-dialog modal-fullscreen" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="iframeModalTitle">Detalles del documento</h5>
+          <button type="button" class="btn btn-sm btn-close" data-bs-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true"></span>
+          </button>
+        </div> 
+        <div class="modal-body">
+            <iframe id="frame_vale" src="" frameborder="0" style="width:100% !important;height: 100% !important;"></iframe>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-sm btn-soft-dark mt-3" data-bs-dismiss="modal">Cerrar</button>
+        </div>
+      </div>
+    </div> 
+  </div>
+
 </div>
 @stop
 @section('css')
