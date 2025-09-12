@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 
 // use App\Models\accesorios; 
 
@@ -104,6 +106,7 @@ class MaterialesController extends Controller
         $mensaje = "";
         $id_usuario = auth()->user()->id;
         $date = date('y-m-d H:i:s');
+
         function limpiarMoneda($valor) {
             $limpio = str_replace(['$', ',', ' '], '', $valor);
             return floatval($limpio);
@@ -126,8 +129,12 @@ class MaterialesController extends Controller
             }
 
             $spreadsheet = IOFactory::load($archivo->getRealPath());
-    
+            $hoja = $spreadsheet->getActiveSheet();
+            $encabezados = [];
+            $columnasEsperadas =[];
+
             $hojasValidas = ['perfiles', 'accesorios', 'acabados', 'vidrios'];
+
     
             foreach ($spreadsheet->getSheetNames() as $nombreHoja) {
                 $nombreLimpio = strtolower(trim($nombreHoja));
@@ -137,14 +144,11 @@ class MaterialesController extends Controller
                 }
     
                 $hoja = $spreadsheet->getSheetByName($nombreHoja);
+
                 $datos = $hoja->toArray(null, true, true, false);
-                // dd($nombreLimpio, $datos);
-    
-                // if (count($datos) < 2) continue 2;
     
                 $encabezado = $datos[0];
                 unset($datos[0]);
-                // dd($datos);
     
                 $codigosExcel = [];
                 $codigosExcelPerfiles = [];
@@ -154,6 +158,55 @@ class MaterialesController extends Controller
                     switch ($nombreLimpio) {
                         case 'perfiles':
                             if ($checkPerfiles == 1 || ($checkPerfiles == 0 && $checkTodos == 1)) {
+                                $columnasEsperadas = [
+                                    'serie', 
+                                    'ref maxcut', 
+                                    'ref fp-pro', 
+                                    'descripcion', 
+                                    'alias sap',
+                                    'ref fp-pro2',
+                                    'serie3',
+                                    'kg/m',
+                                    'perimetro (mm)',
+                                    '$/metro crudo',
+                                    '$/metro pintura',
+                                    '$/metro alumn + pint',
+                                    'ult compra',
+                                    'unidad de medida',
+                                ];
+
+                                foreach ($hoja->getColumnIterator() as $col) {
+                                    $colIndex = $col->getColumnIndex();
+                                    $valor = $hoja->getCell($colIndex . '1')->getValue();
+
+                                    if ($valor) {
+
+                                        $valorNormalizado = preg_replace('/\s+/', ' ', (string)$valor);
+                                        $valorNormalizado = strtolower(trim($valorNormalizado));
+                                        $valorNormalizado = preg_replace(
+                                            '/\s*(?:\d{4}[\/-]\d{1,2}[\/-]\d{1,2}|\d{1,2}[\/-]\d{1,2}(?:[\/-]\d{2,4})?)$/',
+                                            '',
+                                            $valorNormalizado
+                                        );
+                                        $valorNormalizado = trim($valorNormalizado);
+                                        $encabezados[] = $valorNormalizado;
+                                    }
+                                }
+                                
+                                $faltantes = array_diff($columnasEsperadas, $encabezados);
+                                if (!empty($faltantes)) {
+                                    throw new \Exception("Faltan columnas en el archivo: " . implode(", ", $faltantes));
+                                }
+
+                                [$columnaAField, $faltantes, $duplicados, $noMapeados] = $this->construirMapaColumnas(
+                                    $encabezados,
+                                    $columnasEsperadas
+                                );
+
+                                dd($columnaAField, $faltantes, $duplicados, $noMapeados);
+
+
+                            
 
                             $codigo = trim($fila[4] ?? '');
                             $codigosExcelPerfiles[] = $codigo;
@@ -477,6 +530,265 @@ case 'accesorios':
     
         return response()->json($mensaje);
     }
+
+
+    public function importarExcel(Request $request)
+{
+
+    $mapaEsperado = [
+        'codigo'   => ['codigo', 'c[oó]digo', 'ref(erencia)?', 'sku'],
+        'nombre'   => ['nombre', 'descripci[oó]n', 'producto'],
+        'unidad'   => ['unidad', 'u/m', 'um', 'unidad de medida'],
+        // Ejemplos con $/metro crudo/pintura que pueden venir con saltos de línea:
+        'precio_metro_crudo'    => ['(\$\/?|\$)\s*\/?\s*metro\s*crudo', 'precio\s*metro\s*crudo'],
+        'precio_metro_pintura'  => ['(\$\/?|\$)\s*\/?\s*metro\s*pintura', 'precio\s*metro\s*pintura', 'alumn\s*\+\s*pint'],
+        'ult_compra'            => ['(ult(ima)?|últ(ima)?)\s*compra'],
+        // Agrega más campos de acuerdo a tu base:
+        // 'precio' => ['precio', 'valor', 'pvp'],
+        // 'stock'  => ['stock', 'existencia(s)?'],
+    ];
+
+    // 3) Leer y normalizar encabezados de la fila 1
+    [$encabezadosNorm, $colLetters] = $this->leerEncabezadosNormalizados($hoja);
+
+    // Validar faltantes requeridos
+    $faltantesReq = array_values(array_intersect($requeridos, $faltantes));
+    if (!empty($faltantesReq)) {
+        return response()->json([
+            'ok' => false,
+            'msg' => 'Faltan encabezados requeridos',
+            'detalles' => [
+                'faltantes_requeridos' => $faltantesReq,
+                'faltantes_no_requeridos' => array_values(array_diff($faltantes, $faltantesReq)),
+                'duplicados' => $duplicados,
+                'no_mapeados' => $noMapeados,
+                'encabezados_detectados' => $encabezadosNorm,
+            ]
+        ], 422);
+    }
+
+    // 5) Recorrer filas y construir registros
+    $highestRow = $hoja->getHighestRow(); // número de la última fila con algo
+    $registros = [];
+    for ($row = 2; $row <= $highestRow; $row++) {
+        $fila = [];
+        $estaVacia = true;
+
+        foreach ($columnaAField as $colIdx => $fieldName) {
+            $colLetter = $colLetters[$colIdx]; // e.g., "A", "B", ...
+            $valor = $hoja->getCell($colLetter . $row)->getCalculatedValue();
+
+            // Limpieza básica (ajústala a tus necesidades):
+            if (is_string($valor)) {
+                $valor = trim($valor);
+            }
+
+            if ($valor !== null && $valor !== '') {
+                $estaVacia = false;
+            }
+
+            $fila[$fieldName] = $valor;
+        }
+
+        // Salta filas totalmente vacías
+        if ($estaVacia) continue;
+
+        // Validaciones por fila (ejemplo: codigo y nombre obligatorios)
+        if (empty($fila['codigo']) || empty($fila['nombre'])) {
+            // Puedes acumular errores por fila si quieres reportarlos;
+            // por simplicidad aquí las saltamos
+            continue;
+        }
+
+        // Normalizaciones específicas (ej.: ult_compra → fecha)
+        if (isset($fila['ult_compra'])) {
+            $fila['ult_compra'] = $this->parseFechaFlexible($fila['ult_compra']);
+        }
+
+        $registros[] = $fila;
+    }
+
+    if (empty($registros)) {
+        return response()->json([
+            'ok' => false,
+            'msg' => 'No se encontraron filas con datos válidos.'
+        ], 422);
+    }
+
+    // 6) Guardar en BD (ejemplo con upsert a tabla 'productos')
+    // Ajusta: nombre de tabla, columnas únicas y columnas a actualizar.
+    DB::transaction(function() use ($registros) {
+        // Clave única por 'codigo'
+        $uniqueBy = ['codigo'];
+        // Qué actualizar si ya existe:
+        $update = array_diff(array_keys($registros[0]), $uniqueBy);
+        DB::table('productos')->upsert($registros, $uniqueBy, $update);
+    });
+
+    return response()->json([
+        'ok' => true,
+        'msg' => 'Importación realizada',
+        'resumen' => [
+            'total_registros' => count($registros),
+            'faltantes_no_requeridos' => $faltantes,  // informativo
+            'duplicados_encabezado'   => $duplicados, // informativo
+            'no_mapeados'             => $noMapeados, // informativo
+        ]
+    ], 200);
+}
+
+/**
+ * Lee y normaliza encabezados desde la fila 1.
+ * Devuelve [encabezadosNormalizados, letrasDeColumna]
+ */
+private function leerEncabezadosNormalizados($hoja): array
+{
+    $highestColumn = $hoja->getHighestColumn();
+    $highestColumnIndex = Coordinate::columnIndexFromString($highestColumn);
+
+    $encabezados = [];
+    $colLetters  = [];
+    for ($col = 1; $col <= $highestColumnIndex; $col++) {
+        $letter = Coordinate::stringFromColumnIndex($col);
+        $raw = $hoja->getCell($letter . '1')->getValue();
+
+        if ($raw === null) {
+            $encabezados[$col] = null;
+            $colLetters[$col]  = $letter;
+            continue;
+        }
+
+        $norm = $this->normalizarEncabezado((string)$raw);
+        $encabezados[$col] = $norm ?: null;
+        $colLetters[$col]  = $letter;
+    }
+
+    return [$encabezados, $colLetters];
+}
+
+/**
+ * Normaliza: minúsculas, quita acentos, colapsa espacios, reemplaza saltos de línea,
+ * conserva símbolos útiles ($, /), elimina fechas al final tipo " 01/02/2024", etc.
+ */
+private function normalizarEncabezado(string $v): string
+{
+    // Reemplaza saltos de línea por espacio
+    $v = str_replace(["\r\n", "\r", "\n"], ' ', $v);
+    // Minusculas
+    $v = mb_strtolower($v, 'UTF-8');
+    // Quitar acentos
+    $v = Str::ascii($v);
+    // Quitar dobles espacios
+    $v = preg_replace('/\s+/', ' ', $v);
+    $v = trim($v);
+
+    // Eliminar fechas al final (dd/mm/yyyy o dd-mm-yyyy)
+    $v = preg_replace('/\s*(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})\s*$/', '', $v);
+    // Eliminar palabras "fecha", "del" redundantes si llegan pegadas a una fecha (opcional)
+    // $v = preg_replace('/\b(fecha|del|de)\b\s*$/', '', $v);
+
+    return $v;
+}
+
+/**
+ * Construye el mapa Columna → Campo usando patrones regex de $mapaEsperado.
+ * Devuelve [mapaColumnaAField, faltantes, duplicados, noMapeados]
+ */
+private function construirMapaColumnas(array $encabezados, array $columnasEsperadas): array
+{
+    $columnaAField = [];
+    $encontradosPorField = [];
+    $faltantes = [];
+    $duplicados = [];
+    $noMapeados = [];
+
+    // Precompilar regex por campo
+    $regexPorCampo = [];
+    foreach ($columnasEsperadas as $campo => $aliases) {
+        // Unir aliases en un solo patrón con alternaciones
+        $alternativas = array_map(function($a){
+            return '(' . $a . ')';
+        }, $aliases);
+        $regex = '/' . implode('|', $alternativas) . '/i';
+        $regexPorCampo[$campo] = $regex;
+    }
+
+    foreach ($encabezados as $colIdx => $head) {
+        if (!$head) { $noMapeados[] = ['columna'=>$colIdx,'encabezado'=>null]; continue; }
+
+        $matchCampo = null;
+        foreach ($regexPorCampo as $campo => $regex) {
+            if (preg_match($regex, $head)) {
+                $matchCampo = $campo;
+                break;
+            }
+        }
+
+        if ($matchCampo) {
+            // Ver si ya existía una columna para ese campo → duplicado de encabezado
+            if (isset($encontradosPorField[$matchCampo])) {
+                $duplicados[] = [
+                    'campo' => $matchCampo,
+                    'columna_existente' => $encontradosPorField[$matchCampo],
+                    'columna_duplicada' => $colIdx,
+                    'encabezado' => $head
+                ];
+                // Mantengo el primero y solo reporto el duplicado
+                continue;
+            }
+
+            $columnaAField[$colIdx] = $matchCampo;
+            $encontradosPorField[$matchCampo] = $colIdx;
+        } else {
+            $noMapeados[] = ['columna'=>$colIdx, 'encabezado'=>$head];
+        }
+    }
+
+    // Faltantes: los campos del mapaEsperado que no se encontraron
+    foreach (array_keys($columnasEsperadas) as $campo) {
+        if (!isset($encontradosPorField[$campo])) {
+            $faltantes[] = $campo;
+        }
+    }
+
+    return [$columnaAField, $faltantes, $duplicados, $noMapeados];
+}
+
+/**
+ * Intenta parsear fechas en distintos formatos.
+ * Devuelve 'Y-m-d' o null si no reconoce.
+ */
+private function parseFechaFlexible($v): ?string
+{
+    if (!$v) return null;
+
+    // Si viene como número de Excel (fecha serial)
+    if (is_numeric($v)) {
+        try {
+            $date = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($v);
+            return $date->format('Y-m-d');
+        } catch (\Throwable $e) {
+            // continúa al intento de string
+        }
+    }
+
+    // Intentos comunes dd/mm/yyyy, dd-mm-yyyy, yyyy-mm-dd, mm/dd/yyyy
+    $intentos = [
+        'd/m/Y', 'd-m-Y', 'Y-m-d', 'm/d/Y',
+        'd/m/y', 'd-m-y', 'y-m-d', 'm/d/y',
+    ];
+
+    foreach ($intentos as $fmt) {
+        $dt = \DateTime::createFromFormat($fmt, trim((string)$v));
+        if ($dt && $dt->format($fmt) === trim((string)$v)) {
+            return $dt->format('Y-m-d');
+        }
+    }
+
+    // Último recurso: strtotime
+    $ts = strtotime((string)$v);
+    return $ts ? date('Y-m-d', $ts) : null;
+}
 
     public function MostrarPerfil(){
         $datos = json_decode($_POST['data']);

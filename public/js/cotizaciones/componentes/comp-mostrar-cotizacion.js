@@ -178,11 +178,13 @@ Vue.component("comp-mostrar-cotizacion", {
         setTimeout(() => {
           const encabezado = this.formatoPDF.encabezadoCotizacion;
           let encabezado_codigo = encabezado.codigo_cotizacion || 0;
-          const items = this.itemsCotizacion || [];
-          const adicionales = this.adicionales || [];
-          const costos_totales = this.costos_totales || [];
-          let valor_total = this.costos_totales.valor_total
-          const parametros = this.parametros || [];
+          const items = this.formatoPDF.itemsCotizacion || [];
+          console.log(items);
+          
+          const adicionales = this.formatoPDF.adicionales || [];
+          const costos_totales = this.formatoPDF.costos_totales || [];
+          let valor_total = this.formatoPDF.costos_totales.valor_total
+          const parametros = this.formatoPDF.parametros || [];
           let altoItem = 0; 
           let id_tipo_iva = parametros.id_tipo_iva;
           let totalGlobal = parseFloat(valor_total) + adicionales.reduce((acc, item) => acc + parseFloat(item.total_adicional), 0);
@@ -713,6 +715,7 @@ Vue.component("comp-mostrar-cotizacion", {
             </div>
             ${bloqueAdicionales}
           `;
+
           let pageNumber =1;
           const crearSalto = (num) => `
             <div class="salto"></div>
