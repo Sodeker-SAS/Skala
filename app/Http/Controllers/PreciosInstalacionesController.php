@@ -360,4 +360,67 @@ class PreciosInstalacionesController extends Controller
         }
         return json_encode($mensaje);
     }
+    public function DuplicarListaPrecios(){
+        $datos = json_decode($_POST['data']);
+        $id_usuario = Auth::id();
+        $fecha_actual = now();
+
+        DB::beginTransaction();
+        try {
+            // 1. Obtener lista original
+            $original = DB::table('precios_instalaciones')->where('id', $datos->id)->first();
+            if (!$original) throw new \Exception("Lista original no encontrada");
+
+            // Decodificar municipios
+            $original->ids_municipios = json_decode($original->ids_municipios);
+
+            // 2. Crear nueva lista (encabezado)
+            $nueva = precios_instalaciones::create([
+                'nombre' => $original->nombre . " (Copia)",
+                'tipo' => $original->tipo,
+                'descripcion' => $original->descripcion,
+                'ids_municipios' => json_encode($original->ids_municipios),
+                'fecha_inicio' => $original->fecha_inicio,
+                'fecha_fin' => $original->fecha_fin,
+                'estado' => 1, // se puede forzar a activa o copiar el valor original
+                'id_usuario_crea' => $id_usuario,
+                'id_usuario_modifica' => $id_usuario,
+                'created_at' => $fecha_actual,
+                'updated_at' => $fecha_actual,
+            ]);
+
+            // 3. Obtener líneas originales
+            $lines_originales = precios_instalaciones_lines::where('id_precios_instalaciones', $original->id)->get();
+
+            // 4. Insertar nuevas líneas
+            foreach ($lines_originales as $line) {
+                precios_instalaciones_lines::create([
+                    'id_precios_instalaciones' => $nueva->id,
+                    'id_item_sap' => $line->id_item_sap,
+                    'valor' => $line->valor,
+                    'id_usuario_crea' => $id_usuario,
+                    'id_usuario_modifica' => $id_usuario,
+                    'created_at' => $fecha_actual,
+                    'updated_at' => $fecha_actual,
+                ]);
+            }
+
+            DB::commit();
+
+            return response()->json([
+                "Titulo" => "Éxito",
+                "Respuesta" => "La lista fue duplicada correctamente.",
+                "Tipo" => "success",
+                "nueva_lista_id" => $nueva->id,
+            ]);
+
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            return response()->json([
+                "Titulo" => "Error",
+                "Respuesta" => "Error al duplicar la lista: " . $th->getMessage(),
+                "Tipo" => "error"
+            ]);
+        }
+    }
 }

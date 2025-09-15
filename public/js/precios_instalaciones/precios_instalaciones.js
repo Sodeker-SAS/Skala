@@ -28,6 +28,7 @@ var vue_precios_instalaciones = new Vue({
         items_sapold: [],
         items_sap_seleccionados: [],
         precios_instalaciones_lines: [],
+        incremento_porcentual: 0,
     },
     methods: {
         ListarDatosIniciales() {
@@ -59,19 +60,16 @@ var vue_precios_instalaciones = new Vue({
             this.btnMostrar = "Nuevo";
             this.NavPrecios();
             await this.CrearIdListadoPrecios(); // Esperar a que se genere el ID
-        
             // setTimeout(() => {
-                
                 // let tbody = document.querySelector("#tabla_recargos tbody");
                 // tbody.innerHTML = "";
             // }, 500);
-        
             $("#div_detalle").css("display", "");
             $("#barraSuperior").css("display", "");
             $("#div_main").css("display", "none");
             $(".accion").prop("disabled", false);
             vue_global.ajax_datatable_peticion("tabla_precios_instalaciones_lines");
-        },        
+        },
         VaciarCampos() {
             this.registro.id = "";
             this.registro.nombre = "";
@@ -79,6 +77,7 @@ var vue_precios_instalaciones = new Vue({
             this.registro.ids_municipios = "";
             this.registro.fecha_inicio = "";
             this.registro.fecha_fin = "";
+            this.incremento_porcentual= 0;
             this.registro.estado = true;
             $("#sel_municipios").val(0).trigger('change');
             $("#sel_fecha_inicio").val("").trigger('change');
@@ -177,34 +176,106 @@ var vue_precios_instalaciones = new Vue({
                 });
                 return false;
             }
-            let registro = {
-                id: this.registro.id,
-                tipo: tipo,
-                ids_municipios: this.registro.ids_municipios,
-                descripcion: this.registro.descripcion,
-                nombre: this.registro.nombre,
-                fecha_inicio: this.registro.fecha_inicio,
-                fecha_fin: this.registro.fecha_fin,
-                estado: estado,
-                precios_instalaciones_lines: this.precios_instalaciones_lines,
-            };
-            vue_global.ajax_peticion("GuardarListaPrecios", registro, [
-                (respuesta) => {
+            for (const lista of this.precios_instalaciones_lines) {
+                if (lista.valor == '' || lista.valor == null) {
                     Swal.fire({
-                        icon: respuesta.Tipo,
-                        title: respuesta.Titulo,
-                        text: respuesta.Respuesta,
-                        timer: 1500
-                    })
-                    if (respuesta.Tipo == "success") {
-                        this.ListarListasPrecios();
-                        // this.VaciarCampos();
-                        $("#div_detalle").css("display", "none");
-                        $("#barraSuperior").css("display", "none");
-                        $("#div_main").css("display", "");
-                    }
+                        icon: "warning",
+                        title: "Alerta",
+                        text: `Por favor, Ingrese valor al item: ${lista.codigo_sap}`,
+                    });
+                    return false;
+                }
+            }
+            let swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
                 },
-            ]);
+                buttonsStyling: false,
+                });
+                swalWithBootstrapButtons
+                .fire({
+                    title: "¿Está seguro que desea guardar esta Lista de Precios?",
+                    text: "El registro tomará los cambios",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    confirmButtonText: "Si, guardar!",
+                    cancelButtonText: "No, cancelar!",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        let registro = {
+                            id: this.registro.id,
+                            tipo: tipo,
+                            ids_municipios: this.registro.ids_municipios,
+                            descripcion: this.registro.descripcion,
+                            nombre: this.registro.nombre,
+                            fecha_inicio: this.registro.fecha_inicio,
+                            fecha_fin: this.registro.fecha_fin,
+                            estado: estado,
+                            precios_instalaciones_lines: this.precios_instalaciones_lines,
+                        };
+                        vue_global.ajax_peticion("GuardarListaPrecios", registro, [
+                            (respuesta) => {
+                                Swal.fire({
+                                    icon: respuesta.Tipo,
+                                    title: respuesta.Titulo,
+                                    text: respuesta.Respuesta,
+                                    timer: 1500
+                                })
+                                if (respuesta.Tipo == "success") {
+                                    this.ListarListasPrecios();
+                                    // this.VaciarCampos();
+                                    $("#div_detalle").css("display", "none");
+                                    $("#barraSuperior").css("display", "none");
+                                    $("#div_main").css("display", "");
+                                }
+                            },
+                        ]);
+                    }
+                });
+        },
+        DuplicarListaPrecios(id){
+            let swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+                });
+                swalWithBootstrapButtons
+                .fire({
+                    title: "¿Está seguro que desea duplicar esta Lista de Precios?",
+                    text: "Se creará otra Lista de Precios",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    confirmButtonText: "Si, duplicar!",
+                    cancelButtonText: "No, cancelar!",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        let registro = {
+                            id: id,
+                        };
+                        vue_global.ajax_peticion("DuplicarListaPrecios", registro, [
+                            (respuesta) => {
+                                Swal.fire({
+                                    icon: respuesta.Tipo,
+                                    title: respuesta.Titulo,
+                                    text: respuesta.Respuesta,
+                                    timer: 2000
+                                })
+                                if (respuesta.Tipo == "success") {
+                                    this.ListarListasPrecios();
+                                }
+                            },
+                        ]);
+                    }
+                });
         },
         ConvertirFecha(fechaOriginal) {
             if (!fechaOriginal) {
@@ -943,26 +1014,47 @@ var vue_precios_instalaciones = new Vue({
             return parteEntera + parteDecimal;
         },
         FormatoMilesDecimales(valor) {
-            if (typeof valor !== "number" && typeof valor !== "string") {
-            return ""; // Validar que el valor sea un número o una cadena
-            }
+            // if (typeof valor !== "number" && typeof valor !== "string") {
+            // return ""; // Validar que el valor sea un número o una cadena
+            // }
 
-            let numero = parseFloat(valor); // Convertir el valor a número
-            if (isNaN(numero)) {
-            return ""; // Si no es un número válido, devolver cadena vacía
-            }
+            // let numero = parseFloat(valor); // Convertir el valor a número
+            // if (isNaN(numero)) {
+            // return ""; // Si no es un número válido, devolver cadena vacía
+            // }
 
-            // Verificar si el número tiene decimales
-            if (numero % 1 === 0) {
-            // Si no tiene decimales, devolver solo la parte entera con formato
-            return numero.toLocaleString("es-ES");
-            }
+            // // Verificar si el número tiene decimales
+            // if (numero % 1 === 0) {
+            // // Si no tiene decimales, devolver solo la parte entera con formato
+            // return numero.toLocaleString("es-ES");
+            // }
 
-            // Si tiene decimales, formatear con separadores de miles y decimales
-            return numero.toLocaleString("es-ES", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-            });
+            // // Si tiene decimales, formatear con separadores de miles y decimales
+            // return numero.toLocaleString("es-ES", {
+            // minimumFractionDigits: 2,
+            // maximumFractionDigits: 2,
+            // });
+            return vue_global.FormatearNumeroMostrar(valor);
+        },
+        AbirModalIncrementoValor(){
+            $('#modal_incremento_valor').modal('show');
+        },
+        IncrementoMasivo() {
+            console.log('Incremento');
+            // 1. Normalizar el porcentaje
+            let incremento = this.incremento_porcentual
+                .toString()
+                .replace(/\./g, '')   // quita puntos
+                .replace(',', '.');   // cambia coma por punto
+            incremento = parseFloat(incremento) / 100;
+            // 2. Aplicar a cada línea
+            for (const line of this.precios_instalaciones_lines) {
+                // Asegurar que valor es numérico
+                const valor = parseFloat(line.valor) || 0;
+                line.valor = (valor * (1 + incremento)).toFixed(2); // redondeo a 2 decimales
+                $('#txt_valor' + line.id).val(this.FormatoMilesDecimales(line.valor));
+            }
+            $('#modal_incremento_valor').modal('hide');
         },
     },
     created() {
