@@ -34,6 +34,7 @@ class PreciosInstalacionesController extends Controller
                             'precios_instalaciones_categorias.descripcion as categoria',
                             'precios_instalaciones_unidades_medidas.descripcion as unidad_medida'
                         )
+                        // ->where('precios_instalaciones_sap_items.estado', '=', 1)
                         ->orderBy('precios_instalaciones_sap_items.updated_at', 'desc')
                         ->get();
             $mensaje = ["Titulo" => "Éxito", "Respuesta" => "Se listo de manera correcta", "Tipo" => "success", "municipios" => $municipios,"items_sap" => $items_sap];

@@ -93,7 +93,7 @@
                                             <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="precios_instalaciones_lines.length"></span>
                                         </a>
                                     </li>
-                                    <li class="nav-item" role="presentation" @click="NavRecargos()">
+                                    {{-- <li class="nav-item" role="presentation" @click="NavRecargos()">
                                         <a class="nav-link py-3 Recargos" id="Recargos-tab" data-bs-toggle="tab" href="#recargos" role="tab" aria-selected="false">
                                             <i class="ri-add-circle-line me-1 align-bottom"></i> Recargos
                                             <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="recargos.length"></span>
@@ -103,7 +103,7 @@
                                         <button class="btn btn-sm btn-success" @click="NuevoRecargo()">
                                             <i class="fas fa-plus"></i>&nbsp;Recargo
                                         </button>
-                                    </li>
+                                    </li> --}}
                                     <li class="nav-item ms-auto pt-3 pe-3" v-if="mostrarRecargo == false && btnMostrar != 'Ver'">
                                         <button class="btn btn-sm btn-success" @click="NuevoPrecios()">
                                             <i class="fas fa-plus"></i>&nbsp;Precios

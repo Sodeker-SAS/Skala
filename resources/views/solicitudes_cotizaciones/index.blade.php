@@ -5,6 +5,56 @@
 @stop
 @section('content')
     <div id="app">
+        <div id="modal_solicitud" class="modal fade bs-example-modal-sm" tabindex="-1" role="dialog" data-bs-backdrop="static" aria-labelledby="mySmallModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-xs">
+                <div class="modal-content">
+                    <div class="modal-header pb-3 bg-soft-success">
+                        <h5 class="modal-title" id="mySmallModalLabel">Solicitud</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label mb-0">Negocio</label>
+                                <p class="text-uppercase text-muted mb-0" v-text="registroSolicitud.obra"></p>
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                <label  class="form-label mb-0">Fecha</label>
+                                <p class="text-uppercase text-muted mb-0" v-text="registroSolicitud.fecha_creacion"></p>
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label mb-0">Asesor</label>
+                                <p class="text-uppercase text-muted mb-0" v-text="registroSolicitud.asesor"></p>
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                <label  class="form-label mb-0">Empresa</label>
+                                <p class="text-uppercase text-muted mb-0" v-text="registroSolicitud.empresa"></p>
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                <label  class="form-label mb-0">Presupuestador</label>
+                                <p v-show="tipo_user != 'asistentecomercial'" class="text-uppercase text-muted mb-0" v-text="registroSolicitud.presupuestador != null ? registroSolicitud.presupuestador : 'Sin Presupuestador Asignado'"></p>
+                                <select v-show="tipo_user == 'asistentecomercial' || tipo_user == 'admin'" id="sel_presupuestador" class="form-control select2Solicitudes">
+                                    <option :value="item.id" v-for="item in presupuestador" v-text="item.nombre"></option>
+                                </select>
+                            </div>
+                            {{-- <div class="col-md-6 mb-3">
+                                <label  class="form-label">Estado</label>
+                                <select name="" id="sel_estado_recargos" class="form-select accionRecargo accion">
+                                    <option value="1">Activo</option>
+                                    <option value="0">Inactivo</option>
+                                </select>
+                            </div> --}}
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cerrar</button>
+                        <button type="button" class="btn btn-sm btn-success" @click="GuardarRecargo()">Guardar</button>
+                        <button type="button" class="btn btn-sm btn-success" @click="ActualizarRecargo()">Actualizar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
         <div id="pagina_principal">
             <div class="card" id="div_main">
                 <div class="card-header border-bottom-dashed">
@@ -55,7 +105,7 @@
                             </tr>
                         </thead>
                         <tbody class="list form-check-all">
-                            <tr v-for="(item, index) in solicitudes_cotizaciones">
+                            <tr v-for="(item, index) in solicitudes_cotizaciones" @click="MostrarSolicitud( item.id, 'ver')">
                                 <td style="cursor: pointer;" title="Ver">@{{index + 1}}</td>
                                 <td class="text-uppercase" style="cursor: pointer;" title="Ver" v-text="item.obra"></td>
                                 <td class="text-uppercase" style="cursor: pointer;" title="Ver" v-text="item.fecha_creacion"></td>

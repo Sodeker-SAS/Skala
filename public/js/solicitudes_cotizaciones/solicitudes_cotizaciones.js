@@ -3,6 +3,15 @@ var vue_solicitudes_cotizaciones = new Vue({
     data: {
         solicitudes_cotizaciones: [],
         solicitudes_cotizacionesold: [],
+        registroSolicitud: {
+            obra: "",
+            fecha_creacion: "",
+            presupuestador: "",
+            asesor: "",
+            empresa: "",
+        },
+        adjuntos_solicitudes: [],
+        tipo_user: [],
     },
     methods: {
         vaciarCampos() {
@@ -50,22 +59,6 @@ var vue_solicitudes_cotizaciones = new Vue({
                 },
             ]);
         },
-        ListarListasPrecios() {
-            this.precios_instalaciones_ensamble = [];
-            this.precios_instalaciones_instalacion = [];
-            vue_global.ajax_peticion("ListarListasPreciosSistemas", null, [
-                (respuesta) => {
-                    this.precios_instalaciones_ensamble =
-                        respuesta.precios_instalaciones.filter(
-                            (lista_precio) => lista_precio.tipo == 1
-                        );
-                    this.precios_instalaciones_instalacion =
-                        respuesta.precios_instalaciones.filter(
-                            (lista_precio) => lista_precio.tipo == 2
-                        );
-                },
-            ]);
-        },
         ObtenerExtension(nombreArchivo) {
             const partes = nombreArchivo.split(".");
             if (partes.length > 1) {
@@ -78,71 +71,28 @@ var vue_solicitudes_cotizaciones = new Vue({
             $("#modal_sistemas").modal("hide");
             vue_global.mostrar_archivo_frame_v2(rutaUrl, extension);
         },
-        MostrarSistema(id, tipo) {
-            this.registroSistemas.id = id;
+        MostrarSolicitud(id, tipo) {
+            this.registroSolicitud.id = id;
             let registro = {
                 id: id,
             };
-            vue_global.ajax_peticion("MostrarSistemas", registro, [
+            vue_global.ajax_peticion("MostrarSolicitud", registro, [
                 (respuesta) => {
-                    this.registroSistemas.descripcion =
-                        respuesta.sistema.descripcion;
-                    $("#sel_lista_precio_ensamble")
-                        .val(
-                            respuesta.sistema.id_precios_instalaciones_ensamble
-                        )
-                        .trigger("change");
-                    $("#sel_lista_precio_instalacion")
-                        .val(
-                            respuesta.sistema
-                                .id_precios_instalaciones_instalacion
-                        )
-                        .trigger("change");
-                    $("#sel_sistema_categoria")
-                        .val(respuesta.sistema.id_sistema_categoria)
-                        .trigger("change");
-                    $("#txt_grosor_maximo").val(
-                        vue_global.FormatearNumeroMostrar(
-                            respuesta.sistema.grosor_maximo
-                        )
-                    );
-                    this.adjuntos_sistemas = respuesta.adjuntos;
-                    this.editarAdjunto = false;
-                    this.registroSistemas.tipologias = [];
-                    this.registroSistemas.tipologias = respuesta.tipologias;
-                    this.$nextTick(() => {
-                        this.registroSistemas.tipologias.forEach(
-                            (tipologia) => {
-                                $("#descripcion-" + tipologia.id).val(
-                                    tipologia.descripcion
-                                );
-                            }
-                        );
-                        if (tipo == "ver") {
-                            this.btnMostrar = "ver";
-                            $(".accion").prop("disabled", true); //habilitar disable - no editar - disabl es no poder editar
-                        } else {
-                            this.btnMostrar = "editar";
-                            $(".accion").prop("disabled", false);
-                            if (this.registroSistemas.tipologias.length == 0) {
-                                const nuevoId = this.generarIdUnico();
-                                this.registroSistemas.tipologias = [
-                                    {
-                                        id: nuevoId,
-                                        descripcion: "",
-                                        guardar: false,
-                                    },
-                                ];
-                            }
-                        }
-                        $("#sel_item_ensamble")
-                            .val(respuesta.sistema.id_ensamble)
-                            .trigger("change");
-                        $("#sel_item_instalacion")
-                            .val(respuesta.sistema.id_instalacion)
-                            .trigger("change");
-                        $("#modal_sistemas").modal("show"); //Abre modal
-                    });
+                    $("#sel_lista_precio_ensamble").val(respuesta.solicitud.id_presupuestador).trigger("change");
+                    this.tipo_user = respuesta.tipo_user;
+                    this.adjuntos_solicitudes = respuesta.adjuntos_solicitudes;
+                    this.registroSolicitud.obra = respuesta.solicitud.obra;
+                    this.registroSolicitud.fecha_creacion = respuesta.solicitud.fecha_creacion;
+                    this.registroSolicitud.presupuestador = respuesta.solicitud.presupuestador;
+                    this.registroSolicitud.asesor = respuesta.solicitud.asesor;
+                    this.registroSolicitud.empresa = respuesta.solicitud.tercero;
+                    // this.editarAdjunto = false;
+                    if (tipo == "ver") {
+                        this.btnMostrar = "ver";
+                    } else {
+                        this.btnMostrar = "editar";
+                    }
+                    $("#modal_solicitud").modal("show"); //Abre modal
                 },
             ]);
         },

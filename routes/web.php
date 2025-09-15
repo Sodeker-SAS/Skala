@@ -1128,3 +1128,4 @@ Route::post('CambiarEstadoAdicionalCotizacion', [AdicionalesCotizacionesControll
 //Rutas Solicitudes Cotizaciones
 Route::get('solicitudes-cotizaciones', [SolicitudCotizacionController::class, 'index'])->middleware('auth');
 Route::post('ListarSolicitudesCotizaciones', [SolicitudCotizacionController::class, 'Listar'])->middleware('auth');
+Route::post('MostrarSolicitud', [SolicitudCotizacionController::class, 'Mostrar'])->middleware('auth');
