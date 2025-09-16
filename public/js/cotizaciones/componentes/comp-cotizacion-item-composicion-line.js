@@ -3,6 +3,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
   inject: [
     "ActualizarSerieItem",
     "item", // INFORMACION GENERAL DEL ITEM
+    "BuscarAlertasItem", // desde comp-item
   ],
   data: function () {
     return {
@@ -539,6 +540,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
         const registro = {
           idCotizacion: this.idCotizacion || 0,
           idCotizacionItem: this.idCotizacionItem || 0,
+          idComposicionLine: this.detalle.id || 0,
           tipoArticulo: this.registro.tipoArticulo || null,
           idArticulo: this.registro.idArticulo || 0,
           idTipologia: this.registro.idTipologia || 0,
@@ -553,34 +555,35 @@ Vue.component("comp-cotizacion-item-composicion-line", {
           [
             (respuesta) => {
               if (respuesta.status === "success") {
-                this.registro.valorUnitario =
-                  respuesta.valor_unitario;
-                this.registro.valorTotal =
-                  respuesta.valor_total;
-                this.registro.total = Number(
-                  respuesta.total
-                ).toFixed(3);
-                this.registro.idPrecio =
-                  respuesta.id_precio || null;
+                this.registro.valorUnitario = respuesta.valor_unitario;
+                this.registro.valorTotal = respuesta.valor_total;
+                this.registro.total = Number(respuesta.total).toFixed(3);
+                this.registro.idPrecio = respuesta.id_precio || null;
 
-                if (
-                  this.registro.tipoArticulo == "ventaneria"
-                ) {
-                  const estadoAlerta =
-                    respuesta.fuera_rango_alto ||
-                    respuesta.fuera_rango_largo;
-                  const mensajeAlerta =
-                    "Las medidas estan por fuera del rango permitido.";
+                if (respuesta.alerta) {
+                  const estadoAlerta = true;
+                  const mensajeAlerta = respuesta.alerta.alerta.mensaje;
 
-                  this.fueraRangoAlto =
-                    respuesta.fuera_rango_alto;
-                  this.fueraRangoLargo =
-                    respuesta.fuera_rango_largo;
                   this.ActualizarAlerta(
                     estadoAlerta,
                     mensajeAlerta
                   );
+                }else {
+                  this.ActualizarAlerta(false, null);
                 }
+                
+                this.fueraRangoAlto = respuesta.fuera_rango_alto;
+                this.fueraRangoLargo = respuesta.fuera_rango_largo;
+                
+                // if (this.registro.tipoArticulo == "ventaneria") {
+                //   const estadoAlerta = respuesta.fuera_rango_alto || respuesta.fuera_rango_largo;
+                //   const mensajeAlerta =  "Las medidas estan por fuera del rango permitido.";
+
+                //   this.ActualizarAlerta(
+                //     estadoAlerta,
+                //     mensajeAlerta
+                //   );
+                // }
               } else {
                 this.registro.valorUnitario = 0;
                 this.registro.valorTotal = 0;
@@ -652,6 +655,9 @@ Vue.component("comp-cotizacion-item-composicion-line", {
       this.$emit("calcular-totales-composicion");
       this.$emit("buscar-articulo-ventaneria");
       this.$emit("buscar-articulos-vidrio");
+      setTimeout(() => {
+        this.BuscarAlertasItem();
+      }, 1000);
     },
 
     async MostrarComposicionLine() {
@@ -702,8 +708,26 @@ Vue.component("comp-cotizacion-item-composicion-line", {
 
       this.cargarRegistroEnCeldas();
       this.initInputs();
-      // // 7) Vuelve a enganchar tus inputs flotantes sobre la fila ya poblada
       
+      if (this.detalle.alerta != null) {
+        const alerta = typeof this.detalle.alerta === "string" ? JSON.parse(this.detalle.alerta) : this.detalle.alerta;
+        this.ActualizarAlerta(true, alerta.mensaje);
+      } else {
+        this.ActualizarAlerta(false, null);
+      }
+
+      if (this.detalle.fuera_rango_alto == 1) {
+        this.fueraRangoAlto = true;
+      } else {
+        this.fueraRangoAlto = false;
+      }
+
+      if (this.detalle.fuera_rango_largo == 1) {
+        this.fueraRangoLargo = true;
+      } else {
+        this.fueraRangoLargo = false;
+      }
+
       this.cargandoInformacionLine = false;
     },
 
