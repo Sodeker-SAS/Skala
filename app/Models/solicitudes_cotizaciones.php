@@ -10,7 +10,7 @@ class solicitudes_cotizaciones extends Model
     use HasFactory;
 
     protected $fillable = [
-        'id_obraa',
+        'id_obra',
         'id_tipo_negocio',
         'id_tipo_negociacion',
         'id_cotizacion',

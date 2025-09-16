@@ -103,7 +103,7 @@ var vue_precios_instalaciones = new Vue({
                         if (respuesta.Tipo === "success") {
                             this.registro.id = respuesta.idCreacion;
                             // console.log('ID generado:', this.registro.id, respuesta.idCreacion);
-                        } 
+                        }
                         resolve(); // Indicar que ya terminó
                     }
                 ]);

@@ -45,8 +45,9 @@ class SolicitudCotizacionController extends Controller
     }
 
     public function Mostrar(){
+        // $tipoUser = Auth::user()->roles->first()->id;
         $datos = json_decode($_POST['data']);
-        $tipoUser = Auth::user()->roles->first()->id;
+        $tipoUser = Auth::user()->roles->first()->name;
         try {
             $solicitud = DB::table('solicitudes_cotizaciones')
                         ->leftJoin('obras', 'solicitudes_cotizaciones.id_obra', 'obras.id')
@@ -63,18 +64,23 @@ class SolicitudCotizacionController extends Controller
                         ->where('solicitudes_cotizaciones.id', $datos->id)
                         ->first();
 
-            // $extension = $this->obtenerExtension($solicitud->nombre_adjunto);
-            $adjuntos = [];
-            // if ($solicitud->nombre_adjunto && $solicitud->url_adjunto) {
-            //     $adjuntos[] = [
-            //         "id_registro" => $solicitud->id,
-            //         "nombre_adjunto" => $solicitud->nombre_adjunto,
-            //         "url_adjunto" => $solicitud->url_adjunto,
-            //         "extension" => $extension,
-            //     ];
-            // }
+            $adjuntos = DB::table('solicitudes_cotizaciones_adjuntos')
+                        ->where('solicitudes_cotizaciones_adjuntos.id_solicitud', '=', $solicitud->id)
+                        ->get();
+
+            // Crear un array para los adjuntos con sus extensiones
+            $adjuntos_resultado = [];
+            foreach ($adjuntos as $adjunto) {
+                $extension = obtenerExtension($adjunto->nombre_adjunto);
+                $adjuntos_resultado[] = [
+                    "id_registro" => $adjunto->id,
+                    "nombre_adjunto" => $adjunto->nombre_adjunto,
+                    "url_adjunto" => $adjunto->url_adjunto,
+                    "extension" => $extension,
+                ];
+            }
             $mensaje = [
-                "titulo"=>"Éxito", "mensaje"=>"La respuesta ha sido correcta", "tipo"=>"success", "solicitud" => $solicitud, "adjuntos" => $adjuntos, "tipo_user" => $tipoUser
+                "titulo"=>"Éxito", "mensaje"=>"La respuesta ha sido correcta", "tipo"=>"success", "solicitud" => $solicitud, "adjuntos" => $adjuntos_resultado, "tipo_user" => $tipoUser
             ];
         } catch (\Throwable $th) {
             dd($th);
@@ -88,5 +94,44 @@ class SolicitudCotizacionController extends Controller
     public function obtenerExtension($nombreArchivo) {
         $extension = pathinfo($nombreArchivo, PATHINFO_EXTENSION);
         return strtolower($extension);
+    }
+
+    public function ListarPresupuestadores(){
+        $presupuestadores = [];
+        try{
+            $presupuestadores = DB::table('users')
+                                ->leftJoin('role_user', 'users.id', 'role_user.user_id')
+                                ->where('role_user.role_id', '=', 17)
+                                ->select('users.*')
+                                ->get();
+            // dd($presupuestadores);
+            $mensaje = [
+                "Titulo" => "Éxito", "Respuesta" => "Se listó correctamente", "Tipo" => "success", "presupuestadores" => $presupuestadores
+            ];
+        }catch(\Exception $e){
+            $mensaje = [
+                "Titulo" => "Error", "Respuesta" => "Algo salió mal contacte con al administrador del sistema.", "Tipo" => "error", "presupuestadores" => $presupuestadores
+            ];
+        }
+        return json_encode($mensaje);
+    }
+
+    public function AsignarPresupuestador(){
+        $datos = json_decode($_POST['data']);
+        try{
+            $solicitud = solicitudes_cotizaciones::find($datos->id);
+            $solicitud->id_presupuestador = $datos->id_presupuestador;
+            $solicitud->fecha_asignacion_presupuestador = now();
+            $solicitud->estado_presupuesto = 2;
+            $solicitud->save();
+            $mensaje = [
+                "Titulo" => "Éxito", "Respuesta" => "Se listó correctamente", "Tipo" => "success"
+            ];
+        }catch(\Exception $e){
+            $mensaje = [
+                "Titulo" => "Error", "Respuesta" => "Algo salió mal contacte con al administrador del sistema.", "Tipo" => "error"
+            ];
+        }
+        return json_encode($mensaje);
     }
 }

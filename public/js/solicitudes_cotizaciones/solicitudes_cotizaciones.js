@@ -8,11 +8,14 @@ var vue_solicitudes_cotizaciones = new Vue({
             fecha_creacion: "",
             presupuestador: "",
             asesor: "",
-            empresa: "",
+            tercero: "",
         },
         adjuntos_solicitudes: [],
-        tipo_user: [],
-    },
+        tipo_user: "",
+        presupuestadores: [],
+        clasificaciones_cotizaciones: [],
+        estado_solicitud_cotizacion: '',
+        },
     methods: {
         vaciarCampos() {
             this.registroSistemas.id = "";
@@ -59,6 +62,22 @@ var vue_solicitudes_cotizaciones = new Vue({
                 },
             ]);
         },
+        ListarPresupuestadores() {
+            this.presupuestadores = [];
+            vue_global.ajax_peticion("ListarPresupuestadores", null, [
+                (respuesta) => {
+                    this.presupuestadores = respuesta.presupuestadores;
+                },
+            ]);
+        },
+        ListarClasificacionesCotizaciones() {
+            this.clasificaciones_cotizaciones = [];
+            vue_global.ajax_peticion("ListarClasificacionesCotizaciones", null, [
+                (respuesta) => {
+                    this.clasificaciones_cotizaciones = respuesta.clasificaciones_cotizaciones;
+                },
+            ]);
+        },
         ObtenerExtension(nombreArchivo) {
             const partes = nombreArchivo.split(".");
             if (partes.length > 1) {
@@ -78,14 +97,18 @@ var vue_solicitudes_cotizaciones = new Vue({
             };
             vue_global.ajax_peticion("MostrarSolicitud", registro, [
                 (respuesta) => {
-                    $("#sel_lista_precio_ensamble").val(respuesta.solicitud.id_presupuestador).trigger("change");
+                    // $("#sel_lista_precio_ensamble").val(respuesta.solicitud.id_presupuestador).trigger("change");
+                    $(".selectSolicitudesCotizaciones").select2({
+                        dropdownParent: $("#modal_solicitud"),
+                    });
                     this.tipo_user = respuesta.tipo_user;
-                    this.adjuntos_solicitudes = respuesta.adjuntos_solicitudes;
+                    this.estado_solicitud_cotizacion = respuesta.solicitud.estado_presupuesto;
+                    this.adjuntos_solicitudes = respuesta.adjuntos;
                     this.registroSolicitud.obra = respuesta.solicitud.obra;
                     this.registroSolicitud.fecha_creacion = respuesta.solicitud.fecha_creacion;
                     this.registroSolicitud.presupuestador = respuesta.solicitud.presupuestador;
                     this.registroSolicitud.asesor = respuesta.solicitud.asesor;
-                    this.registroSolicitud.empresa = respuesta.solicitud.tercero;
+                    this.registroSolicitud.tercero = respuesta.solicitud.tercero;
                     // this.editarAdjunto = false;
                     if (tipo == "ver") {
                         this.btnMostrar = "ver";
@@ -99,17 +122,17 @@ var vue_solicitudes_cotizaciones = new Vue({
         CerrarModal() {
             $("#exampleModal").modal("hide");
         },
-        BuscarSistema() {
-            let dato = $("#txt_busqueda_sistema").val().toLowerCase();
+        BuscarSolicitud() {
+            let dato = $("#txt_busqueda_solicitud").val().toLowerCase();
             if (dato == "") {
-                this.sistemas = this.sistemasold;
-                this.IniciarTabla("tabla_sistemas");
+                this.solicitudes_cotizaciones = this.solicitudes_cotizacionesold;
+                this.IniciarTabla("tabla_solicitudes_cotizaciones");
                 return false;
             }
-            if (this.sistemasold.length == 0) {
-                this.sistemasold = this.sistemas;
+            if (this.solicitudes_cotizacionesold.length == 0) {
+                this.solicitudes_cotizacionesold = this.solicitudes_cotizaciones;
             }
-            let personas = this.sistemasold;
+            let personas = this.solicitudes_cotizacionesold;
             let personasFiltradas = $.grep(personas, function (persona) {
                 for (let propiedad in persona) {
                     if (persona[propiedad] != null) {
@@ -125,8 +148,8 @@ var vue_solicitudes_cotizaciones = new Vue({
                 }
                 return false;
             });
-            this.sistemas = personasFiltradas;
-            this.IniciarTabla("tabla_sistemas");
+            this.solicitudes_cotizaciones = personasFiltradas;
+            this.IniciarTabla("tabla_solicitudes_cotizaciones");
         },
         CambiarPdf() {
             this.editarAdjunto = true;
@@ -185,17 +208,57 @@ var vue_solicitudes_cotizaciones = new Vue({
             // y solo muestra decimales si los hay
             return n.toLocaleString("es-ES");
         },
+        AsignarPresupuestador(){
+            const id_presupuestador = $('#sel_presupuestador').val();
+            let registro = {
+                id: this.registroSolicitud.id,
+                id_presupuestador: id_presupuestador,
+            };
+            vue_global.ajax_peticion("AsignarPresupuestador", registro, [
+                (respuesta) => {
+                    Swal.fire({
+                        icon: respuesta.Tipo,
+                        title: respuesta.Titulo,
+                        text: respuesta.Respuesta,
+                        timer: 1000,
+                    });
+                    if (respuesta.Tipo == "success") {
+                        this.Listar();
+                        $("#modal_solicitud").modal("hide"); //Abre modal
+                    }
+                },
+            ]);
+        },
+        FiltrarSolicitudesEstado(id_clasificacion) {
+            // const id_clasificacion_cotizacion = $('#sel_search_estado_table').val();
+            const id_clasificacion_cotizacion = id_clasificacion;
+            if (id_clasificacion_cotizacion == 0) {
+                this.solicitudes_cotizaciones = [...this.solicitudes_cotizacionesold];
+            } else {
+                this.solicitudes_cotizaciones = this.solicitudes_cotizacionesold.filter(solicitud => solicitud.estado_presupuesto == id_clasificacion);
+            }
+            if ($.fn.dataTable.isDataTable("#tabla_solicitudes_cotizaciones")) {
+                let table = $("#tabla_solicitudes_cotizaciones").DataTable();
+                table.destroy();
+            }
+            this.IniciarTabla("tabla_solicitudes_cotizaciones");
+        },
+        convertirFechaMostrar(fecha) {
+            return vue_global.convertirFechaMostrar(fecha);
+        },
     },
 
     mounted() {
         $("#layout-wrapper").css("display", "");
         $("#cargando-skala").css("display", "none");
-        $(".selectSolicitudesCotizaciones").select2({
-            dropdownParent: $("#modal_sistemas"),
+        $(".selectSolicitudes").select2({
+            dropdownParent: $("#div_main"),
         });
         // this.ListarSistemasCategorias();
         // this.ListarListasPrecios();
         this.Listar();
+        this.ListarPresupuestadores();
+        this.ListarClasificacionesCotizaciones();
         // vue_global.numeralFormatting("#txt_grosor_maximo");
     },
 });

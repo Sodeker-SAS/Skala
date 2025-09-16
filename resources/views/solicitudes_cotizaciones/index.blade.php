@@ -9,7 +9,7 @@
             <div class="modal-dialog modal-xs">
                 <div class="modal-content">
                     <div class="modal-header pb-3 bg-soft-success">
-                        <h5 class="modal-title" id="mySmallModalLabel">Solicitud</h5>
+                        <h5 class="modal-title" id="mySmallModalLabel">Solicitud Cotización</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
                         </button>
                     </div>
@@ -21,7 +21,7 @@
                             </div>
                             <div class="col-md-12 mb-3">
                                 <label  class="form-label mb-0">Fecha</label>
-                                <p class="text-uppercase text-muted mb-0" v-text="registroSolicitud.fecha_creacion"></p>
+                                <p class="text-uppercase text-muted mb-0" v-text="convertirFechaMostrar(registroSolicitud.fecha_creacion)"></p>
                             </div>
                             <div class="col-md-12 mb-3">
                                 <label class="form-label mb-0">Asesor</label>
@@ -29,28 +29,86 @@
                             </div>
                             <div class="col-md-12 mb-3">
                                 <label  class="form-label mb-0">Empresa</label>
-                                <p class="text-uppercase text-muted mb-0" v-text="registroSolicitud.empresa"></p>
+                                <p class="text-uppercase text-muted mb-0" v-text="registroSolicitud.tercero ? registroSolicitud.tercero : 'Sin Empresa Asignada'"></p>
                             </div>
                             <div class="col-md-12 mb-3">
-                                <label  class="form-label mb-0">Presupuestador</label>
-                                <p v-show="tipo_user != 'asistentecomercial'" class="text-uppercase text-muted mb-0" v-text="registroSolicitud.presupuestador != null ? registroSolicitud.presupuestador : 'Sin Presupuestador Asignado'"></p>
-                                <select v-show="tipo_user == 'asistentecomercial' || tipo_user == 'admin'" id="sel_presupuestador" class="form-control select2Solicitudes">
-                                    <option :value="item.id" v-for="item in presupuestador" v-text="item.nombre"></option>
-                                </select>
+                                <label class="form-label mb-0">Presupuestador</label>
+                                <p v-show="tipo_user != 'asistentecomercial' || (tipo_user == 'asistentecomercial' && estado_solicitud_cotizacion != 1)" class="text-uppercase text-muted mb-0" v-text="registroSolicitud.presupuestador != null ? registroSolicitud.presupuestador : 'Sin Presupuestador Asignado'"></p>
+                                <div v-show="tipo_user == 'asistentecomercial' && estado_solicitud_cotizacion == 1" class="mt-1">
+                                    <select id="sel_presupuestador" class="form-control selectSolicitudesCotizaciones">
+                                        <option value="0">Seleccione...</option>
+                                        <option :value="presupuestador.id" class="text-uppercase" v-for="presupuestador in presupuestadores" v-text="presupuestador.name"></option>
+                                    </select>
+                                </div>
                             </div>
-                            {{-- <div class="col-md-6 mb-3">
-                                <label  class="form-label">Estado</label>
-                                <select name="" id="sel_estado_recargos" class="form-select accionRecargo accion">
-                                    <option value="1">Activo</option>
-                                    <option value="0">Inactivo</option>
-                                </select>
-                            </div> --}}
+                        </div>
+                        <div class="row">
+                            <div class="col-12 mb-3">
+                                <label class="form-label mb-0">Adjunto</label>
+                                <p class="text-muted text-uppercase mb-0" v-show="adjuntos_solicitudes.length == 0">Sin Adjuntos</p>
+                                <div class="vstack gap-2 mt-0">
+                                    <div class="border rounded border-dashed p-2" v-for="adjunto in adjuntos_solicitudes">
+                                        <div class="d-flex align-items-center">
+                                            <div class="flex-shrink-0 me-3">
+                                                <div class="avatar-sm">
+                                                    <div class="avatar-title bg-light text-secondary rounded fs-24">
+                                                        <i class="ri-file-pdf-fill" v-if="adjunto.extension === 'pdf' || item.extension === 'PDF'" style="color: red;"></i>
+                                                        <i class="ri-video-line" v-else-if="adjunto.extension === 'mp4'" style="color: yellow;"></i>
+                                                        <i class="ri-file-excel-fill" v-else-if="adjunto.extension === 'xlxs' || adjunto.extension === 'xls' || item.extension === 'xlsm' " style="color: green;"></i>
+                                                        <i class="ri-folder-fill" v-else-if="adjunto.extension === 'docx'" style="color: blue;"></i>
+                                                        <i class="ri-image-2-fill" v-else-if="adjunto.extension === 'png' || adjunto.extension === 'jpg'" style="color: blue;"></i>
+                                                        <i class="ri-folder-zip-line" v-else-if="adjunto.extension === 'zip' || adjunto.extension === 'rar'" style="color: blue;"></i>
+                                                        <i class="ri-file-ppt-fill" v-else-if="adjunto.extension === 'ppt' || adjunto.extension === 'pptx'" style="color: orange;"></i>
+                                                        <i class="ri-file-word-fill" v-else-if="adjunto.extension === 'doc'" style="color: blue;"></i>
+                                                        <i class="ri-file-excel-fill" v-else-if="adjunto.extension === 'xlsx'" style="color: green;"></i>
+                                                        <i class="ri-file-text-fill" v-else-if="adjunto.extension === 'txt'"></i>
+                                                        <i class="ri-file-download-line" v-else-if="item.extension === 'dwg'"></i>
+                                                        <i class="ri-file-unknown-fill" v-else></i>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="flex-grow-1 overflow-hidden">
+                                                <h5 class="fs-13 mb-1"><a href="#" class="text-body text-truncate d-block">@{{adjunto.nombre_adjunto}}</a></h5>
+                                            </div>
+                                            <div class="flex-shrink-0 ms-2">
+                                                <div class="d-flex gap-1">
+                                                        <div class=" btn btn-sm btn-icon text-muted  fs-18 dropdown" style="cursor: pointer; margin-right: 20px">
+                                                        <a
+                                                            class="shadow-none"
+                                                            data-bs-toggle="dropdown" aria-expanded="false">
+                                                            <i class="ri-more-fill"></i>
+                                                        </a>
+                                                        <ul class="dropdown-menu dropdown-menu-end">
+                                                            <li>
+                                                                <a class="dropdown-item" :href='adjunto.url_adjunto' download target="_blank" rel="noopener noreferrer">
+                                                                    <i class="ri-download-2-fill me-2 align-bottom text-muted"></i>Descargar
+                                                                </a>
+                                                            </li>
+                                                            <li v-show="btnMostrar == 'editar'" class="dropdown-divider"></li>
+                                                            <li v-show="btnMostrar == 'editar'">
+                                                                <a class="dropdown-item" @click="CambiarPdf()">
+                                                                    <i class="ri-pencil-line me-2 align-bottom text-muted"></i>Editar
+                                                                </a>
+                                                            </li>
+                                                            <li v-show="btnMostrar == 'editar'" class="dropdown-divider"></li>
+                                                            <li>
+                                                                <a class="dropdown-item" v-show="btnMostrar == 'editar'" @click="EliminarArchivoAdjunto(adjunto.id_registro, adjunto.url_adjunto)">
+                                                                    <i class="ri-delete-bin-5-line me-2 align-bottom text-muted"></i>Eliminar
+                                                                </a>
+                                                            </li>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cerrar</button>
-                        <button type="button" class="btn btn-sm btn-success" @click="GuardarRecargo()">Guardar</button>
-                        <button type="button" class="btn btn-sm btn-success" @click="ActualizarRecargo()">Actualizar</button>
+                        <button v-show="tipo_user == 'asistentecomercial' && estado_solicitud_cotizacion == 1" type="button" class="btn btn-sm btn-success" @click="AsignarPresupuestador()">Asignar Presupuestador</button>
                     </div>
                 </div>
             </div>
@@ -62,9 +120,9 @@
                         <h3 class="card-title mb-0 flex-grow-1">Solicitudes Cotizaciones</h3>
                         <div class="flex-shrink-0">
                             <div class="d-flex gap-2 flex-wrap">
-                                <button class="btn btn-sm btn-success" @click="Nuevo()">
+                                {{-- <button class="btn btn-sm btn-success" @click="Nuevo()">
                                     <i class="fas fa-plus"></i>&nbsp;Nuevo
-                                </button>
+                                </button> --}}
                             </div>
                         </div>
                     </div>
@@ -74,16 +132,15 @@
                         <div class="row g-3">
                             <div class="col-9">
                                 <div class="search-box">
-                                    <input type="text" class="form-control search" id="txt_busqueda" placeholder="Buscar">
+                                    <input type="text" class="form-control search" id="txt_busqueda_solicitud" placeholder="Buscar" @input="BuscarSolicitud()">
                                     <i class="ri-search-line search-icon"></i>
                                 </div>
                             </div>
                             <!--end col-->
                             <div class="col-3">
-                                <select name="" id="sel_search_estado_table" class="form-select">
-                                    <option value="">Seleccione...</option>
-                                    <option value="1">Activo</option>
-                                    <option value="0">Inactivo</option>
+                                <select name="" id="sel_search_estado_table" class="form-select selectSolicitudes">
+                                    <option value="0">Seleccione...</option>
+                                    <option :value="clasificacion.id" class="text-uppercase" v-for="clasificacion in clasificaciones_cotizaciones" v-text="clasificacion.nombre"></option>
                                 </select>
                             </div>
                         </div>
@@ -95,35 +152,38 @@
                         <thead class="text-muted table-light">
                             <tr>
                                 <th>Código</th>
-                                <th>Negocio</th>
                                 <th>Fecha</th>
-                                <th>Presupuestador</th>
-                                <th>Asesor</th>
                                 <th>Empresa</th>
-                                {{-- <th>Estado</th> --}}
-                                <th class="all">Acciones</th>
+                                <th>Negocio</th>
+                                <th>Asesor</th>
+                                <th>Presupuestador</th>
+                                <th>Estado</th>
+                                {{-- <th class="all">Acciones</th> --}}
                             </tr>
                         </thead>
                         <tbody class="list form-check-all">
                             <tr v-for="(item, index) in solicitudes_cotizaciones" @click="MostrarSolicitud( item.id, 'ver')">
                                 <td style="cursor: pointer;" title="Ver">@{{index + 1}}</td>
+                                <td class="text-uppercase" style="cursor: pointer;" title="Ver" v-text="convertirFechaMostrar(item.fecha_creacion)"></td>
+                                <td class="text-uppercase" style="cursor: pointer;" title="Ver" v-text="item.tercero ? item.tercero : 'No Asignado'"></td>
                                 <td class="text-uppercase" style="cursor: pointer;" title="Ver" v-text="item.obra"></td>
-                                <td class="text-uppercase" style="cursor: pointer;" title="Ver" v-text="item.fecha_creacion"></td>
-                                <td class="text-uppercase" style="cursor: pointer;" title="Ver" v-text="item.presupuestador ? item.presupuestador : 'No Asignado'"></td>
                                 <td class="text-uppercase" style="cursor: pointer;" title="Ver" v-text="item.asesor"></td>
-                                <td class="text-uppercase" style="cursor: pointer;" title="Ver" v-text="item.tercero"></td>
-                                {{-- <td class="text-uppercase" style="cursor: pointer;" title="Ver">
-                                    <span class="badge badge-soft-success" v-if="item.estado == 1">Activo</span>
-                                    <span class="badge badge-soft-danger"  v-if="item.estado == 0">Inactivo</span>
-                                </td> --}}
-                                <td>
+                                <td class="text-uppercase" style="cursor: pointer;" title="Ver" v-text="item.presupuestador ? item.presupuestador : 'No Asignado'"></td>
+                                <td class="text-uppercase" style="cursor: pointer;" title="Ver">
+                                    <span class="badge badge-soft-primary" v-if="item.estado_presupuesto == 1">Creado</span>
+                                    <span class="badge badge-soft-secondary"  v-if="item.estado_presupuesto == 2">En Cotización</span>
+                                    <span class="badge badge-soft-info"  v-if="item.estado_presupuesto == 3">Esperando Precio Proveedor</span>
+                                    <span class="badge badge-soft-warning"  v-if="item.estado_presupuesto == 4">Esperando Valoración Ingeniería</span>
+                                    <span class="badge badge-soft-dark"  v-if="item.estado_presupuesto == 5">Esperando Respuesta Asesor</span>
+                                </td>
+                                {{-- <td>
                                     <a class="link-primary" href="#!" style="margin-inline: 5px">
                                         <i class="ri-pencil-line align-middle fs-16"></i>
                                     </a>
                                     <a class="link-danger" href="#!" style="margin-inline: 5px">
                                         <i class="ri-delete-bin-6-line align-middle fs-16"></i>
                                     </a>
-                                </td>
+                                </td> --}}
                             </tr>
                         </tbody>
                     </table>
@@ -157,5 +217,6 @@
 <script src="https://cdn.jsdelivr.net/npm/cleave.js@1.6.0/dist/cleave.min.js"></script>
 
 <script src="/js/global.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/solicitudes_cotizaciones/tools.js?v={{ config('app.app_version') }}"></script>
 <script src="/js/solicitudes_cotizaciones/solicitudes_cotizaciones.js?v={{ config('app.app_version') }}"></script>
 @stop
