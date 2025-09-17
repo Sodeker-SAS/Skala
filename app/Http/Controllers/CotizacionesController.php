@@ -90,10 +90,20 @@ class CotizacionesController extends Controller {
                 $query->where('c.id_usuario_crea', $id_usuario);
             }
 
-            if ($id_usuario == 71) { // Doctora Silvia aprueba cotizaciones menores a 500 millones
-                $query->where('ct.total', '<=', 500_000_000);
-            }elseif ($id_usuario == 174) { // Ingeniero Carlos aprueba cotizaciones mayores a 500 millones
-                $query->where('ct.total', '>', 500_000_000);
+            if ($id_usuario == 71) { // Doctora Silvia aprueba cotizaciones menores a 500 millones + todas en estado 3
+                $query->where(function($q) {
+                    $q->where(function($subQ) {
+                        $subQ->where('ct.estado', 1)
+                             ->where('ct.total', '<=', 500_000_000);
+                    })->orWhere('c.estado', 3);
+                });
+            }elseif ($id_usuario == 174) { // Ingeniero Carlos aprueba cotizaciones mayores a 500 millones + todas en estado 3
+                $query->where(function($q) {
+                    $q->where(function($subQ) {
+                        $subQ->where('ct.estado', 1)
+                             ->where('ct.total', '>', 500_000_000);
+                    })->orWhere('c.estado', 3);
+                });
             }
 
             $cotizaciones = $query->get();
