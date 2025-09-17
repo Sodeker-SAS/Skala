@@ -6821,10 +6821,10 @@ class CotizacionesController extends Controller {
                 $id_unidad = $adicional->id_unidad;
 
                 if ($id_unidad == 9) { // Si la unidad es "m2"
-                    $total_area_cotizacion = CotizacionItem::where('id_cotizacion', $id_cotizacion)->sum('area_total');
+                    $total_area_cotizacion = CotizacionItem::where('id_cotizacion', $id_cotizacion)->where('estado', 1)->sum('area_total');
                     $total_adicional = $total_area_cotizacion * $precio_adicional;
                 }elseif ($id_unidad == 2) { // Si la unidad es "UND"
-                    $total_cantidad_cotizacion = CotizacionItem::where('id_cotizacion', $id_cotizacion)->sum('cantidad');
+                    $total_cantidad_cotizacion = CotizacionItem::where('id_cotizacion', $id_cotizacion)->where('estado', 1)->sum('cantidad');
                     $total_adicional = $total_cantidad_cotizacion * $precio_adicional; // Valor unitario
                 }
 
