@@ -657,7 +657,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
       this.$emit("buscar-articulos-vidrio");
       setTimeout(() => {
         this.BuscarAlertasItem();
-      }, 1000);
+      }, 100);
     },
 
     async MostrarComposicionLine() {

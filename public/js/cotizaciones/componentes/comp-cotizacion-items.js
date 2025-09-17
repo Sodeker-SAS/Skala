@@ -271,9 +271,8 @@ Vue.component("comp-cotizacion-items", {
                 this.$refs.cotizacionItem &&
                 this.$refs.cotizacionItem[index]
               ) {
-                this.$refs.cotizacionItem[
-                  index
-                ].ObtenerComposicionesCotizacion();
+                this.$refs.cotizacionItem[index].ObtenerComposicionesCotizacion();
+                this.$refs.cotizacionItem[index].BuscarAlertasItem();
               }
             }
 
