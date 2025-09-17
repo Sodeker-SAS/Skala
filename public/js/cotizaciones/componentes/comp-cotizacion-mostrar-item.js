@@ -53,7 +53,7 @@ Vue.component('comp-cotizacion-mostrar-item', {
       $('[data-bs-toggle="tooltip"]').tooltip();
     });
   },
-  props: ['item', 'index'],
+  props: ['item', 'index', 'ocultarReferencia'],
   computed: {
     itemColor() {
       let color = "";
@@ -113,7 +113,7 @@ Vue.component('comp-cotizacion-mostrar-item', {
               :aria-controls="'collapseOne' + item.id"
             >
               <div class="row align-items-center g-3 w-100">
-                <div class="col-auto d-flex ps-0">
+                <div class="col-auto d-flex ps-0" v-if="!ocultarReferencia">
                   <div class="avatar-sm p-1 py-2 h-auto rounded-3 border" :class="'bg-soft-' + itemColor + ' border-' + itemColor ">
                     <div class="text-center">
                       <h5 class="mb-0" :class="'text-' + itemColor">{{ index + 1 }}</h5>
@@ -357,12 +357,14 @@ Vue.component('comp-cotizacion-mostrar-item', {
               <h5 class="modal-title text-uppercase" :id="'modal-costos-item-label-' + item.id ">{{ item.referencia }}</h5>
               <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="modal-body">
+            <div class="modal-body p-0">
               
               <comp-cotizacion-detalles-costos-item 
                 :id-item-cotizacion="item.id" 
                 :id-cotizacion="null"
                 :tipo-costos="'unitario'"
+                :mostrar-info-item="false"
+                :info-item="null"
                 :key="'detalles-costos-item-' + item.id"
                 :ref="'detalles-costos-item-' + item.id"
                 v-if="mostrarCostosItem"

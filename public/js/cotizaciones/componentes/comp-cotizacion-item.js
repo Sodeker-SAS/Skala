@@ -520,7 +520,7 @@ Vue.component("comp-cotizacion-item", {
               <h5 class="modal-title text-uppercase" :id="'modal-costos-item-label-' + item.id ">{{ item.referencia }}</h5>
               <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="modal-body">
+            <div class="modal-body p-0">
               
               <comp-cotizacion-detalles-costos-item 
                 :id-item-cotizacion="item.id"

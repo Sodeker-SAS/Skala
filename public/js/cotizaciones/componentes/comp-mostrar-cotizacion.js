@@ -38,6 +38,7 @@ Vue.component("comp-mostrar-cotizacion", {
         referenciaItem: "",
         idItemCotizacionMostrarCostos: null,
         mostrarCostos: false,
+        infoItem:{},
       },
       totalesCostos: {
         cantidad: 0,
@@ -60,9 +61,28 @@ Vue.component("comp-mostrar-cotizacion", {
       },
 
       tipoCostos: "unitario", // unitario, total se usa para mostrar los costos totales en el modal de costos
+      tipoVisualizadorCostos: "unitario", // unitario, detalle venta
     };
   },
   methods: {
+    initializeTabs() {
+      // Reinicializar tabs de Bootstrap para evitar conflictos
+      try {
+        const tabElements = document.querySelectorAll('[data-bs-toggle="tab"]');
+        tabElements.forEach(tabEl => {
+          // Limpiar event listeners previos
+          const existingTab = bootstrap.Tab.getOrCreateInstance(tabEl);
+          if (existingTab) {
+            existingTab.dispose();
+          }
+          // Crear nueva instancia
+          new bootstrap.Tab(tabEl);
+        });
+      } catch (error) {
+        console.warn('Error inicializando tabs:', error);
+      }
+    },
+
     EditarCotizacion() {
       vue_cotizaciones.tipoVista = "editar";
       vue_cotizaciones.idCotizacion = this.idCotizacion;
@@ -921,11 +941,15 @@ Vue.component("comp-mostrar-cotizacion", {
         this.mostrarCostosItem.referenciaItem = referencia;
         this.mostrarCostosItem.mostrarCostos = true;
 
+        const item = this.$refs.cotizacionItems.itemsMostrar.find(item => item.id == idItem);
+        this.mostrarCostosItem.infoItem = item;
+
         setTimeout(() => {
           this.mostrarCostosItem.mostrarCostos = true;
         }, 500);
 
         $("#modal-costos-item").modal("show");
+        this.tipoVisualizadorCostos = 'unitario';
         this.mostrarCostosItem.idItemCotizacionMostrarCostos = idItem;
         setTimeout(() => {
           this.$refs["detalles-costos-item"].ObtenerCostosItemCotizacion();
@@ -1135,11 +1159,22 @@ Vue.component("comp-mostrar-cotizacion", {
       });
     },
 
+    MostrarCostosUnitarios() {
+      this.tipoVisualizadorCostos = 'unitario';
+    },
+
+    MostrarDetallesVenta() {
+      this.tipoVisualizadorCostos = 'detalle venta';
+    },
+
   },
   computed: {},
   props: ["idCotizacion", "tipoVista", "tipoUser"],
   async mounted() {
     this.ObtenerDetallesCostosCotizacion();
+    this.$nextTick(() => {
+      this.initializeTabs();
+    });
   },
   template: /* vue-html */ `
   <div id="mostrar-cotizacion" class="container-fluid">
@@ -1602,18 +1637,42 @@ Vue.component("comp-mostrar-cotizacion", {
     <!-- end row -->
 
     <div id="modal-costos-item" class="modal fade" tabindex="-1" aria-labelledby="modal-costos-item-label" aria-hidden="true" style="display: none;">
-      <div class="modal-dialog">
+      <div class="modal-dialog" :class="tipoVisualizadorCostos == 'detalle venta' ? 'modal-xl' : ''">
         <div class="modal-content">
           <div class="modal-header">
             <h5 class="modal-title text-uppercase" id="modal-costos-item-label">{{ mostrarCostosItem.referenciaItem }}</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
-          <div class="modal-body">
+          <div class="modal-body p-0">
+
+            <ul class="nav nav-tabs nav-tabs-custom nav-success mb-3" role="tablist" v-show="tipoCostos == 'unitario'">
+              <li class="nav-item" role="presentation">
+                <a :class="tipoVisualizadorCostos == 'unitario' ? 'active' : ''" class="nav-link py-2" data-bs-toggle="tab" id="filtro-unitario" href="#filtro-unitario" role="tab" aria-selected="" tabindex="-1" @click="MostrarCostosUnitarios()">
+                  <i class=" ri-hand-coin-line me-1 align-bottom"></i> Costos Unitarios
+                </a>
+              </li>
+              <li class="nav-item" role="presentation">
+                <a :class="tipoVisualizadorCostos == 'detalle venta' ? 'active' : ''" class="nav-link py-2" data-bs-toggle="tab" id="filtro-detalle-venta" href="#filtro-detalle-venta" role="tab" aria-selected="" tabindex="-1" @click="MostrarDetallesVenta()">
+                  <i class=" ri-currency-line me-1 align-bottom"></i> Detalle de venta
+                </a>
+              </li>
+            </ul>
+            
+            
+            <comp-cotizacion-mostrar-item
+              v-show="tipoVisualizadorCostos == 'detalle venta'"
+              :item="mostrarCostosItem.infoItem"
+              :index="mostrarCostosItem.referenciaItem"
+              :ocultar-referencia="true"
+            ></comp-cotizacion-mostrar-item>
             
             <comp-cotizacion-detalles-costos-item 
+              v-show="tipoVisualizadorCostos == 'unitario'"
               :id-cotizacion="idCotizacion"
               :id-item-cotizacion="mostrarCostosItem.idItemCotizacionMostrarCostos" 
               :tipo-costos="tipoCostos"
+              :mostrar-info-item="true"
+              :info-item="mostrarCostosItem.infoItem"
               key="detalles-costos-item"
               ref="detalles-costos-item"
               v-if="mostrarCostosItem.mostrarCostos"
