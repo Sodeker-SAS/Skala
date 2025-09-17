@@ -272,7 +272,7 @@ Vue.component("comp-cotizacion-item", {
 
             if (alerta_composicion) {
               this.alerta.estado = true;
-              this.alerta.mensaje = alerta_composicion.mensaje;
+              this.alerta.mensaje = alerta_composicion.alerta.mensaje;
             }else {
               this.alerta.estado = false;
               this.alerta.mensaje = "";

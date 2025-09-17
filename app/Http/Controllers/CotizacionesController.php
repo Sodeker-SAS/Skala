@@ -7951,4 +7951,37 @@ class CotizacionesController extends Controller {
         }
     }
     
+
+    public function BuscarAlertasCotizacion(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+            $id_cotizacion = $datos->idCotizacion;
+
+            $items_con_alerta = CotizacionItem::where('id_cotizacion', $id_cotizacion)->where('estado', 1)->where('is_alerta', 1)->get();
+            
+            if ($items_con_alerta->count() > 0) {
+                $contiene_alertas = true;
+                $referencias = $items_con_alerta->pluck('referencia');
+                $referencias = $referencias->implode(', ');
+            }else{
+                $contiene_alertas = false;
+                $referencias = null;
+            }
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Alertas obtenidas exitosamente.',
+                'contiene_alertas' => $contiene_alertas,
+                'referencias' => $referencias
+            ]);
+            
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'Error al obtener las alertas: ' . $th->getMessage()
+            ]);
+        }
+    }
 }
