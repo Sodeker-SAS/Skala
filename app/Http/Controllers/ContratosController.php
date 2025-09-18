@@ -91,7 +91,8 @@ class ContratosController extends Controller
                 $Tipouser == 'direccionCalidad' || 
                 $Tipouser == 'comprasVidrioPaneles' ||
                 $Tipouser == 'comprasAccesoriosPerfiles' ||
-                $Tipouser == 'api'
+                $Tipouser == 'api' ||
+                $Tipouser == 'auditoria'
             ) {
                 $query = DB::table('contratos')
                     ->select(
