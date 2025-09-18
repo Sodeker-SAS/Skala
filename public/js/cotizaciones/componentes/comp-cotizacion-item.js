@@ -4,6 +4,7 @@ Vue.component("comp-cotizacion-item", {
   provide() {
     return {
       item: this.item,
+      BuscarAlertasItem: this.BuscarAlertasItem,
     };
   },
   data: function () {
@@ -257,6 +258,54 @@ Vue.component("comp-cotizacion-item", {
         this.ActualizarNotasItem();
       }, this.notasDebounceMs);
     },
+
+    BuscarAlertasItem() {
+      const registro = {
+        idItem: this.item.id,
+      };
+
+      vue_global.ajax_peticion("BuscarAlertasItem", registro, [
+        (respuesta) => {
+          if (respuesta.status == "success") {
+            const alertas_lines = respuesta.alertas_lines;
+            const alerta_composicion = respuesta.alerta_composicion;
+
+            if (alerta_composicion) {
+              this.alerta.estado = true;
+              this.alerta.mensaje = alerta_composicion.alerta.mensaje;
+            }else {
+              this.alerta.estado = false;
+              this.alerta.mensaje = "";
+            }
+
+            // Primero limpiar todas las alertas
+            this.$refs["itemArticulo"].forEach(item => {
+              item.$refs["cotizacionItemComposicionLine"].forEach(line => {
+                line.ActualizarAlerta(false, "");
+              });
+            });
+
+            // Luego aplicar las nuevas alertas después de un pequeño delay
+            if (alertas_lines.length > 0) {
+              setTimeout(() => {
+                alertas_lines.forEach(alerta => {
+                  this.$refs["itemArticulo"].forEach(item => {
+                    item.$refs["cotizacionItemComposicionLine"].forEach(line => {
+                      if (line.detalle.id == alerta.id_composicion_line) {
+                        line.ActualizarAlerta(true, alerta.alerta.mensaje);
+                        this.alerta.estado = true;
+                        this.alerta.mensaje = "Confirma que los detalles de la composición están correctos.";
+                      }
+                    });
+                  });
+                });
+              }, 100);
+            }
+            
+          }
+        },
+      ]);
+    },
   },
   computed: {
     itemColor() {
@@ -471,7 +520,7 @@ Vue.component("comp-cotizacion-item", {
               <h5 class="modal-title text-uppercase" :id="'modal-costos-item-label-' + item.id ">{{ item.referencia }}</h5>
               <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="modal-body">
+            <div class="modal-body p-0">
               
               <comp-cotizacion-detalles-costos-item 
                 :id-item-cotizacion="item.id"

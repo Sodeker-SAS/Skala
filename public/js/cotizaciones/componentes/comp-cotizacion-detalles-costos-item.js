@@ -113,13 +113,15 @@ Vue.component("comp-cotizacion-detalles-costos-item", {
   watch: {},  
   props: [
     "idItemCotizacion",
-    "idCotizacion"
+    "idCotizacion",
+    "mostrarInfoItem",
+    "infoItem",
   ],
   mounted() {
     this.ObtenerCostosItemCotizacion();
   },
   template: /* vue-html */ `
-  <div class="table-responsive table-card">
+  <div class="table-responsive table-card p-3">
     <table class="table table-borderless table-sm table-centered align-middle table-nowrap table-hover mb-1">
       <thead class="text-muted border-dashed border border-start-0 border-end-0 bg-light-subtle">
         <tr>

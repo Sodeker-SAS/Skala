@@ -90,10 +90,20 @@ class CotizacionesController extends Controller {
                 $query->where('c.id_usuario_crea', $id_usuario);
             }
 
-            if ($id_usuario == 71) { // Doctora Silvia aprueba cotizaciones menores a 500 millones
-                $query->where('ct.total', '<=', 500_000_000);
-            }elseif ($id_usuario == 174) { // Ingeniero Carlos aprueba cotizaciones mayores a 500 millones
-                $query->where('ct.total', '>', 500_000_000);
+            if ($id_usuario == 71) { // Doctora Silvia aprueba cotizaciones menores a 500 millones + todas en estado 3
+                $query->where(function($q) {
+                    $q->where(function($subQ) {
+                        $subQ->where('ct.estado', 1)
+                             ->where('ct.total', '<=', 500_000_000);
+                    })->orWhere('c.estado', 3);
+                });
+            }elseif ($id_usuario == 174) { // Ingeniero Carlos aprueba cotizaciones mayores a 500 millones + todas en estado 3
+                $query->where(function($q) {
+                    $q->where(function($subQ) {
+                        $subQ->where('ct.estado', 1)
+                             ->where('ct.total', '>', 500_000_000);
+                    })->orWhere('c.estado', 3);
+                });
             }
 
             $cotizaciones = $query->get();
@@ -548,6 +558,7 @@ class CotizacionesController extends Controller {
         // Convertir a array para pasarlo a la función interna
         $parametros = [
             'idCotizacionItem' => $datos->idCotizacionItem,
+            'idComposicionLine' => $datos->idComposicionLine,
             'tipoArticulo' => $datos->tipoArticulo,
             'idArticulo' => (int) $datos->idArticulo,
             'idTipologia' => (int) $datos->idTipologia,
@@ -567,6 +578,7 @@ class CotizacionesController extends Controller {
         try {
             
             $id_item_cotizacion = $parametros['idCotizacionItem'];
+            $id_composicion_line = $parametros['idComposicionLine'];
             $tipo_articulo = $parametros['tipoArticulo'];
             $id_articulo = $parametros['idArticulo'];
             $id_tipologia = $parametros['idTipologia'];
@@ -673,7 +685,13 @@ class CotizacionesController extends Controller {
                 // (supongamos que $largo y $alto vienen en mm, de ahí dividir por 1e6 para m²)
                 
                 $valorTotal = $precioUnitario * $cantidad;
-    
+
+                $composicion_line = CotizacionItemComposicionLine::find($id_composicion_line);
+                $composicion_line->fuera_rango_largo = $fuera_rango_largo ? 1 : 0;
+                $composicion_line->fuera_rango_alto = $fuera_rango_alto ? 1 : 0;
+                $composicion_line->id_usuario_modifica = auth()->user()->id;
+                $composicion_line->updated_at = date('Y-m-d H:i:s');
+                $composicion_line->save();
     
                 return [
                     'status'        => 'success',
@@ -708,6 +726,20 @@ class CotizacionesController extends Controller {
                 }
     
                 $valor_total = $precio_und * $cantidad;
+
+                if ($cantidad <= 0 || $valor_total <= 0) {
+                    $alerta = $this->CrearAlertaComposicionLine($id_composicion_line, 'Precio no encontrado', "No se encontro valor relacionado con las medidas seleccionadas.");
+                }
+
+                $alerta = $alerta ?? null;
+                
+                if ($alerta == null) {
+                    $composicion_line = CotizacionItemComposicionLine::find($id_composicion_line);
+                    $composicion_line->alerta = $alerta;
+                    $composicion_line->id_usuario_modifica = auth()->user()->id;
+                    $composicion_line->updated_at = date('Y-m-d H:i:s');
+                    $composicion_line->save();
+                }
                 
                 return [
                     'status' => 'success',
@@ -717,6 +749,7 @@ class CotizacionesController extends Controller {
                     'valor_total' => $valor_total,
                     'total' => $cantidad,
                     'id_precio' => $accesorio->id,
+                    'alerta' => $alerta,
                 ];
             }
             elseif ($tipo_articulo == 'perfil') {
@@ -729,10 +762,20 @@ class CotizacionesController extends Controller {
                 $total_metros = ($largo / 1000) * $cantidad; // Convertir mm a metros
                 $valor_total = $precio_final * $total_metros;
                 
-                $id_usuario_crea = auth()->user()->id;
-                if ($id_usuario_crea == 2) {
-                    // dd($largo, $perfil, $valor_total, $total_metros, $precio_final);
+                if ($total_metros <= 0 || $precio_final <= 0 || $cantidad <= 0 || $valor_total <= 0) {
+                    $alerta = $this->CrearAlertaComposicionLine($id_composicion_line, 'Precio no encontrado', "No se encontro valor relacionado con las medidas seleccionadas.");
                 }
+
+                $alerta = $alerta ?? null;
+                
+                if ($alerta == null) {
+                    $composicion_line = CotizacionItemComposicionLine::find($id_composicion_line);
+                    $composicion_line->alerta = $alerta;
+                    $composicion_line->id_usuario_modifica = auth()->user()->id;
+                    $composicion_line->updated_at = date('Y-m-d H:i:s');
+                    $composicion_line->save();
+                }
+                
     
                 return [
                     'status' => 'success',
@@ -742,6 +785,7 @@ class CotizacionesController extends Controller {
                     'valor_total' => $valor_total,
                     'total' => $total_metros,
                     'id_precio' => $perfil->id,
+                    'alerta' => $alerta,
                 ];
             }
             elseif ($tipo_articulo == 'vidrio') {
@@ -753,6 +797,20 @@ class CotizacionesController extends Controller {
                 $precio_m2 = $vidrio->total_m2 ?? 0;
                 $total_m2 = (($largo * $alto) / 1_000_000) * $cantidad; // Convertir mm² a m²
                 $valor_total = $precio_m2 * $total_m2;
+
+                if ($total_m2 <= 0 || $precio_m2 <= 0 || $cantidad <= 0 || $valor_total <= 0) {
+                    $alerta = $this->CrearAlertaComposicionLine($id_composicion_line, 'Precio no encontrado', "No se encontro valor relacionado con las medidas seleccionadas.");
+                }
+
+                $alerta = $alerta ?? null;
+                
+                if ($alerta == null) {
+                    $composicion_line = CotizacionItemComposicionLine::find($id_composicion_line);
+                    $composicion_line->alerta = $alerta;
+                    $composicion_line->id_usuario_modifica = auth()->user()->id;
+                    $composicion_line->updated_at = date('Y-m-d H:i:s');
+                    $composicion_line->save();
+                }
     
                 return [
                     'status' => 'success',
@@ -762,6 +820,7 @@ class CotizacionesController extends Controller {
                     'valor_total' => $valor_total,
                     'total' => $total_m2,
                     'id_precio' => $vidrio->id,
+                    'alerta' => $alerta,
                 ];
             }
             
@@ -6296,9 +6355,6 @@ class CotizacionesController extends Controller {
                                 'id_precio',
                                 'valor_unit',
                                 'valor_total',
-                                'id_precio_mo',
-                                'valor_unit_mo',
-                                'valor_total_mo',
                                 'notas',
                                 'estado',
                                 'id_usuario_crea',
@@ -6410,6 +6466,8 @@ class CotizacionesController extends Controller {
                     'i.valor_total',
                     'i.notas',
                     'i.estado',
+                    'i.is_alerta',
+                    'i.alerta',
                     'i.id_usuario_crea',
                     'i.created_at',
                     'i.id_usuario_modifica',
@@ -6491,10 +6549,8 @@ class CotizacionesController extends Controller {
                     'l.id_precio',
                     'l.valor_unit',
                     'l.valor_total',
-                    'l.id_precio_mo',
-                    'l.valor_unit_mo',
-                    'l.valor_total_mo',
                     'l.notas',
+                    'l.alerta',
                     'l.estado',
                     'l.id_usuario_crea',
                     'l.created_at',
@@ -6982,10 +7038,17 @@ class CotizacionesController extends Controller {
 
             $items_cotizacion_ref = CotizacionItem::where('id_cotizacion', $id_cotizacion)->where('estado', 1)->get();
 
+            $ultima_cotizacion = Cotizacion::where('codigo', '!=', null)
+                ->lockForUpdate()
+                ->orderByDesc('id')
+                ->first();
+
+            $codigo_nueva_cotizacion = $ultima_cotizacion ? ($ultima_cotizacion->codigo + 1) : 1;
+
             // Crear nueva cotización
             $nueva_cotizacion = $cotizacion_referencia->replicate();
             $nueva_cotizacion->estado = 0;
-            $nueva_cotizacion->codigo = $nueva_cotizacion->codigo.'-DUPLICADA';
+            $nueva_cotizacion->codigo = $codigo_nueva_cotizacion;
             $nueva_cotizacion->id_usuario_crea = auth()->user()->id;
             $nueva_cotizacion->id_usuario_modifica = auth()->user()->id;
             $nueva_cotizacion->created_at = date('Y-m-d H:i:s');
@@ -7734,5 +7797,204 @@ class CotizacionesController extends Controller {
             ]);
         }
     }
+
+    public function CrearAlertaComposicionLine($id_composicion_line, $titulo, $mensaje){
+        try {
+            
+            $alerta = [
+                'titulo' => $titulo,
+                'mensaje' => $mensaje
+            ];
+
+            $composicion_line = CotizacionItemComposicionLine::find($id_composicion_line);
+            $composicion_line->alerta = json_encode($alerta);
+            $composicion_line->id_usuario_modifica = auth()->user()->id;
+            $composicion_line->updated_at = date('Y-m-d H:i:s');
+            $composicion_line->save();
+
+            return [
+                'alerta' => $alerta
+            ];
+        } catch (\Throwable $th) {
+            return [
+                'alerta' => null
+            ];
+        }
+    }
+
+    public function CrearAlertaItem($id_item, $titulo, $mensaje){
+        try {
+            
+            $alerta = [
+                'titulo' => $titulo,
+                'mensaje' => $mensaje
+            ];
+
+            $item = CotizacionItem::find($id_item);
+            $item->alerta = json_encode($alerta);
+            $item->id_usuario_modifica = auth()->user()->id;
+            $item->updated_at = date('Y-m-d H:i:s');
+            $item->save();
+
+            return [
+                'alerta' => $alerta
+            ];
+        } catch (\Throwable $th) {
+            return [
+                'alerta' => null
+            ];
+        }
+    }
+
+    public function BuscarAlertasItem(Request $request) {
+        try {
+
+            $datos = json_decode($request->data);
+            $id_item = $datos->idItem;
+            $item = CotizacionItem::find($id_item);
+
+            $alertas_lines = [];
+
+            $composiciones = CotizacionItemComposicion::where('id_cotizacion_item', $id_item)->where('estado', 1)->get();
+            foreach ($composiciones as $composicion) {
+                $composicion_lines = CotizacionItemComposicionLine::where('id_composicion', $composicion->id)->get();
+                foreach ($composicion_lines as $line) {
+                    $alerta = $this->BuscarAlertasComposicionLine($line->id);
+                    if ($alerta != null) {
+                        $alerta['id_composicion_line'] = $line->id;
+                        $alertas_lines[] = $alerta;
+                        $item->is_alerta = 1;
+                    }
+                }
+
+                $area_ventaneria = $composicion_lines->where('tipo', 1)->sum('total');
+                $area_vidrio = $composicion_lines->where('tipo', 4)->sum('total');
+
+                if ($area_vidrio > $area_ventaneria) {
+                    $lines_vidrio = $composicion_lines->where('tipo', 4);
+                    foreach ($lines_vidrio as $line) {
+                        $alerta = $this->CrearAlertaComposicionLine($line->id, 'Area de vidrio mayor', 'El area de vidrio es mayor a la area de ventaneria.');
+                        if ($alerta != null) {
+                            $alerta['id_composicion_line'] = $line->id;
+                            $alertas_lines[] = $alerta;
+                            $item->is_alerta = 1;
+                        }
+                    }
+                }
+
+            }
+
+            $area_item = (float) $item->area_unit;
+            $area_total_composiciones = (float) $composiciones->sum('area_total');
+
+            // dd($area_item, $area_total_composiciones);
+
+            $alerta_composicion = null;
+            if ($area_total_composiciones > $area_item) {
+                $alerta_composicion = $this->CrearAlertaItem($id_item, 'Area de composiciones mayor', 'El area de la composición es mayor al area del item.');
+                $item->is_alerta = 1;
+            }else {
+                $item->alerta = null;
+                $item->id_usuario_modifica = auth()->user()->id;
+                $item->updated_at = date('Y-m-d H:i:s');
+            }
+
+
+
+            if ($alerta_composicion == null && count($alertas_lines) == 0) {
+                $item->is_alerta = 0;
+                $item->alerta = null;
+                $item->id_usuario_modifica = auth()->user()->id;
+                $item->updated_at = date('Y-m-d H:i:s');
+            }
+            
+            $item->save();
+            
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Alertas obtenidas exitosamente.',
+                'alertas_lines' => $alertas_lines,
+                'alerta_composicion' => $alerta_composicion
+            ]);
+            
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'Error al obtener las alertas: ' . $th->getMessage()
+            ]);
+        }
+        
+    }
+
+    public function BuscarAlertasComposicionLine($id_composicion_line) {
+        try {
+            $composicion_line = CotizacionItemComposicionLine::find($id_composicion_line);
+            $fuera_rango_largo = $composicion_line->fuera_rango_largo;
+            $fuera_rango_alto = $composicion_line->fuera_rango_alto;
+            $valor_total = $composicion_line->valor_total;
+
+            if ($fuera_rango_largo == 1 || $fuera_rango_alto == 1) {
+                $alerta = $this->CrearAlertaComposicionLine($id_composicion_line, 'Medidas fuera de rango', 'Las medidas estan por fuera del rango permitido por el sistema.');
+            }elseif ($valor_total <= 0) {
+                $alerta = $this->CrearAlertaComposicionLine($id_composicion_line, 'Precio no encontrado', "No se encontro valor relacionado con las medidas seleccionadas.");
+            }else{
+                $alerta = null;
+            }
+
+            if ($alerta == null) {
+                $composicion_line->alerta = null;
+                $composicion_line->id_usuario_modifica = auth()->user()->id;
+                $composicion_line->updated_at = date('Y-m-d H:i:s');
+                $composicion_line->save();
+            }
+
+            return $alerta;
+
+
+        } catch (\Throwable $th) {
+            //throw $th;
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'Error al obtener las alertas: ' . $th->getMessage()
+            ]);
+        }
+    }
     
+
+    public function BuscarAlertasCotizacion(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+            $id_cotizacion = $datos->idCotizacion;
+
+            $items_con_alerta = CotizacionItem::where('id_cotizacion', $id_cotizacion)->where('estado', 1)->where('is_alerta', 1)->get();
+            
+            if ($items_con_alerta->count() > 0) {
+                $contiene_alertas = true;
+                $referencias = $items_con_alerta->pluck('referencia');
+                $referencias = $referencias->implode(', ');
+            }else{
+                $contiene_alertas = false;
+                $referencias = null;
+            }
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Alertas obtenidas exitosamente.',
+                'contiene_alertas' => $contiene_alertas,
+                'referencias' => $referencias
+            ]);
+            
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'Error al obtener las alertas: ' . $th->getMessage()
+            ]);
+        }
+    }
 }

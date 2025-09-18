@@ -39,192 +39,103 @@ Vue.component("comp-cotizacion", {
     },
 
     FinalizarCotizacion() {
-      let finalizar = true;
-  
-      this.$refs.cotizacionItems.$refs.cotizacionItem.forEach(comp => {
-        if (comp.alerta.estado == true) {
-          finalizar = false;
-        }
-      });
-  
-      if (!finalizar) {
-        Swal.fire({
-          icon: 'warning',
-          title: 'Alerta',
-          text: 'Hay artículos con alertas. Por favor, corrígelos antes de finalizar la cotización.',
-          confirmButtonText: 'Aceptar',
-        });
-  
-        return false;
-      }
 
-      Swal.fire({
-        icon: 'warning',
-        title: '¿Está seguro de Finalizar?',
-        text: 'La cotización se marcará como finalizada y pasará a revisión.',
-        showCancelButton: true,
-        confirmButtonText: 'Aceptar',
-        cancelButtonText: 'Cancelar',
-      }).then((result) => {
-        if (result.isConfirmed) {
+      vue_global.ajax_peticion("BuscarAlertasCotizacion", { idCotizacion: this.id }, [
+        (respuesta) => {
+          if (respuesta.status == 'success') {
+            if (respuesta.contiene_alertas == true) {
+              Swal.fire({
+                icon: 'warning',
+                title: 'Alerta',
+                text: 'Hay artículos con alertas. Por favor, corrígelos antes de finalizar la cotización. Referencias: ' + respuesta.referencias,
+                confirmButtonText: 'Aceptar',
+              });
 
-          const registro = {
-            idCotizacion: this.id,
-            estado: 1 // Estado 1 para "Creado"
-          };
-    
-          vue_global.ajax_peticion("CambiarEstadoCotizacion", registro, [
-            (respuesta) => {
-              if (respuesta.status == 'success') {
-                Swal.fire({
-                  icon: 'success',
-                  title: 'Éxito',
-                  text: 'La cotización ha sido creada.',
-                  timer: 1500,
-                });
+              return false;
+            }else{
 
-                vue_cotizaciones.tipoVista = 'lista';
-
-                let asunto = `Nueva Cotización - ${respuesta.codigo_cotizacion}`;
-                const urlBase = window.location.origin;
-                const enlace = `${urlBase}/cotizaciones?id=${this.id}`;
-                let cuerpoBoton = `
-                    <div style="text-align: center; margin: 20px 0;">
-                        <a href="${enlace}"
-                        style="background-color: #3577f1; color: white; padding: 12px 24px; text-decoration: none;
-                                border-radius: 6px; display: inline-block; font-weight: bold;">
-                            Ir a Skala
-                        </a>
-                    </div>
-                `;
-                let cuerpoMensaje = `
-                  <p>Se ha creado una nueva cotización y ya se encuentra disponible para revisión. Asegúrate de revisar y confirmar cualquier detalle relevante.</p>
-                  <p><strong>Código: </strong> ${respuesta.codigo_cotizacion}</p>
-                  <p><strong>Obra: </strong> ${respuesta.obra}</p>
-                  ${cuerpoBoton}
-                `;
-
-                vue_global.enviar_correo_estandar(
-                    respuesta.correos,
-                    asunto,
-                    cuerpoMensaje
-                );
-
-                // nueva notificacion
-                let tipoNotificacion = 'alerta';
-                let tituloNotificacion = 'Nueva Cotización';
-                let mensajeNotificacion = `Se ha creado una nueva cotización: ${respuesta.codigo_cotizacion} - ${respuesta.obra}`;
-                let modulo = 'cotizaciones';
-                let idRegistro = this.id;
-
-                vue_global.nueva_notificacion(tipoNotificacion, tituloNotificacion, mensajeNotificacion, modulo, respuesta.correos, idRegistro);
-
-              } else {
-                Swal.fire({
-                  icon: 'error',
-                  title: 'Error',
-                  text: respuesta.mensaje,
-                  confirmButtonText: 'Aceptar',
-                });
-              }
+              Swal.fire({
+                icon: 'question',
+                title: '¿Está seguro de Finalizar?',
+                text: 'La cotización se marcará como finalizada y pasará a revisión.',
+                showCancelButton: true,
+                confirmButtonText: 'Aceptar',
+                cancelButtonText: 'Cancelar',
+              }).then((result) => {
+                if (result.isConfirmed) {
+        
+                  const registro = {
+                    idCotizacion: this.id,
+                    estado: 1 // Estado 1 para "Creado"
+                  };
+            
+                  vue_global.ajax_peticion("CambiarEstadoCotizacion", registro, [
+                    (respuesta) => {
+                      if (respuesta.status == 'success') {
+                        Swal.fire({
+                          icon: 'success',
+                          title: 'Éxito',
+                          text: 'La cotización ha sido creada.',
+                          timer: 1500,
+                        });
+        
+                        vue_cotizaciones.tipoVista = 'lista';
+        
+                        let asunto = `Nueva Cotización - ${respuesta.codigo_cotizacion}`;
+                        const urlBase = window.location.origin;
+                        const enlace = `${urlBase}/cotizaciones?id=${this.id}`;
+                        let cuerpoBoton = `
+                            <div style="text-align: center; margin: 20px 0;">
+                                <a href="${enlace}"
+                                style="background-color: #3577f1; color: white; padding: 12px 24px; text-decoration: none;
+                                        border-radius: 6px; display: inline-block; font-weight: bold;">
+                                    Ir a Skala
+                                </a>
+                            </div>
+                        `;
+                        let cuerpoMensaje = `
+                          <p>Se ha creado una nueva cotización y ya se encuentra disponible para revisión. Asegúrate de revisar y confirmar cualquier detalle relevante.</p>
+                          <p><strong>Código: </strong> ${respuesta.codigo_cotizacion}</p>
+                          <p><strong>Obra: </strong> ${respuesta.obra}</p>
+                          ${cuerpoBoton}
+                        `;
+        
+                        vue_global.enviar_correo_estandar(
+                            respuesta.correos,
+                            asunto,
+                            cuerpoMensaje
+                        );
+        
+                        // nueva notificacion
+                        let tipoNotificacion = 'alerta';
+                        let tituloNotificacion = 'Nueva Cotización';
+                        let mensajeNotificacion = `Se ha creado una nueva cotización: ${respuesta.codigo_cotizacion} - ${respuesta.obra}`;
+                        let modulo = 'cotizaciones';
+                        let idRegistro = this.id;
+        
+                        vue_global.nueva_notificacion(tipoNotificacion, tituloNotificacion, mensajeNotificacion, modulo, respuesta.correos, idRegistro);
+        
+                      } else {
+                        Swal.fire({
+                          icon: 'error',
+                          title: 'Error',
+                          text: respuesta.mensaje,
+                          confirmButtonText: 'Aceptar',
+                        });
+                      }
+                    }
+                  ]);
+                }
+              });
+              
             }
-          ]);
+          }
         }
-      });
+      ]);
+
 
 
     },
-
-    // CambiarEstadoCotizacionPromesa(registro) {
-    //   return new Promise((resolve, reject) => {
-    //     vue_global.ajax_peticion("CambiarEstadoCotizacion", registro, [
-    //       (respuesta) => {
-    //         if (respuesta.status === "success") {
-    //           resolve(respuesta);
-    //         } else {
-    //           reject(respuesta);
-    //         }
-    //       }
-    //     ]);
-    //   });
-    // },
-  
-    // async FinalizarCotizacion() {
-    //   // 1) Validación de alertas
-    //   let puede = this.$refs.cotizacionItems.$refs.cotizacionItem.every(
-    //     comp => !comp.alerta.estado
-    //   );
-    //   if (!puede) {
-    //     await Swal.fire({
-    //       icon: 'warning',
-    //       title: 'Alerta',
-    //       text: 'Hay artículos con alertas. Por favor, corrígelos antes de finalizar la cotización.',
-    //       confirmButtonText: 'Aceptar',
-    //     });
-    //     return;
-    //   }
-  
-    //   // 2) Confirmación
-    //   const { isConfirmed } = await Swal.fire({
-    //     icon: 'warning',
-    //     title: '¿Está seguro de Finalizar?',
-    //     text: 'La cotización se marcará como finalizada y pasará a revisión.',
-    //     showCancelButton: true,
-    //     confirmButtonText: 'Aceptar',
-    //     cancelButtonText: 'Cancelar',
-    //   });
-    //   if (!isConfirmed) return;
-  
-    //   // 3) Llamada al servidor para cambiar estado
-    //   const registro = { idCotizacion: this.id, estado: 1 };
-
-    //   let respuesta;
-
-    //   try {
-    //     respuesta = await this.CambiarEstadoCotizacionPromesa(registro);
-    //   } catch (err) {
-    //     return Swal.fire({
-    //       icon: 'error',
-    //       title: 'Error',
-    //       text: err.mensaje || 'No se pudo finalizar la cotización.',
-    //       confirmButtonText: 'Aceptar',
-    //     });
-    //   }
-  
-    //   // 4) Mostrar éxito localmente
-    //   await Swal.fire({
-    //     icon: 'success',
-    //     title: 'Éxito',
-    //     text: 'La cotización ha sido creada.',
-    //     timer: 1500,
-    //   });
-  
-    //   // 5) Ahora que ya termina la petición de estado y tienes
-    //   //    todos los datos en `respuesta`, envías el correo
-    //   const asunto = `Nueva Cotización - ${respuesta.codigo_cotizacion}`;
-    //   const cuerpoMensaje = `
-    //     <p>Se ha creado una nueva cotización y ya se encuentra disponible para revisión. Asegúrate de revisar y confirmar cualquier detalle relevante.</p>
-    //     <p><strong>Código: </strong> ${respuesta.codigo_cotizacion}</p>
-    //     <p><strong>Obra: </strong> ${respuesta.obra}</p>
-    //   `;
-    //   // Si enviar_correo_estandar devuelve promesa, haz:
-    //   // await vue_global.enviar_correo_estandar(respuesta.correos, asunto, cuerpoMensaje);
-    //   // Si no, simplemente llamarlo — ya no interferirá con el flujo:
-    //   vue_global.enviar_correo_estandar(respuesta.correos, asunto, cuerpoMensaje);
-  
-    //   // 6) Y por último la notificación
-    //   vue_global.nueva_notificacion(
-    //     'alerta',
-    //     'Nueva Cotización',
-    //     `Se ha creado una nueva cotización: ${respuesta.codigo_cotizacion} - ${respuesta.obra}`,
-    //     'cotizaciones',
-    //     respuesta.correos,
-    //     this.id
-    //   );
-  
-    //   // 7) Finalmente vuelves a la vista de lista
-    //   vue_cotizaciones.tipoVista = 'lista';
-    // },
     
     PausarCotizacion() {
       vue_cotizaciones.tipoVista = 'lista';

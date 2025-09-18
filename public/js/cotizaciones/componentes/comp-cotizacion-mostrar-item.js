@@ -4,11 +4,39 @@ Vue.component('comp-cotizacion-mostrar-item', {
   data() {
     return {
       mostrarCostosItem: false, // Para inicializar el componente de costos por item
+
+      alerta: {
+        estado: false, // true: alerta activa, false: alerta inactiva
+        mensaje: "",
+      },
     };
   },
   methods: {
     formatear_numeros(numero) {
       return vue_global.formatear_numeros(numero);
+    },
+
+    // Función helper para convertir JSON string a objeto y extraer mensaje
+    obtenerMensajeAlerta(alerta) {
+      try {
+        if (!alerta) return '';
+        
+        // Si ya es un objeto, extraer mensaje directamente
+        if (typeof alerta === 'object') {
+          return alerta.mensaje || '';
+        }
+        
+        // Si es string, parsear a JSON y extraer mensaje
+        if (typeof alerta === 'string') {
+          const alertaObj = JSON.parse(alerta);
+          return alertaObj.mensaje || '';
+        }
+        
+        return '';
+      } catch (error) {
+        console.error('Error al parsear alerta:', error);
+        return '';
+      }
     },
 
     AbrirModalCostosItem() {
@@ -19,7 +47,13 @@ Vue.component('comp-cotizacion-mostrar-item', {
       }, 500);
     },
   },
-  props: ['item', 'index'],
+  mounted() {
+    this.$nextTick(() => {
+      // re-inicializa tooltip si quieres
+      $('[data-bs-toggle="tooltip"]').tooltip();
+    });
+  },
+  props: ['item', 'index', 'ocultarReferencia'],
   computed: {
     itemColor() {
       let color = "";
@@ -29,8 +63,40 @@ Vue.component('comp-cotizacion-mostrar-item', {
         color = "info";
       }
 
+      if (this.item.is_alerta == 1) {
+        color = "danger";
+      }
+
       return color;
     },
+
+    itemAlerta() {
+      try {
+        let alertaObj = null;
+        
+        // Convertir alerta a objeto si es necesario
+        if (typeof this.item.alerta === "string") {
+          alertaObj = JSON.parse(this.item.alerta);
+        } else if (typeof this.item.alerta === "object") {
+          alertaObj = this.item.alerta;
+        }
+        
+        if (alertaObj) {
+          this.alerta.estado = this.item.is_alerta == 1;
+          this.alerta.mensaje = alertaObj.mensaje || "";
+        } else {
+          this.alerta.estado = false;
+          this.alerta.mensaje = "";
+        }
+        
+        return this.alerta;
+      } catch (error) {
+        console.error('Error al procesar alerta del item:', error);
+        this.alerta.estado = false;
+        this.alerta.mensaje = "";
+        return this.alerta;
+      }
+    }
   },
   template: /* vue-html */ `
     <div class="card mb-2">
@@ -47,7 +113,7 @@ Vue.component('comp-cotizacion-mostrar-item', {
               :aria-controls="'collapseOne' + item.id"
             >
               <div class="row align-items-center g-3 w-100">
-                <div class="col-auto d-flex ps-0">
+                <div class="col-auto d-flex ps-0" v-if="!ocultarReferencia">
                   <div class="avatar-sm p-1 py-2 h-auto rounded-3 border" :class="'bg-soft-' + itemColor + ' border-' + itemColor ">
                     <div class="text-center">
                       <h5 class="mb-0" :class="'text-' + itemColor">{{ index + 1 }}</h5>
@@ -156,11 +222,12 @@ Vue.component('comp-cotizacion-mostrar-item', {
                       <th class="py-1">$/Total</th>
                       <th class="py-1" style="min-width: 160px">Notas</th>
                       <th class="py-1 text-center" style="width: 10px">M2</th>
+                      <th class="py-0"></th>
                     </tr>
                   </thead>
                   <tbody>
             
-                    <tr v-for="line in composicion.lines">
+                    <tr v-for="line in composicion.lines" :class="line.alerta != null ? 'bg-danger bg-opacity-10' : ''">
                       <td 
                         class="py-2 text-uppercase text-truncate" 
                         style="cursor: pointer; max-width: 320px !important;"
@@ -230,6 +297,14 @@ Vue.component('comp-cotizacion-mostrar-item', {
                           >
                         </div>
                       </td>
+
+                      <td class="py-1">
+                        <div class="hstack gap-3 fs-15">
+                          <a href="javascript:void(0);" class="link-danger" v-if="line.alerta != null">
+                            <i class=" ri-alert-line" data-bs-toggle="tooltip" data-bs-placement="top" :title="obtenerMensajeAlerta(line.alerta)"></i>
+                          </a>
+                        </div>
+                      </td>
                 
 
                   </tr>
@@ -262,6 +337,10 @@ Vue.component('comp-cotizacion-mostrar-item', {
                 </table>
               </div>
 
+              <div class="alert alert-danger alert-border-left alert-dismissible fade show mx-2" role="alert" v-if="itemAlerta.estado == true">
+                <i class="ri-error-warning-line me-3 align-middle"></i> <strong>Alerta</strong> - {{ itemAlerta.mensaje || "" }}
+              </div>
+
               <div class="row" v-if="item.notas">
                 <label class="form-label ms-3">Notas</label>
                 <div class="text-muted fs-12 ms-3 notas-item" v-html="item.notas"></div>
@@ -278,12 +357,14 @@ Vue.component('comp-cotizacion-mostrar-item', {
               <h5 class="modal-title text-uppercase" :id="'modal-costos-item-label-' + item.id ">{{ item.referencia }}</h5>
               <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="modal-body">
+            <div class="modal-body p-0">
               
               <comp-cotizacion-detalles-costos-item 
                 :id-item-cotizacion="item.id" 
                 :id-cotizacion="null"
                 :tipo-costos="'unitario'"
+                :mostrar-info-item="false"
+                :info-item="null"
                 :key="'detalles-costos-item-' + item.id"
                 :ref="'detalles-costos-item-' + item.id"
                 v-if="mostrarCostosItem"

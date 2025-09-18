@@ -359,9 +359,6 @@ class CotizacionComparadorController extends Controller
                                     'id_precio',
                                     'valor_unit',
                                     'valor_total',
-                                    'id_precio_mo',
-                                    'valor_unit_mo',
-                                    'valor_total_mo',
                                     'notas',
                                 ])
                                 ->get()
