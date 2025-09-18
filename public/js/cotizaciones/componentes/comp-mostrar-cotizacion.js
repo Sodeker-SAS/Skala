@@ -1637,7 +1637,7 @@ Vue.component("comp-mostrar-cotizacion", {
     <!-- end row -->
 
     <div id="modal-costos-item" class="modal fade" tabindex="-1" aria-labelledby="modal-costos-item-label" aria-hidden="true" style="display: none;">
-      <div class="modal-dialog" :class="tipoVisualizadorCostos == 'detalle venta' ? 'modal-xl' : ''">
+      <div class="modal-dialog" :class="tipoVisualizadorCostos == 'detalle venta' && tipoCostos != 'total' ? 'modal-xl' : ''">
         <div class="modal-content">
           <div class="modal-header">
             <h5 class="modal-title text-uppercase" id="modal-costos-item-label">{{ mostrarCostosItem.referenciaItem }}</h5>
@@ -1660,14 +1660,14 @@ Vue.component("comp-mostrar-cotizacion", {
             
             
             <comp-cotizacion-mostrar-item
-              v-show="tipoVisualizadorCostos == 'detalle venta'"
+              v-show="tipoVisualizadorCostos == 'detalle venta' && tipoCostos == 'unitario'"
               :item="mostrarCostosItem.infoItem"
               :index="mostrarCostosItem.referenciaItem"
               :ocultar-referencia="true"
             ></comp-cotizacion-mostrar-item>
             
             <comp-cotizacion-detalles-costos-item 
-              v-show="tipoVisualizadorCostos == 'unitario'"
+              v-show="tipoVisualizadorCostos == 'unitario' || tipoCostos == 'total'"
               :id-cotizacion="idCotizacion"
               :id-item-cotizacion="mostrarCostosItem.idItemCotizacionMostrarCostos" 
               :tipo-costos="tipoCostos"
