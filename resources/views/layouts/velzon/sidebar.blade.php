@@ -64,7 +64,8 @@
                         Auth::user()->hasRole('direccionCalidad') ||
                         Auth::user()->hasRole('directorobra') ||
                         Auth::user()->hasRole('residente_obra') ||
-                        Auth::user()->hasRole('api')
+                        Auth::user()->hasRole('api') ||
+                        Auth::user()->hasRole('auditoria')
                         )
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="contratos">

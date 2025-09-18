@@ -1399,7 +1399,7 @@
                                             <th class="all" v-if="Tipouser == 'admin'">Asesor</th>
                                             <th>Costo directo</th>
                                             <th>Estado</td>
-                                            <th class="all"> Acciones</th>
+                                            <th class="all" v-if="Tipouser != 'auditoria'"> Acciones</th>
                                         </tr>
                                     </thead>
                                     <tbody class="list form-check-all" id="tboby">
@@ -1483,7 +1483,7 @@
                                                     v-else-if="reg.estado=='RADICADO'">APROBADO</span>
                                                 <span class="badge badge-soft-" v-else></span>
                                             </td>
-                                            <td>
+                                            <td v-if="Tipouser != 'auditoria'">
                                                 <div class="d-flex flex-shrink-0"
                                                     v-if="Tipouser != 'presupuestos' && Tipouser!='compras' && Tipouser!='contabilidad' && Tipouser!='direccionCalidad'">
                                                     <a class="link-primary" @click="NoAccion('editar')" href="#!"
@@ -1702,7 +1702,8 @@
                                                     {{-- Acciones --}}
                                                     <a class="text-reset dropdown-btn" href="#"
                                                         data-bs-toggle="dropdown" aria-haspopup="true"
-                                                        aria-expanded="false">
+                                                        aria-expanded="false"
+                                                        v-if="Tipouser != 'auditoria'">
                                                         <span class="text-muted">
                                                             <i class="mdi mdi-dots-vertical align-middle fs-20"></i>
                                                         </span>
@@ -2120,7 +2121,7 @@
                                                     </div>
                                                     <div class="col-md-3" style="text-align: right;">
                                                         <button class="btn btn-success btn-sm"
-                                                            v-if="Tipouser != 'directorobra' && Tipouser != 'coordinador_obra' && Tipouser != 'residente_obra' && Tipouser != 'supervisorObra'"
+                                                            v-if="Tipouser != 'directorobra' && Tipouser != 'coordinador_obra' && Tipouser != 'residente_obra' && Tipouser != 'supervisorObra' && Tipouser != 'auditoria'"
                                                             @click="NuevoMiembroContrato()">
                                                             Agregar <i class="fa-solid fa-plus"></i>
                                                         </button>
