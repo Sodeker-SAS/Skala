@@ -8,6 +8,7 @@ let vue_control_ensamble = new Vue({
             fecha: "",
             estado: "",
             id: "",
+            id_radicado: "",
             adjuntos: [],
         },
         registroOrden: {
@@ -317,6 +318,7 @@ let vue_control_ensamble = new Vue({
                 fecha: "",
                 estado: "",
                 id: "",
+                id_radicado: "",
                 adjuntos: [],
             };
         },
@@ -1400,9 +1402,9 @@ let vue_control_ensamble = new Vue({
                 });
             });
         },
-        CambiarTab(tab) {
-            this.tabActivo = tab;
-        },
+        // CambiarTab(tab) {
+        //     this.tabActivo = tab;
+        // },
         MostrarSolicitudMaterial() {
             this.vistaActiva = "solicitud_material";
             this.ListarRadicadosSolicitudMateriales();
@@ -1417,7 +1419,7 @@ let vue_control_ensamble = new Vue({
             this.radicados_solicitud_material = [];
             this.vistaActiva = "control_ensamble";
             this.intentoValidacion = false;
-            this.tabActivo = "radicados";
+            // this.tabActivo = "radicados";
         },
         VolverSolicitudMaterial() {
             $("#listado-ordenes").addClass("oculto");
@@ -1429,19 +1431,12 @@ let vue_control_ensamble = new Vue({
             $("#detalle-solicitud").addClass("oculto");
             $("#listado-principal").removeClass("oculto");
         },
-        MostrarOrdenes(id) {
+        SeleccionarRadicado(radicado) {
             this.LimpiarRegistro();
             let registro = {
-                id: id,
+                id: radicado.id,
                 tipoUser: this.tipoUser,
                 idUsuario: this.registroOperario.id,
-            };
-            //buscar en this.radicados_solicitud_material y llenar this.registro con un find o filter
-            this.registro = {
-                ...this.radicados_solicitud_material.find(
-                    (control) => control.id == id
-                ),
-                adjuntos: [],
             };
             this.ordenes_produccion_radicados = [];
             this.ordenes_produccion_radicadosold = [];
@@ -1449,11 +1444,20 @@ let vue_control_ensamble = new Vue({
             this.btnMostrarOrdenes = "ver";
             vue_global.ajax_peticion("MostrarOrdenesRadicado", registro, [
                 (respuesta) => {
+                    this.registro = {
+                        id: radicado.id,
+                        id_radicado: radicado.id_radicado,
+                        consecutivo: respuesta.consecutivo,
+                        fecha: respuesta.fecha,
+                        consecutivo_radicado: radicado.consecutivo_radicado,
+                        nombre_obra: radicado.nombre_obra,
+                    };
                     this.ordenes_produccion_radicados =
                         respuesta.ordenes_produccion_radicados;
                     this.ordenes_produccion_radicadosold =
                         respuesta.ordenes_produccion_radicados;
                     this.materialesold = respuesta.materiales;
+                    $("#modalSeleccionarRadicado").modal("hide");
                     $("#listado-ordenes").removeClass("oculto");
                     $("#barraSuperiorSolicitud").removeClass("oculto");
                     $("#listado-principal").addClass("oculto");
@@ -2223,6 +2227,9 @@ let vue_control_ensamble = new Vue({
                         respuesta.solicitudes_materiales;
                 },
             ]);
+        },
+        NuevaSolicitud() {
+            $("#modalSeleccionarRadicado").modal("show");
         },
     },
     created() {

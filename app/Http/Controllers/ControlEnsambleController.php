@@ -801,9 +801,9 @@ class ControlEnsambleController extends Controller
         $materiales = [];
         try {
             $id_radicado = DB::table('control_ensamble')
-            ->select('control_ensamble.id_radicado')
-            ->where('control_ensamble.id', $datos->id)
-            ->value('id_radicado');
+                ->select('control_ensamble.id_radicado')
+                ->where('control_ensamble.id', $datos->id)
+                ->value('id_radicado');
 
             if ($tipoUser == 'ensamble') {
                 $ordenes_produccion_radicados = DB::table('ordenes_produccion_radicados')
@@ -830,9 +830,6 @@ class ControlEnsambleController extends Controller
                             ->where('ordenes_produccion_ensamble_responsables.id_orden_produccion', $item->id)
                             ->pluck('users.name')
                             ->implode(' - ');
-                        $item->cantidad_solicitudes = DB::table('solicitudes_materiales')
-                            ->where('id_orden_produccion', $item->id)
-                            ->count();
                         return $item;
                     });
             }else{
@@ -862,38 +859,42 @@ class ControlEnsambleController extends Controller
                             ->where('ordenes_produccion_ensamble_responsables.id_orden_produccion', $item->id)
                             ->pluck('users.name')
                             ->implode(' - ');
-                        $item->cantidad_solicitudes = DB::table('solicitudes_materiales')
-                            ->where('id_orden_produccion', $item->id)
-                            ->count();
                         return $item;
                     });
             }
 
             $materiales = DB::table('materiales as m')
-            ->leftJoin('solicitudes_materiales_lines as sml', function($join) use ($id_radicado) {
-                $join->on('m.id', '=', 'sml.id_material')
-                    ->where('sml.id_radicado', '=', $id_radicado);
-            })
-            ->where('m.id_radicado', $id_radicado)
-            ->where('m.id_categoria_material', 1)
-            ->select(
-                'm.id',
-                'm.referencia',
-                'm.id_radicado',
-                'm.descripcion',
-                DB::raw('m.cantidad as cantidad_real'),
-                DB::raw('(m.cantidad - COALESCE(SUM(sml.cantidad), 0)) as cantidad'),
-                DB::raw('false as seleccionado'),
-                DB::raw('0 as cantidad_solicitar')
-            )
-            ->groupBy('m.id', 'm.referencia', 'm.id_radicado', 'm.descripcion', 'm.cantidad')
-            ->get();
+                ->leftJoin('solicitudes_materiales_lines as sml', function($join) use ($id_radicado) {
+                    $join->on('m.id', '=', 'sml.id_material')
+                        ->where('sml.id_radicado', '=', $id_radicado);
+                })
+                ->where('m.id_radicado', $id_radicado)
+                ->where('m.id_categoria_material', 1)
+                ->select(
+                    'm.id',
+                    'm.referencia',
+                    'm.id_radicado',
+                    'm.descripcion',
+                    DB::raw('m.cantidad as cantidad_real'),
+                    DB::raw('(m.cantidad - COALESCE(SUM(sml.cantidad), 0)) as cantidad'),
+                    DB::raw('false as seleccionado'),
+                    DB::raw('0 as cantidad_solicitar')
+                )
+                ->groupBy('m.id', 'm.referencia', 'm.id_radicado', 'm.descripcion', 'm.cantidad')
+                ->get();
+
+            $consecutivo = DB::table('solicitudes_materiales')
+                ->orderBy('id', 'desc')
+                ->value('consecutivo');
+            $consecutivo = $consecutivo ? str_pad((int)$consecutivo + 1, 3, "0", STR_PAD_LEFT) : "001";
             $mensaje = [
                 "Titulo" => "Éxito",
                 "Respuesta" => "Se obtuvieron las órdenes de producción del radicado.",
                 "Tipo" => "success",
                 "ordenes_produccion_radicados" => $ordenes_produccion_radicados,
-                "materiales"=> $materiales
+                "materiales"=> $materiales,
+                "fecha" => date('Y-m-d H:i:s'),
+                "consecutivo" => $consecutivo,
             ];
         } catch (\Throwable $th) {
             dd($th); // Puedes descomentar esto para debug
