@@ -89,7 +89,10 @@ var vue_precios_tipologias = new Vue({
 
             if (esVacio(archivo))
                 return mostrarAlerta("Seleccione un archivo para importar.");
-            if (this.mostrarAlerta) return mostrarAlerta("Ya existe una lista de precios activa para esta tipología.");
+            if (this.mostrarAlerta)
+                return mostrarAlerta(
+                    "Ya existe una lista de precios activa para esta tipología."
+                );
 
             this.registro.id_tipologia = id_tipologia;
             this.registro.id_sistema = id_sistema;
@@ -223,7 +226,9 @@ var vue_precios_tipologias = new Vue({
             }
             this.$nextTick(() => {
                 //Limpiar el select de tipologias
-                $("#sel_tipologia").val("0").trigger("change");
+                if (this.tipoVista != "ver") {
+                    $("#sel_tipologia").val("0").trigger("change");
+                }
                 //Destruir del select2 de tipologias y volverlo a inicializar
                 $("#sel_tipologia").select2("destroy");
                 $("#sel_tipologia").select2({
@@ -260,15 +265,15 @@ var vue_precios_tipologias = new Vue({
             this.precios_tipologias = personasFiltradas;
             this.InicializarTabla("tabla-precios-tipologias");
         },
-        HabilitarEdicion(){
+        HabilitarEdicion() {
             this.tipoVista = "editar";
         },
-        initSelect2(){
+        initSelect2() {
             $(".select2").select2({
                 dropdownParent: $("#modal-importar"),
             });
         },
-        HideCargando(){
+        HideCargando() {
             $("#layout-wrapper").css("display", "");
             $("#cargando-skala").css("display", "none");
         },
@@ -337,7 +342,7 @@ var vue_precios_tipologias = new Vue({
                     }
                 });
         },
-        CambiarEstadoPrecioTipologia(estado, title){
+        CambiarEstadoPrecioTipologia(estado, title) {
             let swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
                     confirmButton: "btn btn-success",
@@ -357,27 +362,34 @@ var vue_precios_tipologias = new Vue({
                     reverseButtons: true,
                 })
                 .then((result) => {
-                if (result.isConfirmed) {
-                    let registro = {
-                        id: this.registro.id,
-                        estado: estado,
-                    };
-                    vue_global.ajax_peticion("CambiarEstadoPrecioTipologia", registro, [
-                        (respuesta) => {
-                            Swal.fire({
-                                icon: respuesta.Tipo,
-                                title: respuesta.Titulo,
-                                text: respuesta.Respuesta,
-                                timer: respuesta.Tipo == "success" ? 1500 : "",
-                            });
-                            if (respuesta.Tipo == "success") {
-                                $("#modal-importar").modal("hide");
-                                this.ListarPreciosTipologias();
-                            }
-                        },
-                    ]);
-                }
-            });
+                    if (result.isConfirmed) {
+                        let registro = {
+                            id: this.registro.id,
+                            estado: estado,
+                        };
+                        vue_global.ajax_peticion(
+                            "CambiarEstadoPrecioTipologia",
+                            registro,
+                            [
+                                (respuesta) => {
+                                    Swal.fire({
+                                        icon: respuesta.Tipo,
+                                        title: respuesta.Titulo,
+                                        text: respuesta.Respuesta,
+                                        timer:
+                                            respuesta.Tipo == "success"
+                                                ? 1500
+                                                : "",
+                                    });
+                                    if (respuesta.Tipo == "success") {
+                                        $("#modal-importar").modal("hide");
+                                        this.ListarPreciosTipologias();
+                                    }
+                                },
+                            ]
+                        );
+                    }
+                });
         },
         ObtenerRolUsuario() {
             vue_global.ajax_peticion("ObtenerRolUsuario", null, [
@@ -411,7 +423,7 @@ var vue_precios_tipologias = new Vue({
             });
 
             this.mostrarAlerta = !!encontrada;
-        }
+        },
     },
     mounted() {
         this.ObtenerRolUsuario();
