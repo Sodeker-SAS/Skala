@@ -1,5 +1,8 @@
 Vue.component("comp-cotizacion-item-composicion", {
   name: "comp-cotizacion-item-composicion",
+  inject: [
+    "BuscarAlertasItem",
+  ],
   data: function () {
     return {
       detalles: [],
@@ -168,6 +171,7 @@ Vue.component("comp-cotizacion-item-composicion", {
                   );
                   this.CalcularTotalesComposicionPost();
                   this.BuscarArticuloVentaneria();
+                  this.BuscarAlertasItem();
                 }
               },
             ]

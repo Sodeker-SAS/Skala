@@ -349,19 +349,15 @@ Vue.component("comp-cotizacion-item-composicion-line", {
         this.registro.valorTotal = null;
         this.registro.notas = "";
       }
-      this.registro.aplicaSumaM2 =
-        this.registro.tipoArticulo == "ventaneria" &&
-        this.registro.idUnidadMedida == 9; // M2
+      this.registro.aplicaSumaM2 = this.registro.tipoArticulo == "ventaneria" && this.registro.idUnidadMedida == 9; // M2
 
       const idUnidadMedida = Number(this.registro.idUnidadMedida);
 
       const OPCIONES_HABILITAR_LARGO = [17, 9]; // 17: ML (metros lineales), 9: M2 (metros cuadrados)
       const OPCIONES_HABILITAR_ALTO = [9]; // 9: M2 (metros cuadrados)
 
-      this.habilitarLargo =
-        OPCIONES_HABILITAR_LARGO.includes(idUnidadMedida);
-      this.habilitarAlto =
-        OPCIONES_HABILITAR_ALTO.includes(idUnidadMedida);
+      this.habilitarLargo = OPCIONES_HABILITAR_LARGO.includes(idUnidadMedida);
+      this.habilitarAlto = OPCIONES_HABILITAR_ALTO.includes(idUnidadMedida);
 
       if (!hideModal) {
         $("#modal-articulo-" + this.registro.id).modal("hide");
@@ -379,13 +375,14 @@ Vue.component("comp-cotizacion-item-composicion-line", {
         }, 1500);
 
         this.$nextTick(() => {
-          if (!this.cargandoInformacionLine) {
+          if (!this.cargandoInformacionLine || this.item.is_editable == true) {
             this.clearEdits();
 
             this.registro.cantidad = 1;
             this.registro.largo = this.item.largo;
             this.registro.alto = this.item.alto;
-            
+            console.log('registro:', this.registro);
+            console.log('item:', this.item);
             this.cargarRegistroEnCeldas();
             this.initInputs();
           }
@@ -399,7 +396,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
         this.$emit("buscar-articulo-ventaneria");
 
         this.$nextTick(() => {
-          if (!this.cargandoInformacionLine) {
+          if (!this.cargandoInformacionLine || this.item.is_editable == true) {
             this.registro.cantidad = this.registroArticuloVentaneria.cantidad;
             this.registro.largo = this.registroArticuloVentaneria.largo;
             this.registro.alto = this.registroArticuloVentaneria.alto;
@@ -664,10 +661,10 @@ Vue.component("comp-cotizacion-item-composicion-line", {
 
       this.cargandoInformacionLine = true;
 
-      if (this.item.is_duplicado == true) {
+      if (this.item.is_editable == true) {
         this.cargandoInformacionLine = false;
       }
-      
+
       // 1) Mapea tipo
       const tipos = {
         1: "ventaneria",

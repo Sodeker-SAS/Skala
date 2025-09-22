@@ -2113,6 +2113,7 @@ class CotizacionesController extends Controller {
                 'valor_total' => $cotizacionItem->valor_total,
                 'notas' => $cotizacionItem->notas,
                 'estado' => $cotizacionItem->estado,
+                'is_editable' => true,
             ];
 
             return response()->json([
@@ -7877,8 +7878,9 @@ class CotizacionesController extends Controller {
 
                 $area_ventaneria = $composicion_lines->where('tipo', 1)->sum('total');
                 $area_vidrio = $composicion_lines->where('tipo', 4)->sum('total');
+                $contiene_ventaneria = $composicion_lines->where('tipo', 1)->count() > 0;
 
-                if ($area_vidrio > $area_ventaneria) {
+                if ( ($area_vidrio > $area_ventaneria) && $contiene_ventaneria) {
                     $lines_vidrio = $composicion_lines->where('tipo', 4);
                     foreach ($lines_vidrio as $line) {
                         $alerta = $this->CrearAlertaComposicionLine($line->id, 'Area de vidrio mayor', 'El area de vidrio es mayor a la area de ventaneria.');
