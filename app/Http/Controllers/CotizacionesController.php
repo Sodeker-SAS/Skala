@@ -1912,6 +1912,13 @@ class CotizacionesController extends Controller {
                 }
             }
 
+            $ultima_version = Cotizacion::find($id_cotizadion)->id_version_actual;
+            $version_cotizacion = CotizacionVersion::find($ultima_version);
+            $ids_items = json_decode($version_cotizacion->ids_items, true);
+            array_push($ids_items, $nuevo_item->id);
+            $version_cotizacion->ids_items = json_encode($ids_items);
+            $version_cotizacion->save();
+
             return response()->json([
                 'status' => 'success',
                 'titulo' => 'Éxito',
@@ -1920,6 +1927,7 @@ class CotizacionesController extends Controller {
             ]);
             
         } catch (\Throwable $th) {
+            dd($th);
             return response()->json([
                 'status' => 'error',
                 'titulo' => 'Error',

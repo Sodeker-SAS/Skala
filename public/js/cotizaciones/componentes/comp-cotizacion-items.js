@@ -299,6 +299,7 @@ Vue.component("comp-cotizacion-items", {
       vue_global.ajax_peticion("DuplicarItemCotizacion", registro, [
         (respuesta) => {
           if (respuesta.status == "success") {
+            respuesta.nuevo_item.is_duplicado = true;
             this.items.push(respuesta.nuevo_item);
             Swal.fire({
               title: "Éxito",
