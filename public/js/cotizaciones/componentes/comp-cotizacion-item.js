@@ -2,8 +2,11 @@ Vue.component("comp-cotizacion-item", {
   name: "comp-cotizacion-item",
   inject: ["CalcularTotalesCotizacionPost"],
   provide() {
+    const self = this;
     return {
-      item: this.item,
+      get item() {
+        return self.item;
+      },
       BuscarAlertasItem: this.BuscarAlertasItem,
     };
   },

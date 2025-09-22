@@ -257,6 +257,7 @@ Vue.component("comp-cotizacion-items", {
       vue_global.ajax_peticion("ActualizarItemCotizacion", registro, [
         (respuesta) => {
           if (respuesta.status == "success") {
+
             const index = this.items.findIndex(
               (item) => item.id == this.registroItem.id
             );
@@ -299,7 +300,7 @@ Vue.component("comp-cotizacion-items", {
       vue_global.ajax_peticion("DuplicarItemCotizacion", registro, [
         (respuesta) => {
           if (respuesta.status == "success") {
-            respuesta.nuevo_item.is_duplicado = true;
+            respuesta.nuevo_item.is_editable = true;
             this.items.push(respuesta.nuevo_item);
             Swal.fire({
               title: "Éxito",
