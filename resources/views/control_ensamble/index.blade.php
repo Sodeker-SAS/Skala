@@ -198,7 +198,7 @@
                     </div>
                 </div>
             </div>
-            <div class="modal fade" id="modalListadoMaterial" data-bs-backdrop="static" data-bs-keyboard="false"
+            {{-- <div class="modal fade" id="modalListadoMaterial" data-bs-backdrop="static" data-bs-keyboard="false"
                 tabindex="-1" aria-labelledby="modalSeleccionarRadicadoLabel" aria-hidden="true">
                 <div class="modal-dialog modal-lg">
                     <div class="modal-content">
@@ -257,7 +257,7 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </div> --}}
             <div v-if="vistaActiva == 'solicitud_material'">
                 {{-- <div id="validacion-codigo" class="d-flex justify-content-center align-items-center " style="height: 76vh!important;">
 				<div class="row justify-content-center w-100">
@@ -311,7 +311,7 @@
                             <div class="page-title-box d-sm-flex align-items-center justify-content-between">
                                 <div class="d-flex align-items-center">
                                     <a style="cursor: pointer"
-                                        v-show="tipoUser != 'ensamble' || btnMostrar == 'ver' || btnMostrarSolicitud == 'ver'"
+                                        v-show="tipoUser != 'ensamble' || btnMostrar == 'crear' || btnMostrar == 'ver'"
                                         @click="manejarClickVolver">
                                         <i class="ri ri-arrow-left-s-line fs-20"></i>
                                     </a>
@@ -325,7 +325,7 @@
                                 <button type="submit" v-if="btnMostrar != 'crear' && (registroOperario.nombre || tipoUser != 'ensamble')"
                                     class="btn btn-sm btn-soft-primary ms-5" @click="CerrarSesion()"><i
                                         class="bx bx-power-off font-size-16 align-middle me-1"></i>Salir</button>
-                                <button type="button" class="btn btn-success btn-sm ms-2" v-if="btnMostrar == 'crear'">
+                                <button type="button" class="btn btn-success btn-sm ms-2" v-if="btnMostrar == 'crear'" @click="GuardarSolicitudMaterial()">
                                     <i class="fas fa-save me-1"></i>Guardar
                                 </button>
                             </div>
@@ -653,9 +653,9 @@
                                                         <div class="mx-auto">
                                                             <p class="text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="orden.nombres_responsables ? orden.nombres_responsables : 'SIN DEFINIR'"></p>
                                                         </div>
-                                                        <div class="ms-auto me-3">
-                                                            <a class="btn btn-soft-primary btn-sm" @click.stop="MostrarListadoMaterial(orden)">
-                                                                <i class="ri-add-line align-middle"></i> Agregar
+                                                        <div class="ms-auto me-3" v-show="btnMostrar == 'crear'">
+                                                            <a class="btn btn-soft-info btn-sm" @click.stop="AbrirFormularioSolicitudadMaterial(orden)">
+                                                                <i class="ri-add-line align-middle"></i> Solicitar Material
                                                             </a>
                                                         </div>
                                                     </div>
@@ -665,19 +665,13 @@
                                                 aria-labelledby="headingOne" >
                                                 <div class="accordion-body px-2">
                                                     <div class="row border-bottom card-radicado mx-2">
-                                                        <div class="col-2 pb-2 px-1">
+                                                        <div class="col-3 pb-2 px-1">
                                                             <h4 class="fs-13 my-1">Referencia</h4>
                                                         </div>
-                                                        <div class="col-5 pb-2 px-1">
+                                                        <div class="col-6 pb-2 px-1">
                                                             <h4 class="fs-13 my-1">Material</h4>
                                                         </div>
-                                                        <div class="col-1 pb-2 px-1 text-end">
-                                                            <h4 class="fs-13 my-1">Cantidad</h4>
-                                                        </div>
-                                                        <div class="col-1 pb-2 px-1 text-end">
-                                                            <h4 class="fs-13 my-1">Disponible</h4>
-                                                        </div>
-                                                        <div class="col-2 pb-2 px-1 text-center">
+                                                        <div class="col-2 pb-2 px-1 text-end">
                                                             <h4 class="fs-13 my-1">Solicitar</h4>
                                                         </div>
                                                         <div class="col-1 pb-2 px-1 text-center">
@@ -685,28 +679,16 @@
                                                         </div>
                                                     </div>
                                                     <div class="row border-bottom card-radicado mx-2" v-for="material in orden.materiales">
-                                                        <div class="col-2 d-flex align-items-center py-1">
+                                                        <div class="col-3 d-flex align-items-center py-2">
                                                             <h5 class="fs-13 text-truncate m-0 text-info" v-text="material.referencia"></h5>
                                                         </div>
-                                                        <div class="col-5 d-flex align-items-center py-1">
+                                                        <div class="col-6 d-flex align-items-center py-2">
                                                             <p class="text-truncate fs-12 m-0 text-uppercase px-0" v-text="material.descripcion"></p>
                                                         </div>
-                                                        <div class="col-1 d-flex align-items-center justify-content-end py-1">
-                                                            <p class="text-truncate fs-12 m-0 text-uppercase px-0" v-text="material.cantidad_real"></p>
+                                                        <div class="col-2 d-flex align-items-center justify-content-end py-2">
+                                                            <p class="text-truncate fs-12 m-0 text-uppercase px-0" v-text="material.cantidad_solicitar"></p>
                                                         </div>
-                                                        <div class="col-1 d-flex align-items-center justify-content-end py-1">
-                                                            <p class="text-truncate fs-12 m-0 text-uppercase px-0" v-text="material.cantidad"></p>
-                                                        </div>
-                                                        <div class="col-2 d-flex align-items-center py-1">
-                                                            <div class="input-step-wrapper w-100">
-                                                                <div class="input-step d-flex justify-content-center align-items-center w-100" style="margin: 0 auto;">
-                                                                    <button type="button" class="minus" @click="CambiarCantidad(material,orden.id,'restar')"><i class="ri-indeterminate-circle-line align-middle"></i></button>
-                                                                        <input type="text" class="product-quantity mx-1 w-100 formato-miles" :id="'txt_cantidad_solicitar' + orden.id + material.id" placeholder="Cantidad" style="text-align: center;" @input="ValidarCantidad(material,orden.id)">
-                                                                    <button type="button" class="plus" @click="CambiarCantidad(material,orden.id,'sumar')"><i class="ri-add-circle-line align-middle"></i></button>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-1 d-flex align-items-center justify-content-center py-1">
+                                                        <div class="col-1 d-flex align-items-center justify-content-center py-2">
                                                             <button class="btn btn-soft-danger btn-sm" @click="EliminarMaterial(material,orden)">
                                                                 <i class="ri-delete-bin-line"></i>
                                                             </button>
@@ -2378,13 +2360,13 @@
                                     aria-label="Close">Cerrar</button>
                             </div>
                             <div class="col-6">
-                                <button class="btn btn-success w-100 h-100 fs-14"
+                                {{-- <button class="btn btn-success w-100 h-100 fs-14"
                                     v-if="tipoVistaMaterial != 'cantidadesMaterial'"
-                                    @click="EnviarSolicitudMaterial()">Enviar Solicitud</button>
+                                    @click="GuardarMaterialesSeleccionados()">Guardar Materiales</button> --}}
                                 <button
                                     class="btn btn-success w-100 h-100 d-flex align-items-center justify-content-center fs-14"
                                     v-if="tipoVistaMaterial == 'cantidadesMaterial'"
-                                    @click="ContinuarSolicitud()">Continuar Solicitud</button>
+                                    @click="GuardarMaterialesSeleccionados()">Guardar Materiales</button>
                             </div>
                         </div>
                     </div>
