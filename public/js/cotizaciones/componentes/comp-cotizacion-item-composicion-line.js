@@ -661,7 +661,13 @@ Vue.component("comp-cotizacion-item-composicion-line", {
     },
 
     async MostrarComposicionLine() {
+
       this.cargandoInformacionLine = true;
+
+      if (this.item.is_duplicado == true) {
+        this.cargandoInformacionLine = false;
+      }
+      
       // 1) Mapea tipo
       const tipos = {
         1: "ventaneria",
