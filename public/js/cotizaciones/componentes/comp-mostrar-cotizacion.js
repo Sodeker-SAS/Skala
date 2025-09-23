@@ -1046,6 +1046,41 @@ Vue.component("comp-mostrar-cotizacion", {
                   timer: 1500,
                 });
 
+                let asunto = `Cotización aprobada - ${respuesta.codigo_cotizacion}`;
+                const urlBase = window.location.origin;
+                const enlace = `${urlBase}/cotizaciones?id=${this.idCotizacion}`;
+                let cuerpoBoton = `
+                  <div style="text-align: center; margin: 20px 0;">
+                    <a href="${enlace}"
+                    style="background-color: #3577f1; color: white; padding: 12px 24px; text-decoration: none;
+                            border-radius: 6px; display: inline-block; font-weight: bold;">
+                        Ir a Skala
+                    </a>
+                  </div>
+                `;
+                let cuerpoMensaje = `
+                  <p>Se ha aprobado la cotización y ya se encuentra disponible para revisión. Asegúrate de revisar y confirmar cualquier detalle relevante.</p>
+                  <p><strong>Código: </strong> ${respuesta.codigo_cotizacion}</p>
+                  <p><strong>Obra: </strong> ${respuesta.obra}</p>
+                  ${cuerpoBoton}
+                `;
+
+                vue_global.enviar_correo_estandar(
+                  respuesta.correos,
+                  asunto,
+                  cuerpoMensaje
+                );
+        
+                // nueva notificacion
+                let tipoNotificacion = 'alerta';
+                let tituloNotificacion = 'Cotización aprobada';
+                let mensajeNotificacion = `Se ha aprobado la cotización: ${respuesta.codigo_cotizacion} - ${respuesta.obra}`;
+                let modulo = 'cotizaciones';
+                let idRegistro = this.idCotizacion;
+
+                vue_global.nueva_notificacion(tipoNotificacion, tituloNotificacion, mensajeNotificacion, modulo, respuesta.correos, idRegistro);
+        
+
               } else {
                 Swal.fire({
                   icon: 'error',

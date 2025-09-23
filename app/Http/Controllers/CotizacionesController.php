@@ -25,6 +25,7 @@ use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Color;
 
+use App\Models\User as User;
 use App\Models\cotizaciones as Cotizacion;
 use App\Models\terceros as Tercero;
 use App\Models\cotizaciones_items as CotizacionItem;
@@ -6761,25 +6762,30 @@ class CotizacionesController extends Controller {
 
             $arrayCorreos=[];
 
-            if ($total_cotizacion <= 500_000_000) {
-                $correosAdministradores = DB::table('users')
-                    ->select('email')
-                    ->where('id', 71) // id 71 silvia
-                    ->get();
-            }
-
-            if ($total_cotizacion > 500_000_000) {
-                $correosAdministradores = DB::table('users')
-                    ->select('email')
-                    ->where('id', 174) // id 174 carlos
-                    ->get();
-            }
-
-
-            if (count($correosAdministradores) > 0) {
-                for ($i=0; $i < count($correosAdministradores) ; $i++) {
-                    array_push($arrayCorreos, $correosAdministradores[$i]->email);
+            if ($estado == 1) {
+                if ($total_cotizacion <= 500_000_000) {
+                    $correosAdministradores = DB::table('users')
+                        ->select('email')
+                        ->where('id', 71) // id 71 silvia
+                        ->get();
                 }
+    
+                if ($total_cotizacion > 500_000_000) {
+                    $correosAdministradores = DB::table('users')
+                        ->select('email')
+                        ->where('id', 174) // id 174 carlos
+                        ->get();
+                }
+    
+    
+                if (count($correosAdministradores) > 0) {
+                    for ($i=0; $i < count($correosAdministradores) ; $i++) {
+                        array_push($arrayCorreos, $correosAdministradores[$i]->email);
+                    }
+                }
+            }elseif ($estado == 3) {
+                $correoCreador = User::find($cotizacion->id_usuario_crea);
+                array_push($arrayCorreos, $correoCreador->email);
             }
 
             $obra = Obra::find($cotizacion->id_obra);
