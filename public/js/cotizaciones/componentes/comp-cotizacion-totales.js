@@ -264,6 +264,20 @@ Vue.component("comp-cotizacion-totales", {
       ])
     },
 
+    CalcularAdicionalesCotizacion() {
+      const registro = {
+        idCotizacion: this.idCotizacion
+      };
+
+      vue_global.ajax_peticion("CalcularAdicionalesCotizacion", registro, [
+        (respuesta) => {
+          if (respuesta.status == 'success') {
+            this.MostrarAdicionalesCotizacion();
+          }
+        }
+      ])
+    },
+
     EliminarAdicionalCotizacion(idAdicional) {
       const registro = {
         idAdicional: idAdicional
