@@ -1095,6 +1095,7 @@ Route::post('ObtenerCostosTotalesCotizacion', [CotizacionesController::class, 'O
 Route::get('ConcatenarMultipleVidriosItemCotizacion', [CotizacionesController::class, 'ConcatenarMultipleVidriosItemCotizacion'])->middleware('auth');
 Route::post('BuscarAlertasItem', [CotizacionesController::class, 'BuscarAlertasItem'])->middleware('auth');
 Route::post('BuscarAlertasCotizacion', [CotizacionesController::class, 'BuscarAlertasCotizacion'])->middleware('auth');
+Route::post('CalcularAdicionalesCotizacion', [CotizacionesController::class, 'CalcularAdicionalesCotizacion'])->middleware('auth');
 
 // Rutas Comparador de Cotizaciones
 // Route::post('CompararVersionesCotizacion', [CotizacionComparadorController::class, 'compararVersionesCotizacion'])->middleware('auth');
