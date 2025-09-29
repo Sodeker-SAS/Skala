@@ -3756,6 +3756,7 @@ function getInformacionRadicado() {
         $hostWithProtocol = $request->getSchemeAndHttpHost();
         $string = $request->data;
         $datos = json_decode($string);
+        $idOrden = $datos->idOrden ?? null;
         try {
             $fecha=date('Y-m-d');
             if ($request->hasFile('files')) {
@@ -3782,8 +3783,9 @@ function getInformacionRadicado() {
                         'idRadicacion' => $datos->idRadicacion,
                         'fechaVigencia' => $fecha,
                         'tamanomb' => round($tamañoEnMegas, 2),
-                        'tipoDocumento' => $datos->idTipoDocumento
-                    ]);                  
+                        'tipoDocumento' => $datos->idTipoDocumento,
+                        'idOrdenProduccion' => $idOrden,
+                    ]);
                 }
                 $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se creó de manera correcta","Tipo"=>"success"]; 
             }else{

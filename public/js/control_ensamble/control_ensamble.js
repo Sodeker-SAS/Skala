@@ -1449,10 +1449,22 @@ let vue_control_ensamble = new Vue({
             this.btnMostrar = "crear";
             vue_global.ajax_peticion("MostrarOrdenesRadicado", registro, [
                 (respuesta) => {
+                    let ultimoConsecutivo =
+                        this.solicitudes_materialesold.length > 0
+                            ? Math.max(
+                                  ...this.solicitudes_materialesold.map(
+                                      (item) => parseInt(item.consecutivo || 0)
+                                  )
+                              )
+                            : 0;
+                    let consecutivo = (ultimoConsecutivo + 1)
+                        .toString()
+                        .padStart(3, "0");
                     this.registro = {
                         id: radicado.id,
                         id_radicado: radicado.id_radicado,
-                        consecutivo: respuesta.consecutivo,
+                        consecutivo: consecutivo,
+                        // consecutivo: respuesta.consecutivo,
                         fecha: respuesta.fecha,
                         consecutivo_radicado: radicado.consecutivo_radicado,
                         nombre_obra: radicado.nombre_obra,
@@ -2333,6 +2345,10 @@ let vue_control_ensamble = new Vue({
         },
         NuevaSolicitud() {
             $("#modalSeleccionarRadicado").modal("show");
+            this.radicados_solicitud_material = structuredClone(
+                this.radicados_solicitud_materialold
+            );
+            $("#txt_busqueda_radicado").val("");
         },
         MostrarListadoMaterial(orden) {
             this.registroOrden = {};
@@ -2370,12 +2386,12 @@ let vue_control_ensamble = new Vue({
             swalWithBootstrapButtons
                 .fire({
                     title: "¡Alerta!",
-                    text: "¿Está seguro de guardar los materiales seleccionados?",
+                    text: "¿Está seguro de confirmar los materiales seleccionados?",
                     icon: "warning",
                     showCancelButton: true,
                     showCloseButton: true,
                     cancelButtonText: "No, cancelar",
-                    confirmButtonText: "Sí, guardar",
+                    confirmButtonText: "Sí, confirmar",
                     reverseButtons: true,
                 })
                 .then((result) => {
@@ -2517,8 +2533,20 @@ let vue_control_ensamble = new Vue({
                         $("#listado-ordenes").addClass("oculto");
                         $("#listado-principal").removeClass("oculto");
                         this.btnMostrar = "";
+                        let ultimoConsecutivo =
+                            this.solicitudes_materialesold.length > 0
+                                ? Math.max(
+                                      ...this.solicitudes_materialesold.map(
+                                          (item) =>
+                                              parseInt(item.consecutivo || 0)
+                                      )
+                                  )
+                                : 0;
+                        let consecutivo = (ultimoConsecutivo + 1)
+                            .toString()
+                            .padStart(3, "0");
                         let registro = {
-                            consecutivo: this.registro.consecutivo,
+                            consecutivo: consecutivo,
                             fecha: this.registro.fecha,
                             id_radicado: this.registro.id_radicado,
                             consecutivo_radicado:
@@ -2535,6 +2563,38 @@ let vue_control_ensamble = new Vue({
                         );
                     }
                 });
+        },
+        BuscarRadicados() {
+            let dato = $("#txt_busqueda_radicado").val().toLowerCase().trim();
+
+            if (dato == "") {
+                this.radicados_solicitud_material = structuredClone(
+                    this.radicados_solicitud_materialold
+                );
+                return false;
+            }
+
+            if (this.radicados_solicitud_materialold.length == 0) {
+                this.radicados_solicitud_materialold = structuredClone(
+                    this.radicados_solicitud_material
+                );
+            }
+
+            let radicados = this.radicados_solicitud_materialold;
+            let radicadosFiltrados = radicados.filter((radicado) => {
+                for (let propiedad in radicado) {
+                    if (radicado[propiedad] != null) {
+                        let valor = radicado[propiedad]
+                            .toString()
+                            .toLowerCase();
+                        if (valor.includes(dato)) {
+                            return true;
+                        }
+                    }
+                }
+                return false;
+            });
+            this.radicados_solicitud_material = radicadosFiltrados;
         },
         // CambiarCantidad(material, id_orden, tipo) {
         //     const $input = $(
