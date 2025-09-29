@@ -28,7 +28,7 @@ var vue_precios_instalaciones = new Vue({
         items_sapold: [],
         items_sap_seleccionados: [],
         precios_instalaciones_lines: [],
-        incremento_porcentual: 0,
+        ajuste_porcentual: 0,
     },
     methods: {
         ListarDatosIniciales() {
@@ -77,7 +77,7 @@ var vue_precios_instalaciones = new Vue({
             this.registro.ids_municipios = "";
             this.registro.fecha_inicio = "";
             this.registro.fecha_fin = "";
-            this.incremento_porcentual= 0;
+            this.ajuste_porcentual= 0;
             this.registro.estado = true;
             $("#sel_municipios").val(0).trigger('change');
             $("#sel_fecha_inicio").val("").trigger('change');
@@ -971,7 +971,6 @@ var vue_precios_instalaciones = new Vue({
             let valor = $("#txt_valor" + id).val();
             // Eliminar puntos de miles y reemplazar la coma por un punto
             valor = valor.replace(/\./g, '').replace(',', '.');
-            
             // Formatear el valor usando la función global
             let valorFormateado = valor;
             // Buscar y actualizar en items_sap_seleccionados
@@ -1036,27 +1035,30 @@ var vue_precios_instalaciones = new Vue({
             // });
             return vue_global.FormatearNumeroMostrar(valor);
         },
-        AbirModalIncrementoValor(){
-            $('#modal_incremento_valor').modal('show');
+        AbirModalAjusteValor(){
+            $('#modal_ajuste_valor').modal('show');
         },
-        IncrementoMasivo() {
-            console.log('Incremento');
+        AjusteMasivo(accion) {
             // 1. Normalizar el porcentaje
-            let incremento = this.incremento_porcentual
-                .toString()
-                .replace(/\./g, '')   // quita puntos
-                .replace(',', '.');   // cambia coma por punto
-            incremento = parseFloat(incremento) / 100;
-            // 2. Aplicar a cada línea
+            let ajuste = this.ajuste_porcentual
+            .toString()
+            .replace(/\./g, '')   // quita puntos
+            .replace(',', '.');   // cambia coma por punto
+            ajuste = parseFloat(ajuste) / 100;
+
+            // 2. Determinar el factor de ajuste según la acción
+            let factor = accion == 'incrementar' ? 1 + ajuste : 1 - ajuste;
+
+            // 3. Aplicar a cada línea
             for (const line of this.precios_instalaciones_lines) {
-                // Asegurar que valor es numérico
-                const valor = parseFloat(line.valor) || 0;
-                line.valor = (valor * (1 + incremento)).toFixed(2); // redondeo a 2 decimales
-                $('#txt_valor' + line.id).val(this.FormatoMilesDecimales(line.valor));
+            // Asegurar que valor es numérico
+            const valor = parseFloat(line.valor) || 0;
+            line.valor = (valor * factor).toFixed(2); // redondeo a 2 decimales
+            $('#txt_valor' + line.id).val(this.FormatoMilesDecimales(line.valor));
             }
-            $('#modal_incremento_valor').modal('hide');
+            $('#modal_ajuste_valor').modal('hide');
         },
-    },
+        },
     created() {
         // vue_global.numeralFormatting('.formato-miles');
         $("#layout-wrapper").css("display", "");

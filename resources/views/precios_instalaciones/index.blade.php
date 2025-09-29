@@ -105,7 +105,7 @@
                                         </button>
                                     </li> --}}
                                     <li class="nav-item ms-auto pt-3 pe-3" v-if="mostrarRecargo == false && btnMostrar != 'Ver'">
-                                        <button class="btn btn-sm btn-info me-1" v-if="btnMostrar == 'Editar'" @click="AbirModalIncrementoValor()"><i class="">%</i>&nbsp;Incremento</button>
+                                        <button class="btn btn-sm btn-info me-1" v-if="btnMostrar == 'Editar'" @click="AbirModalAjusteValor()"><i class="">%</i>&nbsp;Ajuste</button>
                                         <button class="btn btn-sm btn-success" @click="NuevoPrecios()">
                                             <i class="fas fa-plus"></i>&nbsp;Precios
                                         </button>
@@ -300,11 +300,11 @@
             </div>
             <!--Fin Modal Recargos-->
 
-            <div id="modal_incremento_valor" class="modal fade bs-example-modal-sm" tabindex="-1" role="dialog" data-bs-backdrop="static" aria-labelledby="mySmallModalLabel" aria-hidden="true">
+            <div id="modal_ajuste_valor" class="modal fade bs-example-modal-sm" tabindex="-1" role="dialog" data-bs-backdrop="static" aria-labelledby="mySmallModalLabel" aria-hidden="true">
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
                         <div class="modal-header pb-3 bg-soft-success">
-                            <h5 class="modal-title" id="mySmallModalLabel">Incremento</h5>
+                            <h5 class="modal-title" id="mySmallModalLabel">Ajuste Masivo</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
                             </button>
                         </div>
@@ -319,9 +319,9 @@
                             </div> --}}
                             <div class="row">
                                 <div class="col-12">
-                                    <label class="form-label">Aumento Porcentual</label>
+                                    <label class="form-label">Ajuste Porcentual</label>
                                     <div class="input-group">
-                                        <input type="text" id="txt_aumento_porcentual" v-model="incremento_porcentual" class="form-control formato-miles" placeholder="Ingrese Aumento Procentual">
+                                        <input type="text" id="txt_aumento_porcentual" v-model="ajuste_porcentual" class="form-control formato-miles" placeholder="Ingrese Aumento Procentual">
                                         <span class="input-group-text">%</span>
                                     </div>
                                 </div>
@@ -329,7 +329,8 @@
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cerrar</button>
-                            <button type="button" class="btn btn-sm btn-success" @click="IncrementoMasivo()" v-text="'Incrementar ' + incremento_porcentual + '%'"></button>
+                            <button type="button" class="btn btn-sm btn-danger" @click="AjusteMasivo('disminuir')" v-text="'Decrementar ' + ajuste_porcentual + '%'"></button>
+                            <button type="button" class="btn btn-sm btn-success" @click="AjusteMasivo('incrementar')" v-text="'Incrementar ' + ajuste_porcentual + '%'"></button>
                             <!-- <button type="button" class="btn btn-sm btn-success">Actualizar</button> -->
                         </div>
                     </div>

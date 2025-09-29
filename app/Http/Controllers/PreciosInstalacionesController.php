@@ -171,12 +171,35 @@ class PreciosInstalacionesController extends Controller
             foreach ($entrantes as $idItemSap => $payload) {
                 if ($existentes->has($idItemSap)) {
                     // Actualizar solo si cambió algo (opcional)
-                    $line = $existentes->get($idItemSap);
+                    // $line = $existentes->get($idItemSap);
+                    // $line->update([
+                    //     'valor'               => $payload['valor'],
+                    //     'id_usuario_modifica' => $id_usuario,
+                    //     'updated_at'          => $fecha_actual,
+                    // ]);
+                    // Guardar en historial antes de actualizar
+                    precios_instalaciones_historial::create([
+                        'id_precio_instalacion' => $idLista,
+                        'fecha'                 => $fecha_actual,
+                        'descripcion'           => json_encode([
+                            'id_item_sap'         => $line->id_item_sap,
+                            'valor_anterior'      => $line->valor,
+                            'valor_nuevo'         => $payload['valor'],
+                            'id_usuario_modifica' => $id_usuario,
+                        ]),
+                        'id_usuario_crea'     => $id_usuario,
+                        'id_usuario_modifica' => $id_usuario,
+                        'created_at'          => $fecha_actual,
+                        'updated_at'          => $fecha_actual,
+                    ]);
+
+                    // Actualizar línea
                     $line->update([
                         'valor'               => $payload['valor'],
                         'id_usuario_modifica' => $id_usuario,
                         'updated_at'          => $fecha_actual,
                     ]);
+                }
                 } else {
                     // Crear nueva línea
                     precios_instalaciones_lines::create([
