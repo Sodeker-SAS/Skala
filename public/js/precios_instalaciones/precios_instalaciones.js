@@ -28,7 +28,7 @@ var vue_precios_instalaciones = new Vue({
         items_sapold: [],
         items_sap_seleccionados: [],
         precios_instalaciones_lines: [],
-        ajuste_porcentual: 0,
+        ajuste_porcentual: '',
     },
     methods: {
         ListarDatosIniciales() {
@@ -77,7 +77,7 @@ var vue_precios_instalaciones = new Vue({
             this.registro.ids_municipios = "";
             this.registro.fecha_inicio = "";
             this.registro.fecha_fin = "";
-            this.ajuste_porcentual= 0;
+            this.ajuste_porcentual= '';
             this.registro.estado = true;
             $("#sel_municipios").val(0).trigger('change');
             $("#sel_fecha_inicio").val("").trigger('change');
@@ -457,6 +457,50 @@ var vue_precios_instalaciones = new Vue({
                 .then((result) => {
                     if (result.isConfirmed) {
                         vue_global.ajax_peticion("EliminarListaPrecios", registro, [
+                            (respuesta) => {
+                                Swal.fire({
+                                    icon: respuesta.Tipo,
+                                    title: respuesta.Titulo,
+                                    text: respuesta.Respuesta,
+                                    timer: 1500
+                                })
+                                if (respuesta.Tipo == "success") {
+                                    this.ListarListasPrecios();
+                                    $("#div_detalle").css("display", "none");
+                                    $("#barraSuperior").css("display", "none");
+                                    $("#div_main").css("display", "");
+                                }
+                            },
+                        ]);
+                    }
+                }
+            );
+        },
+        InactivarListaPrecios(id){
+            let registro = {
+                id: id,
+            };
+            let swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+                });
+                swalWithBootstrapButtons
+                .fire({
+                    title: "¿Está seguro que desea inactivar esta Lista de Precios?",
+                    text: "El registro se inactivará",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    confirmButtonText: "Si, inactivar!",
+                    cancelButtonText: "No, cancelar!",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        vue_global.ajax_peticion("InactivarListaPrecios", registro, [
                             (respuesta) => {
                                 Swal.fire({
                                     icon: respuesta.Tipo,
@@ -1035,30 +1079,72 @@ var vue_precios_instalaciones = new Vue({
             // });
             return vue_global.FormatearNumeroMostrar(valor);
         },
-        AbirModalAjusteValor(){
+        AbrirModalAjusteValor(){
+            this.ajuste_porcentual = '';
+            $('#sel_ajuste_masivo').val(0).trigger('change');
             $('#modal_ajuste_valor').modal('show');
         },
-        AjusteMasivo(accion) {
-            // 1. Normalizar el porcentaje
-            let ajuste = this.ajuste_porcentual
-            .toString()
-            .replace(/\./g, '')   // quita puntos
-            .replace(',', '.');   // cambia coma por punto
-            ajuste = parseFloat(ajuste) / 100;
-
-            // 2. Determinar el factor de ajuste según la acción
-            let factor = accion == 'incrementar' ? 1 + ajuste : 1 - ajuste;
-
-            // 3. Aplicar a cada línea
-            for (const line of this.precios_instalaciones_lines) {
-            // Asegurar que valor es numérico
-            const valor = parseFloat(line.valor) || 0;
-            line.valor = (valor * factor).toFixed(2); // redondeo a 2 decimales
-            $('#txt_valor' + line.id).val(this.FormatoMilesDecimales(line.valor));
+        AjusteMasivo() {
+            const accion = $('#sel_ajuste_masivo').val();
+            let accionAjuste = accion == 1 ? 'Disminuir' : 'Incrementar';
+            if (accion == '' || accion == null || accion == undefined || accion == 0) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Alerta",
+                    text: "Por favor, Seleccione una acción",
+                });
+                return false;
             }
-            $('#modal_ajuste_valor').modal('hide');
+            if (this.ajuste_porcentual == '' || this.ajuste_porcentual == null || this.ajuste_porcentual == undefined) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Alerta",
+                    text: "Por favor, Ingrese Porcentaje de ajuste",
+                });
+                return false;
+            }
+            let swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+            swalWithBootstrapButtons
+                .fire({
+                    title: `¿Está seguro que desea ${accionAjuste} ${this.ajuste_porcentual}% a cada item?`,
+                    text: "El registro tomará los cambios",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    confirmButtonText: "Si, guardar!",
+                    cancelButtonText: "No, cancelar!",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                    // 1. Normalizar el porcentaje
+                    let ajuste = this.ajuste_porcentual
+                    .toString()
+                    .replace(/\./g, '')   // quita puntos
+                    .replace(',', '.');   // cambia coma por punto
+                    ajuste = parseFloat(ajuste) / 100;
+
+                    // 2. Determinar el factor de ajuste según la acción
+                    let factor = accion == 2 ? 1 + ajuste : 1 - ajuste;
+
+                    // 3. Aplicar a cada línea
+                    for (const line of this.precios_instalaciones_lines) {
+                    // Asegurar que valor es numérico
+                    const valor = parseFloat(line.valor) || 0;
+                    line.valor = (valor * factor).toFixed(2); // redondeo a 2 decimales
+                    $('#txt_valor' + line.id).val(this.FormatoMilesDecimales(line.valor));
+                    }
+                    $('#modal_ajuste_valor').modal('hide');
+                    }
+                });
         },
-        },
+    },
     created() {
         // vue_global.numeralFormatting('.formato-miles');
         $("#layout-wrapper").css("display", "");
@@ -1072,6 +1158,9 @@ var vue_precios_instalaciones = new Vue({
         });
         $(".select2").select2({
             dropdownParent: $("#div_detalle"),
+        });
+        $("#sel_ajuste_masivo").select2({
+            dropdownParent: $("#modal_ajuste_valor"),
         });
         $("#sel_search_estado_table").select2({
             dropdownParent: $("#div_main"),

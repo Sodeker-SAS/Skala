@@ -105,7 +105,7 @@
                                         </button>
                                     </li> --}}
                                     <li class="nav-item ms-auto pt-3 pe-3" v-if="mostrarRecargo == false && btnMostrar != 'Ver'">
-                                        <button class="btn btn-sm btn-info me-1" v-if="btnMostrar == 'Editar'" @click="AbirModalAjusteValor()"><i class="">%</i>&nbsp;Ajuste</button>
+                                        <button class="btn btn-sm btn-info me-1" v-if="btnMostrar == 'Editar'" @click="AbrirModalAjusteValor()"><i class="">%</i>&nbsp;Ajuste</button>
                                         <button class="btn btn-sm btn-success" @click="NuevoPrecios()">
                                             <i class="fas fa-plus"></i>&nbsp;Precios
                                         </button>
@@ -242,9 +242,12 @@
                                     <a class="link-success" href="#!" style="margin-inline: 5px" @click="DuplicarListaPrecios(item.id)">
                                         <i class=" ri-file-copy-line align-middle fs-16"></i>
                                     </a>
-                                    <a class="link-danger" href="#!" style="margin-inline: 5px" @click="EliminarListaPrecios(item.id)">
-                                        <i class="ri-delete-bin-6-line align-middle fs-16"></i>
+                                    <a class="link-danger" href="#!" style="margin-inline: 5px" @click="InactivarListaPrecios(item.id)">
+                                        <i class="ri-close-circle-line align-middle fs-16"></i>
                                     </a>
+                                    <!-- <a class="link-danger" href="#!" style="margin-inline: 5px" @click="EliminarListaPrecios(item.id)">
+                                        <i class="ri-delete-bin-6-line align-middle fs-16"></i>
+                                    </a> -->
                                 </td>
                             </tr>
                         </tbody>
@@ -318,10 +321,18 @@
                                 </div>
                             </div> --}}
                             <div class="row">
-                                <div class="col-12">
-                                    <label class="form-label">Ajuste Porcentual</label>
+                                <div class="col-6">
+                                    <label class="form-label">Acción</label>
+                                    <select id="sel_ajuste_masivo" class="form-select">
+                                        <option value="0">Seleccione...</option>
+                                        <option value="1">Disminuir</option>
+                                        <option value="2">Incrementar</option>
+                                    </select>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label">Ajuste</label>
                                     <div class="input-group">
-                                        <input type="text" id="txt_aumento_porcentual" v-model="ajuste_porcentual" class="form-control formato-miles" placeholder="Ingrese Aumento Procentual">
+                                        <input type="text" id="txt_aumento_porcentual" v-model="ajuste_porcentual" class="form-control formato-miles" placeholder="Ingrese valor">
                                         <span class="input-group-text">%</span>
                                     </div>
                                 </div>
@@ -329,8 +340,7 @@
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cerrar</button>
-                            <button type="button" class="btn btn-sm btn-danger" @click="AjusteMasivo('disminuir')" v-text="'Decrementar ' + ajuste_porcentual + '%'"></button>
-                            <button type="button" class="btn btn-sm btn-success" @click="AjusteMasivo('incrementar')" v-text="'Incrementar ' + ajuste_porcentual + '%'"></button>
+                            <button type="button" class="btn btn-sm btn-success" @click="AjusteMasivo()" v-text="'Guardar'"></button>
                             <!-- <button type="button" class="btn btn-sm btn-success">Actualizar</button> -->
                         </div>
                     </div>

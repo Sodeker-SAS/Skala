@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\precios_instalaciones;
 use App\Models\precios_instalaciones_lines;
 use App\Models\precios_instalaciones_recargos;
+use App\Models\precios_instalaciones_historial;
 date_default_timezone_set('America/Bogota');
 
 class PreciosInstalacionesController extends Controller
@@ -171,35 +172,31 @@ class PreciosInstalacionesController extends Controller
             foreach ($entrantes as $idItemSap => $payload) {
                 if ($existentes->has($idItemSap)) {
                     // Actualizar solo si cambió algo (opcional)
-                    // $line = $existentes->get($idItemSap);
-                    // $line->update([
-                    //     'valor'               => $payload['valor'],
-                    //     'id_usuario_modifica' => $id_usuario,
-                    //     'updated_at'          => $fecha_actual,
-                    // ]);
-                    // Guardar en historial antes de actualizar
-                    precios_instalaciones_historial::create([
-                        'id_precio_instalacion' => $idLista,
-                        'fecha'                 => $fecha_actual,
-                        'descripcion'           => json_encode([
-                            'id_item_sap'         => $line->id_item_sap,
-                            'valor_anterior'      => $line->valor,
-                            'valor_nuevo'         => $payload['valor'],
+                    $line = $existentes->get($idItemSap);
+                    if ($line->valor != $payload['valor']) {
+                        // Guardar en historial antes de actualizar
+                        precios_instalaciones_historial::create([
+                            'id_precio_instalacion' => $idLista,
+                            'fecha'                 => $fecha_actual,
+                            'descripcion'           => json_encode([
+                                'id_item_sap'                    => $line->id_item_sap,
+                                'id_precios_instalaciones_lines' => $line->id,
+                                'valor_anterior'                 => $line->valor,
+                                'valor_nuevo'                    => $payload['valor'],
+                                'id_usuario_modifica'            => $id_usuario,
+                            ]),
+                            'id_usuario_crea'     => $id_usuario,
                             'id_usuario_modifica' => $id_usuario,
-                        ]),
-                        'id_usuario_crea'     => $id_usuario,
-                        'id_usuario_modifica' => $id_usuario,
-                        'created_at'          => $fecha_actual,
-                        'updated_at'          => $fecha_actual,
-                    ]);
-
-                    // Actualizar línea
-                    $line->update([
-                        'valor'               => $payload['valor'],
-                        'id_usuario_modifica' => $id_usuario,
-                        'updated_at'          => $fecha_actual,
-                    ]);
-                }
+                            'created_at'          => $fecha_actual,
+                            'updated_at'          => $fecha_actual,
+                        ]);
+                        // Actualizar línea
+                        $line->update([
+                            'valor'               => $payload['valor'],
+                            'id_usuario_modifica' => $id_usuario,
+                            'updated_at'          => $fecha_actual,
+                        ]);
+                    }
                 } else {
                     // Crear nueva línea
                     precios_instalaciones_lines::create([
@@ -445,5 +442,21 @@ class PreciosInstalacionesController extends Controller
                 "Tipo" => "error"
             ]);
         }
+    }
+    public function InactivarListaPrecios(){
+        $datos = json_decode($_POST['data']);
+        $id_usuario = Auth::id();
+        try {
+            $precios_instalacion = precios_instalaciones::find($datos->id);
+            $precios_instalacion->estado = 0; // Inactivo
+            $precios_instalacion->id_usuario_modifica = $id_usuario;
+            $precios_instalacion->updated_at = date('Y-m-d H:i:s');
+            $precios_instalacion->save();
+            $mensaje = ["Titulo" => "Éxito", "Respuesta" => "Se inactivó de manera correcta", "Tipo" => "success"];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = ["Titulo" => "Error", "Respuesta" => "Algo salio mal contacte con al administrador del sistema.", "Tipo" => "error"];
+        }
+        return json_encode($mensaje);
     }
 }

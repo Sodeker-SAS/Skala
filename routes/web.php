@@ -574,6 +574,7 @@ Route::post('ActualizarRecargo', [PreciosInstalacionesController::class,'Actuali
 Route::post('EliminarRecargo', [PreciosInstalacionesController::class,'EliminarRecargo'])->middleware('auth');
 Route::post('MostrarRecargo', [PreciosInstalacionesController::class,'MostrarRecargo'])->middleware('auth');
 Route::post('DuplicarListaPrecios', [PreciosInstalacionesController::class,'DuplicarListaPrecios'])->middleware('auth');
+Route::post('InactivarListaPrecios', [PreciosInstalacionesController::class,'InactivarListaPrecios'])->middleware('auth');
 
 // Limpiezade cache
 Route::get('/clear-cache', function() {
