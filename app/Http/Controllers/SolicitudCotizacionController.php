@@ -1,0 +1,137 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\solicitudes_cotizaciones;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+
+date_default_timezone_set('America/Bogota');
+
+class SolicitudCotizacionController extends Controller
+{
+    public function index()
+    {
+        return view('solicitudes_cotizaciones.index');
+    }
+
+    public function Listar() {
+        $solicitudes_cotizaciones = [];
+        try{
+            $solicitudes_cotizaciones = DB::table('solicitudes_cotizaciones')
+                                        ->leftJoin('obras', 'solicitudes_cotizaciones.id_obra', 'obras.id')
+                                        ->leftJoin('users', 'solicitudes_cotizaciones.id_presupuestador', 'users.id')
+                                        ->leftJoin('users as u', 'solicitudes_cotizaciones.id_usuario_crea', 'u.id')
+                                        ->leftJoin('terceros', 'solicitudes_cotizaciones.id_tercero', 'terceros.id')
+                                        ->select(
+                                            'solicitudes_cotizaciones.*',
+                                            'obras.nombre as obra',
+                                            'users.name as presupuestador',
+                                            'u.name as asesor',
+                                            'terceros.nombres as tercero',
+                                        )
+                                        ->get();
+            $mensaje = [
+                "Titulo" => "Éxito", "Respuesta" => "Se listó correctamente", "Tipo" => "success", "solicitudes_cotizaciones" => $solicitudes_cotizaciones
+            ];
+        }catch(\Exception $e){
+            $mensaje = [
+                "Titulo" => "Error", "Respuesta" => "Algo salió mal contacte con al administrador del sistema.", "Tipo" => "error", "solicitudes_cotizaciones" => $solicitudes_cotizaciones
+            ];
+        }
+        return json_encode($mensaje);
+    }
+
+    public function Mostrar(){
+        // $tipoUser = Auth::user()->roles->first()->id;
+        $datos = json_decode($_POST['data']);
+        $tipoUser = Auth::user()->roles->first()->name;
+        try {
+            $solicitud = DB::table('solicitudes_cotizaciones')
+                        ->leftJoin('obras', 'solicitudes_cotizaciones.id_obra', 'obras.id')
+                        ->leftJoin('users', 'solicitudes_cotizaciones.id_presupuestador', 'users.id')
+                        ->leftJoin('users as u', 'solicitudes_cotizaciones.id_usuario_crea', 'u.id')
+                        ->leftJoin('terceros', 'solicitudes_cotizaciones.id_tercero', 'terceros.id')
+                        ->select(
+                            'solicitudes_cotizaciones.*',
+                            'obras.nombre as obra',
+                            'users.name as presupuestador',
+                            'u.name as asesor',
+                            'terceros.nombres as tercero',
+                        )
+                        ->where('solicitudes_cotizaciones.id', $datos->id)
+                        ->first();
+
+            $adjuntos = DB::table('solicitudes_cotizaciones_adjuntos')
+                        ->where('solicitudes_cotizaciones_adjuntos.id_solicitud', '=', $solicitud->id)
+                        ->get();
+
+            // Crear un array para los adjuntos con sus extensiones
+            $adjuntos_resultado = [];
+            foreach ($adjuntos as $adjunto) {
+                $extension = obtenerExtension($adjunto->nombre_adjunto);
+                $adjuntos_resultado[] = [
+                    "id_registro" => $adjunto->id,
+                    "nombre_adjunto" => $adjunto->nombre_adjunto,
+                    "url_adjunto" => $adjunto->url_adjunto,
+                    "extension" => $extension,
+                ];
+            }
+            $mensaje = [
+                "titulo"=>"Éxito", "mensaje"=>"La respuesta ha sido correcta", "tipo"=>"success", "solicitud" => $solicitud, "adjuntos" => $adjuntos_resultado, "tipo_user" => $tipoUser
+            ];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = [
+                "titulo"=>"Error", "mensaje"=>"La respuesta NO ha sido correcta", "tipo"=>"error", "solicitud" => $solicitud
+            ];
+        }
+        return json_encode($mensaje);
+    }
+
+    public function obtenerExtension($nombreArchivo) {
+        $extension = pathinfo($nombreArchivo, PATHINFO_EXTENSION);
+        return strtolower($extension);
+    }
+
+    public function ListarPresupuestadores(){
+        $presupuestadores = [];
+        try{
+            $presupuestadores = DB::table('users')
+                                ->leftJoin('role_user', 'users.id', 'role_user.user_id')
+                                ->where('role_user.role_id', '=', 17)
+                                ->select('users.*')
+                                ->get();
+            // dd($presupuestadores);
+            $mensaje = [
+                "Titulo" => "Éxito", "Respuesta" => "Se listó correctamente", "Tipo" => "success", "presupuestadores" => $presupuestadores
+            ];
+        }catch(\Exception $e){
+            $mensaje = [
+                "Titulo" => "Error", "Respuesta" => "Algo salió mal contacte con al administrador del sistema.", "Tipo" => "error", "presupuestadores" => $presupuestadores
+            ];
+        }
+        return json_encode($mensaje);
+    }
+
+    public function AsignarPresupuestador(){
+        $datos = json_decode($_POST['data']);
+        try{
+            $solicitud = solicitudes_cotizaciones::find($datos->id);
+            $solicitud->id_presupuestador = $datos->id_presupuestador;
+            $solicitud->fecha_asignacion_presupuestador = now();
+            $solicitud->estado_presupuesto = 2;
+            $solicitud->save();
+            $mensaje = [
+                "Titulo" => "Éxito", "Respuesta" => "Se listó correctamente", "Tipo" => "success"
+            ];
+        }catch(\Exception $e){
+            $mensaje = [
+                "Titulo" => "Error", "Respuesta" => "Algo salió mal contacte con al administrador del sistema.", "Tipo" => "error"
+            ];
+        }
+        return json_encode($mensaje);
+    }
+}

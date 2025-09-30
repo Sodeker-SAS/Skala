@@ -58,14 +58,14 @@
                             </thead>
                             <tbody class="list form-check-all">
                                 <tr v-for="item in items_sap">
-                                    <td @click="MostrarItemSap(item.id,'Ver')" v-text="item.item"></td>
-                                    <td @click="MostrarItemSap(item.id,'Ver')" v-text="item.codigo_sap"></td>
+                                    <td @click="MostrarItemSap(item.id,'Ver')" style="cursor: pointer; max-width: 250px;" title="Ver"v-text="item.item"></td>
+                                    <td @click="MostrarItemSap(item.id,'Ver')" style="cursor: pointer; max-width: 250px;" title="Ver"v-text="item.codigo_sap"></td>
                                     <td @click="MostrarItemSap(item.id,'Ver')" class="text-uppercase text-truncate" style="cursor: pointer; max-width: 250px;" title="Ver"  v-text="item.titulo"></td>
                                     <td @click="MostrarItemSap(item.id,'Ver')" class="text-uppercase text-truncate" style="cursor: pointer; max-width: 150px;" title="Ver"  v-text="item.categoria"></td>
-                                    <td @click="MostrarItemSap(item.id,'Ver')" v-text="item.unidad_medida"></td>
+                                    <td @click="MostrarItemSap(item.id,'Ver')" style="cursor: pointer; max-width: 250px;" title="Ver" v-text="item.unidad_medida"></td>
                                     <td @click="MostrarItemSap(item.id,'Ver')">
-                                        <span class="badge badge-soft-success" v-if="item.estado == 1">Activo</span>
-                                        <span class="badge badge-soft-danger" v-if="item.estado == 0">Inactivo</span>
+                                        <span class="badge badge-soft-success" style="cursor: pointer; max-width: 250px;" title="Ver" v-if="item.estado == 1">Activo</span>
+                                        <span class="badge badge-soft-danger" style="cursor: pointer; max-width: 250px;" title="Ver" v-if="item.estado == 0">Inactivo</span>
                                     </td>
                                     <td>
                                         <a title="Editar" v-if="item.estado != 0" class="link-primary" href="#!" style="margin-inline: 5px" @click="MostrarItemSap(item.id,'Editar')"><i class="ri-pencil-line align-middle fs-16"></i></a>
@@ -99,11 +99,11 @@
                                 <div class="row " v-show="btnMostrar == 'Ver'">
                                     <div class="col-12 col-lg-6 mb-3">
                                         <label class="form-label" for="">Item</label>
-                                        <p class="text-uppercase text-muted" v-text="registro.item"></p>
+                                        <p class="text-uppercase text-muted mb-0" v-text="registro.item"></p>
                                     </div>
                                     <div class="col-12 col-lg-6 mb-3">
                                         <label class="form-label" for="">Código SAP</label>
-                                        <p class="text-uppercase text-muted" v-text="registro.codigo_sap"></p>
+                                        <p class="text-uppercase text-muted mb-0" v-text="registro.codigo_sap"></p>
                                     </div>
                                 </div>
                                 <div class="row " v-show="btnMostrar != 'Ver'">
@@ -125,11 +125,11 @@
                                 <div class="row" v-show="btnMostrar == 'Ver'" >
                                     <div class="col-12 col-lg-6 mb-3">
                                         <label class="form-label" for="">Categoría</label>
-                                        <p class="text-uppercase text-muted" v-text="registro.categoria"></p>
+                                        <p class="text-uppercase text-muted mb-0" v-text="registro.categoria"></p>
                                     </div>
                                     <div class="col-12 col-lg-6 mb-3">
                                         <label class="form-label" for="">Unidad Medida</label>
-                                        <p class="text-uppercase text-muted" v-text="registro.unidad_medida"></p>
+                                        <p class="text-uppercase text-muted mb-0" v-text="registro.unidad_medida"></p>
                                     </div>
                                 </div>
                                 <div class="row" v-show="btnMostrar != 'Ver'">
@@ -141,7 +141,7 @@
                                 <div class="row" v-show="btnMostrar == 'Ver'" >
                                     <div class="col-12 mb-3">
                                         <label class="form-label" for="">Título</label>
-                                        <p class="text-uppercase text-muted" v-text="registro.titulo"></p>
+                                        <p class="text-uppercase text-muted mb-0" v-text="registro.titulo"></p>
                                     </div>
                                 </div>
                                 <div class="row" v-show="btnMostrar != 'Ver'">
@@ -153,7 +153,7 @@
                                 <div class="row" v-show="btnMostrar == 'Ver'" >
                                     <div class="col-12 mb-3">
                                         <label class="form-label" for="">Descripción</label>
-                                        <p class="text-uppercase text-muted" v-text="registro.descripcion"></p>
+                                        <p class="text-uppercase text-muted mb-0" v-text="registro.descripcion"></p>
                                     </div>
                                 </div>
                             </div>

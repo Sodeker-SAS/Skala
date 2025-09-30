@@ -69,6 +69,8 @@ use App\Http\Controllers\ControlCalidadController;
 use App\Http\Controllers\MaterialesController;
 use App\Http\Controllers\PlantillaController;
 use App\Http\Controllers\AdicionalesCotizacionesController;
+use App\Http\Controllers\SolicitudCotizacionController;
+use App\Http\Controllers\ClasificacionCotizacionController;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Artisan;
@@ -571,6 +573,8 @@ Route::post('ListarRecargos', [PreciosInstalacionesController::class,'ListarReca
 Route::post('ActualizarRecargo', [PreciosInstalacionesController::class,'ActualizarRecargo'])->middleware('auth');
 Route::post('EliminarRecargo', [PreciosInstalacionesController::class,'EliminarRecargo'])->middleware('auth');
 Route::post('MostrarRecargo', [PreciosInstalacionesController::class,'MostrarRecargo'])->middleware('auth');
+Route::post('DuplicarListaPrecios', [PreciosInstalacionesController::class,'DuplicarListaPrecios'])->middleware('auth');
+Route::post('InactivarListaPrecios', [PreciosInstalacionesController::class,'InactivarListaPrecios'])->middleware('auth');
 
 // Limpiezade cache
 Route::get('/clear-cache', function() {
@@ -1123,3 +1127,13 @@ Route::post('MostrarAdicionalCotizacion', [AdicionalesCotizacionesController::cl
 Route::post('ActualizarAdicionalCotizacion', [AdicionalesCotizacionesController::class, 'Actualizar'])->middleware('auth');
 Route::post('EliminarAdicionalCotizacion', [AdicionalesCotizacionesController::class, 'Eliminar'])->middleware('auth');
 Route::post('CambiarEstadoAdicionalCotizacion', [AdicionalesCotizacionesController::class, 'CambiarEstadoAdicionalCotizacion'])->middleware('auth');
+
+//Rutas Solicitudes Cotizaciones
+Route::get('solicitudes-cotizaciones', [SolicitudCotizacionController::class, 'index'])->middleware('auth');
+Route::post('ListarSolicitudesCotizaciones', [SolicitudCotizacionController::class, 'Listar'])->middleware('auth');
+Route::post('MostrarSolicitud', [SolicitudCotizacionController::class, 'Mostrar'])->middleware('auth');
+Route::post('ListarPresupuestadores', [SolicitudCotizacionController::class, 'ListarPresupuestadores'])->middleware('auth');
+Route::post('AsignarPresupuestador', [SolicitudCotizacionController::class, 'AsignarPresupuestador'])->middleware('auth');
+
+//Rutas Clasificación Cotizaciones
+Route::post('ListarClasificacionesCotizaciones', [ClasificacionCotizacionController::class, 'Listar'])->middleware('auth');

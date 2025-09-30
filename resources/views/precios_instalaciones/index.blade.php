@@ -93,7 +93,7 @@
                                             <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="precios_instalaciones_lines.length"></span>
                                         </a>
                                     </li>
-                                    <li class="nav-item" role="presentation" @click="NavRecargos()">
+                                    {{-- <li class="nav-item" role="presentation" @click="NavRecargos()">
                                         <a class="nav-link py-3 Recargos" id="Recargos-tab" data-bs-toggle="tab" href="#recargos" role="tab" aria-selected="false">
                                             <i class="ri-add-circle-line me-1 align-bottom"></i> Recargos
                                             <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="recargos.length"></span>
@@ -103,10 +103,12 @@
                                         <button class="btn btn-sm btn-success" @click="NuevoRecargo()">
                                             <i class="fas fa-plus"></i>&nbsp;Recargo
                                         </button>
-                                    </li>
+                                    </li> --}}
                                     <li class="nav-item ms-auto pt-3 pe-3" v-if="mostrarRecargo == false && btnMostrar != 'Ver'">
+                                        <button class="btn btn-sm btn-info me-1" v-if="btnMostrar == 'Editar'" @click="AbrirModalAjusteValor()"><i class="">%</i>&nbsp;Ajuste</button>
                                         <button class="btn btn-sm btn-success" @click="NuevoPrecios()">
                                             <i class="fas fa-plus"></i>&nbsp;Precios
+                                        </button>
                                     </li>
                                 </ul>
                             </div>
@@ -237,9 +239,15 @@
                                     <a class="link-primary" href="#!" style="margin-inline: 5px" @click="MostrarListaPrecios(item.id,'Editar')">
                                         <i class="ri-pencil-line align-middle fs-16"></i>
                                     </a>
-                                    <a class="link-danger" href="#!" style="margin-inline: 5px" @click="EliminarListaPrecios(item.id)">
-                                        <i class="ri-delete-bin-6-line align-middle fs-16"></i>
+                                    <a class="link-success" href="#!" style="margin-inline: 5px" @click="DuplicarListaPrecios(item.id)">
+                                        <i class=" ri-file-copy-line align-middle fs-16"></i>
                                     </a>
+                                    <a class="link-danger" href="#!" style="margin-inline: 5px" @click="InactivarListaPrecios(item.id)">
+                                        <i class="ri-close-circle-line align-middle fs-16"></i>
+                                    </a>
+                                    <!-- <a class="link-danger" href="#!" style="margin-inline: 5px" @click="EliminarListaPrecios(item.id)">
+                                        <i class="ri-delete-bin-6-line align-middle fs-16"></i>
+                                    </a> -->
                                 </td>
                             </tr>
                         </tbody>
@@ -295,6 +303,49 @@
             </div>
             <!--Fin Modal Recargos-->
 
+            <div id="modal_ajuste_valor" class="modal fade bs-example-modal-sm" tabindex="-1" role="dialog" data-bs-backdrop="static" aria-labelledby="mySmallModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header pb-3 bg-soft-success">
+                            <h5 class="modal-title" id="mySmallModalLabel">Ajuste Masivo</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            {{-- <div class="row g-3">
+                                <div class="col-12 mb-3">
+                                    <div class="search-box">
+                                        <input type="text" class="form-control search"  id="txt_busqueda_items_sap" placeholder="Buscar..." @keyup="BuscarItemsSap">
+                                        <i class="ri-search-line search-icon"></i>
+                                    </div>
+                                </div>
+                            </div> --}}
+                            <div class="row">
+                                <div class="col-6">
+                                    <label class="form-label">Acción</label>
+                                    <select id="sel_ajuste_masivo" class="form-select">
+                                        <option value="0">Seleccione...</option>
+                                        <option value="1">Disminuir</option>
+                                        <option value="2">Incrementar</option>
+                                    </select>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label">Ajuste</label>
+                                    <div class="input-group">
+                                        <input type="text" id="txt_aumento_porcentual" v-model="ajuste_porcentual" class="form-control formato-miles" placeholder="Ingrese valor">
+                                        <span class="input-group-text">%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cerrar</button>
+                            <button type="button" class="btn btn-sm btn-success" @click="AjusteMasivo()" v-text="'Guardar'"></button>
+                            <!-- <button type="button" class="btn btn-sm btn-success">Actualizar</button> -->
+                        </div>
+                    </div>
+                </div>
+            </div>
             <div id="modal_precios" class="modal fade bs-example-modal-sm" tabindex="-1" role="dialog" data-bs-backdrop="static" aria-labelledby="mySmallModalLabel" aria-hidden="true">
                 <div class="modal-dialog modal-xl">
                     <div class="modal-content">
