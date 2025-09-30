@@ -4203,356 +4203,197 @@ class BaseOrdenesProduccionController extends Controller {
     //     }
     //     return json_encode($mensaje);
     // }
-    // public function GuardarDatosImportados(Request $request)
-    // {
-    //     DB::beginTransaction();  // Iniciar la transacción de base de datos
-    //     try {
-    //         // Calcular la fecha y hora actual una sola vez
-    //         $fechaActual = date('Y-m-d H:i:s');
-    //         $host = $request->getHost();
-    //         $hostWithProtocol = $request->getSchemeAndHttpHost();
-    //         $string = $request->data;
-    //         $datos = json_decode($string);
-
-    //         $usuarioCreaId = Auth::user()->id;
-
-    //         // Manejo de archivo
-    //         if ($request->hasFile('fileDato')) {
-    //             $file = $request->file('fileDato');
-    //             $extension = $file->getClientOriginalExtension();
-    //             $tamañoEnBytes = $file->getSize();
-    //             $tamañoEnMegas = $tamañoEnBytes / 1048576;
-    //             $nombreCompletoArchivo = $file->getClientOriginalName();
-    //             $nombreDelArchivo = pathinfo($nombreCompletoArchivo, PATHINFO_FILENAME);
-    //             $nombreDelArchivo = $this->quitarAcentos($nombreDelArchivo);
-    //             $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
-
-    //             // Guardar el registro de archivo en la base de datos
-    //             $ordenerImportados = new ordenes_produccion_radicados_adjuntos_importados();
-    //             $ordenerImportados->nombre = $nombreDelArchivo;
-    //             $ordenerImportados->id_usuario_crea = $usuarioCreaId;
-    //             $ordenerImportados->created_at = $fechaActual;
-    //             $ordenerImportados->updated_at = $fechaActual;
-    //             $ordenerImportados->save();
-
-    //             $rutaCarpeta = '/documentos/OrdenesProduccionImports/' . 'OPI' . $ordenerImportados->id;
-
-    //             // Verifica si la carpeta existe, si no, la crea
-    //             if (!Storage::exists($rutaCarpeta)) {
-    //                 Storage::makeDirectory($rutaCarpeta);
-    //             }
-
-    //             // Guarda el archivo en la ruta definida
-    //             $path = $file->storeAs($rutaCarpeta, $compPic1);
-
-    //             // Genera la URL del archivo
-    //             $urlArchivo = $hostWithProtocol . '/storage/' . $path;
-
-    //             // Actualiza el registro con la URL y otros detalles
-    //             $ordenerImportados->url = $urlArchivo;
-    //             $ordenerImportados->extension = strtolower($extension);
-    //             $ordenerImportados->tamanomb = round($tamañoEnMegas, 2);
-    //             $ordenerImportados->save();
-    //         }
-
-    //         // Procesar los datos importados
-    //         foreach ($datos->datos_importados as $key) {
-    //             $ordenProduccion = new ordenes_produccion_radicados();
-    //             $ordenProduccion->id_radicado = $key->id_radicado;
-    //             $ordenProduccion->id_contrato = $key->id_contrato;
-    //             $ordenProduccion->id_item_radicado = $key->id_item_radicado;
-    //             $ordenProduccion->numero_estructura = isset($key->numero_estructura) ? (int) $key->numero_estructura : null;
-    //             $ordenProduccion->orden_produccion = $key->orden_produccion;
-    //             $ordenProduccion->largo = $key->largo;
-    //             $ordenProduccion->alto = $key->alto;
-    //             $ordenProduccion->area = $key->area;
-    //             $ordenProduccion->color_aluminio = $key->color_aluminio;
-    //             $ordenProduccion->ubicacion = $key->ubicacion;
-    //             $ordenProduccion->cantidad_perfiles_unit = $key->cantidad_perfiles_unit;
-    //             $ordenProduccion->cantidad_perfiles_total = $key->cantidad_perfiles_total;
-    //             $ordenProduccion->cantidad_estructuras = $key->cantidad_estructuras;
-    //             $ordenProduccion->descripcion = $key->descripcion;
-    //             $ordenProduccion->id_sistema_produccion = $key->id_sistema_produccion;
-    //             $ordenProduccion->id_produccion_linea = $key->id_produccion_linea;
-    //             $ordenProduccion->estado = 2;
-    //             $ordenProduccion->actividad = $key->actividad;
-    //             $ordenProduccion->import = 1;
-    //             $ordenProduccion->id_usuario_crea = $usuarioCreaId;
-    //             $ordenProduccion->id_usuario_modifica = $usuarioCreaId;
-    //             $ordenProduccion->created_at = $fechaActual;
-    //             $ordenProduccion->updated_at = $fechaActual;
-    //             $ordenProduccion->save();
-
-    //             // Actualizar registros consolidados
-    //             $consolidados = DB::table('consolidado_vidrios')
-    //                 ->whereNull('id_orden_produccion')
-    //                 ->whereNotNull('orden_produccion')
-    //                 ->whereNotNull('id_radicado')
-    //                 ->get();
-
-    //             foreach ($consolidados as $consolidado) {
-    //                 $opConsolidado = $consolidado->orden_produccion;
-    //                 $idRadicado = $consolidado->id_radicado;
-    //                 $codigo_barras = $consolidado->codigo_barras;
-    //                 $coincidenciaEncontrada = false;
-
-    //                 // Buscar coincidencia de la orden de producción
-    //                 if (
-    //                     DB::table('ordenes_produccion_radicados')
-    //                         ->where('id', $ordenProduccion->id)
-    //                         ->where('orden_produccion', 'like', '%' . $opConsolidado . '%')
-    //                         ->where('id_radicado', $idRadicado)
-    //                         ->exists()
-    //                 ) {
-    //                     $coincidenciaEncontrada = true;
-    //                 } else if (preg_match('/\.[A-Za-z]/', $codigo_barras)) {
-    //                     // Intentar con versiones recortadas (hasta 3 caracteres menos)
-    //                     for ($i = 1; $i <= 3; $i++) {
-    //                         if (strlen($opConsolidado) > $i) {
-    //                             $opRecortado = substr($opConsolidado, 0, -$i);
-
-    //                             if (
-    //                                 DB::table('ordenes_produccion_radicados')
-    //                                     ->where('id', $ordenProduccion->id)
-    //                                     ->where('id_radicado', $idRadicado)
-    //                                     ->where('orden_produccion', 'like', '%' . $opRecortado . '%')
-    //                                     ->exists()
-    //                             ) {
-    //                                 $coincidenciaEncontrada = true;
-    //                                 break;
-    //                             }
-    //                         }
-    //                     }
-    //                 }
-
-    //                 // Si hubo coincidencia, actualizar el registro
-    //                 if ($coincidenciaEncontrada) {
-    //                     DB::table('consolidado_vidrios')
-    //                         ->where('id', $consolidado->id)
-    //                         ->update([
-    //                             'id_orden_produccion' => $ordenProduccion->id,
-    //                             'id_usuario_modifica' => $usuarioCreaId,
-    //                             'updated_at' => $fechaActual
-    //                         ]);
-    //                 }
-    //             }
-
-    //             // Verificar y crear en control_vidrio si es necesario
-    //             $id_radicado = $key->id_radicado;
-    //             $yaExisteVidrio = control_vidrio::where('id_radicado', $id_radicado)->exists();
-
-    //             if (!$yaExisteVidrio) {
-    //                 $controlVidrioAnterior = control_vidrio::where('estado', '!=', 0)
-    //                     ->orderBy('id', 'desc')
-    //                     ->first();
-    //                 $consecutivoVidrio = $controlVidrioAnterior
-    //                     ? ((int)$controlVidrioAnterior->consecutivo + 1)
-    //                     : 1;
-    //                 $consecutivoVidrio = str_pad($consecutivoVidrio, 3, "0", STR_PAD_LEFT);
-
-    //                 $control_vidrio = new control_vidrio();
-    //                 $control_vidrio->id_control_pintura  = null;
-    //                 $control_vidrio->id_radicado         = $id_radicado;
-    //                 $control_vidrio->consecutivo         = $consecutivoVidrio;
-    //                 $control_vidrio->fecha               = $fechaActual;
-    //                 $control_vidrio->estado              = 1;
-    //                 $control_vidrio->id_usuario_crea     = $usuarioCreaId;
-    //                 $control_vidrio->id_usuario_modifica = $usuarioCreaId;
-    //                 $control_vidrio->created_at          = $fechaActual;
-    //                 $control_vidrio->updated_at          = $fechaActual;
-    //                 $control_vidrio->save();
-    //             }
-
-    //             // Actualizar o crear registro en radicaciones_pintura
-    //             $registro = radicaciones_pintura::updateOrCreate(
-    //                 ['id_radicado' => $key->id_radicado],
-    //                 [
-    //                     'import' => 1,
-    //                     'estado' => 1,
-    //                     'id_usuario_crea' => $usuarioCreaId,
-    //                     'id_usuario_modifica' => $usuarioCreaId,
-    //                     'updated_at' => $fechaActual
-    //                 ]
-    //             );
-
-    //             // Actualizar el estado de la radicación si es necesario
-    //             $radicacion = radicaciones::find($key->id_radicado);
-    //             if ($radicacion->estado == 4) {
-    //                 $radicacion->estado = 9;
-    //                 $radicacion->fecha_bajar_planta = date('y-m-d');
-    //                 $radicacion->id_usuario_modifica = $usuarioCreaId;
-    //                 $radicacion->updated_at = $fechaActual;
-    //                 $radicacion->save();
-    //             }
-    //         }
-
-    //         DB::commit();  // Confirmar la transacción
-    //         $mensaje = ["Titulo" => "Éxito", "Respuesta" => "Registros guardados correctamente", "Tipo" => "success"];
-    //     } catch (\Throwable $th) {
-    //         DB::rollBack();  // Revertir la transacción en caso de error
-    //         $mensaje = ["Titulo" => "Error", "Respuesta" => "Error al guardar los registros", "Tipo" => "error"];
-    //     }
-
-    //     return json_encode($mensaje);
-    // }
     public function GuardarDatosImportados(Request $request)
     {
-        DB::beginTransaction();
+        DB::beginTransaction();  // Iniciar la transacción de base de datos
         try {
-            $fechaActual   = now();
-            $usuarioCreaId = Auth::id();
-            $datos         = json_decode($request->data);
+            // Calcular la fecha y hora actual una sola vez
+            $fechaActual = date('Y-m-d H:i:s');
+            $host = $request->getHost();
+            $hostWithProtocol = $request->getSchemeAndHttpHost();
+            $string = $request->data;
+            $datos = json_decode($string);
 
-            // === Guardar archivo si existe ===
+            $usuarioCreaId = Auth::user()->id;
+
+            // Manejo de archivo
             if ($request->hasFile('fileDato')) {
                 $file = $request->file('fileDato');
                 $extension = $file->getClientOriginalExtension();
-                $tamañoEnMegas = $file->getSize() / 1048576;
-                $nombreArchivo = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
-                $nombreArchivo = $this->quitarAcentos($nombreArchivo);
-                $compPic1 = str_replace(' ', '_', $nombreArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
+                $tamañoEnBytes = $file->getSize();
+                $tamañoEnMegas = $tamañoEnBytes / 1048576;
+                $nombreCompletoArchivo = $file->getClientOriginalName();
+                $nombreDelArchivo = pathinfo($nombreCompletoArchivo, PATHINFO_FILENAME);
+                $nombreDelArchivo = $this->quitarAcentos($nombreDelArchivo);
+                $compPic1 = str_replace(' ', '_', $nombreDelArchivo) . '-' . rand() . '_' . time() . '.' . $extension;
 
+                // Crear registro en base de datos con lo básico
                 $ordenerImportados = ordenes_produccion_radicados_adjuntos_importados::create([
-                    'nombre'           => $nombreArchivo,
-                    'id_usuario_crea'  => $usuarioCreaId,
-                    'created_at'       => $fechaActual,
-                    'updated_at'       => $fechaActual,
+                    'nombre'          => $nombreDelArchivo,
+                    'id_usuario_crea' => $usuarioCreaId,
+                    'created_at'      => $fechaActual,
+                    'updated_at'      => $fechaActual,
                 ]);
 
-                $rutaCarpeta = 'documentos/OrdenesProduccionImports/OPI' . $ordenerImportados->id;
-                $path = $file->storeAs($rutaCarpeta, $compPic1);
-                $urlArchivo = $request->getSchemeAndHttpHost() . '/storage/' . $path;
+                $rutaCarpeta = '/documentos/OrdenesProduccionImports/' . 'OPI' . $ordenerImportados->id;
 
+                // Verifica si la carpeta existe, si no, la crea
+                if (!Storage::exists($rutaCarpeta)) {
+                    Storage::makeDirectory($rutaCarpeta);
+                }
+
+                // Guarda el archivo en la ruta definida
+                $path = $file->storeAs($rutaCarpeta, $compPic1);
+
+                // Genera la URL del archivo
+                $urlArchivo = $hostWithProtocol . '/storage/' . $path;
+
+                // Actualizar solo una vez con URL y datos faltantes
                 $ordenerImportados->update([
-                    'url'       => $urlArchivo,
+                    'url'       =>  $urlArchivo,
                     'extension' => strtolower($extension),
                     'tamanomb'  => round($tamañoEnMegas, 2),
                 ]);
             }
 
-            // === Preparar datos una sola vez ===
+            // 1. Cargar consolidados solo una vez
             $consolidados = DB::table('consolidado_vidrios')
                 ->whereNull('id_orden_produccion')
                 ->whereNotNull('orden_produccion')
                 ->whereNotNull('id_radicado')
-                ->get()
-                ->groupBy('id_radicado'); // agrupamos por radicado para acceso rápido
+                ->get();
 
-            $ultimoConsecutivo = (int) (control_vidrio::max('consecutivo') ?? 0);
+            // 2. Indexar por id_radicado
+            $consolidadosPorRadicado = [];
+            foreach ($consolidados as $c) {
+                $consolidadosPorRadicado[$c->id_radicado][] = $c;
+            }
 
-            $ordenesInsert = [];
-            $vidriosInsert = [];
-            $radicacionesUpdate = [];
+            // 3. Procesar las órdenes nuevas
 
-            // === Procesar cada dato importado ===
+            // Procesar los datos importados
             foreach ($datos->datos_importados as $key) {
-                // Nuevo registro de orden_produccion
-                $orden = [
-                    'id_radicado'         => $key->id_radicado,
-                    'id_contrato'         => $key->id_contrato,
-                    'id_item_radicado'    => $key->id_item_radicado,
-                    'numero_estructura'   => $key->numero_estructura ?? null,
-                    'orden_produccion'    => $key->orden_produccion,
-                    'largo'               => $key->largo,
-                    'alto'                => $key->alto,
-                    'area'                => $key->area,
-                    'color_aluminio'      => $key->color_aluminio,
-                    'ubicacion'           => $key->ubicacion,
-                    'cantidad_perfiles_unit'  => $key->cantidad_perfiles_unit,
-                    'cantidad_perfiles_total' => $key->cantidad_perfiles_total,
-                    'cantidad_estructuras'    => $key->cantidad_estructuras,
-                    'descripcion'         => $key->descripcion,
-                    'id_sistema_produccion'=> $key->id_sistema_produccion,
-                    'id_produccion_linea' => $key->id_produccion_linea,
-                    'estado'              => 2,
-                    'actividad'           => $key->actividad,
-                    'import'              => 1,
-                    'id_usuario_crea'     => $usuarioCreaId,
-                    'id_usuario_modifica' => $usuarioCreaId,
-                    'created_at'          => $fechaActual,
-                    'updated_at'          => $fechaActual,
-                ];
-                $ordenesInsert[] = $orden;
+                $ordenProduccion = ordenes_produccion_radicados::create([
+                    'id_radicado'           => $key->id_radicado,
+                    'id_contrato'           => $key->id_contrato,
+                    'id_item_radicado'      => $key->id_item_radicado,
+                    'numero_estructura'     => $key->numero_estructura ?? null,
+                    'orden_produccion'      => $key->orden_produccion,
+                    'largo'                 => $key->largo,
+                    'alto'                  => $key->alto,
+                    'area'                  => $key->area,
+                    'color_aluminio'        => $key->color_aluminio,
+                    'ubicacion'             => $key->ubicacion,
+                    'cantidad_perfiles_unit'=> $key->cantidad_perfiles_unit,
+                    'cantidad_perfiles_total'=> $key->cantidad_perfiles_total,
+                    'cantidad_estructuras'  => $key->cantidad_estructuras,
+                    'descripcion'           => $key->descripcion,
+                    'id_sistema_produccion' => $key->id_sistema_produccion,
+                    'id_produccion_linea'   => $key->id_produccion_linea,
+                    'estado'                => 2,
+                    'actividad'             => $key->actividad,
+                    'import'                => 1,
+                    'id_usuario_crea'       => $usuarioCreaId,
+                    'id_usuario_modifica'   => $usuarioCreaId,
+                    'created_at'            => $fechaActual,
+                    'updated_at'            => $fechaActual,
+                ]);
 
-                // === Control Vidrio ===
-                $yaExisteVidrio = control_vidrio::where('id_radicado', $key->id_radicado)->exists();
-                if (!$yaExisteVidrio) {
-                    $ultimoConsecutivo++;
-                    $vidriosInsert[] = [
-                        'id_control_pintura' => null,
-                        'id_radicado'        => $key->id_radicado,
-                        'consecutivo'        => str_pad($ultimoConsecutivo, 3, "0", STR_PAD_LEFT),
-                        'fecha'              => $fechaActual,
-                        'estado'             => 1,
-                        'id_usuario_crea'    => $usuarioCreaId,
-                        'id_usuario_modifica'=> $usuarioCreaId,
-                        'created_at'         => $fechaActual,
-                        'updated_at'         => $fechaActual,
-                    ];
-                }
+                // 4. Verificar consolidados solo del mismo radicado
+                if (isset($consolidadosPorRadicado[$key->id_radicado])) {
+                    foreach ($consolidadosPorRadicado[$key->id_radicado] as $consolidado) {
+                        $coincidencia = false;
 
-                // === Radicaciones pintura ===
-                radicaciones_pintura::updateOrCreate(
-                    ['id_radicado' => $key->id_radicado],
-                    [
-                        'import'              => 1,
-                        'estado'              => 1,
-                        'id_usuario_crea'     => $usuarioCreaId,
-                        'id_usuario_modifica' => $usuarioCreaId,
-                        'updated_at'          => $fechaActual,
-                    ]
-                );
+                        if (str_contains($ordenProduccion->orden_produccion, $consolidado->orden_produccion)) {
+                            $coincidencia = true;
+                        } elseif (preg_match('/\.[A-Za-z]/', $consolidado->codigo_barras)) {
+                            for ($i = 1; $i <= 3; $i++) {
+                                $opRecortado = substr($consolidado->orden_produccion, 0, -$i);
+                                if ($opRecortado && str_contains($ordenProduccion->orden_produccion, $opRecortado)) {
+                                    $coincidencia = true;
+                                    break;
+                                }
+                            }
+                        }
 
-                // === Estado radicación ===
-                $radicacion = radicaciones::find($key->id_radicado);
-                if ($radicacion && $radicacion->estado == 4) {
-                    $radicacion->update([
-                        'estado'             => 9,
-                        'fecha_bajar_planta' => now()->format('Y-m-d'),
-                        'id_usuario_modifica'=> $usuarioCreaId,
-                        'updated_at'         => $fechaActual,
-                    ]);
-                }
-
-                // === Consolidado Vidrios ===
-                if (isset($consolidados[$key->id_radicado])) {
-                    foreach ($consolidados[$key->id_radicado] as $consolidado) {
-                        if (str_contains($key->orden_produccion, $consolidado->orden_produccion)) {
+                        if ($coincidencia) {
                             DB::table('consolidado_vidrios')
                                 ->where('id', $consolidado->id)
                                 ->update([
-                                    'id_orden_produccion' => $orden['id_radicado'], // o $orden_id si ya existe
+                                    'id_orden_produccion' => $ordenProduccion->id,
                                     'id_usuario_modifica' => $usuarioCreaId,
-                                    'updated_at'          => $fechaActual,
+                                    'updated_at'          => $fechaActual
                                 ]);
                         }
                     }
                 }
+
+
+
+                // Verificar y crear en control_vidrio si es necesario
+                $id_radicado = $key->id_radicado;
+                $yaExisteVidrio = control_vidrio::where('id_radicado', $id_radicado)->exists();
+
+                if (!$yaExisteVidrio) {
+                    $controlVidrioAnterior = control_vidrio::where('estado', '!=', 0)
+                        ->orderBy('id', 'desc')
+                        ->first();
+                    $consecutivoVidrio = $controlVidrioAnterior
+                        ? ((int)$controlVidrioAnterior->consecutivo + 1)
+                        : 1;
+                    $consecutivoVidrio = str_pad($consecutivoVidrio, 3, "0", STR_PAD_LEFT);
+
+                    $control_vidrio = control_vidrio::create([
+                        'id_control_pintura'  => null,
+                        'id_radicado'         => $id_radicado,
+                        'consecutivo'         => $consecutivoVidrio,
+                        'fecha'               => $fechaActual,
+                        'estado'              => 1,
+                        'id_usuario_crea'     => $usuarioCreaId,
+                        'id_usuario_modifica' => $usuarioCreaId,
+                        'created_at'          => $fechaActual,
+                        'updated_at'          => $fechaActual,
+                    ]);
+
+                }
+
+                // Actualizar o crear registro en radicaciones_pintura
+                $registro = radicaciones_pintura::updateOrCreate(
+                    ['id_radicado' => $key->id_radicado],
+                    [
+                        'import' => 1,
+                        'estado' => 1,
+                        'id_usuario_crea' => $usuarioCreaId,
+                        'id_usuario_modifica' => $usuarioCreaId,
+                        'updated_at' => $fechaActual
+                    ]
+                );
+
+                // Actualizar el estado de la radicación si es necesario
+                $radicacion = radicaciones::where('id', $key->id_radicado)->value('estado');
+
+                if ($radicacion == 4) {
+                    DB::table('radicaciones')
+                        ->where('id', $key->id_radicado)
+                        ->update([
+                            'estado'              => 9,
+                            'fecha_bajar_planta'  => date('Y-m-d'),
+                            'id_usuario_modifica' => $usuarioCreaId,
+                            'updated_at'          => $fechaActual,
+                        ]);
+                }
+
             }
 
-            // === Inserts masivos ===
-            if (!empty($ordenesInsert)) {
-                DB::table('ordenes_produccion_radicados')->insert($ordenesInsert);
-            }
-            if (!empty($vidriosInsert)) {
-                DB::table('control_vidrio')->insert($vidriosInsert);
-            }
-
-            DB::commit();
-            return response()->json([
-                "Titulo"    => "Éxito",
-                "Respuesta" => "Registros guardados correctamente",
-                "Tipo"      => "success"
-            ]);
+            DB::commit();  // Confirmar la transacción
+            $mensaje = ["Titulo" => "Éxito", "Respuesta" => "Registros guardados correctamente", "Tipo" => "success"];
         } catch (\Throwable $th) {
-            DB::rollBack();
-            return response()->json([
-                "Titulo"    => "Error",
-                "Respuesta" => "Error al guardar los registros",
-                "Tipo"      => "error",
-                "Detalle"   => $th->getMessage()
-            ]);
+            dd($th);
+            DB::rollBack();  // Revertir la transacción en caso de error
+            $mensaje = ["Titulo" => "Error", "Respuesta" => "Error al guardar los registros", "Tipo" => "error"];
         }
+
+        return json_encode($mensaje);
     }
 
 
