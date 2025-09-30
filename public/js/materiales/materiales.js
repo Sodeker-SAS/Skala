@@ -399,26 +399,50 @@ var vue_materiales = new Vue({
               }
             })
             .then(response => response.json())
+            
             .then(data => {
-                Swal.close(); // Cerrar el spinner
-                Swal.fire({
-                    icon: 'success',
-                    title: 'Exito',
-                    text: 'Datos importados correctamente',
+                Swal.close();
+                if (data.Tipo == "success") {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Exito',
+                        text: 'Datos importados correctamente',
+                        timer: 1500
+                    });
+                    this.Listar();
+                }
+
+                if (data.Tipo == "error") {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: data.Respuesta,
                     timer: 1500
-                  });
-                this.Listar();
+                    });
+                }
+
+                if (data.Tipo == "error_faltantes") {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        html: `
+                            <p>${data.Respuesta}</p>
+                                <ul style="text-align:left;">
+                                    ${data.faltantes.map(f => `<li>${f}</li>`).join("")}
+                                </ul>
+                            `,
+                        timer: 1500
+                    });
+                }
             })
             .catch(error => {
                 Swal.close(); // Cerrar el spinner
                 Swal.fire({
-                  icon: 'success',
-                  title: 'Exito',
-                  text: 'Datos importados correctamente',
-                    timer: 1500
-
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Ocurrió un error en la importación',
+                timer: 1500
                 });
-                this.Listar();
             });
         },
 
