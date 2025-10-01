@@ -863,5 +863,60 @@ var vue_global = new Vue({
             let fechaColombia = `${año}-${mes}-${dia} ${hora}:${minuto}:${segundo}`;
             return fechaColombia;
         },
+
+        /**
+         * Convierte fecha de formato YYYY-MM-DD HH:mm a formato MMM DD, YYYY HH:mm AM/PM
+         * @param {string} fechaOriginal - Fecha en formato "2025-10-01 10:46"
+         * @returns {string} - Fecha en formato "Oct 01, 2025 10:46 AM"
+         */
+        formatearFechaHora(fechaOriginal) {
+            if (!fechaOriginal) {
+                return "";
+            }
+
+            // Nombres de los meses en inglés abreviados
+            const mesesFormat = [
+                "Ene", "Feb", "Mar", "Abr", "May", "Jun",
+                "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"
+            ];
+
+            try {
+                // Separar fecha y hora
+                const [fecha, hora] = fechaOriginal.split(" ");
+                
+                if (!fecha || !hora) {
+                    return fechaOriginal; // Retornar original si no tiene el formato esperado
+                }
+
+                // Separar componentes de la fecha
+                const [año, mes, dia] = fecha.split("-");
+                
+                // Separar componentes de la hora
+                const [horas, minutos] = hora.split(":");
+                
+                // Convertir hora a formato 12 horas
+                let hora12 = parseInt(horas);
+                const ampm = hora12 >= 12 ? "PM" : "AM";
+                
+                if (hora12 === 0) {
+                    hora12 = 12; // Medianoche es 12 AM
+                } else if (hora12 > 12) {
+                    hora12 = hora12 - 12; // Convertir PM
+                }
+
+                // Obtener el mes abreviado
+                const mesAbreviado = mesesFormat[parseInt(mes) - 1];
+                
+                // Formatear el día con cero inicial si es necesario
+                const diaFormateado = dia.padStart(2, '0');
+                
+                // Construir la fecha final
+                return `${mesAbreviado} ${diaFormateado}, ${año} ${hora12}:${minutos} ${ampm}`;
+                
+            } catch (error) {
+                console.error("Error al convertir fecha:", error);
+                return fechaOriginal; // Retornar original en caso de error
+            }
+        },
     },
 });

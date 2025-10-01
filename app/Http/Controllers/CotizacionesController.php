@@ -7364,11 +7364,13 @@ class CotizacionesController extends Controller {
             $versiones = DB::table('cotizaciones_versiones as v')
                 ->join('users as u', 'v.id_usuario_crea', '=', 'u.id')
                 ->leftJoin('cotizaciones_totales as ct', 'v.id_totales_cotizacion', '=', 'ct.id')
+                ->leftJoin('users as ua', 'v.id_usuario_accion', '=', 'ua.id')
                 ->where('v.id_cotizacion', $id_cotizacion)
                 ->select([
                     'v.*',
                     'u.name as nombre_usuario_crea',
                     'ct.total as valor_cotizacion',
+                    'ua.name as nombre_usuario_accion',
                 ])
                 ->orderBy('v.id', 'desc')
                 ->get();
