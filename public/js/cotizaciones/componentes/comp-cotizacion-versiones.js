@@ -7,6 +7,9 @@ Vue.component("comp-cotizacion-versiones", {
       numeroVersionSeleccionada: null,
       estadoVersionSeleccionada: "",
       versiones: [],
+      estadoAccion: "",
+      nombreUsuarioAccion: "",
+      fechaHoraAccion: "",
     };
   },
 
@@ -43,7 +46,9 @@ Vue.component("comp-cotizacion-versiones", {
               this.idVersionSeleccionada = respuesta.id_version_actual;
               this.numeroVersionSeleccionada = this.versiones.find(version => version.id == this.idVersionSeleccionada).version;
               this.estadoVersionSeleccionada = this.versiones.find(version => version.id == this.idVersionSeleccionada).estado;
-              
+              this.nombreUsuarioAccion = this.versiones.find(version => version.id == this.idVersionSeleccionada).nombre_usuario_accion;
+              this.fechaHoraAccion = this.versiones.find(version => version.id == this.idVersionSeleccionada).fecha_hora_accion;
+              this.estadoAccion = this.versiones.find(version => version.id == this.idVersionSeleccionada).accion;
               // Emitir el evento cuando ya se tiene la idVersionSeleccionada lista
               this.$emit('versiones-mounted', this.idVersionSeleccionada);
               resolve(respuesta);
@@ -61,7 +66,9 @@ Vue.component("comp-cotizacion-versiones", {
       this.idVersionSeleccionada = idVersion;
       this.numeroVersionSeleccionada = this.versiones.find(version => version.id == this.idVersionSeleccionada).version;
       this.estadoVersionSeleccionada = this.versiones.find(version => version.id == this.idVersionSeleccionada).estado;
-
+      this.nombreUsuarioAccion = this.versiones.find(version => version.id == this.idVersionSeleccionada).nombre_usuario_accion;
+      this.fechaHoraAccion = this.versiones.find(version => version.id == this.idVersionSeleccionada).fecha_hora_accion;
+      this.estadoAccion = this.versiones.find(version => version.id == this.idVersionSeleccionada).accion;
       this.$emit('mostrar-cotizacion', this.idVersionSeleccionada);
 
       $('#modal-versiones').modal('hide');
@@ -73,6 +80,10 @@ Vue.component("comp-cotizacion-versiones", {
         icon: 'info',
         timer: 1500
       });
+    },
+
+    FormatearFechaHora(fechaHora) {
+      return vue_global.formatearFechaHora(fechaHora);
     },
 
 
@@ -100,10 +111,16 @@ Vue.component("comp-cotizacion-versiones", {
           </div>
           <div class="flex-grow-1">
             <h5 class="fs-15 mb-0">
-              {{ estadoVersionSeleccionada == 1 ? 'Última' : 'Antigua' }}
+              {{ estadoVersionSeleccionada == 1 ? 'Última' : 'Antigua' }} - V{{ numeroVersionSeleccionada ? (numeroVersionSeleccionada.toString().padStart(3, '0')) : 'Sin versión' }}
             </h5>
-            <p class="mb-0 text-muted">
-              Versión {{ numeroVersionSeleccionada ? (numeroVersionSeleccionada.toString().padStart(3, '0')) : 'Sin versión' }}
+            <p class="mb-0" :class="{
+              'text-success': estadoAccion == 1,
+              'text-danger': estadoAccion == 2
+            }">
+              {{ estadoAccion == 1 ? 'Aprobado' : (estadoAccion == 2 ? 'Rechazado' : 'En revisión') }}
+            </p>
+            <p class="mb-0 text-muted fs-10">
+              {{ fechaHoraAccion ? FormatearFechaHora(fechaHoraAccion) : 'Sin definir' }}
             </p>
           </div>
         </div>
@@ -129,8 +146,14 @@ Vue.component("comp-cotizacion-versiones", {
                 </div>
               </div>
               <div class="flex-grow-1">
-                <h5 class="fs-15 mb-0">{{ version.estado == 1 ? 'Última' : 'Antigua' }}</h5>
-                <p class="mb-0 text-muted">Versión {{ version.version ? (version.version.toString().padStart(3, '0')) : 'Sin versión' }}</p>
+                <h5 class="fs-15 mb-0">{{ version.estado == 1 ? 'Última' : 'Antigua' }} - V{{ version.version ? (version.version.toString().padStart(3, '0')) : 'Sin versión' }}</h5>
+                <p class="mb-0" :class="{
+                  'text-success': version.accion == 1,
+                  'text-danger': version.accion == 2
+                }">
+                  {{ version.accion == 1 ? 'Aprobado' : (version.accion == 2 ? 'Rechazado' : 'En revisión') }}
+                </p>
+                <p class="mb-0 text-muted fs-10">{{ version.fecha_hora_accion ? FormatearFechaHora(version.fecha_hora_accion) : 'Sin definir' }}</p>
               </div>
               <div class="text-end" style="min-width: 120px;">
                 <span class="fw-bold text-primary">
