@@ -6865,8 +6865,9 @@ class CotizacionesController extends Controller {
             $nombre_obra = $obra ? $obra->nombre : 'Obra no encontrada';
 
             // Si el nuevo estado es "Creado" (1), actualizar estado de la versión actual (version finalizado`)
+            $id_version_cotizacion_actual = $cotizacion->id_version_actual;
+
             if ($estado == 1) {
-                $id_version_cotizacion_actual = $cotizacion->id_version_actual;
                 $version = CotizacionVersion::find($id_version_cotizacion_actual);
                 if ($version) {
                     // QUEMAR ITEMS Y ADICIONALES DE LA NUEVA VERSION
@@ -6878,6 +6879,26 @@ class CotizacionesController extends Controller {
                     $version->estado = 1; // Cambia estado de versión a "Aprobada"
                     $version->id_usuario_modifica = auth()->user()->id;
                     $version->updated_at = date('Y-m-d H:i:s');
+                    $version->save();
+                }
+            }
+
+
+            $version = CotizacionVersion::find($id_version_cotizacion_actual);
+
+            if ($version) {
+                if ($estado == 3) {
+                    $version->accion = 1;
+                    $version->id_usuario_accion = auth()->user()->id;
+                    $version->fecha_hora_accion = date('Y-m-d H:i:s');
+                    $version->save();
+                }elseif ($estado == 4) {
+                    $version->accion = 2;
+                    $version->id_usuario_accion = auth()->user()->id;
+                    $version->fecha_hora_accion = date('Y-m-d H:i:s');
+                    $version->save();
+                }else {
+                    $version->accion = 0;
                     $version->save();
                 }
             }
@@ -7397,6 +7418,9 @@ class CotizacionesController extends Controller {
             $nueva_version->version = $version_actual->version + 1;
             $nueva_version->estado = 1;
             $nueva_version->id_version_origen = $id_version; // id de la version de la cual se duplico (id_self)
+            $nueva_version->accion = 0;
+            $nueva_version->id_usuario_accion = null;
+            $nueva_version->fecha_hora_accion = null;
             $nueva_version->id_usuario_crea = auth()->user()->id;
             $nueva_version->id_usuario_modifica = auth()->user()->id;
             $nueva_version->created_at = date('Y-m-d H:i:s');

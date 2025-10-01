@@ -24,7 +24,7 @@ class cotizaciones extends Model
         'has_viaticos_personal',
         'notas',
         'id_version_actual',
-        'estado',
+        'estado', //	0: Borrador, 1: Creado, 2: En revisión, 3: Aprobado, 4: Rechazado, 5: Anulado	
         'id_usuario_crea',
         'created_at',
         'id_usuario_modifica',
