@@ -829,12 +829,27 @@ class CotizacionesController extends Controller {
                     ->where('id', $id_articulo)
                     ->first();
                 
-                $precio_und = $servicio->precio ?? 0;
-                $valor_total = $precio_und * $cantidad;
+                $id_unidad_medida = $servicio->id_unidad_medida ?? 0;
 
-                if ($cantidad <= 0 || $precio_und <= 0 || $valor_total <= 0) {
-                    $alerta = $this->CrearAlertaComposicionLine($id_composicion_line, 'Precio no encontrado', "No se encontro valor relacionado con las medidas seleccionadas.");
+                if ($id_unidad_medida != 20) { // si no es 20 (unidad de medida para 1/3 Mano de Obra). se calcula el valor total normalmente
+
+                    $precio_und = $servicio->precio ?? 0;
+                    $valor_total = $precio_und * $cantidad;
+    
+                    if ($cantidad <= 0 || $precio_und <= 0 || $valor_total <= 0) {
+                        $alerta = $this->CrearAlertaComposicionLine($id_composicion_line, 'Precio no encontrado', "No se encontro valor relacionado con las medidas seleccionadas.");
+                    }
+                    
+                }else { // si es 20 (unidad de medida para 1/3 Mano de Obra). se calcula el valor total tomando el valor del mano de obra del item y dividiendo por 3.
+                    $totales_item = CotizacionItemTotal::where('id_cotizacion_item', $id_item_cotizacion)->where('estado', 1)->first();
+                    $valor_mano_obra = $totales_item->vlr_unit_mano_obra_instalacion ?? 0;
+                    $valor_total = $valor_mano_obra / 3;
+    
+                    if ($valor_total <= 0 && $valor_mano_obra <= 0) {
+                        $alerta = $this->CrearAlertaComposicionLine($id_composicion_line, 'Precio no encontrado', "El item no tiene valor de mano de obra.");
+                    }
                 }
+
 
                 $alerta = $alerta ?? null;
 
