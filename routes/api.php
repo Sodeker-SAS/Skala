@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\V1\TercerosController;
 use App\Http\Controllers\Api\V1\UsuariosController;
 use App\Http\Controllers\Api\V1\OrdenesProduccionController;
 use App\Http\Controllers\Api\V1\RemisionesController;
+use App\Http\Controllers\Api\V1\SolicitudCotizacionController;
 
 
 use Illuminate\Support\Facades\DB;
@@ -52,6 +53,11 @@ Route::get('v1/get-clientes/id/{codigo}', [TercerosController::class,'getTercero
 Route::get('v1/get-asesores/id/{codigo}', [UsuariosController::class,'getUsuarios'])->middleware('auth:sanctum');
 
 Route::get('/ListarContratosApiPrueba', [ContratosController::class, 'ListarContratosApiPrueba']);
+
+Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
+    Route::post('/crear-solicitud-cotizacion', [SolicitudCotizacionController::class, 'store']);
+    Route::post('/actualizar-etapa-solicitud', [SolicitudCotizacionController::class, 'updateEtapaSolicitudCotizacion']);
+});
 
 
 
