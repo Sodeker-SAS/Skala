@@ -824,6 +824,54 @@ class CotizacionesController extends Controller {
                     'alerta' => $alerta,
                 ];
             }
+            elseif ($tipo_articulo == 'servicio') {
+                $servicio = DB::table('servicios')
+                    ->where('id', $id_articulo)
+                    ->first();
+                
+                $id_unidad_medida = $servicio->id_unidad_medida ?? 0;
+
+                if ($id_unidad_medida != 20) { // si no es 20 (unidad de medida para 1/3 Mano de Obra). se calcula el valor total normalmente
+
+                    $precio_und = $servicio->precio ?? 0;
+                    $valor_total = $precio_und * $cantidad;
+    
+                    if ($cantidad <= 0 || $precio_und <= 0 || $valor_total <= 0) {
+                        $alerta = $this->CrearAlertaComposicionLine($id_composicion_line, 'Precio no encontrado', "No se encontro valor relacionado con las medidas seleccionadas.");
+                    }
+                    
+                }else { // si es 20 (unidad de medida para 1/3 Mano de Obra). se calcula el valor total tomando el valor del mano de obra del item y dividiendo por 3.
+                    $totales_item = CotizacionItemTotal::where('id_cotizacion_item', $id_item_cotizacion)->where('estado', 1)->first();
+                    $valor_mano_obra = $totales_item->vlr_unit_mano_obra_instalacion ?? 0;
+                    $valor_total = $valor_mano_obra / 3;
+    
+                    if ($valor_total <= 0 && $valor_mano_obra <= 0) {
+                        $alerta = $this->CrearAlertaComposicionLine($id_composicion_line, 'Precio no encontrado', "El item no tiene valor de mano de obra.");
+                    }
+                }
+
+
+                $alerta = $alerta ?? null;
+
+                if ($alerta == null) {
+                    $composicion_line = CotizacionItemComposicionLine::find($id_composicion_line);
+                    $composicion_line->alerta = $alerta;
+                    $composicion_line->id_usuario_modifica = auth()->user()->id;
+                    $composicion_line->updated_at = date('Y-m-d H:i:s');
+                    $composicion_line->save();
+                }
+
+                return [
+                    'status' => 'success',
+                    'titulo' => 'Éxito',
+                    'mensaje' => 'Servicio obtenido exitosamente.',
+                    'valor_unitario' => $servicio->precio,
+                    'valor_total' => $valor_total,
+                    'total' => $cantidad,
+                    'id_precio' => $servicio->id,
+                    'alerta' => $alerta,
+                ];
+            }
             
         }
         catch (\Throwable $th) {
@@ -1057,6 +1105,10 @@ class CotizacionesController extends Controller {
                         $j->on('v.id', '=', 'l.id_articulo')
                         ->where('l.tipo', 4);
                     })
+                    ->leftJoin('servicios as serv', function($j) {
+                        $j->on('serv.id', '=', 'l.id_articulo')
+                        ->where('l.tipo', 5);
+                    })
                     ->leftJoin('unidades as u', 'u.id', '=', 'l.id_unidad_medida')
                     ->where('l.id_composicion', $id_composicion) // Filtrar por composición específica
                     ->select([
@@ -1068,6 +1120,7 @@ class CotizacionesController extends Controller {
                                 WHEN 2 THEN a.descripcion
                                 WHEN 3 THEN p.descripcion
                                 WHEN 4 THEN v.descripcion
+                                WHEN 5 THEN serv.descripcion
                                 ELSE NULL
                             END AS nombre_articulo
                         "),
@@ -1303,12 +1356,25 @@ class CotizacionesController extends Controller {
                     DB::raw('4 as tipo_articulo'),
                 ])
                 ->get();
+
+            $articulos_servicios = DB::table('servicios as s')
+                ->join('unidades as u', 's.id_unidad_medida', '=', 'u.id')
+                ->select([
+                    's.id as id_articulo',
+                    's.id_unidad_medida',
+                    'u.codigo as unidad_medida',
+                    DB::raw("'SERVICIO' AS categoria"),
+                    's.descripcion',
+                    DB::raw('5 as tipo_articulo'),
+                ])
+                ->get();
             
             $todos_articulos = array_merge(
                 $articulos_ventaneria->toArray(), 
                 $articulos_accesorios->toArray(), 
                 $articulos_perfiles->toArray(), 
-                $articulos_vidrios->toArray()
+                $articulos_vidrios->toArray(),
+                $articulos_servicios->toArray()
             );
 
             return response()->json([
@@ -1349,6 +1415,8 @@ class CotizacionesController extends Controller {
                 $tipo_articulo = 3;
             }elseif ($datos->tipoArticulo == 'vidrio') {
                 $tipo_articulo = 4;
+            }elseif ($datos->tipoArticulo == 'servicio') { 
+                $tipo_articulo = 5;
             }
 
             $composicion_line->tipo = $tipo_articulo;
@@ -6537,6 +6605,10 @@ class CotizacionesController extends Controller {
                     $j->on('v.id', '=', 'l.id_articulo')
                     ->where('l.tipo', 4);
                 })
+                ->leftJoin('servicios as serv', function($j) {
+                    $j->on('serv.id', '=', 'l.id_articulo')
+                    ->where('l.tipo', 5);
+                })
                 ->leftJoin('unidades as u', 'u.id', '=', 'l.id_unidad_medida')
                 ->whereIn('l.id_composicion', $compo_ids)
                 ->select([
@@ -6573,6 +6645,7 @@ class CotizacionesController extends Controller {
                             WHEN 2 THEN a.descripcion
                             WHEN 3 THEN p.descripcion
                             WHEN 4 THEN v.descripcion
+                            WHEN 5 THEN serv.descripcion
                             ELSE NULL
                         END AS nombre_articulo
                     "),

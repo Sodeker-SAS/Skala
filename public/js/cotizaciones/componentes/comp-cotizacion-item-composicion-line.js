@@ -513,6 +513,8 @@ Vue.component("comp-cotizacion-item-composicion-line", {
         tipo_articulo = 3;
       } else if (tipo == "vidrio") {
         tipo_articulo = 4;
+      }else if (tipo == "servicio") {
+        tipo_articulo = 5;
       }else {
         tipo_articulo = 0;
       }
@@ -671,6 +673,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
         2: "accesorio",
         3: "perfil",
         4: "vidrio",
+        5: "servicio",
       };
       const tipo = tipos[this.detalle.tipo] || "";
 
@@ -1066,6 +1069,16 @@ Vue.component("comp-cotizacion-item-composicion-line", {
                   @click="SeleccionarTipoArticulo('vidrio')"
                   >
                     Vidrios / paneles
+                </button>
+
+                <button 
+                  :id="'btn-tipo-categoria-servicio-' + registro.id"
+                  type="button" 
+                  class="btn btn-sm rounded-pill btn-outline-primary waves-effect waves-light mb-2 ms-1"
+                  :class="'btn-tipo-articulo' + registro.id"
+                  @click="SeleccionarTipoArticulo('servicio')"
+                  >
+                    Servicios
                 </button>
               </div>
 
