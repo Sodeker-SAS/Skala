@@ -84,19 +84,19 @@ let vue_control_ensamble = new Vue({
             vue_global.ajax_peticion("ObtenerRolUsuario", null, [
                 (respuesta) => {
                     this.tipoUser = respuesta.tipoUser;
-                    // if (this.tipoUser == "ensamble") {
-                    //     this.vistaActiva = "listado_solicitudes_material";
+                    if (this.tipoUser == "ensamble") {
+                        this.vistaActiva = "listado_solicitudes_material";
                     //     this.iniciarIntervalo();
                     //     // this.vistaActiva = "solicitud_material";
                     //     // this.$nextTick(() => {
                     //     //     document.getElementById("digit-1").focus();
                     //     //     this.setupDigitNavigation();
                     //     // });
-                    // } else {
+                    } else {
                         this.vistaActiva = "control_ensamble";
                         this.ListarControlEnsamble();
                         this.ListarDatosInicialesControlEnsamble();
-                    // }
+                    }
                 },
             ]);
         },
@@ -1545,7 +1545,7 @@ let vue_control_ensamble = new Vue({
             // 1) Resetear selección y cantidad solicitada en materialesold
             this.materialesold.forEach((m) => {
                 m.seleccionado = false;
-                m.cantidad_solicitar = 0;
+                m.cantidad_solicitada = 0;
             });
 
             // 2) Mapear cantidades solicitadas desde la orden hacia materialesold
@@ -1555,9 +1555,9 @@ let vue_control_ensamble = new Vue({
                         (m) => m.id == matOrden.id
                     );
                     if (mat) {
-                        mat.cantidad_solicitar =
-                            matOrden.cantidad_solicitar || 0;
-                        mat.seleccionado = !!mat.cantidad_solicitar;
+                        mat.cantidad_solicitada =
+                            matOrden.cantidad_solicitada || 0;
+                        mat.seleccionado = !!mat.cantidad_solicitada;
                     }
                 });
             }
@@ -1572,7 +1572,7 @@ let vue_control_ensamble = new Vue({
                         o.materiales.forEach((m) => {
                             if (m.id == mat.id) {
                                 totalSolicitado += Number(
-                                    m.cantidad_solicitar || 0
+                                    m.cantidad_solicitada || 0
                                 );
                             }
                         });
@@ -1599,8 +1599,8 @@ let vue_control_ensamble = new Vue({
                 vue_global.numeralFormatting(".formato-miles");
 
                 this.materiales.forEach((mat) => {
-                    const $inp = $("#txt_cantidad_solicitar_" + mat.id);
-                    $inp.val(mat.cantidad_solicitar || "");
+                    const $inp = $("#txt_cantidad_solicitada_" + mat.id);
+                    $inp.val(mat.cantidad_solicitada || "");
                 });
             });
         },
@@ -1621,7 +1621,7 @@ let vue_control_ensamble = new Vue({
                 JSON.stringify(this.materialesold)
             );
             this.materialesConfirmar = copiaMateriales.filter(
-                (material) => material.cantidad_solicitar > 0
+                (material) => material.cantidad_solicitada > 0
             );
             this.materialesConfirmarold = JSON.parse(
                 JSON.stringify(this.materialesConfirmar)
@@ -1703,7 +1703,7 @@ let vue_control_ensamble = new Vue({
                                                     // Asegurar que ambos valores sean numéricos
                                                     const cantidadSolicitar =
                                                         Number(
-                                                            material.cantidad_solicitar
+                                                            material.cantidad_solicitada
                                                         ) || 0;
                                                     const cantidadOriginal =
                                                         Number(
@@ -1716,7 +1716,7 @@ let vue_control_ensamble = new Vue({
                                                             cantidadOriginal -
                                                                 cantidadSolicitar
                                                         );
-                                                    seleccionado.cantidad_solicitar = 0;
+                                                    seleccionado.cantidad_solicitada = 0;
                                                 }
                                             }
                                         );
@@ -1814,15 +1814,15 @@ let vue_control_ensamble = new Vue({
             $input.val(valor);
 
             // Actualizar el objeto material
-            material.cantidad_solicitar = valor;
+            material.cantidad_solicitada = valor;
 
             // Sincronizar con materialesold
             const old = this.materialesold.find((m) => m.id == material.id);
-            if (old) old.cantidad_solicitar = valor;
+            if (old) old.cantidad_solicitada = valor;
         },
         CambiarValorCantidad(material, accion) {
             const input = document.getElementById(
-                `txt_cantidad_solicitar_${material.id}`
+                `txt_cantidad_solicitada_${material.id}`
             );
 
             // Convertir a string y limpiar formato antes de parsear
@@ -1847,7 +1847,7 @@ let vue_control_ensamble = new Vue({
         },
         ValidarCantidad(material) {
             let input = document.getElementById(
-                `txt_cantidad_solicitar_${material.id}`
+                `txt_cantidad_solicitada_${material.id}`
             );
             let valorOriginal = String(input.value || "");
 
@@ -1870,14 +1870,14 @@ let vue_control_ensamble = new Vue({
             }
 
             // Actualizar el objeto
-            material.cantidad_solicitar = cantidad;
+            material.cantidad_solicitada = cantidad;
 
             // También actualizar para reflejar los cambios
             const materialOriginal = this.materialesold.find(
                 (p) => p.id == material.id
             );
             if (materialOriginal) {
-                materialOriginal.cantidad_solicitar = cantidad;
+                materialOriginal.cantidad_solicitada = cantidad;
             }
         },
         // ValidarCantidad(material, id_orden) {
@@ -1914,7 +1914,7 @@ let vue_control_ensamble = new Vue({
         //         orden.materiales.forEach((m) => {
         //             if (m.id === material.id && orden.id !== id_orden) {
         //                 totalSolicitadoOtras += Number(
-        //                     m.cantidad_solicitar || 0
+        //                     m.cantidad_solicitada || 0
         //                 );
         //             }
         //         });
@@ -1933,7 +1933,7 @@ let vue_control_ensamble = new Vue({
         //     input.value = this.FormatearNumeroMostrar(cantidadSolicitada);
 
         //     // 6. Guardar cantidad solicitada
-        //     material.cantidad_solicitar = cantidadSolicitada;
+        //     material.cantidad_solicitada = cantidadSolicitada;
 
         //     // 7. Recalcular disponibles globales
         //     this.ActualizarDisponibles(material.id);
@@ -2425,16 +2425,16 @@ let vue_control_ensamble = new Vue({
 
                             // Agregar o actualizar materiales seleccionados
                             this.materialesold.forEach((material) => {
-                                if (material.cantidad_solicitar > 0) {
+                                if (material.cantidad_solicitada > 0) {
                                     if (!materialesMap.has(material.id)) {
                                         // Si no existe, agregarlo
                                         orden.materiales.push({ ...material });
                                     } else {
-                                        // Si ya existe, actualizar la cantidad_solicitar
+                                        // Si ya existe, actualizar la cantidad_solicitada
                                         materialesMap.get(
                                             material.id
-                                        ).cantidad_solicitar =
-                                            material.cantidad_solicitar;
+                                        ).cantidad_solicitada =
+                                            material.cantidad_solicitada;
                                     }
                                 } else {
                                     // Si no está seleccionado, eliminarlo si existe
@@ -2455,7 +2455,7 @@ let vue_control_ensamble = new Vue({
                                 );
 
                                 this.materialesold.forEach((material) => {
-                                    if (material.cantidad_solicitar > 0) {
+                                    if (material.cantidad_solicitada > 0) {
                                         if (
                                             !materialesMapOld.has(material.id)
                                         ) {
@@ -2463,11 +2463,11 @@ let vue_control_ensamble = new Vue({
                                                 ...material,
                                             });
                                         } else {
-                                            // Si ya existe, actualizar la cantidad_solicitar
+                                            // Si ya existe, actualizar la cantidad_solicitada
                                             materialesMapOld.get(
                                                 material.id
-                                            ).cantidad_solicitar =
-                                                material.cantidad_solicitar;
+                                            ).cantidad_solicitada =
+                                                material.cantidad_solicitada;
                                         }
                                     } else {
                                         ordenOld.materiales =
@@ -2633,8 +2633,8 @@ let vue_control_ensamble = new Vue({
         //     // Actualizar input en el DOM
         //     $input.val(this.FormatearNumeroMostrar(numero));
 
-        //     // Actualiza cantidad_solicitar
-        //     material.cantidad_solicitar = numero;
+        //     // Actualiza cantidad_solicitada
+        //     material.cantidad_solicitada = numero;
 
         //     // Actualiza disponibilidad global
         //     this.ActualizarDisponibles(material.id);
@@ -2651,7 +2651,7 @@ let vue_control_ensamble = new Vue({
         //     todasLasOrdenes.forEach((orden) => {
         //         orden.materiales.forEach((mat) => {
         //             if (mat.id == materialId) {
-        //                 totalSolicitado += Number(mat.cantidad_solicitar || 0);
+        //                 totalSolicitado += Number(mat.cantidad_solicitada || 0);
         //             }
         //         });
         //     });

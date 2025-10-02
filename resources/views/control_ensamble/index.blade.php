@@ -575,151 +575,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <!--<div class="row border-bottom mx-1 px-0 ">
-                                    <div class="col-2 mt-2 pb-2 pt-2" style="left: 0">
-                                        <div class="row">
-                                            <div class="col-8 d-flex align-items-center">
-                                                <h6 class="mb-0">Código Orden</h6>
-                                            </div>
-                                            <div class="col-4 d-flex align-items-center justify-content-center px-1">
-                                                <h6 class="mb-0">Est.</h6>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-2">
-                                        <h6 class="mb-0">Sistema</h6>
-                                    </div>
-                                    <div class="col-5 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
-                                        <h6 class="mb-0">Responsable/s</h6>
-                                    </div>
-                                    <div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
-                                        <h6 class="mb-0">Acciones</h6>
-                                    </div>
-                                </div>-->
-                                {{-- <div class="row mx-1 px-0 ">
-                                    <div class="d-flex flex-wrap align-items-center">
-                                        <div class="d-flex align-items-center">
-                                            <!-- Espacio vacío si es necesario -->
-                                        </div>
-                                        <div class="mx-auto">
-                                            <h6 class="mb-0">Codigo Orden</h6>
-                                        </div>
-                                        <div class="mx-auto">
-                                            <h6 class="mb-0">Estructura</h6>
-                                        </div>
-                                        <div class="mx-auto">
-                                            <h6 class="mb-0">Sistema</h6>
-                                        </div>
-                                        <div class="mx-auto">
-                                            <h6 class="mb-0">Responsable</h6>
-                                        </div>
-                                        <div class="ms-auto me-3">
-                                            <h6 class="mb-0">Acciones</h6>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="accordion custom-accordionwithicon mb-2">
-                                    <div class="accordion" id="accordionWithicon">
-                                        <div class="accordion-item" style="border-right: 0px; border-left: 0px;"
-                                            v-for="orden in ordenes_produccion_radicados">
-                                            <h2 class="accordion-header " id="accordionWithicon">
-                                                <button class="accordion-button py-2 text-muted" :class="{ collapsed: !orden.estadoAcordion }" type="button"
-                                                    @click="orden.estadoAcordion = !orden.estadoAcordion"
-                                                    :aria-expanded="orden.estadoAcordion" >
-                                                    <div class="d-flex flex-wrap align-items-center w-100 gap-3">
-                                                        <div class="d-flex align-items-center">
-                                                            <div class="form-check">
-                                                                <input type="checkbox" id="Checkbox" class="form-check-input fs-17">
-                                                            </div>
-                                                        </div>
-                                                        <div class="mx-auto">
-                                                            <p class="text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="orden.orden_produccion"></p>
-                                                        </div>
-                                                        <div class="mx-auto">
-                                                            <p class="text-truncate fs-12 mt-1 mb-0 text-uppercase px-0"
-                                                                v-text="completarConCeros(orden.numero_estructura)"></p>
-                                                        </div>
-                                                        <div class="mx-auto">
-                                                            <p class="text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="orden.sistema_produccion"></p>
-                                                        </div>
-                                                        <div class="mx-auto">
-                                                            <p class="text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="orden.nombres_responsables ? orden.nombres_responsables : 'SIN DEFINIR'"></p>
-                                                        </div>
-                                                        <div class="ms-auto me-3" v-show="btnMostrar == 'crear'">
-                                                            <a class="btn btn-soft-info btn-sm" @click.stop="AbrirFormularioSolicitudadMaterial(orden)">
-                                                                <i class="ri-add-line align-middle"></i> Solicitar Material
-                                                            </a>
-                                                        </div>
-                                                    </div>
-                                                </button>
-                                            </h2>
-                                            <div class="accordion-collapse " :class="{ show: orden.estadoAcordion, collapse: !orden.estadoAcordion }" :id="'collapse' + orden.id"
-                                                aria-labelledby="headingOne" >
-                                                <div class="accordion-body px-2">
-                                                    <div class="row border-bottom card-radicado mx-2">
-                                                        <div class="col-3 pb-2 px-1">
-                                                            <h4 class="fs-13 my-1">Referencia</h4>
-                                                        </div>
-                                                        <div class="pb-2 px-1" :class="{'col-4': btnMostrar == 'ver', 'col-6': btnMostrar != 'ver'}">
-                                                            <h4 class="fs-13 my-1">Material</h4>
-                                                        </div>
-                                                        <div class="pb-2 px-1 text-end" :class="{'col-1': btnMostrar == 'ver', 'col-2': btnMostrar != 'ver'}">
-                                                            <h4 class="fs-13 my-1">@{{ btnMostrar == 'ver' ? 'Solicitado' : 'Solicitar' }}</h4>
-                                                        </div>
-                                                        <div class="col-1 pb-2 px-1 text-end" v-if="btnMostrar == 'ver'">
-                                                            <h4 class="fs-13 my-1">Gestionado</h4>
-                                                        </div>
-                                                        <div class="col-2 pb-2 px-1 text-center" v-if="btnMostrar == 'ver'">
-                                                            <h4 class="fs-13 my-1">Recibir</h4>
-                                                        </div>
-                                                        <div class="col-1 pb-2 px-1 text-center">
-                                                            <h4 class="fs-13 my-1">Acciones</h4>
-                                                        </div>
-                                                    </div>
-                                                    <div class="row border-bottom card-radicado mx-2" v-for="material in orden.materiales">
-                                                        <div class="col-3 d-flex align-items-center py-2">
-                                                            <h5 class="fs-13 text-truncate m-0 text-info" v-text="material.referencia"></h5>
-                                                        </div>
-                                                        <div class=" d-flex align-items-center py-2" :class="{'col-4': btnMostrar == 'ver', 'col-6': btnMostrar != 'ver'}">
-                                                            <p class="text-truncate fs-12 m-0 text-uppercase px-0" v-text="material.descripcion"></p>
-                                                        </div>
-                                                        <div class=" d-flex align-items-center justify-content-end py-2" :class="{'col-1': btnMostrar == 'ver', 'col-2': btnMostrar != 'ver'}">
-                                                            <p class="text-truncate fs-12 m-0 text-uppercase px-0" v-text="material.cantidad_solicitar"></p>
-                                                        </div>
-                                                        <div class="col-1 d-flex align-items-center justify-content-end py-2" v-if="btnMostrar == 'ver'">
-                                                            <p class="text-truncate fs-12 m-0 text-uppercase px-0" v-text="material.cantidad_solicitar"></p>
-                                                        </div>
-                                                        <div class="col-2 d-flex align-items-center justify-content-center py-2" v-if="btnMostrar == 'ver'">
-                                                            <div class="input-step-wrapper" v-if="material.cantidad > 0">
-                                                                <div class="input-step d-flex justify-content-center align-items-center w-100"
-                                                                    style="margin: 0 auto;">
-                                                                    <button type="button" class="minus" style="font-size: 18px;"
-                                                                        >–</button>
-                                                                    <input type="text"
-                                                                        class="product-quantity mx-1 w-100"
-                                                                        style="text-align: center; font-size: 14px;"
-                                                                        v-model="material.cantidad_solicitar"
-                                                                        >
-                                                                    <button type="button" class="plus" style="font-size: 18px;"
-                                                                        >+</button>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-1 d-flex align-items-center justify-content-center py-2">
-                                                            <button class="btn btn-soft-danger btn-sm" @click="EliminarMaterial(material,orden)" v-show="btnMostrar != 'ver'">
-                                                                <i class="ri-delete-bin-line"></i>
-                                                            </button>
-                                                            <button class="btn btn-soft-success btn-sm"  v-show="btnMostrar == 'ver'">
-                                                                <i class="ri-check-line me-1 align-middle"></i> Recibir
-                                                            </button>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div> --}}
-                                <div class="row mx-1 px-0 py-2">
+                                {{-- <div class="row mx-1 px-0 py-2">
                                     <div class="col-1 ">
                                         <h6 class="mb-0"></h6>
                                     </div>
@@ -730,13 +586,45 @@
                                         <h6 class="mb-0 ms-2">Estructura</h6>
                                     </div>
                                     <div class="col-2 ">
-                                        <h6 class="mb-0 ms-4 ps-2">Sistema</h6>
+                                        <h6 class="mb-0">Sistema</h6>
                                     </div>
                                     <div class="col-3 ">
-                                        <h6 class="mb-0 ms-5">Responsable</h6>
+                                        <h6 class="mb-0 ">Responsable</h6>
                                     </div>
                                     <div class="col-2 text-center" v-if="btnMostrar == 'crear'">
-                                        <h6 class="mb-0 me-3" >Acciones</h6>
+                                        <h6 class="mb-0" >Acciones</h6>
+                                    </div>
+                                </div> --}}
+                                <div class="accordion custom-accordionwithicon mb-1">
+                                    <div class="accordion" id="accordionWithicon">
+                                        <div class="accordion-item border-0">
+                                            <h2 class="accordion-header" id="accordionWithicon">
+                                                <button class="accordion-button py-2 text-muted collapsed" type="button" style="background-image:none !important;">
+                                                    <div class="d-flex flex-wrap align-items-center w-100 gap-3">
+                                                        <div class="col-1 d-flex align-items-center">
+                                                            <div class="form-check">
+                                                                <input type="checkbox" id="Checkbox" class="form-check-input fs-17">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-2 d-flex align-items-center">
+                                                            <h6 class="mb-0">Codigo Orden</h6>
+                                                        </div>
+                                                        <div class="col-2 d-flex align-items-center">
+                                                            <h6 class="mb-0 ms-2">Estructura</h6>
+                                                        </div>
+                                                        <div class="col-2 d-flex align-items-center">
+                                                            <h6 class="mb-0">Sistema</h6>
+                                                        </div>
+                                                        <div class="col-3 d-flex align-items-center">
+                                                            <h6 class="mb-0 ">Responsable</h6>
+                                                        </div>
+                                                        <div class="col-1 d-flex align-items-center justify-content-end" v-if="btnMostrar == 'crear'">
+                                                            <h6 class="mb-0" >Acciones</h6>
+                                                        </div>
+                                                    </div>
+                                                </button>
+                                            </h2>
+                                        </div>
                                     </div>
                                 </div>
                                 <div class="accordion custom-accordionwithicon mb-2">
@@ -2407,7 +2295,7 @@
                                                     <input type="text"
                                                         class="product-quantity mx-1 w-100 formato-miles"
                                                         style="text-align: center; font-size: 14px;"
-                                                        :id="'txt_cantidad_solicitar_' + material.id"
+                                                        :id="'txt_cantidad_solicitada_' + material.id"
                                                         @input="ValidarCantidad(material)">
                                                     <button type="button" class="plus" style="font-size: 18px;"
                                                         @click="CambiarValorCantidad(material,'sumar')">+</button>
@@ -2442,7 +2330,7 @@
                                                             <input type="text"
                                                                 class="product-quantity mx-1 w-100 formato-miles"
                                                                 style="text-align: center; font-size: 16px;"
-                                                                :id="'txt_cantidad_solicitar_' + material.id"
+                                                                :id="'txt_cantidad_solicitada_' + material.id"
                                                                 @input="ValidarCantidad(material)">
                                                             <button type="button" class="plus fs-3"
                                                                 @click="CambiarValorCantidad(material,'sumar')">+</button>

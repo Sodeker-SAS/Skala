@@ -880,10 +880,10 @@ class ControlEnsambleController extends Controller
                     'm.id_radicado',
                     'm.descripcion',
                     DB::raw('m.cantidad as cantidad_real'),
-                    DB::raw('(m.cantidad - COALESCE(SUM(sml.cantidad), 0)) as cantidad'),
-                    DB::raw('(m.cantidad - COALESCE(SUM(sml.cantidad), 0)) as cantidadold'),
+                    DB::raw('(m.cantidad - COALESCE(SUM(sml.cantidad_solicitada), 0)) as cantidad'),
+                    DB::raw('(m.cantidad - COALESCE(SUM(sml.cantidad_solicitada), 0)) as cantidadold'),
                     DB::raw('false as seleccionado'),
-                    DB::raw('0 as cantidad_solicitar')
+                    DB::raw('0 as cantidad_solicitada')
                 )
                 ->groupBy('m.id', 'm.referencia', 'm.id_radicado', 'm.descripcion', 'm.cantidad')
                 ->get();
@@ -929,6 +929,7 @@ class ControlEnsambleController extends Controller
                             ->whereRaw('ordenes_produccion_ensamble_responsables.id_orden_produccion = ordenes_produccion_radicados.id')
                             ->where('ordenes_produccion_ensamble_responsables.id_responsable', $idUsuario);
                     })
+                    ->where("control_ensamble.estado", 2)
                     ->select(
                         DB::raw('MIN(control_ensamble.id) as id'),
                         'control_ensamble.id_radicado',
@@ -959,6 +960,7 @@ class ControlEnsambleController extends Controller
                             ->from('ordenes_produccion_ensamble_responsables')
                             ->whereRaw('ordenes_produccion_ensamble_responsables.id_orden_produccion = ordenes_produccion_radicados.id');
                     })
+                    ->where("control_ensamble.estado", 2)
                     ->select(
                         DB::raw('MIN(control_ensamble.id) as id'),
                         'control_ensamble.id_radicado',
