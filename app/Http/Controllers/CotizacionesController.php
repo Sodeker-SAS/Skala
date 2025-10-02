@@ -24,6 +24,8 @@ use PhpOffice\PhpSpreadsheet\Style\Font;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Color;
+use Carbon\Carbon;
+
 
 use App\Models\User as User;
 use App\Models\cotizaciones as Cotizacion;
@@ -63,6 +65,22 @@ class CotizacionesController extends Controller {
     }
 
     public function ListarCotizaciones() {
+        $datos = json_decode($_POST['data']);
+
+        // Obtener filtros
+        $estado = $datos->filtros->estado ?? null;
+        $codigo = $datos->filtros->codigo ?? null;
+        $fechaCreacionDesde = $datos->filtros->fechaCreacionDesde ?? null;
+        $fechaCreacionHasta = $datos->filtros->fechaCreacionHasta ?? null;
+        $fechaAprobacionDesde = $datos->filtros->fechaAprobacionDesde ?? null;
+        $fechaAprobacionHasta = $datos->filtros->fechaAprobacionHasta ?? null;
+        $idCliente = $datos->filtros->idCliente ?? null;
+        $idObra = $datos->filtros->idObra ?? null;
+        $idCiudad = $datos->filtros->idCiudad ?? null;
+        $idCreador = $datos->filtros->idCreador ?? null;
+        $idClasificacionCotizacion = $datos->filtros->idClasificacionCotizacion ?? null;
+        $idClasificacionObra = $datos->filtros->idClasificacionObra ?? null;
+        $idRangoPrecios = $datos->filtros->idRangoPrecios ?? null;
         try {
 
             $id_usuario = auth()->id();
@@ -71,6 +89,7 @@ class CotizacionesController extends Controller {
             $query = DB::table('cotizaciones as c')
                 ->join('obras as o',                 'c.id_obra',           '=', 'o.id')
                 ->join('terceros as t',              'c.id_tercero',        '=', 't.id')
+                ->join('municipios as m', 'o.idMunicipio', '=', 'm.id_municipio')
                 ->join('users as u',                 'c.id_usuario_crea',   '=', 'u.id')
                 ->leftJoin('cotizaciones_totales as ct', 'c.id',             '=', 'ct.id_cotizacion')
                 ->leftJoin('cotizaciones_versiones as cv', 'c.id_version_actual', '=', 'cv.id')
@@ -83,8 +102,96 @@ class CotizacionesController extends Controller {
                     'u.name           AS asesor',
                     'ct.total         AS total',
                     'c.estado         AS estado',
-                    'cv.version       AS version_actual'
+                    'cv.version       AS version_actual',
+                    'c.created_at      AS fecha_creacion',
+                    'cv.fecha_hora_accion AS fecha_aprobacion'
                 ]);
+
+            $query
+            /**
+                * Estado (solo si no es null ni 'todos')
+            */
+            ->when($estado != null && $estado != 'todos', fn($q) =>
+                $q->where('c.estado', $estado)
+            )
+
+            /**
+                * Código (búsqueda parcial)
+            */
+            ->when($codigo, fn($q, $codigo) =>
+                $q->where('c.codigo', 'LIKE', "%{$codigo}%")
+            )
+
+            /**
+                * Fechas de creación (día completo)
+            */
+            ->when($fechaCreacionDesde, fn($q, $fechaCreacionDesde) =>
+                $q->where('c.created_at', '>=', Carbon::parse($fechaCreacionDesde)->startOfDay())
+            )
+            ->when($fechaCreacionHasta, fn($q, $fechaCreacionHasta) =>
+                $q->where('c.created_at', '<=', Carbon::parse($fechaCreacionHasta)->endOfDay())
+            )
+
+            /**
+                * Fechas de aprobación (si quieres también cubrir todo el día)
+            */
+            /**
+                * Fechas de aprobación (día completo)
+                * Busca en cotizaciones_versiones por estado=1 y accion=1 y filtra por fecha_hora_accion
+            */
+            ->when($fechaAprobacionDesde, function($q) use ($fechaAprobacionDesde) {
+                $q->whereExists(function($subQuery) use ($fechaAprobacionDesde) {
+                    $subQuery->select(DB::raw(1))
+                        ->from('cotizaciones_versiones as cv_aprob')
+                        ->whereRaw('cv_aprob.id_cotizacion = c.id')
+                        ->where('cv_aprob.estado', 1)
+                        ->where('cv_aprob.accion', 1)
+                        ->where('cv_aprob.fecha_hora_accion', '>=', Carbon::parse($fechaAprobacionDesde)->startOfDay());
+                });
+            })
+            ->when($fechaAprobacionHasta, function($q) use ($fechaAprobacionHasta) {
+                $q->whereExists(function($subQuery) use ($fechaAprobacionHasta) {
+                    $subQuery->select(DB::raw(1))
+                        ->from('cotizaciones_versiones as cv_aprob')
+                        ->whereRaw('cv_aprob.id_cotizacion = c.id')
+                        ->where('cv_aprob.estado', 1)
+                        ->where('cv_aprob.accion', 1)
+                        ->where('cv_aprob.fecha_hora_accion', '<=', Carbon::parse($fechaAprobacionHasta)->endOfDay());
+                });
+            })
+
+            /**
+                * Relaciones
+            */
+            ->when($idCliente, fn($q, $idCliente) => $q->where('t.id', $idCliente))
+            ->when($idObra, fn($q, $idObra) => $q->where('o.id', $idObra))
+            ->when($idCiudad, fn($q, $idCiudad) => $q->where('m.id_municipio', $idCiudad))
+            ->when($idCreador, fn($q, $idCreador) => $q->where('u.id', $idCreador))
+
+            /**
+                * Clasificaciones
+            */
+            ->when($idClasificacionCotizacion, fn($q, $idClasificacionCotizacion) =>
+                $q->where('c.id_clasificacion_cot', $idClasificacionCotizacion)
+            )
+            ->when($idClasificacionObra, fn($q, $idClasificacionObra) =>
+                $q->where('c.id_clasificacion_obra', $idClasificacionObra)
+            )
+
+            /**
+                * Rango de precios
+            */
+            ->when($idRangoPrecios, function($q, $idRangoPrecios) {
+                $q->whereExists(function($subQuery) use ($idRangoPrecios) {
+                    $subQuery->select(DB::raw(1))
+                        ->from('cotizaciones_parametros as cp')
+                        ->whereRaw('cp.id_cotizacion = c.id')
+                        ->where('cp.id_configuracion_rango', $idRangoPrecios)
+                        ->where('cp.estado', 1);
+                });
+            });
+
+
 
             // Si el usuario no es admin, solo mostrar las cotizaciones que él creó
             if ($rol_usuario !== 'admin' && $rol_usuario !== 'presupuestos') {
@@ -8161,6 +8268,94 @@ class CotizacionesController extends Controller {
                 'status' => 'error',
                 'titulo' => 'Error',
                 'mensaje' => 'Error al obtener las alertas: ' . $th->getMessage()
+            ]);
+        }
+    }
+    public function ObtenerDatosFiltrosCotizaciones(){
+        $clientes = [];
+        $obras = [];
+        $ciudades = [];
+        $creadores = [];
+        $clasificacionesCotizaciones = [];
+        $clasificacionesObras = [];
+        $rangosPrecios = [];
+        try {
+
+            // Consulta Clientes (terceros) que existan en cotizaciones
+            $clientes = DB::table('terceros as t')
+                ->join('cotizaciones as c', 't.id', '=', 'c.id_tercero')
+                ->distinct()
+                ->select('t.id', 't.nombreCompletoBusqueda')
+                ->orderBy('t.nombreCompletoBusqueda', 'asc')
+                ->get();
+
+            // Consulta Obras que existan en cotizaciones
+            $obras = DB::table('obras as o')
+                ->join('cotizaciones as c', 'o.id', '=', 'c.id_obra')
+                ->distinct()
+                ->select('o.id', 'o.nombre', 'o.idMunicipio as idCiudad', 'o.idTercero as idCliente')
+                ->orderBy('o.nombre', 'asc')
+                ->get();
+
+            // Consulta Ciudades que existan en cotizaciones (a través de obras)
+            $ciudades = DB::table('municipios as m')
+                ->join('obras as o', 'm.id_municipio', '=', 'o.idMunicipio')
+                ->join('departamentos as d', 'm.departamento_id', '=', 'd.id_departamento')
+                ->join('cotizaciones as c', 'o.id', '=', 'c.id_obra')
+                ->distinct()
+                ->select('m.id_municipio as id', 'm.municipio', 'd.departamento')
+                ->orderBy('d.departamento', 'asc')
+                ->get();
+
+            // Consulta Usuarios (creadores) que existan en cotizaciones
+            $creadores = DB::table('users as u')
+                ->join('cotizaciones as c', 'u.id', '=', 'c.id_usuario_crea')
+                ->distinct()
+                ->select('u.id', 'u.name')
+                ->orderBy('u.name', 'asc')
+                ->get();
+
+            // Consulta Clasificacion de Cotizaciones que existan en cotizaciones
+            $clasificacionCotizaciones = DB::table('clasificacion_cotizaciones as cc')
+                ->join('cotizaciones as c', 'cc.id', '=', 'c.id_clasificacion_cot')
+                ->distinct()
+                ->select('cc.id', 'cc.nombre')
+                ->orderBy('cc.nombre', 'asc')
+                ->get();
+
+            // Consulta Clasificaciones de Obras que existan en cotizaciones
+            $clasificacionObras = DB::table('clasificacion_obras as co')
+                ->join('cotizaciones as c', 'co.id', '=', 'c.id_clasificacion_obra')
+                ->distinct()
+                ->select('co.id', 'co.nombre')
+                ->orderBy('co.nombre', 'asc')
+                ->get();
+
+            // Rangos de precios predefinidos que existan en cotizaciones de la tabla (configuraciones_cotizaciones_rangos)
+            $rangosPrecios = DB::table('configuraciones_cotizaciones_rangos as ccr')
+                ->join('cotizaciones as c', 'ccr.id', '=', 'c.id_configuracion_rango')
+                ->distinct()
+                ->select('ccr.id', 'ccr.descripcion')
+                ->orderBy('ccr.descripcion', 'asc')
+                ->get();
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Datos de filtros obtenidos exitosamente.',
+                'clientes' => $clientes,
+                'obras' => $obras,
+                'ciudades' => $ciudades,
+                'creadores' => $creadores,
+                'clasificacionCotizaciones' => $clasificacionCotizaciones,
+                'clasificacionObras' => $clasificacionObras,
+                'rangosPrecios' => $rangosPrecios,
+            ]);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'Error al obtener los datos de filtros: ' . $th->getMessage()
             ]);
         }
     }

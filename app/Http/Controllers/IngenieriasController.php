@@ -1695,28 +1695,54 @@ class IngenieriasController extends Controller
 
                         $tipo_orden = null;
 
-                        if (!empty($registro["composicion"])) {
-                            $composicion = strtolower($registro["composicion"]);
+                        $composicion = strtolower($registro["composicion"]);
+                        $color = strtolower($registro["color"] ?? '');
 
-                            if (strpos($composicion, 'crudo') !== false) {
-                                if (strpos($composicion, 'laminado') !== false || strpos($composicion, 'incoloro') !== false) {
-                                    $tipo_orden = 1;
+                        $palabrasValidas   = ['crudo', 'laminado', 'incoloro', 'miniboreal', 'monolitico'];
+                        $palabrasExcluidas = ['templado', 'temp_incoloro'];
+
+                        $esTipoOrden = function($texto) use ($palabrasValidas, $palabrasExcluidas) {
+                            if ($texto == '') return false;
+
+                            foreach ($palabrasExcluidas as $excluida) {
+                                if (strpos($texto, $excluida) !== false) {
+                                    return false;
                                 }
                             }
+                            foreach ($palabrasValidas as $valida) {
+                                if (strpos($texto, $valida) !== false) {
+                                    return true;
+                                }
+                            }
+                            return false;
+                        };
+
+                        if ($esTipoOrden($composicion) || $esTipoOrden($color)) {
+                            $tipo_orden = 1;
                         }
 
-                        if (is_null($tipo_orden)) {
-                            $color = strtolower($registro["color"] ?? '');
-                            if (
-                                (strpos($color, 'monolitico') !== false || strpos($color, 'miniboreal') !== false) &&
-                                strpos($color, 'templado') === false &&
-                                strpos($color, 'temp_incoloro') === false &&
-                                strpos($composicion ?? '', 'templado') === false &&
-                                strpos($composicion ?? '', 'temp_incoloro') === false
-                            ) {
-                                $tipo_orden = 1;
-                            }
-                        }
+                        // if (!empty($registro["composicion"])) {
+                        //     $composicion = strtolower($registro["composicion"]);
+
+                        //     if (strpos($composicion, 'crudo') !== false) {
+                        //         if (strpos($composicion, 'laminado') !== false || strpos($composicion, 'incoloro') !== false) {
+                        //             $tipo_orden = 1;
+                        //         }
+                        //     }
+                        // }
+
+                        // if (is_null($tipo_orden)) {
+                        //     $color = strtolower($registro["color"] ?? '');
+                        //     if (
+                        //         (strpos($color, 'monolitico') !== false || strpos($color, 'miniboreal') !== false) &&
+                        //         strpos($color, 'templado') === false &&
+                        //         strpos($color, 'temp_incoloro') === false &&
+                        //         strpos($composicion ?? '', 'templado') === false &&
+                        //         strpos($composicion ?? '', 'temp_incoloro') === false
+                        //     ) {
+                        //         $tipo_orden = 1;
+                        //     }
+                        // }
 
                         $registrosProcesados[] = [
                             'id_radicado'         => $datos->id_radicacion,

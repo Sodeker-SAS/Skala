@@ -830,6 +830,8 @@ class ControlEnsambleController extends Controller
                             ->where('ordenes_produccion_ensamble_responsables.id_orden_produccion', $item->id)
                             ->pluck('users.name')
                             ->implode(' - ');
+                        $item->estadoAcordion = false;
+                        $item->materiales = [];
                         return $item;
                     });
             }else{
@@ -859,6 +861,8 @@ class ControlEnsambleController extends Controller
                             ->where('ordenes_produccion_ensamble_responsables.id_orden_produccion', $item->id)
                             ->pluck('users.name')
                             ->implode(' - ');
+                        $item->estadoAcordion = false;
+                        $item->materiales = [];
                         return $item;
                     });
             }
@@ -877,6 +881,7 @@ class ControlEnsambleController extends Controller
                     'm.descripcion',
                     DB::raw('m.cantidad as cantidad_real'),
                     DB::raw('(m.cantidad - COALESCE(SUM(sml.cantidad), 0)) as cantidad'),
+                    DB::raw('(m.cantidad - COALESCE(SUM(sml.cantidad), 0)) as cantidadold'),
                     DB::raw('false as seleccionado'),
                     DB::raw('0 as cantidad_solicitar')
                 )

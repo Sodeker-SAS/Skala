@@ -170,6 +170,7 @@
                         Auth::user()->hasRole('supervisor_vidrio') ||
                         Auth::user()->hasRole('supervisor_calidad') ||
                         Auth::user()->hasRole('ensamble') ||
+                        Auth::user()->hasRole('vidrio') ||
                         Auth::user()->hasRole('auditoriaProduccion')
                         )
                         <li class="nav-item">
@@ -196,6 +197,7 @@
                                         !Auth::user()->hasRole('supervisor_vidrio') &&
                                         !Auth::user()->hasRole('supervisor_calidad') &&
                                         !Auth::user()->hasRole('ensamble') &&
+                                        !Auth::user()->hasRole('vidrio') &&
                                         !Auth::user()->hasRole('auditoriaProduccion')
                                         )
                                     <li class="nav-item">
@@ -209,7 +211,8 @@
                                     !Auth::user()->hasRole('almacen_aluminio') &&
                                     !Auth::user()->hasRole('supervisor_vidrio') &&
                                     !Auth::user()->hasRole('supervisor_calidad') &&
-                                    !Auth::user()->hasRole('ensamble')
+                                    !Auth::user()->hasRole('ensamble') &&
+                                    !Auth::user()->hasRole('vidrio')
                                     )
                                     <li class="nav-item">
                                         <a class="nav-link k" href="base-ordenes-produccion">
@@ -253,7 +256,7 @@
                                         </li>
                                     @endif
                                     @if(Auth::user()->hasRole('admin') || Auth::user()->hasRole('supervisor_vidrio') ||
-                                    Auth::user()->hasRole('asistenteproduccion') || Auth::user()->hasRole('liderproduccion') )
+                                    Auth::user()->hasRole('asistenteproduccion') || Auth::user()->hasRole('liderproduccion') || Auth::user()->hasRole('vidrio'))
                                         <li class="nav-item">
                                             <a href="control-vidrio" class="nav-link">Control Vidrio</a>
                                         </li>

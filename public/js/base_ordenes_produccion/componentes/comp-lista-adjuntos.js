@@ -6,27 +6,12 @@ Vue.component("comp-lista-adjuntos", {
         };
     },
     methods: {
-        MostrarArchivo(url, extension, nombreArchivo) {
+        MostrarArchivo(url, extension) {
             if (this.isMobile) {
-                // Forzar la descarga en móviles
-                const link = document.createElement("a");
-                link.href = url;
-                link.setAttribute(
-                    "download",
-                    nombreArchivo || "archivo." + extension
-                );
-                link.setAttribute("target", "_blank"); // Aumenta la compatibilidad con móviles
-                document.body.appendChild(link);
-
-                // Para ciertos navegadores móviles, es mejor usar un timeout
-                setTimeout(() => {
-                    link.click();
-                    document.body.removeChild(link);
-                }, 100);
-
-                return;
+                window.open(url, "_blank");
+            } else {
+                vue_global.mostrar_archivo_frame(url, extension);
             }
-            vue_global.mostrar_archivo_frame(url, extension);
         },
 
         AbrirCerrarCarpeta() {
@@ -91,7 +76,7 @@ Vue.component("comp-lista-adjuntos", {
                         </div>
                     </div>
                     <div class="flex-grow-1 overflow-hidden">
-                        <h5 class="fs-13 mb-1"><a href="javascript:void(0)" class="text-primary text-truncate d-block" :title="role.nombre" @click="MostrarArchivo(role.url,role.extension,role.nombre)">{{role.nombre}}</a></h5>
+                        <h5 class="fs-13 mb-1"><a href="javascript:void(0)" class="text-primary text-truncate d-block" :title="role.nombre" @click="MostrarArchivo(role.url,role.extension)">{{role.nombre}}</a></h5>
                         <div><span v-if="role.tamanomb!=null" class="text-muted"> {{role.tamanomb}}MB </span>  <span v-else>1MB</span></div>
                     </div>
                     <div class="flex-shrink-0 ms-2">
@@ -105,7 +90,7 @@ Vue.component("comp-lista-adjuntos", {
                                         <a style="cursor: pointer" class="dropdown-item" :href='role.url' target="_blank" rel="noopener noreferrer"><i class="ri-window-fill align-bottom me-2 text-muted"></i>Descargar</a>
                                     </li>
                                     <li>
-                                        <a style="cursor: pointer" class="dropdown-item" @click="MostrarArchivo(role.url,role.extension,role.nombre)" ><i class="ri-eye-fill align-bottom me-2 text-muted"></i>Ver</a>
+                                        <a style="cursor: pointer" class="dropdown-item" @click="MostrarArchivo(role.url,role.extension)" ><i class="ri-eye-fill align-bottom me-2 text-muted"></i>Ver</a>
                                     </li>
                                 </ul>
                             </div>

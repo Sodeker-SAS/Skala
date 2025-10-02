@@ -1101,6 +1101,9 @@ Route::post('BuscarAlertasItem', [CotizacionesController::class, 'BuscarAlertasI
 Route::post('BuscarAlertasCotizacion', [CotizacionesController::class, 'BuscarAlertasCotizacion'])->middleware('auth');
 Route::post('CalcularAdicionalesCotizacion', [CotizacionesController::class, 'CalcularAdicionalesCotizacion'])->middleware('auth');
 
+// Rutas Filtros Cotizaciones
+Route::post('ObtenerDatosFiltrosCotizaciones', [CotizacionesController::class, 'ObtenerDatosFiltrosCotizaciones'])->middleware('auth');
+
 // Rutas Comparador de Cotizaciones
 // Route::post('CompararVersionesCotizacion', [CotizacionComparadorController::class, 'compararVersionesCotizacion'])->middleware('auth');
 Route::get('CompararVersionesCotizacion/{id_version_actual}/{id_version_nueva}', [CotizacionComparadorController::class, 'compararVersionesCotizacion'])->middleware('auth');

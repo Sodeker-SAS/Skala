@@ -918,5 +918,34 @@ var vue_global = new Vue({
                 return fechaOriginal; // Retornar original en caso de error
             }
         },
+        formatoFechaTimestamp(timestamp, incluirHora = false) {
+            if (!timestamp) {
+                return "";
+            }
+            const date = new Date(timestamp);
+
+            // Fecha en español (mes abreviado)
+            const fecha = date.toLocaleDateString("es-ES", {
+                year: "numeric",
+                month: "short",
+                day: "numeric",
+            });
+
+            if (!incluirHora) {
+                return fecha;
+            }
+
+            // Hora en inglés para que muestre AM/PM sin puntos
+            const hora = date.toLocaleTimeString("en-US", {
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: true,
+            });
+
+            // Unimos fecha en español con hora en formato AM/PM
+            return `${fecha}, ${hora}`;
+        },
+
+
     },
 });
