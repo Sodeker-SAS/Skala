@@ -1100,6 +1100,9 @@ Route::get('ConcatenarMultipleVidriosItemCotizacion', [CotizacionesController::c
 Route::post('BuscarAlertasItem', [CotizacionesController::class, 'BuscarAlertasItem'])->middleware('auth');
 Route::post('BuscarAlertasCotizacion', [CotizacionesController::class, 'BuscarAlertasCotizacion'])->middleware('auth');
 Route::post('CalcularAdicionalesCotizacion', [CotizacionesController::class, 'CalcularAdicionalesCotizacion'])->middleware('auth');
+Route::post('ListarParticipantesCotizacion', [CotizacionesController::class, 'ListarParticipantesCotizacion'])->middleware('auth');
+Route::post('AgregarParticipanteCotizacion', [CotizacionesController::class, 'AgregarParticipanteCotizacion'])->middleware('auth');
+Route::post('EliminarParticipanteCotizacion', [CotizacionesController::class, 'EliminarParticipanteCotizacion'])->middleware('auth');
 
 // Rutas Filtros Cotizaciones
 Route::post('ObtenerDatosFiltrosCotizaciones', [CotizacionesController::class, 'ObtenerDatosFiltrosCotizaciones'])->middleware('auth');
