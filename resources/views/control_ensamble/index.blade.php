@@ -1463,9 +1463,13 @@
                                 </div>
                             </div>
                             <div class="col-2 d-flex align-items-center justify-content-end pe-4">
-                                <button type="button" class="btn  btn-info shadow-none me-2"
+                                {{-- <button type="button" class="btn  btn-info shadow-none me-2"
                                     @click="MostrarSolicitudMaterial()"><i
-                                        class="ri-file-add-line align-bottom fs-14"></i></button>
+                                        class="ri-file-add-line align-bottom fs-14"></i></button> --}}
+                                <button type="button" class="btn  btn-soft-info shadow-none py-1 me-1"
+                                    @click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip"
+                                    data-bs-placement="top" title="Buscar Plano"><i
+                                        class="ri-file-search-line fs-20"></i></button>
                                 <button type="button" class="btn  btn-primary shadow-none" @click="MostrarFiltros()"><i
                                         class="ri-filter-line align-bottom fs-14"></i></button>
                             </div>
@@ -1573,7 +1577,7 @@
 										<i class=""></i>
 										<span class="position-absolute topbar-badge cartitem-badge fs-10 translate-middle badge rounded-pill bg-info">5</span>
 									</button> --}}
-                                        <button @click="AbrirOffCanvasAdjuntos(item)" type="button"
+                                        <button @click="AbrirOffCanvasAdjuntos(item, false)" type="button"
                                             class="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle shadow-none"
                                             data-bs-toggle="tooltip" data-bs-placement="top" title="Ver Adjuntos">
                                             <i class="ri-archive-line fs-18"></i>
@@ -1833,6 +1837,10 @@
                                             </button>
                                         </div>
                                         <div class="col-12 col-md-2 text-end">
+                                            <button type="button" class="btn  btn-soft-info shadow-none me-1 py-1"
+                                                @click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip"
+                                                data-bs-placement="top" title="Buscar Plano"><i
+                                                    class="ri-file-search-line fs-20"></i></button>
                                             <button type="button" class="btn btn-primary shadow-none"
                                                 @click="MostrarFiltros()">
                                                 <i class="ri-filter-line align-bottom fs-14"></i>
@@ -1923,7 +1931,7 @@
                                                         v-show="item.estado == 3">Finalizado</span>
                                                 </div>
                                                 <div class="col-2 align-items-center text-center py-2  px-0">
-                                                    <button @click="AbrirOffCanvasAdjuntos(item)" type="button"
+                                                    <button @click="AbrirOffCanvasAdjuntos(item, false)" type="button"
                                                         class="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle shadow-none"
                                                         data-bs-toggle="tooltip" data-bs-placement="top"
                                                         title="Ver Adjuntos">
@@ -2283,15 +2291,33 @@
                 aria-labelledby="offcanvasRightLabel">
                 <div class="offcanvas-header bg-light">
                     <div class="d-flex w-100">
-                        <h5 id="offcanvasRightLabel m-0">Radicado -</h5>&nbsp;
-                        <h5 id="offcanvasRightLabel m-0" v-text="registro.consecutivo_radicado"></h5>
+                        <h5 id="offcanvasRightLabel" class="m-0" v-if="!buscarAdjuntos">Radicado -</h5>&nbsp;
+                        <h5 id="offcanvasRightLabel" class="m-0" v-if="!buscarAdjuntos"
+                            v-text="registro.consecutivo_radicado"></h5>
+                        <h5 id="offcanvasRightLabel" class="m-0" v-else>Buscar Plano</h5>
                     </div>
                     <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas"
                         aria-label="Close"></button>
                 </div>
                 <div class="offcanvas-body pt-0">
-                    <comp-lista-adjuntos :nombre-carpeta="'Planos producción'" :adjuntos="registro.adjuntos"
-                        :modulo="'control-ensamble'" ref="listaAdjuntos"></comp-lista-adjuntos>
+                    <div class="row"  v-if="buscarAdjuntos">
+                        <div class="col-12 mt-3 mb-1">
+                            <h6>Código Radicado</h6>
+                            <div class="d-flex">
+                                <input type="number" id="txt_codigo_radicado" class="form-control"
+                                    placeholder="Código Radicado" @keyup.enter="BuscarPlanosRadicado()">
+                                <button type="button" class="btn btn-primary mx-2" @click="BuscarPlanosRadicado()">
+                                    <i class=" ri-search-line me-1 align-bottom"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row" v-if="mostrarComponenteAdjuntos">
+                        <div class="col-12 mb-3">
+                            <comp-lista-adjuntos :nombre-carpeta="'Planos producción'" :adjuntos="registro.adjuntos"
+                                :modulo="'control-ensamble'" ref="listaAdjuntos"></comp-lista-adjuntos>
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="modal fade" id="iframeModal" tabindex="-1" role="dialog"
