@@ -459,7 +459,9 @@ Vue.component("comp-lista-cotizaciones", {
                 });
             });
         },
-
+        formatoFechaTimestamp(timestamp, trueFalse = false) {
+            return vue_global.formatoFechaTimestamp(timestamp, trueFalse);
+        },
 
 
     },
@@ -657,12 +659,12 @@ Vue.component("comp-lista-cotizaciones", {
                             </li>
                             <li class="nav-item" role="presentation">
                                 <a class="nav-link py-2 " :class="{ active: registroFiltros.estado == '1' }" style="cursor: pointer;" data-bs-toggle="tab" id="filtro-creado"  role="tab" aria-selected="false" tabindex="-1" @click="FiltrarCotizacionesEstado('1')">
-                                <i class="ri-stack-line me-1 align-bottom"></i> Creado <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1">{{ cantidadCotizacionesCreado }}</span>
+                                <i class="ri-stack-line me-1 align-bottom"></i> Creado <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-show="cantidadCotizacionesCreado > 0">{{ cantidadCotizacionesCreado }}</span>
                                 </a>
                             </li>
                             <li class="nav-item" role="presentation">
                                 <a class="nav-link py-2 " :class="{ active: registroFiltros.estado == '2' }" style="cursor: pointer;" data-bs-toggle="tab" id="filtro-en-revision"  role="tab" aria-selected="false" tabindex="-1" @click="FiltrarCotizacionesEstado('2')">
-                                <i class="ri-time-line me-1 align-bottom"></i> En revisión <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1">{{ cantidadCotizacionesEnRevision }}</span>
+                                <i class="ri-time-line me-1 align-bottom"></i> En revisión <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-show="cantidadCotizacionesEnRevision > 0">{{ cantidadCotizacionesEnRevision }}</span>
                                 </a>
                             </li>
                             <li class="nav-item" role="presentation">
@@ -681,7 +683,7 @@ Vue.component("comp-lista-cotizaciones", {
                         </ul>
                     </div>
                     <div class="d-flex align-items-center justify-content-end col-4">
-                        <div class="search-box" style="width: 300px !important;">
+                        <div class="search-box" style="width: 280px !important;">
                             <input type="text" id="txt_busqueda_datatable" placeholder="Buscar" class="form-control search w-100" @keyup="BuscarCotizaciones">
                             <i class="ri-search-line search-icon"></i>
                         </div>
@@ -698,8 +700,8 @@ Vue.component("comp-lista-cotizaciones", {
                     <thead class="text-muted table-light">
                         <tr>
                         <th>Código</th>
-                        <th>Fecha Creación</th>
-                        <th v-show="registroFiltros.estado == '3'">Fecha Aprobación</th>
+                        <th>Creado</th>
+                        <th v-show="registroFiltros.estado == '3'">Aprobado</th>
                         <th>Obra</th>
                         <th>Cliente</th>
                         <th>Asesor</th>
@@ -721,10 +723,27 @@ Vue.component("comp-lista-cotizaciones", {
                             </div>
                         </td>
                         <td class="text-uppercase" style="cursor:pointer;" @click="MostrarCotizacion(item.id_cotizacion)">
-                            {{ item.fecha_creacion}}
+                            <div>
+                                <div class="lh-1">
+                                    <span class="fs-12">{{ formatoFechaTimestamp(item.fecha_creacion).split(' ').slice(0, 3).join(' ') }}</span>
+                                </div>
+                                <div class="lh-1">
+                                    <span class="fs-11 text-muted">{{ formatoFechaTimestamp(item.fecha_creacion, true).split(' ').slice(3).join(' ') }}</span>
+                                </div>
+                            </div>
                         </td>
                         <td class="text-uppercase" style="cursor:pointer;" @click="MostrarCotizacion(item.id_cotizacion)" v-show="registroFiltros.estado == '3'">
-                            {{ item.fecha_aprobacion }}
+                            <div v-if="item.fecha_aprobacion">
+                                <div class="lh-1">
+                                    <span class="fs-12">{{ formatoFechaTimestamp(item.fecha_aprobacion).split(' ').slice(0, 3).join(' ') }}</span>
+                                </div>
+                                <div class="lh-1">
+                                    <span class="fs-11 text-muted">{{ formatoFechaTimestamp(item.fecha_aprobacion, true).split(' ').slice(3).join(' ') }}</span>
+                                </div>
+                            </div>
+                            <div v-else>
+                                <span>Sin definir</span>
+                            </div>
                         </td>
                         <td class="text-uppercase" style="cursor:pointer;" @click="MostrarCotizacion(item.id_cotizacion)">
                             {{ item.obra }}
