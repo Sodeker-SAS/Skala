@@ -8391,6 +8391,21 @@ class CotizacionesController extends Controller {
             $participante->updated_at = date('Y-m-d H:i:s');
             $participante->id_usuario_modifica = auth()->user()->id;
             $participante->save();
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Participante eliminado exitosamente.',
+                'participante' => $participante
+            ]);
+        }catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'Error al eliminar el participante: ' . $th->getMessage()
+            ]);
+        }
+    }
     public function ObtenerDatosFiltrosCotizaciones(){
         $clientes = [];
         $obras = [];
