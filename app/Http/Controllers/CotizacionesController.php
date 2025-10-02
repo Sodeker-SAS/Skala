@@ -51,6 +51,7 @@ use App\Models\adicionales_cotizaciones as Adicional;
 use App\Models\cotizaciones_versiones as CotizacionVersion;
 use App\Models\cotizaciones_parametros as CotizacionParametro;
 use App\Models\acabados as Acabado;
+use App\Models\cotizaciones_participantes as CotizacionParticipante;
 
 
 
@@ -3225,11 +3226,22 @@ class CotizacionesController extends Controller {
             $cotizacion->iva_aplicado  = $cotizacion->iva_aplicado  ?? 'SIN DEFINIR';
             $cotizacion->valor_estimado = $cotizacion->valor_estimado ?? 'SIN DEFINIR';
 
+            $participantes = DB::table('cotizaciones_participantes as cp')
+                ->leftJoin('users as u', 'u.id', '=', 'cp.id_usuario')
+                ->select([
+                    'cp.*',
+                    'u.name as nombre_usuario'
+                ])
+                ->where('cp.id_cotizacion', $id_cotizacion)
+                ->where('cp.estado', 1)
+                ->get();
+
             return response()->json([
                 'status'     => 'success',
                 'titulo'     => 'Éxito',
                 'mensaje'    => 'Cotización obtenida exitosamente.',
                 'cotizacion' => $cotizacion,
+                'participantes' => $participantes,
             ]);
 
         } catch (\Throwable $th) {
@@ -8161,6 +8173,130 @@ class CotizacionesController extends Controller {
                 'status' => 'error',
                 'titulo' => 'Error',
                 'mensaje' => 'Error al obtener las alertas: ' . $th->getMessage()
+            ]);
+        }
+    }
+
+    public function ListarParticipantesCotizacion(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+            $id_cotizacion = $datos->idCotizacion;
+
+            $participantes_para_seleccion = DB::table('users as u')
+                ->join('role_user as ru', 'u.id', '=', 'ru.user_id')
+                ->join('roles as r', 'ru.role_id', '=', 'r.id')
+                ->select([
+                    'u.id',
+                    'u.name as nombre_usuario',
+                    'r.description as nombre_rol'
+                ])
+                ->where('u.estado', 1)
+                ->whereIn('r.name', ['presupuestos', 'asesor'])
+                ->get();
+
+            $participantes_seleccionados = DB::table('cotizaciones_participantes as cp')
+                ->leftJoin('users as u', 'u.id', '=', 'cp.id_usuario')
+                ->select([
+                    'cp.*',
+                    'u.name as nombre_usuario'
+                ])
+                ->where('cp.id_cotizacion', $id_cotizacion)
+                ->where('cp.estado', 1)
+                ->get();
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Participantes obtenidos exitosamente.',
+                'participantes_seleccionados' => $participantes_seleccionados,
+                'participantes_para_seleccion' => $participantes_para_seleccion
+            ]);
+        }
+        catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'Error al obtener los participantes: ' . $th->getMessage()
+            ]);
+        }
+    }
+
+    public function AgregarParticipanteCotizacion(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+            $id_cotizacion = $datos->idCotizacion;
+            $id_usuario = $datos->idUsuario;
+
+            $participante = CotizacionParticipante::where('id_cotizacion', $id_cotizacion)->where('id_usuario', $id_usuario)->where('estado', 1)->first();
+            if ($participante) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'El participante ya existe.'
+                ]);
+            }
+
+            $participante = new CotizacionParticipante();
+            $participante->id_cotizacion = $id_cotizacion;
+            $participante->id_usuario = $id_usuario;
+            $participante->id_usuario_crea = auth()->user()->id;
+            $participante->created_at = date('Y-m-d H:i:s');
+            $participante->updated_at = date('Y-m-d H:i:s');
+            $participante->id_usuario_modifica = auth()->user()->id;
+            $participante->estado = 1;
+            $participante->save();
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Participante agregado exitosamente.',
+                'participante' => $participante
+            ]);
+        } catch (\Throwable $th) {
+            //throw $th;
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'Error al agregar el participante: ' . $th->getMessage()
+            ]);
+        }
+    }
+
+    public function EliminarParticipanteCotizacion(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+            $id_cotizacion = $datos->idCotizacion;
+            $id_usuario = $datos->idUsuario;
+
+            // dd($id_cotizacion, $id_usuario);
+
+            $participante = CotizacionParticipante::where('id_cotizacion', $id_cotizacion)->where('id_usuario', $id_usuario)->where('estado', 1)->first();
+            // dd($participante);
+            if (!$participante) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'El participante no existe.'
+                ]);
+            }
+
+            $participante->estado = 0;
+            $participante->updated_at = date('Y-m-d H:i:s');
+            $participante->id_usuario_modifica = auth()->user()->id;
+            $participante->save();
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Participante eliminado exitosamente.',
+                'participante' => $participante
+            ]);
+        }
+        catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'Error al eliminar el participante: ' . $th->getMessage()
             ]);
         }
     }

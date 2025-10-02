@@ -491,7 +491,7 @@ Vue.component("comp-cotizacion-totales", {
 
 
 
-    <div class="card">
+    <div class="card" v-if="listaAdicionales.length > 0 || tipoVista != 'ver' ">
       <div class="card-header align-items-center d-flex">
         <h5 class="card-title mb-0 flex-grow-1">Adicionales</h5>
         <div class="flex-shrink-0">

@@ -31,6 +31,7 @@ Vue.component("comp-mostrar-cotizacion", {
         notas: "",
         fechaCreacion: "",
         estado: "",
+        participantes: [],
       },
 
       resumenCostos: [],
@@ -62,6 +63,9 @@ Vue.component("comp-mostrar-cotizacion", {
 
       tipoCostos: "unitario", // unitario, total se usa para mostrar los costos totales en el modal de costos
       tipoVisualizadorCostos: "unitario", // unitario, detalle venta
+
+      tipoModalParticipantes: "ver", // ver, nuevo
+      participantesParaSeleccion: [],
     };
   },
   methods: {
@@ -81,6 +85,46 @@ Vue.component("comp-mostrar-cotizacion", {
       } catch (error) {
         console.warn('Error inicializando tabs:', error);
       }
+    },
+
+    // Obtener las iniciales del nombre de usuario
+    obtenerIniciales(nombreUsuario) {
+      if (!nombreUsuario) return 'NN';
+      
+      const nombres = nombreUsuario.trim().split(' ');
+      if (nombres.length === 1) {
+        return nombres[0].substring(0, 2).toUpperCase();
+      } else {
+        return (nombres[0].charAt(0) + nombres[1].charAt(0)).toUpperCase();
+      }
+    },
+
+    // Asignar color basado en el ID del participante para consistencia
+    obtenerColorParticipante(idParticipante) {
+      const colores = ['success', 'info', 'primary', 'warning'];
+      // Usar el ID del participante para generar un índice consistente
+      const indice = idParticipante % colores.length;
+      return colores[indice];
+    },
+
+    // Inicializar tooltips para los participantes
+    inicializarTooltipsParticipantes() {
+      this.$nextTick(() => {
+        // Destruir tooltips existentes para evitar duplicados
+        const existingTooltips = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+        existingTooltips.forEach(element => {
+          const tooltip = bootstrap.Tooltip.getInstance(element);
+          if (tooltip) {
+            tooltip.dispose();
+          }
+        });
+
+        // Inicializar nuevos tooltips
+        const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        tooltipTriggerList.map(function (tooltipTriggerEl) {
+          return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+      });
     },
 
     EditarCotizacion() {
@@ -118,7 +162,10 @@ Vue.component("comp-mostrar-cotizacion", {
             this.informacionGeneral.notas = respuesta.cotizacion.notas;
             this.informacionGeneral.colorAluminio = respuesta.cotizacion.color_aluminio;
             this.informacionGeneral.estado = respuesta.cotizacion.estado;
+            this.informacionGeneral.participantes = respuesta.participantes;
 
+            // Inicializar tooltips para los participantes
+            this.inicializarTooltipsParticipantes();
 
             // Reiniciar los componentes de items y totales
             if (this.$refs.cotizacionItems && typeof this.$refs.cotizacionItems.MostrarItemsCotizacion === "function") {
@@ -1202,6 +1249,62 @@ Vue.component("comp-mostrar-cotizacion", {
       this.tipoVisualizadorCostos = 'detalle venta';
     },
 
+    AbrirModalParticipantes(tipo) {
+      this.tipoModalParticipantes = tipo;
+      $("#modal-participantes-cotizacion").modal("show");
+      this.ListarParticipantes();
+    },
+
+    ListarParticipantes() {
+      vue_global.ajax_peticion("ListarParticipantesCotizacion", { idCotizacion: this.idCotizacion }, [
+        (respuesta) => {
+          this.informacionGeneral.participantes = respuesta.participantes_seleccionados;
+          this.participantesParaSeleccion = respuesta.participantes_para_seleccion;
+        }
+      ]);
+    },
+
+    AgregarParticipanteCotizacion() {
+      const idParticipante = $('#participante-cotizacion').val();
+      if (idParticipante == 0) return;
+      vue_global.ajax_peticion("AgregarParticipanteCotizacion", { idCotizacion: this.idCotizacion, idUsuario: idParticipante }, [
+        (respuesta) => {
+          if (respuesta.status == 'success') {
+            Swal.fire({
+              icon: 'success',
+              title: 'Éxito',
+              text: 'Participante agregado exitosamente.',
+              timer: 1500,
+            });
+            this.informacionGeneral.participantes.push({ id: idParticipante, nombre_usuario: this.participantesParaSeleccion.find(participante => participante.id == idParticipante).nombre_usuario });
+          }
+        }
+      ]);
+    },
+
+    EliminarParticipanteCotizacion(id) {
+      vue_global.ajax_peticion("EliminarParticipanteCotizacion", { idCotizacion: this.idCotizacion, idUsuario: id }, [
+        (respuesta) => {
+          if (respuesta.status == 'success') {
+            this.informacionGeneral.participantes = this.informacionGeneral.participantes.filter(participante => participante.id_usuario != id);
+            // this.ListarParticipantes();
+            Swal.fire({
+              icon: 'success',
+              title: 'Éxito',
+              text: 'Participante eliminado exitosamente.',
+              timer: 1500,
+            });
+          }
+        }
+      ]);
+    },
+
+    initializeSelect2() {
+      $('#participante-cotizacion').select2({
+        dropdownParent: $("#modal-participantes-cotizacion"),
+      });
+    },
+
   },
   computed: {},
   props: ["idCotizacion", "tipoVista", "tipoUser"],
@@ -1209,6 +1312,7 @@ Vue.component("comp-mostrar-cotizacion", {
     this.ObtenerDetallesCostosCotizacion();
     this.$nextTick(() => {
       this.initializeTabs();
+      this.initializeSelect2();
     });
   },
   template: /* vue-html */ `
@@ -1364,15 +1468,40 @@ Vue.component("comp-mostrar-cotizacion", {
                         <p class="text-uppercase">{{ informacionGeneral.valorEstimado }}</p>
                       </div>
                       <div class="col-4">
-                        <h6 class="mb-1 fw-semibold">Código</h6> 
-                        <p class="text-uppercase">{{ informacionGeneral.codigo }}</p>
+                        <h6 class="mb-1 fw-semibold">Color Aluminio</h6> 
+                        <p class="text-uppercase">{{ informacionGeneral.colorAluminio }}</p>
                       </div>
                     </div>
 
-                    <div class="row">
-                      <div class="col-12">
-                        <h6 class="mb-1 fw-semibold">Color Aluminio</h6> 
-                        <p class="text-uppercase">{{ informacionGeneral.colorAluminio }}</p>
+                    <div class="row mb-3">
+                      <div class="col-4">
+                        <h6 class="mb-1 fw-semibold">Participantes</h6> 
+                        <div class="flex-grow-1">
+                          <div class="avatar-group">
+                            <a 
+                              v-for="participante in informacionGeneral.participantes" 
+                              :key="participante.id"
+                              href="javascript: void(0);" 
+                              class="avatar-group-item" 
+                              data-bs-toggle="tooltip" 
+                              data-bs-trigger="hover" 
+                              data-bs-placement="top" 
+                              :data-bs-original-title="participante.nombre_usuario"
+                              @click="AbrirModalParticipantes('ver')"
+                            >
+                              <div class="avatar-xs">
+                                <div :class="'avatar-title rounded-circle bg-' + obtenerColorParticipante(participante.id_usuario)">
+                                  {{ obtenerIniciales(participante.nombre_usuario) }}
+                                </div>
+                              </div>
+                            </a>
+                            <a href="javascript: void(0);" @click="AbrirModalParticipantes('nuevo')" class="avatar-group-item" data-bs-toggle="tooltip" data-bs-trigger="hover" data-bs-placement="top" data-bs-original-title="Agregar Participantes">
+                              <div class="avatar-xs">
+                                <div class="avatar-title fs-16 rounded-circle bg-light border-dashed border text-primary"> + </div>
+                              </div>
+                            </a>
+                          </div>
+                        </div>
                       </div>
                     </div>
 
@@ -1716,6 +1845,76 @@ Vue.component("comp-mostrar-cotizacion", {
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cerrar</button>
+          </div>
+        </div>
+        <!-- /.modal-content -->
+      </div>
+      <!-- /.modal-dialog -->
+    </div>
+
+    <div id="modal-participantes-cotizacion" class="modal fade" tabindex="-1" aria-labelledby="modal-participantes-cotizacion-label" aria-hidden="true" style="display: none;">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="modal-participantes-cotizacion-label">Participantes</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body p-4">
+            
+            <div class="row" v-show="tipoModalParticipantes == 'nuevo'">
+              <div class="col-12">
+                <label class="form-label">Participante</label>
+                <div class="d-flex gap-2">
+                  <div class="flex-grow-1">
+                    <select class="form-select select2" id="participante-cotizacion">
+                      <option value="0">Seleccione...</option>
+                      <option v-for="participante in participantesParaSeleccion" :value="participante.id" class="text-uppercase">{{ participante.nombre_usuario }}</option>
+                    </select>
+                  </div>
+                  <button class="btn btn-primary" @click="AgregarParticipanteCotizacion()">
+                    <i class="ri-save-line"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <hr v-show="tipoModalParticipantes == 'nuevo'">
+
+            <div class="vstack gap-3">
+              <div class="d-flex align-items-center" v-for="participante in informacionGeneral.participantes">
+                <div class="avatar-xs flex-shrink-0 me-3">
+                  <div :class="'avatar-title rounded-circle bg-' + obtenerColorParticipante(participante.id_usuario)">
+                    {{ obtenerIniciales(participante.nombre_usuario) }}
+                  </div>
+                </div>
+                <div class="flex-grow-1">
+                  <h5 class="fs-13 mb-0">
+                    <span class="text-body text-uppercase d-block">{{ participante.nombre_usuario }}</span>
+                  </h5>
+                </div>
+                <div class="flex-shrink-0">
+                  <div class="d-flex align-items-center gap-1">
+                    <div class="dropdown">
+                      <button class="btn btn-icon btn-sm fs-16 text-muted dropdown" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="ri-more-fill"></i>
+                      </button>
+                      <ul class="dropdown-menu">
+                        <li>
+                          <a class="dropdown-item" href="javascript:void(0);" @click="EliminarParticipanteCotizacion(participante.id_usuario)">
+                            <i class="ri-delete-bin-5-fill text-muted me-2 align-bottom"></i>Eliminar </a>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+
+
+
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-sm  btn-light" data-bs-dismiss="modal">Cerrar</button>
           </div>
         </div>
         <!-- /.modal-content -->
