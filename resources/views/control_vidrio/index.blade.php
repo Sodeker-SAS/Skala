@@ -72,21 +72,10 @@
                                 </div>
                             </div>
                             <div class="col-2 d-flex align-items-center justify-content-end pe-4" style="gap: 10px;">
-                                {{-- <div>
-								<div class="btn-group shadow" role="group" aria-label="Button group with nested dropdown" >
-                                    <div class="btn-group" role="group">
-                                        <button id="btnGroupDrop2" type="button" class="btn btn-sm btn-primary waves-effect waves-light shadow-none dropdown-toggle d-flex align-items-center" data-bs-toggle="dropdown" aria-expanded="false" style="padding: 10px;">
-                                            Exportar
-                                        </button>
-                                        <ul class="dropdown-menu" aria-labelledby="btnGroupDrop2" style="">
-                                            <li @click="GenerarPdfVidrio()"><a class="dropdown-item" style="cursor: pointer;"><i class="ri-file-pdf-line me-2"></i>PDF</a></li>
-                                            <li @click="GenerarExcelControlVidrio()"><a class="dropdown-item" style="cursor: pointer;" ><i class="ri-file-excel-line me-2"></i>Excel</a></li>
-                                        </ul>
-                                    </div>
-                                </div>
-							</div> --}}
-                                <!-- <button @click="GenerarExcelControlVidrio()" type="button" class="btn  btn-primary shadow-none" ><i class="ri-filter-line align-bottom fs-14"></i> Exportar</button> -->
-                                {{-- <button type="button" class="btn  btn-primary shadow-none" @click="MostrarFiltros()"><i class="ri-filter-line align-bottom fs-14"></i></button> --}}
+                                <button type="button" class="btn  btn-soft-info shadow-none py-1"
+                                    @click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip"
+                                    data-bs-placement="top" title="Buscar Plano"><i
+                                        class="ri-file-search-line fs-20"></i></button>
                                 <div class="btn-group shadow me-2">
                                     <button type="button" class="btn btn-primary shadow-none" @click="MostrarFiltros()"><i
                                             class=" ri-filter-line me-1 align-bottom"></i></button>
@@ -217,7 +206,7 @@
                                             v-show="item.tipo_radicado == 3">Reposición</span>
                                     </div>
                                     <div class="col-1 py-2 text-center" style="vertical-align: middle;">
-                                        <button @click="AbrirOffCanvasAdjuntos(item)" type="button"
+                                        <button @click="AbrirOffCanvasAdjuntos(item, false)" type="button"
                                             class="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle shadow-none"
                                             data-bs-toggle="tooltip" data-bs-placement="top" title="Ver Adjuntos">
                                             <i class="ri-archive-line fs-18"></i>
@@ -564,20 +553,20 @@
                                                     <div
                                                         class="col-1 d-flex align-items-center justify-content-center px-1">
                                                         <button class="btn btn-soft-info btn-sm me-1"
-                                                            v-show="item.estado != 2 && (tipoUser == 'supervisor_vidrio' || tipoUser == 'admin' ||  tipoUser == 'vidrio' ) && orden.actividad != 0"
+                                                            v-show="item.estado != 2 && (tipoUser == 'supervisor_vidrio' || tipoUser == 'admin'  ) && orden.actividad != 0"
                                                             data-bs-toggle="tooltip" data-bs-placement="top"
                                                             title="Responsable"
                                                             @click="AbrirCanvasControlVidrio(item,orden,'responsable')"><i
                                                                 class="ri-group-line fs-15"></i></button>
                                                         <button class="btn btn-soft-danger btn-sm mt-0 me-1"
-                                                            v-show="item.estado != 2 && item.ids_responsables && item.ids_responsables.length > 0  && (tipoUser == 'supervisor_vidrio' || tipoUser == 'admin' ||  tipoUser == 'vidrio' ) && orden.actividad != 0"
+                                                            v-show="item.estado != 2 && item.ids_responsables && item.ids_responsables.length > 0  && (tipoUser == 'supervisor_vidrio' || tipoUser == 'admin'  ) && orden.actividad != 0"
                                                             data-bs-toggle="tooltip" data-bs-placement="top"
                                                             title="Parcial"
                                                             @click="AbrirCanvasControlVidrio(item,orden,'parcial')">
                                                             <i class="ri-close-fill fs-15"></i>
                                                         </button>
                                                         <button class="btn btn-soft-success btn-sm mt-0"
-                                                            v-show="item.estado != 2 && item.ids_responsables && item.ids_responsables.length > 0  && (tipoUser == 'supervisor_vidrio' || tipoUser == 'admin' ||  tipoUser == 'vidrio' ) && orden.actividad != 0"
+                                                            v-show="item.estado != 2 && item.ids_responsables && item.ids_responsables.length > 0  && (tipoUser == 'supervisor_vidrio' || tipoUser == 'admin' ) && orden.actividad != 0"
                                                             data-bs-toggle="tooltip" data-bs-placement="top"
                                                             title="Pendiente" @click="GuardarDetalleControlVidrio(item)">
                                                             <i class="ri-check-fill fs-15"></i>
@@ -650,6 +639,10 @@
                                             </button>
                                         </div>
                                         <div class="col-12 col-md-2 text-end">
+                                            <button type="button" class="btn  btn-soft-info shadow-none me-1 py-1"
+                                                @click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip"
+                                                data-bs-placement="top" title="Buscar Plano"><i
+                                                    class="ri-file-search-line fs-20"></i></button>
                                             <button type="button" class="btn btn-primary shadow-none"
                                                 @click="MostrarFiltros()">
                                                 <i class="ri-filter-line align-bottom fs-14"></i>
@@ -740,7 +733,7 @@
                                                         v-show="item.estado == 3">Finalizado</span>
                                                 </div>
                                                 <div class="col-2 align-items-center text-center py-2  px-0">
-                                                    <button @click="AbrirOffCanvasAdjuntos(item)" type="button"
+                                                    <button @click="AbrirOffCanvasAdjuntos(item, false)" type="button"
                                                         class="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle shadow-none"
                                                         data-bs-toggle="tooltip" data-bs-placement="top"
                                                         title="Ver Adjuntos">
@@ -962,7 +955,7 @@
                                                                         :class="item.estado != 2 && item.ids_responsables &&
                                                                             item.ids_responsables.length > 0 ? 'col-4' :
                                                                             'col-12'"
-                                                                        v-show="item.estado != 2  && (tipoUser == 'supervisor_vidrio' || tipoUser == 'admin' ||  tipoUser == 'vidrio' ) && orden.actividad != 0">
+                                                                        v-show="item.estado != 2  && (tipoUser == 'supervisor_vidrio' || tipoUser == 'admin') && orden.actividad != 0">
                                                                         <button class="btn btn-soft-info btn-sm  w-100"
                                                                             data-bs-toggle="tooltip"
                                                                             data-bs-placement="top" title="Responsable"
@@ -970,7 +963,7 @@
                                                                                 class="ri-group-line fs-15"></i></button>
                                                                     </div>
                                                                     <div class="col-4 px-1"
-                                                                        v-show="item.estado != 2 && item.ids_responsables && item.ids_responsables.length > 0  && (tipoUser == 'supervisor_vidrio' || tipoUser == 'admin' ||  tipoUser == 'vidrio' ) && orden.actividad != 0">
+                                                                        v-show="item.estado != 2 && item.ids_responsables && item.ids_responsables.length > 0  && (tipoUser == 'supervisor_vidrio' || tipoUser == 'admin'  ) && orden.actividad != 0">
                                                                         <button
                                                                             class="btn btn-soft-danger btn-sm mt-0  w-100"
                                                                             data-bs-toggle="tooltip"
@@ -980,7 +973,7 @@
                                                                         </button>
                                                                     </div>
                                                                     <div class="col-4 px-1"
-                                                                        v-show="item.estado != 2 && item.ids_responsables && item.ids_responsables.length > 0  && (tipoUser == 'supervisor_vidrio' || tipoUser == 'admin' ||  tipoUser == 'vidrio' ) && orden.actividad != 0">
+                                                                        v-show="item.estado != 2 && item.ids_responsables && item.ids_responsables.length > 0  && (tipoUser == 'supervisor_vidrio' || tipoUser == 'admin'  ) && orden.actividad != 0">
                                                                         <button
                                                                             class="btn btn-soft-success btn-sm mt-0 w-100"
                                                                             data-bs-toggle="tooltip"
@@ -1262,15 +1255,33 @@
                 aria-labelledby="offcanvasRightLabel">
                 <div class="offcanvas-header bg-light">
                     <div class="d-flex w-100">
-                        <h5 id="offcanvasRightLabel m-0">Radicado -</h5>&nbsp;
-                        <h5 id="offcanvasRightLabel m-0" v-text="registro.consecutivo_radicado"></h5>
+                        <h5 id="offcanvasRightLabel" class="m-0" v-if="!buscarAdjuntos">Radicado -</h5>&nbsp;
+                        <h5 id="offcanvasRightLabel" class="m-0" v-if="!buscarAdjuntos"
+                            v-text="registro.consecutivo_radicado"></h5>
+                        <h5 id="offcanvasRightLabel" class="m-0" v-else>Buscar Plano</h5>
                     </div>
                     <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas"
                         aria-label="Close"></button>
                 </div>
                 <div class="offcanvas-body pt-0">
-                    <comp-lista-adjuntos :nombre-carpeta="'Planos producción'" :adjuntos="registro.adjuntos"
-                        :modulo="'control-ensamble'" ref="listaAdjuntos"></comp-lista-adjuntos>
+                    <div class="row"  v-if="buscarAdjuntos">
+                        <div class="col-12 mt-3 mb-1">
+                            <h6>Código Radicado</h6>
+                            <div class="d-flex">
+                                <input type="number" id="txt_codigo_radicado" class="form-control"
+                                    placeholder="Código Radicado" @keyup.enter="BuscarPlanosRadicado()">
+                                <button type="button" class="btn btn-primary mx-2" @click="BuscarPlanosRadicado()">
+                                    <i class=" ri-search-line me-1 align-bottom"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row" v-if="mostrarComponenteAdjuntos">
+                        <div class="col-12 mb-3">
+                            <comp-lista-adjuntos :nombre-carpeta="'Planos producción'" :adjuntos="registro.adjuntos"
+                                :modulo="'control-ensamble'" ref="listaAdjuntos"></comp-lista-adjuntos>
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="modal fade" id="iframeModal" tabindex="-1" role="dialog" aria-labelledby="iframeModalTitle"

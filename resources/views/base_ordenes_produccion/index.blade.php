@@ -1229,7 +1229,7 @@
                                                 <input class="form-check-input" type="checkbox" id="inlineCheckbox1" @input="seleccionarMultiplesOrdenesProduccion(orden, 'individual')" :checked="multiplesOrdenesSeleccionadas.includes(orden)">
                                             </div>
                                             <div>
-                                                <h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" 
+                                                <h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado"
                                                     v-text="orden.consecutivo_radicado" @click="seleccionarOrdenProduccion(orden.id)" style="cursor: pointer">-- Cod radicado --</h5>
                                                 <p id="obra" class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="orden.nombre_obra"> -- nombre obra --</p>
                                             </div>
@@ -1250,7 +1250,7 @@
                                     <div class="col-1 align-items-center py-2">
                                         <div class="row">
                                             <div class="col-8">
-                                                <p class="text-muted text-truncate fs-12  mt-2 mb-0 text-uppercase" v-text="orden.fecha_ok_ingenieria">-- fecha creacion orden produccion --</p>
+                                                <p class="text-muted text-truncate fs-12  mt-2 mb-0 text-uppercase" v-text="orden.created_at">-- fecha creacion orden produccion --</p>
                                             </div>
 
                                             <div class="col-4">

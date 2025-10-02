@@ -1104,6 +1104,9 @@ Route::post('ListarParticipantesCotizacion', [CotizacionesController::class, 'Li
 Route::post('AgregarParticipanteCotizacion', [CotizacionesController::class, 'AgregarParticipanteCotizacion'])->middleware('auth');
 Route::post('EliminarParticipanteCotizacion', [CotizacionesController::class, 'EliminarParticipanteCotizacion'])->middleware('auth');
 
+// Rutas Filtros Cotizaciones
+Route::post('ObtenerDatosFiltrosCotizaciones', [CotizacionesController::class, 'ObtenerDatosFiltrosCotizaciones'])->middleware('auth');
+
 // Rutas Comparador de Cotizaciones
 // Route::post('CompararVersionesCotizacion', [CotizacionComparadorController::class, 'compararVersionesCotizacion'])->middleware('auth');
 Route::get('CompararVersionesCotizacion/{id_version_actual}/{id_version_nueva}', [CotizacionComparadorController::class, 'compararVersionesCotizacion'])->middleware('auth');

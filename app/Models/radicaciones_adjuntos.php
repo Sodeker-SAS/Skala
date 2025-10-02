@@ -13,10 +13,11 @@ class radicaciones_adjuntos extends Model
         'url',
         'extension',
         'idRadicacion',
+        'idOrdenProduccion',
         'fechaVigencia',
         'conFecha',
         'tamanomb',
-        'tipoDocumento'                  
+        'tipoDocumento'
     ];
 
     public $timestamps = false;

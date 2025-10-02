@@ -1401,7 +1401,7 @@
                             <div class="card">
                                 <div class="table-responsive">
                                     <table class="table nowrap table-hover dataTable mb-0 table-sm table-striped"
-                                        id="table_radicaciones" style="width: 100%">
+                                        id="table_radicaciones" style="width: 100%" v-if="!tabSolicitud">
                                         <thead class="text-muted table-lightel">
                                             <tr>
                                                 <th>id</th>
@@ -1544,6 +1544,65 @@
                                             </tr>
                                         </tbody>
                                     </table>
+                                    <table class="table nowrap table-hover dataTable mb-0 table-sm table-striped"
+                                        id="table_solicitudes" style="width: 100%" v-show="tabSolicitud">
+                                        <thead class="text-muted table-lightel">
+                                            <tr>
+                                                <th>
+                                                    <div class="form-check">
+                                                        <input type="checkbox" id="Checkbox" class="form-check-input fs-17">
+                                                    </div>
+                                                </th>
+                                                <th>Const.</th>
+                                                <th>Fecha</th>
+                                                <th>Radicado</th>
+                                                <th>Obra</th>
+                                                <th>Solicitante</th>
+                                                <th>Estado</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr  @click="Mostrar(11003,'ver','001')" style="cursor:pointer;">
+                                                <td>
+                                                    <div class="form-check">
+                                                        <input type="checkbox" id="Checkbox" class="form-check-input fs-17">
+                                                    </div>
+                                                </td>
+                                                <td><h5 class="fs-13 text-truncate text-info">001</h5></td>
+                                                <td>29 SEP 2025</td>
+                                                <td><h5 class="fs-13 text-truncate text-info">1020042011</h5></td>
+                                                <td class="text-uppercase">Hennabitat</td>
+                                                <td class="text-uppercase">MANUEL OSPINO</td>
+                                                <td><span class="badge bg-soft-warning text-warning">En Proceso</span></td>
+                                            </tr>
+                                            <tr @click="Mostrar(10908,'ver','002')" style="cursor:pointer;">
+                                                <td>
+                                                    <div class="form-check">
+                                                        <input type="checkbox" id="Checkbox" class="form-check-input fs-17">
+                                                    </div>
+                                                </td>
+                                                <td><h5 class="fs-13 text-truncate text-info">002</h5></td>
+                                                <td>30 SEP 2025</td>
+                                                <td><h5 class="fs-13 text-truncate text-info">1020074005</h5></td>
+                                                <td class="text-uppercase">AMICI</td>
+                                                <td class="text-uppercase">ADRIANO ANAYA</td>
+                                                <td><span class="badge bg-soft-info text-info">Creado</span></td>
+                                            </tr>
+                                            <tr @click="Mostrar(11003,'ver','003')" style="cursor:pointer;">
+                                                <td>
+                                                    <div class="form-check">
+                                                        <input type="checkbox" id="Checkbox" class="form-check-input fs-17">
+                                                    </div>
+                                                </td>
+                                                <td><h5 class="fs-13 text-truncate text-info">003</h5></td>
+                                                <td>30 SEP 2025</td>
+                                                <td><h5 class="fs-13 text-truncate text-info">1020042011</h5></td>
+                                                <td class="text-uppercase">Hennabitat</td>
+                                                <td class="text-uppercase">ADRIANO ANAYA</td>
+                                                <td><span class="badge bg-soft-info text-info">Creado</span></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
                                 </div>
                             </div>
                         </div>
@@ -1620,7 +1679,7 @@
                                             <a class="nav-link fw-semibold" id="txt_a_solicitudes"
                                                 data-bs-toggle="tab" href="#project-solicitudes" role="tab"
                                                 aria-selected="false" tabindex="-1">
-                                                Solicitudes
+                                                Materiales
                                             </a>
                                         </li>
                                     </ul>
@@ -3484,18 +3543,85 @@
                                                         </div>
                                                     </div>
                                                 </div>-->
+                                                <div class="card mb-1" style="position: sticky; top: 0; z-index: 11;">
+                                                    <div class="card-body">
+                                                        <div class="row">
+                                                            <div class=" col-2 align-content-center">
+                                                                <div class="row">
+                                                                    <div class="col-12">
+                                                                        <h6 class="mb-0">Consecutivo No</h6>
+                                                                    </div>
+                                                                    <div class="col-12">
+                                                                        <h5 class="fs-13 text-truncate mb-2 text-info">001</h5>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="align-content-center col-2">
+                                                                <div class="row">
+                                                                    <div class="col-12">
+                                                                        <h6 class="mb-0">Fecha</h6>
+                                                                    </div>
+                                                                    <div class="col-12">
+                                                                        <p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0">29 SEP 2025</p>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="align-content-center col-2">
+                                                                <div class="row">
+                                                                    <div class="col-12">
+                                                                        <h6 class="mb-0">Radicado</h6>
+                                                                    </div>
+                                                                    <div class="col-12">
+                                                                        <h5 class="fs-13 text-truncate mb-2 text-info">	1020042011</h5>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class=" align-content-center col-3">
+                                                                <div class="row">
+                                                                    <div class="col-12">
+                                                                        <h6 class="mb-0">Obra</h6>
+                                                                    </div>
+                                                                    <div class="col-12">
+                                                                        <p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0" >Hennabitat</p>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class=" align-content-center col-2">
+                                                                <div class="row">
+                                                                    <div class="col-12">
+                                                                        <h6 class="mb-0">Solicitante</h6>
+                                                                    </div>
+                                                                    <div class="col-12">
+                                                                        <p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0"
+                                                                            >ADRIANO ANAYA</p>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class=" align-content-center col-1">
+                                                                <div class="row">
+                                                                    <div class="col-12">
+                                                                        <h6 class="mb-0">Estado</h6>
+                                                                    </div>
+                                                                    <div class="col-12">
+                                                                        <span class="badge bg-soft-warning my-2  text-warning">En Proceso</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
                                         <div class="card">
                                             <div class="card-header border-bottom-dashed"
                                                 style="position: sticky; top: 0; z-index: 10;">
                                                 <div class="d-flex align-items-center justify-content-between">
                                                     <h3 class="card-title mb-0">Materiales Solicitados</h3>
-                                                    <button type="button" class="btn btn-success"
+                                                    {{-- <button type="button" class="btn btn-success"
                                                         @click="EnviarMaterialSeleccionado()"
                                                         v-show="solicitudes_materiales_linesold.filter(item => item.seleccionado == true).length > 0">
                                                         <i class="ri-check-line me-1 align-middle"></i>Enviar Material
                                                         <span class="badge bg-danger align-middle rounded-pill ms-1"
                                                             v-text="solicitudes_materiales_linesold.filter(item => item.seleccionado == true).length"></span>
-                                                    </button>
+                                                    </button> --}}
                                                 </div>
                                             </div>
                                             <div class="card-body px-1 py-0"
@@ -3513,7 +3639,7 @@
                                                 </div>
                                                 <div class="row border-bottom mx-1 px-0 mt-2"
                                                     style="position: sticky; top: 0; z-index: 9;">
-                                                    <div class="col-3 mt-2 py-2" style="left: 0">
+                                                    <div class="col-2 mt-2 py-2" style="left: 0">
                                                         <div class="row">
                                                             <div
                                                                 class="col-2 d-flex align-items-center justify-content-center px-0">
@@ -3536,10 +3662,13 @@
                                                     <div class="col-1 mt-2 py-2 text-end">
                                                         <h6 class="mb-0">Entregado</h6>
                                                     </div>
-                                                    <div class="col-1 mt-2 py-2 text-end">
+                                                    <div class="col-2 mt-2 py-2 text-center">
                                                         <h6 class="mb-0">Mercado</h6>
                                                     </div>
-                                                    <div class="col-2 mt-2 py-2 text-center">
+                                                    <div class="col-1 mt-2 py-2 text-center">
+                                                        <h6 class="mb-0">Estado</h6>
+                                                    </div>
+                                                    <div class="col-1 mt-2 py-2 text-center">
                                                         <h6 class="mb-0">Acciones</h6>
                                                     </div>
                                                 </div>
@@ -3615,7 +3744,7 @@
 
                                                             </div>
                                                         </div>-->
-                                                <div class="row border-bottom d-flex align-items-center card-radicado mx-1 px-0"
+                                                {{-- <div class="row border-bottom d-flex align-items-center card-radicado mx-1 px-0"
                                                     :class="item.ajustar ? 'bg-light' : ''"
                                                     v-for="item in solicitudes_materiales_lines">
                                                     <div class="col-3 py-2">
@@ -3731,6 +3860,62 @@
                                                                 </div>
                                                             </div>
                                                         </div>
+                                                    </div>
+                                                </div> --}}
+                                                <div class="row border-bottom d-flex align-items-center card-radicado mx-1 px-0" v-for="item in solicitudes_materiales_lines">
+                                                    <div class="col-2 py-2">
+                                                        <div class="row">
+                                                            <div
+                                                                class="col-2 d-flex align-items-center justify-content-center px-0">
+                                                                <div class="form-check mt-0">
+                                                                    <input class="form-check-input check-tamano"
+                                                                        type="checkbox">
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-10 d-flex">
+                                                                <h5 class="fs-13 text-truncate my-2 text-info"
+                                                                    v-text="item.referencia"></h5>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-4 py-2">
+                                                        <p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0"
+                                                            v-text="item.descripcion"></p>
+                                                    </div>
+                                                    <div class="col-1 py-2 text-end">
+                                                        <p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0"
+                                                            v-text="FormatearNumeroMostrar(item.solicitado || 0)"></p>
+                                                    </div>
+                                                    <div class="col-1 py-2 text-end">
+                                                        <p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0"
+                                                            v-text="FormatearNumeroMostrar(item.entregado || 0)"></p>
+                                                    </div>
+                                                    <div class="col-2 py-2 ">
+                                                        <div class="input-step-wrapper" v-show="item.habilitarMercar">
+                                                            <div class="input-step d-flex justify-content-center align-items-center w-100"
+                                                                style="margin: 0 auto;">
+                                                                <button type="button" class="minus" style="font-size: 19px;"
+                                                                    >-</button>
+                                                                <input type="text"
+                                                                    class="product-quantity mx-1 w-100 formato-miles"
+                                                                    style="text-align: center; font-size: 14px;"
+                                                                    :id="'txt_mercado_' + item.id"
+                                                                    >
+                                                                <button type="button" class="plus" style="font-size: 19px;"
+                                                                    >+</button>
+                                                            </div>
+                                                        </div>
+                                                        <p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0 text-center"
+                                                            v-text="FormatearNumeroMostrar(item.mercado || 0)" v-show="!item.habilitarMercar"></p>
+                                                    </div>
+                                                    <div class="col-1 py-2 text-center">
+                                                        <span class="badge bg-soft-info  text-info" v-show="item.estado == 1">Creado</span>
+                                                        <span class="badge bg-soft-warning text-warning" v-show="item.estado == 2">En Proceso</span>
+                                                        <span class="badge bg-soft-success text-success" v-show="item.estado == 3">Entregado</span>
+                                                    </div>
+                                                    <div class="col-1 py-2 text-center">
+                                                        <button class="btn btn-sm btn-soft-success" v-show="item.habilitarMercar" @click="GuardarMercado(item)"><i class="ri-checkbox-line align-middle me-1"></i>Guardar</buttom>
+                                                        <button class="btn btn-sm btn-soft-warning" v-show="!item.habilitarMercar && item.entregado != item.solicitado" @click="item.habilitarMercar = true"><i class="ri-edit-box-line align-middle me-1"></i>Editar</buttom>
                                                     </div>
                                                 </div>
                                             </div>

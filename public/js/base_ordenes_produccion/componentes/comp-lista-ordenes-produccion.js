@@ -273,7 +273,7 @@ Vue.component("comp-lista-ordenes-produccion", {
         </div>
 
 
-        <div class="row mb-3" v-if="ordenesSeleccionadas.length == 0 && (tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion' || tipoUser == 'auditoriaProduccion')">
+        <div class="row mb-3" v-if="ordenesSeleccionadas.length == 0 && (tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion' || tipoUser == 'auditoriaProduccion' || tipoUser == 'auxiliarlogistico')">
             <comp-registro-despacho
                 :orden="orden"
                 :tipo-user="tipoUser"

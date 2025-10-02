@@ -841,7 +841,7 @@
                         aria-label="Close"></button>
                 </div>
                 <div class="offcanvas-body pt-0">
-                    <div class="row">
+                    <div class="row" v-if="buscarAdjuntos">
                         <div class="col-12 mt-3 mb-1">
                             <h6>Código Radicado</h6>
                             <div class="d-flex">

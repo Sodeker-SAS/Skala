@@ -50,7 +50,122 @@ var vue_radicacion = new Vue({
         solicitudes_materiales: [],
         solicitudes_materialesold: [],
         solicitudes_materiales_lines: [],
-        solicitudes_materiales_linesold: [],
+        solicitudes_materiales_linesold: [
+            {
+                id: 1,
+                referencia: "TOR_PAN_8X3/4_AI",
+                descripcion:
+                    "Tornillo pan #8 x 3/4' (4,2 x 19 mm) acero inoxidable SAP 0440203800340",
+                solicitado: 50,
+                entregado: 0,
+                mercado: 50,
+                id_radicado: 11003,
+                id_solicitud_material: "001",
+                habilitarMercar: true,
+                estado: 1,
+            },
+            {
+                id: 2,
+                referencia: "REM_4-4_1/8X3/8",
+                descripcion: "Remache 4-4 1/8 x 3/8 (3x10mm) SAP 0440900000044",
+                solicitado: 30,
+                entregado: 10,
+                mercado: 20,
+                id_radicado: 11003,
+                id_solicitud_material: "001",
+                habilitarMercar: false,
+                estado: 2,
+            },
+            {
+                id: 3,
+                referencia: "A0356",
+                descripcion:
+                    "scuadra fundida en aluminio - para VEN 062 - VEN 110 y VEN 111 SAP 0400050003749",
+                solicitado: 8,
+                entregado: 8,
+                mercado: 0,
+                id_radicado: 11003,
+                id_solicitud_material: "001",
+                habilitarMercar: false,
+                estado: 3,
+            },
+            {
+                id: 4,
+                referencia: "TOR_PAN_8X3/4_AI",
+                descripcion:
+                    "Tornillo pan #8 x 3/4' (4,2 x 19 mm) acero inoxidable SAP 0440203800340",
+                solicitado: 20,
+                entregado: 0,
+                mercado: 20,
+                id_radicado: 10908,
+                id_solicitud_material: "002",
+                habilitarMercar: true,
+                estado: 1,
+            },
+            {
+                id: 5,
+                referencia: "REM_4-4_1/8X3/8",
+                descripcion: "Remache 4-4 1/8 x 3/8 (3x10mm) SAP 0440900000044",
+                solicitado: 50,
+                entregado: 0,
+                mercado: 50,
+                id_radicado: 10908,
+                id_solicitud_material: "002",
+                habilitarMercar: true,
+                estado: 1,
+            },
+            {
+                id: 6,
+                referencia: "A0356",
+                descripcion:
+                    "scuadra fundida en aluminio - para VEN 062 - VEN 110 y VEN 111 SAP 0400050003749",
+                solicitado: 5,
+                entregado: 0,
+                mercado: 5,
+                id_radicado: 10908,
+                id_solicitud_material: "001",
+                habilitarMercar: true,
+                estado: 1,
+            },
+            {
+                id: 7,
+                referencia: "TOR_PAN_8X3/4_AI",
+                descripcion:
+                    "Tornillo pan #8 x 3/4' (4,2 x 19 mm) acero inoxidable SAP 0440203800340",
+                solicitado: 10,
+                entregado: 0,
+                mercado: 10,
+                id_radicado: 11003,
+                id_solicitud_material: "003",
+                habilitarMercar: true,
+                estado: 1,
+            },
+            {
+                id: 8,
+                referencia: "REM_4-4_1/8X3/8",
+                descripcion: "Remache 4-4 1/8 x 3/8 (3x10mm) SAP 0440900000044",
+                solicitado: 5,
+                entregado: 0,
+                mercado: 5,
+                id_radicado: 11003,
+                id_solicitud_material: "003",
+                habilitarMercar: true,
+                estado: 1,
+            },
+            {
+                id: 9,
+                referencia: "A0356",
+                descripcion:
+                    "scuadra fundida en aluminio - para VEN 062 - VEN 110 y VEN 111 SAP 0400050003749",
+                solicitado: 8,
+                entregado: 0,
+                mercado: 8,
+                id_radicado: 11003,
+                id_solicitud_material: "003",
+                habilitarMercar: true,
+                estado: 1,
+            },
+        ],
         registroSolicitud: {},
         registro: {},
         registroDetalle: {},
@@ -1177,7 +1292,7 @@ var vue_radicacion = new Vue({
             vue_global.ajax_datatable_peticion("table_radicaciones");
         },
         //fin filtros main
-        Mostrar(id, accion) {
+        Mostrar(id, accion, consecutivo) {
             $("#autoComplete").val("");
             $("#sel_proyecto").val(0).trigger("change");
             (this.confirmaciones = {
@@ -1378,8 +1493,8 @@ var vue_radicacion = new Vue({
                         $("#project-solicitudes").addClass("fade active show");
                         $("#txt_a_detalle").removeClass("active show");
                         $("#project-overview").removeClass("fade active show");
-                        // this.ListarSolicitudesRadicado();
-                        this.ListarMaterialesSolicitados();
+                        this.ListarSolicitudesRadicado(consecutivo);
+                        // this.ListarMaterialesSolicitados();
                     }
                 },
             ]);
@@ -3528,21 +3643,38 @@ var vue_radicacion = new Vue({
             // vue_global.ajax_datatable_peticion("table_radicaciones");
         },
 
-        ListarSolicitudesRadicado() {
-            let registro = {
-                id_radicado: this.registroRadicado.id,
-            };
-            this.solicitudes_materiales = [];
-            this.solicitudes_materialesold = [];
-            vue_global.ajax_peticion("ListarSolicitudesRadicado", registro, [
-                (respuesta) => {
-                    this.solicitudes_materiales =
-                        respuesta.solicitudes_materiales;
-                    this.solicitudes_materialesold =
-                        respuesta.solicitudes_materiales;
-                    this.CambiarTab(this.tabActivo);
-                },
-            ]);
+        ListarSolicitudesRadicado(consecutivo) {
+            // let registro = {
+            //     id_radicado: this.registroRadicado.id,
+            // };
+            let idRadicado = this.registroRadicado.id;
+            let consecutivoBuscar = consecutivo;
+
+            this.solicitudes_materiales_lines =
+                this.solicitudes_materiales_linesold.filter(
+                    (item) =>
+                        item.id_radicado == idRadicado &&
+                        item.id_solicitud_material == consecutivoBuscar
+                );
+
+            // Asignar el valor de 'mercado' al input correspondiente para cada item
+            this.$nextTick(() => {
+                this.solicitudes_materiales_lines.forEach((item) => {
+                    const inputId = `#txt_mercado_${item.id}`;
+                    $(inputId).val(item.mercado);
+                });
+            });
+            // this.solicitudes_materiales = [];
+            // this.solicitudes_materialesold = [];
+            // vue_global.ajax_peticion("ListarSolicitudesRadicado", registro, [
+            //     (respuesta) => {
+            //         this.solicitudes_materiales =
+            //             respuesta.solicitudes_materiales;
+            //         this.solicitudes_materialesold =
+            //             respuesta.solicitudes_materiales;
+            //         this.CambiarTab(this.tabActivo);
+            //     },
+            // ]);
         },
         convertirFechaMostrar(fecha) {
             return vue_global.convertirFechaMostrar(fecha);
@@ -4602,186 +4734,8 @@ var vue_radicacion = new Vue({
                 return v == null ? null : Number(v);
             }
         },
-        MercarMaterialTotal(material){
-        // Mostrar una alerta de confirmación antes de mercar el material pendiente
-        const swalWithBootstrapButtons = Swal.mixin({
-            customClass: {
-                confirmButton: "btn btn-success",
-                cancelButton: "btn btn-danger",
-            },
-            buttonsStyling: false,
-        });
-
-        swalWithBootstrapButtons
-            .fire({
-                title: "¡Alerta!",
-                text: "¿Está seguro que desea mercar este material?",
-                icon: "warning",
-                showCancelButton: true,
-                showCloseButton: true,
-                confirmButtonText: "Sí, mercar!",
-                cancelButtonText: "No, cancelar!",
-                reverseButtons: true,
-            })
-            .then((result) => {
-                if (result.isConfirmed) {
-                    // Recorre los detalles del material y asigna a 'mercado' el valor de 'solicitado'
-                    // Se asegura que los valores sean numéricos para evitar errores de operaciones
-                    const solicitado = Number(material.solicitado) || 0;
-                    const entregado = Number(material.entregado) || 0;
-                    material.mercado = solicitado - entregado;
-                    if (Array.isArray(material.detalles)) {
-                        material.detalles.forEach(detalle => {
-                            const solicitadoDetalle = Number(detalle.solicitado) || 0;
-                            const entregadoDetalle = Number(detalle.entregado) || 0;
-                            detalle.mercado = solicitadoDetalle - entregadoDetalle;
-                        });
-                    }
-                    Swal.fire({
-                        icon: "success",
-                        title: "Alerta!",
-                        text: "El material pendiente ha sido mercado correctamente.",
-                        timer: 1500,
-                    });
-                }
-            });
-        },
-        AjustarMaterialMercado(material){
-            material.ajustar = true;
-            // Recorre cada detalle del material y asigna el valor de detalle.mercado al input correspondiente
-            this.$nextTick(()=>{
-                if (Array.isArray(material.detalles)) {
-                    console.log('entro');
-                    material.detalles.forEach(detalle => {
-                        const inputId = `#txt_mercado_${detalle.id}_${material.id}`;
-                        console.log(detalle.mercado);
-                        $(inputId).val(this.FormatearNumeroMostrar(detalle.mercado));
-                    });
-                }
-            });
-        },
-        ListarMaterialesSolicitados(){
-            let solicitudes_materiales_lines = [
-                {
-                    id: 1,
-                    descripcion:
-                        "COR_348514 CALZO INTERIOR DE PRESION PARA VIDRIO 8+8 MARCA CORTIZO SAP 0400950001575",
-                    referencia: "COR_348514",
-                    solicitado: "50",
-                    mercado: "",
-                    entregado: "",
-                    ajustar: false,
-                    detalles: [
-                        {
-                            id: 1,
-                            consecutivo: "001",
-                            orden_produccion: "2012000005",
-                            nombre_solicitante: "Adriano Anaya",
-                            solicitado: "10",
-                            mercado: "",
-                            entregado: "",
-                        },
-                        {
-                            id: 2,
-                            consecutivo: "002",
-                            orden_produccion: "2012000006",
-                            nombre_solicitante: "Misael Valbuena",
-                            solicitado: "5",
-                            mercado: "",
-                            entregado: "",
-                        },
-                        {
-                            id: 3,
-                            consecutivo: "003",
-                            orden_produccion: "2012000006",
-                            nombre_solicitante: "Edinson Carreño",
-                            solicitado: "35",
-                            mercado: "",
-                            entregado: "",
-                        },
-                    ],
-                },
-                {
-                    id: 2,
-                    descripcion: "Cierre automatico color negro SAP 0400950001604",
-                    referencia: "FEC37S",
-                    solicitado: "150",
-                    mercado: "",
-                    entregado: "",
-                    ajustar: false,
-                    detalles: [
-                        {
-                            id: 1,
-                            consecutivo: "001",
-                            orden_produccion: "2012000005",
-                            nombre_solicitante: "Adriano Anaya",
-                            solicitado: "60",
-                            mercado: "",
-                            entregado: "",
-                        },
-                        {
-                            id: 2,
-                            consecutivo: "002",
-                            orden_produccion: "2012000006",
-                            nombre_solicitante: "Misael Valbuena",
-                            solicitado: "50",
-                            mercado: "",
-                            entregado: "",
-                        },
-                        {
-                            id: 3,
-                            consecutivo: "003",
-                            orden_produccion: "2012000006",
-                            nombre_solicitante: "Edinson Carreño",
-                            solicitado: "40",
-                            mercado: "",
-                            entregado: "",
-                        },
-                    ],
-                },
-                {
-                    id: 3,
-                    descripcion:
-                        "Calzos en plastico para vidrio (2 mm) SAP 0400200000107",
-                    referencia: "CV_6082",
-                    solicitado: "70",
-                    mercado:"",
-                    entregado: "",
-                    ajustar: false,
-                    detalles: [
-                        {
-                            id: 1,
-                            consecutivo: "001",
-                            orden_produccion: "2012000005",
-                            nombre_solicitante: "Adriano Anaya",
-                            solicitado: "12",
-                            mercado: "",
-                            entregado: "",
-                        },
-                        {
-                            id: 2,
-                            consecutivo: "002",
-                            orden_produccion: "2012000006",
-                            nombre_solicitante: "Adriano Anaya",
-                            solicitado: "32",
-                            mercado: "",
-                            entregado: "",
-                        },
-                        {
-                            id: 3,
-                            consecutivo: "003",
-                            orden_produccion: "2012000006",
-                            nombre_solicitante: "Edinson Carreño",
-                            solicitado: "36",
-                            mercado: "",
-                            entregado: "",
-                        },
-                    ],
-                },
-            ];
-            this.solicitudes_materiales_lines = solicitudes_materiales_lines;
-        },
-        GuardarAjusteMaterial(material){
+        MercarMaterialTotal(material) {
+            // Mostrar una alerta de confirmación antes de mercar el material pendiente
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
                     confirmButton: "btn btn-success",
@@ -4789,39 +4743,258 @@ var vue_radicacion = new Vue({
                 },
                 buttonsStyling: false,
             });
-    
+
             swalWithBootstrapButtons
-            .fire({
-                title: "¡Alerta!",
-                text: "¿Desea ajustar la cantidad de mercado para este material?",
-                icon: "warning",
-                showCancelButton: true,
-                showCloseButton: true,
-                confirmButtonText: "Sí, ajustar",
-                cancelButtonText: "No, cancelar",
-                reverseButtons: true,
-            })
-            .then((result) => {
-                if (result.isConfirmed) {
-                    if (Array.isArray(material.detalles)) {
-                        let totalMercado = 0;
-                        material.detalles.forEach(detalle => {
-                            const inputId = `#txt_mercado_${detalle.id}_${material.id}`;
-                            const mercado = Number($(inputId).val()) || 0;
-                            detalle.mercado = mercado;
-                            totalMercado+= mercado;
+                .fire({
+                    title: "¡Alerta!",
+                    text: "¿Está seguro que desea mercar este material?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    confirmButtonText: "Sí, mercar!",
+                    cancelButtonText: "No, cancelar!",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        // Recorre los detalles del material y asigna a 'mercado' el valor de 'solicitado'
+                        // Se asegura que los valores sean numéricos para evitar errores de operaciones
+                        const solicitado = Number(material.solicitado) || 0;
+                        const entregado = Number(material.entregado) || 0;
+                        material.mercado = solicitado - entregado;
+                        if (Array.isArray(material.detalles)) {
+                            material.detalles.forEach((detalle) => {
+                                const solicitadoDetalle =
+                                    Number(detalle.solicitado) || 0;
+                                const entregadoDetalle =
+                                    Number(detalle.entregado) || 0;
+                                detalle.mercado =
+                                    solicitadoDetalle - entregadoDetalle;
+                            });
+                        }
+                        Swal.fire({
+                            icon: "success",
+                            title: "Alerta!",
+                            text: "El material pendiente ha sido mercado correctamente.",
+                            timer: 1500,
                         });
-                        material.mercado = totalMercado;
                     }
-                    material.ajustar = false;
-                    Swal.fire({
-                        icon: "success",
-                        title: "¡Éxito!",
-                        text: "El ajuste de mercado se realizó correctamente.",
-                        timer: 1500,
+                });
+        },
+        AjustarMaterialMercado(material) {
+            material.ajustar = true;
+            // Recorre cada detalle del material y asigna el valor de detalle.mercado al input correspondiente
+            this.$nextTick(() => {
+                if (Array.isArray(material.detalles)) {
+                    console.log("entro");
+                    material.detalles.forEach((detalle) => {
+                        const inputId = `#txt_mercado_${detalle.id}_${material.id}`;
+                        console.log(detalle.mercado);
+                        $(inputId).val(
+                            this.FormatearNumeroMostrar(detalle.mercado)
+                        );
                     });
                 }
             });
+        },
+        ListarMaterialesSolicitados() {
+            // let solicitudes_materiales_lines = [
+            //     {
+            //         id: 1,
+            //         descripcion:
+            //             "COR_348514 CALZO INTERIOR DE PRESION PARA VIDRIO 8+8 MARCA CORTIZO SAP 0400950001575",
+            //         referencia: "COR_348514",
+            //         solicitado: "50",
+            //         mercado: "",
+            //         entregado: "",
+            //         ajustar: false,
+            //         detalles: [
+            //             {
+            //                 id: 1,
+            //                 consecutivo: "001",
+            //                 orden_produccion: "2012000005",
+            //                 nombre_solicitante: "Adriano Anaya",
+            //                 solicitado: "10",
+            //                 mercado: "",
+            //                 entregado: "",
+            //             },
+            //             {
+            //                 id: 2,
+            //                 consecutivo: "002",
+            //                 orden_produccion: "2012000006",
+            //                 nombre_solicitante: "Misael Valbuena",
+            //                 solicitado: "5",
+            //                 mercado: "",
+            //                 entregado: "",
+            //             },
+            //             {
+            //                 id: 3,
+            //                 consecutivo: "003",
+            //                 orden_produccion: "2012000006",
+            //                 nombre_solicitante: "Edinson Carreño",
+            //                 solicitado: "35",
+            //                 mercado: "",
+            //                 entregado: "",
+            //             },
+            //         ],
+            //     },
+            //     {
+            //         id: 2,
+            //         descripcion:
+            //             "Cierre automatico color negro SAP 0400950001604",
+            //         referencia: "FEC37S",
+            //         solicitado: "150",
+            //         mercado: "",
+            //         entregado: "",
+            //         ajustar: false,
+            //         detalles: [
+            //             {
+            //                 id: 1,
+            //                 consecutivo: "001",
+            //                 orden_produccion: "2012000005",
+            //                 nombre_solicitante: "Adriano Anaya",
+            //                 solicitado: "60",
+            //                 mercado: "",
+            //                 entregado: "",
+            //             },
+            //             {
+            //                 id: 2,
+            //                 consecutivo: "002",
+            //                 orden_produccion: "2012000006",
+            //                 nombre_solicitante: "Misael Valbuena",
+            //                 solicitado: "50",
+            //                 mercado: "",
+            //                 entregado: "",
+            //             },
+            //             {
+            //                 id: 3,
+            //                 consecutivo: "003",
+            //                 orden_produccion: "2012000006",
+            //                 nombre_solicitante: "Edinson Carreño",
+            //                 solicitado: "40",
+            //                 mercado: "",
+            //                 entregado: "",
+            //             },
+            //         ],
+            //     },
+            //     {
+            //         id: 3,
+            //         descripcion:
+            //             "Calzos en plastico para vidrio (2 mm) SAP 0400200000107",
+            //         referencia: "CV_6082",
+            //         solicitado: "70",
+            //         mercado: "",
+            //         entregado: "",
+            //         ajustar: false,
+            //         detalles: [
+            //             {
+            //                 id: 1,
+            //                 consecutivo: "001",
+            //                 orden_produccion: "2012000005",
+            //                 nombre_solicitante: "Adriano Anaya",
+            //                 solicitado: "12",
+            //                 mercado: "",
+            //                 entregado: "",
+            //             },
+            //             {
+            //                 id: 2,
+            //                 consecutivo: "002",
+            //                 orden_produccion: "2012000006",
+            //                 nombre_solicitante: "Adriano Anaya",
+            //                 solicitado: "32",
+            //                 mercado: "",
+            //                 entregado: "",
+            //             },
+            //             {
+            //                 id: 3,
+            //                 consecutivo: "003",
+            //                 orden_produccion: "2012000006",
+            //                 nombre_solicitante: "Edinson Carreño",
+            //                 solicitado: "36",
+            //                 mercado: "",
+            //                 entregado: "",
+            //             },
+            //         ],
+            //     },
+            // ];
+            // this.solicitudes_materiales_lines = solicitudes_materiales_lines;
+        },
+        GuardarAjusteMaterial(material) {
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+
+            swalWithBootstrapButtons
+                .fire({
+                    title: "¡Alerta!",
+                    text: "¿Desea ajustar la cantidad de mercado para este material?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    confirmButtonText: "Sí, ajustar",
+                    cancelButtonText: "No, cancelar",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        if (Array.isArray(material.detalles)) {
+                            let totalMercado = 0;
+                            material.detalles.forEach((detalle) => {
+                                const inputId = `#txt_mercado_${detalle.id}_${material.id}`;
+                                const mercado = Number($(inputId).val()) || 0;
+                                detalle.mercado = mercado;
+                                totalMercado += mercado;
+                            });
+                            material.mercado = totalMercado;
+                        }
+                        material.ajustar = false;
+                        Swal.fire({
+                            icon: "success",
+                            title: "¡Éxito!",
+                            text: "El ajuste de mercado se realizó correctamente.",
+                            timer: 1500,
+                        });
+                    }
+                });
+        },
+        GuardarMercado(material) {
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+
+            swalWithBootstrapButtons
+                .fire({
+                    title: "¿Está seguro?",
+                    text: `¿Desea guardar lo mercado para el material ${material.referencia}?`,
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    confirmButtonText: "Sí, guardar",
+                    cancelButtonText: "No, cancelar",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        let mercado = $("#txt_mercado_" + material.id).val();
+                        material.mercado = mercado;
+                        material.habilitarMercar = false;
+                        material.estado = 2;
+                        Swal.fire({
+                            icon: "success",
+                            title: "¡Éxito!",
+                            text: `Se guardó lo mercado para ${material.referencia}.`,
+                            timer: 1500,
+                        });
+                    }
+                });
         },
     },
     /**
