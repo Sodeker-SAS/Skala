@@ -193,10 +193,15 @@ class CotizacionesController extends Controller {
             });
 
 
-
-            // Si el usuario no es admin, solo mostrar las cotizaciones que él creó
-            if ($rol_usuario !== 'admin' && $rol_usuario !== 'presupuestos') {
-                $query->where('c.id_usuario_crea', $id_usuario);
+            // Si el usuario no es admin, solo mostrar las cotizaciones donde es participante
+            if ($rol_usuario !== 'admin') {
+                $query->whereExists(function($subQuery) use ($id_usuario) {
+                    $subQuery->select(DB::raw(1))
+                        ->from('cotizaciones_participantes as cp')
+                        ->whereRaw('cp.id_cotizacion = c.id')
+                        ->where('cp.id_usuario', $id_usuario)
+                        ->where('cp.estado', 1);
+                });
             }
 
             if ($id_usuario == 71) { // Doctora Silvia aprueba cotizaciones menores a 500 millones + todas en estado 3
@@ -269,10 +274,21 @@ class CotizacionesController extends Controller {
                 $cotizacion->updated_at = now();
                 $cotizacion->save();
 
+                // 5) Crear participante
+                $participante = new CotizacionParticipante();
+                $participante->id_cotizacion = $cotizacion->id;
+                $participante->id_usuario = auth()->id();
+                $participante->estado = 1;
+                $participante->id_usuario_crea = auth()->id();
+                $participante->id_usuario_modifica = auth()->id();
+                $participante->created_at = now();
+                $participante->updated_at = now();
+                $participante->save();
+
                 return [$cotizacion, $version];
             });
 
-            [$cotizacion, $version] = $resultado;
+            [$cotizacion, $version, $participante] = $resultado;
 
             return response()->json([
                 'status'       => 'success',
@@ -281,6 +297,7 @@ class CotizacionesController extends Controller {
                 'id_cotizacion'=> $cotizacion->id,
                 'id_version'   => $version->id,
                 'version'      => $version->version,
+                'participante' => $participante,
             ]);
         } catch (\Throwable $th) {
             return response()->json([
