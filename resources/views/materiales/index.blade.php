@@ -6,6 +6,36 @@
 
 @section('content')
 <div id="app" style="padding: 1%;">
+  <!-- right offcanvas -->
+  <div style="width: 40%;" class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasRight" aria-labelledby="offcanvasRightLabel">
+    <div class="offcanvas-header">
+      <h5 id="offcanvasRightLabel">Datos Importados</h5>
+      <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+      <div style="padding: 1%;" id="nuevos_acabados">
+        <table id="table_nuevos_acabados" class="table dataTable table-striped mb-0" style="border-collapse: collapse; border-spacing: 0; width: 100%;">
+          <h3>Nuevos Acabados</h3>
+          <thead class="text-muted table-light">
+            <th>Código</th>
+            <th>Descripción</th>
+            <th>Tratamiento</th>
+          </thead>
+          <tbody>
+            <tr v-for="acabado in nuevos_acabados">
+              <td>
+                <strong class="text-info" v-text="acabado.codigo"></strong>
+              <td v-text="acabado.descripcion"></td>
+              <td>
+                <span class="text-uppercase" v-text="acabado.tratamiento_fppro"></span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
   <div class="modal fade" id="exampleModalImportar" tabindex="-1" aria-labelledby="exampleModalImportar" aria-hidden="true">
     <div class="modal-dialog modal-lg">
       <div class="modal-content">

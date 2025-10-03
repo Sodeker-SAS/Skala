@@ -107,8 +107,14 @@ class MaterialesController extends Controller
     public function ImportarMateriales(Request $request)
     {
         $mensaje = "";
-        $registrosNuevos = [];
-        $registrosActualizados = [];
+        $registrosNuevosVidrios = [];
+        $registrosActualizadosVidrios = [];
+        $registrosNuevosPerfiles = [];
+        $registrosActualizadosPerfiles = [];
+        $registrosNuevosAccesorios = [];
+        $registrosActualizadosAccesorios = [];
+        $registrosNuevosAcabados = [];
+        $registrosActualizadosAcabados = [];
 
         try {
             $hojasValidas = ['perfiles', 'accesorios', 'acabados', 'vidrios'];
@@ -157,6 +163,7 @@ class MaterialesController extends Controller
 
                             [$encabezados, $mapColIndexToHeader] = $this->leerEncabezadosNormalizados($sheet);
                             [$mapFieldToCol, $faltantes, $duplicados, $noMapeados] = $this->construirMapaColumnas($encabezados, $columnasEsperadas);
+
                             if (!empty($faltantes)) {
                                 $mensaje = [
                                     "Titulo" => "Error",
@@ -216,10 +223,18 @@ class MaterialesController extends Controller
                                 return response()->json($mensaje);
                             }
 
-                            DB::transaction(function () use ($registros) {
+                            DB::transaction(function () use ($registros, &$registrosNuevosPerfiles, &$registrosActualizadosPerfiles) {
                                 $id_usuario = auth()->user()->id;
                                 $date = date('y-m-d H:i:s');
+
+                                $codigosExcelPerfiles = [];
+
                                 foreach ($registros as $r) {
+
+                                    // Verificar si el codigo está vacío
+                                    if (empty($r['alias_sap'])) {
+                                        continue; 
+                                    }
 
                                     $codigo = $r['alias_sap'];
                                     $codigosExcelPerfiles[] = $codigo;
@@ -260,13 +275,37 @@ class MaterialesController extends Controller
                                         $nuevo['created_at'] = $date;
 
                                         DB::table('perfiles')->insert($nuevo);
+                                        $registrosNuevosPerfiles[] = $nuevo;
                                     } else {
                                         $existenteArray = (array)$existente;
+
+                                        $camposComparar = [
+                                            'descripcion',
+                                            'referencia',
+                                            'id_serie',
+                                            'id_unidad',
+                                            'kg',
+                                            'perimetro',
+                                            'precio_crudo',
+                                            'precio_final',
+                                            'precio_pintura',
+                                            'ultima_compra',
+                                        ];
+
                                         $diferente = false;
-                                        foreach ($nuevo as $clave => $valor) {
-                                        if ($existenteArray[$clave] != $valor) {
-                                            $diferente = true;
-                                            break;
+
+                                        foreach ($camposComparar as $campo) {
+                                            $valorExistente = $existenteArray[$campo] ?? null;
+                                            $valorNuevo = $nuevo[$campo];
+
+                                            if (is_numeric($valorExistente) || is_numeric($valorNuevo)) {
+                                                    $valorExistente = number_format((float) $valorExistente, 2, '.', '');
+                                                    $valorNuevo     = number_format((float) $valorNuevo, 2, '.', '');       
+                                                }
+
+                                            if ($valorExistente !== $valorNuevo) {
+                                                $diferente = true;
+                                                break;
                                             }
                                         }
 
@@ -276,19 +315,32 @@ class MaterialesController extends Controller
                                             $actualizado['updated_at'] = $date;
                                             $actualizado['is_cotizador'] = 1;
                                             DB::table('perfiles')->where('codigo', $codigo)->update($actualizado);
+                                            $registrosActualizadosPerfiles[] = $actualizado;
                                         } else {
-                                            DB::table('perfiles')->where('codigo', $codigo)->update(['estado' => 1, 'is_cotizador' => 1]);
+                                            DB::table('perfiles')->where('codigo', $codigo)->update(['estado' => 1,]);
                                         }
                                     } 
+                                }
+
                                     DB::table('perfiles')
+
+                                    
                                         ->whereNotIn('codigo', $codigosExcelPerfiles)
                                         ->where('estado', 1)
                                         ->update([
                                             'estado' => 0,
                                             'id_usuario_modifica' => $id_usuario,
                                             'updated_at' => $date,
-                                    ]);    
-                                }
+                                        ]);
+
+                                    if (empty($registrosNuevosPerfiles)) {
+                                        $registrosNuevosPerfiles = 0;
+                                    }
+                                    if (empty($registrosActualizadosPerfiles)) {
+                                        $registrosActualizadosPerfiles = 0;
+                                    }
+
+                                return [$registrosNuevosPerfiles, $registrosActualizadosPerfiles];  
                             });
                         } else{
                             break;
@@ -368,11 +420,18 @@ class MaterialesController extends Controller
                                 return response()->json($mensaje);
                             }
 
-                            DB::transaction(function () use ($registros) {
+                            DB::transaction(function () use ($registros, &$registrosNuevosAccesorios, &$registrosActualizadosAccesorios) {
                                 $id_usuario = auth()->user()->id;
                                 $date = date('y-m-d H:i:s');
+
+                                $codigosExcelAccesorios =[];
+
                                 foreach ($registros as $r) {
-                                    // dd($r);
+
+                                    if (empty($r['sap'])) {
+                                        continue; 
+                                    }
+
                                     $codigo = $r['sap'];
                                     $codigosExcelAccesorios[] = $codigo;
                                     $existente = DB::table('accesorios')->where('codigo', $codigo)->first();
@@ -416,13 +475,35 @@ class MaterialesController extends Controller
                                         $nuevo['created_at'] = $date;
 
                                         DB::table('accesorios')->insert($nuevo);
+                                        $registrosNuevosAccesorios[] = $nuevo;
                                     } else {
                                         $existenteArray = (array)$existente;
+
+                                        $camposComparar = [
+                                            'codigo',
+                                            'descripcion',
+                                            'referencia',
+                                            'id_serie',
+                                            'id_categoria',
+                                            'id_unidad',
+                                            'precio_und',
+                                            'ultima_compra',
+                                        ];
+
                                         $diferente = false;
-                                        foreach ($nuevo as $clave => $valor) {
-                                        if ($existenteArray[$clave] != $valor) {
-                                            $diferente = true;
-                                            break;
+
+                                        foreach ($camposComparar as $campo) {
+                                            $valorExistente = $existenteArray[$campo] ?? null;
+                                            $valorNuevo = $nuevo[$campo];
+
+                                            if (is_numeric($valorExistente) || is_numeric($valorNuevo)) {
+                                                    $valorExistente = number_format((float) $valorExistente, 2, '.', '');
+                                                    $valorNuevo     = number_format((float) $valorNuevo, 2, '.', '');       
+                                                }
+
+                                            if ($valorExistente !== $valorNuevo) {
+                                                $diferente = true;
+                                                break;
                                             }
                                         }
 
@@ -432,6 +513,8 @@ class MaterialesController extends Controller
                                             $actualizado['updated_at'] = $date;
                                             $actualizado['is_cotizador'] = 1;
                                             DB::table('accesorios')->where('codigo', $codigo)->update($actualizado);
+                                            $registrosActualizadosAccesorios[] = $actualizado;
+
                                         } else {
                                             DB::table('accesorios')->where('codigo', $codigo)->update(['estado' => 1, 'is_cotizador' => 1]);
                                         }
@@ -445,6 +528,13 @@ class MaterialesController extends Controller
                                             'updated_at' => $date,
                                     ]);    
                                 }
+                                if (empty($registrosNuevosAccesorios)) {
+                                    $registrosNuevosAccesorios = 0;
+                                }
+                                if (empty($registrosActualizadosAccesorios)) {
+                                    $registrosActualizadosAccesorios = 0;
+                                }
+                            return [$registrosNuevosAccesorios, $registrosActualizadosAccesorios];  
                             });
                         } else{
                             break;
@@ -523,11 +613,17 @@ class MaterialesController extends Controller
                                 return response()->json($mensaje);
                             }
 
-                            DB::transaction(function () use ($registros) {
+                            DB::transaction(function () use ($registros, &$registrosNuevosAcabados, &$registrosActualizadosAcabados) {
                                 $id_usuario = auth()->user()->id;
                                 $date = date('y-m-d H:i:s');
+
+                                $codigosExcelAcabados= [];
+
                                 foreach ($registros as $r) {
-                                    // dd($r);
+
+                                    if (empty($r['codigo_sap'])) {
+                                        continue; 
+                                    }
                                     $codigo = $r['codigo_sap'];
                                     $codigosExcelAcabados[] = $codigo;
                                     $existente = DB::table('acabados')->where('codigo', $codigo)->first();
@@ -548,13 +644,34 @@ class MaterialesController extends Controller
                                         $nuevo['created_at'] = $date;
 
                                         DB::table('acabados')->insert($nuevo);
+                                        $registrosNuevosAcabados[] = $nuevo;
                                     } else {
                                         $existenteArray = (array)$existente;
+
+                                        $camposComparar = [
+                                            'codigo',
+                                            'descripcion',
+                                            'tratamiento_fppro',
+                                            'observaciones',
+                                            'proveedor',
+                                            'codigo_proveedor',
+                                            'tipo',
+                                        ];
+
                                         $diferente = false;
-                                        foreach ($nuevo as $clave => $valor) {
-                                        if ($existenteArray[$clave] != $valor) {
-                                            $diferente = true;
-                                            break;
+
+                                        foreach ($camposComparar as $campo) {
+                                            $valorExistente = $existenteArray[$campo] ?? null;
+                                            $valorNuevo = $nuevo[$campo];
+
+                                            if (is_numeric($valorExistente) || is_numeric($valorNuevo)) {
+                                                    $valorExistente = number_format((float) $valorExistente, 2, '.', '');
+                                                    $valorNuevo     = number_format((float) $valorNuevo, 2, '.', '');       
+                                                }
+
+                                            if ($valorExistente !== $valorNuevo) {
+                                                $diferente = true;
+                                                break;
                                             }
                                         }
 
@@ -563,6 +680,7 @@ class MaterialesController extends Controller
                                             $actualizado['id_usuario_modifica'] = $id_usuario;
                                             $actualizado['updated_at'] = $date;
                                             DB::table('acabados')->where('codigo', $codigo)->update($actualizado);
+                                            $registrosActualizadosAcabados[] = $actualizado;
                                         } else {
                                             DB::table('acabados')->where('codigo', $codigo)->update(['estado' => 1]);
                                         }
@@ -576,6 +694,15 @@ class MaterialesController extends Controller
                                             'updated_at' => $date,
                                     ]);    
                                 }
+                                    if (empty($registrosNuevosAcabados)) {
+                                        $registrosNuevosAcabados = 0;
+                                    }
+                                    if (empty($registrosActualizadosAcabados)) {
+                                        $registrosActualizadosAcabados = 0;
+                                    }
+
+                                return [$registrosNuevosAcabados, $registrosActualizadosAcabados];
+
                             });
                         } else{
                             break;
@@ -654,7 +781,7 @@ class MaterialesController extends Controller
                                 return response()->json($mensaje);
                             }
 
-                            DB::transaction(function () use ($registros, &$registrosNuevos, &$registrosActualizados) {
+                            DB::transaction(function () use ($registros, &$registrosNuevosVidrios, &$registrosActualizadosVidrios) {
                                 $id_usuario = auth()->id();
                                 $date = Carbon::now()->format('Y-m-d H:i:s');
 
@@ -677,6 +804,7 @@ class MaterialesController extends Controller
                                         'tratamiento'          => $r['composicion'],
                                         'descripcion'          => $r['descripcion'],
                                         'color'                => $r['color'],
+                                        'valorM2'                => $r['vr_m2'],
                                         'tipo'                 => 1,
                                         'total_m2'             => $totalM2, 
                                         'grosor'               => 1,
@@ -693,14 +821,14 @@ class MaterialesController extends Controller
                                         $nuevo['created_at'] = $date;
 
                                         DB::table('vidrios_paneles')->insert($nuevo);
-                                        $registrosNuevos[] = $nuevo;
+                                        $registrosNuevosVidrios[] = $nuevo;
                                     } else {
                                         $existenteArray = (array) $existente;
 
                                         $camposComparar = [
                                             'tratamiento','descripcion','color',
                                             'valorM2','porcentaje_ruptura',
-                                            'porcentaje_variacion','total_m2'
+                                            'porcentaje_variacion',
                                         ];
 
                                         $diferente = false;
@@ -735,7 +863,7 @@ class MaterialesController extends Controller
                                                     ->where('codigo', $codigo)
                                                     ->update($actualizado);
 
-                                                $registrosActualizados[] = $actualizado;
+                                                $registrosActualizadosVidrios[] = $actualizado;
                                         } else {
                                                 DB::table('vidrios_paneles')
                                                     ->where('codigo', $codigo)
@@ -751,14 +879,14 @@ class MaterialesController extends Controller
                                         'id_usuario_modifica' => $id_usuario,
                                         'updated_at' => $date,
                                     ]);
-                                if (empty($registrosNuevos)) {
-                                    $registrosNuevos = 0;
+                                if (empty($registrosNuevosVidrios)) {
+                                    $registrosNuevosVidrios = 0;
                                 }
-                                if (empty($registrosActualizados)) {
-                                    $registrosActualizados = 0;
+                                if (empty($registrosActualizadosVidrios)) {
+                                    $registrosActualizadosVidrios = 0;
                                 }
 
-                                return [$registrosNuevos, $registrosActualizados];
+                                return [$registrosNuevosVidrios, $registrosActualizadosVidrios];
                             });
                         } else{
                             break;
@@ -773,11 +901,18 @@ class MaterialesController extends Controller
                 // 'insertados'   => count($registros),
                 // 'duplicados'   => $duplicados,
                 // 'noMapeados'   => $noMapeados,
-                // 'nuevos'   => $registrosNuevos,
-                // 'actualizados'   => $registrosActualizados,
+                'nuevos_vidrios'   => $registrosNuevosVidrios,
+                'actualizados_vidrios'   => $registrosActualizadosVidrios,
+                'nuevos_perfiles'   => $registrosNuevosPerfiles,
+                'actualizados_perfiles'   => $registrosActualizadosPerfiles,
+                'nuevos_accesorios'   => $registrosNuevosAccesorios,
+                'actualizados_accesorios'   => $registrosActualizadosAccesorios,
+                'nuevos_acabados'   => $registrosNuevosAcabados,
+                'actualizados_acabados'   => $registrosActualizadosAcabados,
             ];
 
         } catch (\Throwable $e) {
+            dd($e);
             $mensaje = [
                 "Titulo" => "Error",
                 "Respuesta" => "Error al importar: ",
