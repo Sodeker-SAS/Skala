@@ -435,7 +435,7 @@ Route::get('compras-update', [RadicacionComprasController::class,'ActualizarComp
 
 Route::post('ActualizarRadicadoCompras', [RadicacionComprasController::class,'ActualizarRadicadoCompras'])->middleware('auth');
 Route::post('EnviarRadicadoAlmacen', [RadicacionComprasController::class,'EnviarRadicadoAlmacen'])->middleware('auth');
-Route::post('ListarSolicitudesRadicado', [RadicacionComprasController::class,'ListarSolicitudesRadicado'])->middleware('auth');
+// Route::post('ListarSolicitudesMateriales', [RadicacionComprasController::class,'ListarSolicitudesMateriales'])->middleware('auth');
 Route::post('EnviarMaterial', [RadicacionComprasController::class,'EnviarMaterial'])->middleware('auth');
 Route::post('EnviarMaterialSeleccionado', [RadicacionComprasController::class,'EnviarMaterialSeleccionado'])->middleware('auth');
 
@@ -944,6 +944,10 @@ Route::post('MostrarSolicitudMaterial', [ControlEnsambleController::class, 'Most
 Route::post('ConfirmarCantidadSolicitud', [ControlEnsambleController::class, 'ConfirmarCantidadSolicitud'])->middleware('auth');
 Route::post('ConfirmarMaterialSeleccionado', [ControlEnsambleController::class, 'ConfirmarMaterialSeleccionado'])->middleware('auth');
 Route::post('ListarSolicitudesGestionadas', [ControlEnsambleController::class, 'ListarSolicitudesGestionadas'])->middleware('auth');
+
+//Rutas Solicitud Material
+Route::post('GuardarSolicitudMaterial', [ControlEnsambleController::class, 'GuardarSolicitudMaterial'])->middleware('auth');
+Route::post('MostrarSolicitudMaterialAgrupado', [ControlEnsambleController::class, 'MostrarSolicitudMaterialAgrupado'])->middleware('auth');
 
 //=========FIN CONTROL PRODUCCION=========
 // Notificaciones

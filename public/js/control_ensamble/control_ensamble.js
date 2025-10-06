@@ -1311,7 +1311,7 @@ let vue_control_ensamble = new Vue({
                     if (respuesta.Tipo == "success") {
                         if (this.idSolicitudGenerada != null) {
                             this.tabActivo = "solicitudes";
-                            this.estadoActivoMaterial = "gestionado";
+                            this.estadoActivoMaterial = "en_proceso";
                             if (
                                 this.solicitudes_materiales_gestionadas.some(
                                     (solicitud) =>
@@ -1482,8 +1482,8 @@ let vue_control_ensamble = new Vue({
                         id: radicado.id,
                         id_radicado: radicado.id_radicado,
                         consecutivo: consecutivo,
-                        // consecutivo: respuesta.consecutivo,
                         fecha: respuesta.fecha,
+                        estado: 1,
                         consecutivo_radicado: radicado.consecutivo_radicado,
                         nombre_obra: radicado.nombre_obra,
                         adjuntos: [],
@@ -1941,51 +1941,28 @@ let vue_control_ensamble = new Vue({
 
         MostrarSolicitud(id) {
             this.btnMostrar = "ver";
-            this.ordenes_produccion_radicados =
-                this.ordenes_produccion_radicados.filter(
-                    (orden) =>
-                        Array.isArray(orden.materiales) &&
-                        orden.materiales.length > 0
-                );
-            $("#listado-ordenes").removeClass("oculto");
-            $("#barraSuperiorSolicitud").removeClass("oculto");
-            $("#listado-principal").addClass("oculto");
-            // this.mostrarSolicitud = false;
-            // this.todo_material_seleccionado = false;
-            // this.registroSolicitudMaterial = {};
-            // this.solicitudes_materiales_lines = [];
-            // this.registroSolicitudMaterial =
-            //     this.solicitudes_materialesold.find(
-            //         (solicitud) => solicitud.id == id
-            //     );
-            // this.btnMostrar = "ver";
-            // vue_global.ajax_peticion("MostrarSolicitudMaterial", { id: id }, [
-            //     (respuesta) => {
-            //         const orden = (e) =>
-            //             e == 2 || e == 3 ? 0 : e == 1 ? 1 : 2;
-
-            //         this.solicitudes_materiales_lines = (
-            //             respuesta.solicitudes_materiales_lines || []
-            //         ).sort((a, b) => {
-            //             const pa = orden(Number(a.estado));
-            //             const pb = orden(Number(b.estado));
-            //             // Primero por prioridad de estado
-            //             if (pa != pb) return pa - pb;
-            //             // (opcional) segundo criterio para consistencia visual
-            //             return Number(a.id) - Number(b.id);
-            //         });
-            //         $("#listado-principal").addClass("oculto");
-            //         $("#detalle-solicitud").removeClass("oculto");
-            //         this.$nextTick(() => {
-            //             this.solicitudes_materiales_lines.forEach((line) => {
-            //                 $(`#txt_pendiente_confirmar_${line.id}`).val(
-            //                     line.cantidad_pendiente_confirmar
-            //                 );
-            //             });
-            //             vue_global.numeralFormatting(".formato-miles");
-            //         });
-            //     },
-            // ]);
+            this.ordenes_produccion_radicados = [];
+            this.ordenes_produccion_radicadosold = [];
+            vue_global.ajax_peticion("MostrarSolicitudMaterial", { id: id }, [
+                (respuesta) => {
+                    this.ordenes_produccion_radicados = respuesta.ordenes_produccion_radicados;
+                    this.ordenes_produccion_radicadosold = respuesta.ordenes_produccion_radicados;
+                    this.registro = {
+                        id: respuesta.solicitud.id,
+                        id_radicado: respuesta.solicitud.id_radicado,
+                        consecutivo: respuesta.solicitud.consecutivo,
+                        fecha: respuesta.solicitud.fecha,
+                        consecutivo_radicado:
+                            respuesta.solicitud.consecutivo_radicado,
+                        nombre_obra: respuesta.solicitud.nombre_obra,
+                        estado: respuesta.solicitud.estado,
+                        adjuntos: [],
+                    };
+                    $("#listado-ordenes").removeClass("oculto");
+                    $("#barraSuperiorSolicitud").removeClass("oculto");
+                    $("#listado-principal").addClass("oculto");
+                },
+            ]);
         },
         manejarClickVolver() {
             if (this.btnMostrar == "ver" || this.btnMostrar == "crear") {
@@ -2327,16 +2304,10 @@ let vue_control_ensamble = new Vue({
                         (item) => item.estado == 2
                     );
                     break;
-                case "gestionado":
-                    filtrado = this.solicitudes_materialesold.filter(
-                        (item) => item.estado == 2 || item.estado == 3
-                    );
-                    break;
                 case "finalizado":
-                    console.log("entr");
 
                     filtrado = this.solicitudes_materialesold.filter(
-                        (item) => item.estado == 4
+                        (item) => item.estado == 3
                     );
                     break;
                 case "todos":
@@ -2350,7 +2321,6 @@ let vue_control_ensamble = new Vue({
             });
 
             this.solicitudes_materiales = filtrado;
-            console.log(this.solicitudes_materialesold);
         },
         ListarSolicitudesGestionadas() {
             this.solicitudes_materiales_gestionadas = [];
@@ -2548,36 +2518,35 @@ let vue_control_ensamble = new Vue({
                 })
                 .then((result) => {
                     if (result.isConfirmed) {
-                        $("#listado-ordenes").addClass("oculto");
-                        $("#listado-principal").removeClass("oculto");
-                        this.btnMostrar = "";
-                        let ultimoConsecutivo =
-                            this.solicitudes_materialesold.length > 0
-                                ? Math.max(
-                                      ...this.solicitudes_materialesold.map(
-                                          (item) =>
-                                              parseInt(item.consecutivo || 0)
-                                      )
-                                  )
-                                : 0;
-                        let consecutivo = (ultimoConsecutivo + 1)
-                            .toString()
-                            .padStart(3, "0");
-                        let registro = {
-                            consecutivo: consecutivo,
-                            fecha: this.registro.fecha,
-                            id_radicado: this.registro.id_radicado,
-                            consecutivo_radicado:
-                                this.registro.consecutivo_radicado,
-                            nombre_obra: this.registro.nombre_obra,
-                            nombre_solicitante: this.registroOperario.nombre,
-                            estado: 1,
-                        };
-                        this.solicitudes_materiales.push(
-                            structuredClone(registro)
+
+                        // Filtrar solo las órdenes que tengan materiales en el array materiales
+                        const ordenesConMateriales = this.ordenes_produccion_radicadosold.filter(
+                            orden => Array.isArray(orden.materiales) && orden.materiales.length > 0
                         );
-                        this.solicitudes_materialesold.push(
-                            structuredClone(registro)
+                        let registro = {
+                            id_radicado: this.registro.id_radicado,
+                            ordenes_produccion: ordenesConMateriales,
+                            idUsuario: this.registroOperario.id,
+                        };
+                        vue_global.ajax_peticion(
+                            "GuardarSolicitudMaterial",
+                            registro,
+                            [
+                                (respuesta) => {
+                                    Swal.fire({
+                                        icon: respuesta.Tipo,
+                                        title: respuesta.Titulo,
+                                        text: respuesta.Respuesta,
+                                        timer: 2000,
+                                    });
+                                    if (respuesta.Tipo == "success") {
+                                        this.ListarSolicitudesMateriales();
+                                        $("#listado-ordenes").addClass("oculto");
+                                        $("#listado-principal").removeClass("oculto");
+                                        this.btnMostrar = "";
+                                    }
+                                },
+                            ]
                         );
                     }
                 });

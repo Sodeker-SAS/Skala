@@ -50,122 +50,7 @@ var vue_radicacion = new Vue({
         solicitudes_materiales: [],
         solicitudes_materialesold: [],
         solicitudes_materiales_lines: [],
-        solicitudes_materiales_linesold: [
-            {
-                id: 1,
-                referencia: "TOR_PAN_8X3/4_AI",
-                descripcion:
-                    "Tornillo pan #8 x 3/4' (4,2 x 19 mm) acero inoxidable SAP 0440203800340",
-                solicitado: 50,
-                entregado: 0,
-                mercado: 50,
-                id_radicado: 11003,
-                id_solicitud_material: "001",
-                habilitarMercar: true,
-                estado: 1,
-            },
-            {
-                id: 2,
-                referencia: "REM_4-4_1/8X3/8",
-                descripcion: "Remache 4-4 1/8 x 3/8 (3x10mm) SAP 0440900000044",
-                solicitado: 30,
-                entregado: 10,
-                mercado: 20,
-                id_radicado: 11003,
-                id_solicitud_material: "001",
-                habilitarMercar: false,
-                estado: 2,
-            },
-            {
-                id: 3,
-                referencia: "A0356",
-                descripcion:
-                    "scuadra fundida en aluminio - para VEN 062 - VEN 110 y VEN 111 SAP 0400050003749",
-                solicitado: 8,
-                entregado: 8,
-                mercado: 0,
-                id_radicado: 11003,
-                id_solicitud_material: "001",
-                habilitarMercar: false,
-                estado: 3,
-            },
-            {
-                id: 4,
-                referencia: "TOR_PAN_8X3/4_AI",
-                descripcion:
-                    "Tornillo pan #8 x 3/4' (4,2 x 19 mm) acero inoxidable SAP 0440203800340",
-                solicitado: 20,
-                entregado: 0,
-                mercado: 20,
-                id_radicado: 10908,
-                id_solicitud_material: "002",
-                habilitarMercar: true,
-                estado: 1,
-            },
-            {
-                id: 5,
-                referencia: "REM_4-4_1/8X3/8",
-                descripcion: "Remache 4-4 1/8 x 3/8 (3x10mm) SAP 0440900000044",
-                solicitado: 50,
-                entregado: 0,
-                mercado: 50,
-                id_radicado: 10908,
-                id_solicitud_material: "002",
-                habilitarMercar: true,
-                estado: 1,
-            },
-            {
-                id: 6,
-                referencia: "A0356",
-                descripcion:
-                    "scuadra fundida en aluminio - para VEN 062 - VEN 110 y VEN 111 SAP 0400050003749",
-                solicitado: 5,
-                entregado: 0,
-                mercado: 5,
-                id_radicado: 10908,
-                id_solicitud_material: "001",
-                habilitarMercar: true,
-                estado: 1,
-            },
-            {
-                id: 7,
-                referencia: "TOR_PAN_8X3/4_AI",
-                descripcion:
-                    "Tornillo pan #8 x 3/4' (4,2 x 19 mm) acero inoxidable SAP 0440203800340",
-                solicitado: 10,
-                entregado: 0,
-                mercado: 10,
-                id_radicado: 11003,
-                id_solicitud_material: "003",
-                habilitarMercar: true,
-                estado: 1,
-            },
-            {
-                id: 8,
-                referencia: "REM_4-4_1/8X3/8",
-                descripcion: "Remache 4-4 1/8 x 3/8 (3x10mm) SAP 0440900000044",
-                solicitado: 5,
-                entregado: 0,
-                mercado: 5,
-                id_radicado: 11003,
-                id_solicitud_material: "003",
-                habilitarMercar: true,
-                estado: 1,
-            },
-            {
-                id: 9,
-                referencia: "A0356",
-                descripcion:
-                    "scuadra fundida en aluminio - para VEN 062 - VEN 110 y VEN 111 SAP 0400050003749",
-                solicitado: 8,
-                entregado: 0,
-                mercado: 8,
-                id_radicado: 11003,
-                id_solicitud_material: "003",
-                habilitarMercar: true,
-                estado: 1,
-            },
-        ],
+        solicitudes_materiales_linesold: [],
         registroSolicitud: {},
         registro: {},
         registroDetalle: {},
@@ -1245,13 +1130,8 @@ var vue_radicacion = new Vue({
                 return false;
             }
             if (dato == "solicitudes") {
-                let arrayItems = this.radicacionesold;
-                const result = arrayItems.filter(
-                    (word) => word.conSolicitudes === 1
-                );
                 this.tabSolicitud = true;
-                this.radicaciones = result;
-                vue_global.ajax_datatable_peticion("table_radicaciones");
+                vue_global.ajax_datatable_peticion("table_solicitudes");
                 return false;
             }
             let arrayItems = this.radicacionesold;
@@ -1292,7 +1172,7 @@ var vue_radicacion = new Vue({
             vue_global.ajax_datatable_peticion("table_radicaciones");
         },
         //fin filtros main
-        Mostrar(id, accion, consecutivo) {
+        Mostrar(id, accion, idSolicitud = null) {
             $("#autoComplete").val("");
             $("#sel_proyecto").val(0).trigger("change");
             (this.confirmaciones = {
@@ -1320,6 +1200,9 @@ var vue_radicacion = new Vue({
             $("#project-solicitudes").removeClass("fade active show");
             $("#txt_a_detalle").addClass("active show");
             $("#project-overview").addClass("fade active show");
+            if(this.tabSolicitud == true){
+                this.MostrarSolicitudMaterial(idSolicitud);
+            }
             // alert("entro");
             var self = this;
             this.registroRadicado.id = id;
@@ -1493,8 +1376,6 @@ var vue_radicacion = new Vue({
                         $("#project-solicitudes").addClass("fade active show");
                         $("#txt_a_detalle").removeClass("active show");
                         $("#project-overview").removeClass("fade active show");
-                        this.ListarSolicitudesRadicado(consecutivo);
-                        // this.ListarMaterialesSolicitados();
                     }
                 },
             ]);
@@ -3643,74 +3524,50 @@ var vue_radicacion = new Vue({
             // vue_global.ajax_datatable_peticion("table_radicaciones");
         },
 
-        ListarSolicitudesRadicado(consecutivo) {
-            // let registro = {
-            //     id_radicado: this.registroRadicado.id,
-            // };
-            let idRadicado = this.registroRadicado.id;
-            let consecutivoBuscar = consecutivo;
-
-            this.solicitudes_materiales_lines =
-                this.solicitudes_materiales_linesold.filter(
-                    (item) =>
-                        item.id_radicado == idRadicado &&
-                        item.id_solicitud_material == consecutivoBuscar
-                );
-
-            // Asignar el valor de 'mercado' al input correspondiente para cada item
-            this.$nextTick(() => {
-                this.solicitudes_materiales_lines.forEach((item) => {
-                    const inputId = `#txt_mercado_${item.id}`;
-                    $(inputId).val(item.mercado);
-                });
-            });
-            // this.solicitudes_materiales = [];
-            // this.solicitudes_materialesold = [];
-            // vue_global.ajax_peticion("ListarSolicitudesRadicado", registro, [
-            //     (respuesta) => {
-            //         this.solicitudes_materiales =
-            //             respuesta.solicitudes_materiales;
-            //         this.solicitudes_materialesold =
-            //             respuesta.solicitudes_materiales;
-            //         this.CambiarTab(this.tabActivo);
-            //     },
-            // ]);
+        ListarSolicitudesMateriales() {
+            this.solicitudes_materiales = [];
+            this.solicitudes_materialesold = [];
+            let registro = {
+                tipoUser: null,
+                idUsuario: null,
+            };
+            vue_global.ajax_peticion("ListarSolicitudesMateriales", registro, [
+                (respuesta) => {
+                    this.solicitudes_materiales =
+                        respuesta.solicitudes_materiales;
+                    this.solicitudes_materialesold =
+                        respuesta.solicitudes_materiales;
+                },
+            ]);
         },
         convertirFechaMostrar(fecha) {
             return vue_global.convertirFechaMostrar(fecha);
         },
         MostrarSolicitudMaterial(id) {
-            this.todo_material_seleccionado = false;
-
-            this.registroSolicitud = {};
             this.solicitudes_materiales_lines = [];
             this.solicitudes_materiales_linesold = [];
-            this.registroSolicitud = this.solicitudes_materiales.find(
-                (solicitud) => solicitud.id == id
-            );
-            // this.btnMostrarSolicitud = "ver";
-            vue_global.ajax_peticion("MostrarSolicitudMaterial", { id: id }, [
+            this.registroSolicitud = {};
+            vue_global.ajax_peticion("MostrarSolicitudMaterialAgrupado", { id: id }, [
                 (respuesta) => {
+                    this.registroSolicitud = respuesta.solicitud;
                     this.solicitudes_materiales_lines =
-                        respuesta.solicitudes_materiales_lines;
+                        respuesta.materiales_agrupados;
                     this.solicitudes_materiales_linesold =
-                        respuesta.solicitudes_materiales_lines;
+                        respuesta.materiales_agrupados;
+                    console.log(this.solicitudes_materiales_linesold);
                     this.$nextTick(() => {
-                        this.solicitudes_materiales_lines.forEach(
-                            (material) => {
-                                const inputId = `#txt_cantidad_enviar${material.id}`;
-                                $(inputId).val(
-                                    this.FormatearNumeroMostrar(
-                                        material.cantidad_enviar
-                                    )
-                                );
-                            }
-                        );
-                        $("#listado-principal-solicitud").css(
-                            "display",
-                            "none"
-                        );
-                        $("#listado-detalles-solicitud").css("display", "");
+                        if (Array.isArray(this.solicitudes_materiales_linesold)) {
+                            this.solicitudes_materiales_linesold.forEach(
+                                (material) => {
+                                    const inputId = `#txt_mercado_${material.id}`;
+                                    $(inputId).val(
+                                        this.FormatearNumeroMostrar(
+                                            material.cantidad_mercada
+                                        )
+                                    );
+                                }
+                            );
+                        }
                         vue_global.numeralFormatting(".formato-miles");
                     });
                 },
@@ -3740,14 +3597,9 @@ var vue_radicacion = new Vue({
                         (item) => item.estado == 2
                     );
                     break;
-                case "gestionado":
-                    filtrado = this.solicitudes_materialesold.filter(
-                        (item) => item.estado == 3
-                    );
-                    break;
                 case "finalizado":
                     filtrado = this.solicitudes_materialesold.filter(
-                        (item) => item.estado == 4
+                        (item) => item.estado == 3
                     );
                     break;
                 case "todos":
@@ -3966,7 +3818,7 @@ var vue_radicacion = new Vue({
                                         }
                                     }
                                     this.verificarSeleccionGlobal();
-                                    this.ListarSolicitudesRadicado();
+                                    // this.ListarSolicitudesRadicado();
                                 }
                             },
                         ]);
@@ -4118,7 +3970,7 @@ var vue_radicacion = new Vue({
                                     this.registroSolicitud.estado =
                                         respuesta.estado_solicitud;
                                     this.verificarSeleccionGlobal();
-                                    this.ListarSolicitudesRadicado();
+                                    // this.ListarSolicitudesRadicado();
                                 }
                             },
                         ]
@@ -5003,6 +4855,7 @@ var vue_radicacion = new Vue({
     mounted() {
         this.Listar();
         this.ListarUsuariosAlmacen();
+        this.ListarSolicitudesMateriales();
 
         $(".select2").select2();
 

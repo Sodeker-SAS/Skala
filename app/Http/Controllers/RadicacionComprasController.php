@@ -160,17 +160,6 @@ class RadicacionComprasController extends Controller
                             'RC.has_perfiles as existePerfiles',
                             'RC.has_vidrios as existeVidrios',
                             'RC.has_paneles as existePaneles',
-                            DB::raw('
-                            CASE
-                                WHEN EXISTS (
-                                    SELECT 1
-                                    FROM solicitudes_materiales SM
-                                    WHERE SM.id_radicado = R.id
-                                      AND SM.estado IN (1, 2)
-                                ) THEN 1
-                                ELSE 0
-                            END as conSolicitudes
-                        ')
                         ])
                         ->leftJoin('radicaciones_compras as RC', 'R.id', '=', 'RC.idRadicacion')
                         ->leftJoin('contratos as C', 'C.id', '=', 'R.idContrato')
@@ -795,39 +784,6 @@ class RadicacionComprasController extends Controller
 
         return json_encode($mensaje);
     }
-    public function ListarSolicitudesRadicado(){
-        $datos = json_decode($_POST['data']);
-        $id_radicado = $datos->id_radicado ?? null;
-        $solicitudes_materiales = [];
-        try{
-            $solicitudes_materiales = DB::table('solicitudes_materiales')
-                ->join('ordenes_produccion_radicados', 'ordenes_produccion_radicados.id', '=', 'solicitudes_materiales.id_orden_produccion')
-                ->join('radicaciones', 'ordenes_produccion_radicados.id_radicado', '=', 'radicaciones.id')
-                ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
-                ->join('obras', 'contratos.idObra', '=', 'obras.id')
-                ->leftJoin('users', 'users.id', '=', 'solicitudes_materiales.id_usuario_crea')
-                ->select(
-                    'solicitudes_materiales.id',
-                    'solicitudes_materiales.consecutivo',
-                    'solicitudes_materiales.fecha',
-                    'solicitudes_materiales.estado',
-                    'obras.nombre as nombre_obra',
-                    'radicaciones.consecutivo as consecutivo_radicado',
-                    'solicitudes_materiales.id_orden_produccion',
-                    'ordenes_produccion_radicados.orden_produccion',
-                    'users.name as nombre_solicitante',
-                    'solicitudes_materiales.is_recibido',
-                )
-                ->where('solicitudes_materiales.id_radicado', $id_radicado)
-                // ->distinct()
-                ->get();
-            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo las solicitudes materiales correctamente","Tipo"=>"success","solicitudes_materiales"=>$solicitudes_materiales];
-        } catch (\Throwable $th) {
-            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contacte con al administrador del sistema.","Tipo"=>"error"];
-        }
-        return json_encode($mensaje);
-    }
-
     public function EnviarMaterial()
     {
         $datos = json_decode($_POST['data']);
