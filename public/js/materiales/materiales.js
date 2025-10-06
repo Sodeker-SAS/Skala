@@ -1,6 +1,7 @@
 var vue_materiales = new Vue({
     el: "#app",
     data: {
+        lista_acabados: [],
         archivoNombre: null,
         tablaSeleccionada:"1",
         perfiles: [],
@@ -418,19 +419,31 @@ var vue_materiales = new Vue({
                         text: 'Datos importados correctamente',
                         timer: 1500
                     });
-                    this.actualizados_acabados = data.actualizados_acabados
+
+                    const toArray = (v) => Array.isArray(v) ? v : [];
+
+                    const acabadosNuevos = toArray(data.nuevos_acabados);
+                    const acabadosActualizados = toArray(data.actualizados_acabados);
+
+                    this.lista_acabados = [
+                        ...acabadosNuevos.map(a => ({ ...a, estado: 'nuevo' })),
+                        ...acabadosActualizados.map(a => ({ ...a, estado: 'actualizado' }))
+                    ];
+
                     this.actualizados_accesorios = data.actualizados_accesorios
                     this.actualizados_perfiles = data.actualizados_perfiles
                     this.actualizados_vidrios = data.actualizados_vidrios
 
-                    this.nuevos_acabados = data.nuevos_acabados
                     this.nuevos_accesorios = data.nuevos_accesorios
                     this.nuevos_perfiles = data.nuevos_perfiles
                     this.nuevos_vidrios = data.nuevos_vidrios
 
-                    // const modalElement = document.getElementById('exampleModalImportar');
-                    // const modal = bootstrap.Modal.getInstance(modalElement)
-                    // modal.hide(); 
+                    const modalInfo = new bootstrap.Modal(document.getElementById('modalImportados'));
+                    modalInfo.show();
+
+                    const modalElement = document.getElementById('exampleModalImportar');
+                    const modal = bootstrap.Modal.getInstance(modalElement)
+                    modal.hide(); 
                     if ($.fn.dataTable.isDataTable("#table_nuevos_acabados")) {
                         var table = $("#table_nuevos_acabados").DataTable();
                         table.destroy();
@@ -442,9 +455,9 @@ var vue_materiales = new Vue({
                         );
                     });
 
-                    // const offcanvasElement = document.getElementById('offcanvasRight');
-                    // const offcanvas = new bootstrap.Offcanvas(offcanvasElement);
-                    // offcanvas.show();
+                    const offcanvasElement = document.getElementById('offcanvasRight');
+                    const offcanvas = new bootstrap.Offcanvas(offcanvasElement);
+                    offcanvas.show();
                     this.Listar();
                 }
 
@@ -472,6 +485,8 @@ var vue_materiales = new Vue({
                 }
             })
             .catch(error => {
+                console.log(error);
+                
                 Swal.close(); // Cerrar el spinner
                 Swal.fire({
                     icon: 'error',
