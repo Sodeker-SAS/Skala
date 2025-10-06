@@ -3490,7 +3490,7 @@ class CotizacionesController extends Controller {
         }
     }
 
-    public function GenerarExcelCotizacion($id_cotizacion, $id_version) {
+    public function GenerarExcelCotizacion($id_cotizacion, $id_version, $tipoExportable) {
 
         $versionCotizacion = DB::table('cotizaciones_versiones')
             ->select('cotizaciones_versiones.id_parametros as parametro',
@@ -3504,6 +3504,7 @@ class CotizacionesController extends Controller {
         
         $ids = [];
         $ids_adicionales = [];
+        $costoDirecto =0;
 
         if ($versionCotizacion && $versionCotizacion->ids_items) {
             $ids = json_decode($versionCotizacion->ids_items, true);
@@ -4011,6 +4012,33 @@ class CotizacionesController extends Controller {
             $costo_directo += $precio_total;
             $valorArea = (float) $dato['area'];
 
+            if ($tipoExportable == 'suministros') {
+                $valor_precioM2 = $dato['precio_mt2']*0.9;
+                $sheet->setCellValue("K" . $row_sub2, $valor_precioM2);
+                $valor_precio_total = $valorArea * $valor_precioM2;
+                $sheet->setCellValue("I" . $row_sub2, $valor_precio_total);
+                $costoDirecto += $valor_precio_total;
+                $valor_precio_unitario = $valor_precio_total / $dato['cantidad'];
+                $sheet->setCellValue("I" . $row_sub1, $valor_precio_unitario);
+
+            };
+            if ($tipoExportable == 'instalacion') {
+                $valor_precioM2 = $dato['precio_mt2']*0.098233449;
+                $sheet->setCellValue("K" . $row_sub2, $valor_precioM2);
+                $valor_precio_total = $valorArea * $valor_precioM2;
+                $sheet->setCellValue("I" . $row_sub2, $valor_precio_total);
+                $costoDirecto += $valor_precio_total;
+                $valor_precio_unitario = $valor_precio_total / $dato['cantidad'];
+                $sheet->setCellValue("I" . $row_sub1, $valor_precio_unitario);
+
+            };
+            if ($tipoExportable == 'general') {
+                $sheet->setCellValue("K" . $row_sub2, $dato['precio_mt2']);
+                $sheet->setCellValue("I" . $row_sub2, $dato['precio_total']);
+                $sheet->setCellValue("I" . $row_sub1, $dato['precio_unitario']);
+
+            }
+
             $sheet->setCellValue("B" . $row, "Item: " . $item);
             $sheet->setCellValue("C" . $row, "Tipo:");
             $sheet->setCellValue("D" . $row, $dato['tipo']);
@@ -4023,16 +4051,16 @@ class CotizacionesController extends Controller {
             $sheet->setCellValue("E" . $row_sub1, "Alto:");
             $sheet->setCellValue("F" . $row_sub1, $dato['alto']);
             $sheet->setCellValue("G" . $row_sub1, "Precio Unit:");
-            $sheet->setCellValue("I" . $row_sub1, $dato['precio_unitario']);
+
             $sheet->setCellValue("B" . $row_sub2, "Cantidad:");
             $sheet->setCellValue("D" . $row_sub2, $dato['cantidad']);
             $sheet->setCellValue("E" . $row_sub2, "Área:");
             $sheet->setCellValue("F" . $row_sub2, $valorArea);
             $sheet->getStyle("F" . $row_sub2)->getNumberFormat()->setFormatCode('0.00');
             $sheet->setCellValue("G" . $row_sub2, "Precio Total:");
-            $sheet->setCellValue("I" . $row_sub2, $dato['precio_total']);
+
             $sheet->setCellValue("J" . $row_sub2, "Precio $/m2:");
-            $sheet->setCellValue("K" . $row_sub2, $dato['precio_mt2']);
+
             $sheet->setCellValue("B" . $row_sub3, "Vidrio:");
             $sheet->setCellValue("D" . $row_sub3, $dato['vidrio']);
             $sheet->setCellValue("B" . $row_sub4, $dato['nota']);
@@ -4152,37 +4180,69 @@ class CotizacionesController extends Controller {
             $sheet->mergeCells("J". $row_sub6 . ":K" . $row_sub6);
 
             $sheet->setCellValue("B" . $row, "NOTA: Los precios unitarios NO INCLUYEN AIU ni IVA");
-            if ($datosEncabezado['tipo_iva'] == 1) {
-                $sheet->mergeCells("I". $row_sub5 . ":K" . $row_sub5);
 
-                // Caso tipo IVA 1 -> solo mostrar: costo directo, administración, subtotal, iva y total
-    
-                $sheet->setCellValue("H" . $row, "Costo Directo:");
-                $sheet->setCellValue("J" . $row, $datosEncabezado['costo_directo']);
+            if ($tipoExportable == 'suministros' ) {
+                $sheet->mergeCells("I". $row_sub5 . ":K" . $row_sub5);
 
                 $porcentaje = intval($datosEncabezado['porcentaje_descuento'] ?? 0);
                 $descuento  = $datosEncabezado['descuento'] ?? 0;
+                
+                $sheet->setCellValue("H" . $row, "Costo Directo:");
+                    // si la cotizacion trae descuento
+                if ($porcentaje != 0) {
 
-                if ($porcentaje != 0 || $descuento != 0) {
+                    // se calcula el total del descuento por el porcentaje 
+                    $total_descuento = $costoDirecto * ($porcentaje / 100);
+                    // se resta con el costo directo para calcular subtotal
+                    $subTotal = $costoDirecto - $total_descuento;
+
+                    // se calcula el nuevo valor del total iva con el subtotal
+                    $valor_iva = $subTotal * 0.19;
+
+                    // se calcula el nuevo valor del costo total
+                    $costo_total = $subTotal + $valor_iva;
+
                     $sheet->setCellValue("H" . $row_sub1, "Descuento:");
                     $sheet->setCellValue("I" . $row_sub1, $porcentaje . "%");
-                    $sheet->setCellValue("J" . $row_sub1, $descuento);
+                    $sheet->setCellValue("J" . $row_sub1, $total_descuento);
 
                     $sheet->setCellValue("H" . $row_sub2, "Sub Total:");
-                    $sheet->setCellValue("J" . $row_sub2, $datosEncabezado['sub_total_1'] ?? 0);
+                    $sheet->setCellValue("J" . $row_sub2, $subTotal);
+
+                    $sheet->setCellValue("J" . $row, $costoDirecto);
+                    $sheet->setCellValue("H" . $row_sub3, "Iva Pleno:");
+                    $sheet->setCellValue("I" . $row_sub3, intval($datosEncabezado['porcentaje_iva'] ?? 0) . "%");
+                    $sheet->setCellValue("J" . $row_sub3, $valor_iva);
+
+                    // se muestra el costo total en la tabla
+                    $sheet->setCellValue("H" . $row_sub5, "TOTAL:");
+                    $sheet->setCellValue("I" . $row_sub5, $costo_total);
+                }else{
+
+                    // se calcula el iva 
+                    $valor_iva = $costoDirecto * 0.19;
+
+                    // se suma el costo directo con el total iva
+                    $costo_total = $costoDirecto + $valor_iva;
+
+                    // se muestra el total del iva en la tabla 
+                    $sheet->setCellValue("J" . $row, $costoDirecto);
+                    $sheet->setCellValue("H" . $row_sub3, "Iva Pleno:");
+                    $sheet->setCellValue("I" . $row_sub3, intval($datosEncabezado['porcentaje_iva'] ?? 0) . "%");
+                    $sheet->setCellValue("J" . $row_sub3, $valor_iva);
+
+                    // se muestra el costo total en la tabla
+                    $sheet->setCellValue("H" . $row_sub5, "TOTAL:");
+                    $sheet->setCellValue("I" . $row_sub5, $costo_total);
+
+                    $sheet->setCellValue("B" . $row_sub2, "Área total de las estructuras:");
+                    $sheet->setCellValue("D" . $row_sub2, $datosEncabezado['total_areas']);
                 }
 
+                
                 $sheet->setCellValue("B" . $row_sub2, "Área total de las estructuras:");
                 $sheet->setCellValue("D" . $row_sub2, $datosEncabezado['total_areas']);
 
-
-
-                $sheet->setCellValue("H" . $row_sub3, "Iva Pleno:");
-                $sheet->setCellValue("I" . $row_sub3, intval($datosEncabezado['porcentaje_iva'] ?? 0) . "%");
-                $sheet->setCellValue("J" . $row_sub3, $datosEncabezado['valor_iva'] ?? 0);
-
-                $sheet->setCellValue("H" . $row_sub5, "TOTAL:");
-                $sheet->setCellValue("I" . $row_sub5, $datosEncabezado['costo_total']);
 
                 if ($datosAdicionales->isEmpty()) {
                     $row_texto = $row_borde_texto;
@@ -4326,17 +4386,431 @@ class CotizacionesController extends Controller {
                 ]);
 
                 $sheet->getRowDimension($row_sub5)->setRowHeight(20);
-            } elseif ($datosEncabezado['tipo_iva'] == 2) {
+
+            }
+            if ($datosEncabezado['tipo_iva'] == 1 && $tipoExportable == 'general') {
+                $sheet->mergeCells("I". $row_sub5 . ":K" . $row_sub5);
+
+                $porcentaje = intval($datosEncabezado['porcentaje_descuento'] ?? 0);
+                $descuento  = $datosEncabezado['descuento'] ?? 0;
+                
+                $sheet->setCellValue("H" . $row, "Costo Directo:");
+
+                $sheet->setCellValue("J" . $row, $datosEncabezado['costo_directo']);
+                $sheet->setCellValue("H" . $row_sub3, "Iva Pleno:");
+                $sheet->setCellValue("I" . $row_sub3, intval($datosEncabezado['porcentaje_iva'] ?? 0) . "%");
+                $sheet->setCellValue("J" . $row_sub3, $datosEncabezado['valor_iva'] ?? 0);
+
+                $sheet->setCellValue("H" . $row_sub5, "TOTAL:");
+                $sheet->setCellValue("I" . $row_sub5, $datosEncabezado['costo_total']);
+
+                if ($porcentaje != 0 || $descuento != 0) {
+                    $sheet->setCellValue("H" . $row_sub1, "Descuento:");
+                    $sheet->setCellValue("I" . $row_sub1, $porcentaje . "%");
+                    $sheet->setCellValue("J" . $row_sub1, $descuento);
+
+                    $sheet->setCellValue("H" . $row_sub2, "Sub Total:");
+                    $sheet->setCellValue("J" . $row_sub2, $datosEncabezado['sub_total_1'] ?? 0);
+                }
+
+                $sheet->setCellValue("B" . $row_sub2, "Área total de las estructuras:");
+                $sheet->setCellValue("D" . $row_sub2, $datosEncabezado['total_areas']);
+
+                if ($datosAdicionales->isEmpty()) {
+                    $row_texto = $row_borde_texto;
+                } else {
+                    $sheet->mergeCells("J". $row_sub7 . ":K" . $row_sub7);
+                    $sheet->mergeCells("B". $row_sub7 . ":G" . $row_sub7);
+                    $sheet->mergeCells("H". $row_sub7 . ":I" . $row_sub7);
+                    $sheet->setCellValue("B" . $row_sub7, "ADICIONALES OPCIONALES: ");
+                    $sheet->setCellValue("H" . $row_sub7, "PRECIO");
+                    $sheet->getRowDimension($row_sub7)->setRowHeight(20);
+                
+                    $sheet->getStyle("B$row_sub7:K$row_sub7")->applyFromArray([
+                    "alignment" => [
+                        "vertical" => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                    ],
+                    'font' => ['bold' => true, 'size' => 12],
+                    ]);
+
+                    $sheet
+                        ->getStyle("B{$row_sub7}:K{$row_sub7}")
+                        ->getBorders()
+                        ->getAllBorders()
+                        ->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
+                
+                    $startRow = $row_sub8;
+
+                    foreach ($datosAdicionales as $dato) {
+                        $sheet->mergeCells("B{$row_sub8}:G{$row_sub8}");
+                        $sheet->mergeCells("H{$row_sub8}:I{$row_sub8}");
+                        $sheet->mergeCells("J{$row_sub8}:K{$row_sub8}");
+
+                        // Valores
+                        $sheet->setCellValue("B{$row_sub8}", $dato->descripcion);
+                        $sheet->setCellValue("H{$row_sub8}", $dato->precio);
+                        $sheet->setCellValue("J{$row_sub8}", $dato->total_adicional);
+
+                        // Formatos numéricos
+                        $sheet->getStyle("H{$row_sub8}")
+                            ->getNumberFormat()
+                            ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
+                        $sheet->getStyle("J{$row_sub8}")
+                            ->getNumberFormat()
+                            ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
+                            
+
+                        $sheet->getStyle("B$row_sub8:K$row_sub8")->applyFromArray([
+                            "alignment" => [
+                                "vertical" => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                            ],
+                            'font' => ['bold' => true, 'size' => 12],
+                            'borders' => [
+                                'outline' => [
+                                    'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
+                                ],
+                            ],
+                        ]);
+                        $sheet->getRowDimension($row_sub8)->setRowHeight(20);
+
+                        $total_global_adicionales += $dato->total_adicional;
+                        $row_sub8++; 
+                    }
+                    $row_texto = $row_sub8 +3;
+                    $totalConAdicion = $total_global_adicionales + $datosEncabezado['costo_total'];
+                    $endRow = $row_sub8 - 1;
+                    if ($endRow >= $startRow) {
+                        $outlineThin = [
+                            'borders' => [
+                                'outline' => [
+                                    'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
+                                ],
+                            ],
+                        ];
+
+                        $sheet->getStyle("B{$startRow}:G{$endRow}")->applyFromArray($outlineThin);
+                        $sheet->getStyle("H{$startRow}:I{$endRow}")->applyFromArray($outlineThin);
+                        $sheet->getStyle("J{$startRow}:K{$endRow}")->applyFromArray($outlineThin);
+                    };
+
+                    $row_sub12 = $row_sub8;
+                    $row_borde = $row_sub12 +1;
+                    $sheet->getStyle("B$row_borde:K$row_borde")->applyFromArray($styleArray);
+
+                    $row_texto = $row_sub12 +3;
+                    $sheet->mergeCells("B{$row_sub12}:G{$row_sub12}");
+                    $sheet->mergeCells("H{$row_sub12}:K{$row_sub12}");
+                    $sheet->getRowDimension($row_sub8)->setRowHeight(20);
+                    $sheet->getRowDimension($row_sub12)->setRowHeight(20);
+                    $sheet->setCellValue("B" . $row_sub12, "TOTAL + ADICIONALES:");
+                    $sheet->setCellValue("H" . $row_sub12, $totalConAdicion);
+                    $sheet->getStyle("H" . $row_sub12)
+                    ->getNumberFormat()
+                    ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
+                    $sheet->getStyle("B$row_sub12:K$row_sub12")->applyFromArray([
+                        "font" => ["bold" => true, "size" => 12,],
+                        "alignment" => [
+                            "vertical" => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                        ],
+                        'borders' => [
+                            'outline' => [
+                                'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
+                            ],
+                        ],
+                        "fill" => [
+                            "fillType" => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
+                            "startColor" => ["rgb" => "D9E1F2"],
+                        ],
+                    ]);
+                }
+
+                $sheet->getStyle("D" . $row_sub2)
+                ->getNumberFormat()
+                ->setFormatCode('0.00');
+
+                $sheet->getStyle("I" . $row_sub5)
+                ->getNumberFormat()
+                ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
+
+                $sheet->getStyle("H$row_sub5:K$row_sub5")->applyFromArray([
+                    "font" => ["bold" => true, "size" => 12,],
+                    "alignment" => [
+                        "vertical" => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                    ],
+                    "fill" => [
+                        "fillType" => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
+                        "startColor" => ["rgb" => "D9E1F2"],
+                    ],
+                    'borders' => [
+                        'outline' => [
+                            'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
+                        ],
+                    ],
+                ]);
+
+                $sheet->getStyle("H$row:K$row_sub3")->applyFromArray([
+                    "font" => ["bold" => true, "size" => 12,],
+                    'borders' => [
+                        'outline' => [
+                            'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
+                        ],
+                    ],
+                ]);
+
+                $sheet->getRowDimension($row_sub5)->setRowHeight(20);
+            } 
+            if ($tipoExportable == 'instalacion' ) { 
                 $sheet->mergeCells("B". $row_sub10 . ":G" . $row_sub10);
                 $sheet->mergeCells("H". $row_sub10 . ":I" . $row_sub10);
                 $sheet->mergeCells("J". $row_sub10 . ":K" . $row_sub10);
                 $sheet->mergeCells("J". $row_sub7 . ":K" . $row_sub7);
                 $sheet->mergeCells("J". $row_sub5 . ":K" . $row_sub5);
+                
+                // Caso tipo IVA 2 -> mostrar todo
+                $sheet->setCellValue("H" . $row, "Costo Directo:");
+                
 
+                $porcentaje = intval($datosEncabezado['porcentaje_descuento'] ?? 0);
+                $descuento  = $datosEncabezado['descuento'] ?? 0;
+
+                if ($porcentaje != 0) {
+
+                    // se calcula el total del descuento por el porcentaje 
+                    $total_descuento = $costoDirecto * ($porcentaje / 100);
+                    // se resta con el costo directo para calcular subtotal
+                    $subTotal = $costoDirecto - $total_descuento;
+
+                    // se calcula el nuevo valor del costo total
+                    $sheet->setCellValue("J" . $row, $costoDirecto);
+
+                    $sheet->setCellValue("H" . $row_sub1, "Descuento:");
+                    $sheet->setCellValue("I" . $row_sub1, $porcentaje . "%");
+                    $sheet->setCellValue("J" . $row_sub1, $total_descuento);
+
+                    $sheet->setCellValue("H" . $row_sub2, "Sub Total:");
+                    $sheet->setCellValue("J" . $row_sub2, $subTotal);
+
+                    $costoAdministracion = $subTotal * ($datosEncabezado['administracion'] / 100);
+                    $sheet->setCellValue("I" . $row_sub3, intval($datosEncabezado['administracion'] ?? 0) . "%");
+                    $sheet->setCellValue("J" . $row_sub3, $costoAdministracion);
+
+                    $costoImprevistos = $subTotal * ($datosEncabezado['imprevistos'] / 100);
+                    $sheet->setCellValue("I" . $row_sub4, intval($datosEncabezado['imprevistos'] ?? 0) . "%");
+                    $sheet->setCellValue("J" . $row_sub4, $costoImprevistos);
+
+                    $costoUtilidad = $subTotal * ($datosEncabezado['utilidad'] / 100);
+                    $sheet->setCellValue("I" . $row_sub5, intval($datosEncabezado['utilidad'] ?? 0) . "%");
+                    $sheet->setCellValue("J" . $row_sub5, $costoUtilidad);
+
+
+                    $subTotal2 = $subTotal + $costoAdministracion + $costoImprevistos + $costoUtilidad;
+                    $sheet->setCellValue("J" . $row_sub6, $subTotal2); 
+
+                    $ivaUtilidad = $costoUtilidad * 0.19;
+                    $sheet->setCellValue("J" . $row_sub7, $ivaUtilidad);
+
+                    $costo_total = $subTotal2 + $ivaUtilidad;
+                    $sheet->setCellValue("I" . $row_sub9, $costo_total);
+                }else{
+
+                    $costoAdministracion = $costoDirecto * ($datosEncabezado['administracion'] / 100);
+                    $sheet->setCellValue("I" . $row_sub3, intval($datosEncabezado['administracion'] ?? 0) . "%");
+                    $sheet->setCellValue("J" . $row_sub3, $costoAdministracion);
+
+                    $costoImprevistos = $costoDirecto * ($datosEncabezado['imprevistos'] / 100);
+                    $sheet->setCellValue("I" . $row_sub4, intval($datosEncabezado['imprevistos'] ?? 0) . "%");
+                    $sheet->setCellValue("J" . $row_sub4, $costoImprevistos);
+
+                    $costoUtilidad = $costoDirecto * ($datosEncabezado['utilidad'] / 100);
+                    $sheet->setCellValue("I" . $row_sub5, intval($datosEncabezado['utilidad'] ?? 0) . "%");
+                    $sheet->setCellValue("J" . $row_sub5, $costoUtilidad);
+
+                    $sheet->setCellValue("J" . $row, $costoDirecto);
+                    $subTotal2 = $costoDirecto + $costoAdministracion + $costoImprevistos + $costoUtilidad;
+                    $sheet->setCellValue("J" . $row_sub6, $subTotal2); 
+
+                    $ivaUtilidad = $costoUtilidad * 0.19;
+                    $sheet->setCellValue("J" . $row_sub7, $ivaUtilidad);
+
+                    $costo_total = $subTotal2 + $ivaUtilidad;
+                    $sheet->setCellValue("I" . $row_sub9, $costo_total);
+                }
+
+                $sheet->setCellValue("H" . $row_sub3, "Administración:");
+
+                $sheet->setCellValue("H" . $row_sub4, "Imprevistos:");
+
+                $sheet->setCellValue("H" . $row_sub5, "Utilidad:");
+
+                $sheet->setCellValue("H" . $row_sub6, "Subtotal:");
+
+                $sheet->setCellValue("B" . $row_sub2, "Área total de las estructuras:");
+                $sheet->setCellValue("D" . $row_sub2, $datosEncabezado['total_areas']);
+
+                $sheet->getStyle("D" . $row_sub2)
+                    ->getNumberFormat()
+                    ->setFormatCode('0.00');
+
+                $sheet->setCellValue("H" . $row_sub7, "Iva sobre Utilidad:");
+                $sheet->setCellValue("I" . $row_sub7, intval($datosEncabezado['iva_sobre_utilidad'] ?? 0) . "%");
+
+                $sheet->setCellValue("H" . $row_sub9, "TOTAL:");
+
+                $sheet->getStyle("I{$row_sub9}")
+                    ->getNumberFormat()
+                    ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
+
+                $sheet->getStyle("H$row:K$row_sub7")->applyFromArray([
+                    "font" => ["bold" => true, "size" => 12,],
+                    'borders' => [
+                        'outline' => [
+                            'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
+                        ],
+                    ],
+                ]);
+
+                if ($datosAdicionales->isEmpty()) {
+                    $row_texto = $row + 13;
+                } else{
+                    $sheet->setCellValue("B" . $row_sub10, "ADICIONALES OPCIONALES: ");
+                    $sheet->setCellValue("H" . $row_sub10, "PRECIO");
+                    $sheet->getRowDimension($row_sub10)->setRowHeight(20);
+
+                    $sheet->getStyle("B$row_sub10:K$row_sub10")->applyFromArray([
+                        "alignment" => [
+                            "vertical" => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                        ],
+                        'font' => ['bold' => true, 'size' => 12],
+                    ]);
+                                    $sheet
+                    ->getStyle("B{$row_sub10}:K{$row_sub10}")
+                    ->getBorders()
+                    ->getAllBorders()
+                    ->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
+
+                    
+
+                    foreach ($datosAdicionales as $dato) {
+                        // 2) Merges de esa fila
+                    $sheet->mergeCells("B{$row_sub11}:G{$row_sub11}");
+                    $sheet->mergeCells("H{$row_sub11}:I{$row_sub11}");
+                    $sheet->mergeCells("J{$row_sub11}:K{$row_sub11}");
+
+                    // Valores
+                    $sheet->setCellValue("B{$row_sub11}", $dato->descripcion);
+                    $sheet->setCellValue("H{$row_sub11}", $dato->precio);
+                    $sheet->setCellValue("J{$row_sub11}", $dato->total_adicional);
+
+                    // Formatos numéricos
+                    $sheet->getStyle("H{$row_sub11}")
+                        ->getNumberFormat()
+                        ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
+                    $sheet->getStyle("J{$row_sub11}")
+                        ->getNumberFormat()
+                        ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
+
+                    $sheet->getStyle("B$row_sub11:K$row_sub11")->applyFromArray([
+                        "alignment" => [
+                            "vertical" => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                        ],
+                        'font' => ['bold' => true, 'size' => 12],
+                    ]);
+                    $sheet->getRowDimension($row_sub11)->setRowHeight(20);
+
+                    $total_global_adicionales += $dato->total_adicional;
+                    $row_sub11++; 
+                }
+                                $startRow = $row_sub11;
+                $totalConAdicion = $total_global_adicionales + $datosEncabezado['costo_total'];
+                $endRow = $row_sub11 - 1;
+                if ($endRow >= $startRow) {
+                    $outlineThin = [
+                        'borders' => [
+                            'outline' => [
+                                'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
+                            ],
+                        ],
+                    ];
+
+                    $sheet->getStyle("B{$startRow}:G{$endRow}")->applyFromArray($outlineThin);
+                    $sheet->getStyle("H{$startRow}:I{$endRow}")->applyFromArray($outlineThin);
+                    $sheet->getStyle("J{$startRow}:K{$endRow}")->applyFromArray($outlineThin);
+                };
+
+                $row_sub12 = $row_sub11;
+                $row_borde = $row_sub12 +1;
+                $sheet->getStyle("B$row_borde:K$row_borde")->applyFromArray($styleArray);
+
+                $row_texto = $row_sub12 +3;
+                $sheet->mergeCells("B{$row_sub12}:G{$row_sub12}");
+                $sheet->mergeCells("H{$row_sub12}:K{$row_sub12}");
+                $sheet->getRowDimension($row_sub11)->setRowHeight(20);
+                $sheet->getRowDimension($row_sub12)->setRowHeight(20);
+                $sheet->setCellValue("B" . $row_sub12, "TOTAL + ADICIONALES:");
+                $sheet->setCellValue("H" . $row_sub12, $totalConAdicion);
+                $sheet->getStyle("H" . $row_sub12)
+                ->getNumberFormat()
+                ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
+                $sheet->getStyle("B$row_sub12:K$row_sub12")->applyFromArray([
+                    "font" => ["bold" => true, "size" => 12,],
+                    "alignment" => [
+                        "vertical" => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                    ],
+                    'borders' => [
+                        'outline' => [
+                            'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
+                        ],
+                    ],
+                    "fill" => [
+                        "fillType" => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
+                        "startColor" => ["rgb" => "D9E1F2"],
+                    ],
+                ]);
+                                $sheet->getStyle("J{$row_sub11}")
+                ->getNumberFormat()
+                ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
+
+                $sheet->getStyle("I" . $row_sub12)
+                ->getNumberFormat()
+                ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
+                
+
+                };
+
+                $sheet->mergeCells("I". $row_sub9 . ":K" . $row_sub9);
+
+                $sheet->getStyle("H$row_sub9:K$row_sub9")->applyFromArray([
+                    "font" => ["bold" => true, "size" => 12,],
+                    "alignment" => [
+                        "vertical" => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                    ],
+                    "fill" => [
+                        "fillType" => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
+                        "startColor" => ["rgb" => "D9E1F2"],
+                    ],
+                    'borders' => [
+                        'outline' => [
+                            'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
+                        ],
+                    ],
+                
+                ]);
+
+                $sheet->getRowDimension($row_sub9)->setRowHeight(20);
+
+                $row_sub9 = $row_sub9 + 2; // Ajustar fila para el total
+            }
+            if ($datosEncabezado['tipo_iva'] == 2 && $tipoExportable == 'general') { 
+                $sheet->mergeCells("B". $row_sub10 . ":G" . $row_sub10);
+                $sheet->mergeCells("H". $row_sub10 . ":I" . $row_sub10);
+                $sheet->mergeCells("J". $row_sub10 . ":K" . $row_sub10);
+                $sheet->mergeCells("J". $row_sub7 . ":K" . $row_sub7);
+                $sheet->mergeCells("J". $row_sub5 . ":K" . $row_sub5);
                 
                 // Caso tipo IVA 2 -> mostrar todo
                 $sheet->setCellValue("H" . $row, "Costo Directo:");
                 $sheet->setCellValue("J" . $row, $datosEncabezado['costo_directo']);
+                
 
                 $porcentaje = intval($datosEncabezado['porcentaje_descuento'] ?? 0);
                 $descuento  = $datosEncabezado['descuento'] ?? 0;
@@ -4494,15 +4968,12 @@ class CotizacionesController extends Controller {
                 ->getNumberFormat()
                 ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
 
-             
-
                 $sheet->getStyle("I" . $row_sub12)
                 ->getNumberFormat()
                 ->setFormatCode('_("$"* #,##0_);_("$"* (#,##0);_("$"* "-"??_);_(@_)');
                 
 
                 };
-
 
                 $sheet->mergeCells("I". $row_sub9 . ":K" . $row_sub9);
 
@@ -5761,6 +6232,7 @@ class CotizacionesController extends Controller {
         $informacion_general ="";
         $datosItems ="";
         $mensaje = "";
+        $tipoExportable = $datos->tipoExportable;
         try {
 
             $versionCotizacion = DB::table('cotizaciones_versiones')
@@ -5901,7 +6373,81 @@ class CotizacionesController extends Controller {
             ->map(function($item){
                 return (array) $item;
             })
-            ->all(); 
+            ->all();
+            
+            $costoDirecto = 0;
+            if ($tipoExportable == 'suministros' ) {
+                $porcentaje = intval($costos_totales->porcentaje_descuento ?? 0);
+                foreach ($datosItems as &$item) {
+                    $item['precio_mt2'] = $item['precio_mt2'] * 0.9;
+                    $item['precio_total'] = $item['precio_mt2'] * $item['area'];
+                    $costoDirecto += $item['precio_total'];
+                    $item['precio_unitario'] = $item['precio_total'] / $item['cantidad'];
+                }
+                unset($item);
+
+                if ($porcentaje != 0) {
+                    $costos_totales->costo_directo = $costoDirecto;
+                    $total_descuento = $costoDirecto * ($porcentaje / 100);
+                    $costos_totales->valor_descuento = $total_descuento;
+                    $subTotal = $costoDirecto - $total_descuento;
+                    $costos_totales->sub_total_1 = $subTotal;
+                    $valor_iva = $subTotal * 0.19;
+                    $costos_totales->valor_iva = $valor_iva;
+                    $costo_total = $subTotal + $valor_iva;
+                    $costos_totales->valor_total = $costo_total;
+                }else{
+                    $costos_totales->costo_directo = $costoDirecto;
+                    $valor_iva = $costoDirecto * 0.19;
+                    $costos_totales->valor_iva = $valor_iva;
+                    $costo_total = $costoDirecto + $valor_iva;
+                    $costos_totales->valor_total = $costo_total;
+                }
+            }
+
+            if ($tipoExportable == 'instalacion' ) {
+                
+                $porcentaje = intval($costos_totales->porcentaje_descuento ?? 0);
+                $porcentajeAdministracion = intval($costos_totales->porcentaje_administracion ?? 0);
+                $porcentajeImprevistos = intval($costos_totales->porcentaje_imprevistos ?? 0);
+                $porcentajeUtilidad = intval($costos_totales->porcentaje_utilidad ?? 0);
+
+                foreach ($datosItems as &$item) {
+                    $item['precio_mt2'] = $item['precio_mt2']*0.098233449;
+                    $item['precio_total'] = $item['precio_mt2']*$item['area'];
+                    $costoDirecto += $item['precio_total'];
+                    $item['precio_unitario'] = $item['precio_total']/$item['cantidad'];
+                };
+                unset($item);
+
+                if ($porcentaje != 0) {
+                    $costos_totales->costo_directo = $costoDirecto;
+                    $total_descuento = $costoDirecto * ($porcentaje / 100);
+                    $costos_totales->valor_descuento = $total_descuento;
+                    $subTotal = $costoDirecto - $total_descuento;
+                    $costos_totales->sub_total_1 = $subTotal;
+
+                    $costos_totales->valor_administracion = $subTotal * ($porcentajeAdministracion / 100); 
+                    $costos_totales->valor_imprevistos = $subTotal * ($porcentajeImprevistos / 100); 
+                    $costos_totales->valor_utilidad= $subTotal * ($porcentajeUtilidad / 100); 
+
+                    $costos_totales->sub_total_2 = $subTotal + $costos_totales->valor_administracion + $costos_totales->valor_imprevistos + $costos_totales->valor_utilidad;
+                    $costos_totales->valor_iva = $costos_totales->valor_utilidad * 0.19;
+                    $costos_totales->valor_total = $costos_totales->sub_total_2 + $costos_totales->valor_iva;
+                }else{
+                    $costos_totales->costo_directo = $costoDirecto;
+
+                    $costos_totales->valor_administracion = $costoDirecto * ($porcentajeAdministracion / 100); 
+                    $costos_totales->valor_imprevistos = $costoDirecto * ($porcentajeImprevistos / 100); 
+                    $costos_totales->valor_utilidad= $costoDirecto * ($porcentajeUtilidad / 100); 
+
+                    $costos_totales->sub_total_2 = $costoDirecto + $costos_totales->valor_administracion + $costos_totales->valor_imprevistos + $costos_totales->valor_utilidad;
+                    $costos_totales->valor_iva = $costos_totales->valor_utilidad * 0.19;
+                    $costos_totales->valor_total = $costos_totales->sub_total_2 + $costos_totales->valor_iva;
+                }
+            }
+
+
 
             $datosAdicionales = DB::table('cotizaciones_adicionales')
                 ->select('adicionales_cotizaciones.descripcion as descripcion',
@@ -5910,7 +6456,6 @@ class CotizacionesController extends Controller {
                 ->leftJoin('adicionales_cotizaciones','adicionales_cotizaciones.id','cotizaciones_adicionales.id_adicional')
                 ->whereIn('cotizaciones_adicionales.id', $ids_adicionales)
             ->get();
-
 
             return response()->json([
                 'status' => 'success',
