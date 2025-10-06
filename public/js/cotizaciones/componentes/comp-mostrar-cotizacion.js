@@ -1719,16 +1719,6 @@ Vue.component("comp-mostrar-cotizacion", {
                     <div class="pt-3 border-top border-top-dashed mt-3">
                     <div class="d-flex">
                       <h6 class="mb-3 fw-semibold text-uppercase">Recursos</h6>
-                      <div class="btn-group" role="group" aria-label="Basic radio toggle button group" style="margin-left: 15px; gap: 15px; ">
-                        <input type="radio" class="btn-check" name="btnradio" id="btnradio1" autocomplete="off">
-                        <label class="btn btn-outline-secondary" for="btnradio1" @click="tipoExportable = 'general'">General</label>
-
-                        <input type="radio" class="btn-check" name="btnradio" id="btnradio2" autocomplete="off">
-                        <label class="btn btn-outline-secondary" for="btnradio2" @click="tipoExportable = 'suministros'">Suministros</label>
-
-                        <input type="radio" class="btn-check" name="btnradio" id="btnradio3" autocomplete="off">
-                        <label class="btn btn-outline-secondary" for="btnradio3" @click="tipoExportable = 'instalacion'">Instalacion</label>
-                      </div>
                     </div>
                       <div class="row g-3">
                         <div class="col-xxl-6 col-lg-6">
@@ -2148,3 +2138,15 @@ Vue.component("comp-mostrar-cotizacion", {
   </div>
   `,
 });
+
+
+                      // <div class="btn-group" role="group" aria-label="Basic radio toggle button group" style="margin-left: 15px; gap: 15px; ">
+                      //   <input type="radio" class="btn-check" name="btnradio" id="btnradio1" autocomplete="off">
+                      //   <label class="btn btn-outline-secondary" for="btnradio1" @click="tipoExportable = 'general'">General</label>
+
+                      //   <input type="radio" class="btn-check" name="btnradio" id="btnradio2" autocomplete="off">
+                      //   <label class="btn btn-outline-secondary" for="btnradio2" @click="tipoExportable = 'suministros'">Suministros</label>
+
+                      //   <input type="radio" class="btn-check" name="btnradio" id="btnradio3" autocomplete="off">
+                      //   <label class="btn btn-outline-secondary" for="btnradio3" @click="tipoExportable = 'instalacion'">Instalacion</label>
+                      // </div>
