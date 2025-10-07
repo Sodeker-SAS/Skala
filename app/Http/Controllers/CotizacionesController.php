@@ -285,7 +285,7 @@ class CotizacionesController extends Controller {
                 $participante->updated_at = now();
                 $participante->save();
 
-                return [$cotizacion, $version];
+                return [$cotizacion, $version, $participante];
             });
 
             [$cotizacion, $version, $participante] = $resultado;
@@ -300,6 +300,7 @@ class CotizacionesController extends Controller {
                 'participante' => $participante,
             ]);
         } catch (\Throwable $th) {
+            dd($th);
             return response()->json([
                 'status'  => 'error',
                 'titulo'  => 'Error',
