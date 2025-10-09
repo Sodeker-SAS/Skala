@@ -1394,7 +1394,7 @@
                                         <i class="ri-survey-line me-1 align-bottom"></i>Solicitudes
                                         <span
                                             class="badge bg-soft-danger bg-danger-subtle text-danger lign-middle rounded-pill ms-1"
-                                            v-text="solicitudes_materialesold.length"></span>
+                                            v-text="solicitudes_materialesold.filter(item => item.estado == 1 || item.estado == 2).length"></span>
                                     </a>
                                 </li>
                             </ul>

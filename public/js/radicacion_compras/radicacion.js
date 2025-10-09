@@ -4332,8 +4332,21 @@ var vue_radicacion = new Vue({
         //         window.scrollTo(0, prevScroll);
         //     }
         // },
-       async GenerarPDFMateriales(encabezado, detalles) {
+        async GenerarPDFMateriales(encabezado, detalles) {
             if (!encabezado) return;
+
+            // Ordenar los detalles por pendiente (mayor a menor)
+            detalles = detalles.slice().sort((a, b) => {
+                const pendienteA =
+                    Number(a.cantidad_solicitada || 0) -
+                    Number(a.cantidad_entregada || 0) -
+                    (Number(a.cantidad_mercadaold) || 0);
+                const pendienteB =
+                    Number(b.cantidad_solicitada || 0) -
+                    Number(b.cantidad_entregada || 0) -
+                    (Number(b.cantidad_mercadaold) || 0);
+                return pendienteB - pendienteA;
+            });
 
             const ROWS_PER_PAGE = 36;
             const fechaHoy = new Date().toISOString().slice(0, 10);
@@ -4515,6 +4528,19 @@ var vue_radicacion = new Vue({
             logoUrl = "/build/images/ventanar_logo_2.png"
         ) {
             const fileName = `solicitud_materiales_${encabezado.fecha}.xlsx`;
+
+            // ordenar detalles por pendiente (mayor a menor)
+            detalles = detalles.slice().sort((a, b) => {
+                const pendienteA =
+                    Number(a.cantidad_solicitada || 0) -
+                    Number(a.cantidad_entregada || 0) -
+                    (Number(a.cantidad_mercadaold) || 0);
+                const pendienteB =
+                    Number(b.cantidad_solicitada || 0) -
+                    Number(b.cantidad_entregada || 0) -
+                    (Number(b.cantidad_mercadaold) || 0);
+                return pendienteB - pendienteA;
+            });
 
             const wb = new ExcelJS.Workbook();
             wb.creator = "Skala - Sodeker SAS";
@@ -5324,6 +5350,19 @@ var vue_radicacion = new Vue({
             for (const solicitud of solicitudes) {
                 const encabezado = solicitud;
                 const detalles = solicitud.materiales || [];
+
+                // Orden los detalles por lo pendiente de mayor a menor
+                detalles.sort((a, b) => {
+                    const pendienteA =
+                        (Number(a.cantidad_solicitada) || 0) -
+                        (Number(a.cantidad_entregada) || 0) -
+                        (Number(a.cantidad_mercadaold) || 0);
+                    const pendienteB =
+                        (Number(b.cantidad_solicitada) || 0) -
+                        (Number(b.cantidad_entregada) || 0) -
+                        (Number(b.cantidad_mercadaold) || 0);
+                    return pendienteB - pendienteA;
+                });
                 const nombreHoja = (encabezado?.consecutivo ?? "Solicitud").toString().substring(0, 31); // Excel máx 31 chars
                 const ws = wb.addWorksheet(nombreHoja, {
                     pageSetup: {
@@ -5554,6 +5593,19 @@ var vue_radicacion = new Vue({
                 const solicitud = solicitudes[index];
                 const encabezado = solicitud;
                 const detalles = solicitud.materiales || [];
+
+                // Ordenar los detalles de mayor a menor
+                detalles.sort((a, b) => {
+                    const pendienteA =
+                        (Number(a.cantidad_solicitada) || 0) -
+                        (Number(a.cantidad_entregada) || 0) -
+                        (Number(a.cantidad_mercadaold) || 0);
+                    const pendienteB =
+                        (Number(b.cantidad_solicitada) || 0) -
+                        (Number(b.cantidad_entregada) || 0) -
+                        (Number(b.cantidad_mercadaold) || 0);
+                    return pendienteB - pendienteA;
+                });
 
                 const totalFinalHTML = `
                     <div style="width: 100%; display: flex; justify-content: space-between; font-size: 9px; margin-top: 20px; border-top: 1px solid black; padding-top: 5px;">

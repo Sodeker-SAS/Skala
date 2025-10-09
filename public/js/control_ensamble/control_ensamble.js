@@ -1592,19 +1592,9 @@ let vue_control_ensamble = new Vue({
 
                 this.materiales.forEach((mat) => {
                     const $inp = $("#txt_cantidad_solicitada_" + mat.id);
-                    $inp.val(mat.cantidad_solicitada || "");
+                    $inp.val(mat.cantidad_solicitada > 0 ? this.FormatearNumeroMostrar(mat.cantidad_solicitada) : "");
                 });
             });
-        },
-
-        BuscarMaterial(material) {
-            //buscar el id en materialesold y asignar el seleccioando
-            let materialold = this.materialesold.find(
-                (m) => m.id == material.id
-            );
-            if (materialold) {
-                materialold.seleccionado = material.seleccionado;
-            }
         },
         ContinuarSolicitud() {
             this.materialesConfirmar = [];
@@ -1740,11 +1730,19 @@ let vue_control_ensamble = new Vue({
             let dato = $("#txt_busqueda_material").val().toLowerCase();
             if (dato == "") {
                 this.materiales = this.materialesold;
+                // Asignar cantidad a los inputs al restaurar lista completa
+                this.$nextTick(() => {
+                    this.materiales.forEach(material => {
+                        $("#txt_cantidad_solicitada_" + material.id).val(material.cantidad_solicitada > 0 ? this.FormatearNumeroMostrar(material.cantidad_solicitada) : "");
+                    });
+                });
                 return false;
             }
+
             if (this.materialesold.length == 0) {
                 this.materialesold = this.materiales;
             }
+
             let personas = this.materialesold;
             let personasFiltradas = $.grep(personas, function (persona) {
                 for (let propiedad in persona) {
@@ -1762,7 +1760,42 @@ let vue_control_ensamble = new Vue({
                 return false;
             });
             this.materiales = personasFiltradas;
+
+            // 👇 Después de actualizar la lista, asignar los valores al input
+            this.$nextTick(() => {
+                this.materiales.forEach(material => {
+                    $("#txt_cantidad_solicitada_" + material.id).val(material.cantidad_solicitada > 0 ? this.FormatearNumeroMostrar(material.cantidad_solicitada) : "");
+                });
+            });
         },
+
+        // BuscarMaterial() {
+        //     let dato = $("#txt_busqueda_material").val().toLowerCase();
+        //     if (dato == "") {
+        //         this.materiales = this.materialesold;
+        //         return false;
+        //     }
+        //     if (this.materialesold.length == 0) {
+        //         this.materialesold = this.materiales;
+        //     }
+        //     let personas = this.materialesold;
+        //     let personasFiltradas = $.grep(personas, function (persona) {
+        //         for (let propiedad in persona) {
+        //             if (persona[propiedad] != null) {
+        //                 if (
+        //                     persona[propiedad]
+        //                         .toString()
+        //                         .toLowerCase()
+        //                         .indexOf(dato) !== -1
+        //                 ) {
+        //                     return true;
+        //                 }
+        //             }
+        //         }
+        //         return false;
+        //     });
+        //     this.materiales = personasFiltradas;
+        // },
         BuscarMaterialConfirmar() {
             let dato = $("#txt_busqueda_material_confirmar")
                 .val()
