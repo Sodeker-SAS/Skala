@@ -948,6 +948,11 @@ Route::post('ListarSolicitudesGestionadas', [ControlEnsambleController::class, '
 //Rutas Solicitud Material
 Route::post('GuardarSolicitudMaterial', [ControlEnsambleController::class, 'GuardarSolicitudMaterial'])->middleware('auth');
 Route::post('MostrarSolicitudMaterialAgrupado', [ControlEnsambleController::class, 'MostrarSolicitudMaterialAgrupado'])->middleware('auth');
+Route::post('GuardarMaterialMercado', [ControlEnsambleController::class, 'GuardarMaterialMercado'])->middleware('auth');
+Route::post('MercarMaterialesSeleccionados', [ControlEnsambleController::class, 'MercarMaterialesSeleccionados'])->middleware('auth');
+Route::post('ConsultarSolicitudesSeleccionadas', [ControlEnsambleController::class, 'ConsultarSolicitudesSeleccionadas'])->middleware('auth');
+Route::post('RecibirMaterial', [ControlEnsambleController::class, 'RecibirMaterial'])->middleware('auth');
+Route::post('RecibirMaterialSeleccionado', [ControlEnsambleController::class, 'RecibirMaterialSeleccionado'])->middleware('auth');
 
 //=========FIN CONTROL PRODUCCION=========
 // Notificaciones

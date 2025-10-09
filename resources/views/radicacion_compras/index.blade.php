@@ -1276,7 +1276,7 @@
                                 <label class="form-label">Buscar</label>
                                 <div class="search-box">
                                     <input type="text" id="txt_busqueda_datatable" @keyup="busquedaTable()"
-                                        placeholder="Buscar" class="form-control search">
+                                        placeholder="Buscar" class="form-control search":disabled="tabSolicitud">
                                     <i class="ri-search-line search-icon"></i>
                                 </div>
                             </div>
@@ -1288,12 +1288,12 @@
                                     <input id="txt_rango_fechas" type="text" data-provider="flatpickr"
                                         data-date-format="d M, Y" data-range-date="true"
                                         placeholder="Seleccione fecha" aria-describedby="basic-addon1"
-                                        readonly="readonly" class="form-control flatpickr-input">
+                                        readonly="readonly" class="form-control flatpickr-input" :disabled="tabSolicitud">
                                 </div>
                             </div>
                             <div class="col-lg-2 col-md-4 mb-3">
                                 <label class="form-label">Tipo</label>
-                                <select id="sel_tipo_filtro" class="form-control select2Filtro">
+                                <select id="sel_tipo_filtro" class="form-control select2Filtro" :disabled="tabSolicitud">
                                     <option value="todos">Todos</option>
                                     {{-- <option value="todos">Todos</option> --}}
                                     <option value="1">Fabricación</option>
@@ -1305,7 +1305,7 @@
                             </div>
                             <div class="col-lg-2 col-md-4 mb-3">
                                 <label class="form-label">Formato</label>
-                                <select id="sel_formato_filtro" class="form-control select2Filtro">
+                                <select id="sel_formato_filtro" class="form-control select2Filtro":disabled="tabSolicitud">
                                     <option value="todos">Todos</option>
                                     {{-- <option value="todos">Todos</option> --}}
                                     <option value="1">Accesorios</option>
@@ -1329,13 +1329,13 @@
                                 <label class="form-label" style="margin-bottom: 1.3rem;"></label>
                                 <button class="btn btn-success w-100" data-toggle="tooltip" data-bs-toggle="tooltip"
                                     data-bs-placement="top" aria-label="Filtrar" data-bs-original-title="Filtrar"
-                                    @click="Listar()"><i class="fa-solid fa-filter"></i>&nbsp;Filtrar</button>
+                                    @click="Listar()":disabled="tabSolicitud"><i class="fa-solid fa-filter"></i>&nbsp;Filtrar</button>
                             </div>
                             <div class="col-lg-1 col-md-2" style="text-align: right;">
                                 <label class="form-label" style="margin-bottom: 1.3rem;"></label>
                                 <button data-toggle="tooltip" data-bs-toggle="tooltip" data-bs-placement="top"
                                     aria-label="Limpiar" data-bs-original-title="Limpiar Filtros"
-                                    class="btn btn-info w-100" @click="LimpiarFiltros()">
+                                    class="btn btn-info w-100" @click="LimpiarFiltros()":disabled="tabSolicitud">
                                     <i class="fas fa-rotate"></i>
                                 </button>
                             </div>
@@ -1364,7 +1364,7 @@
                             <ul class="nav nav-tabs nav-tabs-custom nav-success mb-3" role="tablist">
                                 {{-- FILTROS AREA COMPRAS --}}
                                 <li class="nav-item" role="presentation" @click="FiltrarPorEstadoCompras('todos')">
-                                    <a style="cursor:pointer;" class="nav-link py-3 Returns" data-bs-toggle="tab" id="Returns"
+                                    <a style="cursor:pointer;" class="nav-link py-3 Returns active" data-bs-toggle="tab" id="Returns"
                                         href="#returns" role="tab" aria-selected="false" tabindex="-1">
                                         <i class="ri-apps-2-line me-1 align-bottom"></i>Todos
                                     </a>
@@ -1393,9 +1393,58 @@
                                         aria-selected="false" tabindex="-1">
                                         <i class="ri-survey-line me-1 align-bottom"></i>Solicitudes
                                         <span
-                                            class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
+                                            class="badge bg-soft-danger bg-danger-subtle text-danger lign-middle rounded-pill ms-1"
                                             v-text="solicitudes_materialesold.length"></span>
                                     </a>
+                                </li>
+                            </ul>
+                            <ul class="nav nav-pills nav-success mb-3 bg-light rounded-1" role="tablist" v-show="tabSolicitud">
+                                <li class="nav-item m-2" role="presentation">
+                                    <a class="nav-link active" data-bs-toggle="tab" href="#arrow-todos" role="tab" aria-selected="true" @click="CambiarTabMateriales('todos')">
+                                        <span class="d-none d-sm-block">Todos  <span
+                                            class="badge bg-danger align-middle rounded-pill ms-1"
+                                            v-text="solicitudes_materialesold.length"></span></span>
+                                    </a>
+                                </li>
+                                <li class="nav-item m-2" role="presentation">
+                                    <a class="nav-link" data-bs-toggle="tab" href="#arrow-creado" role="tab" aria-selected="false" tabindex="-1" @click="CambiarTabMateriales('creado')">
+                                        <span class="d-none d-sm-block">Creado  <span
+                                            class="badge bg-danger align-middle rounded-pill ms-1"
+                                            v-text="solicitudes_materialesold.filter(item => item.estado == 1).length" v-show="solicitudes_materialesold.filter(item => item.estado == 1).length > 0"></span></span>
+                                    </a>
+                                </li>
+                                <li class="nav-item m-2" role="presentation">
+                                    <a class="nav-link" data-bs-toggle="tab" href="#arrow-en-proceso" role="tab" aria-selected="false" tabindex="-1" @click="CambiarTabMateriales('en_proceso')">
+                                        <span class="d-none d-sm-block">En Proceso  <span
+                                            class="badge bg-danger align-middle rounded-pill ms-1"
+                                            v-text="solicitudes_materialesold.filter(item => item.estado == 2).length" v-show="solicitudes_materialesold.filter(item => item.estado == 2).length > 0"></span></span>
+                                    </a>
+                                </li>
+                                <li class="nav-item m-2" role="presentation">
+                                    <a class="nav-link" data-bs-toggle="tab" href="#arrow-entregado" role="tab" aria-selected="false" tabindex="-1" @click="CambiarTabMateriales('entregado')">
+                                        <span class="d-none d-sm-block">Entregado  <span
+                                            class="badge bg-danger align-middle rounded-pill ms-1"
+                                            v-text="solicitudes_materialesold.filter(item => item.estado == 3).length" v-show="solicitudes_materialesold.filter(item => item.estado == 3).length > 0"></span></span>
+                                    </a>
+                                </li>
+                                <li class="nav-item my-2 ms-auto" role="presentation">
+                                    <div class="dropdown">
+                                        <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownExportarSolicitudes" data-bs-toggle="dropdown" aria-expanded="false">
+                                            Exportar
+                                        </button>
+                                        <ul class="dropdown-menu" aria-labelledby="dropdownExportarSolicitudes">
+                                            <li>
+                                                <a class="dropdown-item" style="cursor: pointer;" @click="ConsultarSolicitudesSeleccionadas('excel')">
+                                                    <i class="ri-file-excel-2-line align-middle me-1 text-success"></i>Generar Excel
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a class="dropdown-item" style="cursor: pointer;" @click="ConsultarSolicitudesSeleccionadas('pdf')">
+                                                    <i class="ri-file-pdf-line align-middle me-1 text-danger"></i>Generar PDF
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
                                 </li>
                             </ul>
                             <div class="card">
@@ -1547,7 +1596,7 @@
                                                 <tr>
                                                     <th>
                                                         <div class="form-check">
-                                                            <input type="checkbox" id="Checkbox" class="form-check-input fs-17">
+                                                            <input type="checkbox" id="Checkbox" class="form-check-input fs-17" v-model="todas_solicitudes_seleccionadas" @change="SeleccionarTodasSolicitudes()">
                                                         </div>
                                                     </th>
                                                     <th>Const.</th>
@@ -1562,7 +1611,7 @@
                                                 <tr  v-for="solicitud in solicitudes_materiales" style="cursor:pointer;">
                                                     <td>
                                                         <div class="form-check">
-                                                            <input type="checkbox" id="Checkbox" class="form-check-input fs-17">
+                                                            <input type="checkbox" id="Checkbox" class="form-check-input fs-17" v-model="solicitud.seleccionado" @change="SeleccionarSolicitud()">
                                                         </div>
                                                     </td>
                                                     <td @click="Mostrar(solicitud.id_radicado, 'ver', solicitud.id)"><h5 class="fs-13 text-truncate text-info" v-text="solicitud.consecutivo"></h5></td>
@@ -3401,10 +3450,30 @@
                                             </div>
                                         </div>
                                         <div class="card">
-                                            <div class="card-header border-bottom-dashed"
+                                            <div class="card-header border-bottom-dashed py-2"
                                                 style="position: sticky; top: 0; z-index: 10;">
-                                                <div class="d-flex align-items-center justify-content-between">
+                                                <div class="d-flex align-items-center ">
                                                     <h3 class="card-title mb-0">Materiales Solicitados</h3>
+                                                    <div class="dropdown ms-auto">
+                                                        <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMaterialesExportar" data-bs-toggle="dropdown" aria-expanded="false">
+                                                            Exportar
+                                                        </button>
+                                                        <ul class="dropdown-menu" aria-labelledby="dropdownMaterialesExportar">
+                                                            <li>
+                                                                <a class="dropdown-item" @click="ExportSolicitudMaterialesExcel(registroSolicitud,solicitudes_materiales_linesold)" style="cursor: pointer;">
+                                                                    <i class="ri-file-excel-2-line align-middle me-1 text-success"></i>Generar Excel
+                                                                </a>
+                                                            </li>
+                                                            <li>
+                                                                <a class="dropdown-item" @click="GenerarPDFMateriales(registroSolicitud,solicitudes_materiales_linesold)" style="cursor: pointer;">
+                                                                    <i class="ri-file-pdf-line align-middle me-1 text-danger"></i>Generar PDF
+                                                                </a>
+                                                            </li>
+                                                        </ul>
+                                                    </div>
+                                                    <button class="btn btn-success ms-1" v-show="totalMaterialSeleccionado > 0" @click="MercarMaterialSeleccionado()">
+                                                        <i class="ri-checkbox-line align-middle me-1"></i>Mercar Material <span class=" badge rounded-pill bg-danger">@{{totalMaterialSeleccionado}}</span>
+                                                    </button>
                                                 </div>
                                             </div>
                                             <div class="card-body px-1 py-0"
@@ -3428,7 +3497,7 @@
                                                                 class="col-2 d-flex align-items-center justify-content-center px-0">
                                                                 <div class="form-check mt-0">
                                                                     <input class="form-check-input check-tamano"
-                                                                        type="checkbox">
+                                                                        type="checkbox" v-model="todo_material_seleccionado" @change="SeleccionarTodosMateriales()">
                                                                 </div>
                                                             </div>
                                                             <div class="col-10 d-flex align-items-center">
@@ -3460,9 +3529,9 @@
                                                         <div class="row">
                                                             <div
                                                                 class="col-2 d-flex align-items-center justify-content-center px-0">
-                                                                <div class="form-check mt-0">
+                                                                <div class="form-check mt-0" v-show="item.estado != 3">
                                                                     <input class="form-check-input check-tamano"
-                                                                        type="checkbox">
+                                                                        type="checkbox" v-model="item.seleccionado" @change="SeleccionarMaterial(item)">
                                                                 </div>
                                                             </div>
                                                             <div class="col-10 d-flex">
@@ -3484,22 +3553,23 @@
                                                             v-text="FormatearNumeroMostrar(item.cantidad_recibida || 0)"></p>
                                                     </div>
                                                     <div class="col-2 py-2 ">
-                                                        <div class="input-step-wrapper" v-show="item.habilitarMercar">
+                                                        <div class="input-step-wrapper" v-show="item.estado != 3">
                                                             <div class="input-step d-flex justify-content-center align-items-center w-100"
                                                                 style="margin: 0 auto;">
-                                                                <button type="button" class="minus" style="font-size: 19px;"
+                                                                <button type="button" class="minus" style="font-size: 19px;" @click="CambiarCantidadMaterial(item, 'restar')"
                                                                     >-</button>
                                                                 <input type="text"
                                                                     class="product-quantity mx-1 w-100 formato-miles"
                                                                     style="text-align: center; font-size: 14px;"
                                                                     :id="'txt_mercado_' + item.id"
+                                                                    @input="ValidarCantidadMaterial(item)"
                                                                     >
-                                                                <button type="button" class="plus" style="font-size: 19px;"
+                                                                <button type="button" class="plus" style="font-size: 19px;" @click="CambiarCantidadMaterial(item, 'sumar')"
                                                                     >+</button>
                                                             </div>
                                                         </div>
                                                         <p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0 text-center"
-                                                            v-text="FormatearNumeroMostrar(item.cantidad_mercada || 0)" v-show="!item.habilitarMercar"></p>
+                                                            v-text="FormatearNumeroMostrar(item.cantidad_mercada || 0)" v-show="item.estado == 3"></p>
                                                     </div>
                                                     <div class="col-1 py-2 text-center">
                                                         <span class="badge bg-soft-info  text-info" v-show="item.estado == 1">Creado</span>
@@ -3507,8 +3577,7 @@
                                                         <span class="badge bg-soft-success text-success" v-show="item.estado == 3">Entregado</span>
                                                     </div>
                                                     <div class="col-1 py-2 text-center">
-                                                        <button class="btn btn-sm btn-soft-success" v-show="item.habilitarMercar" @click="GuardarMercado(item)"><i class="ri-checkbox-line align-middle me-1"></i>Guardar</buttom>
-                                                        <button class="btn btn-sm btn-soft-warning" v-show="!item.habilitarMercar && item.entregado != item.solicitado" @click="item.habilitarMercar = true"><i class="ri-edit-box-line align-middle me-1"></i>Editar</buttom>
+                                                        <button class="btn btn-sm btn-soft-success" v-show="item.cantidad_mercada != item.cantidad_mercadaold || item.estado == 1" @click="GuardarMercado(item)"><i class="ri-checkbox-line align-middle me-1"></i>Guardar</button>
                                                     </div>
                                                 </div>
                                             </div>
@@ -3831,6 +3900,11 @@
         .check-tamano {
             width: 20px;
             height: 20px;
+        }
+        .activeBtn {
+            color: #ffffff !important;
+            /* font-weight: bold !important; */
+            background-color: #299cdb !important;
         }
     </style>
 @stop

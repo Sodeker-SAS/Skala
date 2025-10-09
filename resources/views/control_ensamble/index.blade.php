@@ -11,8 +11,8 @@
                     <div class="card-header py-2 border-bottom-dashed">
                         <div class="d-flex align-items-center">
                             <h3 class="card-title mb-0 flex-grow-1" >Solicitudes Materiales</h3>
-                            <button type="button" class="btn btn-success" @click="MostrarValidacionCodigo(null)">
-                                <i class="ri-add-line me-1 align-middle"></i>Generar Solicitudes
+                            <button type="button" class="btn btn-info" @click="MostrarValidacionCodigo(null)">
+                                <i class="ri-file-list-line me-1 align-middle"></i>Gestionar Solicitudes
                             </button>
                         </div>
                     </div>
@@ -24,17 +24,14 @@
                             <div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center">
                                 <h6 class="mb-0">Fecha Creación</h6>
                             </div>
-                            <div class="col-3 mt-2 pb-2 pt-2  d-flex align-items-center">
+                            <div class="col-4 mt-2 pb-2 pt-2  d-flex align-items-center">
                                 <h6 class="mb-0">Radicado</h6>
                             </div>
-                            <div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center">
-                                <h6 class="mb-0">Orden Producción</h6>
+                            <div class="col-3 mt-2 pb-2 pt-2  d-flex align-items-center">
+                                <h6 class="mb-0">Solicitante</h6>
                             </div>
                             <div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center">
                                 <h6 class="mb-0">Estado</h6>
-                            </div>
-                            <div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center">
-                                <h6 class="mb-0">Solicitante</h6>
                             </div>
                         </div>
                         <div class="row border-bottom card-radicado mx-1 px-0 d-flex align-items-center"
@@ -47,7 +44,7 @@
                                 <p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0"
                                     v-text="convertirFechaMostrar(item.fecha)"></p>
                             </div>
-                            <div class="col-3 d-flex align-items-center py-2">
+                            <div class="col-4 d-flex align-items-center py-2">
                                 <div class="d-flex flex-grow-1 overflow-hidden">
                                     <div>
                                         <h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado"
@@ -57,17 +54,13 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-2 d-flex align-items-center py-2">
+                            <div class="col-3 d-flex align-items-center py-2">
                                 <p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0"
-                                    v-text="item.orden_produccion"></p>
+                                    v-text="item.nombre_solicitante"></p>
                             </div>
                             <div class="col-1 d-flex align-items-center py-2">
                                 <span class="badge bg-soft-warning my-2 text-warning"
                                     v-show="item.estado == 2">En Proceso</span>
-                            </div>
-                            <div class="col-2 d-flex align-items-center py-2">
-                                <p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0"
-                                    v-text="item.nombre_solicitante"></p>
                             </div>
                         </div>
                     </div>
@@ -224,7 +217,7 @@
                                                     ]">
                                                     En Proceso
                                                     <span class="badge bg-light text-info ms-1 rounded-pill my-1"
-                                                        v-text="solicitudes_materialesold?.filter(item => item.estado == 2 || item.estado == 3).length || 0"></span>
+                                                        v-text="solicitudes_materialesold?.filter(item => item.estado == 2).length || 0"></span>
                                                 </button>
                                                 <button type="button" @click="CambiarEstadoMaterial('finalizado')"
                                                     :class="['btn btn-sm rounded-pill btn-light waves-effect me-auto',
@@ -232,7 +225,7 @@
                                                     ]">
                                                     Finalizado
                                                     <span class="badge bg-light text-info ms-1 rounded-pill my-1"
-                                                        v-text="solicitudes_materialesold?.filter(item => item.estado == 4).length || 0"></span>
+                                                        v-text="solicitudes_materialesold?.filter(item => item.estado == 3).length || 0"></span>
                                                 </button>
 
                                                 <button type="button" class="btn btn-success ms-auto"
@@ -380,6 +373,9 @@
                             <div class="card-header border-bottom-dashed" style="position: sticky; top: 0; z-index: 10;">
                                 <div class="d-flex align-items-center">
                                     <h3 class="card-title mb-0 flex-grow-1">Ordenes Producción</h3>
+                                    <button class="btn btn-success ms-1" v-show="totalMaterialSeleccionado > 0" @click="RecibirMaterialSeleccionado()">
+                                        <i class="ri-checkbox-line align-middle me-1"></i>Recibir Material <span class=" badge rounded-pill bg-danger">@{{totalMaterialSeleccionado}}</span>
+                                    </button>
                                 </div>
                             </div>
                             <div class="card-body px-1 py-0">
@@ -399,11 +395,11 @@
                                                 <button class="accordion-button py-2 text-muted collapsed" type="button">
                                                     <div class="d-flex flex-wrap align-items-center w-100 gap-3">
                                                         <div class="col-1 d-flex align-items-center">
-                                                            <div class="form-check">
-                                                                <input type="checkbox" id="Checkbox" class="form-check-input fs-17">
+                                                            <div class="form-check ms-2">
+                                                                <input type="checkbox" id="Checkbox" class="form-check-input fs-17" v-model="todas_ordenes_seleccionadas" @change="SeleccionarTodasOrdenes()">
                                                             </div>
                                                         </div>
-                                                        <div class="col-2 d-flex align-items-center justify-content-center">
+                                                        <div class="col-1 d-flex align-items-center justify-content-center">
                                                             <h6 class="mb-0">Codigo Orden</h6>
                                                         </div>
                                                         <div class="col-2 d-flex align-items-center justify-content-center">
@@ -415,7 +411,7 @@
                                                         <div class="d-flex align-items-center justify-content-center" :class="{'col-4' : btnMostrar == 'ver', 'col-3' : btnMostrar != 'ver'}">
                                                             <h6 class="mb-0">Responsable</h6>
                                                         </div>
-                                                        <div class="col-1 d-flex align-items-center justify-content-center" v-if="btnMostrar == 'crear'">
+                                                        <div class="col-2 d-flex align-items-center justify-content-center" v-if="btnMostrar == 'crear'">
                                                             <h6 class="mb-0">Acciones</h6>
                                                         </div>
                                                     </div>
@@ -430,12 +426,12 @@
                                             <h2 class="accordion-header" id="accordionWithicon">
                                                 <button class="accordion-button py-2 text-muted" :class="{ collapsed: !orden.estadoAcordion }" type="button" @click="orden.estadoAcordion = !orden.estadoAcordion" :aria-expanded="orden.estadoAcordion">
                                                     <div class="d-flex flex-wrap align-items-center w-100 gap-3">
-                                                        <div class="col-1 d-flex align-items-center">
-                                                            <div class="form-check">
-                                                                <input type="checkbox" id="Checkbox" class="form-check-input fs-17">
+                                                        <div class="col-1 d-flex align-items-center" @click.stop>
+                                                            <div class="form-check ms-2" @click.stop>
+                                                                <input type="checkbox" id="Checkbox" class="form-check-input fs-17" v-model="orden.seleccionado" @change="SeleccionarOrden(orden)">
                                                             </div>
                                                         </div>
-                                                        <div class="col-2 d-flex align-items-center justify-content-center">
+                                                        <div class="col-1 d-flex align-items-center justify-content-center">
                                                             <p class="text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="orden.orden_produccion"></p>
                                                         </div>
                                                         <div class="col-2 d-flex align-items-center justify-content-center">
@@ -447,7 +443,7 @@
                                                         <div class="d-flex align-items-center justify-content-center" :class="{'col-4' : btnMostrar == 'ver', 'col-3' : btnMostrar != 'ver'}">
                                                             <p class="text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="orden.nombres_responsables ? orden.nombres_responsables : 'SIN DEFINIR'"></p>
                                                         </div>
-                                                        <div class="col-1 d-flex align-items-center justify-content-end" v-if="btnMostrar == 'crear'">
+                                                        <div class="col-2 d-flex align-items-center justify-content-center" v-if="btnMostrar == 'crear'">
                                                             <a class="btn btn-soft-info btn-sm" @click.stop="AbrirFormularioSolicitudadMaterial(orden)" v-if="btnMostrar == 'crear'">
                                                                 <i class="ri-add-line align-middle"></i> Solicitar Material
                                                             </a>
@@ -462,14 +458,20 @@
                                                         <div class="pb-2 px-1" :class="{'col-2': btnMostrar == 'ver', 'col-3': btnMostrar != 'ver'}">
                                                             <h4 class="fs-13 my-1">Referencia</h4>
                                                         </div>
-                                                        <div class="pb-2 px-1" :class="{'col-4': btnMostrar == 'ver', 'col-6': btnMostrar != 'ver'}">
+                                                        <div class="pb-2 px-1" :class="{'col-2': btnMostrar == 'ver', 'col-6': btnMostrar != 'ver'}">
                                                             <h4 class="fs-13 my-1">Material</h4>
                                                         </div>
                                                         <div class="pb-2 px-1 text-end" :class="{'col-1': btnMostrar == 'ver', 'col-2': btnMostrar != 'ver'}">
                                                             <h4 class="fs-13 my-1">@{{ btnMostrar == 'ver' ? 'Solicitado' : 'Solicitar' }}</h4>
                                                         </div>
                                                         <div class="col-1 pb-2 px-1 text-end" v-if="btnMostrar == 'ver'">
-                                                            <h4 class="fs-13 my-1">Gestionado</h4>
+                                                            <h4 class="fs-13 my-1">Recibido</h4>
+                                                        </div>
+                                                        <div class="col-1 pb-2 px-1 text-end" v-if="btnMostrar == 'ver'">
+                                                            <h4 class="fs-13 my-1">Pendiente</h4>
+                                                        </div>
+                                                        <div class="col-1 pb-2 px-1 text-end" v-if="btnMostrar == 'ver'">
+                                                            <h4 class="fs-13 my-1">Disponible</h4>
                                                         </div>
                                                         <div class="col-2 pb-2 px-1 text-center" v-if="btnMostrar == 'ver'">
                                                             <h4 class="fs-13 my-1">Recibir</h4>
@@ -483,33 +485,49 @@
                                                     </div>
                                                     <div class="row border-bottom card-radicado mx-2" v-for="material in orden.materiales">
                                                         <div class="d-flex align-items-center py-2" :class="{'col-2': btnMostrar == 'ver', 'col-3': btnMostrar != 'ver'}">
-                                                            <h5 class="fs-13 text-truncate m-0 text-info" v-text="material.referencia"></h5>
+                                                            <div class="row w-100">
+                                                                <div class="col-2">
+                                                                    <div class="form-check" v-show="material.estado != 3 && material.cantidad_mercada > 0">
+                                                                        <input type="checkbox" id="Checkbox" class="form-check-input fs-17" v-model="material.seleccionado" @change="SeleccionarMaterial(material, orden)">
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-10 d-flex align-items-center">
+                                                                    <h5 class="fs-13 text-truncate m-0 text-info" v-text="material.referencia"></h5>
+                                                                </div>
+                                                            </div>
                                                         </div>
-                                                        <div class=" d-flex align-items-center py-2" :class="{'col-4': btnMostrar == 'ver', 'col-6': btnMostrar != 'ver'}">
+                                                        <div class=" d-flex align-items-center py-2" :class="{'col-2': btnMostrar == 'ver', 'col-6': btnMostrar != 'ver'}">
                                                             <p class="text-truncate fs-12 m-0 text-uppercase px-0" v-text="material.descripcion"></p>
                                                         </div>
                                                         <div class=" d-flex align-items-center justify-content-end py-2" :class="{'col-1': btnMostrar == 'ver', 'col-2': btnMostrar != 'ver'}">
                                                             <p class="text-truncate fs-12 m-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(material.cantidad_solicitada)"></p>
                                                         </div>
                                                         <div class="col-1 d-flex align-items-center justify-content-end py-2" v-if="btnMostrar == 'ver'">
+                                                            <p class="text-truncate fs-12 m-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(material.cantidad_recibida)"></p>
+                                                        </div>
+                                                        <div class="col-1 d-flex align-items-center justify-content-end py-2" v-if="btnMostrar == 'ver'">
+                                                            <p class="text-truncate fs-12 m-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(material.cantidad_solicitada - material.cantidad_recibida || 0)"></p>
+                                                        </div>
+                                                        <div class="col-1 d-flex align-items-center justify-content-end py-2" v-if="btnMostrar == 'ver'">
                                                             <p class="text-truncate fs-12 m-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(material.cantidad_mercada)"></p>
                                                         </div>
                                                         <div class="col-2 d-flex align-items-center justify-content-center py-2" v-if="btnMostrar == 'ver'">
-                                                            <div class="input-step-wrapper" v-if="material.cantidad_mercada > 0">
+                                                            <div class="input-step-wrapper" v-if="material.cantidad_mercada > 0 && material.estado != 3">
                                                                 <div class="input-step d-flex justify-content-center align-items-center w-100"
                                                                     style="margin: 0 auto;">
-                                                                    <button type="button" class="minus" style="font-size: 18px;"
+                                                                    <button type="button" class="minus" style="font-size: 18px;" @click="CambiarCantidadRecibir(material, orden, 'restar')"
                                                                         >–</button>
                                                                     <input type="text"
-                                                                        class="product-quantity mx-1 w-100"
+                                                                        class="product-quantity mx-1 w-100 formato-miles"
                                                                         style="text-align: center; font-size: 14px;"
-                                                                        v-model="material.cantidad_mercada"
+                                                                        :id="'txt_cantidad_recibir_' + material.idSolicitudLine"
+                                                                        @input="ValidarCantidadRecibir(material, orden)"
                                                                         >
-                                                                    <button type="button" class="plus" style="font-size: 18px;"
+                                                                    <button type="button" class="plus" style="font-size: 18px;" @click="CambiarCantidadRecibir(material, orden, 'sumar')"
                                                                         >+</button>
                                                                 </div>
                                                             </div>
-                                                            <p v-else class="text-truncate fs-12 m-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(material.cantidad_mercada)"></p>
+                                                            <p v-else class="text-truncate fs-12 m-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(material.cantidad_recibir)"></p>
                                                         </div>
                                                         <div class="col-1 d-flex align-items-center justify-content-center py-2" v-if="btnMostrar == 'ver'">
                                                             <span class="badge bg-soft-info my-2  text-info"
@@ -523,7 +541,7 @@
                                                             <button class="btn btn-soft-danger btn-sm" @click="EliminarMaterial(material,orden)" v-show="btnMostrar != 'ver'">
                                                                 <i class="ri-delete-bin-line"></i>
                                                             </button>
-                                                            <button class="btn btn-soft-success btn-sm"  v-show="btnMostrar == 'ver' && material.cantidad_mercada > 0">
+                                                            <button class="btn btn-soft-success btn-sm"  v-show="btnMostrar == 'ver' && material.cantidad_mercada > 0 && material.estado != 3" @click="RecibirMaterial(material,orden)">
                                                                 <i class="ri-check-line me-1 align-middle"></i> Recibir
                                                             </button>
                                                         </div>
