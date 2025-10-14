@@ -880,10 +880,10 @@ class ControlEnsambleController extends Controller
                     'm.id_radicado',
                     'm.descripcion',
                     DB::raw('m.cantidad as cantidad_real'),
-                    DB::raw('(m.cantidad - COALESCE(SUM(sml.cantidad), 0)) as cantidad'),
-                    DB::raw('(m.cantidad - COALESCE(SUM(sml.cantidad), 0)) as cantidadold'),
+                    DB::raw('(m.cantidad - COALESCE(SUM(sml.cantidad_solicitada), 0)) as cantidad'),
+                    DB::raw('(m.cantidad - COALESCE(SUM(sml.cantidad_solicitada), 0)) as cantidadold'),
                     DB::raw('false as seleccionado'),
-                    DB::raw('0 as cantidad_solicitar')
+                    DB::raw('0 as cantidad_solicitada')
                 )
                 ->groupBy('m.id', 'm.referencia', 'm.id_radicado', 'm.descripcion', 'm.cantidad')
                 ->get();
@@ -929,6 +929,7 @@ class ControlEnsambleController extends Controller
                             ->whereRaw('ordenes_produccion_ensamble_responsables.id_orden_produccion = ordenes_produccion_radicados.id')
                             ->where('ordenes_produccion_ensamble_responsables.id_responsable', $idUsuario);
                     })
+                    ->where("control_ensamble.estado", 2)
                     ->select(
                         DB::raw('MIN(control_ensamble.id) as id'),
                         'control_ensamble.id_radicado',
@@ -959,6 +960,7 @@ class ControlEnsambleController extends Controller
                             ->from('ordenes_produccion_ensamble_responsables')
                             ->whereRaw('ordenes_produccion_ensamble_responsables.id_orden_produccion = ordenes_produccion_radicados.id');
                     })
+                    ->where("control_ensamble.estado", 2)
                     ->select(
                         DB::raw('MIN(control_ensamble.id) as id'),
                         'control_ensamble.id_radicado',
@@ -997,23 +999,17 @@ class ControlEnsambleController extends Controller
     }
     public function ListarSolicitudesMateriales(){
         $datos = json_decode($_POST['data']);
-        $tipoUser = $datos->tipoUser ?? null;
+        $tipoUser = $datos->tipoUser ?? Auth::user()->roles->first()->name;
         $idUsuario = $datos->idUsuario ?? null;
         $solicitudes_materiales = [];
         try {
             if ($tipoUser == 'ensamble') {
                 $solicitudes_materiales = DB::table('solicitudes_materiales')
-                    ->join('ordenes_produccion_radicados', 'ordenes_produccion_radicados.id', '=', 'solicitudes_materiales.id_orden_produccion')
-                    ->join('radicaciones', 'ordenes_produccion_radicados.id_radicado', '=', 'radicaciones.id')
+                    ->join('radicaciones', 'solicitudes_materiales.id_radicado', '=', 'radicaciones.id')
                     ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
                     ->join('obras', 'contratos.idObra', '=', 'obras.id')
                     ->leftJoin('users', 'users.id', '=', 'solicitudes_materiales.id_usuario_crea')
-                    ->whereExists(function ($query) use ($idUsuario) {
-                        $query->select(DB::raw(1))
-                            ->from('ordenes_produccion_ensamble_responsables')
-                            ->whereRaw('ordenes_produccion_ensamble_responsables.id_orden_produccion = ordenes_produccion_radicados.id')
-                            ->where('ordenes_produccion_ensamble_responsables.id_responsable', $idUsuario);
-                    })
+                    ->where("solicitudes_materiales.id_usuario_crea", $idUsuario)
                     ->select(
                         'solicitudes_materiales.id',
                         'solicitudes_materiales.consecutivo',
@@ -1021,25 +1017,23 @@ class ControlEnsambleController extends Controller
                         'solicitudes_materiales.estado',
                         'obras.nombre as nombre_obra',
                         'radicaciones.consecutivo as consecutivo_radicado',
-                        'solicitudes_materiales.id_orden_produccion',
-                        'ordenes_produccion_radicados.orden_produccion',
+                        'radicaciones.id as id_radicado',
                         'users.name as nombre_solicitante',
-                        'solicitudes_materiales.is_recibido'
+                        'solicitudes_materiales.is_recibido',
                     )
                     ->distinct()
-                    ->get();
+                    ->get()
+                    ->map(function ($item) {
+                        $item->seleccionado = false; // <-- aquí agregas el campo por defecto
+                        return $item;
+                    });
+
             }else{
                 $solicitudes_materiales = DB::table('solicitudes_materiales')
-                    ->join('ordenes_produccion_radicados', 'ordenes_produccion_radicados.id', '=', 'solicitudes_materiales.id_orden_produccion')
-                    ->join('radicaciones', 'ordenes_produccion_radicados.id_radicado', '=', 'radicaciones.id')
+                    ->join('radicaciones', 'solicitudes_materiales.id_radicado', '=', 'radicaciones.id')
                     ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
                     ->join('obras', 'contratos.idObra', '=', 'obras.id')
                     ->leftJoin('users', 'users.id', '=', 'solicitudes_materiales.id_usuario_crea')
-                    ->whereExists(function ($query) {
-                        $query->select(DB::raw(1))
-                            ->from('ordenes_produccion_ensamble_responsables')
-                            ->whereRaw('ordenes_produccion_ensamble_responsables.id_orden_produccion = ordenes_produccion_radicados.id');
-                    })
                     ->select(
                         'solicitudes_materiales.id',
                         'solicitudes_materiales.consecutivo',
@@ -1047,13 +1041,16 @@ class ControlEnsambleController extends Controller
                         'solicitudes_materiales.estado',
                         'obras.nombre as nombre_obra',
                         'radicaciones.consecutivo as consecutivo_radicado',
-                        'solicitudes_materiales.id_orden_produccion',
-                        'ordenes_produccion_radicados.orden_produccion',
+                        'radicaciones.id as id_radicado',
                         'users.name as nombre_solicitante',
                         'solicitudes_materiales.is_recibido'
                     )
                     ->distinct()
-                    ->get();
+                    ->get()
+                    ->map(function ($item) {
+                        $item->seleccionado = false; // <-- aquí agregas el campo por defecto
+                        return $item;
+                    });
             }
 
             $mensaje = [
@@ -1072,107 +1069,159 @@ class ControlEnsambleController extends Controller
         }
         return json_encode($mensaje);
     }
-    public function EnviarSolicitudMaterial(){
-        $datos = json_decode($_POST['data']);
-        try {
-            $ultimo = solicitudes_materiales::orderBy('id', 'desc')->first();
-            $consecutivoNum = $ultimo && is_numeric($ultimo->consecutivo) ? (int)$ultimo->consecutivo + 1 : 1;
-            $consecutivo = str_pad($consecutivoNum, 3, "0", STR_PAD_LEFT);
-            $id_usuario = (!empty($datos->idUsuario) && $datos->idUsuario > 0) ? $datos->idUsuario : Auth::user()->id;
-            $solicitud_material = new solicitudes_materiales();
-            $solicitud_material->id_radicado = $datos->id_radicado;
-            $solicitud_material->id_orden_produccion = $datos->id_orden;
-            $solicitud_material->consecutivo = $consecutivo;
-            $solicitud_material->fecha = date('Y-m-d');
-            $solicitud_material->estado = 1; // Estado inicial
-            $solicitud_material->is_recibido = 0; // inicial
-            $solicitud_material->id_usuario_crea = $id_usuario ;
-            $solicitud_material->id_usuario_modifica = $id_usuario ;
-            $solicitud_material->created_at = date('Y-m-d H:i:s');
-            $solicitud_material->updated_at = date('Y-m-d H:i:s');
-            $solicitud_material->save();
-            foreach ($datos->materiales as $material) {
-                $solicitud_material_detalle = new solicitudes_materiales_lines();
-                $solicitud_material_detalle->id_radicado = $datos->id_radicado;
-                $solicitud_material_detalle->id_solicitud_material = $solicitud_material->id;
-                $solicitud_material_detalle->id_material = $material->id;
-                $solicitud_material_detalle->cantidad = $material->cantidad_solicitar;
-                $solicitud_material_detalle->estado = 1;
-                $solicitud_material_detalle->id_usuario_crea = $id_usuario;
-                $solicitud_material_detalle->id_usuario_modifica = $id_usuario;
-                $solicitud_material_detalle->created_at = date('Y-m-d H:i:s');
-                $solicitud_material_detalle->updated_at = date('Y-m-d H:i:s');
-                $solicitud_material_detalle->save();
-            }
+    // public function EnviarSolicitudMaterial(){
+    //     $datos = json_decode($_POST['data']);
+    //     try {
+    //         $ultimo = solicitudes_materiales::orderBy('id', 'desc')->first();
+    //         $consecutivoNum = $ultimo && is_numeric($ultimo->consecutivo) ? (int)$ultimo->consecutivo + 1 : 1;
+    //         $consecutivo = str_pad($consecutivoNum, 3, "0", STR_PAD_LEFT);
+    //         $id_usuario = (!empty($datos->idUsuario) && $datos->idUsuario > 0) ? $datos->idUsuario : Auth::user()->id;
+    //         $solicitud_material = new solicitudes_materiales();
+    //         $solicitud_material->id_radicado = $datos->id_radicado;
+    //         $solicitud_material->id_orden_produccion = $datos->id_orden;
+    //         $solicitud_material->consecutivo = $consecutivo;
+    //         $solicitud_material->fecha = date('Y-m-d');
+    //         $solicitud_material->estado = 1; // Estado inicial
+    //         $solicitud_material->is_recibido = 0; // inicial
+    //         $solicitud_material->id_usuario_crea = $id_usuario ;
+    //         $solicitud_material->id_usuario_modifica = $id_usuario ;
+    //         $solicitud_material->created_at = date('Y-m-d H:i:s');
+    //         $solicitud_material->updated_at = date('Y-m-d H:i:s');
+    //         $solicitud_material->save();
+    //         foreach ($datos->materiales as $material) {
+    //             $solicitud_material_detalle = new solicitudes_materiales_lines();
+    //             $solicitud_material_detalle->id_radicado = $datos->id_radicado;
+    //             $solicitud_material_detalle->id_solicitud_material = $solicitud_material->id;
+    //             $solicitud_material_detalle->id_material = $material->id;
+    //             $solicitud_material_detalle->cantidad = $material->cantidad_solicitar;
+    //             $solicitud_material_detalle->estado = 1;
+    //             $solicitud_material_detalle->id_usuario_crea = $id_usuario;
+    //             $solicitud_material_detalle->id_usuario_modifica = $id_usuario;
+    //             $solicitud_material_detalle->created_at = date('Y-m-d H:i:s');
+    //             $solicitud_material_detalle->updated_at = date('Y-m-d H:i:s');
+    //             $solicitud_material_detalle->save();
+    //         }
 
-            $mensaje = [
-                "Titulo" => "Éxito",
-                "Respuesta" => "La solicitud de materiales se ha enviado correctamente.",
-                "Tipo" => "success"
-            ];
-        } catch (\Throwable $th) {
-            dd($th); // Puedes descomentar esto para debug
-            $mensaje = [
-                "Titulo" => "Error",
-                "Respuesta" => "Algo salió mal. Contáctese con el administrador del sistema.",
-                "Tipo" => "error"
-            ];
-        }
-        return json_encode($mensaje);
-    }
+    //         $mensaje = [
+    //             "Titulo" => "Éxito",
+    //             "Respuesta" => "La solicitud de materiales se ha enviado correctamente.",
+    //             "Tipo" => "success"
+    //         ];
+    //     } catch (\Throwable $th) {
+    //         dd($th); // Puedes descomentar esto para debug
+    //         $mensaje = [
+    //             "Titulo" => "Error",
+    //             "Respuesta" => "Algo salió mal. Contáctese con el administrador del sistema.",
+    //             "Tipo" => "error"
+    //         ];
+    //     }
+    //     return json_encode($mensaje);
+    // }
     public function MostrarSolicitudMaterial(){
         $datos = json_decode($_POST['data']);
-        $solicitudes_materiales_lines = [];
+        $ordenes_produccion_radicados = [];
+        $solicitud = null;
+        $idSolicitud = $datos->id ?? null;
         try {
-            $solicitudes_materiales_lines = DB::table('solicitudes_materiales_lines')
-                ->join('materiales', 'materiales.id', '=', 'solicitudes_materiales_lines.id_material')
-                ->where('solicitudes_materiales_lines.id_solicitud_material', $datos->id)
+            // 1. Obtener la solicitud (cabecera)
+            $solicitud = DB::table('solicitudes_materiales')
+                ->join('radicaciones', 'solicitudes_materiales.id_radicado', '=', 'radicaciones.id')
+                ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
+                ->join('obras', 'contratos.idObra', '=', 'obras.id')
+                ->leftJoin('users', 'users.id', '=', 'solicitudes_materiales.id_usuario_crea')
                 ->select(
-                    'solicitudes_materiales_lines.id',
+                    'solicitudes_materiales.id',
+                    'solicitudes_materiales.consecutivo',
+                    'solicitudes_materiales.fecha',
+                    'solicitudes_materiales.estado',
+                    'obras.nombre as nombre_obra',
+                    'radicaciones.consecutivo as consecutivo_radicado',
+                    'users.name as nombre_solicitante',
+                    'solicitudes_materiales.is_recibido'
+                )
+                ->where('solicitudes_materiales.id', $idSolicitud)
+                ->first();
+
+            // 2. Obtener órdenes + materiales en una sola consulta
+            $ordenesConMateriales = DB::table('solicitudes_materiales_lines')
+                ->join('ordenes_produccion_radicados', 'ordenes_produccion_radicados.id', '=', 'solicitudes_materiales_lines.id_orden_produccion')
+                ->leftJoin('produccion_sistemas', 'ordenes_produccion_radicados.id_sistema_produccion', '=', 'produccion_sistemas.id')
+                ->join('materiales', 'materiales.id', '=', 'solicitudes_materiales_lines.id_material')
+                ->where('solicitudes_materiales_lines.id_solicitud_material', $idSolicitud)
+                ->select(
+                    'ordenes_produccion_radicados.id as id_orden_produccion',
+                    'ordenes_produccion_radicados.numero_estructura',
+                    'ordenes_produccion_radicados.orden_produccion',
+                    'ordenes_produccion_radicados.cantidad_estructuras',
+                    'ordenes_produccion_radicados.estado_ensamble',
+                    'ordenes_produccion_radicados.actividad',
+                    DB::raw('COALESCE(produccion_sistemas.descripcion, "Sin definir") as sistema_produccion'),
+                    'solicitudes_materiales_lines.id as id_line',
                     'solicitudes_materiales_lines.id_radicado',
-                    'solicitudes_materiales_lines.id_solicitud_material',
                     'materiales.referencia',
                     'materiales.descripcion',
-                    'solicitudes_materiales_lines.cantidad',
+                    'solicitudes_materiales_lines.cantidad_solicitada',
+                    'solicitudes_materiales_lines.cantidad_recibida',
                     'solicitudes_materiales_lines.estado',
+                    'materiales.id as id_material'
                 )
-                ->orderByRaw('FIELD(solicitudes_materiales_lines.estado, 2, 3, 1, 4)')
+                ->orderBy('materiales.referencia')
+                ->orderBy('solicitudes_materiales_lines.estado')
                 ->get()
-                ->map(function ($item) {
-                    $item->seleccionado = false;
-                    $item->solicitudes_materiales_lines_detalles = DB::table('solicitudes_materiales_lines_detalles as sd')
-                        ->leftJoin('users', 'sd.id_usuario_crea', '=', 'users.id')
-                        ->where('sd.id_solicitud_material_line', $item->id)
-                        ->where('sd.tipo', 1)
-                        ->select(
-                            'sd.id',
-                            'sd.fecha',
-                            'sd.cantidad',
-                            'users.name as nombre_responsable'
-                        )
-                        ->get();
-                    $item->cantidad_gestionado = DB::table('solicitudes_materiales_lines_detalles')
-                        ->where('id_solicitud_material_line', $item->id)
-                        ->where('tipo', 1)
-                        ->sum('cantidad') ?? 0;
-                    $item->cantidad_confirmada = DB::table('solicitudes_materiales_lines_detalles')
-                        ->where('id_solicitud_material_line', $item->id)
-                        ->where('tipo', 2)
-                        ->sum('cantidad') ?? 0;
-                    $item->cantidad_pendiente = max(0, $item->cantidad - $item->cantidad_gestionado);
-                    $item->cantidad_enviar = $item->cantidad_pendiente;
-                    $item->cantidad_pendiente_confirmar = max(0, $item->cantidad_gestionado - $item->cantidad_confirmada);
-                    $item->cantidad_pendiente_confirmarold = $item->cantidad_pendiente_confirmar;
+                ->map(function ($item) use ($idSolicitud) {
+                    // Consultar el último movimiento para saldo_actual (cantidad mercada)
+                    $ultimoMovimiento = DB::table('solicitudes_materiales_movimientos')
+                        ->where('id_solicitud_material', $idSolicitud)
+                        ->where('id_material', $item->id_material)
+                        ->orderByDesc('id')
+                        ->first();
+                    $item->cantidad_mercada = $ultimoMovimiento ? $ultimoMovimiento->saldo_actual : 0;
+                    $item->cantidad_mercadaold = $item->cantidad_mercada; // Guardar el valor original
                     return $item;
-
                 })
-                ->values(); // 🔄 Reindexar (opcional si usas la colección en Vue o JSON)
+                ->groupBy('id_orden_produccion');
+
+            // 3. Armar estructura final
+            $ordenes_produccion_radicados = $ordenesConMateriales->map(function ($group) {
+                $orden = $group->first();
+
+                return [
+                    'id'                    => $orden->id_orden_produccion,
+                    'orden_produccion'      => $orden->orden_produccion,
+                    'numero_estructura'     => $orden->numero_estructura,
+                    'cantidad_estructuras'  => $orden->cantidad_estructuras,
+                    'estado_ensamble'       => $orden->estado_ensamble,
+                    'actividad'             => $orden->actividad,
+                    'sistema_produccion'    => $orden->sistema_produccion,
+                    'estadoAcordion'        => true,
+                    'seleccionado'          => false,
+                    'materiales'            => $group->map(function ($item) {
+                        return [
+                            'idSolicitudLine'     => $item->id_line,
+                            'id_material'         => $item->id_material,
+                            'id_radicado'         => $item->id_radicado,
+                            'referencia'          => $item->referencia,
+                            'descripcion'         => $item->descripcion,
+                            'cantidad_solicitada' => $item->cantidad_solicitada,
+                            'cantidad_mercada'    => $item->cantidad_mercada ?? 0,
+                            'cantidad_mercadaold' => $item->cantidad_mercadaold ?? 0,
+                            'cantidad_recibida'   => $item->cantidad_recibida ?? 0,
+                            'cantidad_recibir'    => ($item->cantidad_mercada > $item->cantidad_solicitada - $item->cantidad_recibida) ? $item->cantidad_solicitada - $item->cantidad_recibida : $item->cantidad_mercada,
+                            'estado'              => $item->estado,
+                            'seleccionado'        => false,
+                        ];
+                    })->values(),
+                ];
+            })->values();
+
+
 
             $mensaje = [
                 "Titulo" => "Éxito",
                 "Respuesta" => "Se obtuvieron los detalles de la solicitud de materiales.",
                 "Tipo" => "success",
-                "solicitudes_materiales_lines" => $solicitudes_materiales_lines
+                "ordenes_produccion_radicados" => $ordenes_produccion_radicados,
+                "solicitud" => $solicitud
             ];
         } catch (\Throwable $th) {
             dd($th); // Puedes descomentar esto para debug
@@ -1428,13 +1477,12 @@ class ControlEnsambleController extends Controller
     {
         try {
             $solicitudes_materiales = DB::table('solicitudes_materiales')
-                ->join('ordenes_produccion_radicados', 'ordenes_produccion_radicados.id', '=', 'solicitudes_materiales.id_orden_produccion')
-                ->join('radicaciones', 'ordenes_produccion_radicados.id_radicado', '=', 'radicaciones.id')
+                ->join('radicaciones', 'radicaciones.id', '=', 'solicitudes_materiales.id_radicado')
                 ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
                 ->join('obras', 'contratos.idObra', '=', 'obras.id')
                 ->leftJoin('users', 'users.id', '=', 'solicitudes_materiales.id_usuario_crea')
                 ->where('solicitudes_materiales.is_recibido', 0)
-                ->whereIn('solicitudes_materiales.estado', [2,3])
+                ->where('solicitudes_materiales.estado', 2)
                 ->select(
                     'solicitudes_materiales.id',
                     'solicitudes_materiales.consecutivo',
@@ -1442,8 +1490,6 @@ class ControlEnsambleController extends Controller
                     'solicitudes_materiales.estado',
                     'obras.nombre as nombre_obra',
                     'radicaciones.consecutivo as consecutivo_radicado',
-                    'solicitudes_materiales.id_orden_produccion',
-                    'ordenes_produccion_radicados.orden_produccion',
                     'users.name as nombre_solicitante',
                     'solicitudes_materiales.id_usuario_crea as id_solicitante'
                 )
@@ -1465,4 +1511,744 @@ class ControlEnsambleController extends Controller
         }
         return json_encode($mensaje);
     }
+
+    // Solicitudes Materiales Funciones
+    public function GuardarSolicitudMaterial(){
+        $datos = json_decode($_POST['data']);
+        $idUsuario = (!empty($datos->idUsuario) && $datos->idUsuario > 0) ? $datos->idUsuario : Auth::user()->id;
+        $idRadicado = $datos->id_radicado ?? null;
+        $ordenes_produccion_radicados = $datos->ordenes_produccion ?? [];
+        try {
+            DB::beginTransaction();
+            $ultimo = solicitudes_materiales::orderBy('id', 'desc')->first();
+            $consecutivoNum = $ultimo && is_numeric($ultimo->consecutivo) ? (int)$ultimo->consecutivo + 1 : 1;
+            $consecutivo = str_pad($consecutivoNum, 3, "0", STR_PAD_LEFT);
+            $solicitud_material = new solicitudes_materiales();
+            $solicitud_material->id_radicado = $idRadicado;
+            $solicitud_material->consecutivo = $consecutivo;
+            $solicitud_material->fecha = date('Y-m-d');
+            $solicitud_material->estado = 1; // Estado inicial
+            $solicitud_material->is_recibido = 0; // inicial
+            $solicitud_material->id_usuario_crea = $idUsuario;
+            $solicitud_material->id_usuario_modifica = $idUsuario;
+            $solicitud_material->created_at = date('Y-m-d H:i:s');
+            $solicitud_material->updated_at = date('Y-m-d H:i:s');
+            $solicitud_material->save();
+
+            foreach ($ordenes_produccion_radicados as $orden) {
+                $idOrdenProduccion = $orden->id ?? null;
+                $idSolicitud = $solicitud_material->id;
+                $materiales = $orden->materiales ?? [];
+                if ($idOrdenProduccion && !empty($materiales)) {
+
+                    foreach ($materiales as $material) {
+                        $idMaterial = $material->id ?? null;
+                        $cantidadSolicitada = $material->cantidad_solicitada ?? 0;
+
+                        // Nuevo Registro en solicitudes_materiales_lines
+                        $solicitud_material_line = new solicitudes_materiales_lines();
+                        $solicitud_material_line->id_radicado = $idRadicado;
+                        $solicitud_material_line->id_orden_produccion = $idOrdenProduccion;
+                        $solicitud_material_line->id_solicitud_material = $idSolicitud;
+                        $solicitud_material_line->id_material = $idMaterial;
+                        $solicitud_material_line->cantidad_solicitada = $cantidadSolicitada;
+                        $solicitud_material_line->estado = 1;
+                        $solicitud_material_line->id_usuario_crea = $idUsuario;
+                        $solicitud_material_line->id_usuario_modifica = $idUsuario;
+                        $solicitud_material_line->created_at = date('Y-m-d H:i:s');
+                        $solicitud_material_line->updated_at = date('Y-m-d H:i:s');
+                        $solicitud_material_line->save();
+                    }
+                }
+            }
+            DB::commit();
+
+            return json_encode([
+                "Titulo" => "Éxito",
+                "Respuesta" => "La solicitud de materiales se ha guardado correctamente.",
+                "Tipo" => "success"
+            ]);
+        } catch (\Throwable $th) {
+            return json_encode([
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salió mal. Contáctese con el administrador del sistema.",
+                "Tipo" => "error",
+                "error" => $th->getMessage(), // Opcional: para depuración
+            ]);
+        }
+    }
+
+    public function MostrarSolicitudMaterialAgrupado(){
+        $datos = json_decode($_POST['data']);
+        $idSolicitud = $datos->id ?? null;
+        $solicitudes_materiales_lines = [];
+        $solicitud = null;
+        try {
+            $solicitud = DB::table('solicitudes_materiales')
+                ->join('radicaciones', 'solicitudes_materiales.id_radicado', '=', 'radicaciones.id')
+                ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
+                ->join('obras', 'contratos.idObra', '=', 'obras.id')
+                ->leftJoin('users', 'users.id', '=', 'solicitudes_materiales.id_usuario_crea')
+                ->select(
+                    'solicitudes_materiales.id',
+                    'solicitudes_materiales.consecutivo',
+                    'solicitudes_materiales.fecha',
+                    'solicitudes_materiales.estado',
+                    'obras.nombre as nombre_obra',
+                    'radicaciones.consecutivo as consecutivo_radicado',
+                    'users.name as nombre_solicitante',
+                    'solicitudes_materiales.is_recibido'
+                )
+                ->where('solicitudes_materiales.id', $idSolicitud)
+                ->first();
+
+            // 🔹 OBTENER LOS SISTEMAS ÚNICOS RELACIONADOS
+            $sistemas = DB::table('solicitudes_materiales_lines')
+                ->join('ordenes_produccion_radicados', 'solicitudes_materiales_lines.id_orden_produccion', '=', 'ordenes_produccion_radicados.id')
+                ->join('produccion_sistemas', 'ordenes_produccion_radicados.id_sistema_produccion', '=', 'produccion_sistemas.id')
+                ->where('solicitudes_materiales_lines.id_solicitud_material', $idSolicitud)
+                ->pluck('produccion_sistemas.descripcion')
+                ->filter()
+                ->unique()
+                ->implode(', ');
+
+            $solicitud->sistemas_produccion = $sistemas;
+
+
+            // Obtener los materiales agrupados
+            $solicitudes_materiales_lines = DB::table('solicitudes_materiales_lines')
+                ->join('materiales', 'materiales.id', '=', 'solicitudes_materiales_lines.id_material')
+                ->where('solicitudes_materiales_lines.id_solicitud_material', $idSolicitud)
+                ->select(
+                    'materiales.id',
+                    'materiales.referencia',
+                    'materiales.descripcion',
+                    'materiales.codigo as codigo_sap',
+                    DB::raw('SUM(solicitudes_materiales_lines.cantidad_solicitada) as cantidad_solicitada'),
+                    DB::raw('SUM(COALESCE(solicitudes_materiales_lines.cantidad_recibida, 0)) as cantidad_recibida'),
+                    DB::raw('GROUP_CONCAT(solicitudes_materiales_lines.id_orden_produccion) as ids_ordenes_produccion')
+                )
+                ->groupBy('materiales.id', 'materiales.referencia', 'materiales.descripcion')
+                ->get()
+                ->map(function ($item) use ($idSolicitud) {
+                    // Obtener los estados de las líneas para este material
+                    $estados = DB::table('solicitudes_materiales_lines')
+                        ->where('id_solicitud_material', $idSolicitud)
+                        ->where('id_material', $item->id)
+                        ->pluck('estado');
+
+                    // Lógica de estado agrupado
+                    if ($estados->every(fn($estado) => $estado == 1)) {
+                        $item->estado = 1;
+                    } elseif ($estados->contains(2)) {
+                        $item->estado = 2;
+                    } elseif ($estados->every(fn($estado) => $estado == 3)) {
+                        $item->estado = 3;
+                    } else {
+                        $item->estado = 1; // Si hay mezcla de estados distintos a los anteriores
+                    }
+
+                    $item->ids_ordenes_produccion = array_map('intval', explode(',', $item->ids_ordenes_produccion));
+                    $item->seleccionado = false;
+                    if ($item->estado == 1) {
+                        $item->cantidad_mercada = $item->cantidad_solicitada;
+                        $item->cantidad_mercadaold = 0;
+                    } else {
+                        $ultimoMovimiento = DB::table('solicitudes_materiales_movimientos')
+                            ->where('id_solicitud_material', $idSolicitud)
+                            ->where('id_material', $item->id)
+                            ->orderByDesc('id')
+                            ->first();
+                        $item->cantidad_mercada = $ultimoMovimiento ? $ultimoMovimiento->saldo_actual : 0;
+                        $item->cantidad_mercadaold = $item->cantidad_mercada;
+
+                        if($item->cantidad_mercada == 0){
+                            $item->cantidad_mercada = $item->cantidad_solicitada - $item->cantidad_recibida;
+                        }
+                    }
+
+                    return $item;
+                });
+
+            return json_encode([
+                "Titulo" => "Éxito",
+                "Respuesta" => "Se obtuvieron los materiales agrupados correctamente.",
+                "Tipo" => "success",
+                "solicitud" => $solicitud,
+                "materiales_agrupados" => $solicitudes_materiales_lines
+            ]);
+        } catch (\Throwable $th) {
+            dd($th);
+            return json_encode([
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salió mal. Contáctese con el administrador del sistema.",
+                "Tipo" => "error"
+            ]);
+        }
+    }
+    public function GuardarMaterialMercado()
+    {
+        $datos = json_decode($_POST['data']);
+        $idSolicitud = $datos->idSolicitud ?? null;
+        $idMaterial = $datos->idMaterial ?? null;
+        $nuevoMercado = $datos->cantidadMercada ?? 0;
+        $idUsuario = auth()->id();
+
+        try {
+            DB::beginTransaction();
+            if (!$idSolicitud || !$idMaterial) {
+                return response()->json([
+                    "Titulo" => "Error",
+                    "Respuesta" => "ID de solicitud o material no proporcionado.",
+                    "Tipo" => "error"
+                ]);
+            }
+
+            // 1️⃣ Último movimiento del material
+            $ultimo = DB::table('solicitudes_materiales_movimientos')
+                ->where('id_solicitud_material', $idSolicitud)
+                ->where('id_material', $idMaterial)
+                ->orderByDesc('id')
+                ->first();
+
+            $saldoAnterior = $ultimo ? $ultimo->saldo_actual : 0;
+
+            // 2️⃣ Totales solicitados y recibidos
+            $totalSolicitado = DB::table('solicitudes_materiales_lines')
+                ->where('id_solicitud_material', $idSolicitud)
+                ->where('id_material', $idMaterial)
+                ->sum('cantidad_solicitada');
+
+            $totalRecibido = DB::table('solicitudes_materiales_movimientos')
+                ->where('id_solicitud_material', $idSolicitud)
+                ->where('id_material', $idMaterial)
+                ->where('modulo', 2) // producción
+                ->sum('cantidad');
+
+
+            // 4️⃣ Calcular diferencia y determinar tipo de movimiento
+            $diferencia = $nuevoMercado - $saldoAnterior;
+
+            if ($diferencia == 0) {
+                return response()->json([
+                    "Titulo" => "Info",
+                    "Respuesta" => "No hay cambios en la cantidad mercada.",
+                    "Tipo" => "info"
+                ]);
+            }
+
+            // Si la diferencia es positiva → entrada (tipo_movimiento = 1)
+            // Si la diferencia es negativa → salida (tipo_movimiento = 2)
+            $tipoMovimiento = $diferencia > 0 ? 1 : 2;
+            $cantidadMovimiento = abs($diferencia);
+
+            // 5️⃣ Calcular el nuevo saldo
+            if ($tipoMovimiento == 1) {
+                // Entrada (mercado / ajuste positivo)
+                $saldoActual = $saldoAnterior + $cantidadMovimiento;
+            } else {
+                // Salida (ajuste negativo)
+                $saldoActual = $saldoAnterior - $cantidadMovimiento;
+            }
+
+            // 6️⃣ Insertar nuevo registro de movimiento
+            DB::table('solicitudes_materiales_movimientos')->insert([
+                'id_solicitud_material' => $idSolicitud,
+                'id_material' => $idMaterial,
+                'modulo' => 1,
+                'tipo_movimiento' => $tipoMovimiento, // 1=Entrada, 2=Salida
+                'cantidad' => $cantidadMovimiento,
+                'saldo_anterior' => $saldoAnterior,
+                'saldo_actual' => $saldoActual,
+                'id_usuario_crea' => $idUsuario,
+                'id_usuario_modifica' => $idUsuario,
+                'created_at' => date('Y-m-d H:i:s'),
+                'updated_at' => date('Y-m-d H:i:s'),
+            ]);
+
+            // 7️⃣ Actualizar estado de solcitud material y lines a 2 yt en solciitud material la bandera de is_recibido a 0
+            DB::table('solicitudes_materiales')
+                ->where('id', $idSolicitud)
+                ->update([
+                    'estado' => 2,
+                    'is_recibido' => 0,
+                    'id_usuario_modifica' => $idUsuario,
+                    'updated_at' => date('Y-m-d H:i:s'),
+                ]);
+
+            DB::table('solicitudes_materiales_lines')
+                ->where('id_solicitud_material', $idSolicitud)
+                ->where('id_material', $idMaterial)
+                ->where('estado', '<>', 3) // No actualizar si ya está en estado 3
+                ->update([
+                    'estado' => 2,
+                    'id_usuario_modifica' => $idUsuario,
+                    'updated_at' => date('Y-m-d H:i:s'),
+                ]);
+
+            DB::commit();
+
+            return response()->json([
+                "Titulo" => "Éxito",
+                "Respuesta" => "Movimiento registrado correctamente.",
+                "Tipo" => "success",
+                "saldoAnterior" => $saldoAnterior,
+                "nuevoSaldo" => $saldoActual,
+                "tipoMovimiento" => $tipoMovimiento,
+                "cantidadMovimiento" => $cantidadMovimiento
+            ]);
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            return response()->json([
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salió mal. Contáctese con el administrador del sistema.",
+                "Tipo" => "error",
+                "error" => $th->getMessage(),
+            ]);
+        }
+    }
+    public function MercarMaterialesSeleccionados(){
+        $datos = json_decode($_POST['data']);
+        $idUsuario = auth()->id();
+        $idSolicitud = $datos->idSolicitud ?? null;
+        $materiales = $datos->materiales ?? [];
+        try {
+            DB::beginTransaction();
+            foreach ($materiales as $material) {
+                $idMaterial = $material->idMaterial ?? null;
+                $nuevoMercado = $material->cantidadMercada ?? 0;
+
+                if (!$idSolicitud || !$idMaterial) {
+                    DB::rollBack();
+                    return response()->json([
+                        "Titulo" => "Error",
+                        "Respuesta" => "ID de solicitud o material no proporcionado.",
+                        "Tipo" => "error"
+                    ]);
+                }
+
+                // 1️⃣ Último movimiento del material
+                $ultimo = DB::table('solicitudes_materiales_movimientos')
+                    ->where('id_solicitud_material', $idSolicitud)
+                    ->where('id_material', $idMaterial)
+                    ->orderByDesc('id')
+                    ->first();
+
+                $saldoAnterior = $ultimo ? $ultimo->saldo_actual : 0;
+
+                // 2️⃣ Totales solicitados y recibidos
+                $totalSolicitado = DB::table('solicitudes_materiales_lines')
+                    ->where('id_solicitud_material', $idSolicitud)
+                    ->where('id_material', $idMaterial)
+                    ->sum('cantidad_solicitada');
+
+                $totalRecibido = DB::table('solicitudes_materiales_movimientos')
+                    ->where('id_solicitud_material', $idSolicitud)
+                    ->where('id_material', $idMaterial)
+                    ->where('modulo', 2) // producción
+                    ->sum('cantidad');
+
+                // 4️⃣ Calcular diferencia y determinar tipo de movimiento
+                $diferencia = $nuevoMercado - $saldoAnterior;
+
+                if ($diferencia == 0) {
+                    continue; // No hay cambios, pasar al siguiente material
+                }
+                // Si la diferencia es positiva → entrada (tipo_movimiento = 1)
+                // Si la diferencia es negativa → salida (tipo_movimiento = 2)
+                $tipoMovimiento = $diferencia > 0 ? 1 : 2;
+                $cantidadMovimiento = abs($diferencia);
+                // 5️⃣ Calcular el nuevo saldo
+                if ($tipoMovimiento == 1) {
+                    // Entrada (mercado / ajuste positivo)
+                    $saldoActual = $saldoAnterior + $cantidadMovimiento;
+                } else {
+                    // Salida (ajuste negativo)
+                    $saldoActual = $saldoAnterior - $cantidadMovimiento;
+                }
+                // 6️⃣ Insertar nuevo registro de movimiento
+                DB::table('solicitudes_materiales_movimientos')->insert([
+                    'id_solicitud_material' => $idSolicitud,
+                    'id_material' => $idMaterial,
+                    'modulo' => 1,
+                    'tipo_movimiento' => $tipoMovimiento, // 1=Entrada, 2=Salida
+                    'cantidad' => $cantidadMovimiento,
+                    'saldo_anterior' => $saldoAnterior,
+                    'saldo_actual' => $saldoActual,
+                    'id_usuario_crea' => $idUsuario,
+                    'id_usuario_modifica' => $idUsuario,
+                    'created_at' => date('Y-m-d H:i:s'),
+                    'updated_at' => date('Y-m-d H:i:s'),
+                ]);
+                // 7️⃣ Actualizar estado de solcitud material y lines a 2 yt en solciitud material la bandera de is_recibido a 0
+                DB::table('solicitudes_materiales')
+                    ->where('id', $idSolicitud)
+                    ->update([
+                        'estado' => 2,
+                        'is_recibido' => 0,
+                        'id_usuario_modifica' => $idUsuario,
+                        'updated_at' => date('Y-m-d H:i:s'),
+                    ]);
+                DB::table('solicitudes_materiales_lines')
+                    ->where('id_solicitud_material', $idSolicitud)
+                    ->where('id_material', $idMaterial)
+                    ->where('estado', '<>', 3) // No actualizar si ya está en estado 3
+                    ->update([
+                        'estado' => 2,
+                        'id_usuario_modifica' => $idUsuario,
+                        'updated_at' => date('Y-m-d H:i:s'),
+                    ]);
+            }
+            DB::commit();
+            return response()->json([
+                "Titulo" => "Éxito",
+                "Respuesta" => "Los movimientos se registraron correctamente.",
+                "Tipo" => "success"
+            ]);
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            return response()->json([
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salió mal. Contáctese con el administrador del sistema.",
+                "Tipo" => "error",
+                "error" => $th->getMessage(),
+            ]);
+        }
+    }
+    public function ConsultarSolicitudesSeleccionadas(){
+        $datos = json_decode($_POST['data']);
+        $idsSolicitudes = $datos->idsSolicitudes ?? [];
+        $solicitudes = [];
+        try {
+            $solicitudes = DB::table('solicitudes_materiales')
+                ->join('radicaciones', 'solicitudes_materiales.id_radicado', '=', 'radicaciones.id')
+                ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
+                ->join('obras', 'contratos.idObra', '=', 'obras.id')
+                ->leftJoin('users', 'users.id', '=', 'solicitudes_materiales.id_usuario_crea')
+                ->whereIn('solicitudes_materiales.id', $idsSolicitudes)
+                ->select(
+                    'solicitudes_materiales.id',
+                    'solicitudes_materiales.consecutivo',
+                    'solicitudes_materiales.fecha',
+                    'obras.nombre as nombre_obra',
+                    'radicaciones.consecutivo as consecutivo_radicado',
+                    'users.name as nombre_solicitante'
+                )
+                ->get()
+                ->map(function ($solicitud) {
+                    // Agrupar líneas por material para cada solicitud
+                    $materiales = DB::table('solicitudes_materiales_lines')
+                        ->join('materiales', 'materiales.id', '=', 'solicitudes_materiales_lines.id_material')
+                        ->leftJoin('ordenes_produccion_radicados', 'solicitudes_materiales_lines.id_orden_produccion', '=', 'ordenes_produccion_radicados.id')
+                        ->leftJoin('produccion_sistemas', 'ordenes_produccion_radicados.id_sistema_produccion', '=', 'produccion_sistemas.id')
+                        ->where('solicitudes_materiales_lines.id_solicitud_material', $solicitud->id)
+                        ->select(
+                            'materiales.id as id_material',
+                            'materiales.referencia',
+                            'materiales.descripcion',
+                            'materiales.codigo as codigo_sap',
+                            DB::raw('SUM(solicitudes_materiales_lines.cantidad_solicitada) as cantidad_solicitada'),
+                            DB::raw('SUM(COALESCE(solicitudes_materiales_lines.cantidad_recibida, 0)) as cantidad_recibida'),
+                            DB::raw('GROUP_CONCAT(solicitudes_materiales_lines.id_orden_produccion) as ids_ordenes_produccion'),
+                            DB::raw('GROUP_CONCAT(DISTINCT produccion_sistemas.descripcion) as sistemas_produccion')
+                        )
+                        ->groupBy('materiales.id', 'materiales.referencia', 'materiales.descripcion')
+                        ->get()
+                        ->map(function ($material) use ($solicitud) {
+                            // Consultar el último movimiento para saldo_actual (cantidad mercada)
+                            $ultimoMovimiento = DB::table('solicitudes_materiales_movimientos')
+                                ->where('id_solicitud_material', $solicitud->id)
+                                ->where('id_material', $material->id_material)
+                                ->orderByDesc('id')
+                                ->first();
+                            $material->cantidad_mercada = $ultimoMovimiento ? $ultimoMovimiento->saldo_actual : 0;
+                            $material->cantidad_mercadaold = $material->cantidad_mercada;
+                            return $material;
+                        });
+
+                    // 🔹 Consolidar los sistemas únicos de todos los materiales
+                    $sistemasUnicos = $materiales
+                        ->pluck('sistemas_produccion') // obtenemos todas las cadenas "A,B,C"
+                        ->filter() // eliminamos nulls o vacíos
+                        ->flatMap(function ($cadena) {
+                            return array_map('trim', explode(',', $cadena)); // separamos por coma
+                        })
+                        ->unique() // quitamos duplicados
+                        ->implode(', '); // unimos nuevamente con comas
+
+                    $solicitud->sistemas_produccion = $sistemasUnicos;
+
+                    $solicitud->materiales = $materiales;
+                    return $solicitud;
+                });
+            return json_encode([
+                "Titulo" => "Éxito",
+                "Respuesta" => "Se obtuvieron las solicitudes seleccionadas correctamente.",
+                "Tipo" => "success",
+                "solicitudes" => $solicitudes
+            ]);
+        } catch (\Throwable $th) {
+            dd($th);
+            return json_encode([
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salió mal. Contáctese con el administrador del sistema.",
+                "Tipo" => "error"
+            ]);
+        }
+    }
+    public function RecibirMaterial(){
+        $datos = json_decode($_POST['data']);
+        $idSolicitudLine = $datos->idSolicitudLine ?? null;
+        $cantidadRecibir = $datos->cantidadRecibir ?? 0;
+        $idUsuario = $datos->idUsuario ?? auth()->id();
+        try {
+            DB::beginTransaction();
+            if (!$idSolicitudLine) {
+                return json_encode([
+                    "Titulo" => "Error",
+                    "Respuesta" => "ID de línea de solicitud no proporcionado.",
+                    "Tipo" => "error"
+                ]);
+            }
+
+            // 1️⃣ Obtener la línea de solicitud
+            $line = DB::table('solicitudes_materiales_lines')
+                ->where('id', $idSolicitudLine)
+                ->first();
+
+            if (!$line) {
+                return json_encode([
+                    "Titulo" => "Error",
+                    "Respuesta" => "Línea de solicitud no encontrada.",
+                    "Tipo" => "error"
+                ]);
+            }
+
+            // 2️⃣ Validar que la cantidad a recibir no exceda la solicitada
+            $cantidadSolicitada = $line->cantidad_solicitada;
+            $cantidadRecibidaActual = $line->cantidad_recibida ?? 0;
+            $nuevaCantidadRecibida = $cantidadRecibidaActual + $cantidadRecibir;
+
+            if ($nuevaCantidadRecibida > $cantidadSolicitada) {
+                return json_encode([
+                    "Titulo" => "Error",
+                    "Respuesta" => "La cantidad a recibir excede la cantidad solicitada.",
+                    "Tipo" => "error"
+                ]);
+            }
+
+            // 3️⃣ Actualizar la línea con la nueva cantidad recibida
+            DB::table('solicitudes_materiales_lines')
+                ->where('id', $idSolicitudLine)
+                ->update([
+                    'cantidad_recibida' => $nuevaCantidadRecibida,
+                    'estado' => ($nuevaCantidadRecibida == $cantidadSolicitada) ? 3 : 2, // 3=Completado, 2=Parcial
+                    'id_usuario_modifica' => $idUsuario,
+                    'updated_at' => date('Y-m-d H:i:s'),
+                ]);
+
+            // Datos para el movimiento
+            $idSolicitud = $line->id_solicitud_material;
+            $idMaterial = $line->id_material;
+            // Último movimiento del material
+            $ultimo = DB::table('solicitudes_materiales_movimientos')
+                ->where('id_solicitud_material', $idSolicitud)
+                ->where('id_material', $idMaterial)
+                ->orderByDesc('id')
+                ->first();
+            $saldoAnterior = $ultimo ? $ultimo->saldo_actual : 0;
+            $saldoActual = $saldoAnterior - $cantidadRecibir;
+
+            // 4️⃣ Insertar en solicitudes_materiales_movimientos de recepción
+            DB::table('solicitudes_materiales_movimientos')->insert([
+                    'id_solicitud_material' => $idSolicitud,
+                    'id_material' => $idMaterial,
+                    'modulo' => 2,
+                    'tipo_movimiento' => 2, // 1=Entrada, 2=Salida
+                    'cantidad' => $cantidadRecibir,
+                    'saldo_anterior' => $saldoAnterior,
+                    'saldo_actual' => $saldoActual,
+                    'id_usuario_crea' => $idUsuario,
+                    'id_usuario_modifica' => $idUsuario,
+                    'created_at' => date('Y-m-d H:i:s'),
+                    'updated_at' => date('Y-m-d H:i:s'),
+                ]);
+
+            // 5️⃣ Actualizar el estado de la solicitud principal si todas las líneas están completas
+            $linesPendientes = DB::table('solicitudes_materiales_lines')
+                ->where('id_solicitud_material', $idSolicitud)
+                ->where('estado', '<>', 3) // No completadas
+                ->exists();
+            $estadoSolicitud = 2;
+            if (!$linesPendientes) {
+                $estadoSolicitud = 3; // Completada
+            }
+            DB::table('solicitudes_materiales')
+                    ->where('id', $idSolicitud)
+                    ->update([
+                        'estado' => $estadoSolicitud,
+                        'is_recibido' => 1,
+                        'id_usuario_modifica' => $idUsuario,
+                        'updated_at' => date('Y-m-d H:i:s'),
+                    ]);
+            DB::commit();
+
+            return json_encode([
+                "Titulo" => "Éxito",
+                "Respuesta" => "Material recibido correctamente.",
+                "Tipo" => "success",
+                "saldoActual" => $saldoActual,
+                "cantidadRecibida" => $nuevaCantidadRecibida,
+                "estadoLine" => ($nuevaCantidadRecibida == $cantidadSolicitada) ? 3 : 2,
+                "estadoSolicitud" => $estadoSolicitud
+            ]);
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            return json_encode([
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salió mal. Contáctese con el administrador del sistema.",
+                "Tipo" => "error",
+                "error" => $th->getMessage(),
+            ]);
+        }
+    }
+    public function RecibirMaterialSeleccionado()
+    {
+        $datos = json_decode($_POST['data']);
+        $idUsuario = $datos->idUsuario ?? auth()->id();
+        $materiales = $datos->materiales ?? [];
+
+        try {
+            DB::beginTransaction();
+
+            // 🔹 Arreglos para acumular resultados
+            $resultadosLines = [];
+            $saldosPorMaterial = [];
+
+            foreach ($materiales as $material) {
+                $idSolicitudLine = $material->idSolicitudLine ?? null;
+                $cantidadRecibir = $material->cantidadRecibir ?? 0;
+
+                if (!$idSolicitudLine) {
+                    DB::rollBack();
+                    return response()->json([
+                        "Titulo" => "Error",
+                        "Respuesta" => "ID de línea de solicitud no proporcionado.",
+                        "Tipo" => "error"
+                    ]);
+                }
+
+                // 1️⃣ Obtener la línea de solicitud
+                $line = DB::table('solicitudes_materiales_lines')->where('id', $idSolicitudLine)->first();
+                if (!$line) {
+                    DB::rollBack();
+                    return response()->json([
+                        "Titulo" => "Error",
+                        "Respuesta" => "Línea de solicitud no encontrada.",
+                        "Tipo" => "error"
+                    ]);
+                }
+
+                $cantidadSolicitada = $line->cantidad_solicitada;
+                $cantidadRecibidaActual = $line->cantidad_recibida ?? 0;
+                $nuevaCantidadRecibida = $cantidadRecibidaActual + $cantidadRecibir;
+
+                // 2️⃣ Validar que no exceda la solicitada
+                if ($nuevaCantidadRecibida > $cantidadSolicitada) {
+                    DB::rollBack();
+                    return response()->json([
+                        "Titulo" => "Error",
+                        "Respuesta" => "La cantidad a recibir excede la cantidad solicitada.",
+                        "Tipo" => "error"
+                    ]);
+                }
+
+                // 3️⃣ Actualizar línea
+                $estadoLine = ($nuevaCantidadRecibida == $cantidadSolicitada) ? 3 : 2; // 3=Completado, 2=Parcial
+                DB::table('solicitudes_materiales_lines')
+                    ->where('id', $idSolicitudLine)
+                    ->update([
+                        'cantidad_recibida' => $nuevaCantidadRecibida,
+                        'estado' => $estadoLine,
+                        'id_usuario_modifica' => $idUsuario,
+                        'updated_at' => now(),
+                    ]);
+
+                // Datos base para movimiento
+                $idSolicitud = $line->id_solicitud_material;
+                $idMaterial = $line->id_material;
+
+                // 4️⃣ Obtener saldo anterior (último movimiento del mismo material)
+                $ultimoMovimiento = DB::table('solicitudes_materiales_movimientos')
+                    ->where('id_solicitud_material', $idSolicitud)
+                    ->where('id_material', $idMaterial)
+                    ->orderByDesc('id')
+                    ->first();
+
+                $saldoAnterior = $ultimoMovimiento ? $ultimoMovimiento->saldo_actual : 0;
+                $saldoActual = $saldoAnterior - $cantidadRecibir;
+
+                // Guardar saldo actual en arreglo temporal
+                $saldosPorMaterial[$idMaterial] = $saldoActual;
+
+                // 5️⃣ Registrar movimiento
+                DB::table('solicitudes_materiales_movimientos')->insert([
+                    'id_solicitud_material' => $idSolicitud,
+                    'id_material' => $idMaterial,
+                    'modulo' => 2,
+                    'tipo_movimiento' => 2, // 1=Entrada, 2=Salida
+                    'cantidad' => $cantidadRecibir,
+                    'saldo_anterior' => $saldoAnterior,
+                    'saldo_actual' => $saldoActual,
+                    'id_usuario_crea' => $idUsuario,
+                    'id_usuario_modifica' => $idUsuario,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+
+                // 6️⃣ Guardar resultado de línea actual
+                $resultadosLines[] = [
+                    'idSolicitudLine' => $idSolicitudLine,
+                    'estado' => $estadoLine,
+                    'cantidad_recibida' => $nuevaCantidadRecibida,
+                ];
+
+                // 7️⃣ Actualizar estado de la solicitud principal
+                $linesPendientes = DB::table('solicitudes_materiales_lines')
+                    ->where('id_solicitud_material', $idSolicitud)
+                    ->where('estado', '<>', 3)
+                    ->exists();
+
+                $estadoSolicitud = $linesPendientes ? 2 : 3;
+                DB::table('solicitudes_materiales')
+                    ->where('id', $idSolicitud)
+                    ->update([
+                        'estado' => $estadoSolicitud,
+                        'is_recibido' => 1,
+                        'id_usuario_modifica' => $idUsuario,
+                        'updated_at' => now(),
+                    ]);
+            }
+
+            DB::commit();
+
+            return response()->json([
+                "Titulo" => "Éxito",
+                "Respuesta" => "Materiales recibidos correctamente.",
+                "Tipo" => "success",
+                "estadoSolicitud" => $estadoSolicitud ?? null,
+                "lines" => $resultadosLines,
+                "saldosPorMaterial" => $saldosPorMaterial
+            ]);
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            return response()->json([
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salió mal. Contáctese con el administrador del sistema.",
+                "Tipo" => "error",
+                "Error" => $th->getMessage(),
+            ]);
+        }
+    }
+
 }
