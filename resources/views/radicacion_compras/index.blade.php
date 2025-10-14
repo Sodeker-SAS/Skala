@@ -1699,7 +1699,7 @@
                                                 Adjuntos
                                             </a>
                                         </li>
-                                        <li class="nav-item" v-show="TipoUser == 'admin'">
+                                        <li class="nav-item" v-show="TipoUser == 'admin' && tabSolicitud">
                                             <a class="nav-link fw-semibold" id="txt_a_solicitudes"
                                                 data-bs-toggle="tab" href="#project-solicitudes" role="tab"
                                                 aria-selected="false" tabindex="-1">

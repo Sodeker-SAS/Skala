@@ -1602,6 +1602,19 @@ class ControlEnsambleController extends Controller
                 ->where('solicitudes_materiales.id', $idSolicitud)
                 ->first();
 
+            // 🔹 OBTENER LOS SISTEMAS ÚNICOS RELACIONADOS
+            $sistemas = DB::table('solicitudes_materiales_lines')
+                ->join('ordenes_produccion_radicados', 'solicitudes_materiales_lines.id_orden_produccion', '=', 'ordenes_produccion_radicados.id')
+                ->join('produccion_sistemas', 'ordenes_produccion_radicados.id_sistema_produccion', '=', 'produccion_sistemas.id')
+                ->where('solicitudes_materiales_lines.id_solicitud_material', $idSolicitud)
+                ->pluck('produccion_sistemas.descripcion')
+                ->filter()
+                ->unique()
+                ->implode(', ');
+
+            $solicitud->sistemas_produccion = $sistemas;
+
+
             // Obtener los materiales agrupados
             $solicitudes_materiales_lines = DB::table('solicitudes_materiales_lines')
                 ->join('materiales', 'materiales.id', '=', 'solicitudes_materiales_lines.id_material')
@@ -1926,6 +1939,8 @@ class ControlEnsambleController extends Controller
                     // Agrupar líneas por material para cada solicitud
                     $materiales = DB::table('solicitudes_materiales_lines')
                         ->join('materiales', 'materiales.id', '=', 'solicitudes_materiales_lines.id_material')
+                        ->leftJoin('ordenes_produccion_radicados', 'solicitudes_materiales_lines.id_orden_produccion', '=', 'ordenes_produccion_radicados.id')
+                        ->leftJoin('produccion_sistemas', 'ordenes_produccion_radicados.id_sistema_produccion', '=', 'produccion_sistemas.id')
                         ->where('solicitudes_materiales_lines.id_solicitud_material', $solicitud->id)
                         ->select(
                             'materiales.id as id_material',
@@ -1934,7 +1949,8 @@ class ControlEnsambleController extends Controller
                             'materiales.codigo as codigo_sap',
                             DB::raw('SUM(solicitudes_materiales_lines.cantidad_solicitada) as cantidad_solicitada'),
                             DB::raw('SUM(COALESCE(solicitudes_materiales_lines.cantidad_recibida, 0)) as cantidad_recibida'),
-                            DB::raw('GROUP_CONCAT(solicitudes_materiales_lines.id_orden_produccion) as ids_ordenes_produccion')
+                            DB::raw('GROUP_CONCAT(solicitudes_materiales_lines.id_orden_produccion) as ids_ordenes_produccion'),
+                            DB::raw('GROUP_CONCAT(DISTINCT produccion_sistemas.descripcion) as sistemas_produccion')
                         )
                         ->groupBy('materiales.id', 'materiales.referencia', 'materiales.descripcion')
                         ->get()
@@ -1950,6 +1966,18 @@ class ControlEnsambleController extends Controller
                             return $material;
                         });
 
+                    // 🔹 Consolidar los sistemas únicos de todos los materiales
+                    $sistemasUnicos = $materiales
+                        ->pluck('sistemas_produccion') // obtenemos todas las cadenas "A,B,C"
+                        ->filter() // eliminamos nulls o vacíos
+                        ->flatMap(function ($cadena) {
+                            return array_map('trim', explode(',', $cadena)); // separamos por coma
+                        })
+                        ->unique() // quitamos duplicados
+                        ->implode(', '); // unimos nuevamente con comas
+
+                    $solicitud->sistemas_produccion = $sistemasUnicos;
+
                     $solicitud->materiales = $materiales;
                     return $solicitud;
                 });
@@ -1960,6 +1988,7 @@ class ControlEnsambleController extends Controller
                 "solicitudes" => $solicitudes
             ]);
         } catch (\Throwable $th) {
+            dd($th);
             return json_encode([
                 "Titulo" => "Error",
                 "Respuesta" => "Algo salió mal. Contáctese con el administrador del sistema.",
