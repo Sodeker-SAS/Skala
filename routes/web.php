@@ -861,6 +861,7 @@ Route::get('/ver-orden-produccion', [ContratosController::class, 'verOrdenProduc
 
 //sms
 Route::post('crearMensajeSmsGlobal', [SmsController::class, 'crearMensajeSmsGlobal']);
+Route::post('sendSms', [SmsController::class, 'sendSms']);
 Route::get('sendEmailTestAlferth', [MailerController::class, 'sendEmailTestAlferth']);
 
 //========RUTAS CONTROL PRODUCCION=========

@@ -5548,6 +5548,27 @@ var vue_radicacion = new Vue({
                                             old.cantidad_mercadaold =
                                                 material.cantidad_mercada;
                                         }
+                                        const mensaje = `Skala, le informa que se ha gestionado material para la solicitud ${this.registroSolicitud.consecutivo}. Por favor, verifique.`;
+                                        //Recorrer respuesta.destinatariosSMS y por cada uno envie un mensaje
+                                        const destinatariosSMS =
+                                            respuesta.destinatariosSMS;
+                                        if (
+                                            destinatariosSMS &&
+                                            destinatariosSMS.length > 0 &&
+                                            (respuesta.is_recibido == 1 ||
+                                                this.registroSolicitud.estado ==
+                                                    1)
+                                        ) {
+                                            destinatariosSMS.forEach(
+                                                (telefono) => {
+                                                    // this.sendSms(
+                                                    //     telefono,
+                                                    //     mensaje
+                                                    // );
+                                                    console.log(telefono);
+                                                }
+                                            );
+                                        }
                                         this.registroSolicitud.estado = 2; // Actualizar estado de la solicitud a Parcialmente Mercado
                                     }
                                 },
@@ -5555,6 +5576,12 @@ var vue_radicacion = new Vue({
                         );
                     }
                 });
+        },
+        //Funcion de enviar sendSms(telefono, mensaje)
+        sendSms(telefono, sms) {
+            vue_global.ajax_peticion("sendSms", { telefono, sms }, [
+                (respuesta) => {},
+            ]);
         },
         MercarMaterialSeleccionado() {
             // tomar los seleccionados y luego recorrerlos y tomar la cantidad con el id y retornar uuna alerta si es 0 o vacio
@@ -5629,29 +5656,51 @@ var vue_radicacion = new Vue({
                                     if (respuesta.Tipo == "success") {
                                         this.ListarSolicitudesMateriales();
                                         // Actualizar estado y selección en ambas listas (lines y linesold)
-                                        this.solicitudes_materiales_lines
-                                            .filter((m) => m.seleccionado)
-                                            .forEach((m) => {
-                                                m.estado = 2; // Parcialmente Mercado
-                                                // m.seleccionado = false;
-                                                m.cantidad_mercadaold =
-                                                    m.cantidad_mercada;
-                                                // Actualizar también en linesold
-                                                const old =
-                                                    this.solicitudes_materiales_linesold.find(
-                                                        (x) => x.id == m.id
-                                                    );
-                                                if (old) {
-                                                    old.estado = 2;
-                                                    // old.seleccionado = false;
-                                                    old.cantidad_mercada =
+                                        // Actualizar estado y cantidad_mercadaold en ambas listas (lines y linesold) solo una vez por material seleccionado
+                                        this.solicitudes_materiales_linesold.forEach(
+                                            (m) => {
+                                                if (m.seleccionado) {
+                                                    m.estado = 2;
+                                                    m.cantidad_mercadaold =
                                                         m.cantidad_mercada;
-                                                    old.cantidad_mercadaold =
-                                                        m.cantidad_mercada;
+                                                    // Actualizar también en lines
+                                                    const current =
+                                                        this.solicitudes_materiales_lines.find(
+                                                            (x) => x.id == m.id
+                                                        );
+                                                    if (current) {
+                                                        current.estado = 2;
+                                                        current.cantidad_mercada =
+                                                            m.cantidad_mercada;
+                                                        current.cantidad_mercadaold =
+                                                            m.cantidad_mercada;
+                                                    }
                                                 }
-                                            });
-                                        this.registroSolicitud.estado = 2; // Actualizar estado de la solicitud a Parcialmente Mercado
+                                            }
+                                        );
                                         // this.todo_material_seleccionado = false;
+                                        const mensaje = `Skala, le informa que se ha gestionado material para la solicitud ${this.registroSolicitud.consecutivo}. Por favor, verifique.`;
+                                        //Recorrer respuesta.destinatariosSMS y por cada uno envie un mensaje
+                                        const destinatariosSMS =
+                                            respuesta.destinatariosSMS;
+                                        if (
+                                            destinatariosSMS &&
+                                            destinatariosSMS.length > 0 &&
+                                            (respuesta.is_recibido == 1 ||
+                                                this.registroSolicitud.estado ==
+                                                    1)
+                                        ) {
+                                            destinatariosSMS.forEach(
+                                                (telefono) => {
+                                                    // this.sendSms(
+                                                    //     telefono,
+                                                    //     mensaje
+                                                    // );
+                                                    console.log(telefono);
+                                                }
+                                            );
+                                        }
+                                        this.registroSolicitud.estado = 2; // Actualizar estado de la solicitud a Parcialmente Mercado
                                     }
                                 },
                             ]

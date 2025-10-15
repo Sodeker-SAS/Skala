@@ -11,7 +11,7 @@
                     <div class="card-header py-2 border-bottom-dashed">
                         <div class="d-flex align-items-center">
                             <h3 class="card-title mb-0 flex-grow-1" >Solicitudes Materiales</h3>
-                            <button type="button" class="btn btn-info" @click="MostrarValidacionCodigo(null)">
+                            <button type="button" class="btn btn-success" @click="MostrarValidacionCodigo(null)">
                                 <i class="ri-file-list-line me-1 align-middle"></i>Gestionar Solicitudes
                             </button>
                         </div>
@@ -27,10 +27,10 @@
                             <div class="col-4 mt-2 pb-2 pt-2  d-flex align-items-center">
                                 <h6 class="mb-0">Radicado</h6>
                             </div>
-                            <div class="col-3 mt-2 pb-2 pt-2  d-flex align-items-center">
+                            <div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center">
                                 <h6 class="mb-0">Solicitante</h6>
                             </div>
-                            <div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center">
+                            <div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center">
                                 <h6 class="mb-0">Estado</h6>
                             </div>
                         </div>
@@ -54,13 +54,13 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-3 d-flex align-items-center py-2">
+                            <div class="col-2 d-flex align-items-center py-2">
                                 <p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0"
                                     v-text="item.nombre_solicitante"></p>
                             </div>
-                            <div class="col-1 d-flex align-items-center py-2">
-                                <span class="badge bg-soft-warning my-2 text-warning"
-                                    v-show="item.estado == 2">En Proceso</span>
+                            <div class="col-2 d-flex align-items-center py-2">
+                                <span class="badge bg-soft-primary my-2 text-primary"
+                                    v-show="item.estado == 2">Gestionado Almacen</span>
                             </div>
                         </div>
                     </div>
@@ -162,389 +162,409 @@
                 </div>
             </div>
             <div v-if="vistaActiva == 'solicitud_material'">
-                <div v-if="!isMobile">
-                    <div id="barraSuperiorSolicitud" class="row">
-                        <div class="col-12">
-                            <div class="page-title-box d-sm-flex align-items-center justify-content-between">
-                                <div class="d-flex align-items-center">
-                                    <a style="cursor: pointer"
-                                        v-show="tipoUser != 'ensamble' || btnMostrar == 'crear' || btnMostrar == 'ver'"
-                                        @click="manejarClickVolver">
-                                        <i class="ri ri-arrow-left-s-line fs-20"></i>
-                                    </a>
+                <div id="barraSuperiorSolicitud" class="row">
+                    <div class="col-12">
+                        <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center">
+                                <a style="cursor: pointer"
+                                    v-show="tipoUser != 'ensamble' || tipoUser != 'ensamblador' || btnMostrar == 'crear' || btnMostrar == 'ver'"
+                                    @click="manejarClickVolver">
+                                    <i class="ri ri-arrow-left-s-line fs-20"></i>
+                                </a>
 
-                                    <h4 class="mb-2 mt-2 ms-2">@{{btnMostrar == 'crear' ? 'Solicitud Material' : 'Solicitudes Materiales'}}</h4>
-                                </div>
-                                <div class="page-title-right d-flex align-items-center" v-if="registroOperario.nombre">
-                                    <h4 class="mb-0" v-text="registroOperario.nombre">
-                                        </h6>
-                                </div>
-                                <button type="submit" v-if="btnMostrar != 'crear' && (registroOperario.nombre || tipoUser != 'ensamble')"
-                                    class="btn btn-sm btn-soft-primary ms-5" @click="CerrarSesion()"><i
-                                        class="bx bx-power-off font-size-16 align-middle me-1"></i>Salir</button>
-                                <button type="button" class="btn btn-success btn-sm ms-2" v-if="btnMostrar == 'crear'" @click="GuardarSolicitudMaterial()">
-                                    <i class="fas fa-save me-1"></i>Guardar
-                                </button>
+                                <h4 class="mb-2 mt-2 ms-2">@{{btnMostrar == 'crear' ? 'Solicitud Material' : 'Solicitudes Materiales'}}</h4>
                             </div>
+                            <div class="page-title-right d-flex align-items-center" v-if="registroOperario.nombre">
+                                <h4 class="mb-0" v-text="registroOperario.nombre">
+                                    </h6>
+                            </div>
+                            <button type="submit" v-if="btnMostrar != 'crear' && (registroOperario.nombre || tipoUser != 'ensamble' || tipoUser != 'ensamblador')"
+                                class="btn btn-sm btn-soft-primary ms-5" @click="CerrarSesion()"><i
+                                    class="bx bx-power-off font-size-16 align-middle me-1"></i>Salir</button>
+                            <button type="button" class="btn btn-success btn-sm ms-2" v-if="btnMostrar == 'crear'" @click="GuardarSolicitudMaterial()">
+                                <i class="fas fa-save me-1"></i>Guardar
+                            </button>
                         </div>
                     </div>
-                    <div id="listado-principal">
-                        <div>
-                            <div class="card mb-1">
-                                <div class="card-body px-2">
-                                    <div class="row">
-                                        <div class="col-12">
-                                            <div class="d-flex align-items-center">
-                                                <button type="button" @click="CambiarEstadoMaterial('todos')"
-                                                    :class="['btn btn-sm rounded-pill btn-light waves-effect me-2',
-                                                        { activeBtn: estadoActivoMaterial == 'todos' }
-                                                    ]">
-                                                    Todos
-                                                    <span class="badge bg-light text-info ms-1 rounded-pill my-1"
-                                                        v-text="solicitudes_materialesold?.length || 0"></span>
-                                                </button>
-                                                <button type="button" @click="CambiarEstadoMaterial('creado')"
-                                                    :class="['btn btn-sm rounded-pill btn-light waves-effect me-2',
-                                                        { activeBtn: estadoActivoMaterial == 'creado' }
-                                                    ]">
-                                                    Creado
-                                                    <span class="badge bg-light text-info ms-1 rounded-pill my-1"
-                                                        v-text="solicitudes_materialesold?.filter(item => item.estado == 1).length || 0"></span>
-                                                </button>
-                                                <button type="button" @click="CambiarEstadoMaterial('en_proceso')"
-                                                    :class="['btn btn-sm rounded-pill btn-light waves-effect me-2',
-                                                        { activeBtn: estadoActivoMaterial == 'en_proceso' }
-                                                    ]">
-                                                    En Proceso
-                                                    <span class="badge bg-light text-info ms-1 rounded-pill my-1"
-                                                        v-text="solicitudes_materialesold?.filter(item => item.estado == 2).length || 0"></span>
-                                                </button>
-                                                <button type="button" @click="CambiarEstadoMaterial('finalizado')"
-                                                    :class="['btn btn-sm rounded-pill btn-light waves-effect me-auto',
-                                                        { activeBtn: estadoActivoMaterial == 'finalizado' }
-                                                    ]">
-                                                    Finalizado
-                                                    <span class="badge bg-light text-info ms-1 rounded-pill my-1"
-                                                        v-text="solicitudes_materialesold?.filter(item => item.estado == 3).length || 0"></span>
-                                                </button>
-
-                                                <button type="button" class="btn btn-success ms-auto"
-                                                    @click="NuevaSolicitud()">
-                                                    <i class="ri-add-line me-1 align-middle"></i>
-                                                    Nueva Solicitud
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="card">
-                                <div class="card-body px-1 pt-0">
-                                    <div class="row border-bottom mx-1 px-0 ">
-                                        <div class=" col-1 mt-2 pb-2 pt-2 d-flex align-items-center" style="left: 0">
-                                            <h6 class="mb-0">Consecutivo</h6>
-                                        </div>
-                                        <div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center">
-                                            <h6 class="mb-0">Fecha Creación</h6>
-                                        </div>
-                                        <div class="col-4 mt-2 pb-2 pt-2  d-flex align-items-center">
-                                            <h6 class="mb-0">Radicado</h6>
-                                        </div>
-                                        <div class="col-3 mt-2 pb-2 pt-2  d-flex align-items-center">
-                                            <h6 class="mb-0">Solicitante</h6>
-                                        </div>
-                                        <div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center">
-                                            <h6 class="mb-0">Estado</h6>
-                                        </div>
-                                        <div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center">
-                                            <h6 class="mb-0">Recibido</h6>
-                                        </div>
-                                    </div>
-                                    <div class="row border-bottom card-radicado mx-1 px-0 d-flex align-items-center"
-                                        v-for="(item, index) in solicitudes_materiales" @click="MostrarSolicitud(item.id)"
-                                        style="cursor: pointer;">
-                                        <div class="col-1 d-flex align-items-center py-2">
-                                            <h5 class="fs-13 text-truncate my-2 text-info" v-text="item.consecutivo"></h5>
-                                        </div>
-                                        <div class="col-2 d-flex align-items-center py-2">
-                                            <p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0"
-                                                v-text="convertirFechaMostrar(item.fecha)"></p>
-                                        </div>
-                                        <div class="col-4 d-flex align-items-center py-2">
-                                            <div class="d-flex flex-grow-1 overflow-hidden">
-                                                <div>
-                                                    <h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado"
-                                                        v-text="item.consecutivo_radicado"></h5>
-                                                    <p class="fs-12 text-muted text-truncate mb-0 text-uppercase"
-                                                        v-text="item.nombre_obra"></p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="col-3 d-flex align-items-center py-2">
-                                            <p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0"
-                                                v-text="item.nombre_solicitante"></p>
-                                        </div>
-                                        <div class="col-1 d-flex align-items-center py-2">
-                                            <span class="badge bg-soft-info my-2  text-info"
-                                                v-show="item.estado == 1">Creado</span>
-                                            <span class="badge bg-soft-warning my-2 text-warning"
-                                                v-show="item.estado == 2">En Proceso</span>
-                                            <span class="badge bg-soft-success my-2 text-success"
-                                                v-show="item.estado == 3">Finalizado</span>
-                                        </div>
-                                        <div class="col-1 d-flex align-items-center py-2">
-                                            <span class="badge bg-light text-dark my-2 "
-                                                v-show="item.is_recibido == 0">Pendiente</span>
-                                            <span class="badge bg-success my-2 "
-                                                v-show="item.is_recibido == 1">Recibido</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div id="listado-ordenes" class="oculto">
-                        <div class="card mb-1" style="position: sticky; top: 0; z-index: 11;">
-                            <div class="card-body">
+                </div>
+                <div id="listado-principal">
+                    <div>
+                        <div class="card mb-1">
+                            <div class="card-body p-2">
                                 <div class="row">
-                                    <div class=" col-2 align-content-center">
-                                        <div class="row">
-                                            <div class="col-12">
-                                                <h6 class="mb-0">Consecutivo No</h6>
-                                            </div>
-                                            <div class="col-12">
-                                                <h5 class="fs-13 text-truncate mb-2 text-info"
-                                                    v-text="registro.consecutivo"></h5>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="align-content-center col-3">
-                                        <div class="row">
-                                            <div class="col-12">
-                                                <h6 class="mb-0">Fecha Creación</h6>
-                                            </div>
-                                            <div class="col-12">
-                                                <p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0"
-                                                    v-text="convertirFechaMostrar(registro.fecha)"></p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="align-content-center col-2">
-                                        <div class="row">
-                                            <div class="col-12">
-                                                <h6 class="mb-0">Radicado</h6>
-                                            </div>
-                                            <div class="col-12">
-                                                <h5 class="fs-13 text-truncate mb-2 text-info"
-                                                    v-text="registro.consecutivo_radicado"></h5>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class=" align-content-center col-3">
-                                        <div class="row">
-                                            <div class="col-12">
-                                                <h6 class="mb-0">Obra</h6>
-                                            </div>
-                                            <div class="col-12">
-                                                <p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0"
-                                                    v-text="registro.nombre_obra"></p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class=" align-content-center col-2">
-                                        <div class="row">
-                                            <div class="col-12">
-                                                <h6 class="mb-0">Estado</h6>
-                                            </div>
-                                            <div class="col-12">
-                                                <span class="badge bg-soft-info my-2  text-info"
-                                                    v-show="registro.estado == 1">Creado</span>
-                                                <span class="badge bg-soft-warning my-2 text-warning"
-                                                    v-show="registro.estado == 2">En Proceso</span>
-                                                <span class="badge bg-soft-success my-2 text-success"
-                                                    v-show="registro.estado == 3">Finalizado</span>
-                                            </div>
+                                    <div class="col-12">
+                                        <div class="d-flex align-items-center">
+                                            <button type="button" @click="CambiarEstadoMaterial('todos')"
+                                                :class="['btn btn-sm rounded-pill btn-light waves-effect me-2',
+                                                    { activeBtn: estadoActivoMaterial == 'todos' }
+                                                ]">
+                                                Todos
+                                                <span class="badge bg-light text-info ms-1 rounded-pill my-1"
+                                                    v-text="solicitudes_materialesold?.length || 0"></span>
+                                            </button>
+                                            <button type="button" @click="CambiarEstadoMaterial('creado')"
+                                                :class="['btn btn-sm rounded-pill btn-light waves-effect me-2',
+                                                    { activeBtn: estadoActivoMaterial == 'creado' }
+                                                ]">
+                                                Creado
+                                                <span class="badge bg-light text-info ms-1 rounded-pill my-1"
+                                                    v-text="solicitudes_materialesold?.filter(item => item.estado == 1).length || 0"></span>
+                                            </button>
+                                            <button type="button" @click="CambiarEstadoMaterial('en_proceso')"
+                                                :class="['btn btn-sm rounded-pill btn-light waves-effect me-2',
+                                                    { activeBtn: estadoActivoMaterial == 'en_proceso' }
+                                                ]">
+                                                En Proceso
+                                                <span class="badge bg-light text-info ms-1 rounded-pill my-1"
+                                                    v-text="solicitudes_materialesold?.filter(item => item.estado == 2).length || 0"></span>
+                                            </button>
+                                            <button type="button" @click="CambiarEstadoMaterial('finalizado')"
+                                                :class="['btn btn-sm rounded-pill btn-light waves-effect me-auto',
+                                                    { activeBtn: estadoActivoMaterial == 'finalizado' }
+                                                ]">
+                                                Finalizado
+                                                <span class="badge bg-light text-info ms-1 rounded-pill my-1"
+                                                    v-text="solicitudes_materialesold?.filter(item => item.estado == 3).length || 0"></span>
+                                            </button>
+
+                                            <button type="button" class="btn  btn-soft-info shadow-none me-2 py-1 ms-auto"
+                                            @click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip"
+                                            data-bs-placement="top" title="Buscar Plano"><i
+                                                class="ri-file-search-line fs-18"></i></button>
+                                            <button type="button" class="btn btn-success"
+                                                @click="NuevaSolicitud()">
+                                                <i class="ri-add-line me-1 align-middle"></i>
+                                                Nueva Solicitud
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                         <div class="card">
-                            <div class="card-header border-bottom-dashed" style="position: sticky; top: 0; z-index: 10;">
-                                <div class="d-flex align-items-center">
-                                    <h3 class="card-title mb-0 flex-grow-1">Ordenes Producción</h3>
-                                    <button class="btn btn-success ms-1" v-show="totalMaterialSeleccionado > 0" @click="RecibirMaterialSeleccionado()">
-                                        <i class="ri-checkbox-line align-middle me-1"></i>Recibir Material <span class=" badge rounded-pill bg-danger">@{{totalMaterialSeleccionado}}</span>
-                                    </button>
+                            <div class="card-body px-1 pt-0">
+                                <div class="row border-bottom mx-1 px-0 ">
+                                    <div class=" col-1 mt-2 pb-2 pt-2 d-flex align-items-center" style="left: 0">
+                                        <h6 class="mb-0">Consecutivo</h6>
+                                    </div>
+                                    <div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center">
+                                        <h6 class="mb-0">Fecha Creación</h6>
+                                    </div>
+                                    <div class="col-4 mt-2 pb-2 pt-2  d-flex align-items-center">
+                                        <h6 class="mb-0">Radicado</h6>
+                                    </div>
+                                    <div class="col-3 mt-2 pb-2 pt-2  d-flex align-items-center">
+                                        <h6 class="mb-0">Solicitante</h6>
+                                    </div>
+                                    <div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center">
+                                        <h6 class="mb-0">Estado</h6>
+                                    </div>
+                                    <div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center">
+                                        <h6 class="mb-0">Recibido</h6>
+                                    </div>
+                                </div>
+                                <div class="row border-bottom card-radicado mx-1 px-0 d-flex align-items-center"
+                                    v-for="(item, index) in solicitudes_materiales" @click="MostrarSolicitud(item.id)"
+                                    style="cursor: pointer;">
+                                    <div class="col-1 d-flex align-items-center py-2">
+                                        <h5 class="fs-13 text-truncate my-2 text-info" v-text="item.consecutivo"></h5>
+                                    </div>
+                                    <div class="col-2 d-flex align-items-center py-2">
+                                        <p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0"
+                                            v-text="convertirFechaMostrar(item.fecha)"></p>
+                                    </div>
+                                    <div class="col-4 d-flex align-items-center py-2">
+                                        <div class="d-flex flex-grow-1 overflow-hidden">
+                                            <div>
+                                                <h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado"
+                                                    v-text="item.consecutivo_radicado"></h5>
+                                                <p class="fs-12 text-muted text-truncate mb-0 text-uppercase"
+                                                    v-text="item.nombre_obra"></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-3 d-flex align-items-center py-2">
+                                        <p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0"
+                                            v-text="item.nombre_solicitante"></p>
+                                    </div>
+                                    <div class="col-1 d-flex align-items-center py-2">
+                                        <span class="badge bg-soft-info my-2  text-info"
+                                            v-show="item.estado == 1">Creado</span>
+                                        <span class="badge bg-soft-warning my-2 text-warning"
+                                            v-show="item.estado == 2">En Proceso</span>
+                                        <span class="badge bg-soft-success my-2 text-success"
+                                            v-show="item.estado == 3">Finalizado</span>
+                                    </div>
+                                    <div class="col-1 d-flex align-items-center py-2">
+                                        <span class="badge bg-light text-dark my-2 "
+                                            v-show="item.is_recibido == 0">Pendiente</span>
+                                        <span class="badge bg-success my-2 "
+                                            v-show="item.is_recibido == 1">Recibido</span>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="card-body px-1 py-0">
-                                <div class="row">
-                                    <div class="col-12 my-2">
-                                        <div class="search-box">
-                                            <input type="text" class="form-control search" id="txt_busqueda"
-                                                placeholder="Buscar...">
-                                            <i class="ri-search-line search-icon"></i>
+                        </div>
+                    </div>
+                </div>
+                <div id="listado-ordenes" class="oculto">
+                    <div class="card mb-1" style="position: sticky; top: 0; z-index: 11;">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class=" col-2 align-content-center">
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <h6 class="mb-0">Consecutivo No</h6>
+                                        </div>
+                                        <div class="col-12">
+                                            <h5 class="fs-13 text-truncate mb-2 text-info"
+                                                v-text="registro.consecutivo"></h5>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="accordion accordion-icon-none custom-accordionwithicon mb-0">
-                                    <div class="accordion" id="accordionWithicon">
-                                        <div class="accordion-item border-0">
-                                            <h2 class="accordion-header" id="accordionWithicon">
-                                                <button class="accordion-button py-2 text-muted collapsed" type="button">
-                                                    <div class="d-flex flex-wrap align-items-center w-100 gap-3">
-                                                        <div class="col-1 d-flex align-items-center">
-                                                            <div class="form-check ms-2">
-                                                                <input type="checkbox" id="Checkbox" class="form-check-input fs-17" v-model="todas_ordenes_seleccionadas" @change="SeleccionarTodasOrdenes()">
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-1 d-flex align-items-center justify-content-center">
-                                                            <h6 class="mb-0">Codigo Orden</h6>
-                                                        </div>
-                                                        <div class="col-2 d-flex align-items-center justify-content-center">
-                                                            <h6 class="mb-0">Estructura</h6>
-                                                        </div>
-                                                        <div class="col-2 d-flex align-items-center justify-content-center">
-                                                            <h6 class="mb-0">Sistema</h6>
-                                                        </div>
-                                                        <div class="d-flex align-items-center justify-content-center" :class="{'col-4' : btnMostrar == 'ver', 'col-3' : btnMostrar != 'ver'}">
-                                                            <h6 class="mb-0">Responsable</h6>
-                                                        </div>
-                                                        <div class="col-2 d-flex align-items-center justify-content-center" v-if="btnMostrar == 'crear'">
-                                                            <h6 class="mb-0">Acciones</h6>
-                                                        </div>
-                                                    </div>
-                                                </button>
-                                            </h2>
+                                <div class="align-content-center col-3">
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <h6 class="mb-0">Fecha Creación</h6>
+                                        </div>
+                                        <div class="col-12">
+                                            <p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0"
+                                                v-text="convertirFechaMostrar(registro.fecha)"></p>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="accordion custom-accordionwithicon mb-2">
-                                    <div class="accordion" id="accordionWithicon">
-                                        <div class="accordion-item" style="border-right: 0px; border-left: 0px;" v-for="orden in ordenes_produccion_radicados">
-                                            <h2 class="accordion-header" id="accordionWithicon">
-                                                <button class="accordion-button py-2 text-muted" :class="{ collapsed: !orden.estadoAcordion }" type="button" @click="orden.estadoAcordion = !orden.estadoAcordion" :aria-expanded="orden.estadoAcordion">
-                                                    <div class="d-flex flex-wrap align-items-center w-100 gap-3">
-                                                        <div class="col-1 d-flex align-items-center" @click.stop>
-                                                            <div class="form-check ms-2" @click.stop>
-                                                                <input type="checkbox" id="Checkbox" class="form-check-input fs-17" v-model="orden.seleccionado" @change="SeleccionarOrden(orden)">
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-1 d-flex align-items-center justify-content-center">
-                                                            <p class="text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="orden.orden_produccion"></p>
-                                                        </div>
-                                                        <div class="col-2 d-flex align-items-center justify-content-center">
-                                                            <p class="text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="completarConCeros(orden.numero_estructura)"></p>
-                                                        </div>
-                                                        <div class="col-2 d-flex align-items-center justify-content-center">
-                                                            <p class="text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="orden.sistema_produccion"></p>
-                                                        </div>
-                                                        <div class="d-flex align-items-center justify-content-center" :class="{'col-4' : btnMostrar == 'ver', 'col-3' : btnMostrar != 'ver'}">
-                                                            <p class="text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="orden.nombres_responsables ? orden.nombres_responsables : 'SIN DEFINIR'"></p>
-                                                        </div>
-                                                        <div class="col-2 d-flex align-items-center justify-content-center" v-if="btnMostrar == 'crear'">
-                                                            <a class="btn btn-soft-info btn-sm" @click.stop="AbrirFormularioSolicitudadMaterial(orden)" v-if="btnMostrar == 'crear'">
-                                                                <i class="ri-add-line align-middle"></i> Solicitar Material
-                                                            </a>
+                                <div class="align-content-center col-2">
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <h6 class="mb-0">Radicado</h6>
+                                        </div>
+                                        <div class="col-12">
+                                            <h5 class="fs-13 text-truncate mb-2 text-info"
+                                                v-text="registro.consecutivo_radicado"></h5>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class=" align-content-center col-3">
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <h6 class="mb-0">Obra</h6>
+                                        </div>
+                                        <div class="col-12">
+                                            <p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0"
+                                                v-text="registro.nombre_obra"></p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class=" align-content-center col-2">
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <h6 class="mb-0">Estado</h6>
+                                        </div>
+                                        <div class="col-12">
+                                            <span class="badge bg-soft-info my-2  text-info"
+                                                v-show="registro.estado == 1">Creado</span>
+                                            <span class="badge bg-soft-warning my-2 text-warning"
+                                                v-show="registro.estado == 2">En Proceso</span>
+                                            <span class="badge bg-soft-success my-2 text-success"
+                                                v-show="registro.estado == 3">Finalizado</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header border-bottom-dashed" style="position: sticky; top: 0; z-index: 10;">
+                            <div class="d-flex align-items-center">
+                                <h3 class="card-title mb-0 flex-grow-1">Ordenes Producción</h3>
+                                <button class="btn btn-success ms-1" v-show="btnMostrar == 'crear' && totalOrdenesProduccionSelecionadas > 0" @click="AbrirFormularioOrdenesSeleccionadas()">
+                                    <i class="ri-add-line align-middle me-1"></i>Solicitar Material <span class=" badge rounded-pill bg-danger">@{{totalOrdenesProduccionSelecionadas}}</span>
+                                </button>
+                                <button class="btn btn-success ms-1" v-show="totalMaterialSeleccionado > 0" @click="RecibirMaterialSeleccionado()">
+                                    <i class="ri-checkbox-line align-middle me-1"></i>Recibir Material <span class=" badge rounded-pill bg-danger">@{{totalMaterialSeleccionado}}</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body px-1 py-0">
+                            <div class="row">
+                                <div class="col-12 my-2">
+                                    <div class="search-box">
+                                        <input type="text" class="form-control search" id="txt_busqueda"
+                                            placeholder="Buscar...">
+                                        <i class="ri-search-line search-icon"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion accordion-icon-none custom-accordionwithicon mb-0">
+                                <div class="accordion" id="accordionWithicon">
+                                    <div class="accordion-item border-0">
+                                        <h2 class="accordion-header" id="accordionWithicon">
+                                            <button class="accordion-button py-2 text-muted collapsed" type="button">
+                                                <div class="d-flex flex-wrap align-items-center w-100 gap-3">
+                                                    <div class="col-1 d-flex align-items-center">
+                                                        <div class="form-check ms-2">
+                                                            <input type="checkbox" id="Checkbox" class="form-check-input fs-17" v-model="todas_ordenes_seleccionadas" @change="SeleccionarTodasOrdenes()">
                                                         </div>
                                                     </div>
-                                                </button>
-                                            </h2>
-                                            <div class="accordion-collapse " :class="{ show: orden.estadoAcordion, collapse: !orden.estadoAcordion }" :id="'collapse' + orden.id"
-                                                aria-labelledby="headingOne" >
-                                                <div class="accordion-body px-2">
-                                                    <div class="row border-bottom card-radicado mx-2">
-                                                        <div class="pb-2 px-1" :class="{'col-2': btnMostrar == 'ver', 'col-3': btnMostrar != 'ver'}">
-                                                            <h4 class="fs-13 my-1">Referencia</h4>
-                                                        </div>
-                                                        <div class="pb-2 px-1" :class="{'col-2': btnMostrar == 'ver', 'col-6': btnMostrar != 'ver'}">
-                                                            <h4 class="fs-13 my-1">Material</h4>
-                                                        </div>
-                                                        <div class="pb-2 px-1 text-end" :class="{'col-1': btnMostrar == 'ver', 'col-2': btnMostrar != 'ver'}">
-                                                            <h4 class="fs-13 my-1">@{{ btnMostrar == 'ver' ? 'Solicitado' : 'Solicitar' }}</h4>
-                                                        </div>
-                                                        <div class="col-1 pb-2 px-1 text-end" v-if="btnMostrar == 'ver'">
-                                                            <h4 class="fs-13 my-1">Recibido</h4>
-                                                        </div>
-                                                        <div class="col-1 pb-2 px-1 text-end" v-if="btnMostrar == 'ver'">
-                                                            <h4 class="fs-13 my-1">Pendiente</h4>
-                                                        </div>
-                                                        <div class="col-1 pb-2 px-1 text-end" v-if="btnMostrar == 'ver'">
-                                                            <h4 class="fs-13 my-1">Disponible</h4>
-                                                        </div>
-                                                        <div class="col-2 pb-2 px-1 text-center" v-if="btnMostrar == 'ver'">
-                                                            <h4 class="fs-13 my-1">Recibir</h4>
-                                                        </div>
-                                                        <div class="col-1 pb-2 px-1 text-center" v-if="btnMostrar == 'ver'">
-                                                            <h4 class="fs-13 my-1">Estado</h4>
-                                                        </div>
-                                                        <div class="col-1 pb-2 px-1 text-center">
-                                                            <h4 class="fs-13 my-1">Acciones</h4>
+                                                    <div class="col-1 d-flex align-items-center justify-content-center">
+                                                        <h6 class="mb-0">Codigo Orden</h6>
+                                                    </div>
+                                                    <div class="col-2 d-flex align-items-center justify-content-center">
+                                                        <h6 class="mb-0">Estructura</h6>
+                                                    </div>
+                                                    <div class="col-2 d-flex align-items-center justify-content-center">
+                                                        <h6 class="mb-0">Sistema</h6>
+                                                    </div>
+                                                    <div class="d-flex align-items-center justify-content-center" :class="{'col-4' : btnMostrar == 'ver', 'col-3' : btnMostrar != 'ver'}">
+                                                        <h6 class="mb-0">Responsable</h6>
+                                                    </div>
+                                                    <div class="col-2 d-flex align-items-center justify-content-center" v-if="btnMostrar == 'crear'">
+                                                        <h6 class="mb-0">Acciones</h6>
+                                                    </div>
+                                                </div>
+                                            </button>
+                                        </h2>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion custom-accordionwithicon mb-2">
+                                <div class="accordion" id="accordionWithicon">
+                                    <div class="accordion-item" style="border-right: 0px; border-left: 0px;" v-for="orden in ordenes_produccion_radicados">
+                                        <h2 class="accordion-header" id="accordionWithicon">
+                                            <button class="accordion-button py-2 text-muted" :class="{ collapsed: !orden.estadoAcordion }" type="button" @click="orden.estadoAcordion = !orden.estadoAcordion" :aria-expanded="orden.estadoAcordion">
+                                                <div class="d-flex flex-wrap align-items-center w-100 gap-3">
+                                                    <div class="col-1 d-flex align-items-center" @click.stop>
+                                                        <div class="form-check ms-2" @click.stop>
+                                                            <input type="checkbox" id="Checkbox" class="form-check-input fs-17" v-model="orden.seleccionado" @change="SeleccionarOrden(orden)">
                                                         </div>
                                                     </div>
-                                                    <div class="row border-bottom card-radicado mx-2" v-for="material in orden.materiales">
-                                                        <div class="d-flex align-items-center py-2" :class="{'col-2': btnMostrar == 'ver', 'col-3': btnMostrar != 'ver'}">
-                                                            <div class="row w-100">
-                                                                <div class="col-2">
-                                                                    <div class="form-check" v-show="material.estado != 3 && material.cantidad_mercada > 0">
-                                                                        <input type="checkbox" id="Checkbox" class="form-check-input fs-17" v-model="material.seleccionado" @change="SeleccionarMaterial(material, orden)">
-                                                                    </div>
-                                                                </div>
-                                                                <div class="col-10 d-flex align-items-center">
-                                                                    <h5 class="fs-13 text-truncate m-0 text-info" v-text="material.referencia"></h5>
+                                                    <div class="col-1 d-flex align-items-center justify-content-center">
+                                                        <p class="text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="orden.orden_produccion"></p>
+                                                    </div>
+                                                    <div class="col-2 d-flex align-items-center justify-content-center">
+                                                        <p class="text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="completarConCeros(orden.numero_estructura)"></p>
+                                                    </div>
+                                                    <div class="col-2 d-flex align-items-center justify-content-center">
+                                                        <p class="text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="orden.sistema_produccion"></p>
+                                                    </div>
+                                                    <div class="d-flex align-items-center justify-content-center" :class="{'col-4' : btnMostrar == 'ver', 'col-3' : btnMostrar != 'ver'}">
+                                                        <p class="text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="orden.nombres_responsables ? orden.nombres_responsables : 'SIN DEFINIR'"></p>
+                                                    </div>
+                                                    <div class="col-2 d-flex align-items-center justify-content-center" v-if="btnMostrar == 'crear'">
+                                                        <a class="btn btn-soft-info btn-sm" @click.stop="AbrirFormularioSolicitudadMaterial(orden)" v-if="btnMostrar == 'crear'">
+                                                            <i class="ri-add-line align-middle"></i> Solicitar Material
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            </button>
+                                        </h2>
+                                        <div class="accordion-collapse " :class="{ show: orden.estadoAcordion, collapse: !orden.estadoAcordion }" :id="'collapse' + orden.id"
+                                            aria-labelledby="headingOne" >
+                                            <div class="accordion-body px-2">
+                                                <div class="row border-bottom card-radicado mx-2">
+                                                    <div class="pb-2 px-1" :class="{'col-2': btnMostrar == 'ver', 'col-3': btnMostrar != 'ver'}">
+                                                        <h4 class="fs-13 my-1">Referencia</h4>
+                                                    </div>
+                                                    <div class="pb-2 px-1" :class="{'col-2': btnMostrar == 'ver', 'col-6': btnMostrar != 'ver'}">
+                                                        <h4 class="fs-13 my-1">Material</h4>
+                                                    </div>
+                                                    <div class="pb-2 px-1 text-end" :class="{'col-1': btnMostrar == 'ver', 'col-2': btnMostrar != 'ver'}">
+                                                        <h4 class="fs-13 my-1">@{{ btnMostrar == 'ver' ? 'Solicitado' : 'Solicitar' }}</h4>
+                                                    </div>
+                                                    <div class="col-1 pb-2 px-1 text-end" v-if="btnMostrar == 'ver'">
+                                                        <h4 class="fs-13 my-1">Recibido</h4>
+                                                    </div>
+                                                    <div class="col-1 pb-2 px-1 text-end" v-if="btnMostrar == 'ver'">
+                                                        <h4 class="fs-13 my-1">Pendiente</h4>
+                                                    </div>
+                                                    <div class="col-1 pb-2 px-1 text-end" v-if="btnMostrar == 'ver'">
+                                                        <h4 class="fs-13 my-1">Disponible</h4>
+                                                    </div>
+                                                    <div class="col-2 pb-2 px-1 text-center" v-if="btnMostrar == 'ver'">
+                                                        <h4 class="fs-13 my-1">Recibir</h4>
+                                                    </div>
+                                                    <div class="col-1 pb-2 px-1 text-center" v-if="btnMostrar == 'ver'">
+                                                        <h4 class="fs-13 my-1">Estado</h4>
+                                                    </div>
+                                                    <div class="col-1 pb-2 px-1 text-center">
+                                                        <h4 class="fs-13 my-1">Acciones</h4>
+                                                    </div>
+                                                </div>
+                                                <div class="row border-bottom card-radicado mx-2" v-for="material in orden.materiales">
+                                                    <div class="d-flex align-items-center py-2" :class="{'col-2': btnMostrar == 'ver', 'col-3': btnMostrar != 'ver'}">
+                                                        <div class="row w-100">
+                                                            <div class="col-2">
+                                                                <div class="form-check" v-show="material.estado != 3 && material.cantidad_mercada > 0">
+                                                                    <input type="checkbox" id="Checkbox" class="form-check-input fs-17" v-model="material.seleccionado" @change="SeleccionarMaterial(material, orden)">
                                                                 </div>
                                                             </div>
-                                                        </div>
-                                                        <div class=" d-flex align-items-center py-2" :class="{'col-2': btnMostrar == 'ver', 'col-6': btnMostrar != 'ver'}">
-                                                            <p class="text-truncate fs-12 m-0 text-uppercase px-0" v-text="material.descripcion"></p>
-                                                        </div>
-                                                        <div class=" d-flex align-items-center justify-content-end py-2" :class="{'col-1': btnMostrar == 'ver', 'col-2': btnMostrar != 'ver'}">
-                                                            <p class="text-truncate fs-12 m-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(material.cantidad_solicitada)"></p>
-                                                        </div>
-                                                        <div class="col-1 d-flex align-items-center justify-content-end py-2" v-if="btnMostrar == 'ver'">
-                                                            <p class="text-truncate fs-12 m-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(material.cantidad_recibida)"></p>
-                                                        </div>
-                                                        <div class="col-1 d-flex align-items-center justify-content-end py-2" v-if="btnMostrar == 'ver'">
-                                                            <p class="text-truncate fs-12 m-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(material.cantidad_solicitada - material.cantidad_recibida || 0)"></p>
-                                                        </div>
-                                                        <div class="col-1 d-flex align-items-center justify-content-end py-2" v-if="btnMostrar == 'ver'">
-                                                            <p class="text-truncate fs-12 m-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(material.cantidad_mercada)"></p>
-                                                        </div>
-                                                        <div class="col-2 d-flex align-items-center justify-content-center py-2" v-if="btnMostrar == 'ver'">
-                                                            <div class="input-step-wrapper" v-if="material.cantidad_mercada > 0 && material.estado != 3">
-                                                                <div class="input-step d-flex justify-content-center align-items-center w-100"
-                                                                    style="margin: 0 auto;">
-                                                                    <button type="button" class="minus" style="font-size: 18px;" @click="CambiarCantidadRecibir(material, orden, 'restar')"
-                                                                        >–</button>
-                                                                    <input type="text"
-                                                                        class="product-quantity mx-1 w-100 formato-miles"
-                                                                        style="text-align: center; font-size: 14px;"
-                                                                        :id="'txt_cantidad_recibir_' + material.idSolicitudLine"
-                                                                        @input="ValidarCantidadRecibir(material, orden)"
-                                                                        >
-                                                                    <button type="button" class="plus" style="font-size: 18px;" @click="CambiarCantidadRecibir(material, orden, 'sumar')"
-                                                                        >+</button>
-                                                                </div>
+                                                            <div class="col-10 d-flex align-items-center">
+                                                                <h5 class="fs-13 text-truncate m-0 text-info" v-text="material.referencia"></h5>
                                                             </div>
-                                                            <p v-else class="text-truncate fs-12 m-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(material.cantidad_recibir)"></p>
                                                         </div>
-                                                        <div class="col-1 d-flex align-items-center justify-content-center py-2" v-if="btnMostrar == 'ver'">
-                                                            <span class="badge bg-soft-info my-2  text-info"
-                                                                v-show="material.estado == 1">Creado</span>
-                                                            <span class="badge bg-soft-warning my-2 text-warning"
-                                                                v-show="material.estado == 2">En Proceso</span>
-                                                            <span class="badge bg-soft-success my-2 text-success"
-                                                                v-show="material.estado == 3">Finalizado</span>
+                                                    </div>
+                                                    <div class=" d-flex align-items-center py-2" :class="{'col-2': btnMostrar == 'ver', 'col-6': btnMostrar != 'ver'}">
+                                                        <p class="text-truncate fs-12 m-0 text-uppercase px-0" v-text="material.descripcion"></p>
+                                                    </div>
+                                                    <div class=" d-flex align-items-center justify-content-end py-2" :class="{'col-1': btnMostrar == 'ver', 'col-2 px-1': btnMostrar != 'ver'}">
+                                                        <p class="text-truncate fs-12 m-0 text-uppercase px-0" v-show="btnMostrar == 'ver'" v-text="FormatearNumeroMostrar(material.cantidad_solicitada)"></p>
+                                                        <div class="input-step-wrapper" v-if="btnMostrar != 'ver'">
+                                                            <div class="input-step d-flex justify-content-center align-items-center w-100"
+                                                                style="margin: 0 auto;">
+                                                                <button type="button" class="minus" style="font-size: 18px;" @click="CambiarCantidadSolicitar(material, orden, 'restar')"
+                                                                    >–</button>
+                                                                <input type="text"
+                                                                    class="product-quantity mx-1 w-100 formato-miles"
+                                                                    style="text-align: center; font-size: 14px;"
+                                                                    v-model="material.cantidad_solicitada"
+                                                                    @input="ValidarCantidadSolicitar(material, orden)"
+                                                                    >
+                                                                <button type="button" class="plus" style="font-size: 18px;" @click="CambiarCantidadSolicitar(material, orden, 'sumar')"
+                                                                    >+</button>
+                                                            </div>
                                                         </div>
-                                                        <div class="col-1 d-flex align-items-center justify-content-center py-2">
-                                                            <button class="btn btn-soft-danger btn-sm" @click="EliminarMaterial(material,orden)" v-show="btnMostrar != 'ver'">
-                                                                <i class="ri-delete-bin-line"></i>
-                                                            </button>
-                                                            <button class="btn btn-soft-success btn-sm"  v-show="btnMostrar == 'ver' && material.cantidad_mercada > 0 && material.estado != 3" @click="RecibirMaterial(material,orden)">
-                                                                <i class="ri-check-line me-1 align-middle"></i> Recibir
-                                                            </button>
+                                                    </div>
+                                                    <div class="col-1 d-flex align-items-center justify-content-end py-2" v-if="btnMostrar == 'ver'">
+                                                        <p class="text-truncate fs-12 m-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(material.cantidad_recibida)"></p>
+                                                    </div>
+                                                    <div class="col-1 d-flex align-items-center justify-content-end py-2" v-if="btnMostrar == 'ver'">
+                                                        <p class="text-truncate fs-12 m-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(material.cantidad_solicitada - material.cantidad_recibida || 0)"></p>
+                                                    </div>
+                                                    <div class="col-1 d-flex align-items-center justify-content-end py-2" v-if="btnMostrar == 'ver'">
+                                                        <p class="text-truncate fs-12 m-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(material.cantidad_mercada)"></p>
+                                                    </div>
+                                                    <div class="col-2 d-flex align-items-center justify-content-center py-2" v-if="btnMostrar == 'ver'">
+                                                        <div class="input-step-wrapper" v-if="material.cantidad_mercada > 0 && material.estado != 3">
+                                                            <div class="input-step d-flex justify-content-center align-items-center w-100"
+                                                                style="margin: 0 auto;">
+                                                                <button type="button" class="minus" style="font-size: 18px;" @click="CambiarCantidadRecibir(material, orden, 'restar')"
+                                                                    >–</button>
+                                                                <input type="text"
+                                                                    class="product-quantity mx-1 w-100 formato-miles"
+                                                                    style="text-align: center; font-size: 14px;"
+                                                                    :id="'txt_cantidad_recibir_' + material.idSolicitudLine"
+                                                                    @input="ValidarCantidadRecibir(material, orden)"
+                                                                    >
+                                                                <button type="button" class="plus" style="font-size: 18px;" @click="CambiarCantidadRecibir(material, orden, 'sumar')"
+                                                                    >+</button>
+                                                            </div>
                                                         </div>
+                                                        <p v-else class="text-truncate fs-12 m-0 text-uppercase px-0" v-text="FormatearNumeroMostrar(material.cantidad_recibir)"></p>
+                                                    </div>
+                                                    <div class="col-1 d-flex align-items-center justify-content-center py-2" v-if="btnMostrar == 'ver'">
+                                                        <span class="badge bg-soft-info my-2  text-info"
+                                                            v-show="material.estado == 1">Creado</span>
+                                                        <span class="badge bg-soft-warning my-2 text-warning"
+                                                            v-show="material.estado == 2">En Proceso</span>
+                                                        <span class="badge bg-soft-success my-2 text-success"
+                                                            v-show="material.estado == 3">Finalizado</span>
+                                                    </div>
+                                                    <div class="col-1 d-flex align-items-center justify-content-center py-2">
+                                                        <button class="btn btn-soft-danger btn-sm" @click="EliminarMaterial(material,orden)" v-show="btnMostrar != 'ver'">
+                                                            <i class="ri-delete-bin-line"></i>
+                                                        </button>
+                                                        <button class="btn btn-soft-success btn-sm"  v-show="btnMostrar == 'ver' && material.cantidad_mercada > 0 && material.estado != 3" @click="RecibirMaterial(material,orden)">
+                                                            <i class="ri-check-line me-1 align-middle"></i> Recibir
+                                                        </button>
                                                     </div>
                                                 </div>
                                             </div>
@@ -552,25 +572,25 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="card-footer">
-                                <div class="align-items-center justify-content-between row text-center text-sm-start">
-                                    <div class="col-sm d-flex">
-                                        <div class="text-muted">
-                                            Mostrando <span class="fw-semibold"
-                                                v-text="ordenes_produccion_radicados?.length || 0"></span> Resultados
-                                        </div>
+                        </div>
+                        <div class="card-footer">
+                            <div class="align-items-center justify-content-between row text-center text-sm-start">
+                                <div class="col-sm d-flex">
+                                    <div class="text-muted">
+                                        Mostrando <span class="fw-semibold"
+                                            v-text="ordenes_produccion_radicados?.length || 0"></span> Resultados
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div v-if="isMobile">
+                <!--<div v-if="isMobile">
                     <div class="row oculto" id="barraSuperiorSolicitud" style="position: sticky; top: 0; z-index: 11;">
                         <div class="col-12 px-1">
                             <div class="card mb-1">
                                 <div class="card-header p-1">
-                                    <a v-if="tipoUser != 'ensamble' || btnMostrarOrdenes == 'ver' || btnMostrarSolicitud == 'ver'"
+                                    <a v-if="tipoUser != 'ensamble' || tipoUser != 'ensamblador' || btnMostrarOrdenes == 'ver' || btnMostrarSolicitud == 'ver'"
                                         @click="manejarClickVolver"
                                         style="cursor: pointer; position: absolute; left: 10px; top: 50%; transform: translateY(-50%);"
                                         class="d-flex align-items-center text-muted fs-14">
@@ -775,7 +795,7 @@
                             </div>
                         </div>
                     </div>
-                </div>
+                </div>-->
             </div>
             <div id="vista-principal-pc" v-if="!isMobile && vistaActiva == 'control_ensamble'">
                 <div id="barraSuperior" class="row">
@@ -855,14 +875,16 @@
                                 </div>
                             </div>
                             <div class="col-2 d-flex align-items-center justify-content-end pe-4">
-                                {{-- <button type="button" class="btn  btn-info shadow-none me-2"
+                                <button type="button" class="btn  btn-info shadow-none me-1" data-bs-toggle="tooltip"
+                                    data-bs-placement="top" title="Ver Solicitudes"
                                     @click="MostrarSolicitudMaterial()"><i
-                                        class="ri-file-add-line align-bottom fs-14"></i></button> --}}
+                                        class="ri-file-list-line align-bottom me-1"></i>Solicitudes</button>
                                 <button type="button" class="btn  btn-soft-info shadow-none py-1 me-1"
                                     @click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip"
                                     data-bs-placement="top" title="Buscar Plano"><i
                                         class="ri-file-search-line fs-20"></i></button>
-                                <button type="button" class="btn  btn-primary shadow-none" @click="MostrarFiltros()"><i
+                                <button type="button" class="btn  btn-primary shadow-none" data-bs-toggle="tooltip"
+                                    data-bs-placement="top" title="Filtrar" @click="MostrarFiltros()"><i
                                         class="ri-filter-line align-bottom fs-14"></i></button>
                             </div>
                         </div>
@@ -1762,19 +1784,19 @@
                     </div>
                     <div class="row border-bottom" v-show="mostrarBuscarMaterial">
                         <div class="col-12 px-1 my-2">
-                            <div class="search-box" v-show="tipoVistaMaterial == 'cantidadesMaterial'">
+                            <div class="search-box">
                                 <input type="text" class="form-control search" id="txt_busqueda_material"
                                     placeholder="Buscar Material" @keyup="BuscarMaterial()">
                                 <i class="ri-search-line search-icon"></i>
                             </div>
-                            <div class="search-box" v-show="tipoVistaMaterial != 'cantidadesMaterial'">
+                            {{-- <div class="search-box" v-show="tipoVistaMaterial != 'cantidadesMaterial'">
                                 <input type="text" class="form-control search" id="txt_busqueda_material_confirmar"
                                     placeholder="Buscar Material" @keyup="BuscarMaterialConfirmar()">
                                 <i class="ri-search-line search-icon"></i>
-                            </div>
+                            </div> --}}
                         </div>
                     </div>
-                    <div class="row" v-show="tipoVistaMaterial == 'cantidadesMaterial'">
+                    <div class="row" v-show="tipoVistaMaterial == 'cantidadesMaterial' || tipoVistaMaterial == 'ordenesSeleccionadas'">
                         <div class="col-12 px-1 mt-2" v-for="(material, index) in materiales" :key="index">
                             <div class="form-check card-radio w-100">
                                 <input type="checkbox" class="form-check-input d-none" :id="'material_' + index"
@@ -1852,7 +1874,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="row" v-show="tipoVistaMaterial != 'cantidadesMaterial'">
+                    <!--<div class="row" v-show="tipoVistaMaterial != 'cantidadesMaterial'">
                         <div class="col-12 px-1 mt-2">
                             <ul class="list-unstyled mb-0">
                                 <li class="pb-2" v-for="material in materialesConfirmar">
@@ -1899,19 +1921,19 @@
                                 </li>
                             </ul>
                         </div>
-                    </div>
+                    </div>-->
                 </div>
                 <div class="offcanvas-footer border-top">
                     <div class="p-3">
                         <div class="row">
                             <div class="col-6">
-                                <button
+                                {{-- <button
                                     class="btn btn-soft-primary w-100 h-100 d-flex align-items-center justify-content-center fs-14"
                                     v-if="tipoVistaMaterial != 'cantidadesMaterial'"
                                     @click="tipoVistaMaterial = 'cantidadesMaterial'"><i
-                                        class="ri ri-arrow-left-s-line fs-14 ms-1"></i>Volver</button>
+                                        class="ri ri-arrow-left-s-line fs-14 ms-1"></i>Volver</button> --}}
                                 <button class="btn btn-light w-100 h-100 fs-14"
-                                    v-if="tipoVistaMaterial == 'cantidadesMaterial'" data-bs-dismiss="offcanvas"
+                                    data-bs-dismiss="offcanvas"
                                     aria-label="Close">Cerrar</button>
                             </div>
                             <div class="col-6">
@@ -1920,7 +1942,6 @@
                                     @click="GuardarMaterialesSeleccionados()">Guardar Materiales</button> --}}
                                 <button
                                     class="btn btn-success w-100 h-100 d-flex align-items-center justify-content-center fs-14"
-                                    v-if="tipoVistaMaterial == 'cantidadesMaterial'"
                                     @click="GuardarMaterialesSeleccionados()">Confirmar Materiales</button>
                             </div>
                         </div>
