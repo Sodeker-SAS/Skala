@@ -1,6 +1,7 @@
 var vue_materiales = new Vue({
     el: "#app",
     data: {
+        lista_acabados: [],
         archivoNombre: null,
         tablaSeleccionada:"1",
         perfiles: [],
@@ -60,6 +61,15 @@ var vue_materiales = new Vue({
             codigo_proveedor:"",
             tipo:"",
         },
+
+        actualizados_acabados: [],
+        actualizados_accesorios: [],
+        actualizados_perfiles: [],
+        actualizados_vidrios: [],
+        nuevos_acabados: [],
+        nuevos_accesorios: [],
+        nuevos_perfiles: [],
+        nuevos_vidrios: [],
     },
     methods: {
         formatearMoneda(valor) {
@@ -67,13 +77,13 @@ var vue_materiales = new Vue({
             
             const numero = Number(valor);
             return numero.toLocaleString('en-US', {
-              style: 'currency',
-              currency: 'USD',
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
             });
-          },
-          
+        },
+
         busquedaTable() {
             let tabla = this.tablaSeleccionada;
             var dato = $("#txt_busqueda_datatable").val().toLowerCase();
@@ -338,41 +348,42 @@ var vue_materiales = new Vue({
 
         inicializarDropzone() {
             const dropzoneElement = document.querySelector(".dropzoneAdjunto");
-          
+        
             if (dropzoneElement.dropzone) {
               dropzoneElement.dropzone.destroy(); // evitar múltiples inicializaciones
             }
-          
+        
             const myDropzone = new Dropzone(dropzoneElement, {
-              url: "/ruta/dummy", // No se usa si no estás subiendo aquí
-              autoProcessQueue: false,
-              addRemoveLinks: false,
-              dictDefaultMessage: "Arrastra los archivos o haz clic aquí",
-              previewsContainer: false,
-              init: function () {
-                this.on("addedfile", (file) => {
-                  this.vueInstance.registro = file; // guardamos el archivo
-                  this.vueInstance.archivoNombre = file.name;
-                  console.log("Archivo agregado:", file.name);
-                });
-              }
+                url: "/ruta/dummy", // No se usa si no estás subiendo aquí
+                autoProcessQueue: false,
+                addRemoveLinks: false,
+                dictDefaultMessage: "Arrastra los archivos o haz clic aquí",
+                previewsContainer: false,
+                init: function () {
+                    this.on("addedfile", (file) => {
+                        this.vueInstance.registro = file; // guardamos el archivo
+                        this.vueInstance.archivoNombre = file.name;
+                        console.log("Archivo agregado:", file.name);
+                    });
+                }
             });
-          
+
             // Guardar referencia al componente Vue
             myDropzone.vueInstance = this;
         },
+
         CerrarModal(){
             this.EliminarArchivo();
         },
 
         ListarArchivosContrato() {
             const file = this.registro;
-          
+        
             if (!file) {
-              console.warn("No hay archivo seleccionado");
-              return;
+                console.warn("No hay archivo seleccionado");
+                return;
             }
-          
+
             const formData = new FormData();
             formData.append("archivo", file);
 
@@ -382,21 +393,20 @@ var vue_materiales = new Vue({
             formData.append("acabados", document.getElementById("formCheckAcabados").checked ? "1" : "0");
             formData.append("todos", document.getElementById("formCheckTodos").checked ? "1" : "0");
 
-          
             Swal.fire({
                 title: 'Cargando...',
                 text: 'Espere mientras se procesa el archivo',
                 allowOutsideClick: false,
                 didOpen: () => {
-                  Swal.showLoading();
+                    Swal.showLoading();
                 }
-              });
+            });
             fetch("/ImportarMateriales", {
-              method: "POST",
-              body: formData,
-              headers: {
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-              }
+                method: "POST",
+                body: formData,
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                }
             })
             .then(response => response.json())
             
@@ -409,6 +419,45 @@ var vue_materiales = new Vue({
                         text: 'Datos importados correctamente',
                         timer: 1500
                     });
+
+                    const toArray = (v) => Array.isArray(v) ? v : [];
+
+                    const acabadosNuevos = toArray(data.nuevos_acabados);
+                    const acabadosActualizados = toArray(data.actualizados_acabados);
+
+                    this.lista_acabados = [
+                        ...acabadosNuevos.map(a => ({ ...a, estado: 'nuevo' })),
+                        ...acabadosActualizados.map(a => ({ ...a, estado: 'actualizado' }))
+                    ];
+
+                    this.actualizados_accesorios = data.actualizados_accesorios
+                    this.actualizados_perfiles = data.actualizados_perfiles
+                    this.actualizados_vidrios = data.actualizados_vidrios
+
+                    this.nuevos_accesorios = data.nuevos_accesorios
+                    this.nuevos_perfiles = data.nuevos_perfiles
+                    this.nuevos_vidrios = data.nuevos_vidrios
+
+                    const modalInfo = new bootstrap.Modal(document.getElementById('modalImportados'));
+                    modalInfo.show();
+
+                    const modalElement = document.getElementById('exampleModalImportar');
+                    const modal = bootstrap.Modal.getInstance(modalElement)
+                    modal.hide(); 
+                    if ($.fn.dataTable.isDataTable("#table_nuevos_acabados")) {
+                        var table = $("#table_nuevos_acabados").DataTable();
+                        table.destroy();
+                    }
+                    this.$nextTick(() => {
+                        vue_global.ajax_datatable_peticion(
+                            "table_nuevos_acabados",
+                            10
+                        );
+                    });
+
+                    const offcanvasElement = document.getElementById('offcanvasRight');
+                    const offcanvas = new bootstrap.Offcanvas(offcanvasElement);
+                    offcanvas.show();
                     this.Listar();
                 }
 
@@ -436,6 +485,8 @@ var vue_materiales = new Vue({
                 }
             })
             .catch(error => {
+                console.log(error);
+                
                 Swal.close(); // Cerrar el spinner
                 Swal.fire({
                     icon: 'error',
@@ -453,6 +504,7 @@ var vue_materiales = new Vue({
               this.dropzone.removeAllFiles(true); // Elimina todos los archivos internamente de Dropzone
             }
         },
+
         SeleccionarPerfil(id){
             this.registroPerfil.codigo = ""
             this.registroPerfil.referencia=""
@@ -481,6 +533,7 @@ var vue_materiales = new Vue({
             ]);
 
         },
+
         SeleccionarVidrio(id){
             this.registroVidrio.codigo = ""
             this.registroVidrio.tratamiento=""
@@ -536,6 +589,7 @@ var vue_materiales = new Vue({
                 },
             ]);
         },
+
         SeleccionarAcabado(id){
             this.registroAcabado.codigo = ""
             this.registroAcabado.descripcion="" 

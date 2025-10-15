@@ -435,7 +435,7 @@ Route::get('compras-update', [RadicacionComprasController::class,'ActualizarComp
 
 Route::post('ActualizarRadicadoCompras', [RadicacionComprasController::class,'ActualizarRadicadoCompras'])->middleware('auth');
 Route::post('EnviarRadicadoAlmacen', [RadicacionComprasController::class,'EnviarRadicadoAlmacen'])->middleware('auth');
-Route::post('ListarSolicitudesRadicado', [RadicacionComprasController::class,'ListarSolicitudesRadicado'])->middleware('auth');
+// Route::post('ListarSolicitudesMateriales', [RadicacionComprasController::class,'ListarSolicitudesMateriales'])->middleware('auth');
 Route::post('EnviarMaterial', [RadicacionComprasController::class,'EnviarMaterial'])->middleware('auth');
 Route::post('EnviarMaterialSeleccionado', [RadicacionComprasController::class,'EnviarMaterialSeleccionado'])->middleware('auth');
 
@@ -945,6 +945,15 @@ Route::post('ConfirmarCantidadSolicitud', [ControlEnsambleController::class, 'Co
 Route::post('ConfirmarMaterialSeleccionado', [ControlEnsambleController::class, 'ConfirmarMaterialSeleccionado'])->middleware('auth');
 Route::post('ListarSolicitudesGestionadas', [ControlEnsambleController::class, 'ListarSolicitudesGestionadas'])->middleware('auth');
 
+//Rutas Solicitud Material
+Route::post('GuardarSolicitudMaterial', [ControlEnsambleController::class, 'GuardarSolicitudMaterial'])->middleware('auth');
+Route::post('MostrarSolicitudMaterialAgrupado', [ControlEnsambleController::class, 'MostrarSolicitudMaterialAgrupado'])->middleware('auth');
+Route::post('GuardarMaterialMercado', [ControlEnsambleController::class, 'GuardarMaterialMercado'])->middleware('auth');
+Route::post('MercarMaterialesSeleccionados', [ControlEnsambleController::class, 'MercarMaterialesSeleccionados'])->middleware('auth');
+Route::post('ConsultarSolicitudesSeleccionadas', [ControlEnsambleController::class, 'ConsultarSolicitudesSeleccionadas'])->middleware('auth');
+Route::post('RecibirMaterial', [ControlEnsambleController::class, 'RecibirMaterial'])->middleware('auth');
+Route::post('RecibirMaterialSeleccionado', [ControlEnsambleController::class, 'RecibirMaterialSeleccionado'])->middleware('auth');
+
 //=========FIN CONTROL PRODUCCION=========
 // Notificaciones
 Route::post('NuevaNotificacion', [NotificacionesController::class, 'NuevaNotificacion'])->middleware('auth');
@@ -1064,7 +1073,7 @@ Route::post('CalcularTotalesCotizacionPost', [CotizacionesController::class, 'Ca
 Route::post('ListarCotizaciones', [CotizacionesController::class, 'ListarCotizaciones'])->middleware('auth');
 Route::post('ObtenerInformacionGeneralCotizacion', [CotizacionesController::class, 'ObtenerInformacionGeneralCotizacion'])->middleware('auth');
 Route::post('ObtenerUrlSistema', [CotizacionesController::class, 'ObtenerUrlSistema'])->middleware('auth');
-Route::get('GenerarExcelCotizacion/{id_cotizacion}/{id_version}', [CotizacionesController::class, 'GenerarExcelCotizacion'])->middleware('auth');
+Route::get('GenerarExcelCotizacion/{id_cotizacion}/{id_version}/{tipoExportable}', [CotizacionesController::class, 'GenerarExcelCotizacion'])->middleware('auth');
 Route::get('GenerarExcelCotizacionClientes/{id_cotizacion}', [CotizacionesController::class, 'GenerarExcelCotizacionClientes'])->middleware('auth');
 Route::post('GenerarPDFCotizacion', [CotizacionesController::class, 'GenerarPDFCotizacion'])->middleware('auth');
 Route::post('ObtenerViaticosCotizacion', [CotizacionesController::class, 'ObtenerViaticosCotizacion'])->middleware('auth');

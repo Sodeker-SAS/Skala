@@ -6,6 +6,58 @@
 
 @section('content')
 <div id="app" style="padding: 1%;">
+  <!-- right offcanvas -->
+  <div class="modal fade" id="modalImportados" tabindex="-1" aria-labelledby="modalImportadosLabel" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen">
+      <div class="modal-content">
+      
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalImportadosLabel">Datos Importados</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+      
+        <div class="modal-body">
+          <div class="container-fluid">
+            <div class="table-responsive">
+              <table class="table table-striped mb-0 w-100">
+                <thead class="text-muted table-light">
+                  <tr>
+                    <th>Código</th>
+                    <th>Descripción</th>
+                    <th>Tratamiento</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="acabado in lista_acabados" :key="acabado.codigo">
+                    <td><strong class="text-info">@{{ acabado.codigo }}</strong></td>
+                    <td>@{{ acabado.descripcion }}</td>
+                    <td class="text-uppercase">@{{ acabado.tratamiento_fppro }}</td>
+                    <td>
+                      <span
+                        :class="{
+                          'badge bg-success': acabado.estado === 'nuevo',
+                          'badge bg-warning text-dark': acabado.estado === 'actualizado'
+                        }"
+                      >
+                        @{{ acabado.estado }}
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
   <div class="modal fade" id="exampleModalImportar" tabindex="-1" aria-labelledby="exampleModalImportar" aria-hidden="true">
     <div class="modal-dialog modal-lg">
       <div class="modal-content">

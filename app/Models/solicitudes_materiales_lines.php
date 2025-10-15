@@ -12,9 +12,12 @@ class solicitudes_materiales_lines extends Model
     protected $fillable = [
         'id',
         'id_radicado',
+        'id_orden_produccion',
         'id_solicitud_material',
         'id_material',
-        'cantidad',
+        'cantidad_solicitada',
+        'cantidad_mercada',
+        'cantidad_recibida',
         'estado',
         'id_usuario_crea',
         'id_usuario_modifica',

@@ -171,6 +171,7 @@
                         Auth::user()->hasRole('supervisor_calidad') ||
                         Auth::user()->hasRole('ensamble') ||
                         Auth::user()->hasRole('vidrio') ||
+                        Auth::user()->hasRole('asistenteCalidad') ||
                         Auth::user()->hasRole('auditoriaProduccion')
                         )
                         <li class="nav-item">
@@ -198,6 +199,8 @@
                                         !Auth::user()->hasRole('supervisor_calidad') &&
                                         !Auth::user()->hasRole('ensamble') &&
                                         !Auth::user()->hasRole('vidrio') &&
+                                        !Auth::user()->hasRole('asistenteCalidad') &&
+                                        !Auth::user()->hasRole('direccionCalidad') &&
                                         !Auth::user()->hasRole('auditoriaProduccion')
                                         )
                                     <li class="nav-item">
@@ -212,6 +215,8 @@
                                     !Auth::user()->hasRole('supervisor_vidrio') &&
                                     !Auth::user()->hasRole('supervisor_calidad') &&
                                     !Auth::user()->hasRole('ensamble') &&
+                                    !Auth::user()->hasRole('asistenteCalidad') &&
+                                    !Auth::user()->hasRole('direccionCalidad') &&
                                     !Auth::user()->hasRole('vidrio')
                                     )
                                     <li class="nav-item">
@@ -225,7 +230,7 @@
                                             <a href="produccion-sistemas" class="nav-link">Sistemas</a>
                                         </li>
                                     @endif
-                                    @if(Auth::user()->hasRole('admin') )
+                                    @if(Auth::user()->hasRole('admin') || Auth::user()->hasRole('asistenteCalidad') || Auth::user()->hasRole('direccionCalidad')  || Auth::user()->hasRole('asistenteproduccion') || Auth::user()->hasRole('liderproduccion'))
                                         <li class="nav-item">
                                             <a href="formulario-calidad" class="nav-link">Formulario Calidad</a>
                                         </li>
