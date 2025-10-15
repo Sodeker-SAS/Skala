@@ -31,6 +31,7 @@ Vue.component("comp-mostrar-cotizacion", {
         notas: "",
         fechaCreacion: "",
         estado: "",
+        isBeneficioTributario: "",
         participantes: [],
       },
 
@@ -163,6 +164,7 @@ Vue.component("comp-mostrar-cotizacion", {
             this.informacionGeneral.colorAluminio = respuesta.cotizacion.color_aluminio;
             this.informacionGeneral.estado = respuesta.cotizacion.estado;
             this.informacionGeneral.participantes = respuesta.participantes;
+            this.informacionGeneral.isBeneficioTributario = respuesta.cotizacion.is_beneficio_tributario;
 
             // Inicializar tooltips para los participantes
             this.inicializarTooltipsParticipantes();
@@ -196,8 +198,9 @@ Vue.component("comp-mostrar-cotizacion", {
       this.$refs.cotizacionTotales.Calcular();
     },
 
-    ExportarExcelCotizacion() {
-      
+    ExportarExcelCotizacion(tipoExportable) {
+      this.tipoExportable = tipoExportable;
+
       if (this.informacionGeneral.estado != 3) { // Solo se puede exportar si la cotización está aprobada
         return;
       }
@@ -214,8 +217,9 @@ Vue.component("comp-mostrar-cotizacion", {
       window.open(url, '_blank'); // o location.href = url;
     },
 
-    ExportarPDFCotizacion() {
-
+    ExportarPDFCotizacion(tipoExportable) {
+      this.tipoExportable = tipoExportable;
+      
       let registro ={
         idCotizacion: this.idCotizacion,
         idVersion: this.idVersionSeleccionada
@@ -1513,7 +1517,9 @@ Vue.component("comp-mostrar-cotizacion", {
                     </div>
 
                     <div class="pt-3 border-top border-top-dashed mt-3">
-                      <h6 class="mb-3 fw-semibold text-uppercase">Recursos</h6>
+                      <div class="d-flex">
+                        <h6 class="mb-3 fw-semibold text-uppercase">Recursos</h6>
+                      </div>
                       <div class="row g-3">
                         <div class="col-xxl-6 col-lg-6">
                           <div class="border rounded border-dashed p-2">
@@ -1527,7 +1533,7 @@ Vue.component("comp-mostrar-cotizacion", {
                               </div>
                               <div class="flex-grow-1 overflow-hidden">
                                 <h5 class="fs-13 mb-1">
-                                  <a href="#" class="text-body text-truncate d-block" @click="ExportarExcelCotizacion()">cotizacion.xls</a>
+                                  <a href="#" class="text-body text-truncate d-block" >cotizacion.xls</a>
                                 </h5>
                                 <div>
                                   2.2MB [
@@ -1541,11 +1547,23 @@ Vue.component("comp-mostrar-cotizacion", {
                                   ]
                                 </div>
                               </div>
-                              <div class="flex-shrink-0 ms-2">
+                              <div class="flex-shrink-0 ms-2 px-3" v-if="informacionGeneral.estado == 3">
                                 <div class="d-flex gap-1">
-                                  <button type="button" class="btn btn-icon text-muted btn-sm fs-18" @click="ExportarExcelCotizacion()" v-if="informacionGeneral.estado == 3">
+                                  <button type="button" class="btn btn-icon text-muted btn-sm fs-18" @click="ExportarExcelCotizacion('general')" v-if="informacionGeneral.isBeneficioTributario != 1">
                                     <i class="ri-download-2-line"></i>
                                   </button>
+                                  <div class="flex-shrink-0" v-if="informacionGeneral.isBeneficioTributario == 1">
+                                    <div class="dropdown card-header-dropdown">
+                                      <a class="text-reset dropdown-btn" href="#" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                        <span class="text-muted fs-16"><i class="ri-download-2-line align-middle"></i></span>
+                                      </a>
+                                      <div class="dropdown-menu dropdown-menu-end" data-popper-placement="bottom-end">
+                                        <a class="dropdown-item" href="#" @click="ExportarExcelCotizacion('general')">General</a>
+                                        <a class="dropdown-item" href="#" @click="ExportarExcelCotizacion('suministros')">Suministro</a>
+                                        <a class="dropdown-item" href="#" @click="ExportarExcelCotizacion('instalacion')">Instalación</a>
+                                      </div>
+                                    </div>
+                                  </div>
                                 </div>
                               </div>
                             </div>
@@ -1582,14 +1600,14 @@ Vue.component("comp-mostrar-cotizacion", {
                             <div class="d-flex align-items-center">
                               <div class="flex-shrink-0 me-3">
                                 <div class="avatar-sm">
-                                  <div :class="informacionGeneral.estado == 3 ? 'avatar-title bg-light text-success rounded fs-24' : 'avatar-title bg-light text-muted rounded fs-24'">
+                                  <div :class="informacionGeneral.estado == 3 ? 'avatar-title bg-light text-danger rounded fs-24' : 'avatar-title bg-light text-muted rounded fs-24'">
                                     <i class="ri-file-ppt-2-line"></i>
                                   </div>
                                 </div>
                               </div>
                               <div class="flex-grow-1 overflow-hidden">
                                 <h5 class="fs-13 mb-1">
-                                  <a href="#" class="text-body text-truncate d-block" @click="ExportarPDFCotizacion()">cotizacion.pdf</a>
+                                  <a href="#" class="text-body text-truncate d-block">cotizacion.pdf</a>
                                 </h5>
                                 <div>
                                   2.2MB [
@@ -1603,11 +1621,23 @@ Vue.component("comp-mostrar-cotizacion", {
                                   ]
                                 </div>
                               </div>
-                              <div class="flex-shrink-0 ms-2">
+                              <div class="flex-shrink-0 ms-2 px-3" v-if="informacionGeneral.estado == 3">
                                 <div class="d-flex gap-1">
-                                  <button type="button" class="btn btn-icon text-muted btn-sm fs-18" @click="ExportarPDFCotizacion()" v-if="informacionGeneral.estado == 3">
+                                  <button type="button" class="btn btn-icon text-muted btn-sm fs-18" @click="ExportarPDFCotizacion('general')" v-if="informacionGeneral.isBeneficioTributario != 1">
                                     <i class="ri-download-2-line"></i>
                                   </button>
+                                  <div class="flex-shrink-0" v-if="informacionGeneral.isBeneficioTributario == 1">
+                                    <div class="dropdown card-header-dropdown">
+                                      <a class="text-reset dropdown-btn" href="#" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                        <span class="text-muted fs-16"><i class="ri-download-2-line align-middle"></i></span>
+                                      </a>
+                                      <div class="dropdown-menu dropdown-menu-end" data-popper-placement="bottom-end">
+                                        <a class="dropdown-item" href="#" @click="ExportarPDFCotizacion('general')">General</a>
+                                        <a class="dropdown-item" href="#" @click="ExportarPDFCotizacion('suministros')">Suministro</a>
+                                        <a class="dropdown-item" href="#" @click="ExportarPDFCotizacion('instalacion')">Instalación</a>
+                                      </div>
+                                    </div>
+                                  </div>
                                 </div>
                               </div>
                             </div>

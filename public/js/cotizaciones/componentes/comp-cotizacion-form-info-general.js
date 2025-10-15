@@ -22,6 +22,7 @@ Vue.component("comp-cotizacion-form-info-general", {
         idTipoIva: '',
         idRangoValorEstimado: '',
         idAcabadoAluminio: '',
+        isBeneficioTributario: '0',
         notas: '',
       },
 
@@ -81,6 +82,11 @@ Vue.component("comp-cotizacion-form-info-general", {
       $("#sel-color-aluminio").change(function () {
         var dato = $("#sel-color-aluminio").val();
         self.registro.idAcabadoAluminio = dato;
+      });
+
+      $("#sel-beneficio-tributario").change(function () {
+        var dato = $("#sel-beneficio-tributario").val();
+        self.registro.isBeneficioTributario = dato;
       });
 
       $(".flatpickr-form-cotizacion").flatpickr({
@@ -299,6 +305,7 @@ Vue.component("comp-cotizacion-form-info-general", {
         idTipoIva: this.registro.idTipoIva,
         idRangoValorEstimado: this.registro.idRangoValorEstimado,
         idAcabadoAluminio: this.registro.idAcabadoAluminio,
+        isBeneficioTributario: this.registro.isBeneficioTributario,
         notas: this.registro.notas,
       }
 
@@ -475,6 +482,7 @@ Vue.component("comp-cotizacion-form-info-general", {
               this.registro.idTipoIva = parametros.id_tipo_iva;
               this.registro.idRangoValorEstimado = parametros.id_configuracion_rango;
               this.registro.idAcabadoAluminio = parametros.id_acabado_aluminio;
+              this.registro.isBeneficioTributario = cot.is_beneficio_tributario;
               this.registro.notas             = cot.notas || '';
 
               $("#sel-clasificacion-cotizacion").val(this.registro.clasificacionCot).trigger('change');
@@ -482,6 +490,7 @@ Vue.component("comp-cotizacion-form-info-general", {
               $("#sel-iva").val(this.registro.idTipoIva).trigger('change');
               $("#sel-valor-estimado").val(this.registro.idRangoValorEstimado).trigger('change');
               $("#sel-color-aluminio").val(this.registro.idAcabadoAluminio).trigger('change');
+              $("#sel-beneficio-tributario").val(this.registro.isBeneficioTributario).trigger('change');
             }
             resolve();
           }
@@ -792,7 +801,7 @@ Vue.component("comp-cotizacion-form-info-general", {
                         </select>
                       </div>
                     </div>
-                    <div class="col-6">
+                    <div class="col-3">
                       <div class="mb-3">
                         <label class="form-label" for="form-date-instalacion">Color aluminio</label>
                         <select class="form-select select2-form-cotizacion" id="sel-color-aluminio">
@@ -800,6 +809,16 @@ Vue.component("comp-cotizacion-form-info-general", {
                           <option v-for="item in acabadosAluminio" :value="item.id">
                             {{ item.nombre_acabado }}
                           </option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div class="col-3">
+                      <div class="mb-3">
+                        <label class="form-label" for="form-date-instalacion">¿Aplica beneficio tributario?</label>
+                        <select class="form-select select2-form-cotizacion" id="sel-beneficio-tributario">
+                          <option value="0" selected>NO</option>
+                          <option value="1">SI</option>
                         </select>
                       </div>
                     </div>
