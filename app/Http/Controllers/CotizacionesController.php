@@ -411,6 +411,7 @@ class CotizacionesController extends Controller {
                 $cotizacion->id_clasificacion_obra    = $datos->clasificacionObra;
                 $cotizacion->fecha_estimada_contratacion = $datos->fechaContratacion;
                 $cotizacion->fecha_estimada_instalacion  = $datos->fechaInstalacion;
+                $cotizacion->is_beneficio_tributario   = $datos->isBeneficioTributario;
                 $cotizacion->notas                    = $datos->notas ?? null;
                 $cotizacion->id_usuario_modifica      = auth()->id();
                 $cotizacion->updated_at               = $now;
@@ -3328,6 +3329,7 @@ class CotizacionesController extends Controller {
                     'c.codigo',
                     'c.fecha_estimada_contratacion',
                     'c.fecha_estimada_instalacion',
+                    'c.is_beneficio_tributario',
                     DB::raw('DATE(c.created_at) AS fecha_creacion'),
                     'c.notas',
                     'c.estado',
@@ -4591,16 +4593,16 @@ class CotizacionesController extends Controller {
                     $sheet->setCellValue("H" . $row_sub2, "Sub Total:");
                     $sheet->setCellValue("J" . $row_sub2, $subTotal);
 
-                    $costoAdministracion = $subTotal * ($datosEncabezado['administracion'] / 100);
-                    $sheet->setCellValue("I" . $row_sub3, intval($datosEncabezado['administracion'] ?? 0) . "%");
+                    $costoAdministracion = $subTotal * (12 / 100);
+                    $sheet->setCellValue("I" . $row_sub3, 12 . "%");
                     $sheet->setCellValue("J" . $row_sub3, $costoAdministracion);
 
-                    $costoImprevistos = $subTotal * ($datosEncabezado['imprevistos'] / 100);
-                    $sheet->setCellValue("I" . $row_sub4, intval($datosEncabezado['imprevistos'] ?? 0) . "%");
+                    $costoImprevistos = $subTotal * ( 2 / 100);
+                    $sheet->setCellValue("I" . $row_sub4, 2 . "%");
                     $sheet->setCellValue("J" . $row_sub4, $costoImprevistos);
 
-                    $costoUtilidad = $subTotal * ($datosEncabezado['utilidad'] / 100);
-                    $sheet->setCellValue("I" . $row_sub5, intval($datosEncabezado['utilidad'] ?? 0) . "%");
+                    $costoUtilidad = $subTotal * (6 / 100);
+                    $sheet->setCellValue("I" . $row_sub5, 6 . "%");
                     $sheet->setCellValue("J" . $row_sub5, $costoUtilidad);
 
 
@@ -4614,16 +4616,16 @@ class CotizacionesController extends Controller {
                     $sheet->setCellValue("I" . $row_sub9, $costo_total);
                 }else{
 
-                    $costoAdministracion = $costoDirecto * ($datosEncabezado['administracion'] / 100);
-                    $sheet->setCellValue("I" . $row_sub3, intval($datosEncabezado['administracion'] ?? 0) . "%");
+                    $costoAdministracion = $costoDirecto * (12 / 100);
+                    $sheet->setCellValue("I" . $row_sub3, 12 . "%");
                     $sheet->setCellValue("J" . $row_sub3, $costoAdministracion);
 
-                    $costoImprevistos = $costoDirecto * ($datosEncabezado['imprevistos'] / 100);
-                    $sheet->setCellValue("I" . $row_sub4, intval($datosEncabezado['imprevistos'] ?? 0) . "%");
+                    $costoImprevistos = $costoDirecto * ( 2 / 100);
+                    $sheet->setCellValue("I" . $row_sub4, 2 . "%");
                     $sheet->setCellValue("J" . $row_sub4, $costoImprevistos);
 
-                    $costoUtilidad = $costoDirecto * ($datosEncabezado['utilidad'] / 100);
-                    $sheet->setCellValue("I" . $row_sub5, intval($datosEncabezado['utilidad'] ?? 0) . "%");
+                    $costoUtilidad = $costoDirecto * (6 / 100);
+                    $sheet->setCellValue("I" . $row_sub5, 6 . "%");
                     $sheet->setCellValue("J" . $row_sub5, $costoUtilidad);
 
                     $sheet->setCellValue("J" . $row, $costoDirecto);
@@ -6409,9 +6411,9 @@ class CotizacionesController extends Controller {
             if ($tipoExportable == 'instalacion' ) {
                 
                 $porcentaje = intval($costos_totales->porcentaje_descuento ?? 0);
-                $porcentajeAdministracion = intval($costos_totales->porcentaje_administracion ?? 0);
-                $porcentajeImprevistos = intval($costos_totales->porcentaje_imprevistos ?? 0);
-                $porcentajeUtilidad = intval($costos_totales->porcentaje_utilidad ?? 0);
+                $porcentajeAdministracion = 12;
+                $porcentajeImprevistos = 2;
+                $porcentajeUtilidad = 6;
 
                 foreach ($datosItems as &$item) {
                     $item['precio_mt2'] = $item['precio_mt2']*0.098233449;
