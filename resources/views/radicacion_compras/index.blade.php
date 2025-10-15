@@ -1388,7 +1388,7 @@
                                     </a>
                                 </li>
                                 <li class="nav-item" role="presentation"
-                                    @click="FiltrarPorEstadoCompras('solicitudes')" v-show="TipoUser == 'admin'">
+                                    @click="FiltrarPorEstadoCompras('solicitudes')">
                                     <a style="cursor:pointer;" class="nav-link py-3" data-bs-toggle="tab" role="tab"
                                         aria-selected="false" tabindex="-1">
                                         <i class="ri-survey-line me-1 align-bottom"></i>Solicitudes
@@ -1605,6 +1605,7 @@
                                                     <th>Obra</th>
                                                     <th>Solicitante</th>
                                                     <th>Estado</th>
+                                                    <th v-show="estadoActivoMaterial != 'creado'">Recibido</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -1622,7 +1623,13 @@
                                                     <td @click="Mostrar(solicitud.id_radicado, 'ver', solicitud.id)">
                                                         <span class="badge bg-soft-info text-info" v-if="solicitud.estado == 1">Creado</span>
                                                         <span class="badge bg-soft-warning text-warning" v-if="solicitud.estado == 2" >En Proceso</span>
-                                                        <span class="badge bg-soft-success text-success" v-if="solicitud.estado == 3" >Finalizado</span>
+                                                        <span class="badge bg-soft-success text-success" v-if="solicitud.estado == 3" >Entregado</span>
+                                                    </td>
+                                                    <td @click="Mostrar(solicitud.id_radicado, 'ver', solicitud.id)" v-show="solicitud.estado != 1 || estadoActivoMaterial == 'todos'">
+                                                        <span class="badge bg-light text-dark"
+                                                            v-show="solicitud.is_recibido == 0">Pendiente</span>
+                                                        <span class="badge bg-success"
+                                                            v-show="solicitud.is_recibido == 1">Recibido</span>
                                                     </td>
                                                 </tr>
                                             </tbody>
@@ -1699,7 +1706,7 @@
                                                 Adjuntos
                                             </a>
                                         </li>
-                                        <li class="nav-item" v-show="TipoUser == 'admin' && tabSolicitud">
+                                        <li class="nav-item" v-show="tabSolicitud">
                                             <a class="nav-link fw-semibold" id="txt_a_solicitudes"
                                                 data-bs-toggle="tab" href="#project-solicitudes" role="tab"
                                                 aria-selected="false" tabindex="-1">

@@ -805,7 +805,7 @@ class ControlEnsambleController extends Controller
                 ->where('control_ensamble.id', $datos->id)
                 ->value('id_radicado');
 
-            if ($tipoUser == 'ensamble') {
+            if ($tipoUser == 'ensamble' || $tipoUser == 'ensamblador') {
                 $ordenes_produccion_radicados = DB::table('ordenes_produccion_radicados')
                     ->leftJoin('produccion_sistemas', 'ordenes_produccion_radicados.id_sistema_produccion', '=', 'produccion_sistemas.id')
                     ->join('ordenes_produccion_ensamble_responsables', 'ordenes_produccion_ensamble_responsables.id_orden_produccion', '=', 'ordenes_produccion_radicados.id')
@@ -832,6 +832,7 @@ class ControlEnsambleController extends Controller
                             ->implode(' - ');
                         $item->estadoAcordion = false;
                         $item->materiales = [];
+                        $item->seleccionado = false;
                         return $item;
                     });
             }else{
@@ -863,6 +864,7 @@ class ControlEnsambleController extends Controller
                             ->implode(' - ');
                         $item->estadoAcordion = false;
                         $item->materiales = [];
+                        $item->seleccionado = false;
                         return $item;
                     });
             }
@@ -917,7 +919,7 @@ class ControlEnsambleController extends Controller
         $idUsuario = $datos->idUsuario ?? null;
         $radicados = [];
         try {
-            if ($tipoUser == 'ensamble') {
+            if ($tipoUser == 'ensamble' || $tipoUser == 'ensamblador') {
                 $radicados = DB::table('control_ensamble')
                     ->join('ordenes_produccion_radicados', 'ordenes_produccion_radicados.id_radicado', '=', 'control_ensamble.id_radicado')
                     ->join('radicaciones', 'control_ensamble.id_radicado', '=', 'radicaciones.id')
@@ -1003,7 +1005,7 @@ class ControlEnsambleController extends Controller
         $idUsuario = $datos->idUsuario ?? null;
         $solicitudes_materiales = [];
         try {
-            if ($tipoUser == 'ensamble') {
+            if ($tipoUser == 'ensamble' || $tipoUser == 'ensamblador') {
                 $solicitudes_materiales = DB::table('solicitudes_materiales')
                     ->join('radicaciones', 'solicitudes_materiales.id_radicado', '=', 'radicaciones.id')
                     ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
@@ -1693,6 +1695,8 @@ class ControlEnsambleController extends Controller
         $idMaterial = $datos->idMaterial ?? null;
         $nuevoMercado = $datos->cantidadMercada ?? 0;
         $idUsuario = auth()->id();
+        $destinatariosSMS = [];
+        $is_recibido = 0;
 
         try {
             DB::beginTransaction();
@@ -1766,6 +1770,11 @@ class ControlEnsambleController extends Controller
                 'updated_at' => date('Y-m-d H:i:s'),
             ]);
 
+
+            $is_recibido = DB::table('solicitudes_materiales')
+                ->where('id', $idSolicitud)
+                ->value('is_recibido');
+
             // 7️⃣ Actualizar estado de solcitud material y lines a 2 yt en solciitud material la bandera de is_recibido a 0
             DB::table('solicitudes_materiales')
                 ->where('id', $idSolicitud)
@@ -1786,6 +1795,13 @@ class ControlEnsambleController extends Controller
                     'updated_at' => date('Y-m-d H:i:s'),
                 ]);
 
+            // Buscar los usuarios con role_id = 43 y tomar el campo telefono
+            $destinatariosSMS = DB::table('users')
+                ->join('role_user', 'users.id', '=', 'role_user.user_id')
+                ->where('role_user.role_id', 43)
+                ->whereNotNull('users.telefono')
+                ->pluck('users.telefono')
+                ->toArray();
             DB::commit();
 
             return response()->json([
@@ -1795,7 +1811,9 @@ class ControlEnsambleController extends Controller
                 "saldoAnterior" => $saldoAnterior,
                 "nuevoSaldo" => $saldoActual,
                 "tipoMovimiento" => $tipoMovimiento,
-                "cantidadMovimiento" => $cantidadMovimiento
+                "cantidadMovimiento" => $cantidadMovimiento,
+                "destinatariosSMS" => $destinatariosSMS,
+                "is_recibido" => $is_recibido,
             ]);
         } catch (\Throwable $th) {
             DB::rollBack();
@@ -1812,8 +1830,14 @@ class ControlEnsambleController extends Controller
         $idUsuario = auth()->id();
         $idSolicitud = $datos->idSolicitud ?? null;
         $materiales = $datos->materiales ?? [];
+        $destinatariosSMS = [];
+        $is_recibido = 0;
         try {
             DB::beginTransaction();
+
+            $is_recibido = DB::table('solicitudes_materiales')
+                ->where('id', $idSolicitud)
+                ->value('is_recibido');
             foreach ($materiales as $material) {
                 $idMaterial = $material->idMaterial ?? null;
                 $nuevoMercado = $material->cantidadMercada ?? 0;
@@ -1899,11 +1923,21 @@ class ControlEnsambleController extends Controller
                         'updated_at' => date('Y-m-d H:i:s'),
                     ]);
             }
+
+            // Buscar los usuarios con role_id = 43 y tomar el campo telefono
+            $destinatariosSMS = DB::table('users')
+                ->join('role_user', 'users.id', '=', 'role_user.user_id')
+                ->where('role_user.role_id', 43)
+                ->whereNotNull('users.telefono')
+                ->pluck('users.telefono')
+                ->toArray();
             DB::commit();
             return response()->json([
                 "Titulo" => "Éxito",
                 "Respuesta" => "Los movimientos se registraron correctamente.",
-                "Tipo" => "success"
+                "Tipo" => "success",
+                "destinatariosSMS" => $destinatariosSMS,
+                "is_recibido" => $is_recibido,
             ]);
         } catch (\Throwable $th) {
             DB::rollBack();
