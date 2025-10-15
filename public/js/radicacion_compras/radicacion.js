@@ -5561,10 +5561,10 @@ var vue_radicacion = new Vue({
                                         ) {
                                             destinatariosSMS.forEach(
                                                 (telefono) => {
-                                                    // this.sendSms(
-                                                    //     telefono,
-                                                    //     mensaje
-                                                    // );
+                                                    this.sendSms(
+                                                        telefono,
+                                                        mensaje
+                                                    );
                                                     console.log(telefono);
                                                 }
                                             );
@@ -5692,10 +5692,10 @@ var vue_radicacion = new Vue({
                                         ) {
                                             destinatariosSMS.forEach(
                                                 (telefono) => {
-                                                    // this.sendSms(
-                                                    //     telefono,
-                                                    //     mensaje
-                                                    // );
+                                                    this.sendSms(
+                                                        telefono,
+                                                        mensaje
+                                                    );
                                                     console.log(telefono);
                                                 }
                                             );
