@@ -275,6 +275,9 @@ class MaterialesController extends Controller
                                         $nuevo['created_at'] = $date;
 
                                         DB::table('perfiles')->insert($nuevo);
+
+                                        $nuevo['nombre_serie'] = $r['serie'] ?? null;
+                                        $nuevo['unidad'] = $r['unidad_de_medida'] ?? null;
                                         $registrosNuevosPerfiles[] = $nuevo;
                                     } else {
                                         $existenteArray = (array)$existente;
@@ -315,6 +318,9 @@ class MaterialesController extends Controller
                                             $actualizado['updated_at'] = $date;
                                             $actualizado['is_cotizador'] = 1;
                                             DB::table('perfiles')->where('codigo', $codigo)->update($actualizado);
+
+                                            $actualizado['nombre_serie'] = $r['serie'] ?? null;
+                                            $actualizado['unidad'] = $r['unidad_de_medida'] ?? null;
                                             $registrosActualizadosPerfiles[] = $actualizado;
                                         } else {
                                             DB::table('perfiles')->where('codigo', $codigo)->update(['estado' => 1,]);
@@ -434,7 +440,10 @@ class MaterialesController extends Controller
 
                                     $codigo = $r['sap'];
                                     $codigosExcelAccesorios[] = $codigo;
-                                    $existente = DB::table('accesorios')->where('codigo', $codigo)->first();
+                                    $existente = DB::table('accesorios')
+                                        ->where('codigo', $codigo)
+                                        ->where('referencia', $r['codigo'])
+                                    ->first();
 
                                     $idSerie = DB::table('series')->where('descripcion', $r['serie'])->value('id');
                                     if (!$idSerie) {
@@ -466,7 +475,6 @@ class MaterialesController extends Controller
                                         'id_unidad'       => $idUnidad,
                                         'precio_und'       => $r['und'],
                                         'ultima_compra'   => $r['fecha_ultima_compra'],
-                                        'is_cotizador'    => 1,
                                         'estado'          => 1,
                                     ];
 
@@ -475,6 +483,9 @@ class MaterialesController extends Controller
                                         $nuevo['created_at'] = $date;
 
                                         DB::table('accesorios')->insert($nuevo);
+                                        $nuevo['nombre_serie'] = $r['serie'] ?? null;
+                                        $nuevo['unidad'] = $r['unidad_medida'] ?? null;
+                                        $nuevo['nombre_categoria'] = $r['categoria'] ?? null;
                                         $registrosNuevosAccesorios[] = $nuevo;
                                     } else {
                                         $existenteArray = (array)$existente;
@@ -511,12 +522,14 @@ class MaterialesController extends Controller
                                             $actualizado = $nuevo;
                                             $actualizado['id_usuario_modifica'] = $id_usuario;
                                             $actualizado['updated_at'] = $date;
-                                            $actualizado['is_cotizador'] = 1;
                                             DB::table('accesorios')->where('codigo', $codigo)->update($actualizado);
+                                            $actualizado['nombre_serie'] = $r['serie'] ?? null;
+                                            $actualizado['unidad'] = $r['unidad_medida'] ?? null;
+                                            $actualizado['nombre_categoria'] = $r['categoria'] ?? null;
                                             $registrosActualizadosAccesorios[] = $actualizado;
 
                                         } else {
-                                            DB::table('accesorios')->where('codigo', $codigo)->update(['estado' => 1, 'is_cotizador' => 1]);
+                                            DB::table('accesorios')->where('codigo', $codigo)->update(['estado' => 1]);
                                         }
                                     } 
                                     DB::table('accesorios')
