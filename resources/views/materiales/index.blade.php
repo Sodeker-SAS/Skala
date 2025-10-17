@@ -17,14 +17,168 @@
         </div>
       
         <div class="modal-body">
+          <ul class="nav nav-tabs nav-tabs-custom nav-success mb-3" role="tablist">
+            <li class="nav-item" role="presentation" v-if="contadorPerfiles > 0" @click="mostrarResultadosPerfiles()">
+              <a class="nav-link  py-3" data-bs-toggle="tab" id="All"
+                href="#delivered" role="tab" aria-selected="false" tabindex="-1">
+                <i class="ri-apps-2-line me-1 align-bottom"></i> Perfiles
+                <span
+                  class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
+                  v-text="contadorPerfiles">
+                </span>
+              </a>
+            </li>
+            <li class="nav-item" role="presentation" v-if="contadorAccesorios > 0" @click="mostrarResultadosAccesorios()">
+              <a class="nav-link py-3 Delivered" data-bs-toggle="tab" id="Delivered"
+                  href="#delivered" role="tab" aria-selected="false" tabindex="-1">
+                  <i class="ri-apps-2-line me-1 align-bottom"></i> Accesorios
+                  <span
+                    class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
+                    v-text="contadorAccesorios">
+                  </span>
+              </a>
+            </li>
+            <li class="nav-item" role="presentation" v-if="contadorVidrios > 0" @click="mostrarResultadosVidrios()">
+              <a class="nav-link py-3 Delivered" data-bs-toggle="tab" id="Delivered2"
+                  href="#delivered" role="tab" aria-selected="false" tabindex="-1">
+                  <i class="ri-apps-2-line me-1 align-bottom"></i> Vidrios
+                  <span
+                    class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
+                    v-text="contadorVidrios">
+                  </span>
+              </a>
+            </li>
+            <li class="nav-item" role="presentation" v-if="contadorAcabados > 0" @click="mostrarResultadosAcabados()">
+              <a class="nav-link py-3 Delivered" data-bs-toggle="tab" id="acabados"
+                  href="#acabados" role="tab" aria-selected="false" tabindex="-1">
+                  <i class="ri-apps-2-line me-1 align-bottom"></i> Acabados
+                  <span
+                    class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
+                    v-text="contadorAcabados">
+                  </span>
+              </a>
+            </li>
+          </ul>
           <div class="container-fluid">
             <div class="table-responsive">
-              <table class="table table-striped mb-0 w-100">
+              <table class="table table-striped mb-0 w-100" id="tabla_perfiles" style="display: none;">
+                <thead class="text-muted table-light">
+                  <tr>
+                    <th>Código</th>
+                    <th>Descripción</th>
+                    <th>Referencia</th>
+                    <th>Serie</th>
+                    <th>Unidad</th>
+                    <th>Kg</th>
+                    <th>Perimetro</th>
+                    <th>Precio Crudo</th>
+                    <th>Precio Final</th>
+                    <th>Precio Pintura</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="perfil in lista_perfiles" :key="perfil.codigo">
+                    <td><strong class="text-info">@{{ perfil.codigo }}</strong></td>
+                    <td>@{{ perfil.descripcion }}</td>
+                    <td>@{{ perfil.referencia }}</td>
+                    <td>@{{ perfil.nombre_serie || N/A }}</td>
+                    <td>@{{ perfil.unidad || N/A }}</td>
+                    <td>@{{ formatoDecimal(perfil.kg) }}</td>
+                    <td>@{{ formatoDecimal(perfil.perimetro) }}</td>
+                    <td>@{{ formatoMoneda(perfil.precio_crudo) }}</td>
+                    <td>@{{ formatoMoneda(perfil.precio_final) }}</td>
+                    <td>@{{ formatoMoneda(perfil.precio_pintura) }}</td>
+                    <td>
+                      <span
+                        :class="{
+                          'badge bg-success': perfil.estado === 'nuevo',
+                          'badge bg-warning text-dark': perfil.estado === 'actualizado'
+                        }"
+                      >
+                        @{{ perfil.estado }}
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <table class="table table-striped mb-0 w-100" id="tabla_accesorios" style="display: none;">
+                <thead class="text-muted table-light">
+                  <tr>
+                    <th>Código</th>
+                    <th>Descripción</th>
+                    <th>Referencia</th>
+                    <th>Serie</th>
+                    <th>Categoria</th>
+                    <th>Unidad</th>
+                    <th>Precio Unidad</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="accesorio in lista_accesorios" :key="accesorio.codigo">
+                    <td><strong class="text-info">@{{ accesorio.codigo }}</strong></td>
+                    <td>@{{ accesorio.descripcion }}</td>
+                    <td>@{{ accesorio.referencia }}</td>
+                    <td>@{{ accesorio.nombre_serie || N/A }}</td>
+                    <td>@{{ accesorio.nombre_categoria || N/A }}</td>
+                    <td>@{{ accesorio.unidad || N/A }}</td>
+                    <td>@{{ formatoMoneda(accesorio.precio_und) }}</td>
+                    <td>
+                      <span
+                        :class="{
+                          'badge bg-success': accesorio.estado === 'nuevo',
+                          'badge bg-warning text-dark': accesorio.estado === 'actualizado'
+                        }"
+                      >
+                        @{{ accesorio.estado }}
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <table class="table table-striped mb-0 w-100" id="tabla_vidrios" style="display: none;">
+                <thead class="text-muted table-light">
+                  <tr>
+                    <th>Código</th>
+                    <th>Tratamiento</th>
+                    <th>Descripción</th>
+                    <th>Color</th>
+                    <th>Valor M2</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="vidrio in lista_vidrios" :key="vidrio.codigo">
+                    <td><strong class="text-info">@{{ vidrio.codigo }}</strong></td>
+                    <td>@{{ vidrio.tratamiento }}</td>
+                    <td>@{{ vidrio.descripcion }}</td>
+                    <td>@{{ vidrio.color || N/A }}</td>
+                    <td>@{{ formatoMoneda(vidrio.valorM2) }}</td>
+                    <td>
+                      <span
+                        :class="{
+                          'badge bg-success': vidrio.estado === 'nuevo',
+                          'badge bg-warning text-dark': vidrio.estado === 'actualizado'
+                        }"
+                      >
+                        @{{ vidrio.estado }}
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <table class="table table-striped mb-0 w-100" id="tabla_acabados" style="display: none;">
                 <thead class="text-muted table-light">
                   <tr>
                     <th>Código</th>
                     <th>Descripción</th>
                     <th>Tratamiento</th>
+                    <th>Proveedor</th>
+                    <th>Tipo</th>
                     <th>Estado</th>
                   </tr>
                 </thead>
@@ -33,6 +187,8 @@
                     <td><strong class="text-info">@{{ acabado.codigo }}</strong></td>
                     <td>@{{ acabado.descripcion }}</td>
                     <td class="text-uppercase">@{{ acabado.tratamiento_fppro }}</td>
+                    <td>@{{ acabado.proveedor || N/A }}</td>
+                    <td class="text-uppercase">@{{ acabado.tipo || N/A }}</td>
                     <td>
                       <span
                         :class="{
@@ -46,6 +202,7 @@
                   </tr>
                 </tbody>
               </table>
+
             </div>
           </div>
         </div>

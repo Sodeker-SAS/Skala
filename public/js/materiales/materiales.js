@@ -2,6 +2,9 @@ var vue_materiales = new Vue({
     el: "#app",
     data: {
         lista_acabados: [],
+        lista_vidrios: [],
+        lista_perfiles: [],
+        lista_accesorios: [],
         archivoNombre: null,
         tablaSeleccionada:"1",
         perfiles: [],
@@ -62,14 +65,11 @@ var vue_materiales = new Vue({
             tipo:"",
         },
 
-        actualizados_acabados: [],
-        actualizados_accesorios: [],
-        actualizados_perfiles: [],
-        actualizados_vidrios: [],
-        nuevos_acabados: [],
-        nuevos_accesorios: [],
-        nuevos_perfiles: [],
-        nuevos_vidrios: [],
+        contadorPerfiles:0,
+        contadorAccesorios:0,
+        contadorVidrios:0,
+        contadorAcabados:0,
+
     },
     methods: {
         formatearMoneda(valor) {
@@ -376,6 +376,160 @@ var vue_materiales = new Vue({
             this.EliminarArchivo();
         },
 
+        mostrarResultadosPerfiles(){
+            $("#tabla_perfiles").css("display", "");
+            $("#tabla_accesorios").css("display", "none");
+            $("#tabla_vidrios").css("display", "none");
+            $("#tabla_acabados").css("display", "none");
+
+            if ($.fn.dataTable.isDataTable("#tabla_perfiles")) {
+                var table = $("#tabla_perfiles").DataTable();
+                table.destroy();
+            }
+            if ($.fn.dataTable.isDataTable("#tabla_accesorios")) {
+                var table = $("#tabla_accesorios").DataTable();
+                table.destroy();
+            }
+            if ($.fn.dataTable.isDataTable("#tabla_vidrios")) {
+                var table = $("#tabla_vidrios").DataTable();
+                table.destroy();
+            }
+            if ($.fn.dataTable.isDataTable("#tabla_acabados")) {
+                var table = $("#tabla_acabados").DataTable();
+                table.destroy();
+            }
+
+            this.$nextTick(() => {
+                vue_global.ajax_datatable_peticion(
+                    "tabla_perfiles",
+                    10
+                );
+            });
+        },
+
+        mostrarResultadosAccesorios(){
+            $("#tabla_perfiles").css("display", "none");
+            $("#tabla_accesorios").css("display", "");
+            $("#tabla_vidrios").css("display", "none");
+            $("#tabla_acabados").css("display", "none");
+
+            if ($.fn.dataTable.isDataTable("#tabla_perfiles")) {
+                var table = $("#tabla_perfiles").DataTable();
+                table.destroy();
+            }
+            if ($.fn.dataTable.isDataTable("#tabla_accesorios")) {
+                var table = $("#tabla_accesorios").DataTable();
+                table.destroy();
+            }
+            if ($.fn.dataTable.isDataTable("#tabla_vidrios")) {
+                var table = $("#tabla_vidrios").DataTable();
+                table.destroy();
+            }
+            if ($.fn.dataTable.isDataTable("#tabla_acabados")) {
+                var table = $("#tabla_acabados").DataTable();
+                table.destroy();
+            }
+            this.$nextTick(() => {
+                vue_global.ajax_datatable_peticion(
+                    "tabla_accesorios",
+                    10
+                );
+            });
+        },
+
+        mostrarResultadosVidrios(){
+            $("#tabla_perfiles").css("display", "none");
+            $("#tabla_accesorios").css("display", "none");
+            $("#tabla_vidrios").css("display", "");
+            $("#tabla_acabados").css("display", "none");
+
+            if ($.fn.dataTable.isDataTable("#tabla_perfiles")) {
+                var table = $("#tabla_perfiles").DataTable();
+                table.destroy();
+            }
+            if ($.fn.dataTable.isDataTable("#tabla_accesorios")) {
+                var table = $("#tabla_accesorios").DataTable();
+                table.destroy();
+            }
+            if ($.fn.dataTable.isDataTable("#tabla_vidrios")) {
+                var table = $("#tabla_vidrios").DataTable();
+                table.destroy();
+            }
+            if ($.fn.dataTable.isDataTable("#tabla_acabados")) {
+                var table = $("#tabla_acabados").DataTable();
+                table.destroy();
+            }
+            this.$nextTick(() => {
+                vue_global.ajax_datatable_peticion(
+                    "tabla_vidrios",
+                    10
+                );
+            });
+        },
+
+        mostrarResultadosAcabados(){
+            $("#tabla_perfiles").css("display", "none");
+            $("#tabla_accesorios").css("display", "none");
+            $("#tabla_vidrios").css("display", "none");
+            $("#tabla_acabados").css("display", "");
+
+            if ($.fn.dataTable.isDataTable("#tabla_perfiles")) {
+                var table = $("#tabla_perfiles").DataTable();
+                table.destroy();
+            }
+            if ($.fn.dataTable.isDataTable("#tabla_accesorios")) {
+                var table = $("#tabla_accesorios").DataTable();
+                table.destroy();
+            }
+            if ($.fn.dataTable.isDataTable("#tabla_vidrios")) {
+                var table = $("#tabla_vidrios").DataTable();
+                table.destroy();
+            }
+            if ($.fn.dataTable.isDataTable("#tabla_acabados")) {
+                var table = $("#tabla_acabados").DataTable();
+                table.destroy();
+            }
+            this.$nextTick(() => {
+                vue_global.ajax_datatable_peticion(
+                    "tabla_acabados",
+                    10
+                );
+            });
+        },
+
+        determinarTablaInicial() {
+             // Definir el orden de prioridad
+            const tablas = [
+                { contador: this.contadorPerfiles, funcion: this.mostrarResultadosPerfiles },
+                { contador: this.contadorAccesorios, funcion: this.mostrarResultadosAccesorios },
+                { contador: this.contadorVidrios, funcion: this.mostrarResultadosVidrios },
+                { contador: this.contadorAcabados, funcion: this.mostrarResultadosAcabados }
+            ];
+
+            const primeraConDatos = tablas.find(t => t.contador > 0);
+
+            if (primeraConDatos) {
+                primeraConDatos.funcion();
+            } else {
+                $("#tabla_perfiles, #tabla_accesorios, #tabla_vidrios, #tabla_acabados").hide();
+            }
+        },
+
+        formatoMoneda(valor) {
+            if (valor == null || valor === '' || isNaN(valor)) return 'N/A';
+            return new Intl.NumberFormat('es-CO', {
+                style: 'currency',
+                currency: 'COP',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(valor);
+        },
+
+        formatoDecimal(valor) {
+            if (valor == null || valor === '' || isNaN(valor)) return 'N/A';
+            return parseFloat(valor).toFixed(2);
+        },
+
         ListarArchivosContrato() {
             const file = this.registro;
         
@@ -422,6 +576,36 @@ var vue_materiales = new Vue({
 
                     const toArray = (v) => Array.isArray(v) ? v : [];
 
+                    const perfilesNuevos = toArray(data.nuevos_perfiles);
+                    const perfilesActualizados = toArray(data.actualizados_perfiles);
+
+                    this.lista_perfiles = [
+                        ...perfilesNuevos.map(a => ({ ...a, estado: 'nuevo' })),
+                        ...perfilesActualizados.map(a => ({ ...a, estado: 'actualizado' }))
+                    ];
+
+                    this.contadorPerfiles = this.lista_perfiles.length;
+
+                    const accesoriosNuevos = toArray(data.nuevos_accesorios);
+                    const accesoriosActualizados = toArray(data.actualizados_accesorios);
+
+                    this.lista_accesorios = [
+                        ...accesoriosNuevos.map(a => ({ ...a, estado: 'nuevo' })),
+                        ...accesoriosActualizados.map(a => ({ ...a, estado: 'actualizado' }))
+                    ];
+
+                    this.contadorAccesorios = this.lista_accesorios.length;
+
+                    const vidriosNuevos = toArray(data.nuevos_vidrios);
+                    const vidriosActualizados = toArray(data.actualizados_vidrios);
+
+                    this.lista_vidrios = [
+                        ...vidriosNuevos.map(a => ({ ...a, estado: 'nuevo' })),
+                        ...vidriosActualizados.map(a => ({ ...a, estado: 'actualizado' }))
+                    ];
+
+                    this.contadorVidrios = this.lista_vidrios.length;
+
                     const acabadosNuevos = toArray(data.nuevos_acabados);
                     const acabadosActualizados = toArray(data.actualizados_acabados);
 
@@ -430,34 +614,32 @@ var vue_materiales = new Vue({
                         ...acabadosActualizados.map(a => ({ ...a, estado: 'actualizado' }))
                     ];
 
-                    this.actualizados_accesorios = data.actualizados_accesorios
-                    this.actualizados_perfiles = data.actualizados_perfiles
-                    this.actualizados_vidrios = data.actualizados_vidrios
-
-                    this.nuevos_accesorios = data.nuevos_accesorios
-                    this.nuevos_perfiles = data.nuevos_perfiles
-                    this.nuevos_vidrios = data.nuevos_vidrios
-
-                    const modalInfo = new bootstrap.Modal(document.getElementById('modalImportados'));
-                    modalInfo.show();
+                    this.contadorAcabados = this.lista_acabados.length;
 
                     const modalElement = document.getElementById('exampleModalImportar');
                     const modal = bootstrap.Modal.getInstance(modalElement)
                     modal.hide(); 
-                    if ($.fn.dataTable.isDataTable("#table_nuevos_acabados")) {
-                        var table = $("#table_nuevos_acabados").DataTable();
-                        table.destroy();
-                    }
-                    this.$nextTick(() => {
-                        vue_global.ajax_datatable_peticion(
-                            "table_nuevos_acabados",
-                            10
-                        );
-                    });
 
-                    const offcanvasElement = document.getElementById('offcanvasRight');
-                    const offcanvas = new bootstrap.Offcanvas(offcanvasElement);
-                    offcanvas.show();
+                    // if (this.contadorVidrios > 0) {      
+                    //     this.mostrarResultadosVidrios();
+                    // }
+
+                    // if (this.contadorAcabados > 0) {   
+                    //     this.mostrarResultadosAcabados();
+                    // }
+
+                    // if (this.contadorAccesorios > 0) {      
+                    //     this.mostrarResultadosAccesorios();
+                    // }
+
+                    // if (this.contadorPerfiles > 0) {      
+                    //     this.mostrarResultadosPerfiles();
+                    // }
+
+                    this.determinarTablaInicial();
+
+                    const modalInfo = new bootstrap.Modal(document.getElementById('modalImportados'));
+                    modalInfo.show();
                     this.Listar();
                 }
 
