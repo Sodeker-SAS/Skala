@@ -1176,7 +1176,8 @@ Vue.component("comp-mostrar-cotizacion", {
 
     ObtenerDetallesCostosCotizacion() {
       const registro = {
-        idCotizacion: this.idCotizacion
+        idCotizacion: this.idCotizacion,
+        idVersion: this.idVersionSeleccionada
       };
 
       vue_global.ajax_peticion("ObtenerDetallesCostosCotizacion", registro, [
@@ -1517,7 +1518,7 @@ Vue.component("comp-mostrar-cotizacion", {
   computed: {},
   props: ["idCotizacion", "tipoVista", "tipoUser"],
   async mounted() {
-    this.ObtenerDetallesCostosCotizacion();
+    // this.ObtenerDetallesCostosCotizacion();
     this.$nextTick(() => {
       this.initializeTabs();
       this.initializeSelect2();
@@ -1581,7 +1582,7 @@ Vue.component("comp-mostrar-cotizacion", {
                   <a class="nav-link fw-semibold active" data-bs-toggle="tab" href="#project-overview" role="tab" aria-selected="true"> Resumen </a>
                 </li>
                 <li class="nav-item" role="presentation">
-                  <a class="nav-link fw-semibold" data-bs-toggle="tab" href="#tab-detalles" role="tab" aria-selected="true"> Detalles </a>
+                  <a class="nav-link fw-semibold" data-bs-toggle="tab" href="#tab-detalles" role="tab" aria-selected="true" @click="ObtenerDetallesCostosCotizacion()"> Detalles </a>
                 </li>
                 <li class="nav-item" role="presentation">
                   <a class="nav-link fw-semibold" data-bs-toggle="tab" href="#project-seguimientos" role="tab" aria-selected="false" tabindex="-1"> Seguimientos </a>

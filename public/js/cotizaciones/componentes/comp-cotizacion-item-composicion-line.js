@@ -604,6 +604,7 @@ Vue.component("comp-cotizacion-item-composicion-line", {
     GuardarComposicionLine() {
       return new Promise((resolve) => {
         const registro = {
+          idCotizacionItem: this.idCotizacionItem || 0,
           idComposicionLine: this.registro.id,
           idArticulo: this.registro.idArticulo || 0,
           tipoArticulo: this.registro.tipoArticulo || "",

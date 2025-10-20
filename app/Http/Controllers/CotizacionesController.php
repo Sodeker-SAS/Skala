@@ -1542,6 +1542,7 @@ class CotizacionesController extends Controller {
                 $tipo_articulo = 3;
             }elseif ($datos->tipoArticulo == 'vidrio') {
                 $tipo_articulo = 4;
+                $this->ConcatenarVidriosItemCotizacion($datos->idCotizacionItem);
             }elseif ($datos->tipoArticulo == 'servicio') { 
                 $tipo_articulo = 5;
             }
@@ -3213,8 +3214,6 @@ class CotizacionesController extends Controller {
                 ->join('cotizaciones_items_composiciones_lines as cicl', 'cic.id', '=', 'cicl.id_composicion')
                 ->join('vidrios_paneles as vp', 'cicl.id_articulo', '=', 'vp.id')
                 ->where('cic.id_cotizacion_item', $id_cotizacion_item)
-                ->where('cic.estado', 1)
-                ->where('cicl.estado', 1)
                 ->where('cicl.tipo', 4) // tipo = 4 corresponde a vidrios
                 ->select('vp.descripcion')
                 ->distinct()
@@ -7381,16 +7380,23 @@ class CotizacionesController extends Controller {
         try {
             $datos = json_decode($request->data);
             $id_cotizacion = $datos->idCotizacion;
-            // $id_version_actual = Cotizacion::find($id_cotizacion)->id_version_actual;
-            // // dd($id_version_actual);
-            // $items_cotizacion_version_actual = CotizacionVersion::find($id_version_actual);
-            // $items_cotizacion_version_actual = $items_cotizacion_version_actual->ids_items;
+            $id_version = $datos->idVersion;
 
-            // if (!$items_cotizacion_version_actual) {
-            //     $items_cotizacion_version_actual = [];
-            // } else {
-            //     $items_cotizacion_version_actual = json_decode($items_cotizacion_version_actual, true);
-            // }
+            $version = CotizacionVersion::find($id_version);
+            if (!$version) {
+                return response()->json([
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Versión de cotización no encontrada.',
+                ], 404);
+            }
+
+            $ids_items = $version->ids_items;
+            if ($ids_items == '[]' || $ids_items == null || $ids_items == '') {
+                $ids_items = [];
+            }
+
+            $ids_items = json_decode($ids_items, true);
 
             $items = DB::table('cotizaciones_items as i')
                 ->leftJoin('cotizaciones_items_totales as t', function ($join) {
@@ -7398,7 +7404,8 @@ class CotizacionesController extends Controller {
                         ->where('t.estado', 1);
                 })
                 ->where('i.id_cotizacion', $id_cotizacion)
-                ->where('i.estado', 1)
+                // ->where('i.estado', 1)
+                ->whereIn('i.id', $ids_items)
                 ->select([
                     // Campos del item
                     'i.id',
