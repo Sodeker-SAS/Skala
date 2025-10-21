@@ -37,7 +37,7 @@ Vue.component("comp-mano-obra-liquidaciones", {
                                 $('#valor_'+item.id).val(this.FormatearNumeroMostrar(item.valor)).trigger('change');
                                 if (item.id_precios_instalaciones) {
                                     let registro = { id_lista_precio: item.id_precios_instalaciones, id_mano_obra: item.id };
-                                    this.CargarItemsSapPorLista(item, registro);
+                                    this.CargarItemsSapPorLista(item, registro, true);
                                 }
                                 setTimeout(() => {
                                     $('#sel_item_sap' + item.id).prop('disabled', false);
@@ -298,7 +298,7 @@ Vue.component("comp-mano-obra-liquidaciones", {
                 link.click();
             });
         },
-        CargarItemsSapPorLista(item, registro) {
+        CargarItemsSapPorLista(item, registro, tipo) {
             vue_global.ajax_peticion("ListarItemsSapLiquidacion", registro, [
                 (respuesta) => {
                 this.$set(item, 'sap', respuesta.itemsSap || []);
@@ -313,9 +313,13 @@ Vue.component("comp-mano-obra-liquidaciones", {
                     dropdownParent: $("#modal_pre_liquidacion_mano_obra"),
                     width: "100%"
                     }).prop('disabled', false);
-                    if (item.id_precio_sap) {
+                    if (tipo == true && item.id_precio_sap) {
                         console.log('Reasignando valor', item.id_precio_sap, 'a', '#sel_item_sap' + item.id);
                         $select.val(item.id_precio_sap).trigger('change.select2');
+                    }
+                    else if(!tipo){
+                        $select.val(0).trigger('change.select2');
+                        $('#valor_'+item.id).val(0).trigger('change');
                     }
                 });
                 }
@@ -340,7 +344,7 @@ Vue.component("comp-mano-obra-liquidaciones", {
                 id_mano_obra,
             };
             $selectSap.prop('disabled', false); // habilitar
-            this.CargarItemsSapPorLista(item, registro);
+            this.CargarItemsSapPorLista(item, registro, false);
             } else {
             // Reset y deshabilitar
             item.sap = [];
