@@ -28,19 +28,6 @@ class personalImport implements ToCollection
             if ($index == 0) {
                 continue; // Saltamos a la siguiente iteración para evitar procesar la fila del encabezado
             }
-             // Validamos que las columnas obligatorias no estén vacías
-            // if (empty($row[0]) && !empty($row[1])|| empty($row[1]) && !empty($row[0])) {
-            //     $errores[] = "Fila " . ($index + 1) . ": faltan datos obligatorios.";
-            //     continue; // Saltamos esta fila
-            // }
-            // Validamos que las columnas obligatorias no estén vacías
-            // if ((empty($row[0]) && !empty($row[1])) || (empty($row[1]) && !empty($row[0]))) {
-            //     // Ingresar la fila si uno está vacío y el otro tiene datos
-            //     // Puedes añadir aquí el código para procesar la fila
-            //     $errores[] = "Fila " . ($index + 1) . ": faltan datos obligatorios.";
-            //     continue; // Saltamos esta fila
-            // } else {
-            // }
             // Verificamos si la identificación ya existe
             $identificacion = $row[0];
             $existe = personales::where('identificacion', $identificacion)->exists();
@@ -51,12 +38,22 @@ class personalImport implements ToCollection
                 continue; // No procesamos esta fila si ya existe
             }
             // Aseguramos que la fila tenga contenido en las columnas necesarias antes de agregarla
-            // if (isset($row[0]) && isset($row[1])) {
-                    $datos[] = [
-                        'identificacion' => $row[0] ?? null , // identificacion
-                        'nombre' => $row[1] ?? null, // nombre
-                        'tipo' => (isset($row[2]) && preg_match('/^(si|sí)$/iu', trim($row[2]))) ? 1 : 0,    // contratista
-                    ];
+                $valor = isset($row[2]) ? trim(mb_strtolower($row[2])) : '';
+                $datos[] = [
+                    'identificacion' => $row[0] ?? null , // identificacion
+                    'nombre' => $row[1] ?? null, // nombre
+                    'tipo' => (function ($valor) {
+                        if (preg_match('/^empleado$/iu', $valor)) {
+                            return 0; // Empleado
+                        } elseif (preg_match('/^contratista$/iu', $valor)) {
+                            return 1; // Contratista
+                        } elseif (preg_match('/^(empleado temporal|temporal)$/iu', $valor)) {
+                            return 2; // Empleado Temporal
+                        } else {
+                            return 0; // o 0 por defecto, según necesites
+                        }
+                    })($valor),
+                ];
                 // }
             }
             if (count($filasRepetidas) > 0) {

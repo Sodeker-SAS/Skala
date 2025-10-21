@@ -332,7 +332,7 @@ class ControlTroqueladoController extends Controller
                 $registroTroquelado->update([
                     'fecha_fin' => $fechaFin,
                     'total_dias' => $totalDias,
-                    'total_piezas' => $datos->cantidad,
+                    'total_piezas' => $datos->cantidad ?? null,
                     'ids_troqueladores' => $troqueladores,
                     'observaciones' => $datos->observaciones,
                     'estado' => 1,

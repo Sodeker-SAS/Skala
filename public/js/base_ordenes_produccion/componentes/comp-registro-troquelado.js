@@ -166,7 +166,9 @@ Vue.component("comp-registro-troquelado", {
                     console.log(this.registro);
                     if (
                         this.listaRegistros.length == 0 &&
-                        this.tipoUser != "auditoriaProduccion"
+                        this.tipoUser != "auditoriaProduccion" &&
+                        this.tipoUser != "direccionCalidad" &&
+                        this.tipoUser != "asistenteCalidad"
                     ) {
                         this.bandera = 1;
                         this.mostrarFormulario();
@@ -628,7 +630,7 @@ Vue.component("comp-registro-troquelado", {
                 </div>
                 <div>
             </div>
-            <div v-if="this.orden.estado_troquelado != 2 && tipoUser != 'auditoriaProduccion'" style="text-align: right;" class="me-2">
+            <div v-if="this.orden.estado_troquelado != 2 && tipoUser != 'auditoriaProduccion' && tipoUser != 'direccionCalidad' && tipoUser != 'asistenteCalidad'" style="text-align: right;" class="me-2">
 
                 <button v-if="this.mostrarContenedores == 0 && (tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion')" class="btn btn-sm btn-info" @click="FinalizarTroquelado(orden.id)">Finalizar</button>
                 <button v-if="this.mostrarContenedores == 0" class="btn btn-sm btn-success" @click="mostrarFormulario('nuevo')">+ Nuevo</button>

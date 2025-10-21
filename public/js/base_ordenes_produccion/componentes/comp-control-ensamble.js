@@ -34,7 +34,9 @@ Vue.component("comp-control-ensamble", {
                     this.listaRegistros = respuesta.listaRegistros || []; // Asegúrate de que es un array
                     if (
                         this.listaRegistros.length == 0 &&
-                        this.tipoUser != "auditoriaProduccion"
+                        this.tipoUser != "auditoriaProduccion" &&
+                        this.tipoUser != "direccionCalidad" &&
+                        this.tipoUser != "asistenteCalidad"
                     ) {
                         // this.bandera = 1;
                         this.MostrarFormulario("responsables");

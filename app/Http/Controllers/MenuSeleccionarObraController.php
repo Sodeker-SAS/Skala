@@ -16,13 +16,18 @@ class MenuSeleccionarObraController extends Controller
         $obras = "";
         try {
             $obras = DB::table('obras')
-                ->Join('contratos', 'obras.id', '=', 'contratos.idObra')
-                ->where('contratos.estado', '=', 'RADICADO')
-                ->whereIn('contratos.idLinea', [1,3,5])
+                ->leftJoin('contratos', 'obras.id', '=', 'contratos.idObra')
                 ->where(function($query) {
-                    $query->where('contratos.postVenta', '!=', 1)
-                        ->orWhereNull('contratos.postVenta');
+                    $query->whereIn('obras.id', [1635, 1636])
+                        ->orWhere(function($q){
+                            $q->where('contratos.estado', '=', 'RADICADO')
+                            ->whereIn('contratos.idLinea', [1,3,5]);
+                        });
                 })
+                // ->where(function($query) {
+                //     $query->where('contratos.postVenta', '!=', 1)
+                //         ->orWhereNull('contratos.postVenta');
+                // })
                 ->select('obras.id', 'obras.nombre')
                 ->distinct()
                 ->get();

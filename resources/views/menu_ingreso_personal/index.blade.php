@@ -23,13 +23,13 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-12 mt-2"  v-if="mostrarBuscar">
+                    <div class="col-12 mb-2 mt-0"  v-if="mostrarBuscar">
                         <div class="search-box px-1 mx-1">
                             <input type="text" class="form-control" id="txt_buscar_personal" @keyup="BuscarPersonal()" placeholder="Buscar">
                             <i class="ri-search-line search-icon"></i>
                         </div>
                     </div>
-                    <table class="table align-middle table-nowrap mb-0">
+                    <table class="table align-middle table-nowrap mt-1 mb-0">
                         <thead class="table-light"  >
                             <tr>
                                 <th scope="col" class="text-start fs-16 fw-bold" colspan="1">
@@ -66,7 +66,8 @@
                                 <div class="d-flex flex-column align-items-center">
                                     <p class="text-truncate text-muted contactlist-name mb-0 fs-12" v-text="FormatoHora12(item.hora_ingreso)"></p>
                                     <p class="text-truncate text-muted contactlist-name mb-0 fs-12" v-if="item.hora_salida" v-text="FormatoHora12(item.hora_salida)"></p>
-                                    <span class="badge bg-soft-danger mt-1 text-danger" v-if="!item.hora_salida">En Obra</span>
+                                    <span class="badge bg-soft-warning mt-1 text-warning" v-if="!item.hora_salida && item.tipo != 2">En Obra</span>
+                                    <span class="badge bg-soft-danger mt-1 text-danger" v-else>Ausente</span>
                                 </div>
                             </th>
                         </tr>
@@ -75,27 +76,42 @@
 
             </div>
         </div>
-        <div class="customizer-setting d-block" @click="NuevoIngresoPersonal()">
+        {{-- <div class="customizer-setting d-block" @click="NuevoIngresoPersonal()">
             <div class="btn-success rounded-pill shadow-lg btn btn-icon btn-lg p-2" style="height: calc(2.5rem + 1.5em + 2px); width: calc(2.5rem + 1.5em + 2px);">
                 <i class='ri-add-line' style="font-size: 2.5rem"></i>
             </div>
+        </div> --}}
+        <div class="customizer-setting d-flex flex-column align-items-center">
+            <!-- Botón rojo: Registrar Ausencia -->
+            <div class="btn-danger rounded-pill shadow-lg btn btn-icon btn-lg p-2 mb-2"
+                style="height: calc(2.5rem + 1.5em + 2px); width: calc(2.5rem + 1.5em + 2px); cursor: pointer;"
+                @click="RegistrarAusenciaPersonal()">
+                <i class="ri-user-unfollow-line" style="font-size: 2rem"></i>
+            </div>
+            <!-- Botón verde: Nuevo Ingreso -->
+            <div class="btn-success rounded-pill shadow-lg btn btn-icon btn-lg p-2"
+                style="height: calc(2.5rem + 1.5em + 2px); width: calc(2.5rem + 1.5em + 2px); cursor: pointer;"
+                @click="NuevoIngresoPersonal()">
+                <i class="ri-user-add-line" style="font-size: 2rem"></i>
+            </div>
         </div>
+
         <div tabindex="-1" id="canvasNuevoIngreso" aria-labelledby="offcanvasRightLabel" class="offcanvas offcanvas-end" data-bs-scroll="true" aria-modal="true" role="dialog" data-bs-backdrop="static" data-bs-keyboard="false">
-            <div class="offcanvas-header bg-light">
+            <div class="offcanvas-header " :class="btnNostrar == 'Nuevo' ? 'bg-light' : 'bg-soft-danger'">
                 <div class="d-flex w-100 d-flex align-items-center justify-content-start">
-                    <h5 id="offcanvasRightLabel" class="m-0">Ingreso Personal</h5>
+                    <h5 id="offcanvasRightLabel" class="m-0">@{{ btnNostrar == 'Nuevo' ? 'Ingreso' : 'Ausencia' }} Personal</h5>
                 </div>
                 <button type="button" data-bs-dismiss="offcanvas" aria-label="Close" class="btn-close text-reset"></button>
             </div>
             <div class="offcanvas-body">
-                <div class="row mb-3">
-                    <div class="col-12 text-center">
+                <div class="row" v-show="btnNostrar != 'NuevaAusencia'">
+                    <div class="col-12 text-center mb-3">
                         <h5 class="form-label">Hora Actual</h5>
                         <h5 class="text-muted text-uppercase" v-text="FormatoHora12(hora_ingreso)"></h5>
                     </div>
                 </div>
-                <div class="row mb-3">
-                    <div class="col-12">
+                <div class="row">
+                    <div class="col-12 mb-3">
                         <span  class="float-end text-decoration-underline">
                             <button type="button" class="btn btn-sm btn-ghost-success waves-effect waves-light fs-13" @click="NuevoPersonal()"><i class="fas fa-plus"></i> Nuevo</button>
                         </span>
@@ -103,11 +119,22 @@
                         <input class="form-control" id="autoCompletePersonal" type="search" dir="ltr" spellcheck=false autocorrect="off" autocomplete="off" autocapitalize="off" maxlength="2048" tabindex="1">
                     </div>
                 </div>
+                <div class="row" v-show="btnNostrar == 'NuevaAusencia'">
+                    <div class="col-12 mb-3">
+                        <h5 class="form-label">Novedad</h5>
+                        <textarea class="form-control" v-model="registroPersonal.novedad"  placeholder="Ingrese novedad"></textarea>
+                    </div>
+                    <div class="col-12 mb-3">
+                        <h5 class="form-label">Observaciones</h5>
+                        <textarea class="form-control" v-model="registroPersonal.observaciones" rows="3" placeholder="Ingrese observaciones"></textarea>
+                    </div>
+                </div>
             </div>
             <div class="offcanvas-footer border-top p-2 text-center">
                 <div class="row">
                     <div class="col-12 d-flex justify-content-center gap-2">
-                        <button type="button" class="btn btn-success waves-effect waves-light w-100" @click="GuardarIngresoPersonal()">Guardar</button>
+                        <button type="button" class="btn btn-success waves-effect waves-light w-100" @click="GuardarIngresoPersonal()" v-show="btnNostrar == 'Nuevo'">Guardar</button>
+                        <button type="button" class="btn btn-danger waves-effect waves-light w-100" @click="GuardarAusenciaPersonal()" v-show="btnNostrar == 'NuevaAusencia'">Guardar</button>
                     </div>
                 </div>
             </div>
@@ -144,29 +171,37 @@
                         <p class="text-muted text-uppercase fw-medium fs-12 mb-1">Identificación</p>
                         <h6 v-text="registroPersonal.identificacion"></h6>
                     </div>
-                    <div class="mb-3">
+                    <div class="mb-3" v-show="registroPersonal.tipo != 2">
                         <p class="text-muted text-uppercase fw-medium fs-12 mb-1">Fecha Ingreso</p>
                         <h6 v-text="FormatearFecha(registroPersonal.fecha_ingreso)"></h6>
                     </div>
-                    <div class="mb-3">
+                    <div class="mb-3" v-show="registroPersonal.tipo != 2">
                         <p class="text-muted text-uppercase fw-medium fs-12 mb-1">Hora Ingreso</p>
                         <h6 v-text="FormatoHora12(registroPersonal.hora_ingreso)"></h6>
                     </div>
-                    <div class="mb-3">
+                    <div class="mb-3" v-show="registroPersonal.fecha_salida && registroPersonal.tipo != 2">
                         <p class="text-muted text-uppercase fw-medium fs-12 mb-1">Fecha Salida</p>
                         <h6 v-text="FormatearFecha(registroPersonal.fecha_salida)"></h6>
                     </div>
-                    <div class="mb-3" v-show="registroPersonal.hora_salida">
+                    <div class="mb-3" v-show="registroPersonal.hora_salida && registroPersonal.tipo != 2">
                         <p class="text-muted text-uppercase fw-medium fs-12 mb-1">Hora Salida</p>
                         <h6 v-text="FormatoHora12(registroPersonal.hora_salida)"></h6>
                     </div>
-                    <div class="mb-3" v-show="!registroPersonal.hora_salida">
+                    <div class="mb-3" v-show="!registroPersonal.hora_salida && registroPersonal.tipo != 2">
                         <p class="text-muted text-uppercase fw-medium fs-12 mb-1">Hora Actual</p>
                         <h6 v-text="FormatoHora12(hora_ingreso)"></h6>
                     </div>
+                    <div class="mb-3" v-show="registroPersonal.tipo == 2">
+                        <p class="text-muted text-uppercase fw-medium fs-12 mb-1">Novedad</p>
+                        <h6 v-text="registroPersonal.novedad"></h6>
+                    </div>
+                    <div class="mb-3" v-show="registroPersonal.tipo == 2">
+                        <p class="text-muted text-uppercase fw-medium fs-12 mb-1">Observaciones</p>
+                        <h6 v-text="registroPersonal.observaciones"></h6>
+                    </div>
                 </div>
             </div>
-            <div class="offcanvas-footer border-top p-2 text-center" v-show="!registroPersonal.hora_salida">
+            <div class="offcanvas-footer border-top p-2 text-center" v-show="!registroPersonal.hora_salida && registroPersonal.tipo != 2">
                 <div class="row">
                     <div class="col-12 d-flex justify-content-center gap-2">
                         <button type="button" class="btn btn-danger waves-effect waves-light w-100" @click="ReportarSalida()">Reportar Salida</button>
@@ -213,6 +248,11 @@
             font-size: 1rem !important; /* Aumenta el tamaño del texto del placeholder */
         }
 
+        .customizer-setting {
+            bottom: 15px !important;
+            right: 15px !important;
+        }
+
 
     </style>
 @stop
@@ -227,8 +267,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@tarekraafat/autocomplete.js@10.2.9/dist/autoComplete.min.js"></script>
 
 <!-- <script src="{{ URL::asset('build/js/app.js') }}"></script> -->
-<script src="/js/global.js"></script>
-<script src="/js/personal/componentes/comp-modal-personal.js"></script>
-<script src="/js/menu_ingreso_personal/tools.js"></script>
-<script src="/js/menu_ingreso_personal/menu_ingreso_personal.js?v=<?php echo date('YmdHis'); ?>"></script>
+<script src="/js/global.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/personal/componentes/comp-modal-personal.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/menu_ingreso_personal/tools.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/menu_ingreso_personal/menu_ingreso_personal.js?v={{ config('app.app_version') }}"></script>
 @stop

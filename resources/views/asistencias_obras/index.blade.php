@@ -100,12 +100,13 @@
                         </select>
                     </div> --}}
                     <div class="col">
-                        <label class="label-control">Tipo</label>
+                        <label class="label-control">Tipo Persona</label>
                         <div class="d-flex">
                             <select id="sel_tipo" class="form-control selectAsistenciasObras">
                                 <option value="2">Todos</option>
                                 <option value="0">Empleado</option>
                                 <option value="1">Contratista</option>
+                                <option value="2">Empleado Temporal</option>
                             </select>
                             <button type="button" class="btn btn-primary mx-3" @click="Filtrar()">
                                 <i class="ri-search-line me-1 align-bottom"></i>
@@ -123,29 +124,38 @@
                                 <tr>
                                     <th scope="col">Cod. Obra</th>
                                     <th scope="col">Obra</th>
-                                    <th scope="col">Empleado</th>
+                                    <th scope="col">Tipo Persona</th>
+                                    <th scope="col">Persona</th>
                                     <th scope="col">Fecha Ingreso</th>
                                     <th scope="col">Fecha Salida</th>
                                     <th scope="col">Hora Ingreso</th>
                                     <th scope="col">Hora Salida</th>
-                                    {{-- <th scope="col">Identificación</th> --}}
                                     <th scope="col">Tipo</th>
+                                    {{-- <th scope="col">Identificación</th> --}}
                                     <!-- <th scope="col">Acciones</th> -->
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr v-for="item in asistencia_obras">
-                                    <td class="text-uppercase text-info" v-text="item.codigo_obra" ></td>
+                                    <td class="text-uppercase" ><strong class="text-info" v-text="item.codigo_obra"></strong></td>
                                     <td class="text-uppercase" v-text="item.nombre_obra" ></td>
+                                    <td>
+                                        <span v-if="item.tipo_persona == 0" class="badge bg-soft-success text-success">Empleado</span>
+                                        <span v-else-if="item.tipo_persona == 1" class="badge bg-soft-warning text-warning">Contratista</span>
+                                        <span v-else-if="item.tipo_persona == 2" class="badge bg-soft-dark text-dark">Empleado Temporal</span>
+                                        <span v-else></span>
+                                    </td>
                                     <td class="text-uppercase" v-text="item.nombre_personal" ></td>
                                     <td class="text-uppercase" v-text="FormatoFecha(item.fecha_ingreso)"></td>
-                                    <td class="text-uppercase" v-text="item.fecha_salida === '0000-00-00' ? '' : FormatoFecha(item.fecha_salida)"></td>
+                                    <td class="text-uppercase" v-text="item.fecha_salida == '0000-00-00' ? 'SIN DEFINIR' : FormatoFecha(item.fecha_salida)"></td>
                                     <td class="text-uppercase" v-text="item.hora_ingreso"></td>
-                                    <td class="text-uppercase" v-text="item.hora_salida === '00:00:00' ? '' : item.hora_salida"></td>
+                                    <td class="text-uppercase" v-text="item.hora_salida == '00:00:00' ? 'SIN DEFINIR' : item.hora_salida"></td>
+                                    <td>
+                                        <span v-if="item.tipo == 1" class="badge bg-soft-info text-info">Ingreso</span>
+                                        <span v-else-if="item.tipo == 2" class="badge bg-soft-danger text-danger">Ausentismo</span>
+                                        <span v-else></span>
+                                    </td>
                                     {{-- <td class="text-uppercase" v-text="item.identificacion" ></td> --}}
-                                    <td v-if="item.tipo!= 1 && item.tipo!= 0"><span></span></td>
-                                    <td v-if="item.tipo==0"><span class="badge bg-soft-info text-info">Empleado</span></td>
-                                    <td v-if="item.tipo==1"><span class="badge bg-soft-warning text-warning">Contratista</span></td>
                                 </tr>
                             </tbody>
                         </table>

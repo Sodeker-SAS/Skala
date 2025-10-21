@@ -38,7 +38,12 @@ Vue.component("comp-registro-calidad-parciales", {
                     (respuesta) => {
                         this.listaRegistrosCalidad =
                             respuesta.listaRegistrosCalidad || [];
-                        if (this.listaRegistrosCalidad.length == 0 && this.tipoUser != 'auditoriaProduccion') {
+                        if (
+                            this.listaRegistrosCalidad.length == 0 &&
+                            this.tipoUser != "auditoriaProduccion" &&
+                            this.tipoUser != "direccionCalidad" &&
+                            this.tipoUser != "asistenteCalidad"
+                        ) {
                             this.Nuevo();
                         }
                     },
@@ -470,10 +475,10 @@ Vue.component("comp-registro-calidad-parciales", {
                                                     <span class="me-3" @click="MostrarRegistrosCalidad(item,'ver')">
                                                         <i class="ri-eye-line text-success align-items-center"></i>
                                                     </span>
-                                                    <span class="me-3" @click="MostrarRegistrosCalidad(item,'editar')" v-show="tipoUser != 'auditoriaProduccion'">
+                                                    <span class="me-3" @click="MostrarRegistrosCalidad(item,'editar')" v-show="tipoUser != 'auditoriaProduccion' && tipoUser != 'direccionCalidad' && tipoUser != 'asistenteCalidad'">
                                                         <i class="ri-edit-line f-3 text-info"></i>
                                                     </span>
-                                                    <span @click="AnularRegistroCalidad(item.id)" v-show="orden.estado_calidad != 2 && tipoUser != 'auditoriaProduccion'">
+                                                    <span @click="AnularRegistroCalidad(item.id)" v-show="orden.estado_calidad != 2 && tipoUser != 'auditoriaProduccion' && tipoUser != 'direccionCalidad' && tipoUser != 'asistenteCalidad'">
                                                         <i class="ri-delete-bin-line f-3 text-danger"></i>
                                                     </span>
                                                 </td>
@@ -526,8 +531,7 @@ Vue.component("comp-registro-calidad-parciales", {
                                 </div>
                             </div>
                         </div>
-                         <div v-if="orden.estado_calidad !=2 && mostrarContenedor == 'tabla' && tipoUser != 'auditoriaProduccion'" class="me-2 text-end">
-
+                        <div v-if="orden.estado_calidad !=2 && mostrarContenedor == 'tabla' && tipoUser != 'auditoriaProduccion' && tipoUser != 'direccionCalidad' && tipoUser != 'asistenteCalidad'" class="me-2 text-end">
                             <button class="btn btn-sm btn-info" @click="FinalizarActividadCalidadOpesSeleccionadas()">Finalizar</button>
 
                             <button class="btn btn-sm btn-success" @click="Nuevo()" ><i class="fas fa-plus"></i> Nuevo</button>

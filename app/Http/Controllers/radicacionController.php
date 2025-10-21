@@ -4052,6 +4052,7 @@ function getInformacionRadicado() {
     public function BuscarPlanosRadicado(){
         $datos = json_decode($_POST['data']);
         $consecutivo_radicado = $datos->consecutivo_radiado;
+        $modulo = $datos->modulo ?? null;
         $adjuntos = [];
         try {
             //buscar el consecutivo en radicaciones si existe el codigo buscar los adjuntos
@@ -4067,10 +4068,18 @@ function getInformacionRadicado() {
                 ]);
             }
             if ($idRadicado->count() == 1) {
-                $adjuntos = DB::table('ingenierias_adjuntos')
-                    ->where('tipo_documento', 2)
-                    ->where('id_radicacion', $idRadicado)
-                    ->get();
+                $id = $idRadicado->first();
+                if ($modulo == 'control-vidrio') {
+                    $adjuntos = DB::table('ingenierias_adjuntos')
+                        ->whereIn('tipo_documento', [2, 7])
+                        ->where('id_radicacion', $id)
+                        ->get();
+                } else {
+                    $adjuntos = DB::table('ingenierias_adjuntos')
+                        ->where('tipo_documento', 2)
+                        ->where('id_radicacion', $id)
+                        ->get();
+                }
             }
             return response()->json([
                 'status'  => 'success',

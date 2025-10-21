@@ -2029,6 +2029,7 @@ let vue_control_vidrio = new Vue({
                 $("#canvasAdjuntos").offcanvas("show");
                 if (!tipo) {
                     this.$refs.listaAdjuntos.estadoCarpeta = true; // o false, o !this.$refs.listaAdjuntos.carpetaAbierta
+                    this.$refs.listaAdjuntosCristal.estadoCarpeta = true; // o false, o !this.$refs.listaAdjuntos.carpetaAbierta
                 }
             });
         },
@@ -2062,6 +2063,7 @@ let vue_control_vidrio = new Vue({
             }
             let registro = {
                 consecutivo_radiado: consecutivo_radiado,
+                modulo: "control-vidrio",
             };
             this.mostrarComponenteAdjuntos = false;
             vue_global.ajax_peticion("BuscarPlanosRadicado", registro, [
@@ -2071,6 +2073,7 @@ let vue_control_vidrio = new Vue({
                         this.registro.adjuntos = respuesta.adjuntos || [];
                         this.$nextTick(() => {
                             this.$refs.listaAdjuntos.estadoCarpeta = true; // o false, o !this.$refs.listaAdjuntos.carpetaAbierta
+                            this.$refs.listaAdjuntosCristal.estadoCarpeta = true; // o false, o !this.$refs.listaAdjuntos.carpetaAbierta
                         });
                     } else {
                         Swal.fire({

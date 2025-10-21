@@ -987,6 +987,7 @@ let vue_control_calidad = new Vue({
             }
             let registro = {
                 consecutivo_radiado: consecutivo_radiado,
+                modulo: "control-calidad",
             };
             this.mostrarComponenteAdjuntos = false;
             vue_global.ajax_peticion("BuscarPlanosRadicado", registro, [

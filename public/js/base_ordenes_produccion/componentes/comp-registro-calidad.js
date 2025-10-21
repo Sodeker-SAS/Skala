@@ -40,7 +40,9 @@ Vue.component("comp-registro-calidad", {
                             respuesta.listaRegistrosCalidad || [];
                         if (
                             this.listaRegistrosCalidad.length == 0 &&
-                            this.tipoUser != "auditoriaProduccion"
+                            this.tipoUser != "auditoriaProduccion" &&
+                            this.tipoUser != "direccionCalidad" &&
+                            this.tipoUser != "asistenteCalidad"
                         ) {
                             this.Nuevo();
                         }
@@ -468,7 +470,7 @@ Vue.component("comp-registro-calidad", {
                                                 <span class="me-3" @click="MostrarRegistrosCalidad(item.id,'ver')">
                                                     <i class="ri-eye-line text-success align-items-center"></i>
                                                 </span>
-                                                <span class="me-3" @click="MostrarRegistrosCalidad(item.id,'editar')" v-show="tipoUser != 'auditoriaProduccion'">
+                                                <span class="me-3" @click="MostrarRegistrosCalidad(item.id,'editar')" v-show="tipoUser != 'auditoriaProduccion' && tipoUser != 'direccionCalidad' && tipoUser != 'asistenteCalidad'">
                                                     <i class="ri-edit-line f-3 text-info"></i>
                                                 </span>
                                             </td>

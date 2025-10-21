@@ -215,8 +215,6 @@
                                     !Auth::user()->hasRole('supervisor_vidrio') &&
                                     !Auth::user()->hasRole('supervisor_calidad') &&
                                     !Auth::user()->hasRole('ensamble') &&
-                                    !Auth::user()->hasRole('asistenteCalidad') &&
-                                    !Auth::user()->hasRole('direccionCalidad') &&
                                     !Auth::user()->hasRole('vidrio')
                                     )
                                     <li class="nav-item">
@@ -261,7 +259,7 @@
                                         </li>
                                     @endif
                                     @if(Auth::user()->hasRole('admin') || Auth::user()->hasRole('supervisor_vidrio') ||
-                                    Auth::user()->hasRole('asistenteproduccion') || Auth::user()->hasRole('liderproduccion') || Auth::user()->hasRole('vidrio'))
+                                    Auth::user()->hasRole('asistenteproduccion') || Auth::user()->hasRole('liderproduccion') || Auth::user()->hasRole('vidrio') || Auth::user()->hasRole('direccionCalidad') || Auth::user()->hasRole('asistenteCalidad'))
                                         <li class="nav-item">
                                             <a href="control-vidrio" class="nav-link">Control Vidrio</a>
                                         </li>

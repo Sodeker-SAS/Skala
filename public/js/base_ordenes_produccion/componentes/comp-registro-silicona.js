@@ -1,8 +1,5 @@
 Vue.component("comp-registro-silicona", {
-    inject: [
-        "cambiarEstadoOrden",
-        "ListarBaseOrdenesProduccionDetallado"
-    ],
+    inject: ["cambiarEstadoOrden", "ListarBaseOrdenesProduccionDetallado"],
     data: function () {
         return {
             botonMostrar: 0,
@@ -12,7 +9,7 @@ Vue.component("comp-registro-silicona", {
             registroActualizar: "",
             finalizar: "",
             badgets: 0,
-            mostrarContenedor: 'tabla',
+            mostrarContenedor: "tabla",
             bandera: 0,
             registro: {
                 fechaInicio: "",
@@ -20,7 +17,7 @@ Vue.component("comp-registro-silicona", {
                 cantidadDias: 0,
                 cantidad: 0,
                 tipo: "",
-                observaciones: ""
+                observaciones: "",
             },
             listaRegistros: [],
             estadosActividadClass: {
@@ -43,60 +40,77 @@ Vue.component("comp-registro-silicona", {
                 },
                 buttonsStyling: false,
             });
-            swalWithBootstrapButtons.fire({
-                title: "¿Está seguro que deseas finalizar estos registros?",
-                text: "El sistema tomara los cambios",
-                icon: "warning",
-                showCancelButton: true,
-                showCloseButton: true,
-                confirmButtonText: "SI, finalizar!",
-                cancelButtonText: "No, cancelar!",
-                reverseButtons: true,
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    vue_global.ajax_peticion("FinalizarSilicona", registro, [
-                        (respuesta) => {
-                            if (respuesta.Tipo == 'success') {
-                                this.ListarDetallesSilicona();
-                                Swal.fire({
-                                    icon: respuesta.Tipo,
-                                    title: respuesta.Titulo,
-                                    text: respuesta.Respuesta,
-                                    timer: 1500
-                                })
-                                // this.ListarBaseOrdenesProduccionDetallado();
-                                this.orden.estado_silicona = respuesta.ordenProduccion.estado_silicona;
-                                this.orden.actividad = 6;
-                                vue_base_ordenes_produccion.InicializarComponentes();
-                            }
-
-                        },
-                    ]
-                    );
-                }
-            });
+            swalWithBootstrapButtons
+                .fire({
+                    title: "¿Está seguro que deseas finalizar estos registros?",
+                    text: "El sistema tomara los cambios",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    confirmButtonText: "SI, finalizar!",
+                    cancelButtonText: "No, cancelar!",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        vue_global.ajax_peticion(
+                            "FinalizarSilicona",
+                            registro,
+                            [
+                                (respuesta) => {
+                                    if (respuesta.Tipo == "success") {
+                                        this.ListarDetallesSilicona();
+                                        Swal.fire({
+                                            icon: respuesta.Tipo,
+                                            title: respuesta.Titulo,
+                                            text: respuesta.Respuesta,
+                                            timer: 1500,
+                                        });
+                                        // this.ListarBaseOrdenesProduccionDetallado();
+                                        this.orden.estado_silicona =
+                                            respuesta.ordenProduccion.estado_silicona;
+                                        this.orden.actividad = 6;
+                                        vue_base_ordenes_produccion.InicializarComponentes();
+                                    }
+                                },
+                            ]
+                        );
+                    }
+                });
         },
 
         mostrarTabla() {
-            const fechaInicioPicker = flatpickr("#sel_fecha_inicio_silicona" + this.orden.id, vue_global.configurarFlatpickr());
+            const fechaInicioPicker = flatpickr(
+                "#sel_fecha_inicio_silicona" + this.orden.id,
+                vue_global.configurarFlatpickr()
+            );
             fechaInicioPicker.setDate(null); // Limpiar la fecha
-            const fechaFinPicker = flatpickr("#sel_fecha_fin_silicona" + this.orden.id, vue_global.configurarFlatpickr());
+            const fechaFinPicker = flatpickr(
+                "#sel_fecha_fin_silicona" + this.orden.id,
+                vue_global.configurarFlatpickr()
+            );
             fechaFinPicker.setDate(null); // Limpiar la fecha
-            this.mostrarContenedor = 'tabla';
-            this.mostrarContenedores = 0
+            this.mostrarContenedor = "tabla";
+            this.mostrarContenedores = 0;
             this.$nextTick(() => {
                 this.Vaciar();
             });
         },
 
-        mostrarFormulario(tipo = 'mostrar') {
-            const fechaInicioPicker = flatpickr("#sel_fecha_inicio_silicona" + this.orden.id, vue_global.configurarFlatpickr());
+        mostrarFormulario(tipo = "mostrar") {
+            const fechaInicioPicker = flatpickr(
+                "#sel_fecha_inicio_silicona" + this.orden.id,
+                vue_global.configurarFlatpickr()
+            );
             fechaInicioPicker.setDate(null); // Limpiar la fecha
-            const fechaFinPicker = flatpickr("#sel_fecha_fin_silicona" + this.orden.id, vue_global.configurarFlatpickr());
+            const fechaFinPicker = flatpickr(
+                "#sel_fecha_fin_silicona" + this.orden.id,
+                vue_global.configurarFlatpickr()
+            );
             fechaFinPicker.setDate(null); // Limpiar la fecha
-            this.mostrarContenedor = 'formulario';
+            this.mostrarContenedor = "formulario";
             this.mostrarContenedores = 1;
-            if (tipo == 'nuevo') {
+            if (tipo == "nuevo") {
                 this.$nextTick(() => {
                     this.Vaciar();
                 });
@@ -105,7 +119,9 @@ Vue.component("comp-registro-silicona", {
         },
 
         configurarFlatpickr() {
-            $('.flatpickr' + this.orden.id).flatpickr(vue_global.configurarFlatpickr());
+            $(".flatpickr" + this.orden.id).flatpickr(
+                vue_global.configurarFlatpickr()
+            );
         },
 
         cambiarEstadoAcordeon() {
@@ -120,70 +136,118 @@ Vue.component("comp-registro-silicona", {
 
         formatDate(dateString) {
             const months = [
-                'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun',
-                'Jul', 'Ago', 'Sept', 'Oct', 'Nov', 'Dic'
+                "Ene",
+                "Feb",
+                "Mar",
+                "Abr",
+                "May",
+                "Jun",
+                "Jul",
+                "Ago",
+                "Sept",
+                "Oct",
+                "Nov",
+                "Dic",
             ];
-            const [year, month, day] = dateString.split('-');
+            const [year, month, day] = dateString.split("-");
             return `${day} ${months[parseInt(month, 10) - 1]} ${year}`;
         },
 
-
         ListarDetallesSilicona() {
             const registro = {
-                idOrdenProduccion: this.orden.id
+                idOrdenProduccion: this.orden.id,
             };
             vue_global.ajax_peticion("ListarDetallesSilicona", registro, [
                 (respuesta) => {
                     this.listaRegistros = respuesta.listaRegistros;
-                    if (this.listaRegistros.length == 0 && this.orden.actividad == 7 && this.tipoUser != 'auditoriaProduccion') {
-                        this.bandera = 1
+                    if (
+                        this.listaRegistros.length == 0 &&
+                        this.orden.actividad == 7 &&
+                        this.tipoUser != "auditoriaProduccion" &&
+                        this.tipoUser != "direccionCalidad" &&
+                        this.tipoUser != "asistenteCalidad"
+                    ) {
+                        this.bandera = 1;
                         this.mostrarFormulario();
                     }
                     // this.finalizar = respuesta.registroCorte[0].estado;
-                    if (this.registro.fechaInicio != '0000-00-00') {
-                        const fechaInicioPicker = flatpickr("#sel_fecha_inicio_silicona" + this.orden.id, vue_global.configurarFlatpickr());
-                        fechaInicioPicker.setDate(this.registro.fechaInicio, true, "Y-m-d");
+                    if (this.registro.fechaInicio != "0000-00-00") {
+                        const fechaInicioPicker = flatpickr(
+                            "#sel_fecha_inicio_silicona" + this.orden.id,
+                            vue_global.configurarFlatpickr()
+                        );
+                        fechaInicioPicker.setDate(
+                            this.registro.fechaInicio,
+                            true,
+                            "Y-m-d"
+                        );
                     }
-                    if (this.registro.fechaFin != '0000-00-00') {
-                        const fechaFinPicker = flatpickr("#sel_fecha_fin_silicona" + this.orden.id, vue_global.configurarFlatpickr());
-                        fechaFinPicker.setDate(this.registro.fechaFin, true, "Y-m-d");
+                    if (this.registro.fechaFin != "0000-00-00") {
+                        const fechaFinPicker = flatpickr(
+                            "#sel_fecha_fin_silicona" + this.orden.id,
+                            vue_global.configurarFlatpickr()
+                        );
+                        fechaFinPicker.setDate(
+                            this.registro.fechaFin,
+                            true,
+                            "Y-m-d"
+                        );
                     }
-                }
+                },
             ]);
         },
 
-        MostrarDetalleSilicona(id, modo = 'listar') {
+        MostrarDetalleSilicona(id, modo = "listar") {
             const registro = { id: id };
-            this.registroActualizar = id
+            this.registroActualizar = id;
             vue_global.ajax_peticion("MostrarDetalleSilicona", registro, [
                 (respuesta) => {
-                    this.registro.fechaInicio = respuesta.registroSilicona.fecha_inicio;
-                    this.registro.fechaFin = respuesta.registroSilicona.fecha_fin;
-                    this.registro.cantidadDias = respuesta.registroSilicona.total_dias;
-                    this.registro.cantidad = respuesta.registroSilicona.cantidad;
+                    this.registro.fechaInicio =
+                        respuesta.registroSilicona.fecha_inicio;
+                    this.registro.fechaFin =
+                        respuesta.registroSilicona.fecha_fin;
+                    this.registro.cantidadDias =
+                        respuesta.registroSilicona.total_dias;
+                    this.registro.cantidad =
+                        respuesta.registroSilicona.cantidad;
                     this.registro.tipo = respuesta.registroSilicona.tipo;
-                    this.registro.observaciones = respuesta.registroSilicona.observaciones;
-                    if (modo == 'listar') {
-                        this.inputDisabled = true
+                    this.registro.observaciones =
+                        respuesta.registroSilicona.observaciones;
+                    if (modo == "listar") {
+                        this.inputDisabled = true;
                         this.botonMostrar = 1;
-                    } else if (modo == 'actualizar') {
-                        this.inputDisabled = false
+                    } else if (modo == "actualizar") {
+                        this.inputDisabled = false;
                         this.botonMostrar = 2;
                     }
 
                     this.mostrarFormulario();
                     // Usar Vue.nextTick para asegurarse de que el DOM se actualice antes de manipularlo
                     this.$nextTick(() => {
-                        if (this.registro.fechaInicio != '0000-00-00') {
-                            const fechaInicioPicker = flatpickr("#sel_fecha_inicio_silicona" + this.orden.id, vue_global.configurarFlatpickr());
-                            fechaInicioPicker.setDate(this.registro.fechaInicio, true, "Y-m-d");
+                        if (this.registro.fechaInicio != "0000-00-00") {
+                            const fechaInicioPicker = flatpickr(
+                                "#sel_fecha_inicio_silicona" + this.orden.id,
+                                vue_global.configurarFlatpickr()
+                            );
+                            fechaInicioPicker.setDate(
+                                this.registro.fechaInicio,
+                                true,
+                                "Y-m-d"
+                            );
                         }
-                        if (this.registro.fechaFin != '0000-00-00') {
-                            const fechaFinPicker = flatpickr("#sel_fecha_fin_silicona" + this.orden.id, vue_global.configurarFlatpickr());
-                            fechaFinPicker.setDate(this.registro.fechaFin, true, "Y-m-d");
+                        if (this.registro.fechaFin != "0000-00-00") {
+                            const fechaFinPicker = flatpickr(
+                                "#sel_fecha_fin_silicona" + this.orden.id,
+                                vue_global.configurarFlatpickr()
+                            );
+                            fechaFinPicker.setDate(
+                                this.registro.fechaFin,
+                                true,
+                                "Y-m-d"
+                            );
                         }
                     });
-                }
+                },
             ]);
         },
 
@@ -209,23 +273,25 @@ Vue.component("comp-registro-silicona", {
                 })
                 .then((result) => {
                     if (result.isConfirmed) {
-                        vue_global.ajax_peticion("AnularDetalleSilicona", registro, [
-                            (respuesta) => {
-                                if (respuesta.Tipo == 'success') {
-                                    this.orden.estado_silicona = respuesta.ordenProduccion.estado_silicona
-                                    this.ListarDetallesSilicona();
-                                    Swal.fire({
-                                        icon: "success",
-                                        title: "Éxito",
-                                        text: "Se ha eliminado el registro",
-                                        timer: 1500
-                                    });
-                                }
-                            },
-                        ]
-
+                        vue_global.ajax_peticion(
+                            "AnularDetalleSilicona",
+                            registro,
+                            [
+                                (respuesta) => {
+                                    if (respuesta.Tipo == "success") {
+                                        this.orden.estado_silicona =
+                                            respuesta.ordenProduccion.estado_silicona;
+                                        this.ListarDetallesSilicona();
+                                        Swal.fire({
+                                            icon: "success",
+                                            title: "Éxito",
+                                            text: "Se ha eliminado el registro",
+                                            timer: 1500,
+                                        });
+                                    }
+                                },
+                            ]
                         );
-
                     }
                 });
         },
@@ -259,11 +325,17 @@ Vue.component("comp-registro-silicona", {
             this.$nextTick(() => {
                 // Limpiar los selectores flatpickr si es necesario
                 if (this.registro.fechaInicio) {
-                    const fechaInicioPicker = flatpickr("#sel_fecha_inicio_silicona" + this.orden.id, vue_global.configurarFlatpickr());
+                    const fechaInicioPicker = flatpickr(
+                        "#sel_fecha_inicio_silicona" + this.orden.id,
+                        vue_global.configurarFlatpickr()
+                    );
                     fechaInicioPicker.setDate(null); // Limpiar la fecha
                 }
                 if (this.registro.fechaFin) {
-                    const fechaFinPicker = flatpickr("#sel_fecha_fin_silicona" + this.orden.id, vue_global.configurarFlatpickr());
+                    const fechaFinPicker = flatpickr(
+                        "#sel_fecha_fin_silicona" + this.orden.id,
+                        vue_global.configurarFlatpickr()
+                    );
                     fechaFinPicker.setDate(null); // Limpiar la fecha
                 }
             });
@@ -277,7 +349,7 @@ Vue.component("comp-registro-silicona", {
             let cantidad = this.registro.cantidad;
             let tipo = this.registro.tipo;
             let observaciones = this.registro.observaciones;
-            let idOrdenProduccion = this.orden.id
+            let idOrdenProduccion = this.orden.id;
 
             if (fechaInicio == "" || fechaInicio == undefined) {
                 Swal.fire({
@@ -295,37 +367,37 @@ Vue.component("comp-registro-silicona", {
                 cantidad: cantidad,
                 tipo: tipo,
                 observaciones: observaciones,
-                idOrdenProduccion: idOrdenProduccion
+                idOrdenProduccion: idOrdenProduccion,
             };
 
             vue_global.ajax_peticion("GuardarDetalleSilicona", registro, [
                 (respuesta) => {
-                    if (respuesta.Tipo == 'success') {
+                    if (respuesta.Tipo == "success") {
                         this.ListarDetallesSilicona();
                         Swal.fire({
                             icon: "success",
                             title: "Éxito",
                             text: "Se han guardado los cambios",
-                            timer: 1500
+                            timer: 1500,
                         });
                         this.Vaciar();
                         this.mostrarTabla();
-                        this.bandera = 0
+                        this.bandera = 0;
                         // this.ListarBaseOrdenesProduccionDetallado();
-                        this.orden.estado_silicona = respuesta.ordenProduccion.estado_silicona
+                        this.orden.estado_silicona =
+                            respuesta.ordenProduccion.estado_silicona;
                         vue_base_ordenes_produccion.InicializarComponentes();
-
                     } else {
                         Swal.fire({
                             icon: respuesta.Tipo,
                             title: respuesta.titulo,
                             text: respuesta.Respuesta,
-                            timer: 1500
+                            timer: 1500,
                         });
 
                         return false;
                     }
-                }
+                },
             ]);
         },
 
@@ -334,9 +406,9 @@ Vue.component("comp-registro-silicona", {
             let fechaInicio = this.registro.fechaInicio;
             let fechaFin = this.registro.fechaFin;
             let cantidadDias = this.registro.cantidadDias;
-            let cantidad = this.registro.cantidad
-            let tipo = this.registro.tipo
-            let observaciones = this.registro.observaciones
+            let cantidad = this.registro.cantidad;
+            let tipo = this.registro.tipo;
+            let observaciones = this.registro.observaciones;
 
             let registro = {
                 id: id,
@@ -349,25 +421,40 @@ Vue.component("comp-registro-silicona", {
             };
             vue_global.ajax_peticion("ActualizarDetalleSilicona", registro, [
                 (respuesta) => {
-                    if (respuesta.Tipo == 'success') {
+                    if (respuesta.Tipo == "success") {
                         this.botonMostrar = 1;
                         this.mostrarFormulario();
                         this.ListarDetallesSilicona();
                         this.$nextTick(() => {
-                            if (this.registro.fechaInicio != '0000-00-00') {
-                                const fechaInicioPicker = flatpickr("#sel_fecha_inicio_silicona" + this.orden.id, vue_global.configurarFlatpickr());
-                                fechaInicioPicker.setDate(this.registro.fechaInicio, true, "Y-m-d");
+                            if (this.registro.fechaInicio != "0000-00-00") {
+                                const fechaInicioPicker = flatpickr(
+                                    "#sel_fecha_inicio_silicona" +
+                                        this.orden.id,
+                                    vue_global.configurarFlatpickr()
+                                );
+                                fechaInicioPicker.setDate(
+                                    this.registro.fechaInicio,
+                                    true,
+                                    "Y-m-d"
+                                );
                             }
-                            if (this.registro.fechaFin != '0000-00-00') {
-                                const fechaFinPicker = flatpickr("#sel_fecha_fin_silicona" + this.orden.id, vue_global.configurarFlatpickr());
-                                fechaFinPicker.setDate(this.registro.fechaFin, true, "Y-m-d");
+                            if (this.registro.fechaFin != "0000-00-00") {
+                                const fechaFinPicker = flatpickr(
+                                    "#sel_fecha_fin_silicona" + this.orden.id,
+                                    vue_global.configurarFlatpickr()
+                                );
+                                fechaFinPicker.setDate(
+                                    this.registro.fechaFin,
+                                    true,
+                                    "Y-m-d"
+                                );
                             }
                         });
                         Swal.fire({
                             icon: "success",
                             title: "Éxito",
                             text: "Se han guardado los cambios",
-                            timer: 1500
+                            timer: 1500,
                         });
                         this.Vaciar();
                         this.mostrarTabla();
@@ -376,11 +463,11 @@ Vue.component("comp-registro-silicona", {
                             icon: respuesta.Tipo,
                             title: respuesta.titulo,
                             text: respuesta.Respuesta,
-                            timer: 1500
+                            timer: 1500,
                         });
                         return false;
                     }
-                }
+                },
             ]);
         },
 
@@ -393,24 +480,28 @@ Vue.component("comp-registro-silicona", {
         },
 
         obtenerLetrasInicialesPalabras(palabra, cantidadLetras) {
-            return vue_global.obtenerLetrasInicialesPalabras(palabra, cantidadLetras);
-        }
+            return vue_global.obtenerLetrasInicialesPalabras(
+                palabra,
+                cantidadLetras
+            );
+        },
     },
     computed: {
         estadoSiliconaComp() {
-            return this.estadosActividadClass[!this.orden.estado_silicona ? 'pendiente' : this.orden.estado_silicona == 1 ? 'en_proceso' : 'finalizado']
-        }
+            return this.estadosActividadClass[
+                !this.orden.estado_silicona
+                    ? "pendiente"
+                    : this.orden.estado_silicona == 1
+                    ? "en_proceso"
+                    : "finalizado"
+            ];
+        },
     },
-    props: [
-        "orden",
-        "operarios",
-        "tipoUser"
-    ],
+    props: ["orden", "operarios", "tipoUser"],
     mounted() {
         this.configurarFlatpickr();
-
     },
-    template: /* vue-html */`
+    template: /* vue-html */ `
     <div class="accordion custom-accordionwithicon" :id="'accordionWithicon_silicona' + orden.id">
         <div class="accordion-item shadow" :class="estadoSiliconaComp">
             <h2 class="accordion-header" :id="'accordionwithicon_silicona'+ orden.id">
@@ -454,10 +545,10 @@ Vue.component("comp-registro-silicona", {
                                                 <span class="me-3 ">
                                                     <i class="ri-eye-line text-success align-items-center" @click="MostrarDetalleSilicona(item.id, 'listar')"></i>
                                                 </span>
-                                                <span v-if="orden.estado_silicona != 2 && tipoUser != 'auditoriaProduccion'" class="me-3">
+                                                <span v-if="orden.estado_silicona != 2 && tipoUser != 'auditoriaProduccion' && tipoUser != 'direccionCalidad' && tipoUser != 'asistenteCalidad'" class="me-3">
                                                     <i class=" ri-edit-line f-3 text-info" @click="MostrarDetalleSilicona(item.id,'actualizar')"></i>
                                                 </span>
-                                                <span v-if="orden.estado_silicona != 2 && tipoUser != 'auditoriaProduccion' " >
+                                                <span v-if="orden.estado_silicona != 2 && tipoUser != 'auditoriaProduccion' && tipoUser != 'direccionCalidad' && tipoUser != 'asistenteCalidad'">
                                                     <i class=" ri-delete-bin-line f-3 text-danger" @click="AnularDetalleSilicona(item.id)"></i>
                                                 </span>
                                             </td>
@@ -519,7 +610,7 @@ Vue.component("comp-registro-silicona", {
                     </div>
                     <div>
                 </div>
-                <div v-show="this.orden.estado_silicona != 2 && this.orden.actividad == 7 && tipoUser != 'auditoriaProduccion'" style="text-align: right;" class="me-2">
+                <div v-show="this.orden.estado_silicona != 2 && this.orden.actividad == 7 && tipoUser != 'auditoriaProduccion' && tipoUser != 'direccionCalidad' && tipoUser != 'asistenteCalidad'" style="text-align: right;" class="me-2">
                     <button v-show="mostrarContenedores == 0" class="btn btn-sm btn-info" @click="FinalizarSilicona(orden.id)">Finalizar</button>
                     <button v-show="mostrarContenedores == 0" class="btn btn-sm btn-success" @click="mostrarFormulario('nuevo')">+ Nuevo</button>
                 </div>
@@ -528,6 +619,4 @@ Vue.component("comp-registro-silicona", {
         </div>
     </div>
 `,
-}
-
-);
+});

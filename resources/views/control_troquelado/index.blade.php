@@ -67,6 +67,10 @@
 							</div>
 						</div>
 						<div class="col-2 d-flex align-items-center justify-content-end pe-4">
+							<button type="button" class="btn  btn-soft-info shadow-none me-1 py-1"
+                                                @click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip"
+                                                data-bs-placement="top" title="Buscar Plano"><i
+                                                    class="ri-file-search-line fs-20"></i></button>
 							<button type="button" class="btn  btn-primary shadow-none" @click="MostrarFiltros()"><i class="ri-filter-line align-bottom fs-14"></i></button>
 						</div>
 					</div>
@@ -151,7 +155,7 @@
 									<span class="badge bg-soft-dark my-2 text-dark" v-show="item.estado == 4">Borrador</span>
 								</div>
 								<div class="col-1 py-2 text-center" style="vertical-align: middle;">
-									<button @click="AbrirOffCanvasAdjuntos(item)" type="button" class="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle shadow-none" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver Adjuntos">
+									<button @click="AbrirOffCanvasAdjuntos(item, false)" type="button" class="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle shadow-none" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver Adjuntos">
 										<i class="ri-archive-line fs-18"></i>
 										<span class="position-absolute topbar-badge cartitem-badge fs-10 translate-middle badge rounded-pill bg-danger" v-text="item.adjuntos?.length || 0"></span>
 									</button>
@@ -354,6 +358,10 @@
 										</button>
 									</div>
 									<div class="col-12 col-md-2 text-end">
+										<button type="button" class="btn  btn-soft-info shadow-none me-1 py-1"
+                                                @click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip"
+                                                data-bs-placement="top" title="Buscar Plano"><i
+                                                    class="ri-file-search-line fs-20"></i></button>
 										<button type="button" class="btn btn-primary shadow-none" @click="MostrarFiltros()">
 											<i class="ri-filter-line align-bottom fs-14"></i>
 										</button>
@@ -425,7 +433,7 @@
 												<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 3">Finalizado</span>
 											</div>
 											<div class="col-2 align-items-center text-center py-2  px-0">
-												<button @click="AbrirOffCanvasAdjuntos(item)" type="button" class="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle shadow-none" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver Adjuntos">
+												<button @click="AbrirOffCanvasAdjuntos(item, false)" type="button" class="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle shadow-none" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver Adjuntos">
 													<i class="ri-archive-line fs-18"></i>
 													<span class="position-absolute topbar-badge cartitem-badge fs-10 translate-middle badge rounded-pill bg-danger" v-text="item.adjuntos?.length || 0"></span>
 												</button>
@@ -628,23 +636,39 @@
 				</div>
 			</div>
 		</div>
-		<div class="offcanvas offcanvas-end" tabindex="-1" id="canvasAdjuntos" aria-labelledby="offcanvasRightLabel">
-            <div class="offcanvas-header bg-light">
-                <div class="d-flex w-100">
-                    <h5 id="offcanvasRightLabel m-0">Radicado -</h5>&nbsp;
-                    <h5 id="offcanvasRightLabel m-0" v-text="registro.consecutivo_radicado"></h5>
-                </div>
-                <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-            </div>
-            <div class="offcanvas-body pt-0">
-                <comp-lista-adjuntos
-					:nombre-carpeta="'Planos producción'"
-					:adjuntos="registro.adjuntos"
-					:modulo="'control-ensamble'"
-					ref="listaAdjuntos"
-				></comp-lista-adjuntos>
-            </div>
-        </div>
+		<div class="offcanvas offcanvas-end" tabindex="-1" id="canvasAdjuntos"
+			aria-labelledby="offcanvasRightLabel">
+			<div class="offcanvas-header bg-light">
+				<div class="d-flex w-100">
+					<h5 id="offcanvasRightLabel" class="m-0" v-if="!buscarAdjuntos">Radicado -</h5>&nbsp;
+					<h5 id="offcanvasRightLabel" class="m-0" v-if="!buscarAdjuntos"
+						v-text="registro.consecutivo_radicado"></h5>
+					<h5 id="offcanvasRightLabel" class="m-0" v-else>Buscar Plano</h5>
+				</div>
+				<button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas"
+					aria-label="Close"></button>
+			</div>
+			<div class="offcanvas-body pt-0">
+				<div class="row"  v-if="buscarAdjuntos">
+					<div class="col-12 mt-3 mb-1">
+						<h6>Código Radicado</h6>
+						<div class="d-flex">
+							<input type="number" id="txt_codigo_radicado" class="form-control"
+								placeholder="Código Radicado" @keyup.enter="BuscarPlanosRadicado()">
+							<button type="button" class="btn btn-primary mx-2" @click="BuscarPlanosRadicado()">
+								<i class=" ri-search-line me-1 align-bottom"></i>
+							</button>
+						</div>
+					</div>
+				</div>
+				<div class="row" v-if="mostrarComponenteAdjuntos">
+					<div class="col-12 mb-3">
+						<comp-lista-adjuntos :nombre-carpeta="'Planos producción'" :adjuntos="registro.adjuntos"
+							:modulo="'control-ensamble'" ref="listaAdjuntos"></comp-lista-adjuntos>
+					</div>
+				</div>
+			</div>
+		</div>
 		<div class="modal fade" id="iframeModal" tabindex="-1" role="dialog" aria-labelledby="iframeModalTitle" aria-hidden="true" style="width: 100% !important; ">
             <div class="modal-dialog modal-fullscreen" role="document">
                 <div class="modal-content">
@@ -712,8 +736,8 @@
 <script src="{{ URL::asset('build/js/app.js') }}"></script>
 <script src="/js/global.js"></script>
 <script src="/js/base_ordenes_produccion/componentes/comp-lista-adjuntos.js"></script>
-<script src="/js/control_troquelado/componentes/comp-control-troquelado.js?v=<?php echo date('YmdHis'); ?>"></script>
-<script src="/js/control_troquelado/tools.js?v=<?php echo date('YmdHis'); ?>"></script>
-<script src="/js/control_troquelado/control_troquelado.js?v=<?php echo date('YmdHis'); ?>"></script>
+<script src="/js/control_troquelado/componentes/comp-control-troquelado.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/control_troquelado/tools.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/control_troquelado/control_troquelado.js?v={{ config('app.app_version') }}"></script>
 @stop
 
