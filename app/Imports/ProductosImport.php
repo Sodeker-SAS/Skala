@@ -720,7 +720,7 @@ class ProductosImport implements ToCollection, WithStartRow
         // dd($manoObraEstructurada);
         // dd($contrato, $manoObraEstructurada);
         // Buscar la lista de precios que contenga ese municipio
-        $lista_precios = precios_instalaciones::where('estado', 1)->get()
+        $lista_precios = precios_instalaciones::where('estado', 1)->where('tipo', 3)->get()
             ->filter(function ($item) use ($idMunicipio) {
                 $municipios = json_decode($item->ids_municipios);
                 return in_array($idMunicipio, $municipios);

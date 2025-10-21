@@ -227,34 +227,30 @@ class ManoObraLiquidacionesController extends Controller {
     
     //     return json_encode($respuesta);
     // }
-    
+
+    public function ListarPreciosInstalacionesLiquidacion(){
+        $userId = Auth()->id();
+        try {
+            $precios_instalaciones = precios_instalaciones::where('estado', 1)
+                        ->where('tipo', 3) //Tipo: Liquidaciones
+                        ->get();
+            $mensaje = [
+                "Titulo"=>"Éxito", "Respuesta"=>"Se listó correctamente", "Tipo"=>"success", "precios_instalaciones" => $precios_instalaciones
+            ];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = [
+                "Titulo"=>"Error", "Respuesta"=>"Error al listar las listas de precios para liquidación", "Tipo"=>"error"
+            ];
+        }
+        return json_encode($mensaje);
+    }
+
     public function ListarManoObraLiquidaciones(){
         $datos = json_decode($_POST['data']);
         $userId = Auth()->id();
-        // dd($datos);
         try {
-            $idMunicipio = DB::table('contratos')
-                        ->where('id', $datos->idContrato)
-                        ->value('idMunicipio');
-
-            $precios_instalaciones = precios_instalaciones::where('estado', 1)
-                        ->where('tipo', 3) //Tipo: Liquidaciones
-                        ->get()
-                        ->filter(function ($item) use ($idMunicipio) {
-                            $municipios = json_decode($item->ids_municipios);
-                            return in_array($idMunicipio, $municipios);
-                        })
-                        ->first();
-
-            // $liquidaciones = DB::table('mano_obra_liquidaciones')
-            //                 ->leftJoin('contratos_lines', 'mano_obra_liquidaciones.id_item_contrato', 'contratos_lines.id')
-            //                 ->leftJoin('precios_instalaciones_lines', 'mano_obra_liquidaciones.id_precio_sap', 'precios_instalaciones_lines.id')
-            //                 ->leftJoin('precios_instalaciones_sap_items', 'precios_instalaciones_lines.id_item_sap', 'precios_instalaciones_sap_items.id')
-            //                 ->where('mano_obra_liquidaciones.id_contrato', $datos->idContrato)
-            //                 ->select('mano_obra_liquidaciones.*','contratos_lines.campo6 as referencia','contratos_lines.campo2 as item','contratos_lines.campo10 as largo','contratos_lines.campo12 as ancho','contratos_lines.campo16 as m2_total','precios_instalaciones_sap_items.id as id_lista_precio','precios_instalaciones_sap_items.codigo_sap as codigo_sap','contratos_lines.campo14 as cantidad','precios_instalaciones_lines.valor as lista_precio',
-            //                 )
-            //                 ->get();
-            
+            // $precios_instalaciones = precios_instalaciones::where('estado', 1)->where('tipo', 3)->get();
             $liquidaciones = DB::table('mano_obra_liquidaciones')
                             ->leftJoin('contratos_lines', 'mano_obra_liquidaciones.id_item_contrato', '=', 'contratos_lines.id')
                             ->leftJoin('precios_instalaciones_lines', 'mano_obra_liquidaciones.id_precio_sap', '=', 'precios_instalaciones_lines.id')
@@ -272,12 +268,15 @@ class ManoObraLiquidacionesController extends Controller {
                                 'precios_instalaciones_sap_items.item as item_sap',
                                 'precios_instalaciones_sap_items.id as id_lista_precio',
                                 'precios_instalaciones_sap_items.codigo_sap as codigo_sap',
-                                'precios_instalaciones_lines.valor as lista_precio',
+                                // 'precios_instalaciones_lines.valor as lista_precio',
+                                'precios_instalaciones_lines.valor as valor_sap_line',
+                                'precios_instalaciones_lines.id_precios_instalaciones as id_precios_instalaciones',
+                                'precios_instalaciones_lines.id_item_sap as id_item_sap',
                                 // 'precios_instalaciones.id as id_lista_precio_ciudad'
                             )
                             ->get();
-                        
-                        // Si no hay registros en mano_obra_liquidaciones, consultar desde contratos_lines
+            // dd($liquidaciones);
+            // Si no hay registros en mano_obra_liquidaciones, consultar desde contratos_lines
             if ($liquidaciones->isEmpty()) {
                 $liquidaciones = DB::table('contratos_lines')
                     ->leftJoin('mano_obra_liquidaciones', 'mano_obra_liquidaciones.id_item_contrato', '=', 'contratos_lines.id')
@@ -287,6 +286,7 @@ class ManoObraLiquidacionesController extends Controller {
                     ->select(
                         // 'mano_obra_liquidaciones.*',
                         'contratos_lines.id',
+                        'contratos_lines.idContrato as id_contrato',
                         'contratos_lines.campo6 as referencia',
                         'contratos_lines.campo2 as item',
                         'contratos_lines.campo10 as largo',
@@ -295,19 +295,22 @@ class ManoObraLiquidacionesController extends Controller {
                         'contratos_lines.campo14 as cantidad',
                         'precios_instalaciones_sap_items.id as id_lista_precio',
                         'precios_instalaciones_sap_items.codigo_sap as codigo_sap',
-                        'precios_instalaciones_lines.valor as lista_precio'
+                        // 'precios_instalaciones_lines.valor as lista_precio',
+                        'precios_instalaciones_lines.valor as valor_sap_line',
+                        'precios_instalaciones_lines.id_precios_instalaciones as id_precios_instalaciones',
                     )
                     ->get();
             }
-
-            $listaPrecios = DB::table('precios_instalaciones_sap_items as sap')
-                            ->join('precios_instalaciones_lines as pl', 'sap.id', '=', 'pl.id_item_sap')
-                            ->where('pl.id_precios_instalaciones', $precios_instalaciones->id)
-                            ->select('sap.id', 'sap.item as codigo', 'pl.valor', 'pl.id_precios_instalaciones as id_lista_precio_ciudad')
+            foreach ($liquidaciones as $key => $liquidacion) {
+                $itemsSap = DB::table('precios_instalaciones_lines')
+                            ->leftJoin('precios_instalaciones_sap_items', 'precios_instalaciones_lines.id_item_sap', '=', 'precios_instalaciones_sap_items.id')
+                            ->where('precios_instalaciones_lines.id_precios_instalaciones', $liquidacion->id_precios_instalaciones)
                             ->get();
-            // dd($listaPrecios);
+                $liquidacion->sap = $itemsSap->values();
+            };
+            // dd($liquidaciones);
             $mensaje = [
-                "Titulo"=>"Éxito", "Respuesta"=>"Se listó correctamente", "Tipo"=>"success", "manoObraLiquidaciones" => $liquidaciones, "listaPrecios" => $listaPrecios
+                "Titulo"=>"Éxito", "Respuesta"=>"Se listó correctamente", "Tipo"=>"success", "manoObraLiquidaciones" => $liquidaciones
             ];
         } catch (\Throwable $th) {
             dd($th);
@@ -318,44 +321,59 @@ class ManoObraLiquidacionesController extends Controller {
         return json_encode($mensaje);
     }
 
-    public function Actualizar(){
+    public function ListarItemsSapLiquidacion(){
         $datos = json_decode($_POST['data']);
         $userId = Auth()->id();
         try {
-            $idMunicipio = DB::table('contratos')
-                ->where('id', $datos->idContrato)
-                ->value('idMunicipio');
+            $itemsSap = DB::table('precios_instalaciones_sap_items')
+                        ->leftJoin('precios_instalaciones_lines', 'precios_instalaciones_sap_items.id', '=', 'precios_instalaciones_lines.id_item_sap')
+                        ->where('precios_instalaciones_lines.id_precios_instalaciones', $datos->id_lista_precio)
+                        ->select('precios_instalaciones_sap_items.*', 'precios_instalaciones_lines.id as id_precios_instalaciones_lines', 'precios_instalaciones_lines.valor as valor_item')
+                        ->get();
+            $mensaje = [
+                "Titulo"=>"Éxito", "Respuesta"=>"Se listó correctamente", "Tipo"=>"success", "itemsSap" => $itemsSap
+            ];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = [
+                "Titulo"=>"Error", "Respuesta"=>"Error al listar los items sap para liquidación", "Tipo"=>"error"
+            ];
+        }
+        return json_encode($mensaje);
+    }
 
-            $listaPrecios = precios_instalaciones::where('estado', 1)->where('tipo', 3) //Tipo: Liquidaciones
-                ->get()
-                ->filter(function ($item) use ($idMunicipio) {
-                    $municipios = json_decode($item->ids_municipios);
-                    return in_array($idMunicipio, $municipios);
-                })
-                ->first();
-
+    public function Actualizar(){
+        $datos = json_decode($_POST['data']);
+        $userId = Auth()->id();
+        // dd($datos);
+        try {
             foreach ($datos->manoObraLiquidacion as $item) {
-                $id_sap = DB::table('precios_instalaciones_lines')
-                    ->where('id_item_sap', '=', $item->id_lista_precio)
-                    ->where('id_precios_instalaciones', '=', $listaPrecios->id)
-                    ->value('id');
-
-                if (!$id_sap) {
-                    continue;
-                }
                 $manoObra = mano_obra_liquidaciones::find($item->id);
                 if ($manoObra) {
-                    $manoObra->id_precio_sap = $id_sap;
+                    $manoObra->id_precio_sap = $item->id_item_sap; //Relación entre precios_instalaciones_lines
                     $manoObra->valor = $item->valor ?? 0;
                     $manoObra->id_usuario_modifica = $userId;
                     $manoObra->updated_at = now();
                     $manoObra->save();
+                } else {
+                    $nuevoManoObra = new mano_obra_liquidaciones();
+                    $nuevoManoObra->id_contrato = $datos->idContrato;
+                    $nuevoManoObra->id_item_contrato = $item->id;
+                    $nuevoManoObra->id_precio_sap = $item->id_item_sap;
+                    $nuevoManoObra->valor = $item->valor ?? 0;
+                    $nuevoManoObra->estado = 1;
+                    $nuevoManoObra->id_usuario_crea = $userId;
+                    $nuevoManoObra->created_at = now();
+                    $nuevoManoObra->id_usuario_modifica = $userId;
+                    $nuevoManoObra->updated_at = now();
+                    $nuevoManoObra->save();
                 }
             }
             $mensaje = [
                 "titulo" => "Éxito", "mensaje" => "Todos los registros se han actualizado correctamente", "tipo" => "success"
             ];
         } catch (\Throwable $th) {
+            dd($th);
             return response()->json([
                 "titulo" => "Error", "mensaje" => "Error al actualizar, por favor, contacte con el administrador.", "tipo" => "error"
             ]);
