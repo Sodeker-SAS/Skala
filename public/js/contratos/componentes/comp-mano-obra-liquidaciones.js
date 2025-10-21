@@ -96,22 +96,22 @@ Vue.component("comp-mano-obra-liquidaciones", {
                 let id_lista_precio = $('#sel_lista_precio'+item.id).val();
                 let id_precios_instalaciones_lines = $('#sel_item_sap'+item.id).val();
                 let valor = $('#valor_'+item.id).val();
-                if (id_lista_precio == 0) {
-                    Swal.fire({
-                        title: '¡Alerta!',
-                        icon: 'warning',
-                        text: "Debes seleccionar una lista de precio para todos los registros"
-                    });
-                    return false;
-                }
-                if (valor == 0 || valor == "") {
-                    Swal.fire({
-                        title: '¡Alerta!',
-                        icon: 'warning',
-                        text: "Debes digitar un valor para todos los registros"
-                    });
-                    return false;
-                }
+                // if (id_lista_precio == 0) {
+                //     Swal.fire({
+                //         title: '¡Alerta!',
+                //         icon: 'warning',
+                //         text: "Debes seleccionar una lista de precio para todos los registros"
+                //     });
+                //     return false;
+                // }
+                // if (valor == 0 || valor == "") {
+                //     Swal.fire({
+                //         title: '¡Alerta!',
+                //         icon: 'warning',
+                //         text: "Debes digitar un valor para todos los registros"
+                //     });
+                //     return false;
+                // }
                 item.id_lista_precio = id_lista_precio;
                 item.valor = this.FormatoNumeroDB(valor);
                 item.valor = parseFloat(item.valor);
