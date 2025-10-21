@@ -853,6 +853,7 @@ Route::get('menu-ingreso-personal', [MenuIngresoPersonalController::class,'index
 Route::post('GuardarIngresoPersonal', [MenuIngresoPersonalController::class,'GuardarIngresoPersonal'])->middleware('auth');
 Route::post('ListarIngresos', [MenuIngresoPersonalController::class,'ListarIngresos'])->middleware('auth');
 Route::post('ReportarSalida', [MenuIngresoPersonalController::class,'ReportarSalida'])->middleware('auth');
+Route::post('GuardarAusenciaPersonal', [MenuIngresoPersonalController::class,'GuardarAusenciaPersonal'])->middleware('auth');
 
 //maestras rerefencias vidrios contratos
 Route::get('obtenerReferenciaVidriosContratosLines', [MaestrasReferenciasContratosVidriosController::class,'obtenerReferenciaVidriosContratosLines']);

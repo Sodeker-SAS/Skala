@@ -35,7 +35,15 @@ class ControlCalidadController extends Controller
                     'obras.nombre as nombre_obra',
                     'radicaciones.consecutivo as consecutivo_radicado',
                     'control_calidad.fecha',
-                    'control_calidad.consecutivo'
+                    'control_calidad.consecutivo',
+                    DB::raw('(
+                        SELECT MAX(opc.fecha)
+                        FROM ordenes_produccion_radicados opr
+                        JOIN ordenes_produccion_calidad opc
+                            ON opc.id_orden_produccion = opr.id
+                        WHERE opr.id_radicado = control_calidad.id_radicado
+                        AND opr.orden_produccion IS NOT NULL
+                    ) AS fecha_finalizacion')
                 )
                 ->groupBy(
                     'control_calidad.id_radicado',
@@ -99,6 +107,7 @@ class ControlCalidadController extends Controller
                         DB::raw('COALESCE(produccion_sistemas.descripcion, "Sin definir") as sistema_produccion'),
                         'ordenes_produccion_radicados.origen',
                         'ordenes_produccion_radicados.estado_silicona',
+
                     )
                     ->where('ordenes_produccion_radicados.id_radicado', $id_radicado)
                     ->whereNotIn('ordenes_produccion_radicados.actividad', [10, 11, 12, 8, 14, 15])
@@ -156,6 +165,14 @@ class ControlCalidadController extends Controller
                             ->orderByDesc('id')
                             ->value('descripcion');
 
+                        if ($item->estado_calidad != 2) {
+                            $item->fecha_finalizacion_calidad = date('Y-m-d H:i:s');
+                        } else {
+                            $item->fecha_finalizacion_calidad = DB::table('ordenes_produccion_calidad')
+                                ->where('id_orden_produccion', $item->id)
+                                ->max('fecha');
+                        }
+
                         $ordenCalidad = DB::table('ordenes_produccion_calidad')
                             ->where('id_orden_produccion', $item->id)
                             ->orderByDesc('id') // Asegura que sea el último
@@ -174,6 +191,25 @@ class ControlCalidadController extends Controller
                         $item->nombres_responsables = $nombres_responsables;
                         $item->nuevoResponsable = false;
                         $item->codigos_supervisores = null;
+
+                        // == Nueva lógica: fecha de finalización de ensamble ==
+                        if ($item->origen == 2) {
+                            // consultar en ordenes_produccion_silicona
+                            $fechaEnsambleResponsable = DB::table('ordenes_produccion_silicona')
+                                ->where('id_orden_produccion', $item->id)
+                                ->max('fecha_fin');
+                        }else{
+                            $fechaEnsambleResponsable = DB::table('ordenes_produccion_ensamble_responsables')
+                                ->where('id_orden_produccion', $item->id)
+                                ->max('fecha_fin');
+                            if (!$fechaEnsambleResponsable) {
+                                $fechaEnsambleResponsable = DB::table('ordenes_produccion_ensamble')
+                                    ->where('id_orden_produccion', $item->id)
+                                    ->max('fecha_fin');
+                            }
+                        }
+
+                        $item->fecha_finalizacion_ensamble = $fechaEnsambleResponsable;
                         return $item;
                     });
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control corte de manera correcta","Tipo"=>"success","ordenes_produccion_radicados"=>$ordenes_produccion_radicados];

@@ -161,7 +161,9 @@ Vue.component("comp-registro-corte", {
                     this.listaRegistros = respuesta.listaRegistros;
                     if (
                         this.listaRegistros.length == 0 &&
-                        this.tipoUser != "auditoriaProduccion"
+                        this.tipoUser != "auditoriaProduccion" &&
+                        this.tipoUser != "direccionCalidad" &&
+                        this.tipoUser != "asistenteCalidad"
                     ) {
                         this.bandera = 1;
                         this.mostrarFormulario();
@@ -686,7 +688,7 @@ Vue.component("comp-registro-corte", {
                     </div>
                     <div>
                 </div>
-                <div v-show="orden.estado_corte != 2 && tipoUser != 'auditoriaProduccion'" style="text-align: right;" class="me-2">
+                <div v-show="orden.estado_corte != 2 && tipoUser != 'auditoriaProduccion' && this.tipoUser != 'direccionCalidad' && this.tipoUser != 'asistenteCalidad'" style="text-align: right;" class="me-2">
                     <!--<button v-show="mostrarContenedores == 0" class="btn btn-sm btn-info" @click="FinalizarCorte(orden.id)">Finalizar</button>-->
                     <button v-show="mostrarContenedores == 0" class="btn btn-sm btn-success" @click="mostrarFormulario('nuevo')">+ Nuevo</button>
                 </div>

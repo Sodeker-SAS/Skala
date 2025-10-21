@@ -1,4 +1,4 @@
-var vue_asistencia_obras= new Vue({
+var vue_asistencia_obras = new Vue({
     el: "#app",
     data: {
         asistencia_obras: [],
@@ -18,37 +18,51 @@ var vue_asistencia_obras= new Vue({
         IniciarTabla(idtabla) {
             vue_global.ajax_datatable_peticion(idtabla);
         },
-        ListarAsistenciaObras(){
+        ListarAsistenciaObras() {
             if ($.fn.dataTable.isDataTable("#tabla_asistencia_obras")) {
                 let table = $("#tabla_asistencia_obras").DataTable();
                 table.destroy();
             }
-                vue_global.ajax_peticion("ListarAsistenciaObras", null, [    //url, parametros(id), respuesta
-                    (respuesta)=>{
-                        this.asistencia_obras = respuesta.asistencia_obras;
-                        this.asistencia_obrasold = respuesta.asistencia_obras;
-                        this.IniciarTabla('tabla_asistencia_obras');
-                    }
-                ] )
+            vue_global.ajax_peticion("ListarAsistenciaObras", null, [
+                //url, parametros(id), respuesta
+                (respuesta) => {
+                    this.asistencia_obras = respuesta.asistencia_obras;
+                    this.asistencia_obrasold = respuesta.asistencia_obras;
+                    this.IniciarTabla("tabla_asistencia_obras");
+                },
+            ]);
         },
         FormatoFecha(fecha) {
             if (fecha == null || fecha == undefined || fecha == "") {
                 return "";
             }
             // Verificar si la fecha contiene hora
-            let tieneHora = fecha.includes(':');
+            let tieneHora = fecha.includes(":");
             // Meses en formato abreviado
-            let meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+            let meses = [
+                "Ene",
+                "Feb",
+                "Mar",
+                "Abr",
+                "May",
+                "Jun",
+                "Jul",
+                "Ago",
+                "Sep",
+                "Oct",
+                "Nov",
+                "Dic",
+            ];
             if (tieneHora) {
                 // Si tiene hora, formatear como "26 Nov 2024 4:00 PM"
-                let partesFechaHora = fecha.split(' '); // Dividir en [fecha, hora]
-                let partesFecha = partesFechaHora[0].split('-'); // Dividir la fecha en partes [año, mes, día]
+                let partesFechaHora = fecha.split(" "); // Dividir en [fecha, hora]
+                let partesFecha = partesFechaHora[0].split("-"); // Dividir la fecha en partes [año, mes, día]
                 let hora = partesFechaHora[1]; // Obtener la hora
                 let dia = partesFecha[2]; // Día
                 let mes = meses[parseInt(partesFecha[1]) - 1]; // Mes
                 let año = partesFecha[0]; // Año
                 // Convertir hora en formato de 12 horas (AM/PM)
-                let horaParts = hora.split(':');
+                let horaParts = hora.split(":");
                 let horaInt = parseInt(horaParts[0]);
                 let minutos = horaParts[1];
                 let segundos = horaParts[2]; // Obtener los segundos
@@ -61,29 +75,30 @@ var vue_asistencia_obras= new Vue({
                 } else if (horaInt == 0) {
                     horaInt = 12; // Medianoche
                 }
-                let horaFormateada = horaInt + ':' + minutos + ':' + segundos + ' ' + suffix;
-                return dia + ' ' + mes + ' ' + año + ' ' + horaFormateada;
+                let horaFormateada =
+                    horaInt + ":" + minutos + ":" + segundos + " " + suffix;
+                return dia + " " + mes + " " + año + " " + horaFormateada;
             } else {
                 // Si no tiene hora, solo formatear como "26 Nov 2024"
-                let partesFecha = fecha.split('-'); // Dividir la fecha en partes [año, mes, día]
+                let partesFecha = fecha.split("-"); // Dividir la fecha en partes [año, mes, día]
                 let dia = partesFecha[2]; // Día
                 let mes = meses[parseInt(partesFecha[1]) - 1]; // Mes
                 let año = partesFecha[0]; // Año
-                return dia + ' ' + mes + ' ' + año;
+                return dia + " " + mes + " " + año;
             }
         },
         FormatearNumeroConDecimales(numero) {
-            if (!numero) return '';
+            if (!numero) return "";
             // Convertimos el número a un string y verificamos si tiene decimales
-            let partes = numero.toString().split('.');
+            let partes = numero.toString().split(".");
 
             // Formateamos la parte entera con separadores de miles
-            partes[0] = partes[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            partes[0] = partes[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
             // Si tiene decimales, los convertimos en coma
             if (partes[1]) {
                 partes[1] = partes[1].substring(0, 2); // Limitar a dos decimales
-                return partes.join(','); // Unir con coma como separador decimal
+                return partes.join(","); // Unir con coma como separador decimal
             }
 
             return partes[0]; // Si no tiene decimales, solo devolvemos la parte entera
@@ -95,44 +110,44 @@ var vue_asistencia_obras= new Vue({
             vue_global.ajax_peticion("ListarPersonal", null, [
                 (respuesta) => {
                     this.personal = respuesta.personal;
-                }
-            ])
+                },
+            ]);
         },
         ListarObras() {
             vue_global.ajax_peticion("ListarObrasEstadoRadicado", null, [
                 (respuesta) => {
                     this.obras = respuesta.obras;
-                }
-            ])
+                },
+            ]);
         },
         LimpiarFiltros() {
             this.registroFiltro = {
-                fechas: '',
-                fechaInicio: '',
-                fechaFin: '',
+                fechas: "",
+                fechaInicio: "",
+                fechaFin: "",
             };
             this.asistencia_obras = this.asistencia_obrasold;
             this.mostrarFiltro = false;
-            $('#sel_nombre').val(0).trigger("change");
-            $('#sel_obras').val(0).trigger("change");
-            $('#sel_tipo').val(2).trigger("change");
+            $("#sel_nombre").val(0).trigger("change");
+            $("#sel_obras").val(0).trigger("change");
+            $("#sel_tipo").val(2).trigger("change");
         },
         LimpiarRangoFechas() {
             this.registroFiltro = {
-                fechas: '',
-                fechaInicio: '',
-                fechaFin: '',
+                fechas: "",
+                fechaInicio: "",
+                fechaFin: "",
             };
         },
         LimpiarHoraIngreso() {
-            this.registroFiltro.horaIngreso = '';
+            this.registroFiltro.horaIngreso = "";
         },
         LimpiarHoraSalida() {
-            this.registroFiltro.horaSalida = '';
+            this.registroFiltro.horaSalida = "";
         },
         LimpiarHoras() {
-            this.registroFiltro.horaIngreso = '';
-            this.registroFiltro.horaSalida = '';
+            this.registroFiltro.horaIngreso = "";
+            this.registroFiltro.horaSalida = "";
         },
         // BodegaSeleccionada(id_bodega) {
         //     // Obtener los lotes asociados a la bodega seleccionada
@@ -161,19 +176,29 @@ var vue_asistencia_obras= new Vue({
         //     return articulo ? articulo.id_categoria : null;
         // },
         ConvertirFechaFiltro(fechaRango) {
-            let fechas = fechaRango.split(' to ');
+            let fechas = fechaRango.split(" to ");
             let rangoFechas = {
                 fechaInicio: "",
-                fechaFin: ""
+                fechaFin: "",
             };
             fechas.forEach((fecha, index) => {
                 let meses = {
-                    Ene: '01', Feb: '02', Mar: '03', Abr: '04', May: '05', Jun: '06',
-                    Jul: '07', Ago: '08', Sep: '09', Oct: '10', Nov: '11', Dic: '12'
+                    Ene: "01",
+                    Feb: "02",
+                    Mar: "03",
+                    Abr: "04",
+                    May: "05",
+                    Jun: "06",
+                    Jul: "07",
+                    Ago: "08",
+                    Sep: "09",
+                    Oct: "10",
+                    Nov: "11",
+                    Dic: "12",
                 };
-                let partes = fecha.split(' ');
-                let dia = partes[0].padStart(2, '0');
-                let mes = meses[partes[1].replace(',', '')];
+                let partes = fecha.split(" ");
+                let dia = partes[0].padStart(2, "0");
+                let mes = meses[partes[1].replace(",", "")];
                 let año = partes[2];
                 if (index == 0) {
                     rangoFechas.fechaInicio = `${año}-${mes}-${dia}`;
@@ -185,12 +210,15 @@ var vue_asistencia_obras= new Vue({
         },
         Filtrar() {
             if (this.registroFiltro.fechas) {
-                let rangoFechas = this.ConvertirFechaFiltro(this.registroFiltro.fechas);
+                let rangoFechas = this.ConvertirFechaFiltro(
+                    this.registroFiltro.fechas
+                );
                 this.registroFiltro.fechaInicio = rangoFechas.fechaInicio;
-                this.registroFiltro.fechaFin = rangoFechas.fechaFin || rangoFechas.fechaInicio;
+                this.registroFiltro.fechaFin =
+                    rangoFechas.fechaFin || rangoFechas.fechaInicio;
             } else {
-                this.registroFiltro.fechaInicio = '';
-                this.registroFiltro.fechaFin = '';
+                this.registroFiltro.fechaInicio = "";
+                this.registroFiltro.fechaFin = "";
             }
             // Obtener valores seleccionados del filtro
             let idPersonas = $("#sel_nombre").val();
@@ -200,7 +228,7 @@ var vue_asistencia_obras= new Vue({
             let condiciones = [];
             // Filtrar por rango en la fecha de fecha_ajuste_inventario
             if (this.registroFiltro.fechaInicio) {
-                condiciones.push(item => {
+                condiciones.push((item) => {
                     let fechaItem = item.fecha_ingreso; // Cambio a fecha_ajuste_inventario
                     let fechaInicio = this.registroFiltro.fechaInicio;
                     let fechaFin = this.registroFiltro.fechaFin;
@@ -209,153 +237,246 @@ var vue_asistencia_obras= new Vue({
             }
             //HORAS
             const obtenerHoraMinutos = (horaCompleta) => {
-                if (!horaCompleta) return '';  // Si la hora es null o vacía, devolvemos una cadena vacía
-                return horaCompleta.slice(0, 5);  // Extrae solo "HH:mm"
+                if (!horaCompleta) return ""; // Si la hora es null o vacía, devolvemos una cadena vacía
+                return horaCompleta.slice(0, 5); // Extrae solo "HH:mm"
             };
             // Caso 1: Filtrar por hora de ingreso si solo se tiene hora de ingreso
-    if (this.registroFiltro.horaIngreso && !this.registroFiltro.horaSalida) {
-        condiciones.push(item => {
-            let horaItemIngreso = obtenerHoraMinutos(item.hora_ingreso);  // "HH:mm"
-            let horaIngreso = obtenerHoraMinutos(this.registroFiltro.horaIngreso);  // "HH:mm"
-            return horaItemIngreso === horaIngreso;  // Filtrar por la hora exacta de ingreso
-        });
-    }
-
-    // Caso 2: Filtrar por hora de salida si solo se tiene hora de salida
-    if (!this.registroFiltro.horaIngreso && this.registroFiltro.horaSalida) {
-        condiciones.push(item => {
-            let horaItemSalida = obtenerHoraMinutos(item.hora_salida);  // "HH:mm"
-            let horaSalida = obtenerHoraMinutos(this.registroFiltro.horaSalida);  // "HH:mm"
-            return horaItemSalida === horaSalida;  // Filtrar por la hora exacta de salida
-        });
-    }
-
-    // Caso 3: Filtrar por rango de horas si ambos campos están llenos (hora de ingreso y salida)
-    if (this.registroFiltro.horaIngreso && this.registroFiltro.horaSalida) {
-        condiciones.push(item => {
-            let horaIngresoItem = obtenerHoraMinutos(item.hora_ingreso);  // "HH:mm"
-            let horaSalidaItem = obtenerHoraMinutos(item.hora_salida);  // "HH:mm"
-            let horaInicio = obtenerHoraMinutos(this.registroFiltro.horaIngreso);  // "HH:mm"
-            let horaFin = obtenerHoraMinutos(this.registroFiltro.horaSalida);  // "HH:mm"
-
-            // Verificar si la hora de ingreso del registro está dentro del rango
-            let ingresoDentroRango = horaIngresoItem >= horaInicio && horaIngresoItem <= horaFin;
-
-            // Verificar si la hora de salida del registro está dentro del rango
-            let salidaDentroRango = horaSalidaItem >= horaInicio && horaSalidaItem <= horaFin;
-
-            // Si la hora de salida está vacía, solo verificamos la hora de ingreso
-            if (horaSalidaItem === '') {
-                return ingresoDentroRango;
+            if (
+                this.registroFiltro.horaIngreso &&
+                !this.registroFiltro.horaSalida
+            ) {
+                condiciones.push((item) => {
+                    let horaItemIngreso = obtenerHoraMinutos(item.hora_ingreso); // "HH:mm"
+                    let horaIngreso = obtenerHoraMinutos(
+                        this.registroFiltro.horaIngreso
+                    ); // "HH:mm"
+                    return horaItemIngreso === horaIngreso; // Filtrar por la hora exacta de ingreso
+                });
             }
 
-            // Si ambos campos (hora de ingreso y salida) están llenos, verificamos el rango
-            return ingresoDentroRango || salidaDentroRango;
-        });
-    }
+            // Caso 2: Filtrar por hora de salida si solo se tiene hora de salida
+            if (
+                !this.registroFiltro.horaIngreso &&
+                this.registroFiltro.horaSalida
+            ) {
+                condiciones.push((item) => {
+                    let horaItemSalida = obtenerHoraMinutos(item.hora_salida); // "HH:mm"
+                    let horaSalida = obtenerHoraMinutos(
+                        this.registroFiltro.horaSalida
+                    ); // "HH:mm"
+                    return horaItemSalida === horaSalida; // Filtrar por la hora exacta de salida
+                });
+            }
 
+            // Caso 3: Filtrar por rango de horas si ambos campos están llenos (hora de ingreso y salida)
+            if (
+                this.registroFiltro.horaIngreso &&
+                this.registroFiltro.horaSalida
+            ) {
+                condiciones.push((item) => {
+                    let horaIngresoItem = obtenerHoraMinutos(item.hora_ingreso); // "HH:mm"
+                    let horaSalidaItem = obtenerHoraMinutos(item.hora_salida); // "HH:mm"
+                    let horaInicio = obtenerHoraMinutos(
+                        this.registroFiltro.horaIngreso
+                    ); // "HH:mm"
+                    let horaFin = obtenerHoraMinutos(
+                        this.registroFiltro.horaSalida
+                    ); // "HH:mm"
 
-        // Filtrar por idPersonas, idObras o idTipo, si están definidos
-            if ((idPersonas && idPersonas.length > 0 && idPersonas[0] != 0) || (idObras && idObras.length > 0 && idObras[0] != 0) || (idTipo && idTipo != 2)) {
+                    // Verificar si la hora de ingreso del registro está dentro del rango
+                    let ingresoDentroRango =
+                        horaIngresoItem >= horaInicio &&
+                        horaIngresoItem <= horaFin;
+
+                    // Verificar si la hora de salida del registro está dentro del rango
+                    let salidaDentroRango =
+                        horaSalidaItem >= horaInicio &&
+                        horaSalidaItem <= horaFin;
+
+                    // Si la hora de salida está vacía, solo verificamos la hora de ingreso
+                    if (horaSalidaItem === "") {
+                        return ingresoDentroRango;
+                    }
+
+                    // Si ambos campos (hora de ingreso y salida) están llenos, verificamos el rango
+                    return ingresoDentroRango || salidaDentroRango;
+                });
+            }
+
+            // Filtrar por idPersonas, idObras o idTipo, si están definidos
+            if (
+                (idPersonas && idPersonas.length > 0 && idPersonas[0] != 0) ||
+                (idObras && idObras.length > 0 && idObras[0] != 0) ||
+                (idTipo && idTipo != 2)
+            ) {
                 if (idPersonas && idPersonas.length > 0 && idPersonas[0] != 0) {
-                    condiciones.push(item => idPersonas.some(idPersona => parseInt(idPersona) == parseInt(item.id_personal)));
+                    condiciones.push((item) =>
+                        idPersonas.some(
+                            (idPersona) =>
+                                parseInt(idPersona) ==
+                                parseInt(item.id_personal)
+                        )
+                    );
                 }
                 if (idObras && idObras.length > 0 && idObras[0] != 0) {
-                    condiciones.push(item => idObras.some(idObra => parseInt(idObra) == parseInt(item.id_obra)));
+                    condiciones.push((item) =>
+                        idObras.some(
+                            (idObra) =>
+                                parseInt(idObra) == parseInt(item.id_obra)
+                        )
+                    );
                 }
                 if (idTipo && idTipo != 2) {
-                    condiciones.push(item => parseInt(item.tipo) == parseInt(idTipo));
+                    condiciones.push(
+                        (item) =>
+                            parseInt(item.tipo_persona) == parseInt(idTipo)
+                    );
                 }
             }
             // Verificar si hay condiciones y aplicar filtro
             if (condiciones.length > 0) {
-                this.asistencia_obras = this.asistencia_obrasold.filter(item =>
-                    condiciones.every(condicion => condicion(item))
+                this.asistencia_obras = this.asistencia_obrasold.filter(
+                    (item) => condiciones.every((condicion) => condicion(item))
                 );
             } else {
                 // Si no hay condiciones, mostrar todos los datos
                 this.asistencia_obras = [...this.asistencia_obrasold];
             }
             // Reiniciar la tabla si ya existe
-            this.IniciarTabla('tabla_asistencia_obras');
+            this.IniciarTabla("tabla_asistencia_obras");
         },
         ObtenerDatosAsistenciasObras() {
             if (!this.asistencia_obras || this.asistencia_obras.length == 0) {
                 Swal.fire({
-                    icon: 'warning',
-                    title: '¡Alerta!',
-                    text: 'No hay datos disponibles para exportar.',
+                    icon: "warning",
+                    title: "¡Alerta!",
+                    text: "No hay datos disponibles para exportar.",
                     timer: 1500,
                 });
                 return;
             }
-            // 1. Personalizar los encabezados y datos
-            const encabezados = ["Fecha Ingreso", "Fecha Salida", "Hora Ingreso", "Hora Salida", "Obra", "Indentificación", "Nombre", "Tipo"];
-            const datosPersonalizados = this.asistencia_obras.map(item => ({
+
+            // 1️⃣ Definir el nuevo orden de encabezados
+            const encabezados = [
+                "Tipo",
+                "Fecha Ingreso",
+                "Fecha Salida",
+                "Hora Ingreso",
+                "Hora Salida",
+                "Obra",
+                "Identificación",
+                "Nombre",
+                "Tipo Persona",
+            ];
+
+            // 2️⃣ Personalizar los datos según el nuevo orden y lógica
+            const datosPersonalizados = this.asistencia_obras.map((item) => ({
+                Tipo:
+                    item.tipo == 1
+                        ? "Ingreso"
+                        : item.tipo == 2
+                        ? "Ausentismo"
+                        : "Otro",
                 "Fecha Ingreso": item.fecha_ingreso,
-                "Fecha Salida": item.fecha_salida == '0000-00-00' ? '' : item.fecha_salida,
+                "Fecha Salida":
+                    item.fecha_salida == "0000-00-00" ? "" : item.fecha_salida,
                 "Hora Ingreso": item.hora_ingreso,
-                "Hora Salida": item.hora_salida == '00:00:00' ? '' : item.hora_salida,
-                "Obra": item.nombre_obra,
-                "Identificación": item.identificacion,
-                "Nombre": item.nombre_personal,
-                "Tipo": item.tipo == 0 ? "Empleado" : "Contratista",
+                "Hora Salida":
+                    item.hora_salida == "00:00:00" ? "" : item.hora_salida,
+                Obra: item.nombre_obra,
+                Identificación: item.identificacion,
+                Nombre: item.nombre_personal,
+                "Tipo Persona":
+                    item.tipo_persona == 0
+                        ? "Empleado"
+                        : item.tipo_persona == 1
+                        ? "Contratista"
+                        : "Empleado Temporal",
             }));
-            // Crear una nueva instancia de ExcelJS
+
+            // 3️⃣ Crear y configurar el libro Excel
             const workbook = new ExcelJS.Workbook();
-            const worksheet = workbook.addWorksheet('Asistenacia');
-            // 2. Agregar los encabezados al Excel
+            const worksheet = workbook.addWorksheet("Asistencia");
+
+            // 4️⃣ Agregar encabezados
             worksheet.addRow(encabezados);
-            // 3. Agregar los datos
-            datosPersonalizados.forEach(item => {
+
+            // 5️⃣ Agregar los datos personalizados
+            datosPersonalizados.forEach((item) => {
                 worksheet.addRow([
-                    item["Fecha Ingreso"], item["Fecha Salida"], item["Hora Ingreso"], item["Hora Salida"], item["Obra"],
-                    item["Identificación"], item["Nombre"], item["Tipo"]
+                    item["Tipo"],
+                    item["Fecha Ingreso"],
+                    item["Fecha Salida"],
+                    item["Hora Ingreso"],
+                    item["Hora Salida"],
+                    item["Obra"],
+                    item["Identificación"],
+                    item["Nombre"],
+                    item["Tipo Persona"],
                 ]);
             });
-            // 4. Aplicar estilos al encabezado
-            const colorFondoEncabezado = "405189";  // Color de fondo en formato hexadecimal sin el '#'
+
+            // 6️⃣ Aplicar estilos al encabezado
+            const colorFondoEncabezado = "405189";
             const encabezadoRow = worksheet.getRow(1);
-            encabezadoRow.font = { bold: true, color: { argb: "FFFFFF" } };  // Negrita y color blanco para el texto
-            encabezadoRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: colorFondoEncabezado } };  // Fondo de color definido (DF8859)
-            encabezadoRow.alignment = { horizontal: 'center', vertical: 'middle' };  // Centrado tanto horizontal como vertical
-            // 5. Ajustar el ancho de las columnas automáticamente
-            worksheet.columns.forEach((column, colIndex) => {
+            encabezadoRow.font = { bold: true, color: { argb: "FFFFFF" } };
+            encabezadoRow.fill = {
+                type: "pattern",
+                pattern: "solid",
+                fgColor: { argb: colorFondoEncabezado },
+            };
+            encabezadoRow.alignment = {
+                horizontal: "center",
+                vertical: "middle",
+            };
+
+            // 7️⃣ Ajustar ancho de columnas automáticamente
+            worksheet.columns.forEach((column) => {
                 let maxLength = 0;
                 column.eachCell({ includeEmpty: true }, (cell) => {
                     if (cell.value) {
-                        maxLength = Math.max(maxLength, cell.value.toString().length);
+                        maxLength = Math.max(
+                            maxLength,
+                            cell.value.toString().length
+                        );
                     }
                 });
-                column.width = maxLength + 2;  // Añadir un pequeño margen al ancho
+                column.width = maxLength + 2;
             });
-            // 6. Aplicar centrado a las celdas de datos
+
+            // 8️⃣ Centrar contenido de las filas de datos
             worksheet.eachRow({ includeEmpty: true }, (row, rowIndex) => {
-                if (rowIndex > 1) {  // Ignorar el encabezado (primera fila)
+                if (rowIndex > 1) {
                     row.eachCell((cell) => {
-                        cell.alignment = { horizontal: 'center', vertical: 'middle' };  // Centrado de datos
+                        cell.alignment = {
+                            horizontal: "center",
+                            vertical: "middle",
+                        };
                     });
                 }
             });
-            // 7. Generar y descargar el archivo Excel
+
+            // 9️⃣ Descargar archivo Excel
             workbook.xlsx.writeBuffer().then((buffer) => {
-                const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-                const link = document.createElement('a');
+                const blob = new Blob([buffer], {
+                    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                });
+                const link = document.createElement("a");
                 link.href = URL.createObjectURL(blob);
-                link.download = 'Asistencia_Obras.xlsx';
+                link.download = "Asistencia_Obras.xlsx";
                 link.click();
             });
         },
     },
     mounted() {
-        $('#layout-wrapper').css('display', '');
-        $('#cargando-skala').css('display', 'none');
+        $("#layout-wrapper").css("display", "");
+        $("#cargando-skala").css("display", "none");
         this.LimpiarFiltros();
         this.ListarAsistenciaObras();
         this.ListarPersonal();
         this.ListarObras();
-        $('.selectAsistenciasObras').select2({
-            dropdownParent: $('#filtros')
+        $(".selectAsistenciasObras").select2({
+            dropdownParent: $("#filtros"),
         });
     },
 });

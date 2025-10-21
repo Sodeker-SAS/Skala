@@ -1278,8 +1278,18 @@
                     </div>
                     <div class="row" v-if="mostrarComponenteAdjuntos">
                         <div class="col-12 mb-3">
-                            <comp-lista-adjuntos :nombre-carpeta="'Planos producción'" :adjuntos="registro.adjuntos"
-                                :modulo="'control-ensamble'" ref="listaAdjuntos"></comp-lista-adjuntos>
+                            <comp-lista-adjuntos
+                                :nombre-carpeta="'Planos producción'"
+                                :adjuntos="(registro.adjuntos || []).filter(item => item.tipo_documento == 2)"
+                                :modulo="'control-ensamble'"
+                                ref="listaAdjuntos">
+                            </comp-lista-adjuntos>
+                            <comp-lista-adjuntos
+                                :nombre-carpeta="'Consolidado cristal'"
+                                :adjuntos="(registro.adjuntos || []).filter(item => item.tipo_documento == 7)"
+                                :modulo="'control-ensamble'"
+                                ref="listaAdjuntosCristal">
+                            </comp-lista-adjuntos>
                         </div>
                     </div>
                 </div>

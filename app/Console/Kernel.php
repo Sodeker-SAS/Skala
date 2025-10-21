@@ -21,6 +21,13 @@ class Kernel extends ConsoleKernel {
             ->everyTenMinutes()
             ->between('6:00', '22:00')
             ->timezone('America/Bogota'); // Especifica la zona horaria de Colombia
+        $schedule->command('app:enviar-reporte-personas-obra')
+            ->dailyAt('16:30')
+            ->timezone('America/Bogota');
+        $schedule->command('app:cerrar-asistencias-diarias')
+            ->dailyAt('23:59')
+            ->timezone('America/Bogota');
+
     }
 
     /**

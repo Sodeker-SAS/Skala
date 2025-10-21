@@ -146,7 +146,9 @@ Vue.component("comp-registro-despacho", {
 
                     if (
                         this.listaRegistros.length == 0 &&
-                        this.tipoUser != "auditoriaProduccion"
+                        this.tipoUser != "auditoriaProduccion" &&
+                        this.tipoUser != "direccionCalidad" &&
+                        this.tipoUser != "asistenteCalidad"
                     ) {
                         this.bandera = 1;
                         this.mostrarFormulario();
@@ -447,10 +449,10 @@ Vue.component("comp-registro-despacho", {
                                                 <i class="ri-eye-line text-success align-items-center" @click="MostrarDetalleDespacho(item.id, 'listar')"></i>
                                             </span>
                                             <!-- v-if="orden.estado_despacho !=2" -->
-                                            <span class="me-3" v-show="tipoUser != 'auditoriaProduccion'">
+                                            <span class="me-3" v-show="tipoUser != 'auditoriaProduccion' && this.tipoUser != 'direccionCalidad' && this.tipoUser != 'asistenteCalidad'">
                                             <i class=" ri-edit-line f-3 text-info" @click="MostrarDetalleDespacho(item.id,'actualizar')"></i>
                                             </span>
-                                            <span v-if="orden.estado_despacho != 2 && tipoUser != 'auditoriaProduccion' " >
+                                            <span v-if="orden.estado_despacho != 2 && tipoUser != 'auditoriaProduccion' && this.tipoUser != 'direccionCalidad' && this.tipoUser != 'asistenteCalidad' " >
                                             <i class=" ri-delete-bin-line f-3 text-danger" @click="AnularDetalleDespacho(item.id)"></i>
                                             </span>
                                         </td>
@@ -545,7 +547,7 @@ Vue.component("comp-registro-despacho", {
                 </div>
                 <div>
             </div>
-            <div v-if="this.orden.estado_despacho != 2 && tipoUser != 'auditoriaProduccion'" style="text-align: right;" class="me-2">
+            <div v-if="this.orden.estado_despacho != 2 && tipoUser != 'auditoriaProduccion' && tipoUser != 'direccionCalidad' && tipoUser != 'asistenteCalidad'" style="text-align: right;" class="me-2">
 
                     <button v-if="this.mostrarContenedores == 0" class="btn btn-sm btn-info" @click="FinalizarDespacho(orden.id)">Finalizar</button>
 

@@ -47,32 +47,6 @@
                             <button class="btn btn-success btn-sm" @click="Nuevo()">
                                 <i class="ri-add-line me-1 align-bottom"></i>&nbsp;Nuevo
                             </button>
-                            <!-- Dropdown -->
-                            {{-- <div class="dropdown">
-                                <a
-                                    id="dropdownMenuLink1"
-                                    data-bs-toggle="dropdown"
-                                    aria-expanded="false"
-                                    style="cursor: pointer;">
-                                    <i class="mdi mdi-dots-vertical align-middle fs-20"></i>
-                                </a>
-                                <ul
-                                    aria-labelledby="dropdownMenuLink1"
-                                    class="dropdown-menu dropdown-menu-end"
-                                    style="position: absolute; left: 0; transform: translate(-100%, 58px);"
-                                    data-popper-placement="bottom-start">
-                                    <li>
-                                        <a href="#" class="dropdown-item d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#ModalImportacion" @click="LimpiarDrop()">
-                                            <i class="ri-upload-2-line"></i>&nbsp;&nbsp;Importar
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a href="formatosImportacion/formato_importacion_personal.xlsx" target="_blank" rel="noopener noreferrer" class="dropdown-item d-flex align-items-center">
-                                            <i class="ri-file-excel-2-line fs-14"></i>&nbsp;&nbsp;Formato Personal
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div> --}}
                             <div class="btn-group shadow">
                                 <button
                                     type="button"
@@ -93,14 +67,14 @@
                                         data-bs-toggle="modal"
                                         data-bs-target="#ModalImportacion"
                                         @click="LimpiarDrop()">
-                                        <i class="ri-upload-2-line"></i>&nbsp;&nbsp;Importar
+                                        <i class="ri-upload-line me-1 align-middle"></i>Importar Personal
                                     </a>
                                     <a
                                         href="formatosImportacion/formato_importacion_personal.xlsx"
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         class="dropdown-item d-flex align-items-center">
-                                        <i class="ri-file-excel-2-line fs-14"></i>&nbsp;&nbsp;Formato Personal
+                                        <i class="ri-download-line me-1 align-middle"></i>Formato Personal
                                     </a>
                                 </div>
                             </div>
@@ -123,10 +97,11 @@
                         <tbody>
                             <tr v-for="item in personal">
                                 {{-- <td scope="row" v-text="index+1"></td> --}}
-                                <td class="text-uppercase" v-text="item.identificacion" ></td>
+                                <td class="text-uppercase"><strong class="text-info" v-text="item.identificacion"></strong></td>
                                 <td class="text-uppercase" v-text="item.nombre" ></td>
-                                <td v-if="item.tipo==0"><span class="badge bg-soft-info text-info">Empleado</span></td>
+                                <td v-if="item.tipo==0"><span class="badge bg-soft-success text-success">Empleado</span></td>
                                 <td v-if="item.tipo==1"><span class="badge bg-soft-warning text-warning">Contratista</span></td>
+                                <td v-if="item.tipo==2"><span class="badge bg-soft-dark text-dark">Empleado Temporal</span></td>
                                 <td>
                                     <div class="hstack gap-3 fs-15">
                                         <a href="javascript:void(0);" class="link-primary" @click="MostrarPersonal(item.id, 'ver')"><i class=" ri-eye-line"></i></a>
@@ -164,7 +139,7 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
-    <script src="/js/global.js"></script>
-    <script src="/js/personal/componentes/comp-modal-personal.js"></script>
-    <script src="/js/personal/personal.js"></script>
+    <script src="/js/global.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/personal/componentes/comp-modal-personal.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/personal/personal.js?v={{ config('app.app_version') }}"></script>
 @stop

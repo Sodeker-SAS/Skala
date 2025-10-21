@@ -131,7 +131,7 @@ class ControlVidrioController extends Controller
             $idsRadicados = $control_vidrio->pluck('id_radicado')->unique()->toArray();
 
             $adjuntos = DB::table('ingenierias_adjuntos')
-                ->where('tipo_documento', 2)
+                ->whereIn('tipo_documento', [2, 7])
                 ->whereIn('id_radicacion', $idsRadicados)
                 ->get()
                 ->groupBy('id_radicacion');

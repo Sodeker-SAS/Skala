@@ -1,28 +1,27 @@
 Vue.component("comp-modal-personal", {
-    data:
-        function () {
-            return {
-                registroPersonal: {
-                    id: "",
-                    identificacion: "",
-                    nombre: "",
-                    tipo: "",
-                },
-                btnMostrar: "",
-            };
-        },
+    data: function () {
+        return {
+            registroPersonal: {
+                id: "",
+                identificacion: "",
+                nombre: "",
+            },
+            btnMostrar: "",
+            tiposPersona: [],
+        };
+    },
     methods: {
         Nuevo() {
-            $('#modal_personal').modal('show');
+            $("#modal_personal").modal("show");
             this.VaciarCampos();
             this.btnMostrar = "nuevo";
-            $(".accionPersonal").prop("disabled", false);
         },
 
         VaciarCampos() {
             this.registroPersonal.identificacion = "";
             this.registroPersonal.nombre = "";
-            this.registroPersonal.tipo = true;
+            this.registroPersonal.id = "";
+            $("#sel_tipo").val("0").trigger("change");
         },
 
         GuardarPersonal() {
@@ -43,14 +42,15 @@ Vue.component("comp-modal-personal", {
                     confirmButtonText: "Sí, guardar!",
                     cancelButtonText: "No, cancelar!",
                     reverseButtons: true,
-                }).then((result) => {
+                })
+                .then((result) => {
                     if (result.isConfirmed) {
-                        let tipo = this.registroPersonal.tipo ? 1 : 0;
+                        let tipo = $("#sel_tipo").val();
                         if (this.registroPersonal.nombre == "") {
                             Swal.fire({
                                 icon: "warning",
                                 title: "¡Alerta!",
-                                text: "Por favor, Ingrese Nombre"
+                                text: "Por favor, Ingrese Nombre",
                             });
                             return false;
                         }
@@ -58,38 +58,41 @@ Vue.component("comp-modal-personal", {
                             Swal.fire({
                                 icon: "warning",
                                 title: "¡Alerta!",
-                                text: "Por favor, Ingrese Identificación"
+                                text: "Por favor, Ingrese Identificación",
                             });
                             return false;
                         }
                         let registro = {
-                            "nombre": this.registroPersonal.nombre,
-                            "identificacion": this.registroPersonal.identificacion,
-                            "tipo": tipo,
-                        }
-                        vue_global.ajax_peticion('GuardarPersonal', registro, [
+                            nombre: this.registroPersonal.nombre,
+                            identificacion:
+                                this.registroPersonal.identificacion,
+                            tipo: tipo,
+                        };
+                        vue_global.ajax_peticion("GuardarPersonal", registro, [
                             (respuesta) => {
                                 Swal.fire({
                                     icon: respuesta.tipo,
                                     title: respuesta.titulo,
                                     text: respuesta.mensaje,
-                                    timer: 1000
+                                    timer: 1000,
                                 });
                                 if (respuesta.tipo == "success") {
                                     $("#modal_personal").modal("hide"); //Cerrar modal
                                     this.VaciarCampos();
                                     switch (this.modulo) {
-                                        case 'Personal':
+                                        case "Personal":
                                             vue_personal.ListarPersonal();
                                             break;
-                                        case 'menuIngresoPersonal':
-                                            vue_menu_ingreso_personal.ListarPersonal(respuesta.id_personal);
+                                        case "menuIngresoPersonal":
+                                            vue_menu_ingreso_personal.ListarPersonal(
+                                                respuesta.id_personal
+                                            );
                                             break;
                                         default:
                                             break;
                                     }
                                 }
-                            }
+                            },
                         ]);
                     }
                 });
@@ -99,22 +102,19 @@ Vue.component("comp-modal-personal", {
             this.registroPersonal.id = id;
             let registro = {
                 id: id,
-            }
-            vue_global.ajax_peticion('MostrarPersonal', registro, [
+            };
+            this.btnMostrar = tipo;
+            vue_global.ajax_peticion("MostrarPersonal", registro, [
                 (respuesta) => {
                     this.registroPersonal.nombre = respuesta.personal.nombre;
-                    this.registroPersonal.identificacion = respuesta.personal.identificacion;
-                    this.registroPersonal.tipo = respuesta.personal.tipo == 1 ? true : false;
-                    $("#modal_personal").modal("show");    //Abre modal
-                    if (tipo == "ver") {
-                        this.btnMostrar = "ver";
-                        $(".accionPersonal").prop("disabled", true);    //habilitar disable - no editar - disabl es no poder editar
-                    } else {
-                        this.btnMostrar = "editar";
-                        $(".accionPersonal").prop("disabled", false);
-                    }
-                }
-            ])
+                    this.registroPersonal.identificacion =
+                        respuesta.personal.identificacion;
+                    $("#sel_tipo")
+                        .val(respuesta.personal.tipo)
+                        .trigger("change");
+                    $("#modal_personal").modal("show"); //Abre modal
+                },
+            ]);
         },
 
         ActualizarPersonal() {
@@ -135,14 +135,15 @@ Vue.component("comp-modal-personal", {
                     confirmButtonText: "Sí, actualizar!",
                     cancelButtonText: "No, cancelar!",
                     reverseButtons: true,
-                }).then((result) => {
+                })
+                .then((result) => {
                     if (result.isConfirmed) {
-                        let tipo = this.registroPersonal.tipo ? 1 : 0;
+                        let tipo = $("#sel_tipo").val();
                         if (this.registroPersonal.nombre == "") {
                             Swal.fire({
                                 icon: "warning",
                                 title: "Alerta",
-                                text: "Por favor, Ingrese Nombre"
+                                text: "Por favor, Ingrese Nombre",
                             });
                             return false;
                         }
@@ -150,37 +151,42 @@ Vue.component("comp-modal-personal", {
                             Swal.fire({
                                 icon: "warning",
                                 title: "Alerta",
-                                text: "Por favor, Ingrese Identificación"
+                                text: "Por favor, Ingrese Identificación",
                             });
                             return false;
                         }
                         let registro = {
-                            "id": this.registroPersonal.id,
-                            "nombre": this.registroPersonal.nombre,
-                            "identificacion": this.registroPersonal.identificacion,
-                            "tipo": tipo
+                            id: this.registroPersonal.id,
+                            nombre: this.registroPersonal.nombre,
+                            identificacion:
+                                this.registroPersonal.identificacion,
+                            tipo: tipo,
                         };
-                        vue_global.ajax_peticion('ActualizarPersonal', registro, [
-                            (respuesta) => {
-                                Swal.fire({
-                                    icon: respuesta.tipo,
-                                    title: respuesta.titulo,
-                                    text: respuesta.mensaje,
-                                    timer: 1000
-                                });
-                                if (respuesta.tipo == "success") {
-                                    $("#modal_personal").modal("hide"); //Cerrar modal
-                                    this.VaciarCampos();
-                                    switch (this.modulo) {
-                                        case 'Personal':
-                                            vue_personal.ListarPersonal();
-                                            break;
-                                        default:
-                                            break;
+                        vue_global.ajax_peticion(
+                            "ActualizarPersonal",
+                            registro,
+                            [
+                                (respuesta) => {
+                                    Swal.fire({
+                                        icon: respuesta.tipo,
+                                        title: respuesta.titulo,
+                                        text: respuesta.mensaje,
+                                        timer: 1000,
+                                    });
+                                    if (respuesta.tipo == "success") {
+                                        $("#modal_personal").modal("hide"); //Cerrar modal
+                                        this.VaciarCampos();
+                                        switch (this.modulo) {
+                                            case "Personal":
+                                                vue_personal.ListarPersonal();
+                                                break;
+                                            default:
+                                                break;
+                                        }
                                     }
-                                }
-                            }
-                        ]);
+                                },
+                            ]
+                        );
                     }
                 });
         },
@@ -203,12 +209,13 @@ Vue.component("comp-modal-personal", {
                     confirmButtonText: "Sí, eliminar!",
                     cancelButtonText: "No, cancelar!",
                     reverseButtons: true,
-                }).then((result) => {
+                })
+                .then((result) => {
                     if (result.isConfirmed) {
                         let registro = {
-                            id: id
+                            id: id,
                         };
-                        vue_global.ajax_peticion('EliminarPersonal', registro, [
+                        vue_global.ajax_peticion("EliminarPersonal", registro, [
                             (respuesta) => {
                                 Swal.fire({
                                     icon: respuesta.tipo,
@@ -217,22 +224,27 @@ Vue.component("comp-modal-personal", {
                                 });
                                 if (respuesta.tipo == "success") {
                                     switch (this.modulo) {
-                                        case 'Personal':
+                                        case "Personal":
                                             vue_personal.ListarPersonal();
                                             break;
                                         default:
                                             break;
                                     }
                                 }
-                            }
-                        ])
+                            },
+                        ]);
                     }
                 });
         },
-
+        initSelect2() {
+            $(".select2").select2({
+                dropdownParent: $("#modal_personal"),
+            });
+        },
     },
     props: ["modulo"], //Todo lo que se envia desde el index
     mounted() {
+        this.initSelect2();
     },
     template: /* vue-html */ `
     <!---->
@@ -247,16 +259,26 @@ Vue.component("comp-modal-personal", {
                         <div class="row">
                             <div class="col-12 mb-3">
                                 <label class="label-control">Identificación</label>
-                                <input class="form-control accionPersonal" type="number" placeholder="Ingrese Identificación" v-model="registroPersonal.identificacion">
+                                <input class="form-control" type="number" placeholder="Ingrese Identificación" v-model="registroPersonal.identificacion" :disabled="btnMostrar == 'ver'">
                             </div>
                         </div>
                         <div class="row ">
                             <div class="col-12 mb-3">
                                 <label class="label-control">Nombre</label>
-                                <input class="form-control accionPersonal" placeholder="Ingrese Nombre" v-model="registroPersonal.nombre">
+                                <input class="form-control " placeholder="Ingrese Nombre" v-model="registroPersonal.nombre" :disabled="btnMostrar == 'ver'">
                             </div>
                         </div>
-                        <div class="row">
+                        <div class="row ">
+                            <div class="col-12 mb-3">
+                                <label class="label-control">Tipo</label>
+                                <select class="form-select select2" id="sel_tipo" :disabled="btnMostrar == 'ver'">
+                                    <option value="0">Empleado</option>
+                                    <option value="1">Contratista</option>
+                                    <option value="2">Empleado Temporal</option>
+                                </select>
+                            </div>
+                        </div>
+                        <!--<div class="row">
                             <div class="col-12 mb-4">
                                 <div class="status-toggle modal-status d-flex justify-content-between align-items-center">
                                     <label for="customCheckbox" class="label-control">Contratista</label>
@@ -265,7 +287,7 @@ Vue.component("comp-modal-personal", {
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        </div>-->
                     </div>
                     <div class="modal-footer">
                     <button type="button" v-if="btnMostrar != 'ver' && btnMostrar != 'editar'" :class="['btn btn-success', this.modulo == 'menuIngresoPersonal' ? '' : 'btn-sm']" @click="GuardarPersonal()">Guardar</button>
@@ -277,4 +299,3 @@ Vue.component("comp-modal-personal", {
         </div>
     `,
 });
-

@@ -68,14 +68,14 @@ Vue.component("comp-control-troquelado", {
             ]);
         },
         GuardarDetalleControlTroquelado() {
-            if (this.registroControl.cantidad == "") {
-                Swal.fire({
-                    icon: "warning",
-                    title: "¡Atención!",
-                    text: "Por favor, ingrese la cantidad.",
-                });
-                return false;
-            }
+            // if (this.registroControl.cantidad == "") {
+            //     Swal.fire({
+            //         icon: "warning",
+            //         title: "¡Atención!",
+            //         text: "Por favor, ingrese la cantidad.",
+            //     });
+            //     return false;
+            // }
 
             let mensaje = "¿Está seguro de guardar este registro?";
             let textoBoton = "Sí, Guardar";
@@ -107,7 +107,7 @@ Vue.component("comp-control-troquelado", {
                 .then((result) => {
                     if (result.isConfirmed) {
                         const registro = {
-                            cantidad: this.registroControl.cantidad,
+                            cantidad: this.registroControl.cantidad ?? null,
                             observaciones: this.registroControl.observaciones,
                             id_orden: this.orden.id,
                             estado_troquelado: this.accion == "parcial" ? 1 : 2,
@@ -273,12 +273,12 @@ Vue.component("comp-control-troquelado", {
 					</div>
 					<div v-show="mostrarFormulario == true" class="m-2">
 						<div class="m-2">
-							<div class="row">
+							<!--<div class="row">
 								<div class="col-12 mb-3 mt-2">
 									<label class="form-label fw-bold">Cantidad</label>
 									<input type="text" v-model="registroControl.cantidad" placeholder="Ingrese Cantidad" class="form-control" :disabled="tipo == 'ver'">
 								</div>
-							</div>
+							</div>-->
 							<div class="row">
 								<div class="col-12 mb-3">
 									<label class="form-label fw-bold">Observaciones</label>

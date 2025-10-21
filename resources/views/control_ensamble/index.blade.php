@@ -11,6 +11,10 @@
                     <div class="card-header py-2 border-bottom-dashed">
                         <div class="d-flex align-items-center">
                             <h3 class="card-title mb-0 flex-grow-1" >Solicitudes Materiales</h3>
+                            <button type="button" class="btn  btn-soft-info shadow-none me-2 py-1 ms-auto"
+                                @click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip"
+                                data-bs-placement="top" title="Buscar Plano"><i
+                                    class="ri-file-search-line fs-18"></i></button>
                             <button type="button" class="btn btn-success" @click="MostrarValidacionCodigo(null)">
                                 <i class="ri-file-list-line me-1 align-middle"></i>Gestionar Solicitudes
                             </button>
