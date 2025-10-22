@@ -250,6 +250,29 @@ class ManoObraLiquidacionesController extends Controller {
         $datos = json_decode($_POST['data']);
         $userId = Auth()->id();
         try {
+            $contratos_lines = contratos_lines::where('idContrato', $datos->idContrato)->where('estado', 1)->get();
+            
+            $items_liquidaciones = [];
+            foreach ($contratos_lines as $contrato_line) {
+                $item_liquidacion = mano_obra_liquidaciones::where('id_item_contrato', $contrato_line->id)->where('id_contrato', $datos->idContrato)->first();
+                
+                if ($item_liquidacion == null || $item_liquidacion == '' || !$item_liquidacion) {
+                    $nuevo_item_liquidacion = new mano_obra_liquidaciones();
+                    $nuevo_item_liquidacion->id_contrato = $datos->idContrato;
+                    $nuevo_item_liquidacion->id_item_contrato = $contrato_line->id;
+                    $nuevo_item_liquidacion->valor = 0;
+                    $nuevo_item_liquidacion->descripcion = $contrato_line->campo26;
+                    $nuevo_item_liquidacion->estado = 1;
+                    $nuevo_item_liquidacion->id_usuario_crea = $userId;
+                    $nuevo_item_liquidacion->id_usuario_modifica = $userId;
+                    $nuevo_item_liquidacion->created_at = now();
+                    $nuevo_item_liquidacion->updated_at = now();
+                    $nuevo_item_liquidacion->save();
+                    $items_liquidaciones[] = $contrato_line->id;
+                }
+                
+            }
+            // dd($items_liquidaciones);
             // $precios_instalaciones = precios_instalaciones::where('estado', 1)->where('tipo', 3)->get();
             $liquidaciones = DB::table('mano_obra_liquidaciones')
                             ->leftJoin('contratos_lines', 'mano_obra_liquidaciones.id_item_contrato', '=', 'contratos_lines.id')
