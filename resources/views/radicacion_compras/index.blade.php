@@ -3210,7 +3210,7 @@
                                                                                                         File</td>
                                                                                                     <td>@{{ item.tamanomb }}
                                                                                                         MB</td>
-                                                                                                    <td>@{{ item.fechaVigencia }}
+                                                                                                    <td>@{{ item.fecha_crea }}
                                                                                                     </td>
                                                                                                     <td>
                                                                                                         <div
