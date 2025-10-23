@@ -3210,7 +3210,7 @@
                                                                                                         File</td>
                                                                                                     <td>@{{ item.tamanomb }}
                                                                                                         MB</td>
-                                                                                                    <td>@{{ item.fecha_crea }}
+                                                                                                    <td>@{{ item.fecha_crea || item.fecha_vigencia || item.fechaVigencia || item.fechaCrea }}
                                                                                                     </td>
                                                                                                     <td>
                                                                                                         <div
@@ -3313,7 +3313,7 @@
                                                                                                         File</td>
                                                                                                     <td>@{{ item.tamanomb }}
                                                                                                         MB</td>
-                                                                                                    <td>@{{ item.fechaVigencia }}
+                                                                                                    <td>@{{ item.fecha_crea || item.fecha_vigencia || item.fechaVigencia || item.fechaCrea }}
                                                                                                     </td>
                                                                                                     <td>
                                                                                                         <div
