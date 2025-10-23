@@ -260,7 +260,7 @@
                                 <div class="ms-auto d-flex gap-2">
                                     <button type="button" class="btn btn-soft-primary"
                                         v-show="countSeleccionados > 0 && tipoUser == 'admin'"
-                                        @click="GenerarPdfEtiquetas">
+                                        @click="GenerarEtiquetaPDF">
                                         <span class="badge bg-danger me-2">@{{ countSeleccionados }}</span>
                                         Generar Etiquetas
                                     </button>
