@@ -1472,6 +1472,224 @@ let vue_control_calidad = new Vue({
             const fecha = new Date().toISOString().split("T")[0];
             doc.save(`Etiquetas_${fecha}.pdf`);
         },
+        async GenerarEtiquetaPDF() {
+            // 🔹 Variables dinámicas
+            const consecutivo_radicado = "3001835003";
+            const nombre_obra = "BARANDAS Y FACHADA PISO 3 CONNECTA 80";
+            const estructura = "003";
+            const orden_produccion = "504110100006";
+
+            // ===== Verificación de librerías =====
+            const jsPDFCtor =
+                (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
+            const h2c = window.html2canvas || window.html2canvas?.default;
+            const QRCodeLib = window.QRCode || window.qrcode;
+
+            if (!jsPDFCtor || !h2c || !QRCodeLib) {
+                console.error("Faltan librerías:", {
+                    jsPDF: !!jsPDFCtor,
+                    html2canvas: !!h2c,
+                    QR: !!QRCodeLib,
+                });
+                alert(
+                    "Aún no están disponibles jsPDF/html2canvas/QR. Verifica el ORDEN de los <script> CDN (colócalos antes de tu bundle y con defer)."
+                );
+                return;
+            }
+
+            // ==== Helper para esperar carga de imágenes ====
+            const setImgAndWait = (img, src) =>
+                new Promise((resolve, reject) => {
+                    img.onload = resolve;
+                    img.onerror = reject;
+                    img.src = src;
+                });
+
+            // ==== Generar QR en DataURL (idéntico a la primera función) ====
+            async function getQrDataUrl(text, opts = {}) {
+                const widthPx = opts.width || 600;
+                const ecLevel = opts.errorCorrectionLevel || "M";
+
+                // 1️⃣ qrcode (soldair)
+                if (QRCodeLib && typeof QRCodeLib.toDataURL === "function") {
+                    return await QRCodeLib.toDataURL(text, {
+                        errorCorrectionLevel: ecLevel,
+                        margin: 1,
+                        width: widthPx,
+                        color: { dark: "#000000", light: "#FFFFFF" },
+                    });
+                }
+
+                // 2️⃣ qrcode (soldair) con toCanvas
+                if (QRCodeLib && typeof QRCodeLib.toCanvas === "function") {
+                    const cv = document.createElement("canvas");
+                    await QRCodeLib.toCanvas(cv, text, {
+                        errorCorrectionLevel: ecLevel,
+                        margin: 1,
+                        width: widthPx,
+                        color: { dark: "#000000", light: "#FFFFFF" },
+                    });
+                    return cv.toDataURL("image/png");
+                }
+
+                // 3️⃣ qrcode-generator clásico
+                if (typeof window.qrcode === "function") {
+                    const ec = ecLevel.toUpperCase(); // 'L','M','Q','H'
+                    const qr = window.qrcode(0, ec);
+                    qr.addData(text);
+                    qr.make();
+                    const modules = qr.getModuleCount();
+                    const cell = Math.max(1, Math.floor(widthPx / modules));
+                    const margin = 2; // celdas
+                    return qr.createDataURL(cell, margin);
+                }
+
+                throw new Error("No hay implementación de QR disponible.");
+            }
+
+            // ==== Precarga del logo ====
+            const loadImage = (src) =>
+                new Promise((res, rej) => {
+                    const im = new Image();
+                    im.crossOrigin = "anonymous";
+                    im.onload = () => res(im);
+                    im.onerror = rej;
+                    im.src = src;
+                });
+
+            // ==== Estilos HTML ====
+            const estilos = `
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family: "Helvetica", "Arial", sans-serif; color:#000; }
+        .etiqueta {
+            width: 80mm; height: 40mm;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 2mm;
+            background: #fff;
+            padding: 3mm;
+            position: relative;
+        }
+
+        .col-izq {
+            display: flex; flex-direction: column; justify-content: space-between;
+        }
+
+        .logo {
+            width: 28mm; height: auto; display: block; margin-bottom: 1mm;
+        }
+
+        .codigo-principal {
+            font-size:14px; line-height:1; letter-spacing:.4px;
+            margin-bottom: 2mm;
+        }
+
+        .nombre-obra {
+            font-size:13px; line-height:1; letter-spacing:.4px;
+        }
+
+        .estructura {
+            font-size:13px; line-height:1; letter-spacing:.4px;
+        }
+
+        .col-der {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 1mm;
+        }
+
+        .qr {
+            width: 18mm; height: 18mm; display:block; object-fit: contain;
+        }
+
+        .codigo-qr-texto {
+            font-size:13px; line-height:1; letter-spacing:.4px;
+        }
+
+        .marca-sodeker {
+            position:absolute; bottom: 1.5mm; right: 5mm;
+            font-size: 10px; line-height: 1; letter-spacing: .3px;
+            white-space: nowrap;
+        }
+    </style>`;
+
+            // ==== Estructura HTML ====
+            const stage = document.createElement("div");
+            stage.style.position = "fixed";
+            stage.style.left = "-10000px";
+            stage.style.top = "0";
+            stage.style.opacity = "0";
+            stage.innerHTML = `
+        ${estilos}
+        <div class="etiqueta">
+            <div class="col-izq">
+                <div>
+                    <img class="logo" alt="Logo" />
+                    <div class="codigo-principal">${consecutivo_radicado}</div>
+                    <div class="nombre-obra">${nombre_obra}</div>
+                </div>
+                <div class="estructura">Est: ${estructura}</div>
+            </div>
+            <div class="col-der">
+                <img class="qr" alt="QR" />
+                <div class="codigo-qr-texto">${orden_produccion}</div>
+            </div>
+            <div class="marca-sodeker">Sodeker SAS</div>
+        </div>
+    `;
+            document.body.appendChild(stage);
+
+            // ==== Referencias DOM ====
+            const etiqueta = stage.querySelector(".etiqueta");
+            const imgLogo = stage.querySelector(".logo");
+            const imgQR = stage.querySelector(".qr");
+
+            // ==== Carga de logo ====
+            try {
+                const logo = await loadImage(
+                    "/build/images/ventanar_logo_2.png"
+                );
+                await setImgAndWait(imgLogo, logo.src);
+            } catch (e) {
+                console.warn("No se pudo cargar el logo:", e);
+            }
+
+            // ==== Generar QR con el mismo método que la primera función ====
+            const qrDataUrl = await getQrDataUrl(consecutivo_radicado, {
+                width: 600,
+                errorCorrectionLevel: "M",
+            });
+            await setImgAndWait(imgQR, qrDataUrl);
+
+            // ==== Capturar a canvas ====
+            await new Promise((r) => requestAnimationFrame(r));
+            const canvas = await h2c(etiqueta, {
+                scale: 2,
+                useCORS: true,
+                backgroundColor: "#ffffff",
+            });
+
+            const imgData = canvas.toDataURL("image/jpeg", 0.95);
+
+            // ==== Crear PDF (80mm x 40mm) ====
+            const PT_MM = 2.83465;
+            const widthPt = 80 * PT_MM;
+            const heightPt = 40 * PT_MM;
+
+            const doc = new jsPDFCtor({
+                unit: "pt",
+                format: [widthPt, heightPt],
+                orientation: "landscape",
+                compress: true,
+            });
+
+            doc.addImage(imgData, "JPEG", 0, 0, widthPt, heightPt);
+
+            const fecha = new Date().toISOString().split("T")[0];
+            doc.save(`Etiqueta_${consecutivo_radicado}_${fecha}.pdf`);
+
+            document.body.removeChild(stage);
+        },
     },
     created() {
         $("#layout-wrapper").css("display", "");
