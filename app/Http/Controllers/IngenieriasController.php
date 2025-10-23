@@ -1042,14 +1042,22 @@ class IngenieriasController extends Controller
         $listarAdjuntos="";
         $listarAdjuntosCliente="";
         $listarAdjuntosRadicado="";
-        // dd($datos);
+        $tipoDocumento = $datos->tipo;
         try{ 
-            if ($datos -> tipo == 1) {
-                $registroRadicacion=radicaciones::find($datos->idRadicado);
-                $idContrato = $registroRadicacion -> idContrato;
+            $registroRadicacion=radicaciones::find($datos->idRadicado);
+            $idContrato = $registroRadicacion -> idContrato;
+
+            if ($tipoDocumento == 1) {
                 $listarAdjuntos=DB::table('contratos_adjuntos')
                 ->where('idContrato','=', $idContrato)
+                ->where('tipo_documento', '!=', 5)
                 ->get();   
+            }
+            else if ($tipoDocumento == 5) {
+                $listarAdjuntos=DB::table('contratos_adjuntos')
+                ->where('idContrato','=', $idContrato)
+                ->where('tipo_documento', '=', 5)
+                ->get(); 
             }
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"la informaci&oacuten satisfatoria","Tipo"=>"success",
             "listarAdjuntosContrato"=>$listarAdjuntos

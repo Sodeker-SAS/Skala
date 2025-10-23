@@ -1322,8 +1322,6 @@ var vue_ingenierias = new Vue({
                     this.ListarArchivosRadicacionXTipoDocumento(1);
                     break;
                 case 2:
-                    // this.ListarArchivosRadicacionXTipoDocumento(2);
-                    //planos
                     this.isPlano = true;
                     this.registroAdjuntoIngenieria.tipo_documento = idCodigo;
                     this.ListarAdjuntosIngenieria();
@@ -1334,7 +1332,7 @@ var vue_ingenierias = new Vue({
                     break;
                 case 4:
                     this.isPlano = false;
-                    this.ListarArchivosRadicacionesXtipodocumento(1);
+                    this.ListarArchivosRadicacionXTipoDocumento(5);
                     break;
                 case 5:
                     //accesorias
