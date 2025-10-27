@@ -4893,55 +4893,7 @@ class ContratosController extends Controller
         foreach ($contratos as $key ) {
             array_push( $ArrayIds,$key->id);
         }
-
-        // $contratos = DB::table('contratos')
-        //     ->selectRaw('
-        //         contratos.consecutivo as codigo,
-        //         YEAR(contratos.fechaInicio) as anio,
-        //         terceros.identificacion as nit,
-        //         terceros.nombres as cliente,
-        //         obras.nombre as nombreObra,
-        //         municipios.municipio as ciudad,
-        //         departamentos.departamento,
-        //         lineas.descripcion as nombreLinea,
-        //         terceros.razon_social as razonSocial,
-        //         contratos_totales.precio_total as valor,
-        //         contratos.fechaInicio,
-        //         contratos.fechaFin,
-        //         users.name as asesor,
-        //         SUM(contratos_lines.campo16) as totalAreaContratada,
-        //         DATE(contratos.fechaCrea) as fechaCreacion,
-        //         COALESCE(SUBSTRING(radicaciones_primero.consecutivo, -3), "000") as consecutivo_radicado,
-        //         contratos_totales.sub_total_2 as valor_antes_iva
-        //     ')
-        //     ->leftJoin('terceros', 'terceros.id', '=', 'contratos.idCliente')
-        //     ->leftJoin('obras', 'obras.id', '=', 'contratos.idObra')
-        //     ->leftJoin('lineas', 'lineas.id', '=', 'contratos.idLinea')
-        //     ->leftJoin('municipios', 'municipios.id_municipio', '=', 'contratos.idMunicipio')
-        //     ->leftJoin('departamentos', 'departamentos.id_departamento', '=', 'municipios.departamento_id')
-        //     ->leftJoin('contratos_totales', 'contratos_totales.idContrato', '=', 'contratos.id')
-        //     ->leftJoin('users', 'users.id', '=', 'contratos.idUsuarioCrea')
-        //     ->leftJoin('contratos_lines', 'contratos_lines.idContrato', '=', 'contratos.id')
-        //     ->leftJoin(DB::raw('(SELECT idContrato, MIN(consecutivo) as consecutivo FROM radicaciones GROUP BY idContrato) as radicaciones_primero'), 'radicaciones_primero.idContrato', '=', 'contratos.id')
-        //     ->whereIn('contratos.id', $ArrayIds)
-        //     ->groupBy(
-        //         'contratos.consecutivo',
-        //         'contratos.fechaInicio',
-        //         'terceros.identificacion',
-        //         'terceros.nombres',
-        //         'obras.nombre',
-        //         'municipios.municipio',
-        //         'departamentos.departamento',
-        //         'lineas.descripcion',
-        //         'terceros.razon_social',
-        //         'contratos_totales.precio_total',
-        //         'contratos.fechaInicio',
-        //         'contratos.fechaFin',
-        //         'users.name',
-        //         'radicaciones_primero.consecutivo'
-        //     )
-        //     ->orderBy('fechaCreacion', 'desc')
-        //     ->get();
+        
         // 1) Suma de área contratada (contratos_lines) por contrato
         $sumAreaContratadaSub = DB::table('contratos_lines as cl')
             ->select('cl.idContrato', DB::raw('SUM(COALESCE(cl.campo16,0)) as totalAreaContratada'))
@@ -4965,7 +4917,14 @@ class ContratosController extends Controller
             ->groupBy('rp.idContrato')
             ->select('rp.idContrato', DB::raw('MIN(rp.consecutivo) as consecutivo_min'));
 
-        // 4) Totales del contrato (si pudiera haber >1 fila por contrato, pre-agrega)
+        // 4) Valor total radicado por contrato
+        $valorRadicadoSub = DB::table('radicaciones as vr')
+            ->whereIn('vr.idContrato', $ArrayIds)
+            ->where('vr.estado', '!=', 6)
+            ->groupBy('vr.idContrato')
+            ->select('vr.idContrato', DB::raw('SUM(COALESCE(vr.valor_radicado_total, 0)) as valorTotalRadicado'));
+
+        // 5) Totales del contrato (si pudiera haber >1 fila por contrato, pre-agrega)
         $contratoTotalesSub = DB::table('contratos_totales as ct')
             ->whereIn('ct.idContrato', $ArrayIds)
             ->groupBy('ct.idContrato')
@@ -4975,7 +4934,7 @@ class ContratosController extends Controller
                 DB::raw('MAX(ct.sub_total_2) as sub_total_2')
             );
 
-        // 5) Consulta principal SIN GROUP BY
+        // 6) Consulta principal SIN GROUP BY
         $contratos = DB::table('contratos as c')
             ->selectRaw('
                 c.consecutivo as codigo,
@@ -4995,7 +4954,8 @@ class ContratosController extends Controller
                 DATE(c.fechaCrea) as fechaCreacion,
                 COALESCE(SUBSTRING(rp.consecutivo_min, -3), "000") as consecutivo_radicado,
                 ct_agg.sub_total_2 as valor_antes_iva,
-                COALESCE(ar.areaRadicada, 0) as areaRadicada
+                COALESCE(ar.areaRadicada, 0) as areaRadicada,
+                COALESCE(vr_total.valorTotalRadicado, 0) as valorTotalRadicado
             ')
             ->leftJoin('terceros as t', 't.id', '=', 'c.idCliente')
             ->leftJoin('obras as o', 'o.id', '=', 'c.idObra')
@@ -5007,6 +4967,7 @@ class ContratosController extends Controller
             ->leftJoinSub($sumAreaContratadaSub, 'cls', fn($j) => $j->on('cls.idContrato', '=', 'c.id'))
             ->leftJoinSub($radicadoPrimeroSub, 'rp', fn($j) => $j->on('rp.idContrato', '=', 'c.id'))
             ->leftJoinSub($areaRadicadaSub, 'ar', fn($j) => $j->on('ar.idContrato', '=', 'c.id'))
+            ->leftJoinSub($valorRadicadoSub, 'vr_total', fn($j) => $j->on('vr_total.idContrato', '=', 'c.id'))
             ->whereIn('c.id', $ArrayIds)
             ->orderBy('fechaCreacion', 'desc')
             ->get();

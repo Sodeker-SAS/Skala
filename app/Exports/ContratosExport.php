@@ -135,17 +135,18 @@ class ContratosExport implements FromCollection {
         $sheet->setCellValue('J1', 'Asesor');
         $sheet->setCellValue('K1', 'Área Contratada');
         $sheet->setCellValue('L1', 'Área Radicada');
-        $sheet->setCellValue('M1', 'Primer radicado');
+        $sheet->setCellValue('M1', 'Valor Total Radicado');
+        $sheet->setCellValue('N1', 'Primer radicado');
     
         // Estilo encabezado
-        $headers = range('A', 'M');
+        $headers = range('A', 'N');
         foreach ($headers as $header) {
             $sheet->getStyle($header . '1')->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID);
             $sheet->getStyle($header . '1')->getFill()->getStartColor()->setARGB($colorHex);
             $sheet->getStyle($header . '1')->getFont()->setColor(new Color(Color::COLOR_WHITE));
         }
     
-        foreach (range('A', 'M') as $column) {
+        foreach (range('A', 'N') as $column) {
             $sheet->getColumnDimension($column)->setAutoSize(true); 
         }
     
@@ -177,8 +178,12 @@ class ContratosExport implements FromCollection {
             $sheet->setCellValue('J' . $row, strtoupper($item->asesor));
             $sheet->setCellValue('K' . $row, strtoupper($item->totalAreaContratada));
             $sheet->setCellValue('L' . $row, strtoupper($item->areaRadicada));
-            $sheet->setCellValue('M' . $row, strtoupper($item->consecutivo_radicado));
-            $sheet->getStyle('A' . $row . ':M' . $row)->getAlignment()->setWrapText(true);
+            
+            $valorTotalRadicado = $item->valorTotalRadicado ?? 0;
+            $sheet->setCellValue('M' . $row, $valorTotalRadicado);
+            
+            $sheet->setCellValue('N' . $row, strtoupper($item->consecutivo_radicado));
+            $sheet->getStyle('A' . $row . ':N' . $row)->getAlignment()->setWrapText(true);
             $row++;
         }
     
@@ -187,6 +192,9 @@ class ContratosExport implements FromCollection {
               ->getNumberFormat()
               ->setFormatCode(NumberFormat::FORMAT_CURRENCY_USD_SIMPLE);
         $sheet->getStyle('F2:F' . ($row - 1))
+              ->getNumberFormat()
+              ->setFormatCode(NumberFormat::FORMAT_CURRENCY_USD_SIMPLE);
+        $sheet->getStyle('M2:M' . ($row - 1))
               ->getNumberFormat()
               ->setFormatCode(NumberFormat::FORMAT_CURRENCY_USD_SIMPLE);
     
