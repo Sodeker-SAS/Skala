@@ -4924,7 +4924,23 @@ class ContratosController extends Controller
             ->groupBy('vr.idContrato')
             ->select('vr.idContrato', DB::raw('SUM(COALESCE(vr.valor_radicado_total, 0)) as valorTotalRadicado'));
 
-        // 5) Totales del contrato (si pudiera haber >1 fila por contrato, pre-agrega)
+        // 5) Valor radicado facturable por contrato
+        $valorRadicadoFacturableSub = DB::table('radicaciones as vrf')
+            ->whereIn('vrf.idContrato', $ArrayIds)
+            ->where('vrf.estado', '!=', 6)
+            ->where('vrf.estado_facturacion', 1)
+            ->groupBy('vrf.idContrato')
+            ->select('vrf.idContrato', DB::raw('SUM(COALESCE(vrf.valor_radicado_total, 0)) as valorRadicadoFacturable'));
+
+        // 6) Valor radicado no facturable por contrato
+        $valorRadicadoNoFacturableSub = DB::table('radicaciones as vrnf')
+            ->whereIn('vrnf.idContrato', $ArrayIds)
+            ->where('vrnf.estado', '!=', 6)
+            ->where('vrnf.estado_facturacion', 0)
+            ->groupBy('vrnf.idContrato')
+            ->select('vrnf.idContrato', DB::raw('SUM(COALESCE(vrnf.valor_radicado_total, 0)) as valorRadicadoNoFacturable'));
+
+        // 7) Totales del contrato (si pudiera haber >1 fila por contrato, pre-agrega)
         $contratoTotalesSub = DB::table('contratos_totales as ct')
             ->whereIn('ct.idContrato', $ArrayIds)
             ->groupBy('ct.idContrato')
@@ -4934,7 +4950,7 @@ class ContratosController extends Controller
                 DB::raw('MAX(ct.sub_total_2) as sub_total_2')
             );
 
-        // 6) Consulta principal SIN GROUP BY
+        // 8) Consulta principal SIN GROUP BY
         $contratos = DB::table('contratos as c')
             ->selectRaw('
                 c.consecutivo as codigo,
@@ -4955,7 +4971,9 @@ class ContratosController extends Controller
                 COALESCE(SUBSTRING(rp.consecutivo_min, -3), "000") as consecutivo_radicado,
                 ct_agg.sub_total_2 as valor_antes_iva,
                 COALESCE(ar.areaRadicada, 0) as areaRadicada,
-                COALESCE(vr_total.valorTotalRadicado, 0) as valorTotalRadicado
+                COALESCE(vr_total.valorTotalRadicado, 0) as valorTotalRadicado,
+                COALESCE(vr_fact.valorRadicadoFacturable, 0) as valorRadicadoFacturable,
+                COALESCE(vr_nofact.valorRadicadoNoFacturable, 0) as valorRadicadoNoFacturable
             ')
             ->leftJoin('terceros as t', 't.id', '=', 'c.idCliente')
             ->leftJoin('obras as o', 'o.id', '=', 'c.idObra')
@@ -4968,6 +4986,8 @@ class ContratosController extends Controller
             ->leftJoinSub($radicadoPrimeroSub, 'rp', fn($j) => $j->on('rp.idContrato', '=', 'c.id'))
             ->leftJoinSub($areaRadicadaSub, 'ar', fn($j) => $j->on('ar.idContrato', '=', 'c.id'))
             ->leftJoinSub($valorRadicadoSub, 'vr_total', fn($j) => $j->on('vr_total.idContrato', '=', 'c.id'))
+            ->leftJoinSub($valorRadicadoFacturableSub, 'vr_fact', fn($j) => $j->on('vr_fact.idContrato', '=', 'c.id'))
+            ->leftJoinSub($valorRadicadoNoFacturableSub, 'vr_nofact', fn($j) => $j->on('vr_nofact.idContrato', '=', 'c.id'))
             ->whereIn('c.id', $ArrayIds)
             ->orderBy('fechaCreacion', 'desc')
             ->get();
