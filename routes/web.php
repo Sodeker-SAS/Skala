@@ -1100,6 +1100,7 @@ Route::post('GuardarAdicionalesSeleccionadosCotizacion', [CotizacionesController
 Route::post('MostrarAdicionalesCotizacion', [CotizacionesController::class, 'MostrarAdicionalesCotizacion'])->middleware('auth');
 Route::post('EliminarCotizacionAdicional', [CotizacionesController::class, 'EliminarCotizacionAdicional'])->middleware('auth');
 Route::post('DuplicarCotizacion', [CotizacionesController::class, 'DuplicarCotizacion'])->middleware('auth');
+Route::post('DuplicarCotizacionDesdeVersion', [CotizacionesController::class, 'DuplicarCotizacionDesdeVersion'])->middleware('auth');
 Route::post('ObtenerVersionesCotizacion', [CotizacionesController::class, 'ObtenerVersionesCotizacion'])->middleware('auth');
 Route::post('DuplicarVersionCotizacion', [CotizacionesController::class, 'DuplicarVersionCotizacion'])->middleware('auth');
 Route::post('ListarArticulosPorTipoParaCambiosMasivos', [CotizacionesController::class, 'ListarArticulosPorTipoParaCambiosMasivos'])->middleware('auth');
@@ -1156,3 +1157,5 @@ Route::post('AsignarPresupuestador', [SolicitudCotizacionController::class, 'Asi
 
 //Rutas Clasificación Cotizaciones
 Route::post('ListarClasificacionesCotizaciones', [ClasificacionCotizacionController::class, 'Listar'])->middleware('auth');
+
+Route::get('DuplicarCotizacionDesdeVersion/{id_version}', [CotizacionesController::class, 'DuplicarCotizacionDesdeVersion'])->middleware('auth');

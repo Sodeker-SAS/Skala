@@ -1428,7 +1428,7 @@ Vue.component("comp-mostrar-cotizacion", {
 
       Swal.fire({
         icon: 'warning',
-        title: '¿Está seguro de duplicar la cotización?',
+        title: '¿Está seguro de duplicar la cotización desde la versión seleccionada?',
         text: 'La cotización será duplicada y no podrá ser modificada.',
         showCancelButton: true,
         confirmButtonText: 'Aceptar',
@@ -1436,7 +1436,7 @@ Vue.component("comp-mostrar-cotizacion", {
       }).then((result) => {
         if (result.isConfirmed) {
           const registro = {
-            idCotizacion: this.idCotizacion
+            idVersion: this.idVersionSeleccionada
           };
           
           vue_global.ajax_peticion("DuplicarCotizacion", registro, [
