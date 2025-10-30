@@ -14,6 +14,7 @@ Vue.component("comp-mano-obra-liquidaciones", {
             codigo_obra: '',
             nombre_obra: '',
             ajuste_porcentual: '',
+            mostrar_filtro: false,
         };
     },
     methods: {
@@ -319,7 +320,12 @@ Vue.component("comp-mano-obra-liquidaciones", {
                 const id_lista = $('#sel_lista_precio' + item.id).val();
                 const nombre_lista = id_lista == 0 ? " - " : this.listas_precios.find(lista => lista.id == id_lista)?.nombre ?? " - ";
                 const id_item_sap = $('#sel_item_sap' + item.id).val();
-                const item_sap = id_item_sap == 0 ? " - " : item.sap.find(sap => sap.id_precios_instalaciones_lines == id_item_sap)?.item ?? " - ";
+                let itemSapObj = null;
+                if (id_item_sap != 0) {
+                    itemSapObj = item.sap.find(sap => sap.id_precios_instalaciones_lines == id_item_sap);
+                }
+                const item_sap = itemSapObj?.item ?? " - ";
+                const descripcion_item_sap = itemSapObj?.descripcion ?? " - ";
                 let valor = parseFloat(this.FormatoNumeroDB($('#valor_' + item.id).val() || 0));
                 let valor_80 = parseFloat(valor * 0.8);
                 let valor_20 = parseFloat(valor * 0.2);
@@ -327,7 +333,7 @@ Vue.component("comp-mano-obra-liquidaciones", {
                 const rowValues = [
                     item.nombre_obra ?? " - ",
                     item.item ?? " - ",
-                    item.descripcion ?? " - ",
+                    descripcion_item_sap ?? "",
                     item.codigo_sap ?? " - ",
                     item.codigo_obra ?? " Sin Definir ",
                     item.codigo_obra ?? " Sin Definir ",
@@ -525,6 +531,14 @@ Vue.component("comp-mano-obra-liquidaciones", {
             $('#modal_pre_liquidacion_mano_obra').modal('show');
         },
         AjusteMasivo() {
+            if (this.manoObraLiquidaciones.filter(item => item.seleccionado).length == 0) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Alerta",
+                    text: "Por favor, seleccione item para ajustar valor."
+                });
+                return;
+            }
             const accion = $('#sel_ajuste_masivo').val();
             let accionAjuste = accion == 1 ? 'Disminuir' : 'Incrementar';
             if (accion == '' || accion == null || accion == undefined || accion == 0) {
@@ -581,9 +595,29 @@ Vue.component("comp-mano-obra-liquidaciones", {
                             line.valor = (valor * factor).toFixed(2); // redondeo a 2 decimales
                             $('#valor_' + line.id).val(this.FormatearNumeroMostrar(line.valor));
                         }
-                        this.CerrarModalAjusteValor();
+                        this.CerrarAjusteContainer();
                     }
                 });
+        },
+        AbrirAjuste(event) {
+            const filtroContainer = document.getElementById("ajuste-container");
+            const boton = event.currentTarget.getBoundingClientRect();
+
+            if (filtroContainer.style.display === "block") {
+                filtroContainer.style.display = "none";
+            } else {
+                filtroContainer.style.display = "block";
+                filtroContainer.style.position = "absolute";
+                filtroContainer.style.top = (window.scrollY + boton.bottom) + "px";
+            }
+        },
+        CerrarAjusteContainer() {
+            const filtroContainer = document.getElementById("ajuste-container");
+            if (filtroContainer) {
+                filtroContainer.style.display = "none";
+                this.ajuste_porcentual = '';
+                $('#sel_ajuste_masivo').val(0).trigger('change');
+            }
         },
     },
     computed: {
@@ -597,9 +631,10 @@ Vue.component("comp-mano-obra-liquidaciones", {
         "idContrato", //id
     ],
     mounted() {
+        vue_global.numeralFormatting('.formato-miles');
         this.ListarPreciosInstalacionesLiquidacion();
         $(".select2Ajuste").select2({
-            dropdownParent: $("#modal_incremento_masivo"),
+            dropdownParent: $("#ajuste-container"),
             width: "100%"
         });
 
@@ -676,7 +711,7 @@ Vue.component("comp-mano-obra-liquidaciones", {
     },
     template: /* vue-html */`
         <div>
-            <div id="modal_incremento_masivo" class="modal fade bs-example-modal-sm" tabindex="-1" role="dialog" data-bs-backdrop="static" aria-labelledby="mySmallModalLabel" aria-hidden="true">
+            <!--<div id="modal_incremento_masivo" class="modal fade bs-example-modal-sm" tabindex="-1" role="dialog" data-bs-backdrop="static" aria-labelledby="mySmallModalLabel" aria-hidden="true">
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
                         <div class="modal-header pb-3 bg-soft-success">
@@ -709,19 +744,19 @@ Vue.component("comp-mano-obra-liquidaciones", {
                         </div>
                     </div>
                 </div>
-            </div>
+            </div> -->
 
             <div class="modal fade" id="modal_pre_liquidacion_mano_obra" data-bs-backdrop="static"
                 data-bs-keyboard="false" role="dialog" aria-labelledby="staticBackdropLabel" aria-hidden="true">
                 <div class="modal-dialog modal-dialog-scrollable modal-fullscreen">
                     <div class="modal-content">
-                        <div class="modal-header bg-soft-danger p-3">
+                        <div class="modal-header bg-light p-3">
                             <div class="col-6">
                                 <h5 class="modal-title" id="exampleModalgridLabel">Preliquidación mano de obra</h5>
                             </div>
                             <div class="col-6 text-end">
-                                <a class="btn btn-sm btn-info mb-1 me-2" rel="noopener noreferrer"
-                                    @click="AbrirModalAjusteValor()">
+                                <a class="btn btn-sm btn-info mb-1 me-2" @click="AbrirAjuste($event)"
+                                    >
                                     <i class="">%</i>&nbsp;Ajuste
                                 </a>
                                 <a class="btn btn-sm btn-soft-success mb-1" rel="noopener noreferrer"
@@ -733,120 +768,168 @@ Vue.component("comp-mano-obra-liquidaciones", {
                             </div>
                         </div>
 
-                        <div class="modal-body pt-0">
-                            <div class="card-header">
-                                <div class="row">
-                                    <div class="col-12 align-middle">
-                                        <div class="d-flex align-items-center">
-                                            <label class="form-label text-uppercase fw-bold me-2 mb-0 mt-2"
-                                                v-text="'Ciudad:'"></label>
-                                            <p class="text-muted text-uppercase mb-0 mt-2"
-                                                v-text="municipio"></p>
+                        <div class="modal-body pt-3">
+                            <!--<div class="row collapse mt-0" id="card_incremento_masivo">
+                                <div class="col-8"></div>
+                                <div class="col-4">
+                                    <div class="card border bg-light px-0 mb-0">
+                                        <div class="card-body mx-0 p-0">
+                                            <div class="tab-content text-muted">
+                                                <div class="tab-pane active" role="tabpanel">
+                                                    <div class="p-3 bg-soft-info">
+                                                        <h6 class="mb-0 fw-bold">Ajuste Masivo</h6>
+                                                    </div>
+                                                    <div class="p-3">
+                                                        <div class="row mt-0">
+                                                            <div class="col-6">
+                                                                <label class="form-label">Acción</label>
+                                                                <select id="sel_ajuste_masivo" class="form-select select2Ajuste">
+                                                                    <option value="0">Seleccione...</option>
+                                                                    <option value="1">Disminuir</option>
+                                                                    <option value="2">Incrementar</option>
+                                                                </select>
+                                                            </div>
+                                                            <div class="col-6">
+                                                                <label class="form-label">Ajuste</label>
+                                                                <div class="input-group">
+                                                                    <input type="text" id="txt_aumento_porcentual" v-model="ajuste_porcentual" class="form-control formato-miles" placeholder="Ingrese valor">
+                                                                    <span class="input-group-text">%</span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="mt-1 pt-2 text-end">
+                                                            <button type="button" class="btn btn-sm btn-success" @click="AjusteMasivo()" v-text="'Ajustar'"></button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="row py-2">
-                                    <div class="col-12">
-                                        <div class="search-box">
-                                            <input
-                                                type="text"
-                                                class="form-control search"
-                                                id="txt_busqueda_preliquidacion"
-                                                placeholder="Buscar"
-                                                @keyup="BuscarPreliquidacion()"
-                                            >
-                                            <i class="ri-search-line search-icon"></i>
+                            </div> -->
+                            <div class="card">
+                                <div class="card-header bg-light">
+                                    <div class="row">
+                                        <div class="col-10 align-middle">
+                                            <div class="d-flex align-items-center mt-1">
+                                                <i class="ri-building-line align-bottom me-1"></i>
+                                                <h5 class="card-title mb-0 text-uppercase" v-text="nombre_obra + ' | ' + municipio"></h5>
+                                                <!-- <label class="form-label text-uppercase fw-bold me-2 mb-0 mt-2"
+                                                    v-text="'Ciudad:'"></label>
+                                                <p class="text-muted text-uppercase mb-0 mt-2"
+                                                    v-text="municipio"></p> -->
+                                            </div>
+                                        </div>
+                                        <div class="col-2 text-end">
+                                            <a class="btn btn-sm btn-info mb-0"
+                                                @click="mostrar_filtro = !mostrar_filtro">
+                                                <i class="ri-filter-2-line"></i>&nbsp;Filtro
+                                            </a>
                                         </div>
                                     </div>
-                                </div>
-                            </div>
-                            <div class="card-body">
-                                <table id="table_preliquidacion"
-                                    class="table table-hover table-sm nowrap dataTable mb-0 table-striped pe-4">
-                                    <thead class="text-muted table-lightel table-hover">
-                                        <tr>
-                                            <th>
-                                                <input
-                                                    type="checkbox"
-                                                    class="input-mano-obra"
-                                                    :checked="todosSeleccionados"
-                                                    @change="toggleSeleccionTodos"
-                                                >
-                                            </th>
-                                            <th>Referencia</th>
-                                            <th>Item</th>
-                                            <th>Código</th>
-                                            <th>Medidas</th>
-                                            <th>M2</th>
-                                            <th>Cant</th>
-                                            <th>M2 total</th>
-                                            <th class="col-2">Descripción</th>
-                                            <th class="col-2">Composición Cristal</th>
-                                            <th>Listas Precios</th>
-                                            <th>Items Sap</th>
-                                            <th class="col-2 text-end mx-4">Valor</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody class="list form-check-all">
-                                        <!-- <tr v-for="item in manoObraLiquidaciones" class="align-middle"> -->
-                                        <tr v-for="item in manoObraLiquidaciones" v-show="item.visible" class="align-middle">
-                                            <td>
-                                                <input type="checkbox" v-model="item.seleccionado" class="input-mano-obra">
-                                            </td>
-                                            <td v-text="item.referencia || 'Sin Definir'"></td>
-                                            <td v-text="item.item || 'Sin Definir'"></td>
-                                            <td v-text="item.codigo_sap || 'Sin Definir'"></td>
-                                            <td>
-                                                <span v-text="FormatearNumeroMostrar(item.largo / 1000)"></span>
-                                                X
-                                                <span v-text="FormatearNumeroMostrar(item.ancho / 1000)"></span>
-                                            </td>
-                                            <td v-text="FormatearNumeroMostrar((item.largo * item.ancho)/1000000)"></td>
-                                            <td v-text="FormatearNumeroMostrar(item.cantidad) || 'Sin Definir'"></td>
-                                            <td v-text="FormatearNumeroMostrar(item.m2_total) || 'Sin Definir'"></td>
-                                            <td>
-                                                <div class="text-truncate" style="max-width: 150px;"
-                                                    v-text="item.descripcion || 'Sin Descripción'">
-                                                </div>
-                                            </td>
-                                            <td>
-                                                <div class="text-truncate" style="max-width: 150px;"
-                                                    v-text="item.composicion_cristal || 'Sin Definir'">
-                                                </div>
-                                            </td>
-                                            <td>
-                                                <select class="form-control select2ListaPrecio" style="width: 100%;"
-                                                    :id="'sel_lista_precio' + item.id" :data-id="item.id">
-                                                    <option value="0">Seleccione...</option>
-                                                    <option v-for="lista in listas_precios" :value="lista.id">
-                                                        {{ lista.nombre }}
-                                                    </option>
-                                                </select>
-                                            </td>
-                                            <td>
-                                                <select class="form-control select2ItemSap" style="width: 100%;"
-                                                    :id="'sel_item_sap' + item.id" :data-id="item.id" disabled>
-                                                    <option value="0">Seleccione...</option>
-                                                    <option v-for="sap in item.sap"
-                                                        :key="sap.id_precios_instalaciones_lines"
-                                                        :value="sap.id_precios_instalaciones_lines">
-                                                        {{ sap.item }}
-                                                    </option>
-                                                </select>
-                                            </td>
-                                            <td class="text-end mx-4">
-                                                <!-- <p v-text="FormatearNumeroMostrar(item.valor)"></p> -->
+                                    <div v-show="mostrar_filtro" class="row py-2">
+                                        <div class="col-12">
+                                            <div class="search-box">
                                                 <input
                                                     type="text"
-                                                    :id="'valor_' + item.id"
-                                                    class="form-control text-end"
-                                                    @input="formatInputMiles($event, registroManoObraLiquidacion, 'valor', true)"
-                                                    style="min-width: 150px;"
+                                                    class="form-control search"
+                                                    id="txt_busqueda_preliquidacion"
+                                                    placeholder="Buscar"
+                                                    @keyup="BuscarPreliquidacion()"
                                                 >
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
+                                                <i class="ri-search-line search-icon"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-body mx-0">
+                                    <table id="table_preliquidacion"
+                                        class="table table-hover table-sm nowrap dataTable mb-0 table-striped">
+                                        <thead class="text-muted table-lightel table-hover">
+                                            <tr>
+                                                <th>
+                                                    <input
+                                                        type="checkbox"
+                                                        class="input-mano-obra"
+                                                        :checked="todosSeleccionados"
+                                                        @change="toggleSeleccionTodos"
+                                                    >
+                                                </th>
+                                                <th>Referencia</th>
+                                                <th>Item</th>
+                                                <th>Código</th>
+                                                <th>Medidas</th>
+                                                <th>M2</th>
+                                                <th>Cant</th>
+                                                <th>M2 total</th>
+                                                <th class="col-2">Descripción</th>
+                                                <th class="col-2">Composición Cristal</th>
+                                                <th>Listas Precios</th>
+                                                <th>Items Sap</th>
+                                                <th class="col-2 text-end mx-4">Valor</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="list form-check-all">
+                                            <!-- <tr v-for="item in manoObraLiquidaciones" class="align-middle"> -->
+                                            <tr v-for="item in manoObraLiquidaciones" v-show="item.visible" class="align-middle">
+                                                <td>
+                                                    <input type="checkbox" v-model="item.seleccionado" class="input-mano-obra">
+                                                </td>
+                                                <td v-text="item.referencia || 'Sin Definir'"></td>
+                                                <td v-text="item.item || 'Sin Definir'"></td>
+                                                <td v-text="item.codigo_sap || 'Sin Definir'"></td>
+                                                <td>
+                                                    <span v-text="FormatearNumeroMostrar(item.largo / 1000)"></span>
+                                                    X
+                                                    <span v-text="FormatearNumeroMostrar(item.ancho / 1000)"></span>
+                                                </td>
+                                                <td v-text="FormatearNumeroMostrar((item.largo * item.ancho)/1000000)"></td>
+                                                <td v-text="FormatearNumeroMostrar(item.cantidad) || 'Sin Definir'"></td>
+                                                <td v-text="FormatearNumeroMostrar(item.m2_total) || 'Sin Definir'"></td>
+                                                <td>
+                                                    <div class="text-truncate" style="max-width: 150px;"
+                                                        v-text="item.descripcion || 'Sin Descripción'">
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="text-truncate" style="max-width: 150px;"
+                                                        v-text="item.composicion_cristal || 'Sin Definir'">
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <select class="form-control select2ListaPrecio" style="width: 100%;"
+                                                        :id="'sel_lista_precio' + item.id" :data-id="item.id">
+                                                        <option value="0">Seleccione...</option>
+                                                        <option v-for="lista in listas_precios" :value="lista.id">
+                                                            {{ lista.nombre }}
+                                                        </option>
+                                                    </select>
+                                                </td>
+                                                <td>
+                                                    <select class="form-control select2ItemSap" style="width: 100%;"
+                                                        :id="'sel_item_sap' + item.id" :data-id="item.id" disabled>
+                                                        <option value="0">Seleccione...</option>
+                                                        <option v-for="sap in item.sap"
+                                                            :key="sap.id_precios_instalaciones_lines"
+                                                            :value="sap.id_precios_instalaciones_lines">
+                                                            {{ sap.item }}
+                                                        </option>
+                                                    </select>
+                                                </td>
+                                                <td class="text-end mx-4">
+                                                    <!-- <p v-text="FormatearNumeroMostrar(item.valor)"></p> -->
+                                                    <input
+                                                        type="text"
+                                                        :id="'valor_' + item.id"
+                                                        class="form-control text-end"
+                                                        @input="formatInputMiles($event, registroManoObraLiquidacion, 'valor', true)"
+                                                        style="min-width: 150px;"
+                                                    >
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
 
@@ -856,6 +939,50 @@ Vue.component("comp-mano-obra-liquidaciones", {
                             <button class="btn btn-sm btn-success" @click="ActualizarManoObraLiquidacion()">Actualizar</button>
                         </div>
                     </div>
+                </div>
+            </div>
+
+            <div class="filter-container" id="ajuste-container" style="display: none;
+                position: absolute;
+                top: 305px;
+                right: 12px;
+                width: 800px;
+                background: white;
+                border-radius: 8px;
+                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+                padding: 16px;
+                z-index: 1000;
+                text-align: left;
+                z-index: 2000 !important;">
+                <h6 class="fs-14">Ajuste Masivo</h6>
+
+                <hr>
+
+                <div class="mb-3">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="form-label">Acción</label>
+                            <select id="sel_ajuste_masivo" class="form-select select2Ajuste">
+                                <option value="0">Seleccione...</option>
+                                <option value="1">Disminuir</option>
+                                <option value="2">Incrementar</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Ajuste</label>
+                            <div class="input-group">
+                                <input type="text" id="txt_aumento_porcentual" v-model="ajuste_porcentual" class="form-control formato-miles" placeholder="Ingrese valor">
+                                <span class="input-group-text">%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr>
+
+                <!-- Botones -->
+                <div class="mt-1 pt-2 text-end">
+                    <button type="button" class="btn btn-sm btn-success" @click="AjusteMasivo()" v-text="'Ajustar'"></button>
                 </div>
             </div>
         </div>
