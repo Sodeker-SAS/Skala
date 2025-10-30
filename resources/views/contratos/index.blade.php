@@ -5124,7 +5124,7 @@
             </div>
         </div>
 
-        <div class="modal fade" id="modal_pre_liquidacion_mano_obra" tabindex="-1" data-bs-backdrop="static"
+        {{-- <div class="modal fade" id="modal_pre_liquidacion_mano_obra" tabindex="-1" data-bs-backdrop="static"
             data-bs-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="staticBackdropLabel"
             aria-hidden="true">
             <div class="modal-dialog modal-dialog-scrollable modal-xl">
@@ -5134,51 +5134,21 @@
                             <h5 class="modal-title" id="exampleModalgridLabel">Preliquidación mano obra</h5>
                         </div>
                         <div class="col-6 text-end">
+                            <a class="btn btn-sm btn-info text-end mb-1 me-2" rel="noopener noreferrer"
+                                @click="AbrirModalAjusteValor()"><i class="">%</i>&nbsp;Ajuste
+                            </a>
                             <a class="btn btn-sm btn-soft-success text-end mb-1" rel="noopener noreferrer"
-                                @click="ExportarTablaCotizacion()"><i
-                                    class="ri ri-file-excel-2-line"></i>&nbsp;Exportar</a>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
-                                @click="CerrarModalPreLiquidacionManoObra()"></button>
+                                @click="ExportarTablaCotizacion()"><i class="ri ri-file-excel-2-line"></i>&nbsp;Exportar
+                            </a>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @click="CerrarModalPreLiquidacionManoObra()"></button>
                         </div>
                     </div>
-                    <div class="modal-body">
-                        <!-- <table id="table_preliquidacion" class="table table-hover table-sm nowrap dataTable mb-0 table-striped">
-                                    <thead class="text-muted table-lightel table-hover">
-                                        <tr>
-                                            <th>Referencia</th>
-                                            <th>Item</th>
-                                            <th>Código</th>
-                                            <th>Medidas</th>
-                                            <th>M2</th>
-                                            <th>Cant</th>
-                                            <th>M2 total</th>
-                                            <th class="text-end mx-4" >Lista precio</th>
-                                            <th class="text-end mx-4" >Valor</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody class="list form-check-all">
-                                        <tr v-for="item in preliquidacionManoObra">
-                                            <td v-text="item.referencia">V-04</td>
-                                            <td v-text="item.item">1121</td>
-                                            <td v-text="item.codigo">SC001001021</td>
-                                            <td>
-                                                <span v-text="(item.largo / 1000)"></span>
-                                                X
-                                                <span v-text="(item.alto / 1000)"></span>
-                                            </td>
-                                            <td v-text="item.area_unitaria">1,48 </td>
-                                            <td v-text="item.cantidad">48</td>
-                                            <td v-text="item.area_total">71,02</td>
-                                            <td class="text-end mx-4" v-text="formatear_numeros(item.valor_lista_precio)">$ 15.686,00</td>
-                                            <td class="text-end mx-4" v-text="formatear_numeros(item.valor_total)">$ 1.114.032,00</td>
-                                        </tr>
-                                    </tbody>
-                                </table> -->
-                        <!-- <div v-if="modalManoObraLiquidacion == true"> -->
-                        <comp-mano-obra-liquidaciones v-if="modalManoObraLiquidacion" :id-contrato="registro.id"
-                            ref = "compManoObraLiquidaciones">
+                    <div class="modal-body pt-0">
+                        <comp-mano-obra-liquidaciones
+                            v-if="modalManoObraLiquidacion"
+                            :id-contrato="registro.id"
+                            ref="compManoObraLiquidaciones">
                         </comp-mano-obra-liquidaciones>
-                        <!-- </div> -->
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal"
@@ -5188,7 +5158,7 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </div> --}}
 
         <div class="modal fade" id="modal_items_ajustes_editar" tabindex="-1" data-bs-backdrop="static"
             data-bs-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="staticBackdropLabel"
@@ -5263,6 +5233,14 @@
 
     <div v-if="mostrarPreliquidacion">
         <comp-preliquidacion :tipo-user="Tipouser" :id-contrato="registro.id"></comp-preliquidacion>
+    </div>
+    <div>
+        <comp-mano-obra-liquidaciones
+            v-if="modalManoObraLiquidacion"
+            :id-contrato="registro.id"
+            ref="compManoObraLiquidaciones"
+        >
+        </comp-mano-obra-liquidaciones>
     </div>
     </div>
 @stop
@@ -5378,6 +5356,12 @@
 
         .flatpickr-months {
             padding: 5px;
+        }
+
+        .input-mano-obra {
+            transform: scale(1.4);
+            cursor: pointer;
+            margin-top: 2px;
         }
     </style>
 @stop
