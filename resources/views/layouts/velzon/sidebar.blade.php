@@ -199,8 +199,6 @@
                                         !Auth::user()->hasRole('supervisor_calidad') &&
                                         !Auth::user()->hasRole('ensamble') &&
                                         !Auth::user()->hasRole('vidrio') &&
-                                        !Auth::user()->hasRole('asistenteCalidad') &&
-                                        !Auth::user()->hasRole('direccionCalidad') &&
                                         !Auth::user()->hasRole('auditoriaProduccion')
                                         )
                                     <li class="nav-item">
