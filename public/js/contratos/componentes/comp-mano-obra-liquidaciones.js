@@ -2,6 +2,7 @@ Vue.component("comp-mano-obra-liquidaciones", {
     data: function () {
         return {
             manoObraLiquidaciones: [],
+            manoObraLiquidacionesOld: [],
             listaPrecios: [],
             listas_precios: [],
             registroManoObraLiquidacion: {
@@ -9,6 +10,11 @@ Vue.component("comp-mano-obra-liquidaciones", {
             },
             bandera: true,
             listaSeleccionada: false,
+            municipio: '',
+            codigo_obra: '',
+            nombre_obra: '',
+            ajuste_porcentual: '',
+            mostrar_filtro: false,
         };
     },
     methods: {
@@ -24,12 +30,17 @@ Vue.component("comp-mano-obra-liquidaciones", {
                         // this.listaPrecios = respuesta.listaPrecios;
                         // this.manoObraLiquidaciones = respuesta.manoObraLiquidaciones;
                         console.log('Mano Obra Listar', respuesta.manoObraLiquidaciones);
+                        this.municipio = respuesta.contrato.nombre_municipio || 'Contrato sin ciudad asignada';
+                        this.codigo_obra = respuesta.contrato.consecutivo || 'Sin Definir';
+                        this.nombre_obra = respuesta.contrato.nombre_obra || 'Sin Definir';
                         this.manoObraLiquidaciones = respuesta.manoObraLiquidaciones.map(item => ({
                             ...item,
                             sap: item.sap || [],
                             id_lista_precio: item.id_lista_precio || 0,
                             id_item_sap: item.id_item_sap || 0,
+                            visible: true,
                         }));
+                        this.manoObraLiquidacionesOld = [...this.manoObraLiquidaciones];
                         this.$nextTick(() => {
                             this.manoObraLiquidaciones.forEach(item => {
                                 $('#sel_lista_precio'+item.id).val(item.id_precios_instalaciones || 0).trigger('change.select2');
@@ -44,6 +55,8 @@ Vue.component("comp-mano-obra-liquidaciones", {
                                 }, 1000);
                             });
                             this.$nextTick(() => {
+                                $('#modal_pre_liquidacion_mano_obra').modal('show');
+                                $('#modal_incremento_masivo').modal('hide');
                                 $(".select2ListaPrecio").select2({
                                     dropdownParent: $("#modal_pre_liquidacion_mano_obra"),
                                     width: "100%"
@@ -151,7 +164,7 @@ Vue.component("comp-mano-obra-liquidaciones", {
                             });
                             if (respuesta.tipo == "success") {
                                 this.Listar();
-                                vue_contratos.CerrarModalPreLiquidacionManoObra();
+                                this.CerrarModalPreLiquidacionManoObra();
                                 // switch (this.modulo) {
                                 //     case 'Lugares':
                                 //         vue_lugares.ListarLugares();
@@ -177,126 +190,275 @@ Vue.component("comp-mano-obra-liquidaciones", {
             return limpio;
         },
         async ExportarTablaCotizacion() {
-            if (!this.manoObraLiquidaciones || this.manoObraLiquidaciones.length == 0) {
+            if (!this.manoObraLiquidaciones || this.manoObraLiquidaciones.length === 0) {
                 Swal.fire({
-                    icon: 'warning',
-                    title: '¡Alerta!',
-                    text: 'No hay datos disponibles para exportar.',
+                    icon: "warning",
+                    title: "¡Alerta!",
+                    text: "No hay datos disponibles para exportar.",
                     timer: 1500,
                 });
                 return;
             }
+            const wb = new ExcelJS.Workbook();
+            wb.creator = "Skala - Sodeker SAS";
+            wb.created = new Date();
+            const ws = wb.addWorksheet("Mano Obra Instalación", {
+                pageSetup: {
+                    paperSize: 9,
+                    orientation: "landscape",
+                    fitToPage: true,
+                    fitToWidth: 1,
+                    fitToHeight: 0,
+                    margins: { left: 0.3, right: 0.3, top: 0.5, bottom: 0.5 },
+                },
+                properties: { defaultRowHeight: 20 },
+            });
+        
+            const logoUrl = "/build/images/ventanar_logo_2.png";
+            const fechaGeneracion = new Date().toLocaleDateString("es-CO");
+        
+            // ---------- CABECERA ----------
+            ws.mergeCells("A2:B4");
+            try {
+                const base64 = await fetchAsBase64(logoUrl);
+                const imgId = wb.addImage({ base64, extension: "png" });
+                ws.addImage(imgId, "A2:B4");
+            } catch (_) {}
+            box(ws, "A2:B4", "FFFFFFFF");
+        
+            ws.mergeCells("C2:J4");
+            ws.getCell("C2").value = "LIQUIDACIÓN MANO DE OBRA INSTALACIÓN";
+            ws.getCell("C2").alignment = { vertical: "middle", horizontal: "center", wrapText: true };
+            ws.getCell("C2").font = { bold: true, size: 14 };
+            ws.getCell("C2").fill = {
+                type: "pattern",
+                pattern: "solid",
+                fgColor: { argb: "FFFFFFFF" },
+            };
+            box(ws, "C2:J4", "FFFFFFFF");
+        
+            // ---------- FILA DE INFORMACIÓN DE OBRA ----------
+            ws.mergeCells("A5:B5");
+            setRich(ws.getCell("A5"), "CÓDIGO DE OBRA:", this.codigo_obra ?? "Sin Definir");
+            ws.mergeCells("C5:D5");
+            setRich(ws.getCell("C5"), "PROYECTO:", this.nombre_obra ?? "Sin Definir");
+            ws.mergeCells("E5:F5");
+            setRich(ws.getCell("E5"), "COTIZACIÓN:", "");
+            ws.mergeCells("H5:I5");
+            setRich(ws.getCell("H5"), "FECHA:", fechaGeneracion);
+            box(ws, "A5:I5", "FFFFFFFF");
 
-            const workbook = new ExcelJS.Workbook();
-            const worksheetManoObraLiquidacion = workbook.addWorksheet('Mano Obra Liquidación');
+            ws.mergeCells("T7:Y7");
+            const cell = ws.getCell("T7");
+            setRich(cell, "CORTE (2025)", "");
+            cell.alignment = { vertical: "middle", horizontal: "center", wrapText: true };
+            cell.border = {
+                top: { style: "medium", color: { argb: "FF000000" } },
+                bottom: { style: "medium", color: { argb: "FF000000" } },
+                left: { style: "medium", color: { argb: "FF000000" } },
+                right: { style: "medium", color: { argb: "FF000000" } },
+            };
+            ws.mergeCells("Z7:AE7");
+            const cell2 = ws.getCell("Z7");
+            setRich(cell2, "CORTE 2 (2025)", "");
+            cell2.alignment = { vertical: "middle", horizontal: "center", wrapText: true };
+            cell2.border = {
+                top: { style: "medium", color: { argb: "FF000000" } },
+                bottom: { style: "medium", color: { argb: "FF000000" } },
+                left: { style: "medium", color: { argb: "FF000000" } },
+                right: { style: "medium", color: { argb: "FF000000" } },
+            };
 
-            // worksheetManoObraLiquidacion.addRow([]);
-            // const encabezadoManoObraLiquidacion = ["PROYECTO", "COD OBRA", " ", "NOMBRE", "COD SAP", "REF.", "ALTO", "ANCHO", "M2", "CANTIDAD", "M2 TOTAL", "LISTA SAP", "LISTA PRECIO", "TOTAL"];
-            const encabezadoManoObraLiquidacion = ["REFERENCIA", "ITEM", "CÓDIGO", "ALTO", "ANCHO", "M2", "CANTIDAD", "M2 TOTAL", "LISTA PRECIO", "ITEM SAP", "VALOR TOTAL"];
+            // ---------- ENCABEZADO DE TABLA ----------
+            const headerRowIndex = 8;
+            const headers = [
+                "PROYECTO", "ITEM", "NOMBRE", "COD SAP", "NORMA DE REPARTO", "PROYECTO",
+                "REF.", "ALTO", "ANCHO", "M2", "CANTIDAD",
+                "M2 TOTAL", "LISTA PRECIO", "ITEM SAP", "VALOR TOTAL",
+                "80%", "20%", "CANT FALTANTE", "CANT INST ACUM",
+                "M2", "CANT INST", "TOTAL M2", "RADICADO", "VALOR", "OBSERVACIÓN",
+                "M2", "CANT INST", "TOTAL M2", "RADICADO", "VALOR", "OBSERVACIÓN"
+            ];
+            ws.spliceRows(headerRowIndex, 0, headers);
+            const headerRow = ws.getRow(headerRowIndex);
+            headerRow.height = 22;
 
-            const filaEncabezado = worksheetManoObraLiquidacion.addRow(encabezadoManoObraLiquidacion);
+            // Guardamos colores originales de las columnas principales
+            const headerColors = [];
 
-            filaEncabezado.eachCell((cell, colNumber) => {
-                const titulo = encabezadoManoObraLiquidacion[colNumber - 1]; // colNumber comienza en 1
+            headerRow.eachCell((cell, colNumber) => {
+                const title = headers[colNumber - 1];
+                let fillColor = "FFFFFFFF";
+
+                // Colores personalizados originales
+                if (["COD SAP", "NORMA DE REPARTO", "PROYECTO"].includes(title)) {
+                    fillColor = "FFCAF664"; // verde
+                } else if (title === "REF.") {
+                    fillColor = "FF548DD4"; // azul
+                } else if (["M2 TOTAL", "LISTA PRECIO"].includes(title)) {
+                    fillColor = "FFBFBFBF"; // gris
+                }
+
+                headerColors[colNumber - 1] = fillColor;
+
                 cell.font = { bold: true, color: { argb: "000000" } };
-                cell.alignment = { horizontal: 'center', vertical: 'middle' };
+                cell.alignment = { vertical: "middle", horizontal: "center", wrapText: true };
+                cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: fillColor } };
+
+                // Bordes gruesos
                 cell.border = {
-                    top: { style: 'thin', color: { argb: "000000" } },
-                    left: { style: 'thin', color: { argb: "000000" } },
-                    bottom: { style: 'thin', color: { argb: "000000" } },
-                    right: { style: 'thin', color: { argb: "000000" } }
-                };
-                // Colores personalizados para ciertos títulos
-                let fillColor = "548dd4"; // BLANCO por defecto
-
-                // if (titulo === "REFERENCIA") {
-                //     fillColor = "548dd4"; // azul
-                // } else if (titulo === "COD OBRA" || titulo === "COD SAP") {
-                //     fillColor = "caf664"; // verde (puedes cambiar a otro verde si deseas)
-                // }
-
-                cell.fill = {
-                    type: 'pattern',
-                    pattern: 'solid',
-                    fgColor: { argb: fillColor }
+                    top: { style: "medium", color: { argb: "FF000000" } },
+                    left: { style: "medium", color: { argb: "FF000000" } },
+                    bottom: { style: "medium", color: { argb: "FF000000" } },
+                    right: { style: "medium", color: { argb: "FF000000" } },
                 };
             });
-            // let manoObraLiquidacionesOrdenados = [...this.manoObraLiquidaciones].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
-            let total = 0;
 
-            this.manoObraLiquidaciones.forEach(item => {
-                let id_lista = $('#sel_lista_precio' + item.id).val();
-                let nombre_lista = id_lista == 0 ? " - " : this.listas_precios.find(lista => lista.id == id_lista).nombre;
+            // ---------- DATOS ----------
+            let rowIndex = headerRowIndex + 1;
+            for (const item of this.manoObraLiquidaciones) {
+                const id_lista = $('#sel_lista_precio' + item.id).val();
+                const nombre_lista = id_lista == 0 ? " - " : this.listas_precios.find(lista => lista.id == id_lista)?.nombre ?? " - ";
+                const id_item_sap = $('#sel_item_sap' + item.id).val();
+                let itemSapObj = null;
+                if (id_item_sap != 0) {
+                    itemSapObj = item.sap.find(sap => sap.id_precios_instalaciones_lines == id_item_sap);
+                }
+                const item_sap = itemSapObj?.item ?? " - ";
+                const descripcion_item_sap = itemSapObj?.descripcion ?? " - ";
+                let valor = parseFloat(this.FormatoNumeroDB($('#valor_' + item.id).val() || 0));
+                let valor_80 = parseFloat(valor * 0.8);
+                let valor_20 = parseFloat(valor * 0.2);
 
-                let id_item_sap = $('#sel_item_sap' + item.id).val();
-                let item_sap = id_item_sap == 0 ? ' - ' : item.sap.find(sap => sap.id_precios_instalaciones_lines == id_item_sap).item;
+                const rowValues = [
+                    item.nombre_obra ?? " - ",
+                    item.item ?? " - ",
+                    descripcion_item_sap ?? "",
+                    item.codigo_sap ?? " - ",
+                    item.codigo_obra ?? " Sin Definir ",
+                    item.codigo_obra ?? " Sin Definir ",
+                    item.referencia ?? " - ",
+                    this.FormatearNumeroMostrar(item.largo / 1000) ?? " - ",
+                    this.FormatearNumeroMostrar(item.ancho / 1000) ?? " - ",
+                    this.FormatearNumeroMostrar((item.largo * item.ancho) / 1000000) ?? " - ",
+                    item.cantidad ?? " - ",
+                    this.FormatearNumeroMostrar(item.m2_total) ?? " - ",
+                    nombre_lista ?? " - ",
+                    item_sap ?? " - ",
+                    this.FormatearNumeroMostrar(valor) ?? " - ",
+                    this.FormatearNumeroMostrar(valor_80), // 80%
+                    this.FormatearNumeroMostrar(valor_20), // 20%
+                    "", "", "", "", "", "", "", "", "", // resto vacío
+                    "", "", "", "", "", // resto vacío
+                ];
 
-                let valor = $('#valor_' + item.id).val();
-                valor = parseFloat(this.FormatoNumeroDB(valor));
-                // let lista_precio = this.listaPrecios.filter(lista => lista.id == id_lista);
-                // return false;
-                const row = worksheetManoObraLiquidacion.addRow([
-                    // vue_contratos.contratoInformacion.nombreObra,
-                    // vue_contratos.contratoInformacion.radicado,
-                    // lista_precio.codigo,
-                    item.referencia || " - ",
-                    item.item || " - ",
-                    item.codigo_sap || " - ",
-                    this.FormatearNumeroMostrar(item.largo / 1000) || " - ",
-                    this.FormatearNumeroMostrar(item.ancho / 1000) || " - ",
-                    this.FormatearNumeroMostrar((item.largo * item.ancho)/1000000) || " - ",
-                    item.cantidad || " - ",
-                    this.FormatearNumeroMostrar(item.m2_total) || " - ",
-                    nombre_lista || " - ",
-                    item_sap || " - ",
-                    this.FormatearNumeroMostrar(valor) || " - ", //
-                ]);
-                // row.eachCell((cell, colNumber) => {
-                //     cell.alignment = { horizontal: 'center', vertical: 'middle' };
-                //     if (colNumber === 2 || colNumber === 5) {
-                //         cell.fill = {
-                //             type: 'pattern',
-                //             pattern: 'solid',
-                //             fgColor: { argb: "a9d08e" }
-                //         };
-                //         cell.font = { bold: true };
-                //     }
-                //     else if(colNumber == 6){
-                //         cell.fill = {
-                //             type: 'pattern',
-                //             pattern: 'solid',
-                //             fgColor: { argb: "548dd4" }
-                //         };
-                //         cell.font = { bold: true };
-                //     }
-                // });
-            });
+                ws.addRow(rowValues);
+                const row = ws.getRow(rowIndex);
 
-            // Espacio entre resumen
-            // worksheetResumen.addRow([]);
+                row.eachCell((cell, col) => {
+                    cell.border = {
+                        top: { style: "thin", color: { argb: "FF000000" } },
+                        bottom: { style: "thin", color: { argb: "FF000000" } },
+                        left: { style: "thin", color: { argb: "FF000000" } },
+                        right: { style: "thin", color: { argb: "FF000000" } },
+                    };
+                    cell.alignment = { vertical: "middle", horizontal: "center", wrapText: true };
 
-            // Ajustar tamaño de columnas automáticamente
-            [worksheetManoObraLiquidacion].forEach(sheet => {
-                sheet.columns = sheet.getRow(1).values.map(() => ({ width: 15 }));
-                sheet.columns.forEach((column, index) => {
-                    let maxLength = 0;
-                    sheet.eachRow(row => {
-                        const cellValue = row.getCell(index + 1).value;
-                        const length = cellValue ? cellValue.toString().length : 10;
-                        if (length > maxLength) {
-                            maxLength = length;
-                        }
-                    });
-                    column.width = maxLength + 5;
+                    const baseColor = headerColors[col - 1];
+                    if (baseColor && baseColor !== "FFFFFFFF") {
+                        const lighterColor = aclararColor(baseColor, 0.3);
+                        cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: lighterColor } };
+                    } else if (rowIndex % 2 === 0) {
+                        cell.fill = {
+                            type: "pattern",
+                            pattern: "solid",
+                            fgColor: { argb: "FFF8F8F8" },
+                        };
+                    }
                 });
+
+                rowIndex++;
+            }
+            // ---------- AJUSTE DE COLUMNAS ----------
+            ws.columns.forEach((col) => {
+                let max = 0;
+                col.eachCell({ includeEmpty: true }, (cell) => {
+                    const val = cell.value ? cell.value.toString().length : 10;
+                    if (val > max) max = val;
+                });
+                col.width = max + 5;
             });
-            workbook.xlsx.writeBuffer().then((buffer) => {
-                const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-                const link = document.createElement('a');
-                link.href = URL.createObjectURL(blob);
-                link.download = 'Mano_Obra_liquidación.xlsx';
-                link.click();
-            });
+        
+            // ---------- DESCARGA ----------
+            const buffer = await wb.xlsx.writeBuffer();
+            const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `Liquidacion_Mano_Obra_${fechaGeneracion}.xlsx`;
+            a.click();
+            URL.revokeObjectURL(url);
+        
+            // ---------- HELPERS ----------
+            async function fetchAsBase64(url) {
+                const res = await fetch(url, { mode: "cors" });
+                const blob = await res.blob();
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onloadend = () => resolve(reader.result.split(",")[1]);
+                    reader.onerror = reject;
+                    reader.readAsDataURL(blob);
+                });
+            }
+        
+            function box(sheet, range, borderColor = "FF000000") {
+                const [s, e] = range.split(":");
+                const start = sheet.getCell(s);
+                const end = sheet.getCell(e || s);
+                for (let r = start.row; r <= end.row; r++) {
+                    for (let c = start.col; c <= end.col; c++) {
+                        const cell = sheet.getCell(r, c);
+                        const isTop = r === start.row;
+                        const isBottom = r === end.row;
+                        const isLeft = c === start.col;
+                        const isRight = c === end.col;
+                        cell.border = {
+                            top: isTop ? { style: "thin", color: { argb: borderColor } } : cell.border?.top,
+                            bottom: isBottom ? { style: "thin", color: { argb: borderColor } } : cell.border?.bottom,
+                            left: isLeft ? { style: "thin", color: { argb: borderColor } } : cell.border?.left,
+                            right: isRight ? { style: "thin", color: { argb: borderColor } } : cell.border?.right,
+                        };
+                    }
+                }
+            }
+        
+            function setRich(cell, label, value) {
+                cell.value = {
+                    richText: [
+                        { text: `${label}\n`, font: { bold: true } },
+                        { text: `${value ?? ""}` },
+                    ],
+                };
+                cell.alignment = { vertical: "middle", horizontal: "left", wrapText: true };
+            }
+        
+            function aclararColor(hexColor, factor = 0.3) {
+                const a = hexColor.substring(0, 2);
+                const r = parseInt(hexColor.substring(2, 4), 16);
+                const g = parseInt(hexColor.substring(4, 6), 16);
+                const b = parseInt(hexColor.substring(6, 8), 16);
+        
+                const newR = Math.min(255, Math.round(r + (255 - r) * factor));
+                const newG = Math.min(255, Math.round(g + (255 - g) * factor));
+                const newB = Math.min(255, Math.round(b + (255 - b) * factor));
+        
+                return (
+                    a +
+                    newR.toString(16).padStart(2, "0") +
+                    newG.toString(16).padStart(2, "0") +
+                    newB.toString(16).padStart(2, "0")
+                ).toUpperCase();
+            }
         },
         CargarItemsSapPorLista(item, registro, tipo) {
             vue_global.ajax_peticion("ListarItemsSapLiquidacion", registro, [
@@ -325,12 +487,157 @@ Vue.component("comp-mano-obra-liquidaciones", {
                 }
             ]);
         },
+        BuscarPreliquidacion() {
+            const dato = $("#txt_busqueda_preliquidacion").val().toLowerCase();
+            this.manoObraLiquidaciones.forEach(item => {
+                let coincide = false;
+                for (let propiedad in item) {
+                    if (item[propiedad] != null && typeof item[propiedad] !== 'object') {
+                        if (item[propiedad].toString().toLowerCase().includes(dato)) {
+                            coincide = true;
+                            break;
+                        }
+                    }
+                }
+                item.visible = coincide || dato === "";
+            });
+        },
+        toggleSeleccionTodos(event) {
+            const checked = event.target.checked;
+            this.manoObraLiquidaciones.forEach(item => {
+                item.seleccionado = checked;
+            });
+        },
+        CerrarModalPreLiquidacionManoObra(){
+            $("#modal_pre_liquidacion_mano_obra").modal("hide");
+            vue_contratos.CerrarModalPreLiquidacionManoObra();
+        },
+        AbrirModalAjusteValor() {
+            if (this.manoObraLiquidaciones.filter(item => item.seleccionado).length == 0) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Alerta",
+                    text: "Por favor, seleccione item para ajustar valor."
+                });
+                return;
+            }
+            this.ajuste_porcentual = '';
+            $('#sel_ajuste_masivo').val(0).trigger('change');
+            $('#modal_pre_liquidacion_mano_obra').modal('hide');
+            $('#modal_incremento_masivo').modal('show');
+        },
+        CerrarModalAjusteValor() {
+            $('#modal_incremento_masivo').modal('hide');
+            $('#modal_pre_liquidacion_mano_obra').modal('show');
+        },
+        AjusteMasivo() {
+            if (this.manoObraLiquidaciones.filter(item => item.seleccionado).length == 0) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Alerta",
+                    text: "Por favor, seleccione item para ajustar valor."
+                });
+                return;
+            }
+            const accion = $('#sel_ajuste_masivo').val();
+            let accionAjuste = accion == 1 ? 'Disminuir' : 'Incrementar';
+            if (accion == '' || accion == null || accion == undefined || accion == 0) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Alerta",
+                    text: "Por favor, Seleccione una acción",
+                });
+                return false;
+            }
+            if (this.ajuste_porcentual == '' || this.ajuste_porcentual == null || this.ajuste_porcentual == undefined) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Alerta",
+                    text: "Por favor, Ingrese Porcentaje de ajuste",
+                });
+                return false;
+            }
+            let swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+            swalWithBootstrapButtons
+                .fire({
+                    title: `¿Está seguro que desea ${accionAjuste} ${this.ajuste_porcentual}% a cada item seleccionado?`,
+                    text: "El registro tomará los cambios",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    confirmButtonText: "Si, ajustar!",
+                    cancelButtonText: "No, cancelar!",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        // 1. Normalizar el porcentaje
+                        let ajuste = this.ajuste_porcentual
+                        .toString()
+                        .replace(/\./g, '')   // quita puntos
+                        .replace(',', '.');   // cambia coma por punto
+                        ajuste = parseFloat(ajuste) / 100;
+
+                        // 2. Determinar el factor de ajuste según la acción
+                        let factor = accion == 2 ? 1 + ajuste : 1 - ajuste;
+
+                        let seleccionados = this.manoObraLiquidaciones.filter(item => item.seleccionado);
+                        // 3. Aplicar a cada línea
+                        for (const line of seleccionados) {
+                            // Asegurar que valor es numérico
+                            const valor = parseFloat(line.valor) || 0;
+                            line.valor = (valor * factor).toFixed(2); // redondeo a 2 decimales
+                            $('#valor_' + line.id).val(this.FormatearNumeroMostrar(line.valor));
+                        }
+                        this.CerrarAjusteContainer();
+                    }
+                });
+        },
+        AbrirAjuste(event) {
+            const filtroContainer = document.getElementById("ajuste-container");
+            const boton = event.currentTarget.getBoundingClientRect();
+
+            if (filtroContainer.style.display === "block") {
+                filtroContainer.style.display = "none";
+            } else {
+                filtroContainer.style.display = "block";
+                filtroContainer.style.position = "absolute";
+                filtroContainer.style.top = (window.scrollY + boton.bottom) + "px";
+            }
+        },
+        CerrarAjusteContainer() {
+            const filtroContainer = document.getElementById("ajuste-container");
+            if (filtroContainer) {
+                filtroContainer.style.display = "none";
+                this.ajuste_porcentual = '';
+                $('#sel_ajuste_masivo').val(0).trigger('change');
+            }
+        },
+    },
+    computed: {
+        // ✅ Computado para saber si todos los ítems están seleccionados
+        todosSeleccionados() {
+            if (this.manoObraLiquidaciones.length === 0) return false;
+            return this.manoObraLiquidaciones.every(item => item.seleccionado);
+        },
     },
     props: [
         "idContrato", //id
     ],
     mounted() {
+        vue_global.numeralFormatting('.formato-miles');
         this.ListarPreciosInstalacionesLiquidacion();
+        $(".select2Ajuste").select2({
+            dropdownParent: $("#ajuste-container"),
+            width: "100%"
+        });
+
         $(document).on("change", ".select2ListaPrecio", (e) => {
             const id_mano_obra = $(e.target).data("id");
             const id_lista_precio = $(e.target).val();
@@ -403,52 +710,281 @@ Vue.component("comp-mano-obra-liquidaciones", {
         // });
     },
     template: /* vue-html */`
-        <table id="table_preliquidacion" class="table table-hover table-sm nowrap dataTable mb-0 table-striped">
-            <thead class="text-muted table-lightel table-hover">
-                <tr>
-                    <th>Referencia</th>
-                    <th>Item</th>
-                    <th>Código</th>
-                    <th>Medidas</th>
-                    <th>M2</th>
-                    <th>Cant</th>
-                    <th>M2 total</th>
-                    <th>Listas Precios</th>
-                    <th>Items Sap</th>
-                    <th class="text-end mx-4">Valor</th>
-                </tr>
-            </thead>
-            <tbody class="list form-check-all">
-                <tr v-for="item in manoObraLiquidaciones" class="align-middle">
-                    <td v-text="item.referencia"></td>
-                    <td v-text="item.item"></td>
-                    <td v-text="item.codigo_sap"></td>
-                    <td>
-                        <span v-text="FormatearNumeroMostrar(item.largo / 1000)"></span>
-                        X
-                        <span v-text="FormatearNumeroMostrar(item.ancho / 1000)"></span>
-                    </td>
-                    <td v-text="FormatearNumeroMostrar((item.largo * item.ancho)/1000000)"></td>
-                    <td v-text="FormatearNumeroMostrar(item.cantidad)"></td>
-                    <td v-text="FormatearNumeroMostrar(item.m2_total)"></td>
-                    <td>
-                        <select class="form-control select2ListaPrecio" style="width: 100%;" :id="'sel_lista_precio'+item.id" :data-id="item.id">
-                            <option value="0">Seleccione...</option>
-                            <option v-for="lista in listas_precios" :value="lista.id">{{lista.nombre}}</option>
-                        </select>
-                    </td>
-                    <td>
-                        <select class="form-control select2ItemSap" style="width: 100%;" :id="'sel_item_sap'+item.id" :data-id="item.id" disabled>
-                            <option value="0">Seleccione...</option>
-                            <option v-for="sap in item.sap" :key="sap.id_precios_instalaciones_lines" :value="sap.id_precios_instalaciones_lines">{{ sap.item }}</option>
-                        </select>
-                    </td>
-                    <td class="text-end mx-4">
-                        <!--  <p v-text="FormatearNumeroMostrar(item.valor)"></p> -->
-                        <input type="text" :id="'valor_'+item.id" class="form-control text-end" @input="formatInputMiles($event, registroManoObraLiquidacion, 'valor', true)">
-                    </td>
-                </tr>
-            </tbody>
-        </table>
+        <div>
+            <!--<div id="modal_incremento_masivo" class="modal fade bs-example-modal-sm" tabindex="-1" role="dialog" data-bs-backdrop="static" aria-labelledby="mySmallModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header pb-3 bg-soft-success">
+                            <div class="col-6">
+                                <h5 class="modal-title" id="exampleModalgridLabel">Ajuste Valor</h5>
+                            </div>
+                        </div>
+                        <div class="modal-body pt-0">
+                            <div class="row mt-3">
+                                <div class="col-6">
+                                    <label class="form-label">Acción</label>
+                                    <select id="sel_ajuste_masivo" class="form-select select2Ajuste">
+                                        <option value="0">Seleccione...</option>
+                                        <option value="1">Disminuir</option>
+                                        <option value="2">Incrementar</option>
+                                    </select>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label">Ajuste</label>
+                                    <div class="input-group">
+                                        <input type="text" id="txt_aumento_porcentual" v-model="ajuste_porcentual" class="form-control formato-miles" placeholder="Ingrese valor">
+                                        <span class="input-group-text">%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-sm btn-light" @click="CerrarModalAjusteValor()">Cancelar</button>
+                            <button type="button" class="btn btn-sm btn-success" @click="AjusteMasivo()" v-text="'Ajuste'"></button>
+                        </div>
+                    </div>
+                </div>
+            </div> -->
+
+            <div class="modal fade" id="modal_pre_liquidacion_mano_obra" data-bs-backdrop="static"
+                data-bs-keyboard="false" role="dialog" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-scrollable modal-fullscreen">
+                    <div class="modal-content">
+                        <div class="modal-header bg-light p-3">
+                            <div class="col-6">
+                                <h5 class="modal-title" id="exampleModalgridLabel">Preliquidación mano de obra</h5>
+                            </div>
+                            <div class="col-6 text-end">
+                                <a class="btn btn-sm btn-info mb-1 me-2" @click="AbrirAjuste($event)"
+                                    >
+                                    <i class="">%</i>&nbsp;Ajuste
+                                </a>
+                                <a class="btn btn-sm btn-soft-success mb-1" rel="noopener noreferrer"
+                                    @click="ExportarTablaCotizacion()">
+                                    <i class="ri ri-file-excel-2-line"></i>&nbsp;Exportar
+                                </a>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                    aria-label="Close" @click="CerrarModalPreLiquidacionManoObra()"></button>
+                            </div>
+                        </div>
+
+                        <div class="modal-body pt-3">
+                            <!--<div class="row collapse mt-0" id="card_incremento_masivo">
+                                <div class="col-8"></div>
+                                <div class="col-4">
+                                    <div class="card border bg-light px-0 mb-0">
+                                        <div class="card-body mx-0 p-0">
+                                            <div class="tab-content text-muted">
+                                                <div class="tab-pane active" role="tabpanel">
+                                                    <div class="p-3 bg-soft-info">
+                                                        <h6 class="mb-0 fw-bold">Ajuste Masivo</h6>
+                                                    </div>
+                                                    <div class="p-3">
+                                                        <div class="row mt-0">
+                                                            <div class="col-6">
+                                                                <label class="form-label">Acción</label>
+                                                                <select id="sel_ajuste_masivo" class="form-select select2Ajuste">
+                                                                    <option value="0">Seleccione...</option>
+                                                                    <option value="1">Disminuir</option>
+                                                                    <option value="2">Incrementar</option>
+                                                                </select>
+                                                            </div>
+                                                            <div class="col-6">
+                                                                <label class="form-label">Ajuste</label>
+                                                                <div class="input-group">
+                                                                    <input type="text" id="txt_aumento_porcentual" v-model="ajuste_porcentual" class="form-control formato-miles" placeholder="Ingrese valor">
+                                                                    <span class="input-group-text">%</span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="mt-1 pt-2 text-end">
+                                                            <button type="button" class="btn btn-sm btn-success" @click="AjusteMasivo()" v-text="'Ajustar'"></button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div> -->
+                            <div class="card">
+                                <div class="card-header bg-light">
+                                    <div class="row">
+                                        <div class="col-10 align-middle">
+                                            <div class="d-flex align-items-center mt-1">
+                                                <i class="ri-building-line align-bottom me-1"></i>
+                                                <h5 class="card-title mb-0 text-uppercase" v-text="nombre_obra + ' | ' + municipio"></h5>
+                                                <!-- <label class="form-label text-uppercase fw-bold me-2 mb-0 mt-2"
+                                                    v-text="'Ciudad:'"></label>
+                                                <p class="text-muted text-uppercase mb-0 mt-2"
+                                                    v-text="municipio"></p> -->
+                                            </div>
+                                        </div>
+                                        <div class="col-2 text-end">
+                                            <a class="btn btn-sm btn-info mb-0"
+                                                @click="mostrar_filtro = !mostrar_filtro">
+                                                <i class="ri-filter-2-line"></i>&nbsp;Filtro
+                                            </a>
+                                        </div>
+                                    </div>
+                                    <div v-show="mostrar_filtro" class="row py-2">
+                                        <div class="col-12">
+                                            <div class="search-box">
+                                                <input
+                                                    type="text"
+                                                    class="form-control search"
+                                                    id="txt_busqueda_preliquidacion"
+                                                    placeholder="Buscar"
+                                                    @keyup="BuscarPreliquidacion()"
+                                                >
+                                                <i class="ri-search-line search-icon"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-body mx-0">
+                                    <table id="table_preliquidacion"
+                                        class="table table-hover table-sm nowrap dataTable mb-0 table-striped">
+                                        <thead class="text-muted table-lightel table-hover">
+                                            <tr>
+                                                <th>
+                                                    <input
+                                                        type="checkbox"
+                                                        class="input-mano-obra"
+                                                        :checked="todosSeleccionados"
+                                                        @change="toggleSeleccionTodos"
+                                                    >
+                                                </th>
+                                                <th>Referencia</th>
+                                                <th>Item</th>
+                                                <th>Código</th>
+                                                <th>Medidas</th>
+                                                <th>M2</th>
+                                                <th>Cant</th>
+                                                <th>M2 total</th>
+                                                <th class="col-2">Descripción</th>
+                                                <th class="col-2">Composición Cristal</th>
+                                                <th>Listas Precios</th>
+                                                <th>Items Sap</th>
+                                                <th class="col-2 text-end mx-4">Valor</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="list form-check-all">
+                                            <!-- <tr v-for="item in manoObraLiquidaciones" class="align-middle"> -->
+                                            <tr v-for="item in manoObraLiquidaciones" v-show="item.visible" class="align-middle">
+                                                <td>
+                                                    <input type="checkbox" v-model="item.seleccionado" class="input-mano-obra">
+                                                </td>
+                                                <td v-text="item.referencia || 'Sin Definir'"></td>
+                                                <td v-text="item.item || 'Sin Definir'"></td>
+                                                <td v-text="item.codigo_sap || 'Sin Definir'"></td>
+                                                <td>
+                                                    <span v-text="FormatearNumeroMostrar(item.largo / 1000)"></span>
+                                                    X
+                                                    <span v-text="FormatearNumeroMostrar(item.ancho / 1000)"></span>
+                                                </td>
+                                                <td v-text="FormatearNumeroMostrar((item.largo * item.ancho)/1000000)"></td>
+                                                <td v-text="FormatearNumeroMostrar(item.cantidad) || 'Sin Definir'"></td>
+                                                <td v-text="FormatearNumeroMostrar(item.m2_total) || 'Sin Definir'"></td>
+                                                <td>
+                                                    <div class="text-truncate" style="max-width: 150px;"
+                                                        v-text="item.descripcion || 'Sin Descripción'">
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="text-truncate" style="max-width: 150px;"
+                                                        v-text="item.composicion_cristal || 'Sin Definir'">
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <select class="form-control select2ListaPrecio" style="width: 100%;"
+                                                        :id="'sel_lista_precio' + item.id" :data-id="item.id">
+                                                        <option value="0">Seleccione...</option>
+                                                        <option v-for="lista in listas_precios" :value="lista.id">
+                                                            {{ lista.nombre }}
+                                                        </option>
+                                                    </select>
+                                                </td>
+                                                <td>
+                                                    <select class="form-control select2ItemSap" style="width: 100%;"
+                                                        :id="'sel_item_sap' + item.id" :data-id="item.id" disabled>
+                                                        <option value="0">Seleccione...</option>
+                                                        <option v-for="sap in item.sap"
+                                                            :key="sap.id_precios_instalaciones_lines"
+                                                            :value="sap.id_precios_instalaciones_lines">
+                                                            {{ sap.item }}
+                                                        </option>
+                                                    </select>
+                                                </td>
+                                                <td class="text-end mx-4">
+                                                    <!-- <p v-text="FormatearNumeroMostrar(item.valor)"></p> -->
+                                                    <input
+                                                        type="text"
+                                                        :id="'valor_' + item.id"
+                                                        class="form-control text-end"
+                                                        @input="formatInputMiles($event, registroManoObraLiquidacion, 'valor', true)"
+                                                        style="min-width: 150px;"
+                                                    >
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal"
+                                @click="CerrarModalPreLiquidacionManoObra()">Cerrar</button>
+                            <button class="btn btn-sm btn-success" @click="ActualizarManoObraLiquidacion()">Actualizar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="filter-container" id="ajuste-container" style="display: none;
+                position: absolute;
+                top: 305px;
+                right: 12px;
+                width: 800px;
+                background: white;
+                border-radius: 8px;
+                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+                padding: 16px;
+                z-index: 1000;
+                text-align: left;
+                z-index: 2000 !important;">
+                <h6 class="fs-14">Ajuste Masivo</h6>
+
+                <hr>
+
+                <div class="mb-3">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="form-label">Acción</label>
+                            <select id="sel_ajuste_masivo" class="form-select select2Ajuste">
+                                <option value="0">Seleccione...</option>
+                                <option value="1">Disminuir</option>
+                                <option value="2">Incrementar</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Ajuste</label>
+                            <div class="input-group">
+                                <input type="text" id="txt_aumento_porcentual" v-model="ajuste_porcentual" class="form-control formato-miles" placeholder="Ingrese valor">
+                                <span class="input-group-text">%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr>
+
+                <!-- Botones -->
+                <div class="mt-1 pt-2 text-end">
+                    <button type="button" class="btn btn-sm btn-success" @click="AjusteMasivo()" v-text="'Ajustar'"></button>
+                </div>
+            </div>
+        </div>
     `,
 });
