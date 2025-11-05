@@ -171,7 +171,7 @@
                         <div class="page-title-box d-sm-flex align-items-center justify-content-between">
                             <div class="d-flex align-items-center">
                                 <a style="cursor: pointer"
-                                    v-show="tipoUser != 'ensamble' || tipoUser != 'ensamblador' || btnMostrar == 'crear' || btnMostrar == 'ver'"
+                                    v-show="(tipoUser != 'ensamble' && tipoUser != 'ensamblador') || btnMostrar == 'crear' || btnMostrar == 'ver'"
                                     @click="manejarClickVolver">
                                     <i class="ri ri-arrow-left-s-line fs-20"></i>
                                 </a>

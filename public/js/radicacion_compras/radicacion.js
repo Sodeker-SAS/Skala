@@ -4120,11 +4120,11 @@ var vue_radicacion = new Vue({
         //     detalles = detalles.slice().sort((a, b) => {
         //         const pendienteA =
         //             Number(a.cantidad_solicitada || 0) -
-        //             Number(a.cantidad_entregada || 0) -
+        //             Number(a.cantidad_recibida || 0) -
         //             (Number(a.cantidad_mercadaold) || 0);
         //         const pendienteB =
         //             Number(b.cantidad_solicitada || 0) -
-        //             Number(b.cantidad_entregada || 0) -
+        //             Number(b.cantidad_recibida || 0) -
         //             (Number(b.cantidad_mercadaold) || 0);
         //         return pendienteB - pendienteA;
         //     });
@@ -4247,7 +4247,7 @@ var vue_radicacion = new Vue({
         //                         this.FormatearNumeroMostrar(
         //                             Number(detalle.cantidad_solicitada || 0) -
         //                                 Number(
-        //                                     detalle.cantidad_entregada || 0
+        //                                     detalle.cantidad_recibida || 0
         //                                 ) -
         //                                 (Number(detalle.cantidad_mercadaold) ||
         //                                     0)
@@ -4344,11 +4344,11 @@ var vue_radicacion = new Vue({
             detalles = detalles.slice().sort((a, b) => {
                 const pendienteA =
                     (Number(a.cantidad_solicitada) || 0) -
-                    (Number(a.cantidad_entregada) || 0) -
+                    (Number(a.cantidad_recibida) || 0) -
                     (Number(a.cantidad_mercadaold) || 0);
                 const pendienteB =
                     (Number(b.cantidad_solicitada) || 0) -
-                    (Number(b.cantidad_entregada) || 0) -
+                    (Number(b.cantidad_recibida) || 0) -
                     (Number(b.cantidad_mercadaold) || 0);
                 return pendienteB - pendienteA;
             });
@@ -4471,7 +4471,7 @@ var vue_radicacion = new Vue({
                     .map((d) => {
                         const pendiente =
                             (Number(d.cantidad_solicitada) || 0) -
-                            (Number(d.cantidad_entregada) || 0) -
+                            (Number(d.cantidad_recibida) || 0) -
                             (Number(d.cantidad_mercadaold) || 0);
                         return `
                 <tr>
@@ -4481,18 +4481,18 @@ var vue_radicacion = new Vue({
                     )}</td>
                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; text-align: left;">${truncarTexto(
                         d.descripcion,
-                        40
+                        38
                     )}</td>
                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; text-align: center;">${
                         d.codigo_sap ?? ""
                     }</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; text-align: right;">${this.FormatearNumeroMostrar(
+                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black;  padding: 3px; text-align: right; ">${this.FormatearNumeroMostrar(
                         d.cantidad_solicitada ?? 0
                     )}</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; text-align: right;">${this.FormatearNumeroMostrar(
-                        d.cantidad_entregada ?? 0
+                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black;  padding: 3px; text-align: right;">${this.FormatearNumeroMostrar(
+                        d.cantidad_recibida ?? 0
                     )}</td>
-                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; text-align: right;">${this.FormatearNumeroMostrar(
+                    <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black;  padding: 3px; text-align: right;">${this.FormatearNumeroMostrar(
                         pendiente
                     )}</td>
                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black;">&nbsp;</td>
@@ -4584,11 +4584,11 @@ var vue_radicacion = new Vue({
         //     detalles = detalles.slice().sort((a, b) => {
         //         const pendienteA =
         //             Number(a.cantidad_solicitada || 0) -
-        //             Number(a.cantidad_entregada || 0) -
+        //             Number(a.cantidad_recibida || 0) -
         //             (Number(a.cantidad_mercadaold) || 0);
         //         const pendienteB =
         //             Number(b.cantidad_solicitada || 0) -
-        //             Number(b.cantidad_entregada || 0) -
+        //             Number(b.cantidad_recibida || 0) -
         //             (Number(b.cantidad_mercadaold) || 0);
         //         return pendienteB - pendienteA;
         //     });
@@ -4779,7 +4779,7 @@ var vue_radicacion = new Vue({
 
         //         const pendiente =
         //             (toNumber(d?.cantidad_solicitada) || 0) -
-        //             (toNumber(d?.cantidad_entregada) || 0) -
+        //             (toNumber(d?.cantidad_recibida) || 0) -
         //             (toNumber(d?.cantidad_mercadaold) || 0);
         //         const celdaPendiente = ws.getCell(`G${r}`);
         //         const num = Number(pendiente || 0);
@@ -4940,11 +4940,11 @@ var vue_radicacion = new Vue({
             detalles = detalles.slice().sort((a, b) => {
                 const pendienteA =
                     (Number(a.cantidad_solicitada) || 0) -
-                    (Number(a.cantidad_entregada) || 0) -
+                    (Number(a.cantidad_recibida) || 0) -
                     (Number(a.cantidad_mercadaold) || 0);
                 const pendienteB =
                     (Number(b.cantidad_solicitada) || 0) -
-                    (Number(b.cantidad_entregada) || 0) -
+                    (Number(b.cantidad_recibida) || 0) -
                     (Number(b.cantidad_mercadaold) || 0);
                 return pendienteB - pendienteA;
             });
@@ -5134,10 +5134,10 @@ var vue_radicacion = new Vue({
                 ws.getCell(`H${r}`).value =
                     toNumber(d?.cantidad_solicitada) || 0;
                 ws.getCell(`I${r}`).value =
-                    toNumber(d?.cantidad_entregada) || 0;
+                    toNumber(d?.cantidad_recibida) || 0;
                 const pendiente =
                     (toNumber(d?.cantidad_solicitada) || 0) -
-                    (toNumber(d?.cantidad_entregada) || 0) -
+                    (toNumber(d?.cantidad_recibida) || 0) -
                     (toNumber(d?.cantidad_mercadaold) || 0);
                 ws.getCell(`J${r}`).value = pendiente;
                 ws.getCell(`K${r}`).value = d?.observacion ?? "";
@@ -5896,11 +5896,11 @@ var vue_radicacion = new Vue({
                 detalles.sort((a, b) => {
                     const pendienteA =
                         (Number(a.cantidad_solicitada) || 0) -
-                        (Number(a.cantidad_entregada) || 0) -
+                        (Number(a.cantidad_recibida) || 0) -
                         (Number(a.cantidad_mercadaold) || 0);
                     const pendienteB =
                         (Number(b.cantidad_solicitada) || 0) -
-                        (Number(b.cantidad_entregada) || 0) -
+                        (Number(b.cantidad_recibida) || 0) -
                         (Number(b.cantidad_mercadaold) || 0);
                     return pendienteB - pendienteA;
                 });
@@ -6146,10 +6146,10 @@ var vue_radicacion = new Vue({
                     ws.getCell(`H${r}`).value =
                         toNumber(d?.cantidad_solicitada) || 0;
                     ws.getCell(`I${r}`).value =
-                        toNumber(d?.cantidad_entregada) || 0;
+                        toNumber(d?.cantidad_recibida) || 0;
                     const pendiente =
                         (toNumber(d?.cantidad_solicitada) || 0) -
-                        (toNumber(d?.cantidad_entregada) || 0) -
+                        (toNumber(d?.cantidad_recibida) || 0) -
                         (toNumber(d?.cantidad_mercadaold) || 0);
                     ws.getCell(`J${r}`).value = pendiente;
                     ws.getCell(`K${r}`).value = d?.observacion ?? "";
@@ -6298,11 +6298,11 @@ var vue_radicacion = new Vue({
                 detalles.sort((a, b) => {
                     const pendienteA =
                         (Number(a.cantidad_solicitada) || 0) -
-                        (Number(a.cantidad_entregada) || 0) -
+                        (Number(a.cantidad_recibida) || 0) -
                         (Number(a.cantidad_mercadaold) || 0);
                     const pendienteB =
                         (Number(b.cantidad_solicitada) || 0) -
-                        (Number(b.cantidad_entregada) || 0) -
+                        (Number(b.cantidad_recibida) || 0) -
                         (Number(b.cantidad_mercadaold) || 0);
                     return pendienteB - pendienteA;
                 });
@@ -6427,7 +6427,7 @@ var vue_radicacion = new Vue({
                         .map((d) => {
                             const pendiente =
                                 (Number(d.cantidad_solicitada) || 0) -
-                                (Number(d.cantidad_entregada) || 0) -
+                                (Number(d.cantidad_recibida) || 0) -
                                 (Number(d.cantidad_mercadaold) || 0);
                             return `
                     <tr>
@@ -6437,7 +6437,7 @@ var vue_radicacion = new Vue({
                         )}</td>
                         <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; text-align: left; text-transform: uppercase;">${truncarTexto(
                             d.descripcion,
-                            40
+                            38
                         )}</td>
                         <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; text-align: center;">${
                             d.codigo_sap ?? ""
@@ -6446,7 +6446,7 @@ var vue_radicacion = new Vue({
                             d.cantidad_solicitada ?? 0
                         )}</td>
                         <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; text-align: right;">${this.FormatearNumeroMostrar(
-                            d.cantidad_entregada ?? 0
+                            d.cantidad_recibida ?? 0
                         )}</td>
                         <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; text-align: right;">${this.FormatearNumeroMostrar(
                             pendiente
