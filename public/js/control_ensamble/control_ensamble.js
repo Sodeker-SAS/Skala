@@ -1425,14 +1425,19 @@ let vue_control_ensamble = new Vue({
             this.vistaActiva = "solicitud_material";
             this.ListarRadicadosSolicitudMateriales();
             this.ListarSolicitudesMateriales();
+            $('[data-bs-toggle="tooltip"]').tooltip("dispose");
             this.$nextTick(() => {
                 // $("#validacion-codigo").addClass("oculto");
                 $("#listado-principal").removeClass("oculto");
                 $("#barraSuperiorSolicitud").removeClass("oculto");
+                //destruir y inicializar el tootip
+                $('[data-bs-toggle="tooltip"]').tooltip();
             });
         },
         VolverVistaPrincipal() {
-            this.radicados_solicitud_material = [];
+            console.log("entro");
+            this.ordenes_produccion_radicados = [];
+            this.ordenes_produccion_radicadosold = [];
             this.vistaActiva = "control_ensamble";
             this.intentoValidacion = false;
             // this.tabActivo = "radicados";
@@ -1444,6 +1449,7 @@ let vue_control_ensamble = new Vue({
         },
         VolverListadoSolicitudMaterial() {
             this.btnMostrarSolicitud = "";
+            this.btnMostrar = "";
             $("#detalle-solicitud").addClass("oculto");
             $("#listado-principal").removeClass("oculto");
         },
@@ -2754,6 +2760,38 @@ let vue_control_ensamble = new Vue({
                 });
         },
         GuardarSolicitudMaterial() {
+            //Validar que ningun material tenga cantidad 0
+            // 1) Validar que exista al menos un material con cantidad > 0
+            const ordenesConMaterialesTmp =
+                this.ordenes_produccion_radicadosold.filter(
+                    (orden) =>
+                        Array.isArray(orden.materiales) &&
+                        orden.materiales.length > 0
+                );
+
+            if (ordenesConMaterialesTmp.length === 0) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "¡Alerta!",
+                    text: "Debe seleccionar al menos un material antes de guardar.",
+                });
+                return false;
+            }
+
+            // 2) Validar que ningún material tenga cantidad 0 o inválida
+            for (const orden of ordenesConMaterialesTmp) {
+                for (const material of orden.materiales) {
+                    const cantidad = Number(material.cantidad_solicitada);
+                    if (!cantidad || isNaN(cantidad) || cantidad <= 0) {
+                        Swal.fire({
+                            icon: "warning",
+                            title: "¡Alerta!",
+                            text: `La cantidad para el material ${material.referencia} debe ser mayor a 0.`,
+                        });
+                        return false;
+                    }
+                }
+            }
             //mostrar alerta de confirmacion
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {

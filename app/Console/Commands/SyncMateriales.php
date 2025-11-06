@@ -41,19 +41,22 @@ class SyncMateriales extends Command
             $query = consolidadosMateriales::orderBy('id');
 
             if ($desde) {
-                $query->where('updated_at', '>', $desde);
+                $query->where('updated_at', '>', $desde); // Filtra registros modificados después de la última sincronización
             }
 
-            $query->chunk(500, function ($registros) use (&$insertados, &$actualizados) {
+            $query->chunk(500, function ($registros) use (&$insertados, &$actualizados, $desde) {
                 foreach ($registros as $registro) {
+                    // Obtener ID del radicado
                     $id_radicado = DB::table('radicaciones')
                         ->where('consecutivo', $registro->radicado)
                         ->value('id');
 
+                    // Obtener ID de la categoría de material
                     $id_categoria_material = DB::table('categorias_materiales')
                         ->where('descripcion', $registro->FpTipo)
                         ->value('id');
 
+                    // Insertar nueva categoría si no existe
                     if (!$id_categoria_material && $registro->FpTipo) {
                         $id_categoria_material = DB::table('categorias_materiales')->insertGetId([
                             'descripcion' => $registro->FpTipo,
@@ -65,6 +68,7 @@ class SyncMateriales extends Command
                         ]);
                     }
 
+                    // Preparar los datos para el registro
                     $data = $registro->only((new materiales)->getFillable());
                     $data['id_radicado'] = $id_radicado;
                     $data['id_categoria_material'] = $id_categoria_material;
@@ -72,25 +76,51 @@ class SyncMateriales extends Command
                     $data['id_usuario_crea'] = 2;
                     $data['id_usuario_modifica'] = 2;
 
-                    $material = materiales::where('radicado', $registro->radicado)
+                    // Consultar todos los registros de consolidadosMateriales con el mismo radicado y codigo
+                    // Excluyendo el registro actual que estamos procesando
+                    $registrosExistentes = consolidadosMateriales::where('radicado', $registro->radicado)
                         ->where('codigo', $registro->codigo)
-                        ->first();
+                        ->where('id', '!=', $registro->id) // Excluye el registro actual de la suma
+                        ->get();
 
-                    if ($material) {
-                        $material->update($data);
-                        $actualizados++;
-                    } else {
-                        $data['created_at'] = now();
-                        materiales::create($data);
-                        $insertados++;
+                    // Si hay más de un registro o el registro actual es el único
+                    $registrosExistentes->push($registro); // Incluimos el registro actual en la colección para la suma de cantidades
+
+                    if ($registrosExistentes->isNotEmpty()) {
+                        // Sumar las cantidades de todos los registros con el mismo radicado y codigo
+                        $cantidadTotal = $registrosExistentes->sum('cantidad'); // Sumar las cantidades de los registros
+
+                        // Verificar si el registro ya existe en materiales
+                        $material = materiales::where('radicado', $registro->radicado)
+                            ->where('codigo', $registro->codigo)
+                            ->first();
+
+                        if ($material) {
+                            // Si el material ya existe, actualizarlo con la cantidad total sumada
+                            $material->cantidad += $cantidadTotal;
+                            $material->updated_at = now(); // Actualizar la fecha de modificación
+                            $material->save();
+                            $actualizados++;
+                        } else {
+                            // Si no existe, crear un nuevo registro en materiales con la cantidad total
+                            $data['cantidad'] = $cantidadTotal;
+                            $data['created_at'] = now();
+                            materiales::create($data);
+                            $insertados++;
+                        }
                     }
+
                 }
             });
+
 
             $this->info("Sincronización completada. Insertados: $insertados | Actualizados: $actualizados");
             Log::info('Comando sync:materiales ejecutado a las ' . now()->toDateTimeString());
         } catch (\Throwable $e) {
             dd($e);
+            Log::error("Error en sincronización: " . $e->getMessage(), ['exception' => $e]);
+            $this->error("Ocurrió un error en la sincronización. Revise los logs.");
         }
     }
+
 }
