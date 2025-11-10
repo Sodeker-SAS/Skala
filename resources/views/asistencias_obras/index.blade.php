@@ -151,9 +151,8 @@
                                     <td class="text-uppercase" v-text="item.hora_ingreso"></td>
                                     <td class="text-uppercase" v-text="item.hora_salida == '00:00:00' ? 'SIN DEFINIR' : item.hora_salida"></td>
                                     <td>
-                                        <span v-if="item.tipo == 1" class="badge bg-soft-info text-info">Ingreso</span>
-                                        <span v-else-if="item.tipo == 2" class="badge bg-soft-danger text-danger">Ausentismo</span>
-                                        <span v-else></span>
+                                        <span v-if="item.tipo == 2" class="badge bg-soft-danger text-danger">Ausentismo</span>
+                                        <span v-else class="badge bg-soft-info text-info">Ingreso</span>
                                     </td>
                                     {{-- <td class="text-uppercase" v-text="item.identificacion" ></td> --}}
                                 </tr>
