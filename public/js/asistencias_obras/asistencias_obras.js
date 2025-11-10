@@ -364,6 +364,7 @@ var vue_asistencia_obras = new Vue({
                 "Hora Ingreso",
                 "Hora Salida",
                 "Obra",
+                "Municipio",
                 "Identificación",
                 "Nombre",
                 "Tipo Persona",
@@ -372,11 +373,7 @@ var vue_asistencia_obras = new Vue({
             // 2️⃣ Personalizar los datos según el nuevo orden y lógica
             const datosPersonalizados = this.asistencia_obras.map((item) => ({
                 Tipo:
-                    item.tipo == 1
-                        ? "Ingreso"
-                        : item.tipo == 2
-                        ? "Ausentismo"
-                        : "Otro",
+                    item.tipo == 2 ? "Ausentismo" : "Ingreso",
                 "Fecha Ingreso": item.fecha_ingreso,
                 "Fecha Salida":
                     item.fecha_salida == "0000-00-00" ? "" : item.fecha_salida,
@@ -384,6 +381,7 @@ var vue_asistencia_obras = new Vue({
                 "Hora Salida":
                     item.hora_salida == "00:00:00" ? "" : item.hora_salida,
                 Obra: item.nombre_obra,
+                Municipio: item.municipio + "-" + item.departamento,
                 Identificación: item.identificacion,
                 Nombre: item.nombre_personal,
                 "Tipo Persona":
@@ -410,6 +408,7 @@ var vue_asistencia_obras = new Vue({
                     item["Hora Ingreso"],
                     item["Hora Salida"],
                     item["Obra"],
+                    item["Municipio"],
                     item["Identificación"],
                     item["Nombre"],
                     item["Tipo Persona"],

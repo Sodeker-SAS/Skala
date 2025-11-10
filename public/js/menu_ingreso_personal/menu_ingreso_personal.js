@@ -267,6 +267,14 @@ var vue_menu_ingreso_personal = new Vue({
                 });
                 return false;
             }
+            if (this.registroPersonal.id_personal == "" || this.registroPersonal.id_personal == null || this.registroPersonal.id_personal == 0) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Alerta",
+                    text: "Por favor, Seleccione una persona",
+                });
+                return false;
+            }
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
                     confirmButton: "btn btn-success",

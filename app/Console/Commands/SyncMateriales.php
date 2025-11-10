@@ -32,14 +32,13 @@ class SyncMateriales extends Command
     {
         try {
             Log::info('Comando sync:materiales ejecutado a las ' . now()->toDateTimeString());
+
             $ultimaSync = materiales::max('updated_at');
             $desde = $ultimaSync ?? null;
-
             $insertados = 0;
             $actualizados = 0;
 
             $query = consolidadosMateriales::orderBy('id');
-
             if ($desde) {
                 $query->where('updated_at', '>', $desde); // Filtra registros modificados después de la última sincronización
             }
@@ -88,16 +87,15 @@ class SyncMateriales extends Command
 
                     if ($registrosExistentes->isNotEmpty()) {
                         // Sumar las cantidades de todos los registros con el mismo radicado y codigo
-                        $cantidadTotal = $registrosExistentes->sum('cantidad'); // Sumar las cantidades de los registros
+                        $cantidadTotal = $registrosExistentes->sum('cantidad');
 
-                        // Verificar si el registro ya existe en materiales
-                        $material = materiales::where('radicado', $registro->radicado)
-                            ->where('codigo', $registro->codigo)
-                            ->first();
+                        // Verificar si el registro ya existe en materiales usando KeyRiga
+                        $material = materiales::where('KeyRiga', $registro->KeyRiga)->first(); // Cambié a KeyRiga para la búsqueda
 
                         if ($material) {
                             // Si el material ya existe, actualizarlo con la cantidad total sumada
-                            $material->cantidad += $cantidadTotal;
+                            $material->fill($data); // Esto actualiza todos los campos
+                            $material->cantidad = $cantidadTotal; // Actualizar la cantidad sumada
                             $material->updated_at = now(); // Actualizar la fecha de modificación
                             $material->save();
                             $actualizados++;
@@ -109,10 +107,8 @@ class SyncMateriales extends Command
                             $insertados++;
                         }
                     }
-
                 }
             });
-
 
             $this->info("Sincronización completada. Insertados: $insertados | Actualizados: $actualizados");
             Log::info('Comando sync:materiales ejecutado a las ' . now()->toDateTimeString());
@@ -122,5 +118,6 @@ class SyncMateriales extends Command
             $this->error("Ocurrió un error en la sincronización. Revise los logs.");
         }
     }
+
 
 }
