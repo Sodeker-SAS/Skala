@@ -2763,7 +2763,7 @@ let vue_control_ensamble = new Vue({
             //Validar que ningun material tenga cantidad 0
             // 1) Validar que exista al menos un material con cantidad > 0
             const ordenesConMaterialesTmp =
-                this.ordenes_produccion_radicadosold.filter(
+                this.ordenes_produccion_radicados.filter(
                     (orden) =>
                         Array.isArray(orden.materiales) &&
                         orden.materiales.length > 0
@@ -2778,20 +2778,20 @@ let vue_control_ensamble = new Vue({
                 return false;
             }
 
-            // 2) Validar que ningún material tenga cantidad 0 o inválida
-            for (const orden of ordenesConMaterialesTmp) {
-                for (const material of orden.materiales) {
-                    const cantidad = Number(material.cantidad_solicitada);
-                    if (!cantidad || isNaN(cantidad) || cantidad <= 0) {
-                        Swal.fire({
-                            icon: "warning",
-                            title: "¡Alerta!",
-                            text: `La cantidad para el material ${material.referencia} debe ser mayor a 0.`,
-                        });
-                        return false;
-                    }
-                }
-            }
+            // // 2) Validar que ningún material tenga cantidad 0 o inválida
+            // for (const orden of ordenesConMaterialesTmp) {
+            //     for (const material of orden.materiales) {
+            //         const cantidad = Number(material.cantidad_solicitada);
+            //         if (!cantidad || isNaN(cantidad) || cantidad <= 0) {
+            //             Swal.fire({
+            //                 icon: "warning",
+            //                 title: "¡Alerta!",
+            //                 text: `La cantidad para el material ${material.referencia} debe ser mayor a 0.`,
+            //             });
+            //             return false;
+            //         }
+            //     }
+            // }
             //mostrar alerta de confirmacion
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
@@ -2816,11 +2816,24 @@ let vue_control_ensamble = new Vue({
                     if (result.isConfirmed) {
                         // Filtrar solo las órdenes que tengan materiales en el array materiales
                         const ordenesConMateriales =
-                            this.ordenes_produccion_radicadosold.filter(
-                                (orden) =>
-                                    Array.isArray(orden.materiales) &&
-                                    orden.materiales.length > 0
-                            );
+                            this.ordenes_produccion_radicados
+                                .map((orden) => {
+                                    if (Array.isArray(orden.materiales)) {
+                                        const materialesFiltrados = orden.materiales.filter(
+                                            (material) =>
+                                                Number(material.cantidad_solicitada) > 0
+                                        );
+                                        if (materialesFiltrados.length > 0) {
+                                            // Retornar copia del orden con sólo los materiales filtrados
+                                            return {
+                                                ...orden,
+                                                materiales: materialesFiltrados,
+                                            };
+                                        }
+                                    }
+                                    return null;
+                                })
+                                .filter((orden) => orden != null);
                         let registro = {
                             id_radicado: this.registro.id_radicado,
                             ordenes_produccion: ordenesConMateriales,

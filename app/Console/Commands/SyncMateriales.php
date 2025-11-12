@@ -7,6 +7,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Models\consolidadosMateriales;
 use App\Models\materiales;
+use App\Models\MaterialesHistorial;
+date_default_timezone_set('America/Bogota');
+
 
 
 class SyncMateriales extends Command
@@ -30,94 +33,237 @@ class SyncMateriales extends Command
      */
     public function handle()
     {
+        // --- Control total de memoria y tiempo ---
+        ini_set('memory_limit', '-1');
+        set_time_limit(0);
+    
         try {
-            Log::info('Comando sync:materiales ejecutado a las ' . now()->toDateTimeString());
-
-            $ultimaSync = materiales::max('updated_at');
-            $desde = $ultimaSync ?? null;
+            $this->info('➡️ Entrando al comando sync:materiales...');
+    
             $insertados = 0;
             $actualizados = 0;
-
-            $query = consolidadosMateriales::orderBy('id');
-            if ($desde) {
-                $query->where('updated_at', '>', $desde); // Filtra registros modificados después de la última sincronización
-            }
-
-            $query->chunk(500, function ($registros) use (&$insertados, &$actualizados, $desde) {
-                foreach ($registros as $registro) {
-                    // Obtener ID del radicado
-                    $id_radicado = DB::table('radicaciones')
-                        ->where('consecutivo', $registro->radicado)
-                        ->value('id');
-
-                    // Obtener ID de la categoría de material
-                    $id_categoria_material = DB::table('categorias_materiales')
-                        ->where('descripcion', $registro->FpTipo)
-                        ->value('id');
-
-                    // Insertar nueva categoría si no existe
-                    if (!$id_categoria_material && $registro->FpTipo) {
-                        $id_categoria_material = DB::table('categorias_materiales')->insertGetId([
-                            'descripcion' => $registro->FpTipo,
-                            'estado' => 1,
-                            'id_usuario_crea' => 2,
-                            'id_usuario_modifica' => 2,
-                            'created_at' => now(),
-                            'updated_at' => now(),
-                        ]);
-                    }
-
-                    // Preparar los datos para el registro
-                    $data = $registro->only((new materiales)->getFillable());
-                    $data['id_radicado'] = $id_radicado;
-                    $data['id_categoria_material'] = $id_categoria_material;
-                    $data['updated_at'] = now();
-                    $data['id_usuario_crea'] = 2;
-                    $data['id_usuario_modifica'] = 2;
-
-                    // Consultar todos los registros de consolidadosMateriales con el mismo radicado y codigo
-                    // Excluyendo el registro actual que estamos procesando
-                    $registrosExistentes = consolidadosMateriales::where('radicado', $registro->radicado)
-                        ->where('codigo', $registro->codigo)
-                        ->where('id', '!=', $registro->id) // Excluye el registro actual de la suma
-                        ->get();
-
-                    // Si hay más de un registro o el registro actual es el único
-                    $registrosExistentes->push($registro); // Incluimos el registro actual en la colección para la suma de cantidades
-
-                    if ($registrosExistentes->isNotEmpty()) {
-                        // Sumar las cantidades de todos los registros con el mismo radicado y codigo
-                        $cantidadTotal = $registrosExistentes->sum('cantidad');
-
-                        // Verificar si el registro ya existe en materiales usando KeyRiga
-                        $material = materiales::where('KeyRiga', $registro->KeyRiga)->first(); // Cambié a KeyRiga para la búsqueda
-
-                        if ($material) {
-                            // Si el material ya existe, actualizarlo con la cantidad total sumada
-                            $material->fill($data); // Esto actualiza todos los campos
-                            $material->cantidad = $cantidadTotal; // Actualizar la cantidad sumada
-                            $material->updated_at = now(); // Actualizar la fecha de modificación
-                            $material->save();
-                            $actualizados++;
-                        } else {
-                            // Si no existe, crear un nuevo registro en materiales con la cantidad total
-                            $data['cantidad'] = $cantidadTotal;
-                            $data['created_at'] = now();
-                            materiales::create($data);
-                            $insertados++;
-                        }
+            $revisados = 0;
+    
+            /**
+             * --- 1. LIMPIAR DUPLICADOS POR KeyRiga ---
+             */
+            $this->info('🧹 Limpiando duplicados por KeyRiga...');
+    
+            $duplicados = DB::table('materiales')
+                ->select('KeyRiga')
+                ->whereNotNull('KeyRiga')
+                ->where('KeyRiga', '<>', '')
+                ->groupBy('KeyRiga')
+                ->havingRaw('COUNT(*) > 1')
+                ->pluck('KeyRiga');
+    
+            foreach ($duplicados as $keyRiga) {
+                $materiales = DB::table('materiales')
+                    ->select('id', 'id_radicado', 'KeyRiga')
+                    ->where('KeyRiga', $keyRiga)
+                    ->orderBy('id')
+                    ->get();
+    
+                $idConservar = null;
+    
+                foreach ($materiales as $material) {
+                    $enUso = DB::table('solicitudes_materiales_lines')
+                        ->where('id_material', $material->id)
+                        ->where('id_radicado', $material->id_radicado)
+                        ->exists();
+    
+                    if ($enUso) {
+                        $idConservar = $material->id;
+                        break;
                     }
                 }
-            });
+    
+                if (!$idConservar) {
+                    $idConservar = $materiales->min('id');
+                }
+    
+                DB::table('materiales')
+                    ->where('KeyRiga', $keyRiga)
+                    ->where('id', '<>', $idConservar)
+                    ->delete();
+            }
+    
+            $this->info('✅ Limpieza de duplicados completada.');
+    
+            /**
+             * --- 2. PROCESAR CONSOLIDADOS ---
+             */
+            $this->info('➡️ Iniciando sincronización de consolidados con materiales...');
+    
+            // Cachear radicados y categorías para evitar miles de consultas repetidas
+            $cacheRadicados = DB::table('radicaciones')->pluck('id', 'consecutivo')->toArray();
+            $cacheCategorias = DB::table('categorias_materiales')->pluck('id', 'descripcion')->toArray();
 
-            $this->info("Sincronización completada. Insertados: $insertados | Actualizados: $actualizados");
-            Log::info('Comando sync:materiales ejecutado a las ' . now()->toDateTimeString());
+            $query = consolidadosMateriales::orderBy('id');
+
+            $desde = null;
+
+            $ultimaSync = materiales::max('updated_at');
+            
+            if ($ultimaSync) {
+                $desde = $ultimaSync;
+                // $desde = '2025-11-11 00:00:00';
+            }
+
+            if ($desde) {
+                $query->where('updated_at', '>', $desde);
+            }
+    
+            $query->chunk(500, function ($registros) use (&$revisados, &$insertados, &$actualizados, &$cacheRadicados, &$cacheCategorias, &$desde) {
+                    foreach ($registros as $registro) {
+                        try {
+                            $revisados++;
+    
+                            // --- Obtener ID del radicado desde caché ---
+                            $id_radicado = $cacheRadicados[$registro->radicado] ?? null;
+    
+                            // --- Obtener o crear categoría ---
+                            $id_categoria_material = $cacheCategorias[$registro->FpTipo] ?? null;
+    
+                            if (!$id_categoria_material && $registro->FpTipo) {
+                                $id_categoria_material = DB::table('categorias_materiales')->insertGetId([
+                                    'descripcion' => $registro->FpTipo,
+                                    'estado' => 1,
+                                    'id_usuario_crea' => 2,
+                                    'id_usuario_modifica' => 2,
+                                    'created_at' => date('Y-m-d H:i:s'),
+                                    'updated_at' => date('Y-m-d H:i:s'),
+                                ]);
+    
+                                // actualizar cache
+                                $cacheCategorias[$registro->FpTipo] = $id_categoria_material;
+                            }
+    
+                            // --- Preparar datos ---
+                            $data = $registro->only((new materiales)->getFillable());
+                            $data['id_radicado'] = $id_radicado;
+                            $data['id_categoria_material'] = $id_categoria_material;
+                            $data['updated_at'] = date('Y-m-d H:i:s');
+                            $data['id_usuario_crea'] = 2;
+                            $data['id_usuario_modifica'] = 2;
+    
+                            // --- Buscar material existente ---
+                            $material = materiales::where('KeyRiga', $registro->KeyRiga)->first();
+    
+                            if ($material) {
+                                // Campos clave que se auditan
+                                $camposAuditar = ['codigo', 'referencia', 'descripcion', 'cantidad'];
+
+                                // 1️⃣ Snapshot completo ANTES
+                                $materialAntes = $material->toArray();
+
+                                // 2️⃣ Snapshot parcial ANTES (solo los campos a comparar)
+                                $antesComparar = $material->only($camposAuditar);
+
+                                // 3️⃣ Aplicar los nuevos valores
+                                $material->fill($data);
+                                $material->cantidad = $registro->cantidad;
+                                $material->updated_at = now();
+
+                                // 4️⃣ Snapshot completo DESPUÉS (con todos los campos)
+                                $materialDespues = $material->toArray();
+
+                                // 5️⃣ Snapshot parcial DESPUÉS (solo campos auditables)
+                                $despuesComparar = $material->only($camposAuditar);
+
+                                // 6️⃣ Comparar solo los campos clave
+                                $diferencias = [];
+                                foreach ($camposAuditar as $campo) {
+                                    $anterior = $antesComparar[$campo] ?? null;
+                                    $nuevo    = $despuesComparar[$campo] ?? null;
+
+                                    // Normalizar strings (ignora espacios, mayúsculas)
+                                    if (is_string($anterior)) $anterior = trim($anterior);
+                                    if (is_string($nuevo)) $nuevo = trim($nuevo);
+
+                                    if ($anterior != $nuevo) {
+                                        $diferencias[$campo] = [
+                                            'anterior' => $antesComparar[$campo] ?? null,
+                                            'nuevo'    => $despuesComparar[$campo] ?? null,
+                                        ];
+                                    }
+                                }
+                                // 5️⃣ Si hay diferencias, guardamos historial
+                                if (!empty($diferencias)) {
+                                    // una variable que teng aun json con el material antes y despues
+                                    $material_json = [
+                                        'antes' => $materialAntes,
+                                        'despues' => $materialDespues,
+                                        'diferencias' => $diferencias,
+                                    ];
+                                    
+                                    $registro_historial = new MaterialesHistorial();
+                                    $registro_historial->id_material = $material->id;
+                                    $registro_historial->descripcion = json_encode($material_json);
+                                    $registro_historial->created_at = date('Y-m-d H:i:s');
+                                    $registro_historial->updated_at = date('Y-m-d H:i:s');
+                                    $registro_historial->id_usuario_crea = 2;
+                                    $registro_historial->save();
+                                    $this->info("📘 Cambios detectados en material ID: {$material->id}");
+                                }
+
+                                // 7) Finalmente guardamos el material (una sola vez)
+                                $material->save();
+
+    
+                                $actualizados++;
+                            } else {
+                                $data['cantidad'] = $registro->cantidad;
+                                $data['created_at'] = date('Y-m-d H:i:s');
+                                $nuevoMaterial = materiales::create($data); // Guardar y obtener el modelo creado
+                                 // Agregar el material a la tabla de historial
+                                $material_json = [
+                                    'antes' => null,
+                                    'despues' => $data,
+                                    'diferencias' => null,
+                                ];
+
+                                $registro_historial = new MaterialesHistorial();
+                                $registro_historial->id_material = $nuevoMaterial->id; // Usar el id del material recién creado
+                                $registro_historial->descripcion = json_encode($material_json);
+                                $registro_historial->created_at = date('Y-m-d H:i:s');
+                                $registro_historial->updated_at = date('Y-m-d H:i:s');
+                                $registro_historial->id_usuario_crea = 2;
+                                $registro_historial->save();
+                                $insertados++;
+                            }
+    
+                            // Mostrar progreso cada 5000 registros
+                            if ($revisados % 5000 === 0) {
+                                $msg = "➡️ Revisados: {$revisados} | Insertados: {$insertados} | Actualizados: {$actualizados}";
+                                echo PHP_EOL . $msg;
+                                Log::info($msg);
+                            }
+    
+                        } catch (\Throwable $e) {
+                            Log::error("Error en registro ID {$registro->id}: " . $e->getMessage());
+                            continue;
+                        }
+                    }
+                });
+    
+            /**
+             * --- 3. RESUMEN FINAL ---
+             */
+            $this->info("✅ Sincronización completada correctamente.");
+            $this->info("📊 Revisados: {$revisados}");
+            $this->info("📦 Insertados: {$insertados}");
+            $this->info("🧾 Actualizados: {$actualizados}");
+            Log::info("sync:materiales finalizado — Revisados: {$revisados}, Insertados: {$insertados}, Actualizados: {$actualizados}");
+    
         } catch (\Throwable $e) {
-            dd($e);
+            $this->error("❌ Ocurrió un error en la sincronización. Revise los logs.");
             Log::error("Error en sincronización: " . $e->getMessage(), ['exception' => $e]);
-            $this->error("Ocurrió un error en la sincronización. Revise los logs.");
+            dd($e);
         }
     }
+    
+
 
 
 }
