@@ -215,7 +215,21 @@ class SyncMateriales extends Command
                             } else {
                                 $data['cantidad'] = $registro->cantidad;
                                 $data['created_at'] = date('Y-m-d H:i:s');
-                                materiales::create($data);
+                                $nuevoMaterial = materiales::create($data); // Guardar y obtener el modelo creado
+                                 // Agregar el material a la tabla de historial
+                                $material_json = [
+                                    'antes' => null,
+                                    'despues' => $data,
+                                    'diferencias' => null,
+                                ];
+
+                                $registro_historial = new MaterialesHistorial();
+                                $registro_historial->id_material = $nuevoMaterial->id; // Usar el id del material recién creado
+                                $registro_historial->descripcion = json_encode($material_json);
+                                $registro_historial->created_at = date('Y-m-d H:i:s');
+                                $registro_historial->updated_at = date('Y-m-d H:i:s');
+                                $registro_historial->id_usuario_crea = 2;
+                                $registro_historial->save();
                                 $insertados++;
                             }
     
