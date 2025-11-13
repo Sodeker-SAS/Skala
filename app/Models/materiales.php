@@ -23,6 +23,9 @@ class materiales extends Model
         'InfoOrigen',
         'FpTipo',
         'id_categoria_material',
+        'estado',
+        'cantidad_entregada',
+        'fecha_hora_ultima_entrega',
         'id_usuario_crea',
         'id_usuario_modifica',
     ];

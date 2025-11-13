@@ -5560,10 +5560,11 @@ var vue_radicacion = new Vue({
                                             old.cantidad_mercadaold =
                                                 material.cantidad_mercada;
                                         }
-                                        const mensaje = `Skala, le informa que se ha gestionado material para la solicitud ${this.registroSolicitud.consecutivo}. Por favor, verifique.`;
                                         //Recorrer respuesta.destinatariosSMS y por cada uno envie un mensaje
                                         const destinatariosSMS =
-                                            respuesta.destinatariosSMS;
+                                        respuesta.destinatariosSMS;
+                                        const nombreCreador = respuesta.nombreCreador;
+                                        const mensaje = `Skala, Se ha gestionado material para la solicitud ${this.registroSolicitud.consecutivo} creada por ${nombreCreador}. Por favor, verifique.`;
                                         if (
                                             destinatariosSMS &&
                                             destinatariosSMS.length > 0 &&
@@ -5691,10 +5692,11 @@ var vue_radicacion = new Vue({
                                             }
                                         );
                                         // this.todo_material_seleccionado = false;
-                                        const mensaje = `Skala, le informa que se ha gestionado material para la solicitud ${this.registroSolicitud.consecutivo}. Por favor, verifique.`;
                                         //Recorrer respuesta.destinatariosSMS y por cada uno envie un mensaje
                                         const destinatariosSMS =
-                                            respuesta.destinatariosSMS;
+                                        respuesta.destinatariosSMS;
+                                        const nombreCreador = respuesta.nombreCreador;  
+                                        const mensaje = `Skala, Se ha gestionado material para la solicitud ${this.registroSolicitud.consecutivo} creada por ${nombreCreador}. Por favor, verifique.`;
                                         if (
                                             destinatariosSMS &&
                                             destinatariosSMS.length > 0 &&

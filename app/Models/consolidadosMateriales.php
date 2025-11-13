@@ -21,5 +21,8 @@ class consolidadosMateriales extends Model
         'cantidad',
         'InfoOrigen',
         'FpTipo',
+        'estado',
+        'cantidad_entregada',
+        'fecha_hora_ultima_entrega',
     ];
 }
