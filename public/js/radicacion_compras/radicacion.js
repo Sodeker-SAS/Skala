@@ -4480,20 +4480,23 @@ var vue_radicacion = new Vue({
                         : texto;
                 };
                 const filasHTML = filas
-                    .map((d) => {
+                    .map((d, index) => {
                         const pendiente =
                             (Number(d.cantidad_solicitada) || 0) -
                             (Number(d.cantidad_recibida) || 0) -
                             (Number(d.cantidad_mercadaold) || 0);
                         return `
                 <tr>
+                    <td style="font-size: 9px; border-left: 1px solid black; border-bottom: 1px solid black; black; padding: 1px; text-align: center;">
+                        ${index + 1}
+                    </td>
                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; border-left: 1px solid black; padding: 3px; text-align: left;">${truncarTexto(
                         d.referencia,
-                        17
+                        16
                     )}</td>
                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; text-align: left;">${truncarTexto(
                         d.descripcion,
-                        38
+                        36
                     )}</td>
                     <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; text-align: center;">${
                         d.codigo_sap ?? ""
@@ -4517,9 +4520,10 @@ var vue_radicacion = new Vue({
             <table border="1" style="width: 100%; text-align: center;">
                 <thead>
                     <tr style="background-color: #ffffff">
-                        <th style="width:15%; font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; border-left: 1px solid black; padding: 3px; word-wrap: break-word; text-align: left;">REFERENCIA</th>
-                        <th style="width:32%; font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; text-align: left;">MATERIAL</th>
-                        <th style="width:13%; font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; text-align: center;">CÓDIGO SAP</th>
+                        <th style="width:3%; font-size: 9px; border-bottom: 1px solid black; border-top: 1px solid black; border-left: 1px solid black; padding: 3px; word-wrap: break-word; text-align: left;">&nbsp;</th>
+                        <th style="width:14%; font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; border-left: 1px solid black; padding: 3px; word-wrap: break-word; text-align: left;">REFERENCIA</th>
+                        <th style="width:31%; font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; text-align: left;">MATERIAL</th>
+                        <th style="width:12%; font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; text-align: center;">CÓDIGO SAP</th>
                         <th style="width:10%; font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; text-align: right;">SOLICITADO</th>
                         <th style="width:10%; font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; text-align: right;">ENTREGADO</th>
                         <th style="width:10%; font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; text-align: right;">PENDIENTE</th>
@@ -6515,20 +6519,23 @@ var vue_radicacion = new Vue({
                             : texto;
                     };
                     const filasHTML = filas
-                        .map((d) => {
+                        .map((d, index) => {
                             const pendiente =
                                 (Number(d.cantidad_solicitada) || 0) -
                                 (Number(d.cantidad_recibida) || 0) -
                                 (Number(d.cantidad_mercadaold) || 0);
                             return `
                     <tr>
+                        <td style="font-size: 9px; border-left: 1px solid black; border-bottom: 1px solid black; black; padding: 1px; text-align: center;">
+                            ${index + 1}
+                        </td>
                         <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; border-left: 1px solid black; padding: 3px; text-align: left; text-transform: uppercase;">${truncarTexto(
                             d.referencia,
-                            17
+                            16
                         )}</td>
                         <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; text-align: left; text-transform: uppercase;">${truncarTexto(
                             d.descripcion,
-                            38
+                            36
                         )}</td>
                         <td style="font-size: 9px; border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; text-align: center;">${
                             d.codigo_sap ?? ""
@@ -6554,9 +6561,10 @@ var vue_radicacion = new Vue({
                         <table border="1" style="width: 100%; padding-left:20px; padding-right:20px; text-align: center;">
                             <thead>
                                 <tr style="background-color: #ffffff">
-                                    <th style="width:15%; font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; border-left: 1px solid black; padding: 3px; word-wrap: break-word; text-align: left;">REFERENCIA</th>
-                                    <th style="width:32%; font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; text-align: left;">MATERIAL</th>
-                                    <th style="width:13%; font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; text-align: center;">CÓDIGO SAP</th>
+                                    <th style="width:3%; font-size: 9px; border-bottom: 1px solid black; border-top: 1px solid black; border-left: 1px solid black; padding: 2px; word-wrap: break-word; text-align: left;">&nbsp;</th>
+                                    <th style="width:14%; font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; border-left: 1px solid black; padding: 3px; word-wrap: break-word; text-align: left;">REFERENCIA</th>
+                                    <th style="width:31%; font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; text-align: left;">MATERIAL</th>
+                                    <th style="width:12%; font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; text-align: center;">CÓDIGO SAP</th>
                                     <th style="width:10%; font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; text-align: right;">SOLICITADO</th>
                                     <th style="width:10%; font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; text-align: right;">ENTREGADO</th>
                                     <th style="width:10%; font-size: 9px; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; padding: 3px; text-align: right;">PENDIENTE</th>
