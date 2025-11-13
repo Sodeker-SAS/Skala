@@ -1270,7 +1270,7 @@
                     </div>
 
                     {{-- Filtros para ajustar --}}
-                    <div class="card-body border-bottom-dashed border-bottom px-1 pb-0" id="filtros-compras">
+                    <div class="card-body border-bottom-dashed border-bottom px-1 pb-0" id="filtros-compras" v-show="!tabSolicitud">
                         <div class="row g-2">
                             <div class="col-lg-2 col-md-6 mb-3">
                                 <label class="form-label">Buscar</label>
@@ -1338,6 +1338,18 @@
                                     class="btn btn-info w-100" @click="LimpiarFiltros()":disabled="tabSolicitud">
                                     <i class="fas fa-rotate"></i>
                                 </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body border-bottom-dashed border-bottom px-1 pb-0" id="filtros-compras" v-show="tabSolicitud">
+                        <div class="row g-2">
+                            <div class="col-lg-12 col-md-12 mb-3">
+                                <label class="form-label">Buscar Solicitud</label>
+                                <div class="search-box">
+                                    <input type="text" id="txt_busqueda_solicitud" @keyup="BuscarSolicitud()"
+                                        placeholder="Buscar Solicitud..." class="form-control search">
+                                    <i class="ri-search-line search-icon"></i>
+                                </div>
                             </div>
                         </div>
                     </div>

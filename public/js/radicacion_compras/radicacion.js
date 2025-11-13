@@ -3540,6 +3540,18 @@ var vue_radicacion = new Vue({
                 (respuesta) => {
                     this.solicitudes_materialesold =
                         respuesta.solicitudes_materiales;
+                    // ordenar por consecutivo numéricamente de mayor a menor
+                    this.solicitudes_materiales.sort((a, b) => {
+                        const A = parseInt(String(a.consecutivo).trim(), 10);
+                        const B = parseInt(String(b.consecutivo).trim(), 10);
+                      
+                        if (Number.isNaN(A) && Number.isNaN(B)) return 0;
+                        if (Number.isNaN(A)) return 1;   // A al final
+                        if (Number.isNaN(B)) return -1;  // B al final
+                      
+                        return B - A; // descendente
+                      });
+                      
                     this.$nextTick(() => {
                         this.CambiarTabMateriales(this.estadoActivoMaterial);
                     });
@@ -5832,12 +5844,89 @@ var vue_radicacion = new Vue({
 
             this.solicitudes_materiales = filtrado;
 
+
+            // ordenar por consecutivo numéricamente de mayor a menor
+            this.solicitudes_materiales.sort((a, b) => {
+                const A = parseInt(String(a.consecutivo).trim(), 10);
+                const B = parseInt(String(b.consecutivo).trim(), 10);
+              
+                if (Number.isNaN(A) && Number.isNaN(B)) return 0;
+                if (Number.isNaN(A)) return 1;   // A al final
+                if (Number.isNaN(B)) return -1;  // B al final
+              
+                return B - A; // descendente
+              });
+              
+
             this.$nextTick(() => {
+
                 try {
                     vue_global.ajax_datatable_peticion("table_solicitudes");
                 } catch (error) {
                     console.error("❌ Error al inicializar datatable:", error);
                 }
+            });
+        },
+        BuscarSolicitud(){
+            this.estadoActivoMaterial = "todos";
+            let dato = $("#txt_busqueda_solicitud").val().toLowerCase();
+            // destruir la tabla si existe
+            if ($.fn.DataTable.isDataTable("#table_solicitudes")) {
+                $("#table_solicitudes").DataTable().destroy();
+            }
+            if (dato == "") {
+                this.solicitudes_materiales = structuredClone(this.solicitudes_materialesold);
+                // ordenar por consecutivo numéricamente de mayor a menor
+                this.solicitudes_materiales.sort((a, b) => {
+                    const A = parseInt(String(a.consecutivo).trim(), 10);
+                    const B = parseInt(String(b.consecutivo).trim(), 10);
+                  
+                    if (Number.isNaN(A) && Number.isNaN(B)) return 0;
+                    if (Number.isNaN(A)) return 1;   // A al final
+                    if (Number.isNaN(B)) return -1;  // B al final
+                  
+                    return B - A; // descendente
+                  });
+                  
+                this.$nextTick(() => {
+                    vue_global.ajax_datatable_peticion("table_solicitudes");
+                });
+                return false;
+            }
+            if (this.solicitudes_materialesold.length == 0) {
+                this.solicitudes_materialesold = structuredClone(this.solicitudes_materiales);
+            }
+            let personas = this.solicitudes_materialesold;
+            let personasFiltradas = $.grep(personas, function (persona) {
+                for (let propiedad in persona) {
+                    if (persona[propiedad] != null) {
+                        if (
+                            persona[propiedad]
+                                .toString()
+                                .toLowerCase()
+                                .indexOf(dato) !== -1
+                        ) {
+                            return true;
+                        }
+                    }
+                }
+                return false;
+            });
+            this.solicitudes_materiales = personasFiltradas;
+            // ordenar por consecutivo numéricamente de mayor a menor
+            this.solicitudes_materiales.sort((a, b) => {
+                const A = parseInt(String(a.consecutivo).trim(), 10);
+                const B = parseInt(String(b.consecutivo).trim(), 10);
+              
+                if (Number.isNaN(A) && Number.isNaN(B)) return 0;
+                if (Number.isNaN(A)) return 1;   // A al final
+                if (Number.isNaN(B)) return -1;  // B al final
+              
+                return B - A; // descendente
+              });
+              
+            this.$nextTick(() => {
+                vue_global.ajax_datatable_peticion("table_solicitudes");
             });
         },
         ConsultarSolicitudesSeleccionadas(tipo) {

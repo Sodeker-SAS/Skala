@@ -77,7 +77,7 @@ var vue_global = new Vue({
             let order = [0, "desc"];
             if (id == "table_ingenierias") {
                 order = [1, "asc"];
-            } else if (id == "tabla_configuraciones_cotizaciones_lines") {
+            } else if (id == "tabla_configuraciones_cotizaciones_lines" || id == "table_solicitudes") {
                 order = [];
             }
             this.$nextTick(() => {
