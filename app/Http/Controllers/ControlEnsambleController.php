@@ -15,6 +15,7 @@ use App\Models\control_silicona;
 use App\Models\User;
 use App\Models\solicitudes_materiales;
 use App\Models\solicitudes_materiales_lines;
+use App\Models\consolidadosMateriales;
 date_default_timezone_set('America/Bogota');
 class ControlEnsambleController extends Controller
 {
@@ -821,6 +822,7 @@ class ControlEnsambleController extends Controller
                     ->where('ordenes_produccion_radicados.id_radicado', $id_radicado)
                     ->where('ordenes_produccion_ensamble_responsables.id_responsable', $idUsuario)
                     ->whereNotIn('ordenes_produccion_radicados.actividad', [0, 10, 11, 12, 8, 14, 15])
+                    ->where('ordenes_produccion_radicados.estado_ensamble', '!=', 2)
                     ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
                     ->distinct() // Evita duplicados si hay múltiples responsables
                     ->get()
@@ -849,6 +851,7 @@ class ControlEnsambleController extends Controller
                     )
                     ->where('ordenes_produccion_radicados.id_radicado', $id_radicado)
                     ->whereNotIn('ordenes_produccion_radicados.actividad', [0, 10, 11, 12, 8, 14, 15])
+                    ->where('ordenes_produccion_radicados.estado_ensamble', '!=', 2)
                     ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
                     ->whereExists(function ($query) {
                         $query->select(DB::raw(1))
@@ -876,6 +879,7 @@ class ControlEnsambleController extends Controller
                 })
                 ->where('m.id_radicado', $id_radicado)
                 ->where('m.id_categoria_material', 1)
+                ->where('m.estado', '!=', 0)
                 ->select(
                     'm.id',
                     'm.referencia',
@@ -926,12 +930,14 @@ class ControlEnsambleController extends Controller
                     ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
                     ->join('obras', 'contratos.idObra', '=', 'obras.id')
                     ->whereExists(function ($query) use ($idUsuario) {
+                        // Alemnos una ordene_produccion_radicados tenga estado_ensamble diferente a 2
                         $query->select(DB::raw(1))
                             ->from('ordenes_produccion_ensamble_responsables')
                             ->whereRaw('ordenes_produccion_ensamble_responsables.id_orden_produccion = ordenes_produccion_radicados.id')
+                            ->where('ordenes_produccion_radicados.estado_ensamble', '!=', 2)
                             ->where('ordenes_produccion_ensamble_responsables.id_responsable', $idUsuario);
                     })
-                    ->where("control_ensamble.estado", 2)
+                    ->whereIn("control_ensamble.estado", [2, 4])
                     ->select(
                         DB::raw('MIN(control_ensamble.id) as id'),
                         'control_ensamble.id_radicado',
@@ -962,7 +968,13 @@ class ControlEnsambleController extends Controller
                             ->from('ordenes_produccion_ensamble_responsables')
                             ->whereRaw('ordenes_produccion_ensamble_responsables.id_orden_produccion = ordenes_produccion_radicados.id');
                     })
-                    ->where("control_ensamble.estado", 2)
+                    ->whereIn("control_ensamble.estado", [2, 4])
+                    ->whereExists(function ($query) {
+                        $query->select(DB::raw(1))
+                            ->from('ordenes_produccion_radicados')
+                            ->whereRaw('ordenes_produccion_radicados.id_radicado = control_ensamble.id_radicado')
+                            ->where('ordenes_produccion_radicados.estado_ensamble', '!=', 2);
+                    })
                     ->select(
                         DB::raw('MIN(control_ensamble.id) as id'),
                         'control_ensamble.id_radicado',
@@ -1802,6 +1814,15 @@ class ControlEnsambleController extends Controller
                 ->whereNotNull('users.telefono')
                 ->pluck('users.telefono')
                 ->toArray();
+
+            // Consultar el nombre del usuario que creo la solicitud
+            $idCreador = DB::table('solicitudes_materiales')
+                ->where('id', $idSolicitud)
+                ->value('id_usuario_crea');
+            $nombreCreador = DB::table('users')
+                ->where('id', $idCreador)
+                ->value('name');
+            $nombreCreador = $nombreCreador ?? 'N/A';
             DB::commit();
 
             return response()->json([
@@ -1814,6 +1835,7 @@ class ControlEnsambleController extends Controller
                 "cantidadMovimiento" => $cantidadMovimiento,
                 "destinatariosSMS" => $destinatariosSMS,
                 "is_recibido" => $is_recibido,
+                "nombreCreador" => $nombreCreador,
             ]);
         } catch (\Throwable $th) {
             DB::rollBack();
@@ -1931,6 +1953,14 @@ class ControlEnsambleController extends Controller
                 ->whereNotNull('users.telefono')
                 ->pluck('users.telefono')
                 ->toArray();
+            // Consultar el nombre del usuario que creo la solicitud
+            $idCreador = DB::table('solicitudes_materiales')
+                ->where('id', $idSolicitud)
+                ->value('id_usuario_crea');
+            $nombreCreador = DB::table('users')
+                ->where('id', $idCreador)
+                ->value('name');
+            $nombreCreador = $nombreCreador ?? 'N/A';
             DB::commit();
             return response()->json([
                 "Titulo" => "Éxito",
@@ -1938,6 +1968,7 @@ class ControlEnsambleController extends Controller
                 "Tipo" => "success",
                 "destinatariosSMS" => $destinatariosSMS,
                 "is_recibido" => $is_recibido,
+                "nombreCreador" => $nombreCreador,
             ]);
         } catch (\Throwable $th) {
             DB::rollBack();
@@ -2125,6 +2156,31 @@ class ControlEnsambleController extends Controller
                         'id_usuario_modifica' => $idUsuario,
                         'updated_at' => date('Y-m-d H:i:s'),
                     ]);
+            // Necesito que busque el material y tome el KeyRiga
+            $material = DB::table('materiales')
+                ->where('id', $idMaterial)
+                ->first();
+            $KeyRiga = null;
+
+            if ($material) {
+                $KeyRiga = $material->KeyRiga ?? null;
+            }
+            if ($KeyRiga) {
+                // Buscar el registro en la base skala_materiales (usa la conexión del modelo)
+                $consolidado = consolidadosMateriales::on('mysql_materiales')->where('KeyRiga', $KeyRiga)->first();
+
+                if ($consolidado) {
+                    // Asegurar que cantidad_entregada no sea null
+                    $cantidadActual = (int) ($consolidado->cantidad_entregada ?? 0);
+                    $cantidadNueva  = $cantidadActual + (int) $cantidadRecibir;
+
+                    // Actualizar campos
+                    $consolidado->update([
+                        'cantidad_entregada' => $cantidadNueva,
+                        'fecha_hora_ultima_entrega' => date('Y-m-d H:i:s'),
+                    ]);
+                }
+            }
             DB::commit();
 
             return json_encode([
@@ -2262,6 +2318,32 @@ class ControlEnsambleController extends Controller
                         'id_usuario_modifica' => $idUsuario,
                         'updated_at' => now(),
                     ]);
+
+                // Necesito que busque el material y tome el KeyRiga
+                $material = DB::table('materiales')
+                    ->where('id', $idMaterial)
+                    ->first();
+                $KeyRiga = null;
+
+                if ($material) {
+                    $KeyRiga = $material->KeyRiga ?? null;
+                }
+                if ($KeyRiga) {
+                    // Buscar el registro en la base skala_materiales (usa la conexión del modelo)
+                    $consolidado = consolidadosMateriales::on('mysql_materiales')->where('KeyRiga', $KeyRiga)->first();
+
+                    if ($consolidado) {
+                        // Asegurar que cantidad_entregada no sea null
+                        $cantidadActual = (int) ($consolidado->cantidad_entregada ?? 0);
+                        $cantidadNueva  = $cantidadActual + (int) $cantidadRecibir;
+
+                        // Actualizar campos
+                        $consolidado->update([
+                            'cantidad_entregada' => $cantidadNueva,
+                            'fecha_hora_ultima_entrega' => date('Y-m-d H:i:s'),
+                        ]);
+                    }
+                }
             }
 
             DB::commit();
