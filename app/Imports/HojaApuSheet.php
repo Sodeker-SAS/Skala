@@ -332,6 +332,9 @@ class HojaApuSheet implements ToCollection
             if (isset($datos['m²'])) {
                 $m2=$datos['m²'];
                 $registro->campo30=$m2;
+                $registro->campo16=$m2;
+                $registro->saldoM2=$m2;
+                $registro->areaOriginal=$m2;
             }
             if (isset($datos['Costo'])) {
                 $Costo=$datos['Costo'];
