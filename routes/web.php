@@ -1154,6 +1154,7 @@ Route::post('ListarSolicitudesCotizaciones', [SolicitudCotizacionController::cla
 Route::post('MostrarSolicitud', [SolicitudCotizacionController::class, 'Mostrar'])->middleware('auth');
 Route::post('ListarPresupuestadores', [SolicitudCotizacionController::class, 'ListarPresupuestadores'])->middleware('auth');
 Route::post('AsignarPresupuestador', [SolicitudCotizacionController::class, 'AsignarPresupuestador'])->middleware('auth');
+Route::post('ActualizarEstadoSolicitud', [SolicitudCotizacionController::class, 'ActualizarEstado'])->middleware('auth');
 
 //Rutas Clasificación Cotizaciones
 Route::post('ListarClasificacionesCotizaciones', [ClasificacionCotizacionController::class, 'Listar'])->middleware('auth');

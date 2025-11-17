@@ -55,6 +55,8 @@ class SolicitudCotizacionController extends Controller
                 'creador' => 'required|array',
                 'creador.nombre' => 'required|string|max:255',
                 'creador.identificacion' => 'required|string|max:20',
+
+                'adjuntos' => 'nullable|array',
             ])->validate();
 
             $id_negocio = $data['negocio']['id'];
@@ -71,13 +73,17 @@ class SolicitudCotizacionController extends Controller
             $correo_cliente = $data['cliente']['correo'];
             $nombre_creador = $data['creador']['nombre'];
             $identificacion_creador = $data['creador']['identificacion'];
+            $adjuntos = $data['adjuntos'];
+
+            dd($adjuntos);
 
             // Lógica separada en helpers privados
             $id_tercero = $this->createTercero($nombre_cliente, $telefono_cliente, $correo_cliente);
             $id_obra = $this->createObra($nombre_negocio, $direccion_negocio, $municipio_negocio, $id_tercero);
-
+            
             // Crear solicitud de cotización
             $solicitud = solicitudes_cotizaciones::create([
+                'codigo' => $this->generarCodigoSolicitud(),
                 'id_obra' => $id_obra,
                 'tipo_negocio' => $tipo_negocio,
                 'tipo_cotizacion' => $tipo_cotizacion,
@@ -94,6 +100,22 @@ class SolicitudCotizacionController extends Controller
                 'id_usuario_modifica' => 1,
                 'nombre_creador' => $nombre_creador,
             ]);
+
+            if ($adjuntos) {
+                foreach ($adjuntos as $adjunto) {
+                    solicitudes_cotizaciones_adjuntos::create([
+                        'id_solicitud' => $solicitud->id,
+                        'nombre' => $adjunto['nombre'],
+                        'url' => $adjunto['url'],
+                        'extension' => $adjunto['extension'],
+                        'tamanomb' => $adjunto['tamanomb'],
+                        'id_usuario_crea' => 1,
+                        'id_usuario_modifica' => 1,
+                        'created_at' => date('Y-m-d H:i:s'),
+                        'updated_at' => date('Y-m-d H:i:s'),
+                    ]);
+                }
+            }
 
             return response()->json([
                 'status' => 'success',
@@ -114,6 +136,14 @@ class SolicitudCotizacionController extends Controller
                 'exception' => $e->getMessage()
             ], 500);
         }
+    }
+
+    private function generarCodigoSolicitud()
+    {
+        $ultima_solicitud = solicitudes_cotizaciones::orderBy('id', 'desc')->first();
+        $ultimo_codigo = $ultima_solicitud->codigo ?? 0;
+        $ultimo_codigo = (int)$ultimo_codigo + 1;
+        return $ultimo_codigo;
     }
 
     private function createObra(string $nombre, string $direccion, string $municipio, int $id_tercero)

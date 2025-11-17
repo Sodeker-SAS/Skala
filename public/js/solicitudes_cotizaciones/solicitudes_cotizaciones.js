@@ -4,11 +4,14 @@ var vue_solicitudes_cotizaciones = new Vue({
         solicitudes_cotizaciones: [],
         solicitudes_cotizacionesold: [],
         registroSolicitud: {
+            codigo: "",
             obra: "",
             fecha_creacion: "",
             presupuestador: "",
             asesor: "",
             tercero: "",
+            estado: 0,
+            estado_presupuesto: 0,
         },
         adjuntos_solicitudes: [],
         tipo_user: "",
@@ -97,25 +100,40 @@ var vue_solicitudes_cotizaciones = new Vue({
             };
             vue_global.ajax_peticion("MostrarSolicitud", registro, [
                 (respuesta) => {
-                    // $("#sel_lista_precio_ensamble").val(respuesta.solicitud.id_presupuestador).trigger("change");
-                    $(".selectSolicitudesCotizaciones").select2({
-                        dropdownParent: $("#modal_solicitud"),
-                    });
                     this.tipo_user = respuesta.tipo_user;
                     this.estado_solicitud_cotizacion = respuesta.solicitud.estado_presupuesto;
                     this.adjuntos_solicitudes = respuesta.adjuntos;
                     this.registroSolicitud.obra = respuesta.solicitud.obra;
-                    this.registroSolicitud.fecha_creacion = respuesta.solicitud.fecha_creacion;
-                    this.registroSolicitud.presupuestador = respuesta.solicitud.presupuestador;
-                    this.registroSolicitud.asesor = respuesta.solicitud.asesor;
+                    this.registroSolicitud.fecha_creacion = this.formatoFechaTimestamp(respuesta.solicitud.created_at);
+                    this.registroSolicitud.presupuestador = respuesta.solicitud.presupuestador ? respuesta.solicitud.presupuestador : null;
+                    this.registroSolicitud.asesor = respuesta.solicitud.nombre_creador;
                     this.registroSolicitud.tercero = respuesta.solicitud.tercero;
+                    this.registroSolicitud.codigo = respuesta.solicitud.codigo;
+                    this.registroSolicitud.tipo_cotizacion = respuesta.solicitud.tipo_cotizacion;
+                    this.registroSolicitud.estado = respuesta.solicitud.estado;
+                    this.registroSolicitud.estado_presupuesto = respuesta.solicitud.estado_presupuesto;
+                    
+                    // Debug para verificar el valor
+                    console.log("Presupuestador asignado:", this.registroSolicitud.presupuestador);
+                    
                     // this.editarAdjunto = false;
                     if (tipo == "ver") {
                         this.btnMostrar = "ver";
                     } else {
                         this.btnMostrar = "editar";
                     }
+                    
                     $("#modal_solicitud").modal("show"); //Abre modal
+                    
+                    // Inicializar select2 después de que Vue actualice el DOM
+                    this.$nextTick(() => {
+                        if ($("#sel_presupuestador").length > 0) {
+                            $("#sel_presupuestador").select2({
+                                dropdownParent: $("#modal_solicitud"),
+                            });
+                        }
+                        this.initSelect2(); 
+                    });
                 },
             ]);
         },
@@ -209,6 +227,15 @@ var vue_solicitudes_cotizaciones = new Vue({
             return n.toLocaleString("es-ES");
         },
         AsignarPresupuestador(){
+            if ($('#sel_presupuestador').val() == 0) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "¡Alerta!",
+                    text: "Debe seleccionar un presupuestador para asignar",
+                    timer: 1500,
+                });
+                return false;
+            }
             const id_presupuestador = $('#sel_presupuestador').val();
             let registro = {
                 id: this.registroSolicitud.id,
@@ -246,14 +273,79 @@ var vue_solicitudes_cotizaciones = new Vue({
         convertirFechaMostrar(fecha) {
             return vue_global.convertirFechaMostrar(fecha);
         },
+
+        formatoFechaTimestamp(fecha) {
+            return vue_global.formatoFechaTimestamp(fecha);
+        },
+        
+        initSelect2() {
+            setTimeout(() => {
+                $(".selectSolicitudes").select2({
+                    dropdownParent: $("#modal_solicitud"),
+                });
+            }, 2000);
+        },
+        EditarEstado() {
+            const estados = {
+                '1': 'En presupuesto',
+                '2': 'Esperando Precio Proveedor',
+                '3': 'Esperando Valoración Ingeniería',
+                '4': 'Esperando Respuesta Asesor'
+            };
+
+            // Crear opciones HTML
+            let optionsHtml = '';
+            for (let key in estados) {
+                const selected = (this.registroSolicitud.estado_presupuesto == key || this.registroSolicitud.estado == key) ? 'selected' : '';
+                optionsHtml += `<option value="${key}" ${selected}>${estados[key]}</option>`;
+            }
+
+            Swal.fire({
+                title: 'Cambiar Actividad',
+                html: `
+                    <select id="swal_estado" class="form-control">
+                        ${optionsHtml}
+                    </select>
+                `,
+                showCancelButton: true,
+                confirmButtonText: 'Guardar',
+                cancelButtonText: 'Cancelar',
+                preConfirm: () => {
+                    const estado = document.getElementById('swal_estado').value;
+                    return estado;
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    this.ActualizarEstado(result.value);
+                }
+            });
+        },
+        ActualizarEstado(nuevo_estado) {
+            let registro = {
+                id: this.registroSolicitud.id,
+                estado_presupuesto: nuevo_estado,
+            };
+            vue_global.ajax_peticion("ActualizarEstadoSolicitud", registro, [
+                (respuesta) => {
+                    Swal.fire({
+                        icon: respuesta.Tipo,
+                        title: respuesta.Titulo,
+                        text: respuesta.Respuesta,
+                        timer: 1500,
+                    });
+                    if (respuesta.Tipo == "success") {
+                        this.Listar();
+                        this.MostrarSolicitud(this.registroSolicitud.id, 'ver');
+                    }
+                },
+            ]);
+        },
     },
 
     mounted() {
         $("#layout-wrapper").css("display", "");
         $("#cargando-skala").css("display", "none");
-        $(".selectSolicitudes").select2({
-            dropdownParent: $("#div_main"),
-        });
+        this.initSelect2();
         // this.ListarSistemasCategorias();
         // this.ListarListasPrecios();
         this.Listar();
