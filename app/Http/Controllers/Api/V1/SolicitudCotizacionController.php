@@ -12,6 +12,7 @@ use App\Models\clasificacion_obras;
 use App\Models\clasificacion_cotizaciones;
 use App\Models\terceros;
 use App\Models\obras;
+use App\Models\municipios;
 use Carbon\Carbon;
 
 class SolicitudCotizacionController extends Controller
@@ -39,51 +40,59 @@ class SolicitudCotizacionController extends Controller
                 'negocio.id' => 'required',
                 'negocio.nombre' => 'required|string|max:255',
                 'negocio.direccion' => 'nullable|string',
-                'negocio.cliente' => 'nullable|string',
                 'negocio.municipio' => 'nullable|string',
-
-                'id_tipo_negociacion' => 'required|string|max:100',
-                'id_tipo_cotizacion' => 'required|string|max:100',
+                'negocio.tipo_negocio' => 'required|string|max:100',
+                'negocio.tipo_cotizacion' => 'required|string|max:100',
+                'negocio.etapa' => 'required|string|max:100',
+                'negocio.fecha_inicio' => 'required|date',
+                'negocio.fecha_fin' => 'required|date',
 
                 'cliente' => 'required|array',
                 'cliente.nombre' => 'required|string|max:255',
                 'cliente.telefono' => 'required|string|max:20',
+                'cliente.correo' => 'nullable|string|max:100',
 
-                'probabilidad' => 'required|integer|between:0,100',
-                'fecha_inicio' => 'required|date_format:Y-m-d',
-                'fecha_fin' => 'required|date_format:Y-m-d|after_or_equal:fecha_inicio',
-                'valor' => 'required|numeric|min:0',
-                'etapa' => 'required|integer',
+                'creador' => 'required|array',
+                'creador.nombre' => 'required|string|max:255',
+                'creador.identificacion' => 'required|string|max:20',
             ])->validate();
 
-            // Simulación de ID de usuario por ahora
-            $id_usuario = $request->header('Id-Usuario', 1);
+            $id_negocio = $data['negocio']['id'];
+            $nombre_negocio = $data['negocio']['nombre'];
+            $direccion_negocio = $data['negocio']['direccion'];
+            $municipio_negocio = $data['negocio']['municipio'];
+            $tipo_negocio = $data['negocio']['tipo_negocio'];
+            $tipo_cotizacion = $data['negocio']['tipo_cotizacion'];
+            $etapa = $data['negocio']['etapa'];
+            $fecha_inicio = $data['negocio']['fecha_inicio'];
+            $fecha_fin = $data['negocio']['fecha_fin'];
+            $nombre_cliente = $data['cliente']['nombre'];
+            $telefono_cliente = $data['cliente']['telefono'];
+            $correo_cliente = $data['cliente']['correo'];
+            $nombre_creador = $data['creador']['nombre'];
+            $identificacion_creador = $data['creador']['identificacion'];
 
             // Lógica separada en helpers privados
-            $id_obra = $this->getOrCreateObra($data['negocio'], $id_usuario);
-            $id_tercero = $this->getOrCreateTercero($data['cliente'], $id_usuario);
-            $id_tipo_negocio = $this->getTipoNegocioId($data['id_tipo_negociacion']);
-            $id_tipo_cotizacion = $this->getTipoCotizacionId($data['id_tipo_cotizacion']);
-            $id_negocio = $data['negocio']['id'];
+            $id_tercero = $this->createTercero($nombre_cliente, $telefono_cliente, $correo_cliente);
+            $id_obra = $this->createObra($nombre_negocio, $direccion_negocio, $municipio_negocio, $id_tercero);
 
-            // dd($id_tipo_cotizacion);
             // Crear solicitud de cotización
             $solicitud = solicitudes_cotizaciones::create([
                 'id_obra' => $id_obra,
-                'id_tipo_negocio' => $id_tipo_negocio,
-                'id_tipo_cotizacion' => $id_tipo_cotizacion,
+                'tipo_negocio' => $tipo_negocio,
+                'tipo_cotizacion' => $tipo_cotizacion,
+                'etapa' => $etapa,
                 'id_tercero' => $id_tercero,
                 'id_negocio_api' => $id_negocio,
-                'fecha_inicio' => Carbon::parse($data['fecha_inicio']),
-                'fecha_fin' => Carbon::parse($data['fecha_fin']),
-                'fecha_creacion' => now(),
-                'estado_presupuesto' => '1',
-                'probabilidad' => $data['probabilidad'],
-                'valor' => $data['valor'],
-                'etapa' => $data['etapa'],
-                'estado' => 1, //Creado
-                'id_usuario_crea' => $id_usuario,
-                'id_usuario_modifica' => $id_usuario,
+                'fecha_inicio' => Carbon::parse($fecha_inicio),
+                'fecha_fin' => Carbon::parse($fecha_fin),
+                'estado_presupuesto' => 0,
+                'estado' => 0,
+                'created_at' => date('Y-m-d H:i:s'),
+                'updated_at' => date('Y-m-d H:i:s'),
+                'id_usuario_crea' => 1,
+                'id_usuario_modifica' => 1,
+                'nombre_creador' => $nombre_creador,
             ]);
 
             return response()->json([
@@ -107,37 +116,52 @@ class SolicitudCotizacionController extends Controller
         }
     }
 
-    private function getOrCreateObra(array $negocio, int $usuarioId): int
+    private function createObra(string $nombre, string $direccion, string $municipio, int $id_tercero)
     {
-        $obra = obras::whereRaw('LOWER(nombre) = ?', [strtolower($negocio['nombre'])])->first();
-
-        if ($obra) return $obra->id;
-
-        $nueva = obras::create([
-            'nombre' => $negocio['nombre'],
-            'direccion' => $negocio['direccion'] ?? null,
-            "idMunicipio" => $negocio['idMunicipio'] ?? null,
-            'idUsuarioCrea' => $usuarioId,
-            'fechaCrea' => now(),
-        ]);
-
-        return $nueva->id;
+        try {
+            $id_municipio = $this->getMunicipioId($municipio);
+            $obra = obras::create([
+                'nombre' => $nombre,
+                'direccion' => $direccion,
+                "idMunicipio" => $id_municipio,
+                'idTercero' => $id_tercero,
+                'fechaCrea' => Carbon::now(),
+            ]);
+    
+            return $obra->id;
+        } catch (\Throwable $th) {
+            Log::error('❌ Error al crear obra:', [
+                'message' => $th->getMessage(),
+                'line' => $th->getLine(),
+                'file' => $th->getFile(),
+            ]);
+            
+            // Lanzar la excepción para que sea manejada por el método store()
+            throw new \Exception('Error al crear la obra: ' . $th->getMessage());
+        }
     }
 
-    private function getOrCreateTercero(array $cliente, int $usuarioId): int
+    private function getMunicipioId(string $municipio): ?int
     {
-        $tercero = terceros::where('telefono', $cliente['telefono'])->first(); //Prospecto
+        return optional(municipios::whereRaw('LOWER(municipio) = ?', [strtolower($municipio)])->first())->id_municipio;
+    }
+
+    private function createTercero(string $nombre, string $telefono, ?string $correo): int
+    {
+        $tercero = terceros::where('telefono', $telefono)->first(); //Prospecto
 
         if ($tercero) return $tercero->id;
 
         $nuevo = terceros::create([
-            'nombres' => $cliente['nombre'],
-            'telefono' => $cliente['telefono'],
-            'tipo' => $cliente['tipo'] ?? '2', //Prospecto por defecto
-            'estado' => $cliente['estado'] ?? '1', //Activo por defecto
-            'idUsuarioCrea' => $usuarioId,
-            'created_at' => now(),
-            'updated_at' => now(),
+            'nombres' => $nombre,
+            'nombreCompletoBusqueda' => $nombre,
+            'telefono' => $telefono,
+            'tipo' => '2', //Prospecto por defecto
+            'estado' => '1', //Activo por defecto
+            'check_sagrilaft' => '0',
+            'email' => $correo,
+            "created_at" => date('Y-m-d H:i:s'),
+            "updated_at" => date('Y-m-d H:i:s'),
         ]);
 
         return $nuevo->id;
