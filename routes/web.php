@@ -782,6 +782,8 @@ Route::post('ListarManoObraLiquidaciones', [ManoObraLiquidacionesController::cla
 Route::post('ActualizarManoObraLiquidacion', [ManoObraLiquidacionesController::class,'Actualizar'])->middleware('auth');
 Route::post('ListarPreciosInstalacionesLiquidacion', [ManoObraLiquidacionesController::class,'ListarPreciosInstalacionesLiquidacion'])->middleware('auth');
 Route::post('ListarItemsSapLiquidacion', [ManoObraLiquidacionesController::class,'ListarItemsSapLiquidacion'])->middleware('auth');
+Route::post('ActualizarEstadoPago', [ManoObraLiquidacionesController::class,'ActualizarEstadoPago'])->middleware('auth');
+Route::post('ActualizarMasivoEstadoPago', [ManoObraLiquidacionesController::class,'ActualizarMasivoEstadoPago'])->middleware('auth');
 
 //Remisiones
 Route::get('remisiones', [remisionesController::class,'index'])->middleware('auth');

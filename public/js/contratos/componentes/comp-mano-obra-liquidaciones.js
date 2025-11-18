@@ -106,29 +106,20 @@ Vue.component("comp-mano-obra-liquidaciones", {
         },
         ActualizarManoObraLiquidacion(){
             for (const item of this.manoObraLiquidaciones) {
-                let id_lista_precio = $('#sel_lista_precio'+item.id).val();
-                let id_precios_instalaciones_lines = $('#sel_item_sap'+item.id).val();
-                let valor = $('#valor_'+item.id).val();
-                // if (id_lista_precio == 0) {
-                //     Swal.fire({
-                //         title: '¡Alerta!',
-                //         icon: 'warning',
-                //         text: "Debes seleccionar una lista de precio para todos los registros"
-                //     });
-                //     return false;
-                // }
-                // if (valor == 0 || valor == "") {
-                //     Swal.fire({
-                //         title: '¡Alerta!',
-                //         icon: 'warning',
-                //         text: "Debes digitar un valor para todos los registros"
-                //     });
-                //     return false;
-                // }
-                item.id_lista_precio = id_lista_precio;
-                item.valor = this.FormatoNumeroDB(valor);
-                item.valor = parseFloat(item.valor);
-                item.id_item_sap = id_precios_instalaciones_lines;
+                if (item.estado_pago == 0) {
+                    let id_lista_precio = $('#sel_lista_precio'+item.id).val();
+                    let id_precios_instalaciones_lines = $('#sel_item_sap'+item.id).val();
+                    let valor = $('#valor_'+item.id).val();
+                    item.id_lista_precio = id_lista_precio;
+                    item.id_item_sap = id_precios_instalaciones_lines;
+                    item.valor = this.FormatoNumeroDB(valor);
+                    item.valor = parseFloat(item.valor);
+                }
+                if(item.estado_pago == 1){
+                    item.id_lista_precio = item.id_precios_instalaciones;
+                    item.id_item_sap = item.id_precio_sap;
+                    item.valor = item.valor;
+                }
             }
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
@@ -274,7 +265,7 @@ Vue.component("comp-mano-obra-liquidaciones", {
             const headers = [
                 "PROYECTO", "ITEM", "NOMBRE", "COD SAP", "NORMA DE REPARTO", "PROYECTO",
                 "REF.", "ALTO", "ANCHO", "M2", "CANTIDAD",
-                "M2 TOTAL", "LISTA PRECIO", "ITEM SAP", "VALOR TOTAL",
+                "M2 TOTAL", "CANT. RADICADA", "ESTADO RADICADO", "LISTA PRECIO", "ITEM SAP", "VALOR TOTAL",
                 "80%", "20%", "CANT FALTANTE", "CANT INST ACUM",
                 "M2", "CANT INST", "TOTAL M2", "RADICADO", "VALOR", "OBSERVACIÓN",
                 "M2", "CANT INST", "TOTAL M2", "RADICADO", "VALOR", "OBSERVACIÓN"
@@ -318,14 +309,20 @@ Vue.component("comp-mano-obra-liquidaciones", {
             let rowIndex = headerRowIndex + 1;
             for (const item of this.manoObraLiquidaciones) {
                 const id_lista = $('#sel_lista_precio' + item.id).val();
-                const nombre_lista = id_lista == 0 ? " - " : this.listas_precios.find(lista => lista.id == id_lista)?.nombre ?? " - ";
                 const id_item_sap = $('#sel_item_sap' + item.id).val();
+                let nombre_lista = " - ";
                 let itemSapObj = null;
-                if (id_item_sap != 0) {
+                if (id_item_sap != 0 && item.estado_pago != 1) {
                     itemSapObj = item.sap.find(sap => sap.id_precios_instalaciones_lines == id_item_sap);
+                    nombre_lista = id_lista == 0 ? " - " : this.listas_precios.find(lista => lista.id == id_lista)?.nombre ?? " - ";
+                }
+                if (item.estado_pago == 1) {
+                    itemSapObj = item.sap.find(sap => sap.item == item.item_sap);
+                    nombre_lista = item.nombre_lista_precio ?? " - ";
                 }
                 const item_sap = itemSapObj?.item ?? " - ";
-                const descripcion_item_sap = itemSapObj?.descripcion ?? " - ";
+                let descripcion_item_sap = itemSapObj?.descripcion ?? " - ";
+
                 let valor = parseFloat(this.FormatoNumeroDB($('#valor_' + item.id).val() || 0));
                 let valor_80 = parseFloat(valor * 0.8);
                 let valor_20 = parseFloat(valor * 0.2);
@@ -343,6 +340,8 @@ Vue.component("comp-mano-obra-liquidaciones", {
                     this.FormatearNumeroMostrar((item.largo * item.ancho) / 1000000) ?? " - ",
                     item.cantidad ?? " - ",
                     this.FormatearNumeroMostrar(item.m2_total) ?? " - ",
+                    item.cantidad_radicada ?? " - ",
+                    item.estado_radicado == 1 ? "Radicado" : "No Radicado",
                     nombre_lista ?? " - ",
                     item_sap ?? " - ",
                     this.FormatearNumeroMostrar(valor) ?? " - ",
@@ -474,9 +473,9 @@ Vue.component("comp-mano-obra-liquidaciones", {
                     $select.select2({
                     dropdownParent: $("#modal_pre_liquidacion_mano_obra"),
                     width: "100%"
-                    }).prop('disabled', false);
+                    });
+                    // }).prop('disabled', false);
                     if (tipo == true && item.id_precio_sap) {
-                        console.log('Reasignando valor', item.id_precio_sap, 'a', '#sel_item_sap' + item.id);
                         $select.val(item.id_precio_sap).trigger('change.select2');
                     }
                     else if(!tipo){
@@ -587,7 +586,7 @@ Vue.component("comp-mano-obra-liquidaciones", {
                         // 2. Determinar el factor de ajuste según la acción
                         let factor = accion == 2 ? 1 + ajuste : 1 - ajuste;
 
-                        let seleccionados = this.manoObraLiquidaciones.filter(item => item.seleccionado);
+                        let seleccionados = this.manoObraLiquidaciones.filter(item => item.seleccionado && item.estado_pago != 1);
                         // 3. Aplicar a cada línea
                         for (const line of seleccionados) {
                             // Asegurar que valor es numérico
@@ -618,6 +617,155 @@ Vue.component("comp-mano-obra-liquidaciones", {
                 this.ajuste_porcentual = '';
                 $('#sel_ajuste_masivo').val(0).trigger('change');
             }
+        },
+        ActualizarEstadoPago(id) {
+            let id_lista_precio = $('#sel_lista_precio'+id).val();
+            let id_item_sap = $('#sel_item_sap'+id).val();
+            let valor = $('#valor_'+id).val();
+            if (id_lista_precio == 0) {
+                Swal.fire({
+                    title: '¡Alerta!',
+                    icon: 'warning',
+                    text: "Por favor, seleccione una lista de precio"
+                });
+                return false;
+            }
+            if(id_item_sap == 0){
+                Swal.fire({
+                    title: '¡Alerta!',
+                    icon: 'warning',
+                    text: "Por favor, seleccione un item SAP de la lista de precios"
+                });
+                return false;
+            }
+            if (valor == 0 || valor == "") {
+                Swal.fire({
+                    title: '¡Alerta!',
+                    icon: 'warning',
+                    text: "Digite el valor del item"
+                });
+                return false;
+            }
+            const item = this.manoObraLiquidaciones.find(x => x.id == id);
+            item.id_lista_precio = id_lista_precio;
+            valor = this.FormatoNumeroDB(valor);
+            item.valor = parseFloat(valor);
+            item.id_item_sap = id_item_sap;
+            const registro = {
+                id_mano_obra: id,
+                id_precios_instalaciones: item.id_lista_precio,
+                id_item_sap: id_item_sap,
+                valor: valor,
+            }
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+            swalWithBootstrapButtons
+                .fire({
+                    title: "¿Está seguro que desea pagar este item?",
+                    text: "El registro tomará los cambios",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    confirmButtonText: "Sí, pagar!",
+                    cancelButtonText: "No, cancelar!",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                if (result.isConfirmed) {
+                    vue_global.ajax_peticion("ActualizarEstadoPago", registro, [
+                        (respuesta) => {
+                            if (respuesta.Tipo == "success") {
+                                this.Listar();
+                            }
+                            Swal.fire({
+                                icon: respuesta.Tipo,
+                                title: respuesta.Titulo,
+                                text: respuesta.Respuesta,
+                                timer: 2500
+                            });
+                        }
+                    ]);
+                }
+            });
+        },
+        ActualizarMasivoEstadoPago() {
+            const seleccionados = this.manoObraLiquidaciones.filter(item => item.seleccionado);
+            for (const item of seleccionados) {
+                let id_lista_precio = $('#sel_lista_precio'+item.id).val();
+                let id_precios_instalaciones_lines = $('#sel_item_sap'+item.id).val();
+                let valor = $('#valor_'+item.id).val();
+                item.id_lista_precio = id_lista_precio;
+                item.valor = this.FormatoNumeroDB(valor);
+                item.valor = parseFloat(item.valor);
+                item.id_item_sap = id_precios_instalaciones_lines;
+                if (id_lista_precio == 0) {
+                    Swal.fire({
+                        title: '¡Alerta!',
+                        icon: 'warning',
+                        text: "Por favor, seleccione una lista de precio para todos los registros seleccionados"
+                    });
+                    return false;
+                }
+                if(id_precios_instalaciones_lines == 0){
+                    Swal.fire({
+                        title: '¡Alerta!',
+                        icon: 'warning',
+                        text: "Por favor, seleccione un item SAP de la lista de precios para todos los registros seleccionados"
+                    });
+                    return false;
+                }
+            }
+            if (seleccionados.length == 0) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Alerta",
+                    text: "Por favor, seleccione item para actualizar estado de pago."
+                });
+                return;
+            }
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+            swalWithBootstrapButtons
+                .fire({
+                    title: "¿Está seguro que desea pagar?",
+                    text: "El registro tomará los cambios",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    confirmButtonText: "Sí, pagar!",
+                    cancelButtonText: "No, cancelar!",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                if (result.isConfirmed) {
+                    const registro = {
+                        manoObraLiquidaciones: seleccionados,
+                    }
+                    vue_global.ajax_peticion("ActualizarMasivoEstadoPago", registro, [
+                        (respuesta) => {
+                            if (respuesta.Tipo == "success") {
+                                this.Listar();
+                                Swal.fire({
+                                    icon: respuesta.Tipo,
+                                    title: respuesta.Titulo,
+                                    text: respuesta.Respuesta,
+                                    timer: 2500
+                                });
+                            }
+                        }
+                    ]);
+                }
+            });
         },
     },
     computed: {
@@ -680,34 +828,6 @@ Vue.component("comp-mano-obra-liquidaciones", {
                 this.CalcularValor(item.id_lista_precio, id_mano_obra, id_item_sap);
             }
         });
-
-        // $(document).on("change", '[id^="sel_lista_precio"]', (e) => {
-        //     const selectId = e.target.id;
-        //     const id_lista_precio = $(e.target).val();
-        //     const id_mano_obra = selectId.replace("sel_lista_precio", "");
-        //     if (id_lista_precio != 0) {
-        //         let registro = {
-        //             id_lista_precio: id_lista_precio,
-        //             id_mano_obra: id_mano_obra,
-        //         };
-        //         this.listaSeleccionada = true;
-        //         // this.ListarItemsSapLiquidacion(registro);
-        //     }
-        //     if (!this.bandera) {
-        //         if (id_lista_precio == 0) {
-        //             this.listaSeleccionada = false;
-        //             $('#sel_item_sap' + this.manoObraLiquidaciones[0].id).val(0).trigger('change');
-        //         }
-        //     }
-        // });
-        // $(document).on("change", '[id^="sel_item_sap"]', (e) => {
-        //     const selectId = e.target.id;
-        //     const id_item_sap = $(e.target).val();
-        //     const id_mano_obra = selectId.replace("sel_item_sap", "");
-        //     if (!this.bandera) {
-        //         this.CalcularValor(id_item_sap, id_mano_obra);
-        //     }
-        // });
     },
     template: /* vue-html */`
         <div>
@@ -755,11 +875,14 @@ Vue.component("comp-mano-obra-liquidaciones", {
                                 <h5 class="modal-title" id="exampleModalgridLabel">Preliquidación mano de obra</h5>
                             </div>
                             <div class="col-6 text-end">
-                                <a class="btn btn-sm btn-info mb-1 me-2" @click="AbrirAjuste($event)"
-                                    >
+                                <a class="btn btn-sm btn-info mb-0" @click="AbrirAjuste($event)">
                                     <i class="">%</i>&nbsp;Ajuste
                                 </a>
-                                <a class="btn btn-sm btn-soft-success mb-1" rel="noopener noreferrer"
+                                <a class="btn btn-sm btn-success mb-0"
+                                    @click="ActualizarMasivoEstadoPago()">
+                                    <i class="ri-money-dollar-circle-line"></i>&nbsp;Pagar
+                                </a>
+                                <a class="btn btn-sm btn-soft-success mb-0"
                                     @click="ExportarTablaCotizacion()">
                                     <i class="ri ri-file-excel-2-line"></i>&nbsp;Exportar
                                 </a>
@@ -810,7 +933,7 @@ Vue.component("comp-mano-obra-liquidaciones", {
                             <div class="card">
                                 <div class="card-header bg-light">
                                     <div class="row">
-                                        <div class="col-10 align-middle">
+                                        <div class="col-8 align-middle">
                                             <div class="d-flex align-items-center mt-1">
                                                 <i class="ri-building-line align-bottom me-1"></i>
                                                 <h5 class="card-title mb-0 text-uppercase" v-text="nombre_obra + ' | ' + municipio"></h5>
@@ -820,7 +943,7 @@ Vue.component("comp-mano-obra-liquidaciones", {
                                                     v-text="municipio"></p> -->
                                             </div>
                                         </div>
-                                        <div class="col-2 text-end">
+                                        <div class="col-4 text-end">
                                             <a class="btn btn-sm btn-info mb-0"
                                                 @click="mostrar_filtro = !mostrar_filtro">
                                                 <i class="ri-filter-2-line"></i>&nbsp;Filtro
@@ -843,92 +966,120 @@ Vue.component("comp-mano-obra-liquidaciones", {
                                     </div>
                                 </div>
                                 <div class="card-body mx-0">
-                                    <table id="table_preliquidacion"
-                                        class="table table-hover table-sm nowrap dataTable mb-0 table-striped">
-                                        <thead class="text-muted table-lightel table-hover">
-                                            <tr>
-                                                <th>
-                                                    <input
-                                                        type="checkbox"
-                                                        class="input-mano-obra"
-                                                        :checked="todosSeleccionados"
-                                                        @change="toggleSeleccionTodos"
-                                                    >
-                                                </th>
-                                                <th>Referencia</th>
-                                                <th>Item</th>
-                                                <th>Código</th>
-                                                <th>Medidas</th>
-                                                <th>M2</th>
-                                                <th>Cant</th>
-                                                <th>M2 total</th>
-                                                <th class="col-2">Descripción</th>
-                                                <th class="col-2">Composición Cristal</th>
-                                                <th>Listas Precios</th>
-                                                <th>Items Sap</th>
-                                                <th class="col-2 text-end mx-4">Valor</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody class="list form-check-all">
-                                            <!-- <tr v-for="item in manoObraLiquidaciones" class="align-middle"> -->
-                                            <tr v-for="item in manoObraLiquidaciones" v-show="item.visible" class="align-middle">
-                                                <td>
-                                                    <input type="checkbox" v-model="item.seleccionado" class="input-mano-obra">
-                                                </td>
-                                                <td v-text="item.referencia || 'Sin Definir'"></td>
-                                                <td v-text="item.item || 'Sin Definir'"></td>
-                                                <td v-text="item.codigo_sap || 'Sin Definir'"></td>
-                                                <td>
-                                                    <span v-text="FormatearNumeroMostrar(item.largo / 1000)"></span>
-                                                    X
-                                                    <span v-text="FormatearNumeroMostrar(item.ancho / 1000)"></span>
-                                                </td>
-                                                <td v-text="FormatearNumeroMostrar((item.largo * item.ancho)/1000000)"></td>
-                                                <td v-text="FormatearNumeroMostrar(item.cantidad) || 'Sin Definir'"></td>
-                                                <td v-text="FormatearNumeroMostrar(item.m2_total) || 'Sin Definir'"></td>
-                                                <td>
-                                                    <div class="text-truncate" style="max-width: 150px;"
-                                                        v-text="item.descripcion || 'Sin Descripción'">
-                                                    </div>
-                                                </td>
-                                                <td>
-                                                    <div class="text-truncate" style="max-width: 150px;"
-                                                        v-text="item.composicion_cristal || 'Sin Definir'">
-                                                    </div>
-                                                </td>
-                                                <td>
-                                                    <select class="form-control select2ListaPrecio" style="width: 100%;"
-                                                        :id="'sel_lista_precio' + item.id" :data-id="item.id">
-                                                        <option value="0">Seleccione...</option>
-                                                        <option v-for="lista in listas_precios" :value="lista.id">
-                                                            {{ lista.nombre }}
-                                                        </option>
-                                                    </select>
-                                                </td>
-                                                <td>
-                                                    <select class="form-control select2ItemSap" style="width: 100%;"
-                                                        :id="'sel_item_sap' + item.id" :data-id="item.id" disabled>
-                                                        <option value="0">Seleccione...</option>
-                                                        <option v-for="sap in item.sap"
-                                                            :key="sap.id_precios_instalaciones_lines"
-                                                            :value="sap.id_precios_instalaciones_lines">
-                                                            {{ sap.item }}
-                                                        </option>
-                                                    </select>
-                                                </td>
-                                                <td class="text-end mx-4">
-                                                    <!-- <p v-text="FormatearNumeroMostrar(item.valor)"></p> -->
-                                                    <input
-                                                        type="text"
-                                                        :id="'valor_' + item.id"
-                                                        class="form-control text-end"
-                                                        @input="formatInputMiles($event, registroManoObraLiquidacion, 'valor', true)"
-                                                        style="min-width: 150px;"
-                                                    >
-                                                </td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
+                                    <div class="table-responsive">
+                                        <table id="table_preliquidacion"
+                                            class="table table-hover table-sm nowrap dataTable mb-0 table-striped">
+                                            <thead class="text-muted table-lightel table-hover">
+                                                <tr>
+                                                    <th>
+                                                        <input
+                                                            type="checkbox"
+                                                            class="input-mano-obra"
+                                                            :checked="todosSeleccionados"
+                                                            @change="toggleSeleccionTodos"
+                                                        >
+                                                    </th>
+                                                    <th>Referencia</th>
+                                                    <th>Item</th>
+                                                    <th>Código</th>
+                                                    <th>Medidas</th>
+                                                    <th>M2</th>
+                                                    <th>Cant</th>
+                                                    <th>M2 total</th>
+                                                    <th>Cant. Radicada</th>
+                                                    <th>Estado Radicado</th>
+                                                    <th class="col-2">Descripción</th>
+                                                    <th class="col-2">Composición Cristal</th>
+                                                    <th>Listas Precios</th>
+                                                    <th>Items Sap</th>
+                                                    <th class="col-2 text-end mx-4">Valor</th>
+                                                    <th class="text-center">Acción</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="list form-check-all">
+                                                <!-- <tr v-for="item in manoObraLiquidaciones" class="align-middle"> -->
+                                                <tr v-for="item in manoObraLiquidaciones" v-show="item.visible" class="align-middle" :style="item.estado_pago == 1 ? 'background-color: #E6F2ED;' : ''">
+                                                    <td :class="item.estado_pago == '1' ? 'alert-border-left alert-success' : ''">
+                                                        <input type="checkbox" v-show="item.estado_pago == 0" v-model="item.seleccionado" class="input-mano-obra">
+                                                    </td>
+                                                    <td v-text="item.referencia || 'Sin Definir'"></td>
+                                                    <td v-text="item.item || 'Sin Definir'"></td>
+                                                    <td v-text="item.codigo_sap || 'Sin Definir'"></td>
+                                                    <td>
+                                                        <span v-text="FormatearNumeroMostrar(item.largo / 1000)"></span>
+                                                        X
+                                                        <span v-text="FormatearNumeroMostrar(item.ancho / 1000)"></span>
+                                                    </td>
+                                                    <td v-text="FormatearNumeroMostrar((item.largo * item.ancho)/1000000)"></td>
+                                                    <td v-text="FormatearNumeroMostrar(item.cantidad) || 'Sin Definir'"></td>
+                                                    <td v-text="FormatearNumeroMostrar(item.m2_total) || 'Sin Definir'"></td>
+                                                    <td v-text="FormatearNumeroMostrar(item.cantidad_radicada) || 'Sin Definir'"></td>
+                                                    <td>
+                                                        <span  v-if="item.estado_radicado_item == 1" class="badge bg-soft-success text-success">Radicado</span>
+                                                        <span  v-if="item.estado_radicado_item == 0" class="badge bg-soft-info text-info">No Radicado</span>
+                                                    </td>
+                                                    <td>
+                                                        <div class="text-truncate" style="max-width: 150px;"
+                                                            v-text="item.descripcion || 'Sin Descripción'">
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <div class="text-truncate" style="max-width: 150px;"
+                                                            v-text="item.composicion_cristal || 'Sin Definir'">
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <div v-show="item.estado_pago == 1" class="text-truncate text-uppercase"
+                                                            v-text="item.nombre_lista_precio || 'Sin Definir'">
+                                                        </div>
+                                                        <select v-if="item.estado_pago == 0" class="form-control select2ListaPrecio" style="width: 100%;" :disabled="item.estado_pago == 1"
+                                                            :id="'sel_lista_precio' + item.id" :data-id="item.id">
+                                                            <option value="0">Seleccione...</option>
+                                                            <option v-for="lista in listas_precios" :value="lista.id">
+                                                                {{ lista.nombre }}
+                                                            </option>
+                                                        </select>
+                                                    </td>
+                                                    <td>
+                                                        <div v-show="item.estado_pago == 1" class="text-truncate text-uppercase py-2"
+                                                            v-text="item.item_sap || 'Sin Definir'">
+                                                        </div>
+                                                        <select v-if="item.estado_pago == 0" class="form-control select2ItemSap" style="width: 100%;"
+                                                            :id="'sel_item_sap' + item.id" :data-id="item.id" :disabled="item.estado_pago == 1">
+                                                            <option value="0">Seleccione...</option>
+                                                            <option v-for="sap in item.sap"
+                                                                :key="sap.id_precios_instalaciones_lines"
+                                                                :value="sap.id_precios_instalaciones_lines">
+                                                                {{ sap.item }}
+                                                            </option>
+                                                        </select>
+                                                    </td>
+                                                    <td class="text-end mx-4">
+                                                        <input
+                                                            v-show="item.estado_pago == 0"
+                                                            type="text"
+                                                            :id="'valor_' + item.id"
+                                                            class="form-control text-end"
+                                                            @input="formatInputMiles($event, registroManoObraLiquidacion, 'valor', true)"
+                                                            style="min-width: 150px;"
+                                                            :disabled="item.estado_pago == 1"
+                                                        >
+                                                        <div v-show="item.estado_pago == 1"
+                                                            v-text="FormatearNumeroMostrar(item.valor)">
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <div class="text-center">
+                                                            <button v-show="item.estado_pago == 0" class="btn btn-sm btn-soft-success"
+                                                                @click="ActualizarEstadoPago(item.id)">
+                                                                <i class="ri-money-dollar-circle-line fs-14"></i>
+                                                            </button>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
                                 </div>
                             </div>
                         </div>
