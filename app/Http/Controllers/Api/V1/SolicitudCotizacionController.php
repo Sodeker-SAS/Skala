@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Config;
 use App\Models\solicitudes_cotizaciones;
+use App\Models\solicitudes_cotizaciones_adjuntos;
 use App\Models\clasificacion_obras;
 use App\Models\clasificacion_cotizaciones;
 use App\Models\terceros;
@@ -75,7 +76,7 @@ class SolicitudCotizacionController extends Controller
             $identificacion_creador = $data['creador']['identificacion'];
             $adjuntos = $data['adjuntos'];
 
-            dd($adjuntos);
+            // dd(count($adjuntos));
 
             // Lógica separada en helpers privados
             $id_tercero = $this->createTercero($nombre_cliente, $telefono_cliente, $correo_cliente);
@@ -101,14 +102,18 @@ class SolicitudCotizacionController extends Controller
                 'nombre_creador' => $nombre_creador,
             ]);
 
-            if ($adjuntos) {
+            if (count($adjuntos) > 0) {
                 foreach ($adjuntos as $adjunto) {
+                    $nombre = $adjunto['nombre'];
+                    $url = $adjunto['url'];
+                    $extension = $adjunto['extension'];
+
                     solicitudes_cotizaciones_adjuntos::create([
                         'id_solicitud' => $solicitud->id,
-                        'nombre' => $adjunto['nombre'],
-                        'url' => $adjunto['url'],
-                        'extension' => $adjunto['extension'],
-                        'tamanomb' => $adjunto['tamanomb'],
+                        'nombre' => $nombre,
+                        'url' => $url,
+                        'extension' => $extension,
+                        'tamanomb' => 20,
                         'id_usuario_crea' => 1,
                         'id_usuario_modifica' => 1,
                         'created_at' => date('Y-m-d H:i:s'),
