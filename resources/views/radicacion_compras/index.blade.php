@@ -3488,6 +3488,11 @@
                                                                     <i class="ri-file-pdf-line align-middle me-1 text-danger"></i>Generar PDF
                                                                 </a>
                                                             </li>
+                                                            <!-- <li>
+                                                                <a class="dropdown-item" @click="GenerarPDFMateriales2(registroSolicitud,solicitudes_materiales_linesold)" style="cursor: pointer;">
+                                                                    <i class="ri-file-pdf-line align-middle me-1 text-danger"></i>Generar PDF 2
+                                                                </a>
+                                                            </li> -->
                                                         </ul>
                                                     </div>
                                                     <button class="btn btn-success ms-1" v-show="totalMaterialSeleccionado > 0" @click="MercarMaterialSeleccionado()">
