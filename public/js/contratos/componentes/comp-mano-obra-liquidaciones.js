@@ -106,29 +106,20 @@ Vue.component("comp-mano-obra-liquidaciones", {
         },
         ActualizarManoObraLiquidacion(){
             for (const item of this.manoObraLiquidaciones) {
-                let id_lista_precio = $('#sel_lista_precio'+item.id).val();
-                let id_precios_instalaciones_lines = $('#sel_item_sap'+item.id).val();
-                let valor = $('#valor_'+item.id).val();
-                // if (id_lista_precio == 0) {
-                //     Swal.fire({
-                //         title: '¡Alerta!',
-                //         icon: 'warning',
-                //         text: "Debes seleccionar una lista de precio para todos los registros"
-                //     });
-                //     return false;
-                // }
-                // if (valor == 0 || valor == "") {
-                //     Swal.fire({
-                //         title: '¡Alerta!',
-                //         icon: 'warning',
-                //         text: "Debes digitar un valor para todos los registros"
-                //     });
-                //     return false;
-                // }
-                item.id_lista_precio = id_lista_precio;
-                item.valor = this.FormatoNumeroDB(valor);
-                item.valor = parseFloat(item.valor);
-                item.id_item_sap = id_precios_instalaciones_lines;
+                if (item.estado_pago == 0) {
+                    let id_lista_precio = $('#sel_lista_precio'+item.id).val();
+                    let id_precios_instalaciones_lines = $('#sel_item_sap'+item.id).val();
+                    let valor = $('#valor_'+item.id).val();
+                    item.id_lista_precio = id_lista_precio;
+                    item.id_item_sap = id_precios_instalaciones_lines;
+                    item.valor = this.FormatoNumeroDB(valor);
+                    item.valor = parseFloat(item.valor);
+                }
+                if(item.estado_pago == 1){
+                    item.id_lista_precio = item.id_precios_instalaciones;
+                    item.id_item_sap = item.id_precio_sap;
+                    item.valor = item.valor;
+                }
             }
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
@@ -274,7 +265,7 @@ Vue.component("comp-mano-obra-liquidaciones", {
             const headers = [
                 "PROYECTO", "ITEM", "NOMBRE", "COD SAP", "NORMA DE REPARTO", "PROYECTO",
                 "REF.", "ALTO", "ANCHO", "M2", "CANTIDAD",
-                "M2 TOTAL", "LISTA PRECIO", "ITEM SAP", "VALOR TOTAL",
+                "M2 TOTAL", "CANT. RADICADA", "ESTADO RADICADO", "LISTA PRECIO", "ITEM SAP", "VALOR TOTAL",
                 "80%", "20%", "CANT FALTANTE", "CANT INST ACUM",
                 "M2", "CANT INST", "TOTAL M2", "RADICADO", "VALOR", "OBSERVACIÓN",
                 "M2", "CANT INST", "TOTAL M2", "RADICADO", "VALOR", "OBSERVACIÓN"
@@ -318,14 +309,20 @@ Vue.component("comp-mano-obra-liquidaciones", {
             let rowIndex = headerRowIndex + 1;
             for (const item of this.manoObraLiquidaciones) {
                 const id_lista = $('#sel_lista_precio' + item.id).val();
-                const nombre_lista = id_lista == 0 ? " - " : this.listas_precios.find(lista => lista.id == id_lista)?.nombre ?? " - ";
                 const id_item_sap = $('#sel_item_sap' + item.id).val();
+                let nombre_lista = " - ";
                 let itemSapObj = null;
-                if (id_item_sap != 0) {
+                if (id_item_sap != 0 && item.estado_pago != 1) {
                     itemSapObj = item.sap.find(sap => sap.id_precios_instalaciones_lines == id_item_sap);
+                    nombre_lista = id_lista == 0 ? " - " : this.listas_precios.find(lista => lista.id == id_lista)?.nombre ?? " - ";
+                }
+                if (item.estado_pago == 1) {
+                    itemSapObj = item.sap.find(sap => sap.item == item.item_sap);
+                    nombre_lista = item.nombre_lista_precio ?? " - ";
                 }
                 const item_sap = itemSapObj?.item ?? " - ";
-                const descripcion_item_sap = itemSapObj?.descripcion ?? " - ";
+                let descripcion_item_sap = itemSapObj?.descripcion ?? " - ";
+
                 let valor = parseFloat(this.FormatoNumeroDB($('#valor_' + item.id).val() || 0));
                 let valor_80 = parseFloat(valor * 0.8);
                 let valor_20 = parseFloat(valor * 0.2);
@@ -343,6 +340,8 @@ Vue.component("comp-mano-obra-liquidaciones", {
                     this.FormatearNumeroMostrar((item.largo * item.ancho) / 1000000) ?? " - ",
                     item.cantidad ?? " - ",
                     this.FormatearNumeroMostrar(item.m2_total) ?? " - ",
+                    item.cantidad_radicada ?? " - ",
+                    item.estado_radicado == 1 ? "Radicado" : "No Radicado",
                     nombre_lista ?? " - ",
                     item_sap ?? " - ",
                     this.FormatearNumeroMostrar(valor) ?? " - ",
@@ -620,7 +619,6 @@ Vue.component("comp-mano-obra-liquidaciones", {
             }
         },
         ActualizarEstadoPago(id) {
-            // for (const item of this.manoObraLiquidaciones) {
             let id_lista_precio = $('#sel_lista_precio'+id).val();
             let id_item_sap = $('#sel_item_sap'+id).val();
             let valor = $('#valor_'+id).val();
@@ -653,7 +651,6 @@ Vue.component("comp-mano-obra-liquidaciones", {
             valor = this.FormatoNumeroDB(valor);
             item.valor = parseFloat(valor);
             item.id_item_sap = id_item_sap;
-            // }
             const registro = {
                 id_mano_obra: id,
                 id_precios_instalaciones: item.id_lista_precio,
@@ -706,6 +703,22 @@ Vue.component("comp-mano-obra-liquidaciones", {
                 item.valor = this.FormatoNumeroDB(valor);
                 item.valor = parseFloat(item.valor);
                 item.id_item_sap = id_precios_instalaciones_lines;
+                if (id_lista_precio == 0) {
+                    Swal.fire({
+                        title: '¡Alerta!',
+                        icon: 'warning',
+                        text: "Por favor, seleccione una lista de precio para todos los registros seleccionados"
+                    });
+                    return false;
+                }
+                if(id_precios_instalaciones_lines == 0){
+                    Swal.fire({
+                        title: '¡Alerta!',
+                        icon: 'warning',
+                        text: "Por favor, seleccione un item SAP de la lista de precios para todos los registros seleccionados"
+                    });
+                    return false;
+                }
             }
             if (seleccionados.length == 0) {
                 Swal.fire({

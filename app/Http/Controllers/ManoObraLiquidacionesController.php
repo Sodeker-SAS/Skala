@@ -366,8 +366,8 @@ class ManoObraLiquidacionesController extends Controller {
             foreach ($datos->manoObraLiquidacion as $item) {
                 $manoObra = mano_obra_liquidaciones::find($item->id);
                 if ($manoObra) {
-                    // $manoObra->id_precio_sap = $item->id_item_sap; //Relación entre precios_instalaciones_lines
-                    $manoObra->id_precio_sap = $item->id_precio_sap; //Relación entre precios_instalaciones_lines
+                    $manoObra->id_precio_sap = $item->id_item_sap == 0 ? null : $item->id_item_sap; //Relación entre precios_instalaciones_lines
+                    // $manoObra->id_precio_sap = $item->id_precio_sap; //Relación entre precios_instalaciones_lines
                     $manoObra->valor = $item->valor ?? 0;
                     $manoObra->id_usuario_modifica = $userId;
                     $manoObra->updated_at = now();
@@ -376,8 +376,8 @@ class ManoObraLiquidacionesController extends Controller {
                     $nuevoManoObra = new mano_obra_liquidaciones();
                     $nuevoManoObra->id_contrato = $datos->idContrato;
                     $nuevoManoObra->id_item_contrato = $item->id;
-                    // $nuevoManoObra->id_precio_sap = $item->id_item_sap;
-                    $nuevoManoObra->id_precio_sap = $item->id_precio_sap;
+                    $nuevoManoObra->id_precio_sap = $item->id_item_sap == 0 ? null : $item->id_item_sap;
+                    // $nuevoManoObra->id_precio_sap = $item->id_precio_sap;
                     $nuevoManoObra->valor = $item->valor ?? 0;
                     $nuevoManoObra->estado = 1;
                     $nuevoManoObra->id_usuario_crea = $userId;
