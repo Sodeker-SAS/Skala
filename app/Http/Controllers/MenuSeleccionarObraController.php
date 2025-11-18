@@ -18,7 +18,7 @@ class MenuSeleccionarObraController extends Controller
             $obras = DB::table('obras')
                 ->leftJoin('contratos', 'obras.id', '=', 'contratos.idObra')
                 ->where(function($query) {
-                    $query->whereIn('obras.id', [1635, 1636])
+                    $query->whereIn('obras.id', [1635, 1636, 1692])
                         ->orWhere(function($q){
                             $q->where('contratos.estado', '=', 'RADICADO')
                             ->whereIn('contratos.idLinea', [1,3,5]);
