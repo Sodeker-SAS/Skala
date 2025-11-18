@@ -101,6 +101,11 @@
                                 <i class="ri-survey-line"></i> <span>Asistencia Obras</span>
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link menu-link" href="menu-seleccionar-obra">
+                                <i class="ri-survey-line "></i> <span>Ingreso Personal</span>
+                            </a>
+                        </li>
                     @endif
 
                     @if(Auth::user()->hasRole('admin') ||
@@ -128,7 +133,7 @@
                         )
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="menu-seleccionar-obra">
-                                <i class="ri-survey-line "></i> <span>Asistencia Obra</span>
+                                <i class="ri-survey-line "></i> <span>Ingreso Personal</span>
                             </a>
                         </li>
                     @endif
