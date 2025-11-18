@@ -306,15 +306,20 @@ class ManoObraLiquidacionesController extends Controller {
                             ->get();
             foreach ($liquidaciones as $key => $liquidacion) {
                 $radicacionesItems = DB::table('radicaciones_items')
-                                        ->where('idItemContrato', $liquidacion->id_item_contrato)
-                                        ->get();
-                $liquidacion->estado_radicado_item = $radicacionesItems->every(function ($item) { //Si todos los items están en estado_item 0 (No radicado), si hay al menos uno en 1 el item está radicado
-                    return $item->estado_item == 0;
-                }) ? 0 : 1;
+                                    ->where('idItemContrato', $liquidacion->id_item_contrato)
+                                    ->get(['estadoItem']);
+                $tieneRadicado = $radicacionesItems->contains(function ($item) {
+                    return $item->estadoItem == 1;
+                });
+                $liquidacion->estado_radicado_item = $tieneRadicado ? 1 : 0;
+
                 $contratosLines = contratos_lines::find($liquidacion->id_item_contrato); //un item es un contratos_lines
+
                 $cantidadContratoLine = $contratosLines->campo14 ?? 0; //campo14 es la cantidad
                 $cantidadRadicada = $contratosLines->saldoCantidad ?? 0; //campo14 es la cantidad
+
                 $liquidacion->cantidad_radicada = $cantidadContratoLine - $cantidadRadicada;
+
                 $itemsSap = DB::table('precios_instalaciones_lines')
                             ->leftJoin('precios_instalaciones_sap_items', 'precios_instalaciones_lines.id_item_sap', '=', 'precios_instalaciones_sap_items.id')
                             ->where('precios_instalaciones_lines.id_precios_instalaciones', $liquidacion->id_precios_instalaciones)
@@ -324,7 +329,6 @@ class ManoObraLiquidacionesController extends Controller {
                 $liquidacion->nombre_obra = $contrato->nombre_obra;
                 $liquidacion->seleccionado = false;
             };
-            // dd($liquidaciones);
             $mensaje = [
                 "Titulo"=>"Éxito", "Respuesta"=>"Se listó correctamente", "Tipo"=>"success", "manoObraLiquidaciones" => $liquidaciones, "contrato" => $contrato
             ];
