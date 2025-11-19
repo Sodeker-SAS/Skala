@@ -335,6 +335,9 @@
                                         <a href="cotizaciones" class="nav-link">Cotizaciones</a>
                                     </li>
                                     <li class="nav-item">
+                                        <a href="solicitudes-cotizaciones" class="nav-link">Solicitudes Cotizaciones</a>
+                                    </li>
+                                    <li class="nav-item">
                                         <a href="materiales" class="nav-link">Materiales</a>
                                     </li>
                                     <li class="nav-item">
