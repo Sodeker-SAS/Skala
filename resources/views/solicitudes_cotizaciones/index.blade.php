@@ -8,8 +8,8 @@
         <div id="modal_solicitud" class="modal fade bs-example-modal-sm" tabindex="-1" role="dialog" data-bs-backdrop="static" aria-labelledby="mySmallModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-xs">
                 <div class="modal-content">
-                    <div class="modal-header pb-3 bg-soft-success">
-                        <h5 class="modal-title" id="mySmallModalLabel">Solicitud Cotización</h5>
+                    <div class="modal-header pb-3 bg-light">
+                        <h5 class="modal-title" id="mySmallModalLabel">Solicitud Cotización <span class="text-uppercase" v-text="'#' + registroSolicitud.codigo"></span></h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
                         </button>
                     </div>
@@ -19,26 +19,63 @@
                                 <label class="form-label mb-0">Negocio</label>
                                 <p class="text-uppercase text-muted mb-0" v-text="registroSolicitud.obra"></p>
                             </div>
-                            <div class="col-md-12 mb-3">
+                        </div>
+                        <div class="row">
+                            <div class="col-6 mb-3">
                                 <label  class="form-label mb-0">Fecha</label>
-                                <p class="text-uppercase text-muted mb-0" v-text="convertirFechaMostrar(registroSolicitud.fecha_creacion)"></p>
+                                <p class="text-uppercase text-muted mb-0" v-text="registroSolicitud.fecha_creacion"></p>
                             </div>
-                            <div class="col-md-12 mb-3">
+                            <div class="col-6 mb-3">
                                 <label class="form-label mb-0">Asesor</label>
                                 <p class="text-uppercase text-muted mb-0" v-text="registroSolicitud.asesor"></p>
                             </div>
-                            <div class="col-md-12 mb-3">
-                                <label  class="form-label mb-0">Empresa</label>
+                        </div>
+                        <div class="row">
+                            <div class="col-6 mb-3">
+                                <label  class="form-label mb-0">Cliente</label>
                                 <p class="text-uppercase text-muted mb-0" v-text="registroSolicitud.tercero ? registroSolicitud.tercero : 'Sin Empresa Asignada'"></p>
                             </div>
-                            <div class="col-md-12 mb-3">
+                            <div class="col-6 mb-3">
+                                <label  class="form-label mb-0">Tipo cotización</label>
+                                <p class="text-uppercase text-muted mb-0" v-text="registroSolicitud.tipo_cotizacion ? registroSolicitud.tipo_cotizacion : 'Sin definir'"></p>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12 mb-3">
                                 <label class="form-label mb-0">Presupuestador</label>
-                                <p v-show="tipo_user != 'asistentecomercial' || (tipo_user == 'asistentecomercial' && estado_solicitud_cotizacion != 1)" class="text-uppercase text-muted mb-0" v-text="registroSolicitud.presupuestador != null ? registroSolicitud.presupuestador : 'Sin Presupuestador Asignado'"></p>
-                                <div v-show="tipo_user == 'asistentecomercial' && estado_solicitud_cotizacion == 1" class="mt-1">
+                                <p v-if="registroSolicitud.presupuestador" class="text-uppercase text-muted mb-0" v-text="registroSolicitud.presupuestador"></p>
+                                <div v-if="!registroSolicitud.presupuestador && (tipo_user == 'asistentecomercial' || tipo_user == 'admin')" class="mt-1 d-flex gap-2">
                                     <select id="sel_presupuestador" class="form-control selectSolicitudesCotizaciones">
                                         <option value="0">Seleccione...</option>
                                         <option :value="presupuestador.id" class="text-uppercase" v-for="presupuestador in presupuestadores" v-text="presupuestador.name"></option>
                                     </select>
+                                    <button type="button" class="btn btn-success btn" @click="AsignarPresupuestador()">
+                                        <i class="ri-save-line"></i>
+                                    </button>
+                                </div>
+                                <p v-if="!registroSolicitud.presupuestador && tipo_user != 'asistentecomercial' && tipo_user != 'admin'" class="text-uppercase text-muted mb-0">Sin Presupuestador Asignado</p>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-6">
+                                <label class="form-label mb-0">Estado</label>
+                                <p>
+                                    <span class="badge badge-soft-warning text-uppercase" v-if="registroSolicitud.estado == 0">Pendiente</span>
+                                    <span class="badge badge-soft-secondary text-uppercase" v-if="registroSolicitud.estado == 1">En Proceso</span>
+                                </p>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label mb-0">Actividad</label>
+                                <div class="d-flex align-items-center gap-2">
+                                    <p class="mb-0">
+                                        <span class="badge badge-soft-warning text-uppercase" v-if="registroSolicitud.estado_presupuesto == 1">En presupuesto</span>
+                                        <span class="badge badge-soft-info text-uppercase" v-if="registroSolicitud.estado_presupuesto == 2">Esperando Precio Proveedor</span>
+                                        <span class="badge badge-soft-warning text-uppercase" v-if="registroSolicitud.estado_presupuesto == 3">Esperando Valoración Ingeniería</span>
+                                        <span class="badge badge-soft-dark text-uppercase" v-if="registroSolicitud.estado_presupuesto == 4">Esperando Respuesta Asesor</span>
+                                    </p>
+                                    <a href="javascript:void(0);" class="link-primary" @click="EditarEstado()" title="Editar Actividad">
+                                        <i class="ri-pencil-line fs-16"></i>
+                                    </a>
                                 </div>
                             </div>
                         </div>
@@ -52,9 +89,9 @@
                                             <div class="flex-shrink-0 me-3">
                                                 <div class="avatar-sm">
                                                     <div class="avatar-title bg-light text-secondary rounded fs-24">
-                                                        <i class="ri-file-pdf-fill" v-if="adjunto.extension === 'pdf' || item.extension === 'PDF'" style="color: red;"></i>
+                                                        <i class="ri-file-pdf-fill" v-if="adjunto.extension === 'pdf' || adjunto.extension === 'PDF'" style="color: red;"></i>
                                                         <i class="ri-video-line" v-else-if="adjunto.extension === 'mp4'" style="color: yellow;"></i>
-                                                        <i class="ri-file-excel-fill" v-else-if="adjunto.extension === 'xlxs' || adjunto.extension === 'xls' || item.extension === 'xlsm' " style="color: green;"></i>
+                                                        <i class="ri-file-excel-fill" v-else-if="adjunto.extension === 'xlxs' || adjunto.extension === 'xls' || adjunto.extension === 'xlsm' " style="color: green;"></i>
                                                         <i class="ri-folder-fill" v-else-if="adjunto.extension === 'docx'" style="color: blue;"></i>
                                                         <i class="ri-image-2-fill" v-else-if="adjunto.extension === 'png' || adjunto.extension === 'jpg'" style="color: blue;"></i>
                                                         <i class="ri-folder-zip-line" v-else-if="adjunto.extension === 'zip' || adjunto.extension === 'rar'" style="color: blue;"></i>
@@ -62,7 +99,7 @@
                                                         <i class="ri-file-word-fill" v-else-if="adjunto.extension === 'doc'" style="color: blue;"></i>
                                                         <i class="ri-file-excel-fill" v-else-if="adjunto.extension === 'xlsx'" style="color: green;"></i>
                                                         <i class="ri-file-text-fill" v-else-if="adjunto.extension === 'txt'"></i>
-                                                        <i class="ri-file-download-line" v-else-if="item.extension === 'dwg'"></i>
+                                                        <i class="ri-file-download-line" v-else-if="adjunto.extension === 'dwg'"></i>
                                                         <i class="ri-file-unknown-fill" v-else></i>
                                                     </div>
                                                 </div>
@@ -147,15 +184,63 @@
                         <!--end row-->
                     </form>
                 </div>
-                <div style="padding: 1%;">
-                    <table  class="table nowrap dataTable mb-0" style="border-collapse: collapse; border-spacing: 0; width: 100%" id="tabla_solicitudes_cotizaciones">
+                <ul class="nav nav-tabs nav-tabs-custom nav-success mb-0" role="tablist">
+                    <li class="nav-item" role="presentation" @click="Filtrar('TODOS')">
+                        <a class="nav-link All py-3 active show" data-bs-toggle="tab" id="All"
+                            href="#home1" role="tab" aria-selected="false" tabindex="-1">
+                            <i class="ri-apps-2-line me-1 align-bottom"></i> Todos
+                        </a>
+                    </li>
+                    <li class="nav-item" role="presentation" @click="Filtrar('CREADO')">
+                        <a class="nav-link py-3 Delivered" data-bs-toggle="tab" id="Delivered"
+                            href="#delivered" role="tab" aria-selected="false" tabindex="-1">
+                            <i class="ri-add-circle-line me-1 align-bottom"></i> Creado
+                            <span
+                                class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
+                                v-text="contratosCreados" v-if="contratosCreados > 0"> ---- CONTADOR
+                                PENDIENTE ------</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" role="presentation" @click="Filtrar('CREADO')">
+                        <a class="nav-link py-3 Delivered" data-bs-toggle="tab" id="Delivered"
+                            href="#delivered" role="tab" aria-selected="false" tabindex="-1">
+                            <i class="ri-time-line me-1 align-bottom"></i> En Proceso
+                            <span
+                                class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
+                                v-text="contratosCreados" v-if="contratosCreados > 0"> ---- CONTADOR
+                                PENDIENTE ------</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" role="presentation" @click="Filtrar('PENDIENTE')">
+                        <a class="nav-link py-3 Delivered" data-bs-toggle="tab" id="Delivered"
+                            href="#delivered" role="tab" aria-selected="false" tabindex="-1">
+                            <i class="ri-checkbox-circle-line me-1 align-bottom"></i> Aprobado
+                            <span
+                                class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
+                                v-text="contratosPendiente" v-if="contratosPendiente > 0"> ---- CONTADOR
+                                PENDIENTE ------</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" role="presentation" @click="Filtrar('VERIFICADO')">
+                        <a class="nav-link py-3 Pickups" data-bs-toggle="tab" id="Pickups"
+                            href="#pickups" role="tab" aria-selected="false" tabindex="-1">
+                            <i class="ri-close-circle-line me-1 align-bottom"></i> Anulado
+                            <span
+                                class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
+                                v-text="contratosVerificados" v-if="contratosVerificados > 0"> ---- CONTADOR
+                                verificado ------</span>
+                        </a>
+                    </li>
+                </ul>
+                <div class="table-responsive" style="padding: 1%;">
+                    <table  class="table nowrap dataTable mb-0 table-hover table-striped" style="border-collapse: collapse; border-spacing: 0; width: 100%" id="tabla_solicitudes_cotizaciones">
                         <thead class="text-muted table-light">
                             <tr>
                                 <th>Código</th>
                                 <th>Fecha</th>
-                                <th>Empresa</th>
+                                <th>Cliente</th>
                                 <th>Negocio</th>
-                                <th>Asesor</th>
+                                <th>Creador</th>
                                 <th>Presupuestador</th>
                                 <th>Estado</th>
                                 {{-- <th class="all">Acciones</th> --}}
@@ -163,18 +248,15 @@
                         </thead>
                         <tbody class="list form-check-all">
                             <tr v-for="(item, index) in solicitudes_cotizaciones" @click="MostrarSolicitud( item.id, 'ver')">
-                                <td style="cursor: pointer;" title="Ver">@{{index + 1}}</td>
-                                <td class="text-uppercase" style="cursor: pointer;" title="Ver" v-text="convertirFechaMostrar(item.fecha_creacion)"></td>
+                                <td class="text-uppercase text-info" style="cursor: pointer;" title="Código" v-text="item.codigo"></td>
+                                <td class="text-uppercase" style="cursor: pointer;" title="Ver" v-text="formatoFechaTimestamp(item.created_at)"></td>
                                 <td class="text-uppercase" style="cursor: pointer;" title="Ver" v-text="item.tercero ? item.tercero : 'No Asignado'"></td>
                                 <td class="text-uppercase" style="cursor: pointer;" title="Ver" v-text="item.obra"></td>
-                                <td class="text-uppercase" style="cursor: pointer;" title="Ver" v-text="item.asesor"></td>
-                                <td class="text-uppercase" style="cursor: pointer;" title="Ver" v-text="item.presupuestador ? item.presupuestador : 'No Asignado'"></td>
+                                <td class="text-uppercase" style="cursor: pointer;" title="Ver" v-text="item.nombre_creador"></td>
+                                <td class="text-uppercase" :class="{'text-danger': !item.presupuestador}" style="cursor: pointer;" title="Ver" v-text="item.presupuestador ? item.presupuestador : 'No Asignado'"></td>
                                 <td class="text-uppercase" style="cursor: pointer;" title="Ver">
-                                    <span class="badge badge-soft-primary" v-if="item.estado_presupuesto == 1">Creado</span>
-                                    <span class="badge badge-soft-secondary"  v-if="item.estado_presupuesto == 2">En Cotización</span>
-                                    <span class="badge badge-soft-info"  v-if="item.estado_presupuesto == 3">Esperando Precio Proveedor</span>
-                                    <span class="badge badge-soft-warning"  v-if="item.estado_presupuesto == 4">Esperando Valoración Ingeniería</span>
-                                    <span class="badge badge-soft-dark"  v-if="item.estado_presupuesto == 5">Esperando Respuesta Asesor</span>
+                                    <span class="badge badge-soft-warning" v-if="item.estado == 0">Pendiente</span>
+                                    <span class="badge badge-soft-secondary"  v-if="item.estado == 1">En Proceso</span>
                                 </td>
                                 {{-- <td>
                                     <a class="link-primary" href="#!" style="margin-inline: 5px">

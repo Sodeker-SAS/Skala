@@ -71,11 +71,11 @@ class SolicitudCotizacionController extends Controller
             // Crear un array para los adjuntos con sus extensiones
             $adjuntos_resultado = [];
             foreach ($adjuntos as $adjunto) {
-                $extension = obtenerExtension($adjunto->nombre_adjunto);
+                $extension = $adjunto->extension;
                 $adjuntos_resultado[] = [
                     "id_registro" => $adjunto->id,
-                    "nombre_adjunto" => $adjunto->nombre_adjunto,
-                    "url_adjunto" => $adjunto->url_adjunto,
+                    "nombre_adjunto" => $adjunto->nombre,
+                    "url_adjunto" => $adjunto->url,
                     "extension" => $extension,
                 ];
             }
@@ -122,10 +122,27 @@ class SolicitudCotizacionController extends Controller
             $solicitud = solicitudes_cotizaciones::find($datos->id);
             $solicitud->id_presupuestador = $datos->id_presupuestador;
             $solicitud->fecha_asignacion_presupuestador = now();
-            $solicitud->estado_presupuesto = 2;
+            $solicitud->estado = 1;
             $solicitud->save();
             $mensaje = [
                 "Titulo" => "Éxito", "Respuesta" => "Se listó correctamente", "Tipo" => "success"
+            ];
+        }catch(\Exception $e){
+            $mensaje = [
+                "Titulo" => "Error", "Respuesta" => "Algo salió mal contacte con al administrador del sistema.", "Tipo" => "error"
+            ];
+        }
+        return json_encode($mensaje);
+    }
+
+    public function ActualizarEstado(){
+        $datos = json_decode($_POST['data']);
+        try{
+            $solicitud = solicitudes_cotizaciones::find($datos->id);
+            $solicitud->estado_presupuesto = $datos->estado_presupuesto;
+            $solicitud->save();
+            $mensaje = [
+                "Titulo" => "Éxito", "Respuesta" => "Estado actualizado correctamente", "Tipo" => "success"
             ];
         }catch(\Exception $e){
             $mensaje = [
