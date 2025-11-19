@@ -2366,5 +2366,102 @@ class ControlEnsambleController extends Controller
             ]);
         }
     }
+    public function DistribuirCantidadMaterial(){
+        $datos = json_decode($_POST['data']);  // Recibimos los datos enviados por Vue.js
+        $ordenesSeleccionadas = $datos->ordenesSeleccionadas ?? [];
+        $materiales = $datos->materiales ?? [];
+    
+        try {
+            // Comenzamos a calcular la distribución para cada material
+            $resultados = [];
+    
+            foreach ($materiales as $material) {
+                $cantidadTotal = $material->cantidad_solicitada;
+    
+                if ($cantidadTotal > 0 && count($ordenesSeleccionadas) > 0) {
+                    $numOrdenes = count($ordenesSeleccionadas);
+    
+                    // Verificamos si la cantidad solicitada es entera o tiene decimales
+                    $esEntero = floor($cantidadTotal) == $cantidadTotal;  // Verifica si es entero
+    
+                    // Si es entero, distribuimos sin decimales
+                    if ($esEntero) {
+                        // La cantidad base será el número entero de la cantidad total dividido por las órdenes seleccionadas
+                        $cantidadBase = floor($cantidadTotal / $numOrdenes);  // División exacta para enteros
+                        // El residuo será la diferencia entre la cantidad total y la cantidad base por número de órdenes
+                        $residuo = $cantidadTotal - ($cantidadBase * $numOrdenes);
+    
+                        // Si hay residuo, lo distribuimos de manera equitativa entre las órdenes
+                        $materialDistribuido = [];
+                        foreach ($ordenesSeleccionadas as $orden) {
+                            // Asignar la cantidad base a cada orden
+                            $materialDistribuido[] = [
+                                'orden_id' => $orden->id,
+                                'cantidad_solicitada' => $cantidadBase
+                            ];
+                        }
+    
+                        // Distribuir el residuo
+                        $i = 0;
+                        while ($residuo > 0) {
+                            // Asignamos 1 unidad extra a las primeras órdenes
+                            $materialDistribuido[$i % $numOrdenes]['cantidad_solicitada'] += 1;
+                            $residuo -= 1;  // Reducir el residuo
+                            $i++;
+                        }
+    
+                    } else {
+                        // Si es decimal, distribuimos con decimales
+                        $cantidadBase = round($cantidadTotal / $numOrdenes, 2);  // Redondeo a 2 decimales
+                        $residuo = round($cantidadTotal - ($cantidadBase * $numOrdenes), 2);  // Redondeo el residuo
+    
+                        // Guardamos la distribución por material
+                        $materialDistribuido = [];
+    
+                        // Distribuir la cantidad base entre las órdenes seleccionadas
+                        foreach ($ordenesSeleccionadas as $orden) {
+                            $materialDistribuido[] = [
+                                'orden_id' => $orden->id,
+                                'cantidad_solicitada' => round($cantidadBase, 2)  // Redondear a 2 decimales
+                            ];
+                        }
+    
+                        // Distribuir el residuo de manera equitativa entre las órdenes seleccionadas
+                        $i = 0;
+                        while ($residuo > 0) {
+                            // Si hay residuo, se añade 0.01 unidad a las órdenes cíclicamente
+                            $materialDistribuido[$i % $numOrdenes]['cantidad_solicitada'] = round(
+                                $materialDistribuido[$i % $numOrdenes]['cantidad_solicitada'] + 0.01, 2
+                            );
+                            $residuo -= 0.01;  // Reducir el residuo
+                            $i++;
+                        }
+                    }
+    
+                    // Guardar la distribución de este material
+                    $resultados[] = [
+                        'material_id' => $material->id,
+                        'distribucion' => $materialDistribuido,
+                    ];
+                }
+            }
+    
+            // Devolver la respuesta con los materiales distribuidos
+            return json_encode([
+                "Tipo" => "success",
+                "Respuesta" => "Cálculos realizados correctamente.",
+                "materiales_distribuidos" => $resultados
+            ]);
+        } catch (\Throwable $th) {
+            return json_encode([
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salió mal. Contáctese con el administrador del sistema.",
+                "Tipo" => "error",
+                "Error" => $th->getMessage(),
+            ]);
+        }
+    }
+      
+    
 
 }

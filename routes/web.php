@@ -959,6 +959,7 @@ Route::post('MercarMaterialesSeleccionados', [ControlEnsambleController::class, 
 Route::post('ConsultarSolicitudesSeleccionadas', [ControlEnsambleController::class, 'ConsultarSolicitudesSeleccionadas'])->middleware('auth');
 Route::post('RecibirMaterial', [ControlEnsambleController::class, 'RecibirMaterial'])->middleware('auth');
 Route::post('RecibirMaterialSeleccionado', [ControlEnsambleController::class, 'RecibirMaterialSeleccionado'])->middleware('auth');
+Route::post('DistribuirCantidadMaterial', [ControlEnsambleController::class, 'DistribuirCantidadMaterial'])->middleware('auth');
 
 //=========FIN CONTROL PRODUCCION=========
 // Notificaciones

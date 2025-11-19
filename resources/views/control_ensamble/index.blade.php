@@ -519,7 +519,7 @@
                                                                 <input type="text"
                                                                     class="product-quantity mx-1 w-100 formato-miles"
                                                                     style="text-align: center; font-size: 14px;"
-                                                                    v-model="material.cantidad_solicitada"
+                                                                    :id="'txt_cantidad_solicitada_' + material.id + '_' + orden.id"
                                                                     @input="ValidarCantidadSolicitar(material, orden)"
                                                                     >
                                                                 <button type="button" class="plus" style="font-size: 18px;" @click="CambiarCantidadSolicitar(material, orden, 'sumar')"
