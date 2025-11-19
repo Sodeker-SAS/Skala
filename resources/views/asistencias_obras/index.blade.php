@@ -184,7 +184,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cleave.js/1.0.2/cleave.min.js" integrity="sha512-SvgzybymTn9KvnNGu0HxXiGoNeOi0TTK7viiG0EGn2Qbeu/NFi3JdWrJs2JHiGA1Lph+dxiDv5F9gDlcgBzjfA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
 
-    <script src="/js/global.js"></script>
-    <script src="/js/asistencias_obras/tools.js"></script>
-    <script src="/js/asistencias_obras/asistencias_obras.js"></script>
+    <script src="/js/global.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/asistencias_obras/tools.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/asistencias_obras/asistencias_obras.js?v={{ config('app.app_version') }}"></script>
 @stop
