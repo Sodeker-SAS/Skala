@@ -346,7 +346,7 @@ Vue.component("comp-cotizacion-totales", {
               <h6 class="mb-1">Descuento</h6>
               <div class="d-flex">
                 <span class="fs-12 mb-0 text-muted">{{ formatear_numeros(totales.descuento.porcentaje) }} %</span>
-                <span class="fs-12 mb-0 text-muted text-decoration-underline ms-1" 
+                <!--<span class="fs-12 mb-0 text-muted text-decoration-underline ms-1" 
                   data-bs-toggle="modal" 
                   data-bs-target="#modal-descuento" 
                   style="cursor: pointer" 
@@ -354,7 +354,7 @@ Vue.component("comp-cotizacion-totales", {
                   v-if="tipoVista != 'ver' "
                 >
                   Editar
-                </span>
+                </span> -->
               </div>
             </div>
             <div class="flex-shrink-0 text-end">
