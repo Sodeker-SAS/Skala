@@ -17,6 +17,7 @@ let vue_control_calidad = new Vue({
         ordenes_produccion_radicados_seleccionadas: [],
         formulario_calidad: [],
         formulario_calidad_orden: [],
+        ordenesSelecionadasEtiquetas: [],
         registro: {
             nombre_obra: "",
             consecutivo_radicado: "",
@@ -30,6 +31,15 @@ let vue_control_calidad = new Vue({
         evitarCambioResponsable: false,
         buscarAdjuntos: false,
         mostrarComponenteAdjuntos: false,
+        tiposEstructura: [
+            { id: 1, nombre: "HOJA" },
+            { id: 2, nombre: "MARCO" },
+            { id: 3, nombre: "PARAL" },
+            { id: 4, nombre: "TRAVESAÑO" },
+            { id: 5, nombre: "ALFAJÍA" },
+            { id: 6, nombre: "MODULO" },
+            { id: 7, nombre: "PAQUETE" },
+        ],
     },
     methods: {
         esDispositivoMovil() {
@@ -654,10 +664,10 @@ let vue_control_calidad = new Vue({
             this.$nextTick(() => {
                 for (const item of this.ordenes_produccion_radicados) {
                     const seleccionado =
-                        item.estado_ensamble == 2 &&
+                        (item.estado_ensamble == 2 &&
                         item.estado_calidad != 2 &&
                         item.actividad != 0 &&
-                        (item.origen != 2 || item.estado_silicona == 2)
+                        (item.origen != 2 || item.estado_silicona == 2)) || this.tipoUser == 'admin'
                             ? this.todos_seleccionados
                             : false;
                     item.seleccionado = seleccionado;
@@ -1689,6 +1699,343 @@ let vue_control_calidad = new Vue({
             doc.save(`Etiqueta_${consecutivo_radicado}_${fecha}.pdf`);
 
             document.body.removeChild(stage);
+        },
+        async GenerarEtiquetaPD2() {
+            // Recoger las órdenes seleccionadas y verificar los campos requeridos
+            let ordenesSeleccionadas = this.ordenesSelecionadasEtiquetas;
+            let etiquetas = [];
+
+            // Validar y construir array de etiquetas basado en cantidad de cada orden
+            for (let index = 0; index < (ordenesSeleccionadas?.length || 0); index++) {
+                let item = ordenesSeleccionadas[index];
+                // Tomar tipo de etiqueta desde el select HTML
+                item.tipo_estructura = $("#sel_tipo_etiqueta_" + index).val();
+                if (item.tipo_estructura == 0) {
+                    Swal.fire({
+                        icon: "warning",
+                        title: "¡Alerta!",
+                        text:
+                            "Debe seleccionar el tipo de etiqueta para la orden de producción " +
+                            item.orden_produccion,
+                    });
+                    return false;
+                }
+                if (
+                    item.cantidad === "" ||
+                    item.cantidad === null ||
+                    item.cantidad === undefined
+                ) {
+                    Swal.fire({
+                        icon: "warning",
+                        title: "¡Alerta!",
+                        text:
+                            "Debe ingresar la cantidad de etiquetas para la orden de producción " +
+                            item.orden_produccion,
+                    });
+                    return false;
+                }
+                // Repetir cada orden según la cantidad
+                let cantidad = parseInt(item.cantidad);
+                if (isNaN(cantidad) || cantidad <= 0) {
+                    Swal.fire({
+                        icon: "warning",
+                        title: "¡Alerta!",
+                        text:
+                            "La cantidad de etiquetas debe ser un número válido mayor a cero para la orden " +
+                            item.orden_produccion,
+                    });
+                    return false;
+                }
+                for (let n = 0; n < cantidad; n++) {
+                    // 1. Asegurar que los campos que llegan a QR sean string
+                    etiquetas.push({
+                        consecutivo_radicado: this.registro.consecutivo_radicado,
+                        nombre_obra: this.registro.nombre_obra,
+                        numero_estructura: item.numero_estructura,
+                        orden_produccion: item.orden_produccion,
+                        tipo_estructura: item.tipo_estructura,
+                        tipo_estructura_nombre: this.tiposEstructura.find(t => t.id == item.tipo_estructura).nombre,
+                    });
+                }
+            }
+
+            console.log(etiquetas);
+
+            // ===== Verificación de librerías =====
+            const jsPDFCtor =
+                (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
+            const h2c = window.html2canvas || window.html2canvas?.default;
+            const QRCodeLib = window.QRCode || window.qrcode;
+
+            if (!jsPDFCtor || !h2c || !QRCodeLib) {
+                console.error("Faltan librerías:", {
+                    jsPDF: !!jsPDFCtor,
+                    html2canvas: !!h2c,
+                    QR: !!QRCodeLib,
+                });
+                alert(
+                    "Aún no están disponibles jsPDF/html2canvas/QR. Verifica el ORDEN de los <script> CDN (colócalos antes de tu bundle y con defer)."
+                );
+                return;
+            }
+
+            // ==== Helper para esperar carga de imágenes ====
+            const setImgAndWait = (img, src) =>
+                new Promise((resolve, reject) => {
+                    img.onload = resolve;
+                    img.onerror = reject;
+                    img.src = src;
+                });
+
+            // ==== Generar QR en DataURL (idéntico a la primera función) ====
+            async function getQrDataUrl(text, opts = {}) {
+                const widthPx = opts.width || 600;
+                const ecLevel = opts.errorCorrectionLevel || "M";
+                // --- Bugfix: Convert text always to string ---
+                const safeText = text != null ? String(text) : "";
+                try {
+                    if (QRCodeLib && typeof QRCodeLib.toDataURL === "function") {
+                        return await QRCodeLib.toDataURL(safeText, {
+                            errorCorrectionLevel: ecLevel,
+                            margin: 1,
+                            width: widthPx,
+                            color: { dark: "#000000", light: "#FFFFFF" },
+                        });
+                    }
+                    if (QRCodeLib && typeof QRCodeLib.toCanvas === "function") {
+                        const cv = document.createElement("canvas");
+                        await QRCodeLib.toCanvas(cv, safeText, {
+                            errorCorrectionLevel: ecLevel,
+                            margin: 1,
+                            width: widthPx,
+                            color: { dark: "#000000", light: "#FFFFFF" },
+                        });
+                        return cv.toDataURL("image/png");
+                    }
+                    if (typeof window.qrcode === "function") {
+                        const ec = ecLevel.toUpperCase();
+                        const qr = window.qrcode(0, ec);
+                        qr.addData(safeText);
+                        qr.make();
+                        const modules = qr.getModuleCount();
+                        const cell = Math.max(1, Math.floor(widthPx / modules));
+                        const margin = 2;
+                        return qr.createDataURL(cell, margin);
+                    }
+                    throw new Error("No hay implementación de QR disponible.");
+                } catch (qrErr) {
+                    console.error("Error generando QR para:", safeText, qrErr);
+                    throw qrErr;
+                }
+            }
+
+            // ==== Estilos HTML (logo quitado de CSS, marca ajustada a la derecha) ====
+            const estilos = `
+   <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family: "Helvetica", "Arial", sans-serif; color:#000; }
+
+    .etiqueta-global {
+        width: 90mm;
+        height: 40mm;
+        background: #fff;
+        position: relative;
+    }
+
+    .content-label {
+        position: absolute;
+        left: 14mm;
+        top: 3mm;
+        width: 73mm;
+        height: 34mm;
+
+        display: grid;
+        grid-template-columns: 1fr 20mm; /* IZQ | DER */
+        gap: 2mm;
+    }
+
+    /* === COLUMNA IZQUIERDA === */
+    .col-izq {
+        display: flex; flex-direction: column; justify-content: space-between;
+    }
+
+    .codigo-principal {
+        font-size:14px; line-height:1; letter-spacing:.4px;
+        margin-bottom: 2mm;
+    }
+
+    .nombre-obra {
+        font-size:13px; line-height:1; letter-spacing:.4px;
+    }
+
+    .tipo {
+        font-size:12px; line-height:1; letter-spacing:.4px;
+    }
+
+    .estructura {
+        font-size:12px; line-height:1; letter-spacing:.4px;
+        margin-bottom: 2mm;
+    }
+
+    /* === COLUMNA DERECHA (QR + código + SODEKER) === */
+    .col-der {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        text-align: center;
+    }
+
+    .qr {
+        width: 16mm;
+        height: 16mm;
+        display: block;
+        object-fit: contain;
+        margin: 0 auto;
+    }
+
+    
+    .codigo-qr-texto {
+        font-size:13px; line-height:1; letter-spacing:.4px;
+    }
+
+    .marca-sodeker {
+        margin-top: 9mm;
+        font-size: 10px;
+        white-space: nowrap;
+        text-align: center;
+    }
+</style>
+
+`;
+
+            // ==== Crear el PDF con todas las etiquetas ====
+            const PT_MM = 2.83465;
+            const widthPt = 90 * PT_MM;     // 90mm ancho total
+            const heightPt = 40 * PT_MM;    // 40mm alto total
+            const doc = new jsPDFCtor({
+                unit: "pt",
+                format: [widthPt, heightPt],
+                orientation: "landscape",
+                compress: true,
+            });
+
+            for (let idx = 0; idx < etiquetas.length; idx++) {
+                const etq = etiquetas[idx];
+
+                // --- SANITIZE DATA for QR ---
+                const qrValue = etq.orden_produccion;
+
+                // ----- Generar UI temporal -----
+                const stage = document.createElement("div");
+                stage.style.position = "fixed";
+                stage.style.left = "-10000px";
+                stage.style.top = "0";
+                stage.style.opacity = "0";
+                stage.innerHTML = `
+                    ${estilos}
+                    <div class="etiqueta-global">
+                        <div class="content-label">
+
+                            <!-- COLUMNA IZQUIERDA -->
+                            <div class="col-izq">
+                                <div>
+                                    <div class="codigo-principal">${this.registro.consecutivo_radicado}</div>
+                                    <div class="nombre-obra">${this.registro.nombre_obra}</div>
+                                </div>
+                                <div class="estructura">
+                                    Est: ${this.completarConCeros(etq.numero_estructura)}<br>
+                                    <br>
+                                    Tipo: ${etq.tipo_estructura_nombre}
+                                </div>
+                            </div>
+
+                            <!-- COLUMNA DERECHA -->
+                            <div class="col-der">
+                                <img class="qr" alt="QR" />
+                                <div class="codigo-qr-texto">${etq.orden_produccion}</div>
+                                <div class="marca-sodeker">Sodeker SAS</div>
+                            </div>
+
+                        </div>
+                    </div>
+
+
+                `;
+                document.body.appendChild(stage);
+
+                const etiquetaDom = stage.querySelector(".etiqueta-global");
+
+                const imgQR = stage.querySelector(".qr");
+                // QR: usar orden_produccion como STRING
+                let qrDataUrl = "";
+                try {
+                    qrDataUrl = await getQrDataUrl(qrValue, {
+                        width: 600,
+                        errorCorrectionLevel: "M",
+                    });
+                    await setImgAndWait(imgQR, qrDataUrl);
+                } catch (err) {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Error generando QR",
+                        text: "No se pudo generar el código QR para el consecutivo: " + qrValue,
+                    });
+                    document.body.removeChild(stage);
+                    return false;
+                }
+
+                // Captura a canvas
+                await new Promise((r) => requestAnimationFrame(r));
+                const canvas = await h2c(etiquetaDom, {
+                    scale: 2,
+                    useCORS: true,
+                    backgroundColor: "#ffffff"
+                });
+
+                const imgData = canvas.toDataURL("image/jpeg", 0.95);
+
+                // Agregar imagen a PDF
+                if (idx > 0) {
+                    doc.addPage([widthPt, heightPt], "landscape");
+                }
+                doc.addImage(imgData, "JPEG", 0, 0, widthPt, heightPt);
+
+                document.body.removeChild(stage);
+            }
+
+            // Guardar el PDF final
+            const fecha = new Date().toISOString().split("T")[0];
+            doc.save(`Etiquetas_${fecha}.pdf`);
+        },
+        AbrirModalGenerarEtiquetas() {
+            let ordenesSeleccionadas = this.ordenes_produccion_radicados.filter(
+                (item) => item.seleccionado
+            );
+            if (ordenesSeleccionadas.length == 0) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "¡Alerta!",
+                    text: "Debe seleccionar al menos una orden de producción.",
+                });
+                return;
+            }
+            this.ordenesSelecionadasEtiquetas = ordenesSeleccionadas.map((item, index) => ({
+                id: item.id,
+                orden_produccion: item.orden_produccion,
+                numero_estructura: item.numero_estructura,
+                tipo_estructura: 0,
+                cantidad: 1
+            }));
+            this.$nextTick(() => {
+                this.ordenesSelecionadasEtiquetas.forEach((item, index) => {
+                    $("#sel_tipo_etiqueta_" + index).select2({
+                        dropdownParent: $("#modalGenerarEtiquetas"),
+                    });
+                    $("#sel_tipo_etiqueta_" + index).val(0).trigger("change");
+                });
+                $("#modalGenerarEtiquetas").modal("show");
+            });
         },
     },
     created() {
