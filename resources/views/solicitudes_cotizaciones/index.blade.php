@@ -164,111 +164,144 @@
                         </div>
                     </div>
                 </div>
-                <div class="card-body border-bottom-dashed border-bottom">
-                    <form>
-                        <div class="row g-3">
-                            <div class="col-9">
+                <div class="card-body border-bottom-dashed border-bottom pt-1">
+                    <!-- <ul class="nav nav-tabs nav-tabs-custom nav-success mb-0" role="tablist">
+                        <li class="nav-item" role="presentation" @click="FiltrarSolicitudesEstado('todos')">
+                            <a class="nav-link All py-3 active show" data-bs-toggle="tab" id="All"
+                                href="#home1" role="tab" aria-selected="false" tabindex="-1">
+                                <i class="ri-apps-2-line me-1 align-bottom"></i> Todos
+                            </a>
+                        </li>
+                        <li class="nav-item" role="presentation" @click="FiltrarSolicitudesEstado(1)">
+                            <a class="nav-link py-3 Delivered" data-bs-toggle="tab" id="Delivered"
+                                href="#delivered" role="tab" aria-selected="false" tabindex="-1">
+                                <i class="ri-add-circle-line me-1 align-bottom"></i> Creado
+                                <span
+                                    class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
+                                    v-text="contratosCreados" v-if="contratosCreados > 0"> ---- CONTADOR
+                                    PENDIENTE ------</span>
+                            </a>
+                        </li>
+                        <li class="nav-item" role="presentation" @click="FiltrarSolicitudesEstado(2)">
+                            <a class="nav-link py-3 Delivered" data-bs-toggle="tab" id="Delivered"
+                                href="#delivered" role="tab" aria-selected="false" tabindex="-1">
+                                <i class="ri-time-line me-1 align-bottom"></i> En Proceso
+                                <span
+                                    class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
+                                    v-text="contratosCreados" v-if="contratosCreados > 0"> ---- CONTADOR
+                                    PENDIENTE ------</span>
+                            </a>
+                        </li>
+                        <li class="nav-item" role="presentation" @click="FiltrarSolicitudesEstado(3)">
+                            <a class="nav-link py-3 Delivered" data-bs-toggle="tab" id="Delivered"
+                                href="#delivered" role="tab" aria-selected="false" tabindex="-1">
+                                <i class="ri-checkbox-circle-line me-1 align-bottom"></i> Aprobado
+                                <span
+                                    class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
+                                    v-text="contratosPendiente" v-if="contratosPendiente > 0"> ---- CONTADOR
+                                    PENDIENTE ------</span>
+                            </a>
+                        </li>
+                        <li class="nav-item" role="presentation" @click="FiltrarSolicitudesEstado(4)">
+                            <a class="nav-link py-3 Pickups" data-bs-toggle="tab" id="Pickups"
+                                href="#pickups" role="tab" aria-selected="false" tabindex="-1">
+                                <i class="ri-close-circle-line me-1 align-bottom"></i> Anulado
+                                <span
+                                    class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
+                                    v-text="contratosVerificados" v-if="contratosVerificados > 0"> ---- CONTADOR
+                                    verificado ------</span>
+                            </a>
+                        </li>
+                        <li class="text-end col-6">
+                            <div class="col-12 mt-1">
                                 <div class="search-box">
                                     <input type="text" class="form-control search" id="txt_busqueda_solicitud" placeholder="Buscar" @input="BuscarSolicitud()">
                                     <i class="ri-search-line search-icon"></i>
                                 </div>
                             </div>
-                            <!--end col-->
-                            <div class="col-3">
-                                <select name="" id="sel_search_estado_table" class="form-select selectSolicitudes">
-                                    <option value="0">Seleccione...</option>
-                                    <option :value="clasificacion.id" class="text-uppercase" v-for="clasificacion in clasificaciones_cotizaciones" v-text="clasificacion.nombre"></option>
-                                </select>
+                        </li>
+                    </ul> -->
+                    <div class="row">
+                        <div class="col-6 px-0">
+                            <ul class="nav nav-tabs nav-tabs-custom nav-success mb-0" role="tablist">
+                                <li class="nav-item" role="presentation" @click="FiltrarSolicitudesEstado('todos')">
+                                    <a class="nav-link All py-3 active show" data-bs-toggle="tab" id="All" href="#home1" role="tab" aria-selected="false" tabindex="-1">
+                                        <i class="ri-apps-2-line me-1 align-bottom"></i> Todos
+                                    </a>
+                                </li>
+                                <li class="nav-item" role="presentation" @click="FiltrarSolicitudesEstado(1)">
+                                    <a class="nav-link py-3 Delivered" data-bs-toggle="tab" id="Delivered" href="#delivered" role="tab" aria-selected="false" tabindex="-1">
+                                        <i class="ri-add-circle-line me-1 align-bottom"></i> Creado
+                                        <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="contratosCreados" v-if="contratosCreados > 0"> ---- CONTADOR PENDIENTE ------</span>
+                                    </a>
+                                </li>
+                                <li class="nav-item" role="presentation" @click="FiltrarSolicitudesEstado(2)">
+                                    <a class="nav-link py-3 Delivered" data-bs-toggle="tab" id="Delivered" href="#delivered" role="tab" aria-selected="false" tabindex="-1">
+                                        <i class="ri-time-line me-1 align-bottom"></i> En Proceso
+                                        <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="contratosCreados" v-if="contratosCreados > 0"> ---- CONTADOR PENDIENTE ------</span>
+                                    </a>
+                                </li>
+                                <li class="nav-item" role="presentation" @click="FiltrarSolicitudesEstado(3)">
+                                    <a class="nav-link py-3 Delivered" data-bs-toggle="tab" id="Delivered" href="#delivered" role="tab" aria-selected="false" tabindex="-1">
+                                        <i class="ri-checkbox-circle-line me-1 align-bottom"></i> Aprobado
+                                        <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="contratosPendiente" v-if="contratosPendiente > 0"> ---- CONTADOR PENDIENTE ------</span>
+                                    </a>
+                                </li>
+                                <li class="nav-item" role="presentation" @click="FiltrarSolicitudesEstado(4)">
+                                    <a class="nav-link py-3 Pickups" data-bs-toggle="tab" id="Pickups" href="#pickups" role="tab" aria-selected="false" tabindex="-1">
+                                        <i class="ri-close-circle-line me-1 align-bottom"></i> Anulado
+                                        <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="contratosVerificados" v-if="contratosVerificados > 0"> ---- CONTADOR verificado ------</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- Input de búsqueda alineado a la derecha -->
+                        <div class="col-6 text-end mt-1 nav-tabs">
+                            <div class="search-box">
+                                <input type="text" class="form-control search" id="txt_busqueda_solicitud" placeholder="Buscar" @input="BuscarSolicitud()">
+                                <i class="ri-search-line search-icon"></i>
                             </div>
                         </div>
-                        <!--end row-->
-                    </form>
-                </div>
-                <ul class="nav nav-tabs nav-tabs-custom nav-success mb-0" role="tablist">
-                    <li class="nav-item" role="presentation" @click="Filtrar('TODOS')">
-                        <a class="nav-link All py-3 active show" data-bs-toggle="tab" id="All"
-                            href="#home1" role="tab" aria-selected="false" tabindex="-1">
-                            <i class="ri-apps-2-line me-1 align-bottom"></i> Todos
-                        </a>
-                    </li>
-                    <li class="nav-item" role="presentation" @click="Filtrar('CREADO')">
-                        <a class="nav-link py-3 Delivered" data-bs-toggle="tab" id="Delivered"
-                            href="#delivered" role="tab" aria-selected="false" tabindex="-1">
-                            <i class="ri-add-circle-line me-1 align-bottom"></i> Creado
-                            <span
-                                class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
-                                v-text="contratosCreados" v-if="contratosCreados > 0"> ---- CONTADOR
-                                PENDIENTE ------</span>
-                        </a>
-                    </li>
-                    <li class="nav-item" role="presentation" @click="Filtrar('CREADO')">
-                        <a class="nav-link py-3 Delivered" data-bs-toggle="tab" id="Delivered"
-                            href="#delivered" role="tab" aria-selected="false" tabindex="-1">
-                            <i class="ri-time-line me-1 align-bottom"></i> En Proceso
-                            <span
-                                class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
-                                v-text="contratosCreados" v-if="contratosCreados > 0"> ---- CONTADOR
-                                PENDIENTE ------</span>
-                        </a>
-                    </li>
-                    <li class="nav-item" role="presentation" @click="Filtrar('PENDIENTE')">
-                        <a class="nav-link py-3 Delivered" data-bs-toggle="tab" id="Delivered"
-                            href="#delivered" role="tab" aria-selected="false" tabindex="-1">
-                            <i class="ri-checkbox-circle-line me-1 align-bottom"></i> Aprobado
-                            <span
-                                class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
-                                v-text="contratosPendiente" v-if="contratosPendiente > 0"> ---- CONTADOR
-                                PENDIENTE ------</span>
-                        </a>
-                    </li>
-                    <li class="nav-item" role="presentation" @click="Filtrar('VERIFICADO')">
-                        <a class="nav-link py-3 Pickups" data-bs-toggle="tab" id="Pickups"
-                            href="#pickups" role="tab" aria-selected="false" tabindex="-1">
-                            <i class="ri-close-circle-line me-1 align-bottom"></i> Anulado
-                            <span
-                                class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
-                                v-text="contratosVerificados" v-if="contratosVerificados > 0"> ---- CONTADOR
-                                verificado ------</span>
-                        </a>
-                    </li>
-                </ul>
-                <div class="table-responsive" style="padding: 1%;">
-                    <table  class="table nowrap dataTable mb-0 table-hover table-striped" style="border-collapse: collapse; border-spacing: 0; width: 100%" id="tabla_solicitudes_cotizaciones">
-                        <thead class="text-muted table-light">
-                            <tr>
-                                <th>Código</th>
-                                <th>Fecha</th>
-                                <th>Cliente</th>
-                                <th>Negocio</th>
-                                <th>Creador</th>
-                                <th>Presupuestador</th>
-                                <th>Estado</th>
-                                {{-- <th class="all">Acciones</th> --}}
-                            </tr>
-                        </thead>
-                        <tbody class="list form-check-all">
-                            <tr v-for="(item, index) in solicitudes_cotizaciones" @click="MostrarSolicitud( item.id, 'ver')">
-                                <td class="text-uppercase text-info" style="cursor: pointer;" title="Código" v-text="item.codigo"></td>
-                                <td class="text-uppercase" style="cursor: pointer;" title="Ver" v-text="formatoFechaTimestamp(item.created_at)"></td>
-                                <td class="text-uppercase" style="cursor: pointer;" title="Ver" v-text="item.tercero ? item.tercero : 'No Asignado'"></td>
-                                <td class="text-uppercase" style="cursor: pointer;" title="Ver" v-text="item.obra"></td>
-                                <td class="text-uppercase" style="cursor: pointer;" title="Ver" v-text="item.nombre_creador"></td>
-                                <td class="text-uppercase" :class="{'text-danger': !item.presupuestador}" style="cursor: pointer;" title="Ver" v-text="item.presupuestador ? item.presupuestador : 'No Asignado'"></td>
-                                <td class="text-uppercase" style="cursor: pointer;" title="Ver">
-                                    <span class="badge badge-soft-warning" v-if="item.estado == 0">Pendiente</span>
-                                    <span class="badge badge-soft-secondary"  v-if="item.estado == 1">En Proceso</span>
-                                </td>
-                                {{-- <td>
-                                    <a class="link-primary" href="#!" style="margin-inline: 5px">
-                                        <i class="ri-pencil-line align-middle fs-16"></i>
-                                    </a>
-                                    <a class="link-danger" href="#!" style="margin-inline: 5px">
-                                        <i class="ri-delete-bin-6-line align-middle fs-16"></i>
-                                    </a>
-                                </td> --}}
-                            </tr>
-                        </tbody>
-                    </table>
+                    </div>
+                    <div class="table-responsive" style="padding: 1%;">
+                        <table  class="table nowrap dataTable mb-0 table-hover table-striped" style="border-collapse: collapse; border-spacing: 0; width: 100%" id="tabla_solicitudes_cotizaciones">
+                            <thead class="text-muted table-light">
+                                <tr>
+                                    <th>Código</th>
+                                    <th>Fecha</th>
+                                    <th>Cliente</th>
+                                    <th>Negocio</th>
+                                    <th>Creador</th>
+                                    <th>Presupuestador</th>
+                                    <th>Estado</th>
+                                    {{-- <th class="all">Acciones</th> --}}
+                                </tr>
+                            </thead>
+                            <tbody class="list form-check-all">
+                                <tr v-for="(item, index) in solicitudes_cotizaciones" @click="MostrarSolicitud( item.id, 'ver')">
+                                    <td class="text-uppercase text-info" style="cursor: pointer;" title="Código" v-text="item.codigo"></td>
+                                    <td class="text-uppercase" style="cursor: pointer;" title="Ver" v-text="formatoFechaTimestamp(item.created_at)"></td>
+                                    <td class="text-uppercase" style="cursor: pointer;" title="Ver" v-text="item.tercero ? item.tercero : 'No Asignado'"></td>
+                                    <td class="text-uppercase" style="cursor: pointer;" title="Ver" v-text="item.obra"></td>
+                                    <td class="text-uppercase" style="cursor: pointer;" title="Ver" v-text="item.nombre_creador"></td>
+                                    <td class="text-uppercase" :class="{'text-danger': !item.presupuestador}" style="cursor: pointer;" title="Ver" v-text="item.presupuestador ? item.presupuestador : 'No Asignado'"></td>
+                                    <td class="text-uppercase" style="cursor: pointer;" title="Ver">
+                                        <span class="badge badge-soft-warning" v-if="item.estado == 0">Pendiente</span>
+                                        <span class="badge badge-soft-secondary"  v-if="item.estado == 1">En Proceso</span>
+                                    </td>
+                                    {{-- <td>
+                                        <a class="link-primary" href="#!" style="margin-inline: 5px">
+                                            <i class="ri-pencil-line align-middle fs-16"></i>
+                                        </a>
+                                        <a class="link-danger" href="#!" style="margin-inline: 5px">
+                                            <i class="ri-delete-bin-6-line align-middle fs-16"></i>
+                                        </a>
+                                    </td> --}}
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>

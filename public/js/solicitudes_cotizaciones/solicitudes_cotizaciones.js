@@ -256,14 +256,24 @@ var vue_solicitudes_cotizaciones = new Vue({
                 },
             ]);
         },
-        FiltrarSolicitudesEstado(id_clasificacion) {
-            // const id_clasificacion_cotizacion = $('#sel_search_estado_table').val();
-            const id_clasificacion_cotizacion = id_clasificacion;
-            if (id_clasificacion_cotizacion == 0) {
+        FiltrarSolicitudesEstado(estado) {
+            // Asegurarse de tener copia original
+            if (!this.solicitudes_cotizacionesold || this.solicitudes_cotizacionesold.length === 0) {
+                this.solicitudes_cotizacionesold = this.solicitudes_cotizaciones;
+            }
+
+            // Mostrar todas si viene "todos" o 0
+            if (estado == "todos") {
                 this.solicitudes_cotizaciones = [...this.solicitudes_cotizacionesold];
             } else {
-                this.solicitudes_cotizaciones = this.solicitudes_cotizacionesold.filter(solicitud => solicitud.estado_presupuesto == id_clasificacion);
+                // Filtrar por el campo 'estado' de cada solicitud
+                const estadoStr = estado.toString();
+                this.solicitudes_cotizaciones = this.solicitudes_cotizacionesold.filter(solicitud => {
+                    return solicitud.estado != null && solicitud.estado.toString() == estadoStr;
+                });
             }
+
+            // Reiniciar DataTable
             if ($.fn.dataTable.isDataTable("#tabla_solicitudes_cotizaciones")) {
                 let table = $("#tabla_solicitudes_cotizaciones").DataTable();
                 table.destroy();
@@ -277,7 +287,6 @@ var vue_solicitudes_cotizaciones = new Vue({
         formatoFechaTimestamp(fecha) {
             return vue_global.formatoFechaTimestamp(fecha);
         },
-        
         initSelect2() {
             setTimeout(() => {
                 $(".selectSolicitudes").select2({
@@ -340,8 +349,41 @@ var vue_solicitudes_cotizaciones = new Vue({
                 },
             ]);
         },
-    },
+        EnviarCorreoPresupuestador() {
+            let asunto = "Prueba Solicitud - Solocitudes Cotizaciones";
+            let destinatariosArray = [
+                "desarrollo5@sodeker.co", "desarrollo2@sodeker.co"
+            ];
+            let cuerpoMensaje = "Este es un mensaje de prueba.";
+            let comentario = "Este es un comentario de prueba.";
+            // const urlBase = window.location.origin;
+            // const enlace = `${urlBase}/${ruta}?id=${this.registroSeguimiento.idRegistro}`;
+            const enlace = `https://skala.com.co/solicitudes_cotizaciones`;
 
+            let cuerpoBoton = '';
+            cuerpoBoton = `
+                <div style="text-align: center; margin: 20px 0;">
+                    <a href="${enlace}"
+                    style="background-color: #3577f1; color: white; padding: 12px 24px; text-decoration: none;
+                            border-radius: 6px; display: inline-block; font-weight: bold;">
+                        Ir a Skala
+                    </a>
+                </div>
+            `;
+
+            const cuerpoMensajeConBoton = `
+            <p>${cuerpoMensaje}</p>
+            <p><strong>Comentario:</strong> ${comentario}</p>
+            ${cuerpoBoton}
+            `;
+            vue_global.enviar_correo_estandar(
+                destinatariosArray,
+                asunto,
+                // cuerpoMensaje + " Comentario : " + comentario
+                cuerpoMensajeConBoton
+            );
+        }
+    },
     mounted() {
         $("#layout-wrapper").css("display", "");
         $("#cargando-skala").css("display", "none");

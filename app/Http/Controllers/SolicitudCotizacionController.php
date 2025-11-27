@@ -122,6 +122,7 @@ class SolicitudCotizacionController extends Controller
             $solicitud = solicitudes_cotizaciones::find($datos->id);
             $solicitud->id_presupuestador = $datos->id_presupuestador;
             $solicitud->fecha_asignacion_presupuestador = now();
+            $solicitud->estado_presupuesto = 1; //En Presupuesto
             $solicitud->estado = 1;
             $solicitud->save();
             $mensaje = [
