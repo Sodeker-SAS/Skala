@@ -260,7 +260,7 @@
                                 <div class="ms-auto d-flex gap-2">
                                     <button type="button" class="btn btn-soft-primary"
                                         v-show="countSeleccionados > 0 && tipoUser == 'admin'"
-                                        @click="GenerarEtiquetaPDF">
+                                        @click="AbrirModalGenerarEtiquetas">
                                         <span class="badge bg-danger me-2">@{{ countSeleccionados }}</span>
                                         Generar Etiquetas
                                     </button>
@@ -351,7 +351,7 @@
                                         <div class="row">
                                             <div class="col-1 px-0 d-flex align-items-center justify-content-center">
                                                 <div class="form-check mt-0"
-                                                    v-show="item.estado_ensamble == 2 && item.actividad != 0 && item.estado_calidad != 2  && (item.origen != 2 || item.estado_silicona == 2) && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble')">
+                                                    v-show="(item.estado_ensamble == 2 && item.actividad != 0 && item.estado_calidad != 2  && (item.origen != 2 || item.estado_silicona == 2) && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad'  || tipoUser == 'supervisor_ensamble')) || tipoUser == 'admin'">
                                                     <input class="form-check-input check-tamano" type="checkbox"
                                                         v-model="item.seleccionado" @change="SeleccionarOrden(item)">
                                                 </div>
@@ -964,6 +964,49 @@
                             <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cerrar</button>
                             <button type="button" class="btn btn-success btn-sm"
                                 @click="AsignarResponsableMultiple">Asignar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal fade" id="modalGenerarEtiquetas" tabindex="-1" role="dialog" aria-labelledby="modalGenerarEtiquetasLabel" aria-hidden="true">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header pb-3 bg-light">
+                            <h5 class="modal-title" id="modalGenerarEtiquetasLabel">Generar Etiquetas</h5>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row border-bottom mx-1 px-0 bg-light" style="position: sticky; top: 0; z-index: 9;">
+                                <div class="col-5 py-2">
+                                    <h6 class="mb-0">Código Orden</h6>
+                                </div>
+                                <div class="col-5 py-2" >
+                                    <h6 class="mb-0">Tipo Estructura</h6>
+                                </div>
+                                <div class="col-2 py-2 pe-3">
+                                    <h6 class="mb-0 text-end ">Cantidad</h6>
+                                </div>
+                            </div>
+                            <div style="max-height: 500px; overflow-y: auto; scrollbar-width: thin;  ">
+                                <div class="row border-bottom mx-1 px-0 " v-for="(item, index) in ordenesSelecionadasEtiquetas">
+                                    <div class="col-5 py-1 d-flex align-items-center">
+                                        <p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0"
+                                            v-text="item.orden_produccion"></p>
+                                    </div>
+                                    <div class="col-5 py-1">
+                                        <select class="form-control" :id="'sel_tipo_etiqueta_' + index">
+                                            <option value="0">Seleccione...</option>
+                                            <option :value="tipo.id" v-for="tipo in tiposEstructura" v-text="tipo.nombre"></option>
+                                        </select>
+                                    </div>
+                                    <div class="col-2 py-1">
+                                        <input type="number" placeholder="Cantidad" class="form-control text-end" v-model="item.cantidad">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cerrar</button>
+                            <button type="button" class="btn btn-success btn-sm" @click="GenerarEtiquetaPD2()" >Generar</button>
                         </div>
                     </div>
                 </div>
