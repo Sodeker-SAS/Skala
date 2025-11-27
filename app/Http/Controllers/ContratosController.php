@@ -4898,6 +4898,7 @@ class ContratosController extends Controller
         $sumAreaContratadaSub = DB::table('contratos_lines as cl')
             ->select('cl.idContrato', DB::raw('SUM(COALESCE(cl.campo16,0)) as totalAreaContratada'))
             ->whereIn('cl.idContrato', $ArrayIds)
+            ->where('cl.estado', '=', 1)
             ->groupBy('cl.idContrato');
 
         // 2) Suma de área radicada con filtros de estado
