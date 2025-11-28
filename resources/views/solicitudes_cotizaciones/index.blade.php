@@ -6,7 +6,7 @@
 @section('content')
     <div id="app">
         <div id="modal_solicitud" class="modal fade bs-example-modal-sm" tabindex="-1" role="dialog" data-bs-backdrop="static" aria-labelledby="mySmallModalLabel" aria-hidden="true">
-            <div class="modal-dialog modal-xs">
+            <div class="modal-dialog modal-lg">
                 <div class="modal-content">
                     <div class="modal-header pb-3 bg-light">
                         <h5 class="modal-title" id="mySmallModalLabel">Solicitud Cotización <span class="text-uppercase" v-text="'#' + registroSolicitud.codigo"></span></h5>
@@ -54,6 +54,19 @@
                                     </button>
                                 </div>
                                 <p v-if="!registroSolicitud.presupuestador && tipo_user != 'asistentecomercial' && tipo_user != 'admin'" class="text-uppercase text-muted mb-0">Sin Presupuestador Asignado</p>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12 mb-3">
+                                <label class="form-label mb-0">Código Cotización</label>
+                                <p v-if="registroSolicitud.presupuestador" class="text-uppercase text-muted mb-0" v-text="registroSolicitud.presupuestador"></p>
+                                <div v-if="!registroSolicitud.presupuestador && (tipo_user == 'asistentecomercial' || tipo_user == 'admin')" class="mt-1 d-flex gap-2">
+                                    <input type="text" v-model="registroSolicitud.codigo_cotizacion" class=" form-control" placeholder="Ingrese Código Cotización"/>
+                                    <button type="button" class="btn btn-success btn" @click="GuardarCodigoCotizacion()">
+                                        <i class="ri-save-line"></i>
+                                    </button>
+                                </div>
+                                <!-- <p v-if="!registroSolicitud.presupuestador && tipo_user != 'asistentecomercial' && tipo_user != 'admin'" class="text-uppercase text-muted mb-0">Sin Presupuestador Asignado</p> -->
                             </div>
                         </div>
                         <div class="row">
@@ -135,6 +148,70 @@
                                                             </li>
                                                         </ul>
                                                     </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <label class="form-label mb-1">Adjuntar Cotización</label>
+                            <div v-if="!registroSolicitud.presupuestador && (tipo_user == 'asistentecomercial' || tipo_user == 'admin')" class="mt-1 d-flex gap-2">
+                                <input type="file" :id="'adjunto_cotizacion' + registroSolicitud.id" :name="'adjunto_cotizacion' + registroSolicitud.id" class="form-control" accept=".pdf, image/*, .doc, .docx, .xls, .xlsx, .dwg, .dxf " name="files[]" multiple/>
+                                <button type="button" class="btn btn-success btn" @click="SubirAdjuntoCotizacion()">
+                                    <i class="ri-file-upload-line"></i>
+                                </button>
+                            </div>
+                            <div class="vstack gap-2 mt-2">
+                                <div class="border rounded border-dashed p-2" v-for="adjunto in adjuntos_cotizaciones">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-shrink-0 me-3">
+                                            <div class="avatar-sm">
+                                                <div class="avatar-title bg-light text-secondary rounded fs-24">
+                                                    <i class="ri-file-pdf-fill" v-if="adjunto.extension === 'pdf' || adjunto.extension === 'PDF'" style="color: red;"></i>
+                                                    <i class="ri-video-line" v-else-if="adjunto.extension === 'mp4'" style="color: yellow;"></i>
+                                                    <i class="ri-file-excel-fill" v-else-if="adjunto.extension === 'xlxs' || adjunto.extension === 'xls' || adjunto.extension === 'xlsm' " style="color: green;"></i>
+                                                    <i class="ri-folder-fill" v-else-if="adjunto.extension === 'docx'" style="color: blue;"></i>
+                                                    <i class="ri-image-2-fill" v-else-if="adjunto.extension === 'png' || adjunto.extension === 'jpg'" style="color: blue;"></i>
+                                                    <i class="ri-folder-zip-line" v-else-if="adjunto.extension === 'zip' || adjunto.extension === 'rar'" style="color: blue;"></i>
+                                                    <i class="ri-file-ppt-fill" v-else-if="adjunto.extension === 'ppt' || adjunto.extension === 'pptx'" style="color: orange;"></i>
+                                                    <i class="ri-file-word-fill" v-else-if="adjunto.extension === 'doc'" style="color: blue;"></i>
+                                                    <i class="ri-file-excel-fill" v-else-if="adjunto.extension === 'xlsx'" style="color: green;"></i>
+                                                    <i class="ri-file-text-fill" v-else-if="adjunto.extension === 'txt'"></i>
+                                                    <i class="ri-file-download-line" v-else-if="adjunto.extension === 'dwg'"></i>
+                                                    <i class="ri-file-unknown-fill" v-else></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="flex-grow-1 overflow-hidden">
+                                            <h5 class="fs-13 mb-1"><a href="#" class="text-body text-truncate d-block">@{{adjunto.nombre_adjunto}}</a></h5>
+                                        </div>
+                                        <div class="flex-shrink-0 ms-2">
+                                            <div class="d-flex gap-1">
+                                                    <div class=" btn btn-sm btn-icon text-muted  fs-18 dropdown" style="cursor: pointer; margin-right: 20px">
+                                                    <a
+                                                        class="shadow-none"
+                                                        data-bs-toggle="dropdown" aria-expanded="false">
+                                                        <i class="ri-more-fill"></i>
+                                                    </a>
+                                                    <ul class="dropdown-menu dropdown-menu-end">
+                                                        <li>
+                                                            <a class="dropdown-item" :href='adjunto.url_adjunto' download target="_blank" rel="noopener noreferrer">
+                                                                <i class="ri-download-2-fill me-2 align-bottom text-muted"></i>Descargar
+                                                            </a>
+                                                        </li>
+                                                        <!-- <li v-show="btnMostrar == 'editar'">
+                                                            <a class="dropdown-item" @click="CambiarPdf()">
+                                                                <i class="ri-pencil-line me-2 align-bottom text-muted"></i>Editar
+                                                            </a>
+                                                        </li>
+                                                        <li>
+                                                            <a class="dropdown-item" v-show="btnMostrar == 'editar'" @click="EliminarArchivoAdjunto(adjunto.id_registro, adjunto.url_adjunto)">
+                                                                <i class="ri-delete-bin-5-line me-2 align-bottom text-muted"></i>Eliminar
+                                                            </a>
+                                                        </li> -->
+                                                    </ul>
                                                 </div>
                                             </div>
                                         </div>
@@ -279,7 +356,7 @@
                                 </tr>
                             </thead>
                             <tbody class="list form-check-all">
-                                <tr v-for="(item, index) in solicitudes_cotizaciones" @click="MostrarSolicitud( item.id, 'ver')">
+                                <tr v-for="(item, index) in solicitudes_cotizaciones" @click="MostrarSolicitudModal( item.id, 'ver')">
                                     <td class="text-uppercase text-info" style="cursor: pointer;" title="Código" v-text="item.codigo"></td>
                                     <td class="text-uppercase" style="cursor: pointer;" title="Ver" v-text="formatoFechaTimestamp(item.created_at)"></td>
                                     <td class="text-uppercase" style="cursor: pointer;" title="Ver" v-text="item.tercero ? item.tercero : 'No Asignado'"></td>

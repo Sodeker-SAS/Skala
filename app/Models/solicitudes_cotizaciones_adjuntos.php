@@ -15,6 +15,7 @@ class solicitudes_cotizaciones_adjuntos extends Model
         'url',
         'extension',
         'tamanomb',
+        'tipo',
         'id_usuario_crea',
         'id_usuario_modifica',
         'created_at',
