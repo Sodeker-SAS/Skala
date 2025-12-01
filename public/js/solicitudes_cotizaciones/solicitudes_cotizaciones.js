@@ -13,6 +13,7 @@ var vue_solicitudes_cotizaciones = new Vue({
             tercero: "",
             estado: 0,
             estado_presupuesto: 0,
+            hasCodigoCotizacion: false,
         },
         adjuntos: [],
         adjuntos_solicitudes: [],
@@ -133,6 +134,7 @@ var vue_solicitudes_cotizaciones = new Vue({
                     this.registroSolicitud.asesor = respuesta.solicitud.nombre_creador;
                     this.registroSolicitud.tercero = respuesta.solicitud.tercero;
                     this.registroSolicitud.codigo = respuesta.solicitud.codigo;
+                    this.registroSolicitud.codigo_cotizacion = respuesta.solicitud.codigo_cotizacion;
                     this.registroSolicitud.tipo_cotizacion = respuesta.solicitud.tipo_cotizacion;
                     this.registroSolicitud.estado = respuesta.solicitud.estado;
                     this.registroSolicitud.estado_presupuesto = respuesta.solicitud.estado_presupuesto;
@@ -154,6 +156,7 @@ var vue_solicitudes_cotizaciones = new Vue({
                     $("#modal_solicitud").modal("show"); //Abre modal
                     // Inicializar select2 después de que Vue actualice el DOM
                     this.$nextTick(() => {
+                        $("#input_codigo_cotizacion").val(this.registroSolicitud.codigo_cotizacion);
                         if ($("#sel_presupuestador").length > 0) {
                             $("#sel_presupuestador").select2({
                                 dropdownParent: $("#modal_solicitud"),
@@ -281,7 +284,8 @@ var vue_solicitudes_cotizaciones = new Vue({
                         const solicitudCotizacion = respuesta.solicitud;
                         this.EnviarCorreoPresupuestador(presupuestador, solicitudCotizacion);
                         this.Listar();
-                        $("#modal_solicitud").modal("hide"); //Abre modal
+                        this.MostrarSolicitud(this.registroSolicitud.id, 'ver');
+                        // $("#modal_solicitud").modal("hide"); //Abre modal
                     }
                 },
             ]);

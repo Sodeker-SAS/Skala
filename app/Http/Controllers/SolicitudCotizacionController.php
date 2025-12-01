@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Storage;
 use Normalizer;
 
 use App\Models\solicitudes_cotizaciones_adjuntos;
+use App\Models\cotizaciones;
 date_default_timezone_set('America/Bogota');
 
 class SolicitudCotizacionController extends Controller
@@ -238,6 +239,49 @@ class SolicitudCotizacionController extends Controller
                 "Titulo" => "Éxito", "Respuesta" => "Código de cotización guardado correctamente", "Tipo" => "success"
             ];
         }catch(\Exception $e){
+            $mensaje = [
+                "Titulo" => "Error", "Respuesta" => "Algo salió mal contacte con al administrador del sistema.", "Tipo" => "error"
+            ];
+        }
+        return json_encode($mensaje);
+    }
+
+    public function ListarSolicitudesAsociadas(){
+        $userId = Auth::user()->id;
+        $solicitudes = [];
+        try{
+            $solicitudes = DB::table('solicitudes_cotizaciones')
+                                ->leftJoin('obras', 'solicitudes_cotizaciones.id_obra', 'obras.id')
+                                ->where('solicitudes_cotizaciones.id_presupuestador', '=', $userId)
+                                ->select('solicitudes_cotizaciones.*', 'obras.nombre as nombre_obra')
+                                ->get();
+            $mensaje = [
+                "Titulo" => "Éxito", "Respuesta" => "Se listó correctamente", "Tipo" => "success", "solicitudes" => $solicitudes
+            ];
+        }catch(\Exception $e){
+            $mensaje = [
+                "Titulo" => "Error", "Respuesta" => "Algo salió mal contacte con al administrador del sistema.", "Tipo" => "error", "solicitudes" => $solicitudes
+            ];
+        }
+        return json_encode($mensaje);
+    }
+
+    public function ActualizarCodigoSolicitudCotizacion(){
+        $datos = json_decode($_POST['data']);
+        $idSolicitud = $datos->idSolicitud ?? $datos->idSolicitudAnterior;
+        try{
+            $cotizacion = cotizaciones::where('id', $datos->idCotizacion)->first();
+            $cotizacion->id_solicitud_cotizacion = $datos->idSolicitud ?? null;
+            $cotizacion->save();
+
+            $solicitud = solicitudes_cotizaciones::find($idSolicitud);
+            $solicitud->codigo_cotizacion = $datos->codigoCotizacion ?? null;
+            $solicitud->save();
+            $mensaje = [
+                "Titulo" => "Éxito", "Respuesta" => "Código de solicitud de cotización guardado correctamente", "Tipo" => "success"
+            ];
+        }catch(\Exception $e){
+            // dd($e);
             $mensaje = [
                 "Titulo" => "Error", "Respuesta" => "Algo salió mal contacte con al administrador del sistema.", "Tipo" => "error"
             ];

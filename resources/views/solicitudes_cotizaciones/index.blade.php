@@ -59,9 +59,9 @@
                         <div class="row">
                             <div class="col-12 mb-3">
                                 <label class="form-label mb-0">Código Cotización</label>
-                                <p v-if="registroSolicitud.presupuestador" class="text-uppercase text-muted mb-0" v-text="registroSolicitud.presupuestador"></p>
-                                <div v-if="!registroSolicitud.presupuestador && (tipo_user == 'asistentecomercial' || tipo_user == 'admin')" class="mt-1 d-flex gap-2">
-                                    <input type="text" v-model="registroSolicitud.codigo_cotizacion" class=" form-control" placeholder="Ingrese Código Cotización"/>
+                                <!-- <p class="text-uppercase text-muted mb-0" v-text="registroSolicitud.codigo_cotizacion ? registroSolicitud.codigo_cotizacion : 'Sin Códgo'"></p> -->
+                                <div v-if="tipo_user == 'presupuestos' || tipo_user == 'asistentecomercial' || tipo_user == 'admin'" class="mt-1 d-flex gap-2">
+                                    <input type="text" id="input_codigo_cotizacion" v-model="registroSolicitud.codigo_cotizacion" class=" form-control" placeholder="Ingrese Código Cotización"/>
                                     <button type="button" class="btn btn-success btn" @click="GuardarCodigoCotizacion()">
                                         <i class="ri-save-line"></i>
                                     </button>
@@ -157,12 +157,13 @@
                         </div>
                         <div class="row">
                             <label class="form-label mb-1">Adjuntar Cotización</label>
-                            <div v-if="!registroSolicitud.presupuestador && (tipo_user == 'asistentecomercial' || tipo_user == 'admin')" class="mt-1 d-flex gap-2">
+                            <div class="mt-1 d-flex gap-2">
                                 <input type="file" :id="'adjunto_cotizacion' + registroSolicitud.id" :name="'adjunto_cotizacion' + registroSolicitud.id" class="form-control" accept=".pdf, image/*, .doc, .docx, .xls, .xlsx, .dwg, .dxf " name="files[]" multiple/>
                                 <button type="button" class="btn btn-success btn" @click="SubirAdjuntoCotizacion()">
                                     <i class="ri-file-upload-line"></i>
                                 </button>
                             </div>
+                            <p class="text-muted text-uppercase mb-0 mt-2" v-show="adjuntos_cotizaciones.length == 0">Sin Adjuntos</p>
                             <div class="vstack gap-2 mt-2">
                                 <div class="border rounded border-dashed p-2" v-for="adjunto in adjuntos_cotizaciones">
                                     <div class="d-flex align-items-center">
@@ -309,25 +310,22 @@
                                 <li class="nav-item" role="presentation" @click="FiltrarSolicitudesEstado(1)">
                                     <a class="nav-link py-3 Delivered" data-bs-toggle="tab" id="Delivered" href="#delivered" role="tab" aria-selected="false" tabindex="-1">
                                         <i class="ri-add-circle-line me-1 align-bottom"></i> Creado
-                                        <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="contratosCreados" v-if="contratosCreados > 0"> ---- CONTADOR PENDIENTE ------</span>
+                                        <!-- <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="contratosCreados" v-if="contratosCreados > 0"> ---- CONTADOR PENDIENTE ------</span> -->
                                     </a>
                                 </li>
                                 <li class="nav-item" role="presentation" @click="FiltrarSolicitudesEstado(2)">
                                     <a class="nav-link py-3 Delivered" data-bs-toggle="tab" id="Delivered" href="#delivered" role="tab" aria-selected="false" tabindex="-1">
                                         <i class="ri-time-line me-1 align-bottom"></i> En Proceso
-                                        <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="contratosCreados" v-if="contratosCreados > 0"> ---- CONTADOR PENDIENTE ------</span>
                                     </a>
                                 </li>
                                 <li class="nav-item" role="presentation" @click="FiltrarSolicitudesEstado(3)">
                                     <a class="nav-link py-3 Delivered" data-bs-toggle="tab" id="Delivered" href="#delivered" role="tab" aria-selected="false" tabindex="-1">
                                         <i class="ri-checkbox-circle-line me-1 align-bottom"></i> Aprobado
-                                        <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="contratosPendiente" v-if="contratosPendiente > 0"> ---- CONTADOR PENDIENTE ------</span>
                                     </a>
                                 </li>
                                 <li class="nav-item" role="presentation" @click="FiltrarSolicitudesEstado(4)">
                                     <a class="nav-link py-3 Pickups" data-bs-toggle="tab" id="Pickups" href="#pickups" role="tab" aria-selected="false" tabindex="-1">
                                         <i class="ri-close-circle-line me-1 align-bottom"></i> Anulado
-                                        <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-text="contratosVerificados" v-if="contratosVerificados > 0"> ---- CONTADOR verificado ------</span>
                                     </a>
                                 </li>
                             </ul>
