@@ -454,7 +454,7 @@ var vue_asistencia_obras = new Vue({
             // 8️⃣ Centrar contenido de las filas de datos, excepto ciertas columnas
             // Columnas que NO se deben centrar: Obra (6), Municipio (7), Nombre (9), Tipo Persona (10), Novedad Ausentismo (11), Observaciones Ausentismo (12)
             // Además, alinear la columna Identificación (8) a la derecha
-            const noCentrarCols = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+            const noCentrarCols = [1, 2, 3, 4, 5, 6, 7, 8];
             worksheet.eachRow({ includeEmpty: true }, (row, rowIndex) => {
                 if (rowIndex > 1) {
                     row.eachCell((cell, colNumber) => {
