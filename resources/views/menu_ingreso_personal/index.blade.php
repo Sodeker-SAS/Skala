@@ -67,7 +67,7 @@
                                     <p class="text-truncate text-muted contactlist-name mb-0 fs-12" v-text="FormatoHora12(item.hora_ingreso)"></p>
                                     <p class="text-truncate text-muted contactlist-name mb-0 fs-12" v-if="item.hora_salida" v-text="FormatoHora12(item.hora_salida)"></p>
                                     <span class="badge bg-soft-warning mt-1 text-warning" v-if="!item.hora_salida && item.tipo != 2">En Obra</span>
-                                    <span class="badge bg-soft-danger mt-1 text-danger" v-else>Ausente</span>
+                                    <span class="badge bg-soft-danger mt-1 text-danger" v-if="item.tipo == 2">Ausente</span>
                                 </div>
                             </th>
                         </tr>
