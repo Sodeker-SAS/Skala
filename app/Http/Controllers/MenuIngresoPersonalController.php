@@ -25,6 +25,7 @@ class MenuIngresoPersonalController extends Controller
             $asistencia_obra->id_personal = $datos->id_personal;
             $asistencia_obra->fecha_ingreso = $datos->fecha_ingreso;
             $asistencia_obra->hora_ingreso = $datos->hora_ingreso;
+            $asistencia_obra->observaciones = $datos->observaciones;
             $asistencia_obra->id_usuario_crea = $id_usuario;
             $asistencia_obra->id_usuario_modifica = $id_usuario;
             $asistencia_obra->created_at = date('Y-m-d H:i:s');
