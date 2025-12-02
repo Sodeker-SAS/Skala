@@ -306,6 +306,7 @@ var vue_menu_ingreso_personal = new Vue({
                             id_obra: this.id_obra,
                             fecha_ingreso: fecha_formateada,
                             hora_ingreso: hora_formateada,
+                            observaciones: this.registroPersonal.observaciones,
                         };
                         vue_global.ajax_peticion(
                             "GuardarIngresoPersonal",
