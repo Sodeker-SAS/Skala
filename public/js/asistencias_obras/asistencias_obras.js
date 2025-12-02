@@ -358,42 +358,41 @@ var vue_asistencia_obras = new Vue({
 
             // 1️⃣ Definir el nuevo orden de encabezados
             const encabezados = [
+                "Tipo Persona",
+                "Identificación",
+                "Nombre",
+                "Obra",
                 "Tipo",
+                "Novedad Ausentismo",
+                "Observaciones",
+                "Municipio",
                 "Fecha Ingreso",
                 "Fecha Salida",
                 "Hora Ingreso",
                 "Hora Salida",
-                "Obra",
-                "Municipio",
-                "Nombre",
-                "Identificación",
-                "Tipo Persona",
-                "Novedad Ausentismo",
-                "Observaciones Ausentismo"
             ];
 
             // 2️⃣ Personalizar los datos según el nuevo orden y lógica
             const datosPersonalizados = this.asistencia_obras.map((item) => ({
-                Tipo:
-                    (item.tipo == 2 ? "Ausentismo" : "Ingreso").toUpperCase(),
-                "Fecha Ingreso": item.fecha_ingreso,
-                "Fecha Salida":
-                    item.fecha_salida == "0000-00-00" ? "" : item.fecha_salida,
-                "Hora Ingreso": item.hora_ingreso,
-                "Hora Salida":
-                    item.hora_salida == "00:00:00" ? "" : item.hora_salida,
-                Obra: (item.nombre_obra || "").toUpperCase(),
-                Municipio: ((item.municipio || "") + "-" + (item.departamento || "")).toUpperCase(),
-                Nombre: (item.nombre_personal || "").toUpperCase(),
-                Identificación: item.identificacion,
                 "Tipo Persona":
                     (item.tipo_persona == 0
                         ? "Empleado"
                         : item.tipo_persona == 1
                         ? "Contratista"
                         : "Empleado Temporal").toUpperCase(),
+                "Identificación": item.identificacion,
+                "Nombre": (item.nombre_personal || "").toUpperCase(),
+                "Obra": (item.nombre_obra || "").toUpperCase(),
+                "Tipo": (item.tipo == 2 ? "Ausentismo" : "Ingreso").toUpperCase(),
                 "Novedad Ausentismo": (item.novedad || "").toUpperCase(),
-                "Observaciones Ausentismo": (item.observaciones || "").toUpperCase(),
+                "Observaciones": (item.observaciones || "").toUpperCase(),
+                "Municipio": ((item.municipio || "") + "-" + (item.departamento || "")).toUpperCase(),
+                "Fecha Ingreso": item.fecha_ingreso,
+                "Fecha Salida":
+                    item.fecha_salida == "0000-00-00" ? "" : item.fecha_salida,
+                "Hora Ingreso": item.hora_ingreso,
+                "Hora Salida":
+                    item.hora_salida == "00:00:00" ? "" : item.hora_salida,
             }));
 
             // 3️⃣ Crear y configurar el libro Excel
@@ -406,18 +405,18 @@ var vue_asistencia_obras = new Vue({
             // 5️⃣ Agregar los datos personalizados
             datosPersonalizados.forEach((item) => {
                 worksheet.addRow([
+                    item["Tipo Persona"],
+                    item["Identificación"],
+                    item["Nombre"],
+                    item["Obra"],
                     item["Tipo"],
+                    item["Novedad Ausentismo"],
+                    item["Observaciones"],
+                    item["Municipio"],
                     item["Fecha Ingreso"],
                     item["Fecha Salida"],
                     item["Hora Ingreso"],
                     item["Hora Salida"],
-                    item["Obra"],
-                    item["Municipio"],
-                    item["Nombre"],
-                    item["Identificación"],
-                    item["Tipo Persona"],
-                    item["Novedad Ausentismo"],
-                    item["Observaciones Ausentismo"],
                 ]);
             });
 
@@ -455,11 +454,11 @@ var vue_asistencia_obras = new Vue({
             // 8️⃣ Centrar contenido de las filas de datos, excepto ciertas columnas
             // Columnas que NO se deben centrar: Obra (6), Municipio (7), Nombre (9), Tipo Persona (10), Novedad Ausentismo (11), Observaciones Ausentismo (12)
             // Además, alinear la columna Identificación (8) a la derecha
-            const noCentrarCols = [1, 6, 7, 8, 9, 10, 11, 12];
+            const noCentrarCols = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
             worksheet.eachRow({ includeEmpty: true }, (row, rowIndex) => {
                 if (rowIndex > 1) {
                     row.eachCell((cell, colNumber) => {
-                        if (colNumber === 9) {
+                        if (colNumber == 2) {
                             // Identificación: alineación derecha
                             cell.alignment = {
                                 horizontal: "right",
