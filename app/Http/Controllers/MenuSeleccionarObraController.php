@@ -20,7 +20,7 @@ class MenuSeleccionarObraController extends Controller
                 ->where(function($query) {
                     $query->whereIn('obras.id', [1635, 1636, 1692])
                         ->orWhere(function($q){
-                            $q->where('contratos.estado', '=', 'RADICADO')
+                            $q->whereIn('contratos.estado', ['RADICADO', 'FINALIZADO'])
                             ->whereIn('contratos.idLinea', [1,3,5]);
                         });
                 })

@@ -119,8 +119,8 @@
                         <input class="form-control" id="autoCompletePersonal" type="search" dir="ltr" spellcheck=false autocorrect="off" autocomplete="off" autocapitalize="off" maxlength="2048" tabindex="1">
                     </div>
                 </div>
-                <div class="row" v-show="btnNostrar == 'NuevaAusencia'">
-                    <div class="col-12 mb-3">
+                <div class="row">
+                    <div class="col-12 mb-3" v-show="btnNostrar == 'NuevaAusencia'">
                         <h5 class="form-label">Novedad</h5>
                         <textarea class="form-control" v-model="registroPersonal.novedad"  placeholder="Ingrese novedad"></textarea>
                     </div>
@@ -195,7 +195,7 @@
                         <p class="text-muted text-uppercase fw-medium fs-12 mb-1">Novedad</p>
                         <h6 v-text="registroPersonal.novedad"></h6>
                     </div>
-                    <div class="mb-3" v-show="registroPersonal.tipo == 2">
+                    <div class="mb-3">
                         <p class="text-muted text-uppercase fw-medium fs-12 mb-1">Observaciones</p>
                         <h6 v-text="registroPersonal.observaciones"></h6>
                     </div>
