@@ -6598,7 +6598,6 @@ var vue_radicacion = new Vue({
             ]);
         },
         GenerarExcelOrdenesProduccion(ordenes) {
-            // Definir encabezados, claves y tipo de datos (para formato number en excel)
             const columns = [
                 { header: "Fecha", key: "created_at", type: "string" },
                 { header: "Responsable", key: "responsable", type: "string" },
@@ -6613,104 +6612,90 @@ var vue_radicacion = new Vue({
                 { header: "Observaciones", key: "observaciones", type: "string" },
                 { header: "Cliente", key: "cliente", type: "string" },
                 { header: "Tipo", key: "tipo", type: "string" },
-                { header: "M2", key: "area", type: "number" }, // area como number
+                { header: "M2", key: "area", type: "number" }, // AHORA ES NUMBER
             ];
-
+        
             const workbook = new ExcelJS.Workbook();
             const worksheet = workbook.addWorksheet("Ordenes Produccion");
-
-            // Definir columnas en el worksheet (sin tipo todavía)
+        
             worksheet.columns = columns.map(col => ({
                 header: col.header,
                 key: col.key,
             }));
-
-            // === ACTIVAR FILTROS EN EL ENCABEZADO ===
+        
+            // === ACTIVAR FILTROS ===
             worksheet.autoFilter = {
-                from: {
-                    row: 1,
-                    column: 1
-                },
-                to: {
-                    row: 1,
-                    column: columns.length
-                }
+                from: { row: 1, column: 1 },
+                to: { row: 1, column: columns.length }
             };
-
-            // Agregar filas (cada orden es una fila), asegurando formato number en los campos correspondientes
+        
+            // === AGREGAR FILAS ===
             ordenes.forEach(orden => {
                 worksheet.addRow({
                     created_at: orden.created_at.split(" ")[0] || "",
-                    responsable: "", // Campo vacío
-                    consecutivo_radicado: Number(orden.consecutivo_radicado) || "",
-                    orden_produccion: Number(orden.orden_produccion) || "",
-                    largo: Number(orden.largo) || "",
-                    alto: Number(orden.alto) || "",
-                    cantidad_perfiles_total: Number(orden.cantidad_perfiles_total) || "",
-                    cantidad_estructuras: Number(orden.cantidad_estructuras) || "",
+                    responsable: "",
+                    consecutivo_radicado: Number(orden.consecutivo_radicado) || null,
+                    orden_produccion: Number(orden.orden_produccion) || null,
+                    largo: Number(orden.largo) || null,
+                    alto: Number(orden.alto) || null,
+                    cantidad_perfiles_total: Number(orden.cantidad_perfiles_total) || null,
+                    cantidad_estructuras: Number(orden.cantidad_estructuras) || null,
                     nombreObra: orden.nombreObra ?? "",
                     asesor: "",
                     observaciones: "",
                     cliente: "",
                     tipo: "",
-                    area: Number(orden.area) || "",
+                    area: orden.area ? Number(orden.area) : null, // <-- NUMÉRICO REAL
                 });
             });
-
-            // Aplicar formato numérico a las columnas correspondientes
-            columns.forEach((col, idx) => {
-                if (col.type == "number") {
-                    // Comenzar en fila 2 (1 es encabezado)
-                    worksheet.getColumn(col.key).numFmt = "0";
+        
+            // === FORMATO NUMÉRICO ===
+            columns.forEach(col => {
+                if (col.type === "number") {
+        
+                    // Formato especial para AREA (máx 2 decimales)
+                    if (col.key === "area") {
+                        worksheet.getColumn(col.key).numFmt = "0.##";
+                    } 
+                    // Formato para números enteros
+                    else {
+                        worksheet.getColumn(col.key).numFmt = "0";
+                    }
+        
+                    // Asegurar que sean números dentro de Excel
                     worksheet.getColumn(col.key).eachCell({ includeEmpty: true }, (cell, rowNumber) => {
-                        // Solo aplica a filas > 1 (no encabezado)
-                        if (rowNumber > 1 && typeof cell.value == "number") {
+                        if (rowNumber > 1 && cell.value !== null && cell.value !== "") {
                             cell.value = Number(cell.value);
                         }
                     });
                 }
             });
-
-            // Estilizar encabezado: negrilla, fondo gris claro y CENTRAR encabezados
+        
+            // === ESTILOS ENCABEZADO ===
             const headerRow = worksheet.getRow(1);
-            headerRow.eachCell((cell, colNumber) => {
+            headerRow.eachCell((cell) => {
                 cell.fill = {
                     type: "pattern",
                     pattern: "solid",
                     fgColor: { argb: "FFDDDDDD" },
                 };
-                cell.font = {
-                    bold: true,
-                };
-                // Centrar el texto del encabezado
-                cell.alignment = {
-                    vertical: "middle",
-                    horizontal: "center",
-                    wrapText: true
-                };
+                cell.font = { bold: true };
+                cell.alignment = { vertical: "middle", horizontal: "center", wrapText: true };
             });
-
-            // Ajustar ancho de columnas: tomar el mayor entre el largo del encabezado y de cada celda de la columna
-            worksheet.columns.forEach((column, colIdx) => {
-                let maxLength = 0;
-
-                // Medir encabezado como mínimo
-                maxLength = column.header ? column.header.length : 10;
-
-                // Medir el contenido de la columna en todas las filas
-                column.eachCell &&
-                    column.eachCell({ includeEmpty: true }, (cell, rowNumber) => {
-                        const cellValue = cell.value ? cell.value.toString() : "";
-                        if (cellValue.length > maxLength) {
-                            maxLength = cellValue.length;
-                        }
-                    });
-
-                // Espacio extra para mejor visualización
+        
+            // === AJUSTE DE ANCHO DE COLUMNAS ===
+            worksheet.columns.forEach(column => {
+                let maxLength = column.header.length;
+        
+                column.eachCell({ includeEmpty: true }, (cell) => {
+                    const value = cell.value ? cell.value.toString() : "";
+                    if (value.length > maxLength) maxLength = value.length;
+                });
+        
                 column.width = maxLength + 5;
             });
-
-            // Generar y descargar archivo Excel
+        
+            // === DESCARGAR ARCHIVO ===
             workbook.xlsx.writeBuffer().then((data) => {
                 const blob = new Blob([data], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
                 const url = window.URL.createObjectURL(blob);
@@ -6720,6 +6705,7 @@ var vue_radicacion = new Vue({
                 a.click();
             });
         },
+        
 
     },
     computed: {
