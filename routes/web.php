@@ -713,6 +713,9 @@ Route::post('GuardarDetalleEnsamble', [BaseOrdenesProduccionController::class,'G
 Route::post('ListarDetallesEnsamble', [BaseOrdenesProduccionController::class,'ListarDetallesEnsamble'])->middleware('auth');
 Route::post('MostarResponsablesEnsamble', [BaseOrdenesProduccionController::class,'MostarResponsablesEnsamble'])->middleware('auth');
 //rutas para seleccion multipe de opes
+
+//reporte ordenes produccion
+Route::post('GenerarReporteOrdenesProduccion', [BaseOrdenesProduccionController::class,'GenerarReporteOrdenesProduccion'])->middleware('auth');
 //ensmable
 Route::post('ListarDetallesPorOpesSeleccionadasEnsamble', [BaseOrdenesProduccionController::class,'ListarDetallesPorOpesSeleccionadasEnsamble'])->middleware('auth');
 Route::post('GuardarDetallesOpesSeleccionadasEnsamble', [BaseOrdenesProduccionController::class,'GuardarDetallesOpesSeleccionadasEnsamble'])->middleware('auth');

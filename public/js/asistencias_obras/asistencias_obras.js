@@ -380,7 +380,8 @@ var vue_asistencia_obras = new Vue({
                         : item.tipo_persona == 1
                         ? "Contratista"
                         : "Empleado Temporal").toUpperCase(),
-                "Identificación": item.identificacion,
+                // Convertir identificación a número si es posible, de lo contrario 0
+                "Identificación": Number(item.identificacion) || 0,
                 "Nombre": (item.nombre_personal || "").toUpperCase(),
                 "Obra": (item.nombre_obra || "").toUpperCase(),
                 "Tipo": (item.tipo == 2 ? "Ausentismo" : "Ingreso").toUpperCase(),
@@ -406,7 +407,7 @@ var vue_asistencia_obras = new Vue({
             datosPersonalizados.forEach((item) => {
                 worksheet.addRow([
                     item["Tipo Persona"],
-                    item["Identificación"],
+                    item["Identificación"], // Esto será un número en Excel
                     item["Nombre"],
                     item["Obra"],
                     item["Tipo"],
@@ -441,7 +442,7 @@ var vue_asistencia_obras = new Vue({
             worksheet.columns.forEach((column) => {
                 let maxLength = 0;
                 column.eachCell({ includeEmpty: true }, (cell) => {
-                    if (cell.value) {
+                    if (cell.value !== null && cell.value !== undefined) {
                         maxLength = Math.max(
                             maxLength,
                             cell.value.toString().length
@@ -464,6 +465,8 @@ var vue_asistencia_obras = new Vue({
                                 horizontal: "right",
                                 vertical: "middle",
                             };
+                            // Asegurar formato numérico en Excel para identificación
+                            cell.numFmt = '0';
                         } else if (!noCentrarCols.includes(colNumber)) {
                             // Centrados
                             cell.alignment = {
