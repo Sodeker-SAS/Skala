@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Log;
 use App\Models\consolidadosMateriales;
 use App\Models\materiales;
 use App\Models\MaterialesHistorial;
+use Carbon\Carbon;
 date_default_timezone_set('America/Bogota');
 
 
@@ -106,7 +107,9 @@ class SyncMateriales extends Command
             $ultimaSync = materiales::max('updated_at');
             
             if ($ultimaSync) {
-                $desde = $ultimaSync;
+                // $desde = $ultimaSync;
+                // Restar 10 minutos
+                $desde = Carbon::parse($ultimaSync)->subMinutes(10)->format('Y-m-d H:i:s');
                 // $desde = '2025-11-11 00:00:00';
             }
 

@@ -6561,6 +6561,152 @@ var vue_radicacion = new Vue({
                     pdf.save(fileName);
                 });
         },
+        AbrirModalReporteOrdenes() {
+            $("#filtrosReporteOrdenesProduccion").modal("show");
+        },
+        GenerarReporteOrdenesProduccion() {
+            let fechas = $("#txt_rango_fechas_reporte").val();
+            let rangoFechas = this.ConvertirRangoFechas(fechas);
+            if(rangoFechas.fechaFin == null || rangoFechas.fechaFin == undefined || rangoFechas.fechaFin == "") {
+                rangoFechas.fechaFin = rangoFechas.fechaInicio;
+            }
+            if (rangoFechas.fechaInicio == "" || rangoFechas.fechaFin == "") {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Alerta",
+                    text: "Por favor seleccione rango de fecha para continuar",
+                });
+                return false;
+            }
+            let registro = {
+                fechaInicio: rangoFechas.fechaInicio,
+                fechaFin: rangoFechas.fechaFin,
+            };
+            vue_global.ajax_peticion("GenerarReporteOrdenesProduccion", registro, [
+                (respuesta) => {
+                    if (respuesta.Tipo == "success") {
+                        this.GenerarExcelOrdenesProduccion(respuesta.ordenes_produccion);
+                        $("#filtrosReporteOrdenesProduccion").modal("hide");
+                    }else{
+                        Swal.fire({
+                            icon: respuesta.Tipo,
+                            title: respuesta.Titulo,
+                            text: respuesta.Respuesta,
+                        });
+                    }
+                }
+            ]);
+        },
+        GenerarExcelOrdenesProduccion(ordenes) {
+            const columns = [
+                { header: "Fecha", key: "created_at", type: "string" },
+                { header: "Responsable", key: "responsable", type: "string" },
+                { header: "Radicado", key: "consecutivo_radicado", type: "number" },
+                { header: "OP", key: "orden_produccion", type: "number" },
+                { header: "Ancho (mm)", key: "largo", type: "number" },
+                { header: "Alto (mm)", key: "alto", type: "number" },
+                { header: "Perfiles", key: "cantidad_perfiles_total", type: "number" },
+                { header: "Cantidad OP", key: "cantidad_estructuras", type: "number" },
+                { header: "Obra", key: "nombreObra", type: "string" },
+                { header: "Asesor", key: "asesor", type: "string" },
+                { header: "Observaciones", key: "observaciones", type: "string" },
+                { header: "Cliente", key: "cliente", type: "string" },
+                { header: "Tipo", key: "tipo", type: "string" },
+                { header: "M2", key: "area", type: "number" }, // AHORA ES NUMBER
+            ];
+        
+            const workbook = new ExcelJS.Workbook();
+            const worksheet = workbook.addWorksheet("Ordenes Produccion");
+        
+            worksheet.columns = columns.map(col => ({
+                header: col.header,
+                key: col.key,
+            }));
+        
+            // === ACTIVAR FILTROS ===
+            worksheet.autoFilter = {
+                from: { row: 1, column: 1 },
+                to: { row: 1, column: columns.length }
+            };
+        
+            // === AGREGAR FILAS ===
+            ordenes.forEach(orden => {
+                worksheet.addRow({
+                    created_at: orden.created_at.split(" ")[0] || "",
+                    responsable: "",
+                    consecutivo_radicado: Number(orden.consecutivo_radicado) || null,
+                    orden_produccion: Number(orden.orden_produccion) || null,
+                    largo: Number(orden.largo) || null,
+                    alto: Number(orden.alto) || null,
+                    cantidad_perfiles_total: Number(orden.cantidad_perfiles_total) || null,
+                    cantidad_estructuras: Number(orden.cantidad_estructuras) || null,
+                    nombreObra: orden.nombreObra ?? "",
+                    asesor: "",
+                    observaciones: "",
+                    cliente: "",
+                    tipo: "",
+                    area: orden.area ? Number(orden.area) : null, // <-- NUMÉRICO REAL
+                });
+            });
+        
+            // === FORMATO NUMÉRICO ===
+            columns.forEach(col => {
+                if (col.type === "number") {
+        
+                    // Formato especial para AREA (máx 2 decimales)
+                    if (col.key === "area") {
+                        worksheet.getColumn(col.key).numFmt = "0.##";
+                    } 
+                    // Formato para números enteros
+                    else {
+                        worksheet.getColumn(col.key).numFmt = "0";
+                    }
+        
+                    // Asegurar que sean números dentro de Excel
+                    worksheet.getColumn(col.key).eachCell({ includeEmpty: true }, (cell, rowNumber) => {
+                        if (rowNumber > 1 && cell.value !== null && cell.value !== "") {
+                            cell.value = Number(cell.value);
+                        }
+                    });
+                }
+            });
+        
+            // === ESTILOS ENCABEZADO ===
+            const headerRow = worksheet.getRow(1);
+            headerRow.eachCell((cell) => {
+                cell.fill = {
+                    type: "pattern",
+                    pattern: "solid",
+                    fgColor: { argb: "FFDDDDDD" },
+                };
+                cell.font = { bold: true };
+                cell.alignment = { vertical: "middle", horizontal: "center", wrapText: true };
+            });
+        
+            // === AJUSTE DE ANCHO DE COLUMNAS ===
+            worksheet.columns.forEach(column => {
+                let maxLength = column.header.length;
+        
+                column.eachCell({ includeEmpty: true }, (cell) => {
+                    const value = cell.value ? cell.value.toString() : "";
+                    if (value.length > maxLength) maxLength = value.length;
+                });
+        
+                column.width = maxLength + 5;
+            });
+        
+            // === DESCARGAR ARCHIVO ===
+            workbook.xlsx.writeBuffer().then((data) => {
+                const blob = new Blob([data], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "Ordenes_Produccion.xlsx";
+                a.click();
+            });
+        },
+        
+
     },
     computed: {
         totalMaterialSeleccionado() {

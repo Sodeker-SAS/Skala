@@ -3175,9 +3175,11 @@ class BaseOrdenesProduccionController extends Controller {
                 ->when($fecha, function ($q) use ($fecha) {
                     if (strpos($fecha, ' to ') != false) {
                         [$desde, $hasta] = explode(' to ', $fecha);
-                        return $q->whereBetween('r.fecha_ok_ingenieria', [$desde, $hasta]);
+                        // return $q->whereBetween('r.fecha_ok_ingenieria', [$desde, $hasta]);
+                        return $q->whereBetween('opr.created_at', [$desde . " 00:00:00", $hasta . " 23:59:59"]);
                     } else {
-                        return $q->whereDate('r.fecha_ok_ingenieria', $fecha);
+                        // return $q->whereDate('r.fecha_ok_ingenieria', $fecha);
+                        return $q->whereBetween('opr.created_at', [$fecha . " 00:00:00", $fecha . " 23:59:59"]);
                     }
                 })
                 ->when($id_obra && $id_obra != 'todos', fn($q) => $q->where('o.id', $id_obra))
@@ -4610,6 +4612,41 @@ class BaseOrdenesProduccionController extends Controller {
                 "Tipo" => "error",
                 "ordenes_produccion_radicados_responsables" => []
             ];
+        }
+        return json_encode($mensaje);
+    }
+    public function GenerarReporteOrdenesProduccion()
+    {
+        $datos = json_decode($_POST['data']);
+        $fechaInicio = $datos->fechaInicio ?? null;
+        $fechaFin = $datos->fechaFin ?? null;
+        try {
+            // Neceito las ordenes que se creacron en ese rango de fecha si la fecha fin viene vacia tomar la misma de inicio y traerme la siguiente informacion (consecutivo_radicado, orden_produccion, ancho, alto nombreObra, area)
+            $ordenes_produccion = DB::table('ordenes_produccion_radicados')
+            ->join('radicaciones', 'ordenes_produccion_radicados.id_radicado', '=', 'radicaciones.id')
+            ->join('contratos', 'ordenes_produccion_radicados.id_contrato', '=', 'contratos.id')
+            ->join('obras', 'contratos.idObra', '=', 'obras.id')
+            ->select(
+                'ordenes_produccion_radicados.id',
+                'ordenes_produccion_radicados.created_at',
+                'radicaciones.consecutivo as consecutivo_radicado',
+                'ordenes_produccion_radicados.orden_produccion',
+                'ordenes_produccion_radicados.largo',
+                'ordenes_produccion_radicados.alto',
+                'ordenes_produccion_radicados.cantidad_perfiles_total',
+                'ordenes_produccion_radicados.cantidad_estructuras',
+                'ordenes_produccion_radicados.area',
+                'obras.nombre as nombreObra',
+            )
+            ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
+            ->whereBetween('ordenes_produccion_radicados.created_at', [$fechaInicio . " 00:00:00", $fechaFin . " 23:59:59"])
+            ->get();
+
+
+            $mensaje = ["Titulo" => "Éxito", "Respuesta" => "Reporte generado correctamente", "Tipo" => "success", "ordenes_produccion" => $ordenes_produccion];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = ["Titulo" => "Error", "Respuesta" => "Error al generar el reporte", "Tipo" => "error"];
         }
         return json_encode($mensaje);
     }
