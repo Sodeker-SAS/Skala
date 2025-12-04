@@ -5,6 +5,7 @@ var vue_solicitudes_cotizaciones = new Vue({
         solicitudes_cotizacionesold: [],
         registroSolicitud: {
             codigo: "",
+            codigo_cotizacion: "",
             obra: "",
             fecha_creacion: "",
             presupuestador: "",
@@ -12,8 +13,11 @@ var vue_solicitudes_cotizaciones = new Vue({
             tercero: "",
             estado: 0,
             estado_presupuesto: 0,
+            hasCodigoCotizacion: false,
         },
+        adjuntos: [],
         adjuntos_solicitudes: [],
+        adjuntos_cotizaciones: [],
         tipo_user: "",
         presupuestadores: [],
         clasificaciones_cotizaciones: [],
@@ -47,6 +51,24 @@ var vue_solicitudes_cotizaciones = new Vue({
             this.vaciarCampos();
             $("#modal_sistemas").modal("show");
             this.editarAdjunto = true;
+        },
+        MostrarSolicitudModal(id, tipo) {
+            this.registroSolicitud = {
+                codigo: "",
+                codigo_cotizacion: "",
+                obra: "",
+                fecha_creacion: "",
+                presupuestador: "",
+                asesor: "",
+                tercero: "",
+                estado: 0,
+                estado_presupuesto: 0,
+            };
+            $('#adjunto_cotizacion' + id).val('');
+            this.adjuntos = [];
+            this.adjuntos_solicitudes = [];
+            this.adjuntos_cotizaciones = [];
+            this.MostrarSolicitud(id, tipo);
         },
         IniciarTabla(idtabla) {
             vue_global.ajax_datatable_peticion(idtabla);
@@ -94,6 +116,9 @@ var vue_solicitudes_cotizaciones = new Vue({
             vue_global.mostrar_archivo_frame_v2(rutaUrl, extension);
         },
         MostrarSolicitud(id, tipo) {
+            this.adjuntos = [];
+            this.adjuntos_solicitudes = [];
+            this.adjuntos_cotizaciones = [];
             this.registroSolicitud.id = id;
             let registro = {
                 id: id,
@@ -102,37 +127,42 @@ var vue_solicitudes_cotizaciones = new Vue({
                 (respuesta) => {
                     this.tipo_user = respuesta.tipo_user;
                     this.estado_solicitud_cotizacion = respuesta.solicitud.estado_presupuesto;
-                    this.adjuntos_solicitudes = respuesta.adjuntos;
+                    this.adjuntos = respuesta.adjuntos;
                     this.registroSolicitud.obra = respuesta.solicitud.obra;
                     this.registroSolicitud.fecha_creacion = this.formatoFechaTimestamp(respuesta.solicitud.created_at);
                     this.registroSolicitud.presupuestador = respuesta.solicitud.presupuestador ? respuesta.solicitud.presupuestador : null;
                     this.registroSolicitud.asesor = respuesta.solicitud.nombre_creador;
                     this.registroSolicitud.tercero = respuesta.solicitud.tercero;
                     this.registroSolicitud.codigo = respuesta.solicitud.codigo;
+                    this.registroSolicitud.codigo_cotizacion = respuesta.solicitud.codigo_cotizacion;
                     this.registroSolicitud.tipo_cotizacion = respuesta.solicitud.tipo_cotizacion;
                     this.registroSolicitud.estado = respuesta.solicitud.estado;
                     this.registroSolicitud.estado_presupuesto = respuesta.solicitud.estado_presupuesto;
-                    
+                    for (const adjunto of this.adjuntos) {
+                        if (adjunto.tipo == 1) {
+                            this.adjuntos_solicitudes = [...this.adjuntos_solicitudes, adjunto];
+                        } else if (adjunto.tipo == 2) {
+                            this.adjuntos_cotizaciones = [...this.adjuntos_cotizaciones, adjunto];
+                        }
+                    }
                     // Debug para verificar el valor
                     console.log("Presupuestador asignado:", this.registroSolicitud.presupuestador);
-                    
                     // this.editarAdjunto = false;
                     if (tipo == "ver") {
                         this.btnMostrar = "ver";
                     } else {
                         this.btnMostrar = "editar";
                     }
-                    
                     $("#modal_solicitud").modal("show"); //Abre modal
-                    
                     // Inicializar select2 después de que Vue actualice el DOM
                     this.$nextTick(() => {
+                        $("#input_codigo_cotizacion").val(this.registroSolicitud.codigo_cotizacion);
                         if ($("#sel_presupuestador").length > 0) {
                             $("#sel_presupuestador").select2({
                                 dropdownParent: $("#modal_solicitud"),
                             });
                         }
-                        this.initSelect2(); 
+                        this.initSelect2();
                     });
                 },
             ]);
@@ -250,20 +280,34 @@ var vue_solicitudes_cotizaciones = new Vue({
                         timer: 1000,
                     });
                     if (respuesta.Tipo == "success") {
+                        const presupuestador = respuesta.presupuestador;
+                        const solicitudCotizacion = respuesta.solicitud;
+                        this.EnviarCorreoPresupuestador(presupuestador, solicitudCotizacion);
                         this.Listar();
-                        $("#modal_solicitud").modal("hide"); //Abre modal
+                        this.MostrarSolicitud(this.registroSolicitud.id, 'ver');
+                        // $("#modal_solicitud").modal("hide"); //Abre modal
                     }
                 },
             ]);
         },
-        FiltrarSolicitudesEstado(id_clasificacion) {
-            // const id_clasificacion_cotizacion = $('#sel_search_estado_table').val();
-            const id_clasificacion_cotizacion = id_clasificacion;
-            if (id_clasificacion_cotizacion == 0) {
+        FiltrarSolicitudesEstado(estado) {
+            // Asegurarse de tener copia original
+            if (!this.solicitudes_cotizacionesold || this.solicitudes_cotizacionesold.length === 0) {
+                this.solicitudes_cotizacionesold = this.solicitudes_cotizaciones;
+            }
+
+            // Mostrar todas si viene "todos" o 0
+            if (estado == "todos") {
                 this.solicitudes_cotizaciones = [...this.solicitudes_cotizacionesold];
             } else {
-                this.solicitudes_cotizaciones = this.solicitudes_cotizacionesold.filter(solicitud => solicitud.estado_presupuesto == id_clasificacion);
+                // Filtrar por el campo 'estado' de cada solicitud
+                const estadoStr = estado.toString();
+                this.solicitudes_cotizaciones = this.solicitudes_cotizacionesold.filter(solicitud => {
+                    return solicitud.estado != null && solicitud.estado.toString() == estadoStr;
+                });
             }
+
+            // Reiniciar DataTable
             if ($.fn.dataTable.isDataTable("#tabla_solicitudes_cotizaciones")) {
                 let table = $("#tabla_solicitudes_cotizaciones").DataTable();
                 table.destroy();
@@ -277,7 +321,6 @@ var vue_solicitudes_cotizaciones = new Vue({
         formatoFechaTimestamp(fecha) {
             return vue_global.formatoFechaTimestamp(fecha);
         },
-        
         initSelect2() {
             setTimeout(() => {
                 $(".selectSolicitudes").select2({
@@ -340,8 +383,89 @@ var vue_solicitudes_cotizaciones = new Vue({
                 },
             ]);
         },
-    },
+        EnviarCorreoPresupuestador(presupuestador, solicitudCotizacion) {
+            const asunto = `Cotización Asignada - ${solicitudCotizacion.codigo}`;
+            const destinatariosArray = [presupuestador.email];
+            const cuerpoMensaje = `Estimado/a ${presupuestador.name},
+                                    <br><br>
+                                        Se le ha asignado una nueva solicitud de cotización en Skala.
+                                        Puede acceder a los detalles de la solicitud y gestionarla a través del siguiente botón:
+                                    <br><br>`;
+            // const urlBase = window.location.origin;
+            // const enlace = `${urlBase}/${ruta}?id=${this.registroSeguimiento.idRegistro}`;
+            const enlace = `https://skala.sodeker.com/solicitudes-cotizaciones`;
 
+            const cuerpoBoton = `
+                <div style="text-align: center; margin: 20px 0;">
+                    <a href="${enlace}"
+                    style="background-color: #3577f1; color: white; padding: 12px 24px; text-decoration: none;
+                            border-radius: 6px; display: inline-block; font-weight: bold;">
+                        Ir a Skala
+                    </a>
+                </div>
+            `;
+
+            const cuerpoMensajeConBoton = `
+            <p>${cuerpoMensaje}</p>
+            ${cuerpoBoton}
+            `;
+            vue_global.enviar_correo_estandar(
+                destinatariosArray,
+                asunto,
+                cuerpoMensajeConBoton
+            );
+        },
+        SubirAdjuntoCotizacion() {
+            let fileInput = 'adjunto_cotizacion' + this.registroSolicitud.id; // Obtén el input de archivos
+            console.log('File', fileInput);
+            vue_global.ajax_archivos_multiples_peticion(
+                "SubirAdjuntoCotizacion", // URL para la petición
+                fileInput, // Pasa el ID del input de archivos
+                { id_solicitud: this.registroSolicitud.id }, // Los datos del registro que necesitas enviar
+                [
+                    (respuesta) => {
+                        if (respuesta.Tipo == "success") {
+                            Swal.fire({
+                                icon: respuesta.Tipo,
+                                title: respuesta.Titulo,
+                                text: respuesta.Respuesta,
+                                timer: 1500,
+                            });
+                            // this.Listar();
+                            this.MostrarSolicitud(this.registroSolicitud.id, 'ver');
+                        } else {
+                            Swal.fire({
+                                icon: respuesta.Tipo,
+                                title: respuesta.Titulo,
+                                text: respuesta.Respuesta,
+                                timer: 1500,
+                            });
+                        }
+                    },
+                ]
+            );
+        },
+        GuardarCodigoCotizacion() {
+            let registro = {
+                id: this.registroSolicitud.id,
+                codigo_cotizacion: this.registroSolicitud.codigo_cotizacion,
+            };
+            vue_global.ajax_peticion("GuardarCodigoCotizacion", registro, [
+                (respuesta) => {
+                    Swal.fire({
+                        icon: respuesta.Tipo,
+                        title: respuesta.Titulo,
+                        text: respuesta.Respuesta,
+                        timer: 1500,
+                    });
+                    if (respuesta.Tipo == "success") {
+                        this.Listar();
+                        this.MostrarSolicitud(this.registroSolicitud.id, 'ver');
+                    }
+                },
+            ]);
+        },
+    },
     mounted() {
         $("#layout-wrapper").css("display", "");
         $("#cargando-skala").css("display", "none");

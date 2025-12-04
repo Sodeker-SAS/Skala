@@ -15,7 +15,7 @@ class solicitudes_cotizaciones extends Model
         'tipo_negocio',
         'tipo_cotizacion',
         'etapa',
-        'id_cotizacion',
+        'codigo_cotizacion',
         'id_tercero',
         'id_negocio_api',
         'id_presupuestador',
