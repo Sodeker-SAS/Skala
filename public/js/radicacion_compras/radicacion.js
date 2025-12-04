@@ -6561,6 +6561,166 @@ var vue_radicacion = new Vue({
                     pdf.save(fileName);
                 });
         },
+        AbrirModalReporteOrdenes() {
+            $("#filtrosReporteOrdenesProduccion").modal("show");
+        },
+        GenerarReporteOrdenesProduccion() {
+            let fechas = $("#txt_rango_fechas_reporte").val();
+            let rangoFechas = this.ConvertirRangoFechas(fechas);
+            if(rangoFechas.fechaFin == null || rangoFechas.fechaFin == undefined || rangoFechas.fechaFin == "") {
+                rangoFechas.fechaFin = rangoFechas.fechaInicio;
+            }
+            if (rangoFechas.fechaInicio == "" || rangoFechas.fechaFin == "") {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Alerta",
+                    text: "Por favor seleccione rango de fecha para continuar",
+                });
+                return false;
+            }
+            let registro = {
+                fechaInicio: rangoFechas.fechaInicio,
+                fechaFin: rangoFechas.fechaFin,
+            };
+            vue_global.ajax_peticion("GenerarReporteOrdenesProduccion", registro, [
+                (respuesta) => {
+                    if (respuesta.Tipo == "success") {
+                        this.GenerarExcelOrdenesProduccion(respuesta.ordenes_produccion);
+                        $("#filtrosReporteOrdenesProduccion").modal("hide");
+                    }else{
+                        Swal.fire({
+                            icon: respuesta.Tipo,
+                            title: respuesta.Titulo,
+                            text: respuesta.Respuesta,
+                        });
+                    }
+                }
+            ]);
+        },
+        GenerarExcelOrdenesProduccion(ordenes) {
+            // Definir encabezados, claves y tipo de datos (para formato number en excel)
+            const columns = [
+                { header: "Fecha", key: "created_at", type: "string" },
+                { header: "Responsable", key: "responsable", type: "string" },
+                { header: "Radicado", key: "consecutivo_radicado", type: "number" },
+                { header: "OP", key: "orden_produccion", type: "number" },
+                { header: "Ancho (mm)", key: "largo", type: "number" },
+                { header: "Alto (mm)", key: "alto", type: "number" },
+                { header: "Perfiles", key: "cantidad_perfiles_total", type: "number" },
+                { header: "Cantidad OP", key: "cantidad_estructuras", type: "number" },
+                { header: "Obra", key: "nombreObra", type: "string" },
+                { header: "Asesor", key: "asesor", type: "string" },
+                { header: "Observaciones", key: "observaciones", type: "string" },
+                { header: "Cliente", key: "cliente", type: "string" },
+                { header: "Tipo", key: "tipo", type: "string" },
+                { header: "M2", key: "area", type: "number" }, // area como number
+            ];
+
+            const workbook = new ExcelJS.Workbook();
+            const worksheet = workbook.addWorksheet("Ordenes Produccion");
+
+            // Definir columnas en el worksheet (sin tipo todavía)
+            worksheet.columns = columns.map(col => ({
+                header: col.header,
+                key: col.key,
+            }));
+
+            // === ACTIVAR FILTROS EN EL ENCABEZADO ===
+            worksheet.autoFilter = {
+                from: {
+                    row: 1,
+                    column: 1
+                },
+                to: {
+                    row: 1,
+                    column: columns.length
+                }
+            };
+
+            // Agregar filas (cada orden es una fila), asegurando formato number en los campos correspondientes
+            ordenes.forEach(orden => {
+                worksheet.addRow({
+                    created_at: orden.created_at.split(" ")[0] || "",
+                    responsable: "", // Campo vacío
+                    consecutivo_radicado: Number(orden.consecutivo_radicado) || "",
+                    orden_produccion: Number(orden.orden_produccion) || "",
+                    largo: Number(orden.largo) || "",
+                    alto: Number(orden.alto) || "",
+                    cantidad_perfiles_total: Number(orden.cantidad_perfiles_total) || "",
+                    cantidad_estructuras: Number(orden.cantidad_estructuras) || "",
+                    nombreObra: orden.nombreObra ?? "",
+                    asesor: "",
+                    observaciones: "",
+                    cliente: "",
+                    tipo: "",
+                    area: Number(orden.area) || "",
+                });
+            });
+
+            // Aplicar formato numérico a las columnas correspondientes
+            columns.forEach((col, idx) => {
+                if (col.type == "number") {
+                    // Comenzar en fila 2 (1 es encabezado)
+                    worksheet.getColumn(col.key).numFmt = "0";
+                    worksheet.getColumn(col.key).eachCell({ includeEmpty: true }, (cell, rowNumber) => {
+                        // Solo aplica a filas > 1 (no encabezado)
+                        if (rowNumber > 1 && typeof cell.value == "number") {
+                            cell.value = Number(cell.value);
+                        }
+                    });
+                }
+            });
+
+            // Estilizar encabezado: negrilla, fondo gris claro y CENTRAR encabezados
+            const headerRow = worksheet.getRow(1);
+            headerRow.eachCell((cell, colNumber) => {
+                cell.fill = {
+                    type: "pattern",
+                    pattern: "solid",
+                    fgColor: { argb: "FFDDDDDD" },
+                };
+                cell.font = {
+                    bold: true,
+                };
+                // Centrar el texto del encabezado
+                cell.alignment = {
+                    vertical: "middle",
+                    horizontal: "center",
+                    wrapText: true
+                };
+            });
+
+            // Ajustar ancho de columnas: tomar el mayor entre el largo del encabezado y de cada celda de la columna
+            worksheet.columns.forEach((column, colIdx) => {
+                let maxLength = 0;
+
+                // Medir encabezado como mínimo
+                maxLength = column.header ? column.header.length : 10;
+
+                // Medir el contenido de la columna en todas las filas
+                column.eachCell &&
+                    column.eachCell({ includeEmpty: true }, (cell, rowNumber) => {
+                        const cellValue = cell.value ? cell.value.toString() : "";
+                        if (cellValue.length > maxLength) {
+                            maxLength = cellValue.length;
+                        }
+                    });
+
+                // Espacio extra para mejor visualización
+                column.width = maxLength + 5;
+            });
+
+            // Generar y descargar archivo Excel
+            workbook.xlsx.writeBuffer().then((data) => {
+                const blob = new Blob([data], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "Ordenes_Produccion.xlsx";
+                a.click();
+            });
+        },
+
     },
     computed: {
         totalMaterialSeleccionado() {
