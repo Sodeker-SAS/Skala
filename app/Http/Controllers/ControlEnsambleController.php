@@ -1016,14 +1016,49 @@ class ControlEnsambleController extends Controller
         $tipoUser = $datos->tipoUser ?? Auth::user()->roles->first()->name;
         $idUsuario = $datos->idUsuario ?? null;
         $solicitudes_materiales = [];
+        $codigo_radicado = $datos->filtro->codigo_radicado ?? null;
+        $referencia_material = $datos->filtro->referencia_material ?? null;
+        $descripcion_material = $datos->filtro->descripcion_material ?? null;
+        $codigo_solicitud = $datos->filtro->codigo_solicitud ?? null;
+
+        // Normalizar a minúsculas las variables de filtro
+        $codigo_radicado = $codigo_radicado != null ? mb_strtolower($codigo_radicado, 'UTF-8') : null;
+        $referencia_material = $referencia_material != null ? mb_strtolower($referencia_material, 'UTF-8') : null;
+        $descripcion_material = $descripcion_material != null ? mb_strtolower($descripcion_material, 'UTF-8') : null;
+        $codigo_solicitud = $codigo_solicitud != null ? mb_strtolower($codigo_solicitud, 'UTF-8') : null;
+
         try {
             if ($tipoUser == 'ensamble' || $tipoUser == 'ensamblador') {
-                $solicitudes_materiales = DB::table('solicitudes_materiales')
+                $query = DB::table('solicitudes_materiales')
                     ->join('radicaciones', 'solicitudes_materiales.id_radicado', '=', 'radicaciones.id')
                     ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
                     ->join('obras', 'contratos.idObra', '=', 'obras.id')
                     ->leftJoin('users', 'users.id', '=', 'solicitudes_materiales.id_usuario_crea')
-                    ->where("solicitudes_materiales.id_usuario_crea", $idUsuario)
+                    ->where("solicitudes_materiales.id_usuario_crea", $idUsuario);
+
+                if (!is_null($codigo_solicitud) && $codigo_solicitud != '') {
+                    $query->whereRaw('LOWER(solicitudes_materiales.consecutivo) like ?', ['%' . $codigo_solicitud . '%']);
+                }
+                if (!is_null($codigo_radicado) && $codigo_radicado != '' && $codigo_solicitud == null) {
+                    $query->whereRaw('LOWER(radicaciones.consecutivo) like ?', ['%' . $codigo_radicado . '%']);
+                }
+                if (
+                    (!is_null($referencia_material) && $referencia_material != '' && $codigo_solicitud == null) ||
+                    (!is_null($descripcion_material) && $descripcion_material != '' && $codigo_solicitud == null)
+                ) {
+                    $query
+                        ->join('solicitudes_materiales_lines', 'solicitudes_materiales_lines.id_solicitud_material', '=', 'solicitudes_materiales.id')
+                        ->join('materiales', 'materiales.id', '=', 'solicitudes_materiales_lines.id_material');
+                    
+                    if (!is_null($referencia_material) && $referencia_material != '' && $codigo_solicitud == null) {
+                        $query->whereRaw('LOWER(materiales.referencia) like ?', ['%' . $referencia_material . '%']);
+                    }
+                    if (!is_null($descripcion_material) && $descripcion_material != '' && $codigo_solicitud == null) {
+                        $query->whereRaw('LOWER(materiales.descripcion) like ?', ['%' . $descripcion_material . '%']);
+                    }
+                }
+
+                $solicitudes_materiales = $query
                     ->select(
                         'solicitudes_materiales.id',
                         'solicitudes_materiales.consecutivo',
@@ -1038,16 +1073,45 @@ class ControlEnsambleController extends Controller
                     ->distinct()
                     ->get()
                     ->map(function ($item) {
-                        $item->seleccionado = false; // <-- aquí agregas el campo por defecto
+                        $item->seleccionado = false;
                         return $item;
                     });
 
             }else{
-                $solicitudes_materiales = DB::table('solicitudes_materiales')
+                // Aplicar los filtros solicitados según los parámetros recibidos
+                $query = DB::table('solicitudes_materiales')
                     ->join('radicaciones', 'solicitudes_materiales.id_radicado', '=', 'radicaciones.id')
                     ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
                     ->join('obras', 'contratos.idObra', '=', 'obras.id')
-                    ->leftJoin('users', 'users.id', '=', 'solicitudes_materiales.id_usuario_crea')
+                    ->leftJoin('users', 'users.id', '=', 'solicitudes_materiales.id_usuario_crea');
+
+                if (!is_null($codigo_solicitud) && $codigo_solicitud != '') {
+                    $query->whereRaw('LOWER(solicitudes_materiales.consecutivo) like ?', ['%' . $codigo_solicitud . '%']);
+                }
+
+                // Filtro por consecutivo_radicado si viene diferente de null
+                if (!is_null($codigo_radicado) && $codigo_radicado != '' && $codigo_solicitud == null) {
+                    $query->whereRaw('LOWER(radicaciones.consecutivo) like ?', ['%' . $codigo_radicado . '%']);
+                }
+
+                // Para referencia_material o descripcion_material, hay que relacionar solicitudes_materiales_lines y materiales
+                if (
+                    (!is_null($referencia_material) && $referencia_material != '' && $codigo_solicitud == null) ||
+                    (!is_null($descripcion_material) && $descripcion_material != '' && $codigo_solicitud == null)
+                ) {
+                    $query
+                        ->join('solicitudes_materiales_lines', 'solicitudes_materiales_lines.id_solicitud_material', '=', 'solicitudes_materiales.id')
+                        ->join('materiales', 'materiales.id', '=', 'solicitudes_materiales_lines.id_material');
+
+                    if (!is_null($referencia_material) && $referencia_material != '' && $codigo_solicitud == null) {
+                        $query->whereRaw('LOWER(materiales.referencia) like ?', ['%' . $referencia_material . '%']);
+                    }
+                    if (!is_null($descripcion_material) && $descripcion_material != '' && $codigo_solicitud == null) {
+                        $query->whereRaw('LOWER(materiales.descripcion) like ?', ['%' . $descripcion_material . '%']);
+                    }
+                }
+
+                $solicitudes_materiales = $query
                     ->select(
                         'solicitudes_materiales.id',
                         'solicitudes_materiales.consecutivo',
@@ -1062,7 +1126,7 @@ class ControlEnsambleController extends Controller
                     ->distinct()
                     ->get()
                     ->map(function ($item) {
-                        $item->seleccionado = false; // <-- aquí agregas el campo por defecto
+                        $item->seleccionado = false;
                         return $item;
                     });
             }
