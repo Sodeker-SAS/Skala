@@ -14,6 +14,7 @@ class cotizaciones extends Model
         'id_obra',
         'id_clasificacion_cot',
         'id_clasificacion_obra',
+        'id_solicitud_cotizacion',
         'fecha_estimada_contratacion',
         'fecha_estimada_instalacion',
         'is_beneficio_tributario',

@@ -24,6 +24,7 @@ Vue.component("comp-cotizacion-form-info-general", {
         idAcabadoAluminio: '',
         isBeneficioTributario: '0',
         notas: '',
+        tieneSolicitudAsociada: false,
       },
 
       // Modal Terceros
@@ -42,6 +43,7 @@ Vue.component("comp-cotizacion-form-info-general", {
       ciudades: [],
 
       habilitarGuardadoAutomatico: false, // Controla si se guarda automáticamente al cambiar campos
+      solicitudesCotizacionAsociadas: [],
     };
   },
   methods: {
@@ -87,6 +89,25 @@ Vue.component("comp-cotizacion-form-info-general", {
       $("#sel-beneficio-tributario").change(function () {
         var dato = $("#sel-beneficio-tributario").val();
         self.registro.isBeneficioTributario = dato;
+      });
+
+      $("#sel-solicitud-asociada").on('change', function () {
+        const val = $(this).val();
+        if (val == 1) {
+          self.registro.tieneSolicitudAsociada = true;
+        } else {
+          self.registro.tieneSolicitudAsociada = false;
+          self.ActualizarCodigoSolicitudCotizacion(0); //Se envía 0 para que actualice a null el id_solicitud_cotizacion en BD
+        }
+      });
+
+      $("#sel-solicitud-cotizacion").on('change', function () {
+        const val = $(this).val();
+        if (val != 0) {
+          self.ActualizarCodigoSolicitudCotizacion(val);
+        } else {
+          self.ActualizarCodigoSolicitudCotizacion(0); //Se envía 0 para que actualice a null el id_solicitud_cotizacion en BD
+        }
       });
 
       $(".flatpickr-form-cotizacion").flatpickr({
@@ -479,6 +500,7 @@ Vue.component("comp-cotizacion-form-info-general", {
               this.registro.clasificacionObra = cot.id_clasificacion_obra;
               this.registro.fechaContratacion = cot.fecha_estimada_contratacion;
               this.registro.fechaInstalacion  = cot.fecha_estimada_instalacion;
+              this.registro.idSolicitudCotizacion = cot.id_solicitud_cotizacion;
               this.registro.idTipoIva = parametros.id_tipo_iva;
               this.registro.idRangoValorEstimado = parametros.id_configuracion_rango;
               this.registro.idAcabadoAluminio = parametros.id_acabado_aluminio;
@@ -491,6 +513,11 @@ Vue.component("comp-cotizacion-form-info-general", {
               $("#sel-valor-estimado").val(this.registro.idRangoValorEstimado).trigger('change');
               $("#sel-color-aluminio").val(this.registro.idAcabadoAluminio).trigger('change');
               $("#sel-beneficio-tributario").val(this.registro.isBeneficioTributario).trigger('change');
+
+              if (this.registro.idSolicitudCotizacion != null) {
+                $("#sel-solicitud-asociada").val(1).trigger('change');
+                $("#sel-solicitud-cotizacion").val(this.registro.idSolicitudCotizacion).trigger('change');
+              }
             }
             resolve();
           }
@@ -502,9 +529,55 @@ Vue.component("comp-cotizacion-form-info-general", {
       await this.initAutocompleteObra(this.registro.idObra);
 
       this.habilitarGuardadoAutomatico = true; // Habilita guardado automático después de cargar la información
-    }
-    
+    },
 
+    ListarSolicitudesCotizacion() {
+      vue_global.ajax_peticion("ListarSolicitudesAsociadas", null, [
+          (respuesta) => {
+              Swal.fire({
+                  icon: respuesta.Tipo,
+                  title: respuesta.Titulo,
+                  text: respuesta.Respuesta,
+                  timer: 1500,
+              });
+              if (respuesta.Tipo == "success") {
+                this.solicitudesCotizacionAsociadas = respuesta.solicitudes || [];
+              }
+          },
+      ]);
+    },
+
+    ActualizarCodigoSolicitudCotizacion(idSolicitud) {
+      if ((idSolicitud == 0 || idSolicitud == null) && (this.registro.idSolicitudCotizacion == 0 || this.registro.idSolicitudCotizacion == null)) {
+        return false;
+      }
+      let codigoCotizacion = null;
+      if (idSolicitud != 0) {
+        codigoCotizacion = this.codigoCotizacion;
+      } else {
+        codigoCotizacion = null;
+        idSolicitud = null;
+      }
+      const registro = {
+        idCotizacion: this.idCotizacion,
+        idSolicitud: idSolicitud,
+        idSolicitudAnterior: this.registro.idSolicitudCotizacion,
+        codigoCotizacion: codigoCotizacion,
+      };
+      vue_global.ajax_peticion("ActualizarCodigoSolicitudCotizacion", registro, [
+        (respuesta) => {
+          if (respuesta.status == 'success') {
+            this.registro.idSolicitudCotizacion = idSolicitud;
+            Swal.fire({
+              icon: 'success',
+              title: 'Éxito',
+              text: 'Código de solicitud guardado correctamente.',
+              timer: 1500,
+            });
+          }
+        }
+      ]);
+    },
   },
 
   computed: {},
@@ -516,6 +589,7 @@ Vue.component("comp-cotizacion-form-info-general", {
 
   async mounted() {
     this.InitFormulario();
+    this.ListarSolicitudesCotizacion();
 
     if ([ 'editar','mostrar'].includes(this.tipoVista)) {
       await this.ObtenerDatosInicialesCotizacion();
@@ -524,7 +598,6 @@ Vue.component("comp-cotizacion-form-info-general", {
     else {
       this.habilitarGuardadoAutomatico = true; // Habilita guardado automático en modo "crear"
     }
-
   },
 
   watch: {
@@ -825,6 +898,27 @@ Vue.component("comp-cotizacion-form-info-general", {
                   </div>
       
                   <div class="row">
+                    <div class="col-3">
+                      <div class="mb-3">
+                        <label class="form-label" for="form-date-instalacion">¿Tiene solicitud asociada?</label>
+                        <select class="form-select select2-form-cotizacion" id="sel-solicitud-asociada">
+                          <option value="0" selected>NO</option>
+                          <option value="1">SI</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div v-show="registro.tieneSolicitudAsociada" class="col-3">
+                      <label class="form-label">Solicitudes Cotización</label>
+                      <select class="form-select select2-form-cotizacion" id="sel-solicitud-cotizacion">
+                        <option value="0">SELECCIONE...</option>
+                        <option v-for="solicitud in solicitudesCotizacionAsociadas" :value="solicitud.id">
+                            {{ solicitud.codigo }} - {{ solicitud.nombre_obra }}
+                          </option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="row">
                     <div class="col-12">
                       <div class="mb-3">
                         <label class="form-label" for="txt-notas-cotizacion">Notas</label>
@@ -832,7 +926,6 @@ Vue.component("comp-cotizacion-form-info-general", {
                       </div>
                     </div>
                   </div>
-                  
                 </div>
 
               </div>
