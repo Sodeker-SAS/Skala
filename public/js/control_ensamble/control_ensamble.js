@@ -64,6 +64,7 @@ let vue_control_ensamble = new Vue({
         mostrarComponenteAdjuntos: false,
         buscarAdjuntos: false,
         todas_ordenes_seleccionadas: false,
+        mostrarFiltrosSolicitudesMaterial: false,
     },
     methods: {
         esDispositivoMovil() {
@@ -1522,9 +1523,19 @@ let vue_control_ensamble = new Vue({
             );
         },
         ListarSolicitudesMateriales() {
+            let filtro = {
+                codigo_solicitud: $("#txt_cod_solicitud_filtro_solicitudes_material").val(),
+                codigo_radicado: $("#txt_cod_rad_filtro_solicitudes_material").val(),
+                referencia_material: $("#txt_referencia_material_filtro_solicitudes_material").val(),
+                descripcion_material: $("#txt_descripcion_material_filtro_solicitudes_material").val(),
+            };
+            if(filtro.codigo_solicitud || filtro.codigo_radicado || filtro.referencia_material || filtro.descripcion_material){
+                this.estadoActivoMaterial = "todos";
+            }
             let registro = {
                 tipoUser: this.tipoUser,
                 idUsuario: this.registroOperario.id,
+                filtro: filtro,
             };
             this.solicitudes_materiales = [];
             this.solicitudes_materialesold = [];
@@ -2765,6 +2776,12 @@ let vue_control_ensamble = new Vue({
                                         timer: 2000,
                                     });
                                     if (respuesta.Tipo == "success") {
+                                        //limpiar y ocultar los filtros
+                                        $("#txt_cod_solicitud_filtro_solicitudes_material").val("");
+                                        $("#txt_cod_rad_filtro_solicitudes_material").val("");
+                                        $("#txt_referencia_material_filtro_solicitudes_material").val("");
+                                        $("#txt_descripcion_material_filtro_solicitudes_material").val("");
+                                        this.mostrarFiltrosSolicitudesMaterial = false;
                                         this.ListarSolicitudesMateriales();
                                         $("#listado-ordenes").addClass(
                                             "oculto"
@@ -3608,6 +3625,9 @@ let vue_control_ensamble = new Vue({
             // Formatear la UI (máx 2 decimales)
             input.val(this.FormatearNumeroMostrar(cantidadNum));
         },
+        MostrarFiltrosSolicitudesMaterial() {
+            this.mostrarFiltrosSolicitudesMaterial = !this.mostrarFiltrosSolicitudesMaterial;
+        },
         
     },
     created() {
@@ -3624,7 +3644,9 @@ let vue_control_ensamble = new Vue({
                 (total, orden) => {
                     return (
                         total +
-                        orden.materiales.filter((m) => m.seleccionado).length
+                        (Array.isArray(orden.materiales)
+                            ? orden.materiales.filter((m) => m.seleccionado).length
+                            : 0)
                     );
                 },
                 0

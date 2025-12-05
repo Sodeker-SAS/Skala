@@ -231,16 +231,47 @@
                                                     v-text="solicitudes_materialesold?.filter(item => item.estado == 3).length || 0"></span>
                                             </button>
 
-                                            <button type="button" class="btn  btn-soft-info shadow-none me-2 py-1 ms-auto"
-                                            @click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip"
-                                            data-bs-placement="top" title="Buscar Plano"><i
-                                                class="ri-file-search-line fs-18"></i></button>
+                                            <button type="button" class="btn  btn-primary shadow-none me-2" data-bs-toggle="tooltip" data-bs-placement="top" title="Filtrar" @click="MostrarFiltrosSolicitudesMaterial()">
+                                                <i class="ri-filter-line align-bottom fs-14"></i>
+                                            </button>
+                                            <button type="button" class="btn  btn-soft-info shadow-none me-2 py-1 " @click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip" data-bs-placement="top" title="Buscar Plano">
+                                                <i class="ri-file-search-line fs-18"></i>
+                                            </button>
                                             <button type="button" class="btn btn-success"
                                                 @click="NuevaSolicitud()">
                                                 <i class="ri-add-line me-1 align-middle"></i>
                                                 Nueva Solicitud
                                             </button>
                                         </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card mb-1 p-3" id="filtros_solicitudes_material" v-show="mostrarFiltrosSolicitudesMaterial">
+                            <div class="row">
+                                <div class="col-2">
+                                    <label class="label-control">Cod solicitud</label>
+                                    <input type="number" id="txt_cod_solicitud_filtro_solicitudes_material" class="form-control"
+                                        placeholder="Código solicitud" @keyup.enter="ListarSolicitudesMateriales()">
+                                </div>
+                                <div class="col">
+                                    <label class="label-control">Cod radicado</label>
+                                    <input type="number" id="txt_cod_rad_filtro_solicitudes_material" class="form-control"
+                                        placeholder="Código radicado" @keyup.enter="ListarSolicitudesMateriales()">
+                                </div>
+                                <div class="col">
+                                    <label class="label-control">Referencia Material</label>
+                                    <input type="text" id="txt_referencia_material_filtro_solicitudes_material" class="form-control"
+                                        placeholder="Referencia Material" @keyup.enter="ListarSolicitudesMateriales()">
+                                </div>
+                                <div class="col">
+                                    <label class="label-control">Descripción Material</label>
+                                    <div class="d-flex">
+                                        <input type="text" id="txt_descripcion_material_filtro_solicitudes_material" class="form-control" placeholder="Descripción Material" @keyup.enter="ListarSolicitudesMateriales()">
+                                        <button type="button" class="btn btn-primary mx-3"
+                                            @click="ListarSolicitudesMateriales()">
+                                            <i class="ri-search-line fs-14 align-bottom"></i>
+                                        </button>
                                     </div>
                                 </div>
                             </div>
