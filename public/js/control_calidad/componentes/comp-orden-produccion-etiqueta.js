@@ -135,6 +135,7 @@ Vue.component("comp-orden-produccion-etiqueta", {
                         <button type="button" class="btn btn-sm dropdown-toggle" 
                             :class="{'btn-success': cantidadEstructurasSeleccionadas ==  item.cantidad, 'btn-warning': cantidadEstructurasSeleccionadas != item.cantidad}"
                             data-bs-toggle="dropdown" 
+                            data-bs-auto-close="outside"
                             aria-expanded="false"
                             :id="'dropdownEstructuras_' + index"
                         >
@@ -147,15 +148,15 @@ Vue.component("comp-orden-produccion-etiqueta", {
                             <li v-if="item.estructuras && item.estructuras.length > 0">
                                 <a class="dropdown-item d-flex justify-content-between align-items-center bg-light" 
                                    href="javascript:void(0)"
-                                   @click.prevent="toggleSeleccionarTodos()">
-                                    <div class="form-check">
+                                   @click.stop.prevent="toggleSeleccionarTodos()">
+                                    <div class="form-check mb-0">
                                         <input 
                                             class="form-check-input" 
                                             type="checkbox" 
                                             :checked="todasSeleccionadas"
-                                            @click.stop="toggleSeleccionarTodos()"
+                                            @click.stop.prevent="toggleSeleccionarTodos()"
                                         >
-                                        <label class="form-check-label fw-bold">
+                                        <label class="form-check-label fw-bold" @click.stop.prevent="toggleSeleccionarTodos()">
                                             {{ todasSeleccionadas ? 'Desmarcar Todas' : 'Marcar Todas' }}
                                         </label>
                                     </div>
@@ -168,15 +169,15 @@ Vue.component("comp-orden-produccion-etiqueta", {
                             <li v-for="(estructura, idx) in item.estructuras" :key="idx">
                                 <a class="dropdown-item d-flex justify-content-between align-items-center" 
                                    href="javascript:void(0)"
-                                   @click.prevent="toggleSeleccion(estructura)">
-                                    <div class="form-check">
+                                   @click.stop.prevent="toggleSeleccion(estructura)">
+                                    <div class="form-check mb-0">
                                         <input 
                                             class="form-check-input" 
                                             type="checkbox" 
                                             :checked="estructura.seleccionado"
-                                            @click.stop="toggleSeleccion(estructura)"
+                                            @click.stop.prevent="toggleSeleccion(estructura)"
                                         >
-                                        <label class="form-check-label">
+                                        <label class="form-check-label" @click.stop.prevent="toggleSeleccion(estructura)">
                                             {{ estructura.orden_produccion + ' - ' + estructura.consecutivo }}
                                         </label>
                                     </div>
