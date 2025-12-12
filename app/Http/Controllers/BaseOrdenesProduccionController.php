@@ -4639,7 +4639,8 @@ class BaseOrdenesProduccionController extends Controller {
                 'obras.nombre as nombreObra',
             )
             ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
-            ->whereBetween('ordenes_produccion_radicados.created_at', [$fechaInicio . " 00:00:00", $fechaFin . " 23:59:59"])
+            // ->whereBetween('ordenes_produccion_radicados.created_at', [$fechaInicio . " 00:00:00", $fechaFin . " 23:59:59"])
+            ->whereBetween('radicaciones.fecha_ok_ingenieria', [$fechaInicio . " 00:00:00", $fechaFin . " 23:59:59"])
             ->get();
 
 
