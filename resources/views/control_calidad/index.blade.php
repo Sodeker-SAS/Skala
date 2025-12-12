@@ -978,8 +978,13 @@
                             <div style="max-height: 500px; overflow-y: auto; scrollbar-width: thin;  ">
                                 <!-- Accordion Flush Example -->
                                 <div class="row mx-1 px-0 mb-3">
-                                    <comp-orden-produccion-etiqueta v-for="(item, index) in ordenesSelecionadasEtiquetas" :key="item.id" :item="item" :index="index">
-
+                                    <comp-orden-produccion-etiqueta 
+                                        v-for="(item, index) in ordenesSelecionadasEtiquetas" 
+                                        :key="item.id" 
+                                        :item="item" 
+                                        :index="index"
+                                        ref="compOrdenProduccionEtiqueta"
+                                    >
                                     </comp-orden-produccion-etiqueta>  
                                 </div>
                             </div>
