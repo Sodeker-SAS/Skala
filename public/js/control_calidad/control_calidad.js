@@ -2020,12 +2020,19 @@ let vue_control_calidad = new Vue({
                 });
                 return;
             }
+
             this.ordenesSelecionadasEtiquetas = ordenesSeleccionadas.map((item, index) => ({
                 id: item.id,
                 orden_produccion: item.orden_produccion,
                 numero_estructura: item.numero_estructura,
                 tipo_estructura: 0,
-                cantidad: 1
+                cantidad: item.cantidad_estructuras,
+                estructuras: Array.from({ length: item.cantidad_estructuras }, (_, i) => i + 1).map(consecutivo => ({
+                    orden_produccion: item.orden_produccion,
+                    consecutivo,
+                    seleccionado: true,
+                }))
+                
             }));
             this.$nextTick(() => {
                 this.ordenesSelecionadasEtiquetas.forEach((item, index) => {
