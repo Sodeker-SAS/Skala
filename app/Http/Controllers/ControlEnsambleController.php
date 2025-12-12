@@ -16,6 +16,8 @@ use App\Models\User;
 use App\Models\solicitudes_materiales;
 use App\Models\solicitudes_materiales_lines;
 use App\Models\consolidadosMateriales;
+use App\Models\ordenes_produccion_detalles;
+
 date_default_timezone_set('America/Bogota');
 class ControlEnsambleController extends Controller
 {
@@ -390,6 +392,25 @@ class ControlEnsambleController extends Controller
             $ordenProduccion->id_usuario_modifica = Auth::user()->id;
             $ordenProduccion->updated_at = date('Y-m-d H:i:s');
             $ordenProduccion->save();
+
+            $cantidad_estructuras = $ordenProduccion->cantidad_estructuras;
+
+            if ($cantidad_estructuras > 0) {
+                $detalles = [];
+                for ($i = 1; $i <= $cantidad_estructuras; $i++) {
+                    $detalle_orden = ordenes_produccion_detalles::create([
+                        'id_orden_produccion' => $ordenProduccion->id,
+                        'consecutivo' => $i,
+                        'codigo_producto' => 'RD' . $ordenProduccion->id_radicado . 'OP' .  $ordenProduccion->orden_produccion . 'NR' . str_pad($i, 3, '0', STR_PAD_LEFT),
+                        'estado' => 1,
+                        'id_usuario_crea' => Auth::user()->id,
+                        'created_at' => date('Y-m-d H:i:s'),
+                        'updated_at' => date('Y-m-d H:i:s'),
+                    ]);
+                }
+            }
+
+
 
             //recorrer $datos->responsables buscar por el id del registro y actualizar cantidad_unidades, fecha_fin y total de dias 
             foreach ($datos->responsables as $responsable) {
