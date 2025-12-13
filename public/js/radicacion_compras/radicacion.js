@@ -6599,7 +6599,7 @@ var vue_radicacion = new Vue({
         },
         GenerarExcelOrdenesProduccion(ordenes) {
             const columns = [
-                { header: "Fecha", key: "created_at", type: "string" },
+                { header: "Fecha", key: "fecha_ok_ingenieria", type: "string" },
                 { header: "Responsable", key: "responsable", type: "string" },
                 { header: "Radicado", key: "consecutivo_radicado", type: "number" },
                 { header: "OP", key: "orden_produccion", type: "number" },
@@ -6632,7 +6632,7 @@ var vue_radicacion = new Vue({
             // === AGREGAR FILAS ===
             ordenes.forEach(orden => {
                 worksheet.addRow({
-                    created_at: orden.created_at.split(" ")[0] || "",
+                    fecha_ok_ingenieria: orden.fecha_ok_ingenieria || "",
                     responsable: "",
                     consecutivo_radicado: Number(orden.consecutivo_radicado) || null,
                     orden_produccion: Number(orden.orden_produccion) || null,

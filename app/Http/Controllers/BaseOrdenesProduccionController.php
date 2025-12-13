@@ -4637,6 +4637,7 @@ class BaseOrdenesProduccionController extends Controller {
                 'ordenes_produccion_radicados.cantidad_estructuras',
                 'ordenes_produccion_radicados.area',
                 'obras.nombre as nombreObra',
+                'radicaciones.fecha_ok_ingenieria as fecha_ok_ingenieria',
             )
             ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
             // ->whereBetween('ordenes_produccion_radicados.created_at', [$fechaInicio . " 00:00:00", $fechaFin . " 23:59:59"])
