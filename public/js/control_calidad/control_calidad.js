@@ -1356,7 +1356,7 @@ let vue_control_calidad = new Vue({
             // ===== Datos =====
             const codigos = (this.ordenes_produccion_radicadosold || [])
                 .filter((i) => i.seleccionado == true)
-                .map((i) => i.orden_produccion);
+                .map((i) => i.orden_produccion + "-" + i.c);
 
             if (!codigos.length) {
                 alert("Selecciona al menos un código para generar etiquetas.");
@@ -1705,61 +1705,87 @@ let vue_control_calidad = new Vue({
             let ordenesSeleccionadas = this.ordenesSelecionadasEtiquetas;
             let etiquetas = [];
 
-            // Validar y construir array de etiquetas basado en cantidad de cada orden
-            for (let index = 0; index < (ordenesSeleccionadas?.length || 0); index++) {
-                let item = ordenesSeleccionadas[index];
-                // Tomar tipo de etiqueta desde el select HTML
-                item.tipo_estructura = $("#sel_tipo_etiqueta_" + index).val();
-                if (item.tipo_estructura == 0) {
-                    Swal.fire({
-                        icon: "warning",
-                        title: "¡Alerta!",
-                        text:
-                            "Debe seleccionar el tipo de etiqueta para la orden de producción " +
-                            item.orden_produccion,
+            let compOrdenesProduccion = this.$refs.compOrdenProduccionEtiqueta;
+            
+            // Como está en un v-for, es un array de componentes
+            if (Array.isArray(compOrdenesProduccion)) {
+                // Iterar sobre cada componente y mostrar sus etiquetas
+                compOrdenesProduccion.forEach((comp, index) => {
+                    let estructurasSeleccionadas = comp.estructurasSeleccionadas;
+                    let etiquetasSeleccionadas = comp.etiquetas;
+                    estructurasSeleccionadas.forEach(estructura => {
+                        etiquetasSeleccionadas.forEach(etiqueta => {
+                            for (let n = 0; n < etiqueta.cantidad; n++) {
+                                etiquetas.push({
+                                    consecutivo_radicado: this.registro.consecutivo_radicado,
+                                    nombre_obra: this.registro.nombre_obra,
+                                    numero_estructura: estructura.consecutivo,
+                                    orden_produccion: estructura.orden_produccion,
+                                    tipo_estructura: etiqueta.tipo_estructura,
+                                    tipo_estructura_nombre: etiqueta.tipo_estructura,
+                                });
+                            }
+                        });
                     });
-                    return false;
-                }
-                if (
-                    item.cantidad === "" ||
-                    item.cantidad === null ||
-                    item.cantidad === undefined
-                ) {
-                    Swal.fire({
-                        icon: "warning",
-                        title: "¡Alerta!",
-                        text:
-                            "Debe ingresar la cantidad de etiquetas para la orden de producción " +
-                            item.orden_produccion,
-                    });
-                    return false;
-                }
-                // Repetir cada orden según la cantidad
-                let cantidad = parseInt(item.cantidad);
-                if (isNaN(cantidad) || cantidad <= 0) {
-                    Swal.fire({
-                        icon: "warning",
-                        title: "¡Alerta!",
-                        text:
-                            "La cantidad de etiquetas debe ser un número válido mayor a cero para la orden " +
-                            item.orden_produccion,
-                    });
-                    return false;
-                }
-                for (let n = 0; n < cantidad; n++) {
-                    // 1. Asegurar que los campos que llegan a QR sean string
-                    etiquetas.push({
-                        consecutivo_radicado: this.registro.consecutivo_radicado,
-                        nombre_obra: this.registro.nombre_obra,
-                        numero_estructura: item.numero_estructura,
-                        orden_produccion: item.orden_produccion,
-                        tipo_estructura: item.tipo_estructura,
-                        tipo_estructura_nombre: this.tiposEstructura.find(t => t.id == item.tipo_estructura).nombre,
-                    });
-                }
+                });
             }
 
-            console.log(etiquetas);
+            // return;
+            
+
+            // // Validar y construir array de etiquetas basado en cantidad de cada orden
+            // for (let index = 0; index < (ordenesSeleccionadas?.length || 0); index++) {
+            //     let item = ordenesSeleccionadas[index];
+            //     // Tomar tipo de etiqueta desde el select HTML
+            //     item.tipo_estructura = $("#sel_tipo_etiqueta_" + index).val();
+            //     if (item.tipo_estructura == 0) {
+            //         Swal.fire({
+            //             icon: "warning",
+            //             title: "¡Alerta!",
+            //             text:
+            //                 "Debe seleccionar el tipo de etiqueta para la orden de producción " +
+            //                 item.orden_produccion,
+            //         });
+            //         return false;
+            //     }
+            //     if (
+            //         item.cantidad === "" ||
+            //         item.cantidad === null ||
+            //         item.cantidad === undefined
+            //     ) {
+            //         Swal.fire({
+            //             icon: "warning",
+            //             title: "¡Alerta!",
+            //             text:
+            //                 "Debe ingresar la cantidad de etiquetas para la orden de producción " +
+            //                 item.orden_produccion,
+            //         });
+            //         return false;
+            //     }
+            //     // Repetir cada orden según la cantidad
+            //     let cantidad = parseInt(item.cantidad);
+            //     if (isNaN(cantidad) || cantidad <= 0) {
+            //         Swal.fire({
+            //             icon: "warning",
+            //             title: "¡Alerta!",
+            //             text:
+            //                 "La cantidad de etiquetas debe ser un número válido mayor a cero para la orden " +
+            //                 item.orden_produccion,
+            //         });
+            //         return false;
+            //     }
+            //     for (let n = 0; n < cantidad; n++) {
+            //         // 1. Asegurar que los campos que llegan a QR sean string
+            //         etiquetas.push({
+            //             consecutivo_radicado: this.registro.consecutivo_radicado,
+            //             nombre_obra: this.registro.nombre_obra,
+            //             numero_estructura: item.numero_estructura,
+            //             orden_produccion: item.orden_produccion,
+            //             tipo_estructura: item.tipo_estructura,
+            //             tipo_estructura_nombre: this.tiposEstructura.find(t => t.id == item.tipo_estructura).nombre,
+            //         });
+            //     }
+            // }
 
             // ===== Verificación de librerías =====
             const jsPDFCtor =
@@ -1924,7 +1950,7 @@ let vue_control_calidad = new Vue({
                 const etq = etiquetas[idx];
 
                 // --- SANITIZE DATA for QR ---
-                const qrValue = etq.orden_produccion;
+                const qrValue = etq.orden_produccion + "EST-" + etq.numero_estructura;
 
                 // ----- Generar UI temporal -----
                 const stage = document.createElement("div");
@@ -2020,12 +2046,19 @@ let vue_control_calidad = new Vue({
                 });
                 return;
             }
+
             this.ordenesSelecionadasEtiquetas = ordenesSeleccionadas.map((item, index) => ({
                 id: item.id,
                 orden_produccion: item.orden_produccion,
                 numero_estructura: item.numero_estructura,
                 tipo_estructura: 0,
-                cantidad: 1
+                cantidad: item.cantidad_estructuras,
+                estructuras: Array.from({ length: item.cantidad_estructuras }, (_, i) => i + 1).map(consecutivo => ({
+                    orden_produccion: item.orden_produccion,
+                    consecutivo,
+                    seleccionado: true,
+                }))
+                
             }));
             this.$nextTick(() => {
                 this.ordenesSelecionadasEtiquetas.forEach((item, index) => {
