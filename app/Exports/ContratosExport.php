@@ -130,25 +130,26 @@ class ContratosExport implements FromCollection {
         $sheet->setCellValue('E1', 'Valor Antes Iva');
         $sheet->setCellValue('F1', 'Valor total');
         $sheet->setCellValue('G1', 'Código obra');
-        $sheet->setCellValue('H1', 'Fecha Inicio');
-        $sheet->setCellValue('I1', 'Fecha fin');
-        $sheet->setCellValue('J1', 'Asesor');
-        $sheet->setCellValue('K1', 'Área Contratada');
-        $sheet->setCellValue('L1', 'Área Radicada');
-        $sheet->setCellValue('M1', 'Valor Total Radicado');
-        $sheet->setCellValue('N1', 'Valor Radicado Facturable');
-        $sheet->setCellValue('O1', 'Valor Radicado No Facturable');
-        $sheet->setCellValue('P1', 'Primer radicado');
+        $sheet->setCellValue('H1', 'Nombre Obra');
+        $sheet->setCellValue('I1', 'Fecha Inicio');
+        $sheet->setCellValue('J1', 'Fecha fin');
+        $sheet->setCellValue('K1', 'Asesor');
+        $sheet->setCellValue('L1', 'Área Contratada');
+        $sheet->setCellValue('M1', 'Área Radicada');
+        $sheet->setCellValue('N1', 'Valor Total Radicado');
+        $sheet->setCellValue('O1', 'Valor Radicado Facturable');
+        $sheet->setCellValue('P1', 'Valor Radicado No Facturable');
+        $sheet->setCellValue('Q1', 'Primer radicado');
     
         // Estilo encabezado
-        $headers = range('A', 'P');
+        $headers = range('A', 'Q');
         foreach ($headers as $header) {
             $sheet->getStyle($header . '1')->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID);
             $sheet->getStyle($header . '1')->getFill()->getStartColor()->setARGB($colorHex);
             $sheet->getStyle($header . '1')->getFont()->setColor(new Color(Color::COLOR_WHITE));
         }
     
-        foreach (range('A', 'P') as $column) {
+        foreach (range('A', 'Q') as $column) {
             $sheet->getColumnDimension($column)->setAutoSize(true); 
         }
     
@@ -175,23 +176,24 @@ class ContratosExport implements FromCollection {
                   ->setFormatCode(NumberFormat::FORMAT_TEXT);
             $sheet->setCellValueExplicit('G' . $row, $item->codigo, \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
     
-            $sheet->setCellValue('H' . $row, $item->fechaInicio);
-            $sheet->setCellValue('I' . $row, $item->fechaFin);
-            $sheet->setCellValue('J' . $row, strtoupper($item->asesor));
-            $sheet->setCellValue('K' . $row, strtoupper($item->totalAreaContratada));
-            $sheet->setCellValue('L' . $row, strtoupper($item->areaRadicada));
+            $sheet->setCellValue('H' . $row, $item->nombreObra);
+            $sheet->setCellValue('I' . $row, $item->fechaInicio);
+            $sheet->setCellValue('J' . $row, $item->fechaFin);
+            $sheet->setCellValue('K' . $row, strtoupper($item->asesor));
+            $sheet->setCellValue('L' . $row, strtoupper($item->totalAreaContratada));
+            $sheet->setCellValue('M' . $row, strtoupper($item->areaRadicada));
             
             $valorTotalRadicado = $item->valorTotalRadicado ?? 0;
-            $sheet->setCellValue('M' . $row, $valorTotalRadicado);
+            $sheet->setCellValue('N' . $row, $valorTotalRadicado);
             
             $valorRadicadoFacturable = $item->valorRadicadoFacturable ?? 0;
-            $sheet->setCellValue('N' . $row, $valorRadicadoFacturable);
+            $sheet->setCellValue('O' . $row, $valorRadicadoFacturable);
             
             $valorRadicadoNoFacturable = $item->valorRadicadoNoFacturable ?? 0;
-            $sheet->setCellValue('O' . $row, $valorRadicadoNoFacturable);
+            $sheet->setCellValue('P' . $row, $valorRadicadoNoFacturable);
             
-            $sheet->setCellValue('P' . $row, strtoupper($item->consecutivo_radicado));
-            $sheet->getStyle('A' . $row . ':P' . $row)->getAlignment()->setWrapText(true);
+            $sheet->setCellValue('Q' . $row, strtoupper($item->consecutivo_radicado));
+            $sheet->getStyle('A' . $row . ':Q' . $row)->getAlignment()->setWrapText(true);
             $row++;
         }
     
@@ -202,13 +204,13 @@ class ContratosExport implements FromCollection {
         $sheet->getStyle('F2:F' . ($row - 1))
               ->getNumberFormat()
               ->setFormatCode(NumberFormat::FORMAT_CURRENCY_USD_SIMPLE);
-        $sheet->getStyle('M2:M' . ($row - 1))
-              ->getNumberFormat()
-              ->setFormatCode(NumberFormat::FORMAT_CURRENCY_USD_SIMPLE);
         $sheet->getStyle('N2:N' . ($row - 1))
               ->getNumberFormat()
               ->setFormatCode(NumberFormat::FORMAT_CURRENCY_USD_SIMPLE);
         $sheet->getStyle('O2:O' . ($row - 1))
+              ->getNumberFormat()
+              ->setFormatCode(NumberFormat::FORMAT_CURRENCY_USD_SIMPLE);
+        $sheet->getStyle('P2:P' . ($row - 1))
               ->getNumberFormat()
               ->setFormatCode(NumberFormat::FORMAT_CURRENCY_USD_SIMPLE);
     
