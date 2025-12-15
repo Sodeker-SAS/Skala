@@ -129,7 +129,7 @@
                     @if(Auth::user()->hasRole('admin') ||
                         Auth::user()->hasRole('residente_obra') ||
                         Auth::user()->hasRole('supervisorObra') ||
-                        Auth::user()->id == 90 || Auth::user()->id == 377
+                        Auth::user()->id == 90 || Auth::user()->id == 377 || Auth::user()->id == 107
                         )
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="menu-seleccionar-obra">

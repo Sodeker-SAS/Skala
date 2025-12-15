@@ -1870,7 +1870,7 @@ let vue_control_calidad = new Vue({
 
     .content-label {
         position: absolute;
-        left: 14mm;
+        left: 12mm;
         top: 3mm;
         width: 73mm;
         height: 34mm;
@@ -1882,25 +1882,39 @@ let vue_control_calidad = new Vue({
 
     /* === COLUMNA IZQUIERDA === */
     .col-izq {
-        display: flex; flex-direction: column; justify-content: space-between;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
     }
 
     .codigo-principal {
-        font-size:14px; line-height:1; letter-spacing:.4px;
+        font-size:14px;
+        line-height:1;
+        letter-spacing:.4px;
         margin-bottom: 2mm;
+        font-weight: 800;
     }
 
     .nombre-obra {
-        font-size:13px; line-height:1; letter-spacing:.4px;
+        font-size:13px;
+        line-height:1;
+        letter-spacing:.4px;
+        font-weight: 800;
     }
 
     .tipo {
-        font-size:12px; line-height:1; letter-spacing:.4px;
+        font-size:12px;
+        line-height:1;
+        letter-spacing:.4px;
+        font-weight: 800;
     }
 
     .estructura {
-        font-size:12px; line-height:1; letter-spacing:.4px;
+        font-size:12px; 
+        line-height:1;
+        letter-spacing:.4px;
         margin-bottom: 2mm;
+        font-weight: 800;
     }
 
     /* === COLUMNA DERECHA (QR + código + SODEKER) === */
@@ -1922,7 +1936,10 @@ let vue_control_calidad = new Vue({
 
     
     .codigo-qr-texto {
-        font-size:13px; line-height:1; letter-spacing:.4px;
+        font-size:13px; 
+        line-height:1; 
+        letter-spacing:.4px;
+        font-weight: 800;
     }
 
     .marca-sodeker {
@@ -1930,6 +1947,7 @@ let vue_control_calidad = new Vue({
         font-size: 10px;
         white-space: nowrap;
         text-align: center;
+        font-weight: 800;
     }
 </style>
 
