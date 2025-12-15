@@ -969,38 +969,23 @@
                 </div>
             </div>
             <div class="modal fade" id="modalGenerarEtiquetas" tabindex="-1" role="dialog" aria-labelledby="modalGenerarEtiquetasLabel" aria-hidden="true">
-                <div class="modal-dialog modal-lg">
+                <div class="modal-dialog modal-xl">
                     <div class="modal-content">
                         <div class="modal-header pb-3 bg-light">
                             <h5 class="modal-title" id="modalGenerarEtiquetasLabel">Generar Etiquetas</h5>
                         </div>
-                        <div class="modal-body">
-                            <div class="row border-bottom mx-1 px-0 bg-light" style="position: sticky; top: 0; z-index: 9;">
-                                <div class="col-5 py-2">
-                                    <h6 class="mb-0">Código Orden</h6>
-                                </div>
-                                <div class="col-5 py-2" >
-                                    <h6 class="mb-0">Tipo Estructura</h6>
-                                </div>
-                                <div class="col-2 py-2 pe-3">
-                                    <h6 class="mb-0 text-end ">Cantidad</h6>
-                                </div>
-                            </div>
+                        <div class="modal-body px-0">
                             <div style="max-height: 500px; overflow-y: auto; scrollbar-width: thin;  ">
-                                <div class="row border-bottom mx-1 px-0 " v-for="(item, index) in ordenesSelecionadasEtiquetas">
-                                    <div class="col-5 py-1 d-flex align-items-center">
-                                        <p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0"
-                                            v-text="item.orden_produccion"></p>
-                                    </div>
-                                    <div class="col-5 py-1">
-                                        <select class="form-control" :id="'sel_tipo_etiqueta_' + index">
-                                            <option value="0">Seleccione...</option>
-                                            <option :value="tipo.id" v-for="tipo in tiposEstructura" v-text="tipo.nombre"></option>
-                                        </select>
-                                    </div>
-                                    <div class="col-2 py-1">
-                                        <input type="number" placeholder="Cantidad" class="form-control text-end" v-model="item.cantidad">
-                                    </div>
+                                <!-- Accordion Flush Example -->
+                                <div class="row mx-1 px-0 mb-3">
+                                    <comp-orden-produccion-etiqueta 
+                                        v-for="(item, index) in ordenesSelecionadasEtiquetas" 
+                                        :key="item.id" 
+                                        :item="item" 
+                                        :index="index"
+                                        ref="compOrdenProduccionEtiqueta"
+                                    >
+                                    </comp-orden-produccion-etiqueta>  
                                 </div>
                             </div>
                         </div>
@@ -1099,6 +1084,7 @@
     <script src="https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/cleave.js@1.6.0/dist/cleave.min.js"></script>
     <script src="/js/base_ordenes_produccion/componentes/comp-lista-adjuntos.js"></script>
+    <script src="/js/control_calidad/componentes/comp-orden-produccion-etiqueta.js"></script>
 
 
 
