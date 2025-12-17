@@ -71,6 +71,7 @@ use App\Http\Controllers\PlantillaController;
 use App\Http\Controllers\AdicionalesCotizacionesController;
 use App\Http\Controllers\SolicitudCotizacionController;
 use App\Http\Controllers\ClasificacionCotizacionController;
+use App\Http\Controllers\AcabadosController;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Artisan;
@@ -1123,6 +1124,7 @@ Route::post('CalcularAdicionalesCotizacion', [CotizacionesController::class, 'Ca
 Route::post('ListarParticipantesCotizacion', [CotizacionesController::class, 'ListarParticipantesCotizacion'])->middleware('auth');
 Route::post('AgregarParticipanteCotizacion', [CotizacionesController::class, 'AgregarParticipanteCotizacion'])->middleware('auth');
 Route::post('EliminarParticipanteCotizacion', [CotizacionesController::class, 'EliminarParticipanteCotizacion'])->middleware('auth');
+Route::get('DuplicarCotizacionDesdeVersion/{id_version}', [CotizacionesController::class, 'DuplicarCotizacionDesdeVersion'])->middleware('auth');
 
 // Rutas Filtros Cotizaciones
 Route::post('ObtenerDatosFiltrosCotizaciones', [CotizacionesController::class, 'ObtenerDatosFiltrosCotizaciones'])->middleware('auth');
@@ -1169,4 +1171,10 @@ Route::post('ActualizarCodigoSolicitudCotizacion', [SolicitudCotizacionControlle
 //Rutas Clasificación Cotizaciones
 Route::post('ListarClasificacionesCotizaciones', [ClasificacionCotizacionController::class, 'Listar'])->middleware('auth');
 
-Route::get('DuplicarCotizacionDesdeVersion/{id_version}', [CotizacionesController::class, 'DuplicarCotizacionDesdeVersion'])->middleware('auth');
+
+Route::get('acabados', [AcabadosController::class, 'index'])->middleware('auth')->name('acabados');
+Route::post('ListarAcabados', [AcabadosController::class, 'Listar'])->middleware('auth');
+Route::post('GuardarAcabado', [AcabadosController::class, 'Guardar'])->middleware('auth');
+Route::post('MostrarAcabado', [AcabadosController::class, 'Mostrar'])->middleware('auth');
+Route::post('ActualizarAcabado', [AcabadosController::class, 'Actualizar'])->middleware('auth');
+Route::post('EliminarAcabado', [AcabadosController::class, 'Eliminar'])->middleware('auth');
