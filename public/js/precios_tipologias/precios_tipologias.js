@@ -70,7 +70,7 @@ var vue_precios_tipologias = new Vue({
             let id_tipologia = $("#sel_tipologia").val();
             let id_sistema = $("#sel_sistema").val();
             let archivo = $("#file_archivo_precios_tipologias").val();
-
+            let archivoPintura = $("#file_archivo_precios_tipologias_pintura").val();
             let esVacio = (valor) =>
                 valor == "" || valor == null || valor == undefined;
 
@@ -87,8 +87,8 @@ var vue_precios_tipologias = new Vue({
             if (esVacio(id_sistema) || id_sistema == 0)
                 return mostrarAlerta("Seleccione un sistema.");
 
-            if (esVacio(archivo))
-                return mostrarAlerta("Seleccione un archivo para importar.");
+            if (esVacio(archivo) || esVacio(archivoPintura))
+                return mostrarAlerta("Seleccione un archivo CRUDO y PINTURA para importar.");
             if (this.mostrarAlerta)
                 return mostrarAlerta(
                     "Ya existe una lista de precios activa para esta tipología."
@@ -280,6 +280,7 @@ var vue_precios_tipologias = new Vue({
         },
         ActualizarPrecioTipologia() {
             let archivo = $("#file_archivo_precios_tipologias").val();
+            let archivoPintura = $("#file_archivo_precios_tipologias_pintura").val();
             let esVacio = (valor) =>
                 valor == "" || valor == null || valor == undefined;
             let mostrarAlerta = (mensaje) => {
@@ -289,7 +290,7 @@ var vue_precios_tipologias = new Vue({
                     text: mensaje,
                 });
             };
-            if (esVacio(archivo))
+            if (esVacio(archivo) || esVacio(archivoPintura))
                 return mostrarAlerta("Seleccione un archivo para importar.");
             let swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
