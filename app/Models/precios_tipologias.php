@@ -24,6 +24,7 @@ class precios_tipologias extends Model
         'url_adjunto',
         'nombre_adjunto_referencia_pintura',
         'url_adjunto_referencia_pintura',
+        'precio_referencia_pintura',
         'id_usuario_crea',
         'id_usuario_modifica',
         'created_at',

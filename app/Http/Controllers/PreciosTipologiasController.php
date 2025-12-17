@@ -62,6 +62,7 @@ class PreciosTipologiasController extends Controller
         $idTipologia= $datos->id_tipologia ?? null;
         $idSistema  = $datos->id_sistema   ?? null;
         $observaciones  = $datos->observaciones   ?? null;
+        $precio_referencia_pintura = $datos->precio_referencia_pintura   ?? 0;
 
         try {
             $archivoExcelCrudo = $request->file('fileDato1');
@@ -130,6 +131,7 @@ class PreciosTipologiasController extends Controller
                 'url_adjunto'    => $adjunto['url'] ?? null,
                 'nombre_adjunto_referencia_pintura' => $adjuntoPintura['nombre_limpio'] ?? null,
                 'url_adjunto_referencia_pintura' => $adjuntoPintura['url'] ?? null,
+                'precio_referencia_pintura' => $precio_referencia_pintura,
             ]);
 
             // 4) Crear lines desde los registros retornados por leerArchivo
@@ -543,6 +545,7 @@ class PreciosTipologiasController extends Controller
                     'precios_tipologias.maximo_alto',
                     'precios_tipologias.observaciones',
                     'precios_tipologias.estado',
+                    'precios_tipologias.precio_referencia_pintura',
                     'sistemas.descripcion as nombre_sistema',
                     'sistemas_tipologias.descripcion as nombre_tipologia',
                 )
@@ -602,6 +605,7 @@ class PreciosTipologiasController extends Controller
         $datos      = json_decode($request->input('data'));
         $id= $datos->id ?? null;
         $observaciones  = $datos->observaciones ?? null;
+        $precio_referencia_pintura = $datos->precio_referencia_pintura ?? 0;
         // Validar que exista el id
         if (!$id) {
             return response()->json([
@@ -696,6 +700,7 @@ class PreciosTipologiasController extends Controller
                 'url_adjunto'    => $adjunto['url'] ?? null,
                 'nombre_adjunto_referencia_pintura' => $adjuntoPintura['nombre_limpio'] ?? null,
                 'url_adjunto_referencia_pintura' => $adjuntoPintura['url'] ?? null,
+                'precio_referencia_pintura' => $precio_referencia_pintura,
             ]);
 
             // Eliminar los lines existentes

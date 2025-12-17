@@ -17,6 +17,7 @@ var vue_precios_tipologias = new Vue({
             minimo_largo: "",
             maximo_largo: "",
             observaciones: "",
+            precio_referencia_pintura: 4500,
             estado: 1,
             existeOtraListaActiva: false,
         },
@@ -42,6 +43,7 @@ var vue_precios_tipologias = new Vue({
                 observaciones: "",
                 estado: 1,
                 existeOtraListaActiva: false,
+                precio_referencia_pintura: 4500,
             };
             this.precios_tipologias_lines = [];
             $("#file_archivo_precios_tipologias").val("");
@@ -121,6 +123,7 @@ var vue_precios_tipologias = new Vue({
                             id_tipologia,
                             id_sistema,
                             observaciones: this.registro.observaciones,
+                            precio_referencia_pintura: this.registro.precio_referencia_pintura,
                         };
                         this.showLoading("Importando");
 
@@ -315,6 +318,7 @@ var vue_precios_tipologias = new Vue({
                         let registro = {
                             id: this.registro.id,
                             observaciones: this.registro.observaciones,
+                            precio_referencia_pintura: this.registro.precio_referencia_pintura,
                         };
                         this.showLoading("Actualizando");
 
