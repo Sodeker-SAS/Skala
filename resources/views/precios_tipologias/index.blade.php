@@ -118,9 +118,14 @@
                                 </div>
                             </div>
                             <div class="row" v-show="tipoVista != 'ver' || tipoVista == 'editar'">
-                                <div class="col-12 mb-3">
-                                    <label class="form-label">Adjunto</label>
+                                <div class="col-12 mb-4">
+                                    <label class="form-label">Archivo de precios <strong>CRUDO</strong></label>
                                     <input type="file" id="file_archivo_precios_tipologias" name="file_archivo" class="dropify form-control" data-default-file accept=".xls,.xlsx,.xlsm" />
+                                </div>
+
+                                <div class="col-12 mb-3">
+                                    <label class="form-label">Archivo de precios con <strong>PINTURA</strong></label>
+                                    <input type="file" id="file_archivo_precios_tipologias_pintura" name="file_archivo_pintura" class="dropify form-control" data-default-file accept=".xls,.xlsx,.xlsm" />
                                 </div>
                             </div>
                             <div class="row" v-show="tipoVista == 'ver'">

@@ -124,9 +124,10 @@ var vue_precios_tipologias = new Vue({
                         };
                         this.showLoading("Importando");
 
-                        vue_global.ajax_archivo_peticion(
+                        vue_global.ajax_archivo_doble_peticion(
                             "ImportarPreciosTipologias",
                             "file_archivo_precios_tipologias",
+                            "file_archivo_precios_tipologias_pintura",
                             registro,
                             [
                                 (respuesta) => {
@@ -316,9 +317,10 @@ var vue_precios_tipologias = new Vue({
                         };
                         this.showLoading("Actualizando");
 
-                        vue_global.ajax_archivo_peticion(
+                        vue_global.ajax_archivo_doble_peticion(
                             "ActualizarPrecioTipologia",
                             "file_archivo_precios_tipologias",
+                            "file_archivo_precios_tipologias_pintura",
                             registro,
                             [
                                 (respuesta) => {
