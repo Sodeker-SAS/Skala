@@ -138,14 +138,20 @@ class PreciosTipologiasController extends Controller
             foreach ($datosCrudo['registros'] as $registro) {
 
                 $key = "{$registro['largo']}|{$registro['alto']}";
-                $precioPintura = $preciosPintura[$key] ?? null;
+                
+                $precioPintura = $preciosPintura[$key] ?? 0;
+                $precioCrudo = $registro['precio'];
+
+                $diferenciaPrecio = $precioPintura - $precioCrudo;
+                $factorPrecio = $diferenciaPrecio / $precio_referencia_pintura;
 
                 precios_tipologias_lines::create([
                     'id_precio_tipologia' => $precio_tipologia->id,
                     'alto'                => $registro['alto'],
                     'largo'               => $registro['largo'],
-                    'precio'              => $registro['precio'],
+                    'precio'              => $precioCrudo,
                     'precio_con_pintura_referencia' => $precioPintura,
+                    'factor_precio'       => $factorPrecio,
                     'porcentaje'          => $registro['porcentaje'],
                     'id_usuario_crea'     => auth()->id(),
                     'id_usuario_modifica' => auth()->id(),
@@ -753,14 +759,24 @@ class PreciosTipologiasController extends Controller
             foreach ($datosCrudo['registros'] as $registro) {
 
                 $key = "{$registro['largo']}|{$registro['alto']}";
-                $precioPintura = $preciosPintura[$key] ?? null;
+
+                $precioPintura = $preciosPintura[$key] ?? 0;
+                $precioCrudo = $registro['precio'];
+                
+                if ($precioPintura > 0 && $precioCrudo > 0) {
+                    $diferenciaPrecio = $precioPintura - $precioCrudo;
+                    $factorPrecio = $diferenciaPrecio / $precio_referencia_pintura;
+                } else {
+                    $factorPrecio = 0;
+                }
 
                 precios_tipologias_lines::create([
                     'id_precio_tipologia' => $precio_tipologia->id,
                     'alto'                => $registro['alto'],
                     'largo'               => $registro['largo'],
-                    'precio'              => $registro['precio'],
+                    'precio'              => $precioCrudo,
                     'precio_con_pintura_referencia' => $precioPintura,
+                    'factor_precio'       => $factorPrecio,
                     'porcentaje'          => $registro['porcentaje'],
                     'id_usuario_crea'     => auth()->id(),
                     'id_usuario_modifica' => auth()->id(),
