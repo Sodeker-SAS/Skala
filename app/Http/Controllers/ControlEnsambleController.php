@@ -401,7 +401,7 @@ class ControlEnsambleController extends Controller
                     $detalle_orden = ordenes_produccion_detalles::create([
                         'id_orden_produccion' => $ordenProduccion->id,
                         'consecutivo' => $i,
-                        'codigo_producto' => 'RD' . $ordenProduccion->id_radicado . 'OP' .  $ordenProduccion->orden_produccion . 'NR' . str_pad($i, 3, '0', STR_PAD_LEFT),
+                        'codigo_producto' => $ordenProduccion->orden_produccion . 'PZ' . $i,
                         'estado' => 1,
                         'id_usuario_crea' => Auth::user()->id,
                         'created_at' => date('Y-m-d H:i:s'),
