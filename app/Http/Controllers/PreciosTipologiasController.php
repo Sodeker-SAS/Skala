@@ -128,6 +128,8 @@ class PreciosTipologiasController extends Controller
             $precio_tipologia->update([
                 'nombre_adjunto' => $adjunto['nombre_limpio'] ?? null,
                 'url_adjunto'    => $adjunto['url'] ?? null,
+                'nombre_adjunto_referencia_pintura' => $adjuntoPintura['nombre_limpio'] ?? null,
+                'url_adjunto_referencia_pintura' => $adjuntoPintura['url'] ?? null,
             ]);
 
             // 4) Crear lines desde los registros retornados por leerArchivo
@@ -688,9 +690,12 @@ class PreciosTipologiasController extends Controller
 
             // Guardar archivo físico y actualizar nombre/url del adjunto
             $adjunto = $this->GuardarArchivo($archivoExcelCrudo, $precio_tipologia);
+            $adjuntoPintura = $this->GuardarArchivo($archivoExcelPintura, $precio_tipologia);
             $precio_tipologia->update([
                 'nombre_adjunto' => $adjunto['nombre_limpio'] ?? null,
                 'url_adjunto'    => $adjunto['url'] ?? null,
+                'nombre_adjunto_referencia_pintura' => $adjuntoPintura['nombre_limpio'] ?? null,
+                'url_adjunto_referencia_pintura' => $adjuntoPintura['url'] ?? null,
             ]);
 
             // Eliminar los lines existentes
