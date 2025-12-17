@@ -685,6 +685,7 @@ class CotizacionesController extends Controller {
         
         // Convertir a array para pasarlo a la función interna
         $parametros = [
+            'idCotizacion' => $datos->idCotizacion,
             'idCotizacionItem' => $datos->idCotizacionItem,
             'idComposicionLine' => $datos->idComposicionLine,
             'tipoArticulo' => $datos->tipoArticulo,
@@ -705,6 +706,7 @@ class CotizacionesController extends Controller {
     public function CalcularValoresItemComposicionLine($parametros) {
         try {
             
+            $id_cotizacion = $parametros['idCotizacion'];
             $id_item_cotizacion = $parametros['idCotizacionItem'];
             $id_composicion_line = $parametros['idComposicionLine'];
             $tipo_articulo = $parametros['tipoArticulo'];
@@ -790,6 +792,18 @@ class CotizacionesController extends Controller {
                 if (($diferenciaAlto > 50 || $diferenciaAlto < -50)) {
                     $fuera_rango_alto = true;
                 }
+
+                // dd([
+                //     'lista_precios' => $lista_precios,
+                //     'altoMatch' => $altoMatch,
+                //     'largoMatch' => $largoMatch,
+                //     'alto' => $alto,
+                //     'largo' => $largo,
+                //     'diferenciaLargo' => $diferenciaLargo,
+                //     'diferenciaAlto' => $diferenciaAlto,
+                //     'fuera_rango_largo' => $fuera_rango_largo,
+                //     'fuera_rango_alto' => $fuera_rango_alto,
+                // ]);
     
                 // C. Ahora, con esas dos medidas (“altoMatch” y “largoMatch”), busca el registro exacto:
                 $filaPrecio = PrecioTipologiaLine::where('id_precio_tipologia', $lista_precios->id)
@@ -803,10 +817,37 @@ class CotizacionesController extends Controller {
                         'titulo'  => 'Precio no encontrado',
                         'mensaje' => "No se encontró una fila de precio para alto={$altoMatch} y largo={$largoMatch}."
                     ];
+                }   
+
+                $precio_en_crudo = $filaPrecio->precio;
+
+                $precio_acabado = DB::table('cotizaciones as c')
+                    ->join('cotizaciones_versiones as cv', 'c.id_version_actual', '=', 'cv.id')
+                    ->join('cotizaciones_parametros as cp', 'cv.id_parametros', '=', 'cp.id')
+                    ->leftJoin('acabados as a', 'cp.id_acabado_aluminio', '=', 'a.id')
+                    ->where('c.id', $id_cotizacion)
+                    ->value('a.precio_cotizador') ?? 0;
+
+                if ($precio_acabado == 0) {
+                    $alerta = $this->CrearAlertaComposicionLine($id_composicion_line, 'Precio no encontrado', "No se encontro precio de acabado aluminio.");
                 }
-    
+
+                $alerta = $alerta ?? null;
+                
+                if ($alerta == null) {
+                    $composicion_line = CotizacionItemComposicionLine::find($id_composicion_line);
+                    $composicion_line->alerta = $alerta;
+                    $composicion_line->id_usuario_modifica = auth()->user()->id;
+                    $composicion_line->updated_at = date('Y-m-d H:i:s');
+                    $composicion_line->save();
+                }
+                
+                $factor_precio = $filaPrecio->factor_precio;
+                $precio_acabado_aluminio = $precio_acabado * $factor_precio;
+
+                
                 // 4) Ahora tienes el precio unitario
-                $precioUnitario = $filaPrecio->precio;   // o aplica porcentaje, is_import, etc.
+                $precioUnitario = $precio_en_crudo + $precio_acabado_aluminio;   // o aplica porcentaje, is_import, etc.
     
                 // Ejemplo: si el precio es “por metro cuadrado” y quieres multiplicar por área:
                 $total_m2 = (($largo * $alto) / 1_000_000) * $cantidad; // Convertir mm² a m²
@@ -831,6 +872,7 @@ class CotizacionesController extends Controller {
                     'fuera_rango_largo'    => $fuera_rango_largo,
                     'total' => $total_m2,
                     'id_precio' => $filaPrecio->id,
+                    'alerta' => $alerta,
                 ];
     
                 

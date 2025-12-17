@@ -47,6 +47,7 @@ var vue_precios_tipologias = new Vue({
             };
             this.precios_tipologias_lines = [];
             $("#file_archivo_precios_tipologias").val("");
+            $("#file_archivo_precios_tipologias_pintura").val("");
             $("#sel_tipologia").val("0").trigger("change");
             $("#sel_sistema").val("0").trigger("change");
         },
