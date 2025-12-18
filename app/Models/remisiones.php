@@ -11,23 +11,20 @@ class remisiones extends Model
 
     protected $fillable = [
         'id',
-        'id_usuario_crea',
-        'created_at',
-        'id_usuario_modifica',
-        'updated_at',
         'codigo',
-        'id_contrato',
+        'id_radicado',
         'id_transportadora',
         'fecha',
-        'ciudad',
-        'direccion',
         'id_conductor',
-        'id_placa',
+        'id_vehiculo',
         'sello_seguridad',
         'observaciones',
         'valor',
         'estado',
-
+        'id_usuario_crea',
+        'id_usuario_modifica',
+        'created_at',
+        'updated_at',
     ];
 
     // public $timestamps = false;

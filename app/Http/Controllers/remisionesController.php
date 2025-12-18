@@ -17,18 +17,22 @@ class remisionesController extends Controller
     public function ListarRemisiones(){
         try {
             $remisiones = DB::table('remisiones')
-                        ->leftJoin('transportadoras', 'remisiones.id_transportadora', 'transportadoras.id')
-                        ->leftJoin('conductores', 'remisiones.id_conductor', 'conductores.id')
-                        ->leftJoin('vehiculos', 'remisiones.id_placa', 'vehiculos.id')
-                        ->leftJoin('contratos', 'remisiones.id_contrato', 'contratos.id')
-                        ->leftJoin('obras', 'contratos.idObra', 'obras.id')
-                        // ->leftJoin('radicaciones', 'contratos.id', '=', 'radicaciones.idContrato')
-                        ->select('remisiones.*', 'transportadoras.descripcion as transportadora', 'conductores.nombre as nombre_conductor',
-                        'conductores.apellido as apellido_conductor', 'vehiculos.descripcion as placa', 'obras.nombre as nombre_obra', 
-                        // 'radicaciones.consecutivo as codigo_radicado'
-                        )
-                        ->orderBy('remisiones.created_at', 'desc')
-                        ->get();
+                    ->leftJoin('transportadoras', 'remisiones.id_transportadora', 'transportadoras.id')
+                    ->leftJoin('conductores', 'remisiones.id_conductor', 'conductores.id')
+                    ->leftJoin('vehiculos', 'remisiones.id_vehiculo', 'vehiculos.id')
+                    ->join('radicaciones', 'remisiones.id_radicado', 'radicaciones.id')
+                    ->join('contratos', 'radicaciones.idContrato', 'contratos.id')
+                    ->join('obras', 'contratos.idObra', 'obras.id')
+                    ->join('municipios', 'obras.idMunicipio', 'municipios.id_municipio')
+                    ->join('departamentos', 'municipios.departamento_id', 'departamentos.id_departamento')
+                    ->select(
+                        'remisiones.*',
+                        'obras.nombre as nombre_obra',
+                        'radicaciones.consecutivo as consecutivo_radicado',
+                        DB::raw("CONCAT(municipios.municipio, ' - ', departamentos.departamento) as ciudad")
+                    )
+                    ->orderBy('remisiones.created_at', 'desc')
+                    ->get();
             $mensaje = [
                 "Titulo" => "Éxito", "Respuesta"=> "Se listaron Remisiones de manera correcta", "Tipo"=> "success", "remisiones" => $remisiones
             ];
@@ -54,13 +58,14 @@ class remisionesController extends Controller
                             ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
                             ->join('obras', 'contratos.idObra', '=', 'obras.id')
                             ->join('municipios', 'obras.idMunicipio', 'municipios.id_municipio')
+                            ->join('departamentos', 'municipios.departamento_id', 'departamentos.id_departamento')
                             ->leftJoin('control_despachos', 'radicaciones.id', 'control_despachos.id_radicado')
                             ->whereIn('radicaciones.id', $idsRadicados)
                             ->select(
                                 'radicaciones.id as id',
                                 'radicaciones.consecutivo as codigo_radicado',
                                 'obras.nombre as nombre_obra',
-                                'municipios.municipio as municipio_obra',
+                                DB::raw("CONCAT(municipios.municipio, ' - ', departamentos.departamento) as municipio_obra"),
                                 'obras.direccion as direccion_obra',
                                 'radicaciones.estado as estado',
                                 'radicaciones.idContrato as idContrato',
@@ -179,54 +184,46 @@ class remisionesController extends Controller
     public function Guardar(){
         $datos = json_decode($_POST['data']);
         $userId = Auth()->id();
-        // dd($datos);
+        $id = $datos->id ?? null;
+        $codigo = $datos->codigo ?? null;
+        $id_radicado = $datos->id_radicado ?? null;
+        $fecha = $datos->fecha ?? null;
+        $id_transportadora = $datos->id_transportadora ?? null;
+        $id_conductor = $datos->id_conductor ?? null;
+        $id_vehiculo = $datos->id_vehiculo ?? null;
+        $sello_seguridad = $datos->sello_seguridad ?? null;
+        $valor = $datos->valor ?? null;
+        $observaciones = $datos->observaciones ?? null;
+        $estado = $datos->estado ?? null;
         try {
-            $nuevoCodigo = null;
-            $remision = new remisiones();
-            $remision->codigo = $nuevoCodigo;
-            $remision->id_contrato = $datos->id_contrato;
-            $remision->id_transportadora = null;
-            $remision->fecha = $datos->fecha;
-            $remision->ciudad = $datos->ciudad;
-            $remision->id_conductor = null;
-            $remision->id_placa = null;
-            $remision->sello_seguridad = null;
-            $remision->observaciones = null;
-            $remision->valor = null;
-            $remision->estado = $datos->estado;
-            $remision->direccion = $datos->direccion;
+            if ($id == null) {
+                $remision = new remisiones();
+            }else{
+                $remision = remisiones::find($id);
+            }
+            $remision->codigo = $codigo;
+            $remision->id_radicado = $datos->id_radicado;
+            $remision->id_transportadora = $id_transportadora;
+            $remision->fecha = $fecha;
+            $remision->id_conductor = $id_conductor;
+            $remision->id_vehiculo = $id_vehiculo;
+            $remision->sello_seguridad = $sello_seguridad;
+            $remision->observaciones = $observaciones;
+            $remision->valor = $valor;
+            $remision->estado = $estado;
             $remision->id_usuario_crea = $userId;
             $remision->id_usuario_modifica = $userId;
             $remision->created_at = date('Y-m-d H:i:s');
             $remision->updated_at = date('Y-m-d H:i:s');
             $remision->save();
 
-            foreach ($datos->remisiones_lines as $item) {
-                $linea = new remisiones_lines();
-                $linea->id_remision = $remision->id;
-                $linea->id_orden_produccion = $item->id;
-                $linea->descripcion = $item->descripcion;
-                $linea->cantidad = $item->cantidad; // o $item->cantidad si corresponde
-                $linea->observacion = $item->observacion ?? null;
-                $linea->estado = 1; //El estado que toma es En Planta
-                $remision->id_usuario_crea = $userId;
-                $remision->id_usuario_modifica = $userId;
-                $linea->created_at = date('Y-m-d H:i:s');
-                $linea->updated_at = date('Y-m-d H:i:s');
-                $linea->save();
-                //Acá busco en la tabla OPD para actualizar la cantidad a medida de la cantidad que viene en los lines
-                // $orden_produccion_despacho = ordenes_produccion_despachos::where('id_orden_produccion', $item->id)->first(); //SI no existe?
-                // $cantidad_opd = $orden_produccion_despacho->cantidad;
-                // $orden_produccion_despacho->cantidad = $cantidad_opd + $item->cantidad;
-                // $orden_produccion_despacho->save();
-            }
             $mensaje = [
-                "titulo"=>"Éxito", "mensaje"=>"Se guardó el registro correctamente", "tipo"=>"success", "id_remision" => $remision->id
+                "Titulo"=>"Éxito", "Respuesta"=>"Se guardó el registro correctamente", "Tipo"=>"success", "id_remision" => $remision->id
             ];
         } catch (\Throwable $th) {
             dd($th);
             $mensaje = [
-                "titulo"=>"Error", "mensaje"=>"No se guardó el registro correctamente", "tipo"=>"error"
+                "Titulo"=>"Error", "Respuesta"=>"No se guardó el registro correctamente", "Tipo"=>"error"
             ];
         }
         return json_encode($mensaje);
@@ -239,12 +236,15 @@ class remisionesController extends Controller
             $remision = DB::table('remisiones')
                         ->leftJoin('transportadoras', 'remisiones.id_transportadora', 'transportadoras.id')
                         ->leftJoin('conductores', 'remisiones.id_conductor', 'conductores.id')
-                        ->leftJoin('vehiculos', 'remisiones.id_placa', 'vehiculos.id')
-                        ->leftJoin('contratos', 'remisiones.id_contrato', 'contratos.id')
+                        ->leftJoin('vehiculos', 'remisiones.id_vehiculo', 'vehiculos.id')
+                        ->leftJoin('radicaciones', 'remisiones.id_radicado', 'radicaciones.id')
+                        ->leftJoin('contratos', 'radicaciones.idContrato', 'contratos.id')
                         ->leftJoin('obras', 'contratos.idObra', 'obras.id')
+                        ->leftJoin('municipios', 'obras.idMunicipio', 'municipios.id_municipio')
+                        ->leftJoin('departamentos', 'municipios.departamento_id', 'departamentos.id_departamento')
                         ->select('remisiones.*', 'transportadoras.descripcion as transportadora', 'conductores.nombre as nombre_conductor',
-                        'conductores.apellido as apellido_conductor', 'vehiculos.descripcion as placa', 'obras.nombre as nombre_obra', 'contratos.consecutivo as consecutivo',
-                        'contratos.nombreCliente as nombre_cliente')
+                        'conductores.apellido as apellido_conductor', 'vehiculos.descripcion as placa', 'obras.nombre as nombre_obra', 'obras.direccion as direccion_obra', 'contratos.consecutivo as consecutivo',
+                        'contratos.nombreCliente as nombre_cliente', DB::raw("CONCAT(municipios.municipio, ' - ', departamentos.departamento) as ciudad"))
                         ->where('remisiones.id', '=', $datos->id)
                         ->first();
             $mensaje = [
@@ -377,6 +377,32 @@ class remisionesController extends Controller
             dd($th);
             $mensaje = [
                 "Titulo" => "Error", "Respuesta" => "Algo salio mal contactese con el administrador del sistema.", "Tipo" => "error"
+            ];
+        }
+        return json_encode($mensaje);
+    }
+    public function BuscarPiezaOrdenProduccion(){
+        $datos = json_decode($_POST['data']);
+        $codigo_producto = $datos->codigo_producto ?? null;
+        $id_radicado = $datos->id_radicado ?? null;
+        $pieza = null;
+        try {
+            //buscar en ordenes_produccion_detalles por el campo codigo_producto
+            $pieza = DB::table('ordenes_produccion_detalles as opd')
+                    ->join('ordenes_produccion_radicados as opr', 'opd.id_orden_produccion', '=', 'opr.id')
+                    ->where('opd.codigo_producto', $codigo_producto)
+                    ->where('opr.id_radicado', $id_radicado)
+                    ->select('opr.orden_produccion', 'opr.descripcion', 'opr.ubicacion', 'opd.id', 'opr.id as id_orden_produccion', 'opd.consecutivo', 'opd.estado', 'opd.codigo_producto')
+                    ->orderBy('opd.consecutivo', 'asc')
+                    ->first();
+
+            $mensaje = [
+                "Titulo" => "Éxito", "Respuesta"=> "Se encontró la pieza de manera correcta", "Tipo"=> "success", "pieza" => $pieza
+            ];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = [
+                "Titulo" => "Error", "Respuesta"=> "No se encontró la pieza de manera correcta", "Tipo"=> "error"
             ];
         }
         return json_encode($mensaje);

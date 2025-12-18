@@ -3,7 +3,7 @@ Vue.component("comp-orden-produccion-etiqueta", {
     data: function () {
         return {
             tiposEstructura: [
-                { id: 0, nombre: "" },
+                // { id: 0, nombre: "" },
                 { id: 1, nombre: "HOJA" },
                 { id: 2, nombre: "MARCO" },
                 { id: 3, nombre: "PARAL" },
@@ -139,7 +139,7 @@ Vue.component("comp-orden-produccion-etiqueta", {
                             aria-expanded="false"
                             :id="'dropdownEstructuras_' + index"
                         >
-                            Estructuras Seleccionadas <span class="badge bg-danger ms-2">{{ cantidadEstructurasSeleccionadas }}</span>
+                            Piezas Seleccionadas <span class="badge bg-danger ms-2">{{ cantidadEstructurasSeleccionadas }}</span>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end" :aria-labelledby="'dropdownEstructuras_' + index" style="max-height: 400px; overflow-y: auto; min-width: 350px;">
                             <li v-if="!item.estructuras || item.estructuras.length === 0">
