@@ -16,6 +16,8 @@ class precios_tipologias_lines extends Model
         'alto', 
         'largo', 
         'precio', 
+        'precio_con_pintura_referencia',
+        'factor_precio',
         'porcentaje', 
         'is_import', 
         'id_usuario_crea', 
