@@ -1482,227 +1482,227 @@ let vue_control_calidad = new Vue({
             const fecha = new Date().toISOString().split("T")[0];
             doc.save(`Etiquetas_${fecha}.pdf`);
         },
-        async GenerarEtiquetaPDF() {
-            // 🔹 Variables dinámicas
-            const consecutivo_radicado = "3001835003";
-            const nombre_obra = "BARANDAS Y FACHADA PISO 3 CONNECTA 80";
-            const estructura = "003";
-            const orden_produccion = "504110100006";
+    //     async GenerarEtiquetaPDF() {
+    //         // 🔹 Variables dinámicas
+    //         const consecutivo_radicado = "3001835003";
+    //         const nombre_obra = "BARANDAS Y FACHADA PISO 3 CONNECTA 80";
+    //         const estructura = "003";
+    //         const orden_produccion = "504110100006";
 
-            // ===== Verificación de librerías =====
-            const jsPDFCtor =
-                (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
-            const h2c = window.html2canvas || window.html2canvas?.default;
-            const QRCodeLib = window.QRCode || window.qrcode;
+    //         // ===== Verificación de librerías =====
+    //         const jsPDFCtor =
+    //             (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
+    //         const h2c = window.html2canvas || window.html2canvas?.default;
+    //         const QRCodeLib = window.QRCode || window.qrcode;
 
-            if (!jsPDFCtor || !h2c || !QRCodeLib) {
-                console.error("Faltan librerías:", {
-                    jsPDF: !!jsPDFCtor,
-                    html2canvas: !!h2c,
-                    QR: !!QRCodeLib,
-                });
-                alert(
-                    "Aún no están disponibles jsPDF/html2canvas/QR. Verifica el ORDEN de los <script> CDN (colócalos antes de tu bundle y con defer)."
-                );
-                return;
-            }
+    //         if (!jsPDFCtor || !h2c || !QRCodeLib) {
+    //             console.error("Faltan librerías:", {
+    //                 jsPDF: !!jsPDFCtor,
+    //                 html2canvas: !!h2c,
+    //                 QR: !!QRCodeLib,
+    //             });
+    //             alert(
+    //                 "Aún no están disponibles jsPDF/html2canvas/QR. Verifica el ORDEN de los <script> CDN (colócalos antes de tu bundle y con defer)."
+    //             );
+    //             return;
+    //         }
 
-            // ==== Helper para esperar carga de imágenes ====
-            const setImgAndWait = (img, src) =>
-                new Promise((resolve, reject) => {
-                    img.onload = resolve;
-                    img.onerror = reject;
-                    img.src = src;
-                });
+    //         // ==== Helper para esperar carga de imágenes ====
+    //         const setImgAndWait = (img, src) =>
+    //             new Promise((resolve, reject) => {
+    //                 img.onload = resolve;
+    //                 img.onerror = reject;
+    //                 img.src = src;
+    //             });
 
-            // ==== Generar QR en DataURL (idéntico a la primera función) ====
-            async function getQrDataUrl(text, opts = {}) {
-                const widthPx = opts.width || 600;
-                const ecLevel = opts.errorCorrectionLevel || "M";
+    //         // ==== Generar QR en DataURL (idéntico a la primera función) ====
+    //         async function getQrDataUrl(text, opts = {}) {
+    //             const widthPx = opts.width || 600;
+    //             const ecLevel = opts.errorCorrectionLevel || "M";
 
-                // 1️⃣ qrcode (soldair)
-                if (QRCodeLib && typeof QRCodeLib.toDataURL === "function") {
-                    return await QRCodeLib.toDataURL(text, {
-                        errorCorrectionLevel: ecLevel,
-                        margin: 1,
-                        width: widthPx,
-                        color: { dark: "#000000", light: "#FFFFFF" },
-                    });
-                }
+    //             // 1️⃣ qrcode (soldair)
+    //             if (QRCodeLib && typeof QRCodeLib.toDataURL === "function") {
+    //                 return await QRCodeLib.toDataURL(text, {
+    //                     errorCorrectionLevel: ecLevel,
+    //                     margin: 1,
+    //                     width: widthPx,
+    //                     color: { dark: "#000000", light: "#FFFFFF" },
+    //                 });
+    //             }
 
-                // 2️⃣ qrcode (soldair) con toCanvas
-                if (QRCodeLib && typeof QRCodeLib.toCanvas === "function") {
-                    const cv = document.createElement("canvas");
-                    await QRCodeLib.toCanvas(cv, text, {
-                        errorCorrectionLevel: ecLevel,
-                        margin: 1,
-                        width: widthPx,
-                        color: { dark: "#000000", light: "#FFFFFF" },
-                    });
-                    return cv.toDataURL("image/png");
-                }
+    //             // 2️⃣ qrcode (soldair) con toCanvas
+    //             if (QRCodeLib && typeof QRCodeLib.toCanvas === "function") {
+    //                 const cv = document.createElement("canvas");
+    //                 await QRCodeLib.toCanvas(cv, text, {
+    //                     errorCorrectionLevel: ecLevel,
+    //                     margin: 1,
+    //                     width: widthPx,
+    //                     color: { dark: "#000000", light: "#FFFFFF" },
+    //                 });
+    //                 return cv.toDataURL("image/png");
+    //             }
 
-                // 3️⃣ qrcode-generator clásico
-                if (typeof window.qrcode === "function") {
-                    const ec = ecLevel.toUpperCase(); // 'L','M','Q','H'
-                    const qr = window.qrcode(0, ec);
-                    qr.addData(text);
-                    qr.make();
-                    const modules = qr.getModuleCount();
-                    const cell = Math.max(1, Math.floor(widthPx / modules));
-                    const margin = 2; // celdas
-                    return qr.createDataURL(cell, margin);
-                }
+    //             // 3️⃣ qrcode-generator clásico
+    //             if (typeof window.qrcode === "function") {
+    //                 const ec = ecLevel.toUpperCase(); // 'L','M','Q','H'
+    //                 const qr = window.qrcode(0, ec);
+    //                 qr.addData(text);
+    //                 qr.make();
+    //                 const modules = qr.getModuleCount();
+    //                 const cell = Math.max(1, Math.floor(widthPx / modules));
+    //                 const margin = 2; // celdas
+    //                 return qr.createDataURL(cell, margin);
+    //             }
 
-                throw new Error("No hay implementación de QR disponible.");
-            }
+    //             throw new Error("No hay implementación de QR disponible.");
+    //         }
 
-            // ==== Precarga del logo ====
-            const loadImage = (src) =>
-                new Promise((res, rej) => {
-                    const im = new Image();
-                    im.crossOrigin = "anonymous";
-                    im.onload = () => res(im);
-                    im.onerror = rej;
-                    im.src = src;
-                });
+    //         // ==== Precarga del logo ====
+    //         const loadImage = (src) =>
+    //             new Promise((res, rej) => {
+    //                 const im = new Image();
+    //                 im.crossOrigin = "anonymous";
+    //                 im.onload = () => res(im);
+    //                 im.onerror = rej;
+    //                 im.src = src;
+    //             });
 
-            // ==== Estilos HTML ====
-            const estilos = `
-    <style>
-        * { margin:0; padding:0; box-sizing:border-box; }
-        body { font-family: "Helvetica", "Arial", sans-serif; color:#000; }
-        .etiqueta {
-            width: 80mm; height: 40mm;
-            display: grid;
-            grid-template-columns: 1fr auto;
-            gap: 2mm;
-            background: #fff;
-            padding: 3mm;
-            position: relative;
-        }
+    //         // ==== Estilos HTML ====
+    //         const estilos = `
+    // <style>
+    //     * { margin:0; padding:0; box-sizing:border-box; }
+    //     body { font-family: "Helvetica", "Arial", sans-serif; color:#000; }
+    //     .etiqueta {
+    //         width: 80mm; height: 40mm;
+    //         display: grid;
+    //         grid-template-columns: 1fr auto;
+    //         gap: 2mm;
+    //         background: #fff;
+    //         padding: 3mm;
+    //         position: relative;
+    //     }
 
-        .col-izq {
-            display: flex; flex-direction: column; justify-content: space-between;
-        }
+    //     .col-izq {
+    //         display: flex; flex-direction: column; justify-content: space-between;
+    //     }
 
-        .logo {
-            width: 28mm; height: auto; display: block; margin-bottom: 1mm;
-        }
+    //     .logo {
+    //         width: 28mm; height: auto; display: block; margin-bottom: 1mm;
+    //     }
 
-        .codigo-principal {
-            font-size:14px; line-height:1; letter-spacing:.4px;
-            margin-bottom: 2mm;
-        }
+    //     .codigo-principal {
+    //         font-size:14px; line-height:1; letter-spacing:.4px;
+    //         margin-bottom: 2mm;
+    //     }
 
-        .nombre-obra {
-            font-size:13px; line-height:1; letter-spacing:.4px;
-        }
+    //     .nombre-obra {
+    //         font-size:13px; line-height:1; letter-spacing:.4px;
+    //     }
 
-        .estructura {
-            font-size:13px; line-height:1; letter-spacing:.4px;
-        }
+    //     .estructura {
+    //         font-size:13px; line-height:1; letter-spacing:.4px;
+    //     }
 
-        .col-der {
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            gap: 1mm;
-        }
+    //     .col-der {
+    //         display: flex; flex-direction: column; align-items: center; justify-content: center;
+    //         gap: 1mm;
+    //     }
 
-        .qr {
-            width: 18mm; height: 18mm; display:block; object-fit: contain;
-        }
+    //     .qr {
+    //         width: 18mm; height: 18mm; display:block; object-fit: contain;
+    //     }
 
-        .codigo-qr-texto {
-            font-size:13px; line-height:1; letter-spacing:.4px;
-        }
+    //     .codigo-qr-texto {
+    //         font-size:13px; line-height:1; letter-spacing:.4px;
+    //     }
 
-        .marca-sodeker {
-            position:absolute; bottom: 1.5mm; right: 5mm;
-            font-size: 10px; line-height: 1; letter-spacing: .3px;
-            white-space: nowrap;
-        }
-    </style>`;
+    //     .marca-sodeker {
+    //         position:absolute; bottom: 1.5mm; right: 5mm;
+    //         font-size: 10px; line-height: 1; letter-spacing: .3px;
+    //         white-space: nowrap;
+    //     }
+    // </style>`;
 
-            // ==== Estructura HTML ====
-            const stage = document.createElement("div");
-            stage.style.position = "fixed";
-            stage.style.left = "-10000px";
-            stage.style.top = "0";
-            stage.style.opacity = "0";
-            stage.innerHTML = `
-        ${estilos}
-        <div class="etiqueta">
-            <div class="col-izq">
-                <div>
-                    <img class="logo" alt="Logo" />
-                    <div class="codigo-principal">${consecutivo_radicado}</div>
-                    <div class="nombre-obra">${nombre_obra}</div>
-                </div>
-                <div class="estructura">Est: ${estructura}</div>
-            </div>
-            <div class="col-der">
-                <img class="qr" alt="QR" />
-                <div class="codigo-qr-texto">${orden_produccion}</div>
-            </div>
-            <div class="marca-sodeker">Sodeker SAS</div>
-        </div>
-    `;
-            document.body.appendChild(stage);
+    //         // ==== Estructura HTML ====
+    //         const stage = document.createElement("div");
+    //         stage.style.position = "fixed";
+    //         stage.style.left = "-10000px";
+    //         stage.style.top = "0";
+    //         stage.style.opacity = "0";
+    //         stage.innerHTML = `
+    //     ${estilos}
+    //     <div class="etiqueta">
+    //         <div class="col-izq">
+    //             <div>
+    //                 <img class="logo" alt="Logo" />
+    //                 <div class="codigo-principal">${consecutivo_radicado}</div>
+    //                 <div class="nombre-obra">${nombre_obra}</div>
+    //             </div>
+    //             <div class="estructura">Est: ${estructura}</div>
+    //         </div>
+    //         <div class="col-der">
+    //             <img class="qr" alt="QR" />
+    //             <div class="codigo-qr-texto">${orden_produccion}</div>
+    //         </div>
+    //         <div class="marca-sodeker">Sodeker SAS</div>
+    //     </div>
+    // `;
+    //         document.body.appendChild(stage);
 
-            // ==== Referencias DOM ====
-            const etiqueta = stage.querySelector(".etiqueta");
-            const imgLogo = stage.querySelector(".logo");
-            const imgQR = stage.querySelector(".qr");
+    //         // ==== Referencias DOM ====
+    //         const etiqueta = stage.querySelector(".etiqueta");
+    //         const imgLogo = stage.querySelector(".logo");
+    //         const imgQR = stage.querySelector(".qr");
 
-            // ==== Carga de logo ====
-            try {
-                const logo = await loadImage(
-                    "/build/images/ventanar_logo_2.png"
-                );
-                await setImgAndWait(imgLogo, logo.src);
-            } catch (e) {
-                console.warn("No se pudo cargar el logo:", e);
-            }
+    //         // ==== Carga de logo ====
+    //         try {
+    //             const logo = await loadImage(
+    //                 "/build/images/ventanar_logo_2.png"
+    //             );
+    //             await setImgAndWait(imgLogo, logo.src);
+    //         } catch (e) {
+    //             console.warn("No se pudo cargar el logo:", e);
+    //         }
 
-            // ==== Generar QR con el mismo método que la primera función ====
-            const qrDataUrl = await getQrDataUrl(consecutivo_radicado, {
-                width: 600,
-                errorCorrectionLevel: "M",
-            });
-            await setImgAndWait(imgQR, qrDataUrl);
+    //         // ==== Generar QR con el mismo método que la primera función ====
+    //         const qrDataUrl = await getQrDataUrl(consecutivo_radicado, {
+    //             width: 600,
+    //             errorCorrectionLevel: "M",
+    //         });
+    //         await setImgAndWait(imgQR, qrDataUrl);
 
-            // ==== Capturar a canvas ====
-            await new Promise((r) => requestAnimationFrame(r));
-            const canvas = await h2c(etiqueta, {
-                scale: 2,
-                useCORS: true,
-                backgroundColor: "#ffffff",
-            });
+    //         // ==== Capturar a canvas ====
+    //         await new Promise((r) => requestAnimationFrame(r));
+    //         const canvas = await h2c(etiqueta, {
+    //             scale: 2,
+    //             useCORS: true,
+    //             backgroundColor: "#ffffff",
+    //         });
 
-            const imgData = canvas.toDataURL("image/jpeg", 0.95);
+    //         const imgData = canvas.toDataURL("image/jpeg", 0.95);
 
-            // ==== Crear PDF (80mm x 40mm) ====
-            const PT_MM = 2.83465;
-            const widthPt = 80 * PT_MM;
-            const heightPt = 40 * PT_MM;
+    //         // ==== Crear PDF (80mm x 40mm) ====
+    //         const PT_MM = 2.83465;
+    //         const widthPt = 80 * PT_MM;
+    //         const heightPt = 40 * PT_MM;
 
-            const doc = new jsPDFCtor({
-                unit: "pt",
-                format: [widthPt, heightPt],
-                orientation: "landscape",
-                compress: true,
-            });
+    //         const doc = new jsPDFCtor({
+    //             unit: "pt",
+    //             format: [widthPt, heightPt],
+    //             orientation: "landscape",
+    //             compress: true,
+    //         });
 
-            doc.addImage(imgData, "JPEG", 0, 0, widthPt, heightPt);
+    //         doc.addImage(imgData, "JPEG", 0, 0, widthPt, heightPt);
 
-            const fecha = new Date().toISOString().split("T")[0];
-            doc.save(`Etiqueta_${consecutivo_radicado}_${fecha}.pdf`);
+    //         const fecha = new Date().toISOString().split("T")[0];
+    //         doc.save(`Etiqueta_${consecutivo_radicado}_${fecha}.pdf`);
 
-            document.body.removeChild(stage);
-        },
+    //         document.body.removeChild(stage);
+    //     },
         async GenerarEtiquetaPD2() {
             // Recoger las órdenes seleccionadas y verificar los campos requeridos
-            let ordenesSeleccionadas = this.ordenesSelecionadasEtiquetas;
+            // let ordenesSeleccionadas = this.ordenesSelecionadasEtiquetas;
             let etiquetas = [];
 
             let compOrdenesProduccion = this.$refs.compOrdenProduccionEtiqueta;
@@ -1723,69 +1723,16 @@ let vue_control_calidad = new Vue({
                                     orden_produccion: estructura.orden_produccion,
                                     tipo_estructura: etiqueta.tipo_estructura,
                                     tipo_estructura_nombre: etiqueta.tipo_estructura,
+                                    ubicacion: estructura.ubicacion,
+                                    cantidad_estructuras: estructura.cantidad_estructuras,
+                                    indice: n+1,
+                                    cantidad_etiquetas: etiqueta.cantidad,
                                 });
                             }
                         });
                     });
                 });
             }
-
-            // return;
-            
-
-            // // Validar y construir array de etiquetas basado en cantidad de cada orden
-            // for (let index = 0; index < (ordenesSeleccionadas?.length || 0); index++) {
-            //     let item = ordenesSeleccionadas[index];
-            //     // Tomar tipo de etiqueta desde el select HTML
-            //     item.tipo_estructura = $("#sel_tipo_etiqueta_" + index).val();
-            //     if (item.tipo_estructura == 0) {
-            //         Swal.fire({
-            //             icon: "warning",
-            //             title: "¡Alerta!",
-            //             text:
-            //                 "Debe seleccionar el tipo de etiqueta para la orden de producción " +
-            //                 item.orden_produccion,
-            //         });
-            //         return false;
-            //     }
-            //     if (
-            //         item.cantidad === "" ||
-            //         item.cantidad === null ||
-            //         item.cantidad === undefined
-            //     ) {
-            //         Swal.fire({
-            //             icon: "warning",
-            //             title: "¡Alerta!",
-            //             text:
-            //                 "Debe ingresar la cantidad de etiquetas para la orden de producción " +
-            //                 item.orden_produccion,
-            //         });
-            //         return false;
-            //     }
-            //     // Repetir cada orden según la cantidad
-            //     let cantidad = parseInt(item.cantidad);
-            //     if (isNaN(cantidad) || cantidad <= 0) {
-            //         Swal.fire({
-            //             icon: "warning",
-            //             title: "¡Alerta!",
-            //             text:
-            //                 "La cantidad de etiquetas debe ser un número válido mayor a cero para la orden " +
-            //                 item.orden_produccion,
-            //         });
-            //         return false;
-            //     }
-            //     for (let n = 0; n < cantidad; n++) {
-            //         // 1. Asegurar que los campos que llegan a QR sean string
-            //         etiquetas.push({
-            //             consecutivo_radicado: this.registro.consecutivo_radicado,
-            //             nombre_obra: this.registro.nombre_obra,
-            //             numero_estructura: item.numero_estructura,
-            //             orden_produccion: item.orden_produccion,
-            //             tipo_estructura: item.tipo_estructura,
-            //             tipo_estructura_nombre: this.tiposEstructura.find(t => t.id == item.tipo_estructura).nombre,
-            //         });
-            //     }
-            // }
 
             // ===== Verificación de librerías =====
             const jsPDFCtor =
@@ -1815,7 +1762,7 @@ let vue_control_calidad = new Vue({
 
             // ==== Generar QR en DataURL (idéntico a la primera función) ====
             async function getQrDataUrl(text, opts = {}) {
-                const widthPx = opts.width || 600;
+                const widthPx = opts.width || 256;
                 const ecLevel = opts.errorCorrectionLevel || "M";
                 // --- Bugfix: Convert text always to string ---
                 const safeText = text != null ? String(text) : "";
@@ -1910,10 +1857,10 @@ let vue_control_calidad = new Vue({
     }
 
     .estructura {
-        font-size:12px; 
-        line-height:1;
+        font-size: 11px; 
+        line-height: 1.2;
         letter-spacing:.4px;
-        margin-bottom: 2mm;
+        margin-bottom: 1mm;
         font-weight: 800;
     }
 
@@ -1927,8 +1874,8 @@ let vue_control_calidad = new Vue({
     }
 
     .qr {
-        width: 16mm;
-        height: 16mm;
+        width: 16.5mm;
+        height: 16.5mm;
         display: block;
         object-fit: contain;
         margin: 0 auto;
@@ -1963,19 +1910,20 @@ let vue_control_calidad = new Vue({
                 orientation: "landscape",
                 compress: true,
             });
-
+            const qrCache = new Map();
+            // ----- Generar UI temporal -----
+            const stage = document.createElement("div");
+            stage.style.position = "fixed";
+            stage.style.left = "-10000px";
+            stage.style.top = "0";
+            stage.style.opacity = "0";
             for (let idx = 0; idx < etiquetas.length; idx++) {
                 const etq = etiquetas[idx];
 
-                // --- SANITIZE DATA for QR ---
-                const qrValue = etq.orden_produccion + "EST-" + etq.numero_estructura;
 
-                // ----- Generar UI temporal -----
-                const stage = document.createElement("div");
-                stage.style.position = "fixed";
-                stage.style.left = "-10000px";
-                stage.style.top = "0";
-                stage.style.opacity = "0";
+                // --- SANITIZE DATA for QR ---
+                const qrValue = etq.orden_produccion + "PZA" + etq.numero_estructura;
+
                 stage.innerHTML = `
                     ${estilos}
                     <div class="etiqueta-global">
@@ -1988,9 +1936,9 @@ let vue_control_calidad = new Vue({
                                     <div class="nombre-obra">${this.registro.nombre_obra}</div>
                                 </div>
                                 <div class="estructura">
-                                    Est: ${this.completarConCeros(etq.numero_estructura)}<br>
-                                    <br>
-                                    Tipo: ${etq.tipo_estructura_nombre}
+                                    Pza: ${etq.numero_estructura}/${etq.cantidad_estructuras}<br>
+                                    Tipo: ${etq.tipo_estructura_nombre} - ${etq.indice}/${etq.cantidad_etiquetas}<br>
+                                    Ubic: ${etq.ubicacion}
                                 </div>
                             </div>
 
@@ -2014,25 +1962,34 @@ let vue_control_calidad = new Vue({
                 // QR: usar orden_produccion como STRING
                 let qrDataUrl = "";
                 try {
-                    qrDataUrl = await getQrDataUrl(qrValue, {
-                        width: 600,
-                        errorCorrectionLevel: "M",
-                    });
+                    if (qrCache.has(qrValue)) {
+                        qrDataUrl = qrCache.get(qrValue);
+                    } else {
+                        qrDataUrl = await getQrDataUrl(qrValue, {
+                            width: 256,
+                            errorCorrectionLevel: "M",
+                        });
+                        qrCache.set(qrValue, qrDataUrl);
+                    }
+                    // qrDataUrl = await getQrDataUrl(qrValue, {
+                    //     width: 300,
+                    //     errorCorrectionLevel: "M",
+                    // });
                     await setImgAndWait(imgQR, qrDataUrl);
                 } catch (err) {
                     Swal.fire({
-                        icon: "error",
-                        title: "Error generando QR",
+                        icon: "warning",
+                        title: "¡Alerta!",
                         text: "No se pudo generar el código QR para el consecutivo: " + qrValue,
                     });
-                    document.body.removeChild(stage);
+                    // document.body.removeChild(stage);
                     return false;
                 }
 
                 // Captura a canvas
                 await new Promise((r) => requestAnimationFrame(r));
                 const canvas = await h2c(etiquetaDom, {
-                    scale: 2,
+                    scale: 1.5,
                     useCORS: true,
                     backgroundColor: "#ffffff"
                 });
@@ -2045,8 +2002,8 @@ let vue_control_calidad = new Vue({
                 }
                 doc.addImage(imgData, "JPEG", 0, 0, widthPt, heightPt);
 
-                document.body.removeChild(stage);
             }
+            document.body.removeChild(stage);
 
             // Guardar el PDF final
             const fecha = new Date().toISOString().split("T")[0];
@@ -2070,11 +2027,14 @@ let vue_control_calidad = new Vue({
                 orden_produccion: item.orden_produccion,
                 numero_estructura: item.numero_estructura,
                 tipo_estructura: 0,
+                ubicacion: item.ubicacion_estructura,
                 cantidad: item.cantidad_estructuras,
                 estructuras: Array.from({ length: item.cantidad_estructuras }, (_, i) => i + 1).map(consecutivo => ({
                     orden_produccion: item.orden_produccion,
                     consecutivo,
                     seleccionado: true,
+                    ubicacion: item.ubicacion_estructura,
+                    cantidad_estructuras: item.cantidad_estructuras,
                 }))
                 
             }));

@@ -811,6 +811,7 @@ Route::post('obtenerCiudadDireccion', [remisionesController::class,'obtenerCiuda
 Route::post('obtenerCantidadDisponible', [remisionesController::class,'obtenerCantidadDisponible'])->middleware('auth');
 Route::post('CambiarEstado', [remisionesController::class,'CambiarEstado'])->middleware('auth');
 Route::post('obtenerDatosPdf', [remisionesController::class,'obtenerDatosPdf'])->middleware('auth');
+Route::post('BuscarPiezaOrdenProduccion', [remisionesController::class,'BuscarPiezaOrdenProduccion'])->middleware('auth');
 
 // Transportadoras
 Route::get('transportadoras', [TransportadorasController::class,'index'])->middleware('auth');

@@ -107,6 +107,7 @@ class ControlCalidadController extends Controller
                         DB::raw('COALESCE(produccion_sistemas.descripcion, "Sin definir") as sistema_produccion'),
                         'ordenes_produccion_radicados.origen',
                         'ordenes_produccion_radicados.estado_silicona',
+                        'ordenes_produccion_radicados.ubicacion as ubicacion_estructura',
 
                     )
                     ->where('ordenes_produccion_radicados.id_radicado', $id_radicado)
