@@ -55,66 +55,278 @@ class PreciosTipologiasController extends Controller
         }
         return json_encode($mensaje);
     }
-    
+    // public function ImportarPreciosTipologias(Request $request)
+    // {
+    //     $datos = json_decode($request->input('data'));
+    //     $idTipologia = $datos->id_tipologia ?? null;
+    //     $idSistema = $datos->id_sistema ?? null;
+    //     try {
+    //         $archivoExcel = $request->file('fileDato');
+    //         if (!$archivoExcel) {
+    //             return response()->json([
+    //                 'Titulo' => 'Error',
+    //                 'Respuesta' => 'No se encontró el archivo.',
+    //                 'Tipo' => 'error'
+    //             ], 400);
+    //         }
+
+    //         $sheet = IOFactory::load($archivoExcel->getPathname())->getActiveSheet();
+
+    //         // Buscar valores min/max alto/largo desde encabezados
+    //         $busquedas = [
+    //             'minimo_alto'   => ['min h','min. h'],
+    //             'maximo_alto'   => ['max h','max. h'],
+    //             'minimo_largo'  => ['min l','min. l'],
+    //             'maximo_largo'  => ['max l','max. l'],
+    //         ];
+    //         $valores = array_fill_keys(array_keys($busquedas), null);
+
+    //         foreach ($sheet->getRowIterator() as $row) {
+    //             $cells = $row->getCellIterator();
+    //             $cells->setIterateOnlyExistingCells(false);
+    //             foreach ($cells as $cell) {
+    //                 $texto = strtolower(str_replace('.', '', trim($cell->getValue())));
+    //                 foreach ($busquedas as $key => $variantes) {
+    //                     if (in_array($texto, $variantes) && is_null($valores[$key])) {
+    //                         $colSig = chr(ord($cell->getColumn()) + 1);
+    //                         $fila   = $cell->getRow();
+    //                         $valores[$key] = $sheet->getCell($colSig . $fila)->getValue();
+    //                     }
+    //                 }
+    //             }
+    //         }
+
+    //         $minAlto  = (int) $valores['minimo_alto'] ?? 0;
+    //         $minLargo = (int) $valores['minimo_largo'] ?? 0;
+    //         $maxAlto  = (int) $valores['maximo_alto'] ?? 0;
+    //         $maxLargo = (int) $valores['maximo_largo'] ?? 0;
+    //         if ($minAlto <= 0 || $minLargo <= 0 || $maxAlto <= 0 || $maxLargo <= 0) {
+    //             return response()->json([
+    //                 'Titulo' => 'Alerta',
+    //                 'Respuesta' => 'No se encontraron valores válidos para los encabezados de alto y largo.',
+    //                 'Tipo' => 'warning'
+    //             ], 422);
+    //         }
+    //         // Detectar encabezados de largos y porcentajes
+    //         $filaLargosPrecios = $filaLargosPorcentajes = null;
+    //         $colInicioLargo = $colFinLargo = $colInicioPorcentajes = $colFinPorcentajes = null;
+
+    //         foreach ($sheet->getRowIterator() as $row) {
+    //             $fila = $row->getRowIndex();
+    //             $largos = [];
+
+    //             foreach ($row->getCellIterator() as $cell) {
+    //                 $val = (float) $cell->getValue();
+    //                 if ($val >= $minLargo && $val <= $maxLargo) {
+    //                     $idx = Coordinate::columnIndexFromString($cell->getColumn());
+    //                     $largos[$idx] = $val;
+    //                 }
+    //             }
+
+    //             if (count($largos) < 3) continue;
+
+    //             $colKeys = array_keys($largos);
+    //             sort($colKeys);
+    //             [$startCol, $endCol] = [reset($colKeys), end($colKeys)];
+
+    //             if (is_null($filaLargosPrecios) && !$this->esFilaDePorcentajesConSimbolo($sheet, $startCol, $endCol, $fila)) {
+    //                 [$filaLargosPrecios, $colInicioLargo, $colFinLargo] = [$fila, $startCol, $endCol];
+    //             } elseif (is_null($filaLargosPorcentajes) && $this->esFilaDePorcentajesConSimbolo($sheet, $startCol, $endCol, $fila)) {
+    //                 [$filaLargosPorcentajes, $colInicioPorcentajes, $colFinPorcentajes] = [$fila, $startCol, $endCol];
+    //             }
+
+    //             if ($filaLargosPrecios && $filaLargosPorcentajes) break;
+    //         }
+
+    //         // Buscar columna de altos
+    //         $highestCol = Coordinate::columnIndexFromString($sheet->getHighestColumn());
+    //         $columnaAltoIdx = null;
+
+    //         for ($c = 1; $c <= $highestCol; $c++) {
+    //             $validos = 0;
+    //             foreach ($sheet->getRowIterator() as $r) {
+    //                 $valor = (float) $sheet->getCellByColumnAndRow($c, $r->getRowIndex())->getCalculatedValue();
+    //                 if ($valor >= $minAlto && $valor <= $maxAlto && ++$validos >= 3) {
+    //                     $columnaAltoIdx = $c;
+    //                     break 2;
+    //                 }
+    //             }
+    //         }
+
+    //         if (!$columnaAltoIdx || (!$filaLargosPrecios && !$filaLargosPorcentajes)) {
+    //             return response()->json([
+    //                 'Titulo' => 'Error',
+    //                 'Respuesta' => 'No se detectaron encabezados válidos en el archivo.',
+    //                 'Tipo' => 'error'
+    //             ], 422);
+    //         }
+
+    //         $columnaAltoLetra = Coordinate::stringFromColumnIndex($columnaAltoIdx);
+    //         $filasPrecios = $this->detectarBloqueAlto($sheet, $columnaAltoIdx, $minAlto, $maxAlto, 'precio');
+    //         $filasPorcentajes = $this->detectarBloqueAlto($sheet, $columnaAltoIdx, $minAlto, $maxAlto, 'porcentaje');
+
+    //         if (empty($filasPrecios) && empty($filasPorcentajes)) {
+    //             return response()->json([
+    //                 'Titulo' => 'Alerta',
+    //                 'Respuesta' => 'No se detectaron matrices de precios ni de porcentajes válidas en el archivo.',
+    //                 'Tipo' => 'warning'
+    //             ], 422);
+    //         }
+    //         sort($filasPrecios);
+    //         sort($filasPorcentajes);
+
+    //         $filaInicioPrecios = reset($filasPrecios);
+    //         $filaInicioPorcentajes = reset($filasPorcentajes);
+
+    //         $registros = [];
+
+    //         foreach ($filasPrecios as $index => $filaPrecio) {
+    //             $alto = $sheet->getCellByColumnAndRow($columnaAltoIdx, $filaPrecio)->getCalculatedValue();
+    //             $offsetFila = $filaPrecio - $filaInicioPrecios;
+
+    //             for ($col = $colInicioLargo; $col <= $colFinLargo; $col++) {
+    //                 $offsetCol = $col - $colInicioLargo;
+
+    //                 $largo = $sheet->getCellByColumnAndRow($col, $filaLargosPrecios)->getCalculatedValue();
+    //                 // $precio = $sheet->getCellByColumnAndRow($col, $filaPrecio)->getCalculatedValue();
+    //                 $valorPrecio = !empty($filaPrecio)
+    //                     ? $sheet->getCellByColumnAndRow($col, $filaPrecio)->getValue()
+    //                     : null;
+
+    //                 $precio = $this->normalizarNumero($valorPrecio);
+
+    //                 // --- Aquí procesamos el porcentaje con chequeo ---
+    //                 $rawPorcentaje = $sheet
+    //                 ->getCellByColumnAndRow($colInicioPorcentajes + $offsetCol, $filaInicioPorcentajes + $offsetFila)
+    //                 ->getFormattedValue();               // e.g. "12,34%" o ""
+    //                 $sinSimbolo    = str_replace('%', '', trim((string)$rawPorcentaje));
+    //                 $sinMiles      = str_replace('.',    '',  $sinSimbolo);
+    //                 $decPoint      = str_replace(',',    '.', $sinMiles);
+
+    //                 if (is_numeric($decPoint)) {
+    //                     $porcentajeNum = (float)$decPoint;
+    //                     $valorPorc     = round($porcentajeNum, 2);
+    //                 } else {
+    //                     // Opción A: asignar NULL
+    //                     $valorPorc = null;
+
+    //                     // Opción B: saltar este registro por completo
+    //                     // continue 2; // descomenta para pasar al siguiente $col
+    //                 }
+
+    //                 $registros[] = [
+    //                     'alto'       => $alto,
+    //                     'largo'      => $largo,
+    //                     'precio'     => $precio,
+    //                     'porcentaje' => $valorPorc,
+    //                 ];
+    //             }
+    //         }
+
+    //         // Crear el registro de cabecera primero
+    //         $precio_tipologia = precios_tipologias::create([
+    //             'id_tipologia' => $idTipologia,
+    //             'id_sistema' => $idSistema,
+    //             'minimo_largo' => $minLargo,
+    //             'maximo_largo' => $maxLargo,
+    //             'minimo_alto' => $minAlto,
+    //             'maximo_alto' => $maxAlto,
+    //             'observaciones'=> $datos->observaciones ?? null,
+    //             'id_usuario_crea' => auth()->id(),
+    //             'id_usuario_modifica' => auth()->id(),
+    //             'estado' => 1,
+    //             'created_at' => date('Y-m-d H:i:s'),
+    //             'updated_at' => date('Y-m-d H:i:s'),
+    //         ]);
+
+    //         // Preparar y guardar el archivo Excel en disco
+    //         $nombreCompletoArchivo = $archivoExcel->getClientOriginalName();
+    //         $extension = $archivoExcel->getClientOriginalExtension();
+    //         $nombreLimpio = pathinfo($nombreCompletoArchivo, PATHINFO_FILENAME);
+    //         $nombreLimpio = $this->quitarAcentos($nombreLimpio);
+    //         $nombreArchivoFinal = str_replace(' ', '_', $nombreLimpio) . '-' . rand() . '_' . time() . '.' . $extension;
+
+    //         $rutaCarpeta = 'documentos/preciosTipologias/PT' . $precio_tipologia->id;
+
+    //         if (!Storage::exists($rutaCarpeta)) {
+    //             Storage::makeDirectory($rutaCarpeta);
+    //         }
+
+    //         $path = $archivoExcel->storeAs($rutaCarpeta, $nombreArchivoFinal);
+    //         $urlArchivo = asset('storage/' . $path);
+
+    //         // Actualizar el registro con nombre y URL del adjunto
+    //         $precio_tipologia->update([
+    //             'nombre_adjunto' => $nombreLimpio,
+    //             'url_adjunto' => $urlArchivo,
+    //         ]);
+    //         // Guardar líneas
+    //         foreach ($registros as $registro) {
+    //             precios_tipologias_lines::create([
+    //                 'id_precio_tipologia' => $precio_tipologia->id,
+    //                 'alto' => $registro['alto'],
+    //                 'largo' => $registro['largo'],
+    //                 'precio' => $registro['precio'],
+    //                 'porcentaje' => $registro['porcentaje'],
+    //                 'id_usuario_crea' => auth()->id(),
+    //                 'id_usuario_modifica' => auth()->id(),
+    //                 'is_import' => 1,
+    //                 'created_at' => date('Y-m-d H:i:s'),
+    //                 'updated_at' => date('Y-m-d H:i:s'),
+    //             ]);
+    //         }
+
+    //         return response()->json([
+    //             'Titulo' => 'Éxito',
+    //             'Respuesta' => 'Se importaron los precios tipologías de manera correcta',
+    //             'Tipo' => 'success'
+    //         ]);
+    //     } catch (\Throwable $th) {
+    //         return response()->json([
+    //             'Titulo' => 'Error',
+    //             'Respuesta' => 'Error al importar precios tipologías',
+    //             'Tipo' => 'error',
+    //             'Detalle' => $th->getMessage(),
+    //         ], 500);
+    //     }
+    // }
     public function ImportarPreciosTipologias(Request $request)
     {
         $datos      = json_decode($request->input('data'));
         $idTipologia= $datos->id_tipologia ?? null;
         $idSistema  = $datos->id_sistema   ?? null;
         $observaciones  = $datos->observaciones   ?? null;
-        $precio_referencia_pintura = $datos->precio_referencia_pintura   ?? 0;
 
         try {
-            $archivoExcelCrudo = $request->file('fileDato1');
-            $archivoExcelPintura = $request->file('fileDato2');
-
-            if (!$archivoExcelCrudo || !$archivoExcelPintura) {
+            $archivoExcel = $request->file('fileDato');
+            if (!$archivoExcel) {
                 return response()->json([
                     'Titulo'    => 'Error',
-                    'Respuesta' => 'No se encontró el archivo CRUDO o PINTURA.',
+                    'Respuesta' => 'No se encontró el archivo.',
                     'Tipo'      => 'error'
                 ], 400);
             }
 
             // 1) Leer archivo (no guarda nada, solo parsea y valida)
-            $datosCrudo = $this->leerArchivo($archivoExcelCrudo);
-            $datosPintura = $this->leerArchivo($archivoExcelPintura);
-
-
-            if (($datosPintura['status'] ?? 'ok') != 'ok') {
-                return response()->json([
-                    'Titulo'    => $datosPintura['titulo'],
-                    'Respuesta' => $datosPintura['mensaje'],
-                    'Tipo'      => $datosPintura['tipo'],
-                ], $datosPintura['http'] ?? 422);
-            }
+            $resultado = $this->leerArchivo($archivoExcel);
 
             // Manejo uniforme de alertas/errores de lectura (misma lógica/mensajes)
-            if (($datosCrudo['status'] ?? 'ok') != 'ok') {
+            if (($resultado['status'] ?? 'ok') != 'ok') {
                 return response()->json([
-                    'Titulo'    => $datosCrudo['titulo'],
-                    'Respuesta' => $datosCrudo['mensaje'],
-                    'Tipo'      => $datosCrudo['tipo'],
-                ], $datosCrudo['http'] ?? 422);
+                    'Titulo'    => $resultado['titulo'],
+                    'Respuesta' => $resultado['mensaje'],
+                    'Tipo'      => $resultado['tipo'],
+                ], $resultado['http'] ?? 422);
             }
-
-
-            $preciosPintura = [];
-            foreach ($datosPintura['registros'] as $p) {
-                $key = "{$p['largo']}|{$p['alto']}";
-                $preciosPintura[$key] = $p['precio'];
-            }
-
-            // dd($datosCrudo, $datosPintura);
 
             // 2) Crear encabezado precios_tipologias (igual a tu lógica)
             $precio_tipologia = precios_tipologias::create([
                 'id_tipologia'      => $idTipologia,
                 'id_sistema'        => $idSistema,
-                'minimo_largo'      => (int) $datosCrudo['minLargo'],
-                'maximo_largo'      => (int) $datosCrudo['maxLargo'],
-                'minimo_alto'       => (int) $datosCrudo['minAlto'],
-                'maximo_alto'       => (int) $datosCrudo['maxAlto'],
+                'minimo_largo'      => (int) $resultado['minLargo'],
+                'maximo_largo'      => (int) $resultado['maxLargo'],
+                'minimo_alto'       => (int) $resultado['minAlto'],
+                'maximo_alto'       => (int) $resultado['maxAlto'],
                 'observaciones'     => $observaciones,
                 'id_usuario_crea'   => auth()->id(),
                 'id_usuario_modifica'=> auth()->id(),
@@ -124,34 +336,19 @@ class PreciosTipologiasController extends Controller
             ]);
 
             // 3) Guardar archivo físico y actualizar nombre/url del adjunto
-            $adjunto = $this->GuardarArchivo($archivoExcelCrudo, $precio_tipologia);
-            $adjuntoPintura = $this->GuardarArchivo($archivoExcelPintura, $precio_tipologia);
+            $adjunto = $this->GuardarArchivo($archivoExcel, $precio_tipologia);
             $precio_tipologia->update([
                 'nombre_adjunto' => $adjunto['nombre_limpio'] ?? null,
                 'url_adjunto'    => $adjunto['url'] ?? null,
-                'nombre_adjunto_referencia_pintura' => $adjuntoPintura['nombre_limpio'] ?? null,
-                'url_adjunto_referencia_pintura' => $adjuntoPintura['url'] ?? null,
-                'precio_referencia_pintura' => $precio_referencia_pintura,
             ]);
 
             // 4) Crear lines desde los registros retornados por leerArchivo
-            foreach ($datosCrudo['registros'] as $registro) {
-
-                $key = "{$registro['largo']}|{$registro['alto']}";
-                
-                $precioPintura = $preciosPintura[$key] ?? 0;
-                $precioCrudo = $registro['precio'];
-
-                $diferenciaPrecio = $precioPintura - $precioCrudo;
-                $factorPrecio = $diferenciaPrecio / $precio_referencia_pintura;
-
+            foreach ($resultado['registros'] as $registro) {
                 precios_tipologias_lines::create([
                     'id_precio_tipologia' => $precio_tipologia->id,
                     'alto'                => $registro['alto'],
                     'largo'               => $registro['largo'],
-                    'precio'              => $precioCrudo,
-                    'precio_con_pintura_referencia' => $precioPintura,
-                    'factor_precio'       => $factorPrecio,
+                    'precio'              => $registro['precio'],
                     'porcentaje'          => $registro['porcentaje'],
                     'id_usuario_crea'     => auth()->id(),
                     'id_usuario_modifica' => auth()->id(),
@@ -551,7 +748,6 @@ class PreciosTipologiasController extends Controller
                     'precios_tipologias.maximo_alto',
                     'precios_tipologias.observaciones',
                     'precios_tipologias.estado',
-                    'precios_tipologias.precio_referencia_pintura',
                     'sistemas.descripcion as nombre_sistema',
                     'sistemas_tipologias.descripcion as nombre_tipologia',
                 )
@@ -611,7 +807,6 @@ class PreciosTipologiasController extends Controller
         $datos      = json_decode($request->input('data'));
         $id= $datos->id ?? null;
         $observaciones  = $datos->observaciones ?? null;
-        $precio_referencia_pintura = $datos->precio_referencia_pintura ?? 0;
         // Validar que exista el id
         if (!$id) {
             return response()->json([
@@ -622,61 +817,35 @@ class PreciosTipologiasController extends Controller
         }
 
         try {
-            $archivoExcelCrudo = $request->file('fileDato1');
-            $archivoExcelPintura = $request->file('fileDato2');
-            
-            if (!$archivoExcelCrudo || !$archivoExcelPintura) {
+            $archivoExcel = $request->file('fileDato');
+            if (!$archivoExcel) {
                 return response()->json([
                     'Titulo'    => 'Error',
-                    'Respuesta' => 'No se encontró el archivo CRUDO o PINTURA.',
+                    'Respuesta' => 'No se encontró el archivo.',
                     'Tipo'      => 'error'
                 ], 400);
             }
 
             // Leer el archivo Excel y obtener los registros
-            $datosCrudo = $this->leerArchivo($archivoExcelCrudo);
-            $datosPintura = $this->leerArchivo($archivoExcelPintura);
+            $resultado = $this->leerArchivo($archivoExcel);
 
             // Validar si hubo error en la lectura
-            if (($datosCrudo['status'] ?? 'ok') != 'ok') {
+            if (($resultado['status'] ?? 'ok') != 'ok') {
                 return response()->json([
-                    'Titulo'    => $datosCrudo['titulo'],
-                    'Respuesta' => $datosCrudo['mensaje'],
-                    'Tipo'      => $datosCrudo['tipo'],
-                ], $datosCrudo['http'] ?? 422);
-            }
-
-            if (($datosPintura['status'] ?? 'ok') != 'ok') {
-                return response()->json([
-                    'Titulo'    => $datosPintura['titulo'],
-                    'Respuesta' => $datosPintura['mensaje'],
-                    'Tipo'      => $datosPintura['tipo'],
-                ], $datosPintura['http'] ?? 422);
+                    'Titulo'    => $resultado['titulo'],
+                    'Respuesta' => $resultado['mensaje'],
+                    'Tipo'      => $resultado['tipo'],
+                ], $resultado['http'] ?? 422);
             }
 
             // Si no hay registros para actualizar, NO eliminar los lines y retornar mensaje
-            if (empty($datosCrudo['registros'])) {
+            if (empty($resultado['registros'])) {
                 return response()->json([
                     'Titulo'    => 'Alerta',
                     'Respuesta' => 'No se encontraron registros válidos en el archivo. No se realizaron cambios.',
                     'Tipo'      => 'warning'
                 ], 200);
             }
-            if (empty($datosPintura['registros'])) {
-                return response()->json([
-                    'Titulo'    => 'Alerta',
-                    'Respuesta' => 'No se encontraron registros válidos en el archivo. No se realizaron cambios.',
-                    'Tipo'      => 'warning'
-                ], 200);
-            }
-
-            $preciosPintura = [];
-            foreach ($datosPintura['registros'] as $p) {
-                $key = "{$p['largo']}|{$p['alto']}";
-                $preciosPintura[$key] = $p['precio'];
-            }
-
-
             DB::beginTransaction();
             // Actualizar encabezado de precios_tipologias
             $precio_tipologia = precios_tipologias::find($id);
@@ -689,24 +858,20 @@ class PreciosTipologiasController extends Controller
             }
 
             $precio_tipologia->update([
-                'minimo_largo'      => (int) $datosCrudo['minLargo'],
-                'maximo_largo'      => (int) $datosCrudo['maxLargo'],
-                'minimo_alto'       => (int) $datosCrudo['minAlto'],
-                'maximo_alto'       => (int) $datosCrudo['maxAlto'],
+                'minimo_largo'      => (int) $resultado['minLargo'],
+                'maximo_largo'      => (int) $resultado['maxLargo'],
+                'minimo_alto'       => (int) $resultado['minAlto'],
+                'maximo_alto'       => (int) $resultado['maxAlto'],
                 'observaciones'     => $observaciones,
                 'id_usuario_modifica'=> auth()->id(),
                 'updated_at'        => date('Y-m-d H:i:s'),
             ]);
 
             // Guardar archivo físico y actualizar nombre/url del adjunto
-            $adjunto = $this->GuardarArchivo($archivoExcelCrudo, $precio_tipologia);
-            $adjuntoPintura = $this->GuardarArchivo($archivoExcelPintura, $precio_tipologia);
+            $adjunto = $this->GuardarArchivo($archivoExcel, $precio_tipologia);
             $precio_tipologia->update([
                 'nombre_adjunto' => $adjunto['nombre_limpio'] ?? null,
                 'url_adjunto'    => $adjunto['url'] ?? null,
-                'nombre_adjunto_referencia_pintura' => $adjuntoPintura['nombre_limpio'] ?? null,
-                'url_adjunto_referencia_pintura' => $adjuntoPintura['url'] ?? null,
-                'precio_referencia_pintura' => $precio_referencia_pintura,
             ]);
 
             // Eliminar los lines existentes
@@ -728,7 +893,6 @@ class PreciosTipologiasController extends Controller
                         'alto'                     => $line->alto,
                         'largo'                    => $line->largo,
                         'precio'                   => $line->precio,
-                        'precio_con_pintura_referencia' => $line->precio_con_pintura_referencia,
                         'porcentaje'               => $line->porcentaje,
                         'id_usuario_crea'          => $line->id_usuario_crea,
                         'id_usuario_modifica'      => $line->id_usuario_modifica,
@@ -756,31 +920,16 @@ class PreciosTipologiasController extends Controller
             }
 
             // Crear los nuevos lines
-            foreach ($datosCrudo['registros'] as $registro) {
-
-                $key = "{$registro['largo']}|{$registro['alto']}";
-
-                $precioPintura = $preciosPintura[$key] ?? 0;
-                $precioCrudo = $registro['precio'];
-                
-                if ($precioPintura > 0 && $precioCrudo > 0) {
-                    $diferenciaPrecio = $precioPintura - $precioCrudo;
-                    $factorPrecio = $diferenciaPrecio / $precio_referencia_pintura;
-                } else {
-                    $factorPrecio = 0;
-                }
-
+            foreach ($resultado['registros'] as $registro) {
                 precios_tipologias_lines::create([
                     'id_precio_tipologia' => $precio_tipologia->id,
                     'alto'                => $registro['alto'],
                     'largo'               => $registro['largo'],
-                    'precio'              => $precioCrudo,
-                    'precio_con_pintura_referencia' => $precioPintura,
-                    'factor_precio'       => $factorPrecio,
+                    'precio'              => $registro['precio'],
                     'porcentaje'          => $registro['porcentaje'],
                     'id_usuario_crea'     => auth()->id(),
                     'id_usuario_modifica' => auth()->id(),
-                    'is_import'           => 0,
+                    'is_import'           => 1,
                     'created_at'          => date('Y-m-d H:i:s'),
                     'updated_at'          => date('Y-m-d H:i:s'),
                 ]);
@@ -792,7 +941,6 @@ class PreciosTipologiasController extends Controller
                 'Tipo'      => 'success'
             ]);
         } catch (\Throwable $th) {
-            dd($th);
             return response()->json([
                 'Titulo'    => 'Error',
                 'Respuesta' => 'Error al actualizar precios tipologías',
