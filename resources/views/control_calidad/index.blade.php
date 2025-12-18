@@ -1001,8 +1001,8 @@
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cerrar</button>
-                            <button type="button" class="btn btn-success btn-sm" @click="GenerarEtiquetaPD2()" >Generar</button>
-                            <button type="button" class="btn btn-success btn-sm" @click="GenerarEtiquetaPD2_FAST()" >Generar Rápido</button>
+                            <!-- <button type="button" class="btn btn-success btn-sm" @click="GenerarEtiquetaPD2()" >Generar</button> -->
+                            <button type="button" class="btn btn-success btn-sm" @click="GenerarEtiquetaPD2_FAST()" >Generar</button>
                         </div>
                     </div>
                 </div>

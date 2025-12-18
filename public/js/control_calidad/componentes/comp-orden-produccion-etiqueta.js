@@ -10,7 +10,18 @@ Vue.component("comp-orden-produccion-etiqueta", {
                 { id: 4, nombre: "TRAVESAÑO" },
                 { id: 5, nombre: "ALFAJÍA" },
                 { id: 6, nombre: "MODULO" },
-                { id: 7, nombre: "PAQUETE" },
+                { id: 7, nombre: "ACCESORIO" },
+                { id: 8, nombre: "REJILLA" },
+                { id: 9, nombre: "MARCO FIJO" },
+                { id: 10, nombre: "TUBULAR" },
+                { id: 11, nombre: "ZOCALO" },
+                { id: 12, nombre: "TAPA" },
+                { id: 13, nombre: "ANCLAJE" },
+                { id: 14, nombre: "PISAVIDRIO" },
+                { id: 15, nombre: "SILLAR" },
+                { id: 16, nombre: "REFUERZO" },
+                { id: 17, nombre: "PROYECTANTE" },
+                { id: 18, nombre: "PUERTA" },
             ],
             etiquetas: [
                 {
@@ -200,21 +211,27 @@ Vue.component("comp-orden-produccion-etiqueta", {
                         <h6 class="mb-0">Tipo Estructura</h6>
                     </div>
                     <div class="col-5 py-2 pe-3">
-                        <h6 class="mb-0 text-end ">Cantidad Etiquetas</h6>
+                        <h6 class="mb-0 text-center ">Cantidad Etiquetas</h6>
                     </div>
                     <div class="col-2 py-2 text-center">
                         <h6 class="mb-0"></h6>
                     </div>
                 </div>
                 <div class="row border-bottom mx-1 px-0" v-for="(etiqueta, idx) in etiquetas" :key="idx">
-                    <div class="col-5 py-1">
+                    <div class="col-5 py-1 ps-2">
                         <select class="form-control" :id="'sel_tipo_etiqueta_' + index + '_' + idx">
                             <option value="0">Seleccione...</option>
                             <option :value="tipo.id" v-for="tipo in tiposEstructura" v-text="tipo.nombre"></option>
                         </select>
                     </div>
                     <div class="col-5 py-1">
-                        <input type="number" placeholder="Cantidad" class="form-control text-end" v-model="etiqueta.cantidad" min="1">
+                        <div class="input-step-wrapper">
+                            <div class="input-step d-flex justify-content-center align-items-center w-100" style="margin: 0 auto;">
+                                <button type="button" class="minus" style="font-size: 22px;" @click="etiqueta.cantidad > 1 && etiqueta.cantidad--">–</button>
+                                <input type="number" class="product-quantity mx-1 w-100" style="text-align: center; font-size: 14px;" v-model="etiqueta.cantidad" min="1">
+                                <button type="button" class="plus" style="font-size: 22px;" @click="etiqueta.cantidad++">+</button>
+                            </div>
+                        </div>
                     </div>
                     <div class="col-2 py-1 text-center">
                         <button type="button" class="btn btn-soft-danger btn-sm" @click="eliminarEtiqueta(idx)" v-if="etiquetas.length > 1">
