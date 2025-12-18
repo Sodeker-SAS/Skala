@@ -49,7 +49,7 @@ class remisionesController extends Controller
         $tipoUser = Auth::user()->roles->first()->id;
         try {
             $idsRadicados = DB::table('ordenes_produccion_radicados')
-                            ->whereIn('actividad', [6, 13])
+                            ->whereIn('actividad', [6, 13, 9])
                             ->distinct()
                             ->pluck('id_radicado');
 

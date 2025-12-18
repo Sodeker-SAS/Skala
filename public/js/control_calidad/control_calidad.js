@@ -663,13 +663,14 @@ let vue_control_calidad = new Vue({
         SeleccionarTodos() {
             this.$nextTick(() => {
                 for (const item of this.ordenes_produccion_radicados) {
-                    const seleccionado =
-                        (item.estado_ensamble == 2 &&
-                        item.estado_calidad != 2 &&
-                        item.actividad != 0 &&
-                        (item.origen != 2 || item.estado_silicona == 2)) || this.tipoUser == 'admin'
-                            ? this.todos_seleccionados
-                            : false;
+                    // const seleccionado =
+                    //     (item.estado_ensamble == 2 &&
+                    //     item.estado_calidad != 2 &&
+                    //     item.actividad != 0 &&
+                    //     (item.origen != 2 || item.estado_silicona == 2)) || this.tipoUser == 'admin'
+                    //         ? this.todos_seleccionados
+                    //         : false;
+                    const seleccionado = this.todos_seleccionados;
                     item.seleccionado = seleccionado;
 
                     // También en old
@@ -2071,7 +2072,7 @@ let vue_control_calidad = new Vue({
 
             // Verificar si alguno tiene estado_troquelado == 2
             let algunoTieneEstadoCalidad2 = seleccionados.some(
-                (item) => item.estado_calidad == 2
+                (item) => item.estado_calidad == 2 || item.estado_ensamble == 3 || item.estado_silicona == 3 || (item.origen == 2 && item.estado_silicona != 2 || item.actividad != 0 && item.estado_ensamble != 2 && item.estado_ensamble != 3)
             );
             // Mostrar solo si todos tienen troquelado Y ninguno está en estado 2
             return !algunoTieneEstadoCalidad2;

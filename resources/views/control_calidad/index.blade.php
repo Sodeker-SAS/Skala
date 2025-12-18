@@ -259,7 +259,7 @@
                                 <h3 class="card-title mb-0 flex-grow-1">Ordenes Producción</h3>
                                 <div class="ms-auto d-flex gap-2">
                                     <button type="button" class="btn btn-soft-primary"
-                                        v-show="countSeleccionados > 0 && tipoUser == 'admin'"
+                                        v-show="countSeleccionados > 0"
                                         @click="AbrirModalGenerarEtiquetas">
                                         <span class="badge bg-danger me-2">@{{ countSeleccionados }}</span>
                                         Generar Etiquetas
@@ -351,7 +351,7 @@
                                         <div class="row">
                                             <div class="col-1 px-0 d-flex align-items-center justify-content-center">
                                                 <div class="form-check mt-0"
-                                                    v-show="(item.estado_ensamble == 2 && item.actividad != 0 && item.estado_calidad != 2  && (item.origen != 2 || item.estado_silicona == 2) && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad'  || tipoUser == 'supervisor_ensamble')) || tipoUser == 'admin'">
+                                                    >
                                                     <input class="form-check-input check-tamano" type="checkbox"
                                                         v-model="item.seleccionado" @change="SeleccionarOrden(item)">
                                                 </div>
@@ -632,13 +632,21 @@
                         </div>
                     </div>
                     <div class="row"
-                        v-if="countSeleccionados > 0 && mostrarBtnAsignarResponsable && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble')"
+                        v-if="countSeleccionados > 0"
                         style="position: sticky; top: 0; z-index: 10;">
                         <div class="col-12 px-1 mt-2">
                             <div class="card mb-1">
                                 <div class="card-header p-2 d-flex justify-content-end align-items-center gap-2">
-                                    <div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <button type="button" class="btn btn-soft-primary"
+                                            v-show="countSeleccionados > 0"
+                                            @click="AbrirModalGenerarEtiquetas">
+                                            <span class="badge bg-danger me-2">@{{ countSeleccionados }}</span>
+                                            Generar Etiquetas
+                                        </button>
                                         <button type="button"
+                                            v-if="countSeleccionados > 0 && mostrarBtnAsignarResponsable &&
+											(tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble')"
                                             class="btn btn-secondary btn-label waves-effect right waves-light d-flex align-items-center"
                                             @click="AbrirModalAsignarResponsables()">
                                             <span class="badge bg-danger me-2">@{{ countSeleccionados }}</span>
@@ -692,7 +700,7 @@
                                                                     class="text-dark">@{{ item.orden_produccion }}</span></h6>
                                                         </div>
                                                         <div class="form-check mt-0"
-                                                            v-show="item.estado_ensamble == 2 && item.actividad != 0 && item.estado_calidad != 2  && (item.origen != 2 || item.estado_silicona == 2) && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble')">
+                                                            >
                                                             <input class="form-check-input check-tamano" type="checkbox"
                                                                 v-model="item.seleccionado"
                                                                 @change="SeleccionarOrden(item)">
@@ -700,6 +708,8 @@
                                                     </div>
                                                     <h6 class="text-muted">Estructura: <span
                                                             class="text-dark">@{{ completarConCeros(item.numero_estructura) }}</span></h6>
+                                                    <h6 class="text-muted">Cantidad: <span
+                                                            class="text-dark">@{{ item.cantidad_estructuras }}</span></h6>
                                                     <h6 class="text-muted">Origen: <span
                                                             class="text-dark">@{{ item.origen == 2 ? 'Silicona' : 'Ensamble' }}</span></h6>
                                                     <h6 class="text-muted">Fin Origen: <span
