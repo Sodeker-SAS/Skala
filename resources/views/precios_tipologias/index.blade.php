@@ -117,24 +117,10 @@
                                     <textarea class="form-control" v-model="registro.observaciones" rows="3" placeholder="Ingrese Observaciones" :disabled="tipoVista == 'ver'"></textarea>
                                 </div>
                             </div>
-                            <div class="row mb-3" v-show="tipoVista != 'ver' || tipoVista == 'editar'">
-                                <div class="col-12 mb-4">
-                                    <label class="form-label">Archivo de precios <strong>CRUDO</strong></label>
+                            <div class="row" v-show="tipoVista != 'ver' || tipoVista == 'editar'">
+                                <div class="col-12 mb-3">
+                                    <label class="form-label">Adjunto</label>
                                     <input type="file" id="file_archivo_precios_tipologias" name="file_archivo" class="dropify form-control" data-default-file accept=".xls,.xlsx,.xlsm" />
-                                </div>
-
-                                <div class="col-8">
-                                    <label class="form-label">Archivo de precios con <strong>PINTURA</strong></label>
-                                    <input type="file" id="file_archivo_precios_tipologias_pintura" name="file_archivo_pintura" class="dropify form-control" data-default-file accept=".xls,.xlsx,.xlsm" />
-                                </div>
-
-                                <div class="col-4">
-                                    <label class="form-label">Precio referencia <strong>PINTURA</strong></label>
-                                    <div class="input-group">
-                                        <span class="input-group-text" id="inputGroup-sizing-default">$</span>
-                                        <input type="number" class="form-control" v-model="registro.precio_referencia_pintura" placeholder="Ingrese Precio Referencia Pintura">
-                                        <span class="input-group-text" id="inputGroup-sizing-default">COP</span>
-                                    </div>
                                 </div>
                             </div>
                             <div class="row" v-show="tipoVista == 'ver'">
