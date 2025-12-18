@@ -560,6 +560,8 @@ Vue.component("comp-cotizacion-item-composicion-line", {
                 this.registro.idPrecio = respuesta.id_precio || null;
 
                 if (respuesta.alerta) {
+                  console.log('respuesta.alerta:', respuesta.alerta);
+                  
                   const estadoAlerta = true;
                   const mensajeAlerta = respuesta.alerta.alerta.mensaje;
 

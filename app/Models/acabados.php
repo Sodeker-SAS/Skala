@@ -17,6 +17,7 @@ class acabados extends Model
         'proveedor',
         'codigo_proveedor',
         'tipo',
+        'precio_cotizador',
         'created_at',
         'id_usuario_crea',
         'updated_at',
