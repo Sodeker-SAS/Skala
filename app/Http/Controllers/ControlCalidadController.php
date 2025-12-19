@@ -700,5 +700,132 @@ class ControlCalidadController extends Controller
             ], 500);
         }
     }
+    // public function GuardarEtiquetasGeneradas()
+    // {
+    //     $datos = json_decode($_POST['data']);
+    //     $etiquetas = $datos->etiquetas ?? [];
+    //     DB::beginTransaction();
+    //     try {
+    //         foreach ($etiquetas as $etiqueta) {
+    //             DB::table('ordenes_produccion_detalles')->insert([
+    //                 'id_orden_produccion' => $etiqueta->id_orden_produccion,
+    //                 'id_tipo_etiqueta' => $etiqueta->id_tipo_etiqueta,
+    //                 'pieza' => $etiqueta->numero_estructura,
+    //                 'consecutivo_etiqueta' => $etiqueta->indice,
+    //                 'codigo_producto' => $etiqueta->codigo_producto,
+    //                 'estado' => 1,
+    //                 'id_usuario_crea' => Auth::id(),
+    //                 'id_usuario_modifica' => Auth::id(),
+    //                 'created_at' => date('Y-m-d H:i:s'),
+    //                 'updated_at' => date('Y-m-d H:i:s'),
+    //             ]);
+    //         }
+    //         DB::commit();
+    //         $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardaron las etiquetas de manera correcta","Tipo"=>"success"];
+    //     } catch (\Throwable $th) {
+    //         dd($th);
+    //         DB::rollBack();
+    //         $mensaje = ["Titulo"=>"Error","Respuesta"=>"Ocurrió un error al guardar las etiquetas","Tipo"=>"error"];
+    //     }
+    //     return json_encode($mensaje);
+    // }
+    public function GuardarEtiquetasGeneradas()
+    {
+        $datos = json_decode($_POST['data']);
+        $etiquetas = $datos->etiquetas ?? [];
+
+        DB::beginTransaction();
+
+        try {
+
+            $respuestaEtiquetas = [];
+
+            // Agrupar por orden + tipo + pieza
+            $grupos = collect($etiquetas)->groupBy(function ($e) {
+                return $e->id_orden_produccion . '_' .
+                    $e->id_tipo_etiqueta . '_' .
+                    $e->numero_estructura;
+            });
+
+            foreach ($grupos as $grupo) {
+
+                $base = $grupo->first();
+
+                $ultimoConsecutivo = DB::table('ordenes_produccion_detalles')
+                    ->where('id_orden_produccion', $base->id_orden_produccion)
+                    ->where('id_tipo_etiqueta', $base->id_tipo_etiqueta)
+                    ->where('pieza', $base->numero_estructura)
+                    ->max('consecutivo_etiqueta');
+
+                $ultimoConsecutivo = $ultimoConsecutivo ?? 0;
+
+                $cantidad = $grupo->count();
+                $totalFinal = $ultimoConsecutivo + $cantidad;
+
+                for ($i = 1; $i <= $cantidad; $i++) {
+
+                    $consecutivoReal = $ultimoConsecutivo + $i;
+
+                    $codigoProducto =
+                        $base->orden_produccion .
+                        'PZA' .
+                        $base->numero_estructura .
+                        $base->codido_tipo_etiqueta .
+                        $consecutivoReal;
+
+                    DB::table('ordenes_produccion_detalles')->insert([
+                        'id_orden_produccion' => $base->id_orden_produccion,
+                        'id_tipo_etiqueta' => $base->id_tipo_etiqueta,
+                        'pieza' => $base->numero_estructura,
+                        'consecutivo_etiqueta' => $consecutivoReal,
+                        'codigo_producto' => $codigoProducto,
+                        'estado' => 1,
+                        'id_usuario_crea' => Auth::id(),
+                        'id_usuario_modifica' => Auth::id(),
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+
+                    // 👇 etiqueta final que vuelve al frontend
+                    $respuestaEtiquetas[] = [
+                        ... (array) $base,
+                        'indice' => $consecutivoReal,
+                        'cantidad_etiquetas' => $totalFinal,
+                        'codigo_producto' => $codigoProducto,
+                    ];
+                }
+            }
+
+            DB::commit();
+
+            return response()->json([
+                "Tipo" => "success",
+                "Titulo" => "Éxito",
+                "Respuesta" => "Etiquetas generadas correctamente",
+                "etiquetas" => $respuestaEtiquetas
+            ]);
+
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            dd($th);
+            return response()->json([
+                "Tipo" => "error",
+                "Titulo" => "Error",
+                "Respuesta" => "Ocurrió un error al generar las etiquetas",
+            ]);
+        }
+    }
+
+
+    public function ListarTiposEtiquetas(){
+        $tipos_etiquetas = [];
+        try {
+            $tipos_etiquetas = DB::table('tipos_etiquetas')->where('estado', 1)->get();
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listaron los tipos de etiquetas de manera correcta","Tipo"=>"success","tipos_etiquetas"=>$tipos_etiquetas];
+        } catch (\Throwable $th) {
+            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Ocurrió un error al listar los tipos de etiquetas","Tipo"=>"error"];
+        }
+        return json_encode($mensaje);
+    }
     
 }

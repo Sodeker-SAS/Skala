@@ -31,15 +31,6 @@ let vue_control_calidad = new Vue({
         evitarCambioResponsable: false,
         buscarAdjuntos: false,
         mostrarComponenteAdjuntos: false,
-        tiposEstructura: [
-            { id: 1, nombre: "HOJA" },
-            { id: 2, nombre: "MARCO" },
-            { id: 3, nombre: "PARAL" },
-            { id: 4, nombre: "TRAVESAÑO" },
-            { id: 5, nombre: "ALFAJÍA" },
-            { id: 6, nombre: "MODULO" },
-            { id: 7, nombre: "PAQUETE" },
-        ],
     },
     methods: {
         esDispositivoMovil() {
@@ -2013,38 +2004,63 @@ let vue_control_calidad = new Vue({
         async GenerarEtiquetaPD2_FAST() {
 
             /* ============================================================
-               1. RECOLECTAR ETIQUETAS (MISMA LÓGICA QUE YA TENÍAS)
+                1. RECOLECTAR ETIQUETAS (TEMPORALES)
             ============================================================ */
             let etiquetas = [];
             let compOrdenesProduccion = this.$refs.compOrdenProduccionEtiqueta;
-        
+
             if (Array.isArray(compOrdenesProduccion)) {
                 compOrdenesProduccion.forEach(comp => {
                     comp.estructurasSeleccionadas.forEach(estructura => {
                         comp.etiquetas.forEach(etiqueta => {
                             for (let i = 0; i < etiqueta.cantidad; i++) {
                                 etiquetas.push({
+                                    id_orden_produccion: comp.item.id,
                                     consecutivo_radicado: this.registro.consecutivo_radicado,
                                     nombre_obra: this.registro.nombre_obra,
                                     numero_estructura: estructura.consecutivo,
                                     orden_produccion: estructura.orden_produccion,
-                                    tipo_estructura: etiqueta.tipo_estructura,
+                                    id_tipo_etiqueta: etiqueta.id_tipo_etiqueta,
                                     tipo_estructura_nombre: etiqueta.tipo_estructura,
+                                    codido_tipo_etiqueta: etiqueta.codido_tipo_etiqueta,
                                     ubicacion: estructura.ubicacion,
                                     cantidad_estructuras: estructura.cantidad_estructuras,
+
+                                    // ⚠️ TEMPORALES
                                     indice: i + 1,
                                     cantidad_etiquetas: etiqueta.cantidad,
+                                    codigo_producto: null,
                                 });
                             }
                         });
                     });
                 });
             }
-        
+
             if (!etiquetas.length) {
                 Swal.fire("Sin etiquetas", "No hay etiquetas para generar", "warning");
                 return;
             }
+
+            /* ============================================================
+            2. GUARDAR ETIQUETAS (BACKEND DEVUELVE LAS REALES)
+            ============================================================ */
+            let registro = { etiquetas };
+
+            let etiquetasFinales = await new Promise((resolve, reject) => {
+                vue_global.ajax_peticion("GuardarEtiquetasGeneradas", registro, [
+                    (respuesta) => {
+                        if (respuesta.Tipo === "success") {
+                            resolve(respuesta.etiquetas);
+                        } else {
+                            reject(respuesta);
+                        }
+                    }
+                ]);
+            });
+
+            // 🔥 USAMOS LAS ETIQUETAS YA NORMALIZADAS
+            etiquetas = etiquetasFinales;
         
             /* ============================================================
                2. LIBRERÍAS
@@ -2127,7 +2143,7 @@ let vue_control_calidad = new Vue({
                 if (i > 0) doc.addPage([PAGE_W, PAGE_H], "landscape");
         
                 /* ---------- QR ---------- */
-                const qrKey = `${etq.orden_produccion}PZA${etq.numero_estructura}`;
+                const qrKey = etq.codigo_producto;
                 let qrImg;
         
                 if (qrCache.has(qrKey)) {
@@ -2258,8 +2274,10 @@ let vue_control_calidad = new Vue({
             ============================================================ */
             const fecha = new Date().toISOString().split("T")[0];
             doc.save(`Etiquetas_${fecha}.pdf`);
+
+            //cerrar el modal
+            $("#modalGenerarEtiquetas").modal("hide");
         },
-        
         AbrirModalGenerarEtiquetas() {
             let ordenesSeleccionadas = this.ordenes_produccion_radicados.filter(
                 (item) => item.seleccionado
@@ -2299,6 +2317,14 @@ let vue_control_calidad = new Vue({
                 $("#modalGenerarEtiquetas").modal("show");
             });
         },
+        ListarTiposEtiquetas() {
+            this.tipos_etiquetas = [];
+            vue_global.ajax_peticion("ListarTiposEtiquetas", null, [
+                (respuesta) => {
+                    this.tipos_etiquetas = respuesta.tipos_etiquetas;
+                }
+            ]);
+        },
     },
     created() {
         $("#layout-wrapper").css("display", "");
@@ -2334,5 +2360,6 @@ let vue_control_calidad = new Vue({
         this.ObtenerRolUsuario();
         this.ListarControlCalidad();
         this.ListarDatosIniciales();
+        this.ListarTiposEtiquetas();
     },
 });

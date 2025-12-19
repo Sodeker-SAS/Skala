@@ -18,6 +18,44 @@ Listado Remisiones
 			<div id="listado-principal">
 				<div class="card mb-1">
 					<div class="row">
+						<div class="col-12">
+							<div class="d-flex justify-content-between align-items-center">
+								<ul role="tablist" class="nav nav-tabs nav-tabs-custom nav-success mb-0 flex-grow-1">
+									<li role="presentation" class="nav-item">
+										<a id="borrador" data-bs-toggle="tab" href="#home1borrador" role="tab" aria-selected="false" tabindex="-1"
+											class="nav-link All py-3"
+											@click="CambiarModulo('radicados')"
+											:class="{ 'active': moduloActivo == 'radicados' }">
+											<i class="ri-time-lin me-1 align-bottom"></i>&nbsp;Radicados&nbsp;
+											<span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
+													v-text="remisionesold.filter(item => item.estado == 1).length"></span>
+										</a>
+									</li>
+									<li role="presentation" class="nav-item">
+										<a id="despachado" data-bs-toggle="tab" href="#home3despachado" role="tab" aria-selected="false" tabindex="-1"
+											class="nav-link All py-3"
+											@click="CambiarModulo('remisiones')"
+											:class="{ 'active': moduloActivo == 'remisiones' }">
+											<i class="ri-checkbox-circle-line me-1 align-bottom"></i>&nbsp;Remisiones&nbsp;
+											<span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
+													v-text="remisionesold.filter(item => item.estado == 2).length"></span>
+										</a>
+									</li>
+								</ul>
+							</div>
+						</div>
+						<!-- <div class="col-3 d-flex align-items-center justify-content-end pe-4">
+							<button type="button" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Filtrar" data-bs-original-title="Filtrar" class="btn btn-primary shadow-none">
+								<i class="ri-filter-line align-bottom fs-14"></i>
+							</button>
+							<button type="button" class="btn btn-success ms-2" @click="NuevoRemision()">
+								<i class="ri-add-line me-1 align-middle"></i> Nueva Remisión
+							</button>
+						</div>	 -->
+					</div>
+				</div>
+				<div class="card mb-1">
+					<div class="row">
 						<div class="col-9">
 							<div class="d-flex justify-content-between align-items-center">
 								<ul role="tablist" class="nav nav-tabs nav-tabs-custom nav-success mb-0 flex-grow-1">
