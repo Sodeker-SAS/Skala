@@ -1043,7 +1043,7 @@ Route::post('GuardarControlMaterial', [ControlCalidadController::class, 'Guardar
 Route::post('AsignarResponsableMultiple', [ControlCalidadController::class, 'AsignarResponsableMultiple'])->middleware('auth');
 Route::get('actualizar-calidad', [ControlCalidadController::class, 'CrearOrdenesControlCalidad'])->middleware('auth');
 Route::post('GuardarEtiquetasGeneradas', [ControlCalidadController::class, 'GuardarEtiquetasGeneradas'])->middleware('auth');
-Route::post('ListarTiposEtiquetas', [ControlCalidadController::class, 'ListarTiposEtiquetas'])->middleware('auth');
+Route::post('ListarTiposEtiquetasCalidad', [ControlCalidadController::class, 'ListarTiposEtiquetas'])->middleware('auth');
 
 //Rutas Control Silicona
 Route::get('control-silicona', [ControlSiliconaController::class, 'index'])->middleware('auth')->name('control-silicona');

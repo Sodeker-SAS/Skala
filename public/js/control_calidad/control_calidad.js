@@ -2319,7 +2319,7 @@ let vue_control_calidad = new Vue({
         },
         ListarTiposEtiquetas() {
             this.tipos_etiquetas = [];
-            vue_global.ajax_peticion("ListarTiposEtiquetas", null, [
+            vue_global.ajax_peticion("ListarTiposEtiquetasCalidad", null, [
                 (respuesta) => {
                     this.tipos_etiquetas = respuesta.tipos_etiquetas;
                 }
