@@ -2,31 +2,12 @@ Vue.component("comp-orden-produccion-etiqueta", {
     name: "comp-orden-produccion-etiqueta",
     data: function () {
         return {
-            tiposEstructura: [
-                // { id: 0, nombre: "" },
-                { id: 1, nombre: "HOJA" },
-                { id: 2, nombre: "MARCO" },
-                { id: 3, nombre: "PARAL" },
-                { id: 4, nombre: "TRAVESAÑO" },
-                { id: 5, nombre: "ALFAJÍA" },
-                { id: 6, nombre: "MODULO" },
-                { id: 7, nombre: "ACCESORIO" },
-                { id: 8, nombre: "REJILLA" },
-                { id: 9, nombre: "MARCO FIJO" },
-                { id: 10, nombre: "TUBULAR" },
-                { id: 11, nombre: "ZOCALO" },
-                { id: 12, nombre: "TAPA" },
-                { id: 13, nombre: "ANCLAJE" },
-                { id: 14, nombre: "PISAVIDRIO" },
-                { id: 15, nombre: "SILLAR" },
-                { id: 16, nombre: "REFUERZO" },
-                { id: 17, nombre: "PROYECTANTE" },
-                { id: 18, nombre: "PUERTA" },
-            ],
             etiquetas: [
                 {
                     tipo_estructura: "",
                     cantidad: 1,
+                    id_tipo_etiqueta: 0,
+                    codido_tipo_etiqueta: "",
                 }
             ],
         };
@@ -53,6 +34,8 @@ Vue.component("comp-orden-produccion-etiqueta", {
             this.etiquetas.push({
                 tipo_estructura: "",
                 cantidad: 1,
+                id_tipo_etiqueta: 0,
+                codido_tipo_etiqueta: "",
             });
             
             const nuevoIndice = this.etiquetas.length - 1;
@@ -67,9 +50,11 @@ Vue.component("comp-orden-produccion-etiqueta", {
                 $("#" + selectId).val(0).trigger("change");
                 
                 $("#" + selectId).on("change", function() {
-                    const tipoSeleccionado = self.tiposEstructura.find(tipo => tipo.id == $(this).val());
+                    const tipoSeleccionado = self.tiposEtiquetas.find(tipo => tipo.id == $(this).val());
                     if (tipoSeleccionado) {
-                        self.etiquetas[nuevoIndice].tipo_estructura = tipoSeleccionado.nombre;
+                        self.etiquetas[nuevoIndice].tipo_estructura = tipoSeleccionado.descripcion;
+                        self.etiquetas[nuevoIndice].id_tipo_etiqueta = tipoSeleccionado.id;
+                        self.etiquetas[nuevoIndice].codido_tipo_etiqueta = tipoSeleccionado.codigo;
                     }
                 });
             });
@@ -85,9 +70,11 @@ Vue.component("comp-orden-produccion-etiqueta", {
                     });
                     
                     $("#" + selectId).on("change", function() {
-                        const tipoSeleccionado = self.tiposEstructura.find(tipo => tipo.id == $(this).val());
+                        const tipoSeleccionado = self.tiposEtiquetas.find(tipo => tipo.id == $(this).val());
                         if (tipoSeleccionado) {
-                            self.etiquetas[idx].tipo_estructura = tipoSeleccionado.nombre;
+                            self.etiquetas[idx].tipo_estructura = tipoSeleccionado.descripcion;
+                            self.etiquetas[idx].id_tipo_etiqueta = tipoSeleccionado.id;
+                            self.etiquetas[idx].codido_tipo_etiqueta = tipoSeleccionado.codigo;
                         }
                     });
                 }
@@ -126,7 +113,8 @@ Vue.component("comp-orden-produccion-etiqueta", {
     watch: {},
     props: [
         "item",
-        "index"
+        "index",
+        "tiposEtiquetas",
     ],
     mounted() {
         // Inicializar select2 para todas las etiquetas existentes
@@ -221,7 +209,7 @@ Vue.component("comp-orden-produccion-etiqueta", {
                     <div class="col-5 py-1 ps-2">
                         <select class="form-control" :id="'sel_tipo_etiqueta_' + index + '_' + idx">
                             <option value="0">Seleccione...</option>
-                            <option :value="tipo.id" v-for="tipo in tiposEstructura" v-text="tipo.nombre"></option>
+                            <option :value="tipo.id" v-for="tipo in tiposEtiquetas" v-text="tipo.descripcion"></option>
                         </select>
                     </div>
                     <div class="col-5 py-1">

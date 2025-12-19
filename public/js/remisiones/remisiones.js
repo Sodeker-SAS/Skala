@@ -2,7 +2,7 @@ var vue_remisiones = new Vue({
   el: "#app",
   data: {
     // btnMostrar: "",
-    estadoActivo: "",
+    estadoActivo: "radicados",
     estadoActivoRemision: "todos",
     radicados: [],
     radicadosold: [],
@@ -135,26 +135,19 @@ var vue_remisiones = new Vue({
     },
     CambiarNav(nav) {
       this.estadoActivo = nav;
-      switch (nav) {
-          case "borrador":
-              // this.control_troquelado = this.control_troqueladoold.filter(
-              //     (item) => item.estado == 2
-              // );
-              break;
-          case "enPlanta":
-              this.radicados = this.radicadosold.filter(
-                (item) => item.estado == 1
-              );
-              break;
-          case "despachado":
-              this.radicados = this.radicadosold.filter(
-                  (item) => item.estado == 2
-              );
-              break;
-          case "todos":
-              this.radicados = this.radicadosold;
-              break;
-      }
+      // switch (nav) {
+      //     case "radicados":
+      //         this.radicados = this.radicadosold.filter(
+      //           (item) => item.estado == 1
+      //         );
+      //         break;
+      //     case "remisiones":
+      //         this.remisiones = this.remisionesold.filter(
+      //           (item) => item.estado == 2
+      //         );
+      //     break;
+          
+      // }
     },
     CambiarNavRemision(nav) {
       this.estadoActivoRemision = nav;
@@ -184,11 +177,9 @@ var vue_remisiones = new Vue({
       switch (modulo) {
           case "radicados":
             this.CambiarNav('todos');
-            $("#radicados-pc").css("display", "");
               break;
           case "remisiones":
             this.CambiarNavRemision('todos');
-            $("#remisiones-pc").css("display", "");
               break;
           case "":
               // this.radicados = this.radicadosold;

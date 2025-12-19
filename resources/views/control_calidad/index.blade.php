@@ -993,6 +993,7 @@
                                         :key="item.id" 
                                         :item="item" 
                                         :index="index"
+                                        :tipos-etiquetas="tipos_etiquetas"
                                         ref="compOrdenProduccionEtiqueta"
                                     >
                                     </comp-orden-produccion-etiqueta>  

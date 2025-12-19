@@ -393,22 +393,22 @@ class ControlEnsambleController extends Controller
             $ordenProduccion->updated_at = date('Y-m-d H:i:s');
             $ordenProduccion->save();
 
-            $cantidad_estructuras = $ordenProduccion->cantidad_estructuras;
+            // $cantidad_estructuras = $ordenProduccion->cantidad_estructuras;
 
-            if ($cantidad_estructuras > 0) {
-                $detalles = [];
-                for ($i = 1; $i <= $cantidad_estructuras; $i++) {
-                    $detalle_orden = ordenes_produccion_detalles::create([
-                        'id_orden_produccion' => $ordenProduccion->id,
-                        'consecutivo' => $i,
-                        'codigo_producto' => $ordenProduccion->orden_produccion . 'PZ' . $i,
-                        'estado' => 1,
-                        'id_usuario_crea' => Auth::user()->id,
-                        'created_at' => date('Y-m-d H:i:s'),
-                        'updated_at' => date('Y-m-d H:i:s'),
-                    ]);
-                }
-            }
+            // if ($cantidad_estructuras > 0) {
+            //     $detalles = [];
+            //     for ($i = 1; $i <= $cantidad_estructuras; $i++) {
+            //         $detalle_orden = ordenes_produccion_detalles::create([
+            //             'id_orden_produccion' => $ordenProduccion->id,
+            //             'consecutivo' => $i,
+            //             'codigo_producto' => $ordenProduccion->orden_produccion . 'PZ' . $i,
+            //             'estado' => 1,
+            //             'id_usuario_crea' => Auth::user()->id,
+            //             'created_at' => date('Y-m-d H:i:s'),
+            //             'updated_at' => date('Y-m-d H:i:s'),
+            //         ]);
+            //     }
+            // }
 
 
 
