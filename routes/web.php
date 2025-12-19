@@ -71,6 +71,7 @@ use App\Http\Controllers\PlantillaController;
 use App\Http\Controllers\AdicionalesCotizacionesController;
 use App\Http\Controllers\SolicitudCotizacionController;
 use App\Http\Controllers\ClasificacionCotizacionController;
+use App\Http\Controllers\TipoEtiquetaController;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Artisan;
@@ -1171,3 +1172,12 @@ Route::post('ActualizarCodigoSolicitudCotizacion', [SolicitudCotizacionControlle
 Route::post('ListarClasificacionesCotizaciones', [ClasificacionCotizacionController::class, 'Listar'])->middleware('auth');
 
 Route::get('DuplicarCotizacionDesdeVersion/{id_version}', [CotizacionesController::class, 'DuplicarCotizacionDesdeVersion'])->middleware('auth');
+
+//Tipos Etiquetas
+Route::get('tipos-etiquetas', [TipoEtiquetaController::class, 'index'])->middleware('auth');
+Route::post('ListarTiposEtiquetas', [TipoEtiquetaController::class, 'Listar'])->middleware('auth');
+Route::post('GuardarTipoEtiqueta', [TipoEtiquetaController::class, 'Guardar'])->middleware('auth');
+Route::post('MostrarTipoEtiqueta', [TipoEtiquetaController::class, 'Mostrar'])->middleware('auth');
+Route::post('ActualizarTipoEtiqueta', [TipoEtiquetaController::class, 'Actualizar'])->middleware('auth');
+Route::post('EliminarTipoEtiqueta', [TipoEtiquetaController::class, 'Eliminar'])->middleware('auth');
+Route::post('AnularTipoEtiqueta', [TipoEtiquetaController::class, 'Anular'])->middleware('auth');
