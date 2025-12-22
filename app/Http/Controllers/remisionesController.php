@@ -490,6 +490,7 @@ class remisionesController extends Controller
                     'consecutivo_etiqueta'       => $detalle->consecutivo_etiqueta ?? '',
                     'consecutivo_etiqueta_total' => $consecutivo_etiqueta_total ?? '',
                     'tipo_etiqueta'              => $tipo_etiqueta->descripcion ?? '',
+                    'id_tipo_etiqueta'           => $tipo_etiqueta->id ?? '',
                     'codigo_producto'            => $detalle->codigo_producto ?? '',
                     'id_orden_produccion'        => $detalle->id_orden_produccion
                 ];
