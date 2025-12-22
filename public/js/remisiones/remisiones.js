@@ -1502,31 +1502,31 @@ var vue_remisiones = new Vue({
 
           <table style="width: 100%; border-collapse: collapse; border: 2px solid black; font-size: 10px; margin-bottom: 5px;">
             <tr>
-              <td style="width: 15%; background-color: #7f7f7f; border: 1px solid black; padding: 3px; font-weight: bold; color: white !important;">OBRA</td>
+              <td style="width: 15%; background-color: #f5f5f5; border: 1px solid black; padding: 3px; font-weight: bold; color: black !important;">OBRA</td>
               <td style="width: 45%; border-bottom: 1px solid black; border-right: 1px solid black; border-top: 1px solid black; solid black; padding: 3px;">${encabezado.nombre_obra || ''}</td>
-              <td style="width: 15%; background-color: #7f7f7f; border-bottom: 1px solid black; border-right: 1px solid black; border-top: 1px solid black; solid black; padding: 3px; font-weight: bold; color: white !important;">FECHA</td>
+              <td style="width: 15%; background-color: #f5f5f5; border-bottom: 1px solid black; border-right: 1px solid black; border-top: 1px solid black; solid black; padding: 3px; font-weight: bold; color: black !important;">FECHA</td>
               <td style="width: 25%; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; solid black; padding: 3px;">${ this.convertirFechaMostrar(encabezado.fecha)}</td>
             </tr>
             <tr>
-              <td style="background-color: #7f7f7f; border-left: 1px solid black; border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px; font-weight: bold; color: white !important;">CÓDIGO OBRA</td>
+              <td style="background-color: #f5f5f5; border-left: 1px solid black; border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px; font-weight: bold; color: black !important;">CÓDIGO OBRA</td>
               <td style="border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px;">${encabezado.consecutivo_radicado || ''}</td>
-              <td style="background-color: #7f7f7f;  border-bottom: 1px solid black; border-right: 1px solid black;  padding: 3px; font-weight: bold; color: white !important;">CIUDAD</td>
+              <td style="background-color: #f5f5f5;  border-bottom: 1px solid black; border-right: 1px solid black;  padding: 3px; font-weight: bold; color: black !important;">CIUDAD</td>
               <td style="border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px;">${encabezado.ciudad || ''}</td>
             </tr>
             <tr>
-              <td style="background-color: #7f7f7f;  border-left: 1px solid black; border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px; font-weight: bold; color: white !important;">DIRECCIÓN</td>
+              <td style="background-color: #f5f5f5;  border-left: 1px solid black; border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px; font-weight: bold; color: black !important;">DIRECCIÓN</td>
               <td style="border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px;">${encabezado.direccion || ''}</td>
-              <td style="background-color: #7f7f7f; border-bottom: 1px solid black; border-right: 1px solid black;  padding: 3px; font-weight: bold; color: white !important;">CONDUCTOR</td>
+              <td style="background-color: #f5f5f5; border-bottom: 1px solid black; border-right: 1px solid black;  padding: 3px; font-weight: bold; color: black !important;">CONDUCTOR</td>
               <td style="border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px;">${encabezado.nombre_conductor || ''} ${encabezado.apellido_conductor || ''}</td>
             </tr>
             <tr>
-              <td style="background-color: #7f7f7f; border-left: 1px solid black; border-bottom: 1px solid black; border-right: 1px solid black;  padding: 3px; font-weight: bold; color: white !important;">TRANSPORTADORA</td>
+              <td style="background-color: #f5f5f5; border-left: 1px solid black; border-bottom: 1px solid black; border-right: 1px solid black;  padding: 3px; font-weight: bold; color: black !important;">TRANSPORTADORA</td>
               <td style="border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px;">${encabezado.nombre_transportadora || ''}</td>
-              <td style="background-color: #7f7f7f; border-bottom: 1px solid black; border-right: 1px solid black;  padding: 3px; font-weight: bold; color: white !important;">PLACAS VEHÍCULO</td>
+              <td style="background-color: #f5f5f5; border-bottom: 1px solid black; border-right: 1px solid black;  padding: 3px; font-weight: bold; color: black !important;">PLACAS VEHÍCULO</td>
               <td style="border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px;">${encabezado.placa_vehiculo || ''}</td>
             </tr>
             <tr>
-              <td colspan="3" style="background-color: #7f7f7f; border-left: 1px solid black; border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px; font-weight: bold; text-align: center; color: white !important;">NÚMERO SELLO SEGURIDAD</td>
+              <td colspan="3" style="background-color: #f5f5f5; border-left: 1px solid black; border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px; font-weight: bold; text-align: center; color: black !important;">NÚMERO SELLO SEGURIDAD</td>
               <td style="border-bottom: 1px solid black; border-right: 1px solid black;  solid black; padding: 3px;">${encabezado.sello_seguridad || ''}</td>
             </tr>
           </table>
@@ -1547,7 +1547,7 @@ var vue_remisiones = new Vue({
         return `
           <table style="width: 100%; border-collapse: collapse; border: 2px solid black;">
             <thead>
-              <tr style="background-color: #3b5998; color: white; font-weight: bold;">
+              <tr style="background-color: #f5f5f5; color: black; font-weight: bold;">
                 <th style="width: 15%; border-left: 1px solid black; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 3px; text-align: center;">OP</th>
                 <th style="width: 40%; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 3px; text-align: center;">DESCRIPCIÓN</th>
                 <th style="width: 7%; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 3px; text-align: center;">CANT</th>
@@ -1616,7 +1616,10 @@ var vue_remisiones = new Vue({
       if (chunks.length === 0) chunks.push([]); // si no hay detalles, agrega una página vacía
 
       const contenedor = document.createElement("div");
-      contenedor.style.padding = "8mm";
+      contenedor.style.width = "95%";
+      contenedor.style.margin = "0 auto";
+      contenedor.style.boxSizing = "border-box";
+      contenedor.style.padding = "0";
 
       // Todas las páginas tendrán encabezado y pie
       chunks.forEach((bloque, idx) => {
@@ -1633,11 +1636,16 @@ var vue_remisiones = new Vue({
       });
 
       const opt = {
-        margin: 5,
-        filename: fileName,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2 },
-        jsPDF: { unit: 'mm', format: 'letter', orientation: 'portrait' }
+          margin: [8, 4, 8, 8],
+          filename: fileName,
+          image: { type: "jpeg", quality: 0.98 },
+          html2canvas: { scale: 1.8, scrollY: 0, useCORS: true },
+          jsPDF: {
+              unit: "mm",
+              format: "letter",
+              orientation: "portrait",
+          },
+          pagebreak: { mode: ["css", "legacy"] },
       };
 
       await html2pdf().set(opt).from(contenedor).save();
