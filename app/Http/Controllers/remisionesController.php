@@ -416,13 +416,20 @@ class remisionesController extends Controller
                 $ultima_pieza = DB::table('ordenes_produccion_detalles')
                     ->where('id_orden_produccion', $detalle->id_orden_produccion)
                     ->orderBy('pieza', 'desc')
+                    // ->orderBy('consecutivo_etiqueta', 'desc')
+                    ->first();
+
+                $ultima_etiqueta = DB::table('ordenes_produccion_detalles')
+                    ->where('id_orden_produccion', $detalle->id_orden_produccion)
+                    ->where('pieza', $detalle->pieza)
+                    ->where('id_tipo_etiqueta', $detalle->id_tipo_etiqueta)
                     ->orderBy('consecutivo_etiqueta', 'desc')
                     ->first();
 
                 if (!$ultima_pieza) continue;
 
                 $cantidad_total_piezas = $ultima_pieza->pieza;
-                $consecutivo_etiqueta_total = $ultima_pieza->consecutivo_etiqueta;
+                $consecutivo_etiqueta_total = $ultima_etiqueta->consecutivo_etiqueta;
                 $orden_produccion = DB::table('ordenes_produccion_radicados')
                     ->where('id', $detalle->id_orden_produccion)
                     ->first();
@@ -666,12 +673,21 @@ class remisionesController extends Controller
                     ->where('opd.id_orden_produccion', $pieza->id_orden_produccion ?? null)
                     ->where('opd.id_tipo_etiqueta', $pieza->id_tipo_etiqueta ?? null)
                     ->where('opr.id_radicado', $id_radicado ?? null)
-                    ->where('opd.estado', 1)
+                    // ->where('opd.estado', 1)
                     ->orderBy('opd.pieza', 'desc')
-                    ->orderBy('opd.consecutivo_etiqueta', 'desc')
+                    // ->orderBy('opd.consecutivo_etiqueta', 'desc')
                     ->first();
                 $pieza->cantidad_total_piezas = $ultima_pieza->pieza;
-                $pieza->consecutivo_etiqueta_total = $ultima_pieza->consecutivo_etiqueta;
+
+                $ultima_etiqueta = DB::table('ordenes_produccion_detalles as opd')
+                    ->join('ordenes_produccion_radicados as opr', 'opd.id_orden_produccion', '=', 'opr.id')
+                    ->where('opd.id_orden_produccion', $pieza->id_orden_produccion ?? null)
+                    ->where('opd.id_tipo_etiqueta', $pieza->id_tipo_etiqueta ?? null)
+                    ->where('opr.id_radicado', $id_radicado ?? null)
+                    // ->where('opd.estado', 1)
+                    ->orderBy('opd.consecutivo_etiqueta', 'desc')
+                    ->first();
+                $pieza->consecutivo_etiqueta_total = $ultima_etiqueta->consecutivo_etiqueta;
 
                 // Obtener la cantidad de piezas pendientes (estado 1) para esta orden de producción
                 $cantidad_piezas_pendientes = DB::table('ordenes_produccion_detalles')
