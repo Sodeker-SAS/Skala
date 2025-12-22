@@ -28,13 +28,13 @@ class ConductoresController extends Controller
         $datos = json_decode($_POST['data']);
         $id_usuario_crea = Auth::user()->id;
         try {
-            $conductores = conductores::create([
+            $conductor = conductores::create([
                 'identificacion' => ($datos->identificacion),
                 'nombre' => ($datos->nombre),
                 'apellido' => ($datos->apellido),
                 'id_usuario_crea' => $id_usuario_crea,              
             ]);
-            $mensaje = ["Titulo" => "Éxito", "Respuesta" => "El registro se guardó correctamente", "Tipo" => "success"];
+            $mensaje = ["Titulo" => "Éxito", "Respuesta" => "El registro se guardó correctamente", "Tipo" => "success", "conductor" => $conductor];
         } catch (\Throwable $th) {
             $mensaje = ["Titulo" => "Error", "Respuesta" => "Algo salió mal, contacte con el administrador del sistema.", "Tipo" => "error"];
         }

@@ -2,10 +2,10 @@ var vue_remisiones = new Vue({
   el: "#app",
   data: {
     // btnMostrar: "",
-    estadoActivo: "radicados",
+    estadoActivo: "todos",
     estadoActivoRemision: "todos",
-    radicados: [],
-    radicadosold: [],
+    control_despachos: [],
+    control_despachosold: [],
     radicadosFiltrados: [],
     obras: [],
     ordenes_produccion_radicados: [],
@@ -33,6 +33,8 @@ var vue_remisiones = new Vue({
       fecha: "",
       codigo: "",
       id_radicado: 0,
+      consecutivo_radicado: "",
+      nombre_obra: "",
       direccion: "",
       ciudad: "",
       id_transportadora: 0,
@@ -43,13 +45,27 @@ var vue_remisiones = new Vue({
       observaciones: "",
       estado: 0,
     },
+    registro: {
+        nombre_obra: "",
+        consecutivo_radicado: "",
+        direccion_obra: "",
+        ciudad_obra: "",
+        consecutivo: "",
+        fecha: "",
+        estado: "",
+        id: "",
+        id_radicado: "",
+        adjuntos: [],
+    },
     id_remision: 0,
     codigo_remision: 0,
     botonMostrar: '',
-
+    btnMostrarRemision: '',
     esModoEdicion: 0,
     onChangeRadicado: false,
     guardarRemision: false,
+    mostrarComponenteAdjuntos: false,
+    buscarAdjuntos: false,
   },
   methods: {
     esDispositivoMovil() {
@@ -57,25 +73,25 @@ var vue_remisiones = new Vue({
           /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
               navigator.userAgent
           );
-      this.isMobile = isMobile;
+      this.isMobile = true;
       if (this.isMobile) {
           const pageContent = document.querySelector(".page-content");
           if (pageContent) {
               pageContent.style.paddingLeft = "1px";
               pageContent.style.paddingRight = "1px";
-              pageContent.style.paddingTop = "80px";
+              // pageContent.style.paddingTop = "80px";
           }
       }
     },
-    ListarRadicados(){
-      this.radicados = [];
-      this.radicadosold = [];
+    ListarControlDespachos(){
+      this.control_despachos = [];
+      this.control_despachosold = [];
       this.ordenes_produccion_radicados = [];
-        vue_global.ajax_peticion("ListarRadicadosRemisiones", null, [    //url, parametros(id), respuesta
+        vue_global.ajax_peticion("ListarControlDespachos", null, [    //url, parametros(id), respuesta
             (respuesta)=>{
                 this.tipoUser = respuesta.tipoUser;
-                this.radicados = respuesta.radicados;
-                this.radicadosold = respuesta.radicados;
+                this.control_despachos = respuesta.control_despachos;
+                this.control_despachosold = respuesta.control_despachos;
                 // this.ordenes_produccion_radicados = respuesta.ordenes_produccion_radicados;
             }
         ])
@@ -135,19 +151,21 @@ var vue_remisiones = new Vue({
     },
     CambiarNav(nav) {
       this.estadoActivo = nav;
-      // switch (nav) {
-      //     case "radicados":
-      //         this.radicados = this.radicadosold.filter(
-      //           (item) => item.estado == 1
-      //         );
-      //         break;
-      //     case "remisiones":
-      //         this.remisiones = this.remisionesold.filter(
-      //           (item) => item.estado == 2
-      //         );
-      //     break;
-          
-      // }
+      switch (nav) {
+          case "todos":
+              this.control_despachos = this.control_despachosold;
+              break;
+          case "pendientes":
+              this.control_despachos = this.control_despachosold.filter(
+                (item) => item.estado == 1
+              );
+              break;
+          case "despachado":
+              this.control_despachos = this.control_despachosold.filter(
+                (item) => item.estado == 2
+              );
+              break;
+      }
     },
     CambiarNavRemision(nav) {
       this.estadoActivoRemision = nav;
@@ -174,17 +192,17 @@ var vue_remisiones = new Vue({
     },
     CambiarModulo(modulo) {
       this.moduloActivo = modulo;
-      switch (modulo) {
-          case "radicados":
-            this.CambiarNav('todos');
-              break;
-          case "remisiones":
-            this.CambiarNavRemision('todos');
-              break;
-          case "":
-              // this.radicados = this.radicadosold;
-              break;
-      }
+      // switch (modulo) {
+      //     case "radicados":
+      //       this.CambiarNav(this.estadoActivo);
+      //         break;
+      //     case "remisiones":
+      //       this.CambiarNavRemision(this.estadoActivoRemision);
+      //         break;
+      //     case "":
+      //         // this.radicados = this.radicadosold;
+      //         break;
+      // }
     },
     MostrarFiltros() {
       this.mostrarFiltros = !this.mostrarFiltros;
@@ -192,53 +210,30 @@ var vue_remisiones = new Vue({
     convertirFechaMostrar(fecha) {
       return vue_global.convertirFechaMostrar(fecha);
     },
-    MostrarOrdenesProduccion(codigo_radicado, tipo) {
+    MostrarControlDespacho(id, tipo) {
       let registro = {
-        codigo_radicado: codigo_radicado,
+        id: id,
       };
-      this.registroRadicado = this.radicados.find(
-          (radicado) => radicado.codigo_radicado == codigo_radicado
+      this.registro = this.control_despachos.find(
+          (control_despacho) => control_despacho.id == id
       );
       this.ordenes_produccion_radicados = [];
-      vue_global.ajax_peticion("ListarOrdenesProduccionRadicados", registro, [
+      vue_global.ajax_peticion("MostrarControlDespacho", registro, [
         (respuesta) => {
-          this.todos_seleccionados = false;
           this.botonMostrar = "Ver";
           this.ordenes_produccion_radicados = respuesta.ordenes_produccion_radicados;
           this.ordenes_produccion_radicadosold = respuesta.ordenes_produccion_radicados;
-          console.log('OPR', this.ordenes_produccion_radicadosold);
-          this.$nextTick(() => {
-            if (tipo == 'pc') {
-              $("#radicados-pc").css(
-                  "display", "none"
-              );
-              $("#filtro-modulo-pc").css(
-                "display", "none"
-              );
-              // $("#listado-ordenes-produccion-radicados").css(
-              //     "display", ""
-              // );
-              this.mostrarListadoOrdenes = true;
-            } else {
-              $("#radicados-movil").css(
-                  "display", "none"
-              );
-              $("#filtro-modulo-movil").css(
-                  "display", "none"
-              );
-              // $("#listado-ordenes-produccion-radicados-movil").css(
-              //     "display", ""
-              // );
-              this.mostrarListadoOrdenes = true;
-            }
-            // $(".select2Troquelado").select2({
-            //     dropdownParent: $(
-            //         "#listado-control-troquelado-lines"
-            //     ),
-            // });
-          });
+          $('#listado-principal').css('display', 'none');
+          $('#listado-ordenes-produccion-radicados').css('display', '');
         }
       ]);
+    },
+    completarConCeros(numero) {
+        if (!numero) {
+            return "000";
+        } else {
+            return numero.toString().padStart(3, "0");
+        }
     },
     SeleccionarTodos() {
       this.$nextTick(() => {
@@ -261,42 +256,17 @@ var vue_remisiones = new Vue({
       this.ordenes_produccion_radicados.every((item) => item.seleccionado);
       this.todos_seleccionados = todosSeleccionados;
     },
-    Volver(tipo) {
-      // this.botonMostrar = "";
-      // if (tipo == 'pc') {
-      //   $("#radicados-pc").css("display", "");
-      //   $("#filtro-modulo-pc").css("display", "");
-      //   // $("#listado-ordenes-produccion-radicados").css("display", "none");
-      //   this.mostrarListadoOrdenes = false;
-      // }
-      // if (tipo == 'pcRemisiones') {
-      //   $("#filtro-modulo-pc").css("display", "");
-      //   this.mostrarListadoOrdenes = false;
-      // }
-      // if (tipo == 'pcFormulario') {
-      //   $("#filtro-modulo-pc").css("display", "");
-      //   $("#remisiones-pc").css("display", "");
-      //   this.mostrarListadoOrdenes = false;
-      //   this.mostrarFormulario = false;
-      // }
-      // if(tipo == 'movil') {
-      //   $("#radicados-movil").css("display", "");
-      //   $("#filtro-modulo-movil").css("display", "");
-      //   // $("#listado-ordenes-produccion-radicados-movil").css("display", "none");
-      //   this.mostrarListadoOrdenes = false;
-      // }
-      // if (tipo == 'movilRemisiones') {
-      //   $("#filtro-modulo-movil").css("display", "");
-      //   this.mostrarListadoOrdenes = false;
-      // }
-      // if (tipo == 'movilFormulario') {
-      //   $("#filtro-modulo-movil").css("display", "");
-      //   $("#remisiones-movil").css("display", "");
-      //   this.mostrarListadoOrdenes = false;
-      //   this.mostrarFormulario = false;
-      // }
-      $('#formulario-remision').css('display', 'none');
-      $('#listado-principal').css('display', '');
+    Volver() {
+      this.botonMostrar = '';
+      this.btnMostrarRemision = '';
+      if(this.moduloActivo == 'radicados'){
+        $('#listado-principal').css('display', '');
+        $('#listado-ordenes-produccion-radicados').css('display', 'none');
+      } else {
+        $('#formulario-remision').css('display', 'none');
+        $('#listado-principal').css('display', '');
+        $('#listado-ordenes-produccion-radicados').css('display', 'none');
+      }
     },
     CerrarModalRemision(){
       // this.ordenes_produccion_radicados = this.ordenes_produccion_radicadosold;
@@ -398,7 +368,7 @@ var vue_remisiones = new Vue({
       let consecutivo_radicado = $("#txt_cod_rad_filtro").val()?.toLowerCase() || "";
       let consecutivo = $("#sel_obra").val();
       if ((consecutivo && consecutivo != "todos") || consecutivo_radicado != "") {
-        this.radicados = this.radicadosold.filter((item) => {
+        this.control_despachos = this.control_despachosold.filter((item) => {
           let cumpleIdRadicado = consecutivo && consecutivo != "todos"
             ? item.codigo_radicado == consecutivo
             : true;
@@ -409,14 +379,14 @@ var vue_remisiones = new Vue({
           return cumpleIdRadicado && cumpleConsecutivo;
         });
       } else {
-        this.radicados = this.radicadosold;
+        this.control_despachos = this.control_despachosold;
       }
     },
     FiltrarRadicadosPc() {
       let consecutivo_radicado = $("#txt_cod_rad_filtro_pc").val()?.toLowerCase() || "";
       let consecutivo = $("#sel_obra_pc").val();
       if ((consecutivo && consecutivo != "todos") || consecutivo_radicado != "") {
-        this.radicados = this.radicadosold.filter((item) => {
+        this.control_despachos = this.control_despachosold.filter((item) => {
           let cumpleIdRadicado = consecutivo && consecutivo != "todos"
             ? item.codigo_radicado == consecutivo
             : true;
@@ -427,7 +397,7 @@ var vue_remisiones = new Vue({
           return cumpleIdRadicado && cumpleConsecutivo;
         });
       } else {
-        this.radicados = this.radicadosold;
+        this.control_despachos = this.control_despachosold;
       }
     },
     FiltrarRemisionesPc() {
@@ -520,21 +490,33 @@ var vue_remisiones = new Vue({
       let registro = {
           id: id
       }
+      this.btnMostrarRemision = tipo;
       this.guardarRemision = false;
       vue_global.ajax_peticion('MostrarRemision', registro, [
         (respuesta) => {
           this.registroFormulario = respuesta.remision;
-          $("#sel_radicado").val(this.registroFormulario.id_radicado ?? 0).trigger('change');
-          $("#sel_transportadora").val(this.registroFormulario.id_transportadora ?? 0).trigger('change');
-          $("#sel_conductor").val(this.registroFormulario.id_conductor ?? 0).trigger('change');
-          $("#sel_vehiculo").val(this.registroFormulario.id_vehiculo ?? 0).trigger('change');
-          $("#txt_valor_remision").val(this.FormatearNumeroMostrar(this.registroFormulario.valor ?? ''));
-          this.FormatoNumeroMilesFormulario();
+          this.remisionesLines = respuesta.remisiones_lines;
           $("#listado-principal").css('display', 'none');
           $("#formulario-remision").css('display', 'block');
-          this.guardarRemision = true;
         }
       ]);
+    },
+    HabilitarEdicionRemision(){
+      this.btnMostrarRemision = 'editar';
+      this.guardarRemision = false;
+      this.$nextTick(() => {
+        this.FormatoNumeroMilesFormulario();
+        $("#sel_transportadora").val(this.registroFormulario.id_transportadora ?? 0).trigger('change');
+        $("#sel_conductor").val(this.registroFormulario.id_conductor ?? 0).trigger('change');
+        $("#sel_vehiculo").val(this.registroFormulario.id_vehiculo ?? 0).trigger('change');
+        $("#txt_valor_remision").val(this.FormatearNumeroMostrar(this.registroFormulario.valor ?? ''));
+        this.guardarRemision = true;
+        $(".select2Remision").select2({
+          dropdownParent: $(
+              "#formulario-remision"
+          ),
+        });
+      });
     },
     FormatearNumeroMostrar(valor){
       return vue_global.FormatearNumeroMostrar(valor);
@@ -676,10 +658,10 @@ var vue_remisiones = new Vue({
                     if (respuesta.tipo == "success") {
                       this.ListarRemisiones();
                       if (this.isMobile == false) {
-                        this.Volver('pcFormulario');
+                        this.Volver();
                         this.estadoActivoRemision = 'todos';
                       } else {
-                        this.Volver('movilFormulario');
+                        this.Volver();
                         this.estadoActivoRemision = 'todos';
                       }
                     }
@@ -734,11 +716,20 @@ var vue_remisiones = new Vue({
         }
       });
     },
-    NuevoRemision(){
+    NuevaRemision(){
+      this.botonMostrar = '';
+      this.btnMostrarRemision = 'nueva';
       this.LimpiarCampos();
       this.FormatoNumeroMilesFormulario();
-      $('#listado-principal').css('display', 'none');
+      $('#listado-ordenes-produccion-radicados').css('display', 'none');
       $('#formulario-remision').css('display', 'block');
+      this.$nextTick(() => {
+      $(".select2Remision").select2({
+          dropdownParent: $(
+              "#formulario-remision"
+          ),
+      });
+    });
     },
     obtenerDatosRadicado(id_radicado) {
 
@@ -790,6 +781,8 @@ var vue_remisiones = new Vue({
       if (!id_radicado) {
         this.registroFormulario.direccion = "";
         this.registroFormulario.ciudad = "";
+        this.registroFormulario.consecutivo_radicado = "";
+        this.registroFormulario.nombre_obra = "";
         if (this.guardarRemision) {
           this.GuardarRemision();
         }
@@ -797,20 +790,22 @@ var vue_remisiones = new Vue({
       }
     
       // Buscar radicado
-      const radicado = this.radicados.find(r => r.id == id_radicado);
+      const radicado = this.control_despachos.find(r => r.id_radicado == id_radicado);
     
       if (!radicado) return;
     
       this.registroFormulario.direccion = radicado.direccion_obra;
-      this.registroFormulario.ciudad = radicado.municipio_obra;
+      this.registroFormulario.ciudad = radicado.ciudad_obra;
+      this.registroFormulario.consecutivo_radicado = radicado.consecutivo_radicado;
+      this.registroFormulario.nombre_obra = radicado.nombre_obra;
       if (this.guardarRemision) {
         this.GuardarRemision();
       }
     },
-    BuscarPiezaOrdenProduccion(){
+    BuscarEtiquetaOrdenProduccion(){
       let codigo_producto = $('#txt_buscar_pieza_orden_produccion').val();
-      let id_radicado = $('#sel_radicado').val();
-      if (id_radicado == 0) {
+      let id_radicado = this.registroFormulario.id_radicado;
+      if (!id_radicado) {
         Swal.fire({
           icon: "warning",
           title: "¡Alerta!",
@@ -821,11 +816,14 @@ var vue_remisiones = new Vue({
       const registro ={
         codigo_producto: codigo_producto,
         id_radicado: id_radicado,
+        id_remision: this.registroFormulario.id,
       };
-      vue_global.ajax_peticion('BuscarPiezaOrdenProduccion', registro, [
+      vue_global.ajax_peticion('BuscarEtiquetaOrdenProduccion', registro, [
         (respuesta) => {
           if (respuesta.Tipo == "success") {
             let pieza = respuesta.pieza;
+            console.log('pieza', pieza);
+
             if (!pieza) {
               Swal.fire({
                 icon: "warning",
@@ -833,7 +831,7 @@ var vue_remisiones = new Vue({
                 html: 'Código no encontrado.',
                 timer: 3000
               });
-              // Colocar el foco y seleccionar todo el input de búsqueda de pieza de orden de producción
+
               this.$nextTick(() => {
                 const input = document.getElementById("txt_buscar_pieza_orden_produccion");
                 if (input) {
@@ -843,58 +841,85 @@ var vue_remisiones = new Vue({
               });
               return false;
             }
-            // Buscar si ya existe un encabezado para esta orden de producción
+
+            /* ======================================================
+              1️⃣ VALIDAR / CREAR ENCABEZADO (ORDEN PRODUCCIÓN)
+            ====================================================== */
             let encabezado = this.remisionesLines.find(
-              (line) => line.orden_produccion == pieza.orden_produccion
+              e => e.id_orden_produccion == pieza.id_orden_produccion
             );
-            console.log('encabezado', encabezado);
+
             if (!encabezado) {
-              // Si no existe, crear el encabezado y agregar la pieza
-              this.remisionesLines.push({
+              encabezado = {
+                id_orden_produccion: pieza.id_orden_produccion,
                 orden_produccion: pieza.orden_produccion,
                 descripcion: pieza.descripcion,
                 ubicacion: pieza.ubicacion,
-                piezas: [
-                  {
-                    id: pieza.id,
-                    consecutivo: pieza.consecutivo,
-                    orden_produccion: pieza.orden_produccion,
-                    observaciones: "",
-                    codigo_producto: pieza.codigo_producto,
-                  }
-                ]
-              });
-            } else {
-              // Verificar si la pieza ya existe en el array de piezas de ese encabezado
-              let existePieza = encabezado.piezas.find(
-                (p) => p.id == pieza.id || p.codigo_producto == pieza.codigo_producto
-              );
-              if (existePieza) {
-                Swal.fire({
-                  icon: "warning",
-                  title: "¡Alerta!",
-                  html: 'Pieza ya agregada.',
-                  timer: 3000
-                });
-                 // Colocar el foco y seleccionar todo el input de búsqueda de pieza de orden de producción
-                this.$nextTick(() => {
-                  const input = document.getElementById("txt_buscar_pieza_orden_produccion");
-                  if (input) {
-                    input.focus();
-                    input.select();
-                  }
-                });
-                return false;
-              }
-              // Si ya existe, agregar la pieza al array de piezas de ese encabezado
-              encabezado.piezas.push({
-                id: pieza.id,
-                codigo_producto: pieza.codigo_producto,
-                consecutivo: pieza.consecutivo,
-                orden_produccion: pieza.orden_produccion,
-                observaciones: "",
-              });
+                cantidad_piezas_pendientes: pieza.cantidad_piezas_pendientes,
+                piezas: []
+              };
+              this.remisionesLines.push(encabezado);
+            }else{
+              encabezado.cantidad_piezas_pendientes = pieza.cantidad_piezas_pendientes;
             }
+
+            /* ======================================================
+              2️⃣ VALIDAR / CREAR PIEZA
+            ====================================================== */
+            let piezaExistente = encabezado.piezas.find(
+              p => p.pieza == pieza.pieza
+            );
+
+            if (!piezaExistente) {
+              piezaExistente = {
+                pieza: pieza.pieza,
+                cantidad_total_piezas: pieza.cantidad_total_piezas,
+                cantidad_etiquetas_pendientes: pieza.cantidad_etiquetas_pendientes,
+                etiquetas: []
+              };
+              encabezado.piezas.push(piezaExistente);
+            }else{
+              piezaExistente.cantidad_etiquetas_pendientes = pieza.cantidad_etiquetas_pendientes;
+            }
+
+            /* ======================================================
+              3️⃣ VALIDAR ETIQUETA (NO DUPLICAR)
+            ====================================================== */
+            let existeEtiqueta = piezaExistente.etiquetas.find(
+              e => e.id_orden_produccion_detalle == pieza.id_orden_produccion_detalle
+            );
+
+            if (existeEtiqueta) {
+              Swal.fire({
+                icon: "warning",
+                title: "¡Alerta!",
+                html: 'Pieza ya agregada.',
+                timer: 3000
+              });
+
+              this.$nextTick(() => {
+                const input = document.getElementById("txt_buscar_pieza_orden_produccion");
+                if (input) {
+                  input.focus();
+                  input.select();
+                }
+              });
+              return false;
+            }
+
+            /* ======================================================
+              4️⃣ AGREGAR ETIQUETA
+            ====================================================== */
+            piezaExistente.etiquetas.push({
+              id_remision_line: pieza.id_remision_line,
+              id_orden_produccion_detalle: pieza.id_orden_produccion_detalle,
+              consecutivo_etiqueta: pieza.consecutivo_etiqueta,
+              consecutivo_etiqueta_total: pieza.consecutivo_etiqueta_total,
+              tipo_etiqueta: pieza.tipo_etiqueta,
+              codigo_producto: pieza.codigo_producto,
+              id_orden_produccion: pieza.id_orden_produccion
+            });
+
           }else{
             Swal.fire({
               icon: respuesta.Tipo,
@@ -959,9 +984,11 @@ var vue_remisiones = new Vue({
       let fecha = this.ObtenerFechaActual();
       this.registroFormulario = {
         id: null,
-        id_radicado: 0,
-        direccion: "",
-        ciudad: "",
+        id_radicado: this.registro.id_radicado,
+        direccion: this.registro.direccion_obra,
+        ciudad: this.registro.ciudad_obra,
+        consecutivo_radicado: this.registro.consecutivo_radicado,
+        nombre_obra: this.registro.nombre_obra,
         fecha: fecha.split(' ')[0],
         codigo: "",
         id_transportadora: 0,
@@ -973,7 +1000,7 @@ var vue_remisiones = new Vue({
         estado: 0,
       };
       $('#txt_valor_remision').val('');
-      $("#sel_radicado").val(0).trigger('change');
+      // $("#sel_radicado").val(this.registro.id_radicado).trigger('change');
       $("#sel_transportadora").val(0).trigger('change');
       $("#sel_conductor").val(0).trigger('change');
       $("#sel_vehiculo").val(0).trigger('change');
@@ -984,36 +1011,639 @@ var vue_remisiones = new Vue({
         this.GuardarRemision();
       });
     },
-  },
-  computed: {
-    countSeleccionados() {
-      if (this.ordenes_produccion_radicados && this.ordenes_produccion_radicados.length > 0) {
-        
-        return this.ordenes_produccion_radicados.filter(
-            (item) => item.seleccionado
-        ).length;
-      }else{
-        return 0;
+    AbrirOffCanvasAdjuntos(radicado, tipo) {
+      this.buscarAdjuntos = tipo;
+      this.mostrarComponenteAdjuntos = false;
+      $("#txt_codigo_radicado").val("");
+      this.LimpiarRegistro();
+      if (!tipo) {
+          this.registro = radicado;
+          this.mostrarComponenteAdjuntos = true;
       }
-    }
+      this.$nextTick(() => {
+          $("#canvasAdjuntos").offcanvas("show");
+          if (!tipo) {
+              this.$refs.listaAdjuntos.estadoCarpeta = true; // o false, o !this.$refs.listaAdjuntos.carpetaAbierta
+          }
+      });
+    },
+    BuscarPlanosRadicado() {
+      let consecutivo_radiado = $("#txt_codigo_radicado").val();
+      if (!consecutivo_radiado || consecutivo_radiado == "") {
+          Swal.fire({
+              icon: "warning",
+              title: "¡Alerta!",
+              text: "Por favor, ingrese código radicado.",
+          });
+          return false;
+      }
+      let registro = {
+          consecutivo_radiado: consecutivo_radiado,
+          modulo: "control-ensamble",
+      };
+      this.mostrarComponenteAdjuntos = false;
+      vue_global.ajax_peticion("BuscarPlanosRadicado", registro, [
+          (respuesta) => {
+              if (respuesta.status == "success") {
+                  this.mostrarComponenteAdjuntos = true;
+                  this.registro.adjuntos = respuesta.adjuntos || [];
+                  this.$nextTick(() => {
+                      this.$refs.listaAdjuntos.estadoCarpeta = true; // o false, o !this.$refs.listaAdjuntos.carpetaAbierta
+                  });
+              } else {
+                  Swal.fire({
+                      icon: respuesta.status,
+                      title: respuesta.title,
+                      text: respuesta.message,
+                      timer: 2000,
+                  });
+                  this.registro.adjuntos = [];
+              }
+          },
+      ]);
+    },
+    LimpiarRegistro() {
+      this.registro = {
+          nombre_obra: "",
+          consecutivo_radicado: "",
+          consecutivo: "",
+          fecha: "",
+          estado: "",
+          id: "",
+          id_radicado: "",
+          adjuntos: [],
+      };
+    },
+    EliminarRemisionLineEtiqueta(id_orden_produccion, pieza,id_remision_line){
+      //mostrar alerta de confirmacion
+      const swalWithBootstrapButtons = Swal.mixin({
+        customClass: {
+          confirmButton: "btn btn-success",
+          cancelButton: "btn btn-danger",
+        },
+        buttonsStyling: false,
+      });
+      swalWithBootstrapButtons.fire({
+        title: "¡Alerta!",
+        text: "¿Está seguro que desea eliminar esta etiqueta de la remisión?",
+        icon: "warning",
+        showCancelButton: true,
+        showCloseButton: true,
+        confirmButtonText: "Sí, eliminar",
+        cancelButtonText: "No, cancelar",
+        reverseButtons: true,
+      })
+      .then((result) => {
+        if (result.isConfirmed) {
+          let registro = {
+            id_remision_line: id_remision_line,
+          };
+          vue_global.ajax_peticion('EliminarRemisionLineEtiqueta', registro, [
+            (respuesta) => {
+              Swal.fire({
+                icon: respuesta.Tipo,
+                title: respuesta.Titulo,
+                text: respuesta.Respuesta,
+                timer: 1500
+              });
+              if (respuesta.Tipo == "success") {
+                // buscar el encabezado por el id_orden_produccion
+                let encabezado = this.remisionesLines.find(
+                  e => e.id_orden_produccion == id_orden_produccion
+                );
+                if (encabezado) {
+                  // buscar la pieza por el pieza
+                  let pieza2 = encabezado.piezas.find(
+                    p => p.pieza == pieza
+                  );
+                  if (pieza2) {
+                    // eliminar la etiqueta de la pieza
+                    pieza2.etiquetas = pieza2.etiquetas.filter(
+                      e => e.id_remision_line != id_remision_line
+                    );
+                    // verificar si es la ultima etiqueta de la pieza
+                    if (pieza2.etiquetas.length == 0) {
+                      // eliminar la pieza de la remisión
+                      encabezado.piezas = encabezado.piezas.filter(
+                        p => p.pieza != pieza
+                      );
+                      // verificar si es la ultima pieza de la remisión
+                      if (encabezado.piezas.length == 0) {
+                        // eliminar la remisión de la lista
+                        this.remisionesLines = this.remisionesLines.filter(
+                          e => e.id_orden_produccion != id_orden_produccion
+                        );
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]);
+        }
+      });
+    },
+    CancelarRemision(){
+      const ocultarVistasRemision = () => {
+        $("#formulario-remision").css('display', 'none');
+        $("#listado-principal").css('display', 'block');
+        $("#listado-ordenes-produccion-radicados").css('display', 'none');
+      };
+      
+      if (this.btnMostrarRemision != 'nueva') {
+        ocultarVistasRemision();
+        return false; 
+      }
+      
+      //mostrar alerta de confirmacion
+      const swalWithBootstrapButtons = Swal.mixin({
+        customClass: {
+          confirmButton: "btn btn-success",
+          cancelButton: "btn btn-danger",
+        },
+        buttonsStyling: false,
+      });
+      swalWithBootstrapButtons.fire({
+        title: "¡Alerta!",
+        text: "¿Está seguro que desea cancelar la remisión?",
+        icon: "warning",
+        showCancelButton: true,
+        showCloseButton: true,
+        confirmButtonText: "Sí, cancelar",
+        cancelButtonText: "No, mantener",
+        reverseButtons: true,
+      })
+      .then((result) => {
+        if (result.isConfirmed) {
+          let registro = {
+            id: this.registroFormulario.id,
+          };
+          vue_global.ajax_peticion('CancelarRemision', registro, [
+            (respuesta) => {
+              Swal.fire({
+                icon: respuesta.Tipo,
+                title: respuesta.Titulo,
+                text: respuesta.Respuesta,
+                timer: 1500
+              });
+              if (respuesta.Tipo == "success") {
+                ocultarVistasRemision();
+              }
+            }
+          ]);
+        }
+      });
+    },
+    AnularRemision(){
+      //mostrar alerta de confirmacion
+      const swalWithBootstrapButtons = Swal.mixin({
+        customClass: {
+          confirmButton: "btn btn-success",
+          cancelButton: "btn btn-danger",
+        },
+        buttonsStyling: false,
+      });
+      swalWithBootstrapButtons.fire({
+        title: "¡Alerta!",
+        text: "¿Está seguro que desea anular la remisión?",
+        icon: "warning",
+        showCancelButton: true,
+        showCloseButton: true,
+        confirmButtonText: "Sí, anular",
+        cancelButtonText: "No, cancelar",
+        reverseButtons: true,
+      })
+      .then((result) => {
+        if (result.isConfirmed) {
+          let registro = {
+            id: this.registroFormulario.id,
+          };
+          vue_global.ajax_peticion('AnularRemision', registro, [
+            (respuesta) => {
+              Swal.fire({
+                icon: respuesta.Tipo,
+                title: respuesta.Titulo,
+                text: respuesta.Respuesta,
+                timer: 1500
+              });
+              if (respuesta.Tipo == "success") {
+                this.ListarRemisiones();
+                $("#formulario-remision").css('display', 'none');
+                $("#listado-principal").css('display', 'block');
+                $("#listado-ordenes-produccion-radicados").css('display', 'none');
+              }
+            }
+          ]);
+        }
+      });
+    },
+    ConfirmarGuardadoRemision(){
+      //Verificar que este lleno los siguientes campos id_transportadora, id_conductor, id_vehiculo uno por uno
+      if (this.registroFormulario.id_transportadora == 0) {
+        Swal.fire({
+          icon: "warning",
+          title: "¡Alerta!",
+          text: "Debe seleccionar una transportadora.",
+          timer: 1500
+        });
+        return false;
+      }
+      if (this.registroFormulario.id_conductor == 0) {
+        Swal.fire({
+          icon: "warning",
+          title: "¡Alerta!",
+          text: "Debe seleccionar un conductor.",
+          timer: 1500
+        });
+        return false;
+      }
+      if (this.registroFormulario.id_vehiculo == 0) {
+        Swal.fire({
+          icon: "warning",
+          title: "¡Alerta!",
+          text: "Debe seleccionar un vehiculo.",
+          timer: 1500
+        });
+        return false;
+      }
+      //verificar que almenos alla un detalle en remisionesLines
+      if (this.remisionesLines.length == 0) {
+        Swal.fire({
+          icon: "warning",
+          title: "¡Alerta!",
+          text: "Debe agregar al menos una pieza a la remisión.",
+          timer: 1500
+        });
+        return false;
+      }
+      // verificar si todas las ordenes de produccion tienen cantidad_piezas_pendientes igual a piezas.length y tambien cantidad_etiquetas_pendientes igual a piezas.etiquetas.length en remisionesLines
+      let ordenes_etiquetas_completas = true;
+      let ordenes_piezas_completas = true;
+      this.remisionesLines.forEach(remision => {
+        if (remision.cantidad_piezas_pendientes != remision.piezas.length) {
+          ordenes_piezas_completas = false;
+        }
+        remision.piezas.forEach(pieza => {
+          if (pieza.cantidad_etiquetas_pendientes != pieza.etiquetas.length) {
+            ordenes_etiquetas_completas = false;
+          }
+        });
+      });
+      let text = "¿Desea guardar la remisión?";
+      let textObservaciones = "Debe ingresar una observación";
+      if (!ordenes_piezas_completas && ordenes_etiquetas_completas) {
+        text = "Hay piezas faltantes. ¿Desea guardar la remisión?";
+        textObservaciones = "Debe ingresar una observación sobre las piezas faltantes.";
+      } 
+      else if (!ordenes_etiquetas_completas && ordenes_piezas_completas) {
+        text = "Hay etiquetas faltantes. ¿Desea guardar la remisión?";
+        textObservaciones = "Debe ingresar una observación sobre las etiquetas faltantes.";
+      }else if (!ordenes_piezas_completas && !ordenes_etiquetas_completas) {
+        text = "Hay piezas y etiquetas faltantes. ¿Desea guardar la remisión?";
+        textObservaciones = "Debe ingresar una observación sobre las piezas y etiquetas faltantes.";
+      }
+
+      if ((!ordenes_piezas_completas || !ordenes_etiquetas_completas) && this.registroFormulario.observaciones == "") {
+        Swal.fire({
+          icon: "warning",
+          title: "¡Alerta!",
+          text: textObservaciones,
+          timer: 1500
+        });
+        return false;
+      }
+      //mostrar alerta de confirmacion
+      const swalWithBootstrapButtons = Swal.mixin({
+        customClass: {
+          confirmButton: "btn btn-success",
+          cancelButton: "btn btn-danger",
+        },
+        buttonsStyling: false,
+      });
+      swalWithBootstrapButtons.fire({
+        title: "¡Alerta!",
+        text: text,
+        icon: "warning",
+        showCancelButton: true,
+        showCloseButton: true,
+        confirmButtonText: "Sí, guardar",
+        cancelButtonText: "No, cancelar",
+        reverseButtons: true,
+      })
+      .then((result) => {
+        if (result.isConfirmed) {
+          this.registroFormulario.estado = 1;
+          this.GuardarRemision();
+          $("#formulario-remision").css('display', 'none');
+          $("#listado-principal").css('display', 'block');
+          $("#listado-ordenes-produccion-radicados").css('display', 'none');
+          this.ListarRemisiones();
+          Swal.fire({
+            icon: "success",
+            title: "Éxito",
+            text: "Remisión guardada correctamente.",
+            timer: 1500
+          });
+        }
+      });
+    },
+    FinalizarRemision(){
+      //mostrar alerta de confirmacion
+      const swalWithBootstrapButtons = Swal.mixin({
+        customClass: {
+          confirmButton: "btn btn-success",
+          cancelButton: "btn btn-danger",
+        },
+        buttonsStyling: false,
+      });
+      swalWithBootstrapButtons.fire({
+        title: "¡Alerta!",
+        text: "¿Está seguro que desea finalizar la remisión?",
+        icon: "warning",
+        showCancelButton: true,
+        showCloseButton: true,
+        confirmButtonText: "Sí, finalizar",
+        cancelButtonText: "No, cancelar",
+        reverseButtons: true,
+      })
+      .then((result) => {
+        if (result.isConfirmed) {
+          let registro = {
+            id: this.registroFormulario.id,
+          };
+          vue_global.ajax_peticion('FinalizarRemision', registro, [
+            (respuesta) => {
+              Swal.fire({
+                icon: respuesta.Tipo,
+                title: respuesta.Titulo,
+                text: respuesta.Respuesta,
+                timer: 1500
+              });
+              if (respuesta.Tipo == "success") {
+                this.ListarRemisiones();
+                this.ListarControlDespachos();
+                $("#formulario-remision").css('display', 'none');
+                $("#listado-principal").css('display', 'block');
+                $("#listado-ordenes-produccion-radicados").css('display', 'none');
+              }
+            }
+          ]);
+        }
+      });
+    },
+    actualizarTransportadoras(transportadora) {
+      //agregarla al array seleccionarla y actualizar el select 2
+      this.transportadoras.push(transportadora);
+      this.$nextTick(() => {
+        $("#sel_transportadora").val(transportadora.id).trigger("change");
+        $(".select2Remision").select2({
+          dropdownParent: $(
+              "#formulario-remision"
+          ),
+        });
+      });
+    },
+    actualizarVehiculos(vehiculo) {
+      //agregarla al array seleccionarla y actualizar el select 2
+      this.vehiculos.push(vehiculo);
+      this.$nextTick(() => {
+        $("#sel_vehiculo").val(vehiculo.id).trigger("change");
+        $(".select2Remision").select2({
+          dropdownParent: $(
+            "#formulario-remision"
+          ),
+        });
+      });
+    },
+    actualizarConductores(conductor) {
+      this.conductores.push(conductor);
+      this.$nextTick(() => {
+        $("#sel_conductor").val(conductor.id).trigger("change");
+        $(".select2Remision").select2({
+          dropdownParent: $(
+            "#formulario-remision"
+          ),
+        });
+      });
+    },
+    NuevaTransportadora() {
+      this.$refs.modalTransportadora.NuevaTransportadora();
+    },
+    NuevoConductor() {
+      this.$refs.modalConductor.NuevoConductor();
+    },
+    NuevoVehiculo() {
+      this.$refs.modalVehiculo.Nuevo();
+    },
+    async DescargarPDFRemision() {
+      window.scrollTo(0, 0);
+      await this.$nextTick();
+      let encabezado = this.registroFormulario;
+      let detalles = this.remisionesLines;
+      if (!encabezado) return;
+
+      const ROWS_PER_PAGE = 24; // Máximo 24 filas por página
+      const fechaHoy = new Date().toLocaleDateString('es-CO');
+      const fileName = `remision_${encabezado.codigo || '001'}.pdf`;
+
+      const construirEncabezado = (numPagina, totalPaginas) => `
+        <div>
+          <table style="width: 100%; border-collapse: collapse; border: 2px solid black; margin-bottom: 5px;">
+            <tr>
+              <td style="width: 25%; border: 1px solid black; text-align: center; padding: 10px;">
+                <img src="/build/images/ventanar_logo_2.png" style="width: 130px;">
+              </td>
+              <td style="width: 50%; border-top: 1px solid black; border-bottom: 1px solid black; text-align: center; font-weight: bold; font-size: 16px; color: black !important;">
+                REMISIÓN Nº ${encabezado.codigo || '001'}
+              </td>
+              <td style="width: 25%; border: 1px solid black; font-size: 10px; padding: 0;">
+                <table style="width: 100%; border-collapse: collapse;">
+                  <tr><td style="border-bottom: 1px solid black; border-right: 1px solid black; padding: 4px; color: black !important;"><strong>CÓDIGO:</strong></td><td style="border-bottom: 1px solid black; text-align: center;">F-DES-002</td></tr>
+                  <tr><td style="border-bottom: 1px solid black; border-right: 1px solid black; padding: 4px; color: black !important;"><strong>VERSIÓN:</strong></td><td style="border-bottom: 1px solid black; text-align: center;">05</td></tr>
+                  <tr><td style="padding: 4px; border-right: 1px solid black; color: black !important;"><strong>FECHA:</strong></td><td style="text-align: center;">21/03/18</td></tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+
+          <table style="width: 100%; border-collapse: collapse; border: 2px solid black; font-size: 10px; margin-bottom: 5px;">
+            <tr>
+              <td style="width: 15%; background-color: #7f7f7f; border: 1px solid black; padding: 3px; font-weight: bold; color: white !important;">OBRA</td>
+              <td style="width: 45%; border-bottom: 1px solid black; border-right: 1px solid black; border-top: 1px solid black; solid black; padding: 3px;">${encabezado.nombre_obra || ''}</td>
+              <td style="width: 15%; background-color: #7f7f7f; border-bottom: 1px solid black; border-right: 1px solid black; border-top: 1px solid black; solid black; padding: 3px; font-weight: bold; color: white !important;">FECHA</td>
+              <td style="width: 25%; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; solid black; padding: 3px;">${ this.convertirFechaMostrar(encabezado.fecha)}</td>
+            </tr>
+            <tr>
+              <td style="background-color: #7f7f7f; border-left: 1px solid black; border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px; font-weight: bold; color: white !important;">CÓDIGO OBRA</td>
+              <td style="border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px;">${encabezado.consecutivo_radicado || ''}</td>
+              <td style="background-color: #7f7f7f;  border-bottom: 1px solid black; border-right: 1px solid black;  padding: 3px; font-weight: bold; color: white !important;">CIUDAD</td>
+              <td style="border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px;">${encabezado.ciudad || ''}</td>
+            </tr>
+            <tr>
+              <td style="background-color: #7f7f7f;  border-left: 1px solid black; border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px; font-weight: bold; color: white !important;">DIRECCIÓN</td>
+              <td style="border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px;">${encabezado.direccion || ''}</td>
+              <td style="background-color: #7f7f7f; border-bottom: 1px solid black; border-right: 1px solid black;  padding: 3px; font-weight: bold; color: white !important;">CONDUCTOR</td>
+              <td style="border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px;">${encabezado.nombre_conductor || ''} ${encabezado.apellido_conductor || ''}</td>
+            </tr>
+            <tr>
+              <td style="background-color: #7f7f7f; border-left: 1px solid black; border-bottom: 1px solid black; border-right: 1px solid black;  padding: 3px; font-weight: bold; color: white !important;">TRANSPORTADORA</td>
+              <td style="border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px;">${encabezado.nombre_transportadora || ''}</td>
+              <td style="background-color: #7f7f7f; border-bottom: 1px solid black; border-right: 1px solid black;  padding: 3px; font-weight: bold; color: white !important;">PLACAS VEHÍCULO</td>
+              <td style="border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px;">${encabezado.placa_vehiculo || ''}</td>
+            </tr>
+            <tr>
+              <td colspan="3" style="background-color: #7f7f7f; border-left: 1px solid black; border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px; font-weight: bold; text-align: center; color: white !important;">NÚMERO SELLO SEGURIDAD</td>
+              <td style="border-bottom: 1px solid black; border-right: 1px solid black;  solid black; padding: 3px;">${encabezado.sello_seguridad || ''}</td>
+            </tr>
+          </table>
+        </div>
+      `;
+
+      const construirTabla = (filas) => {
+        const filasHTML = filas.map(d => `
+          <tr style="height: 22px;">
+            <td style="border-left: 1px solid black; border-right: 1px solid black; border-bottom: 1px solid black; text-align: left; font-size: 11px; padding: 5px;">${d.orden_produccion || ''}</td>
+            <td style="border-right: 1px solid black; border-bottom: 1px solid black; padding: 5px; font-size: 11px;">${d.descripcion || ''}</td>
+            <td style="border-right: 1px solid black; border-bottom: 1px solid black; text-align: right; font-size: 11px; padding: 5px;">${d.piezas.length || ''}</td>
+          </tr>
+        `).join('');
+        // NO rellenar filas vacías: solo mostrar tantas filas como detalles haya en la página
+        return `
+          <table style="width: 100%; border-collapse: collapse; border: 2px solid black;">
+            <thead>
+              <tr style="background-color: #3b5998; color: white; font-weight: bold;">
+                <th style="width: 15%; border-left: 1px solid black; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 5px;">OP Nº</th>
+                <th style="width: 70%; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 5px;">DESCRIPCIÓN</th>
+                <th style="width: 15%; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 5px; text-align: right;">CANTIDAD</th>
+              </tr>
+            </thead>
+            <tbody>${filasHTML}</tbody>
+          </table>
+        `;
+      };
+
+      const construirPieDePagina = (encabezado) => `
+        <div style="margin-top: 5px; font-family: Arial, sans-serif;">
+          <div style="border: 1px solid black; padding: 2px; font-size: 10px; margin-bottom: 5px;">
+            <strong>OBSERVACIONES:</strong>
+            <div style="height: 40px;">${encabezado.observaciones || ''}</div>
+          </div>
+          <table style="width: 100%; border-collapse: collapse; border: 2px solid black; font-size: 11px; margin-bottom: 5px;">
+            <tr>
+              <td style="width: 70%; border: 1px solid black; font-weight: bold; padding: 4px; color: black !important;">ESTA MERCANCÍA SE VALORIZA EN:</td>
+              <td style="width: 30%; text-align: right; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; solid black; padding: 5px;">$${ this.FormatearNumeroMostrar(encabezado.valor) || ''}</td>
+            </tr>
+          </table>
+          <div style="border: 1px solid black; padding: 3px; font-size: 8px; text-align: justify; margin-bottom: 5px;">
+            <strong>NOTA: Cualquier inconsistencia en cantidad y calidad,</strong> informar en el momento del descargue de la mercancía, de lo contrario la transportadora no responde.  Así mismo, si la mercancía es transportada por la empresa las inconsistencias deben ser reportadas a despachos con un tiempo NO MAYOR DE 48 HORAS, del cual la responsabilidad es de quién recibe la mercancía.</strong>
+          </div>
+          <table style="width: 100%; border-collapse: collapse; border: 2px solid black; font-size: 9px; text-align: center;">
+              <tr style="height: 50px;">
+                  <td style="width: 33%; border: 1px solid black; vertical-align: bottom; padding-bottom: 5px; color: black !important;">
+                      <div style="text-transform: uppercase; font-weight: normal; margin-bottom: 15px; font-size: 10px; padding-top: 10px;">
+                          ${encabezado.nombre_usuario_crea || ''}
+                      </div>
+                      <strong>DESPACHADO POR:</strong>
+                  </td>
+
+                  <td style="width: 33%; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; vertical-align: bottom; padding-bottom: 5px; color: black !important;">
+                      <div style="text-transform: uppercase; font-weight: normal; margin-bottom: 15px; font-size: 10px; padding-top: 10px;">
+                          ${encabezado.nombre_transportadora || ''}
+                      </div>
+                      <strong>TRANSPORTADO POR:</strong>
+                  </td>
+
+                  <td style="width: 34%; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; vertical-align: bottom; padding-bottom: 5px; color: black !important;">
+                      <div style="text-transform: uppercase; font-weight: normal; margin-bottom: 15px; font-size: 10px; padding-top: 10px;">
+                        
+                      </div>
+                      <strong>RECIBIDO POR:</strong>
+                  </td>
+
+              </tr>
+          </table>
+          <div style="text-align: center; font-size: 8px; margin-top: 5px; color: black !important;">
+            <strong>BUCARAMANGA (Fabrica): Cra. 17 No. 59 – 51.  int. 2 Autopista Chimita - Palenque PBX: (/7) 6898007.
+              <strong>BOGOTA: Autopista Medellín (Calle 80) KM1 Vía Siberia Centro Empresarial los Robles No 12 .  PBX: (1) 8759215
+              www.ventanar.com					</strong>
+          </div>
+        </div>
+      `;
+
+      // --- Proceso de Generación ---
+      let chunks = [];
+      for (let i = 0; i < detalles.length; i += ROWS_PER_PAGE) {
+        chunks.push(detalles.slice(i, i + ROWS_PER_PAGE));
+      }
+      if (chunks.length === 0) chunks.push([]); // si no hay detalles, agrega una página vacía
+
+      const contenedor = document.createElement("div");
+      contenedor.style.padding = "10mm";
+
+      // Todas las páginas tendrán encabezado y pie
+      chunks.forEach((bloque, idx) => {
+        const pagina = document.createElement("div");
+        pagina.innerHTML = `
+          ${construirEncabezado(idx + 1, chunks.length)}
+          ${construirTabla(bloque)}
+          ${construirPieDePagina(encabezado)}
+        `;
+        if (idx < chunks.length - 1) {
+          pagina.style.pageBreakAfter = "always";
+        }
+        contenedor.appendChild(pagina);
+      });
+
+      const opt = {
+        margin: 5,
+        filename: fileName,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'mm', format: 'letter', orientation: 'portrait' }
+      };
+
+      await html2pdf().set(opt).from(contenedor).save();
+    },
+    PausarRemision(){
+      this.GuardarRemision();
+      $("#formulario-remision").css('display', 'none');
+      $("#listado-principal").css('display', 'block');
+      $("#listado-ordenes-produccion-radicados").css('display', 'none');
+      this.ListarRemisiones();
+      Swal.fire({
+        icon: "success",
+        title: "Éxito",
+        text: "Remisión pausada correctamente.",
+        timer: 1500
+      });
+    },
   },
+  // computed: {
+  //   countSeleccionados() {
+  //     if (this.ordenes_produccion_radicados && this.ordenes_produccion_radicados.length > 0) {
+        
+  //       return this.ordenes_produccion_radicados.filter(
+  //           (item) => item.seleccionado
+  //       ).length;
+  //     }else{
+  //       return 0;
+  //     }
+  //   }
+  // },
   mounted() {
     // this.CambiarNavRemision('todos');
-    this.CambiarNav('todos');
+    // this.CambiarNav('todos');
     this.ListarContratos();
     this.ListarTransportadoras();
     this.ListarConductores();
     this.ListarVehiculos();
-    this.ListarRadicados();
+    this.ListarControlDespachos();
     this.ListarRemisiones();
     this.ListarDatosFiltro();
     this.esDispositivoMovil();
     this.$nextTick(() => {
-      $(".select2Filtro").select2({
-          // dropdownParent: $(
-          //     "#filtros"
-          // ),
-      });
+      $("#layout-wrapper").css("display", "");
+      $("#cargando-skala").css("display", "none");
     });
     },
   });

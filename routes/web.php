@@ -791,7 +791,7 @@ Route::post('ActualizarMasivoEstadoPago', [ManoObraLiquidacionesController::clas
 
 //Remisiones
 Route::get('remisiones', [remisionesController::class,'index'])->middleware('auth');
-Route::post('ListarRadicadosRemisiones', [remisionesController::class,'ListarRadicadosRemisiones'])->middleware('auth');
+Route::post('ListarControlDespachos', [remisionesController::class,'ListarControlDespachos'])->middleware('auth');
 Route::post('ListarOrdenesProduccionRadicados', [remisionesController::class,'ListarOrdenesProduccionRadicados'])->middleware('auth');
 Route::post('ListarOrdenesProduccionRadicadosFiltro', [remisionesController::class,'ListarOrdenesProduccionRadicadosFiltro'])->middleware('auth');
 Route::post('ListarRemisiones', [remisionesController::class,'ListarRemisiones'])->middleware('auth');
@@ -812,7 +812,13 @@ Route::post('obtenerCiudadDireccion', [remisionesController::class,'obtenerCiuda
 Route::post('obtenerCantidadDisponible', [remisionesController::class,'obtenerCantidadDisponible'])->middleware('auth');
 Route::post('CambiarEstado', [remisionesController::class,'CambiarEstado'])->middleware('auth');
 Route::post('obtenerDatosPdf', [remisionesController::class,'obtenerDatosPdf'])->middleware('auth');
-Route::post('BuscarPiezaOrdenProduccion', [remisionesController::class,'BuscarPiezaOrdenProduccion'])->middleware('auth');
+Route::post('BuscarEtiquetaOrdenProduccion', [remisionesController::class,'BuscarEtiquetaOrdenProduccion'])->middleware('auth');
+Route::post('MostrarControlDespacho', [remisionesController::class,'MostrarControlDespacho'])->middleware('auth');
+Route::post('EliminarRemisionLineEtiqueta', [remisionesController::class,'EliminarRemisionLineEtiqueta'])->middleware('auth');
+Route::post('CancelarRemision', [remisionesController::class,'CancelarRemision'])->middleware('auth');
+Route::post('AnularRemision', [remisionesController::class,'AnularRemision'])->middleware('auth');
+Route::post('FinalizarRemision', [remisionesController::class,'FinalizarRemision'])->middleware('auth');
+Route::get('generar-control-despachos-inicial', [remisionesController::class,'GeneraControlDespachosInicial'])->middleware('auth');
 
 // Transportadoras
 Route::get('transportadoras', [TransportadorasController::class,'index'])->middleware('auth');
