@@ -153,7 +153,7 @@
                             </a>
                         </li>
                     @endif
-                    @if (Auth::user()->hasRole('admin'))
+                    @if (Auth::user()->hasRole('admin') || Auth::user()->hasRole('liderproduccion') || Auth::user()->hasRole('asistenteproduccion') ||  Auth::user()->hasRole('despachador'))
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="remisiones">
                                 <i class="las la-hard-hat fs-23"></i> <span>Remisiones</span>
