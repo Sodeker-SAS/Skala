@@ -458,8 +458,8 @@ Listado Remisiones
 									<button class="btn btn-sm btn-danger" @click="CancelarRemision()" v-if="btnMostrarRemision != 'ver'">
 										<i class="ri-close-circle-line align-middle me-1"></i>Cancelar
 									</button>
-									<button type="button" class="btn btn-primary btn-label waves-effect right waves-light mx-2" @click="PausarRemision()" v-if="btnMostrarRemision != 'ver'">
-										<i class="ri-pause-line label-icon align-middle fs-16 ms-2"></i> Pausar
+									<button type="button" class="btn btn-primary btn-label waves-effect waves-light btn-sm" @click="PausarRemision()" v-if="btnMostrarRemision != 'ver'">
+										<i class="ri-pause-line label-icon align-middle"></i> Pausar
                 					</button>
 									<button class="btn btn-sm btn-success" @click="ConfirmarGuardadoRemision()" v-if="btnMostrarRemision != 'ver'">
 										<i class="ri-save-line align-middle me-1"></i>Guardar
