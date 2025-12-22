@@ -10,6 +10,7 @@ use App\Models\ordenes_produccion_radicados;
 use App\Models\ordenes_produccion_calidad;
 use App\Models\control_ensamble;
 use App\Models\control_silicona;
+use App\Models\control_despachos;
 date_default_timezone_set('America/Bogota');
 
 class ControlCalidadController extends Controller
@@ -606,6 +607,40 @@ class ControlCalidadController extends Controller
                                 ]);
                         }
                     }
+                }
+            }
+            if ($tieneNo == false) {
+                $id_control_calidad = control_calidad::where('id_radicado', $id_radicado)->value('id');
+                // Verificar si ya existe un registro para este radicado en control_despachos
+                $existeDespacho = control_despachos::where('id_radicado', $id_radicado)->exists();
+                if (!$existeDespacho) {
+                    // Generar consecutivo
+                    $consecutivo = control_despachos::orderBy('id', 'desc')->first();
+                    $consecutivo = $consecutivo ? (int) $consecutivo->consecutivo + 1 : 1;
+                    $consecutivo = str_pad($consecutivo, 3, "0", STR_PAD_LEFT);
+                    $radicadosDespacho = DB::table('ordenes_produccion_radicados')
+                    ->where('id_radicado', $id_radicado)
+                    ->whereNotNull('orden_produccion')
+                    ->pluck('estado_despacho');
+
+                    $estado_despacho = 1; // Valor por defecto
+
+                    if ($radicadosDespacho->every(fn($estado) => $estado == 2)) {
+                        $estado_despacho = 2;
+                    }else{
+                        $estado_despacho = 1;
+                    }
+                    control_despachos::create([
+                        'id_control_calidad' => $id_control_calidad,
+                        'id_radicado' => $id_radicado,
+                        'fecha' => date('Y-m-d'),
+                        'consecutivo' => $consecutivo,  
+                        'estado' => $estado_despacho,
+                        'id_usuario_crea' => Auth::user()->id,
+                        'id_usuario_modifica' => Auth::user()->id,
+                        'created_at' => date('Y-m-d H:i:s'),
+                        'updated_at' => date('Y-m-d H:i:s'),
+                    ]);
                 }
             }
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardo el registro de manera correcta","Tipo"=>"success", "descripcionJson"=>$descripcionJson,"estadoActual"=>$estadoActual];

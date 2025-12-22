@@ -124,13 +124,14 @@ Vue.component("comp-modal-vehiculo", {
                     //si la respuesta es positiva, oculte "hiden" el modal
                     if (respuesta.Tipo == "success") {
                         $("#Modal-Vehiculo").modal("hide");
-
+                        let vehiculo = respuesta.vehiculo;
                         switch (this.modulo) {
                             case 'vehiculos':
                                 vue_vehiculo.Listar();
                                 break;
                         
                             default:
+                                this.$emit("actualizar-vehiculos", vehiculo);
                                 break;
                         }
                       
