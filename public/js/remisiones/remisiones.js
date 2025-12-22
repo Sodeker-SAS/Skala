@@ -1446,6 +1446,40 @@ var vue_remisiones = new Vue({
       const fechaHoy = new Date().toLocaleDateString('es-CO');
       const fileName = `remision_${encabezado.codigo || '001'}.pdf`;
 
+      const obetenerCantidadArticulos = (piezas) => {
+        let cantidad = 0;
+        piezas.forEach(pieza => {
+          cantidad += pieza.etiquetas.length;
+        });
+        return cantidad;
+      };
+
+      const obtenerTiposEtiquetas = (piezas) => {
+        const conteoTipos = {};
+        console.log(piezas);
+        
+
+        piezas.forEach(pieza => {
+          if (Array.isArray(pieza.etiquetas)) {
+            pieza.etiquetas.forEach(etiqueta => {
+              const id = etiqueta.id_tipo_etiqueta;
+              const nombre = etiqueta.tipo_etiqueta;
+              if (id && nombre) {
+                if (!conteoTipos[id]) {
+                  conteoTipos[id] = { nombre, cantidad: 0 };
+                }
+                conteoTipos[id].cantidad += 1;
+              }
+            });
+          }
+        });
+
+        // Devolver el string como "3 HOJAS - 2 MARCOS"
+        return Object.values(conteoTipos)
+          .map(tipo => `${tipo.cantidad} ${tipo.nombre}`)
+          .join(' - ');
+      };
+
       const construirEncabezado = (numPagina, totalPaginas) => `
         <div>
           <table style="width: 100%; border-collapse: collapse; border: 2px solid black; margin-bottom: 5px;">
@@ -1454,13 +1488,13 @@ var vue_remisiones = new Vue({
                 <img src="/build/images/ventanar_logo_2.png" style="width: 130px;">
               </td>
               <td style="width: 50%; border-top: 1px solid black; border-bottom: 1px solid black; text-align: center; font-weight: bold; font-size: 16px; color: black !important;">
-                REMISIÓN Nº ${encabezado.codigo || '001'}
+                REMISIÓN DE DESPACHO <br> Nº ${encabezado.codigo || '001'}
               </td>
               <td style="width: 25%; border: 1px solid black; font-size: 10px; padding: 0;">
                 <table style="width: 100%; border-collapse: collapse;">
-                  <tr><td style="border-bottom: 1px solid black; border-right: 1px solid black; padding: 4px; color: black !important;"><strong>CÓDIGO:</strong></td><td style="border-bottom: 1px solid black; text-align: center;">F-DES-002</td></tr>
-                  <tr><td style="border-bottom: 1px solid black; border-right: 1px solid black; padding: 4px; color: black !important;"><strong>VERSIÓN:</strong></td><td style="border-bottom: 1px solid black; text-align: center;">05</td></tr>
-                  <tr><td style="padding: 4px; border-right: 1px solid black; color: black !important;"><strong>FECHA:</strong></td><td style="text-align: center;">21/03/18</td></tr>
+                  <tr><td style="border-bottom: 1px solid black; border-right: 1px solid black; padding: 4px; color: black !important;"><strong>CÓDIGO:</strong></td><td style="border-bottom: 1px solid black; text-align: center;">F-DES-003</td></tr>
+                  <tr><td style="border-bottom: 1px solid black; border-right: 1px solid black; padding: 4px; color: black !important;"><strong>VERSIÓN:</strong></td><td style="border-bottom: 1px solid black; text-align: center;">07</td></tr>
+                  <tr><td style="padding: 4px; border-right: 1px solid black; color: black !important;"><strong>FECHA:</strong></td><td style="text-align: center;">05-03-2024</td></tr>
                 </table>
               </td>
             </tr>
@@ -1502,9 +1536,11 @@ var vue_remisiones = new Vue({
       const construirTabla = (filas) => {
         const filasHTML = filas.map(d => `
           <tr style="height: 22px;">
-            <td style="border-left: 1px solid black; border-right: 1px solid black; border-bottom: 1px solid black; text-align: left; font-size: 11px; padding: 5px;">${d.orden_produccion || ''}</td>
-            <td style="border-right: 1px solid black; border-bottom: 1px solid black; padding: 5px; font-size: 11px;">${d.descripcion || ''}</td>
-            <td style="border-right: 1px solid black; border-bottom: 1px solid black; text-align: right; font-size: 11px; padding: 5px;">${d.piezas.length || ''}</td>
+            <td style="border-left: 1px solid black; border-right: 1px solid black; border-bottom: 1px solid black; text-align: center; font-size: 11px; padding: 3px;">${d.orden_produccion || ''}</td>
+            <td style="border-right: 1px solid black; border-bottom: 1px solid black; padding: 3px; font-size: 11px; text-align: center;">${d.descripcion || ''}</td>
+            <td style="border-right: 1px solid black; border-bottom: 1px solid black; text-align: center; font-size: 11px; padding: 5px;">${d.piezas.length || ''}</td>
+            <td style="border-right: 1px solid black; border-bottom: 1px solid black; text-align: center; font-size: 11px; padding: 5px;">${ obetenerCantidadArticulos(d.piezas) || ''}</td>
+            <td style="border-right: 1px solid black; border-bottom: 1px solid black; text-align: center; font-size: 11px; padding: 3px;">${ obtenerTiposEtiquetas(d.piezas) || ''}</td>
           </tr>
         `).join('');
         // NO rellenar filas vacías: solo mostrar tantas filas como detalles haya en la página
@@ -1512,9 +1548,11 @@ var vue_remisiones = new Vue({
           <table style="width: 100%; border-collapse: collapse; border: 2px solid black;">
             <thead>
               <tr style="background-color: #3b5998; color: white; font-weight: bold;">
-                <th style="width: 15%; border-left: 1px solid black; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 5px;">OP Nº</th>
-                <th style="width: 70%; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 5px;">DESCRIPCIÓN</th>
-                <th style="width: 15%; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 5px; text-align: right;">CANTIDAD</th>
+                <th style="width: 15%; border-left: 1px solid black; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 3px; text-align: center;">OP</th>
+                <th style="width: 40%; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 3px; text-align: center;">DESCRIPCIÓN</th>
+                <th style="width: 7%; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 3px; text-align: center;">CANT</th>
+                <th style="width: 13%; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 3px; text-align: center;">CANT ART</th>
+                <th style="width: 35%; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 3px; text-align: center;">ARTICULOS</th>
               </tr>
             </thead>
             <tbody>${filasHTML}</tbody>
@@ -1548,7 +1586,7 @@ var vue_remisiones = new Vue({
 
                   <td style="width: 33%; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; vertical-align: bottom; padding-bottom: 5px; color: black !important;">
                       <div style="text-transform: uppercase; font-weight: normal; margin-bottom: 15px; font-size: 10px; padding-top: 10px;">
-                          ${encabezado.nombre_transportadora || ''}
+                          
                       </div>
                       <strong>TRANSPORTADO POR:</strong>
                   </td>
@@ -1578,7 +1616,7 @@ var vue_remisiones = new Vue({
       if (chunks.length === 0) chunks.push([]); // si no hay detalles, agrega una página vacía
 
       const contenedor = document.createElement("div");
-      contenedor.style.padding = "10mm";
+      contenedor.style.padding = "8mm";
 
       // Todas las páginas tendrán encabezado y pie
       chunks.forEach((bloque, idx) => {
