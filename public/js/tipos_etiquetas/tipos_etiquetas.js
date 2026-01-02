@@ -6,6 +6,7 @@ var vue_sistemas = new Vue({
         registroTipoEtiqueta: {
             codigo: "",
             descripcion: "",
+            is_agrupable: false,
         },
         btnMostrar: "",
         etiquetaUsada: false,
@@ -14,6 +15,7 @@ var vue_sistemas = new Vue({
         vaciarCampos() {
             this.registroTipoEtiqueta.codigo = "";
             this.registroTipoEtiqueta.descripcion = "";
+            this.registroTipoEtiqueta.is_agrupable = false;
             $("#sel_estado").val(1).trigger("change");
         },
         Nuevo() {
@@ -104,6 +106,7 @@ var vue_sistemas = new Vue({
                             codigo: this.registroTipoEtiqueta.codigo,
                             descripcion: this.registroTipoEtiqueta.descripcion,
                             estado: estado,
+                            is_agrupable: this.registroTipoEtiqueta.is_agrupable ? 1 : 0,
                         };
                         vue_global.ajax_peticion(
                             "GuardarTipoEtiqueta",
@@ -142,6 +145,7 @@ var vue_sistemas = new Vue({
                     this.registroTipoEtiqueta.estado =
                         respuesta.tipo_etiqueta.estado;
                     this.etiquetaUsada = respuesta.etiquetaUsada;
+                    this.registroTipoEtiqueta.is_agrupable = respuesta.tipo_etiqueta.is_agrupable == 1 ? true : false;
                     this.$nextTick(() => {
                         if (tipo == "ver") {
                             this.btnMostrar = "ver";
@@ -196,6 +200,7 @@ var vue_sistemas = new Vue({
                             codigo: this.registroTipoEtiqueta.codigo,
                             descripcion: this.registroTipoEtiqueta.descripcion,
                             estado: estado,
+                            is_agrupable: this.registroTipoEtiqueta.is_agrupable ? 1 : 0,
                         };
                         vue_global.ajax_peticion(
                             "ActualizarTipoEtiqueta",
