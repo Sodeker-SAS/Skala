@@ -587,13 +587,15 @@ Listado Remisiones
 													<p class="text-muted mb-0 text-center">CÓDIGO OP</p>
 												</div>
 												<div class="mx-auto">
-													<h5 class="fs-12 mb-0 text-center text-truncate" style="max-width: 180px; overflow: hidden; white-space: nowrap;">
+													<h5 class="fs-12 mb-0 text-center text-truncate" style="max-width: 180px; overflow: hidden; white-space: nowrap;" data-bs-toggle="tooltip"
+													data-bs-placement="top" :title="item.descripcion">
 														@{{ item.descripcion }}
 													</h5>
 													<p class="text-muted mb-0 text-center">DESCRIPCIÓN</p>
 												</div>
 												<div class="mx-auto">
-													<h5 class="fs-12 text-truncate mb-0 text-center">
+													<h5 class="fs-12 text-truncate mb-0 text-center" data-bs-toggle="tooltip"
+													data-bs-placement="top" :title="item.ubicacion">
 														@{{ item.ubicacion }}
 													</h5>
 													<p class="text-muted mb-0 text-center">UBICACIÓN</p>
@@ -643,19 +645,34 @@ Listado Remisiones
 												<div id="collapse17579" aria-labelledby="headingOne" data-bs-parent="#accordionWithicon" class="accordion-collapse collapse show">
 													<div class="accordion-body px-2">
 														<div class="row border-bottom card-radicado mx-2">
-															<div class="col-9 pb-2">
+															<div class="col-4 pb-2">
 																<h4 class="fs-13 my-1">Tipo Etiqueta</h4>
 															</div>
-															<div class="col-3 text-center pb-2" v-if="btnMostrarRemision != 'ver'">
+															<div class="col-2 pb-2">
+																<h4 class="fs-13 my-1">Cant.</h4>
+															</div>
+															<div class="col-4 pb-2">
+																<h4 class="fs-13 my-1">Observaciones</h4>
+															</div>
+															<div class="col-2 text-center pb-2" v-if="btnMostrarRemision != 'ver'">
 																<h4 class="fs-13 my-1">Acciones</h4>
 															</div>
 														</div>
 														<div class="row border-bottom card-radicado mx-2 px-0 align-items-center" v-for="etiqueta in pieza.etiquetas">
-															<div class="col-9 py-2" :class="btnMostrarRemision == 'ver' ? 'my-1' : ''">
-																<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0">@{{ etiqueta.tipo_etiqueta }} - @{{ etiqueta.consecutivo_etiqueta }}/@{{ etiqueta.consecutivo_etiqueta_total }}</p>
+															<div class="col-4 py-2" :class="btnMostrarRemision == 'ver' ? 'my-1' : ''">
+																<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" data-bs-toggle="tooltip"
+																data-bs-placement="top" :title="etiqueta.tipo_etiqueta + ' - ' + etiqueta.consecutivo_etiqueta + '/' + etiqueta.consecutivo_etiqueta_total">@{{ etiqueta.tipo_etiqueta }} - @{{ etiqueta.consecutivo_etiqueta }}/@{{ etiqueta.consecutivo_etiqueta_total }}</p>
 															</div>
-															<div class="col-3 text-center py-2" v-if="btnMostrarRemision != 'ver'">
-																<button type="button" class="btn btn-soft-danger btn-sm" @click="EliminarRemisionLineEtiqueta(item.id_orden_produccion, pieza.pieza, etiqueta.id_remision_line)" >
+															<div class="col-2 py-2" :class="btnMostrarRemision == 'ver' ? 'my-1' : ''">
+																<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0">@{{ etiqueta.cantidad }}</p>
+															</div>
+															<div class="col-4 py-2" :class="btnMostrarRemision == 'ver' ? 'my-1' : ''" >
+																<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" data-bs-toggle="tooltip"
+																data-bs-placement="top" :title="etiqueta.observaciones">@{{ etiqueta.observaciones }}</p>
+															</div>
+															<div class="col-2 text-center py-2" v-if="btnMostrarRemision != 'ver'">
+																<button type="button" class="btn btn-soft-danger btn-sm" data-bs-toggle="tooltip"
+																data-bs-placement="top" title="Eliminar Etiqueta" @click="EliminarRemisionLineEtiqueta(item.id_orden_produccion, pieza.pieza, etiqueta.id_remision_line)" >
 																	<i class="ri-delete-bin-line"></i>
 																</button>
 															</div>

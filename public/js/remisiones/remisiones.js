@@ -498,6 +498,13 @@ var vue_remisiones = new Vue({
           this.remisionesLines = respuesta.remisiones_lines;
           $("#listado-principal").css('display', 'none');
           $("#formulario-remision").css('display', 'block');
+          this.$nextTick(() => {
+            const $tooltipElements = $('[data-bs-toggle="tooltip"]');
+            if ($tooltipElements.length > 0) {
+              $tooltipElements.tooltip("dispose");
+              $tooltipElements.tooltip();
+            }
+          });
         }
       ]);
     },
@@ -917,7 +924,9 @@ var vue_remisiones = new Vue({
               consecutivo_etiqueta_total: pieza.consecutivo_etiqueta_total,
               tipo_etiqueta: pieza.tipo_etiqueta,
               codigo_producto: pieza.codigo_producto,
-              id_orden_produccion: pieza.id_orden_produccion
+              id_orden_produccion: pieza.id_orden_produccion,
+              cantidad: pieza.cantidad || 1,
+              observaciones: pieza.observaciones,
             });
 
           }else{
@@ -934,6 +943,11 @@ var vue_remisiones = new Vue({
             if (input) {
               input.focus();
               input.select();
+            }
+            const $tooltipElements = $('[data-bs-toggle="tooltip"]');
+            if ($tooltipElements.length > 0) {
+              $tooltipElements.tooltip("dispose");
+              $tooltipElements.tooltip();
             }
           });
         }
@@ -1449,15 +1463,22 @@ var vue_remisiones = new Vue({
       const obetenerCantidadArticulos = (piezas) => {
         let cantidad = 0;
         piezas.forEach(pieza => {
-          cantidad += pieza.etiquetas.length;
+          if (Array.isArray(pieza.etiquetas)) {
+            pieza.etiquetas.forEach(etiqueta => {
+              // Tomar cantidad, si es null, undefined o vacía tomar como 1
+              let cant = parseInt(etiqueta.cantidad);
+              if (isNaN(cant) || cant == null || cant === "") {
+                cant = 1;
+              }
+              cantidad += cant;
+            });
+          }
         });
         return cantidad;
       };
 
       const obtenerTiposEtiquetas = (piezas) => {
         const conteoTipos = {};
-        console.log(piezas);
-        
 
         piezas.forEach(pieza => {
           if (Array.isArray(pieza.etiquetas)) {
@@ -1468,7 +1489,11 @@ var vue_remisiones = new Vue({
                 if (!conteoTipos[id]) {
                   conteoTipos[id] = { nombre, cantidad: 0 };
                 }
-                conteoTipos[id].cantidad += 1;
+                let cant = parseInt(etiqueta.cantidad);
+                if (isNaN(cant) || cant == null || cant === "") {
+                  cant = 1;
+                }
+                conteoTipos[id].cantidad += cant;
               }
             });
           }

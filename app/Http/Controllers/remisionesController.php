@@ -492,7 +492,9 @@ class remisionesController extends Controller
                     'tipo_etiqueta'              => $tipo_etiqueta->descripcion ?? '',
                     'id_tipo_etiqueta'           => $tipo_etiqueta->id ?? '',
                     'codigo_producto'            => $detalle->codigo_producto ?? '',
-                    'id_orden_produccion'        => $detalle->id_orden_produccion
+                    'id_orden_produccion'        => $detalle->id_orden_produccion,
+                    'cantidad'                   => $detalle->cantidad ?? '',
+                    'observaciones'              => $detalle->observaciones ?? ''
                 ];
             }
             // Reindexa los encabezados en array simple
@@ -661,7 +663,9 @@ class remisionesController extends Controller
                     'te.descripcion as tipo_etiqueta',
                     'te.id as id_tipo_etiqueta',
                     'opd.estado', 
-                    'opd.codigo_producto', 
+                    'opd.codigo_producto',
+                    'opd.cantidad',
+                    'opd.observaciones'
                 )
                 ->orderBy('opd.consecutivo_etiqueta', 'asc')
                 ->first();

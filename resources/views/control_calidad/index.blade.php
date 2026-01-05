@@ -127,8 +127,11 @@
                                     <div v-if="estadoActivo == 'finalizado'" class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center">
                                         <h6 class="mb-0">Fecha Finalización</h6>
                                     </div>
-                                    <div :class="estadoActivo == 'finalizado' ? 'col-4' : 'col-5'" class="mt-2 pb-2 pt-2  d-flex align-items-center">
+                                    <div class="col-4 mt-2 pb-2 pt-2  d-flex align-items-center">
                                         <h6 class="mb-0">Radicado</h6>
+                                    </div>
+                                    <div class="col-1 mt-2 pb-2 pt-2 d-flex align-items-center" v-if="estadoActivo != 'finalizado'">
+                                        <h6 class="mb-0">Pend.</h6>
                                     </div>
                                     <div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center">
                                         <h6 class="mb-0">Estado</h6>
@@ -163,7 +166,7 @@
                                             v-text="convertirFechaMostrar(item.fecha_finalizacion)"
                                             style="cursor:pointer;"></p>
                                     </div>
-                                    <div :class="estadoActivo == 'finalizado' ? 'col-4' : 'col-5'" class="align-items-center py-2" style="cursor:pointer;"
+                                    <div class="col-4 align-items-center py-2" style="cursor:pointer;"
                                         @click="MostrarControlCalidad(item.id,'pc')">
                                         <div class="d-flex flex-grow-1 overflow-hidden">
                                             <div>
@@ -175,6 +178,10 @@
                                                     v-text="item.nombre_obra">-- nombre obra --</p>
                                             </div>
                                         </div>
+                                    </div>
+                                    <div class="col-1 align-items-center py-2" v-if="estadoActivo != 'finalizado'">
+                                        <span class="badge bg-info text-white my-2" v-if="item.cantidad_ordenes_pendientes_calidad > 0" v-text="item.cantidad_ordenes_pendientes_calidad"></span>
+                                        <span class="badge bg-soft-primary text-primary my-2" v-else v-text="item.cantidad_ordenes_pendientes_calidad"></span>
                                     </div>
                                     <div class="col-1 align-items-center py-2"
                                         @click="MostrarControlCalidad(item.id,'pc')">
@@ -501,11 +508,11 @@
                                             </button>
                                         </div>
                                         <div class="col-12 col-md-2 text-end">
-                                            <button type="button" class="btn  btn-soft-info shadow-none me-1 py-1"
+                                            <button type="button" class="btn  btn-soft-info shadow-none py-1 mb-2"
                                                 @click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip"
                                                 data-bs-placement="top" title="Buscar Plano"><i
                                                     class="ri-file-search-line fs-20"></i></button>
-                                            <button type="button" class="btn btn-primary shadow-none"
+                                            <button type="button" class="btn btn-primary shadow-none ms-1 mb-2"
                                                 data-bs-toggle="tooltip" data-bs-placement="top" title="Filtros"
                                                 @click="MostrarFiltros()">
                                                 <i class="ri-filter-line align-bottom fs-14"></i>
@@ -554,8 +561,11 @@
                                             <div class="col-4 mt-2 pt-2 px-2">
                                                 <h6>Radicado</h6>
                                             </div>
-                                            <div class="col-3 mt-2 pt-2 text-center">
+                                            <div class="col-2 mt-2 pt-2 text-center">
                                                 <h6>Fecha</h6>
+                                            </div>
+                                            <div class="col-1 mt-2 pt-2 text-center">
+                                                <h6>Pend.</h6>
                                             </div>
                                             <div class="col-3 mt-2 pb-2 pt-2 text-center">
                                                 <h6>Estado</h6>
@@ -581,10 +591,15 @@
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div class="col-3 align-items-center text-center py-2  px-0"
+                                                <div class="col-2 align-items-center text-center py-2  px-0"
                                                     @click="MostrarControlCalidad(item.id,'movil')">
                                                     <p class="fs-12 text-muted text-truncate my-2 text-uppercase"
-                                                        v-text="convertirFechaMostrar(item.fecha)"></p>
+                                                    v-text="convertirFechaMostrar(item.fecha)"></p>
+                                                </div>
+                                                <div class="col-1 align-items-center text-center py-2  px-0"
+                                                    @click="MostrarControlCalidad(item.id,'movil')">
+                                                    <span class="badge bg-info text-white my-2" v-if="item.cantidad_ordenes_pendientes_calidad > 0" v-text="item.cantidad_ordenes_pendientes_calidad"></span>
+                                                    <span class="badge bg-soft-primary text-primary my-2" v-else v-text="item.cantidad_ordenes_pendientes_calidad"></span>
                                                 </div>
                                                 <div class="col-3 align-items-center text-center py-2  px-0"
                                                     @click="MostrarControlCalidad(item.id,'movil')">
@@ -979,10 +994,11 @@
                 </div>
             </div>
             <div class="modal fade" id="modalGenerarEtiquetas" tabindex="-1" role="dialog" aria-labelledby="modalGenerarEtiquetasLabel" aria-hidden="true">
-                <div class="modal-dialog modal-xl">
+                <div class="modal-dialog modal-fullscreen">
                     <div class="modal-content">
                         <div class="modal-header pb-3 bg-light">
                             <h5 class="modal-title" id="modalGenerarEtiquetasLabel">Generar Etiquetas</h5>
+                            <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body px-0">
                             <div style="max-height: 500px; overflow-y: auto; scrollbar-width: thin;  ">

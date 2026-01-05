@@ -2010,10 +2010,25 @@ let vue_control_calidad = new Vue({
             let compOrdenesProduccion = this.$refs.compOrdenProduccionEtiqueta;
 
             if (Array.isArray(compOrdenesProduccion)) {
-                compOrdenesProduccion.forEach(comp => {
-                    comp.estructurasSeleccionadas.forEach(estructura => {
-                        comp.etiquetas.forEach(etiqueta => {
-                            for (let i = 0; i < etiqueta.cantidad; i++) {
+                for (let c = 0; c < compOrdenesProduccion.length; c++) {
+                    const comp = compOrdenesProduccion[c];
+                    for (let e = 0; e < comp.estructurasSeleccionadas.length; e++) {
+                        const estructura = comp.estructurasSeleccionadas[e];
+                        for (let t = 0; t < comp.etiquetas.length; t++) {
+                            const etiqueta = comp.etiquetas[t];
+                            console.log(etiqueta);
+                            for (let i = 0; i < etiqueta.cantidad_etiquetas; i++) {
+                                console.log(etiqueta.id_tipo_etiqueta);
+                                if (etiqueta.id_tipo_etiqueta == 0 || etiqueta.id_tipo_etiqueta == null || etiqueta.id_tipo_etiqueta == undefined) {
+                                    console.log("entro");
+                                    Swal.fire({
+                                        icon: "warning",
+                                        title: "¡Alerta!",
+                                        text: `Seleccione el tipo etiqueta para la OP: ${estructura.orden_produccion}`,
+                                    });
+                                    
+                                    return false;  
+                                }
                                 etiquetas.push({
                                     id_orden_produccion: comp.item.id,
                                     consecutivo_radicado: this.registro.consecutivo_radicado,
@@ -2025,16 +2040,18 @@ let vue_control_calidad = new Vue({
                                     codido_tipo_etiqueta: etiqueta.codido_tipo_etiqueta,
                                     ubicacion: estructura.ubicacion,
                                     cantidad_estructuras: estructura.cantidad_estructuras,
+                                    observaciones: etiqueta.observaciones,
+                                    cantidad: etiqueta.cantidad,
 
                                     // ⚠️ TEMPORALES
                                     indice: i + 1,
-                                    cantidad_etiquetas: etiqueta.cantidad,
+                                    cantidad_etiquetas: etiqueta.cantidad_etiquetas,
                                     codigo_producto: null,
                                 });
                             }
-                        });
-                    });
-                });
+                        }
+                    }
+                }
             }
 
             if (!etiquetas.length) {
@@ -2176,7 +2193,7 @@ let vue_control_calidad = new Vue({
                 doc.text(
                     etq.consecutivo_radicado,
                     M_LEFT,
-                    M_TOP + 8
+                    M_TOP + 5
                 );
 
                 // Nombre obra (con salto automático)
@@ -2188,50 +2205,34 @@ let vue_control_calidad = new Vue({
                 doc.text(
                     obraLines,
                     M_LEFT,
-                    M_TOP + 22
+                    M_TOP + 19
                 );
 
                 // Detalles (NO SE TOCAN POSICIONES)
                 doc.setFontSize(8.5);
 
                 doc.text(
+                    `Cant: ${etq.cantidad}`,
+                    M_LEFT,
+                    M_TOP + 63
+                );
+                doc.text(
                     `Pza: ${etq.numero_estructura}/${etq.cantidad_estructuras}`,
                     M_LEFT,
-                    M_TOP + 66
+                    M_TOP + 73
                 );
 
                 doc.text(
                     `Tipo: ${etq.tipo_estructura_nombre} - ${etq.indice}/${etq.cantidad_etiquetas}`,
                     M_LEFT,
-                    M_TOP + 78
+                    M_TOP + 83
                 );
 
                 doc.text(
                     `Ubic: ${etq.ubicacion || 'SIN DEFINIR'}`,
                     M_LEFT,
-                    M_TOP + 90
-                );
-
-                // ===== COLUMNA DERECHA =====
-
-                // // QR
-                // doc.addImage(
-                //     qrImg,
-                //     "PNG",
-                //     QR_X + 15,
-                //     QR_Y - 11,
-                //     QR_S,
-                //     QR_S
-                // );
-
-                // // Código producción
-                // doc.setFontSize(10);
-                // doc.text(
-                //     String(etq.orden_produccion),
-                //     QR_X + 35,
-                //     QR_Y + 45,
-                //     { align: "center" }
-                // );
+                    M_TOP + 93
+                ); 
                 /* ---------- COLUMNA DERECHA (CENTRADO REAL) ---------- */
 
                 const COL_DER_CENTER_X = PAGE_W - (15 * PT_MM);
@@ -2263,7 +2264,7 @@ let vue_control_calidad = new Vue({
                 doc.text(
                     "Sodeker SAS",
                     QR_X + 32,
-                    PAGE_H - 13,
+                    PAGE_H - 11,
                     { align: "center" }
                 );
 
