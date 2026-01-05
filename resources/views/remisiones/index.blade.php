@@ -664,7 +664,7 @@ Listado Remisiones
 																data-bs-placement="top" :title="etiqueta.tipo_etiqueta + ' - ' + etiqueta.consecutivo_etiqueta + '/' + etiqueta.consecutivo_etiqueta_total">@{{ etiqueta.tipo_etiqueta }} - @{{ etiqueta.consecutivo_etiqueta }}/@{{ etiqueta.consecutivo_etiqueta_total }}</p>
 															</div>
 															<div class="col-2 py-2" :class="btnMostrarRemision == 'ver' ? 'my-1' : ''">
-																<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0">@{{ etiqueta.cantidad }}</p>
+																<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0">@{{ etiqueta.cantidad || 1 }}</p>
 															</div>
 															<div class="col-4 py-2" :class="btnMostrarRemision == 'ver' ? 'my-1' : ''" >
 																<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" data-bs-toggle="tooltip"

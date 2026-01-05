@@ -349,10 +349,34 @@ class remisionesController extends Controller
                 }
             }
 
+            $remision = DB::table('remisiones')
+                ->leftJoin('transportadoras', 'remisiones.id_transportadora', 'transportadoras.id')
+                ->leftJoin('conductores', 'remisiones.id_conductor', 'conductores.id')
+                ->leftJoin('vehiculos', 'remisiones.id_vehiculo', 'vehiculos.id')
+                ->leftJoin('radicaciones', 'remisiones.id_radicado', 'radicaciones.id')
+                ->leftJoin('contratos', 'radicaciones.idContrato', 'contratos.id')
+                ->leftJoin('obras', 'contratos.idObra', 'obras.id')
+                ->leftJoin('municipios', 'obras.idMunicipio', 'municipios.id_municipio')
+                ->leftJoin('departamentos', 'municipios.departamento_id', 'departamentos.id_departamento')
+                ->leftJoin('users', 'remisiones.id_usuario_crea', 'users.id')
+                ->select(
+                    'remisiones.*',
+                    'transportadoras.descripcion as nombre_transportadora', 
+                    'conductores.nombre as nombre_conductor',
+                    'conductores.apellido as apellido_conductor',
+                    'vehiculos.descripcion as placa_vehiculo',
+                    'obras.nombre as nombre_obra',
+                    'obras.direccion as direccion', 
+                    'radicaciones.consecutivo as consecutivo_radicado',
+                    DB::raw("CONCAT(municipios.municipio, ' - ', departamentos.departamento) as ciudad"),
+                    'users.name as nombre_usuario_crea'
+                )
+                ->where('remisiones.id', '=', $remision->id)
+                ->first();
             DB::commit();
 
             $mensaje = [
-                "Titulo"=>"Éxito", "Respuesta"=>"Se guardó el registro correctamente", "Tipo"=>"success", "id_remision" => $remision->id
+                "Titulo"=>"Éxito", "Respuesta"=>"Se guardó el registro correctamente", "Tipo"=>"success", "remision" => $remision
             ];
         } catch (\Throwable $th) {
             dd($th);

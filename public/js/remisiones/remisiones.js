@@ -923,6 +923,7 @@ var vue_remisiones = new Vue({
               consecutivo_etiqueta: pieza.consecutivo_etiqueta,
               consecutivo_etiqueta_total: pieza.consecutivo_etiqueta_total,
               tipo_etiqueta: pieza.tipo_etiqueta,
+              id_tipo_etiqueta: pieza.id_tipo_etiqueta,
               codigo_producto: pieza.codigo_producto,
               id_orden_produccion: pieza.id_orden_produccion,
               cantidad: pieza.cantidad || 1,
@@ -979,7 +980,13 @@ var vue_remisiones = new Vue({
           (respuesta)=>{
             console.log(respuesta);
             if (respuesta.Tipo == "success") {
-              this.registroFormulario.id = respuesta.id_remision;
+              // this.registroFormulario.codigo = respuesta.remision.codigo;
+              if (respuesta.remision.estado == 1) {
+                this.registroFormulario = respuesta.remision;
+                this.GuardarPDFRemision();
+              }else{
+                this.registroFormulario.id = respuesta.remision.id;
+              }
             }
           }
         ]);
@@ -1674,6 +1681,302 @@ var vue_remisiones = new Vue({
       };
 
       await html2pdf().set(opt).from(contenedor).save();
+    },
+    async GuardarPDFRemision() {
+      console.log("GuardarPDFRemision");
+      
+      window.scrollTo(0, 0);
+      await this.$nextTick();
+      let encabezado = this.registroFormulario;
+      let detalles = this.remisionesLines;
+      console.log(detalles);
+      
+      if (!encabezado) return;
+
+      const ROWS_PER_PAGE = 24; // Máximo 24 filas por página
+      const fechaHoy = new Date().toLocaleDateString('es-CO');
+      const fileName = `remision_${encabezado.codigo || '001'}.pdf`;
+
+      const obetenerCantidadArticulos = (piezas) => {
+        let cantidad = 0;
+        piezas.forEach(pieza => {
+          if (Array.isArray(pieza.etiquetas)) {
+            pieza.etiquetas.forEach(etiqueta => {
+              // Tomar cantidad, si es null, undefined o vacía tomar como 1
+              let cant = parseInt(etiqueta.cantidad);
+              if (isNaN(cant) || cant == null || cant === "") {
+                cant = 1;
+              }
+              cantidad += cant;
+            });
+          }
+        });
+        return cantidad;
+      };
+
+      const obtenerTiposEtiquetas = (piezas) => {
+        const conteoTipos = {};
+        console.log(piezas);
+
+
+        piezas.forEach(pieza => {
+          if (Array.isArray(pieza.etiquetas)) {
+            console.log(pieza.etiquetas);
+            pieza.etiquetas.forEach(etiqueta => {
+              const id = etiqueta.id_tipo_etiqueta;
+              const nombre = etiqueta.tipo_etiqueta;
+              if (id && nombre) {
+                if (!conteoTipos[id]) {
+                  conteoTipos[id] = { nombre, cantidad: 0 };
+                }
+                let cant = parseInt(etiqueta.cantidad);
+                if (isNaN(cant) || cant == null || cant === "") {
+                  cant = 1;
+                }
+                conteoTipos[id].cantidad += cant;
+              }
+            });
+          }
+          console.log(conteoTipos);
+        });
+
+        // Devolver el string como "3 HOJAS - 2 MARCOS"
+        return Object.values(conteoTipos)
+          .map(tipo => `${tipo.cantidad} ${tipo.nombre}`)
+          .join(' - ');
+      };
+
+      const construirEncabezado = (numPagina, totalPaginas) => `
+        <div>
+          <table style="width: 100%; border-collapse: collapse; border: 2px solid black; margin-bottom: 5px;">
+            <tr>
+              <td style="width: 25%; border: 1px solid black; text-align: center; padding: 10px;">
+                <img src="/build/images/ventanar_logo_2.png" style="width: 130px;">
+              </td>
+              <td style="width: 50%; border-top: 1px solid black; border-bottom: 1px solid black; text-align: center; font-weight: bold; font-size: 16px; color: black !important;">
+                REMISIÓN DE DESPACHO <br> Nº ${encabezado.codigo || '001'}
+              </td>
+              <td style="width: 25%; border: 1px solid black; font-size: 10px; padding: 0;">
+                <table style="width: 100%; border-collapse: collapse;">
+                  <tr><td style="border-bottom: 1px solid black; border-right: 1px solid black; padding: 4px; color: black !important;"><strong>CÓDIGO:</strong></td><td style="border-bottom: 1px solid black; text-align: center;">F-DES-003</td></tr>
+                  <tr><td style="border-bottom: 1px solid black; border-right: 1px solid black; padding: 4px; color: black !important;"><strong>VERSIÓN:</strong></td><td style="border-bottom: 1px solid black; text-align: center;">07</td></tr>
+                  <tr><td style="padding: 4px; border-right: 1px solid black; color: black !important;"><strong>FECHA:</strong></td><td style="text-align: center;">05-03-2024</td></tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+
+          <table style="width: 100%; border-collapse: collapse; border: 2px solid black; font-size: 10px; margin-bottom: 5px;">
+            <tr>
+              <td style="width: 15%; background-color: #f5f5f5; border: 1px solid black; padding: 3px; font-weight: bold; color: black !important;">OBRA</td>
+              <td style="width: 45%; border-bottom: 1px solid black; border-right: 1px solid black; border-top: 1px solid black; solid black; padding: 3px;">${encabezado.nombre_obra || ''}</td>
+              <td style="width: 15%; background-color: #f5f5f5; border-bottom: 1px solid black; border-right: 1px solid black; border-top: 1px solid black; solid black; padding: 3px; font-weight: bold; color: black !important;">FECHA</td>
+              <td style="width: 25%; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; solid black; padding: 3px;">${ this.convertirFechaMostrar(encabezado.fecha)}</td>
+            </tr>
+            <tr>
+              <td style="background-color: #f5f5f5; border-left: 1px solid black; border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px; font-weight: bold; color: black !important;">CÓDIGO OBRA</td>
+              <td style="border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px;">${encabezado.consecutivo_radicado || ''}</td>
+              <td style="background-color: #f5f5f5;  border-bottom: 1px solid black; border-right: 1px solid black;  padding: 3px; font-weight: bold; color: black !important;">CIUDAD</td>
+              <td style="border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px;">${encabezado.ciudad || ''}</td>
+            </tr>
+            <tr>
+              <td style="background-color: #f5f5f5;  border-left: 1px solid black; border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px; font-weight: bold; color: black !important;">DIRECCIÓN</td>
+              <td style="border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px;">${encabezado.direccion || ''}</td>
+              <td style="background-color: #f5f5f5; border-bottom: 1px solid black; border-right: 1px solid black;  padding: 3px; font-weight: bold; color: black !important;">CONDUCTOR</td>
+              <td style="border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px;">${encabezado.nombre_conductor || ''} ${encabezado.apellido_conductor || ''}</td>
+            </tr>
+            <tr>
+              <td style="background-color: #f5f5f5; border-left: 1px solid black; border-bottom: 1px solid black; border-right: 1px solid black;  padding: 3px; font-weight: bold; color: black !important;">TRANSPORTADORA</td>
+              <td style="border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px;">${encabezado.nombre_transportadora || ''}</td>
+              <td style="background-color: #f5f5f5; border-bottom: 1px solid black; border-right: 1px solid black;  padding: 3px; font-weight: bold; color: black !important;">PLACAS VEHÍCULO</td>
+              <td style="border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px;">${encabezado.placa_vehiculo || ''}</td>
+            </tr>
+            <tr>
+              <td colspan="3" style="background-color: #f5f5f5; border-left: 1px solid black; border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px; font-weight: bold; text-align: center; color: black !important;">NÚMERO SELLO SEGURIDAD</td>
+              <td style="border-bottom: 1px solid black; border-right: 1px solid black;  solid black; padding: 3px;">${encabezado.sello_seguridad || ''}</td>
+            </tr>
+          </table>
+        </div>
+      `;
+
+      const construirTabla = (filas) => {
+        const filasHTML = filas.map(d => `
+          <tr style="height: 22px;">
+            <td style="border-left: 1px solid black; border-right: 1px solid black; border-bottom: 1px solid black; text-align: center; font-size: 11px; padding: 3px;">${d.orden_produccion || ''}</td>
+            <td style="border-right: 1px solid black; border-bottom: 1px solid black; padding: 3px; font-size: 11px; text-align: center;">${d.descripcion || ''}</td>
+            <td style="border-right: 1px solid black; border-bottom: 1px solid black; text-align: center; font-size: 11px; padding: 5px;">${d.piezas.length || ''}</td>
+            <td style="border-right: 1px solid black; border-bottom: 1px solid black; text-align: center; font-size: 11px; padding: 5px;">${ obetenerCantidadArticulos(d.piezas) || ''}</td>
+            <td style="border-right: 1px solid black; border-bottom: 1px solid black; text-align: center; font-size: 11px; padding: 3px;">${ obtenerTiposEtiquetas(d.piezas) || ''}</td>
+          </tr>
+        `).join('');
+        // NO rellenar filas vacías: solo mostrar tantas filas como detalles haya en la página
+        return `
+          <table style="width: 100%; border-collapse: collapse; border: 2px solid black;">
+            <thead>
+              <tr style="background-color: #f5f5f5; color: black; font-weight: bold;">
+                <th style="width: 15%; border-left: 1px solid black; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 3px; text-align: center;">OP</th>
+                <th style="width: 40%; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 3px; text-align: center;">DESCRIPCIÓN</th>
+                <th style="width: 7%; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 3px; text-align: center;">CANT</th>
+                <th style="width: 13%; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 3px; text-align: center;">CANT ART</th>
+                <th style="width: 35%; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 3px; text-align: center;">ARTICULOS</th>
+              </tr>
+            </thead>
+            <tbody>${filasHTML}</tbody>
+          </table>
+        `;
+      };
+
+      const construirPieDePagina = (encabezado) => `
+        <div style="margin-top: 5px; font-family: Arial, sans-serif;">
+          <div style="border: 1px solid black; padding: 2px; font-size: 10px; margin-bottom: 5px;">
+            <strong>OBSERVACIONES:</strong>
+            <div style="height: 40px;">${encabezado.observaciones || ''}</div>
+          </div>
+          <table style="width: 100%; border-collapse: collapse; border: 2px solid black; font-size: 11px; margin-bottom: 5px;">
+            <tr>
+              <td style="width: 70%; border: 1px solid black; font-weight: bold; padding: 4px; color: black !important;">ESTA MERCANCÍA SE VALORIZA EN:</td>
+              <td style="width: 30%; text-align: right; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; solid black; padding: 5px;">$${ this.FormatearNumeroMostrar(encabezado.valor) || ''}</td>
+            </tr>
+          </table>
+          <div style="border: 1px solid black; padding: 3px; font-size: 8px; text-align: justify; margin-bottom: 5px;">
+            <strong>NOTA: Cualquier inconsistencia en cantidad y calidad,</strong> informar en el momento del descargue de la mercancía, de lo contrario la transportadora no responde.  Así mismo, si la mercancía es transportada por la empresa las inconsistencias deben ser reportadas a despachos con un tiempo NO MAYOR DE 48 HORAS, del cual la responsabilidad es de quién recibe la mercancía.</strong>
+          </div>
+          <table style="width: 100%; border-collapse: collapse; border: 2px solid black; font-size: 9px; text-align: center;">
+              <tr style="height: 50px;">
+                  <td style="width: 33%; border: 1px solid black; vertical-align: bottom; padding-bottom: 5px; color: black !important;">
+                      <div style="text-transform: uppercase; font-weight: normal; margin-bottom: 15px; font-size: 10px; padding-top: 10px;">
+                          ${encabezado.nombre_usuario_crea || ''}
+                      </div>
+                      <strong>DESPACHADO POR:</strong>
+                  </td>
+
+                  <td style="width: 33%; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; vertical-align: bottom; padding-bottom: 5px; color: black !important;">
+                      <div style="text-transform: uppercase; font-weight: normal; margin-bottom: 15px; font-size: 10px; padding-top: 10px;">
+                          
+                      </div>
+                      <strong>TRANSPORTADO POR:</strong>
+                  </td>
+
+                  <td style="width: 34%; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; vertical-align: bottom; padding-bottom: 5px; color: black !important;">
+                      <div style="text-transform: uppercase; font-weight: normal; margin-bottom: 15px; font-size: 10px; padding-top: 10px;">
+                        
+                      </div>
+                      <strong>RECIBIDO POR:</strong>
+                  </td>
+
+              </tr>
+          </table>
+          <div style="text-align: center; font-size: 8px; margin-top: 5px; color: black !important;">
+            <strong>BUCARAMANGA (Fabrica): Cra. 17 No. 59 – 51.  int. 2 Autopista Chimita - Palenque PBX: (/7) 6898007.
+              <strong>BOGOTA: Autopista Medellín (Calle 80) KM1 Vía Siberia Centro Empresarial los Robles No 12 .  PBX: (1) 8759215
+              www.ventanar.com					</strong>
+          </div>
+        </div>
+      `;
+
+      // --- Proceso de Generación ---
+      let chunks = [];
+      for (let i = 0; i < detalles.length; i += ROWS_PER_PAGE) {
+        chunks.push(detalles.slice(i, i + ROWS_PER_PAGE));
+      }
+      if (chunks.length === 0) chunks.push([]); // si no hay detalles, agrega una página vacía
+
+      const contenedor = document.createElement("div");
+      contenedor.style.width = "95%";
+      contenedor.style.margin = "0 auto";
+      contenedor.style.boxSizing = "border-box";
+      contenedor.style.padding = "0";
+
+      // Todas las páginas tendrán encabezado y pie
+      chunks.forEach((bloque, idx) => {
+        const pagina = document.createElement("div");
+        pagina.innerHTML = `
+          ${construirEncabezado(idx + 1, chunks.length)}
+          ${construirTabla(bloque)}
+          ${construirPieDePagina(encabezado)}
+        `;
+        if (idx < chunks.length - 1) {
+          pagina.style.pageBreakAfter = "always";
+        }
+        contenedor.appendChild(pagina);
+      });
+
+      const opt = {
+          margin: [8, 4, 8, 8],
+          filename: fileName,
+          image: { type: "jpeg", quality: 0.98 },
+          html2canvas: { scale: 1.8, scrollY: 0, useCORS: true },
+          jsPDF: {
+              unit: "mm",
+              format: "letter",
+              orientation: "portrait",
+          },
+          pagebreak: { mode: ["css", "legacy"] },
+      };
+
+      // --- CAMBIO AQUÍ: No usamos .save() ---
+        try {
+          // Generar el PDF como un BLOB (Binary Large Object)
+          const pdfBlob = await html2pdf().set(opt).from(contenedor).output('blob');
+
+          // Convertir el Blob en un objeto File (para simular un input file)
+          const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
+
+          // Llamamos a la función de guardado pasando el archivo generado
+          await this.CrearAdjuntoRemisionCarpetaRadicado(pdfFile);
+
+      } catch (error) {
+          console.error("Error al generar o guardar el PDF:", error);
+      }
+    },
+    CrearAdjuntoRemisionCarpetaRadicado(archivoGenerado = null) {
+        if (!archivoGenerado) return;
+
+        // 1. Obtenemos los IDs y nos aseguramos de que sean Strings
+        const idsUnicos = [...new Set((this.remisionesLines || [])
+        .map(line => String(line.id_orden_produccion)))]; // Convertimos cada ID a "string"
+
+        // 2. IMPORTANTE: Convertimos el array a formato JSON string ["1","2","3"]
+        // Esto es lo que evita el error en Laravel
+        const idOrdenFormateado = JSON.stringify(idsUnicos);
+    
+        // 1. Datos que irán al campo "data" (JSON)
+        let datosParaDataField = {
+            idTipoDocumento: 9,
+            idRadicacion: this.registroFormulario.id_radicado,
+            idOrden: idOrdenFormateado
+        };
+    
+        /**
+         * EXPLICACIÓN DEL TRUCO:
+         * Como 'ajax_archivos_multiples_peticion' crea su propio FormData y busca un ID,
+         * pero nosotros ya tenemos el archivo, vamos a hacer una pequeña "trampa".
+         * En lugar de usar la función global que busca un input file, usaremos 
+         * directamente axios para tener control total del archivo generado.
+         */
+    
+        let formData = new FormData();
+        
+        // Agregamos el archivo que generamos por código
+        formData.append("files[]", archivoGenerado);
+        
+        // Agregamos los datos en formato JSON como espera el backend
+        formData.append("data", JSON.stringify(datosParaDataField));
+    
+        // Llamamos directamente a axios (igual que hace la función global por dentro)
+        axios.post("CrearAdjuntoRemisionCarpetaRadicado", formData)
+            .then((respuesta) => {
+                let datos = respuesta.data;
+                if (datos.Tipo == "success") {
+                    console.log("Remisión guardada con éxito");
+                    // Aquí puedes poner tu lógica de éxito o alertas
+                } else {
+                    console.error("Error:", datos.Respuesta);
+                }
+            })
+            .catch((error) => {
+                console.error("Error en la petición:", error);
+            });
     },
     PausarRemision(){
       this.GuardarRemision();

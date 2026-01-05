@@ -2861,8 +2861,15 @@ class BaseOrdenesProduccionController extends Controller {
         $datos = json_decode($_POST['data']);
         try {
             $registroDespacho = ordenes_produccion_despachos::where('id', $datos->id)->first();
-            $adjuntosRemision = DB::table('radicaciones_adjuntos')->where('idOrdenProduccion', $registroDespacho->id_orden_produccion)
-                ->get();
+            // $adjuntosRemision = DB::table('radicaciones_adjuntos')->where('idOrdenProduccion', $registroDespacho->id_orden_produccion)
+            //     ->get();
+            $adjuntosRemision = DB::table('radicaciones_adjuntos')
+            ->where(function($query) use ($registroDespacho) {
+                $query->orWhere('idOrdenProduccion', $registroDespacho->id_orden_produccion)
+                // O si el ID existe dentro del JSON (caso array)
+                    ->orWhereJsonContains('idOrdenProduccion', $registroDespacho->id_orden_produccion);
+            })
+            ->get();
             $mensaje = [
                 "Titulo"=>"Éxito",
                 "Respuesta"=>"Registro encontrado",
