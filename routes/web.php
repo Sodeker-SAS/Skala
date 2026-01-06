@@ -1096,6 +1096,7 @@ Route::post('GuardarParametrosCotizacion', [CotizacionesController::class, 'Guar
 Route::post('GenerarSerieItemCotizacion', [CotizacionesController::class, 'GenerarSerieItemCotizacion'])->middleware('auth');
 Route::post('MostrarCotizacion', [CotizacionesController::class, 'MostrarCotizacion'])->middleware('auth');
 Route::post('ObtenerTotalesItemCotizacion', [CotizacionesController::class, 'ObtenerTotalesItemCotizacion'])->middleware('auth');
+Route::get('RecalcularValorItemCotizacion', [CotizacionesController::class, 'RecalcularValorItemCotizacion'])->middleware('auth');
 Route::post('ExportarExcelCotizacion', [CotizacionesController::class, 'ExportarExcelCotizacion'])->middleware('auth');
 Route::post('ObtenerCostosItemCotizacion', [CotizacionesController::class, 'ObtenerCostosItemCotizacion'])->middleware('auth');
 Route::get('snapshotCotizacionQB/{id_cotizacion}', [CotizacionesController::class, 'snapshotCotizacionQB'])->middleware('auth');
