@@ -398,7 +398,7 @@ class CotizacionesController extends Controller {
 
                 if ($cotizacion->codigo == null) {
                     $ultima_cotizacion = Cotizacion::orderBy('id', 'desc')->where('codigo', '!=', null)->first();
-                    $ultimo_codigo_cotizacion = $ultima_cotizacion->codigo;
+                    $ultimo_codigo_cotizacion = $ultima_cotizacion->codigo ?? 5000;
                     $ultimo_codigo_cotizacion = (int)$ultimo_codigo_cotizacion + 1;
 
                     $cotizacion->codigo                   = $ultimo_codigo_cotizacion;
