@@ -322,7 +322,7 @@ Vue.component("comp-registro-despacho", {
             let registro = {
                 idTipoDocumento: 9,
                 idRadicacion: this.orden.id_radicado,
-                idOrden: this.orden.id,
+                idOrden: [this.orden.id],
             };
             vue_global.ajax_archivos_multiples_peticion(
                 "CrearAdjuntoRemisionCarpetaRadicado",

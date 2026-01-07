@@ -42,6 +42,16 @@
                                 </select>
                             </div>
                         </div>
+                        <div class="row">
+                            <div class="col-12 mb-3 d-flex align-items-center">
+                                <div class="form-check form-check-right form-check-success">
+                                    <input class="form-check-input fs-15" type="checkbox" name="formCheckboxRight" id="formCheckboxRight1" v-model="registroTipoEtiqueta.is_agrupable">
+                                    <label class="form-check-label" for="formCheckboxRight1">
+                                        Agrupable
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal"
@@ -88,6 +98,7 @@
                                 <th scope="col">Código</th>
                                 <th scope="col">Descripción</th>
                                 <th scope="col">Estado</th>
+                                <th scope="col">Agrupable</th>
                                 <th scope="col">Acciones</th>
                             </tr>
                         </thead>
@@ -98,6 +109,10 @@
                                 <td>
                                     <span v-if="item.estado == 1" class="badge bg-success">Activo</span>
                                     <span v-else-if="item.estado == 0" class="badge bg-danger">Inactivo</span>
+                                </td>
+                                <td>
+                                    <span v-if="item.is_agrupable == 1" class="badge bg-success">Si</span>
+                                    <span v-else class="badge bg-danger">No</span>
                                 </td>
                                 <td>
                                     <div class="hstack gap-3 fs-15">

@@ -349,10 +349,34 @@ class remisionesController extends Controller
                 }
             }
 
+            $remision = DB::table('remisiones')
+                ->leftJoin('transportadoras', 'remisiones.id_transportadora', 'transportadoras.id')
+                ->leftJoin('conductores', 'remisiones.id_conductor', 'conductores.id')
+                ->leftJoin('vehiculos', 'remisiones.id_vehiculo', 'vehiculos.id')
+                ->leftJoin('radicaciones', 'remisiones.id_radicado', 'radicaciones.id')
+                ->leftJoin('contratos', 'radicaciones.idContrato', 'contratos.id')
+                ->leftJoin('obras', 'contratos.idObra', 'obras.id')
+                ->leftJoin('municipios', 'obras.idMunicipio', 'municipios.id_municipio')
+                ->leftJoin('departamentos', 'municipios.departamento_id', 'departamentos.id_departamento')
+                ->leftJoin('users', 'remisiones.id_usuario_crea', 'users.id')
+                ->select(
+                    'remisiones.*',
+                    'transportadoras.descripcion as nombre_transportadora', 
+                    'conductores.nombre as nombre_conductor',
+                    'conductores.apellido as apellido_conductor',
+                    'vehiculos.descripcion as placa_vehiculo',
+                    'obras.nombre as nombre_obra',
+                    'obras.direccion as direccion', 
+                    'radicaciones.consecutivo as consecutivo_radicado',
+                    DB::raw("CONCAT(municipios.municipio, ' - ', departamentos.departamento) as ciudad"),
+                    'users.name as nombre_usuario_crea'
+                )
+                ->where('remisiones.id', '=', $remision->id)
+                ->first();
             DB::commit();
 
             $mensaje = [
-                "Titulo"=>"Éxito", "Respuesta"=>"Se guardó el registro correctamente", "Tipo"=>"success", "id_remision" => $remision->id
+                "Titulo"=>"Éxito", "Respuesta"=>"Se guardó el registro correctamente", "Tipo"=>"success", "remision" => $remision
             ];
         } catch (\Throwable $th) {
             dd($th);
@@ -492,7 +516,9 @@ class remisionesController extends Controller
                     'tipo_etiqueta'              => $tipo_etiqueta->descripcion ?? '',
                     'id_tipo_etiqueta'           => $tipo_etiqueta->id ?? '',
                     'codigo_producto'            => $detalle->codigo_producto ?? '',
-                    'id_orden_produccion'        => $detalle->id_orden_produccion
+                    'id_orden_produccion'        => $detalle->id_orden_produccion,
+                    'cantidad'                   => $detalle->cantidad ?? '',
+                    'observaciones'              => $detalle->observaciones ?? ''
                 ];
             }
             // Reindexa los encabezados en array simple
@@ -661,7 +687,9 @@ class remisionesController extends Controller
                     'te.descripcion as tipo_etiqueta',
                     'te.id as id_tipo_etiqueta',
                     'opd.estado', 
-                    'opd.codigo_producto', 
+                    'opd.codigo_producto',
+                    'opd.cantidad',
+                    'opd.observaciones'
                 )
                 ->orderBy('opd.consecutivo_etiqueta', 'asc')
                 ->first();

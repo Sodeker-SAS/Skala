@@ -38,6 +38,7 @@ class TipoEtiquetaController extends Controller
             $tipo_etiqueta->codigo = $datos->codigo;
             $tipo_etiqueta->descripcion = $datos->descripcion;
             $tipo_etiqueta->estado = $datos->estado;
+            $tipo_etiqueta->is_agrupable = $datos->is_agrupable;
             $tipo_etiqueta->id_usuario_crea = $IdUsuarioCrea;
             $tipo_etiqueta->id_usuario_modifica = $IdUsuarioCrea;
             $tipo_etiqueta->created_at = date('Y-m-d H:i:s');
@@ -82,6 +83,7 @@ class TipoEtiquetaController extends Controller
             $tipo_etiqueta->codigo = $datos->codigo;
             $tipo_etiqueta->descripcion = $datos->descripcion;
             $tipo_etiqueta->estado = $datos->estado;
+            $tipo_etiqueta->is_agrupable = $datos->is_agrupable;
             $tipo_etiqueta->id_usuario_modifica = $userId;
             $tipo_etiqueta->updated_at = date('Y-m-d H:i:s');
 

@@ -13,6 +13,7 @@ class tipos_etiquetas extends Model
         'codigo',
         'descripcion',
         'estado',
+        'is_agrupable',
         'id_usuario_crea',
         'id_usuario_modifica',
         'created_at',

@@ -44,8 +44,17 @@ class ControlCalidadController extends Controller
                             ON opc.id_orden_produccion = opr.id
                         WHERE opr.id_radicado = control_calidad.id_radicado
                         AND opr.orden_produccion IS NOT NULL
-                    ) AS fecha_finalizacion')
-                )
+                    ) AS fecha_finalizacion'),
+                    DB::raw('(
+                        SELECT COUNT(*)
+                        FROM ordenes_produccion_radicados opr
+                        WHERE opr.id_radicado = control_calidad.id_radicado
+                            AND (opr.estado_calidad IS NULL OR opr.estado_calidad = 0 OR opr.estado_calidad = 1)
+                            AND opr.actividad != 0
+                            AND opr.estado_ensamble = 2
+                            AND (opr.origen != 2 OR opr.estado_silicona = 2)
+                    ) as cantidad_ordenes_pendientes_calidad'),
+                    )
                 ->groupBy(
                     'control_calidad.id_radicado',
                     'control_calidad.estado',
@@ -82,6 +91,7 @@ class ControlCalidadController extends Controller
 
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control calidad de manera correcta","Tipo"=>"success","control_calidad"=>$control_calidad,"operariosSupervisores"=>$operariosSupervisores];
         } catch (\Throwable $th) {
+            dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema.","Tipo"=>"error"];
         }
         return json_encode($mensaje);
@@ -815,6 +825,8 @@ class ControlCalidadController extends Controller
                         'consecutivo_etiqueta' => $consecutivoReal,
                         'codigo_producto' => $codigoProducto,
                         'estado' => 1,
+                        'observaciones' => $base->observaciones,
+                        'cantidad' => $base->cantidad,
                         'id_usuario_crea' => Auth::id(),
                         'id_usuario_modifica' => Auth::id(),
                         'created_at' => now(),
