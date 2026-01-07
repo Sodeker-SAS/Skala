@@ -62,6 +62,7 @@ Vue.component("comp-orden-produccion-etiqueta", {
                         self.etiquetas[nuevoIndice].id_tipo_etiqueta = tipoSeleccionado.id;
                         self.etiquetas[nuevoIndice].codido_tipo_etiqueta = tipoSeleccionado.codigo;
                         self.etiquetas[nuevoIndice].is_agrupable = tipoSeleccionado.is_agrupable;
+                        self.etiquetas[nuevoIndice].cantidad = 1;
                     }
                 });
             });
@@ -83,6 +84,7 @@ Vue.component("comp-orden-produccion-etiqueta", {
                             self.etiquetas[idx].id_tipo_etiqueta = tipoSeleccionado.id;
                             self.etiquetas[idx].codido_tipo_etiqueta = tipoSeleccionado.codigo;
                             self.etiquetas[idx].is_agrupable = tipoSeleccionado.is_agrupable;
+                            self.etiquetas[idx].cantidad = 1;
                         }
                     });
                 }
