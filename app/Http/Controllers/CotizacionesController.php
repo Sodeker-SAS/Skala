@@ -1917,7 +1917,7 @@ class CotizacionesController extends Controller {
             $totales_item->sub_total_2_total = $sub_total_2_total;
     
             if ($aplica_sobre == 'utilidad') {
-                $pocentaje_iva = 0.95;
+                $pocentaje_iva = 0.95; // CONSTANTE DEFINIDA POR VENTANAR
             }else {
                 $pocentaje_iva = $porcentaje_iva;
             };
@@ -6133,15 +6133,38 @@ class CotizacionesController extends Controller {
         }
     }
 
+    public function RecalcularItemsMasivo(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+            $items = $datos->items;
+
+            foreach ($items as $item) {
+                $this->RecalcularValorItemCotizacion($item->id_cotizacion, $item->id_item);
+            }
+
+            return response()->json([
+                'status' => 'success',
+                'titulo' => 'Éxito',
+                'mensaje' => 'Items recalculados exitosamente.',
+            ]);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'Ocurrió un error al recalcular los items: ' . $th->getMessage(),
+            ], 500);
+        }
+    }
+
     /**
      * Recalcula el valor de un item de cotización
      * Ejecuta el proceso completo de recálculo: líneas -> composiciones -> item -> cotización
      */
-    public function RecalcularValorItemCotizacion() {
+    public function RecalcularValorItemCotizacion($id_cotizacion, $id_item) {
         try {
             // $datos = json_decode($request->data);
-            $id_cotizacion = 1;
-            $id_item = 1;
+            // $id_cotizacion = 1;
+            // $id_item = 1;
 
             // Validar que el item existe
             $item_cotizacion = CotizacionItem::find($id_item);

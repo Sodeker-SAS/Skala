@@ -314,6 +314,8 @@ Vue.component("comp-cotizacion-items", {
     },
 
     ListarItemsCotizacion() {
+      this.items = [];
+
       const registro = {
         idCotizacion: this.idCotizacion,
       };

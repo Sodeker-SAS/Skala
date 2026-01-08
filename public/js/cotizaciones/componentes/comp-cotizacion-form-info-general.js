@@ -84,6 +84,7 @@ Vue.component("comp-cotizacion-form-info-general", {
       $("#sel-color-aluminio").change(function () {
         var dato = $("#sel-color-aluminio").val();
         self.registro.idAcabadoAluminio = dato;
+        self.$emit('recalcular-items');
       });
 
       $("#sel-beneficio-tributario").change(function () {

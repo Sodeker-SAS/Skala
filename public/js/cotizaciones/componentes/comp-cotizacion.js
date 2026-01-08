@@ -146,7 +146,32 @@ Vue.component("comp-cotizacion", {
       this.$refs.cotizacionItems.CalcularTotalesItems();
     },
 
-    
+    RecalcularItemsMasivo() {
+      const items = this.$refs.cotizacionItems.items.map(
+        item => {
+          return {
+            id_cotizacion: this.id, 
+            id_item: item.id
+          }
+        }
+      );
+
+      vue_global.ajax_peticion("RecalcularItemsMasivo", { items: items }, [
+        (respuesta) => {
+          if (respuesta.status == 'success') {
+            this.$refs.cotizacionItems.ListarItemsCotizacion();
+            this.$refs.cotizacionTotales.ObtenerTotalesCotizacion();
+            Swal.fire({
+              title: 'Éxito',
+              text: 'Los items han sido recalculados exitosamente.',
+              icon: 'success',
+              timer: 2000,
+            });
+          }
+        }
+      ]);
+    },
+
   },
   computed: {},
   props: [
@@ -179,7 +204,7 @@ Vue.component("comp-cotizacion", {
       <div class="row">
         <div class="col-9">
 
-          <comp-cotizacion-form-info-general :id-cotizacion="id" :tipo-vista="tipoVista" @calcular-items="CalcularItems" />
+          <comp-cotizacion-form-info-general :id-cotizacion="id" :tipo-vista="tipoVista" @calcular-items="CalcularItems" @recalcular-items="RecalcularItemsMasivo" />
           <comp-cotizacion-items :id-cotizacion="id" :tipo-vista="tipoVista" ref="cotizacionItems"/>
           
           <div class="card" id="card-botones" >
