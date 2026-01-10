@@ -68,6 +68,54 @@ var vue_global = new Vue({
                     }
                 });
         },
+        ajax_archivo_doble_peticion(
+            url,
+            Myselector1 = null,
+            Myselector2 = null,
+            registro = {},
+            callback = []
+        ) {
+            this.mensaje_carga = "Cargando resultados por favor espere...";
+            this.ajax_estado = 1;
+            var formData = new FormData();
+            
+            // Obtener el primer archivo
+            var imagefile1 = document.querySelector("#" + Myselector1);
+            if (imagefile1 && imagefile1.files[0]) {
+                formData.append("fileDato1", imagefile1.files[0]);
+            }
+            
+            // Obtener el segundo archivo
+            var imagefile2 = document.querySelector("#" + Myselector2);
+            if (imagefile2 && imagefile2.files[0]) {
+                formData.append("fileDato2", imagefile2.files[0]);
+            }
+            
+            // Añadir los datos adicionales
+            var str_datos = JSON.stringify(registro);
+            formData.append("data", str_datos);
+            
+            axios
+                .post(url, formData, {
+                    headers: { "Content-type": "multipart/form-data" },
+                })
+                .then((respuesta) => {
+                    if (callback.length > 0) {
+                        this.mensaje_carga = "";
+                        this.ajax_estado = 0;
+                        callback.forEach((element) => {
+                            if (element != null) {
+                                element(respuesta.data);
+                            }
+                        });
+                    }
+                })
+                .catch((error) => {
+                    console.error("Error en la solicitud:", error);
+                    this.mensaje_carga = "";
+                    this.ajax_estado = 0;
+                });
+        },
         ajax_datatable_peticion(id, pageLength = 10, btnExportar = false) {
             // Destruye la tabla si está inicializada anteriormente
             if ($.fn.dataTable.isDataTable(`#${id}`)) {

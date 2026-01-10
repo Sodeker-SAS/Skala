@@ -685,6 +685,7 @@ class CotizacionesController extends Controller {
         
         // Convertir a array para pasarlo a la función interna
         $parametros = [
+            'idCotizacion' => $datos->idCotizacion,
             'idCotizacionItem' => $datos->idCotizacionItem,
             'idComposicionLine' => $datos->idComposicionLine,
             'tipoArticulo' => $datos->tipoArticulo,
@@ -705,6 +706,7 @@ class CotizacionesController extends Controller {
     public function CalcularValoresItemComposicionLine($parametros) {
         try {
             
+            $id_cotizacion = $parametros['idCotizacion'];
             $id_item_cotizacion = $parametros['idCotizacionItem'];
             $id_composicion_line = $parametros['idComposicionLine'];
             $tipo_articulo = $parametros['tipoArticulo'];
@@ -790,6 +792,18 @@ class CotizacionesController extends Controller {
                 if (($diferenciaAlto > 50 || $diferenciaAlto < -50)) {
                     $fuera_rango_alto = true;
                 }
+
+                // dd([
+                //     'lista_precios' => $lista_precios,
+                //     'altoMatch' => $altoMatch,
+                //     'largoMatch' => $largoMatch,
+                //     'alto' => $alto,
+                //     'largo' => $largo,
+                //     'diferenciaLargo' => $diferenciaLargo,
+                //     'diferenciaAlto' => $diferenciaAlto,
+                //     'fuera_rango_largo' => $fuera_rango_largo,
+                //     'fuera_rango_alto' => $fuera_rango_alto,
+                // ]);
     
                 // C. Ahora, con esas dos medidas (“altoMatch” y “largoMatch”), busca el registro exacto:
                 $filaPrecio = PrecioTipologiaLine::where('id_precio_tipologia', $lista_precios->id)
@@ -803,10 +817,37 @@ class CotizacionesController extends Controller {
                         'titulo'  => 'Precio no encontrado',
                         'mensaje' => "No se encontró una fila de precio para alto={$altoMatch} y largo={$largoMatch}."
                     ];
+                }   
+
+                $precio_en_crudo = $filaPrecio->precio;
+
+                $precio_acabado = DB::table('cotizaciones as c')
+                    ->join('cotizaciones_versiones as cv', 'c.id_version_actual', '=', 'cv.id')
+                    ->join('cotizaciones_parametros as cp', 'cv.id_parametros', '=', 'cp.id')
+                    ->leftJoin('acabados as a', 'cp.id_acabado_aluminio', '=', 'a.id')
+                    ->where('c.id', $id_cotizacion)
+                    ->value('a.precio_cotizador') ?? 0;
+
+                if ($precio_acabado == 0) {
+                    $alerta = $this->CrearAlertaComposicionLine($id_composicion_line, 'Precio no encontrado', "No se encontro precio de acabado aluminio.");
                 }
-    
+
+                $alerta = $alerta ?? null;
+                
+                if ($alerta == null) {
+                    $composicion_line = CotizacionItemComposicionLine::find($id_composicion_line);
+                    $composicion_line->alerta = $alerta;
+                    $composicion_line->id_usuario_modifica = auth()->user()->id;
+                    $composicion_line->updated_at = date('Y-m-d H:i:s');
+                    $composicion_line->save();
+                }
+                
+                $factor_precio = $filaPrecio->factor_precio;
+                $precio_acabado_aluminio = $precio_acabado * $factor_precio;
+
+                
                 // 4) Ahora tienes el precio unitario
-                $precioUnitario = $filaPrecio->precio;   // o aplica porcentaje, is_import, etc.
+                $precioUnitario = $precio_en_crudo + $precio_acabado_aluminio;   // o aplica porcentaje, is_import, etc.
     
                 // Ejemplo: si el precio es “por metro cuadrado” y quieres multiplicar por área:
                 $total_m2 = (($largo * $alto) / 1_000_000) * $cantidad; // Convertir mm² a m²
@@ -831,6 +872,7 @@ class CotizacionesController extends Controller {
                     'fuera_rango_largo'    => $fuera_rango_largo,
                     'total' => $total_m2,
                     'id_precio' => $filaPrecio->id,
+                    'alerta' => $alerta,
                 ];
     
                 
@@ -1036,142 +1078,6 @@ class CotizacionesController extends Controller {
             ]);
         }
     }
-
-    // public function ObtenerComposicionesCotizacion(Request $request)
-    // {
-    //     try {
-    //         $datos = json_decode($request->data);
-    //         $id_item = (int) ($datos->idItem ?? 0);
-
-    //         if ($id_item <= 0) {
-    //             return response()->json([
-    //                 'status'  => 'error',
-    //                 'titulo'  => 'Error',
-    //                 'mensaje' => 'ID de item inválido.'
-    //             ], 422);
-    //         }
-
-    //         // 1) Traer composiciones del item
-    //         $composiciones = DB::table('cotizaciones_items_composiciones as c')
-    //             ->where('c.id_cotizacion_item', $id_item)
-    //             ->select([
-    //                 'c.id',
-    //                 'c.id_cotizacion_item',
-    //                 'c.area_total',
-    //                 'c.valor_total',
-    //                 'c.estado',
-    //                 'c.id_usuario_crea',
-    //                 'c.created_at',
-    //                 'c.id_usuario_modifica',
-    //                 'c.updated_at',
-    //             ])
-    //             ->orderBy('c.created_at', 'asc')
-    //             ->get();
-
-    //         if ($composiciones->isEmpty()) {
-    //             return response()->json([
-    //                 'status'        => 'success',
-    //                 'titulo'        => 'Éxito',
-    //                 'mensaje'       => 'Sin composiciones para este item.',
-    //                 'composiciones' => [],
-    //             ]);
-    //         }
-
-    //         $compo_ids = $composiciones->pluck('id');
-
-    //         // 2) Traer LINES de todas las composiciones con joins condicionales por tipo
-    //         $lines = DB::table('cotizaciones_items_composiciones_lines as l')
-    //             ->leftJoin('sistemas as s', function($j) {
-    //                 $j->on('s.id', '=', 'l.id_articulo')
-    //                 ->where('l.tipo', 1);
-    //             })
-    //             ->leftJoin('sistemas_tipologias as st', function($j) {
-    //                 $j->on('st.id', '=', 'l.tipologia')
-    //                 ->where('l.tipo', 1);
-    //             })
-    //             ->leftJoin('accesorios as a', function($j) {
-    //                 $j->on('a.id', '=', 'l.id_articulo')
-    //                 ->where('l.tipo', 2);
-    //             })
-    //             ->leftJoin('perfiles as p', function($j) {
-    //                 $j->on('p.id', '=', 'l.id_articulo')
-    //                 ->where('l.tipo', 3);
-    //             })
-    //             ->leftJoin('vidrios_paneles as v', function($j) {
-    //                 $j->on('v.id', '=', 'l.id_articulo')
-    //                 ->where('l.tipo', 4);
-    //             })
-    //             ->leftJoin('unidades as u', 'u.id', '=', 'l.id_unidad_medida')
-    //             ->whereIn('l.id_composicion', $compo_ids)
-    //             ->select([
-    //                 'l.id',
-    //                 'l.id_composicion',
-    //                 'l.tipo',
-    //                 'l.id_articulo',
-    //                 'l.tipologia',
-    //                 'l.cantidad',
-    //                 'l.largo',
-    //                 'l.alto',
-    //                 'l.id_unidad_medida',
-    //                 'l.total',
-    //                 // suma_m2 convertido a boolean
-    //                 DB::raw("CASE WHEN l.suma_m2 = 1 THEN true ELSE false END AS suma_m2"),
-    //                 'l.id_precio',
-    //                 'l.valor_unit',
-    //                 'l.valor_total',
-    //                 'l.id_precio_mo',
-    //                 'l.valor_unit_mo',
-    //                 'l.valor_total_mo',
-    //                 'l.notas',
-    //                 'l.estado',
-    //                 'l.id_usuario_crea',
-    //                 'l.created_at',
-    //                 'l.id_usuario_modifica',
-    //                 'l.updated_at',
-    //                 // nombre del artículo según tipo
-    //                 DB::raw("
-    //                     CASE l.tipo
-    //                         WHEN 1 THEN s.descripcion
-    //                         WHEN 2 THEN a.descripcion
-    //                         WHEN 3 THEN p.descripcion
-    //                         WHEN 4 THEN v.descripcion
-    //                         ELSE NULL
-    //                     END AS nombre_articulo
-    //                 "),
-    //                 // tipología solo para tipo=1
-    //                 DB::raw("
-    //                     CASE WHEN l.tipo = 1 THEN st.descripcion ELSE NULL END AS nombre_tipologia
-    //                 "),
-    //                 // unidad de medida
-    //                 'u.codigo AS nombre_unidad',
-    //             ])
-    //             ->orderBy('l.id_composicion')
-    //             ->orderBy('l.id')
-    //             ->get();
-
-    //         // 3) Agrupar lines por composición y anexarlos
-    //         $lines_por_composicion = $lines->groupBy('id_composicion');
-
-    //         $composiciones_con_lines = $composiciones->map(function ($c) use ($lines_por_composicion) {
-    //             $c->lines = ($lines_por_composicion->get($c->id) ?? collect())->values();
-    //             return $c;
-    //         });
-
-    //         return response()->json([
-    //             'status'        => 'success',
-    //             'titulo'        => 'Éxito',
-    //             'mensaje'       => 'Composiciones obtenidas exitosamente.',
-    //             'composiciones' => $composiciones_con_lines,
-    //         ]);
-
-    //     } catch (\Throwable $th) {
-    //         return response()->json([
-    //             'status'  => 'error',
-    //             'titulo'  => 'Error',
-    //             'mensaje' => 'No se pudieron obtener las composiciones del item. Error: ' . $th->getMessage()
-    //         ], 500);
-    //     }
-    // }
 
     public function CrearArticuloItemCotizacion(Request $request) {
         try {
