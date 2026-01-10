@@ -398,7 +398,7 @@ class CotizacionesController extends Controller {
 
                 if ($cotizacion->codigo == null) {
                     $ultima_cotizacion = Cotizacion::orderBy('id', 'desc')->where('codigo', '!=', null)->first();
-                    $ultimo_codigo_cotizacion = $ultima_cotizacion->codigo;
+                    $ultimo_codigo_cotizacion = $ultima_cotizacion->codigo ?? 5000;
                     $ultimo_codigo_cotizacion = (int)$ultimo_codigo_cotizacion + 1;
 
                     $cotizacion->codigo                   = $ultimo_codigo_cotizacion;
@@ -2011,7 +2011,7 @@ class CotizacionesController extends Controller {
             $totales_item->sub_total_2_total = $sub_total_2_total;
     
             if ($aplica_sobre == 'utilidad') {
-                $pocentaje_iva = 0.95;
+                $pocentaje_iva = 0.95; // CONSTANTE DEFINIDA POR VENTANAR
             }else {
                 $pocentaje_iva = $porcentaje_iva;
             };
@@ -6226,6 +6226,421 @@ class CotizacionesController extends Controller {
             ], 500);
         }
     }
+
+    public function RecalcularItemsMasivo(Request $request) {
+        try {
+            $datos = json_decode($request->data);
+            $items = $datos->items;
+
+            $items_procesados = 0;
+            $items_exitosos = 0;
+            $items_con_error = 0;
+            $errores = [];
+
+            // Procesar cada item en su propia transacción para asegurar que se completen
+            // Si un item falla, los demás pueden seguir procesándose
+            foreach ($items as $item) {
+                try {
+                    $items_procesados++;
+                    
+                    // Procesar cada item en su propia transacción para asegurar atomicidad
+                    DB::transaction(function () use ($item, &$items_exitosos, &$items_con_error, &$errores) {
+                        $id_cotizacion = $item->id_cotizacion;
+                        $id_item = $item->id_item;
+                        
+                        // Llamar al método de recálculo
+                        $resultado = $this->RecalcularValorItemCotizacionInterno($id_cotizacion, $id_item);
+                        
+                        if ($resultado['status'] === 'success' || $resultado['status'] === 'warning') {
+                            // Éxito o advertencia: guardar los cambios
+                            $items_exitosos++;
+                            if (!empty($resultado['errores'])) {
+                                foreach ($resultado['errores'] as $error) {
+                                    $errores[] = "Item ID {$id_item}: {$error}";
+                                }
+                            }
+                        } else {
+                            // Error: revertir la transacción de este item
+                            $errores[] = "Item ID {$id_item}: {$resultado['mensaje']}";
+                            throw new \Exception($resultado['mensaje']);
+                        }
+                    });
+                } catch (\Throwable $th) {
+                    $items_con_error++;
+                    $errores[] = "Item ID {$item->id_item}: " . $th->getMessage();
+                }
+            }
+
+            // Construir mensaje de respuesta
+            $mensaje = "Recálculo completado. {$items_exitosos} de {$items_procesados} items recalculados exitosamente.";
+            if ($items_con_error > 0) {
+                $mensaje .= " {$items_con_error} items con errores.";
+            }
+            if (!empty($errores)) {
+                $mensaje .= " Se encontraron " . count($errores) . " errores.";
+            }
+
+            return response()->json([
+                'status' => $items_con_error === 0 ? 'success' : ($items_exitosos > 0 ? 'warning' : 'error'),
+                'titulo' => $items_con_error === 0 ? 'Éxito' : ($items_exitosos > 0 ? 'Advertencia' : 'Error'),
+                'mensaje' => $mensaje,
+                'items_procesados' => $items_procesados,
+                'items_exitosos' => $items_exitosos,
+                'items_con_error' => $items_con_error,
+                'errores' => $errores,
+            ]);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'Ocurrió un error al recalcular los items: ' . $th->getMessage(),
+            ], 500);
+        }
+    }
+    
+    /**
+     * Método auxiliar que ejecuta la lógica de recálculo sin retornar respuesta HTTP
+     * Retorna un array con el resultado en lugar de una respuesta JSON
+     */
+    private function RecalcularValorItemCotizacionInterno($id_cotizacion, $id_item) {
+        try {
+            // Validar que el item existe
+            $item_cotizacion = CotizacionItem::find($id_item);
+            if (!$item_cotizacion) {
+                return [
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Item de cotización no encontrado.',
+                    'errores' => []
+                ];
+            }
+
+            // Validar que la cotización existe
+            $cotizacion = Cotizacion::find($id_cotizacion);
+            if (!$cotizacion) {
+                return [
+                    'status' => 'error',
+                    'titulo' => 'Error',
+                    'mensaje' => 'Cotización no encontrada.',
+                    'errores' => []
+                ];
+            }
+
+            // Obtener todas las composiciones del item
+            $composiciones = CotizacionItemComposicion::where('id_cotizacion_item', $id_item)
+                ->where('estado', 1)
+                ->get();
+
+            if ($composiciones->isEmpty()) {
+                return [
+                    'status' => 'success',
+                    'titulo' => 'Éxito',
+                    'mensaje' => 'No hay composiciones para recalcular en este item.',
+                    'errores' => []
+                ];
+            }
+
+            // Mapeo de tipos numéricos a string
+            $tipos_articulos = [
+                1 => 'ventaneria',
+                2 => 'accesorio',
+                3 => 'perfil',
+                4 => 'vidrio',
+                5 => 'servicio'
+            ];
+
+            $lineas_recalculadas = 0;
+            $errores = [];
+
+            // Procesar cada composición
+            foreach ($composiciones as $composicion) {
+                // Obtener todas las líneas de la composición
+                $lines_composicion = CotizacionItemComposicionLine::where('id_composicion', $composicion->id)
+                    ->where('estado', 1)
+                    ->get();
+
+                // Recalcular cada línea
+                foreach ($lines_composicion as $line) {
+                    // Validar que la línea tiene los datos necesarios
+                    if (!$line->tipo || !$line->id_articulo) {
+                        continue;
+                    }
+
+                    // Obtener el tipo de artículo como string
+                    $tipo_articulo = $tipos_articulos[$line->tipo] ?? null;
+                    if (!$tipo_articulo) {
+                        $errores[] = "Línea ID {$line->id}: Tipo de artículo no válido ({$line->tipo})";
+                        continue;
+                    }
+
+                    // Preparar parámetros para recalcular
+                    $parametros = [
+                        'idCotizacion' => $id_cotizacion,
+                        'idCotizacionItem' => $id_item,
+                        'idComposicionLine' => $line->id,
+                        'tipoArticulo' => $tipo_articulo,
+                        'idArticulo' => $line->id_articulo,
+                        'idTipologia' => $line->tipologia ?? 0,
+                        'cantidad' => $line->cantidad ?? 0,
+                        'largo' => $line->largo ?? 0,
+                        'alto' => $line->alto ?? 0,
+                    ];
+
+                    // Recalcular valores de la línea
+                    $resultado_calculo = $this->CalcularValoresItemComposicionLine($parametros);
+
+                    if ($resultado_calculo['status'] === 'success') {
+                        // Actualizar la línea con los nuevos valores
+                        $line->valor_unit = $resultado_calculo['valor_unitario'] ?? $line->valor_unit;
+                        $line->valor_total = $resultado_calculo['valor_total'] ?? $line->valor_total;
+                        $line->total = $resultado_calculo['total'] ?? $line->total;
+                        $line->id_precio = $resultado_calculo['id_precio'] ?? $line->id_precio;
+                        
+                        // Actualizar alertas si existen
+                        if (isset($resultado_calculo['alerta'])) {
+                            $line->alerta = $resultado_calculo['alerta'];
+                        }
+                        
+                        // Actualizar flags de fuera de rango
+                        if (isset($resultado_calculo['fuera_rango_alto'])) {
+                            $line->fuera_rango_alto = $resultado_calculo['fuera_rango_alto'] ? 1 : 0;
+                        }
+                        if (isset($resultado_calculo['fuera_rango_largo'])) {
+                            $line->fuera_rango_largo = $resultado_calculo['fuera_rango_largo'] ? 1 : 0;
+                        }
+
+                        $line->id_usuario_modifica = auth()->user()->id;
+                        $line->updated_at = date('Y-m-d H:i:s');
+                        $line->save();
+
+                        $lineas_recalculadas++;
+                    } else {
+                        $errores[] = "Línea ID {$line->id}: {$resultado_calculo['mensaje']}";
+                    }
+                }
+
+                // Calcular totales de la composición
+                $resultado_composicion = $this->CalcularTotalesComposicion($composicion->id);
+                if ($resultado_composicion['status'] !== 'success') {
+                    $errores[] = "Composición ID {$composicion->id}: {$resultado_composicion['mensaje']}";
+                }
+            }
+
+            // Calcular totales del item
+            $parametros_item = [
+                'idCotizacion' => $id_cotizacion,
+                'idItem' => $id_item,
+            ];
+            $resultado_item = $this->CalcularTotalesItemCotizacion($parametros_item);
+            if ($resultado_item['status'] !== 'success') {
+                $errores[] = "Item ID {$id_item}: {$resultado_item['mensaje']}";
+            }
+
+            // Calcular totales de la cotización
+            $resultado_cotizacion = $this->CalcularTotalesCotizacion($id_cotizacion);
+            if ($resultado_cotizacion['status'] !== 'success') {
+                $errores[] = "Cotización ID {$id_cotizacion}: {$resultado_cotizacion['mensaje']}";
+            }
+
+            $mensaje = "Recálculo completado. {$lineas_recalculadas} líneas recalculadas.";
+            if (!empty($errores)) {
+                $mensaje .= " Se encontraron " . count($errores) . " errores.";
+            }
+
+            return [
+                'status' => empty($errores) ? 'success' : 'warning',
+                'titulo' => empty($errores) ? 'Éxito' : 'Advertencia',
+                'mensaje' => $mensaje,
+                'lineas_recalculadas' => $lineas_recalculadas,
+                'errores' => $errores,
+            ];
+
+        } catch (\Throwable $th) {
+            return [
+                'status' => 'error',
+                'titulo' => 'Error',
+                'mensaje' => 'Ocurrió un error al recalcular el valor del item: ' . $th->getMessage(),
+                'errores' => []
+            ];
+        }
+    }
+
+    /**
+     * Recalcula el valor de un item de cotización
+     * Ejecuta el proceso completo de recálculo: líneas -> composiciones -> item -> cotización
+     */
+    // public function RecalcularValorItemCotizacion($id_cotizacion, $id_item) {
+    //     try {
+    //         // $datos = json_decode($request->data);
+    //         // $id_cotizacion = 1;
+    //         // $id_item = 1;
+
+    //         // Validar que el item existe
+    //         $item_cotizacion = CotizacionItem::find($id_item);
+    //         if (!$item_cotizacion) {
+    //             return response()->json([
+    //                 'status' => 'error',
+    //                 'titulo' => 'Error',
+    //                 'mensaje' => 'Item de cotización no encontrado.'
+    //             ], 404);
+    //         }
+
+    //         // Validar que la cotización existe
+    //         $cotizacion = Cotizacion::find($id_cotizacion);
+    //         if (!$cotizacion) {
+    //             return response()->json([
+    //                 'status' => 'error',
+    //                 'titulo' => 'Error',
+    //                 'mensaje' => 'Cotización no encontrada.'
+    //             ], 404);
+    //         }
+
+    //         // Obtener todas las composiciones del item
+    //         $composiciones = CotizacionItemComposicion::where('id_cotizacion_item', $id_item)
+    //             ->where('estado', 1)
+    //             ->get();
+
+    //         if ($composiciones->isEmpty()) {
+    //             return response()->json([
+    //                 'status' => 'success',
+    //                 'titulo' => 'Éxito',
+    //                 'mensaje' => 'No hay composiciones para recalcular en este item.',
+    //             ]);
+    //         }
+
+    //         // Mapeo de tipos numéricos a string
+    //         $tipos_articulos = [
+    //             1 => 'ventaneria',
+    //             2 => 'accesorio',
+    //             3 => 'perfil',
+    //             4 => 'vidrio',
+    //             5 => 'servicio'
+    //         ];
+
+    //         $lineas_recalculadas = 0;
+    //         $errores = [];
+
+    //         // Procesar cada composición
+    //         foreach ($composiciones as $composicion) {
+    //             // Obtener todas las líneas de la composición
+    //             $lines_composicion = CotizacionItemComposicionLine::where('id_composicion', $composicion->id)
+    //                 ->where('estado', 1)
+    //                 ->get();
+
+    //             // Recalcular cada línea
+    //             foreach ($lines_composicion as $line) {
+    //                 // Validar que la línea tiene los datos necesarios
+    //                 if (!$line->tipo || !$line->id_articulo) {
+    //                     continue;
+    //                 }
+
+    //                 // Obtener el tipo de artículo como string
+    //                 $tipo_articulo = $tipos_articulos[$line->tipo] ?? null;
+    //                 if (!$tipo_articulo) {
+    //                     $errores[] = "Línea ID {$line->id}: Tipo de artículo no válido ({$line->tipo})";
+    //                     continue;
+    //                 }
+
+    //                 // Preparar parámetros para recalcular
+    //                 $parametros = [
+    //                     'idCotizacion' => $id_cotizacion,
+    //                     'idCotizacionItem' => $id_item,
+    //                     'idComposicionLine' => $line->id,
+    //                     'tipoArticulo' => $tipo_articulo,
+    //                     'idArticulo' => $line->id_articulo,
+    //                     'idTipologia' => $line->tipologia ?? 0,
+    //                     'cantidad' => $line->cantidad ?? 0,
+    //                     'largo' => $line->largo ?? 0,
+    //                     'alto' => $line->alto ?? 0,
+    //                 ];
+
+    //                 // Recalcular valores de la línea
+    //                 $resultado_calculo = $this->CalcularValoresItemComposicionLine($parametros);
+
+    //                 if ($resultado_calculo['status'] === 'success') {
+    //                     // Actualizar la línea con los nuevos valores
+    //                     $line->valor_unit = $resultado_calculo['valor_unitario'] ?? $line->valor_unit;
+    //                     $line->valor_total = $resultado_calculo['valor_total'] ?? $line->valor_total;
+    //                     $line->total = $resultado_calculo['total'] ?? $line->total;
+    //                     $line->id_precio = $resultado_calculo['id_precio'] ?? $line->id_precio;
+                        
+    //                     // Actualizar alertas si existen
+    //                     if (isset($resultado_calculo['alerta'])) {
+    //                         $line->alerta = $resultado_calculo['alerta'];
+    //                     }
+                        
+    //                     // Actualizar flags de fuera de rango
+    //                     if (isset($resultado_calculo['fuera_rango_alto'])) {
+    //                         $line->fuera_rango_alto = $resultado_calculo['fuera_rango_alto'] ? 1 : 0;
+    //                     }
+    //                     if (isset($resultado_calculo['fuera_rango_largo'])) {
+    //                         $line->fuera_rango_largo = $resultado_calculo['fuera_rango_largo'] ? 1 : 0;
+    //                     }
+
+    //                     $line->id_usuario_modifica = auth()->user()->id;
+    //                     $line->updated_at = date('Y-m-d H:i:s');
+    //                     $line->save();
+
+    //                     $lineas_recalculadas++;
+    //                 } else {
+    //                     $errores[] = "Línea ID {$line->id}: {$resultado_calculo['mensaje']}";
+    //                 }
+    //             }
+
+    //             // Calcular totales de la composición
+    //             $resultado_composicion = $this->CalcularTotalesComposicion($composicion->id);
+    //             if ($resultado_composicion['status'] !== 'success') {
+    //                 $errores[] = "Composición ID {$composicion->id}: {$resultado_composicion['mensaje']}";
+    //             }
+    //         }
+
+    //         // Calcular totales del item
+    //         $parametros_item = [
+    //             'idCotizacion' => $id_cotizacion,
+    //             'idItem' => $id_item,
+    //         ];
+    //         $resultado_item = $this->CalcularTotalesItemCotizacion($parametros_item);
+    //         if ($resultado_item['status'] !== 'success') {
+    //             $errores[] = "Item ID {$id_item}: {$resultado_item['mensaje']}";
+    //         }
+
+    //         // Calcular totales de la cotización
+    //         $resultado_cotizacion = $this->CalcularTotalesCotizacion($id_cotizacion);
+    //         if ($resultado_cotizacion['status'] !== 'success') {
+    //             $errores[] = "Cotización ID {$id_cotizacion}: {$resultado_cotizacion['mensaje']}";
+    //         }
+
+    //         // Obtener los totales actualizados del item
+    //         $item_actualizado = CotizacionItem::find($id_item);
+
+    //         $mensaje = "Recálculo completado. {$lineas_recalculadas} líneas recalculadas.";
+    //         if (!empty($errores)) {
+    //             $mensaje .= " Se encontraron " . count($errores) . " errores.";
+    //         }
+
+    //         return response()->json([
+    //             'status' => empty($errores) ? 'success' : 'warning',
+    //             'titulo' => empty($errores) ? 'Éxito' : 'Advertencia',
+    //             'mensaje' => $mensaje,
+    //             'lineas_recalculadas' => $lineas_recalculadas,
+    //             'errores' => $errores,
+    //             'item_actualizado' => [
+    //                 'id' => $item_actualizado->id,
+    //                 'valor_total' => $item_actualizado->valor_total,
+    //                 'valor_m2' => $item_actualizado->valor_m2,
+    //                 'valor_unit' => $item_actualizado->valor_unit,
+    //                 'area_composiciones_total' => $item_actualizado->area_composiciones_total,
+    //             ],
+    //         ]);
+
+    //     } catch (\Throwable $th) {
+    //         return response()->json([
+    //             'status' => 'error',
+    //             'titulo' => 'Error',
+    //             'mensaje' => 'Ocurrió un error al recalcular el valor del item: ' . $th->getMessage(),
+    //         ], 500);
+    //     }
+    // }
 
     public function GenerarPDFCotizacion(Request $request) {
         $datos = json_decode($request->data);

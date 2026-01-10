@@ -365,8 +365,10 @@ Listado Remisiones
 						</div>
 					</div>
 				</div>
+			</div>
+			<div id="formulario-remision" style="display: none;">
 				<div class="card">
-					<div class="card-header border-bottom-dashed" style="position: sticky; top: 0; z-index: 10;">
+					<div class="card-header border-bottom-dashed">
 						<div class="d-flex align-items-center">
 							<h3 class="card-title mb-0 flex-grow-1">Ordenes Producción</h3>
 							<div class="flex-shrink-0 d-flex gap-2 flex-wrap ms-auto">

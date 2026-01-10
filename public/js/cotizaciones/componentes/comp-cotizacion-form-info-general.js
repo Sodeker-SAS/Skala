@@ -74,16 +74,25 @@ Vue.component("comp-cotizacion-form-info-general", {
       $("#sel-iva").change(function () {
         var dato = $("#sel-iva").val();
         self.registro.idTipoIva = dato;
+        if (self.habilitarGuardadoAutomatico) {
+          self.$emit('recalcular-items');
+        }
       });
 
       $("#sel-valor-estimado").change(function () {
         var dato = $("#sel-valor-estimado").val();
         self.registro.idRangoValorEstimado = dato;
+        if (self.habilitarGuardadoAutomatico) {
+          self.$emit('recalcular-items');
+        }
       });
 
       $("#sel-color-aluminio").change(function () {
         var dato = $("#sel-color-aluminio").val();
         self.registro.idAcabadoAluminio = dato;
+        if (self.habilitarGuardadoAutomatico) {
+          self.$emit('recalcular-items');
+        }
       });
 
       $("#sel-beneficio-tributario").change(function () {
