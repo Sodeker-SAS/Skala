@@ -74,11 +74,13 @@ Vue.component("comp-cotizacion-form-info-general", {
       $("#sel-iva").change(function () {
         var dato = $("#sel-iva").val();
         self.registro.idTipoIva = dato;
+        self.$emit('recalcular-items');
       });
 
       $("#sel-valor-estimado").change(function () {
         var dato = $("#sel-valor-estimado").val();
         self.registro.idRangoValorEstimado = dato;
+        self.$emit('recalcular-items');
       });
 
       $("#sel-color-aluminio").change(function () {

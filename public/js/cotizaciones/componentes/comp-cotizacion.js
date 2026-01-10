@@ -10,6 +10,8 @@ Vue.component("comp-cotizacion", {
   data: function () {
     return {
       id: this.idCotizacion, // ID de la cotización actual
+      keyItems: 0, // Key para reinicializar el componente de items
+      keyTotales: 0, // Key para reinicializar el componente de totales
     };
   },
 
@@ -146,7 +148,7 @@ Vue.component("comp-cotizacion", {
       this.$refs.cotizacionItems.CalcularTotalesItems();
     },
 
-    RecalcularItemsMasivo() {
+    async RecalcularItemsMasivo() {
       const items = this.$refs.cotizacionItems.items.map(
         item => {
           return {
@@ -156,20 +158,69 @@ Vue.component("comp-cotizacion", {
         }
       );
 
-      vue_global.ajax_peticion("RecalcularItemsMasivo", { items: items }, [
-        (respuesta) => {
-          if (respuesta.status == 'success') {
-            this.$refs.cotizacionItems.ListarItemsCotizacion();
-            this.$refs.cotizacionTotales.ObtenerTotalesCotizacion();
+      // Mostrar alerta de carga
+      Swal.fire({
+        title: 'Recalculando items',
+        html: 'Por favor, espere mientras se recalculan los items...',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        showConfirmButton: false,
+        didOpen: () => {
+          Swal.showLoading();
+        }
+      });
+
+      try {
+        const respuesta = await vue_global.ajax_peticion_async("RecalcularItemsMasivo", { items: items });
+        
+        // Cerrar la alerta de carga
+        Swal.close();
+        
+        if (respuesta.status == 'success') {
+          // Reinicializar componentes destruyéndolos y creándolos de nuevo
+          this.keyItems++;
+          this.keyTotales++;
+          this.$nextTick(() => {
             Swal.fire({
-              title: 'Éxito',
-              text: 'Los items han sido recalculados exitosamente.',
+              title: respuesta.titulo || 'Éxito',
+              text: respuesta.mensaje || 'Los items han sido recalculados exitosamente.',
               icon: 'success',
               timer: 2000,
             });
-          }
+          });
+        } else if (respuesta.status == 'warning') {
+          // Reinicializar componentes destruyéndolos y creándolos de nuevo
+          this.keyItems++;
+          this.keyTotales++;
+          this.$nextTick(() => {
+            Swal.fire({
+              title: respuesta.titulo || 'Advertencia',
+              text: respuesta.mensaje || 'Los items se recalcularon con algunas advertencias.',
+              icon: 'warning',
+              confirmButtonText: 'Aceptar',
+            });
+          });
+        } else {
+          Swal.fire({
+            title: respuesta.titulo || 'Error',
+            text: respuesta.mensaje || 'Ocurrió un error al recalcular los items.',
+            icon: 'error',
+            confirmButtonText: 'Aceptar',
+          });
         }
-      ]);
+      } catch (error) {
+        // Cerrar la alerta de carga en caso de error
+        Swal.close();
+        
+        Swal.fire({
+          title: 'Error',
+          text: 'Ocurrió un error al recalcular los items. Por favor, intente nuevamente.',
+          icon: 'error',
+          confirmButtonText: 'Aceptar',
+        });
+        
+        console.error('Error al recalcular items:', error);
+      }
     },
 
   },
@@ -205,7 +256,7 @@ Vue.component("comp-cotizacion", {
         <div class="col-9">
 
           <comp-cotizacion-form-info-general :id-cotizacion="id" :tipo-vista="tipoVista" @calcular-items="CalcularItems" @recalcular-items="RecalcularItemsMasivo" />
-          <comp-cotizacion-items :id-cotizacion="id" :tipo-vista="tipoVista" ref="cotizacionItems"/>
+          <comp-cotizacion-items :id-cotizacion="id" :tipo-vista="tipoVista" ref="cotizacionItems" :key="'items-' + keyItems"/>
           
           <div class="card" id="card-botones" >
             <div class="card-body">
@@ -225,7 +276,7 @@ Vue.component("comp-cotizacion", {
 
         <div class="col-3">
           <comp-cotizacion-versiones :id-cotizacion="id" :tipo-vista="tipoVista"></comp-cotizacion-versiones>
-          <comp-cotizacion-totales :id-cotizacion="id" :tipo-vista="tipoVista" ref="cotizacionTotales" @calcular-items="CalcularItems" />
+          <comp-cotizacion-totales :id-cotizacion="id" :tipo-vista="tipoVista" ref="cotizacionTotales" @calcular-items="CalcularItems" :key="'totales-' + keyTotales" />
         </div>
 
 
