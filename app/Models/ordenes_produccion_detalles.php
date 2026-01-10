@@ -10,7 +10,19 @@ class ordenes_produccion_detalles extends Model
     use HasFactory;
 
     protected $fillable = [
-        'id', 'id_orden_produccion', 'consecutivo', 'codigo_producto', 'estado', 'id_usuario_crea', 'created_at', 'updated_at'
+        'id',
+        'id_orden_produccion',
+        'pieza',
+        'id_tipo_etiqueta',
+        'consecutivo_etiqueta',
+        'codigo_producto',
+        'observaciones',
+        'cantidad',
+        'estado',
+        'id_usuario_crea',
+        'created_at',
+        'updated_at',
+        'id_usuario_modifica',
     ];
     public $timestamps = false;
 }

@@ -12,17 +12,12 @@ class remisiones_lines extends Model
     protected $fillable = [
         'id',
         'id_remision',
+        'id_orden_produccion_detalle',
+        'estado',
         'id_usuario_crea',
+        'id_usuario_modifica',
         'created_at',
         'updated_at',
-        'id_usuario_modifica',
-        'id_orden_produccion',
-        'descripcion',
-        'cantidad',
-        'observacion',
-        
-
-
     ];
 
     // public $timestamps = false;

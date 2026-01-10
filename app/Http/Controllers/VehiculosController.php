@@ -57,7 +57,7 @@ class VehiculosController extends Controller
                 'marca' => strtoupper($datos->marca),
                 'modelo' => strtoupper($datos->modelo),
             ]);
-            $mensaje = ["Titulo" => "Éxito", "Respuesta" => "El registro se guardó correctamente", "Tipo" => "success"];
+            $mensaje = ["Titulo" => "Éxito", "Respuesta" => "El registro se guardó correctamente", "Tipo" => "success", "vehiculo" => $listavehiculos];
         } catch (\Throwable $th) {
             // Imprime el mensaje de error para identificar la causa
             $mensaje = ["Titulo" => "Error", "Respuesta" => "Algo salió mal, contacte con el administrador del sistema.", "Tipo" => "error"];

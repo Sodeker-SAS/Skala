@@ -71,7 +71,7 @@ use App\Http\Controllers\PlantillaController;
 use App\Http\Controllers\AdicionalesCotizacionesController;
 use App\Http\Controllers\SolicitudCotizacionController;
 use App\Http\Controllers\ClasificacionCotizacionController;
-use App\Http\Controllers\AcabadosController;
+use App\Http\Controllers\TipoEtiquetaController;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Artisan;
@@ -790,8 +790,8 @@ Route::post('ActualizarEstadoPago', [ManoObraLiquidacionesController::class,'Act
 Route::post('ActualizarMasivoEstadoPago', [ManoObraLiquidacionesController::class,'ActualizarMasivoEstadoPago'])->middleware('auth');
 
 //Remisiones
-Route::get('remisiones', [remisionesController::class,'index'])->middleware('auth');
-Route::post('ListarRadicadosRemisiones', [remisionesController::class,'ListarRadicadosRemisiones'])->middleware('auth');
+Route::get('remisiones', [remisionesController::class,'index'])->middleware('auth')->name('remisiones');
+Route::post('ListarControlDespachos', [remisionesController::class,'ListarControlDespachos'])->middleware('auth');
 Route::post('ListarOrdenesProduccionRadicados', [remisionesController::class,'ListarOrdenesProduccionRadicados'])->middleware('auth');
 Route::post('ListarOrdenesProduccionRadicadosFiltro', [remisionesController::class,'ListarOrdenesProduccionRadicadosFiltro'])->middleware('auth');
 Route::post('ListarRemisiones', [remisionesController::class,'ListarRemisiones'])->middleware('auth');
@@ -812,7 +812,13 @@ Route::post('obtenerCiudadDireccion', [remisionesController::class,'obtenerCiuda
 Route::post('obtenerCantidadDisponible', [remisionesController::class,'obtenerCantidadDisponible'])->middleware('auth');
 Route::post('CambiarEstado', [remisionesController::class,'CambiarEstado'])->middleware('auth');
 Route::post('obtenerDatosPdf', [remisionesController::class,'obtenerDatosPdf'])->middleware('auth');
-Route::post('BuscarPiezaOrdenProduccion', [remisionesController::class,'BuscarPiezaOrdenProduccion'])->middleware('auth');
+Route::post('BuscarEtiquetaOrdenProduccion', [remisionesController::class,'BuscarEtiquetaOrdenProduccion'])->middleware('auth');
+Route::post('MostrarControlDespacho', [remisionesController::class,'MostrarControlDespacho'])->middleware('auth');
+Route::post('EliminarRemisionLineEtiqueta', [remisionesController::class,'EliminarRemisionLineEtiqueta'])->middleware('auth');
+Route::post('CancelarRemision', [remisionesController::class,'CancelarRemision'])->middleware('auth');
+Route::post('AnularRemision', [remisionesController::class,'AnularRemision'])->middleware('auth');
+Route::post('FinalizarRemision', [remisionesController::class,'FinalizarRemision'])->middleware('auth');
+Route::get('generar-control-despachos-inicial', [remisionesController::class,'GeneraControlDespachosInicial'])->middleware('auth');
 
 // Transportadoras
 Route::get('transportadoras', [TransportadorasController::class,'index'])->middleware('auth');
@@ -1042,6 +1048,8 @@ Route::post('AsignarResponsableCalidad', [ControlCalidadController::class, 'Asig
 Route::post('GuardarControlMaterial', [ControlCalidadController::class, 'GuardarControlMaterial'])->middleware('auth');
 Route::post('AsignarResponsableMultiple', [ControlCalidadController::class, 'AsignarResponsableMultiple'])->middleware('auth');
 Route::get('actualizar-calidad', [ControlCalidadController::class, 'CrearOrdenesControlCalidad'])->middleware('auth');
+Route::post('GuardarEtiquetasGeneradas', [ControlCalidadController::class, 'GuardarEtiquetasGeneradas'])->middleware('auth');
+Route::post('ListarTiposEtiquetasCalidad', [ControlCalidadController::class, 'ListarTiposEtiquetas'])->middleware('auth');
 
 //Rutas Control Silicona
 Route::get('control-silicona', [ControlSiliconaController::class, 'index'])->middleware('auth')->name('control-silicona');
@@ -1127,7 +1135,6 @@ Route::post('CalcularAdicionalesCotizacion', [CotizacionesController::class, 'Ca
 Route::post('ListarParticipantesCotizacion', [CotizacionesController::class, 'ListarParticipantesCotizacion'])->middleware('auth');
 Route::post('AgregarParticipanteCotizacion', [CotizacionesController::class, 'AgregarParticipanteCotizacion'])->middleware('auth');
 Route::post('EliminarParticipanteCotizacion', [CotizacionesController::class, 'EliminarParticipanteCotizacion'])->middleware('auth');
-Route::get('DuplicarCotizacionDesdeVersion/{id_version}', [CotizacionesController::class, 'DuplicarCotizacionDesdeVersion'])->middleware('auth');
 
 // Rutas Filtros Cotizaciones
 Route::post('ObtenerDatosFiltrosCotizaciones', [CotizacionesController::class, 'ObtenerDatosFiltrosCotizaciones'])->middleware('auth');
@@ -1174,10 +1181,13 @@ Route::post('ActualizarCodigoSolicitudCotizacion', [SolicitudCotizacionControlle
 //Rutas Clasificación Cotizaciones
 Route::post('ListarClasificacionesCotizaciones', [ClasificacionCotizacionController::class, 'Listar'])->middleware('auth');
 
+Route::get('DuplicarCotizacionDesdeVersion/{id_version}', [CotizacionesController::class, 'DuplicarCotizacionDesdeVersion'])->middleware('auth');
 
-Route::get('acabados', [AcabadosController::class, 'index'])->middleware('auth')->name('acabados');
-Route::post('ListarAcabados', [AcabadosController::class, 'Listar'])->middleware('auth');
-Route::post('GuardarAcabado', [AcabadosController::class, 'Guardar'])->middleware('auth');
-Route::post('MostrarAcabado', [AcabadosController::class, 'Mostrar'])->middleware('auth');
-Route::post('ActualizarAcabado', [AcabadosController::class, 'Actualizar'])->middleware('auth');
-Route::post('EliminarAcabado', [AcabadosController::class, 'Eliminar'])->middleware('auth');
+//Tipos Etiquetas
+Route::get('tipos-etiquetas', [TipoEtiquetaController::class, 'index'])->middleware('auth');
+Route::post('ListarTiposEtiquetas', [TipoEtiquetaController::class, 'Listar'])->middleware('auth');
+Route::post('GuardarTipoEtiqueta', [TipoEtiquetaController::class, 'Guardar'])->middleware('auth');
+Route::post('MostrarTipoEtiqueta', [TipoEtiquetaController::class, 'Mostrar'])->middleware('auth');
+Route::post('ActualizarTipoEtiqueta', [TipoEtiquetaController::class, 'Actualizar'])->middleware('auth');
+Route::post('EliminarTipoEtiqueta', [TipoEtiquetaController::class, 'Eliminar'])->middleware('auth');
+Route::post('AnularTipoEtiqueta', [TipoEtiquetaController::class, 'Anular'])->middleware('auth');

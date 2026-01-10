@@ -17,7 +17,6 @@ var vue_precios_tipologias = new Vue({
             minimo_largo: "",
             maximo_largo: "",
             observaciones: "",
-            precio_referencia_pintura: 4500,
             estado: 1,
             existeOtraListaActiva: false,
         },
@@ -43,11 +42,9 @@ var vue_precios_tipologias = new Vue({
                 observaciones: "",
                 estado: 1,
                 existeOtraListaActiva: false,
-                precio_referencia_pintura: 4500,
             };
             this.precios_tipologias_lines = [];
             $("#file_archivo_precios_tipologias").val("");
-            $("#file_archivo_precios_tipologias_pintura").val("");
             $("#sel_tipologia").val("0").trigger("change");
             $("#sel_sistema").val("0").trigger("change");
         },
@@ -73,7 +70,7 @@ var vue_precios_tipologias = new Vue({
             let id_tipologia = $("#sel_tipologia").val();
             let id_sistema = $("#sel_sistema").val();
             let archivo = $("#file_archivo_precios_tipologias").val();
-            let archivoPintura = $("#file_archivo_precios_tipologias_pintura").val();
+
             let esVacio = (valor) =>
                 valor == "" || valor == null || valor == undefined;
 
@@ -90,8 +87,8 @@ var vue_precios_tipologias = new Vue({
             if (esVacio(id_sistema) || id_sistema == 0)
                 return mostrarAlerta("Seleccione un sistema.");
 
-            if (esVacio(archivo) || esVacio(archivoPintura))
-                return mostrarAlerta("Seleccione un archivo CRUDO y PINTURA para importar.");
+            if (esVacio(archivo))
+                return mostrarAlerta("Seleccione un archivo para importar.");
             if (this.mostrarAlerta)
                 return mostrarAlerta(
                     "Ya existe una lista de precios activa para esta tipología."
@@ -124,14 +121,12 @@ var vue_precios_tipologias = new Vue({
                             id_tipologia,
                             id_sistema,
                             observaciones: this.registro.observaciones,
-                            precio_referencia_pintura: this.registro.precio_referencia_pintura,
                         };
                         this.showLoading("Importando");
 
-                        vue_global.ajax_archivo_doble_peticion(
+                        vue_global.ajax_archivo_peticion(
                             "ImportarPreciosTipologias",
                             "file_archivo_precios_tipologias",
-                            "file_archivo_precios_tipologias_pintura",
                             registro,
                             [
                                 (respuesta) => {
@@ -284,7 +279,6 @@ var vue_precios_tipologias = new Vue({
         },
         ActualizarPrecioTipologia() {
             let archivo = $("#file_archivo_precios_tipologias").val();
-            let archivoPintura = $("#file_archivo_precios_tipologias_pintura").val();
             let esVacio = (valor) =>
                 valor == "" || valor == null || valor == undefined;
             let mostrarAlerta = (mensaje) => {
@@ -294,7 +288,7 @@ var vue_precios_tipologias = new Vue({
                     text: mensaje,
                 });
             };
-            if (esVacio(archivo) || esVacio(archivoPintura))
+            if (esVacio(archivo))
                 return mostrarAlerta("Seleccione un archivo para importar.");
             let swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
@@ -319,14 +313,12 @@ var vue_precios_tipologias = new Vue({
                         let registro = {
                             id: this.registro.id,
                             observaciones: this.registro.observaciones,
-                            precio_referencia_pintura: this.registro.precio_referencia_pintura,
                         };
                         this.showLoading("Actualizando");
 
-                        vue_global.ajax_archivo_doble_peticion(
+                        vue_global.ajax_archivo_peticion(
                             "ActualizarPrecioTipologia",
                             "file_archivo_precios_tipologias",
-                            "file_archivo_precios_tipologias_pintura",
                             registro,
                             [
                                 (respuesta) => {

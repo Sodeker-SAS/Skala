@@ -28,11 +28,11 @@ class TransportadorasController extends Controller
         $datos = json_decode($_POST['data']);
         $id_usuario_crea = Auth::user()->id;
         try {
-            $transportadoras = transportadoras::create([
+            $transportadora = transportadoras::create([
                 'descripcion' => ($datos->descripcion),
                 'id_usuario_crea' => $id_usuario_crea,              
             ]);
-            $mensaje = ["Titulo" => "Éxito", "Respuesta" => "El registro se guardó correctamente", "Tipo" => "success"];
+            $mensaje = ["Titulo" => "Éxito", "Respuesta" => "El registro se guardó correctamente", "Tipo" => "success", "transportadora" => $transportadora];
         } catch (\Throwable $th) {
             $mensaje = ["Titulo" => "Error", "Respuesta" => "Algo salió mal, contacte con el administrador del sistema.", "Tipo" => "error"];
         }

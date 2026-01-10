@@ -5,30 +5,33 @@
         <!-- Dark Logo-->
         <a href="#!" class="logo logo-dark">
             <span class="logo-sm">
-                <img src="{{ URL::asset('storage/imagenes/IconoSkala.png') }}" alt="" height="25" style="margin-left: 5px" >
+                <img src="{{ URL::asset('storage/imagenes/IconoSkala.png') }}" alt="" height="25"
+                    style="margin-left: 5px">
                 {{-- <img src="{{ URL::asset('build/images/logo-sm.png') }}" alt="" height="22"> --}}
                 {{-- <img src="{{ URL::asset('build/images/logo-sm.png') }}" alt="" height="22"> --}}
             </span>
             <span class="logo-lg" style="text-align: center">
                 {{-- <img src="{{ URL::asset('build/images/logo-dark.png') }}" alt="" height="17"> --}}
-                <img src="{{ URL::asset('storage/imagenes/logoSkala.png') }}" alt="" height="40" style="margin-left: 30px">
+                <img src="{{ URL::asset('storage/imagenes/logoSkala.png') }}" alt="" height="40"
+                    style="margin-left: 30px">
             </span>
         </a>
         <!-- Light Logo-->
         <a href="index" class="logo logo-light">
             <span class="logo-sm">
                 {{-- <img src="{{ URL::asset('build/images/logo-sm.png') }}" alt="" height="22"> --}}
-                {{-- <img style="margin-left: 30px" src="@if( Auth::user()->imgLogoEmpresa != ""){{Auth::user()->imgLogoEmpresa}} @else{{ URL::asset('storage/imagenes/WhatsApp_Im…023-04-03_at_8.18.58_AM-556435433_1680527960.jpeg')}} @endif" alt="" height="17"> --}}
+                {{-- <img style="margin-left: 30px" src="@if (Auth::user()->imgLogoEmpresa != ''){{Auth::user()->imgLogoEmpresa}} @else{{ URL::asset('storage/imagenes/WhatsApp_Im…023-04-03_at_8.18.58_AM-556435433_1680527960.jpeg')}} @endif" alt="" height="17"> --}}
             </span>
             <span class="logo-lg">
 
-                {{-- <img src="@if( Auth::user()->imgLogoEmpresa != ""){{Auth::user()->imgLogoEmpresa}} @else{{ URL::asset('storage/imagenes/WhatsApp_Im…023-04-03_at_8.18.58_AM-556435433_1680527960.jpeg')}} @endif" alt="" height="50"> --}}
-                {{-- <img src="@if( Auth::user()->imgLogoEmpresa != ""){{Auth::user()->imgLogoEmpresa}} @else{{ URL::asset('storage/imagenes/WhatsApp_Im…023-04-03_at_8.18.58_AM-556435433_1680527960.jpeg')}} @endif" alt="" height="50"> --}}
+                {{-- <img src="@if (Auth::user()->imgLogoEmpresa != ''){{Auth::user()->imgLogoEmpresa}} @else{{ URL::asset('storage/imagenes/WhatsApp_Im…023-04-03_at_8.18.58_AM-556435433_1680527960.jpeg')}} @endif" alt="" height="50"> --}}
+                {{-- <img src="@if (Auth::user()->imgLogoEmpresa != ''){{Auth::user()->imgLogoEmpresa}} @else{{ URL::asset('storage/imagenes/WhatsApp_Im…023-04-03_at_8.18.58_AM-556435433_1680527960.jpeg')}} @endif" alt="" height="50"> --}}
                 {{-- <img src="{{ URL::asset('storage/WhatsApp_Image_2023-04-03_at_8.18.58_AM-425188394_1680527973.jpg') }}" alt="" height="17"> --}}
 
             </span>
         </a>
-        <button type="button" class="btn btn-sm p-0 fs-20 header-item float-end btn-vertical-sm-hover" id="vertical-hover">
+        <button type="button" class="btn btn-sm p-0 fs-20 header-item float-end btn-vertical-sm-hover"
+            id="vertical-hover">
             <i class="ri-record-circle-line"></i>
         </button>
     </div>
@@ -40,8 +43,10 @@
             </div>
             <ul class="navbar-nav" id="navbar-nav">
 
-                @if(!Auth::user()->hasRole('supervisor_siso') && !Auth::user()->hasRole('gestion_humana') && !Auth::user()->hasRole('ensamble')
-                )
+                @if (
+                    !Auth::user()->hasRole('supervisor_siso') &&
+                        !Auth::user()->hasRole('gestion_humana') &&
+                        !Auth::user()->hasRole('ensamble'))
                     <li class="nav-item">
                         <a class="nav-link menu-link" href="home">
                             <i class="ri-dashboard-2-line"></i> <span>Dashboard</span>
@@ -49,24 +54,23 @@
                     </li>
                 @endif
                 @auth
-                    @if(Auth::user()->hasRole('admin') ||
-                        Auth::user()->hasRole('contratacion') ||
-                        Auth::user()->hasRole('juridica') ||
-                        Auth::user()->hasRole('asesor') ||
-                        Auth::user()->hasRole('presupuestos') ||
-                        Auth::user()->hasRole('asistentecomercial') ||
-                        Auth::user()->hasRole('compras') ||
-                        Auth::user()->hasRole('contabilidad') ||
-                        Auth::user()->hasRole('supervisorObra') ||
-                        Auth::user()->hasRole('coordinador_obra') ||
-                        Auth::user()->hasRole('comprasVidrioPaneles') ||
-                        Auth::user()->hasRole('comprasAccesoriosPerfiles') ||
-                        Auth::user()->hasRole('direccionCalidad') ||
-                        Auth::user()->hasRole('directorobra') ||
-                        Auth::user()->hasRole('residente_obra') ||
-                        Auth::user()->hasRole('api') ||
-                        Auth::user()->hasRole('auditoria')
-                        )
+                    @if (Auth::user()->hasRole('admin') ||
+                            Auth::user()->hasRole('contratacion') ||
+                            Auth::user()->hasRole('juridica') ||
+                            Auth::user()->hasRole('asesor') ||
+                            Auth::user()->hasRole('presupuestos') ||
+                            Auth::user()->hasRole('asistentecomercial') ||
+                            Auth::user()->hasRole('compras') ||
+                            Auth::user()->hasRole('contabilidad') ||
+                            Auth::user()->hasRole('supervisorObra') ||
+                            Auth::user()->hasRole('coordinador_obra') ||
+                            Auth::user()->hasRole('comprasVidrioPaneles') ||
+                            Auth::user()->hasRole('comprasAccesoriosPerfiles') ||
+                            Auth::user()->hasRole('direccionCalidad') ||
+                            Auth::user()->hasRole('directorobra') ||
+                            Auth::user()->hasRole('residente_obra') ||
+                            Auth::user()->hasRole('api') ||
+                            Auth::user()->hasRole('auditoria'))
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="contratos">
                                 <i class="ri-stack-line"></i> <span>Contratos</span>
@@ -74,15 +78,15 @@
                         </li>
                     @endif
 
-                    @if(Auth::user()->hasRole('admin') ||
-                        Auth::user()->hasRole('asesor') ||
-                        Auth::user()->hasRole('asistentecomercial') ||
-                        Auth::user()->hasRole('controlalistamiento') ||
-                        Auth::user()->hasRole('supervisorObra') ||
-                        Auth::user()->hasRole('coordinador_obra') ||
-                        Auth::user()->hasRole('directorTecnicoArketipo') ||
-                        Auth::user()->hasRole('directorobra') ||
-                        Auth::user()->hasRole('residente_obra'))
+                    @if (Auth::user()->hasRole('admin') ||
+                            Auth::user()->hasRole('asesor') ||
+                            Auth::user()->hasRole('asistentecomercial') ||
+                            Auth::user()->hasRole('controlalistamiento') ||
+                            Auth::user()->hasRole('supervisorObra') ||
+                            Auth::user()->hasRole('coordinador_obra') ||
+                            Auth::user()->hasRole('directorTecnicoArketipo') ||
+                            Auth::user()->hasRole('directorobra') ||
+                            Auth::user()->hasRole('residente_obra'))
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="radicacion">
                                 <i class=" ri-file-edit-line fs-23"></i> <span>Radicación</span>
@@ -90,7 +94,7 @@
                         </li>
                     @endif
 
-                    @if(Auth::user()->hasRole('gestion_humana'))
+                    @if (Auth::user()->hasRole('gestion_humana'))
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="personal">
                                 <i class="ri-group-line"></i> <span>Personal</span>
@@ -108,179 +112,215 @@
                         </li>
                     @endif
 
-                    @if(Auth::user()->hasRole('admin') ||
-                        Auth::user()->hasRole('compras') ||
-                        Auth::user()->hasRole('almacen') ||
-                        Auth::user()->hasRole('comprasVidrioPaneles') ||
-                        Auth::user()->hasRole('comprasAccesoriosPerfiles') ||
-                        Auth::user()->hasRole('almacenAccesorios') ||
-                        Auth::user()->hasRole('almacenPerfiles') ||
-                        Auth::user()->hasRole('almacen_aluminio') ||
-                        Auth::user()->hasRole('almacenVidrios') ||
-                        Auth::user()->hasRole('almacenPaneles') ||
-                        Auth::user()->hasRole('supervisor_vidrio')
-                        )
+                    @if (Auth::user()->hasRole('admin') ||
+                            Auth::user()->hasRole('compras') ||
+                            Auth::user()->hasRole('almacen') ||
+                            Auth::user()->hasRole('comprasVidrioPaneles') ||
+                            Auth::user()->hasRole('comprasAccesoriosPerfiles') ||
+                            Auth::user()->hasRole('almacenAccesorios') ||
+                            Auth::user()->hasRole('almacenPerfiles') ||
+                            Auth::user()->hasRole('almacen_aluminio') ||
+                            Auth::user()->hasRole('almacenVidrios') ||
+                            Auth::user()->hasRole('almacenPaneles') ||
+                            Auth::user()->hasRole('supervisor_vidrio'))
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="radicacion-compras">
                                 <i class=" ri-file-edit-line fs-23"></i> <span>Compras</span>
                             </a>
                         </li>
                     @endif
-                    @if(Auth::user()->hasRole('admin') ||
-                        Auth::user()->hasRole('residente_obra') ||
-                        Auth::user()->hasRole('supervisorObra') ||
-                        Auth::user()->id == 90 || Auth::user()->id == 377 || Auth::user()->id == 107
-                        )
+                    @if (Auth::user()->hasRole('admin') ||
+                            Auth::user()->hasRole('residente_obra') ||
+                            Auth::user()->hasRole('supervisorObra') ||
+                            Auth::user()->hasRole('directorobra') ||
+                            Auth::user()->id == 90 ||
+                            Auth::user()->id == 377 ||
+                            Auth::user()->id == 107)
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="menu-seleccionar-obra">
                                 <i class="ri-survey-line "></i> <span>Ingreso Personal</span>
                             </a>
                         </li>
                     @endif
-                    @if(Auth::user()->hasRole('admin') ||
-                        Auth::user()->hasRole('lideringenieria') ||
-                        Auth::user()->hasRole('ingenieria') ||
-                        Auth::user()->hasRole('auxiliaringenieria') ||
-                        Auth::user()->hasRole('asistenteproduccion')
-                        )
+                    @if (Auth::user()->hasRole('admin') ||
+                            Auth::user()->hasRole('lideringenieria') ||
+                            Auth::user()->hasRole('ingenieria') ||
+                            Auth::user()->hasRole('auxiliaringenieria') ||
+                            Auth::user()->hasRole('asistenteproduccion'))
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="ingenierias">
                                 <i class="las la-hard-hat fs-23"></i> <span>Ingeniería</span>
                             </a>
                         </li>
                     @endif
-                    @if(Auth::user()->hasRole('admin'))
+                    @if (Auth::user()->hasRole('admin') || Auth::user()->hasRole('liderproduccion') || Auth::user()->hasRole('asistenteproduccion') ||  Auth::user()->hasRole('despachador'))
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="remisiones">
                                 <i class="las la-hard-hat fs-23"></i> <span>Remisiones</span>
                             </a>
                         </li>
                     @endif
-                    @if(Auth::user()->hasRole('admin') ||
-                        Auth::user()->hasRole('liderproduccion') ||
-                        Auth::user()->hasRole('asistenteproduccion') ||
-                        Auth::user()->hasRole('auxiliarlogistico') ||
-                        Auth::user()->hasRole('direccionCalidad')  ||
-                        Auth::user()->hasRole('troquelador') ||
-                        Auth::user()->hasRole('asistenteproduccion') ||
-                        Auth::user()->hasRole('supervisor_pintura') ||
-                        Auth::user()->hasRole('pintura') ||
-                        Auth::user()->hasRole('supervisor_corte') ||
-                        Auth::user()->hasRole('cortador') ||
-                        Auth::user()->hasRole('corte') ||
-                        Auth::user()->hasRole('compras') ||
-                        Auth::user()->hasRole('supervisor_metalmecanica') ||
-                        Auth::user()->hasRole('almacen_aluminio') ||
-                        Auth::user()->hasRole('supervisor_ensamble') ||
-                        Auth::user()->hasRole('supervisor_vidrio') ||
-                        Auth::user()->hasRole('supervisor_calidad') ||
-                        Auth::user()->hasRole('ensamble') ||
-                        Auth::user()->hasRole('vidrio') ||
-                        Auth::user()->hasRole('asistenteCalidad') ||
-                        Auth::user()->hasRole('auditoriaProduccion')
-                        )
+                    @if (Auth::user()->hasRole('admin') ||
+                            Auth::user()->hasRole('liderproduccion') ||
+                            Auth::user()->hasRole('asistenteproduccion') ||
+                            Auth::user()->hasRole('auxiliarlogistico') ||
+                            Auth::user()->hasRole('direccionCalidad') ||
+                            Auth::user()->hasRole('troquelador') ||
+                            Auth::user()->hasRole('asistenteproduccion') ||
+                            Auth::user()->hasRole('supervisor_pintura') ||
+                            Auth::user()->hasRole('pintura') ||
+                            Auth::user()->hasRole('supervisor_corte') ||
+                            Auth::user()->hasRole('cortador') ||
+                            Auth::user()->hasRole('corte') ||
+                            Auth::user()->hasRole('compras') ||
+                            Auth::user()->hasRole('supervisor_metalmecanica') ||
+                            Auth::user()->hasRole('almacen_aluminio') ||
+                            Auth::user()->hasRole('supervisor_ensamble') ||
+                            Auth::user()->hasRole('supervisor_vidrio') ||
+                            Auth::user()->hasRole('supervisor_calidad') ||
+                            Auth::user()->hasRole('ensamble') ||
+                            Auth::user()->hasRole('vidrio') ||
+                            Auth::user()->hasRole('asistenteCalidad') ||
+                            Auth::user()->hasRole('auditoriaProduccion'))
                         <li class="nav-item">
-                            <a class="nav-link menu-link" href="#sidebarApps2" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarApps">
+                            <a class="nav-link menu-link" href="#sidebarApps2" data-bs-toggle="collapse" role="button"
+                                aria-expanded="false" aria-controls="sidebarApps">
                                 <i class="mdi mdi-hammer-screwdriver"></i> <span>Producción</span>
                             </a>
 
                             <div class="collapse menu-dropdown" id="sidebarApps2">
                                 <ul class="nav nav-sm flex-column">
-                                    @if(Auth::user()->hasRole('admin'))
                                     <li class="nav-item">
-                                        <a href="programacionProduccion" class="nav-link">Programación</a>
+                                        <a href="tipos-etiquetas" class="nav-link">Tipos Etiquetas</a>
                                     </li>
-                                    <li class="nav-item">
-                                        <a href="controlPlanta" class="nav-link">Producción</a>
-                                    </li>
+                                    @if (Auth::user()->hasRole('admin'))
+                                        <li class="nav-item">
+                                            <a href="programacionProduccion" class="nav-link">Programación</a>
+                                        </li>
+                                        <li class="nav-item">
+                                            <a href="controlPlanta" class="nav-link">Producción</a>
+                                        </li>
                                     @endif
-                                    @if(!Auth::user()->hasRole('supervisor_pintura') &&
-                                        !Auth::user()->hasRole('pintura') &&
-                                        !Auth::user()->hasRole('supervisor_corte') &&
-                                        !Auth::user()->hasRole('cortador') &&
-                                        !Auth::user()->hasRole('corte') &&
-                                        !Auth::user()->hasRole('almacen_aluminio') &&
-                                        !Auth::user()->hasRole('supervisor_vidrio') &&
-                                        !Auth::user()->hasRole('supervisor_calidad') &&
-                                        !Auth::user()->hasRole('ensamble') &&
-                                        !Auth::user()->hasRole('vidrio') &&
-                                        !Auth::user()->hasRole('auditoriaProduccion')
-                                        )
-                                    <li class="nav-item">
-                                        <a class="nav-link k" href="radicacion_produccion">
-                                            Radicados
-                                        </a>
-                                    </li>
+                                    @if (
+                                        !Auth::user()->hasRole('supervisor_pintura') &&
+                                            !Auth::user()->hasRole('pintura') &&
+                                            !Auth::user()->hasRole('supervisor_corte') &&
+                                            !Auth::user()->hasRole('cortador') &&
+                                            !Auth::user()->hasRole('corte') &&
+                                            !Auth::user()->hasRole('almacen_aluminio') &&
+                                            !Auth::user()->hasRole('supervisor_vidrio') &&
+                                            !Auth::user()->hasRole('supervisor_calidad') &&
+                                            !Auth::user()->hasRole('ensamble') &&
+                                            !Auth::user()->hasRole('vidrio') &&
+                                            !Auth::user()->hasRole('auditoriaProduccion'))
+                                        <li class="nav-item">
+                                            <a class="nav-link k" href="radicacion_produccion">
+                                                Radicados
+                                            </a>
+                                        </li>
                                     @endif
-                                    @if(!Auth::user()->hasRole('compras') && !Auth::user()->hasRole('supervisor_pintura') &&
-                                    !Auth::user()->hasRole('pintura') &&
-                                    !Auth::user()->hasRole('almacen_aluminio') &&
-                                    !Auth::user()->hasRole('supervisor_vidrio') &&
-                                    !Auth::user()->hasRole('supervisor_calidad') &&
-                                    !Auth::user()->hasRole('ensamble') &&
-                                    !Auth::user()->hasRole('vidrio')
-                                    )
-                                    <li class="nav-item">
-                                        <a class="nav-link k" href="base-ordenes-produccion">
-                                            Base ordenes
-                                        </a>
-                                    </li>
+                                    @if (
+                                        !Auth::user()->hasRole('compras') &&
+                                            !Auth::user()->hasRole('supervisor_pintura') &&
+                                            !Auth::user()->hasRole('pintura') &&
+                                            !Auth::user()->hasRole('almacen_aluminio') &&
+                                            !Auth::user()->hasRole('supervisor_vidrio') &&
+                                            !Auth::user()->hasRole('supervisor_calidad') &&
+                                            !Auth::user()->hasRole('ensamble') &&
+                                            !Auth::user()->hasRole('vidrio'))
+                                        <li class="nav-item">
+                                            <a class="nav-link k" href="base-ordenes-produccion">
+                                                Base ordenes
+                                            </a>
+                                        </li>
                                     @endif
-                                    @if(Auth::user()->hasRole('asistenteproduccion') ||Auth::user()->hasRole('admin') )
+                                    @if (Auth::user()->hasRole('asistenteproduccion') || Auth::user()->hasRole('admin'))
                                         <li class="nav-item">
                                             <a href="produccion-sistemas" class="nav-link">Sistemas</a>
                                         </li>
                                     @endif
-                                    @if(Auth::user()->hasRole('admin') || Auth::user()->hasRole('asistenteCalidad') || Auth::user()->hasRole('direccionCalidad')  || Auth::user()->hasRole('asistenteproduccion') || Auth::user()->hasRole('liderproduccion'))
+                                    @if (Auth::user()->hasRole('admin') ||
+                                            Auth::user()->hasRole('asistenteCalidad') ||
+                                            Auth::user()->hasRole('direccionCalidad') ||
+                                            Auth::user()->hasRole('asistenteproduccion') ||
+                                            Auth::user()->hasRole('liderproduccion'))
                                         <li class="nav-item">
                                             <a href="formulario-calidad" class="nav-link">Formulario Calidad</a>
                                         </li>
                                     @endif
-                                    @if(Auth::user()->hasRole('admin') || Auth::user()->hasRole('supervisor_pintura') ||
-                                    Auth::user()->hasRole('pintura') || Auth::user()->hasRole('compras') ||Auth::user()->hasRole('asistenteproduccion') ||
-                                    Auth::user()->hasRole('almacen_aluminio') || Auth::user()->hasRole('liderproduccion') || Auth::user()->hasRole('direccionCalidad')  || Auth::user()->hasRole('asistenteCalidad') )
+                                    @if (Auth::user()->hasRole('admin') ||
+                                            Auth::user()->hasRole('supervisor_pintura') ||
+                                            Auth::user()->hasRole('pintura') ||
+                                            Auth::user()->hasRole('compras') ||
+                                            Auth::user()->hasRole('asistenteproduccion') ||
+                                            Auth::user()->hasRole('almacen_aluminio') ||
+                                            Auth::user()->hasRole('liderproduccion') ||
+                                            Auth::user()->hasRole('direccionCalidad') ||
+                                            Auth::user()->hasRole('asistenteCalidad'))
                                         <li class="nav-item">
                                             <a class="nav-link k" href="control-pintura">
                                                 Control Pintura
                                             </a>
                                         </li>
                                     @endif
-                                    @if(Auth::user()->hasRole('admin') || Auth::user()->hasRole('supervisor_corte') ||
-                                    Auth::user()->hasRole('corte')  || Auth::user()->hasRole('asistenteproduccion') || Auth::user()->hasRole('liderproduccion') || Auth::user()->hasRole('troquelador'))
+                                    @if (Auth::user()->hasRole('admin') ||
+                                            Auth::user()->hasRole('supervisor_corte') ||
+                                            Auth::user()->hasRole('corte') ||
+                                            Auth::user()->hasRole('asistenteproduccion') ||
+                                            Auth::user()->hasRole('liderproduccion') ||
+                                            Auth::user()->hasRole('troquelador'))
                                         <li class="nav-item">
                                             <a class="nav-link k" href="control-corte">
                                                 Control Corte
                                             </a>
                                         </li>
                                     @endif
-                                    @if(Auth::user()->hasRole('admin') || Auth::user()->hasRole('troquelador') ||
-                                    Auth::user()->hasRole('asistenteproduccion') || Auth::user()->hasRole('liderproduccion'))
+                                    @if (Auth::user()->hasRole('admin') ||
+                                            Auth::user()->hasRole('troquelador') ||
+                                            Auth::user()->hasRole('asistenteproduccion') ||
+                                            Auth::user()->hasRole('liderproduccion'))
                                         <li class="nav-item">
                                             <a class="nav-link k" href="control-troquelado">
                                                 Control Troquelado
                                             </a>
                                         </li>
                                     @endif
-                                    @if(Auth::user()->hasRole('admin') || Auth::user()->hasRole('supervisor_vidrio') ||
-                                    Auth::user()->hasRole('asistenteproduccion') || Auth::user()->hasRole('liderproduccion') || Auth::user()->hasRole('vidrio') || Auth::user()->hasRole('direccionCalidad') || Auth::user()->hasRole('asistenteCalidad'))
+                                    @if (Auth::user()->hasRole('admin') ||
+                                            Auth::user()->hasRole('supervisor_vidrio') ||
+                                            Auth::user()->hasRole('asistenteproduccion') ||
+                                            Auth::user()->hasRole('liderproduccion') ||
+                                            Auth::user()->hasRole('vidrio') ||
+                                            Auth::user()->hasRole('direccionCalidad') ||
+                                            Auth::user()->hasRole('asistenteCalidad'))
                                         <li class="nav-item">
                                             <a href="control-vidrio" class="nav-link">Control Vidrio</a>
                                         </li>
                                     @endif
-                                    @if(Auth::user()->hasRole('admin') || Auth::user()->hasRole('supervisor_ensamble') ||
-                                    Auth::user()->hasRole('asistenteproduccion') || Auth::user()->hasRole('liderproduccion') || Auth::user()->hasRole('ensamble'))
+                                    @if (Auth::user()->hasRole('admin') ||
+                                            Auth::user()->hasRole('supervisor_ensamble') ||
+                                            Auth::user()->hasRole('asistenteproduccion') ||
+                                            Auth::user()->hasRole('liderproduccion') ||
+                                            Auth::user()->hasRole('ensamble'))
                                         <li class="nav-item">
                                             <a href="control-ensamble" class="nav-link">Control Ensamble</a>
                                         </li>
                                     @endif
-                                    @if(Auth::user()->hasRole('admin') || Auth::user()->hasRole('supervisor_silicona') ||
-                                    Auth::user()->hasRole('asistenteproduccion') || Auth::user()->hasRole('liderproduccion') || Auth::user()->hasRole('supervisor_ensamble'))
+                                    @if (Auth::user()->hasRole('admin') ||
+                                            Auth::user()->hasRole('supervisor_silicona') ||
+                                            Auth::user()->hasRole('asistenteproduccion') ||
+                                            Auth::user()->hasRole('liderproduccion') ||
+                                            Auth::user()->hasRole('supervisor_ensamble'))
                                         <li class="nav-item">
                                             <a href="control-silicona" class="nav-link">Control Silicona</a>
                                         </li>
                                     @endif
-                                    @if(Auth::user()->hasRole('admin') || Auth::user()->hasRole('supervisor_calidad') ||
-                                    Auth::user()->hasRole('asistenteproduccion') || Auth::user()->hasRole('liderproduccion') || Auth::user()->hasRole('direccionCalidad') || Auth::user()->hasRole('asistenteCalidad') || Auth::user()->hasRole('supervisor_ensamble') )
+                                    @if (Auth::user()->hasRole('admin') ||
+                                            Auth::user()->hasRole('supervisor_calidad') ||
+                                            Auth::user()->hasRole('asistenteproduccion') ||
+                                            Auth::user()->hasRole('liderproduccion') ||
+                                            Auth::user()->hasRole('direccionCalidad') ||
+                                            Auth::user()->hasRole('asistenteCalidad') ||
+                                            Auth::user()->hasRole('supervisor_ensamble'))
                                         <li class="nav-item">
                                             <a href="control-calidad" class="nav-link">Control Calidad</a>
                                         </li>
@@ -289,9 +329,10 @@
                             </div>
                         </li>
                     @endif
-                    @if(Auth::user()->hasRole('admin'))
+                    @if (Auth::user()->hasRole('admin'))
                         <li class="nav-item">
-                            <a class="nav-link menu-link" href="#liquidacion_mano_obra" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarApps">
+                            <a class="nav-link menu-link" href="#liquidacion_mano_obra" data-bs-toggle="collapse"
+                                role="button" aria-expanded="false" aria-controls="sidebarApps">
                                 <i class="ri-briefcase-line"></i> <span>Liq. Mano Obra</span>
                             </a>
                             <div class="collapse menu-dropdown" id="liquidacion_mano_obra">
@@ -324,9 +365,10 @@
                             </div>
                         </li>
                     @endif
-                    @if(Auth::user()->hasRole('admin') || Auth::user()->hasRole('presupuestos') || Auth::user()->hasRole('asesor'))
+                    @if (Auth::user()->hasRole('admin') || Auth::user()->hasRole('presupuestos') || Auth::user()->hasRole('asesor'))
                         <li class="nav-item">
-                            <a class="nav-link menu-link" href="#cotizador" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarApps">
+                            <a class="nav-link menu-link" href="#cotizador" data-bs-toggle="collapse" role="button"
+                                aria-expanded="false" aria-controls="sidebarApps">
                                 <i class="ri ri-currency-line"></i> <span>Cotizador</span>
                             </a>
                             <div class="collapse menu-dropdown" id="cotizador">
@@ -359,7 +401,12 @@
                             </div>
                         </li>
                     @endif
-                    @if(Auth::user()->hasRole('admin') || Auth::user()->hasRole('contratacion') || Auth::user()->hasRole('contabilidad') || Auth::user()->hasRole('asistentecomercial') || Auth::user()->hasRole('direccionCalidad') || Auth::user()->hasRole('direccionCalidadPruebaSodeker'))
+                    @if (Auth::user()->hasRole('admin') ||
+                            Auth::user()->hasRole('contratacion') ||
+                            Auth::user()->hasRole('contabilidad') ||
+                            Auth::user()->hasRole('asistentecomercial') ||
+                            Auth::user()->hasRole('direccionCalidad') ||
+                            Auth::user()->hasRole('direccionCalidadPruebaSodeker'))
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="terceros">
                                 <i class="ri-group-line"></i> <span>Clientes</span>
@@ -375,20 +422,21 @@
                 </li> --}}
 
                 @auth
-                    @if(Auth::user()->hasRole('admin') || Auth::user()->hasRole('compras'))
+                    @if (Auth::user()->hasRole('admin') || Auth::user()->hasRole('compras'))
                         <li class="nav-item">
-                            <a class="nav-link menu-link" href="#sidebarApps" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarApps">
+                            <a class="nav-link menu-link" href="#sidebarApps" data-bs-toggle="collapse" role="button"
+                                aria-expanded="false" aria-controls="sidebarApps">
                                 <i class="ri-apps-2-line"></i> <span>Configuración</span>
                             </a>
                             <div class="collapse menu-dropdown" id="sidebarApps">
                                 <ul class="nav nav-sm flex-column">
-                                    @if(Auth::user()->hasRole('admin') || Auth::user()->hasRole('compras'))
+                                    @if (Auth::user()->hasRole('admin') || Auth::user()->hasRole('compras'))
                                         <li class="nav-item">
                                             <a href="accesorios" class="nav-link">Accesorios</a>
                                         </li>
                                     @endif
 
-                                    @if(Auth::user()->hasRole('admin'))
+                                    @if (Auth::user()->hasRole('admin'))
                                         <li class="nav-item">
                                             <a href="basicos" class="nav-link">Básicos</a>
                                         </li>
@@ -403,7 +451,7 @@
                                         </li>
                                     @endif
 
-                                    @if(Auth::user()->hasRole('admin') || Auth::user()->hasRole('compras'))
+                                    @if (Auth::user()->hasRole('admin') || Auth::user()->hasRole('compras'))
                                         <li class="nav-item">
                                             <a href="perfiles" class="nav-link">Perfiles</a>
                                         </li>
@@ -419,9 +467,10 @@
                         </li>
                     @endif
 
-                    @if(Auth::user()->hasRole('admin') || Auth::user()->hasRole('asistentecomercial'))
+                    @if (Auth::user()->hasRole('admin') || Auth::user()->hasRole('asistentecomercial'))
                         <li class="nav-item">
-                            <a class="nav-link menu-link" href="#usersApps" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="usersApps">
+                            <a class="nav-link menu-link" href="#usersApps" data-bs-toggle="collapse" role="button"
+                                aria-expanded="false" aria-controls="usersApps">
                                 <i class="ri-account-circle-line"></i> <span>Usuarios</span>
                             </a>
                             <div class="collapse menu-dropdown" id="usersApps">
@@ -861,7 +910,7 @@
                         <i class="ri-honour-line"></i> <span>@lang('translation.widgets')</span>
                     </a>
                 </li> --}}
-{{--
+                {{--
                 <li class="nav-item">
                     <a class="nav-link menu-link" href="#sidebarForms" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarForms">
                         <i class="ri-file-list-3-line"></i> <span>@lang('translation.forms')</span>
@@ -932,7 +981,7 @@
                         </ul>
                     </div>
                 </li> --}}
-{{--
+                {{--
                 <li class="nav-item">
                     <a class="nav-link menu-link" href="#sidebarCharts" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarCharts">
                         <i class="ri-pie-chart-line"></i> <span>@lang('translation.charts')</span>
@@ -1057,7 +1106,7 @@
                         </ul>
                     </div>
                 </li> --}}
-{{--
+                {{--
                 <li class="nav-item">
                     <a class="nav-link menu-link" href="#sidebarMultilevel" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarMultilevel">
                         <i class="ri-share-line"></i> <span>@lang('translation.multi-level')</span>

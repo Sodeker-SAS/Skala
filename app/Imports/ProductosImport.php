@@ -743,7 +743,7 @@ class ProductosImport implements ToCollection, WithStartRow
             }
 
             $producto_sap = precios_instalaciones_sap_items::where('item', $key['cod_sap'])->first();
-            if (!$producto_sap) {
+            if (!$producto_sap || !$lista_precios) {
                 $linea_precio_id = null;
                 $valor = 0;
             }else {
@@ -751,7 +751,7 @@ class ProductosImport implements ToCollection, WithStartRow
                     ->where('id_item_sap', $producto_sap->id)
                     ->first();
                 $linea_precio_id = $linea_precio->id ?? null;
-                $valor = (float)$linea_precio->valor * (float)$registro_contrato->campo16;
+                $valor = $linea_precio ? (float)$linea_precio->valor * (float)$registro_contrato->campo16 : 0;
             }
             // dd($lista_precios);
             

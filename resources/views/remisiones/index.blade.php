@@ -4,11 +4,65 @@ Listado Remisiones
 @section('content') 
 <div id="app">
     <div id="pagina_principal">
-        <div id="vista-principal-pc" v-if="!isMobile">
+        <comp-modal-transportadora ref="modalTransportadora" @actualizar-transportadoras="actualizarTransportadoras"></comp-modal-transportadora>
+		<comp-modal-vehiculo ref="modalVehiculo" @actualizar-vehiculos="actualizarVehiculos"></comp-modal-vehiculo>
+		<comp-modal-conductor ref="modalConductor" @actualizar-conductores="actualizarConductores"></comp-modal-conductor>
+		<div class="offcanvas offcanvas-end" tabindex="-1" id="canvasAdjuntos"
+			aria-labelledby="offcanvasRightLabel">
+			<div class="offcanvas-header bg-light">
+				<div class="d-flex w-100">
+					<h5 id="offcanvasRightLabel" class="m-0" v-if="!buscarAdjuntos">Radicado -</h5>&nbsp;
+					<h5 id="offcanvasRightLabel" class="m-0" v-if="!buscarAdjuntos"
+						v-text="registro.consecutivo_radicado"></h5>
+					<h5 id="offcanvasRightLabel" class="m-0" v-else>Buscar Plano</h5>
+				</div>
+				<button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas"
+					aria-label="Close"></button>
+			</div>
+			<div class="offcanvas-body pt-0">
+				<div class="row"  v-if="buscarAdjuntos">
+					<div class="col-12 mt-3 mb-1">
+						<h6>Código Radicado</h6>
+						<div class="d-flex">
+							<input type="number" id="txt_codigo_radicado" class="form-control"
+								placeholder="Código Radicado" @keyup.enter="BuscarPlanosRadicado()">
+							<button type="button" class="btn btn-primary mx-2" @click="BuscarPlanosRadicado()">
+								<i class=" ri-search-line me-1 align-bottom"></i>
+							</button>
+						</div>
+					</div>
+				</div>
+				<div class="row" v-if="mostrarComponenteAdjuntos">
+					<div class="col-12 mb-3">
+						<comp-lista-adjuntos :nombre-carpeta="'Planos producción'" :adjuntos="registro.adjuntos"
+							:modulo="'control-ensamble'" ref="listaAdjuntos"></comp-lista-adjuntos>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="modal fade" id="iframeModal" tabindex="-1" role="dialog"
+			aria-labelledby="iframeModalTitle" aria-hidden="true" style="width: 100% !important; ">
+			<div class="modal-dialog modal-fullscreen" role="document">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h5 class="modal-title" id="iframeModalTitle">Detalles del documento</h5>
+						<button type="button" class="btn btn-sm btn-close" data-bs-dismiss="modal"
+							aria-label="Close">
+							<span aria-hidden="true"></span>
+						</button>
+					</div>
+					<div class="modal-body">
+						<iframe id="frame_vale" src="" frameborder="0"
+							style="width:100% !important;height: 100% !important;"></iframe>
+					</div>
+				</div>
+			</div>
+		</div>
+        <div id="vista-principal-pc">
             <div id="barraSuperior" class="row">
                 <div class="col-12">
                     <div class="page-title-box d-sm-flex align-items-center">
-						<a style="cursor: pointer" @click="Volver('pc')" v-show="botonMostrar == 'Ver'"><i class="ri ri-arrow-left-s-line fs-20"></i></a>
+						<a style="cursor: pointer" @click="Volver()" v-show="botonMostrar == 'Ver' || btnMostrarRemision == 'ver'"><i class="ri ri-arrow-left-s-line fs-20"></i></a>
 						<h4 class="mb-2 mt-2" style="margin-left: 15px;">
 							Remisiones
 						</h4>
@@ -18,7 +72,93 @@ Listado Remisiones
 			<div id="listado-principal">
 				<div class="card mb-1">
 					<div class="row">
-						<div class="col-9">
+						<div class="col-12">
+							<div class="d-flex justify-content-between align-items-center">
+								<ul role="tablist" class="nav nav-tabs nav-tabs-custom nav-info mb-0 flex-grow-1">
+									<li role="presentation" class="nav-item">
+										<a id="borrador" data-bs-toggle="tab" href="#home1borrador" role="tab" aria-selected="false" tabindex="-1"
+											class="nav-link All py-3"
+											@click="CambiarModulo('radicados')"
+											:class="{ 'active': moduloActivo == 'radicados' }">
+											<i class="ri-file-edit-line me-1 align-bottom"></i>&nbsp;Radicados&nbsp;
+											<!-- <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
+													v-text="remisionesold.filter(item => item.estado == 1).length"></span> -->
+										</a>
+									</li>
+									<li role="presentation" class="nav-item">
+										<a id="despachado" data-bs-toggle="tab" href="#home3despachado" role="tab" aria-selected="false" tabindex="-1"
+											class="nav-link All py-3"
+											@click="CambiarModulo('remisiones')"
+											:class="{ 'active': moduloActivo == 'remisiones' }">
+											<i class="ri-truck-line me-1 align-bottom"></i>&nbsp;Remisiones&nbsp;
+											<!-- <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
+													v-text="remisionesold.filter(item => item.estado == 2).length"></span> -->
+										</a>
+									</li>
+								</ul>
+							</div>
+						</div>
+						<!-- <div class="col-3 d-flex align-items-center justify-content-end pe-4">
+							<button type="button" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Filtrar" data-bs-original-title="Filtrar" class="btn btn-primary shadow-none">
+								<i class="ri-filter-line align-bottom fs-14"></i>
+							</button>
+							<button type="button" class="btn btn-success ms-2" @click="NuevaRemision()">
+								<i class="ri-add-line me-1 align-middle"></i> Nueva Remisión
+							</button>
+						</div>	 -->
+					</div>
+				</div>
+				<div class="card mb-1" v-if="moduloActivo == 'radicados'">
+					<div class="row">
+						<div class="col-11">
+							<div class="d-flex justify-content-between align-items-center">
+								<ul role="tablist" class="nav nav-tabs nav-tabs-custom nav-success mb-0 flex-grow-1">
+									<li role="presentation" class="nav-item">
+										<a id="todos" data-bs-toggle="tab" href="#hometodos" role="tab" aria-selected="false" tabindex="-1"
+											class="nav-link All py-3"
+											@click="CambiarNav('todos')"
+											:class="{ 'active': estadoActivo == 'todos' }">
+											<i class="ri-apps-2-line me-1 align-bottom"></i>&nbsp;Todos&nbsp;
+											<span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
+													v-text="control_despachosold.length"></span>
+										</a>
+									</li>
+									<li role="presentation" class="nav-item">
+										<a id="borrador" data-bs-toggle="tab" href="#home1borrador" role="tab" aria-selected="false" tabindex="-1"
+											class="nav-link All py-3"
+											@click="CambiarNav('pendientes')"
+											:class="{ 'active': estadoActivo == 'pendientes' }">
+											<i class="ri-time-line me-1 align-bottom"></i>&nbsp;Pendientes&nbsp;
+											<span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
+													v-text="control_despachosold.filter(item => item.estado == 1).length"></span>
+										</a>
+									</li>
+									<li role="presentation" class="nav-item">
+										<a id="despachado" data-bs-toggle="tab" href="#home3despachado" role="tab" aria-selected="false" tabindex="-1"
+											class="nav-link All py-3"
+											@click="CambiarNav('despachado')"
+											:class="{ 'active': estadoActivo == 'despachado' }">
+											<i class="ri-checkbox-circle-line me-1 align-bottom"></i>&nbsp;Despachado&nbsp;
+											<span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
+													v-text="control_despachosold.filter(item => item.estado == 2).length"></span>
+										</a>
+									</li>
+								</ul>
+							</div>
+						</div>
+						<div class="col-1 d-flex align-items-center justify-content-end pe-4">
+							<button type="button" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Filtrar" data-bs-original-title="Filtrar" class="btn btn-primary shadow-none">
+								<i class="ri-filter-line align-bottom fs-14"></i>
+							</button>
+							<!-- <button type="button" class="btn btn-success ms-2" @click="NuevaRemision()">
+								<i class="ri-add-line me-1 align-middle"></i> Nueva Remisión
+							</button> -->
+						</div>	
+					</div>
+				</div>
+				<div class="card mb-1" v-if="moduloActivo == 'remisiones'">
+					<div class="row">
+						<div class="col-11">
 							<div class="d-flex justify-content-between align-items-center">
 								<ul role="tablist" class="nav nav-tabs nav-tabs-custom nav-success mb-0 flex-grow-1">
 									<li role="presentation" class="nav-item">
@@ -36,7 +176,7 @@ Listado Remisiones
 											class="nav-link All py-3"
 											@click="CambiarNavRemision('borrador')"
 											:class="{ 'active': estadoActivoRemision == 'borrador' }">
-											<i class="ri-time-lin me-1 align-bottom"></i>&nbsp;Borrador&nbsp;
+											<i class="ri-edit-line me-1 align-bottom"></i>&nbsp;Borrador&nbsp;
 											<span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
 													v-text="remisionesold.filter(item => item.estado == 0).length"></span>
 										</a>
@@ -46,7 +186,7 @@ Listado Remisiones
 											class="nav-link All py-3"
 											@click="CambiarNavRemision('en_proceso')"
 											:class="{ 'active': estadoActivoRemision == 'en_proceso' }">
-											<i class="ri-time-lin me-1 align-bottom"></i>&nbsp;En Proceso&nbsp;
+											<i class="ri-time-line me-1 align-bottom"></i>&nbsp;En Proceso&nbsp;
 											<span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
 													v-text="remisionesold.filter(item => item.estado == 1).length"></span>
 										</a>
@@ -64,59 +204,161 @@ Listado Remisiones
 								</ul>
 							</div>
 						</div>
-						<div class="col-3 d-flex align-items-center justify-content-end pe-4">
-							<button type="button" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Filtrar" data-bs-original-title="Filtrar" class="btn btn-primary shadow-none">
+						<div class="col-1 d-flex align-items-center">
+							<button type="button" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Filtrar" data-bs-original-title="Filtrar" class="btn btn-primary shadow-none ms-auto">
 								<i class="ri-filter-line align-bottom fs-14"></i>
-							</button>
-							<button type="button" class="btn btn-success ms-2" @click="NuevoRemision()">
-								<i class="ri-add-line me-1 align-middle"></i> Nueva Remisión
 							</button>
 						</div>	
 					</div>
 				</div>
-				<div class="card mb-1">
+				<div class="card" v-if="moduloActivo == 'radicados'">
 					<div class="card-body px-1 pt-0">
-						<div id="tabla-remisiones-movil" style="white-space: nowrap;">
-							<div class="row border-bottom mx-0 px-0" style="position: sticky; top: 0; z-index: 10;">
-								<div class="col-2 mt-2 pt-2 ps-2 pe-4">
-									<h6>Código</h6>
-								</div>
-								<div class="col-2 mt-2 pt-2">
-									<h6>Fecha</h6>
-								</div>
-								<div class="col-5 mt-2 pt-2 ps-2 pe-4">
-									<h6>Radicado</h6>
-								</div>
-								<div class="col-2 mt-2 pt-2">
-									<h6>Ciudad</h6>
-								</div>
-								<div class="col-1 mt-2 pb-2 pt-2 text-center">
-									<h6>Estado</h6>
-								</div>
-							</div>
-							<div style="max-height: 72vh; overflow-y: auto;">
-								<div class="row border-bottom card-radicado mx-0 px-0" v-for="item in remisiones" @click="MostrarRemision(item.id)" style="cursor: pointer;">
-									<div class="col-2 py-2">
-									    <h5 class="fs-13 text-truncate my-2" :class="item.codigo ? 'text-info' : 'text-muted'" v-text="item.codigo ? item.codigo : 'SIN DEFINIR'"></h5>
-									</div>
-									<div class="col-2 align-items-center py-2">
-										<p class="fs-12 text-muted text-truncate my-2 text-uppercase" v-text="formatDate(item.fecha)"></p>
-									</div>
-									<div class="col-5 py-2">
-										<div class="d-flex flex-grow-1 overflow-hidden">
-											<div>
-												<h5 class="fs-13 text-truncate mb-0 text-info" style="cursor: pointer" v-text="item.consecutivo_radicado"></h5>
-												<p class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="item.nombre_obra"></p>
+						<div id="tabla-control-despachos">
+							<div class="row border-bottom mx-1 px-0 ">
+								<div class="col-3 mt-2 pb-2 pt-2" style="left: 0">
+									<div class="row">
+										<div class="col-2 d-flex align-items-center justify-content-center px-0">
+											<div class="form-check mt-0">
+												<input class="form-check-input check-tamano" type="checkbox">
 											</div>
 										</div>
+										<div class="col-10 d-flex align-items-center">
+											<h6 class="mb-0">Fecha Creación</h6>
+										</div>
 									</div>
-									<div class="col-2 align-items-center py-2">
-										<p class="fs-12 text-muted text-truncate my-2 text-uppercase" v-text="item.ciudad"></p>
+								</div>
+								<div class="col-5 mt-2 pb-2 pt-2  d-flex align-items-center">
+									<h6 class="mb-0" >Radicado</h6>
+								</div>
+								<div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center">
+									<h6 class="mb-0">Estado</h6>
+								</div>
+								<div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
+									<h6 class="mb-0 ">Adjuntos</h6>
+								</div>
+							</div>
+							<div class="row border-bottom card-radicado mx-1 px-0 align-items-center" v-for="(item, index) in control_despachos" style="cursor: pointer;" >
+								<div class="col-3 sticky-column py-2" @click="MostrarControlDespacho(item.id,'pc')">
+									<div class="row align-items-center">
+										<div class="col-2 px-0 d-flex align-items-center justify-content-center">
+											<div class="form-check mt-0">
+												<input class="form-check-input check-tamano" type="checkbox" >
+											</div>
+										</div>
+										<div class="col-10" style="cursor: pointer;">
+											<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" v-text="convertirFechaMostrar(item.fecha)" style="cursor:pointer;"></p>
+										</div>
 									</div>
-									<div class="col-1 align-items-center text-center py-2">
-										<span class="badge bg-soft-dark my-2 text-dark" v-if="item.estado == 0">Borrador</span>
-										<span class="badge bg-soft-warning my-2 text-warning" v-if="item.estado == 1">En Proceso</span>
-										<span class="badge bg-soft-success my-2 text-success" v-if="item.estado == 2">Despachado</span>
+								</div>
+								<div class="col-5 py-2" style="cursor:pointer;" @click="MostrarControlDespacho(item.id,'pc')">
+									<div class="d-flex flex-grow-1 overflow-hidden">
+										<div>
+											<h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" style="cursor: pointer" v-text="item.consecutivo_radicado"></h5>
+											<p id="obra" class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="item.nombre_obra" ></p>
+										</div>
+									</div>
+								</div>
+								<div class="col-2 py-2" @click="MostrarControlDespacho(item.id,'pc')">
+									<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 1">Pendiente</span>
+									<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 2">Despachado</span>
+								</div>
+								<div class="col-2 py-2 text-center" style="vertical-align: middle;">
+									<button @click="AbrirOffCanvasAdjuntos(item, false)" type="button" class="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle shadow-none" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver Adjuntos">
+										<i class="ri-archive-line fs-18"></i>
+										<span class="position-absolute topbar-badge cartitem-badge fs-10 translate-middle badge rounded-pill bg-danger" v-text="item.adjuntos?.length || 0"></span>
+									</button>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="card mb-1" v-if="moduloActivo == 'remisiones'">
+					<div class="card-body px-1 pt-0">
+						<div id="tabla-remisiones">
+							<div class="row border-bottom mx-0 px-0">
+								<div class="col-4 mt-2 py-2" style="left: 0">
+									<div class="row">
+										<div class="col-6 d-flex align-items-center">
+											<h6 class="mb-0">Código</h6>
+										</div>
+										<div class="col-6 d-flex align-items-center">
+											<h6 class="mb-0">Fecha </h6>
+										</div>
+									</div>
+								</div>
+								<div class="col-6 mt-2 py-2">
+									<h6 class="mb-0">Radicado</h6>
+								</div>
+								<!-- <div class="col-3 mt-2 pt-2">
+									<h6>Ciudad</h6>
+								</div> -->
+								<div class="col-2 mt-2 py-2 text-center">
+									<h6 class="mb-0">Estado</h6>
+								</div>
+							</div>
+							<div class="row border-bottom card-radicado mx-1 px-0 align-items-center" v-for="item in remisiones" @click="MostrarRemision(item.id, 'ver')" style="cursor: pointer;">
+								<div class="col-4 sticky-column py-2">
+									<div class="row align-items-center">
+										<div class="col-6">
+											<h5 class="fs-13 text-truncate my-2 " :class="item.codigo ? 'text-info' : 'text-muted'" v-text="item.codigo ? item.codigo : 'SIN DEFINIR'"></h5>
+										</div>
+										<div class="col-6">
+											<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" v-text="convertirFechaMostrar(item.fecha)"></p>
+										</div>
+									</div>
+								</div>
+								<div class="col-6 py-2">
+									<div class="d-flex flex-grow-1 overflow-hidden">
+										<div>
+											<h5 class="fs-13 text-truncate mb-0 text-info" v-text="item.consecutivo_radicado"></h5>
+											<p class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="item.nombre_obra"></p>
+										</div>
+									</div>
+								</div>
+								<div class="col-2 align-items-center text-center py-2">
+									<span class="badge bg-soft-dark my-2 text-dark" v-if="item.estado == 0">Borrador</span>
+									<span class="badge bg-soft-warning my-2 text-warning" v-if="item.estado == 1">En Proceso</span>
+									<span class="badge bg-soft-success my-2 text-success" v-if="item.estado == 2">Despachado</span>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div id="listado-ordenes-produccion-radicados" style="display:none;">
+				<div class="card mb-1" style="position: sticky; top: 0; z-index: 11;">
+					<div class="card-body">
+						<div class="row">
+							<div class="align-content-center col-4">
+								<div class="row">
+									<div class="col-12">
+										<h6 class="mb-0">Fecha Creación</h6>
+									</div>
+									<div class="col-12">
+										<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0"
+											v-text="convertirFechaMostrar(registro.fecha)"></p>
+									</div>
+								</div>
+							</div>
+							<div class="align-content-center col-4">
+								<div class="row">
+									<div class="col-12">
+										<h6 class="mb-0">Radicado</h6>
+									</div>
+									<div class="col-12">
+										<h5 class="fs-13 text-truncate mb-2 text-info"
+											v-text="registro.consecutivo_radicado"></h5>
+									</div>
+								</div>
+							</div>
+							<div class=" align-content-center col-4">
+								<div class="row">
+									<div class="col-12">
+										<h6 class="mb-0">Obra</h6>
+									</div>
+									<div class="col-12">
+										<p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0"
+											v-text="registro.nombre_obra"></p>
 									</div>
 								</div>
 							</div>
@@ -128,228 +370,316 @@ Listado Remisiones
 				<div class="card">
 					<div class="card-header border-bottom-dashed">
 						<div class="d-flex align-items-center">
-							<h3 class="card-title mb-0 flex-grow-1">Remisión</h3>
-							<div class="flex-shrink-0">
-								<div class="d-flex gap-2 flex-wrap">
-									<button class="btn btn-sm btn-danger" @click="Volver()">
-										<i class="ri-close-circle-line align-middle me-1"></i>Cancelar 
-									</button>
-									<button class="btn btn-sm btn-success" @click="GuardarRemision()">
-										<i class="ri-save-line align-middle me-1"></i>Guardar 
-									</button>
+							<h3 class="card-title mb-0 flex-grow-1">Ordenes Producción</h3>
+							<div class="flex-shrink-0 d-flex gap-2 flex-wrap ms-auto">
+								<button class="btn btn-sm btn-success" @click="NuevaRemision()">
+									<i class="fas fa-plus"></i>&nbsp;Nueva Remisión
+								</button>
+							</div>
+						</div>
+					</div>
+					<div class="card-body px-1 py-0">
+						<div class="row border-bottom mx-1 px-0 " style="position: sticky; top: 0; z-index: 9;">
+							<div class="col-3 mt-2 py-2" style="left: 0">
+								<h6 class="mb-0">Código Orden</h6>
+							</div>
+							<div class="col-1 mt-2 py-2">
+								<h6 class="mb-0">Est.</h6>
+							</div>
+							<div class="col-2 mt-2 py-2">
+								<h6 class="mb-0">Sistema</h6>
+							</div>
+							<div class="col-2 mt-2 py-2">
+								<h6 class="mb-0">Fecha</h6>
+							</div>
+							<div class="col-1 mt-2 py-2 px-1 text-end">
+								<h6 class="mb-0">Cant.</h6>
+							</div>
+							<div class="col-1 mt-2 py-2 px-1 text-end">
+								<h6 class="mb-0">Pend.</h6>
+							</div>
+							<div class="col-2 mt-2 py-2 text-center">
+								<h6 class="mb-0">Estado</h6>
+							</div>
+						</div>
+						<div class="max-height-class">
+							<div class="row border-bottom  d-flex align-items-center card-radicado mx-1 px-0"
+								v-for="(item, index) in ordenes_produccion_radicados">
+								<div class="col-3 py-2">
+									<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0"
+										v-text="item.orden_produccion"></p>
+								</div>
+								<div class="col-1">
+									<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="completarConCeros(item.numero_estructura)"></p>
+								</div>
+								<div class="col-2">
+									<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.sistema_produccion"></p>
+								</div>
+								<div class="col-2">
+									<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="convertirFechaMostrar(item.created_at)"></p>
+								</div>
+								<div class="col-1 text-end">
+									<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.cantidad_estructuras"></p>
+								</div>
+								<div class="col-1 text-end">
+									<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.cantidad_piezas_pendientes"></p>
+								</div>
+								<div class="col-2 text-center py-2">
+									<span class="badge bg-soft-warning text-warning"
+										v-show="item.estado_calidad == 2 && item.estado_despacho != 2 && item.actividad != 0 && item.cantidad_piezas_pendientes > 0">Pendiente</span>
+									<span class="badge bg-soft-success text-success"
+										v-show="(item.estado_despacho == 2 && item.estado_calidad == 2) || item.cantidad_piezas_pendientes == 0">Despachado</span>
+									<span class="badge bg-soft-dark text-dark"
+										v-show="item.estado_calidad != 2 && item.actividad != 0 && (item.estado_despachado != 1 && item.estado_despachado != 2 && item.cantidad_piezas_pendientes > 0)">Pend. Calidad</span>
+									<span class="badge bg-soft-danger text-danger"
+										v-show="item.actividad == 0">Anulado</span>
 								</div>
 							</div>
 						</div>
 					</div>
-					<div style="padding: 1%;">
-						<div class="row">
-							<div class="form-group col-3">
-								<div class="mb-3">
-									<label class="form-label" for="">Código</label>
-									<input type="text" v-model="registroFormulario.codigo" class="form-control" placeholder="Ingrese Código" @change="GuardarRemision()">
-								</div>
-							</div>
-							<div class="form-group col-3">
-								<label class="form-label">Radicado</label>
-								<select class="form-control select2Filtro" id="sel_radicado" style="width: 100%;">
-									<option value="0">Seleccione...</option>
-									<option v-for="radicado in radicados" :value="radicado.id" v-text="radicado.codigo_radicado + ' - ' + radicado.nombre_obra"></option>
-								</select>
-							</div>
-							<div class="form-group col-3">
-								<div class="mb-3">
-									<label class="form-label" for="">Dirección Obra</label>
-									<input id="txt_direccion" type="text" class="form-control" placeholder="Dirección Obra" v-model="registroFormulario.direccion" disabled>
-								</div>
-							</div>
-							<div class="form-group col-3">
-								<div class="mb-3">
-									<label class="form-label" for="">Ciudad Obra</label>
-									<input id="txt_ciudad" type="text"  class="form-control" placeholder="Ciudad Obra" v-model="registroFormulario.ciudad" disabled>
-								</div>
-							</div>
-						</div>
-						<div class="row">
-							<div class="col-3">
-								<div class="mb-3">
-									<label class="form-label" for="">Fecha</label>
-									<input id="fecha" type="text" class="form-control" :value="formatDate(registroFormulario.fecha)" disabled/>
-								</div>
-							</div>
-							<div class="col-3">
-								<div class="d-flex justify-content-between align-items-center">
-									<label class="form-label">Transportadora</label>
-									<button type="button" class="btn btn-sm btn-ghost-success waves-effect waves-light"><i class="fas fa-plus"></i> Nuevo</button>
-								</div>
-								<select class="form-control select2Filtro" id="sel_transportadora" style="width: 100%;">
-									<option value="0">Seleccione...</option>
-									<option v-for="transportadora in transportadoras" :value="transportadora.id" v-text="transportadora.descripcion"></option>
-								</select>
-							</div>
-							<div class="col-3">
-								<div class="d-flex justify-content-between align-items-center">
-									<label class="form-label">Conductor</label>
-									<button type="button" class="btn btn-sm btn-ghost-success waves-effect waves-light"><i class="fas fa-plus"></i> Nuevo</button>
-								</div>
-								<select class="form-control select2Filtro " id="sel_conductor" style="width: 100%;">
-									<option value="0">Seleccione...</option>
-									<option v-for="conductor in conductores" :value="conductor.id" v-text="conductor.nombre + ' ' + conductor.apellido"></option>
-								</select>
-							</div>
-							<div class="col-3">
-								<div class="d-flex justify-content-between align-items-center">
-									<label class="form-label">Placa Vehículo</label>
-									<button type="button" class="btn btn-sm btn-ghost-success waves-effect waves-light"><i class="fas fa-plus"></i> Nuevo</button>
-								</div>
-								<select class="form-control select2Filtro " id="sel_vehiculo" style="width: 100%;">
-									<option value="0">Seleccione...</option>
-									<option v-for="vehiculo in vehiculos" :value="vehiculo.id" v-text="vehiculo.descripcion"></option>
-								</select>
-							</div>
-						</div>
-						<div class="row">
-							<div class="form-group col-6">
-								<div class="mb-3">
-									<label class="form-label">Sello de Seguridad</label>
-									<input v-model="registroFormulario.sello_seguridad" type="text" class="form-control" placeholder="Ingrese Sello Seguridad" @change="GuardarRemision()">
-								</div>
-							</div>
-							<div class="form-group col-6">
-								<div class="mb-3">
-									<label class="form-label">Valor</label>
-									<input id="txt_valor_remision" type="text" class="form-control" placeholder="Ingrese Valor" @input="FormatoNumeroMilesFormulario()" @change="GuardarRemision()">
-								</div>
-							</div>
-						</div>
-						<div class="row">
-							<div class="form-group">
-								<div class="col-12 mb-3 pb-2">
-									<label class="form-label">Observación</label>
-									<textarea class="form-control" v-model="registroFormulario.observaciones" id="exampleFormControlTextarea" placeholder="Ingrese Observación" rows="3" @change="GuardarRemision()"></textarea>
+
+					<div class="card-footer">
+						<div class="align-items-center justify-content-between row text-center text-sm-start">
+							<div class="col-sm d-flex">
+								<div class="text-muted">
+									Mostrando <span class="fw-semibold"
+										v-text="ordenes_produccion_radicados?.length || 0"></span> Resultados
 								</div>
 							</div>
 						</div>
 					</div>
 				</div>
+			</div>
+			<div id="formulario-remision" style="display: none;">
 				<div class="card">
-					<div class="card-header border-bottom-dashed">
+					<div class="card-header">
+						<div class="d-flex align-items-center">
+							<h3 class="card-title mb-0 flex-grow-1">Remisión</h3>
+							<div class="flex-shrink-0">
+								<div class="d-flex gap-2 flex-wrap">
+									<button class="btn btn-sm btn-danger" @click="CancelarRemision()" v-if="btnMostrarRemision != 'ver'">
+										<i class="ri-close-circle-line align-middle me-1"></i>Cancelar
+									</button>
+									<button type="button" class="btn btn-primary btn-label waves-effect waves-light btn-sm" @click="PausarRemision()" v-if="btnMostrarRemision != 'ver'">
+										<i class="ri-pause-line label-icon align-middle"></i> Pausar
+                					</button>
+									<button class="btn btn-sm btn-success" @click="ConfirmarGuardadoRemision()" v-if="btnMostrarRemision != 'ver'">
+										<i class="ri-save-line align-middle me-1"></i>Guardar
+									</button>
+									<button class="btn btn-sm btn-danger" @click="AnularRemision()" v-if="btnMostrarRemision == 'ver' && registroFormulario.estado == 0">
+										<i class="ri-close-circle-line align-middle me-1"></i>Anular 
+									</button>
+									<button class="btn btn-sm btn-warning" v-if="btnMostrarRemision == 'ver' && registroFormulario.estado == 0" @click="HabilitarEdicionRemision()">
+										<i class="ri-edit-line align-middle me-1"></i>Editar
+									</button>
+									<button class="btn btn-sm btn-danger" v-if="btnMostrarRemision == 'ver' && registroFormulario.estado != 0" @click="DescargarPDFRemision()">
+										<i class="ri-file-download-line align-middle me-1"></i>Generar PDF
+									</button>
+									<button class="btn btn-sm btn-success" v-if="btnMostrarRemision == 'ver' && registroFormulario.estado == 1" @click="FinalizarRemision()">
+										<i class="ri-check-fill align-middle me-1"></i>Despachado
+									</button>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="card-body">
+						<div class="row">
+							<div class="col-md-4 col-6 mb-3">
+								<label class="form-label">Radicado</label>
+								<p class="fs-12 text-muted text-truncate mb-0 text-uppercase"><strong>@{{registroFormulario.consecutivo_radicado}}</strong> - @{{registroFormulario.nombre_obra}}</p>
+							</div>
+							<div class="col-md-4 col-6 mb-3">
+								<label class="form-label" for="">Dirección Obra</label>
+								 <p class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="registroFormulario.direccion"></p>
+							</div>
+							<div class="col-md-4 col-6 mb-3">
+								<label class="form-label" for="">Ciudad Obra</label>
+								<p class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="registroFormulario.ciudad"></p>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-md-4 col-6 mb-3">
+								<div class="d-flex justify-content-between align-items-center">
+									<label class="form-label">Transportadora</label>
+									<button type="button" class="btn btn-sm btn-ghost-success waves-effect waves-light" @click="NuevaTransportadora()" v-if="btnMostrarRemision != 'ver'"><i class="fas fa-plus"></i> Nuevo</button>
+								</div>
+								<div v-if="btnMostrarRemision != 'ver'">
+									<select class="form-control select2Remision" id="sel_transportadora" style="width: 100%;">
+										<option value="0">Seleccione...</option>
+										<option v-for="transportadora in transportadoras" :value="transportadora.id" v-text="transportadora.descripcion"></option>
+									</select>
+								</div>
+								<p class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-if="btnMostrarRemision == 'ver'">@{{ registroFormulario.nombre_transportadora }}</p>
+							</div>
+							<div class="col-md-4 col-6 mb-3">
+								<div class="d-flex justify-content-between align-items-center">
+									<label class="form-label">Conductor</label>
+									<button type="button" class="btn btn-sm btn-ghost-success waves-effect waves-light" @click="NuevoConductor()" v-if="btnMostrarRemision != 'ver'"><i class="fas fa-plus"></i> Nuevo</button>
+								</div>
+								<div v-if="btnMostrarRemision != 'ver'">
+									<select class="form-control select2Remision " id="sel_conductor" style="width: 100%;">
+										<option value="0">Seleccione...</option>
+										<option v-for="conductor in conductores" :value="conductor.id" v-text="conductor.nombre + ' ' + conductor.apellido"></option>
+									</select>
+								</div>
+								<p class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-if="btnMostrarRemision == 'ver'">@{{ registroFormulario.nombre_conductor }} @{{ registroFormulario.apellido_conductor }}</p>
+							</div>
+							<div class="col-md-4 col-6 mb-3">
+								<div class="d-flex justify-content-between align-items-center">
+									<label class="form-label">Placa Vehículo</label>
+									<button type="button" class="btn btn-sm btn-ghost-success waves-effect waves-light" @click="NuevoVehiculo()" v-if="btnMostrarRemision != 'ver'"><i class="fas fa-plus"></i> Nuevo</button>
+								</div>
+								<div v-if="btnMostrarRemision != 'ver'">
+									<select class="form-control select2Remision " id="sel_vehiculo" style="width: 100%;">
+										<option value="0">Seleccione...</option>
+										<option v-for="vehiculo in vehiculos" :value="vehiculo.id" v-text="vehiculo.descripcion"></option>
+									</select>
+								</div>
+								<p class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-if="btnMostrarRemision == 'ver'">@{{ registroFormulario.placa_vehiculo }}</p>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-6 mb-3">
+								<label class="form-label">Sello de Seguridad</label>
+								<input v-model="registroFormulario.sello_seguridad" type="text" class="form-control" placeholder="Ingrese Sello Seguridad" @change="GuardarRemision()" v-if="btnMostrarRemision != 'ver'">
+								<p class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-if="btnMostrarRemision == 'ver'">@{{ registroFormulario.sello_seguridad }}</p>
+							</div>
+							<div class="col-6 mb-3">
+								<label class="form-label">Valor</label>
+								<input id="txt_valor_remision" type="text" class="form-control" placeholder="Ingrese Valor" @input="FormatoNumeroMilesFormulario()" @change="GuardarRemision()" v-if="btnMostrarRemision != 'ver'">
+								<p class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-if="btnMostrarRemision == 'ver'">@{{ FormatearNumeroMostrar(registroFormulario.valor) }}</p>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-md-12 mb-3">
+								<label class="form-label">Observación</label>
+								<textarea class="form-control" v-model="registroFormulario.observaciones" id="exampleFormControlTextarea" placeholder="Ingrese Observación" rows="3" @change="GuardarRemision()" v-if="btnMostrarRemision != 'ver'"></textarea>
+								<p class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-if="btnMostrarRemision == 'ver'">@{{ registroFormulario.observaciones }}</p>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="card">
+					<div class="card-header">
 						<div class="d-flex align-items-center">
 							<h3 class="card-title mb-0 flex-grow-1">Detalles</h3>
 							<div class="flex-shrink-0">
 								<div class="d-flex">
 									<input type="text" class="form-control" style="width: 300px;" id="txt_buscar_pieza_orden_produccion" placeholder="Buscar pieza..."
-										@keyup.enter="BuscarPiezaOrdenProduccion()" 
+										@keyup.enter="BuscarEtiquetaOrdenProduccion()" 
 										@focus="$event.target.select()"
+										v-if="btnMostrarRemision != 'ver'"
 									>
-									<button type="button" class="btn btn-primary ms-2" @click="BuscarPiezaOrdenProduccion()"><i class="ri-search-line me-1 align-bottom"></i></button>
+									<button type="button" class="btn btn-primary ms-2" @click="BuscarEtiquetaOrdenProduccion()" v-if="btnMostrarRemision != 'ver'"><i class="ri-search-line me-1 align-bottom"></i></button>
 								</div>
 							</div>
 						</div>
 					</div>
-					<div style="padding: 1%;">
-						<!-- <table class="table mb-0" style="border-collapse: collapse; border-spacing: 0; width: 100%; " id="table_remisiones_lines">
-							<thead class="text-muted table-light">
-								<th class="col-2">Orden Produccion</th>
-								<th class="col-4">Descripción</th>
-								<th class="col-1">Cantidad</th>
-								<th class="col-3">Observación</th>
-								<th class="col-1">Estado</th>
-								<th v-show="botonMostrar == 'editar'" class="col-1 text-center">Acciones</th>
-							</thead>
-							<tbody>
-								<tr v-for="(item, index) in remisionesLines">
-									<td class="col-2">
-										<p class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="item.orden_produccion" >-- OP --</p>
-									</td>
-									<td class="col-4">
-										<p class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="item.descripcion" ></p>
-									</td>
-									<td class="col-1">
-										<p class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="item.cantidad"></p>
-									</td>
-									<td class="col-3">
-										<p class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="item.observacion" ></p>
-									</td>
-									<td :class="botonMostrar == 'editar' ? 'col-2' : 'col-1'">
-										<span class="badge bg-soft-warning my-0 text-warning" v-show="item.estado == 1">En Planta</span>
-										<span class="badge bg-soft-success my-0 text-success" v-show="item.estado == 2">Despachado</span>
-									</td>
-									<td  v-show="botonMostrar == 'editar'" class="col-1 text-center py-0">
-										<div class="dropdown mt-2">
-											<a href="#" 
-												class="text-reset dropdown-btn d-flex align-items-center justify-content-center" 
-												data-bs-toggle="dropdown" 
-												aria-haspopup="true" 
-												aria-expanded="true">
-												<span class="text-muted">
-													<i class="mdi mdi-dots-vertical align-middle fs-20" style="cursor: pointer;"></i>
-												</span>
-											</a>
-											<div class="dropdown-menu dropdown-menu-end" data-popper-placement="bottom-end" style="position: absolute; inset: 0px 0px auto auto; margin: 0px; transform: translate(0px, 26px);">
-												<a href="#" v-show="item.estado == 1" class="dropdown-item" @click="EditarLineRemision(item.id, 'editar')">
-													<i class="ri-pencil-line align-middle"></i>&nbsp;Editar
-												</a>
-												<a href="#" v-show="item.estado == 1" class="dropdown-item" @click="EliminarRemisionLine(item.id)">
-													<i class="ri-delete-bin-6-line align-middle"></i>&nbsp;Eliminar
-												</a>
-											</div>
-										</div>
-									</td>
-								</tr>
-							</tbody>
-						</table> -->
+					<div class="card-body px-2">
 						<div class="accordion custom-accordionwithicon accordion-icon-none">
 							<div id="accordionWithicon" class="accordion">
-								<div class="accordion-item shadow alert-border-left alert-light" v-for="item in remisionesLines">
+								<div class="accordion-item" v-for="item in remisionesLines">
 									<h2 id="accordionWithicon" class="accordion-header">
-										<button type="button" data-bs-toggle="collapse" data-bs-target="#collapse" aria-expanded="false" aria-controls="collapse" class="accordion-button">
+										<button type="button" data-bs-toggle="collapse" data-bs-target="#collapse" aria-expanded="false" aria-controls="collapse" class="accordion-button" style="padding-top: .6rem !important; padding-bottom: .6rem !important;">
 											<div class="d-flex flex-wrap align-items-center w-100 gap-3">
 												<div class="me-auto">
-													<h5 class="fs-13 text-truncate mb-1 text-center">CÓDIGO OP - @{{ item.orden_produccion }}
+													<h5 class="fs-12 text-truncate mb-0 text-center">
+														@{{ item.orden_produccion }}
 													</h5>
+													<p class="text-muted mb-0 text-center">CÓDIGO OP</p>
 												</div>
 												<div class="mx-auto">
-													<h5 class="fs-13 text-truncate mb-1 text-center">
+													<h5 class="fs-12 mb-0 text-center text-truncate" style="max-width: 180px; overflow: hidden; white-space: nowrap;" data-bs-toggle="tooltip"
+													data-bs-placement="top" :title="item.descripcion">
 														@{{ item.descripcion }}
 													</h5>
+													<p class="text-muted mb-0 text-center">DESCRIPCIÓN</p>
 												</div>
 												<div class="mx-auto">
-													<h5 class="fs-13 text-truncate mb-1 text-center">
+													<h5 class="fs-12 text-truncate mb-0 text-center" data-bs-toggle="tooltip"
+													data-bs-placement="top" :title="item.ubicacion">
 														@{{ item.ubicacion }}
 													</h5>
+													<p class="text-muted mb-0 text-center">UBICACIÓN</p>
 												</div>
 												<div class="ms-auto">
-													<h5 class="fs-13 text-truncate mb-1 text-center">
-														Piezas - @{{ item.piezas.length }}
+													<h5 class="fs-12 text-truncate mb-0 text-center">
+														@{{ item.cantidad_piezas_pendientes }}
 													</h5>
+													<p class="text-muted mb-0 text-center">PEND.</p>
+												</div>
+												<div class="ms-2">
+													<h5 class="fs-12 text-truncate mb-0 text-center">
+														@{{ item.piezas.length }}
+													</h5>
+													<p class="text-muted mb-0 text-center">CONT.</p>
 												</div>
 											</div>
 										</button>
 									</h2>
 									<div id="collapse17579" aria-labelledby="headingOne" data-bs-parent="#accordionWithicon" class="accordion-collapse collapse show">
 										<div class="accordion-body px-2">
-											<div class="row border-bottom card-radicado mx-2">
-												<div class="col-4 pb-2">
-													<h4 class="fs-13 my-1">Código</h4>
-												</div>
-												<div class="col-7 pb-2">
-													<h4 class="fs-13 my-1">Observaciónes</h4>
-												</div>
-												<div class="col-1 text-center pb-2">
-													<h4 class="fs-13 my-1">Acciones</h4>
-												</div>
-											</div>
-											<div class="row border-bottom card-radicado mx-2 px-0 align-items-center" v-for="pieza in item.piezas">
-												<div class="col-4 py-2">
-													<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0">@{{ pieza.orden_produccion }}-@{{ pieza.consecutivo }}</p>
-												</div>
-												<div class="col-7 py-2">
-													<textarea class="form-control" style="height: 37.5px;" placeholder="Observaciónes" v-model="pieza.observaciones"></textarea>
-												</div>
-												<div class="col-1 text-center py-2">
-													<button type="button" class="btn btn-soft-danger btn-sm">
-														<i class="ri-delete-bin-line"></i>
+											<div class="accordion-item" v-for="pieza in item.piezas">
+												<h2 id="accordionWithicon" class="accordion-header">
+													<button type="button" data-bs-toggle="collapse" data-bs-target="#collapse" aria-expanded="false" aria-controls="collapse" class="accordion-button" style="padding-top: .6rem !important; padding-bottom: .6rem !important;">
+														<div class="d-flex flex-wrap align-items-center w-100 gap-3">
+															<div class="me-auto">
+																<h5 class="fs-12 text-truncate mb-0 text-center">
+																	@{{ completarConCeros(pieza.pieza) }}
+																</h5>
+																<p class="text-muted mb-0 text-center">PIEZA</p>
+															</div>
+															<div class="ms-auto">
+																<h5 class="fs-12 text-truncate mb-0 text-center">
+																	@{{ pieza.cantidad_etiquetas_pendientes }}
+																</h5>
+																<p class="text-muted mb-0 text-center">PEND.</p>
+															</div>
+															<div class="ms-0">
+																<h5 class="fs-12 text-truncate mb-0 text-center">
+																	@{{ pieza.etiquetas.length }}
+																</h5>
+																<p class="text-muted mb-0 text-center">CONT.</p>
+															</div>
+														</div>
 													</button>
+												</h2>
+												<div id="collapse17579" aria-labelledby="headingOne" data-bs-parent="#accordionWithicon" class="accordion-collapse collapse show">
+													<div class="accordion-body px-2">
+														<div class="row border-bottom card-radicado mx-2">
+															<div class="col-4 pb-2">
+																<h4 class="fs-13 my-1">Tipo Etiqueta</h4>
+															</div>
+															<div class="col-2 pb-2">
+																<h4 class="fs-13 my-1">Cant.</h4>
+															</div>
+															<div class="col-4 pb-2">
+																<h4 class="fs-13 my-1">Observaciones</h4>
+															</div>
+															<div class="col-2 text-center pb-2" v-if="btnMostrarRemision != 'ver'">
+																<h4 class="fs-13 my-1">Acciones</h4>
+															</div>
+														</div>
+														<div class="row border-bottom card-radicado mx-2 px-0 align-items-center" v-for="etiqueta in pieza.etiquetas">
+															<div class="col-4 py-2" :class="btnMostrarRemision == 'ver' ? 'my-1' : ''">
+																<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" data-bs-toggle="tooltip"
+																data-bs-placement="top" :title="etiqueta.tipo_etiqueta + ' - ' + etiqueta.consecutivo_etiqueta + '/' + etiqueta.consecutivo_etiqueta_total">@{{ etiqueta.tipo_etiqueta }} - @{{ etiqueta.consecutivo_etiqueta }}/@{{ etiqueta.consecutivo_etiqueta_total }}</p>
+															</div>
+															<div class="col-2 py-2" :class="btnMostrarRemision == 'ver' ? 'my-1' : ''">
+																<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0">@{{ etiqueta.cantidad || 1 }}</p>
+															</div>
+															<div class="col-4 py-2" :class="btnMostrarRemision == 'ver' ? 'my-1' : ''" >
+																<p class="text-muted text-truncate fs-12 mb-0 text-uppercase px-0" data-bs-toggle="tooltip"
+																data-bs-placement="top" :title="etiqueta.observaciones">@{{ etiqueta.observaciones }}</p>
+															</div>
+															<div class="col-2 text-center py-2" v-if="btnMostrarRemision != 'ver'">
+																<button type="button" class="btn btn-soft-danger btn-sm" data-bs-toggle="tooltip"
+																data-bs-placement="top" title="Eliminar Etiqueta" @click="EliminarRemisionLineEtiqueta(item.id_orden_produccion, pieza.pieza, etiqueta.id_remision_line)" >
+																	<i class="ri-delete-bin-line"></i>
+																</button>
+															</div>
+														</div>
+													</div>
 												</div>
 											</div>
 										</div>
@@ -360,632 +690,6 @@ Listado Remisiones
 						<div  v-if="remisionesLines.length == 0" class="card h-10 d-flex justify-content-center align-items-center" style="min-height: 10vh; box-shadow:none;" >
 							<lord-icon src="https://cdn.lordicon.com/msoeawqm.json" trigger="loop" colors="primary:#121331,secondary:#08a88a" style="width: 80px; height: 80px;"></lord-icon>
 							<h6 class="pb-2">No se han agregado piezas a la remisión</h6>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-		<div id="vista-principal-movil" v-if="isMobile">
-			<div class="row" id="filtro-modulo-movil">
-				<div class="col-12 px-1">
-					<div class="card mb-1" id="card-movil">
-						<div class="row">
-							<div class="col-9">
-								<div class="d-flex justify-content-between align-items-center">
-									<ul role="tablist" class="nav nav-tabs nav-tabs-custom nav-info mb-0 flex-grow-1">
-										<li role="presentation" class="nav-item">
-											<a id="todos" data-bs-toggle="tab" href="#hometodos" role="tab" aria-selected="false" tabindex="-1"
-												class="nav-link All py-3"
-												@click="CambiarModulo('radicados')"
-												:class="{ 'active': moduloActivo == 'radicados' }">
-												<i class="ri-survey-line me-1 align-bottom"></i>&nbsp;Radicados&nbsp;
-											</a>
-										</li>
-										<li role="presentation" class="nav-item">
-											<a id="enPlanta" data-bs-toggle="tab" href="#home1enPlanta" role="tab" aria-selected="false" tabindex="-1"
-												class="nav-link All py-3"
-												@click="CambiarModulo('remisiones')"
-												:class="{ 'active': moduloActivo == 'remisiones' }">
-												<i class="ri-truck-line me-1 align-bottom"></i>&nbsp;Remisiones&nbsp;
-											</a>
-										</li>
-									</ul>
-								</div>
-							</div>
-							<!-- <div class="col-2 d-flex align-items-center justify-content-end pe-4"> -->
-							<div class="col-3 text-end mt-2">
-								<button type="button" class="btn btn-primary shadow-none me-2" @click="MostrarFiltros()"><i class="ri-filter-line align-bottom fs-14"></i></button>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-			<div id="vista-radicados-movil" v-show="moduloActivo == 'radicados'">
-				<div id="radicados-movil">
-					<div class="row" style="position: sticky; top: 0; z-index: 11;">
-						<div class="col-12 px-1">
-							<!-- <div class="card mb-1" id="card-movil">
-								<div class="card-body pt-3 pb-0">
-									<div class="row">
-										<div class="col-10 col-md-2 px-2">
-											<div class="d-flex justify-content-between align-items-center">
-												<ul role="tablist" class="nav nav-tabs nav-tabs-custom nav-success mb-0 flex-grow-1">
-													<li role="presentation" class="nav-item">
-														<a id="todos" data-bs-toggle="tab" href="#hometodos" role="tab" aria-selected="false" tabindex="-1"
-															class="nav-link All py-3"
-															@click="CambiarNav('todos')"
-															:class="{ 'active': estadoActivo == 'todos' }">
-															<i class="ri-apps-2-line me-1 align-bottom"></i>&nbsp;Radicados&nbsp;
-														</a>
-													</li>
-													<li role="presentation" class="nav-item">
-														<a id="enPlanta" data-bs-toggle="tab" href="#home1enPlanta" role="tab" aria-selected="false" tabindex="-1"
-															class="nav-link All py-3"
-															@click="CambiarNav('enPlanta')"
-															:class="{ 'active': estadoActivo == 'enPlanta' }">
-															<i class="ri-time-lin me-1 align-bottom"></i>&nbsp;Remisiones&nbsp;
-														</a>
-													</li>
-												</ul>
-											</div>
-										</div>
-										<div class="col-2 col-md-2 px-0 mb-3 text-end">
-											<button type="button" class="btn btn-primary shadow-none me-3" @click="MostrarFiltros()">
-												<i class="ri-filter-line align-bottom fs-14"></i>
-											</button>
-										</div>
-									</div>
-								</div>
-							</div> -->
-							<!-- <button type="button" class="btn btn-primary shadow-none me-3" @click="MostrarFiltros()">
-								<i class="ri-filter-line align-bottom fs-14"></i>
-							</button> -->
-							<div class="card mb-1 px-3 py-3 pb-0" id="filtros_movil" v-show="mostrarFiltros">
-								<div class="row">
-									<div class="col-5 col-md-5 mb-3">
-										<label class="label-control">Cod radicado</label>
-										<input type="number" id="txt_cod_rad_filtro" class="form-control" placeholder="Código radicado" @keyup.enter="FiltrarRadicados()">
-									</div>
-									<div class="col-7 col-md-7">
-										<div class="row">
-											<div class="col-8 pe-0 ps-0">
-												<label class="label-control">Obra</label>
-												<select id="sel_obra" class="form-control select2Filtro" @keyup.enter="FiltrarRadicados()" >
-													<option  value="todos">Todos</option>
-													<option :value="item.consecutivo" v-for="item in obras" v-text="item.consecutivo + ' - ' +item.nombre_obra"></option>
-												</select>
-											</div>
-											<div class="col-4 pe-0 mt-auto text-end pe-2">
-												<button type="button" class="btn btn-primary " @click="FiltrarRadicados()">
-													<i class="ri-search-line fs-14 align-bottom"></i>
-												</button>
-											</div>
-										</div>
-									</div>
-									<!-- <div class="col-4 col-md-4">
-										<div class="row">
-											<div class="col-10 pe-0">
-												<label class="label-control">Estado</label>
-												<select id="sel_proceso_filtro" class="form-control select2Filtro">
-													<option value="0">Todos</option>
-													<option value="1">En Planta</option>
-													<option value="2">Despachado</option>
-												</select>
-											</div>
-											<div class="col-2 pe-0 mt-auto">
-												<button type="button" class="btn btn-primary " @click="FiltrarRadicados()">
-													<i class="ri-search-line fs-14 align-bottom"></i>
-												</button>
-											</div>
-										</div>
-									</div> -->
-								</div>
-							</div>
-						</div>
-					</div>
-					<div class="row">
-						<div class="col-12 px-1">
-							<div class="card" id="card-encabezado-movil">
-								<div class="card-body px-1 pt-0">
-									<div class="col-12 col-md-12 px-0 mb-0 py-2 border-bottom">
-										<button type="button" @click="CambiarNav('todos')"
-											:class="['btn btn-sm rounded-pill btn-light waves-effect py-2 ms-0', { activeBtnFinalizado: estadoActivo == 'todos' }]">
-											Todos
-										</button>
-	
-										<button type="button" @click="CambiarNav('enPlanta')"
-											:class="['btn btn-sm rounded-pill btn-light waves-effect', { activeBtnFinalizado: estadoActivo == 'enPlanta' }]">
-											En Planta
-											<span class="badge bg-danger ms-1 rounded-pill my-1" v-text="ordenes_produccion_radicados.filter(op => op.estado == 1).length"></span>
-										</button>
-	
-										<button type="button" @click="CambiarNav('despachado')"
-											:class="['btn btn-sm rounded-pill btn-light waves-effect', { activeBtnFinalizado: estadoActivo == 'despachado' }]">
-											Despachado
-											<span class="badge bg-danger ms-1 rounded-pill my-1" v-text="ordenes_produccion_radicados.filter(op => op.estado == 2).length"></span>
-										</button>
-									</div>
-									<div id="tabla-radicados" style="white-space: nowrap;">
-										<div class="row border-bottom mx-0 px-0" style="position: sticky; top: 0; z-index: 10;">
-											<div class="col-6 mt-2 pt-2 ps-2 pe-4">
-												<h6>Radicado</h6>
-											</div>
-											<div class="col-4 mt-2 pt-2 text-center">
-												<h6>Dirección</h6>
-											</div>
-											<div class="col-2 mt-2 pb-2 pt-2 text-center">
-												<h6>Estado</h6>
-											</div>
-										</div>
-										<div style="max-height: 72vh; overflow-y: auto;">
-											<div class="row border-bottom card-radicado mx-0 px-0" v-for="item in radicados" @click="MostrarOrdenesProduccion(item.codigo_radicado, 'movil')" style="cursor: pointer;">
-												<div class="col-6 py-2 ps-2 pe-2">
-													<div class="d-flex flex-grow-1 overflow-hidden">
-														<div>
-															<h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" style="cursor: pointer" v-text="item.codigo_radicado">-- consecutivo radicado --</h5>
-															<p id="obra" class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="item.nombre_obra" >-- nombre obra --</p>
-														</div>
-													</div>
-												</div>
-												<div class="col-4 align-items-center text-center py-2 ps-0 pe-2">
-													<!-- <p class="fs-12 text-muted text-truncate my-2 text-uppercase" v-text="item.municipio_obra + ', ' + item.direccion_obra" ></p> -->
-													<p class="fs-12 text-muted text-truncate my-2 text-uppercase" v-text="item.municipio_obra + ', ' + (item.direccion_obra ? item.direccion_obra : 'SIN DIRECCIÓN')"></p>
-												</div>
-												<div class="col-2 align-items-center text-center py-2  px-0">
-													<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 1">En Planta</span>
-													<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 2">Despachado</span>
-													<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == null">En Planta</span>
-												</div>
-											</div>
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-				<div id="listado-ordenes-produccion-radicados-movil" v-if="mostrarListadoOrdenes">
-					<div class="row" style="position: sticky; top: 0; z-index: 11;">
-						<div class="col-12 px-1">
-							<div class="card mb-1">
-								<div class="card-header p-1">
-									<!-- Botón Volver alineado a la izquierda -->
-									<a style="cursor: pointer; position: absolute; left: 10px; top: 50%; transform: translateY(-50%);" class="d-flex align-items-center text-muted fs-14" @click="Volver('movil')">
-										<i class="ri ri-arrow-left-s-line fs-20"></i>
-										<span class="ms-1">Volver</span>
-									</a>
-									<!-- Título centrado -->
-									<h5 class="text-center my-2">Órdenes Producción</h5>
-								</div>
-							</div>
-						</div>
-					</div>
-					<div class="row" v-show="countSeleccionados > 0" style="position: sticky; top: 0; z-index: 10;">
-						<div class="col-12 px-1 mt-0">
-							<div class="card mb-1">
-								<div class="card-header p-2 d-flex justify-content-end align-items-center gap-2">
-									<div v-show="countSeleccionados > 0">
-										<button type="button" class="btn btn-secondary btn-label waves-effect right waves-light d-flex align-items-center" @click="AbrirModalRemision('movil')">
-											<span class="badge bg-danger me-2">@{{countSeleccionados}}</span>
-											<i class="ri-arrow-right-s-line label-icon align-middle fs-16 ms-2"></i>
-											Despachar
-										</button>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-					<div class="row"  >
-						<div class="col-12 px-1">
-							<div class="accordion lefticon-accordion custom-icon custom-accordionwithicon accordion-border-box " :class="getClasRadicado()" id="accordionBordered">
-								<div class="accordion-item shadow mt-2 mx-0">
-									<h2 class="accordion-header" id="accordionborderedExample2" style="position: sticky; top: 0; z-index: 9;">
-										<button class="accordion-button ps-4" type="button" data-bs-toggle="collapse" aria-expanded="true" aria-controls="accor_borderedExamplecollapse2">
-											<div>
-												Radicado: @{{registroRadicado.codigo_radicado}} <br>
-												@{{ registroRadicado.nombre_obra }}
-											</div>
-											<div class="form-check mt-0 ms-auto">
-												<input class="form-check-input input-check check-tamano" @change="SeleccionarTodos()" v-model="todos_seleccionados" type="checkbox">
-											</div>
-										</button>
-									</h2>
-									<div  class="accordion-collapse collapse show" aria-labelledby="accordionborderedExample2" data-bs-parent="#accordionBordered" style="max-height: 78vh; overflow-y: auto;">
-										<div class="accordion-body" >
-											<div v-for="(item, index) in ordenes_produccion_radicados" :key="index">
-												<div class="mb-3">
-													<div class="d-flex justify-content-between align-items-center">
-														<div>
-															<h6 class="text-muted">Código Orden: <span class="text-dark">@{{item.orden_produccion}}</span></h6>
-														</div>
-														<div class="form-check mt-0">
-															<input class="form-check-input input-check check-tamano"  v-model="item.seleccionado" type="checkbox" @change="SeleccionarOrden()" type="checkbox">
-														</div>
-													</div>
-													<h6 class="text-muted">Estructura: <span class="text-dark">@{{completarConCeros(item.numero_estructura)}}</span></h6>
-													<div class="d-flex align-items-center">
-														<h6 class="text-muted">Descripción: <span class="text-dark">@{{item.descripcion}}</span></h6>
-														<!-- <span class="badge bg-soft-success text-success ms-2 mb-1" v-show="item.estado == null">En Planta</span>
-														<span class="badge bg-soft-success text-success ms-2 mb-1" v-show="item.estado == 1">En Planta</span>
-														<span class="badge bg-soft-dark text-dark ms-2 mb-1" v-show="item.estado == 2">Despachado</span> -->
-													</div>
-													<h6 class="text-muted">Cantidad: <span class="text-dark">@{{item.cantidad_estructuras}}</span></h6>
-													<h6 class="text-muted">Observación: <span class="text-dark">@{{item.observacion ? item.observacion : 'SIN OBSERVACIÓN'}}</span></h6>
-												</div>
-												<hr>
-											</div>
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-			<div id="vista-remisiones-movil" v-show="moduloActivo == 'remisiones'">
-				<div id="remisiones-movil">
-					<div class="row" style="position: sticky; top: 0; z-index: 11;">
-						<div class="col-12 px-1">
-							<div class="card mb-1 px-3 py-3 pb-0" id="filtros_movil" v-show="mostrarFiltros">
-								<div class="row">
-									<div class="col-5 col-md-5 mb-3">
-										<label class="label-control">Cod radicado</label>
-										<input type="number" id="txt_cod_rad_filtro" class="form-control" placeholder="Código radicado" @keyup.enter="FiltrarRadicados()">
-									</div>
-									<div class="col-7 col-md-7">
-										<div class="row">
-											<div class="col-8 pe-0 ps-0">
-												<label class="label-control">Obra</label>
-												<select id="sel_obra" class="form-control select2Filtro" @keyup.enter="FiltrarRadicados()" >
-													<option  value="todos">Todos</option>
-													<option :value="item.consecutivo" v-for="item in obras" v-text="item.consecutivo + ' - ' +item.nombre_obra"></option>
-												</select>
-											</div>
-											<div class="col-4 pe-0 mt-auto text-end pe-2">
-												<button type="button" class="btn btn-primary " @click="FiltrarRadicados()">
-													<i class="ri-search-line fs-14 align-bottom"></i>
-												</button>
-											</div>
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-					<div class="row">
-						<div class="col-12 px-1">
-							<div class="card" id="card-encabezado-movil">
-								<div class="card-body px-1 pt-0">
-									<div class="col-12 col-md-12 px-0 mb-0 py-2 border-bottom">
-										<button type="button" @click="CambiarNavRemision('todos')"
-											:class="['btn btn-sm rounded-pill btn-light waves-effect py-2 ms-0', { activeBtnFinalizado: estadoActivoRemision == 'todos' }]">
-											Todos
-										</button>
-	
-										<button type="button" @click="CambiarNavRemision('borrador')"
-											:class="['btn btn-sm rounded-pill btn-light waves-effect', { activeBtnFinalizado: estadoActivoRemision == 'borrador' }]">
-											Borrador
-											<span class="badge bg-danger ms-1 rounded-pill my-1" v-text="remisionesold.filter(remision => remision.estado == 1).length"></span>
-										</button>
-	
-										<button type="button" @click="CambiarNavRemision('despachado')"
-											:class="['btn btn-sm rounded-pill btn-light waves-effect', { activeBtnFinalizado: estadoActivoRemision == 'despachado' }]">
-											Despachado
-											<span class="badge bg-danger ms-1 rounded-pill my-1" v-text="remisionesold.filter(remision => remision.estado == 2).length"></span>
-										</button>
-									</div>
-									<div id="tabla-remisiones-movil" style="white-space: nowrap;">
-										<div class="row border-bottom mx-0 px-0" style="position: sticky; top: 0; z-index: 10;">
-											<div class="col-5 mt-2 pt-2 ps-2 pe-4">
-												<h6>Código</h6>
-											</div>
-											<!-- <div class="col-2 mt-2 pt-2 text-center">
-												<h6>Fecha</h6>
-											</div> -->
-											<div class="col-4 mt-2 pt-2 text-center">
-												<h6>Transportadora</h6>
-											</div>
-											<div class="col-3 mt-2 pb-2 pt-2 text-center">
-												<h6>Estado</h6>
-											</div>
-										</div>
-										<div style="max-height: 72vh; overflow-y: auto;">
-											<div class="row border-bottom card-radicado mx-0 px-0" v-for="item in remisiones" @click="MostrarRemision(item.id, 'ver')" style="cursor: pointer;">
-												<div class="col-5 py-2 ps-2 pe-2">
-													<div class="d-flex flex-grow-1 overflow-hidden">
-														<div>
-															<h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" style="cursor: pointer" v-text="item.codigo">-- Código Remisión --</h5>
-															<p class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="item.nombre_obra" >-- nombre obra --</p>
-														</div>
-													</div>
-												</div>
-												<!-- <div class="col-2 align-items-center text-center py-2 ps-0 pe-2">
-													<p class="fs-12 text-muted text-truncate my-2 text-uppercase" v-text="formatDate(item.fecha)"></p>
-												</div> -->
-												<div class="col-4 align-items-center text-center py-2 ps-0 pe-2">
-													<p class="fs-12 text-muted text-truncate my-2 text-uppercase" v-text="item.transportadora ? item.transportadora : 'SIN ASIGNAR'"></p>
-												</div>
-												<div class="col-3 align-items-center text-center py-2  px-0">
-													<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 1">En Planta</span>
-													<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 2">Despachado</span>
-												</div>
-											</div>
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-				<!-- <div id="remisiones-lines-movil" v-if="mostrarRemisionesLines">
-					<div class="row" style="position: sticky; top: 0; z-index: 11;">
-						<div class="col-12 px-1">
-							<div class="card mb-1">
-								<div class="card-header p-1">
-									<a style="cursor: pointer; position: absolute; left: 10px; top: 50%; transform: translateY(-50%);" class="d-flex align-items-center text-muted fs-14" @click="Volver('movil')">
-										<i class="ri ri-arrow-left-s-line fs-20"></i>
-										<span class="ms-1">Volver</span>
-									</a>
-									<h5 class="text-center my-2">Órdenes Producción</h5>
-								</div>
-							</div>
-						</div>
-					</div>
-					<div class="row" v-show="countSeleccionados > 0" style="position: sticky; top: 0; z-index: 10;">
-						<div class="col-12 px-1 mt-0">
-							<div class="card mb-1">
-								<div class="card-header p-2 d-flex justify-content-end align-items-center gap-2">
-									<div v-show="countSeleccionados > 0">
-										<button type="button" class="btn btn-secondary btn-label waves-effect right waves-light d-flex align-items-center" @click="AbrirModalRemision('movil')">
-											<span class="badge bg-danger me-2">@{{countSeleccionados}}</span>
-											<i class="ri-arrow-right-s-line label-icon align-middle fs-16 ms-2"></i>
-											Despachar
-										</button>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-					<div class="row"  >
-						<div class="col-12 px-1">
-							<div class="accordion lefticon-accordion custom-icon custom-accordionwithicon accordion-border-box " :class="getClasRadicado()" id="accordionBordered">
-								<div class="accordion-item shadow mt-2 mx-0">
-									<h2 class="accordion-header" id="accordionborderedExample2" style="position: sticky; top: 0; z-index: 9;">
-										<button class="accordion-button ps-4" type="button" data-bs-toggle="collapse" aria-expanded="true" aria-controls="accor_borderedExamplecollapse2">
-											<div>
-												Radicado: @{{registroRadicado.codigo_radicado}} <br>
-												@{{ registroRadicado.nombre_obra }}
-											</div>
-											<div class="form-check mt-0 ms-auto">
-												<input class="form-check-input input-check check-tamano" @change="SeleccionarTodos()" v-model="todos_seleccionados" type="checkbox">
-											</div>
-										</button>
-									</h2>
-									<div  class="accordion-collapse collapse show" aria-labelledby="accordionborderedExample2" data-bs-parent="#accordionBordered" style="max-height: 78vh; overflow-y: auto;">
-										<div class="accordion-body" >
-											<div v-for="(item, index) in ordenes_produccion_radicados" :key="index">
-												<div class="mb-3">
-													<div class="d-flex justify-content-between align-items-center">
-														<div>
-															<h6 class="text-muted">Código Orden: <span class="text-dark">@{{item.orden_produccion}}</span></h6>
-														</div>
-														<div class="form-check mt-0">
-															<input class="form-check-input input-check check-tamano"  v-model="item.seleccionado" type="checkbox" @change="SeleccionarOrden()" type="checkbox">
-														</div>
-													</div>
-													<h6 class="text-muted">Estructura: <span class="text-dark">@{{completarConCeros(item.numero_estructura)}}</span></h6>
-													<div class="d-flex align-items-center">
-														<h6 class="text-muted">Descripción: <span class="text-dark">@{{item.descripcion}}</span></h6>
-														<span class="badge bg-soft-success text-success ms-2 mb-1" v-show="item.estado == 1">En Planta</span>
-													</div>
-													<h6 class="text-muted">Cantidad: <span class="text-dark">@{{item.cantidad_estructuras}}</span></h6>
-													<h6 class="text-muted">Observación: <span class="text-dark">@{{item.observacion ? item.observacion : 'SIN OBSERVACIÓN'}}</span></h6>
-												</div>
-												<hr>
-											</div>
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div> -->
-				<div v-show="mostrarFormulario" id="formulario-encabezado-remision-pc">
-					<div class="card mb-2">
-						<div class="card-header border-bottom-dashed">
-							<div class="d-flex align-items-center">
-								<h3 class="card-title mb-0 flex-grow-1" v-text="'Remisión'"></h3>
-								<div class="flex-shrink-0">
-									<div class="d-flex gap-2 flex-wrap">
-										<button class="btn btn-sm btn-danger" @click="Volver('movilFormulario')">
-											<i class="ri-close-circle-line"></i>&nbsp;Cancelar </button>
-										<button 
-											v-if="esModoEdicion == 1" 
-											class="btn btn-sm btn-success botones" 
-											@click="EditarRemision()">
-											<i class="ri-save-line"></i>&nbsp;Actualizar 
-										</button>
-										<button 
-											v-else 
-											class="btn btn-sm btn-success botones" 
-											@click="ActualizarRemision()">
-											<i class="ri-save-line"></i>&nbsp;Guardar 
-										</button>
-									</div>
-								</div>
-							</div>
-						</div>
-						<div class="px-3">
-							<div class="row mt-3">
-								<div class="col-6">
-									<div class="mb-3">
-										<label class="form-label" for="">Código</label>
-										<input v-if="botonMostrar != 'ver'" type="text" v-model="registroFormulario.codigo" class="form-control accionRemision" placeholder="Ingrese Código">
-										<p v-if="botonMostrar == 'ver'" class="fs-12 text-muted text-truncate my-0 text-uppercase" v-text="registroFormulario.codigo"></p>
-									</div>
-								</div>
-								<div class="col-6">
-									<div class="mb-3">
-										<label class="form-label" for="">Fecha</label>
-										<input v-if="botonMostrar != 'ver'" id="fecha" type="text" class="form-control" :value="formatDate(registroFormulario.fecha)" disabled/>
-										<p v-if="botonMostrar == 'ver'" class="fs-12 text-muted text-truncate my-0 text-uppercase" v-text="formatDate(registroFormulario.fecha)"></p>
-									</div>
-								</div>
-							</div>
-							<div class="row mb-3">
-								<div class="form-group col-12">
-									<label class="form-label">Contrato</label>
-									<div v-show="botonMostrar != 'ver'">
-										<select class="form-control select2Filtro" id="sel_contrato" style="width: 100%;" disabled>
-											<option value="0">Seleccione...</option>
-											<option v-for="contrato in contratos" :value="contrato.id" v-text="contrato.consecutivo + ' - ' + contrato.nombreCliente"></option>
-										</select>
-									</div>
-									<p v-show="botonMostrar == 'ver'" class="fs-12 text-muted text-truncate my-0 text-uppercase" v-text="registroFormulario.consecutivo + ' - ' + registroFormulario.nombre_cliente"></p>
-								</div>
-							</div>
-							<div class="row">
-								<div class="form-group col-12">
-									<div class="mb-3">
-										<label class="form-label" for="">Dirección Obra</label>
-										<input v-show="botonMostrar != 'ver'" id="txt_direccion" type="text" class="form-control" v-model="registroFormulario.direccion" :disabled="true">
-										<p v-show="botonMostrar == 'ver'" class="fs-12 text-muted text-truncate my-0 text-uppercase" v-text="registroFormulario.direccion"></p>
-									</div>
-								</div>
-							</div>
-							<div class="row">
-								<div class="form-group col-12">
-									<div class="mb-3">
-										<label class="form-label" for="">Ciudad Obra</label>
-										<input v-show="botonMostrar != 'ver'" id="txt_ciudad" type="text"  class="form-control" v-model="registroFormulario.ciudad" :disabled="true">
-										<p v-show="botonMostrar == 'ver'" class="fs-12 text-muted text-truncate my-0 text-uppercase" v-text="registroFormulario.ciudad"></p>
-									</div>
-								</div>
-							</div>
-							<div class="row mb-3">
-								<div class="form-group col-6">
-									<div>
-										<label class="form-label">Sello de Seguridad</label>
-										<input v-show="botonMostrar != 'ver'" v-model="registroFormulario.sello_seguridad" type="text" class="form-control accionRemision" placeholder="Ingrese Sello de Seguridad">
-										<p v-show="botonMostrar == 'ver'" class="fs-12 text-muted text-truncate my-0 text-uppercase" v-text="registroFormulario.sello_seguridad"></p>
-									</div>
-								</div>
-								<div class="col-6">
-									<div class="d-flex justify-content-between align-items-center">
-										<label class="form-label">Transportadora</label>
-										<!-- <button class="btn btn-link text-success p-0 m-0 border-0 shadow-none text-decoration-none" @click="NuevaTransportadora()"><i class="ri-add-line"></i>&nbsp;Nuevo</button> -->
-									</div>
-									<div v-show="botonMostrar != 'ver'">
-										<!-- <select class="form-control select2Filtro" id="sel_transportadora" style="width: 100%;">
-											<option value="0">Seleccione...</option>
-											<option v-for="transportadora in transportadoras" :value="transportadora.id" v-text="transportadora.descripcion"></option>
-										</select> -->
-									</div>
-									<p v-show="botonMostrar == 'ver'" class="fs-12 text-muted text-truncate my-0 text-uppercase" v-text="registroFormulario.transportadora"></p>
-								</div>
-							</div>
-							<div class="row mb-3">
-								<div class="col-6">
-									<div class="d-flex justify-content-between align-items-center">
-										<label class="form-label">Conductor</label>
-										<!-- <button class="btn btn-link text-success p-0 m-0 border-0 shadow-none text-decoration-none" @click="NuevoConductor()"><i class="ri-add-line"></i>&nbsp;Nuevo</button> -->
-									</div>
-									<div v-show="botonMostrar != 'ver'">
-										<select class="form-control select2Filtro" id="sel_conductor" style="width: 100%;">
-											<option value="0">Seleccione...</option>
-											<option v-for="conductor in conductores" :value="conductor.id" v-text="conductor.nombre + ' ' + conductor.apellido"></option>
-										</select>
-									</div>
-									<p v-show="botonMostrar == 'ver'" class="fs-12 text-muted text-truncate my-0 text-uppercase" v-text="registroFormulario.nombre_conductor + ' ' + registroFormulario.apellido_conductor"></p>
-								</div>
-								<div class="col-6">
-									<div class="d-flex justify-content-between align-items-center">
-										<label class="form-label">Placa Vehículo</label>
-										<!-- <button class="btn btn-link text-success p-0 m-0 border-0 shadow-none text-decoration-none" @click="NuevoVehiculo()"><i class="ri-add-line"></i>&nbsp;Nuevo</button> -->
-									</div>
-									<div v-show="botonMostrar != 'ver'">
-										<select class="form-control select2Filtro" id="sel_vehiculo" style="width: 100%;">
-											<option value="0">Seleccione...</option>
-											<option v-for="vehiculo in vehiculos" :value="vehiculo.id" v-text="vehiculo.descripcion"></option>
-										</select>
-									</div>
-									<p v-if="botonMostrar == 'ver'" class="fs-12 text-muted text-truncate my-0 text-uppercase" v-text="registroFormulario.placa"></p>
-								</div>
-							</div>
-							<div class="row">
-								<div class="form-group col-12">
-									<div class="mb-3">
-										<label class="form-label">Valor</label>
-										<input v-show="botonMostrar != 'ver'" id="valorRemision" type="text" class="form-control accionRemision" placeholder="Ingrese Valor" @input="FormatoNumeroMilesFormulario()">
-										<p v-show="botonMostrar == 'ver'" class="fs-12 text-muted text-truncate my-0 text-uppercase" v-text="FormatearNumeroParaMostrar(registroFormulario.valor)"></p>
-									</div>
-								</div>
-							</div>
-							<div class="row">
-								<div class="form-group">
-									<div class="col-12 mb-3 pb-2">
-										<label class="form-label">Observación</label>
-										<textarea v-if="botonMostrar != 'ver'" class="form-control accionRemision" v-model="registroFormulario.observaciones" id="exampleFormControlTextarea" placeholder="Observación" rows="3"></textarea>
-										<p v-if="botonMostrar == 'ver'" class="fs-12 text-muted text-truncate my-0 text-uppercase" v-text="registroFormulario.observaciones"></p>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-					<div class="card">
-						<div class="card-header border-bottom-dashed">
-							<div class="d-flex align-items-center">
-								<h3 class="card-title mb-0 flex-grow-1">Detalles</h3>
-								<div class="flex-shrink-0">
-									<div class="d-flex gap-2 flex-wrap">
-										<!-- <button class="btn btn-sm btn-success botonesLines" @click="NuevoItem()">
-											<i class="fas fa-plus"></i>&nbsp;Agregar Item </button> -->
-									</div>
-								</div>
-							</div>
-						</div>
-						<div style="padding: 1%;">
-							<div id="tabla-remisiones-movil" style="white-space: nowrap;">
-								<div class="row border-bottom mx-0 px-0" style="position: sticky; top: 0; z-index: 10;">
-									<div class="col-6 mt-2 pt-2 ps-2">
-										<h6>Orden Producción</h6>
-									</div>
-									<!-- <div class="col-2 mt-2 pt-2 text-center">
-										<h6>Fecha</h6>
-									</div> -->
-									<div class="col-3 mt-2 pt-2 text-center">
-										<h6>Cantidad</h6>
-									</div>
-									<!-- <div class="col-3 mt-2 pt-2 text-center">
-										<h6>Observación</h6>
-									</div> -->
-									<div class="col-3 mt-2 pb-2 pt-2 text-center">
-										<h6>Estado</h6>
-									</div>
-								</div>
-								<div style="max-height: 72vh; overflow-y: auto;">
-									<div class="row border-bottom card-radicado mx-0 px-0" v-for="item in remisionesLines" style="cursor: pointer;">
-										<div class="col-6 py-2 ps-2 pe-2">
-											<div class="d-flex flex-grow-1 overflow-hidden">
-												<div>
-													<h5 class="fs-13 text-truncate mb-0 text-info consecutivo-radicado" style="cursor: pointer" v-text="item.orden_produccion"></h5>
-													<p class="fs-12 text-muted text-truncate mb-0 text-uppercase" v-text="item.descripcion" >-- descripcion --</p>
-												</div>
-											</div>
-										</div>
-										<div class="col-3 align-items-center text-center py-2 ps-0 pe-2">
-											<p class="fs-12 text-muted text-truncate my-2 text-uppercase" v-text="item.cantidad"></p>
-										</div>
-										<!-- <div class="col-4 align-items-center text-center py-2 ps-0 pe-2">
-											<p class="fs-12 text-muted text-truncate my-2 text-uppercase" v-text="item.observacion ? item.observacion : 'SIN OBSERVACIÓN'"></p>
-										</div> -->
-										<div class="col-3 align-items-center text-center py-2  px-0">
-											<span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 1">En Planta</span>
-											<span class="badge bg-soft-success my-2 text-success" v-show="item.estado == 2">Despachado</span>
-										</div>
-									</div>
-								</div>
-							</div>
 						</div>
 					</div>
 				</div>
@@ -1033,12 +737,6 @@ Listado Remisiones
 	}
 </style> 
 @stop @section('js') 
-<script>
-    setTimeout(() => {
-        $("#layout-wrapper").css("display", "");
-        $("#cargando-skala").css("display", "none");
-    }, 1000);
-</script>
 <script src="https://code.jquery.com/jquery-3.6.4.js" integrity="sha256-a9jBBRygX1Bh5lt8GZjXDzyOB+bWve9EiO7tROUtj/E=" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.21.1/axios.js" integrity="sha512-otOZr2EcknK9a5aa3BbMR9XOjYKtxxscwyRHN6zmdXuRfJ5uApkHB7cz1laWk2g8RKLzV9qv/fl3RPwfCuoxHQ==" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@tarekraafat/autocomplete.js@10.2.9/dist/autoComplete.min.js"></script>
@@ -1051,9 +749,14 @@ Listado Remisiones
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
-<script src="{{ URL::asset('build/js/app.js') }}"></script>
-<script src="/js/global.js"></script>
-<script src="/js/remisiones/tools.js"></script>
-<script src="/js/remisiones/remisiones.js?v=<?php echo date('YmdHis'); ?>"></script>
 <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
+<script src="{{ URL::asset('build/js/app.js') }}"></script>
+<script src="/js/global.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/base_ordenes_produccion/componentes/comp-lista-adjuntos.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/transportadoras/componenetes/comp-modal-transportadora.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/vehiculos/componentes/comp-modal-vehiculos.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/conductores/componentes/comp-modal-conductores.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/remisiones/tools.js?v={{ config('app.app_version') }}"></script>
+<script src="/js/remisiones/remisiones.js?v={{ config('app.app_version') }}"></script>
 @stop

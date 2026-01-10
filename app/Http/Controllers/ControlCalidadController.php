@@ -10,6 +10,7 @@ use App\Models\ordenes_produccion_radicados;
 use App\Models\ordenes_produccion_calidad;
 use App\Models\control_ensamble;
 use App\Models\control_silicona;
+use App\Models\control_despachos;
 date_default_timezone_set('America/Bogota');
 
 class ControlCalidadController extends Controller
@@ -43,8 +44,17 @@ class ControlCalidadController extends Controller
                             ON opc.id_orden_produccion = opr.id
                         WHERE opr.id_radicado = control_calidad.id_radicado
                         AND opr.orden_produccion IS NOT NULL
-                    ) AS fecha_finalizacion')
-                )
+                    ) AS fecha_finalizacion'),
+                    DB::raw('(
+                        SELECT COUNT(*)
+                        FROM ordenes_produccion_radicados opr
+                        WHERE opr.id_radicado = control_calidad.id_radicado
+                            AND (opr.estado_calidad IS NULL OR opr.estado_calidad = 0 OR opr.estado_calidad = 1)
+                            AND opr.actividad != 0
+                            AND opr.estado_ensamble = 2
+                            AND (opr.origen != 2 OR opr.estado_silicona = 2)
+                    ) as cantidad_ordenes_pendientes_calidad'),
+                    )
                 ->groupBy(
                     'control_calidad.id_radicado',
                     'control_calidad.estado',
@@ -81,6 +91,7 @@ class ControlCalidadController extends Controller
 
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control calidad de manera correcta","Tipo"=>"success","control_calidad"=>$control_calidad,"operariosSupervisores"=>$operariosSupervisores];
         } catch (\Throwable $th) {
+            dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema.","Tipo"=>"error"];
         }
         return json_encode($mensaje);
@@ -608,6 +619,40 @@ class ControlCalidadController extends Controller
                     }
                 }
             }
+            if ($tieneNo == false) {
+                $id_control_calidad = control_calidad::where('id_radicado', $id_radicado)->value('id');
+                // Verificar si ya existe un registro para este radicado en control_despachos
+                $existeDespacho = control_despachos::where('id_radicado', $id_radicado)->exists();
+                if (!$existeDespacho) {
+                    // Generar consecutivo
+                    $consecutivo = control_despachos::orderBy('id', 'desc')->first();
+                    $consecutivo = $consecutivo ? (int) $consecutivo->consecutivo + 1 : 1;
+                    $consecutivo = str_pad($consecutivo, 3, "0", STR_PAD_LEFT);
+                    $radicadosDespacho = DB::table('ordenes_produccion_radicados')
+                    ->where('id_radicado', $id_radicado)
+                    ->whereNotNull('orden_produccion')
+                    ->pluck('estado_despacho');
+
+                    $estado_despacho = 1; // Valor por defecto
+
+                    if ($radicadosDespacho->every(fn($estado) => $estado == 2)) {
+                        $estado_despacho = 2;
+                    }else{
+                        $estado_despacho = 1;
+                    }
+                    control_despachos::create([
+                        'id_control_calidad' => $id_control_calidad,
+                        'id_radicado' => $id_radicado,
+                        'fecha' => date('Y-m-d'),
+                        'consecutivo' => $consecutivo,  
+                        'estado' => $estado_despacho,
+                        'id_usuario_crea' => Auth::user()->id,
+                        'id_usuario_modifica' => Auth::user()->id,
+                        'created_at' => date('Y-m-d H:i:s'),
+                        'updated_at' => date('Y-m-d H:i:s'),
+                    ]);
+                }
+            }
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardo el registro de manera correcta","Tipo"=>"success", "descripcionJson"=>$descripcionJson,"estadoActual"=>$estadoActual];
         } catch (\Throwable $th) {
             dd($th);
@@ -699,6 +744,135 @@ class ControlCalidadController extends Controller
                 'error' => $th->getMessage(),
             ], 500);
         }
+    }
+    // public function GuardarEtiquetasGeneradas()
+    // {
+    //     $datos = json_decode($_POST['data']);
+    //     $etiquetas = $datos->etiquetas ?? [];
+    //     DB::beginTransaction();
+    //     try {
+    //         foreach ($etiquetas as $etiqueta) {
+    //             DB::table('ordenes_produccion_detalles')->insert([
+    //                 'id_orden_produccion' => $etiqueta->id_orden_produccion,
+    //                 'id_tipo_etiqueta' => $etiqueta->id_tipo_etiqueta,
+    //                 'pieza' => $etiqueta->numero_estructura,
+    //                 'consecutivo_etiqueta' => $etiqueta->indice,
+    //                 'codigo_producto' => $etiqueta->codigo_producto,
+    //                 'estado' => 1,
+    //                 'id_usuario_crea' => Auth::id(),
+    //                 'id_usuario_modifica' => Auth::id(),
+    //                 'created_at' => date('Y-m-d H:i:s'),
+    //                 'updated_at' => date('Y-m-d H:i:s'),
+    //             ]);
+    //         }
+    //         DB::commit();
+    //         $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se guardaron las etiquetas de manera correcta","Tipo"=>"success"];
+    //     } catch (\Throwable $th) {
+    //         dd($th);
+    //         DB::rollBack();
+    //         $mensaje = ["Titulo"=>"Error","Respuesta"=>"Ocurrió un error al guardar las etiquetas","Tipo"=>"error"];
+    //     }
+    //     return json_encode($mensaje);
+    // }
+    public function GuardarEtiquetasGeneradas()
+    {
+        $datos = json_decode($_POST['data']);
+        $etiquetas = $datos->etiquetas ?? [];
+
+        DB::beginTransaction();
+
+        try {
+
+            $respuestaEtiquetas = [];
+
+            // Agrupar por orden + tipo + pieza
+            $grupos = collect($etiquetas)->groupBy(function ($e) {
+                return $e->id_orden_produccion . '_' .
+                    $e->id_tipo_etiqueta . '_' .
+                    $e->numero_estructura;
+            });
+
+            foreach ($grupos as $grupo) {
+
+                $base = $grupo->first();
+
+                $ultimoConsecutivo = DB::table('ordenes_produccion_detalles')
+                    ->where('id_orden_produccion', $base->id_orden_produccion)
+                    ->where('id_tipo_etiqueta', $base->id_tipo_etiqueta)
+                    ->where('pieza', $base->numero_estructura)
+                    ->max('consecutivo_etiqueta');
+
+                $ultimoConsecutivo = $ultimoConsecutivo ?? 0;
+
+                $cantidad = $grupo->count();
+                $totalFinal = $ultimoConsecutivo + $cantidad;
+
+                for ($i = 1; $i <= $cantidad; $i++) {
+
+                    $consecutivoReal = $ultimoConsecutivo + $i;
+
+                    $codigoProducto =
+                        $base->orden_produccion .
+                        'PZA' .
+                        $base->numero_estructura .
+                        $base->codido_tipo_etiqueta .
+                        $consecutivoReal;
+
+                    DB::table('ordenes_produccion_detalles')->insert([
+                        'id_orden_produccion' => $base->id_orden_produccion,
+                        'id_tipo_etiqueta' => $base->id_tipo_etiqueta,
+                        'pieza' => $base->numero_estructura,
+                        'consecutivo_etiqueta' => $consecutivoReal,
+                        'codigo_producto' => $codigoProducto,
+                        'estado' => 1,
+                        'observaciones' => $base->observaciones,
+                        'cantidad' => $base->cantidad,
+                        'id_usuario_crea' => Auth::id(),
+                        'id_usuario_modifica' => Auth::id(),
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+
+                    // 👇 etiqueta final que vuelve al frontend
+                    $respuestaEtiquetas[] = [
+                        ... (array) $base,
+                        'indice' => $consecutivoReal,
+                        'cantidad_etiquetas' => $totalFinal,
+                        'codigo_producto' => $codigoProducto,
+                    ];
+                }
+            }
+
+            DB::commit();
+
+            return response()->json([
+                "Tipo" => "success",
+                "Titulo" => "Éxito",
+                "Respuesta" => "Etiquetas generadas correctamente",
+                "etiquetas" => $respuestaEtiquetas
+            ]);
+
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            dd($th);
+            return response()->json([
+                "Tipo" => "error",
+                "Titulo" => "Error",
+                "Respuesta" => "Ocurrió un error al generar las etiquetas",
+            ]);
+        }
+    }
+
+
+    public function ListarTiposEtiquetas(){
+        $tipos_etiquetas = [];
+        try {
+            $tipos_etiquetas = DB::table('tipos_etiquetas')->where('estado', 1)->get();
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listaron los tipos de etiquetas de manera correcta","Tipo"=>"success","tipos_etiquetas"=>$tipos_etiquetas];
+        } catch (\Throwable $th) {
+            $mensaje = ["Titulo"=>"Error","Respuesta"=>"Ocurrió un error al listar los tipos de etiquetas","Tipo"=>"error"];
+        }
+        return json_encode($mensaje);
     }
     
 }

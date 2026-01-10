@@ -3818,7 +3818,7 @@ function getInformacionRadicado() {
                 $mensaje = ["Titulo"=>"Información","Respuesta"=>"Por favor suba un archivo para continuar","Tipo"=>"info"]; 
             }
         } catch(\Exception $e) {
-            //  dd($e);
+             dd($e);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contacte con al administrador del sistema.","Tipo"=>"error"]; 
         }
         return json_encode($mensaje);

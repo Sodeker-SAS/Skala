@@ -2,20 +2,15 @@ Vue.component("comp-orden-produccion-etiqueta", {
     name: "comp-orden-produccion-etiqueta",
     data: function () {
         return {
-            tiposEstructura: [
-                // { id: 0, nombre: "" },
-                { id: 1, nombre: "HOJA" },
-                { id: 2, nombre: "MARCO" },
-                { id: 3, nombre: "PARAL" },
-                { id: 4, nombre: "TRAVESAÑO" },
-                { id: 5, nombre: "ALFAJÍA" },
-                { id: 6, nombre: "MODULO" },
-                { id: 7, nombre: "PAQUETE" },
-            ],
             etiquetas: [
                 {
                     tipo_estructura: "",
+                    cantidad_etiquetas: 1,
+                    id_tipo_etiqueta: 0,
+                    codido_tipo_etiqueta: "",
                     cantidad: 1,
+                    observaciones: "",
+                    is_agrupable: false,
                 }
             ],
         };
@@ -41,7 +36,12 @@ Vue.component("comp-orden-produccion-etiqueta", {
         AgregarEtiqueta() {
             this.etiquetas.push({
                 tipo_estructura: "",
+                cantidad_etiquetas: 1,
                 cantidad: 1,
+                id_tipo_etiqueta: 0,
+                codido_tipo_etiqueta: "",
+                observaciones: "",
+                is_agrupable: false,
             });
             
             const nuevoIndice = this.etiquetas.length - 1;
@@ -56,9 +56,13 @@ Vue.component("comp-orden-produccion-etiqueta", {
                 $("#" + selectId).val(0).trigger("change");
                 
                 $("#" + selectId).on("change", function() {
-                    const tipoSeleccionado = self.tiposEstructura.find(tipo => tipo.id == $(this).val());
+                    const tipoSeleccionado = self.tiposEtiquetas.find(tipo => tipo.id == $(this).val());
                     if (tipoSeleccionado) {
-                        self.etiquetas[nuevoIndice].tipo_estructura = tipoSeleccionado.nombre;
+                        self.etiquetas[nuevoIndice].tipo_estructura = tipoSeleccionado.descripcion;
+                        self.etiquetas[nuevoIndice].id_tipo_etiqueta = tipoSeleccionado.id;
+                        self.etiquetas[nuevoIndice].codido_tipo_etiqueta = tipoSeleccionado.codigo;
+                        self.etiquetas[nuevoIndice].is_agrupable = tipoSeleccionado.is_agrupable;
+                        self.etiquetas[nuevoIndice].cantidad = 1;
                     }
                 });
             });
@@ -74,9 +78,13 @@ Vue.component("comp-orden-produccion-etiqueta", {
                     });
                     
                     $("#" + selectId).on("change", function() {
-                        const tipoSeleccionado = self.tiposEstructura.find(tipo => tipo.id == $(this).val());
+                        const tipoSeleccionado = self.tiposEtiquetas.find(tipo => tipo.id == $(this).val());
                         if (tipoSeleccionado) {
-                            self.etiquetas[idx].tipo_estructura = tipoSeleccionado.nombre;
+                            self.etiquetas[idx].tipo_estructura = tipoSeleccionado.descripcion;
+                            self.etiquetas[idx].id_tipo_etiqueta = tipoSeleccionado.id;
+                            self.etiquetas[idx].codido_tipo_etiqueta = tipoSeleccionado.codigo;
+                            self.etiquetas[idx].is_agrupable = tipoSeleccionado.is_agrupable;
+                            self.etiquetas[idx].cantidad = 1;
                         }
                     });
                 }
@@ -115,7 +123,8 @@ Vue.component("comp-orden-produccion-etiqueta", {
     watch: {},
     props: [
         "item",
-        "index"
+        "index",
+        "tiposEtiquetas",
     ],
     mounted() {
         // Inicializar select2 para todas las etiquetas existentes
@@ -194,29 +203,54 @@ Vue.component("comp-orden-produccion-etiqueta", {
                     </button>
                 </div>
             </div>
-            <div class="card-body px-3 pt-1">
+            <div class="card-body px-2 pt-1">
                 <div class="row border-bottom mx-1 px-0 bg-light" style="position: sticky; top: 0; z-index: 9;">
-                    <div class="col-5 py-2" >
+                    <div class="col-3 py-2" >
                         <h6 class="mb-0">Tipo Estructura</h6>
                     </div>
-                    <div class="col-5 py-2 pe-3">
-                        <h6 class="mb-0 text-end ">Cantidad Etiquetas</h6>
+                    <div class="col-2 py-2">
+                        <h6 class="mb-0 text-center ">Cant.</h6>
                     </div>
-                    <div class="col-2 py-2 text-center">
+                    <div class="col-3 py-2">
+                        <h6 class="mb-0 text-center ">Cant. Etiquetas</h6>
+                    </div>
+                    <div class="col-3 py-2">
+                        <h6 class="mb-0 text-center ">Observaciones</h6>
+                    </div>
+                    <div class="col-1 py-2 text-center">
                         <h6 class="mb-0"></h6>
                     </div>
                 </div>
                 <div class="row border-bottom mx-1 px-0" v-for="(etiqueta, idx) in etiquetas" :key="idx">
-                    <div class="col-5 py-1">
+                    <div class="col-3 py-1 px-2">
                         <select class="form-control" :id="'sel_tipo_etiqueta_' + index + '_' + idx">
                             <option value="0">Seleccione...</option>
-                            <option :value="tipo.id" v-for="tipo in tiposEstructura" v-text="tipo.nombre"></option>
+                            <option :value="tipo.id" v-for="tipo in tiposEtiquetas" v-text="tipo.descripcion"></option>
                         </select>
                     </div>
-                    <div class="col-5 py-1">
-                        <input type="number" placeholder="Cantidad" class="form-control text-end" v-model="etiqueta.cantidad" min="1">
+                    <div class="col-2 py-1 px-2 d-flex align-items-center justify-content-center">
+                        <div class="input-step-wrapper" v-if="etiqueta.is_agrupable">
+                            <div class="input-step d-flex justify-content-center align-items-center w-100" style="margin: 0 auto;">
+                                <button type="button" class="minus" style="font-size: 22px;" @click="etiqueta.cantidad > 1 && etiqueta.cantidad--" :disabled="!etiqueta.is_agrupable">–</button>
+                                <input type="number" class="product-quantity mx-1 w-100" style="text-align: center; font-size: 14px;" v-model="etiqueta.cantidad" min="1" :disabled="!etiqueta.is_agrupable">
+                                <button type="button" class="plus" style="font-size: 22px;" @click="etiqueta.cantidad++" :disabled="!etiqueta.is_agrupable">+</button>
+                            </div>
+                        </div>
+                        <p v-else class="mb-0 text-muted fs-14">{{ etiqueta.cantidad }}</p>
                     </div>
-                    <div class="col-2 py-1 text-center">
+                    <div class="col-3 py-1 px-2">
+                        <div class="input-step-wrapper">
+                            <div class="input-step d-flex justify-content-center align-items-center w-100" style="margin: 0 auto;">
+                                <button type="button" class="minus" style="font-size: 22px;" @click="etiqueta.cantidad_etiquetas > 1 && etiqueta.cantidad_etiquetas--">–</button>
+                                <input type="number" class="product-quantity mx-1 w-100" style="text-align: center; font-size: 14px;" v-model="etiqueta.cantidad_etiquetas" min="1">
+                                <button type="button" class="plus" style="font-size: 22px;" @click="etiqueta.cantidad_etiquetas++">+</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-3 py-1 px-2">
+                        <textarea class="form-control" v-model="etiqueta.observaciones" style="height: 38px;" placeholder="Observaciones"></textarea>
+                    </div>
+                    <div class="col-1 py-1 d-flex align-items-center justify-content-center">
                         <button type="button" class="btn btn-soft-danger btn-sm" @click="eliminarEtiqueta(idx)" v-if="etiquetas.length > 1">
                             <i class="ri-delete-bin-line"></i>
                         </button>

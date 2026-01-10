@@ -31,15 +31,6 @@ let vue_control_calidad = new Vue({
         evitarCambioResponsable: false,
         buscarAdjuntos: false,
         mostrarComponenteAdjuntos: false,
-        tiposEstructura: [
-            { id: 1, nombre: "HOJA" },
-            { id: 2, nombre: "MARCO" },
-            { id: 3, nombre: "PARAL" },
-            { id: 4, nombre: "TRAVESAÑO" },
-            { id: 5, nombre: "ALFAJÍA" },
-            { id: 6, nombre: "MODULO" },
-            { id: 7, nombre: "PAQUETE" },
-        ],
     },
     methods: {
         esDispositivoMovil() {
@@ -663,13 +654,14 @@ let vue_control_calidad = new Vue({
         SeleccionarTodos() {
             this.$nextTick(() => {
                 for (const item of this.ordenes_produccion_radicados) {
-                    const seleccionado =
-                        (item.estado_ensamble == 2 &&
-                        item.estado_calidad != 2 &&
-                        item.actividad != 0 &&
-                        (item.origen != 2 || item.estado_silicona == 2)) || this.tipoUser == 'admin'
-                            ? this.todos_seleccionados
-                            : false;
+                    // const seleccionado =
+                    //     (item.estado_ensamble == 2 &&
+                    //     item.estado_calidad != 2 &&
+                    //     item.actividad != 0 &&
+                    //     (item.origen != 2 || item.estado_silicona == 2)) || this.tipoUser == 'admin'
+                    //         ? this.todos_seleccionados
+                    //         : false;
+                    const seleccionado = this.todos_seleccionados;
                     item.seleccionado = seleccionado;
 
                     // También en old
@@ -2009,6 +2001,284 @@ let vue_control_calidad = new Vue({
             const fecha = new Date().toISOString().split("T")[0];
             doc.save(`Etiquetas_${fecha}.pdf`);
         },
+        async GenerarEtiquetaPD2_FAST() {
+
+            /* ============================================================
+                1. RECOLECTAR ETIQUETAS (TEMPORALES)
+            ============================================================ */
+            let etiquetas = [];
+            let compOrdenesProduccion = this.$refs.compOrdenProduccionEtiqueta;
+
+            if (Array.isArray(compOrdenesProduccion)) {
+                for (let c = 0; c < compOrdenesProduccion.length; c++) {
+                    const comp = compOrdenesProduccion[c];
+                    for (let e = 0; e < comp.estructurasSeleccionadas.length; e++) {
+                        const estructura = comp.estructurasSeleccionadas[e];
+                        for (let t = 0; t < comp.etiquetas.length; t++) {
+                            const etiqueta = comp.etiquetas[t];
+                            console.log(etiqueta);
+                            for (let i = 0; i < etiqueta.cantidad_etiquetas; i++) {
+                                console.log(etiqueta.id_tipo_etiqueta);
+                                if (etiqueta.id_tipo_etiqueta == 0 || etiqueta.id_tipo_etiqueta == null || etiqueta.id_tipo_etiqueta == undefined) {
+                                    console.log("entro");
+                                    Swal.fire({
+                                        icon: "warning",
+                                        title: "¡Alerta!",
+                                        text: `Seleccione el tipo etiqueta para la OP: ${estructura.orden_produccion}`,
+                                    });
+                                    
+                                    return false;  
+                                }
+                                etiquetas.push({
+                                    id_orden_produccion: comp.item.id,
+                                    consecutivo_radicado: this.registro.consecutivo_radicado,
+                                    nombre_obra: this.registro.nombre_obra,
+                                    numero_estructura: estructura.consecutivo,
+                                    orden_produccion: estructura.orden_produccion,
+                                    id_tipo_etiqueta: etiqueta.id_tipo_etiqueta,
+                                    tipo_estructura_nombre: etiqueta.tipo_estructura,
+                                    codido_tipo_etiqueta: etiqueta.codido_tipo_etiqueta,
+                                    ubicacion: estructura.ubicacion,
+                                    cantidad_estructuras: estructura.cantidad_estructuras,
+                                    observaciones: etiqueta.observaciones,
+                                    cantidad: etiqueta.cantidad,
+
+                                    // ⚠️ TEMPORALES
+                                    indice: i + 1,
+                                    cantidad_etiquetas: etiqueta.cantidad_etiquetas,
+                                    codigo_producto: null,
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (!etiquetas.length) {
+                Swal.fire("Sin etiquetas", "No hay etiquetas para generar", "warning");
+                return;
+            }
+
+            /* ============================================================
+            2. GUARDAR ETIQUETAS (BACKEND DEVUELVE LAS REALES)
+            ============================================================ */
+            let registro = { etiquetas };
+
+            let etiquetasFinales = await new Promise((resolve, reject) => {
+                vue_global.ajax_peticion("GuardarEtiquetasGeneradas", registro, [
+                    (respuesta) => {
+                        if (respuesta.Tipo === "success") {
+                            resolve(respuesta.etiquetas);
+                        } else {
+                            reject(respuesta);
+                        }
+                    }
+                ]);
+            });
+
+            // 🔥 USAMOS LAS ETIQUETAS YA NORMALIZADAS
+            etiquetas = etiquetasFinales;
+        
+            /* ============================================================
+               2. LIBRERÍAS
+            ============================================================ */
+            const jsPDFCtor = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
+            const QRCodeLib = window.QRCode || window.qrcode;
+        
+            if (!jsPDFCtor || !QRCodeLib) {
+                alert("Faltan librerías jsPDF o QRCode");
+                return;
+            }
+        
+            /* ============================================================
+               3. HELPERS
+            ============================================================ */
+            async function getQrDataUrl(text, opts = {}) {
+                const safeText = text != null ? String(text) : "";
+                const size = opts.width || 256;
+                const ecLevel = opts.errorCorrectionLevel || "M";
+            
+                // 1️⃣ QRCode (qrcode.js moderno)
+                if (window.QRCode && typeof window.QRCode.toDataURL === "function") {
+                    return await window.QRCode.toDataURL(safeText, {
+                        width: size,
+                        margin: 1,
+                        errorCorrectionLevel: ecLevel,
+                    });
+                }
+            
+                // 2️⃣ QRCode con canvas
+                if (window.QRCode && typeof window.QRCode.toCanvas === "function") {
+                    const canvas = document.createElement("canvas");
+                    await window.QRCode.toCanvas(canvas, safeText, {
+                        width: size,
+                        margin: 1,
+                        errorCorrectionLevel: ecLevel,
+                    });
+                    return canvas.toDataURL("image/png");
+                }
+            
+                // 3️⃣ qrcode-generator (fallback)
+                if (typeof window.qrcode === "function") {
+                    const qr = window.qrcode(0, ecLevel);
+                    qr.addData(safeText);
+                    qr.make();
+                    return qr.createDataURL(4, 2);
+                }
+            
+                throw new Error("No se encontró ninguna librería QR compatible");
+            }
+            
+        
+            /* ============================================================
+               4. CONFIG PDF (90mm x 40mm)
+            ============================================================ */
+            const PT_MM = 2.83465;
+            const PAGE_W = 90 * PT_MM;
+            const PAGE_H = 40 * PT_MM;
+        
+            const doc = new jsPDFCtor({
+                unit: "pt",
+                format: [PAGE_W, PAGE_H],
+                orientation: "landscape",
+                compress: true,
+            });
+        
+            doc.setFont("Helvetica");
+        
+            /* ============================================================
+               5. CACHE DE QR (CLAVE DE VELOCIDAD)
+            ============================================================ */
+            const qrCache = new Map();
+        
+            /* ============================================================
+               6. GENERACIÓN ULTRA RÁPIDA
+            ============================================================ */
+            for (let i = 0; i < etiquetas.length; i++) {
+                const etq = etiquetas[i];
+        
+                if (i > 0) doc.addPage([PAGE_W, PAGE_H], "landscape");
+        
+                /* ---------- QR ---------- */
+                const qrKey = etq.codigo_producto;
+                let qrImg;
+        
+                if (qrCache.has(qrKey)) {
+                    qrImg = qrCache.get(qrKey);
+                } else {
+                    qrImg = await getQrDataUrl(qrKey);
+                    qrCache.set(qrKey, qrImg);
+                }
+        
+               /* ======================================================
+                7. DIBUJO (DISEÑO) — OPTIMIZADO SIN CAMBIOS VISUALES
+                ====================================================== */
+
+                // ===== CONSTANTES DE LAYOUT =====
+                const M_LEFT = 12 * PT_MM;
+                const M_TOP  = 4 * PT_MM;
+                const COL_LEFT_W = 50 * PT_MM;
+
+                const QR_X = PAGE_W - (28 * PT_MM);
+                const QR_Y = M_TOP + 6;
+                const QR_S = 16.5 * PT_MM;
+
+                // ===== FUENTE BASE =====
+                doc.setFont("Helvetica", "bold");
+
+                // ===== COLUMNA IZQUIERDA =====
+
+                // Radicado
+                doc.setFontSize(10.5);
+                doc.text(
+                    etq.consecutivo_radicado,
+                    M_LEFT,
+                    M_TOP + 5
+                );
+
+                // Nombre obra (con salto automático)
+                doc.setFontSize(9.5);
+                const obraLines = doc.splitTextToSize(
+                    etq.nombre_obra,
+                    COL_LEFT_W
+                );
+                doc.text(
+                    obraLines,
+                    M_LEFT,
+                    M_TOP + 19
+                );
+
+                // Detalles (NO SE TOCAN POSICIONES)
+                doc.setFontSize(8.5);
+
+                doc.text(
+                    `Cant: ${etq.cantidad}`,
+                    M_LEFT,
+                    M_TOP + 63
+                );
+                doc.text(
+                    `Pza: ${etq.numero_estructura}/${etq.cantidad_estructuras}`,
+                    M_LEFT,
+                    M_TOP + 73
+                );
+
+                doc.text(
+                    `Tipo: ${etq.tipo_estructura_nombre} - ${etq.indice}/${etq.cantidad_etiquetas}`,
+                    M_LEFT,
+                    M_TOP + 83
+                );
+
+                doc.text(
+                    `Ubic: ${etq.ubicacion || 'SIN DEFINIR'}`,
+                    M_LEFT,
+                    M_TOP + 93
+                ); 
+                /* ---------- COLUMNA DERECHA (CENTRADO REAL) ---------- */
+
+                const COL_DER_CENTER_X = PAGE_W - (15 * PT_MM);
+                const SHIFT_UP = 3 * PT_MM;
+
+                // QR
+                const QR_X_FINAL = COL_DER_CENTER_X - (QR_S / 2);
+                doc.addImage(
+                    qrImg,
+                    "PNG",
+                    QR_X_FINAL,
+                    QR_Y - SHIFT_UP,
+                    QR_S,
+                    QR_S
+                );
+
+                // Código producción
+                doc.setFontSize(10);
+                doc.setFont(undefined, "bold");
+                doc.text(
+                    String(etq.orden_produccion),
+                    COL_DER_CENTER_X,
+                    (QR_Y - SHIFT_UP) + QR_S + (4 * PT_MM),
+                    { align: "center" }
+                );
+
+                // Marca
+                doc.setFontSize(8.5);
+                doc.text(
+                    "Sodeker SAS",
+                    QR_X + 32,
+                    PAGE_H - 11,
+                    { align: "center" }
+                );
+
+            }
+        
+            /* ============================================================
+               8. GUARDAR
+            ============================================================ */
+            const fecha = new Date().toISOString().split("T")[0];
+            doc.save(`Etiquetas_${fecha}.pdf`);
+
+            //cerrar el modal
+            $("#modalGenerarEtiquetas").modal("hide");
+        },
         AbrirModalGenerarEtiquetas() {
             let ordenesSeleccionadas = this.ordenes_produccion_radicados.filter(
                 (item) => item.seleccionado
@@ -2048,6 +2318,14 @@ let vue_control_calidad = new Vue({
                 $("#modalGenerarEtiquetas").modal("show");
             });
         },
+        ListarTiposEtiquetas() {
+            this.tipos_etiquetas = [];
+            vue_global.ajax_peticion("ListarTiposEtiquetasCalidad", null, [
+                (respuesta) => {
+                    this.tipos_etiquetas = respuesta.tipos_etiquetas;
+                }
+            ]);
+        },
     },
     created() {
         $("#layout-wrapper").css("display", "");
@@ -2071,7 +2349,7 @@ let vue_control_calidad = new Vue({
 
             // Verificar si alguno tiene estado_troquelado == 2
             let algunoTieneEstadoCalidad2 = seleccionados.some(
-                (item) => item.estado_calidad == 2
+                (item) => item.estado_calidad == 2 || item.estado_ensamble == 3 || item.estado_silicona == 3 || (item.origen == 2 && item.estado_silicona != 2 || item.actividad != 0 && item.estado_ensamble != 2 && item.estado_ensamble != 3)
             );
             // Mostrar solo si todos tienen troquelado Y ninguno está en estado 2
             return !algunoTieneEstadoCalidad2;
@@ -2083,5 +2361,6 @@ let vue_control_calidad = new Vue({
         this.ObtenerRolUsuario();
         this.ListarControlCalidad();
         this.ListarDatosIniciales();
+        this.ListarTiposEtiquetas();
     },
 });

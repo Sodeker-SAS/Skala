@@ -127,8 +127,11 @@
                                     <div v-if="estadoActivo == 'finalizado'" class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center">
                                         <h6 class="mb-0">Fecha Finalización</h6>
                                     </div>
-                                    <div :class="estadoActivo == 'finalizado' ? 'col-4' : 'col-5'" class="mt-2 pb-2 pt-2  d-flex align-items-center">
+                                    <div class="col-4 mt-2 pb-2 pt-2  d-flex align-items-center">
                                         <h6 class="mb-0">Radicado</h6>
+                                    </div>
+                                    <div class="col-1 mt-2 pb-2 pt-2 d-flex align-items-center" v-if="estadoActivo != 'finalizado'">
+                                        <h6 class="mb-0">Pend.</h6>
                                     </div>
                                     <div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center">
                                         <h6 class="mb-0">Estado</h6>
@@ -163,7 +166,7 @@
                                             v-text="convertirFechaMostrar(item.fecha_finalizacion)"
                                             style="cursor:pointer;"></p>
                                     </div>
-                                    <div :class="estadoActivo == 'finalizado' ? 'col-4' : 'col-5'" class="align-items-center py-2" style="cursor:pointer;"
+                                    <div class="col-4 align-items-center py-2" style="cursor:pointer;"
                                         @click="MostrarControlCalidad(item.id,'pc')">
                                         <div class="d-flex flex-grow-1 overflow-hidden">
                                             <div>
@@ -175,6 +178,10 @@
                                                     v-text="item.nombre_obra">-- nombre obra --</p>
                                             </div>
                                         </div>
+                                    </div>
+                                    <div class="col-1 align-items-center py-2" v-if="estadoActivo != 'finalizado'">
+                                        <span class="badge bg-info text-white my-2" v-if="item.cantidad_ordenes_pendientes_calidad > 0" v-text="item.cantidad_ordenes_pendientes_calidad"></span>
+                                        <span class="badge bg-soft-primary text-primary my-2" v-else v-text="item.cantidad_ordenes_pendientes_calidad"></span>
                                     </div>
                                     <div class="col-1 align-items-center py-2"
                                         @click="MostrarControlCalidad(item.id,'pc')">
@@ -259,7 +266,7 @@
                                 <h3 class="card-title mb-0 flex-grow-1">Ordenes Producción</h3>
                                 <div class="ms-auto d-flex gap-2">
                                     <button type="button" class="btn btn-soft-primary"
-                                        v-show="countSeleccionados > 0 && tipoUser == 'admin'"
+                                        v-show="countSeleccionados > 0"
                                         @click="AbrirModalGenerarEtiquetas">
                                         <span class="badge bg-danger me-2">@{{ countSeleccionados }}</span>
                                         Generar Etiquetas
@@ -351,7 +358,7 @@
                                         <div class="row">
                                             <div class="col-1 px-0 d-flex align-items-center justify-content-center">
                                                 <div class="form-check mt-0"
-                                                    v-show="(item.estado_ensamble == 2 && item.actividad != 0 && item.estado_calidad != 2  && (item.origen != 2 || item.estado_silicona == 2) && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad'  || tipoUser == 'supervisor_ensamble')) || tipoUser == 'admin'">
+                                                    >
                                                     <input class="form-check-input check-tamano" type="checkbox"
                                                         v-model="item.seleccionado" @change="SeleccionarOrden(item)">
                                                 </div>
@@ -501,11 +508,11 @@
                                             </button>
                                         </div>
                                         <div class="col-12 col-md-2 text-end">
-                                            <button type="button" class="btn  btn-soft-info shadow-none me-1 py-1"
+                                            <button type="button" class="btn  btn-soft-info shadow-none py-1 mb-2"
                                                 @click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip"
                                                 data-bs-placement="top" title="Buscar Plano"><i
                                                     class="ri-file-search-line fs-20"></i></button>
-                                            <button type="button" class="btn btn-primary shadow-none"
+                                            <button type="button" class="btn btn-primary shadow-none ms-1 mb-2"
                                                 data-bs-toggle="tooltip" data-bs-placement="top" title="Filtros"
                                                 @click="MostrarFiltros()">
                                                 <i class="ri-filter-line align-bottom fs-14"></i>
@@ -554,8 +561,11 @@
                                             <div class="col-4 mt-2 pt-2 px-2">
                                                 <h6>Radicado</h6>
                                             </div>
-                                            <div class="col-3 mt-2 pt-2 text-center">
+                                            <div class="col-2 mt-2 pt-2 text-center">
                                                 <h6>Fecha</h6>
+                                            </div>
+                                            <div class="col-1 mt-2 pt-2 text-center">
+                                                <h6>Pend.</h6>
                                             </div>
                                             <div class="col-3 mt-2 pb-2 pt-2 text-center">
                                                 <h6>Estado</h6>
@@ -581,10 +591,15 @@
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div class="col-3 align-items-center text-center py-2  px-0"
+                                                <div class="col-2 align-items-center text-center py-2  px-0"
                                                     @click="MostrarControlCalidad(item.id,'movil')">
                                                     <p class="fs-12 text-muted text-truncate my-2 text-uppercase"
-                                                        v-text="convertirFechaMostrar(item.fecha)"></p>
+                                                    v-text="convertirFechaMostrar(item.fecha)"></p>
+                                                </div>
+                                                <div class="col-1 align-items-center text-center py-2  px-0"
+                                                    @click="MostrarControlCalidad(item.id,'movil')">
+                                                    <span class="badge bg-info text-white my-2" v-if="item.cantidad_ordenes_pendientes_calidad > 0" v-text="item.cantidad_ordenes_pendientes_calidad"></span>
+                                                    <span class="badge bg-soft-primary text-primary my-2" v-else v-text="item.cantidad_ordenes_pendientes_calidad"></span>
                                                 </div>
                                                 <div class="col-3 align-items-center text-center py-2  px-0"
                                                     @click="MostrarControlCalidad(item.id,'movil')">
@@ -632,13 +647,21 @@
                         </div>
                     </div>
                     <div class="row"
-                        v-if="countSeleccionados > 0 && mostrarBtnAsignarResponsable && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble')"
+                        v-if="countSeleccionados > 0"
                         style="position: sticky; top: 0; z-index: 10;">
                         <div class="col-12 px-1 mt-2">
                             <div class="card mb-1">
                                 <div class="card-header p-2 d-flex justify-content-end align-items-center gap-2">
-                                    <div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <button type="button" class="btn btn-soft-primary"
+                                            v-show="countSeleccionados > 0"
+                                            @click="AbrirModalGenerarEtiquetas">
+                                            <span class="badge bg-danger me-2">@{{ countSeleccionados }}</span>
+                                            Generar Etiquetas
+                                        </button>
                                         <button type="button"
+                                            v-if="countSeleccionados > 0 && mostrarBtnAsignarResponsable &&
+											(tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble')"
                                             class="btn btn-secondary btn-label waves-effect right waves-light d-flex align-items-center"
                                             @click="AbrirModalAsignarResponsables()">
                                             <span class="badge bg-danger me-2">@{{ countSeleccionados }}</span>
@@ -692,7 +715,7 @@
                                                                     class="text-dark">@{{ item.orden_produccion }}</span></h6>
                                                         </div>
                                                         <div class="form-check mt-0"
-                                                            v-show="item.estado_ensamble == 2 && item.actividad != 0 && item.estado_calidad != 2  && (item.origen != 2 || item.estado_silicona == 2) && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble')">
+                                                            >
                                                             <input class="form-check-input check-tamano" type="checkbox"
                                                                 v-model="item.seleccionado"
                                                                 @change="SeleccionarOrden(item)">
@@ -700,6 +723,8 @@
                                                     </div>
                                                     <h6 class="text-muted">Estructura: <span
                                                             class="text-dark">@{{ completarConCeros(item.numero_estructura) }}</span></h6>
+                                                    <h6 class="text-muted">Cantidad: <span
+                                                            class="text-dark">@{{ item.cantidad_estructuras }}</span></h6>
                                                     <h6 class="text-muted">Origen: <span
                                                             class="text-dark">@{{ item.origen == 2 ? 'Silicona' : 'Ensamble' }}</span></h6>
                                                     <h6 class="text-muted">Fin Origen: <span
@@ -969,10 +994,11 @@
                 </div>
             </div>
             <div class="modal fade" id="modalGenerarEtiquetas" tabindex="-1" role="dialog" aria-labelledby="modalGenerarEtiquetasLabel" aria-hidden="true">
-                <div class="modal-dialog modal-xl">
+                <div class="modal-dialog modal-fullscreen">
                     <div class="modal-content">
                         <div class="modal-header pb-3 bg-light">
                             <h5 class="modal-title" id="modalGenerarEtiquetasLabel">Generar Etiquetas</h5>
+                            <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body px-0">
                             <div style="max-height: 500px; overflow-y: auto; scrollbar-width: thin;  ">
@@ -983,6 +1009,7 @@
                                         :key="item.id" 
                                         :item="item" 
                                         :index="index"
+                                        :tipos-etiquetas="tipos_etiquetas"
                                         ref="compOrdenProduccionEtiqueta"
                                     >
                                     </comp-orden-produccion-etiqueta>  
@@ -991,7 +1018,8 @@
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cerrar</button>
-                            <button type="button" class="btn btn-success btn-sm" @click="GenerarEtiquetaPD2()" >Generar</button>
+                            <!-- <button type="button" class="btn btn-success btn-sm" @click="GenerarEtiquetaPD2()" >Generar</button> -->
+                            <button type="button" class="btn btn-success btn-sm" @click="GenerarEtiquetaPD2_FAST()" >Generar</button>
                         </div>
                     </div>
                 </div>
@@ -1079,6 +1107,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.4/qrcode.min.js"></script>
+
 
 
     <script src="https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js"></script>

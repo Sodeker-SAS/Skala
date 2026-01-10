@@ -7,6 +7,8 @@ use App\Models\remisiones;
 use App\Models\contratos;
 use App\Models\remisiones_lines;
 use App\Models\ordenes_produccion_despachos;
+use App\Models\ordenes_produccion_detalles;
+use App\Models\ordenes_produccion_radicados;
 class remisionesController extends Controller
 {
     public function index()
@@ -25,13 +27,14 @@ class remisionesController extends Controller
                     ->join('obras', 'contratos.idObra', 'obras.id')
                     ->join('municipios', 'obras.idMunicipio', 'municipios.id_municipio')
                     ->join('departamentos', 'municipios.departamento_id', 'departamentos.id_departamento')
+                    ->where('remisiones.estado', '!=', 3)
                     ->select(
                         'remisiones.*',
                         'obras.nombre as nombre_obra',
                         'radicaciones.consecutivo as consecutivo_radicado',
                         DB::raw("CONCAT(municipios.municipio, ' - ', departamentos.departamento) as ciudad")
                     )
-                    ->orderBy('remisiones.created_at', 'desc')
+                    ->orderBy('remisiones.codigo', 'desc')
                     ->get();
             $mensaje = [
                 "Titulo" => "Éxito", "Respuesta"=> "Se listaron Remisiones de manera correcta", "Tipo"=> "success", "remisiones" => $remisiones
@@ -45,51 +48,53 @@ class remisionesController extends Controller
         return json_encode($mensaje);
     }
 
-    public function ListarRadicadosRemisiones(){
+    public function ListarControlDespachos(){
         $tipoUser = Auth::user()->roles->first()->id;
         try {
-            $idsRadicados = DB::table('ordenes_produccion_radicados')
-                            ->whereIn('actividad', [6, 13])
-                            ->distinct()
-                            ->pluck('id_radicado');
+            // Paso 1: Obtener los registros principales
+            $control_despachos = DB::table('control_despachos')
+                ->join('radicaciones', 'control_despachos.id_radicado', '=', 'radicaciones.id')
+                ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
+                ->join('obras', 'contratos.idObra', '=', 'obras.id')
+                ->join('municipios', 'obras.idMunicipio', '=', 'municipios.id_municipio')
+                ->join('departamentos', 'municipios.departamento_id', '=', 'departamentos.id_departamento')
+                ->select(
+                    DB::raw('MIN(control_despachos.id) as id'),
+                    'control_despachos.id_radicado',
+                    'control_despachos.estado',
+                    'obras.nombre as nombre_obra',
+                    'radicaciones.consecutivo as consecutivo_radicado',
+                    'control_despachos.fecha',
+                    'control_despachos.consecutivo',
+                    'obras.direccion as direccion_obra',
+                    DB::raw('CONCAT(municipios.municipio, " - ", departamentos.departamento) as ciudad_obra'),
+                )
+                ->groupBy(
+                    'control_despachos.id_radicado',
+                    'control_despachos.estado',
+                    'obras.nombre',
+                    'radicaciones.consecutivo',
+                    'control_despachos.fecha',
+                    'control_despachos.consecutivo'
+                )
+                ->get();
 
-            $radicados = DB::table('radicaciones')
-                            // ->join('ordenes_produccion_radicados', 'radicaciones.id', '=', 'ordenes_produccion_radicados.id_radicado')
-                            ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
-                            ->join('obras', 'contratos.idObra', '=', 'obras.id')
-                            ->join('municipios', 'obras.idMunicipio', 'municipios.id_municipio')
-                            ->join('departamentos', 'municipios.departamento_id', 'departamentos.id_departamento')
-                            ->leftJoin('control_despachos', 'radicaciones.id', 'control_despachos.id_radicado')
-                            ->whereIn('radicaciones.id', $idsRadicados)
-                            ->select(
-                                'radicaciones.id as id',
-                                'radicaciones.consecutivo as codigo_radicado',
-                                'obras.nombre as nombre_obra',
-                                DB::raw("CONCAT(municipios.municipio, ' - ', departamentos.departamento) as municipio_obra"),
-                                'obras.direccion as direccion_obra',
-                                'radicaciones.estado as estado',
-                                'radicaciones.idContrato as idContrato',
-                                'control_despachos.estado as estado'
-                            )
-                            ->get();
+            // Paso 2: Obtener todos los adjuntos de tipo 2 en una sola consulta
+            $idsRadicados = $control_despachos->pluck('id_radicado')->unique()->toArray();
 
-            // $ordenes_produccion_radicados = DB::table('ordenes_produccion_radicados')
-            //                 ->join('radicaciones', 'ordenes_produccion_radicados.id_radicado', '=', 'radicaciones.id')
-            //                 ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
-            //                 ->join('obras', 'contratos.idObra', '=', 'obras.id')
-            //                 // ->join('municipios', 'obras.idMunicipio', 'municipios.id_municipio')
-            //                 ->whereIn('ordenes_produccion_radicados.actividad', [6, 13])
-            //                 ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
-            //                 ->select(
-            //                     'ordenes_produccion_radicados.orden_produccion as codigo_orden',
-            //                     'ordenes_produccion_radicados.numero_estructura as numero_estructura',
-            //                     'ordenes_produccion_radicados.descripcion as descripcion',
-            //                     'ordenes_produccion_radicados.cantidad_estructuras as cantidad_estructuras',
-            //                     // 'ordenes_produccion_radicados.observacion as observacion'
-            //                 )
-            //                 ->get();
+            $adjuntos = DB::table('ingenierias_adjuntos')
+                ->where('tipo_documento', 2)
+                ->whereIn('id_radicacion', $idsRadicados)
+                ->get()
+                ->groupBy('id_radicacion');
+
+            // Paso 3: Asociar los adjuntos a cada item
+            foreach ($control_despachos as $item) {
+                $item->adjuntos = $adjuntos[$item->id_radicado] ?? collect(); // colección vacía si no hay
+            }
+
             $mensaje = [
-                "Titulo" => "Éxito", "Respuesta"=> "Se listo control corte de manera correcta", "Tipo"=> "success", "radicados" => $radicados, "tipoUser" => $tipoUser];
+                "Titulo" => "Éxito", "Respuesta"=> "Se listo control despacho de manera correcta", "Tipo"=> "success", "control_despachos" => $control_despachos, "tipoUser" => $tipoUser];
         } catch (\Throwable $th) {
             dd($th);
             $mensaje = [
@@ -98,7 +103,75 @@ class remisionesController extends Controller
         }
         return json_encode($mensaje);
     }
+    public function MostrarControlDespacho(){
+        $datos = json_decode($_POST['data']);
+        try {
+            $id_radicado = DB::table('control_despachos')
+                ->select('control_despachos.id_radicado')
+                ->where('control_despachos.id', $datos->id)
+                ->value('id_radicado');
 
+            // 1. Obtener las órdenes de producción según el radicado y demás condiciones
+            $ordenes_produccion_radicados = DB::table('ordenes_produccion_radicados')
+                ->leftJoin('produccion_sistemas', 'ordenes_produccion_radicados.id_sistema_produccion', '=', 'produccion_sistemas.id')
+                ->select(
+                    'ordenes_produccion_radicados.id',
+                    'ordenes_produccion_radicados.numero_estructura',
+                    'ordenes_produccion_radicados.orden_produccion',
+                    'ordenes_produccion_radicados.cantidad_estructuras',
+                    'ordenes_produccion_radicados.estado_despacho',
+                    'ordenes_produccion_radicados.estado_calidad',
+                    'ordenes_produccion_radicados.actividad',
+                    'ordenes_produccion_radicados.created_at',
+                    DB::raw('COALESCE(produccion_sistemas.descripcion, "Sin definir") as sistema_produccion')
+                )
+                ->where('ordenes_produccion_radicados.id_radicado', $id_radicado)
+                ->whereNotIn('ordenes_produccion_radicados.actividad', [10, 11, 12, 8, 14, 15])
+                ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
+                ->groupBy(
+                    'ordenes_produccion_radicados.id',
+                    'ordenes_produccion_radicados.orden_produccion',
+                    'ordenes_produccion_radicados.cantidad_estructuras',
+                    'ordenes_produccion_radicados.numero_estructura',
+                    'ordenes_produccion_radicados.estado_despacho',
+                    'ordenes_produccion_radicados.estado_calidad',
+                    'ordenes_produccion_radicados.actividad',
+                    'ordenes_produccion_radicados.created_at',
+                    'produccion_sistemas.descripcion'
+                )
+                ->orderByRaw("
+                    CASE
+                        WHEN ordenes_produccion_radicados.actividad = 0 THEN 0
+                        WHEN ordenes_produccion_radicados.estado_despacho = 1 THEN 1
+                        WHEN ordenes_produccion_radicados.estado_despacho = 2 THEN 2
+                        WHEN ordenes_produccion_radicados.estado_calidad = 1 THEN 3
+                        ELSE 4
+                    END
+                ")
+                ->get();
+
+            // 2. Para cada orden de producción, contar piezas con al menos una etiqueta en estado = 1
+            foreach ($ordenes_produccion_radicados as $op) {
+                // Traemos todas las piezas distintas para ese id_orden_produccion
+                $piezasConEstado1 = DB::table('ordenes_produccion_detalles')
+                    ->where('id_orden_produccion', $op->id)
+                    ->where('estado', 1)
+                    ->distinct('pieza')
+                    ->pluck('pieza');
+                // El total de piezas en estado 1 es la cantidad de diferentes piezas que tienen al menos una etiqueta en estado 1
+                $op->cantidad_piezas_pendientes = $piezasConEstado1->count();
+            }
+            $mensaje = [
+                "Titulo" => "Éxito", "Respuesta"=> "Se listaron Ordenes de Producción de manera correcta", "Tipo"=> "success", "ordenes_produccion_radicados" => $ordenes_produccion_radicados
+            ];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = [
+                "Titulo" => "Error", "Respuesta" => "Algo salio mal contactese con el administrador del sistema.", "Tipo" => "error"
+            ];
+        }
+        return json_encode($mensaje);
+    }    
     public function ListarOrdenesProduccionRadicados(){
         $datos = json_decode($_POST['data']);
         $tipoUser = Auth::user()->roles->first()->id;
@@ -195,11 +268,27 @@ class remisionesController extends Controller
         $valor = $datos->valor ?? null;
         $observaciones = $datos->observaciones ?? null;
         $estado = $datos->estado ?? null;
+        $estado_anterior = null;
+        DB::beginTransaction();
         try {
             if ($id == null) {
                 $remision = new remisiones();
             }else{
                 $remision = remisiones::find($id);
+            }
+            $estado_anterior = $remision->estado ?? 0;
+            if ($estado == 1 && $estado_anterior == 0) {
+                // Generar el código de la remisión automáticamente si es una nueva remisión
+                // Buscar el código mayor existente
+                $ultimaRemision = remisiones::orderBy('codigo', 'desc')->first();
+                if ($ultimaRemision && isset($ultimaRemision->codigo) && is_string($ultimaRemision->codigo) && preg_match('/^\d+$/', $ultimaRemision->codigo)) {
+                    // Sumarle 1 al último código y rellenar con ceros a la izquierda hasta 3 dígitos
+                    $nuevoCodigo = str_pad((intval($ultimaRemision->codigo) + 1), 3, '0', STR_PAD_LEFT);
+                } else {
+                    // Si no hay remisiones previas, iniciar en 001
+                    $nuevoCodigo = '001';
+                }
+                $codigo = $nuevoCodigo;
             }
             $remision->codigo = $codigo;
             $remision->id_radicado = $datos->id_radicado;
@@ -217,11 +306,81 @@ class remisionesController extends Controller
             $remision->updated_at = date('Y-m-d H:i:s');
             $remision->save();
 
+
+            if ($estado == 1 && $estado_anterior == 0) {
+                // Actualizar todas las remisiones_lines asociadas a la remisión a estado 1
+                $remisionesLines = remisiones_lines::where('id_remision', $remision->id)->get();
+                foreach ($remisionesLines as $line) {
+                    $line->estado = 1;
+                    $line->save();
+
+                    // Para cada remision line, buscar el orden de produccion detalle y actualizar su estado a 2
+                    if ($line->id_orden_produccion_detalle) {
+                        // Primero obtenemos el detalle como objeto (no el update directamente)
+                        $detalle = DB::table('ordenes_produccion_detalles')
+                            ->where('id', $line->id_orden_produccion_detalle)
+                            ->first();
+
+                        if ($detalle) {
+                            // Ahora sí actualizamos el estado del detalle
+                            DB::table('ordenes_produccion_detalles')
+                                ->where('id', $line->id_orden_produccion_detalle)
+                                ->update(['estado' => 2]);
+
+                            // buscar el id_orden_produccion en ordenes_produccion_radicados y actualizar el estado_despacho a 1
+                            DB::table('ordenes_produccion_radicados')
+                                ->where('id', $detalle->id_orden_produccion)
+                                ->update(['estado_despacho' => 1]);
+
+
+                            DB::table('ordenes_produccion_despachos')->insert([
+                                'id_orden_produccion' => $detalle->id_orden_produccion,
+                                'fecha' => $remision->fecha,
+                                'numero_remision' => $remision->codigo,
+                                'observaciones' => $remision->observaciones,
+                                'estado' => 1,
+                                'id_usuario_crea' => $userId,
+                                'created_at' => date('Y-m-d H:i:s'),
+                                'id_usuario_modifica' => $userId,
+                                'updated_at' => date('Y-m-d H:i:s'),
+                            ]);
+                        }
+                    }
+                }
+            }
+
+            $remision = DB::table('remisiones')
+                ->leftJoin('transportadoras', 'remisiones.id_transportadora', 'transportadoras.id')
+                ->leftJoin('conductores', 'remisiones.id_conductor', 'conductores.id')
+                ->leftJoin('vehiculos', 'remisiones.id_vehiculo', 'vehiculos.id')
+                ->leftJoin('radicaciones', 'remisiones.id_radicado', 'radicaciones.id')
+                ->leftJoin('contratos', 'radicaciones.idContrato', 'contratos.id')
+                ->leftJoin('obras', 'contratos.idObra', 'obras.id')
+                ->leftJoin('municipios', 'obras.idMunicipio', 'municipios.id_municipio')
+                ->leftJoin('departamentos', 'municipios.departamento_id', 'departamentos.id_departamento')
+                ->leftJoin('users', 'remisiones.id_usuario_crea', 'users.id')
+                ->select(
+                    'remisiones.*',
+                    'transportadoras.descripcion as nombre_transportadora', 
+                    'conductores.nombre as nombre_conductor',
+                    'conductores.apellido as apellido_conductor',
+                    'vehiculos.descripcion as placa_vehiculo',
+                    'obras.nombre as nombre_obra',
+                    'obras.direccion as direccion', 
+                    'radicaciones.consecutivo as consecutivo_radicado',
+                    DB::raw("CONCAT(municipios.municipio, ' - ', departamentos.departamento) as ciudad"),
+                    'users.name as nombre_usuario_crea'
+                )
+                ->where('remisiones.id', '=', $remision->id)
+                ->first();
+            DB::commit();
+
             $mensaje = [
-                "Titulo"=>"Éxito", "Respuesta"=>"Se guardó el registro correctamente", "Tipo"=>"success", "id_remision" => $remision->id
+                "Titulo"=>"Éxito", "Respuesta"=>"Se guardó el registro correctamente", "Tipo"=>"success", "remision" => $remision
             ];
         } catch (\Throwable $th) {
             dd($th);
+            DB::rollBack();
             $mensaje = [
                 "Titulo"=>"Error", "Respuesta"=>"No se guardó el registro correctamente", "Tipo"=>"error"
             ];
@@ -242,13 +401,135 @@ class remisionesController extends Controller
                         ->leftJoin('obras', 'contratos.idObra', 'obras.id')
                         ->leftJoin('municipios', 'obras.idMunicipio', 'municipios.id_municipio')
                         ->leftJoin('departamentos', 'municipios.departamento_id', 'departamentos.id_departamento')
-                        ->select('remisiones.*', 'transportadoras.descripcion as transportadora', 'conductores.nombre as nombre_conductor',
-                        'conductores.apellido as apellido_conductor', 'vehiculos.descripcion as placa', 'obras.nombre as nombre_obra', 'obras.direccion as direccion_obra', 'contratos.consecutivo as consecutivo',
-                        'contratos.nombreCliente as nombre_cliente', DB::raw("CONCAT(municipios.municipio, ' - ', departamentos.departamento) as ciudad"))
+                        ->leftJoin('users', 'remisiones.id_usuario_crea', 'users.id')
+                        ->select(
+                            'remisiones.*',
+                            'transportadoras.descripcion as nombre_transportadora', 
+                            'conductores.nombre as nombre_conductor',
+                            'conductores.apellido as apellido_conductor',
+                            'vehiculos.descripcion as placa_vehiculo',
+                            'obras.nombre as nombre_obra',
+                            'obras.direccion as direccion', 
+                            'radicaciones.consecutivo as consecutivo_radicado',
+                            DB::raw("CONCAT(municipios.municipio, ' - ', departamentos.departamento) as ciudad"),
+                            'users.name as nombre_usuario_crea'
+                        )
                         ->where('remisiones.id', '=', $datos->id)
                         ->first();
+
+            // Consultar las remisiones lines y estructurarlas como en remisiones.js (802-893)
+            $remisiones_lines_raw = remisiones_lines::where('id_remision', $remision->id)->get();
+
+            // 1️⃣ Mapear las líneas agrupando por id_orden_produccion
+            $encabezados = [];
+            foreach ($remisiones_lines_raw as $line) {
+                // Se necesita info de orden de producción detalle y orden producción general
+                $detalle = DB::table('ordenes_produccion_detalles')
+                    ->where('id', $line->id_orden_produccion_detalle)
+                    ->first();
+
+                if (!$detalle) continue;
+
+
+                $tipo_etiqueta = DB::table('tipos_etiquetas')
+                    ->where('id', $detalle->id_tipo_etiqueta)
+                    ->first();
+                
+                if (!$tipo_etiqueta) continue;
+
+                $ultima_pieza = DB::table('ordenes_produccion_detalles')
+                    ->where('id_orden_produccion', $detalle->id_orden_produccion)
+                    ->orderBy('pieza', 'desc')
+                    // ->orderBy('consecutivo_etiqueta', 'desc')
+                    ->first();
+
+                $ultima_etiqueta = DB::table('ordenes_produccion_detalles')
+                    ->where('id_orden_produccion', $detalle->id_orden_produccion)
+                    ->where('pieza', $detalle->pieza)
+                    ->where('id_tipo_etiqueta', $detalle->id_tipo_etiqueta)
+                    ->orderBy('consecutivo_etiqueta', 'desc')
+                    ->first();
+
+                if (!$ultima_pieza) continue;
+
+                $cantidad_total_piezas = $ultima_pieza->pieza;
+                $consecutivo_etiqueta_total = $ultima_etiqueta->consecutivo_etiqueta;
+                $orden_produccion = DB::table('ordenes_produccion_radicados')
+                    ->where('id', $detalle->id_orden_produccion)
+                    ->first();
+
+                if (!$orden_produccion) continue;
+
+                $id_orden = $detalle->id_orden_produccion;
+                // Obtener la cantidad de piezas pendientes (estado 1) para esta orden de producción
+                $cantidad_piezas_pendientes = DB::table('ordenes_produccion_detalles')
+                    ->where('id_orden_produccion', $id_orden)
+                    ->where('estado', 1)
+                    ->distinct('pieza')
+                    ->count('pieza');
+
+
+
+                if (!isset($encabezados[$id_orden])) {
+                    $encabezados[$id_orden] = [
+                        'id_orden_produccion' => $id_orden,
+                        'orden_produccion'    => $orden_produccion->orden_produccion,
+                        'descripcion'         => $orden_produccion->descripcion ?? '',
+                        'ubicacion'           => $orden_produccion->ubicacion ?? '', // puedes agregar si aplica
+                        'cantidad_piezas_pendientes' => $cantidad_piezas_pendientes ?? 0,
+                        'piezas'              => []
+                    ];
+                }
+
+                // Buscar o crear pieza
+                $pieza_id = $detalle->pieza ?? '';
+                $piezaKey = null;
+                foreach ($encabezados[$id_orden]['piezas'] as $k => $pieza) {
+                    if ($pieza['pieza'] == $pieza_id) {
+                        $piezaKey = $k;
+                        break;
+                    }
+                }
+                // Obtener la cantidad de etiquetas pendientes (estado 1) para esta pieza específica
+                $cantidad_etiquetas_pendientes = DB::table('ordenes_produccion_detalles')
+                    ->where('id_orden_produccion', $id_orden)
+                    ->where('pieza', $pieza_id)
+                    ->where('estado', 1)
+                    ->count();
+
+                if (is_null($piezaKey)) {
+                    $piezaKey = count($encabezados[$id_orden]['piezas']);
+                    $encabezados[$id_orden]['piezas'][] = [
+                        'pieza' => $pieza_id,
+                        'cantidad_total_piezas' => $cantidad_total_piezas ?? 1,
+                        'cantidad_etiquetas_pendientes' => $cantidad_etiquetas_pendientes ?? 0,
+                        'etiquetas' => []
+                    ];
+                }
+
+                // Etiqueta info: campos que necesita el front
+                $encabezados[$id_orden]['piezas'][$piezaKey]['etiquetas'][] = [
+                    'id_remision_line'           => $line->id,
+                    'id_orden_produccion_detalle'=> $detalle->id,
+                    'consecutivo_etiqueta'       => $detalle->consecutivo_etiqueta ?? '',
+                    'consecutivo_etiqueta_total' => $consecutivo_etiqueta_total ?? '',
+                    'tipo_etiqueta'              => $tipo_etiqueta->descripcion ?? '',
+                    'id_tipo_etiqueta'           => $tipo_etiqueta->id ?? '',
+                    'codigo_producto'            => $detalle->codigo_producto ?? '',
+                    'id_orden_produccion'        => $detalle->id_orden_produccion,
+                    'cantidad'                   => $detalle->cantidad ?? '',
+                    'observaciones'              => $detalle->observaciones ?? ''
+                ];
+            }
+            // Reindexa los encabezados en array simple
+            $remisiones_lines = array_values($encabezados);
+
             $mensaje = [
-                "titulo"=>"Éxito", "mensaje"=>"La respuesta ha sido correcta", "tipo"=>"success", "remision" => $remision
+                "titulo"=>"Éxito",
+                "mensaje"=>"La respuesta ha sido correcta",
+                "tipo"=>"success",
+                "remision" => $remision,
+                "remisiones_lines" => $remisiones_lines
             ];
         } catch (\Throwable $th) {
             dd($th);
@@ -381,20 +662,97 @@ class remisionesController extends Controller
         }
         return json_encode($mensaje);
     }
-    public function BuscarPiezaOrdenProduccion(){
+    public function BuscarEtiquetaOrdenProduccion(){
         $datos = json_decode($_POST['data']);
         $codigo_producto = $datos->codigo_producto ?? null;
         $id_radicado = $datos->id_radicado ?? null;
+        $id_remision = $datos->id_remision ?? null;
         $pieza = null;
         try {
             //buscar en ordenes_produccion_detalles por el campo codigo_producto
             $pieza = DB::table('ordenes_produccion_detalles as opd')
+                ->join('ordenes_produccion_radicados as opr', 'opd.id_orden_produccion', '=', 'opr.id')
+                ->join('tipos_etiquetas as te', 'opd.id_tipo_etiqueta', '=', 'te.id')
+                ->where('opd.codigo_producto', $codigo_producto)
+                ->where('opr.id_radicado', $id_radicado)
+                ->where('opd.estado', 1)
+                ->select(
+                    'opd.id as id_orden_produccion_detalle', 
+                    'opr.id as id_orden_produccion', 
+                    'opr.orden_produccion', 
+                    'opr.descripcion', 
+                    'opr.ubicacion', 
+                    'opd.pieza',
+                    'opd.consecutivo_etiqueta', 
+                    'te.descripcion as tipo_etiqueta',
+                    'te.id as id_tipo_etiqueta',
+                    'opd.estado', 
+                    'opd.codigo_producto',
+                    'opd.cantidad',
+                    'opd.observaciones'
+                )
+                ->orderBy('opd.consecutivo_etiqueta', 'asc')
+                ->first();
+                
+
+                
+            if($pieza){
+                $ultima_pieza = DB::table('ordenes_produccion_detalles as opd')
                     ->join('ordenes_produccion_radicados as opr', 'opd.id_orden_produccion', '=', 'opr.id')
-                    ->where('opd.codigo_producto', $codigo_producto)
-                    ->where('opr.id_radicado', $id_radicado)
-                    ->select('opr.orden_produccion', 'opr.descripcion', 'opr.ubicacion', 'opd.id', 'opr.id as id_orden_produccion', 'opd.consecutivo', 'opd.estado', 'opd.codigo_producto')
-                    ->orderBy('opd.consecutivo', 'asc')
+                    ->where('opd.id_orden_produccion', $pieza->id_orden_produccion ?? null)
+                    ->where('opd.id_tipo_etiqueta', $pieza->id_tipo_etiqueta ?? null)
+                    ->where('opr.id_radicado', $id_radicado ?? null)
+                    // ->where('opd.estado', 1)
+                    ->orderBy('opd.pieza', 'desc')
+                    // ->orderBy('opd.consecutivo_etiqueta', 'desc')
                     ->first();
+                $pieza->cantidad_total_piezas = $ultima_pieza->pieza;
+
+                $ultima_etiqueta = DB::table('ordenes_produccion_detalles as opd')
+                    ->join('ordenes_produccion_radicados as opr', 'opd.id_orden_produccion', '=', 'opr.id')
+                    ->where('opd.id_orden_produccion', $pieza->id_orden_produccion ?? null)
+                    ->where('opd.id_tipo_etiqueta', $pieza->id_tipo_etiqueta ?? null)
+                    ->where('opr.id_radicado', $id_radicado ?? null)
+                    // ->where('opd.estado', 1)
+                    ->orderBy('opd.consecutivo_etiqueta', 'desc')
+                    ->first();
+                $pieza->consecutivo_etiqueta_total = $ultima_etiqueta->consecutivo_etiqueta;
+
+                // Obtener la cantidad de piezas pendientes (estado 1) para esta orden de producción
+                $cantidad_piezas_pendientes = DB::table('ordenes_produccion_detalles')
+                    ->where('id_orden_produccion', $pieza->id_orden_produccion)
+                    ->where('estado', 1)
+                    ->distinct('pieza')
+                    ->count('pieza');
+                $pieza->cantidad_piezas_pendientes = $cantidad_piezas_pendientes;
+
+                // Obtener la cantidad de etiquetas pendientes (estado 1) para esta pieza específica
+                $cantidad_etiquetas_pendientes = DB::table('ordenes_produccion_detalles')
+                    ->where('id_orden_produccion', $pieza->id_orden_produccion)
+                    ->where('pieza', $pieza->pieza)
+                    ->where('estado', 1)
+                    ->count();
+
+                $pieza->cantidad_etiquetas_pendientes = $cantidad_etiquetas_pendientes;
+
+                //Guardar una remision line
+                //antes de crearla verificar si ya existe por el id_orden_produccion_detalle y id_remision
+                $remision_line = remisiones_lines::where('id_orden_produccion_detalle', $pieza->id_orden_produccion_detalle)->where('id_remision', $id_remision)->first();
+                if(!$remision_line){
+                    $remision_line = remisiones_lines::create([
+                        'id_remision' => $id_remision,
+                        'id_orden_produccion_detalle' => $pieza->id_orden_produccion_detalle,
+                        'estado' => 0,
+                        'id_usuario_crea' => Auth()->id(),
+                        'id_usuario_modifica' => Auth()->id(),
+                        'created_at' => date('Y-m-d H:i:s'),
+                        'updated_at' => date('Y-m-d H:i:s'),
+                    ]);
+                    $pieza->id_remision_line = $remision_line->id;
+                }else{
+                    $pieza->id_remision_line = $remision_line->id;
+                }
+            }
 
             $mensaje = [
                 "Titulo" => "Éxito", "Respuesta"=> "Se encontró la pieza de manera correcta", "Tipo"=> "success", "pieza" => $pieza
@@ -403,6 +761,199 @@ class remisionesController extends Controller
             dd($th);
             $mensaje = [
                 "Titulo" => "Error", "Respuesta"=> "No se encontró la pieza de manera correcta", "Tipo"=> "error"
+            ];
+        }
+        return json_encode($mensaje);
+    }
+    public function EliminarRemisionLineEtiqueta(){
+        $datos = json_decode($_POST['data']);
+        $id_remision_line = $datos->id_remision_line ?? null;
+        try {
+            $remision_line = remisiones_lines::find($id_remision_line);
+            $remision_line->delete();
+            $mensaje = [
+                "Titulo" => "Éxito", "Respuesta"=> "Se eliminó de manera correcta", "Tipo"=> "success"
+            ];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = [
+                "Titulo" => "Error", "Respuesta" => "Algo salio mal contactese con el administrador del sistema.", "Tipo" => "error"
+            ];
+        }
+        return json_encode($mensaje);
+    }
+    public function CancelarRemision(){
+        $datos = json_decode($_POST['data']);
+        try {
+            $remision = remisiones::find($datos->id);
+
+            if ($remision) {
+                // Eliminar los detalles asociados (remisiones_lines)
+                remisiones_lines::where('id_remision', $datos->id)->delete();
+                // Eliminar la remisión
+                $remision->delete();
+            }
+            
+            $mensaje = [
+                "Titulo" => "Éxito", "Respuesta"=> "Se canceló de manera correcta", "Tipo"=> "success"
+            ];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = [
+                "Titulo" => "Error", "Respuesta" => "Algo salio mal contactese con el administrador del sistema.", "Tipo" => "error"
+            ];
+        }
+        return json_encode($mensaje);
+    }
+    public function AnularRemision(){
+        $datos = json_decode($_POST['data']);
+        try {
+            $remision = remisiones::find($datos->id);
+            $remision->estado = 3;
+            $remision->id_usuario_modifica = Auth()->id();
+            $remision->updated_at = date('Y-m-d H:i:s');
+            $remision->save();
+            $mensaje = [
+                "Titulo" => "Éxito", "Respuesta"=> "Se anuló de manera correcta", "Tipo"=> "success"
+            ];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = [
+                "Titulo" => "Error", "Respuesta" => "Algo salio mal contactese con el administrador del sistema.", "Tipo" => "error"
+            ];
+        }
+        return json_encode($mensaje);
+    }
+    public function FinalizarRemision(){
+        $datos = json_decode($_POST['data']);
+        DB::beginTransaction();
+        try {
+            $remision = remisiones::find($datos->id);
+            $remision->estado = 2;
+            $remision->id_usuario_modifica = Auth()->id();
+            $remision->updated_at = date('Y-m-d H:i:s');
+            $remision->save();
+
+            // actualizar el estado de las remisiones_lines a 2
+            $remisiones_lines = remisiones_lines::where('id_remision', $datos->id)->get();
+            foreach($remisiones_lines as $item){
+                $orden_produccion_detalle = ordenes_produccion_detalles::find($item->id_orden_produccion_detalle);
+                if($orden_produccion_detalle){
+                    $orden_produccion_detalle->estado = 3;
+                    $orden_produccion_detalle->save();
+
+                    $id_orden_produccion = $orden_produccion_detalle->id_orden_produccion;
+                    $ordenes_produccion_detalles = ordenes_produccion_detalles::where('id_orden_produccion', $id_orden_produccion)->where('estado', 1)->get();
+                    if(count($ordenes_produccion_detalles) == 0){
+                        $orden_produccion = ordenes_produccion_radicados::find($id_orden_produccion);
+                        $orden_produccion->estado_despacho = 2;
+                        $orden_produccion->save();
+
+                         // Estado despacho a ingresar
+                         $radicadosDespacho = DB::table('ordenes_produccion_radicados')
+                         ->where('id_radicado', $orden_produccion->id_radicado)
+                         ->whereNotNull('orden_produccion')
+                         ->pluck('estado_despacho');
+                        $estado_despacho = 1;
+                        if ($radicadosDespacho->every(fn($estado) => $estado == 2)) {
+                            $estado_despacho = 2;
+                        } else {
+                            $estado_despacho = 1;
+                        }
+                        DB::table('control_despachos')->where('id_radicado', $orden_produccion->id_radicado)->update(['estado' => $estado_despacho]);
+                    }
+                }
+                $item->estado = 2;
+                $item->save();
+            }
+            DB::commit();
+            $mensaje = [
+                "Titulo" => "Éxito", "Respuesta"=> "Se finalizó de manera correcta", "Tipo"=> "success"
+            ];
+        } catch (\Throwable $th) {
+            dd($th);
+            DB::rollBack();
+            $mensaje = [
+                "Titulo" => "Error", "Respuesta" => "Algo salio mal contactese con el administrador del sistema.", "Tipo" => "error"
+            ];
+        }
+        return json_encode($mensaje);
+    }
+    public function GeneraControlDespachosInicial()
+    {
+        try {
+            // Paso 1: Obtener todos los id_orden_produccion únicos de detalles
+            $ordenesProduccionIds = DB::table('ordenes_produccion_detalles')
+                ->whereNotNull('id_orden_produccion')
+                ->distinct()
+                ->pluck('id_orden_produccion')
+                ->toArray();
+
+            // dd($ordenesProduccionIds);
+
+            // Paso 2: Recorrer cada id_orden_produccion
+            foreach ($ordenesProduccionIds as $idOrdenProduccion) {
+                // Obtener el radicado asociado a esta orden de producción en la tabla ordenes_produccion_radicados
+                $radicado = DB::table('ordenes_produccion_radicados')
+                    ->where('id', $idOrdenProduccion)
+                    ->first();
+
+                if (!$radicado) continue;
+
+                // Verificar si el estado_calidad está en 2
+                if ($radicado->estado_calidad == 2) {
+                    // Verificar si ya existe el control_despachos para este id_radicado
+                    $existeControl = DB::table('control_despachos')
+                        ->where('id_radicado', $radicado->id_radicado)
+                        ->exists();
+
+                    if (!$existeControl) {
+                        // Determinar el consecutivo
+                        $ultimo = DB::table('control_despachos')->orderBy('id', 'desc')->first();
+                        $consecutivo = $ultimo ? (int)$ultimo->consecutivo + 1 : 1;
+                        $consecutivo = str_pad($consecutivo, 3, "0", STR_PAD_LEFT);
+
+                        // Estado despacho a ingresar
+                        $radicadosDespacho = DB::table('ordenes_produccion_radicados')
+                            ->where('id_radicado', $radicado->id_radicado)
+                            ->whereNotNull('orden_produccion')
+                            ->pluck('estado_despacho');
+                        $estado_despacho = 1;
+                        if ($radicadosDespacho->every(fn($estado) => $estado == 2)) {
+                            $estado_despacho = 2;
+                        } else {
+                            $estado_despacho = 1;
+                        }
+
+                        // Solo crear SI el estado a ingresar es 1 (el radicado no está finalizado completamente)
+                        if ($estado_despacho == 1) {
+                            DB::table('control_despachos')->insert([
+                                'id_control_calidad' => null, // si tienes esta relación, puedes buscarla como en el ejemplo de file_context_0
+                                'id_radicado' => $radicado->id_radicado,
+                                'fecha' => date('Y-m-d'),
+                                'consecutivo' => $consecutivo,
+                                'estado' => $estado_despacho,
+                                'id_usuario_crea' => Auth()->id(),
+                                'id_usuario_modifica' => Auth()->id(),
+                                'created_at' => date('Y-m-d H:i:s'),
+                                'updated_at' => date('Y-m-d H:i:s'),
+                            ]);
+                        }
+                    }
+                }
+            }
+
+            $mensaje = [
+                "Titulo" => "Éxito",
+                "Respuesta" => "Se generaron los controles de despacho correctamente",
+                "Tipo" => "success"
+            ];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = [
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salio mal durante la generación de controles de despacho.",
+                "Tipo" => "error"
             ];
         }
         return json_encode($mensaje);
