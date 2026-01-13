@@ -365,85 +365,85 @@ Listado Remisiones
 						</div>
 					</div>
 				</div>
-			</div>
-			<div id="formulario-remision" style="display: none;">
-				<div class="card">
-					<div class="card-header border-bottom-dashed">
-						<div class="d-flex align-items-center">
-							<h3 class="card-title mb-0 flex-grow-1">Ordenes Producción</h3>
-							<div class="flex-shrink-0 d-flex gap-2 flex-wrap ms-auto">
-								<button class="btn btn-sm btn-success" @click="NuevaRemision()">
-									<i class="fas fa-plus"></i>&nbsp;Nueva Remisión
-								</button>
-							</div>
-						</div>
-					</div>
-					<div class="card-body px-1 py-0">
-						<div class="row border-bottom mx-1 px-0 " style="position: sticky; top: 0; z-index: 9;">
-							<div class="col-3 mt-2 py-2" style="left: 0">
-								<h6 class="mb-0">Código Orden</h6>
-							</div>
-							<div class="col-1 mt-2 py-2">
-								<h6 class="mb-0">Est.</h6>
-							</div>
-							<div class="col-2 mt-2 py-2">
-								<h6 class="mb-0">Sistema</h6>
-							</div>
-							<div class="col-2 mt-2 py-2">
-								<h6 class="mb-0">Fecha</h6>
-							</div>
-							<div class="col-1 mt-2 py-2 px-1 text-end">
-								<h6 class="mb-0">Cant.</h6>
-							</div>
-							<div class="col-1 mt-2 py-2 px-1 text-end">
-								<h6 class="mb-0">Pend.</h6>
-							</div>
-							<div class="col-2 mt-2 py-2 text-center">
-								<h6 class="mb-0">Estado</h6>
-							</div>
-						</div>
-						<div class="max-height-class">
-							<div class="row border-bottom  d-flex align-items-center card-radicado mx-1 px-0"
-								v-for="(item, index) in ordenes_produccion_radicados">
-								<div class="col-3 py-2">
-									<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0"
-										v-text="item.orden_produccion"></p>
-								</div>
-								<div class="col-1">
-									<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="completarConCeros(item.numero_estructura)"></p>
-								</div>
-								<div class="col-2">
-									<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.sistema_produccion"></p>
-								</div>
-								<div class="col-2">
-									<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="convertirFechaMostrar(item.created_at)"></p>
-								</div>
-								<div class="col-1 text-end">
-									<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.cantidad_estructuras"></p>
-								</div>
-								<div class="col-1 text-end">
-									<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.cantidad_piezas_pendientes"></p>
-								</div>
-								<div class="col-2 text-center py-2">
-									<span class="badge bg-soft-warning text-warning"
-										v-show="item.estado_calidad == 2 && item.estado_despacho != 2 && item.actividad != 0 && item.cantidad_piezas_pendientes > 0">Pendiente</span>
-									<span class="badge bg-soft-success text-success"
-										v-show="(item.estado_despacho == 2 && item.estado_calidad == 2) || item.cantidad_piezas_pendientes == 0">Despachado</span>
-									<span class="badge bg-soft-dark text-dark"
-										v-show="item.estado_calidad != 2 && item.actividad != 0 && (item.estado_despachado != 1 && item.estado_despachado != 2 && item.cantidad_piezas_pendientes > 0)">Pend. Calidad</span>
-									<span class="badge bg-soft-danger text-danger"
-										v-show="item.actividad == 0">Anulado</span>
+				<div >
+					<div class="card">
+						<div class="card-header border-bottom-dashed">
+							<div class="d-flex align-items-center">
+								<h3 class="card-title mb-0 flex-grow-1">Ordenes Producción</h3>
+								<div class="flex-shrink-0 d-flex gap-2 flex-wrap ms-auto">
+									<button class="btn btn-sm btn-success" @click="NuevaRemision()">
+										<i class="fas fa-plus"></i>&nbsp;Nueva Remisión
+									</button>
 								</div>
 							</div>
 						</div>
-					</div>
-
-					<div class="card-footer">
-						<div class="align-items-center justify-content-between row text-center text-sm-start">
-							<div class="col-sm d-flex">
-								<div class="text-muted">
-									Mostrando <span class="fw-semibold"
-										v-text="ordenes_produccion_radicados?.length || 0"></span> Resultados
+						<div class="card-body px-1 py-0">
+							<div class="row border-bottom mx-1 px-0 " style="position: sticky; top: 0; z-index: 9;">
+								<div class="col-3 mt-2 py-2" style="left: 0">
+									<h6 class="mb-0">Código Orden</h6>
+								</div>
+								<div class="col-1 mt-2 py-2">
+									<h6 class="mb-0">Est.</h6>
+								</div>
+								<div class="col-2 mt-2 py-2">
+									<h6 class="mb-0">Sistema</h6>
+								</div>
+								<div class="col-2 mt-2 py-2">
+									<h6 class="mb-0">Fecha</h6>
+								</div>
+								<div class="col-1 mt-2 py-2 px-1 text-end">
+									<h6 class="mb-0">Cant.</h6>
+								</div>
+								<div class="col-1 mt-2 py-2 px-1 text-end">
+									<h6 class="mb-0">Pend.</h6>
+								</div>
+								<div class="col-2 mt-2 py-2 text-center">
+									<h6 class="mb-0">Estado</h6>
+								</div>
+							</div>
+							<div class="max-height-class">
+								<div class="row border-bottom  d-flex align-items-center card-radicado mx-1 px-0"
+									v-for="(item, index) in ordenes_produccion_radicados">
+									<div class="col-3 py-2">
+										<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0"
+											v-text="item.orden_produccion"></p>
+									</div>
+									<div class="col-1">
+										<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="completarConCeros(item.numero_estructura)"></p>
+									</div>
+									<div class="col-2">
+										<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.sistema_produccion"></p>
+									</div>
+									<div class="col-2">
+										<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="convertirFechaMostrar(item.created_at)"></p>
+									</div>
+									<div class="col-1 text-end">
+										<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.cantidad_estructuras"></p>
+									</div>
+									<div class="col-1 text-end">
+										<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.cantidad_piezas_pendientes"></p>
+									</div>
+									<div class="col-2 text-center py-2">
+										<span class="badge bg-soft-warning text-warning"
+											v-show="item.estado_calidad == 2 && item.estado_despacho != 2 && item.actividad != 0 && item.cantidad_piezas_pendientes > 0">Pendiente</span>
+										<span class="badge bg-soft-success text-success"
+											v-show="(item.estado_despacho == 2 && item.estado_calidad == 2) || item.cantidad_piezas_pendientes == 0">Despachado</span>
+										<span class="badge bg-soft-dark text-dark"
+											v-show="item.estado_calidad != 2 && item.actividad != 0 && (item.estado_despachado != 1 && item.estado_despachado != 2 && item.cantidad_piezas_pendientes > 0)">Pend. Calidad</span>
+										<span class="badge bg-soft-danger text-danger"
+											v-show="item.actividad == 0">Anulado</span>
+									</div>
+								</div>
+							</div>
+						</div>
+	
+						<div class="card-footer">
+							<div class="align-items-center justify-content-between row text-center text-sm-start">
+								<div class="col-sm d-flex">
+									<div class="text-muted">
+										Mostrando <span class="fw-semibold"
+											v-text="ordenes_produccion_radicados?.length || 0"></span> Resultados
+									</div>
 								</div>
 							</div>
 						</div>
