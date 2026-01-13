@@ -104,6 +104,7 @@
                                 <th scope="col">Código</th>
                                 <th scope="col">Tratamiento Fppro</th>
                                 <th scope="col">Descripción</th>
+                                <th scope="col">Precio</th>
                                 <th scope="col">Estado</th>
                                 <th scope="col">Acciones</th>
                             </tr>
@@ -114,6 +115,7 @@
                                 <td class="text-uppercase" v-text="item.codigo" ></td>
                                 <td class="text-uppercase" v-text="item.tratamiento_fppro" ></td>
                                 <td class="text-uppercase" v-text="item.descripcion" ></td>
+                                <td class="text-uppercase" v-text="formatear_numeros(item.precio_cotizador)" ></td>
                                 <td>
                                     <span v-if="item.estado == 1" class="badge bg-soft-success text-success">Activo</span>
                                     <span v-else class="badge bg-soft-danger text-danger">Inactivo</span>

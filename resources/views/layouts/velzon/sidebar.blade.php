@@ -386,6 +386,9 @@
                                         <a href="sistemas" class="nav-link">Sistemas</a>
                                     </li>
                                     <li class="nav-item">
+                                        <a href="acabados" class="nav-link">Acabados</a>
+                                    </li>
+                                    <li class="nav-item">
                                         <a href="precios-tipologias" class="nav-link">Precios</a>
                                     </li>
                                     <li class="nav-item">

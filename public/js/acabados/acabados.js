@@ -139,6 +139,10 @@ var vue_sistemas = new Vue({
             this.acabados = this.acabadosold.filter(item => item.codigo.toLowerCase().includes(dato.toLowerCase()) || item.descripcion.toLowerCase().includes(dato.toLowerCase()) || item.tratamiento_fppro.toLowerCase().includes(dato.toLowerCase()));
             this.IniciarTabla("tabla_acabados");
         },
+
+        formatear_numeros(numero) {
+            return vue_global.formatear_numeros(numero);
+        },
     },
 
     mounted() {
