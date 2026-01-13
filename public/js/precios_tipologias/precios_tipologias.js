@@ -25,6 +25,7 @@ var vue_precios_tipologias = new Vue({
         tipoUser: "",
         mostrarAlerta: false,
         hoveredCell: { row: null, col: null },
+        factorPrecioPintura: 0.0,
     },
     methods: {
         AbrirModalImportar() {
@@ -431,6 +432,16 @@ var vue_precios_tipologias = new Vue({
             });
 
             this.mostrarAlerta = !!encontrada;
+        },
+
+        BuscarFactorPrecioPintura(largo, alto) {
+            let factorPrecioPintura = null;
+            this.precios_tipologias_lines.forEach((item) => {
+                if (item.largo == largo && item.alto == alto) {
+                    factorPrecioPintura = item.factor_precio;
+                }
+            });
+            this.factorPrecioPintura = factorPrecioPintura || 0.0;
         },
     },
     mounted() {
