@@ -73,7 +73,7 @@ class ControlEnsambleController extends Controller
                 ->whereIn('id', function ($query) {
                     $query->select('user_id')
                         ->from('role_user')
-                        ->whereIn('role_id', [43, 44]);
+                        ->whereIn('role_id', [43, 44, 11, 53]);
                 })
                 ->get();
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control ensamble de manera correcta","Tipo"=>"success","control_ensamble"=>$control_ensamble,"operariosEnsamble"=>$operariosEnsamble];

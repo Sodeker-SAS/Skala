@@ -65,7 +65,7 @@ class ControlSiliconaController extends Controller
                 ->whereIn('id', function ($query) {
                     $query->select('user_id')
                         ->from('role_user')
-                        ->whereIn('role_id', [53, 11]);
+                        ->whereIn('role_id', [53, 11, 44, 43]);
                 })
                 ->get();
 
