@@ -233,6 +233,13 @@ var vue_contratos = new Vue({
 
         historialCotizacion: [], // Lista de historial de cotizaciones del contrato.
         jsonHistorialCotizacion: {}, // Lista de historial de cotizaciones del contrato.
+        estadoBtnCambioFormatoCotizacionTotal: false,
+        estadoBtnCambioFormatoCotizacionParcial: false,
+        registroFormatoCotizacion: {
+            idContrato: "",
+            idFormatoNuevo: "",
+            itemsSeleccionadosCambioFormato: [], //Array con los ids de los items seleccionados para generar cambio de formato.
+        },
     },
     methods: {
         handleRadioChange() {},
@@ -438,6 +445,7 @@ var vue_contratos = new Vue({
             $("#sel_registro_idObra").val(0).trigger("change");
             $("#sel_registro_idMunicipio").val(0).trigger("change");
             $("#sel_tipo_beneficio").val(0).trigger("change");
+            $("#sel_asesor").val(0).trigger("change");
         },
         Nuevo() {
             this.botonMostrar = "Nuevo";
@@ -1111,6 +1119,7 @@ var vue_contratos = new Vue({
                 plazo: "",
                 valor: "",
             };
+            this.vaciarCampos();
             vue_global.ajax_peticion("MostrarContrato", this.registro, [
                 (respuesta) => {
                     this.registro.id = respuesta.contrato.id;
@@ -5042,7 +5051,100 @@ var vue_contratos = new Vue({
                 console.log("No se encontró la función Mostrar");
                 }
             }
-        }
+        },
+        AbrirModalCambioFormatoCotizacion() {
+            $("#ModalCambioFormatoCotizacion").modal("show");
+            this.registroFormatoCotizacion.idFormatoNuevo = 0;
+            $("#sel_formato_cotizacion").val(0).trigger("change");
+            this.estadoBtnCambioFormatoCotizacionTotal = false;
+            this.estadoBtnCambioFormatoCotizacionParcial = false;
+            this.registroFormatoCotizacion.itemsSeleccionadosCambioFormato = [];
+        },
+        CambiarEstadoBtnCambioFormatoCotizacion(dato) {
+            if (dato == 'total') {
+                this.estadoBtnCambioFormatoCotizacionTotal = true;
+                this.estadoBtnCambioFormatoCotizacionParcial = false;
+                // Cambiar el estado de los items seleccionados (Se seleccionan todos)
+                this.$refs.compItemContratoSeleccionarFormato.forEach((comp) => {
+                    comp.estadoSeleccion = true;
+                    this.registroFormatoCotizacion.itemsSeleccionadosCambioFormato.push(comp.item.id);
+                });
+            }else if(dato == 'parcial'){
+                this.estadoBtnCambioFormatoCotizacionParcial = true;
+                this.estadoBtnCambioFormatoCotizacionTotal = false;
+                this.registroFormatoCotizacion.itemsSeleccionadosCambioFormato = [];
+                // Cambiar el estado de los items seleccionados (Se seleccionan todos)
+                this.$refs.compItemContratoSeleccionarFormato.forEach((comp) => {
+                    comp.estadoSeleccion = false;
+                });
+            }
+        },
+        GuardarCambioFormatoCotizacion() {
+            this.registroFormatoCotizacion.idFormatoNuevo = $("#sel_formato_cotizacion").val();
+            if (this.registroFormatoCotizacion.idFormatoNuevo == 0) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "¡Alerta!",
+                    text: "Por favor, seleccione el formato de cotización.",
+                    timer: 2000,
+                });
+                return false;
+            }
+            this.registroFormatoCotizacion.itemsSeleccionadosCambioFormato =
+                this.$refs.compItemContratoSeleccionarFormato
+                    .filter(comp => comp.estadoSeleccion == true)
+                    .map(comp => comp.item.id);
+            if (this.registroFormatoCotizacion.itemsSeleccionadosCambioFormato.length == 0) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "¡Alerta!",
+                    text: "Por favor, seleccione los items para cambiar de formato de cotización.",
+                    timer: 2000,
+                });
+                return false;
+            }
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+            swalWithBootstrapButtons
+                .fire({
+                    title: "¡Alerta!",
+                    text: "¿Está seguro de que desea cambiar de formato de cotización a los item seleccionados?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showCloseButton: true,
+                    confirmButtonText: "Sí, Cambiar",
+                    cancelButtonText: "No, Cancelar",
+                    reverseButtons: true,
+                })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        let registro = {
+                            idContrato: this.registroFormatoCotizacion.idContrato,
+                            idFormatoNuevo: this.registroFormatoCotizacion.idFormatoNuevo,
+                            itemsSeleccionadosCambioFormato: this.registroFormatoCotizacion.itemsSeleccionadosCambioFormato
+                        }
+                        vue_global.ajax_peticion("ActualizarFormatoCotizacion", registro, [
+                            (respuesta) => {
+                                Swal.fire({
+                                    icon: respuesta.Tipo,
+                                    title: respuesta.Titulo,
+                                    text: respuesta.Respuesta,
+                                    timer: 1500,
+                                });
+                                if (respuesta.Tipo == "success") {
+                                    this.ListarProductosContratos();
+                                    $("#ModalCambioFormatoCotizacion").modal("hide");
+                                }
+                            }
+                        ])
+                    }
+                });
+        },
     },
     created() {
         $("#layout-wrapper").css("display", "");
@@ -5087,6 +5189,10 @@ var vue_contratos = new Vue({
         });
         $(".select2Miembro").select2({
             dropdownParent: $("#ModalMiembro"),
+        });
+
+        $(".select2Formato").select2({
+            dropdownParent: $("#ModalCambioFormatoCotizacion"),
         });
 
         $("#sel_responsable").css("display", "none");
