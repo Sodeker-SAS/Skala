@@ -199,7 +199,7 @@ Route::post('ObtenerIdsExportarPreliquidacion',[ContratosController::class,'Obte
 Route::post('ObtenerIdsExportarPreliquidacionPrueba',[ContratosController::class,'ObtenerIdsExportarPreliquidacionPrueba'])->middleware('auth');
 Route::post('CambiarTipoRadicadoContrato',[ContratosController::class,'CambiarTipoRadicadoContrato'])->middleware('auth');
 Route::post('ListarHistorialCotizacion',[ContratosController::class,'ListarHistorialCotizacion'])->middleware('auth');
-
+Route::post('ActualizarFormatoCotizacion',[ContratosController::class,'ActualizarFormatoCotizacion'])->middleware('auth');
 
 // Archivos contratos
 Route::post('guardarArchivoContrato', [ContratosController::class,'guardarArchivoContrato'])->middleware('auth');

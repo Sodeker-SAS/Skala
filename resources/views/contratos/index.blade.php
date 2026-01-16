@@ -37,6 +37,7 @@
                                 <span v-text="formatear_numeros(totalesContrato.descuento)">0</span>
                                 <p>
                                     <a href="#"
+                                        v-show="Tipouser != 'asistenteproduccion'"
                                         class="ms-2 link-primary link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover"
                                         style="
                                 background-color: #e9e8e8;
@@ -59,7 +60,7 @@
                             <div class="col">
                                 <div class="form-check form-switch" dir="ltr">
                                     <input type="checkbox" class="form-check-input" id="customSwitchsizesm" checked=""
-                                        v-model="aplicaAIU" @change="ActualizarValoresTotales()">
+                                        v-model="aplicaAIU" @change="ActualizarValoresTotales()" :disabled="Tipouser == 'asistenteproduccion'">
                                     <label class="form-check-label" for="customSwitchsizesm">Aplicar AIU</label>
                                 </div>
                             </div>
@@ -139,7 +140,7 @@
                         <div class="row mb-2">
                             <div class="col-4"><span>Tipo de Iva</span></div>
                             <div class="col d-flex justify-content-end">
-                                <select id="sel_tipo_iva" class="form-select form-select-sm"
+                                <select id="sel_tipo_iva" class="form-select form-select-sm" :disabled="Tipouser == 'asistenteproduccion'"
                                     aria-label=".form-select-sm example" @change="ChangeTipoIva()">
                                     <option selected="">Seleccione...</option>
                                     <option value="1">IVA Ventas del 19%</option>
@@ -462,6 +463,79 @@
                                 aria-label="Close">&nbsp;Cancelar&nbsp;</button>
                             <button class="btn btn-sm btn-success" @click="GuardarCambioColor()">&nbsp;Guardar &nbsp;<i
                                     class=" fas fa-save align-middle"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal fade" id="ModalCambioFormatoCotizacion" tabindex="-1" data-bs-backdrop="static"
+                data-bs-keyboard="false" role="dialog" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-scrollable">
+                    <div class="modal-content">
+                        <div class="modal-header bg-soft-info">
+                            <h5 class="modal-title" id="exampleModalgridLabel">Cambio Formato Cotización</h5>
+                            {{-- <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button> --}}
+                        </div>
+                        <div class="modal-body" style="padding: 0px !important; padding-inline: 20px !important;">
+                            <p class="mb-0 mt-3 mb-3 pt-1 text-muted col-8">Se requiere hacer ajuste al formato de la cotización
+                                adjunta al contrato. Por favor, elija un método de cambio.</p>
+                            <div class="row mt-4 mb-3">
+                                <div class="col-6">
+                                    <div class="form-check card-radio" @click="CambiarEstadoBtnCambioFormatoCotizacion('total')">
+                                        <div class="form-check-label"
+                                            :class="{ 'border border-primary': estadoBtnCambioFormatoCotizacionTotal }"
+                                            for="paymentMethod02" style="padding: 10px !important">
+                                            <span class="fs-16 text-muted me-2"><i
+                                                    class="bx bx-check-square fs-20 align-bottom"
+                                                    :class="{ 'text-primary': estadoBtnCambioFormatoCotizacionTotal }"></i></span>
+                                            <span class="fs-14 text-wrap">Total</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-6">
+                                    <div class="form-check card-radio" @click="CambiarEstadoBtnCambioFormatoCotizacion('parcial')">
+                                        <div class="form-check-label"
+                                            :class="{ 'border border-primary': estadoBtnCambioFormatoCotizacionParcial }"
+                                            for="paymentMethod02" style="padding: 10px !important">
+                                            <span class="fs-16 text-muted me-2"><i
+                                                    class="bx bx-rectangle fs-20 align-bottom"
+                                                    :class="{ 'text-primary': estadoBtnCambioFormatoCotizacionParcial }"></i></span>
+                                            <span class="fs-14 text-wrap">Parcial</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3" v-show="estadoBtnCambioFormatoCotizacionTotal || estadoBtnCambioFormatoCotizacionParcial">
+                                <div>
+                                    <label for="iconInput" class="form-label">Nuevo Formato</label>
+                                    <div class="form-icon">
+                                        <select id="sel_formato_cotizacion"
+                                            class="select2Formato form-control custom-select">
+                                            <option value="0">Seleccione...</option>
+                                            <option value="1">FP-PRO</option>
+                                            <option value="2">ARKETIPO</option>
+                                            <option value="3">APU</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3" v-show="estadoBtnCambioFormatoCotizacionParcial">
+                                <label for="iconInput" class="form-label mt-3">Items Cotización</label>
+                                <!-- v-bind:key = "post.id" -->
+                                <comp-items-contrato-seleccionar-formato v-for="post in productos" v-bind:item=post
+                                    v-bind:idui="post.id" ref = "compItemContratoSeleccionarFormato">
+                                </comp-items-contrato-seleccionar-formato>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button class="btn btn-sm btn-soft-dark" data-bs-dismiss="modal"
+                                aria-label="Close">&nbsp;Cancelar&nbsp;</button>
+                            <button class="btn btn-sm btn-success" @click="GuardarCambioFormatoCotizacion()">&nbsp;Guardar &nbsp;
+                                <i class=" fas fa-save align-middle"></i></button>
                         </div>
                     </div>
                 </div>
@@ -1270,7 +1344,7 @@
                             <div class="flex-shrink-0" v-if="Tipouser != 'presupuestos'">
                                 <div class="d-flex gap-2 flex-wrap">
                                     <button class="btn btn-sm btn-success" @click="Nuevo()"
-                                        v-show="Tipouser!='compras' && Tipouser!='contabilidad'">
+                                        v-show="Tipouser!='compras' && Tipouser!='contabilidad' && Tipouser != 'asistenteproduccion'">
                                         <i class="fas fa-plus"></i>&nbsp;Nuevo
                                     </button>
                                 </div>
@@ -1399,7 +1473,7 @@
                                             <th class="all" v-if="Tipouser == 'admin'">Asesor</th>
                                             <th>Costo directo</th>
                                             <th>Estado</td>
-                                            <th class="all" v-if="Tipouser != 'auditoria'"> Acciones</th>
+                                            <th class="all" v-if="Tipouser != 'auditoria' && Tipouser != 'asistenteproduccion'"> Acciones</th>
                                         </tr>
                                     </thead>
                                     <tbody class="list form-check-all" id="tboby">
@@ -1483,7 +1557,7 @@
                                                     v-else-if="reg.estado=='RADICADO'">APROBADO</span>
                                                 <span class="badge badge-soft-" v-else></span>
                                             </td>
-                                            <td v-if="Tipouser != 'auditoria'">
+                                            <td v-if="Tipouser != 'auditoria' && Tipouser != 'asistenteproduccion'">
                                                 <div class="d-flex flex-shrink-0"
                                                     v-if="Tipouser != 'presupuestos' && Tipouser!='compras' && Tipouser!='contabilidad' && Tipouser!='direccionCalidad'">
                                                     <a class="link-primary" @click="NoAccion('editar')" href="#!"
@@ -1703,7 +1777,7 @@
                                                     <a class="text-reset dropdown-btn" href="#"
                                                         data-bs-toggle="dropdown" aria-haspopup="true"
                                                         aria-expanded="false"
-                                                        v-if="Tipouser != 'auditoria'">
+                                                        v-if="Tipouser != 'auditoria' && Tipouser != 'asistenteproduccion'">
                                                         <span class="text-muted">
                                                             <i class="mdi mdi-dots-vertical align-middle fs-20"></i>
                                                         </span>
@@ -1848,6 +1922,10 @@
                                                     <a class="dropdown-item" @click="AbrirModalCambioColor()"
                                                         href="#!">
                                                         <i class="bx bxs-color-fill align-middle"></i>&nbsp;Cambio Color
+                                                    </a>
+                                                    <a class="dropdown-item" @click="AbrirModalCambioFormatoCotizacion()"
+                                                        href="#!">
+                                                        <i class="ri-file-text-line align-middle"></i>&nbsp;Cambio Formato Cotización
                                                     </a>
                                                 </div>
                                                 <button class="btn btn-soft-info btn-sm shadow-none"
@@ -2121,7 +2199,7 @@
                                                     </div>
                                                     <div class="col-md-3" style="text-align: right;">
                                                         <button class="btn btn-success btn-sm"
-                                                            v-if="Tipouser != 'directorobra' && Tipouser != 'coordinador_obra' && Tipouser != 'residente_obra' && Tipouser != 'supervisorObra' && Tipouser != 'auditoria'"
+                                                            v-if="Tipouser != 'directorobra' && Tipouser != 'coordinador_obra' && Tipouser != 'residente_obra' && Tipouser != 'supervisorObra' && Tipouser != 'auditoria' && Tipouser != 'asistenteproduccion'"
                                                             @click="NuevoMiembroContrato()">
                                                             Agregar <i class="fa-solid fa-plus"></i>
                                                         </button>
@@ -4315,7 +4393,7 @@
                                                     <i class="mdi mdi-lock-check"></i> Finalizar
                                                 </button>
                                                 <button class="btn btn-secondary w-100 mt-3" id="btn-new-event"
-                                                    v-show="Tipouser == 'admin' || Tipouser == 'asistentecomercial'"
+                                                    v-show="Tipouser == 'admin' || Tipouser == 'asistentecomercial' || Tipouser == 'asistenteproduccion'"
                                                     @click="AbrirModalPreliquidacionManoObra()">
                                                     <i class="mdi mdi-lock-check"></i> Liquidar mano obra
                                                 </button>
@@ -5417,6 +5495,7 @@
     <script src="/js/contratos/componentes/comp-items-contrato-editar.js?v={{ config('app.app_version') }}"></script>
     <script src="/js/contratos/componentes/comp-items-contrato-seleccionar.js?v={{ config('app.app_version') }}"></script>
     <script src="/js/contratos/componentes/comp-cotizacion-descuentos.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/contratos/componentes/comp-items-contrato-seleccionar-formato.js?v={{ config('app.app_version') }}"></script>
 
     {{-- sin versión, puede ser intencional o necesita revisión --}}
     <script src="/js/contratos/componentes/comp-mano-obra-liquidaciones.js?v={{ config('app.app_version') }}"></script>

@@ -70,7 +70,9 @@
                             Auth::user()->hasRole('directorobra') ||
                             Auth::user()->hasRole('residente_obra') ||
                             Auth::user()->hasRole('api') ||
-                            Auth::user()->hasRole('auditoria'))
+                            Auth::user()->hasRole('auditoria') ||
+                            Auth::user()->hasRole('asistenteproduccion')
+                        )
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="contratos">
                                 <i class="ri-stack-line"></i> <span>Contratos</span>

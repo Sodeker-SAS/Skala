@@ -92,7 +92,8 @@ class ContratosController extends Controller
                 $Tipouser == 'comprasVidrioPaneles' ||
                 $Tipouser == 'comprasAccesoriosPerfiles' ||
                 $Tipouser == 'api' ||
-                $Tipouser == 'auditoria'
+                $Tipouser == 'auditoria' ||
+                $Tipouser == 'asistenteproduccion'
             ) {
                 $query = DB::table('contratos')
                     ->select(
@@ -5822,6 +5823,28 @@ class ContratosController extends Controller
 
         return json_encode($mensaje);
     }
-
-
+    public function ActualizarFormatoCotizacion(){
+        $datos = json_decode($_POST['data']);
+        try {
+            $idContrato = $datos->idContrato;
+            $idFormatoNuevo = $datos->idFormatoNuevo;
+            $itemsSeleccionadosCambioFormato = $datos->itemsSeleccionadosCambioFormato;
+            foreach ($itemsSeleccionadosCambioFormato as $itemId) {
+                contratos_lines::where('id', $itemId)->update(['formato_cotizacion' => $idFormatoNuevo]);
+            }
+            $mensaje = [
+                "Titulo" => "Éxito",
+                "Respuesta" => "Se actualizó el formato de cotización correctamente",
+                "Tipo" => "success",
+            ];
+        } catch (\Throwable $th) {
+            $mensaje = [
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salió mal, contacte con el administrador del sistema",
+                "Tipo" => "error",
+                "error" => $th
+            ];
+        }
+        return json_encode($mensaje);
+    }
 };
