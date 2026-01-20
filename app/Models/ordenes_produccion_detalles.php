@@ -17,6 +17,7 @@ class ordenes_produccion_detalles extends Model
         'consecutivo_etiqueta',
         'codigo_producto',
         'observaciones',
+        'novedades',
         'cantidad',
         'estado',
         'id_usuario_crea',

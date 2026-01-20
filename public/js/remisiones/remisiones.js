@@ -17,6 +17,7 @@ var vue_remisiones = new Vue({
     vehiculos: [],
     contratos: [],
     remisionesLines: [],
+    etiquetasOrdenProduccion: [],
     fechas: "",
     mostrarFiltrosRadicados: false,
     mostrarFiltrosRemisiones: false,
@@ -57,6 +58,11 @@ var vue_remisiones = new Vue({
         id: "",
         id_radicado: "",
         adjuntos: [],
+    },
+    registroOrdenProduccion: {
+      id: null,
+      orden_produccion: "",
+      novedades: "",
     },
     id_remision: 0,
     codigo_remision: 0,
@@ -886,6 +892,23 @@ var vue_remisiones = new Vue({
               return false;
             }
 
+            if(pieza.estado == 0){
+              Swal.fire({
+                icon: "warning",
+                title: "¡Alerta!",
+                html: 'La etiqueta fue anulada.',
+                timer: 3000
+              });
+              this.$nextTick(() => {
+                const input = document.getElementById("txt_buscar_pieza_orden_produccion");
+                if (input) {
+                  input.focus();
+                  input.select();
+                }
+              });
+              return false;
+            }
+
             /* ======================================================
               1️⃣ VALIDAR / CREAR ENCABEZADO (ORDEN PRODUCCIÓN)
             ====================================================== */
@@ -899,12 +922,12 @@ var vue_remisiones = new Vue({
                 orden_produccion: pieza.orden_produccion,
                 descripcion: pieza.descripcion,
                 ubicacion: pieza.ubicacion,
-                cantidad_piezas_pendientes: pieza.cantidad_piezas_pendientes,
+                cantidad_piezas_por_orden: pieza.cantidad_piezas_por_orden,
                 piezas: []
               };
               this.remisionesLines.push(encabezado);
             }else{
-              encabezado.cantidad_piezas_pendientes = pieza.cantidad_piezas_pendientes;
+              encabezado.cantidad_piezas_por_orden = pieza.cantidad_piezas_por_orden;
             }
 
             /* ======================================================
@@ -918,12 +941,12 @@ var vue_remisiones = new Vue({
               piezaExistente = {
                 pieza: pieza.pieza,
                 cantidad_total_piezas: pieza.cantidad_total_piezas,
-                cantidad_etiquetas_pendientes: pieza.cantidad_etiquetas_pendientes,
+                cantidad_etiquetas_por_pieza: pieza.cantidad_etiquetas_por_pieza,
                 etiquetas: []
               };
               encabezado.piezas.push(piezaExistente);
             }else{
-              piezaExistente.cantidad_etiquetas_pendientes = pieza.cantidad_etiquetas_pendientes;
+              piezaExistente.cantidad_etiquetas_por_pieza = pieza.cantidad_etiquetas_por_pieza;
             }
 
             /* ======================================================
@@ -1338,15 +1361,15 @@ var vue_remisiones = new Vue({
         });
         return false;
       }
-      // verificar si todas las ordenes de produccion tienen cantidad_piezas_pendientes igual a piezas.length y tambien cantidad_etiquetas_pendientes igual a piezas.etiquetas.length en remisionesLines
+      // verificar si todas las ordenes de produccion tienen cantidad_piezas_por_orden igual a piezas.length y tambien cantidad_etiquetas_por_pieza igual a piezas.etiquetas.length en remisionesLines
       let ordenes_etiquetas_completas = true;
       let ordenes_piezas_completas = true;
       this.remisionesLines.forEach(remision => {
-        if (remision.cantidad_piezas_pendientes != remision.piezas.length) {
+        if (remision.cantidad_piezas_por_orden != remision.piezas.length) {
           ordenes_piezas_completas = false;
         }
         remision.piezas.forEach(pieza => {
-          if (pieza.cantidad_etiquetas_pendientes != pieza.etiquetas.length) {
+          if (pieza.cantidad_etiquetas_por_pieza != pieza.etiquetas.length) {
             ordenes_etiquetas_completas = false;
           }
         });
@@ -2060,6 +2083,138 @@ var vue_remisiones = new Vue({
         title: "Éxito",
         text: "Remisión pausada correctamente.",
         timer: 1500
+      });
+    },
+    AbrirModalAnularEtiquetas(ordenProduccion, idOrdenProduccion){
+      this.registroOrdenProduccion.id = idOrdenProduccion;
+      this.registroOrdenProduccion.orden_produccion = ordenProduccion;
+      this.registroOrdenProduccion.novedades = '';
+      let registro = {
+        id_orden_produccion: idOrdenProduccion,
+      };
+      vue_global.ajax_peticion("ListarEtiquetasOrdenProduccion", registro, [
+        (respuesta) => {
+          this.etiquetasOrdenProduccion = respuesta.etiquetas;
+          $("#modalAnularEtiquetas").modal("show");
+        },
+      ]);
+    },
+    AnularEtiquetas(){
+      // verificar si novedades es requerido
+      if(this.registroOrdenProduccion.novedades == ''){
+        Swal.fire({
+          icon: "warning",
+          title: "Alerta",
+          text: "Por favor, ingrese las novedades.",
+        });
+        return false;
+      }
+      // verificar si etiquetasOrdenProduccion tiene elementos
+      if(this.etiquetasOrdenProduccion.length == 0){
+        Swal.fire({
+          icon: "warning",
+          title: "Alerta",
+          text: "No hay etiquetas para anular.",
+        });
+        return false;
+      }
+      // tomar el id de todas las etiquetas que tengan check=true
+      // La estructura es un array de piezas y dentro de cada pieza un array de etiquetas
+      let ids_etiquetas = [];
+      this.etiquetasOrdenProduccion.forEach(pieza => {
+        if (pieza.etiquetas && pieza.etiquetas.length) {
+          pieza.etiquetas.forEach(etiqueta => {
+            if (etiqueta.check) {
+              ids_etiquetas.push(etiqueta.id);
+            }
+          });
+        }
+      });
+      if(ids_etiquetas.length == 0){
+        Swal.fire({
+          icon: "warning",
+          title: "Alerta",
+          text: "No hay etiquetas seleccionadas para anular.",
+        });
+        return false;
+      }
+      // mostrar alerta de confirmacion
+      const swalWithBootstrapButtons = Swal.mixin({
+        customClass: {
+          confirmButton: "btn btn-success",
+          cancelButton: "btn btn-danger",
+        },
+        buttonsStyling: false,
+      });
+      swalWithBootstrapButtons.fire({
+        title: "¡Alerta!",
+        text: "¿Está seguro que desea anular las etiquetas seleccionadas?",
+        icon: "warning",
+        showCancelButton: true,
+        showCloseButton: true,
+        confirmButtonText: "Sí, anular!",
+        cancelButtonText: "No, cancelar!",
+        reverseButtons: true,
+      }).then((result) => {
+        if(result.isConfirmed){
+         
+          // enviar las etiquetas a anulars
+          let registro = {
+            id_orden_produccion: this.registroOrdenProduccion.id,
+            novedades: this.registroOrdenProduccion.novedades,
+            ids_etiquetas: ids_etiquetas,
+            id_remision: this.registroFormulario.id || null,
+          };
+          vue_global.ajax_peticion("AnularEtiquetasOrdenProduccion", registro, [
+            (respuesta) => {
+              Swal.fire({
+                icon: respuesta.Tipo,
+                title: respuesta.Titulo,
+                text: respuesta.Respuesta,
+                timer: 1500,
+              });
+              if(respuesta.Tipo == "success"){
+                $("#modalAnularEtiquetas").modal("hide");
+                //Buscar la orden de produccion y actualizar la cantidad_piezas_pendientes
+                if (this.ordenes_produccion_radicados.length > 0) {
+                  let ordenProduccion = this.ordenes_produccion_radicados.find(orden => orden.id == this.registroOrdenProduccion.id);
+                  if(ordenProduccion){
+                    ordenProduccion.cantidad_piezas_pendientes = respuesta.cantidad_piezas_pendientes || 0;
+                  } 
+                }
+                if (respuesta.remisiones_lines) {
+                  this.remisionesLines = respuesta.remisiones_lines;
+                  this.$nextTick(() => {
+                    // ordenar por orden_produccion
+                    this.remisionesLines.sort((a, b) => a.orden_produccion - b.orden_produccion);
+                    //ordenar por pieza las remisiones lines
+                    this.remisionesLines.forEach(remision => {
+                      remision.piezas.sort((a, b) => a.pieza - b.pieza);
+                    });
+                  });
+                }
+              }
+            }
+          ]);
+        }
+      });
+    },
+    SeleccionarPieza(pieza){;
+      this.$nextTick(() => {
+        pieza.etiquetas.forEach(etiqueta => {
+          etiqueta.check = pieza.check;
+        });
+      });
+    },
+    SeleccionarEtiqueta(etiqueta, pieza){
+      this.$nextTick(() => {
+        // verificar si todas las etiquetas de la pieza tienen check=true
+        let etiquetas = pieza.etiquetas.filter(etiqueta => etiqueta.check);
+        if(etiquetas.length == pieza.etiquetas.length){
+          pieza.check = true;
+        } else {
+          pieza.check = false;
+        }
       });
     },
   },

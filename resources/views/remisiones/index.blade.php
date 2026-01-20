@@ -457,8 +457,8 @@ Listado Remisiones
 										</div>
 									</div>
 								</div>
-								<div class="col-1 mt-2 py-2 px-0 text-end">
-									<!-- <h6 class="mb-0">Acciones</h6> -->
+								<div class="col-1 mt-2 py-2 px-1 text-center">
+									<h6 class="mb-0"></h6>
 								</div>
 								<!-- <div class="col-1 mt-2 py-2 px-1 text-end">
 									
@@ -507,15 +507,16 @@ Listado Remisiones
 											</div>
 										</div>
 									</div>
-									<div class="col-1 pe-1 text-end">
+									<div class="col-1 px-1 text-center">
 										<button 
 											class="btn btn-sm btn-soft-danger"
 											data-bs-toggle="tooltip"
 											data-bs-placement="top"
 											data-bs-original-title="Anular Etiquetas"
 											v-if="item.cantidad_piezas_pendientes > 0"
+											@click="AbrirModalAnularEtiquetas(item.orden_produccion, item.id)"
 										>
-											<i class="ri-close-line"></i>
+											<i class="ri-close-circle-line"></i>
 										</button>
 									</div>
 									<!-- <div class="col-1 text-end">
@@ -703,17 +704,14 @@ Listado Remisiones
 													</h5>
 													<p class="text-muted mb-0 text-center">UBICACIÓN</p>
 												</div>
-												<div class="ms-auto">
+												<div class="mx-auto">
 													<h5 class="fs-12 text-truncate mb-0 text-center">
-														@{{ item.cantidad_piezas_pendientes }}
+														@{{item.piezas.length}} <span v-if="btnMostrarRemision != 'ver'">/ @{{ item.cantidad_piezas_por_orden }}</span>
 													</h5>
-													<p class="text-muted mb-0 text-center">PEND.</p>
+													<p class="text-muted mb-0 text-center">PIEZAS</p>
 												</div>
 												<div class="ms-2">
-													<h5 class="fs-12 text-truncate mb-0 text-center">
-														@{{ item.piezas.length }}
-													</h5>
-													<p class="text-muted mb-0 text-center">CONT.</p>
+													<span class="badge bg-danger-subtle text-danger" v-if="item.cantidad_piezas_por_orden > 0 && btnMostrarRemision != 'ver'" style="cursor: pointer; text-decoration: underline;" @click="AbrirModalAnularEtiquetas(item.orden_produccion, item.id_orden_produccion)">Anular Etiquetas<i class="ri-arrow-right-up-line align-bottom"></i></span>
 												</div>
 											</div>
 										</button>
@@ -732,15 +730,9 @@ Listado Remisiones
 															</div>
 															<div class="ms-auto">
 																<h5 class="fs-12 text-truncate mb-0 text-center">
-																	@{{ pieza.cantidad_etiquetas_pendientes }}
+																	@{{ pieza.etiquetas.length }} <span v-if="btnMostrarRemision != 'ver'">/ @{{ pieza.cantidad_etiquetas_por_pieza }}</span>
 																</h5>
-																<p class="text-muted mb-0 text-center">PEND.</p>
-															</div>
-															<div class="ms-0">
-																<h5 class="fs-12 text-truncate mb-0 text-center">
-																	@{{ pieza.etiquetas.length }}
-																</h5>
-																<p class="text-muted mb-0 text-center">CONT.</p>
+																<p class="text-muted mb-0 text-center">ETIQUETAS</p>
 															</div>
 														</div>
 													</button>
@@ -792,6 +784,72 @@ Listado Remisiones
 							<lord-icon src="https://cdn.lordicon.com/msoeawqm.json" trigger="loop" colors="primary:#121331,secondary:#08a88a" style="width: 80px; height: 80px;"></lord-icon>
 							<h6 class="pb-2">No se han agregado piezas a la remisión</h6>
 						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="modal fade" id="modalAnularEtiquetas" tabindex="-1" aria-labelledby="modalListadoEtiquetasLabel" aria-hidden="true">
+			<div class="modal-dialog modal-lg">
+				<div class="modal-content">
+					<div class="modal-header bg-light p-3">
+						<h5 class="modal-title" id="modalListadoEtiquetasLabel">Etiquetas Orden - @{{ registroOrdenProduccion.orden_produccion }}</h5>
+						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+					</div>
+					<div class="modal-body">
+						<!-- Acordeon de Piezas (solo diseño con datos fijos por ahora) -->
+						<div class="accordion custom-accordionwithicon accordion-icon-none" id="acordeonListadoEtiquetas"  style="max-height: 400px; overflow-y: auto; scrollbar-width: thin;">
+							<div class="accordion-item" v-for="pieza in etiquetasOrdenProduccion">
+								<h2 class="accordion-header" :id="'piezaHead-' + pieza.pieza">
+									<button class="accordion-button" type="button">
+										Pieza @{{ completarConCeros(pieza.pieza) }}
+									</button>
+								</h2>
+								<div :id="'pieza-' + pieza.pieza" class="accordion-collapse collapse show" :aria-labelledby="'piezaHead-' + pieza.pieza" data-bs-parent="#acordeonListadoEtiquetas">
+									<div class="accordion-body">
+										<div class="row border-bottom align-items-center">
+											<div class="col-1 pb-2 text-center">
+												<input type="checkbox" class="form-check-input fs-15" v-model="pieza.check" @change="SeleccionarPieza(pieza)"/>
+											</div>
+											<div class="col-4 pb-2 px-1">
+												<h4 class="fs-13 my-1">Tipo Etiqueta</h5>
+											</div>
+											<div class="col-2 pb-2">
+												<h4 class="fs-13 my-1 px-1 text-center">Cant.</h4>
+											</div>
+											<div class="col-5 pb-2">
+												<h4 class="fs-13 my-1">Observaciones</h4>
+											</div>
+										</div>
+										<div class="row border-bottom py-2 align-items-center" v-for="etiqueta in pieza.etiquetas">
+											<div class="col-1 text-center">
+												<input type="checkbox" class="form-check-input fs-15" v-model="etiqueta.check" @change="SeleccionarEtiqueta(etiqueta, pieza)"/>
+											</div>
+											<div class="col-4 d-flex align-items-center px-1">
+												@{{ etiqueta.tipo_etiqueta }} - @{{ etiqueta.consecutivo_etiqueta }}/@{{ etiqueta.consecutivo_etiqueta_total }}
+											</div>
+											<div class="col-2 px-1 text-center">
+												@{{ etiqueta.cantidad || 1 }}
+											</div>
+											<div class="col-5 text-truncate">
+												@{{ etiqueta.observaciones }}
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-12 mt-3">
+								<label class="form-label">Novedades <span class="text-danger">*</span></label>
+								<textarea class="form-control" v-model="registroOrdenProduccion.novedades" placeholder="Ingrese Novedades" rows="3"></textarea>
+							</div>
+						</div>
+					</div>
+					<div class="modal-footer">
+						<button type="button" class="btn btn-light" data-bs-dismiss="modal">Cerrar</button>
+						<button type="button" class="btn btn-danger" @click="AnularEtiquetas()">
+							Anular Etiquetas
+						</button>
 					</div>
 				</div>
 			</div>
