@@ -135,7 +135,8 @@
                             Auth::user()->hasRole('directorobra') ||
                             Auth::user()->id == 90 ||
                             Auth::user()->id == 377 ||
-                            Auth::user()->id == 107)
+                            Auth::user()->id == 107
+                            || Auth::user()->id == 57)
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="menu-seleccionar-obra">
                                 <i class="ri-survey-line "></i> <span>Ingreso Personal</span>
@@ -146,6 +147,7 @@
                             Auth::user()->hasRole('lideringenieria') ||
                             Auth::user()->hasRole('ingenieria') ||
                             Auth::user()->hasRole('auxiliaringenieria') ||
+                            Auth::user()->hasRole('liderproduccion') ||
                             Auth::user()->hasRole('asistenteproduccion'))
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="ingenierias">
