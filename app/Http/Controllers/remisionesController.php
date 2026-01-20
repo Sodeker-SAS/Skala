@@ -332,18 +332,23 @@ class remisionesController extends Controller
                                 ->where('id', $detalle->id_orden_produccion)
                                 ->update(['estado_despacho' => 1]);
 
-
-                            DB::table('ordenes_produccion_despachos')->insert([
-                                'id_orden_produccion' => $detalle->id_orden_produccion,
-                                'fecha' => $remision->fecha,
-                                'numero_remision' => $remision->codigo,
-                                'observaciones' => $remision->observaciones,
-                                'estado' => 1,
-                                'id_usuario_crea' => $userId,
-                                'created_at' => date('Y-m-d H:i:s'),
-                                'id_usuario_modifica' => $userId,
-                                'updated_at' => date('Y-m-d H:i:s'),
-                            ]);
+                            $existeOrdenProduccionDespacho = DB::table('ordenes_produccion_despachos')
+                                ->where('id_orden_produccion', $detalle->id_orden_produccion)
+                                ->where('numero_remision', $remision->codigo)
+                                ->first();
+                            if (!$existeOrdenProduccionDespacho) {
+                                DB::table('ordenes_produccion_despachos')->insert([
+                                    'id_orden_produccion' => $detalle->id_orden_produccion,
+                                    'fecha' => $remision->fecha,
+                                    'numero_remision' => $remision->codigo,
+                                    'observaciones' => $remision->observaciones,
+                                    'estado' => 1,
+                                    'id_usuario_crea' => $userId,
+                                    'created_at' => date('Y-m-d H:i:s'),
+                                    'id_usuario_modifica' => $userId,
+                                    'updated_at' => date('Y-m-d H:i:s'),
+                                ]);
+                            }
                         }
                     }
                 }
@@ -847,8 +852,11 @@ class remisionesController extends Controller
                     if(count($ordenes_produccion_detalles) == 0){
                         $orden_produccion = ordenes_produccion_radicados::find($id_orden_produccion);
                         $orden_produccion->estado_despacho = 2;
+                        $orden_produccion->actividad = 13;
+                        $orden_produccion->id_usuario_modifica = Auth()->id();
+                        $orden_produccion->updated_at = date('Y-m-d H:i:s');
                         $orden_produccion->save();
-
+                                                                                                                              
                          // Estado despacho a ingresar
                          $radicadosDespacho = DB::table('ordenes_produccion_radicados')
                          ->where('id_radicado', $orden_produccion->id_radicado)

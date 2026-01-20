@@ -146,14 +146,38 @@ Listado Remisiones
 								</ul>
 							</div>
 						</div>
-						<div class="col-1 d-flex align-items-center justify-content-end pe-4">
-							<button type="button" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Filtrar" data-bs-original-title="Filtrar" class="btn btn-primary shadow-none">
+						<div class="col-1 d-flex align-items-center justify-content-end">
+							<button type="button" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Filtrar" data-bs-original-title="Filtrar" class="btn btn-primary shadow-none me-3" @click="MostrarFiltrosRadicados()">
 								<i class="ri-filter-line align-bottom fs-14"></i>
 							</button>
 							<!-- <button type="button" class="btn btn-success ms-2" @click="NuevaRemision()">
 								<i class="ri-add-line me-1 align-middle"></i> Nueva Remisión
 							</button> -->
 						</div>	
+					</div>
+				</div>
+				<div class="card mb-1 p-3" id="filtros-radicados" v-if="mostrarFiltrosRadicados && moduloActivo == 'radicados'">
+					<div class="row">
+						<div class="col">
+							<label class="label-control">Cod radicado</label>
+							<input type="number" id="txt_cod_rad_filtro_radicados" class="form-control "
+								placeholder="Código radicado" @keyup.enter="FiltrarRadicados()">
+						</div>
+						<div class="col">
+							<label class="label-control">Obra</label>
+							<div class="d-flex">
+								<select id="sel_obra_filtro_radicados" class="form-control select2FiltroRadicados"
+									@keyup.enter="FiltrarRadicados()">
+									<option value="todos">Todos</option>
+									<option :value="item.id" v-for="item in obras"
+										v-text="item.consecutivo + ' - ' +item.nombre_obra"></option>
+								</select>
+								<button type="button" class="btn btn-primary mx-3"
+									@click="FiltrarRadicados()">
+									<i class=" ri-search-line me-1 align-bottom"></i>
+								</button>
+							</div>
+						</div>
 					</div>
 				</div>
 				<div class="card mb-1" v-if="moduloActivo == 'remisiones'">
@@ -205,10 +229,39 @@ Listado Remisiones
 							</div>
 						</div>
 						<div class="col-1 d-flex align-items-center">
-							<button type="button" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Filtrar" data-bs-original-title="Filtrar" class="btn btn-primary shadow-none ms-auto">
+							<button type="button" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Filtrar" data-bs-original-title="Filtrar" class="btn btn-primary shadow-none ms-auto me-3" @click="MostrarFiltrosRemisiones()">
 								<i class="ri-filter-line align-bottom fs-14"></i>
 							</button>
 						</div>	
+					</div>
+				</div>
+				<div class="card mb-1 p-3" id="filtros-remisiones" v-if="mostrarFiltrosRemisiones && moduloActivo == 'remisiones'">
+					<div class="row">
+						<div class="col">
+							<label class="label-control">Cod remisión</label>
+							<input type="number" id="txt_cod_rem_filtro_remisiones" class="form-control "
+								placeholder="Código remisión" @keyup.enter="FiltrarRemisiones()">
+						</div>
+						<div class="col">
+							<label class="label-control">Radicado</label>
+							<input type="text" id="txt_rad_filtro_remisiones" class="form-control "
+								placeholder="Radicado" @keyup.enter="FiltrarRemisiones()">
+						</div>
+						<div class="col">
+							<label class="label-control">Obra</label>
+							<div class="d-flex">
+							    <select id="sel_obra_filtro_remisiones" class="form-control select2FiltroRemisiones"
+								@keyup.enter="FiltrarRemisiones()">
+								    <option value="todos">Todos</option>
+									<option :value="item.id" v-for="item in obras"
+										v-text="item.consecutivo + ' - ' +item.nombre_obra"></option>
+								</select>
+								<button type="button" class="btn btn-primary mx-3"
+									@click="FiltrarRemisiones()">
+									<i class=" ri-search-line me-1 align-bottom"></i>
+								</button>
+							</div>
+						</div>
 					</div>
 				</div>
 				<div class="card" v-if="moduloActivo == 'radicados'">
@@ -391,15 +444,32 @@ Listado Remisiones
 								<div class="col-2 mt-2 py-2">
 									<h6 class="mb-0">Fecha</h6>
 								</div>
-								<div class="col-1 mt-2 py-2 px-1 text-end">
+								<div class="col-3 mt-2 py-2 px-0 ">
+									<div class="row">
+										<div class="col-3 px-0 text-end">
+											<h6 class="mb-0">Cant.</h6>
+										</div>
+										<div class="col-3 px-0 text-end">
+											<h6 class="mb-0">Pend.</h6>
+										</div>
+										<div class="col-6 px-0 text-center">
+											<h6 class="mb-0">Estado</h6>
+										</div>
+									</div>
+								</div>
+								<div class="col-1 mt-2 py-2 px-0 text-end">
+									<!-- <h6 class="mb-0">Acciones</h6> -->
+								</div>
+								<!-- <div class="col-1 mt-2 py-2 px-1 text-end">
+									
 									<h6 class="mb-0">Cant.</h6>
 								</div>
 								<div class="col-1 mt-2 py-2 px-1 text-end">
 									<h6 class="mb-0">Pend.</h6>
-								</div>
-								<div class="col-2 mt-2 py-2 text-center">
+								</div> -->
+								<!-- <div class="col-2 mt-2 py-2 text-center">
 									<h6 class="mb-0">Estado</h6>
-								</div>
+								</div> -->
 							</div>
 							<div class="max-height-class">
 								<div class="row border-bottom  d-flex align-items-center card-radicado mx-1 px-0"
@@ -417,13 +487,44 @@ Listado Remisiones
 									<div class="col-2">
 										<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="convertirFechaMostrar(item.created_at)"></p>
 									</div>
-									<div class="col-1 text-end">
+									<div class="col-3 px-0">
+										<div class="row">
+											<div class="col-3 px-1 text-end">
+												<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.cantidad_estructuras"></p>
+											</div>
+											<div class="col-3 px-1 text-end">
+												<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.cantidad_piezas_pendientes"></p>
+											</div>
+											<div class="col-6 px-1 text-center">
+												<span class="badge bg-soft-warning text-warning"
+													v-show="item.estado_calidad == 2 && item.estado_despacho != 2 && item.actividad != 0 && item.cantidad_piezas_pendientes > 0">Pendiente</span>
+												<span class="badge bg-soft-success text-success"
+													v-show="(item.estado_despacho == 2 && item.estado_calidad == 2) || item.cantidad_piezas_pendientes == 0">Despachado</span>
+												<span class="badge bg-soft-dark text-dark"
+													v-show="item.estado_calidad != 2 && item.actividad != 0 && (item.estado_despachado != 1 && item.estado_despachado != 2 && item.cantidad_piezas_pendientes > 0)">Pend. Calidad</span>
+												<span class="badge bg-soft-danger text-danger"
+													v-show="item.actividad == 0">Anulado</span>
+											</div>
+										</div>
+									</div>
+									<div class="col-1 pe-1 text-end">
+										<button 
+											class="btn btn-sm btn-soft-danger"
+											data-bs-toggle="tooltip"
+											data-bs-placement="top"
+											data-bs-original-title="Anular Etiquetas"
+											v-if="item.cantidad_piezas_pendientes > 0"
+										>
+											<i class="ri-close-line"></i>
+										</button>
+									</div>
+									<!-- <div class="col-1 text-end">
 										<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.cantidad_estructuras"></p>
 									</div>
 									<div class="col-1 text-end">
 										<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.cantidad_piezas_pendientes"></p>
-									</div>
-									<div class="col-2 text-center py-2">
+									</div> -->
+									<!-- <div class="col-2 text-center py-2">
 										<span class="badge bg-soft-warning text-warning"
 											v-show="item.estado_calidad == 2 && item.estado_despacho != 2 && item.actividad != 0 && item.cantidad_piezas_pendientes > 0">Pendiente</span>
 										<span class="badge bg-soft-success text-success"
@@ -432,7 +533,7 @@ Listado Remisiones
 											v-show="item.estado_calidad != 2 && item.actividad != 0 && (item.estado_despachado != 1 && item.estado_despachado != 2 && item.cantidad_piezas_pendientes > 0)">Pend. Calidad</span>
 										<span class="badge bg-soft-danger text-danger"
 											v-show="item.actividad == 0">Anulado</span>
-									</div>
+									</div> -->
 								</div>
 							</div>
 						</div>
@@ -454,7 +555,7 @@ Listado Remisiones
 				<div class="card">
 					<div class="card-header">
 						<div class="d-flex align-items-center">
-							<h3 class="card-title mb-0 flex-grow-1">Remisión</h3>
+							<h3 class="card-title mb-0 flex-grow-1">Remisión <span class="text-muted" v-text="registroFormulario.codigo ? '#' + registroFormulario.codigo : ''"></span></h3>
 							<div class="flex-shrink-0">
 								<div class="d-flex gap-2 flex-wrap">
 									<button class="btn btn-sm btn-danger" @click="CancelarRemision()" v-if="btnMostrarRemision != 'ver'">
