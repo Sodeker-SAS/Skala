@@ -474,7 +474,7 @@ class MaterialesController extends Controller
                                         'id_serie'        => $idSerie,
                                         'id_categoria'    => $idCategoria,
                                         'id_unidad'       => $idUnidad,
-                                        'precio_und'       => $r['und'] ?? 0.00,
+                                        'precio_und'       => $r['precio_final_para_presupuestos'] ?? 0.00,
                                         'ultima_compra'   => $r['fecha_ultima_compra'],
                                         'estado'          => 1,
                                     ];
