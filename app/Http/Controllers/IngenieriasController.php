@@ -90,7 +90,7 @@ class IngenieriasController extends Controller
                             ->where('radicaciones.enviado', '=', 1)
                             ->whereNotIn('radicaciones.idLinea', [2, 6])
                             ->count();
-            if ($Tipouser == 'admin' || $Tipouser == 'lideringenieria' || $Tipouser == 'auxiliaringenieria' || $Tipouser == 'asistenteproduccion') {
+            if ($Tipouser == 'admin' || $Tipouser == 'lideringenieria' || $Tipouser == 'auxiliaringenieria' || $Tipouser == 'asistenteproduccion' || $Tipouser == 'liderproduccion') {
                     $query = DB::table('radicaciones')
                         ->select('radicaciones.id', 
                                 'radicaciones.consecutivo as codigo',

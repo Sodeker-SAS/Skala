@@ -185,7 +185,7 @@
                             <button type="submit" v-if="btnMostrar != 'crear' && (registroOperario.nombre || tipoUser != 'ensamble' || tipoUser != 'ensamblador')"
                                 class="btn btn-sm btn-soft-primary ms-5" @click="CerrarSesion()"><i
                                     class="bx bx-power-off font-size-16 align-middle me-1"></i>Salir</button>
-                            <button type="button" class="btn btn-success btn-sm ms-2" v-if="btnMostrar == 'crear'" @click="GuardarSolicitudMaterial()">
+                            <button type="button" class="btn btn-success btn-sm ms-2" v-if="btnMostrar == 'crear'" @click="GuardarSolicitudMaterial()" :disabled="guardandoSolicitud">
                                 <i class="fas fa-save me-1"></i>Guardar
                             </button>
                         </div>

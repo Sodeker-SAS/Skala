@@ -833,6 +833,16 @@ class ControlCalidadController extends Controller
                         'updated_at' => now(),
                     ]);
 
+                    $orden_produccion = ordenes_produccion_radicados::find($base->id_orden_produccion);
+                    if ($orden_produccion->actividad == 6 || $orden_produccion->actividad == 13) {
+                        $orden_produccion->actividad = 6;
+                        $orden_produccion->estado_despacho = 1;
+                        $orden_produccion->id_usuario_modifica = Auth::id();
+                        $orden_produccion->updated_at = date('Y-m-d H:i:s');
+                        $orden_produccion->save();
+                        DB::table('control_despachos')->where('id_radicado', $orden_produccion->id_radicado)->update(['estado' => 1]);
+                    }
+
                     // 👇 etiqueta final que vuelve al frontend
                     $respuestaEtiquetas[] = [
                         ... (array) $base,

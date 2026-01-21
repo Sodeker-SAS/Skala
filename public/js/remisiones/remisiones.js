@@ -17,8 +17,10 @@ var vue_remisiones = new Vue({
     vehiculos: [],
     contratos: [],
     remisionesLines: [],
+    etiquetasOrdenProduccion: [],
     fechas: "",
-    mostrarFiltros: false,
+    mostrarFiltrosRadicados: false,
+    mostrarFiltrosRemisiones: false,
     todos_seleccionados: false,
     registroRadicado: {},
     tipoUser: "",
@@ -56,6 +58,11 @@ var vue_remisiones = new Vue({
         id: "",
         id_radicado: "",
         adjuntos: [],
+    },
+    registroOrdenProduccion: {
+      id: null,
+      orden_produccion: "",
+      novedades: "",
     },
     id_remision: 0,
     codigo_remision: 0,
@@ -192,20 +199,61 @@ var vue_remisiones = new Vue({
     },
     CambiarModulo(modulo) {
       this.moduloActivo = modulo;
-      // switch (modulo) {
-      //     case "radicados":
-      //       this.CambiarNav(this.estadoActivo);
-      //         break;
-      //     case "remisiones":
-      //       this.CambiarNavRemision(this.estadoActivoRemision);
-      //         break;
-      //     case "":
-      //         // this.radicados = this.radicadosold;
-      //         break;
-      // }
+      this.$nextTick(() => {
+        if (this.moduloActivo == 'radicados') {
+          // Destruir el select2 anterior antes de inicializar si existe
+          if ($(".select2FiltroRadicados").data('select2')) {
+            $(".select2FiltroRadicados").select2('destroy');
+          }
+          $(".select2FiltroRadicados").select2({
+            dropdownParent: $(
+                "#filtros-radicados"
+            ),
+          });
+        }else if (this.moduloActivo == 'remisiones') {
+          // Destruir el select2 anterior antes de inicializar si existe
+          if ($(".select2FiltroRemisiones").data('select2')) {
+            $(".select2FiltroRemisiones").select2('destroy');
+          }
+          $(".select2FiltroRemisiones").select2({
+            dropdownParent: $(
+                "#filtros-remisiones"
+            ),
+          });
+        }
+      });
     },
-    MostrarFiltros() {
-      this.mostrarFiltros = !this.mostrarFiltros;
+    MostrarFiltrosRadicados() {
+      this.mostrarFiltrosRadicados = !this.mostrarFiltrosRadicados;
+      this.$nextTick(() => {
+        if (this.mostrarFiltrosRadicados) {
+          // Destruir el select2 anterior antes de inicializar si existe
+          if ($(".select2FiltroRadicados").data('select2')) {
+            $(".select2FiltroRadicados").select2('destroy');
+          }
+          $(".select2FiltroRadicados").select2({
+            dropdownParent: $(
+                "#filtros-radicados"
+            ),
+          });
+        }
+      });
+    },
+    MostrarFiltrosRemisiones() {
+      this.mostrarFiltrosRemisiones = !this.mostrarFiltrosRemisiones;
+      this.$nextTick(() => {
+        if (this.mostrarFiltrosRemisiones) {
+          // Destruir el select2 anterior antes de inicializar si existe
+          if ($(".select2FiltroRemisiones").data('select2')) {
+            $(".select2FiltroRemisiones").select2('destroy');
+          }
+          $(".select2FiltroRemisiones").select2({
+            dropdownParent: $(
+                "#filtros-remisiones"
+            ),
+          });
+        }
+      });
     },
     convertirFechaMostrar(fecha) {
       return vue_global.convertirFechaMostrar(fecha);
@@ -365,62 +413,52 @@ var vue_remisiones = new Vue({
       );
     },
     FiltrarRadicados() {
-      let consecutivo_radicado = $("#txt_cod_rad_filtro").val()?.toLowerCase() || "";
-      let consecutivo = $("#sel_obra").val();
-      if ((consecutivo && consecutivo != "todos") || consecutivo_radicado != "") {
+      this.estadoActivo = 'todos';
+      let consecutivo_radicado = $("#txt_cod_rad_filtro_radicados").val()?.toLowerCase() || "";
+      let id_obra = $("#sel_obra_filtro_radicados").val();
+      console.log('id_obra', id_obra);
+      console.log('consecutivo_radicado', consecutivo_radicado);
+      if ((id_obra && id_obra != "todos") || consecutivo_radicado != "") {
+        console.log('entro');
         this.control_despachos = this.control_despachosold.filter((item) => {
-          let cumpleIdRadicado = consecutivo && consecutivo != "todos"
-            ? item.codigo_radicado == consecutivo
+          let cumpleIdObra = id_obra && id_obra != "todos"
+            ? item.id_radicado == id_obra
             : true;
-    
           let cumpleConsecutivo = consecutivo_radicado != ""
-            ? item.codigo_radicado?.toLowerCase().includes(consecutivo_radicado)
+            ? item.consecutivo_radicado?.toLowerCase().includes(consecutivo_radicado)
             : true;
-          return cumpleIdRadicado && cumpleConsecutivo;
+          return cumpleIdObra && cumpleConsecutivo;
         });
       } else {
-        this.control_despachos = this.control_despachosold;
+        this.control_despachos = structuredClone(this.control_despachosold);
       }
-    },
-    FiltrarRadicadosPc() {
-      let consecutivo_radicado = $("#txt_cod_rad_filtro_pc").val()?.toLowerCase() || "";
-      let consecutivo = $("#sel_obra_pc").val();
-      if ((consecutivo && consecutivo != "todos") || consecutivo_radicado != "") {
-        this.control_despachos = this.control_despachosold.filter((item) => {
-          let cumpleIdRadicado = consecutivo && consecutivo != "todos"
-            ? item.codigo_radicado == consecutivo
-            : true;
-    
-          let cumpleConsecutivo = consecutivo_radicado != ""
-            ? item.codigo_radicado?.toLowerCase().includes(consecutivo_radicado)
-            : true;
-          return cumpleIdRadicado && cumpleConsecutivo;
-        });
-      } else {
-        this.control_despachos = this.control_despachosold;
-      }
-    },
-    FiltrarRemisionesPc() {
-      let textoFiltro = $("#txt_cod_rem_filtro").val()?.toLowerCase() || "";
-      let seleccionObra = $("#sel_obra_remision").val();
-    
-      if ((seleccionObra && seleccionObra != "todos") || textoFiltro != "") {
+    },  
+    FiltrarRemisiones() {
+      this.estadoActivoRemision = 'todos';
+      let consecutivo_remision = $("#txt_cod_rem_filtro_remisiones").val()?.toLowerCase() || "";
+      let codigo_radicado = $("#txt_rad_filtro_remisiones").val()?.toLowerCase() || "";
+      let id_obra = $("#sel_obra_filtro_remisiones").val();
+      console.log('id_obra', id_obra);
+      console.log('consecutivo_remision', consecutivo_remision);
+      console.log('codigo_radicado', codigo_radicado);
+      if ((id_obra && id_obra != "todos") || consecutivo_remision != "" || codigo_radicado != "") {
+        console.log('entro');
         this.remisiones = this.remisionesold.filter((item) => {
-          // Verifica si el item coincide con la obra seleccionada
-          let cumpleObra = seleccionObra && seleccionObra != "todos"
-            ? item.nombre_obra == seleccionObra
+          let cumpleIdObra = id_obra && id_obra != "todos"
+            ? item.id_radicado == id_obra
             : true;
-          // Verifica si el código de remisión contiene el texto buscado
-          let cumpleBusquedaTexto = textoFiltro != ""
-            ? item.codigo?.toString().toLowerCase().includes(textoFiltro)
+          let cumpleConsecutivo = consecutivo_remision != ""
+            ? item.codigo?.toLowerCase().includes(consecutivo_remision)
             : true;
-    
-          return cumpleObra && cumpleBusquedaTexto;
+          let cumpleCodigoRadicado = codigo_radicado != ""
+            ? item.consecutivo_radicado?.toLowerCase().includes(codigo_radicado)
+            : true;
+          return cumpleIdObra && cumpleConsecutivo && cumpleCodigoRadicado;
         });
       } else {
-        this.remisiones = this.remisionesold;
+        this.remisiones = structuredClone(this.remisionesold);
       }
-    },       
+    },
     formatDate(dateString) {
       // Validar si es null, vacío, tiene un formato incorrecto o es "0000-00-00"
       if (
@@ -496,9 +534,14 @@ var vue_remisiones = new Vue({
         (respuesta) => {
           this.registroFormulario = respuesta.remision;
           this.remisionesLines = respuesta.remisiones_lines;
-          $("#listado-principal").css('display', 'none');
-          $("#formulario-remision").css('display', 'block');
           this.$nextTick(() => {
+            //ordenar las remisiones por orden_produccion y dentro de cada order ordenar las piezas por pieza de menor a mayor
+            this.remisionesLines.sort((a, b) => a.orden_produccion - b.orden_produccion);
+            this.remisionesLines.forEach(item => {
+              item.piezas.sort((a, b) => a.pieza - b.pieza);
+            });
+            $("#listado-principal").css('display', 'none');
+            $("#formulario-remision").css('display', 'block');
             const $tooltipElements = $('[data-bs-toggle="tooltip"]');
             if ($tooltipElements.length > 0) {
               $tooltipElements.tooltip("dispose");
@@ -849,6 +892,23 @@ var vue_remisiones = new Vue({
               return false;
             }
 
+            if(pieza.estado == 0){
+              Swal.fire({
+                icon: "warning",
+                title: "¡Alerta!",
+                html: 'La etiqueta fue anulada.',
+                timer: 3000
+              });
+              this.$nextTick(() => {
+                const input = document.getElementById("txt_buscar_pieza_orden_produccion");
+                if (input) {
+                  input.focus();
+                  input.select();
+                }
+              });
+              return false;
+            }
+
             /* ======================================================
               1️⃣ VALIDAR / CREAR ENCABEZADO (ORDEN PRODUCCIÓN)
             ====================================================== */
@@ -862,12 +922,12 @@ var vue_remisiones = new Vue({
                 orden_produccion: pieza.orden_produccion,
                 descripcion: pieza.descripcion,
                 ubicacion: pieza.ubicacion,
-                cantidad_piezas_pendientes: pieza.cantidad_piezas_pendientes,
+                cantidad_piezas_por_orden: pieza.cantidad_piezas_por_orden,
                 piezas: []
               };
               this.remisionesLines.push(encabezado);
             }else{
-              encabezado.cantidad_piezas_pendientes = pieza.cantidad_piezas_pendientes;
+              encabezado.cantidad_piezas_por_orden = pieza.cantidad_piezas_por_orden;
             }
 
             /* ======================================================
@@ -881,12 +941,12 @@ var vue_remisiones = new Vue({
               piezaExistente = {
                 pieza: pieza.pieza,
                 cantidad_total_piezas: pieza.cantidad_total_piezas,
-                cantidad_etiquetas_pendientes: pieza.cantidad_etiquetas_pendientes,
+                cantidad_etiquetas_por_pieza: pieza.cantidad_etiquetas_por_pieza,
                 etiquetas: []
               };
               encabezado.piezas.push(piezaExistente);
             }else{
-              piezaExistente.cantidad_etiquetas_pendientes = pieza.cantidad_etiquetas_pendientes;
+              piezaExistente.cantidad_etiquetas_por_pieza = pieza.cantidad_etiquetas_por_pieza;
             }
 
             /* ======================================================
@@ -940,6 +1000,11 @@ var vue_remisiones = new Vue({
           }
           // Colocar el foco y seleccionar todo el input de búsqueda de pieza de orden de producción
           this.$nextTick(() => {
+            //ordenar las remisiones por orden_produccion y dentro de cada order ordenar las piezas por pieza de menor a mayor
+            this.remisionesLines.sort((a, b) => a.orden_produccion - b.orden_produccion);
+            this.remisionesLines.forEach(item => {
+              item.piezas.sort((a, b) => a.pieza - b.pieza);
+            });
             const input = document.getElementById("txt_buscar_pieza_orden_produccion");
             if (input) {
               input.focus();
@@ -978,10 +1043,9 @@ var vue_remisiones = new Vue({
         };
         await vue_global.ajax_peticion('GuardarRemision', registro, [
           (respuesta)=>{
-            console.log(respuesta);
             if (respuesta.Tipo == "success") {
               // this.registroFormulario.codigo = respuesta.remision.codigo;
-              if (respuesta.remision.estado == 1) {
+              if (Number(respuesta.remision.estado) == 1) {
                 this.registroFormulario = respuesta.remision;
                 this.GuardarPDFRemision();
               }else{
@@ -1297,15 +1361,15 @@ var vue_remisiones = new Vue({
         });
         return false;
       }
-      // verificar si todas las ordenes de produccion tienen cantidad_piezas_pendientes igual a piezas.length y tambien cantidad_etiquetas_pendientes igual a piezas.etiquetas.length en remisionesLines
+      // verificar si todas las ordenes de produccion tienen cantidad_piezas_por_orden igual a piezas.length y tambien cantidad_etiquetas_por_pieza igual a piezas.etiquetas.length en remisionesLines
       let ordenes_etiquetas_completas = true;
       let ordenes_piezas_completas = true;
       this.remisionesLines.forEach(remision => {
-        if (remision.cantidad_piezas_pendientes != remision.piezas.length) {
+        if (remision.cantidad_piezas_por_orden != remision.piezas.length) {
           ordenes_piezas_completas = false;
         }
         remision.piezas.forEach(pieza => {
-          if (pieza.cantidad_etiquetas_pendientes != pieza.etiquetas.length) {
+          if (pieza.cantidad_etiquetas_por_pieza != pieza.etiquetas.length) {
             ordenes_etiquetas_completas = false;
           }
         });
@@ -1355,15 +1419,17 @@ var vue_remisiones = new Vue({
         if (result.isConfirmed) {
           this.registroFormulario.estado = 1;
           this.GuardarRemision();
-          $("#formulario-remision").css('display', 'none');
-          $("#listado-principal").css('display', 'block');
-          $("#listado-ordenes-produccion-radicados").css('display', 'none');
-          this.ListarRemisiones();
-          Swal.fire({
-            icon: "success",
-            title: "Éxito",
-            text: "Remisión guardada correctamente.",
-            timer: 1500
+          this.$nextTick(() => {
+            $("#formulario-remision").css('display', 'none');
+            $("#listado-principal").css('display', 'block');
+            $("#listado-ordenes-produccion-radicados").css('display', 'none');
+            this.ListarRemisiones();
+            Swal.fire({
+              icon: "success",
+              title: "Éxito",
+              text: "Remisión guardada correctamente.",
+              timer: 1500
+            });
           });
         }
       });
@@ -1463,7 +1529,7 @@ var vue_remisiones = new Vue({
       let detalles = this.remisionesLines;
       if (!encabezado) return;
 
-      const ROWS_PER_PAGE = 24; // Máximo 24 filas por página
+      const ROWS_PER_PAGE = 23; // Máximo 24 filas por página
       const fechaHoy = new Date().toLocaleDateString('es-CO');
       const fileName = `remision_${encabezado.codigo || '001'}.pdf`;
 
@@ -1512,6 +1578,20 @@ var vue_remisiones = new Vue({
           .join(' - ');
       };
 
+      const obtenerObservacionesEtiquetas = () => {
+        let observaciones = '';
+        detalles.forEach(detalle => {
+          detalle.piezas.forEach(pieza => {
+            pieza.etiquetas.forEach(etiqueta => {
+              if (etiqueta.observaciones) {
+                observaciones += ' // ' + etiqueta.observaciones;
+              }
+            });
+          });
+        });
+        return observaciones;
+      };
+
       const construirEncabezado = (numPagina, totalPaginas) => `
         <div>
           <table style="width: 100%; border-collapse: collapse; border: 2px solid black; margin-bottom: 5px;">
@@ -1524,9 +1604,9 @@ var vue_remisiones = new Vue({
               </td>
               <td style="width: 25%; border: 1px solid black; font-size: 10px; padding: 0;">
                 <table style="width: 100%; border-collapse: collapse;">
-                  <tr><td style="border-bottom: 1px solid black; border-right: 1px solid black; padding: 4px; color: black !important;"><strong>CÓDIGO:</strong></td><td style="border-bottom: 1px solid black; text-align: center;">F-DES-003</td></tr>
-                  <tr><td style="border-bottom: 1px solid black; border-right: 1px solid black; padding: 4px; color: black !important;"><strong>VERSIÓN:</strong></td><td style="border-bottom: 1px solid black; text-align: center;">07</td></tr>
-                  <tr><td style="padding: 4px; border-right: 1px solid black; color: black !important;"><strong>FECHA:</strong></td><td style="text-align: center;">05-03-2024</td></tr>
+                  <tr><td style="border-bottom: 1px solid black; border-right: 1px solid black; padding: 4px; color: black !important;"><strong>CÓDIGO:</strong></td><td style="border-bottom: 1px solid black; text-align: center; color: black !important;">F-DES-003</td></tr>
+                  <tr><td style="border-bottom: 1px solid black; border-right: 1px solid black; padding: 4px; color: black !important;"><strong>VERSIÓN:</strong></td><td style="border-bottom: 1px solid black; text-align: center; color: black !important;">07</td></tr>
+                  <tr><td style="padding: 4px; border-right: 1px solid black; color: black !important;"><strong>FECHA:</strong></td><td style="text-align: center; color: black !important;">05-03-2024</td></tr>
                 </table>
               </td>
             </tr>
@@ -1535,31 +1615,31 @@ var vue_remisiones = new Vue({
           <table style="width: 100%; border-collapse: collapse; border: 2px solid black; font-size: 10px; margin-bottom: 5px;">
             <tr>
               <td style="width: 15%; background-color: #f5f5f5; border: 1px solid black; padding: 3px; font-weight: bold; color: black !important;">OBRA</td>
-              <td style="width: 45%; border-bottom: 1px solid black; border-right: 1px solid black; border-top: 1px solid black; solid black; padding: 3px;">${encabezado.nombre_obra || ''}</td>
+              <td style="width: 45%; border-bottom: 1px solid black; border-right: 1px solid black; border-top: 1px solid black; solid black; padding: 3px; color: black !important;">${encabezado.nombre_obra || ''}</td>
               <td style="width: 15%; background-color: #f5f5f5; border-bottom: 1px solid black; border-right: 1px solid black; border-top: 1px solid black; solid black; padding: 3px; font-weight: bold; color: black !important;">FECHA</td>
-              <td style="width: 25%; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; solid black; padding: 3px;">${ this.convertirFechaMostrar(encabezado.fecha)}</td>
+              <td style="width: 25%; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; solid black; padding: 3px; color: black !important;">${ this.convertirFechaMostrar(encabezado.fecha)}</td>
             </tr>
             <tr>
               <td style="background-color: #f5f5f5; border-left: 1px solid black; border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px; font-weight: bold; color: black !important;">CÓDIGO OBRA</td>
-              <td style="border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px;">${encabezado.consecutivo_radicado || ''}</td>
+              <td style="border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px; color: black !important;">${encabezado.consecutivo_radicado || ''}</td>
               <td style="background-color: #f5f5f5;  border-bottom: 1px solid black; border-right: 1px solid black;  padding: 3px; font-weight: bold; color: black !important;">CIUDAD</td>
-              <td style="border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px;">${encabezado.ciudad || ''}</td>
+              <td style="border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px; color: black !important;">${encabezado.ciudad || ''}</td>
             </tr>
             <tr>
               <td style="background-color: #f5f5f5;  border-left: 1px solid black; border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px; font-weight: bold; color: black !important;">DIRECCIÓN</td>
-              <td style="border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px;">${encabezado.direccion || ''}</td>
+              <td style="border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px; color: black !important;">${encabezado.direccion || ''}</td>
               <td style="background-color: #f5f5f5; border-bottom: 1px solid black; border-right: 1px solid black;  padding: 3px; font-weight: bold; color: black !important;">CONDUCTOR</td>
-              <td style="border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px;">${encabezado.nombre_conductor || ''} ${encabezado.apellido_conductor || ''}</td>
+              <td style="border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; color: black !important;">${encabezado.nombre_conductor || ''} ${encabezado.apellido_conductor || ''}</td>
             </tr>
             <tr>
               <td style="background-color: #f5f5f5; border-left: 1px solid black; border-bottom: 1px solid black; border-right: 1px solid black;  padding: 3px; font-weight: bold; color: black !important;">TRANSPORTADORA</td>
-              <td style="border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px;">${encabezado.nombre_transportadora || ''}</td>
+              <td style="border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px; color: black !important;">${encabezado.nombre_transportadora || ''}</td>
               <td style="background-color: #f5f5f5; border-bottom: 1px solid black; border-right: 1px solid black;  padding: 3px; font-weight: bold; color: black !important;">PLACAS VEHÍCULO</td>
-              <td style="border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px;">${encabezado.placa_vehiculo || ''}</td>
+              <td style="border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px; color: black !important;">${encabezado.placa_vehiculo || ''}</td>
             </tr>
             <tr>
               <td colspan="3" style="background-color: #f5f5f5; border-left: 1px solid black; border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px; font-weight: bold; text-align: center; color: black !important;">NÚMERO SELLO SEGURIDAD</td>
-              <td style="border-bottom: 1px solid black; border-right: 1px solid black;  solid black; padding: 3px;">${encabezado.sello_seguridad || ''}</td>
+              <td style="border-bottom: 1px solid black; border-right: 1px solid black;  solid black; padding: 3px; color: black !important;">${encabezado.sello_seguridad || ''}</td>
             </tr>
           </table>
         </div>
@@ -1568,11 +1648,11 @@ var vue_remisiones = new Vue({
       const construirTabla = (filas) => {
         const filasHTML = filas.map(d => `
           <tr style="height: 22px;">
-            <td style="border-left: 1px solid black; border-right: 1px solid black; border-bottom: 1px solid black; text-align: center; font-size: 11px; padding: 3px;">${d.orden_produccion || ''}</td>
-            <td style="border-right: 1px solid black; border-bottom: 1px solid black; padding: 3px; font-size: 11px; text-align: center;">${d.descripcion || ''}</td>
-            <td style="border-right: 1px solid black; border-bottom: 1px solid black; text-align: center; font-size: 11px; padding: 5px;">${d.piezas.length || ''}</td>
-            <td style="border-right: 1px solid black; border-bottom: 1px solid black; text-align: center; font-size: 11px; padding: 5px;">${ obetenerCantidadArticulos(d.piezas) || ''}</td>
-            <td style="border-right: 1px solid black; border-bottom: 1px solid black; text-align: center; font-size: 11px; padding: 3px;">${ obtenerTiposEtiquetas(d.piezas) || ''}</td>
+            <td style="border-left: 1px solid black; border-right: 1px solid black; border-bottom: 1px solid black; text-align: center; font-size: 10px; padding: 3px; color: black !important;">${d.orden_produccion || ''}</td>
+            <td style="border-right: 1px solid black; border-bottom: 1px solid black; padding: 3px; font-size: 10px; text-align: center; color: black !important;">${d.descripcion || ''}</td>
+            <td style="border-right: 1px solid black; border-bottom: 1px solid black; text-align: center; font-size: 10px; padding: 5px; color: black !important;">${d.piezas.length || ''}</td>
+            <td style="border-right: 1px solid black; border-bottom: 1px solid black; text-align: center; font-size: 10px; padding: 5px; color: black !important;">${ obetenerCantidadArticulos(d.piezas) || ''}</td>
+            <td style="border-right: 1px solid black; border-bottom: 1px solid black; text-align: center; font-size: 10px; padding: 3px; color: black !important;">${ obtenerTiposEtiquetas(d.piezas) || ''}</td>
           </tr>
         `).join('');
         // NO rellenar filas vacías: solo mostrar tantas filas como detalles haya en la página
@@ -1580,11 +1660,11 @@ var vue_remisiones = new Vue({
           <table style="width: 100%; border-collapse: collapse; border: 2px solid black;">
             <thead>
               <tr style="background-color: #f5f5f5; color: black; font-weight: bold;">
-                <th style="width: 15%; border-left: 1px solid black; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 3px; text-align: center;">OP</th>
-                <th style="width: 40%; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 3px; text-align: center;">DESCRIPCIÓN</th>
-                <th style="width: 7%; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 3px; text-align: center;">CANT</th>
-                <th style="width: 13%; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 3px; text-align: center;">CANT ART</th>
-                <th style="width: 35%; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 3px; text-align: center;">ARTICULOS</th>
+                <th style="width: 15%; border-left: 1px solid black; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 3px; text-align: center; font-size: 10px;">OP</th>
+                <th style="width: 40%; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 3px; text-align: center; font-size: 10px;">DESCRIPCIÓN</th>
+                <th style="width: 7%; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 3px; text-align: center; font-size: 10px;">CANT</th>
+                <th style="width: 10%; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 3px; text-align: center; font-size: 10px;">CANT ART</th>
+                <th style="width: 38%; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 3px; text-align: center; font-size: 10px;">ARTICULOS</th>
               </tr>
             </thead>
             <tbody>${filasHTML}</tbody>
@@ -1594,14 +1674,14 @@ var vue_remisiones = new Vue({
 
       const construirPieDePagina = (encabezado) => `
         <div style="margin-top: 5px; font-family: Arial, sans-serif;">
-          <div style="border: 1px solid black; padding: 2px; font-size: 10px; margin-bottom: 5px;">
+          <div style="border: 1px solid black; padding: 2px; font-size: 9px; margin-bottom: 5px;">
             <strong>OBSERVACIONES:</strong>
-            <div style="height: 40px;">${encabezado.observaciones || ''}</div>
+            <div style="height: 50px; color: black !important;">${encabezado.observaciones + obtenerObservacionesEtiquetas() || obtenerObservacionesEtiquetas()}</div>
           </div>
           <table style="width: 100%; border-collapse: collapse; border: 2px solid black; font-size: 11px; margin-bottom: 5px;">
             <tr>
               <td style="width: 70%; border: 1px solid black; font-weight: bold; padding: 4px; color: black !important;">ESTA MERCANCÍA SE VALORIZA EN:</td>
-              <td style="width: 30%; text-align: right; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; solid black; padding: 5px;">$${ this.FormatearNumeroMostrar(encabezado.valor) || ''}</td>
+              <td style="width: 30%; text-align: right; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; solid black; padding: 5px; color: black !important;">$${ this.FormatearNumeroMostrar(encabezado.valor) || ''}</td>
             </tr>
           </table>
           <div style="border: 1px solid black; padding: 3px; font-size: 8px; text-align: justify; margin-bottom: 5px;">
@@ -1693,7 +1773,7 @@ var vue_remisiones = new Vue({
       
       if (!encabezado) return;
 
-      const ROWS_PER_PAGE = 24; // Máximo 24 filas por página
+      const ROWS_PER_PAGE = 23; // Máximo 24 filas por página
       const fechaHoy = new Date().toLocaleDateString('es-CO');
       const fileName = `remision_${encabezado.codigo || '001'}.pdf`;
 
@@ -1746,6 +1826,20 @@ var vue_remisiones = new Vue({
           .join(' - ');
       };
 
+      const obtenerObservacionesEtiquetas = () => {
+        let observaciones = '';
+        detalles.forEach(detalle => {
+          detalle.piezas.forEach(pieza => {
+            pieza.etiquetas.forEach(etiqueta => {
+              if (etiqueta.observaciones) {
+                observaciones += ' // ' + etiqueta.observaciones;
+              }
+            });
+          });
+        });
+        return observaciones;
+      };
+
       const construirEncabezado = (numPagina, totalPaginas) => `
         <div>
           <table style="width: 100%; border-collapse: collapse; border: 2px solid black; margin-bottom: 5px;">
@@ -1758,9 +1852,9 @@ var vue_remisiones = new Vue({
               </td>
               <td style="width: 25%; border: 1px solid black; font-size: 10px; padding: 0;">
                 <table style="width: 100%; border-collapse: collapse;">
-                  <tr><td style="border-bottom: 1px solid black; border-right: 1px solid black; padding: 4px; color: black !important;"><strong>CÓDIGO:</strong></td><td style="border-bottom: 1px solid black; text-align: center;">F-DES-003</td></tr>
-                  <tr><td style="border-bottom: 1px solid black; border-right: 1px solid black; padding: 4px; color: black !important;"><strong>VERSIÓN:</strong></td><td style="border-bottom: 1px solid black; text-align: center;">07</td></tr>
-                  <tr><td style="padding: 4px; border-right: 1px solid black; color: black !important;"><strong>FECHA:</strong></td><td style="text-align: center;">05-03-2024</td></tr>
+                  <tr><td style="border-bottom: 1px solid black; border-right: 1px solid black; padding: 4px; color: black !important;"><strong>CÓDIGO:</strong></td><td style="border-bottom: 1px solid black; text-align: center; color: black !important;">F-DES-003</td></tr>
+                  <tr><td style="border-bottom: 1px solid black; border-right: 1px solid black; padding: 4px; color: black !important;"><strong>VERSIÓN:</strong></td><td style="border-bottom: 1px solid black; text-align: center; color: black !important;">07</td></tr>
+                  <tr><td style="padding: 4px; border-right: 1px solid black; color: black !important;"><strong>FECHA:</strong></td><td style="text-align: center; color: black !important;">05-03-2024</td></tr>
                 </table>
               </td>
             </tr>
@@ -1769,31 +1863,31 @@ var vue_remisiones = new Vue({
           <table style="width: 100%; border-collapse: collapse; border: 2px solid black; font-size: 10px; margin-bottom: 5px;">
             <tr>
               <td style="width: 15%; background-color: #f5f5f5; border: 1px solid black; padding: 3px; font-weight: bold; color: black !important;">OBRA</td>
-              <td style="width: 45%; border-bottom: 1px solid black; border-right: 1px solid black; border-top: 1px solid black; solid black; padding: 3px;">${encabezado.nombre_obra || ''}</td>
+              <td style="width: 45%; border-bottom: 1px solid black; border-right: 1px solid black; border-top: 1px solid black; solid black; padding: 3px; color: black !important;">${encabezado.nombre_obra || ''}</td>
               <td style="width: 15%; background-color: #f5f5f5; border-bottom: 1px solid black; border-right: 1px solid black; border-top: 1px solid black; solid black; padding: 3px; font-weight: bold; color: black !important;">FECHA</td>
-              <td style="width: 25%; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; solid black; padding: 3px;">${ this.convertirFechaMostrar(encabezado.fecha)}</td>
+              <td style="width: 25%; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; solid black; padding: 3px; color: black !important;">${ this.convertirFechaMostrar(encabezado.fecha)}</td>
             </tr>
             <tr>
               <td style="background-color: #f5f5f5; border-left: 1px solid black; border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px; font-weight: bold; color: black !important;">CÓDIGO OBRA</td>
-              <td style="border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px;">${encabezado.consecutivo_radicado || ''}</td>
+              <td style="border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px; color: black !important;">${encabezado.consecutivo_radicado || ''}</td>
               <td style="background-color: #f5f5f5;  border-bottom: 1px solid black; border-right: 1px solid black;  padding: 3px; font-weight: bold; color: black !important;">CIUDAD</td>
-              <td style="border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px;">${encabezado.ciudad || ''}</td>
+              <td style="border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px; color: black !important;">${encabezado.ciudad || ''}</td>
             </tr>
             <tr>
               <td style="background-color: #f5f5f5;  border-left: 1px solid black; border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px; font-weight: bold; color: black !important;">DIRECCIÓN</td>
-              <td style="border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px;">${encabezado.direccion || ''}</td>
+              <td style="border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px; color: black !important;">${encabezado.direccion || ''}</td>
               <td style="background-color: #f5f5f5; border-bottom: 1px solid black; border-right: 1px solid black;  padding: 3px; font-weight: bold; color: black !important;">CONDUCTOR</td>
-              <td style="border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px;">${encabezado.nombre_conductor || ''} ${encabezado.apellido_conductor || ''}</td>
+              <td style="border-bottom: 1px solid black; border-right: 1px solid black; padding: 3px; color: black !important;">${encabezado.nombre_conductor || ''} ${encabezado.apellido_conductor || ''}</td>
             </tr>
             <tr>
               <td style="background-color: #f5f5f5; border-left: 1px solid black; border-bottom: 1px solid black; border-right: 1px solid black;  padding: 3px; font-weight: bold; color: black !important;">TRANSPORTADORA</td>
-              <td style="border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px;">${encabezado.nombre_transportadora || ''}</td>
+              <td style="border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px; color: black !important;">${encabezado.nombre_transportadora || ''}</td>
               <td style="background-color: #f5f5f5; border-bottom: 1px solid black; border-right: 1px solid black;  padding: 3px; font-weight: bold; color: black !important;">PLACAS VEHÍCULO</td>
-              <td style="border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px;">${encabezado.placa_vehiculo || ''}</td>
+              <td style="border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px; color: black !important;">${encabezado.placa_vehiculo || ''}</td>
             </tr>
             <tr>
               <td colspan="3" style="background-color: #f5f5f5; border-left: 1px solid black; border-bottom: 1px solid black; border-right: 1px solid black; solid black; padding: 3px; font-weight: bold; text-align: center; color: black !important;">NÚMERO SELLO SEGURIDAD</td>
-              <td style="border-bottom: 1px solid black; border-right: 1px solid black;  solid black; padding: 3px;">${encabezado.sello_seguridad || ''}</td>
+              <td style="border-bottom: 1px solid black; border-right: 1px solid black;  solid black; padding: 3px; color: black !important;">${encabezado.sello_seguridad || ''}</td>
             </tr>
           </table>
         </div>
@@ -1802,11 +1896,11 @@ var vue_remisiones = new Vue({
       const construirTabla = (filas) => {
         const filasHTML = filas.map(d => `
           <tr style="height: 22px;">
-            <td style="border-left: 1px solid black; border-right: 1px solid black; border-bottom: 1px solid black; text-align: center; font-size: 11px; padding: 3px;">${d.orden_produccion || ''}</td>
-            <td style="border-right: 1px solid black; border-bottom: 1px solid black; padding: 3px; font-size: 11px; text-align: center;">${d.descripcion || ''}</td>
-            <td style="border-right: 1px solid black; border-bottom: 1px solid black; text-align: center; font-size: 11px; padding: 5px;">${d.piezas.length || ''}</td>
-            <td style="border-right: 1px solid black; border-bottom: 1px solid black; text-align: center; font-size: 11px; padding: 5px;">${ obetenerCantidadArticulos(d.piezas) || ''}</td>
-            <td style="border-right: 1px solid black; border-bottom: 1px solid black; text-align: center; font-size: 11px; padding: 3px;">${ obtenerTiposEtiquetas(d.piezas) || ''}</td>
+            <td style="border-left: 1px solid black; border-right: 1px solid black; border-bottom: 1px solid black; text-align: center; font-size: 11px; padding: 3px; color: black !important;">${d.orden_produccion || ''}</td>
+            <td style="border-right: 1px solid black; border-bottom: 1px solid black; padding: 3px; font-size: 11px; text-align: center; color: black !important;">${d.descripcion || ''}</td>
+            <td style="border-right: 1px solid black; border-bottom: 1px solid black; text-align: center; font-size: 11px; padding: 5px; color: black !important;">${d.piezas.length || ''}</td>
+            <td style="border-right: 1px solid black; border-bottom: 1px solid black; text-align: center; font-size: 11px; padding: 5px; color: black !important;">${ obetenerCantidadArticulos(d.piezas) || ''}</td>
+            <td style="border-right: 1px solid black; border-bottom: 1px solid black; text-align: center; font-size: 11px; padding: 3px; color: black !important;">${ obtenerTiposEtiquetas(d.piezas) || ''}</td>
           </tr>
         `).join('');
         // NO rellenar filas vacías: solo mostrar tantas filas como detalles haya en la página
@@ -1814,11 +1908,11 @@ var vue_remisiones = new Vue({
           <table style="width: 100%; border-collapse: collapse; border: 2px solid black;">
             <thead>
               <tr style="background-color: #f5f5f5; color: black; font-weight: bold;">
-                <th style="width: 15%; border-left: 1px solid black; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 3px; text-align: center;">OP</th>
-                <th style="width: 40%; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 3px; text-align: center;">DESCRIPCIÓN</th>
-                <th style="width: 7%; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 3px; text-align: center;">CANT</th>
-                <th style="width: 13%; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 3px; text-align: center;">CANT ART</th>
-                <th style="width: 35%; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 3px; text-align: center;">ARTICULOS</th>
+                <th style="width: 15%; border-left: 1px solid black; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 3px; text-align: center; font-size: 10px;">OP</th>
+                <th style="width: 40%; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 3px; text-align: center; font-size: 10px;">DESCRIPCIÓN</th>
+                <th style="width: 7%; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 3px; text-align: center; font-size: 10px;">CANT</th>
+                <th style="width: 10%; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 3px; text-align: center; font-size: 10px;">CANT ART</th>
+                <th style="width: 38%; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black; padding: 3px; text-align: center; font-size: 10px;">ARTICULOS</th>
               </tr>
             </thead>
             <tbody>${filasHTML}</tbody>
@@ -1828,14 +1922,14 @@ var vue_remisiones = new Vue({
 
       const construirPieDePagina = (encabezado) => `
         <div style="margin-top: 5px; font-family: Arial, sans-serif;">
-          <div style="border: 1px solid black; padding: 2px; font-size: 10px; margin-bottom: 5px;">
+          <div style="border: 1px solid black; padding: 2px; font-size: 9px; margin-bottom: 5px;">
             <strong>OBSERVACIONES:</strong>
-            <div style="height: 40px;">${encabezado.observaciones || ''}</div>
+            <div style="height: 50px; color: black !important;">${encabezado.observaciones + obtenerObservacionesEtiquetas() || obtenerObservacionesEtiquetas()}</div>
           </div>
           <table style="width: 100%; border-collapse: collapse; border: 2px solid black; font-size: 11px; margin-bottom: 5px;">
             <tr>
               <td style="width: 70%; border: 1px solid black; font-weight: bold; padding: 4px; color: black !important;">ESTA MERCANCÍA SE VALORIZA EN:</td>
-              <td style="width: 30%; text-align: right; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; solid black; padding: 5px;">$${ this.FormatearNumeroMostrar(encabezado.valor) || ''}</td>
+              <td style="width: 30%; text-align: right; border-right: 1px solid black; border-bottom: 1px solid black; border-top: 1px solid black; solid black; padding: 5px; color: black !important;">$${ this.FormatearNumeroMostrar(encabezado.valor) || ''}</td>
             </tr>
           </table>
           <div style="border: 1px solid black; padding: 3px; font-size: 8px; text-align: justify; margin-bottom: 5px;">
@@ -1991,22 +2085,140 @@ var vue_remisiones = new Vue({
         timer: 1500
       });
     },
+    AbrirModalAnularEtiquetas(ordenProduccion, idOrdenProduccion){
+      this.registroOrdenProduccion.id = idOrdenProduccion;
+      this.registroOrdenProduccion.orden_produccion = ordenProduccion;
+      this.registroOrdenProduccion.novedades = '';
+      let registro = {
+        id_orden_produccion: idOrdenProduccion,
+      };
+      vue_global.ajax_peticion("ListarEtiquetasOrdenProduccion", registro, [
+        (respuesta) => {
+          this.etiquetasOrdenProduccion = respuesta.etiquetas;
+          $("#modalAnularEtiquetas").modal("show");
+        },
+      ]);
+    },
+    AnularEtiquetas(){
+      // verificar si novedades es requerido
+      if(this.registroOrdenProduccion.novedades == ''){
+        Swal.fire({
+          icon: "warning",
+          title: "Alerta",
+          text: "Por favor, ingrese las novedades.",
+        });
+        return false;
+      }
+      // verificar si etiquetasOrdenProduccion tiene elementos
+      if(this.etiquetasOrdenProduccion.length == 0){
+        Swal.fire({
+          icon: "warning",
+          title: "Alerta",
+          text: "No hay etiquetas para anular.",
+        });
+        return false;
+      }
+      // tomar el id de todas las etiquetas que tengan check=true
+      // La estructura es un array de piezas y dentro de cada pieza un array de etiquetas
+      let ids_etiquetas = [];
+      this.etiquetasOrdenProduccion.forEach(pieza => {
+        if (pieza.etiquetas && pieza.etiquetas.length) {
+          pieza.etiquetas.forEach(etiqueta => {
+            if (etiqueta.check) {
+              ids_etiquetas.push(etiqueta.id);
+            }
+          });
+        }
+      });
+      if(ids_etiquetas.length == 0){
+        Swal.fire({
+          icon: "warning",
+          title: "Alerta",
+          text: "No hay etiquetas seleccionadas para anular.",
+        });
+        return false;
+      }
+      // mostrar alerta de confirmacion
+      const swalWithBootstrapButtons = Swal.mixin({
+        customClass: {
+          confirmButton: "btn btn-success",
+          cancelButton: "btn btn-danger",
+        },
+        buttonsStyling: false,
+      });
+      swalWithBootstrapButtons.fire({
+        title: "¡Alerta!",
+        text: "¿Está seguro que desea anular las etiquetas seleccionadas?",
+        icon: "warning",
+        showCancelButton: true,
+        showCloseButton: true,
+        confirmButtonText: "Sí, anular!",
+        cancelButtonText: "No, cancelar!",
+        reverseButtons: true,
+      }).then((result) => {
+        if(result.isConfirmed){
+         
+          // enviar las etiquetas a anulars
+          let registro = {
+            id_orden_produccion: this.registroOrdenProduccion.id,
+            novedades: this.registroOrdenProduccion.novedades,
+            ids_etiquetas: ids_etiquetas,
+            id_remision: this.registroFormulario.id || null,
+          };
+          vue_global.ajax_peticion("AnularEtiquetasOrdenProduccion", registro, [
+            (respuesta) => {
+              Swal.fire({
+                icon: respuesta.Tipo,
+                title: respuesta.Titulo,
+                text: respuesta.Respuesta,
+                timer: 1500,
+              });
+              if(respuesta.Tipo == "success"){
+                $("#modalAnularEtiquetas").modal("hide");
+                //Buscar la orden de produccion y actualizar la cantidad_piezas_pendientes
+                if (this.ordenes_produccion_radicados.length > 0) {
+                  let ordenProduccion = this.ordenes_produccion_radicados.find(orden => orden.id == this.registroOrdenProduccion.id);
+                  if(ordenProduccion){
+                    ordenProduccion.cantidad_piezas_pendientes = respuesta.cantidad_piezas_pendientes || 0;
+                  } 
+                }
+                if (respuesta.remisiones_lines) {
+                  this.remisionesLines = respuesta.remisiones_lines;
+                  this.$nextTick(() => {
+                    // ordenar por orden_produccion
+                    this.remisionesLines.sort((a, b) => a.orden_produccion - b.orden_produccion);
+                    //ordenar por pieza las remisiones lines
+                    this.remisionesLines.forEach(remision => {
+                      remision.piezas.sort((a, b) => a.pieza - b.pieza);
+                    });
+                  });
+                }
+              }
+            }
+          ]);
+        }
+      });
+    },
+    SeleccionarPieza(pieza){;
+      this.$nextTick(() => {
+        pieza.etiquetas.forEach(etiqueta => {
+          etiqueta.check = pieza.check;
+        });
+      });
+    },
+    SeleccionarEtiqueta(etiqueta, pieza){
+      this.$nextTick(() => {
+        // verificar si todas las etiquetas de la pieza tienen check=true
+        let etiquetas = pieza.etiquetas.filter(etiqueta => etiqueta.check);
+        if(etiquetas.length == pieza.etiquetas.length){
+          pieza.check = true;
+        } else {
+          pieza.check = false;
+        }
+      });
+    },
   },
-  // computed: {
-  //   countSeleccionados() {
-  //     if (this.ordenes_produccion_radicados && this.ordenes_produccion_radicados.length > 0) {
-        
-  //       return this.ordenes_produccion_radicados.filter(
-  //           (item) => item.seleccionado
-  //       ).length;
-  //     }else{
-  //       return 0;
-  //     }
-  //   }
-  // },
   mounted() {
-    // this.CambiarNavRemision('todos');
-    // this.CambiarNav('todos');
     this.ListarContratos();
     this.ListarTransportadoras();
     this.ListarConductores();

@@ -332,18 +332,23 @@ class remisionesController extends Controller
                                 ->where('id', $detalle->id_orden_produccion)
                                 ->update(['estado_despacho' => 1]);
 
-
-                            DB::table('ordenes_produccion_despachos')->insert([
-                                'id_orden_produccion' => $detalle->id_orden_produccion,
-                                'fecha' => $remision->fecha,
-                                'numero_remision' => $remision->codigo,
-                                'observaciones' => $remision->observaciones,
-                                'estado' => 1,
-                                'id_usuario_crea' => $userId,
-                                'created_at' => date('Y-m-d H:i:s'),
-                                'id_usuario_modifica' => $userId,
-                                'updated_at' => date('Y-m-d H:i:s'),
-                            ]);
+                            $existeOrdenProduccionDespacho = DB::table('ordenes_produccion_despachos')
+                                ->where('id_orden_produccion', $detalle->id_orden_produccion)
+                                ->where('numero_remision', $remision->codigo)
+                                ->first();
+                            if (!$existeOrdenProduccionDespacho) {
+                                DB::table('ordenes_produccion_despachos')->insert([
+                                    'id_orden_produccion' => $detalle->id_orden_produccion,
+                                    'fecha' => $remision->fecha,
+                                    'numero_remision' => $remision->codigo,
+                                    'observaciones' => $remision->observaciones,
+                                    'estado' => 1,
+                                    'id_usuario_crea' => $userId,
+                                    'created_at' => date('Y-m-d H:i:s'),
+                                    'id_usuario_modifica' => $userId,
+                                    'updated_at' => date('Y-m-d H:i:s'),
+                                ]);
+                            }
                         }
                     }
                 }
@@ -462,8 +467,9 @@ class remisionesController extends Controller
 
                 $id_orden = $detalle->id_orden_produccion;
                 // Obtener la cantidad de piezas pendientes (estado 1) para esta orden de producción
-                $cantidad_piezas_pendientes = DB::table('ordenes_produccion_detalles')
+                $cantidad_piezas_por_orden = DB::table('ordenes_produccion_detalles')
                     ->where('id_orden_produccion', $id_orden)
+                    // ->where('estado', '!=', 0)
                     ->where('estado', 1)
                     ->distinct('pieza')
                     ->count('pieza');
@@ -476,7 +482,7 @@ class remisionesController extends Controller
                         'orden_produccion'    => $orden_produccion->orden_produccion,
                         'descripcion'         => $orden_produccion->descripcion ?? '',
                         'ubicacion'           => $orden_produccion->ubicacion ?? '', // puedes agregar si aplica
-                        'cantidad_piezas_pendientes' => $cantidad_piezas_pendientes ?? 0,
+                        'cantidad_piezas_por_orden' => $cantidad_piezas_por_orden ?? 0,
                         'piezas'              => []
                     ];
                 }
@@ -491,9 +497,10 @@ class remisionesController extends Controller
                     }
                 }
                 // Obtener la cantidad de etiquetas pendientes (estado 1) para esta pieza específica
-                $cantidad_etiquetas_pendientes = DB::table('ordenes_produccion_detalles')
+                $cantidad_etiquetas_por_pieza = DB::table('ordenes_produccion_detalles')
                     ->where('id_orden_produccion', $id_orden)
                     ->where('pieza', $pieza_id)
+                    // ->where('estado', '!=', 0)
                     ->where('estado', 1)
                     ->count();
 
@@ -502,7 +509,7 @@ class remisionesController extends Controller
                     $encabezados[$id_orden]['piezas'][] = [
                         'pieza' => $pieza_id,
                         'cantidad_total_piezas' => $cantidad_total_piezas ?? 1,
-                        'cantidad_etiquetas_pendientes' => $cantidad_etiquetas_pendientes ?? 0,
+                        'cantidad_etiquetas_por_pieza' => $cantidad_etiquetas_por_pieza ?? 0,
                         'etiquetas' => []
                     ];
                 }
@@ -675,7 +682,7 @@ class remisionesController extends Controller
                 ->join('tipos_etiquetas as te', 'opd.id_tipo_etiqueta', '=', 'te.id')
                 ->where('opd.codigo_producto', $codigo_producto)
                 ->where('opr.id_radicado', $id_radicado)
-                ->where('opd.estado', 1)
+                ->whereIn('opd.estado', [1, 0])
                 ->select(
                     'opd.id as id_orden_produccion_detalle', 
                     'opr.id as id_orden_produccion', 
@@ -696,7 +703,7 @@ class remisionesController extends Controller
                 
 
                 
-            if($pieza){
+            if($pieza && $pieza->estado == 1){
                 $ultima_pieza = DB::table('ordenes_produccion_detalles as opd')
                     ->join('ordenes_produccion_radicados as opr', 'opd.id_orden_produccion', '=', 'opr.id')
                     ->where('opd.id_orden_produccion', $pieza->id_orden_produccion ?? null)
@@ -719,21 +726,23 @@ class remisionesController extends Controller
                 $pieza->consecutivo_etiqueta_total = $ultima_etiqueta->consecutivo_etiqueta;
 
                 // Obtener la cantidad de piezas pendientes (estado 1) para esta orden de producción
-                $cantidad_piezas_pendientes = DB::table('ordenes_produccion_detalles')
+                $cantidad_piezas_por_orden = DB::table('ordenes_produccion_detalles')
                     ->where('id_orden_produccion', $pieza->id_orden_produccion)
+                    // ->where('estado', '!=', 0)
                     ->where('estado', 1)
                     ->distinct('pieza')
                     ->count('pieza');
-                $pieza->cantidad_piezas_pendientes = $cantidad_piezas_pendientes;
+                $pieza->cantidad_piezas_por_orden = $cantidad_piezas_por_orden;
 
                 // Obtener la cantidad de etiquetas pendientes (estado 1) para esta pieza específica
-                $cantidad_etiquetas_pendientes = DB::table('ordenes_produccion_detalles')
+                $cantidad_etiquetas_por_pieza = DB::table('ordenes_produccion_detalles')
                     ->where('id_orden_produccion', $pieza->id_orden_produccion)
                     ->where('pieza', $pieza->pieza)
+                    // ->where('estado', '!=', 0)
                     ->where('estado', 1)
                     ->count();
 
-                $pieza->cantidad_etiquetas_pendientes = $cantidad_etiquetas_pendientes;
+                $pieza->cantidad_etiquetas_por_pieza = $cantidad_etiquetas_por_pieza;
 
                 //Guardar una remision line
                 //antes de crearla verificar si ya existe por el id_orden_produccion_detalle y id_remision
@@ -847,8 +856,11 @@ class remisionesController extends Controller
                     if(count($ordenes_produccion_detalles) == 0){
                         $orden_produccion = ordenes_produccion_radicados::find($id_orden_produccion);
                         $orden_produccion->estado_despacho = 2;
+                        $orden_produccion->actividad = 13;
+                        $orden_produccion->id_usuario_modifica = Auth()->id();
+                        $orden_produccion->updated_at = date('Y-m-d H:i:s');
                         $orden_produccion->save();
-
+                                                                                                                              
                          // Estado despacho a ingresar
                          $radicadosDespacho = DB::table('ordenes_produccion_radicados')
                          ->where('id_radicado', $orden_produccion->id_radicado)
@@ -953,6 +965,226 @@ class remisionesController extends Controller
             $mensaje = [
                 "Titulo" => "Error",
                 "Respuesta" => "Algo salio mal durante la generación de controles de despacho.",
+                "Tipo" => "error"
+            ];
+        }
+        return json_encode($mensaje);
+    }
+    public function ListarEtiquetasOrdenProduccion(){
+        $datos = json_decode($_POST['data']);
+        $id_orden_produccion = $datos->id_orden_produccion ?? null;
+        try {
+            // Traer detalles de la orden de producción (id_orden_produccion), solo los que:
+            // - su id no existe en remisiones_lines (como id_orden_produccion_detalle)
+            // - estado = 1
+            // - Agrupar el resultado por pieza, y dentro de cada pieza un array de etiquetas (detalles)
+
+            // Obtener todos los detalles "pendientes" no presentes en remisiones_lines
+            $detalles = DB::table('ordenes_produccion_detalles as opd')
+                ->join('tipos_etiquetas as te', 'opd.id_tipo_etiqueta', '=', 'te.id')
+                ->where('opd.id_orden_produccion', $id_orden_produccion)
+                ->where('opd.estado', 1)
+                ->whereNotIn('opd.id', function($query){
+                    $query->select('id_orden_produccion_detalle')
+                        ->from('remisiones_lines');
+                })
+                ->select('opd.id', 'opd.pieza', 'opd.consecutivo_etiqueta', 'opd.observaciones','opd.id_orden_produccion', 'opd.id_tipo_etiqueta', 'te.descripcion as tipo_etiqueta', 'opd.cantidad', 'opd.observaciones')
+                ->orderBy('pieza')
+                ->get();
+
+            // Agrupar por pieza y agregar campo check=true a cada etiqueta
+            $etiquetasAgrupadas = [];
+            foreach ($detalles as $detalle) {
+                $pieza = $detalle->pieza ?? 'SIN_PIEZA';
+                if (!isset($etiquetasAgrupadas[$pieza])) {
+                    $etiquetasAgrupadas[$pieza] = [
+                        'pieza' => $pieza,
+                        'check' => true,
+                        'etiquetas' => []
+                    ];
+                }
+                
+                // Obtener el consecutivo_etiqueta_total (última etiqueta para esta pieza y tipo)
+                $ultima_etiqueta = DB::table('ordenes_produccion_detalles')
+                    ->where('id_orden_produccion', $id_orden_produccion)
+                    ->where('pieza', $pieza)
+                    ->where('id_tipo_etiqueta', $detalle->id_tipo_etiqueta)
+                    ->orderBy('consecutivo_etiqueta', 'desc')
+                    ->first();
+                
+                $consecutivo_etiqueta_total = $ultima_etiqueta->consecutivo_etiqueta ?? null;
+                
+                // Convertir a array y agregar campo check=true y consecutivo_etiqueta_total
+                $detalleArray = (array) $detalle;
+                $detalleArray['check'] = true;
+                $detalleArray['consecutivo_etiqueta_total'] = $consecutivo_etiqueta_total;
+                $etiquetasAgrupadas[$pieza]['etiquetas'][] = $detalleArray;
+            }
+
+            // Reindexar el array para evitar claves tipo string
+            $resultado = array_values($etiquetasAgrupadas);
+            $mensaje = [
+                "Titulo" => "Éxito",
+                "Respuesta" => "Se listaron las etiquetas de manera correcta",
+                "Tipo" => "success",
+                "etiquetas" => $resultado
+            ];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = [
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salio mal durante la lista de etiquetas.",
+                "Tipo" => "error"
+            ];
+        }
+        return json_encode($mensaje);
+    }
+    public function AnularEtiquetasOrdenProduccion(){
+        $datos = json_decode($_POST['data']);
+        $id_orden_produccion = $datos->id_orden_produccion ?? null;
+        $ids_etiquetas = $datos->ids_etiquetas ?? null;
+        $id_remision = $datos->id_remision ?? null;
+        $remisiones_lines = null;
+        try {
+            // actualizar el estado de las etiquetas a 0
+            $etiquetas = ordenes_produccion_detalles::whereIn('id', $ids_etiquetas)->get();
+            foreach($etiquetas as $etiqueta){
+                $etiqueta->estado = 0;
+                $etiqueta->novedades = $datos->novedades ?? null;
+                $etiqueta->id_usuario_modifica = Auth()->id();
+                $etiqueta->updated_at = date('Y-m-d H:i:s');
+                $etiqueta->save();
+            }
+            
+            // buscar la cantidad de piezas pendientes de la orden de produccion (piezas distintas, no total de etiquetas)
+            $cantidad_piezas_pendientes = ordenes_produccion_detalles::where('id_orden_produccion', $id_orden_produccion)
+                ->where('estado', 1)
+                ->distinct('pieza')
+                ->count('pieza');
+
+            if($id_remision){
+                // Consultar las remisiones lines y estructurarlas como en remisiones.js (802-893)
+                $remisiones_lines_raw = remisiones_lines::where('id_remision', $id_remision)->get();
+
+                // 1️⃣ Mapear las líneas agrupando por id_orden_produccion
+                $encabezados = [];
+                foreach ($remisiones_lines_raw as $line) {
+                    // Se necesita info de orden de producción detalle y orden producción general
+                    $detalle = DB::table('ordenes_produccion_detalles')
+                        ->where('id', $line->id_orden_produccion_detalle)
+                        ->first();
+
+                    if (!$detalle) continue;
+
+
+                    $tipo_etiqueta = DB::table('tipos_etiquetas')
+                        ->where('id', $detalle->id_tipo_etiqueta)
+                        ->first();
+                    
+                    if (!$tipo_etiqueta) continue;
+
+                    $ultima_pieza = DB::table('ordenes_produccion_detalles')
+                        ->where('id_orden_produccion', $detalle->id_orden_produccion)
+                        ->orderBy('pieza', 'desc')
+                        // ->orderBy('consecutivo_etiqueta', 'desc')
+                        ->first();
+
+                    $ultima_etiqueta = DB::table('ordenes_produccion_detalles')
+                        ->where('id_orden_produccion', $detalle->id_orden_produccion)
+                        ->where('pieza', $detalle->pieza)
+                        ->where('id_tipo_etiqueta', $detalle->id_tipo_etiqueta)
+                        ->orderBy('consecutivo_etiqueta', 'desc')
+                        ->first();
+
+                    if (!$ultima_pieza) continue;
+
+                    $cantidad_total_piezas = $ultima_pieza->pieza;
+                    $consecutivo_etiqueta_total = $ultima_etiqueta->consecutivo_etiqueta;
+                    $orden_produccion = DB::table('ordenes_produccion_radicados')
+                        ->where('id', $detalle->id_orden_produccion)
+                        ->first();
+
+                    if (!$orden_produccion) continue;
+
+                    $id_orden = $detalle->id_orden_produccion;
+                    // Obtener la cantidad de piezas pendientes (estado 1) para esta orden de producción
+                    $cantidad_piezas_por_orden = DB::table('ordenes_produccion_detalles')
+                        ->where('id_orden_produccion', $id_orden)
+                        // ->where('estado', '!=', 0)
+                        ->where('estado', 1)
+                        ->distinct('pieza')
+                        ->count('pieza');
+
+
+
+                    if (!isset($encabezados[$id_orden])) {
+                        $encabezados[$id_orden] = [
+                            'id_orden_produccion' => $id_orden,
+                            'orden_produccion'    => $orden_produccion->orden_produccion,
+                            'descripcion'         => $orden_produccion->descripcion ?? '',
+                            'ubicacion'           => $orden_produccion->ubicacion ?? '', // puedes agregar si aplica
+                            'cantidad_piezas_por_orden' => $cantidad_piezas_por_orden ?? 0,
+                            'piezas'              => []
+                        ];
+                    }
+
+                    // Buscar o crear pieza
+                    $pieza_id = $detalle->pieza ?? '';
+                    $piezaKey = null;
+                    foreach ($encabezados[$id_orden]['piezas'] as $k => $pieza) {
+                        if ($pieza['pieza'] == $pieza_id) {
+                            $piezaKey = $k;
+                            break;
+                        }
+                    }
+                    // Obtener la cantidad de etiquetas pendientes (estado 1) para esta pieza específica
+                    $cantidad_etiquetas_por_pieza = DB::table('ordenes_produccion_detalles')
+                        ->where('id_orden_produccion', $id_orden)
+                        ->where('pieza', $pieza_id)
+                        // ->where('estado', '!=', 0)
+                        ->where('estado', 1)
+                        ->count();
+
+                    if (is_null($piezaKey)) {
+                        $piezaKey = count($encabezados[$id_orden]['piezas']);
+                        $encabezados[$id_orden]['piezas'][] = [
+                            'pieza' => $pieza_id,
+                            'cantidad_total_piezas' => $cantidad_total_piezas ?? 1,
+                            'cantidad_etiquetas_por_pieza' => $cantidad_etiquetas_por_pieza ?? 0,
+                            'etiquetas' => []
+                        ];
+                    }
+
+                    // Etiqueta info: campos que necesita el front
+                    $encabezados[$id_orden]['piezas'][$piezaKey]['etiquetas'][] = [
+                        'id_remision_line'           => $line->id,
+                        'id_orden_produccion_detalle'=> $detalle->id,
+                        'consecutivo_etiqueta'       => $detalle->consecutivo_etiqueta ?? '',
+                        'consecutivo_etiqueta_total' => $consecutivo_etiqueta_total ?? '',
+                        'tipo_etiqueta'              => $tipo_etiqueta->descripcion ?? '',
+                        'id_tipo_etiqueta'           => $tipo_etiqueta->id ?? '',
+                        'codigo_producto'            => $detalle->codigo_producto ?? '',
+                        'id_orden_produccion'        => $detalle->id_orden_produccion,
+                        'cantidad'                   => $detalle->cantidad ?? '',
+                        'observaciones'              => $detalle->observaciones ?? ''
+                    ];
+                }
+                // Reindexa los encabezados en array simple
+                $remisiones_lines = array_values($encabezados);
+            }
+            
+            $mensaje = [
+                "Titulo" => "Éxito",
+                "Respuesta" => "Se anularon las etiquetas de manera correcta",
+                "Tipo" => "success",
+                "cantidad_piezas_pendientes" => $cantidad_piezas_pendientes,
+                "remisiones_lines" => $remisiones_lines
+            ];
+        } catch (\Throwable $th) {
+            dd($th);
+            $mensaje = [
+                "Titulo" => "Error",
+                "Respuesta" => "Algo salio mal durante la anulación de las etiquetas.",
                 "Tipo" => "error"
             ];
         }

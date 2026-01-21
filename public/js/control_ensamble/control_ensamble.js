@@ -65,6 +65,7 @@ let vue_control_ensamble = new Vue({
         buscarAdjuntos: false,
         todas_ordenes_seleccionadas: false,
         mostrarFiltrosSolicitudesMaterial: false,
+        guardandoSolicitud: false,
     },
     methods: {
         esDispositivoMovil() {
@@ -2666,6 +2667,8 @@ let vue_control_ensamble = new Vue({
                 })
                 .then((result) => {
                     if (result.isConfirmed) {
+                        console.log("Eliminando material", material);
+                        console.log("Orden", orden);
                         // Eliminar el material de la lista de materiales de la orden
                         orden.materiales = orden.materiales.filter(
                             (m) => m.id != material.id
@@ -2694,7 +2697,7 @@ let vue_control_ensamble = new Vue({
                         orden.materiales.length > 0
                 );
 
-            if (ordenesConMaterialesTmp.length === 0) {
+            if (ordenesConMaterialesTmp.length == 0) {
                 Swal.fire({
                     icon: "warning",
                     title: "¡Alerta!",
@@ -2702,21 +2705,18 @@ let vue_control_ensamble = new Vue({
                 });
                 return false;
             }
-
-            // // 2) Validar que ningún material tenga cantidad 0 o inválida
-            // for (const orden of ordenesConMaterialesTmp) {
-            //     for (const material of orden.materiales) {
-            //         const cantidad = Number(material.cantidad_solicitada);
-            //         if (!cantidad || isNaN(cantidad) || cantidad <= 0) {
-            //             Swal.fire({
-            //                 icon: "warning",
-            //                 title: "¡Alerta!",
-            //                 text: `La cantidad para el material ${material.referencia} debe ser mayor a 0.`,
-            //             });
-            //             return false;
-            //         }
-            //     }
-            // }
+            // Verficar que almenos un material tenga cantidad solicitada mayor a 0
+            const materialesConCantidadSolicitada = ordenesConMaterialesTmp.filter(
+                (orden) => orden.materiales.some(material => material.cantidad_solicitada > 0)
+            );
+            if (materialesConCantidadSolicitada.length == 0) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "¡Alerta!",
+                    text: "Debe ingresar una cantidad válida para al menos un material.",
+                });
+                return false;
+            }
             //mostrar alerta de confirmacion
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
@@ -2739,6 +2739,7 @@ let vue_control_ensamble = new Vue({
                 })
                 .then((result) => {
                     if (result.isConfirmed) {
+                        this.guardandoSolicitud = true;
                         // Filtrar solo las órdenes que tengan materiales en el array materiales
                         const ordenesConMateriales =
                             this.ordenes_produccion_radicados
@@ -2775,6 +2776,7 @@ let vue_control_ensamble = new Vue({
                                         text: respuesta.Respuesta,
                                         timer: 2000,
                                     });
+                                    this.guardandoSolicitud = false;
                                     if (respuesta.Tipo == "success") {
                                         //limpiar y ocultar los filtros
                                         $("#txt_cod_solicitud_filtro_solicitudes_material").val("");
