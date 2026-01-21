@@ -367,6 +367,7 @@ class MaterialesController extends Controller
                             [$encabezados, $mapColIndexToHeader] = $this->leerEncabezadosNormalizados($sheet);
                             [$mapFieldToCol, $faltantes, $duplicados, $noMapeados] = $this->construirMapaColumnas($encabezados, $columnasEsperadas);
 
+
                             if (!empty($faltantes)) {
                                 $mensaje = [
                                     "Titulo" => "Error",
@@ -445,13 +446,13 @@ class MaterialesController extends Controller
                                         ->where('referencia', $r['codigo'])
                                     ->first();
 
-                                    $idSerie = DB::table('series')->where('descripcion', $r['serie'])->value('id');
+                                    $serie = $r['serie'] ?? 'SIN SERIE';
+                                    $idSerie = DB::table('series')->where('descripcion', $serie)->value('id');
                                     if (!$idSerie) {
                                         $idSerie = DB::table('series')->insertGetId([
-                                            'descripcion' => $r['serie'],
+                                            'descripcion' => $serie,
                                         ]);
                                     }
-
                                     $idUnidad = DB::table('unidades')->where('codigo', $r['unidad_medida'])->value('id');
                                     if (!$idUnidad) {
                                         $idUnidad = DB::table('unidades')->insertGetId([
@@ -468,12 +469,12 @@ class MaterialesController extends Controller
 
                                     $nuevo = [
                                         'codigo'          => $r['sap'],
-                                        'descripcion'     => $r['descripcion_cod_sap'],
+                                        'descripcion'     => $r['descripcion_cod_sap'] ?? 'sin descripcion',
                                         'referencia'      => $r['codigo'],
                                         'id_serie'        => $idSerie,
                                         'id_categoria'    => $idCategoria,
                                         'id_unidad'       => $idUnidad,
-                                        'precio_und'       => $r['und'],
+                                        'precio_und'       => $r['und'] ?? 0.00,
                                         'ultima_compra'   => $r['fecha_ultima_compra'],
                                         'estado'          => 1,
                                     ];
