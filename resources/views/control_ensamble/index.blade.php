@@ -295,7 +295,7 @@
                                         <h6 class="mb-0">Estado</h6>
                                     </div>
                                     <div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center">
-                                        <h6 class="mb-0">Recibido</h6>
+                                        <h6 class="mb-0"></h6>
                                     </div>
                                 </div>
                                 <div class="row border-bottom card-radicado mx-1 px-0 d-flex align-items-center"
@@ -331,10 +331,10 @@
                                             v-show="item.estado == 3">Finalizado</span>
                                     </div>
                                     <div class="col-1 d-flex align-items-center py-2">
-                                        <span class="badge bg-light text-dark my-2 "
-                                            v-show="item.is_recibido == 0">Pendiente</span>
-                                        <span class="badge bg-success my-2 "
-                                            v-show="item.is_recibido == 1">Recibido</span>
+                                        <span class="badge badge-pill bg-danger  my-2 "
+                                            v-show="item.estado == 2 && item.tiene_pendiente_recibir">Novedad</span>
+                                        <!-- <span class="my-2 badge badge-pill bg-warning "
+                                            v-show="item.is_recibido == 1 && item.estado == 2 && item.tiene_pendiente_recibir">Pendiente</span> -->
                                     </div>
                                 </div>
                             </div>
