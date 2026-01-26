@@ -228,7 +228,7 @@ Listado Remisiones
 								</ul>
 							</div>
 						</div>
-						<div class="col-1 d-flex align-items-center">
+						<div class="col-1 d-flex align-items-center px-">
 							<button type="button" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Filtrar" data-bs-original-title="Filtrar" class="btn btn-primary shadow-none ms-auto me-3" @click="MostrarFiltrosRemisiones()">
 								<i class="ri-filter-line align-bottom fs-14"></i>
 							</button>
@@ -797,6 +797,12 @@ Listado Remisiones
 					</div>
 					<div class="modal-body">
 						<!-- Acordeon de Piezas (solo diseño con datos fijos por ahora) -->
+						<div class="form-check mb-3">
+							<input class="form-check-input" type="checkbox" id="formCheck6" v-model="todos_seleccionados_piezas" @change="SeleccionarTodasPiezas()">
+							<label class="form-check-label" for="formCheck6">
+								Todas las piezas
+							</label>
+						</div>
 						<div class="accordion custom-accordionwithicon accordion-icon-none" id="acordeonListadoEtiquetas"  style="max-height: 400px; overflow-y: auto; scrollbar-width: thin;">
 							<div class="accordion-item" v-for="pieza in etiquetasOrdenProduccion">
 								<h2 class="accordion-header" :id="'piezaHead-' + pieza.pieza">

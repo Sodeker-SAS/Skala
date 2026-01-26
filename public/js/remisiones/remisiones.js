@@ -73,6 +73,7 @@ var vue_remisiones = new Vue({
     guardarRemision: false,
     mostrarComponenteAdjuntos: false,
     buscarAdjuntos: false,
+    todos_seleccionados_piezas: true,
   },
   methods: {
     esDispositivoMovil() {
@@ -1531,7 +1532,7 @@ var vue_remisiones = new Vue({
 
       const ROWS_PER_PAGE = 23; // Máximo 24 filas por página
       const fechaHoy = new Date().toLocaleDateString('es-CO');
-      const fileName = `remision_${encabezado.codigo || '001'}.pdf`;
+      const fileName = `REMISION_${encabezado.codigo || '001'}_${encabezado.consecutivo_radicado || ''}_${encabezado.nombre_obra || ''}.pdf`;
 
       const obetenerCantidadArticulos = (piezas) => {
         let cantidad = 0;
@@ -1775,7 +1776,7 @@ var vue_remisiones = new Vue({
 
       const ROWS_PER_PAGE = 23; // Máximo 24 filas por página
       const fechaHoy = new Date().toLocaleDateString('es-CO');
-      const fileName = `remision_${encabezado.codigo || '001'}.pdf`;
+      const fileName = `REMISION_${encabezado.codigo || '001'}_${encabezado.consecutivo_radicado || ''}_${encabezado.nombre_obra || ''}.pdf`;
 
       const obetenerCantidadArticulos = (piezas) => {
         let cantidad = 0;
@@ -2096,6 +2097,7 @@ var vue_remisiones = new Vue({
         (respuesta) => {
           this.etiquetasOrdenProduccion = respuesta.etiquetas;
           $("#modalAnularEtiquetas").modal("show");
+          this.todos_seleccionados_piezas = true;
         },
       ]);
     },
@@ -2204,6 +2206,9 @@ var vue_remisiones = new Vue({
         pieza.etiquetas.forEach(etiqueta => {
           etiqueta.check = pieza.check;
         });
+        // verificar si todas las piezas tienen check=true
+        let piezas = this.etiquetasOrdenProduccion.filter(pieza => pieza.check == true);
+        this.todos_seleccionados_piezas = piezas.length == this.etiquetasOrdenProduccion.length;
       });
     },
     SeleccionarEtiqueta(etiqueta, pieza){
@@ -2215,6 +2220,19 @@ var vue_remisiones = new Vue({
         } else {
           pieza.check = false;
         }
+        // verificar si todas las piezas tienen check=true
+        let piezas = this.etiquetasOrdenProduccion.filter(pieza => pieza.check == true);
+        this.todos_seleccionados_piezas = piezas.length == this.etiquetasOrdenProduccion.length;
+      });
+    },
+    SeleccionarTodasPiezas(){
+      this.$nextTick(() => {
+        this.etiquetasOrdenProduccion.forEach(pieza => {
+          pieza.check = this.todos_seleccionados_piezas;
+          pieza.etiquetas.forEach(etiqueta => {
+            etiqueta.check = this.todos_seleccionados_piezas;
+          });
+        });
       });
     },
   },
