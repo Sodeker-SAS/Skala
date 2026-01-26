@@ -163,55 +163,68 @@ class BaseOrdenesProduccionController extends Controller {
                                                 ->where('opr.estado', 2)
                                                 ->count();
 
+            // Se corrige el filtrado para que siempre se aplique el estado=1 (usuarios activos)
+
             $operariosCorte = DB::table('users')
                 ->select('id', 'name')
-                ->whereIn('id', function($query) {
-                    $query->select('user_id')
-                        ->from('role_user')
-                        ->where('role_id', 39);
-                })
-                ->orWhereIn('id', function($query) {
-                    $query->select('user_id')
-                        ->from('role_user')
-                        ->where('role_id', 40);
+                ->where('estado', 1)
+                ->where(function($query) {
+                    $query->whereIn('id', function($q) {
+                        $q->select('user_id')
+                            ->from('role_user')
+                            ->where('role_id', 39);
+                    })
+                    ->orWhereIn('id', function($q) {
+                        $q->select('user_id')
+                            ->from('role_user')
+                            ->where('role_id', 40);
+                    });
                 })
                 ->get();
 
             $operariosTroquelado = DB::table('users')
-                    ->select('id', 'name')
-                    ->whereIn('id', function($query) {
-                        $query->select('user_id')
+                ->select('id', 'name')
+                ->where('estado', 1)
+                ->where(function($query) {
+                    $query->whereIn('id', function($q) {
+                        $q->select('user_id')
                             ->from('role_user')
                             ->where('role_id', 41);
                     })
-                    ->orWhereIn('id', function($query) {
-                        $query->select('user_id')
+                    ->orWhereIn('id', function($q) {
+                        $q->select('user_id')
                             ->from('role_user')
                             ->where('role_id', 42);
-                    })
-                    ->get();
+                    });
+                })
+                ->get();
 
             $operariosEnsamble = DB::table('users')
-                    ->select('id', 'name')
-                    ->whereIn('id', function($query) {
-                        $query->select('user_id')
+                ->select('id', 'name')
+                ->where('estado', 1)
+                ->where(function($query) {
+                    $query->whereIn('id', function($q) {
+                        $q->select('user_id')
                             ->from('role_user')
                             ->where('role_id', 43);
                     })
-                    ->orWhereIn('id', function($query) {
-                        $query->select('user_id')
+                    ->orWhereIn('id', function($q) {
+                        $q->select('user_id')
                             ->from('role_user')
                             ->where('role_id', 44);
-                    })
-                    ->get();
+                    });
+                })
+                ->get();
 
             $operariosSupervisores = DB::table('users')
-                    ->select('id', 'name')
-                    ->whereIn('id', function($query) {
-                        $query->select('user_id')
-                            ->from('role_user')
-                            ->where('role_id', 45);
-                    })->get();
+                ->select('id', 'name')
+                ->where('estado', 1)
+                ->whereIn('id', function($query) {
+                    $query->select('user_id')
+                        ->from('role_user')
+                        ->where('role_id', 45);
+                })
+                ->get();
 
             //listar obras que tengan ordenes_produccion_radicados
             $obras = DB::table('obras as o')

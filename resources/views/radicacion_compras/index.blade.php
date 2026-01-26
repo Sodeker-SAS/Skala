@@ -1645,7 +1645,7 @@
                                                     <th>Obra</th>
                                                     <th>Solicitante</th>
                                                     <th>Estado</th>
-                                                    <th v-show="estadoActivoMaterial != 'creado'">Recibido</th>
+                                                    <th v-show="estadoActivoMaterial != 'creado'"></th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -1667,9 +1667,10 @@
                                                     </td>
                                                     <td @click="Mostrar(solicitud.id_radicado, 'ver', solicitud.id)" v-show="solicitud.estado != 1 || estadoActivoMaterial == 'todos'">
                                                         <span class="badge bg-light text-dark"
-                                                            v-show="solicitud.is_recibido == 0">Pendiente</span>
-                                                        <span class="badge bg-success"
-                                                            v-show="solicitud.is_recibido == 1">Recibido</span>
+                                                            v-show="solicitud.tiene_pendiente_mercar && solicitud.estado == 2">Pendiente</span>
+                                                        <span class="badge bg-info"
+                                                            v-show="!solicitud.tiene_pendiente_mercar && solicitud.estado == 2">Mercado</span>
+                                                        
                                                     </td>
                                                 </tr>
                                             </tbody>
