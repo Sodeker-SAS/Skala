@@ -1132,6 +1132,23 @@ class ControlEnsambleController extends Controller
                     ->get()
                     ->map(function ($item) {
                         $item->seleccionado = false;
+                        $item->tiene_pendiente_recibir = DB::table('solicitudes_materiales_movimientos as smm')
+                            ->select('smm.id_material', 'smm.saldo_actual', 'smm.created_at')
+                            ->where('smm.id_solicitud_material', $item->id)
+                            ->orderBy('smm.id_material')
+                            ->orderByDesc('smm.created_at')
+                            ->get()
+                            ->groupBy('id_material')
+                            ->map(function ($movimientosPorMaterial) {
+                                // Tomar el último registro por material (por created_at DESC)
+                                return $movimientosPorMaterial->sortByDesc('created_at')->first();
+                            })
+                            ->contains(function ($movimiento) {
+                                return $movimiento->saldo_actual > 0;
+                            });
+
+                        
+                        
                         return $item;
                     });
 
@@ -1185,6 +1202,41 @@ class ControlEnsambleController extends Controller
                     ->get()
                     ->map(function ($item) {
                         $item->seleccionado = false;
+                        $item->tiene_pendiente_recibir = DB::table('solicitudes_materiales_movimientos as smm')
+                            ->select('smm.id_material', 'smm.saldo_actual', 'smm.created_at')
+                            ->where('smm.id_solicitud_material', $item->id)
+                            ->orderBy('smm.id_material')
+                            ->orderByDesc('smm.created_at')
+                            ->get()
+                            ->groupBy('id_material')
+                            ->map(function ($movimientosPorMaterial) {
+                                // Tomar el último registro por material (por created_at DESC)
+                                return $movimientosPorMaterial->sortByDesc('created_at')->first();
+                            })
+                            ->contains(function ($movimiento) {
+                                return $movimiento->saldo_actual > 0;
+                            });
+
+                        // Verificar si tiene material pendiente por mercar
+                        // Compara la suma de cantidad_solicitada por material con la suma de cantidad mercada (tipo_movimiento = 1)
+                        $item->tiene_pendiente_mercar = DB::table('solicitudes_materiales_lines as sml')
+                            ->leftJoin(DB::raw('(
+                                SELECT 
+                                    id_solicitud_material,
+                                    id_material,
+                                    SUM(cantidad) as cantidad_mercada
+                                FROM solicitudes_materiales_movimientos
+                                WHERE tipo_movimiento = 1
+                                GROUP BY id_solicitud_material, id_material
+                            ) as smm'), function($join) {
+                                $join->on('sml.id_solicitud_material', '=', 'smm.id_solicitud_material')
+                                     ->on('sml.id_material', '=', 'smm.id_material');
+                            })
+                            ->where('sml.id_solicitud_material', $item->id)
+                            ->groupBy('sml.id_material', 'smm.cantidad_mercada')
+                            ->havingRaw('SUM(sml.cantidad_solicitada) > COALESCE(smm.cantidad_mercada, 0)')
+                            ->exists();
+
                         return $item;
                     });
             }
@@ -1612,13 +1664,40 @@ class ControlEnsambleController extends Controller
     public function ListarSolicitudesGestionadas()
     {
         try {
+            // Solo las solicitudes que tengan algo pendiente por recibir:
+            $idsConPendiente = DB::table('solicitudes_materiales_movimientos')
+                ->select('id_solicitud_material')
+                ->whereIn('id', function($q) {
+                    // Para cada solicitud y material, tomar el id del último movimiento
+                    $q->select(DB::raw('MAX(id)'))
+                        ->from('solicitudes_materiales_movimientos')
+                        ->groupBy('id_solicitud_material', 'id_material');
+                })
+                ->where('saldo_actual', '>', 0)
+                ->groupBy('id_solicitud_material')
+                ->pluck('id_solicitud_material')
+                ->toArray();
+
+            // Necesitamos obtener la fecha del último movimiento tipo_movimiento = 1 (gestión)
+            $movimientosRecientesSub = DB::table('solicitudes_materiales_movimientos as smm')
+                ->select(
+                    'smm.id_solicitud_material',
+                    DB::raw('MAX(smm.updated_at) as fecha_ultimo_movimiento')
+                )
+                ->where('smm.tipo_movimiento', 1)
+                ->whereIn('smm.id_solicitud_material', $idsConPendiente)
+                ->groupBy('smm.id_solicitud_material');
+
             $solicitudes_materiales = DB::table('solicitudes_materiales')
                 ->join('radicaciones', 'radicaciones.id', '=', 'solicitudes_materiales.id_radicado')
                 ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
                 ->join('obras', 'contratos.idObra', '=', 'obras.id')
                 ->leftJoin('users', 'users.id', '=', 'solicitudes_materiales.id_usuario_crea')
-                ->where('solicitudes_materiales.is_recibido', 0)
+                ->leftJoinSub($movimientosRecientesSub, 'movimientos_recientes', function($join) {
+                    $join->on('solicitudes_materiales.id', '=', 'movimientos_recientes.id_solicitud_material');
+                })
                 ->where('solicitudes_materiales.estado', 2)
+                ->whereIn('solicitudes_materiales.id', $idsConPendiente)
                 ->select(
                     'solicitudes_materiales.id',
                     'solicitudes_materiales.consecutivo',
@@ -1627,8 +1706,10 @@ class ControlEnsambleController extends Controller
                     'obras.nombre as nombre_obra',
                     'radicaciones.consecutivo as consecutivo_radicado',
                     'users.name as nombre_solicitante',
-                    'solicitudes_materiales.id_usuario_crea as id_solicitante'
+                    'solicitudes_materiales.id_usuario_crea as id_solicitante',
+                    DB::raw('movimientos_recientes.fecha_ultimo_movimiento')
                 )
+                ->orderByDesc(DB::raw('movimientos_recientes.fecha_ultimo_movimiento'))
                 ->distinct()
                 ->get();
 
@@ -1639,6 +1720,7 @@ class ControlEnsambleController extends Controller
                 "solicitudes_materiales" => $solicitudes_materiales
             ];
         } catch (\Throwable $th) {
+            dd($th);
             $mensaje = [
                 "Titulo" => "Error",
                 "Respuesta" => "Algo salió mal. Contáctese con el administrador del sistema.",
