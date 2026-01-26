@@ -90,176 +90,315 @@ class IngenieriasController extends Controller
                             ->where('radicaciones.enviado', '=', 1)
                             ->whereNotIn('radicaciones.idLinea', [2, 6])
                             ->count();
+            
             if ($Tipouser == 'admin' || $Tipouser == 'lideringenieria' || $Tipouser == 'auxiliaringenieria' || $Tipouser == 'asistenteproduccion' || $Tipouser == 'liderproduccion') {
-                    $query = DB::table('radicaciones')
-                        ->select('radicaciones.id', 
-                                'radicaciones.consecutivo as codigo',
-                                'radicaciones.fechaCrea as fechaRadicado',
-                                'radicaciones.fecha_ok_tecnico as fechaOkTecnico',
-                                'radicaciones.fecha_ok_ingenieria as fechaOkIngenieria',
-                                'radicaciones.valorRadicado', 
-                                'obras.nombre as obra',
-                                'radicaciones.nombresResponsables',
-                                'radicaciones.fecha_inicio_ingenieria',
-                                'radicaciones.dias_tecnico',
-                                'radicaciones.dias_ingenieria',
-                                'radicaciones.dias_totales_ingenieria',
-                                'radicaciones.id_responsable_revisa_ingenieria',
-                                'radicaciones.estado',
-                                'radicaciones.valorRadicado as valorBase',
-                                'radicaciones.valor_radicado_total as valorRadicado',
-                                'municipios.municipio as nomMunicipio',
-                                DB::raw('ROUND(IFNULL(suma_valor, 0), 2) AS suma_valor'),
-                                'lineas_ingenieria.descripcion AS descripcionLineaIng')
-                        ->leftJoin('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
-                        ->leftJoin('municipios', 'municipios.id_municipio', '=', 'contratos.idMunicipio')
-                        ->leftJoin('obras', 'contratos.idObra', '=', 'obras.id')
-                        ->leftJoin('lineas_ingenieria', 'lineas_ingenieria.id', '=', 'radicaciones.idLineaIng')
-                        ->leftJoin(DB::raw('(SELECT idRadicacion, ROUND(SUM(area), 2) AS suma_valor
-                                            FROM radicaciones_items_detalles
-                                            LEFT JOIN radicaciones_items ON radicaciones_items.id = radicaciones_items_detalles.idItemRadicacion
-                                            GROUP BY idRadicacion) AS radicaciones_items_suma'),
-                                    'radicaciones.id', '=', 'radicaciones_items_suma.idRadicacion')
-                        ->where('radicaciones.enviado', '=', 1)
-                        ->whereNotIn('radicaciones.idLinea', [2, 6])
-                        ->get();
-                    $radicados = $query;
-                    $totales = DB::table('radicaciones')
-                            ->select('radicaciones.id',
-                                    'radicaciones.consecutivo as codigo',
-                                    'radicaciones.fechaCrea as fechaRadicado',
-                                    'radicaciones.fecha_ok_tecnico as fechaOkTecnico',
-                                    'radicaciones.fecha_ok_ingenieria as fechaOkIngenieria',
-                                    'radicaciones.valorRadicado', 
-                                    'obras.nombre as obra',
-                                    'radicaciones.nombresResponsables',
-                                    'radicaciones.fecha_inicio_ingenieria',
-                                    'radicaciones.dias_tecnico',
-                                    'radicaciones.dias_ingenieria',
-                                    'radicaciones.dias_totales_ingenieria',
-                                    'radicaciones.id_responsable_revisa_ingenieria',
-                                    'radicaciones.estado',
-                                    'radicaciones.valorRadicado as valorBase',
-                                    'radicaciones.valor_radicado_total as valorRadicado',
-                                    'municipios.municipio as nomMunicipio',
-                                    DB::raw('IFNULL(suma_valor, 0) AS suma_valor'),
-                                    'lineas_ingenieria.descripcion AS descripcionLineaIng')
-                            ->leftJoin('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
-                            ->leftJoin('municipios', 'municipios.id_municipio', '=', 'contratos.idMunicipio')
-                            ->leftJoin('obras', 'contratos.idObra', '=', 'obras.id')
-                            ->leftJoin('lineas_ingenieria', 'lineas_ingenieria.id', '=', 'radicaciones.idLineaIng')
-                            ->leftJoin(DB::raw('(SELECT idRadicacion, ROUND(SUM(area), 2) AS suma_valor
-                                                FROM radicaciones_items_detalles
-                                                LEFT JOIN radicaciones_items ON radicaciones_items.id = radicaciones_items_detalles.idItemRadicacion
-                                                GROUP BY idRadicacion) AS radicaciones_items_suma'),
-                                        'radicaciones.id', '=', 'radicaciones_items_suma.idRadicacion')
-                            ->where('radicaciones.enviado', '=', 1)
-                            ->whereNotIn('radicaciones.estado', [4, 6, 9])
-                            ->whereNotIn('radicaciones.idLinea', [2, 6])
-                            ->get();
-                    // $totalSumaArea = round($totales -> sum('suma_valor'), 2);
-                    // $totalSumaValor = round($totales -> sum('valorRadicado'), 2);
-                    $totalPendientes = radicaciones::where('estado', 1)->where('enviado', '=', 1)->count();
-                    $totalProgramados = radicaciones::where('estado', 2)->where('enviado', 1)->count();
+                    // $query = DB::table('radicaciones')
+                    //     ->select('radicaciones.id', 
+                    //             'radicaciones.consecutivo as codigo',
+                    //             'radicaciones.fechaCrea as fechaRadicado',
+                    //             'radicaciones.fecha_ok_tecnico as fechaOkTecnico',
+                    //             'radicaciones.fecha_ok_ingenieria as fechaOkIngenieria',
+                    //             'radicaciones.valorRadicado', 
+                    //             'obras.nombre as obra',
+                    //             'radicaciones.nombresResponsables',
+                    //             'radicaciones.fecha_inicio_ingenieria',
+                    //             'radicaciones.dias_tecnico',
+                    //             'radicaciones.dias_ingenieria',
+                    //             'radicaciones.dias_totales_ingenieria',
+                    //             'radicaciones.id_responsable_revisa_ingenieria',
+                    //             'radicaciones.estado',
+                    //             'radicaciones.valorRadicado as valorBase',
+                    //             'radicaciones.valor_radicado_total as valorRadicado',
+                    //             'municipios.municipio as nomMunicipio',
+                    //             DB::raw('ROUND(IFNULL(suma_valor, 0), 2) AS suma_valor'),
+                    //             'lineas_ingenieria.descripcion AS descripcionLineaIng')
+                    //     ->leftJoin('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
+                    //     ->leftJoin('municipios', 'municipios.id_municipio', '=', 'contratos.idMunicipio')
+                    //     ->leftJoin('obras', 'contratos.idObra', '=', 'obras.id')
+                    //     ->leftJoin('lineas_ingenieria', 'lineas_ingenieria.id', '=', 'radicaciones.idLineaIng')
+                    //     ->leftJoin(DB::raw('(SELECT idRadicacion, ROUND(SUM(area), 2) AS suma_valor
+                    //                         FROM radicaciones_items_detalles
+                    //                         LEFT JOIN radicaciones_items ON radicaciones_items.id = radicaciones_items_detalles.idItemRadicacion
+                    //                         GROUP BY idRadicacion) AS radicaciones_items_suma'),
+                    //                 'radicaciones.id', '=', 'radicaciones_items_suma.idRadicacion')
+                    //     ->where('radicaciones.enviado', '=', 1)
+                    //     ->whereNotIn('radicaciones.idLinea', [2, 6])
+                    //     ->get();
+                    // $radicados = $query;
+                    // $totales = DB::table('radicaciones')
+                    //         ->select('radicaciones.id',
+                    //                 'radicaciones.consecutivo as codigo',
+                    //                 'radicaciones.fechaCrea as fechaRadicado',
+                    //                 'radicaciones.fecha_ok_tecnico as fechaOkTecnico',
+                    //                 'radicaciones.fecha_ok_ingenieria as fechaOkIngenieria',
+                    //                 'radicaciones.valorRadicado', 
+                    //                 'obras.nombre as obra',
+                    //                 'radicaciones.nombresResponsables',
+                    //                 'radicaciones.fecha_inicio_ingenieria',
+                    //                 'radicaciones.dias_tecnico',
+                    //                 'radicaciones.dias_ingenieria',
+                    //                 'radicaciones.dias_totales_ingenieria',
+                    //                 'radicaciones.id_responsable_revisa_ingenieria',
+                    //                 'radicaciones.estado',
+                    //                 'radicaciones.valorRadicado as valorBase',
+                    //                 'radicaciones.valor_radicado_total as valorRadicado',
+                    //                 'municipios.municipio as nomMunicipio',
+                    //                 DB::raw('IFNULL(suma_valor, 0) AS suma_valor'),
+                    //                 'lineas_ingenieria.descripcion AS descripcionLineaIng')
+                    //         ->leftJoin('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
+                    //         ->leftJoin('municipios', 'municipios.id_municipio', '=', 'contratos.idMunicipio')
+                    //         ->leftJoin('obras', 'contratos.idObra', '=', 'obras.id')
+                    //         ->leftJoin('lineas_ingenieria', 'lineas_ingenieria.id', '=', 'radicaciones.idLineaIng')
+                    //         ->leftJoin(DB::raw('(SELECT idRadicacion, ROUND(SUM(area), 2) AS suma_valor
+                    //                             FROM radicaciones_items_detalles
+                    //                             LEFT JOIN radicaciones_items ON radicaciones_items.id = radicaciones_items_detalles.idItemRadicacion
+                    //                             GROUP BY idRadicacion) AS radicaciones_items_suma'),
+                    //                     'radicaciones.id', '=', 'radicaciones_items_suma.idRadicacion')
+                    //         ->where('radicaciones.enviado', '=', 1)
+                    //         ->whereNotIn('radicaciones.estado', [4, 6, 9])
+                    //         ->whereNotIn('radicaciones.idLinea', [2, 6])
+                    //         ->get();
+                    // // $totalSumaArea = round($totales -> sum('suma_valor'), 2);
+                    // // $totalSumaValor = round($totales -> sum('valorRadicado'), 2);
+                    // $totalPendientes = radicaciones::where('estado', 1)->where('enviado', '=', 1)->count();
+                    // $totalProgramados = radicaciones::where('estado', 2)->where('enviado', 1)->count();
 
-                    $totalSumaArea = $totales->sum(function($item) {
-                        return (float) $item->suma_valor;
-                    });
+                    // $totalSumaArea = $totales->sum(function($item) {
+                    //     return (float) $item->suma_valor;
+                    // });
 
-                    $totalSumaValor = $totales->sum(function($item) {
-                        return (float) $item->valorRadicado;
-                    });
+                    // $totalSumaValor = $totales->sum(function($item) {
+                    //     return (float) $item->valorRadicado;
+                    // });
 
-                    $now = Carbon::now();
-                    $month = $now->month;
-                    $year = $now->year;
-                    $totalmensual = radicaciones::whereYear('fecha_ok_tecnico', $year)
-                        ->whereMonth('fecha_ok_tecnico', $month)
-                        ->where('enviado', 1)
-                        ->count();
-            }else{
-                $programados = ingenierias_responsables::where('idResponsable', $idUsuario)->get()
-                    ->pluck('idRadicado')
-                    ->toArray();
-                $radicados = DB::table('radicaciones')
-                    ->selectRaw('radicaciones.id, radicaciones.consecutivo as codigo,
-                        radicaciones.fechaCrea as fechaRadicado,
-                        radicaciones.fecha_ok_tecnico as fechaOkTecnico,
-                        radicaciones.fecha_ok_ingenieria as fechaOkIngenieria,
-                        radicaciones.valorRadicado, obras.nombre as obra,
-                        radicaciones.nombresResponsables,
-                        radicaciones.fecha_inicio_ingenieria,
-                        radicaciones.dias_tecnico,
-                        radicaciones.dias_ingenieria,
-                        radicaciones.dias_totales_ingenieria,
-                        radicaciones.id_responsable_revisa_ingenieria,
-                        radicaciones.estado,
-                        municipios.municipio as nomMunicipio,
-                        radicaciones.valorRadicado as valorBase,
-                        radicaciones.valor_radicado_total as valorRadicado,
-                        ROUND((SELECT SUM(radicaciones_items_detalles.area) FROM radicaciones_items_detalles
-                        LEFT JOIN radicaciones_items ON radicaciones_items.id = radicaciones_items_detalles.idItemRadicacion
-                        WHERE radicaciones_items.idRadicacion = radicaciones.id), 2) AS suma_valor,
-                        lineas_ingenieria.descripcion AS descripcionLineaIng')
-                    ->leftJoin('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
-                    ->leftJoin('municipios', 'municipios.id_municipio', '=', 'contratos.idMunicipio')
-                    ->leftJoin('obras', 'contratos.idObra', '=', 'obras.id')
-                    ->leftJoin('lineas_ingenieria', 'lineas_ingenieria.id', '=', 'radicaciones.idLineaIng')
-                    ->whereIn('radicaciones.id', $programados)
-                    ->where('radicaciones.enviado', '=', 1)
+                    // $now = Carbon::now();
+                    // $month = $now->month;
+                    // $year = $now->year;
+                    // $totalmensual = radicaciones::whereYear('fecha_ok_tecnico', $year)
+                    //     ->whereMonth('fecha_ok_tecnico', $month)
+                    //     ->where('enviado', 1)
+                    //     ->count();
+
+                $subTotales = DB::table('radicaciones_items_detalles as rid')
+                    ->join('radicaciones_items as ri', 'ri.id', '=', 'rid.idItemRadicacion')
+                    ->selectRaw('ri.idRadicacion, SUM(rid.area) as suma_valor')
+                    ->groupBy('ri.idRadicacion');
+                //subtotales de area por radicacion // ================= BASE QUERY =================
+                $baseQuery = DB::table('radicaciones as r')
+                    ->leftJoinSub($subTotales, 'tot', function ($join) {
+                        $join->on('tot.idRadicacion', '=', 'r.id');
+                    })
+                    ->leftJoin('contratos as c', 'r.idContrato', '=', 'c.id')
+                    ->leftJoin('municipios as m', 'm.id_municipio', '=', 'c.idMunicipio')
+                    ->leftJoin('obras as o', 'c.idObra', '=', 'o.id')
+                    ->leftJoin('lineas_ingenieria as li', 'li.id', '=', 'r.idLineaIng')
+                    ->where('r.enviado', 1)
+                    ->whereNotIn('r.idLinea', [2,6]);
+
+                // ================= RADICADOS =================
+                $radicados = (clone $baseQuery)
+                    ->selectRaw('
+                        r.id,
+                        r.consecutivo as codigo,
+                        r.fechaCrea as fechaRadicado,
+                        r.fecha_ok_tecnico as fechaOkTecnico,
+                        r.fecha_ok_ingenieria as fechaOkIngenieria,
+                        o.nombre as obra,
+                        r.nombresResponsables,
+                        r.fecha_inicio_ingenieria,
+                        r.dias_tecnico,
+                        r.dias_ingenieria,
+                        r.dias_totales_ingenieria,
+                        r.id_responsable_revisa_ingenieria,
+                        r.estado,
+                        m.municipio as nomMunicipio,
+                        r.valorRadicado as valorBase,
+                        r.valor_radicado_total as valorRadicado,
+                        ROUND(IFNULL(tot.suma_valor,0),2) as suma_valor,
+                        li.descripcion as descripcionLineaIng
+                    ')
                     ->get();
-                    $totales = DB::table('radicaciones')
-                        ->selectRaw('radicaciones.id, radicaciones.consecutivo as codigo,
-                            radicaciones.fechaCrea as fechaRadicado,
-                            radicaciones.fecha_ok_tecnico as fechaOkTecnico,
-                            radicaciones.fecha_ok_ingenieria as fechaOkIngenieria,
-                            radicaciones.valorRadicado, obras.nombre as obra,
-                            radicaciones.nombresResponsables,
-                            radicaciones.fecha_inicio_ingenieria,
-                            radicaciones.dias_tecnico,
-                            radicaciones.dias_ingenieria,
-                            radicaciones.dias_totales_ingenieria,
-                            radicaciones.id_responsable_revisa_ingenieria,
-                            radicaciones.estado,
-                            radicaciones.valorRadicado as valorBase,
-                            radicaciones.valor_radicado_total as valorRadicado,
-                            municipios.municipio as nomMunicipio,
-                            ROUND((SELECT SUM(radicaciones_items_detalles.area) FROM radicaciones_items_detalles
-                            LEFT JOIN radicaciones_items ON radicaciones_items.id = radicaciones_items_detalles.idItemRadicacion
-                            WHERE radicaciones_items.idRadicacion = radicaciones.id), 2) AS suma_valor,
-                            lineas_ingenieria.descripcion AS descripcionLineaIng')
-                        ->leftJoin('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
-                        ->leftJoin('municipios', 'municipios.id_municipio', '=', 'contratos.idMunicipio')
-                        ->leftJoin('obras', 'contratos.idObra', '=', 'obras.id')
-                        ->leftJoin('lineas_ingenieria', 'lineas_ingenieria.id', '=', 'radicaciones.idLineaIng')
-                        ->whereIn('radicaciones.id', $programados)
-                        ->where('radicaciones.enviado', '=', 1)
-                        ->where('radicaciones.estado', '<>', 4)
-                        ->where('radicaciones.estado', '<>', 6)
-                        ->where('radicaciones.estado', '<>', 9)
-                        ->get();
-                    // $totalSumaArea = round($totales->sum('suma_valor'), 2);
-                    // $totalSumaValor = round($totales -> sum('valorRadicado'), 2);
-                    $totalProgramados = radicaciones::where('estado', 2)->where('enviado', 1)->whereIn('radicaciones.id',$programados)->count();
-                    $totalPendientes = 0;
 
-                    $totalSumaArea = $totales->sum(function($item) {
-                        return (float) $item->suma_valor;
-                    });
+                // ================= TOTALES (MYSQL, no PHP) =================
+                $totales = (clone $baseQuery)
+                    ->whereNotIn('r.estado', [4,6,9])
+                    ->selectRaw('
+                        SUM(IFNULL(tot.suma_valor,0)) as totalSumaArea,
+                        SUM(r.valor_radicado_total) as totalSumaValor
+                    ')
+                    ->first();
 
-                    $totalSumaValor = $totales->sum(function($item) {
-                        return (float) $item->valorRadicado;
-                    });
+                $totalSumaArea  = (float) $totales->totalSumaArea;
+                $totalSumaValor = (float) $totales->totalSumaValor;
 
-                    $now = Carbon::now();
-                    $month = $now->month;
-                    $year = $now->year;
-                    $totalmensual = radicaciones::whereYear('fecha_ok_tecnico', $year)
-                        ->whereMonth('fecha_ok_tecnico', $month)
-                        ->whereIn('id', $programados)
-                        ->where('enviado', 1)
-                        ->count();
+                // ================= CONTEOS OPTIMIZADOS =================
+                $totalPendientes = (clone $baseQuery)
+                    ->where('r.estado', 1)
+                    ->count();
+
+                $totalProgramados = (clone $baseQuery)
+                    ->where('r.estado', 2)
+                    ->count();
+
+                $now = Carbon::now();
+
+                $totalmensual = (clone $baseQuery)
+                    ->whereYear('r.fecha_ok_tecnico', $now->year)
+                    ->whereMonth('r.fecha_ok_tecnico', $now->month)
+                    ->count();
+            }else{
+
+                $subTotales = DB::table('radicaciones_items_detalles as rid')
+                    ->join('radicaciones_items as ri', 'ri.id', '=', 'rid.idItemRadicacion')
+                    ->selectRaw('ri.idRadicacion, SUM(rid.area) as suma_valor')
+                    ->groupBy('ri.idRadicacion');
+            
+                $baseQuery = DB::table('radicaciones as r')
+                    ->join('ingenierias_responsables as ir', function ($join) use ($idUsuario) {
+                        $join->on('ir.idRadicado', '=', 'r.id')
+                                ->where('ir.idResponsable', '=', $idUsuario);
+                    })
+                    ->leftJoinSub($subTotales, 'tot', function ($join) {
+                        $join->on('tot.idRadicacion', '=', 'r.id');
+                    })
+                    ->leftJoin('contratos as c', 'r.idContrato', '=', 'c.id')
+                    ->leftJoin('municipios as m', 'm.id_municipio', '=', 'c.idMunicipio')
+                    ->leftJoin('obras as o', 'c.idObra', '=', 'o.id')
+                    ->leftJoin('lineas_ingenieria as li', 'li.id', '=', 'r.idLineaIng')
+                    ->where('r.enviado', 1);
+            
+                // ================= RADICADOS =================
+                $radicados = (clone $baseQuery)
+                    ->selectRaw('
+                        DISTINCT r.id,
+                        r.consecutivo as codigo,
+                        r.fechaCrea as fechaRadicado,
+                        r.fecha_ok_tecnico as fechaOkTecnico,
+                        r.fecha_ok_ingenieria as fechaOkIngenieria,
+                        o.nombre as obra,
+                        r.nombresResponsables,
+                        r.fecha_inicio_ingenieria,
+                        r.dias_tecnico,
+                        r.dias_ingenieria,
+                        r.dias_totales_ingenieria,
+                        r.id_responsable_revisa_ingenieria,
+                        r.estado,
+                        m.municipio as nomMunicipio,
+                        r.valorRadicado as valorBase,
+                        r.valor_radicado_total as valorRadicado,
+                        ROUND(IFNULL(tot.suma_valor,0),2) as suma_valor,
+                        li.descripcion as descripcionLineaIng
+                    ')
+                    ->get();
+            
+                // ================= TOTALES =================
+                $filtrados = $radicados->whereNotIn('estado', [4,6,9]);
+            
+                $totalSumaArea  = $filtrados->sum('suma_valor');
+                $totalSumaValor = $filtrados->sum('valorRadicado');
+            
+                // ================= CONTEO PROGRAMADOS =================
+                $totalProgramados = (clone $baseQuery)
+                    ->where('r.estado', 2)
+                    ->distinct('r.id')
+                    ->count('r.id');
+            
+                $totalPendientes = 0;
+            
+                // ================= CONTEO MENSUAL =================
+                $now = Carbon::now();
+            
+                $totalmensual = (clone $baseQuery)
+                    ->whereYear('r.fecha_ok_tecnico', $now->year)
+                    ->whereMonth('r.fecha_ok_tecnico', $now->month)
+                    ->distinct('r.id')
+                    ->count('r.id');
             }
+                    
+            
+            // }else{
+            //     $programados = ingenierias_responsables::where('idResponsable', $idUsuario)->get()
+            //         ->pluck('idRadicado')
+            //         ->toArray();
+            //     $radicados = DB::table('radicaciones')
+            //         ->selectRaw('radicaciones.id, radicaciones.consecutivo as codigo,
+            //             radicaciones.fechaCrea as fechaRadicado,
+            //             radicaciones.fecha_ok_tecnico as fechaOkTecnico,
+            //             radicaciones.fecha_ok_ingenieria as fechaOkIngenieria,
+            //             radicaciones.valorRadicado, obras.nombre as obra,
+            //             radicaciones.nombresResponsables,
+            //             radicaciones.fecha_inicio_ingenieria,
+            //             radicaciones.dias_tecnico,
+            //             radicaciones.dias_ingenieria,
+            //             radicaciones.dias_totales_ingenieria,
+            //             radicaciones.id_responsable_revisa_ingenieria,
+            //             radicaciones.estado,
+            //             municipios.municipio as nomMunicipio,
+            //             radicaciones.valorRadicado as valorBase,
+            //             radicaciones.valor_radicado_total as valorRadicado,
+            //             ROUND((SELECT SUM(radicaciones_items_detalles.area) FROM radicaciones_items_detalles
+            //             LEFT JOIN radicaciones_items ON radicaciones_items.id = radicaciones_items_detalles.idItemRadicacion
+            //             WHERE radicaciones_items.idRadicacion = radicaciones.id), 2) AS suma_valor,
+            //             lineas_ingenieria.descripcion AS descripcionLineaIng')
+            //         ->leftJoin('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
+            //         ->leftJoin('municipios', 'municipios.id_municipio', '=', 'contratos.idMunicipio')
+            //         ->leftJoin('obras', 'contratos.idObra', '=', 'obras.id')
+            //         ->leftJoin('lineas_ingenieria', 'lineas_ingenieria.id', '=', 'radicaciones.idLineaIng')
+            //         ->whereIn('radicaciones.id', $programados)
+            //         ->where('radicaciones.enviado', '=', 1)
+            //         ->get();
+            //         $totales = DB::table('radicaciones')
+            //             ->selectRaw('radicaciones.id, radicaciones.consecutivo as codigo,
+            //                 radicaciones.fechaCrea as fechaRadicado,
+            //                 radicaciones.fecha_ok_tecnico as fechaOkTecnico,
+            //                 radicaciones.fecha_ok_ingenieria as fechaOkIngenieria,
+            //                 radicaciones.valorRadicado, obras.nombre as obra,
+            //                 radicaciones.nombresResponsables,
+            //                 radicaciones.fecha_inicio_ingenieria,
+            //                 radicaciones.dias_tecnico,
+            //                 radicaciones.dias_ingenieria,
+            //                 radicaciones.dias_totales_ingenieria,
+            //                 radicaciones.id_responsable_revisa_ingenieria,
+            //                 radicaciones.estado,
+            //                 radicaciones.valorRadicado as valorBase,
+            //                 radicaciones.valor_radicado_total as valorRadicado,
+            //                 municipios.municipio as nomMunicipio,
+            //                 ROUND((SELECT SUM(radicaciones_items_detalles.area) FROM radicaciones_items_detalles
+            //                 LEFT JOIN radicaciones_items ON radicaciones_items.id = radicaciones_items_detalles.idItemRadicacion
+            //                 WHERE radicaciones_items.idRadicacion = radicaciones.id), 2) AS suma_valor,
+            //                 lineas_ingenieria.descripcion AS descripcionLineaIng')
+            //             ->leftJoin('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
+            //             ->leftJoin('municipios', 'municipios.id_municipio', '=', 'contratos.idMunicipio')
+            //             ->leftJoin('obras', 'contratos.idObra', '=', 'obras.id')
+            //             ->leftJoin('lineas_ingenieria', 'lineas_ingenieria.id', '=', 'radicaciones.idLineaIng')
+            //             ->whereIn('radicaciones.id', $programados)
+            //             ->where('radicaciones.enviado', '=', 1)
+            //             ->where('radicaciones.estado', '<>', 4)
+            //             ->where('radicaciones.estado', '<>', 6)
+            //             ->where('radicaciones.estado', '<>', 9)
+            //             ->get();
+            //         // $totalSumaArea = round($totales->sum('suma_valor'), 2);
+            //         // $totalSumaValor = round($totales -> sum('valorRadicado'), 2);
+            //         $totalProgramados = radicaciones::where('estado', 2)->where('enviado', 1)->whereIn('radicaciones.id',$programados)->count();
+            //         $totalPendientes = 0;
+
+            //         $totalSumaArea = $totales->sum(function($item) {
+            //             return (float) $item->suma_valor;
+            //         });
+
+            //         $totalSumaValor = $totales->sum(function($item) {
+            //             return (float) $item->valorRadicado;
+            //         });
+
+            //         $now = Carbon::now();
+            //         $month = $now->month;
+            //         $year = $now->year;
+            //         $totalmensual = radicaciones::whereYear('fecha_ok_tecnico', $year)
+            //             ->whereMonth('fecha_ok_tecnico', $month)
+            //             ->whereIn('id', $programados)
+            //             ->where('enviado', 1)
+            //             ->count();
+            // }
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"la informaci&oacuten satisfatoria","Tipo"=>"success",
             "radicadosIngenieria" => $radicados,"usuarios"=>$usuarios,"idUser"=>$idUser,
             "Tipouser"=>$Tipouser,
