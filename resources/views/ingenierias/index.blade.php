@@ -562,7 +562,7 @@
                                             <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
                                                 <a class="dropdown-item" @click="Mostrar(item.id,'editar')" v-show="item.estado=='2' &&  (Tipouser=='admin' || Tipouser=='lideringenieria') " >Editar</a>
                                                 <a class="dropdown-item" @click="ColocarEnProcesoIngenieria(item.id)"  v-if="item.estado=='2'">Iniciar Actividad</a>
-                                                <a class="dropdown-item" @click="obtenerPendienteRegistro(item.id)"  v-show="item.estado=='1' || Tipouser=='admin'"  >Programar</a>
+                                                <a class="dropdown-item" @click="obtenerPendienteRegistro(item.id)"  v-show="item.estado=='1' || Tipouser=='admin' || Tipouser=='lideringenieria'"  >Programar</a>
                                             </div>
                                         </div>
                                     </td>

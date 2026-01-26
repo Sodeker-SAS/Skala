@@ -913,7 +913,7 @@ class remisionesController extends Controller
                 if (!$radicado) continue;
 
                 // Verificar si el estado_calidad está en 2
-                if ($radicado->estado_calidad == 2) {
+                if ($radicado->estado_calidad == 2 && $radicado->estado_despacho != 2) {
                     // Verificar si ya existe el control_despachos para este id_radicado
                     $existeControl = DB::table('control_despachos')
                         ->where('id_radicado', $radicado->id_radicado)
