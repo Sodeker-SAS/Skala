@@ -511,7 +511,7 @@
                                 <div>
                                     <label for="iconInput" class="form-label">Nuevo Formato</label>
                                     <div class="form-icon">
-                                        <select id="sel_formato_cotizacion"
+                                        <select id="sel_formato_cotizacion_nueva_cotizacion"
                                             class="select2Formato form-control custom-select">
                                             <option value="0">Seleccione...</option>
                                             <option value="1">FP-PRO</option>
@@ -5076,9 +5076,7 @@
                         <div class="row">
                             <div class="alert alert-warning alert-border-left alert-dismissible fade shadow show"
                                 role="alert" v-show="superaCostoDirectoNuevaCotizacion == true">
-                                <i class="ri-alert-line me-3 align-middle"></i> <strong>Alerta</strong> - La cotización ha
-                                superado el 10% del valor inicial del contrato..
-                                {{-- <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button> --}}
+                                <i class="ri-alert-line me-3 align-middle"></i> <strong>Alerta</strong> - La cotización ha superado el 10% del valor inicial del contrato..
                             </div>
                             <div class="container d-flex" v-if="nuevosProductos.length == 0">
 
