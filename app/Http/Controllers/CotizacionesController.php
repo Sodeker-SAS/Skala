@@ -3501,7 +3501,6 @@ class CotizacionesController extends Controller {
             ->where('id', $id_version)
             ->first();
         
-        
         $ids = [];
         $ids_adicionales = [];
         $costoDirecto =0;
@@ -3574,6 +3573,7 @@ class CotizacionesController extends Controller {
                 DB::raw("(SELECT SUM(area_total) 
                         FROM cotizaciones_items 
                         WHERE id_cotizacion = c.id
+                        AND estado = 1
                         ) AS area_total"),
             ])
         ->first();
