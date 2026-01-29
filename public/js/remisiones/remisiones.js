@@ -1042,27 +1042,22 @@ var vue_remisiones = new Vue({
           id_radicado: this.registroFormulario.id_radicado,
           remisiones_lines: this.remisionesLines,
         };
-        await vue_global.ajax_peticion('GuardarRemision', registro, [
-          (respuesta)=>{
-            if (respuesta.Tipo == "success") {
-              // this.registroFormulario.codigo = respuesta.remision.codigo;
-              if (Number(respuesta.remision.estado) == 1) {
-                this.registroFormulario = respuesta.remision;
-                this.GuardarPDFRemision();
-              }else{
-                this.registroFormulario.id = respuesta.remision.id;
-              }
-            }
+        const respuesta = await vue_global.ajax_peticion_async('GuardarRemision', registro);
+        if (respuesta.Tipo == "success") {
+          this.registroFormulario = respuesta.remision;
+          this.registroFormulario.id = respuesta.remision.id;
+          if (Number(this.registroFormulario.estado) == 1) {
+            await this.GuardarPDFRemision();
           }
-        ]);
+        }
       } catch (error) {
         console.log(error);
         Swal.fire({
           icon: "warning",
           title: "¡Alerta!",
-          text: 'Algo salio mal contactese con el administrador del sistema.',
-          timer: 1000
-        });  
+          text: error?.message && error.message.includes('PDF') ? 'Error al generar o guardar el PDF de la remisión.' : 'Algo salio mal contactese con el administrador del sistema.',
+          timer: 3000
+        });
       }
     },
     LimpiarCampos(){
@@ -2022,6 +2017,7 @@ var vue_remisiones = new Vue({
 
       } catch (error) {
           console.error("Error al generar o guardar el PDF:", error);
+          throw error;
       }
     },
     CrearAdjuntoRemisionCarpetaRadicado(archivoGenerado = null) {
@@ -2058,19 +2054,20 @@ var vue_remisiones = new Vue({
         // Agregamos los datos en formato JSON como espera el backend
         formData.append("data", JSON.stringify(datosParaDataField));
     
-        // Llamamos directamente a axios (igual que hace la función global por dentro)
-        axios.post("CrearAdjuntoRemisionCarpetaRadicado", formData)
+        // Devolvemos la promesa para que el llamador pueda await y saber cuándo terminó la subida
+        return axios.post("CrearAdjuntoRemisionCarpetaRadicado", formData)
             .then((respuesta) => {
                 let datos = respuesta.data;
                 if (datos.Tipo == "success") {
-                    console.log("Remisión guardada con éxito");
-                    // Aquí puedes poner tu lógica de éxito o alertas
+                    console.log("Remisión PDF guardada con éxito");
                 } else {
                     console.error("Error:", datos.Respuesta);
+                    return Promise.reject(new Error(datos.Respuesta || "Error al guardar el PDF"));
                 }
             })
             .catch((error) => {
-                console.error("Error en la petición:", error);
+                console.error("Error en la petición al guardar PDF:", error);
+                throw error;
             });
     },
     PausarRemision(){

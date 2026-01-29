@@ -521,6 +521,7 @@ class radicacionController extends Controller{
         $asesores="";
         $contratos="";
         $clientes="";
+        $solicitantes="";
         try {
             // $radicaciones = contratos::whereNotNull('radicado')->get();
             $lineas=  DB::table('lineas')->get();
@@ -542,12 +543,21 @@ class radicacionController extends Controller{
             $clientes=DB::table('terceros')
                         ->selectRaw('id,nombreCompletoBusqueda')
                         ->get();
+
+            // tomar los usuarios que tengan almenos un solicitud_materiales asignada a su nombre por el campo id_usuario_crea
+            $solicitantes=DB::table('solicitudes_materiales')
+                ->leftJoin('users', 'users.id', '=', 'solicitudes_materiales.id_usuario_crea')
+                ->select('users.id','users.name')
+                ->groupBy('users.id', 'users.name')
+                ->orderBy('users.name', 'asc')
+                ->get();
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se realizó la consulta de manera correcta","Tipo"=>"success",
                         "lineas" => $lineas,
                         "usuarios" => $usuarios,
                         "asesores" => $asesores,
                         "contratos" => $contratos,
-                        "clientes" => $clientes
+                        "clientes" => $clientes,
+                        "solicitantes" => $solicitantes
                         ]; 
         } catch (\Throwable $th) {
             $mensaje = [
@@ -558,7 +568,8 @@ class radicacionController extends Controller{
                 "usuarios" => $usuarios,
                 "asesores" => $asesores,
                 "contratos" => $contratos,
-                "clientes" => $clientes
+                "clientes" => $clientes,
+                "solicitantes" => $solicitantes
             ]; 
         }
         return json_encode($mensaje);
