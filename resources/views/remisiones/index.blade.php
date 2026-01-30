@@ -580,6 +580,9 @@ Listado Remisiones
 									<button class="btn btn-sm btn-success" v-if="btnMostrarRemision == 'ver' && registroFormulario.estado == 1" @click="FinalizarRemision()">
 										<i class="ri-check-fill align-middle me-1"></i>Despachado
 									</button>
+									<button class="btn btn-sm btn-warning" v-if="tipoUser == 'admin'" @click="GuardarPDFRemision()">
+										<i class="ri-save-line align-middle me-1"></i>Guardar PDF
+									</button>
 								</div>
 							</div>
 						</div>

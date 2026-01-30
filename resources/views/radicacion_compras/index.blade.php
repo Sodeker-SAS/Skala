@@ -1369,15 +1369,42 @@
                             </div>
                         </div>
                     </div>
-                    <div class="card-body border-bottom-dashed border-bottom px-1 pb-0" id="filtros-compras" v-show="tabSolicitud">
+                    <div class="card-body border-bottom-dashed border-bottom px-1 pb-0" id="filtros-solicitudes" v-show="tabSolicitud">
                         <div class="row g-2">
-                            <div class="col-lg-12 col-md-12 mb-3">
-                                <label class="form-label">Buscar Solicitud</label>
-                                <div class="search-box">
-                                    <input type="text" id="txt_busqueda_solicitud" @keyup="BuscarSolicitud()"
-                                        placeholder="Buscar Solicitud..." class="form-control search">
-                                    <i class="ri-search-line search-icon"></i>
-                                </div>
+                            <div class="col mb-3">
+                                <label class="form-label">Cod Solicitud</label>
+                                <input type="text" id="txt_codigo_solicitud" placeholder="Código Solicitud" class="form-control ">
+                            </div>
+                            <div class="col mb-3">
+                                <label class="form-label">Cod Radicado</label>
+                                <input type="text" id="txt_codigo_radicado" placeholder="Código Radicado" class="form-control ">
+                            </div>
+                            <div class="col mb-3">
+                                <label class="form-label">Referencia Material</label>
+                                <input type="text" id="txt_referencia_material" placeholder="Referencia Material" class="form-control ">
+                            </div>
+                            <div class="col mb-3">
+                                <label class="form-label">Descripción Material</label>
+                                <input type="text" id="txt_descripcion_material" placeholder="Descripción Material" class="form-control ">
+                            </div>
+                            <div class="col mb-3">
+                                <label class="form-label">Solicitante</label>
+                                <select id="sel_solicitante" class="form-control">
+                                    <option value="0">Seleccione...</option>
+                                    <option v-for="item in solicitantes" :value="item.id" v-text="item.name"></option>
+                                </select>
+                            </div>
+                            <div class="col-lg-1 col-md-2 mb-3" style="text-align: right;">
+                                <label class="form-label" style="margin-bottom: 1.3rem;"></label>
+                                <button class="btn btn-success w-100" data-toggle="tooltip" data-bs-toggle="tooltip"
+                                    data-bs-placement="top" aria-label="Filtrar" data-bs-original-title="Filtrar"
+                                    @click="ListarSolicitudesMateriales()"><i class="fa-solid fa-filter"></i>&nbsp;Filtrar</button>
+                            </div>
+                            <div class="col-lg-1 col-md-2 mb-3" style="text-align: right;">
+                                <label class="form-label" style="margin-bottom: 1.3rem;"></label>
+                                <button class="btn btn-info w-100" data-toggle="tooltip" data-bs-toggle="tooltip"
+                                    data-bs-placement="top" aria-label="Limpiar" data-bs-original-title="Limpiar Filtros"
+                                    @click="LimpiarFiltrosSolicitudes()"><i class="fas fa-rotate"></i></button>
                             </div>
                         </div>
                     </div>
@@ -1487,6 +1514,15 @@
                                     </div>
                                 </li>
                             </ul>
+                            <!-- <div class="row g-2" v-show="tabSolicitud">
+                                <div class="col-lg-12 col-md-12 mb-3">
+                                    <div class="search-box">
+                                        <input type="text" id="txt_busqueda_solicitud" @keyup="BuscarSolicitud()"
+                                            placeholder="Buscar Solicitud..." class="form-control search">
+                                        <i class="ri-search-line search-icon"></i>
+                                    </div>
+                                </div>
+                            </div> -->
                             <div class="card">
                                 <div class="table-responsive">
                                     <div v-show="!tabSolicitud">

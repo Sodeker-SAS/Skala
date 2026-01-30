@@ -23,7 +23,7 @@ use App\Models\control_ensamble;
 //modelo de control_corte
 use App\Models\control_corte;
 use App\Models\control_vidrio;
-
+use App\Models\control_despachos;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -3030,6 +3030,26 @@ class BaseOrdenesProduccionController extends Controller {
             $ordenProduccion->id_usuario_modifica = $idUsuarioCrea;
             $ordenProduccion->updated_at = $fechaCrea;
             $ordenProduccion->save();
+
+            $radicadosDespacho = DB::table('ordenes_produccion_radicados')
+                ->where('id_radicado', $ordenProduccion->id_radicado)
+                ->whereNotNull('orden_produccion')
+                ->pluck('estado_despacho');
+
+            $estado_despacho = 1; // Valor por defecto
+
+            if ($radicadosDespacho->every(fn($estado) => $estado == 2)) {
+                $estado_despacho = 2;
+            }else{
+                $estado_despacho = 1;
+            }
+            
+            control_despachos::where('id_radicado', $ordenProduccion->id_radicado)
+                ->update([
+                    'estado' => $estado_despacho,
+                    'id_usuario_modifica' => $idUsuarioCrea,
+                    'updated_at' => $fechaCrea
+                ]);
 
             $estado_despacho = $ordenProduccion->estado_despacho;
             $mensaje = [
