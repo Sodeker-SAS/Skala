@@ -49,7 +49,7 @@ class remisionesController extends Controller
     }
 
     public function ListarControlDespachos(){
-        $tipoUser = Auth::user()->roles->first()->id;
+        $tipoUser = Auth::user()->roles->first()->name;
         try {
             // Paso 1: Obtener los registros principales
             $control_despachos = DB::table('control_despachos')
@@ -174,7 +174,7 @@ class remisionesController extends Controller
     }    
     public function ListarOrdenesProduccionRadicados(){
         $datos = json_decode($_POST['data']);
-        $tipoUser = Auth::user()->roles->first()->id;
+        // $tipoUser = Auth::user()->roles->first()->id;
         try {
             $radicado = DB::table('radicaciones')->where('consecutivo', $datos->codigo_radicado)->first();
             $ordenes_produccion_radicados = DB::table('ordenes_produccion_radicados')

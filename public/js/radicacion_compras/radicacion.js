@@ -224,6 +224,7 @@ var vue_radicacion = new Vue({
         tabSolicitud: false,
         estadoActivoMaterial: "todos",
         todas_solicitudes_seleccionadas: false,
+        solicitantes: [],
     },
     methods: {
         EnvioCorreoRespuesta(
@@ -1005,6 +1006,7 @@ var vue_radicacion = new Vue({
                         this.asesores = respuesta.asesores;
                         this.contratos = respuesta.contratos;
                         this.clientes = respuesta.clientes;
+                        this.solicitantes = respuesta.solicitantes;
                     }
                 },
             ]);
@@ -1133,6 +1135,10 @@ var vue_radicacion = new Vue({
             }
             if (dato == "solicitudes") {
                 this.tabSolicitud = true;
+                //incializar select 2 para el select de solicitantes por id y nombre del contenedor div
+                $("#sel_solicitante").select2({
+                    dropdownParent: $("#filtros-solicitudes"),
+                });
                 vue_global.ajax_datatable_peticion("table_solicitudes");
                 return false;
             }
@@ -1142,6 +1148,16 @@ var vue_radicacion = new Vue({
             );
             this.radicaciones = result;
             vue_global.ajax_datatable_peticion("table_radicaciones");
+        },
+        LimpiarFiltrosSolicitudes() {
+            $("#txt_codigo_solicitud").val("");
+            $("#txt_codigo_radicado").val("");
+            $("#txt_referencia_material").val("");
+            $("#txt_descripcion_material").val("");
+            $("#sel_solicitante").val(0).trigger("change");
+            this.$nextTick(() => {
+                this.ListarSolicitudesMateriales();
+            });
         },
         busquedaTable() {
             const dato = $("#txt_busqueda_datatable").val().toLowerCase();
@@ -3527,14 +3543,27 @@ var vue_radicacion = new Vue({
         },
 
         ListarSolicitudesMateriales() {
+            let codigo_solicitud = $("#txt_codigo_solicitud").val();
+            let codigo_radicado = $("#txt_codigo_radicado").val();
+            let referencia_material = $("#txt_referencia_material").val();
+            let descripcion_material = $("#txt_descripcion_material").val();
+            let id_solicitante = $("#sel_solicitante").val();
             this.solicitudes_materiales = [];
             this.solicitudes_materialesold = [];
             if ($.fn.DataTable.isDataTable("#table_solicitudes")) {
                 $("#table_solicitudes").DataTable().destroy();
             }
+            let filtro = {
+                codigo_solicitud: codigo_solicitud,
+                codigo_radicado: codigo_radicado,
+                referencia_material: referencia_material,
+                descripcion_material: descripcion_material,
+                id_solicitante: id_solicitante,
+            };
             let registro = {
                 tipoUser: null,
                 idUsuario: null,
+                filtro: filtro,
             };
             vue_global.ajax_peticion("ListarSolicitudesMateriales", registro, [
                 (respuesta) => {

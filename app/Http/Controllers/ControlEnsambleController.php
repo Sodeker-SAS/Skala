@@ -1084,7 +1084,7 @@ class ControlEnsambleController extends Controller
         $referencia_material = $referencia_material != null ? mb_strtolower($referencia_material, 'UTF-8') : null;
         $descripcion_material = $descripcion_material != null ? mb_strtolower($descripcion_material, 'UTF-8') : null;
         $codigo_solicitud = $codigo_solicitud != null ? mb_strtolower($codigo_solicitud, 'UTF-8') : null;
-
+        $id_solicitante = $datos->filtro->id_solicitante ?? null;
         try {
             if ($tipoUser == 'ensamble' || $tipoUser == 'ensamblador') {
                 $query = DB::table('solicitudes_materiales')
@@ -1129,30 +1129,37 @@ class ControlEnsambleController extends Controller
                         'solicitudes_materiales.is_recibido',
                     )
                     ->distinct()
-                    ->get()
-                    ->map(function ($item) {
-                        $item->seleccionado = false;
-                        $item->tiene_pendiente_recibir = DB::table('solicitudes_materiales_movimientos as smm')
-                            ->select('smm.id_material', 'smm.saldo_actual', 'smm.created_at')
-                            ->where('smm.id_solicitud_material', $item->id)
-                            ->orderBy('smm.id_material')
-                            ->orderByDesc('smm.created_at')
-                            ->get()
-                            ->groupBy('id_material')
-                            ->map(function ($movimientosPorMaterial) {
-                                // Tomar el último registro por material (por created_at DESC)
-                                return $movimientosPorMaterial->sortByDesc('created_at')->first();
-                            })
-                            ->contains(function ($movimiento) {
-                                return $movimiento->saldo_actual > 0;
-                            });
+                    ->get();
 
-                        
-                        
-                        return $item;
-                    });
+                // Optimización: una sola consulta para todas las solicitudes con pendiente por recibir (evita N+1)
+                $idsSolicitudes = $solicitudes_materiales->pluck('id')->toArray();
+                $idsPendienteRecibir = [];
+                if (!empty($idsSolicitudes)) {
+                    $idsPendienteRecibir = DB::table(DB::raw('solicitudes_materiales_movimientos as smm'))
+                        ->join(DB::raw('(
+                            SELECT id_solicitud_material, id_material, MAX(created_at) as max_created
+                            FROM solicitudes_materiales_movimientos
+                            GROUP BY id_solicitud_material, id_material
+                        ) as ultimo'), function ($join) {
+                            $join->on('smm.id_solicitud_material', '=', 'ultimo.id_solicitud_material')
+                                ->on('smm.id_material', '=', 'ultimo.id_material')
+                                ->on('smm.created_at', '=', 'ultimo.max_created');
+                        })
+                        ->whereIn('smm.id_solicitud_material', $idsSolicitudes)
+                        ->where('smm.saldo_actual', '>', 0)
+                        ->distinct()
+                        ->pluck('smm.id_solicitud_material')
+                        ->toArray();
+                }
+
+                $solicitudes_materiales = $solicitudes_materiales->map(function ($item) use ($idsPendienteRecibir) {
+                    $item->seleccionado = false;
+                    $item->tiene_pendiente_recibir = in_array($item->id, $idsPendienteRecibir);
+                    return $item;
+                });
 
             }else{
+                // dd($codigo_solicitud, $codigo_radicado, $referencia_material, $descripcion_material, $id_solicitante);
                 // Aplicar los filtros solicitados según los parámetros recibidos
                 $query = DB::table('solicitudes_materiales')
                     ->join('radicaciones', 'solicitudes_materiales.id_radicado', '=', 'radicaciones.id')
@@ -1167,6 +1174,9 @@ class ControlEnsambleController extends Controller
                 // Filtro por consecutivo_radicado si viene diferente de null
                 if (!is_null($codigo_radicado) && $codigo_radicado != '' && $codigo_solicitud == null) {
                     $query->whereRaw('LOWER(radicaciones.consecutivo) like ?', ['%' . $codigo_radicado . '%']);
+                }
+                if (!is_null($id_solicitante) && $id_solicitante != 0 && $codigo_solicitud == null) {
+                    $query->where('solicitudes_materiales.id_usuario_crea', $id_solicitante);
                 }
 
                 // Para referencia_material o descripcion_material, hay que relacionar solicitudes_materiales_lines y materiales
@@ -1199,46 +1209,55 @@ class ControlEnsambleController extends Controller
                         'solicitudes_materiales.is_recibido'
                     )
                     ->distinct()
-                    ->get()
-                    ->map(function ($item) {
-                        $item->seleccionado = false;
-                        $item->tiene_pendiente_recibir = DB::table('solicitudes_materiales_movimientos as smm')
-                            ->select('smm.id_material', 'smm.saldo_actual', 'smm.created_at')
-                            ->where('smm.id_solicitud_material', $item->id)
-                            ->orderBy('smm.id_material')
-                            ->orderByDesc('smm.created_at')
-                            ->get()
-                            ->groupBy('id_material')
-                            ->map(function ($movimientosPorMaterial) {
-                                // Tomar el último registro por material (por created_at DESC)
-                                return $movimientosPorMaterial->sortByDesc('created_at')->first();
-                            })
-                            ->contains(function ($movimiento) {
-                                return $movimiento->saldo_actual > 0;
-                            });
+                    ->get();
 
-                        // Verificar si tiene material pendiente por mercar
-                        // Compara la suma de cantidad_solicitada por material con la suma de cantidad mercada (tipo_movimiento = 1)
-                        $item->tiene_pendiente_mercar = DB::table('solicitudes_materiales_lines as sml')
-                            ->leftJoin(DB::raw('(
-                                SELECT 
-                                    id_solicitud_material,
-                                    id_material,
-                                    SUM(cantidad) as cantidad_mercada
-                                FROM solicitudes_materiales_movimientos
-                                WHERE tipo_movimiento = 1
-                                GROUP BY id_solicitud_material, id_material
-                            ) as smm'), function($join) {
-                                $join->on('sml.id_solicitud_material', '=', 'smm.id_solicitud_material')
-                                     ->on('sml.id_material', '=', 'smm.id_material');
-                            })
-                            ->where('sml.id_solicitud_material', $item->id)
-                            ->groupBy('sml.id_material', 'smm.cantidad_mercada')
-                            ->havingRaw('SUM(sml.cantidad_solicitada) > COALESCE(smm.cantidad_mercada, 0)')
-                            ->exists();
+                // Optimización: consultas masivas para evitar N+1
+                $idsSolicitudes = $solicitudes_materiales->pluck('id')->toArray();
+                $idsPendienteRecibir = [];
+                $idsPendienteMercar = [];
+                if (!empty($idsSolicitudes)) {
+                    // Una sola consulta: solicitudes con al menos un material con saldo_actual > 0 (último movimiento por material)
+                    $idsPendienteRecibir = DB::table(DB::raw('solicitudes_materiales_movimientos as smm'))
+                        ->join(DB::raw('(
+                            SELECT id_solicitud_material, id_material, MAX(created_at) as max_created
+                            FROM solicitudes_materiales_movimientos
+                            GROUP BY id_solicitud_material, id_material
+                        ) as ultimo'), function ($join) {
+                            $join->on('smm.id_solicitud_material', '=', 'ultimo.id_solicitud_material')
+                                ->on('smm.id_material', '=', 'ultimo.id_material')
+                                ->on('smm.created_at', '=', 'ultimo.max_created');
+                        })
+                        ->whereIn('smm.id_solicitud_material', $idsSolicitudes)
+                        ->where('smm.saldo_actual', '>', 0)
+                        ->distinct()
+                        ->pluck('smm.id_solicitud_material')
+                        ->toArray();
 
-                        return $item;
-                    });
+                    // Una sola consulta: solicitudes con material pendiente por mercar (cantidad_solicitada > cantidad_mercada)
+                    $idsPendienteMercar = DB::table('solicitudes_materiales_lines as sml')
+                        ->leftJoin(DB::raw('(
+                            SELECT id_solicitud_material, id_material, SUM(cantidad) as cantidad_mercada
+                            FROM solicitudes_materiales_movimientos
+                            WHERE tipo_movimiento = 1
+                            GROUP BY id_solicitud_material, id_material
+                        ) as smm'), function ($join) {
+                            $join->on('sml.id_solicitud_material', '=', 'smm.id_solicitud_material')
+                                ->on('sml.id_material', '=', 'smm.id_material');
+                        })
+                        ->whereIn('sml.id_solicitud_material', $idsSolicitudes)
+                        ->groupBy('sml.id_solicitud_material', 'sml.id_material', 'smm.cantidad_mercada')
+                        ->havingRaw('SUM(sml.cantidad_solicitada) > COALESCE(smm.cantidad_mercada, 0)')
+                        ->distinct()
+                        ->pluck('sml.id_solicitud_material')
+                        ->toArray();
+                }
+
+                $solicitudes_materiales = $solicitudes_materiales->map(function ($item) use ($idsPendienteRecibir, $idsPendienteMercar) {
+                    $item->seleccionado = false;
+                    $item->tiene_pendiente_recibir = in_array($item->id, $idsPendienteRecibir);
+                    $item->tiene_pendiente_mercar = in_array($item->id, $idsPendienteMercar);
+                    return $item;
+                });
             }
 
             $mensaje = [
