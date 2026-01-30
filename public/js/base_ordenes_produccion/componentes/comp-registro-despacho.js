@@ -549,7 +549,7 @@ Vue.component("comp-registro-despacho", {
             </div>
             <div v-if="this.orden.estado_despacho != 2 && tipoUser != 'auditoriaProduccion' && tipoUser != 'direccionCalidad' && tipoUser != 'asistenteCalidad'" style="text-align: right;" class="me-2">
 
-                    <!--<button v-if="this.mostrarContenedores == 0" class="btn btn-sm btn-info" @click="FinalizarDespacho(orden.id)">Finalizar</button>-->
+                    <button v-if="this.mostrarContenedores == 0" class="btn btn-sm btn-info" @click="FinalizarDespacho(orden.id)">Finalizar</button>
 
                 <button v-if="this.mostrarContenedores == 0" class="btn btn-sm btn-success" @click="mostrarFormulario('nuevo')">+ Nuevo</button>
 
