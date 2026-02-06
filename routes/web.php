@@ -1093,6 +1093,9 @@ Route::post('EliminarComposicionLine', [CotizacionesController::class, 'Eliminar
 Route::post('ActualizarItemCotizacion', [CotizacionesController::class, 'ActualizarItemCotizacion'])->middleware('auth');
 Route::post('EliminarItemCotizacion', [CotizacionesController::class, 'EliminarItemCotizacion'])->middleware('auth');
 Route::post('CalcularTotalesCotizacionPost', [CotizacionesController::class, 'CalcularTotalesCotizacionPost'])->middleware('auth');
+Route::post('CompararTotalesCotizacionConBaseDatos', [CotizacionesController::class, 'CompararTotalesCotizacionConBaseDatosPost'])->middleware('auth');
+Route::get('CompararItemsYTotalCotizacionConBaseDatos/{id_cotizacion}', [CotizacionesController::class, 'CompararItemsYTotalCotizacionConBaseDatos'])->middleware('auth');
+Route::get('CompararItemsYTotalCotizacionConBaseDatosCotizacionesAprobadas', [CotizacionesController::class, 'CompararItemsYTotalCotizacionConBaseDatosCotizacionesAprobadas'])->middleware('auth');
 Route::post('ListarCotizaciones', [CotizacionesController::class, 'ListarCotizaciones'])->middleware('auth');
 Route::post('ObtenerInformacionGeneralCotizacion', [CotizacionesController::class, 'ObtenerInformacionGeneralCotizacion'])->middleware('auth');
 Route::post('ObtenerUrlSistema', [CotizacionesController::class, 'ObtenerUrlSistema'])->middleware('auth');

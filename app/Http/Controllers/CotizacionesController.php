@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Storage;
@@ -2466,6 +2467,569 @@ class CotizacionesController extends Controller {
                 'titulo' => 'Error',
                 'mensaje' => 'No se pudieron calcular los totales de la cotización. Error: ' . $th->getMessage()
             ]);
+        }
+    }
+
+    /**
+     * Calcula los totales de la cotización en memoria (misma lógica que CalcularTotalesCotizacion)
+     * sin persistir en base de datos. Útil para verificación y comparación.
+     *
+     * @param int $id_cotizacion
+     * @return array{status: string, calculado?: array, error?: string}
+     */
+    public function CalcularTotalesCotizacionEnMemoria($id_cotizacion)
+    {
+        try {
+            $costo_total = CotizacionItemTotal::where('id_cotizacion', $id_cotizacion)
+                ->where('estado', 1)
+                ->sum('vlr_total');
+
+            $cantidad_items = CotizacionItem::where('id_cotizacion', $id_cotizacion)
+                ->where('estado', 1)
+                ->count();
+
+            $totales = CotizacionTotal::where('id_cotizacion', $id_cotizacion)
+                ->where('estado', 1)
+                ->first();
+
+            if (!$totales) {
+                return [
+                    'status' => 'error',
+                    'error' => 'No existen totales de cotización para comparar.',
+                ];
+            }
+
+            $parametro = CotizacionParametro::where('id_cotizacion', $id_cotizacion)->where('estado', 1)->first();
+            if (!$parametro) {
+                return [
+                    'status' => 'error',
+                    'error' => 'No existe configuración de cotización (parámetros).',
+                ];
+            }
+
+            $configuracion = ConfiguracionCotizacion::find($parametro->id_configuracion_cotizacion);
+            if (!$configuracion) {
+                return [
+                    'status' => 'error',
+                    'error' => 'Configuración de cotización no encontrada.',
+                ];
+            }
+
+            $id_tipo_iva = $configuracion->id_tipo_iva;
+            $tipo_iva = TipoIva::find($id_tipo_iva);
+            if (!$tipo_iva) {
+                return [
+                    'status' => 'error',
+                    'error' => 'Tipo de IVA no encontrado.',
+                ];
+            }
+
+            $aplica_sobre = $tipo_iva->aplica_sobre;
+            $porcentaje_administracion = (float) ($totales->porcentaje_administracion ?? 0);
+            $porcentaje_imprevistos = (float) ($totales->porcentaje_imprevistos ?? 0);
+            $porcentaje_utilidad = (float) ($totales->porcentaje_utilidad ?? 0);
+            $porcentaje_iva = (float) ($totales->porcentaje_iva ?? 0);
+            $porcentaje_descuento = (float) ($totales->porcentaje_descuento ?? 0);
+
+            if ($aplica_sobre == 'utilidad') {
+                $factor = (1 + ($porcentaje_administracion / 100) + ($porcentaje_imprevistos / 100) + (($porcentaje_utilidad / 100)) * (1 + ($porcentaje_iva / 100)));
+            } elseif ($aplica_sobre == 'total') {
+                $porcentaje_administracion = 0;
+                $porcentaje_imprevistos = 0;
+                $porcentaje_utilidad = 0;
+                $factor = 1 + ($porcentaje_iva / 100);
+            } else {
+                $factor = 1 + ($porcentaje_administracion / 100) + ($porcentaje_imprevistos / 100) + ($porcentaje_utilidad / 100);
+            }
+
+            $denominador = (1 - ($porcentaje_descuento / 100)) * $factor;
+            $costo_directo = $denominador != 0 ? $costo_total / $denominador : 0;
+            $descuento = $costo_directo * ($porcentaje_descuento / 100);
+            $sub_total_1 = $costo_directo - $descuento;
+            $valor_administracion = $sub_total_1 * ($porcentaje_administracion / 100);
+            $valor_imprevistos = $sub_total_1 * ($porcentaje_imprevistos / 100);
+            $valor_utilidad = $sub_total_1 * ($porcentaje_utilidad / 100);
+            $total_aiu = $valor_administracion + $valor_imprevistos + $valor_utilidad;
+            $sub_total_2 = $sub_total_1 + $total_aiu;
+
+            if ($aplica_sobre == 'utilidad') {
+                $valor_iva = $valor_utilidad * ($porcentaje_iva / 100);
+            } elseif ($aplica_sobre == 'total') {
+                $valor_iva = $sub_total_2 * ($porcentaje_iva / 100);
+            } else {
+                $valor_iva = 0;
+            }
+
+            $total = $sub_total_2 + $valor_iva;
+
+            return [
+                'status' => 'success',
+                'calculado' => [
+                    'cant_items' => (int) $cantidad_items,
+                    'base' => round($costo_directo, 2),
+                    'porcentaje_descuento' => round($porcentaje_descuento, 2),
+                    'descuento' => round($descuento, 2),
+                    'sub_total_1' => round($sub_total_1, 2),
+                    'porcentaje_administracion' => round($porcentaje_administracion, 2),
+                    'valor_administracion' => round($valor_administracion, 2),
+                    'porcentaje_imprevistos' => round($porcentaje_imprevistos, 2),
+                    'valor_imprevistos' => round($valor_imprevistos, 2),
+                    'porcentaje_utilidad' => round($porcentaje_utilidad, 2),
+                    'valor_utilidad' => round($valor_utilidad, 2),
+                    'total_aiu' => round($total_aiu, 2),
+                    'sub_total_2' => round($sub_total_2, 2),
+                    'porcentaje_iva' => round($porcentaje_iva, 2),
+                    'valor_iva' => round($valor_iva, 2),
+                    'total' => round($total, 2),
+                ],
+            ];
+        } catch (\Throwable $th) {
+            return [
+                'status' => 'error',
+                'error' => $th->getMessage(),
+            ];
+        }
+    }
+
+    /**
+     * Compara los totales calculados en memoria con los valores almacenados en la base de datos.
+     * Útil para detectar inconsistencias (por redondeos, cambios manuales o errores de cálculo).
+     *
+     * @param int $id_cotizacion
+     * @param float $tolerancia Tolerancia para considerar dos valores numéricos iguales (default 0.01)
+     * @return array{status: string, coinciden: bool, diferencias: array, calculado: array, en_bd: array, mensaje: string}
+     */
+    public function CompararTotalesCotizacionConBaseDatos($id_cotizacion, $tolerancia = 0.01)
+    {
+        $resultado = [
+            'status' => 'success',
+            'coinciden' => true,
+            'diferencias' => [],
+            'calculado' => [],
+            'en_bd' => [],
+            'mensaje' => '',
+        ];
+
+        try {
+            $calculo = $this->CalcularTotalesCotizacionEnMemoria($id_cotizacion);
+            if ($calculo['status'] !== 'success') {
+                $resultado['status'] = 'error';
+                $resultado['mensaje'] = $calculo['error'] ?? 'Error al calcular totales en memoria.';
+                return $resultado;
+            }
+
+            $totales_bd = CotizacionTotal::where('id_cotizacion', $id_cotizacion)
+                ->where('estado', 1)
+                ->first();
+
+            if (!$totales_bd) {
+                $resultado['status'] = 'error';
+                $resultado['mensaje'] = 'No se encontraron totales de cotización en base de datos.';
+                return $resultado;
+            }
+
+            $calculado = $calculo['calculado'];
+            $campos_numericos = [
+                'cant_items', 'base', 'porcentaje_descuento', 'descuento', 'sub_total_1',
+                'porcentaje_administracion', 'valor_administracion', 'porcentaje_imprevistos', 'valor_imprevistos',
+                'porcentaje_utilidad', 'valor_utilidad', 'total_aiu', 'sub_total_2',
+                'porcentaje_iva', 'valor_iva', 'total',
+            ];
+
+            foreach ($campos_numericos as $campo) {
+                $valor_calc = $calculado[$campo] ?? null;
+                $valor_bd = $totales_bd->$campo !== null ? (float) $totales_bd->$campo : null;
+
+                $en_bd_redondeado = $valor_bd !== null ? round($valor_bd, 2) : null;
+                $resultado['calculado'][$campo] = $valor_calc;
+                $resultado['en_bd'][$campo] = $valor_bd;
+
+                if ($valor_calc === null && $valor_bd === null) {
+                    continue;
+                }
+                if ($valor_calc === null || $valor_bd === null) {
+                    $resultado['coinciden'] = false;
+                    $resultado['diferencias'][$campo] = [
+                        'calculado' => $valor_calc,
+                        'en_bd' => $valor_bd,
+                        'diferencia' => null,
+                    ];
+                    continue;
+                }
+
+                $diferencia = abs($valor_calc - $valor_bd);
+                if ($diferencia > $tolerancia) {
+                    $resultado['coinciden'] = false;
+                    $resultado['diferencias'][$campo] = [
+                        'calculado' => $valor_calc,
+                        'en_bd' => $valor_bd,
+                        'diferencia' => round($diferencia, 4),
+                    ];
+                }
+            }
+
+            $resultado['mensaje'] = $resultado['coinciden']
+                ? 'Los totales calculados coinciden con los valores almacenados en base de datos.'
+                : 'Se encontraron diferencias entre los totales calculados y los valores en base de datos.';
+
+            return $resultado;
+        } catch (\Throwable $th) {
+            $resultado['status'] = 'error';
+            $resultado['mensaje'] = 'Error al comparar totales: ' . $th->getMessage();
+            return $resultado;
+        }
+    }
+
+    /**
+     * Endpoint para solicitar la comparación de totales vía POST (data JSON con idCotizacion y opcional tolerancia).
+     */
+    public function CompararTotalesCotizacionConBaseDatosPost(Request $request)
+    {
+        try {
+            $datos = json_decode($request->data ?? $request->getContent());
+            $id_cotizacion = $datos->idCotizacion ?? $datos->id_cotizacion ?? null;
+            $tolerancia = isset($datos->tolerancia) ? (float) $datos->tolerancia : 0.01;
+
+            if (!$id_cotizacion) {
+                return response()->json([
+                    'status' => 'error',
+                    'mensaje' => 'Falta el identificador de la cotización (idCotizacion).',
+                ], 400);
+            }
+
+            $resultado = $this->CompararTotalesCotizacionConBaseDatos($id_cotizacion, $tolerancia);
+            return response()->json($resultado);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'mensaje' => 'Error en la solicitud: ' . $th->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * Formato de miles para números (punto miles, coma decimales). Ej: 135508176 → "135.508.176,00"
+     */
+    private function formatearNumeroMiles($numero, $decimales = 2)
+    {
+        if ($numero === null || $numero === '') {
+            return null;
+        }
+        return number_format((float) $numero, $decimales, ',', '.');
+    }
+
+    /**
+     * Toma una foto del estado actual de ítems, totales por ítem y total de cotización.
+     */
+    private function snapshotItemsYTotalCotizacion($id_cotizacion)
+    {
+        $items = CotizacionItem::where('id_cotizacion', $id_cotizacion)
+            ->where('estado', 1)
+            ->get(['id', 'serie', 'referencia', 'valor_total', 'valor_m2', 'valor_unit', 'area_composiciones_total']);
+
+        $totales_items = CotizacionItemTotal::where('id_cotizacion', $id_cotizacion)
+            ->where('estado', 1)
+            ->get(['id', 'id_cotizacion_item', 'vlr_total', 'vlr_unit', 'vlr_unit_costo_neto', 'vlr_total_costo_neto']);
+
+        $totales_cotizacion = CotizacionTotal::where('id_cotizacion', $id_cotizacion)
+            ->where('estado', 1)
+            ->first();
+
+        return [
+            'items' => $items->keyBy('id'),
+            'totales_items' => $totales_items->keyBy('id_cotizacion_item'),
+            'total_cotizacion' => $totales_cotizacion ? (float) $totales_cotizacion->total : null,
+            'base_cotizacion' => $totales_cotizacion ? (float) $totales_cotizacion->base : null,
+        ];
+    }
+
+    /**
+     * Comparación masiva: procesa todas las cotizaciones en estado 3 (Aprobado)
+     * usando chunks para no saturar memoria ni timeout. Solo devuelve las que tienen
+     * diferencias entre totales en BD y total recalculado (lógica RecalcularItemsMasivo).
+     *
+     * Query params opcionales:
+     *   - chunk_size: tamaño del lote (default 30)
+     *   - tolerancia: tolerancia numérica (default 0.01)
+     *   - incluir_detalle_items: 1 para incluir diferencias_items por cotización (default), 0 para solo totales y contar ítems
+     */
+    public function CompararItemsYTotalCotizacionConBaseDatosCotizacionesAprobadas(Request $request = null)
+    {
+        $request = $request ?? request();
+        set_time_limit(0);
+        if (function_exists('gc_enable')) {
+            gc_enable();
+        }
+
+        $chunkSize = (int) ($request->query('chunk_size', 30));
+        $chunkSize = $chunkSize >= 1 && $chunkSize <= 200 ? $chunkSize : 30;
+        $tolerancia = (float) ($request->query('tolerancia', 0.01));
+        $incluirDetalleParam = $request->query('incluir_detalle_items', '1');
+        $incluirDetalleItems = $incluirDetalleParam === '0' || $incluirDetalleParam === 'false' ? false : true;
+
+        $cotizacionesConDiferencias = [];
+        $errores = [];
+        $totalProcesadas = 0;
+
+        try {
+            $query = Cotizacion::where('estado', 3)->orderBy('id');
+            if (Schema::hasColumn((new Cotizacion)->getTable(), 'codigo')) {
+                $query->select('id', 'codigo');
+            } else {
+                $query->select('id');
+            }
+
+            $query->chunk($chunkSize, function ($cotizaciones) use ($tolerancia, $incluirDetalleItems, &$cotizacionesConDiferencias, &$errores, &$totalProcesadas) {
+                foreach ($cotizaciones as $cotizacion) {
+                    $totalProcesadas++;
+                    try {
+                        $comparacion = $this->CompararItemsYTotalCotizacionConBaseDatos($cotizacion->id, $tolerancia);
+                    } catch (\Throwable $e) {
+                        $errores[] = [
+                            'id_cotizacion' => $cotizacion->id,
+                            'codigo' => isset($cotizacion->codigo) ? $cotizacion->codigo : null,
+                            'mensaje' => $e->getMessage(),
+                        ];
+                        continue;
+                    }
+
+                    if ($comparacion['status'] === 'error') {
+                        $errores[] = [
+                            'id_cotizacion' => $cotizacion->id,
+                            'codigo' => isset($cotizacion->codigo) ? $cotizacion->codigo : null,
+                            'mensaje' => $comparacion['mensaje'] ?? '',
+                        ];
+                    } elseif (isset($comparacion['coinciden']) && $comparacion['coinciden'] === false) {
+                        $diferenciasItems = $comparacion['diferencias_items'] ?? [];
+                        $cantidadItemsConDiferencias = count($diferenciasItems);
+                        $entrada = [
+                            'id' => $cotizacion->id,
+                            'codigo' => isset($cotizacion->codigo) ? $cotizacion->codigo : null,
+                            'total_en_bd' => $this->formatearNumeroMiles($comparacion['en_bd']['total_cotizacion'] ?? null, 2),
+                            'total_calculado' => $this->formatearNumeroMiles($comparacion['calculado']['total_cotizacion'] ?? null, 2),
+                            'diferencia_total' => $comparacion['diferencia_total'] ?? null,
+                            'cantidad_items_con_diferencias' => $cantidadItemsConDiferencias,
+                        ];
+                        if ($incluirDetalleItems) {
+                            $entrada['diferencias_items'] = $diferenciasItems;
+                        }
+                        $cotizacionesConDiferencias[] = $entrada;
+                    }
+
+                    unset($comparacion);
+                }
+                return true;
+            });
+
+            return response()->json([
+                'status' => 'success',
+                'total_procesadas' => $totalProcesadas,
+                'total_con_diferencias' => count($cotizacionesConDiferencias),
+                'total_errores' => count($errores),
+                'cotizaciones_con_diferencias' => $cotizacionesConDiferencias,
+                'errores' => $errores,
+            ]);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'mensaje' => 'Error en comparación masiva: ' . $th->getMessage(),
+                'total_procesadas' => $totalProcesadas,
+                'cotizaciones_con_diferencias' => $cotizacionesConDiferencias,
+                'errores' => $errores,
+            ], 500);
+        }
+    }
+
+    /**
+     * Compara valores de ítems y valor total de la cotización aplicando la lógica de RecalcularItemsMasivo.
+     * Recalcula todos los ítems en una transacción, toma snapshot del resultado y hace rollback para no modificar datos.
+     * Devuelve diferencias entre lo almacenado en BD y lo que quedaría tras el recálculo.
+     *
+     * @param int $id_cotizacion
+     * @param float $tolerancia Tolerancia para considerar dos valores numéricos iguales (default 0.01)
+     * @return array{status: string, coinciden: bool, diferencias_items: array, diferencia_total: array|null, en_bd: array, calculado: array, mensaje: string, errores_recálculo: array}
+     */
+    public function CompararItemsYTotalCotizacionConBaseDatos($id_cotizacion, $tolerancia = 0.01)
+    {
+        $resultado = [
+            'status' => 'success',
+            'coinciden' => true,
+            'diferencias_items' => [],
+            'diferencia_total' => null,
+            'en_bd' => [],
+            'calculado' => [],
+            'mensaje' => '',
+            'errores_recalculo' => [],
+        ];
+
+        try {
+            $cotizacion = Cotizacion::find($id_cotizacion);
+            if (!$cotizacion) {
+                $resultado['status'] = 'error';
+                $resultado['mensaje'] = 'Cotización no encontrada.';
+                return $resultado;
+            }
+
+            // Snapshot estado actual (lo que está en BD)
+            $en_bd = $this->snapshotItemsYTotalCotizacion($id_cotizacion);
+            $resultado['en_bd'] = [
+                'items' => $en_bd['items']->map(fn ($i) => [
+                    'id' => $i->id,
+                    'serie' => $i->serie,
+                    'referencia' => $i->referencia,
+                    'valor_total' => (float) $i->valor_total,
+                    'valor_m2' => (float) $i->valor_m2,
+                    'valor_unit' => (float) $i->valor_unit,
+                ])->values()->all(),
+                'total_cotizacion' => $en_bd['total_cotizacion'],
+                'base_cotizacion' => $en_bd['base_cotizacion'],
+            ];
+
+            $ids_items = CotizacionItem::where('id_cotizacion', $id_cotizacion)
+                ->where('estado', 1)
+                ->pluck('id');
+
+            if ($ids_items->isEmpty()) {
+                $resultado['calculado'] = $resultado['en_bd'];
+                $resultado['mensaje'] = 'La cotización no tiene ítems. No hay nada que comparar.';
+                return $resultado;
+            }
+
+            // Recalcular todos los ítems en una transacción y luego deshacer
+            DB::beginTransaction();
+            try {
+                $errores_recalculo = [];
+                foreach ($ids_items as $id_item) {
+                    $res = $this->RecalcularValorItemCotizacionInterno($id_cotizacion, $id_item);
+                    if ($res['status'] === 'error' && !empty($res['mensaje'])) {
+                        $errores_recalculo[] = "Item {$id_item}: {$res['mensaje']}";
+                    }
+                    if (!empty($res['errores'])) {
+                        foreach ($res['errores'] as $e) {
+                            $errores_recalculo[] = "Item {$id_item}: {$e}";
+                        }
+                    }
+                }
+
+                $resultado['errores_recalculo'] = $errores_recalculo;
+
+                // Snapshot después del recálculo (valores que quedarían aplicando RecalcularItemsMasivo)
+                $calculado = $this->snapshotItemsYTotalCotizacion($id_cotizacion);
+                $resultado['calculado'] = [
+                    'items' => $calculado['items']->map(fn ($i) => [
+                        'id' => $i->id,
+                        'serie' => $i->serie,
+                        'referencia' => $i->referencia,
+                        'valor_total' => (float) $i->valor_total,
+                        'valor_m2' => (float) $i->valor_m2,
+                        'valor_unit' => (float) $i->valor_unit,
+                    ])->values()->all(),
+                    'total_cotizacion' => $calculado['total_cotizacion'],
+                    'base_cotizacion' => $calculado['base_cotizacion'],
+                ];
+            } finally {
+                DB::rollBack();
+            }
+
+            // Comparar ítems: valor_total, valor_m2, valor_unit
+            $campos_item = ['valor_total', 'valor_m2', 'valor_unit'];
+            foreach ($resultado['calculado']['items'] as $calc_item) {
+                $id_item = $calc_item['id'];
+                $bd_item = $en_bd['items']->get($id_item);
+                if (!$bd_item) {
+                    continue;
+                }
+                $dif_item = [];
+                foreach ($campos_item as $campo) {
+                    $v_calc = $calc_item[$campo] ?? 0;
+                    $v_bd = (float) ($bd_item->$campo ?? 0);
+                    $diff = $v_bd - $v_calc; // en_bd - calculado: negativo si calculado > en_bd
+                    if (abs($diff) > $tolerancia) {
+                        $resultado['coinciden'] = false;
+                        $dif_item[$campo] = [
+                            'en_bd' => $this->formatearNumeroMiles($v_bd, 2),
+                            'calculado' => $this->formatearNumeroMiles($v_calc, 2),
+                            'diferencia' => $this->formatearNumeroMiles($diff, 2),
+                        ];
+                    }
+                }
+                if (!empty($dif_item)) {
+                    $resultado['diferencias_items'][$id_item] = [
+                        'id_item' => $id_item,
+                        'serie' => $calc_item['serie'],
+                        'referencia' => $calc_item['referencia'],
+                        'campos' => $dif_item,
+                    ];
+                }
+            }
+
+            // Comparar total de cotización y base
+            $total_bd = $en_bd['total_cotizacion'];
+            $total_calc = $resultado['calculado']['total_cotizacion'];
+            $base_bd = $en_bd['base_cotizacion'];
+            $base_calc = $resultado['calculado']['base_cotizacion'];
+
+            if ($total_bd !== null && $total_calc !== null && abs($total_calc - $total_bd) > $tolerancia) {
+                $resultado['coinciden'] = false;
+                $resultado['diferencia_total'] = [
+                    'total' => [
+                        'en_bd' => $this->formatearNumeroMiles($total_bd, 2),
+                        'calculado' => $this->formatearNumeroMiles($total_calc, 2),
+                        'diferencia' => $this->formatearNumeroMiles($total_bd - $total_calc, 2),
+                    ],
+                ];
+            }
+            if ($base_bd !== null && $base_calc !== null && abs($base_calc - $base_bd) > $tolerancia) {
+                if ($resultado['diferencia_total'] === null) {
+                    $resultado['diferencia_total'] = [];
+                }
+                $resultado['diferencia_total']['base'] = [
+                    'en_bd' => $this->formatearNumeroMiles($base_bd, 2),
+                    'calculado' => $this->formatearNumeroMiles($base_calc, 2),
+                    'diferencia' => $this->formatearNumeroMiles($base_bd - $base_calc, 2),
+                ];
+            }
+
+            $resultado['mensaje'] = $resultado['coinciden']
+                ? 'SIN DIFERENCIAS'
+                : 'DIFERENCIAS';
+
+            return $resultado;
+        } catch (\Throwable $th) {
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+            $resultado['status'] = 'error';
+            $resultado['mensaje'] = 'Error al comparar ítems y total: ' . $th->getMessage();
+            return $resultado;
+        }
+    }
+
+    /**
+     * Endpoint POST para comparar ítems y total de cotización con lo que resulta de RecalcularItemsMasivo.
+     * Body: { "data": "{\"idCotizacion\": 123, \"tolerancia\": 0.01}" }
+     */
+    public function CompararItemsYTotalCotizacionConBaseDatosPost(Request $request)
+    {
+        try {
+            $datos = json_decode($request->data ?? $request->getContent());
+            $id_cotizacion = $datos->idCotizacion ?? $datos->id_cotizacion ?? null;
+            $tolerancia = isset($datos->tolerancia) ? (float) $datos->tolerancia : 0.01;
+
+            if (!$id_cotizacion) {
+                return response()->json([
+                    'status' => 'error',
+                    'mensaje' => 'Falta el identificador de la cotización (idCotizacion).',
+                ], 400);
+            }
+
+            $resultado = $this->CompararItemsYTotalCotizacionConBaseDatos($id_cotizacion, $tolerancia);
+            return response()->json($resultado);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                'mensaje' => 'Error en la solicitud: ' . $th->getMessage(),
+            ], 500);
         }
     }
 
