@@ -6627,6 +6627,7 @@ var vue_radicacion = new Vue({
             ]);
         },
         GenerarExcelOrdenesProduccion(ordenes) {
+            console.log(ordenes);
             const columns = [
                 { header: "Fecha", key: "fecha_ok_ingenieria", type: "string" },
                 { header: "Responsable", key: "responsable", type: "string" },
@@ -6635,6 +6636,9 @@ var vue_radicacion = new Vue({
                 { header: "Ancho (mm)", key: "largo", type: "number" },
                 { header: "Alto (mm)", key: "alto", type: "number" },
                 { header: "Perfiles", key: "cantidad_perfiles_total", type: "number" },
+                { header: "Color", key: "color_aluminio", type: "string" },
+                { header: "Descripción", key: "descripcion", type: "string" },
+                { header: "Sistema", key: "sistema_descripcion", type: "string" },
                 { header: "Cantidad OP", key: "cantidad_estructuras", type: "number" },
                 { header: "Obra", key: "nombreObra", type: "string" },
                 { header: "Asesor", key: "asesor", type: "string" },
@@ -6651,7 +6655,6 @@ var vue_radicacion = new Vue({
                 header: col.header,
                 key: col.key,
             }));
-        
             // === ACTIVAR FILTROS ===
             worksheet.autoFilter = {
                 from: { row: 1, column: 1 },
@@ -6668,6 +6671,9 @@ var vue_radicacion = new Vue({
                     largo: Number(orden.largo) || null,
                     alto: Number(orden.alto) || null,
                     cantidad_perfiles_total: Number(orden.cantidad_perfiles_total) || null,
+                    color_aluminio: orden.color_aluminio ?? "",
+                    descripcion: orden.descripcion ?? "",
+                    sistema_descripcion: orden.sistema_descripcion ?? "",
                     cantidad_estructuras: Number(orden.cantidad_estructuras) || null,
                     nombreObra: orden.nombreObra ?? "",
                     asesor: "",

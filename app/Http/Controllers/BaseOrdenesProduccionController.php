@@ -4664,26 +4664,32 @@ class BaseOrdenesProduccionController extends Controller {
         try {
             // Neceito las ordenes que se creacron en ese rango de fecha si la fecha fin viene vacia tomar la misma de inicio y traerme la siguiente informacion (consecutivo_radicado, orden_produccion, ancho, alto nombreObra, area)
             $ordenes_produccion = DB::table('ordenes_produccion_radicados')
-            ->join('radicaciones', 'ordenes_produccion_radicados.id_radicado', '=', 'radicaciones.id')
-            ->join('contratos', 'ordenes_produccion_radicados.id_contrato', '=', 'contratos.id')
-            ->join('obras', 'contratos.idObra', '=', 'obras.id')
-            ->select(
-                'ordenes_produccion_radicados.id',
-                'ordenes_produccion_radicados.created_at',
-                'radicaciones.consecutivo as consecutivo_radicado',
-                'ordenes_produccion_radicados.orden_produccion',
-                'ordenes_produccion_radicados.largo',
-                'ordenes_produccion_radicados.alto',
-                'ordenes_produccion_radicados.cantidad_perfiles_total',
-                'ordenes_produccion_radicados.cantidad_estructuras',
-                'ordenes_produccion_radicados.area',
-                'obras.nombre as nombreObra',
-                'radicaciones.fecha_ok_ingenieria as fecha_ok_ingenieria',
-            )
-            ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
-            // ->whereBetween('ordenes_produccion_radicados.created_at', [$fechaInicio . " 00:00:00", $fechaFin . " 23:59:59"])
-            ->whereBetween('radicaciones.fecha_ok_ingenieria', [$fechaInicio . " 00:00:00", $fechaFin . " 23:59:59"])
-            ->get();
+                ->join('radicaciones', 'ordenes_produccion_radicados.id_radicado', '=', 'radicaciones.id')
+                ->join('contratos', 'ordenes_produccion_radicados.id_contrato', '=', 'contratos.id')
+                ->join('obras', 'contratos.idObra', '=', 'obras.id')
+                ->select(
+                    'ordenes_produccion_radicados.id',
+                    'ordenes_produccion_radicados.created_at',
+                    'radicaciones.consecutivo as consecutivo_radicado',
+                    'ordenes_produccion_radicados.orden_produccion',
+                    'ordenes_produccion_radicados.largo',
+                    'ordenes_produccion_radicados.alto',
+                    'ordenes_produccion_radicados.color_aluminio',
+                    'ordenes_produccion_radicados.descripcion',
+                    'ordenes_produccion_radicados.cantidad_perfiles_total',
+                    'ordenes_produccion_radicados.cantidad_estructuras',
+                    'ordenes_produccion_radicados.area',
+                    'obras.nombre as nombreObra',
+                    'radicaciones.fecha_ok_ingenieria as fecha_ok_ingenieria',
+
+                    DB::raw('(SELECT descripcion 
+                            FROM sistemas 
+                            WHERE sistemas.id = ordenes_produccion_radicados.id_sistema_produccion 
+                            LIMIT 1) as sistema_descripcion')
+                )
+                ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
+                ->whereBetween('radicaciones.fecha_ok_ingenieria', [$fechaInicio . " 00:00:00", $fechaFin . " 23:59:59"])
+                ->get();
 
 
             $mensaje = ["Titulo" => "Éxito", "Respuesta" => "Reporte generado correctamente", "Tipo" => "success", "ordenes_produccion" => $ordenes_produccion];

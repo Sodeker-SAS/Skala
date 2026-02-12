@@ -1280,7 +1280,7 @@
                                     <a class="text-reset dropdown-btn" href="#" data-bs-toggle="dropdown"
                                         aria-haspopup="true" aria-expanded="false">
                                         <span class="text-muted"><i
-                                                class="ri-settings-4-line align-middle me-1 fs-15"></i>Acciones</span>
+                                                class="ri-settings-4-line align-middle me-1 fs-15"></i>Reportes</span>
                                     </a>
                                     <div class="dropdown-menu dropdown-menu-end" style="">
                                         <a class="dropdown-item" href="#" v-show="TipoUser!='almacen'"
