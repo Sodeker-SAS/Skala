@@ -53,4 +53,5 @@ public_html/hot
 
 ._*
 .DS_Store
-.cursor
+public/.DS_Store
+resources/.DS_Store
