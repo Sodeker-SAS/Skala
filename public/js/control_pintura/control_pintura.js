@@ -869,6 +869,14 @@ var vue_control_pintura = new Vue({
                     });
                     return false;
                 }
+                if (item.acabado_requerido == null || item.acabado_requerido == 0 || item.acabado_requerido == "") {
+                    Swal.fire({
+                        icon: "warning",
+                        title: "Alerta",
+                        text: "No se puede actualizar la solicitud, ya que hay detalles sin acabado requerido.",
+                    });
+                    return false;
+                }
 
                 if (item.id_requerimiento_aluminio_perfil == 286) {
                     item.id_requerimiento_aluminio_perfil = $(
