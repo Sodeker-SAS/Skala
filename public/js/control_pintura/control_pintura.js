@@ -734,6 +734,15 @@ var vue_control_pintura = new Vue({
                     return false;
                 }
 
+                if (item.acabado_requerido == null || item.acabado_requerido == 0 || item.acabado_requerido == "") {
+                    Swal.fire({
+                        icon: "warning",
+                        title: "Alerta",
+                        text: "No se puede guardar la solicitud, ya que hay detalles sin acabado requerido.",
+                    });
+                    return false;
+                }
+
                 for (let campo in nombresCampos) {
                     if (!item[campo]) {
                         Swal.fire({

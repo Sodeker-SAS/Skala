@@ -783,12 +783,13 @@
                                                     v-text="item.referencia_perfil" style="cursor:pointer;"
                                                     v-if="item.id_requerimiento_aluminio_perfil != 286 || btnMostrar == 'Ver'">
                                                 </p>
-                                                <select class="form-control select2Detalle"
-                                                    :id="'sel_referencia_perfil' + index"
-                                                    v-if="btnMostrar != 'Ver' && item.id_requerimiento_aluminio_perfil == 286">
-                                                    <option v-for="referencia in item.referencias_perfiles"
-                                                        :value="referencia.id" v-text="referencia.codigo"></option>
-                                                </select>
+                                                <div v-if="btnMostrar != 'Ver' && item.id_requerimiento_aluminio_perfil == 286">
+                                                    <select class="form-control select2Detalle"
+                                                        :id="'sel_referencia_perfil' + index">
+                                                        <option v-for="referencia in item.referencias_perfiles"
+                                                            :value="referencia.id" v-text="referencia.codigo"></option>
+                                                    </select>
+                                                </div>
                                             </div>
                                             <div class="col-3 px-1">
                                                 <p class="text-muted text-center text-truncate fs-12 mt-2 mb-0 text-uppercase px-0"
