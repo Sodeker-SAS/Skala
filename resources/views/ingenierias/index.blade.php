@@ -476,7 +476,7 @@
                             </a>
                         </li>
                         {{-- @click="listar('pendientes')" --}}
-                        <li class="nav-item" role="presentation" @click="FiltrarRadicadosIngenieriaPorEstado(1)" v-if="Tipouser == 'admin' || Tipouser == 'lideringenieria'">
+                        <li class="nav-item" role="presentation" @click="FiltrarRadicadosIngenieriaPorEstado(1)" v-if="Tipouser == 'admin' || Tipouser == 'lideringenieria' || Tipouser == 'liderproduccion'">
                             <a class="nav-link All py-3  nav_opcion  " data-bs-toggle="tab" id="pendientes_a" href="#home2pendientes" role="tab" aria-selected="false" tabindex="-1">
                                 <i class="ri-time-line me-1 align-bottom"  ></i>&nbsp;Pendientes &nbsp;
                                 <span class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1" v-show="contadorPendiente > 0 " v-text="contadorPendiente"></span>
