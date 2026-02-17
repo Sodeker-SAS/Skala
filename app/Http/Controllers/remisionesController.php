@@ -864,6 +864,7 @@ class remisionesController extends Controller
                          // Estado despacho a ingresar
                          $radicadosDespacho = DB::table('ordenes_produccion_radicados')
                          ->where('id_radicado', $orden_produccion->id_radicado)
+                         ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
                          ->whereNotNull('orden_produccion')
                          ->pluck('estado_despacho');
                         $estado_despacho = 1;
@@ -928,6 +929,7 @@ class remisionesController extends Controller
                         // Estado despacho a ingresar
                         $radicadosDespacho = DB::table('ordenes_produccion_radicados')
                             ->where('id_radicado', $radicado->id_radicado)
+                            ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
                             ->whereNotNull('orden_produccion')
                             ->pluck('estado_despacho');
                         $estado_despacho = 1;
@@ -1061,6 +1063,31 @@ class remisionesController extends Controller
                 ->where('estado', 1)
                 ->distinct('pieza')
                 ->count('pieza');
+
+            // Si no quedan etiquetas activas (estado 1) en la orden, actualizar estado_despacho y actividad, y comprobar control_despachos
+            if ($cantidad_piezas_pendientes == 0) {
+                $orden_produccion = ordenes_produccion_radicados::find($id_orden_produccion);
+                if ($orden_produccion) {
+                    $orden_produccion->estado_despacho = 2;
+                    $orden_produccion->actividad = 13;
+                    $orden_produccion->id_usuario_modifica = Auth()->id();
+                    $orden_produccion->updated_at = date('Y-m-d H:i:s');
+                    $orden_produccion->save();
+
+                    $radicadosDespacho = DB::table('ordenes_produccion_radicados')
+                        ->where('id_radicado', $orden_produccion->id_radicado)
+                        ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
+                        ->whereNotNull('orden_produccion')
+                        ->pluck('estado_despacho');
+                    $estado_despacho = 1;
+                    if ($radicadosDespacho->every(fn($estado) => $estado == 2)) {
+                        $estado_despacho = 2;
+                    } else {
+                        $estado_despacho = 1;
+                    }
+                    DB::table('control_despachos')->where('id_radicado', $orden_produccion->id_radicado)->update(['estado' => $estado_despacho]);
+                }
+            }
 
             if($id_remision){
                 // Consultar las remisiones lines y estructurarlas como en remisiones.js (802-893)

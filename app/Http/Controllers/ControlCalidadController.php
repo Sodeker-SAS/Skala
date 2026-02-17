@@ -630,6 +630,7 @@ class ControlCalidadController extends Controller
                     $consecutivo = str_pad($consecutivo, 3, "0", STR_PAD_LEFT);
                     $radicadosDespacho = DB::table('ordenes_produccion_radicados')
                     ->where('id_radicado', $id_radicado)
+                    ->whereNotIn('actividad', [0, 10, 11, 12, 8, 14, 15])
                     ->whereNotNull('orden_produccion')
                     ->pluck('estado_despacho');
 
