@@ -25,7 +25,7 @@
         "league/flysystem-sftp-v3": "^3.28",
         "maatwebsite/excel": "^3.1",
         "mike42/escpos-php": "^4.0",
-        "opcodesio/log-viewer": "^3.10",
+        "opcodesio/log-viewer": "^3.21",
         "openai-php/client": "^0.10.1",
         "phpmailer/phpmailer": "^6.6",
         "phpoffice/phpspreadsheet": "^1.29",
