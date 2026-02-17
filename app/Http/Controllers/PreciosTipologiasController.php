@@ -622,20 +622,33 @@ class PreciosTipologiasController extends Controller
         }
 
         try {
+            $precio_tipologia = precios_tipologias::find($id);
+            $url_adjunto_referencia_pintura = $precio_tipologia->url_adjunto_referencia_pintura;
+            
+            $contiene_archivo_pintura = false;
+            if ($url_adjunto_referencia_pintura) {
+                $contiene_archivo_pintura = true;
+            }
+
             $archivoExcelCrudo = $request->file('fileDato1');
             $archivoExcelPintura = $request->file('fileDato2');
-            
-            if (!$archivoExcelCrudo || !$archivoExcelPintura) {
+
+            // Solo el archivo CRUDO es obligatorio. El de pintura es opcional si ya existía uno.
+            if (!$archivoExcelCrudo) {
                 return response()->json([
                     'Titulo'    => 'Error',
-                    'Respuesta' => 'No se encontró el archivo CRUDO o PINTURA.',
+                    'Respuesta' => 'No se encontró el archivo CRUDO.',
                     'Tipo'      => 'error'
                 ], 400);
             }
 
             // Leer el archivo Excel y obtener los registros
             $datosCrudo = $this->leerArchivo($archivoExcelCrudo);
-            $datosPintura = $this->leerArchivo($archivoExcelPintura);
+            $datosPintura = null;
+            $usarPinturaNueva = (bool) $archivoExcelPintura;
+            if ($usarPinturaNueva) {
+                $datosPintura = $this->leerArchivo($archivoExcelPintura);
+            }
 
             // Validar si hubo error en la lectura
             if (($datosCrudo['status'] ?? 'ok') != 'ok') {
@@ -646,7 +659,7 @@ class PreciosTipologiasController extends Controller
                 ], $datosCrudo['http'] ?? 422);
             }
 
-            if (($datosPintura['status'] ?? 'ok') != 'ok') {
+            if ($usarPinturaNueva && ($datosPintura['status'] ?? 'ok') != 'ok') {
                 return response()->json([
                     'Titulo'    => $datosPintura['titulo'],
                     'Respuesta' => $datosPintura['mensaje'],
@@ -662,24 +675,24 @@ class PreciosTipologiasController extends Controller
                     'Tipo'      => 'warning'
                 ], 200);
             }
-            if (empty($datosPintura['registros'])) {
+            if ($usarPinturaNueva && empty($datosPintura['registros'] ?? [])) {
                 return response()->json([
                     'Titulo'    => 'Alerta',
-                    'Respuesta' => 'No se encontraron registros válidos en el archivo. No se realizaron cambios.',
+                    'Respuesta' => 'No se encontraron registros válidos en el archivo de pintura. No se realizaron cambios.',
                     'Tipo'      => 'warning'
                 ], 200);
             }
 
             $preciosPintura = [];
-            foreach ($datosPintura['registros'] as $p) {
-                $key = "{$p['largo']}|{$p['alto']}";
-                $preciosPintura[$key] = $p['precio'];
+            if ($usarPinturaNueva && !empty($datosPintura['registros'])) {
+                foreach ($datosPintura['registros'] as $p) {
+                    $key = "{$p['largo']}|{$p['alto']}";
+                    $preciosPintura[$key] = $p['precio'];
+                }
             }
-
 
             DB::beginTransaction();
             // Actualizar encabezado de precios_tipologias
-            $precio_tipologia = precios_tipologias::find($id);
             if (!$precio_tipologia) {
                 return response()->json([
                     'Titulo'    => 'Error',
@@ -700,19 +713,37 @@ class PreciosTipologiasController extends Controller
 
             // Guardar archivo físico y actualizar nombre/url del adjunto
             $adjunto = $this->GuardarArchivo($archivoExcelCrudo, $precio_tipologia);
-            $adjuntoPintura = $this->GuardarArchivo($archivoExcelPintura, $precio_tipologia);
             $precio_tipologia->update([
                 'nombre_adjunto' => $adjunto['nombre_limpio'] ?? null,
                 'url_adjunto'    => $adjunto['url'] ?? null,
-                'nombre_adjunto_referencia_pintura' => $adjuntoPintura['nombre_limpio'] ?? null,
-                'url_adjunto_referencia_pintura' => $adjuntoPintura['url'] ?? null,
                 'precio_referencia_pintura' => $precio_referencia_pintura,
             ]);
+            if ($usarPinturaNueva) {
+                $adjuntoPintura = $this->GuardarArchivo($archivoExcelPintura, $precio_tipologia);
+                $precio_tipologia->update([
+                    'nombre_adjunto_referencia_pintura' => $adjuntoPintura['nombre_limpio'] ?? null,
+                    'url_adjunto_referencia_pintura' => $adjuntoPintura['url'] ?? null,
+                ]);
+            }
 
-            // Eliminar los lines existentes
+            // Eliminar los lines existentes (antes, reutilizar valores de pintura/factor según corresponda)
             $precios_tipologias_lines = DB::table('precios_tipologias_lines')
                                 ->where('id_precio_tipologia', $id)
                                 ->get();
+            $factorPrecioPorKey = [];
+            if ($contiene_archivo_pintura && !$usarPinturaNueva && empty($preciosPintura)) {
+                foreach ($precios_tipologias_lines as $line) {
+                    $key = "{$line->largo}|{$line->alto}";
+                    $preciosPintura[$key] = $line->precio_con_pintura_referencia ?? 0;
+                }
+            }
+            if (!$contiene_archivo_pintura) {
+                foreach ($precios_tipologias_lines as $line) {
+                    $key = "{$line->largo}|{$line->alto}";
+                    $preciosPintura[$key] = $line->precio_con_pintura_referencia ?? $precio_referencia_pintura;
+                    $factorPrecioPorKey[$key] = $line->factor_precio ?? 0;
+                }
+            }
             $historial = [];
             // Por cada línea de precios_tipologias_lines, verificar si está siendo usada en cotizaciones_items_composiciones_lines
             foreach ($precios_tipologias_lines as $line) {
@@ -760,10 +791,17 @@ class PreciosTipologiasController extends Controller
 
                 $key = "{$registro['largo']}|{$registro['alto']}";
 
-                $precioPintura = $preciosPintura[$key] ?? 0;
+                if (!empty($preciosPintura)) {
+                    $precioPintura = $preciosPintura[$key] ?? 0;
+                } else {
+                    $precioPintura = $precio_referencia_pintura;
+                }
+
                 $precioCrudo = $registro['precio'];
-                
-                if ($precioPintura > 0 && $precioCrudo > 0) {
+
+                if (!$contiene_archivo_pintura && array_key_exists($key, $factorPrecioPorKey)) {
+                    $factorPrecio = (float) $factorPrecioPorKey[$key];
+                } elseif ($precioPintura > 0 && $precioCrudo > 0 && $precio_referencia_pintura != 0) {
                     $diferenciaPrecio = $precioPintura - $precioCrudo;
                     $factorPrecio = $diferenciaPrecio / $precio_referencia_pintura;
                 } else {

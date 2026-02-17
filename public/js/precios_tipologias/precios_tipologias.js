@@ -295,7 +295,7 @@ var vue_precios_tipologias = new Vue({
                     text: mensaje,
                 });
             };
-            if (esVacio(archivo) || esVacio(archivoPintura))
+            if (esVacio(archivo))
                 return mostrarAlerta("Seleccione un archivo para importar.");
             let swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
