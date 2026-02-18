@@ -68,6 +68,17 @@
                                                     v-text="control_calidadold.filter(item => item.estado == 3).length"></span>
                                             </a>
                                         </li>
+                                        <li role="presentation" class="nav-item">
+                                            <a id="devolucion" data-bs-toggle="tab" href="#home4devolucion" role="tab"
+                                                aria-selected="false" tabindex="-1" class="nav-link All py-3"
+                                                @click="CambiarNav('devolucion')"
+                                                :class="{ 'active': estadoActivo == 'devolucion' }">
+                                                <i class="ri-repeat-fill me-1 align-bottom"></i>&nbsp;Devolución&nbsp;
+                                                <span
+                                                    class="badge bg-soft-danger bg-danger-subtle text-danger align-middle rounded-pill ms-1"
+                                                    v-text="control_calidadold.filter(item => item.tiene_ordenes_devolucion == true).length"></span>
+                                            </a>
+                                        </li>
                                     </ul>
                                 </div>
                             </div>
@@ -186,11 +197,11 @@
                                     <div class="col-1 align-items-center py-2"
                                         @click="MostrarControlCalidad(item.id,'pc')">
                                         <span class="badge bg-soft-info my-2  text-info"
-                                            v-show="item.estado == 1">Creado</span>
-                                        <span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2">En
+                                            v-show="item.estado == 1 && estadoActivo != 'devolucion'">Creado</span>
+                                        <span class="badge bg-soft-warning my-2 text-warning" v-show="item.estado == 2 && estadoActivo != 'devolucion'">En
                                             Proceso</span>
                                         <span class="badge bg-soft-success my-2 text-success"
-                                            v-show="item.estado == 3">Finalizado</span>
+                                            v-show="item.estado == 3 && estadoActivo != 'devolucion'">Finalizado</span>
                                         <span class="badge bg-soft-dark my-2 text-dark"
                                             v-show="item.estado == 4">Borrador</span>
                                     </div>
@@ -294,7 +305,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="row border-bottom mx-1 px-0 " style="position: sticky; top: 0; z-index: 9;">
+                            <!-- <div class="row border-bottom mx-1 px-0 " style="position: sticky; top: 0; z-index: 9;">
                                 <div class="col-2 mt-2 pb-2 pt-2" style="left: 0">
                                     <div class="row">
                                         <div class="col-1 px-0 d-flex align-items-center justify-content-center">
@@ -344,15 +355,66 @@
                                         </div>
                                     </div>
                                 </div>
-                                {{-- <div class="col-1 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
-                                    <h6 class="mb-0">Estado</h6>
+                            </div> -->
+                            <div class="row border-bottom mx-1 px-0 " style="position: sticky; top: 0; z-index: 9;">
+                                <div class="col-3 mt-2 pb-2 pt-2" style="left: 0">
+                                    <div class="row">
+                                        <div class="col-1 px-0 d-flex align-items-center justify-content-center">
+                                            <div class="form-check mt-0"
+                                                v-show="tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble'">
+                                                <input class="form-check-input check-tamano" type="checkbox"
+                                                    v-model="todos_seleccionados" @change="SeleccionarTodos()">
+                                            </div>
+                                        </div>
+                                        <div class="col-5 d-flex align-items-center px-2">
+                                            <h6 class="mb-0">Código Orden</h6>
+                                        </div>
+                                        <div class="col-2 d-flex align-items-center justify-content-center px-1">
+                                            <h6 class="mb-0">Est.</h6>
+                                        </div>
+                                        <div class="col-4 mt-2 pb-2 pt-2 d-flex align-items-center justify-content-center">
+                                            <h6 class="mb-0">Sistema</h6>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div class="col-2 mt-2 pb-2 pt-2  d-flex align-items-center justify-content-center">
-                                    <h6 class="mb-0">Acciones</h6>
-                                </div> --}}
+                                <div class="col-3 px-1 mt-2 pb-2 pt-2">
+                                    <div class="row">
+                                        <div class="col-3 mt-2 pb-2 pt-2 px-1 d-flex align-items-center justify-content-center">
+                                            <h6 class="mb-0">Fecha</h6>
+                                        </div>
+                                        <div class="col-2 mt-2 pb-2 pt-2 px-1 d-flex align-items-center justify-content-center">
+                                            <h6 class="mb-0">Cant.</h6>
+                                        </div>
+                                        <div class="col-3 mt-2 pb-2 pt-2 px-1 d-flex align-items-center justify-content-center">
+                                            <h6 class="mb-0">Origen</h6>
+                                        </div>
+                                        <div class="col-4 mt-2 pb-2 pt-2 px-1 d-flex align-items-center justify-content-center">
+                                            <h6 class="mb-0">Fin Origen</h6>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-1 mt-2 pb-2 pt-2 px-1 d-flex align-items-center justify-content-center">
+                                    <h6 class="mb-0">Cortador/es</h6>
+                                </div>
+                                <div class="col-1 mt-2 pb-2 pt-2 px-1 d-flex align-items-center justify-content-center px-1">
+                                    <h6 class="mb-0">Ensamblador/es</h6>
+                                </div>
+                                <div class="col-2 mt-2 pb-2 pt-2 px-1 d-flex align-items-center justify-content-center">
+                                    <h6 class="mb-0">Responsable/s</h6>
+                                </div>
+                                <div class="col-2 mt-2 pb-2 pt-2">
+                                    <div class="row">
+                                        <div class="col-5 mt-2 pb-2 pt-2 d-flex align-items-center justify-content-center">
+                                            <h6 class="mb-0">Estado</h6>
+                                        </div>
+                                        <div class="col-7 mt-2 pb-2 pt-2 d-flex align-items-center justify-content-center">
+                                            <h6 class="mb-0">Acciones</h6>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                             <div class="max-height-class">
-                                <div class="row border-bottom  d-flex align-items-center card-radicado mx-1 px-0"
+                                <!-- <div class="row border-bottom  d-flex align-items-center card-radicado mx-1 px-0"
                                     v-for="(item, index) in ordenes_produccion_radicados">
                                     <div class="col-2 py-2">
                                         <div class="row">
@@ -418,7 +480,117 @@
                                                 <span class="badge bg-soft-success text-success"
                                                     v-show="item.estado_calidad == 2 && item.actividad != 0">Finalizado</span>
                                                 <span class="badge bg-soft-dark text-dark"
-                                                    v-show="item.actividad != 0 && item.estado_ensamble != 2 && item.estado_ensamble != 3 && item.estado_calidad != 2">Pendiente
+                                                    v-show="item.actividad != 0 && item.estado_ensamble != 2 && item.estado_ensamble != 3 && item.estado_calidad != 2 && item.estado_silicona != 3">Pendiente
+                                                    Ensamble</span>
+                                                <span class="badge bg-soft-dark text-dark"
+                                                    v-show="item.origen == 2 && item.estado_silicona != 2 && item.estado_silicona != 3">Pendiente
+                                                    Silicona</span>
+                                                <span class="badge bg-soft-danger text-danger"
+                                                    v-show="item.actividad == 0">Anulado</span>
+                                                <span class="badge bg-soft-danger text-danger"
+                                                    v-show="item.actividad != 0 && (item.estado_ensamble == 3 || item.estado_silicona == 3) && item.estado_calidad != 2">Devolución</span>
+                                            </div>
+                                            <div class="col-7 d-flex align-items-center justify-content-center px-1">
+                                                <button class="btn btn-soft-success btn-sm mt-0"
+                                                    @click="AbrirOffCanvasControlCalidad(item,'finalizar')"
+                                                    v-show="item.estado_calidad == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble')  && item.actividad != 0 && item.estado_ensamble == 2 && !item.nuevoResponsable && (item.origen != 2 || item.estado_silicona == 2)"
+                                                    data-bs-toggle="tooltip" data-bs-placement="top" title="Finalizar">
+                                                    <i class="ri-check-fill fs-15"></i>
+                                                </button>
+                                                <button class="btn btn-soft-success btn-sm mt-0"
+                                                    v-show="(!item.estado_calidad || item.nuevoResponsable) && item.responsables.length > 0 && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble') && item.actividad != 0"
+                                                    @click="AsignarResponsableCalidad(item)" data-bs-toggle="tooltip"
+                                                    data-bs-placement="top" title="Asignar Responsable/s">
+                                                    Asignar Responsable/s
+                                                </button>
+                                                <button class="btn btn-soft-dark btn-sm mt-0"
+                                                    @click="AbrirOffCanvasControlCalidad(item,'ver')"
+                                                    v-show="item.estado_ensamble == 2 && item.actividad != 0 && item.estado_calidad == 2 || item.estado_ensamble == 3 || item.estado_silicona == 3"
+                                                    data-bs-toggle="tooltip" data-bs-placement="top" title="Ver">
+                                                    <i class="ri-eye-line fs-15"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div> -->
+                                <div class="row border-bottom  d-flex align-items-center card-radicado mx-1 px-0"
+                                    v-for="(item, index) in ordenes_produccion_radicados">
+                                    <div class="col-3 py-2">
+                                        <div class="row">
+                                            <div class="col-1 px-0 d-flex align-items-center justify-content-center">
+                                                <div class="form-check mt-0"
+                                                    >
+                                                    <input class="form-check-input check-tamano" type="checkbox"
+                                                        v-model="item.seleccionado" @change="SeleccionarOrden(item)">
+                                                </div>
+                                            </div>
+                                            <div class="col-5 d-flex align-items-center px-2">
+                                                <p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0"
+                                                    v-text="item.orden_produccion"></p>
+                                            </div>
+                                            <div class="col-2 d-flex align-items-center justify-content-center px-1">
+                                                <p class="text-muted text-truncate fs-12  mb-0 text-uppercase px-0"
+                                                    v-text="completarConCeros(item.numero_estructura)"></p>
+                                            </div>
+                                            <div class="col-4 py-2 text-center px-1">
+                                                <p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0"
+                                                    v-text="item.sistema_produccion"></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-3 px-1">
+                                        <div class="row">
+                                            <div class="col-3 px-1 py-2 text-center">
+                                                <p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0"
+                                                    v-text="convertirFechaMostrar(item.created_at)"></p>
+                                            </div>
+                                            <div class="col-2 py-2 text-center px-1">
+                                                <p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0"
+                                                    v-text="item.cantidad_estructuras"></p>
+                                            </div>
+                                            <div class="col-3 px-1 py-2">
+                                                <p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center"
+                                                    v-text="item.origen == 2 ? 'Silicona' : 'Ensamble'"></p>
+                                            </div>
+                                            <div class="col-4 px-1 py-2">
+                                                <p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" v-text="convertirFechaMostrar(item.fecha_finalizacion_ensamble)"></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-1 py-2 px-1">
+                                        <p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" data-bs-toggle="tooltip"
+                                                    data-bs-placement="top" :title="item.nombre_cortador ? item.nombre_cortador : 'SIN DEFINIR'"
+                                            v-text="item.nombre_cortador ? item.nombre_cortador : 'SIN DEFINIR'"></p>
+                                    </div>
+                                    <div class="col-1 py-2 px-1">
+                                        <p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" data-bs-toggle="tooltip"
+                                                    data-bs-placement="top" :title="item.nombres_ensambladores ? item.nombres_ensambladores : 'SIN DEFINIR'"
+                                            v-text="item.nombres_ensambladores ? item.nombres_ensambladores : 'SIN DEFINIR'"></p>
+                                    </div>
+                                    <div class="col-2 py-2">
+                                        <div
+                                            v-if="item.estado_calidad != 2 && item.estado_ensamble == 2 && (item.origen != 2 || item.estado_silicona == 2) && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble')">
+                                            <select class="form-control select2" :id="'sel_responsables_calidad' + item.id"
+                                                multiple="multiple">
+                                                <option :value="operario.id" v-for="operario in operariosSupervisores"
+                                                    v-text="operario.name"></option>
+                                            </select>
+                                        </div>
+                                        <p class="text-muted text-truncate fs-12 py-1 my-1 mb-0 text-uppercase px-0 text-center" data-bs-toggle="tooltip"
+                                                    data-bs-placement="top" :title="item.nombres_responsables ? item.nombres_responsables : 'SIN DEFINIR'"
+                                            v-if="item.estado_calidad == 2 || item.estado_ensamble != 2 || item.origen == 2 && item.estado_silicona != 2 || tipoUser != 'admin' && tipoUser != 'supervisor_calidad' &&  tipoUser != 'calidad' && tipoUser != 'supervisor_ensamble'"
+                                            v-text="item.nombres_responsables ? item.nombres_responsables : 'SIN DEFINIR'">
+                                        </p>
+                                    </div>
+                                    <div class="col-2 py-2 text-center">
+                                        <div class="row">
+                                            <div class="col-5 d-flex align-items-center justify-content-center px-1">
+                                                <span class="badge bg-soft-warning text-warning"
+                                                    v-show="(!item.estado_calidad || item.estado_calidad == 0 || item.estado_calidad == 1)  && item.actividad != 0 && item.estado_ensamble == 2  && (item.origen != 2 || item.estado_silicona == 2)">Pendiente</span>
+                                                <span class="badge bg-soft-success text-success"
+                                                    v-show="item.estado_calidad == 2 && item.actividad != 0">Finalizado</span>
+                                                <span class="badge bg-soft-dark text-dark"
+                                                    v-show="item.actividad != 0 && item.estado_ensamble != 2 && item.estado_ensamble != 3 && item.estado_calidad != 2 && item.estado_silicona != 3">Pendiente
                                                     Ensamble</span>
                                                 <span class="badge bg-soft-dark text-dark"
                                                     v-show="item.origen == 2 && item.estado_silicona != 2 && item.estado_silicona != 3">Pendiente
@@ -473,50 +645,60 @@
                         <div class="col-12 px-1">
                             <div class="card mb-1" id="card-movil">
                                 <div class="card-body">
-                                    <div class="row">
-                                        <div class="col-12 col-md-10 px-0 mb-3">
-                                            <button type="button" @click="CambiarNav('creado')"
-                                                :class="['btn btn-sm rounded-pill btn-light waves-effect',
-                                                    { activeBtnFinalizado: estadoActivo == 'creado' }
-                                                ]">
-                                                Creado
-                                                <span class="badge bg-danger ms-1 rounded-pill my-1"
-                                                    v-text="control_calidadold.filter((item) => item.estado == 1).length"></span>
-                                            </button>
+                                    <div class="row align-items-center">
+                                        <div class="col-12">
+                                            <div class="d-flex flex-wrap align-items-center">
+                                                <button type="button" @click="CambiarNav('todos')"
+                                                    :class="['btn btn-sm rounded-pill btn-light waves-effect py-2 me-1 mb-2',
+                                                        { activeBtnFinalizado: estadoActivo == 'todos' }
+                                                    ]">
+                                                    Todos
+                                                </button>
+                                                <button type="button" @click="CambiarNav('creado')"
+                                                    :class="['btn btn-sm rounded-pill btn-light waves-effect me-1 mb-2',
+                                                        { activeBtnFinalizado: estadoActivo == 'creado' }
+                                                    ]">
+                                                    Creado
+                                                    <span class="badge bg-danger ms-1 rounded-pill my-1"
+                                                        v-text="control_calidadold.filter((item) => item.estado == 1).length"></span>
+                                                </button>
 
-                                            <button type="button" @click="CambiarNav('en_proceso')"
-                                                :class="['btn btn-sm rounded-pill btn-light waves-effect',
-                                                    { activeBtnFinalizado: estadoActivo == 'en_proceso' }
-                                                ]">
-                                                En Proceso
-                                                <span class="badge bg-danger ms-1 rounded-pill my-1"
-                                                    v-text="control_calidadold.filter((item) => item.estado == 2).length"></span>
-                                            </button>
+                                                <button type="button" @click="CambiarNav('en_proceso')"
+                                                    :class="['btn btn-sm rounded-pill btn-light waves-effect me-1 mb-2',
+                                                        { activeBtnFinalizado: estadoActivo == 'en_proceso' }
+                                                    ]">
+                                                    En Proceso
+                                                    <span class="badge bg-danger ms-1 rounded-pill my-1 "
+                                                        v-text="control_calidadold.filter((item) => item.estado == 2).length"></span>
+                                                </button>
 
-                                            <button type="button" @click="CambiarNav('finalizado')"
-                                                :class="['btn btn-sm rounded-pill btn-light waves-effect py-2',
-                                                    { activeBtnFinalizado: estadoActivo == 'finalizado' }
-                                                ]">
-                                                Finalizado
-                                            </button>
+                                                <button type="button" @click="CambiarNav('finalizado')"
+                                                    :class="['btn btn-sm rounded-pill btn-light waves-effect py-2 me-1 mb-2',
+                                                        { activeBtnFinalizado: estadoActivo == 'finalizado' }
+                                                    ]">
+                                                    Finalizado
+                                                </button>
 
-                                            <button type="button" @click="CambiarNav('todos')"
-                                                :class="['btn btn-sm rounded-pill btn-light waves-effect py-2',
-                                                    { activeBtnFinalizado: estadoActivo == 'todos' }
-                                                ]">
-                                                Todos
-                                            </button>
-                                        </div>
-                                        <div class="col-12 col-md-2 text-end">
-                                            <button type="button" class="btn  btn-soft-info shadow-none py-1 mb-2"
-                                                @click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip"
-                                                data-bs-placement="top" title="Buscar Plano"><i
-                                                    class="ri-file-search-line fs-20"></i></button>
-                                            <button type="button" class="btn btn-primary shadow-none ms-1 mb-2"
-                                                data-bs-toggle="tooltip" data-bs-placement="top" title="Filtros"
-                                                @click="MostrarFiltros()">
-                                                <i class="ri-filter-line align-bottom fs-14"></i>
-                                            </button>
+                                                <button type="button" @click="CambiarNav('devolucion')"
+                                                    :class="['btn btn-sm rounded-pill btn-light waves-effect me-1 mb-2',
+                                                        { activeBtnFinalizado: estadoActivo == 'devolucion' }
+                                                    ]">
+                                                    Devolución
+                                                    <span class="badge bg-danger ms-1 rounded-pill my-1"
+                                                        v-text="control_calidadold.filter((item) => item.tiene_ordenes_devolucion == true).length"></span>
+                                                </button>
+                                                <div class="ms-auto text-nowrap mb-2">
+                                                    <button type="button" class="btn  btn-soft-info shadow-none py-1"
+                                                        @click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip"
+                                                        data-bs-placement="top" title="Buscar Plano"><i
+                                                            class="ri-file-search-line fs-20"></i></button>
+                                                    <button type="button" class="btn btn-primary shadow-none ms-1"
+                                                        data-bs-toggle="tooltip" data-bs-placement="top" title="Filtros"
+                                                        @click="MostrarFiltros()">
+                                                        <i class="ri-filter-line align-bottom fs-14"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -604,11 +786,13 @@
                                                 <div class="col-3 align-items-center text-center py-2  px-0"
                                                     @click="MostrarControlCalidad(item.id,'movil')">
                                                     <span class="badge bg-soft-info my-2 text-info"
-                                                        v-show="item.estado == 1">Creado</span>
+                                                        v-show="item.estado == 1 && estadoActivo != 'devolucion'">Creado</span>
                                                     <span class="badge bg-soft-warning my-2 text-warning"
-                                                        v-show="item.estado == 2">En Proceso</span>
+                                                        v-show="item.estado == 2 && estadoActivo != 'devolucion'">En Proceso</span>
                                                     <span class="badge bg-soft-success my-2 text-success"
-                                                        v-show="item.estado == 3">Finalizado</span>
+                                                        v-show="item.estado == 3 && estadoActivo != 'devolucion'">Finalizado</span>
+                                                    <span class="badge bg-soft-danger my-2 text-danger"
+                                                        v-show="item.tiene_ordenes_devolucion == true && estadoActivo == 'devolucion'">Devolución</span>
                                                 </div>
                                                 <div class="col-2 align-items-center text-center py-2  px-0">
                                                     <button @click="AbrirOffCanvasAdjuntos(item, false)" type="button"
@@ -721,15 +905,37 @@
                                                                 @change="SeleccionarOrden(item)">
                                                         </div>
                                                     </div>
-                                                    <h6 class="text-muted">Estructura: <span
-                                                            class="text-dark">@{{ completarConCeros(item.numero_estructura) }}</span></h6>
-                                                    <h6 class="text-muted">Cantidad: <span
-                                                            class="text-dark">@{{ item.cantidad_estructuras }}</span></h6>
-                                                    <h6 class="text-muted">Origen: <span
-                                                            class="text-dark">@{{ item.origen == 2 ? 'Silicona' : 'Ensamble' }}</span></h6>
-                                                    <h6 class="text-muted">Fin Origen: <span
-                                                            class="text-dark"
-                                                            v-text="convertirFechaMostrar(item.fecha_finalizacion_ensamble)"></span></h6>
+                                                    <div class="row">
+                                                        <div class="col-6">
+                                                            <h6 class="text-muted">Estructura: <span
+                                                                    class="text-dark">@{{ completarConCeros(item.numero_estructura) }}</span></h6>
+                                                        </div>
+                                                        <div class="col-6">
+                                                            <h6 class="text-muted">Cantidad: <span
+                                                                    class="text-dark">@{{ item.cantidad_estructuras }}</span></h6>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-6">
+                                                            <h6 class="text-muted">Origen: <span
+                                                                class="text-dark">@{{ item.origen == 2 ? 'Silicona' : 'Ensamble' }}</span></h6>
+                                                        </div>
+                                                        <div class="col-6">
+                                                            <h6 class="text-muted">Fin Origen: <span
+                                                                class="text-dark"
+                                                                v-text="convertirFechaMostrar(item.fecha_finalizacion_ensamble)"></span></h6>
+                                                        </div>
+                                                    </div>
+                                                    <h6 class="text-muted">Cortador/es</h6>
+                                                    <div class="mt-1 mb-2">
+                                                        <h6 class="text-dark"
+                                                            v-text="item.nombre_cortador ? item.nombre_cortador : 'SIN DEFINIR'"></h6>
+                                                    </div>
+                                                    <h6 class="text-muted">Ensamblador/es</h6>
+                                                    <div class="mt-1 mb-2">
+                                                        <h6 class="text-dark"
+                                                            v-text="item.nombres_ensambladores ? item.nombres_ensambladores : 'SIN DEFINIR'"></h6>
+                                                    </div>
                                                     <span>
                                                         <h6 class="text-muted">Responsable/s</h6>
                                                         <div class="mt-1 mb-2">

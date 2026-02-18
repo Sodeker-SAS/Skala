@@ -11,6 +11,7 @@ use App\Models\ordenes_produccion_calidad;
 use App\Models\control_ensamble;
 use App\Models\control_silicona;
 use App\Models\control_despachos;
+use App\Models\User;
 date_default_timezone_set('America/Bogota');
 
 class ControlCalidadController extends Controller
@@ -24,11 +25,41 @@ class ControlCalidadController extends Controller
         $control_calidad = [];
         $operariosSupervisores = [];
         try {
-            // Paso 1: Obtener los registros principales
+            // Subconsultas agregadas por id_radicado (una sola pasada cada una, sin correlación por fila)
+            $subqFechaFinalizacion = DB::table('ordenes_produccion_radicados as opr')
+                ->join('ordenes_produccion_calidad as opc', 'opc.id_orden_produccion', '=', 'opr.id')
+                ->whereNotNull('opr.orden_produccion')
+                ->groupBy('opr.id_radicado')
+                ->select('opr.id_radicado', DB::raw('MAX(opc.fecha) as fecha_finalizacion'));
+
+            $subqPendientesCalidad = DB::table('ordenes_produccion_radicados as opr')
+                ->where(function ($q) {
+                    $q->whereNull('opr.estado_calidad')
+                        ->orWhereIn('opr.estado_calidad', [0, 1]);
+                })
+                ->where('opr.actividad', '!=', 0)
+                ->where('opr.estado_ensamble', 2)
+                ->whereRaw('(opr.origen != 2 OR opr.estado_silicona = 2)')
+                ->groupBy('opr.id_radicado')
+                ->select('opr.id_radicado', DB::raw('COUNT(*) as cantidad_ordenes_pendientes_calidad'));
+
+            $subqOrdenesDevolucion = DB::table('ordenes_produccion_radicados as opr')
+                ->whereNotNull('opr.orden_produccion')
+                ->where(function ($q) {
+                    $q->where('opr.estado_ensamble', 3)->orWhere('opr.estado_silicona', 3);
+                })
+                ->where('opr.actividad', '!=', 0)
+                ->groupBy('opr.id_radicado')
+                ->select('opr.id_radicado', DB::raw('1 as tiene_ordenes_devolucion'));
+
+            // Consulta principal con LEFT JOIN a las agregaciones (evita N subconsultas por fila)
             $control_calidad = DB::table('control_calidad')
                 ->join('radicaciones', 'control_calidad.id_radicado', '=', 'radicaciones.id')
                 ->join('contratos', 'radicaciones.idContrato', '=', 'contratos.id')
                 ->join('obras', 'contratos.idObra', '=', 'obras.id')
+                ->leftJoinSub($subqFechaFinalizacion, 'ff', 'ff.id_radicado', '=', 'control_calidad.id_radicado')
+                ->leftJoinSub($subqPendientesCalidad, 'pc', 'pc.id_radicado', '=', 'control_calidad.id_radicado')
+                ->leftJoinSub($subqOrdenesDevolucion, 'od', 'od.id_radicado', '=', 'control_calidad.id_radicado')
                 ->select(
                     DB::raw('MIN(control_calidad.id) as id'),
                     'control_calidad.id_radicado',
@@ -37,24 +68,10 @@ class ControlCalidadController extends Controller
                     'radicaciones.consecutivo as consecutivo_radicado',
                     'control_calidad.fecha',
                     'control_calidad.consecutivo',
-                    DB::raw('(
-                        SELECT MAX(opc.fecha)
-                        FROM ordenes_produccion_radicados opr
-                        JOIN ordenes_produccion_calidad opc
-                            ON opc.id_orden_produccion = opr.id
-                        WHERE opr.id_radicado = control_calidad.id_radicado
-                        AND opr.orden_produccion IS NOT NULL
-                    ) AS fecha_finalizacion'),
-                    DB::raw('(
-                        SELECT COUNT(*)
-                        FROM ordenes_produccion_radicados opr
-                        WHERE opr.id_radicado = control_calidad.id_radicado
-                            AND (opr.estado_calidad IS NULL OR opr.estado_calidad = 0 OR opr.estado_calidad = 1)
-                            AND opr.actividad != 0
-                            AND opr.estado_ensamble = 2
-                            AND (opr.origen != 2 OR opr.estado_silicona = 2)
-                    ) as cantidad_ordenes_pendientes_calidad'),
-                    )
+                    DB::raw('MAX(ff.fecha_finalizacion) as fecha_finalizacion'),
+                    DB::raw('COALESCE(MAX(pc.cantidad_ordenes_pendientes_calidad), 0) as cantidad_ordenes_pendientes_calidad'),
+                    DB::raw('MAX(CASE WHEN od.id_radicado IS NOT NULL THEN 1 ELSE 0 END) as tiene_ordenes_devolucion')
+                )
                 ->groupBy(
                     'control_calidad.id_radicado',
                     'control_calidad.estado',
@@ -68,25 +85,26 @@ class ControlCalidadController extends Controller
             // Paso 2: Obtener todos los adjuntos de tipo 2 en una sola consulta
             $idsRadicados = $control_calidad->pluck('id_radicado')->unique()->toArray();
 
-            $adjuntos = DB::table('ingenierias_adjuntos')
-                ->where('tipo_documento', 2)
-                ->whereIn('id_radicacion', $idsRadicados)
-                ->get()
-                ->groupBy('id_radicacion');
+            $adjuntos = $idsRadicados
+                ? DB::table('ingenierias_adjuntos')
+                    ->where('tipo_documento', 2)
+                    ->whereIn('id_radicacion', $idsRadicados)
+                    ->get()
+                    ->groupBy('id_radicacion')
+                : collect();
 
-            // Paso 3: Asociar los adjuntos a cada item
+            // Paso 3: Asociar los adjuntos y normalizar tiene_ordenes_devolucion a boolean
             foreach ($control_calidad as $item) {
-                $item->adjuntos = $adjuntos[$item->id_radicado] ?? collect(); // colección vacía si no hay
+                $item->adjuntos = $adjuntos[$item->id_radicado] ?? collect();
+                $item->tiene_ordenes_devolucion = (bool) ($item->tiene_ordenes_devolucion ?? 0);
             }
 
             $operariosSupervisores = DB::table('users')
-                ->select('id', 'name')
-                ->where('estado', 1)
-                ->whereIn('id', function ($query) {
-                    $query->select('user_id')
-                        ->from('role_user')
-                        ->where('role_id', 45);
-                })
+                ->join('role_user', 'users.id', '=', 'role_user.user_id')
+                ->where('users.estado', 1)
+                ->where('role_user.role_id', 45)
+                ->select('users.id', 'users.name')
+                ->distinct()
                 ->get();
 
             $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control calidad de manera correcta","Tipo"=>"success","control_calidad"=>$control_calidad,"operariosSupervisores"=>$operariosSupervisores];
@@ -100,131 +118,195 @@ class ControlCalidadController extends Controller
         $datos = json_decode($_POST['data']);
         try {
             $id_radicado = DB::table('control_calidad')
-                ->select('control_calidad.id_radicado')
                 ->where('control_calidad.id', $datos->id)
                 ->value('id_radicado');
 
-                $ordenes_produccion_radicados = DB::table('ordenes_produccion_radicados')
-                    ->leftJoin('produccion_sistemas', 'ordenes_produccion_radicados.id_sistema_produccion', '=', 'produccion_sistemas.id')
-                    ->select(
-                        'ordenes_produccion_radicados.id',
-                        'ordenes_produccion_radicados.numero_estructura',
-                        'ordenes_produccion_radicados.orden_produccion',
-                        'ordenes_produccion_radicados.cantidad_estructuras',
-                        'ordenes_produccion_radicados.estado_calidad',
-                        'ordenes_produccion_radicados.estado_ensamble',
-                        'ordenes_produccion_radicados.actividad',
-                        'ordenes_produccion_radicados.created_at',
-                        DB::raw('COALESCE(produccion_sistemas.descripcion, "Sin definir") as sistema_produccion'),
-                        'ordenes_produccion_radicados.origen',
-                        'ordenes_produccion_radicados.estado_silicona',
-                        'ordenes_produccion_radicados.ubicacion as ubicacion_estructura',
+            $ordenes_produccion_radicados = DB::table('ordenes_produccion_radicados')
+                ->leftJoin('produccion_sistemas', 'ordenes_produccion_radicados.id_sistema_produccion', '=', 'produccion_sistemas.id')
+                ->leftJoin('ordenes_produccion_corte', 'ordenes_produccion_radicados.id', '=', 'ordenes_produccion_corte.id_orden_produccion')
+                ->select(
+                    'ordenes_produccion_radicados.id',
+                    'ordenes_produccion_radicados.numero_estructura',
+                    'ordenes_produccion_radicados.orden_produccion',
+                    'ordenes_produccion_radicados.cantidad_estructuras',
+                    'ordenes_produccion_radicados.estado_calidad',
+                    'ordenes_produccion_radicados.estado_ensamble',
+                    'ordenes_produccion_radicados.actividad',
+                    'ordenes_produccion_radicados.created_at',
+                    DB::raw('COALESCE(produccion_sistemas.descripcion, "Sin definir") as sistema_produccion'),
+                    'ordenes_produccion_radicados.origen',
+                    'ordenes_produccion_radicados.estado_silicona',
+                    'ordenes_produccion_radicados.ubicacion as ubicacion_estructura',
+                    DB::raw('GROUP_CONCAT(DISTINCT ordenes_produccion_corte.ids_cortadores SEPARATOR ",") as all_cortadores'),
+                    'ordenes_produccion_radicados.ids_cortadores as ids_cortadores_radicado',
+                )
+                ->where('ordenes_produccion_radicados.id_radicado', $id_radicado)
+                ->whereNotIn('ordenes_produccion_radicados.actividad', [10, 11, 12, 8, 14, 15])
+                ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
+                ->groupBy(
+                    'ordenes_produccion_radicados.id',
+                    'ordenes_produccion_radicados.numero_estructura',
+                    'ordenes_produccion_radicados.orden_produccion',
+                    'ordenes_produccion_radicados.cantidad_estructuras',
+                    'ordenes_produccion_radicados.estado_calidad',
+                    'ordenes_produccion_radicados.estado_ensamble',
+                    'ordenes_produccion_radicados.actividad',
+                    'ordenes_produccion_radicados.created_at',
+                    'produccion_sistemas.descripcion',
+                    'ordenes_produccion_radicados.origen',
+                    'ordenes_produccion_radicados.estado_silicona',
+                    'ordenes_produccion_radicados.ubicacion',
+                    'ordenes_produccion_radicados.ids_cortadores'
+                )
+                ->orderByRaw("
+                    CASE
+                        WHEN ordenes_produccion_radicados.actividad = 0 THEN 0
+                        WHEN (ordenes_produccion_radicados.origen = 1 AND ordenes_produccion_radicados.estado_ensamble = 3)
+                            OR (ordenes_produccion_radicados.origen = 2 AND ordenes_produccion_radicados.estado_silicona = 3) THEN 1
+                        WHEN (ordenes_produccion_radicados.estado_calidad IS NULL OR ordenes_produccion_radicados.estado_calidad IN (0, ''))
+                            AND ((ordenes_produccion_radicados.origen = 1 AND ordenes_produccion_radicados.estado_ensamble = 2)
+                                OR (ordenes_produccion_radicados.origen = 2 AND ordenes_produccion_radicados.estado_silicona = 2)) THEN 2
+                        WHEN (ordenes_produccion_radicados.origen = 1 AND ordenes_produccion_radicados.estado_ensamble != 2)
+                            OR (ordenes_produccion_radicados.origen = 2 AND ordenes_produccion_radicados.estado_silicona != 2) THEN 3
+                        WHEN ordenes_produccion_radicados.estado_calidad = 2 THEN 4
+                        ELSE 5
+                    END
+                ")
+                ->get();
 
-                    )
-                    ->where('ordenes_produccion_radicados.id_radicado', $id_radicado)
-                    ->whereNotIn('ordenes_produccion_radicados.actividad', [10, 11, 12, 8, 14, 15])
-                    ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
-                    ->groupBy(
-                        'ordenes_produccion_radicados.id',
-                        'ordenes_produccion_radicados.orden_produccion',
-                        'ordenes_produccion_radicados.cantidad_estructuras'
-                    )
-                    ->orderByRaw("
-                        CASE
-                            -- Prioridad 0: actividad = 0
-                            WHEN ordenes_produccion_radicados.actividad = 0 THEN 0
+            $ordenIds = $ordenes_produccion_radicados->pluck('id')->unique()->values();
 
-                            -- Prioridad 1: devoluciones según origen
-                            WHEN (ordenes_produccion_radicados.origen = 1 AND ordenes_produccion_radicados.estado_ensamble = 3)
-                                OR (ordenes_produccion_radicados.origen = 2 AND ordenes_produccion_radicados.estado_silicona = 3) THEN 1
+            // Carga en batch para evitar N+1
+            $calidadPorOrden = DB::table('ordenes_produccion_calidad')
+                ->whereIn('id_orden_produccion', $ordenIds)
+                ->get()
+                ->groupBy('id_orden_produccion');
 
-                            -- Prioridad 2: estado_calidad null/0/vacío Y procesos completados
-                            WHEN (ordenes_produccion_radicados.estado_calidad IS NULL OR ordenes_produccion_radicados.estado_calidad IN (0, ''))
-                                AND ((ordenes_produccion_radicados.origen = 1 AND ordenes_produccion_radicados.estado_ensamble = 2)
-                                    OR (ordenes_produccion_radicados.origen = 2 AND ordenes_produccion_radicados.estado_silicona = 2)) THEN 2
+            $calidadHistorialPorOrden = DB::table('ordenes_produccion_calidad_historial')
+                ->whereIn('id_orden_produccion', $ordenIds)
+                ->orderByDesc('id')
+                ->get()
+                ->unique('id_orden_produccion')
+                ->keyBy('id_orden_produccion');
 
-                            -- Prioridad 3: procesos incompletos según origen
-                            WHEN (ordenes_produccion_radicados.origen = 1 AND ordenes_produccion_radicados.estado_ensamble != 2)
-                                OR (ordenes_produccion_radicados.origen = 2 AND ordenes_produccion_radicados.estado_silicona != 2) THEN 3
+            $ensambleRespPorOrden = DB::table('ordenes_produccion_ensamble_responsables')
+                ->join('users', 'users.id', '=', 'ordenes_produccion_ensamble_responsables.id_responsable')
+                ->whereIn('ordenes_produccion_ensamble_responsables.id_orden_produccion', $ordenIds)
+                ->select(
+                    'ordenes_produccion_ensamble_responsables.id_orden_produccion',
+                    'users.name as nombre_responsable'
+                )
+                ->get()
+                ->groupBy('id_orden_produccion');
 
-                            -- Prioridad 4: estado_calidad = 2
-                            WHEN ordenes_produccion_radicados.estado_calidad = 2 THEN 4
+            $fechasSilicona = DB::table('ordenes_produccion_silicona')
+                ->whereIn('id_orden_produccion', $ordenIds)
+                ->select('id_orden_produccion', DB::raw('MAX(fecha_fin) as fecha_fin'))
+                ->groupBy('id_orden_produccion')
+                ->pluck('fecha_fin', 'id_orden_produccion');
 
-                            -- Prioridad 5: Todo lo demás
-                            ELSE 5
-                        END
-                    ")
-                    ->get()
-                    ->map(function ($item) {
-                         // Obtener los ids_revisadores desde la tabla ordenes_produccion_calidad
-                        $ids_revisadores = DB::table('ordenes_produccion_calidad')
-                        ->where('id_orden_produccion', $item->id)
-                        ->pluck('ids_revisadores')
-                        ->flatMap(function ($ids) {
-                            return explode(',', $ids);
-                        })
-                        ->unique()
-                        ->values();
+            $fechasEnsambleResp = DB::table('ordenes_produccion_ensamble_responsables')
+                ->whereIn('id_orden_produccion', $ordenIds)
+                ->select('id_orden_produccion', DB::raw('MAX(fecha_fin) as fecha_fin'))
+                ->groupBy('id_orden_produccion')
+                ->pluck('fecha_fin', 'id_orden_produccion');
 
-                        // Obtener los nombres de los usuarios a partir de los IDs
-                        $nombres_responsables = DB::table('users')
-                            ->whereIn('id', $ids_revisadores)
-                            ->pluck('name')
-                            ->join(' - ');
+            $fechasEnsamble = DB::table('ordenes_produccion_ensamble')
+                ->whereIn('id_orden_produccion', $ordenIds)
+                ->select('id_orden_produccion', DB::raw('MAX(fecha_fin) as fecha_fin'))
+                ->groupBy('id_orden_produccion')
+                ->pluck('fecha_fin', 'id_orden_produccion');
 
-                        $item->formulario_calidad = DB::table('ordenes_produccion_calidad_historial')
-                            ->where('id_orden_produccion', $item->id)
-                            ->orderByDesc('id')
-                            ->value('descripcion');
+            // Recolectar IDs de usuarios (cortadores y revisadores)
+            $idsUsuarios = collect();
+            foreach ($ordenes_produccion_radicados as $item) {
+                $cortadores_raw = !empty($item->all_cortadores) ? $item->all_cortadores : ($item->ids_cortadores_radicado ?? '');
+                if (!empty($cortadores_raw)) {
+                    $ids = array_filter(explode(',', $cortadores_raw));
+                    $idsUsuarios = $idsUsuarios->merge(array_map('intval', $ids));
+                }
+                $registrosCalidad = $calidadPorOrden->get($item->id, collect());
+                foreach ($registrosCalidad as $r) {
+                    if (!empty($r->ids_revisadores)) {
+                        $idsUsuarios = $idsUsuarios->merge(array_map('intval', explode(',', $r->ids_revisadores)));
+                    }
+                }
+            }
+            $idsUsuarios = $idsUsuarios->unique()->filter()->values();
+            $nombresUsuarios = $idsUsuarios->isEmpty() ? collect() : User::whereIn('id', $idsUsuarios)->pluck('name', 'id');
 
-                        if ($item->estado_calidad != 2) {
-                            $item->fecha_finalizacion_calidad = date('Y-m-d H:i:s');
-                        } else {
-                            $item->fecha_finalizacion_calidad = DB::table('ordenes_produccion_calidad')
-                                ->where('id_orden_produccion', $item->id)
-                                ->max('fecha');
-                        }
+            $fechaActual = date('Y-m-d H:i:s');
 
-                        $ordenCalidad = DB::table('ordenes_produccion_calidad')
-                            ->where('id_orden_produccion', $item->id)
-                            ->orderByDesc('id') // Asegura que sea el último
-                            ->first();
-                        if ($ordenCalidad) {
-                            $item->marca_bodega = $ordenCalidad->marca_bodega == 1;
-                            $item->ubicacion = $ordenCalidad->ubicacion ?? null;
-                            $item->observaciones = $ordenCalidad->observaciones ?? null;
-                        } else {
-                            $item->marca_bodega = null;
-                            $item->ubicacion = null;
-                            $item->observaciones = null;
-                        }
-                        $item->seleccionado = false;
-                        $item->responsables = $ids_revisadores;
-                        $item->nombres_responsables = $nombres_responsables;
-                        $item->nuevoResponsable = false;
-                        $item->codigos_supervisores = null;
+            $ordenes_produccion_radicados = $ordenes_produccion_radicados->map(function ($item) use (
+                $calidadPorOrden,
+                $calidadHistorialPorOrden,
+                $ensambleRespPorOrden,
+                $fechasSilicona,
+                $fechasEnsambleResp,
+                $fechasEnsamble,
+                $nombresUsuarios,
+                $fechaActual
+            ) {
+                $registrosCalidad = $calidadPorOrden->get($item->id, collect());
+                $ids_revisadores = $registrosCalidad
+                    ->pluck('ids_revisadores')
+                    ->filter()
+                    ->flatMap(fn ($ids) => explode(',', $ids))
+                    ->unique()
+                    ->values()
+                    ->map(fn ($id) => (int) $id)
+                    ->filter()
+                    ->values();
 
-                        // == Nueva lógica: fecha de finalización de ensamble ==
-                        if ($item->origen == 2) {
-                            // consultar en ordenes_produccion_silicona
-                            $fechaEnsambleResponsable = DB::table('ordenes_produccion_silicona')
-                                ->where('id_orden_produccion', $item->id)
-                                ->max('fecha_fin');
-                        }else{
-                            $fechaEnsambleResponsable = DB::table('ordenes_produccion_ensamble_responsables')
-                                ->where('id_orden_produccion', $item->id)
-                                ->max('fecha_fin');
-                            if (!$fechaEnsambleResponsable) {
-                                $fechaEnsambleResponsable = DB::table('ordenes_produccion_ensamble')
-                                    ->where('id_orden_produccion', $item->id)
-                                    ->max('fecha_fin');
-                            }
-                        }
+                $item->nombres_ensambladores = $ensambleRespPorOrden
+                    ->get($item->id, collect())
+                    ->pluck('nombre_responsable')
+                    ->implode(' - ');
 
-                        $item->fecha_finalizacion_ensamble = $fechaEnsambleResponsable;
-                        return $item;
-                    });
-            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control corte de manera correcta","Tipo"=>"success","ordenes_produccion_radicados"=>$ordenes_produccion_radicados];
+                $cortadores_raw = !empty($item->all_cortadores) ? $item->all_cortadores : ($item->ids_cortadores_radicado ?? '');
+                if (!empty($cortadores_raw)) {
+                    $ids = array_unique(array_map('intval', array_filter(explode(',', $cortadores_raw))));
+                    $nombres = collect($ids)->map(fn ($id) => $nombresUsuarios->get($id))->filter()->values()->all();
+                    $item->nombre_cortador = implode(' - ', $nombres);
+                } else {
+                    $item->nombre_cortador = '';
+                }
+
+                $item->nombres_responsables = $ids_revisadores->map(fn ($id) => $nombresUsuarios->get($id))->filter()->implode(' - ');
+
+                $historial = $calidadHistorialPorOrden->get($item->id);
+                $item->formulario_calidad = $historial?->descripcion ?? null;
+
+                $item->fecha_finalizacion_calidad = $item->estado_calidad == 2
+                    ? ($registrosCalidad->max('fecha') ?? $fechaActual)
+                    : $fechaActual;
+
+                $ordenCalidad = $registrosCalidad->sortByDesc('id')->first();
+                if ($ordenCalidad) {
+                    $item->marca_bodega = $ordenCalidad->marca_bodega == 1;
+                    $item->ubicacion = $ordenCalidad->ubicacion ?? null;
+                    $item->observaciones = $ordenCalidad->observaciones ?? null;
+                } else {
+                    $item->marca_bodega = null;
+                    $item->ubicacion = null;
+                    $item->observaciones = null;
+                }
+
+                $item->seleccionado = false;
+                $item->responsables = $ids_revisadores->values()->all();
+                $item->nuevoResponsable = false;
+                $item->codigos_supervisores = null;
+
+                if ($item->origen == 2) {
+                    $item->fecha_finalizacion_ensamble = $fechasSilicona->get($item->id);
+                } else {
+                    $item->fecha_finalizacion_ensamble = $fechasEnsambleResp->get($item->id) ?? $fechasEnsamble->get($item->id);
+                }
+
+                return $item;
+            });
+
+            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Se listo control calidad de manera correcta","Tipo"=>"success","ordenes_produccion_radicados"=>$ordenes_produccion_radicados];
         } catch (\Throwable $th) {
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Algo salio mal contactese con el administrador del sistema.","Tipo"=>"error"];
         }
@@ -779,6 +861,7 @@ class ControlCalidadController extends Controller
     {
         $datos = json_decode($_POST['data']);
         $etiquetas = $datos->etiquetas ?? [];
+        $fechaActual = date('Y-m-d');
 
         DB::beginTransaction();
 
@@ -830,8 +913,8 @@ class ControlCalidadController extends Controller
                         'cantidad' => $base->cantidad,
                         'id_usuario_crea' => Auth::id(),
                         'id_usuario_modifica' => Auth::id(),
-                        'created_at' => now(),
-                        'updated_at' => now(),
+                        'created_at' => date('Y-m-d H:i:s'),
+                        'updated_at' => date('Y-m-d H:i:s'),
                     ]);
 
                     $orden_produccion = ordenes_produccion_radicados::find($base->id_orden_produccion);
@@ -860,16 +943,17 @@ class ControlCalidadController extends Controller
                 "Tipo" => "success",
                 "Titulo" => "Éxito",
                 "Respuesta" => "Etiquetas generadas correctamente",
-                "etiquetas" => $respuestaEtiquetas
+                "etiquetas" => $respuestaEtiquetas,
+                "fecha" => $fechaActual
             ]);
 
         } catch (\Throwable $th) {
             DB::rollBack();
-            dd($th);
             return response()->json([
                 "Tipo" => "error",
                 "Titulo" => "Error",
                 "Respuesta" => "Ocurrió un error al generar las etiquetas",
+                "fecha" => $fechaActual
             ]);
         }
     }
