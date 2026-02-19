@@ -266,6 +266,7 @@ Vue.component("comp-reporte-semanal", {
     props: ["modulo"],
     template: /* vue-html */ `
     <div>
+        <p class="text-muted mb-2">Filtrar por:</p>
         <div class="row">
             <div class="col pe-1 mb-3">
                 <button class="btn  w-100" :class="tabActive == 'radicado' ? 'btn-primary' : 'btn-soft-primary'" @click="tabActive = 'radicado'">
