@@ -2682,7 +2682,7 @@ var vue_base_ordenes_produccion = new Vue({
         exportarReporteSemanalOpe() {
             this.$refs.compReporteSemanal.exportarReporteSemanalOpe();
         },
-        FiltrarOrdenesXActividad(ids_ordenes, id_obra, id_sistema_produccion) {
+        FiltrarOrdenesXActividad(ids_ordenes, id_obra, id_sistema_produccion, id_radicado) {
             this.ordenesProduccion = [];
             // Filtrar las órdenes en base a los ids_ordenes
             const ordenesEncontradas = this.ordenesProduccionSinPaginas.filter(
@@ -2694,6 +2694,11 @@ var vue_base_ordenes_produccion = new Vue({
             if (id_obra != null) {
                 this.ordenesProduccion = this.ordenesProduccion.filter(
                     (orden) => orden.id_obra == id_obra
+                );
+            }
+            if (id_radicado != null && id_radicado !== 0) {
+                this.ordenesProduccion = this.ordenesProduccion.filter(
+                    (orden) => orden.id_radicado == id_radicado
                 );
             }
             // Opcional: Filtrar por id_sistema si se proporciona
