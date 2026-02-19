@@ -1851,24 +1851,24 @@
     <script src="https://cdn.jsdelivr.net/npm/@tarekraafat/autocomplete.js@10.2.9/dist/autoComplete.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/cleave.js@1.6.0/dist/cleave.min.js"></script>
-    <script src="/js/global.js"></script>
-    <script src="/js/base_ordenes_produccion/componentes/comp-lista-ordenes-produccion.js"></script>
-    <script src="/js/base_ordenes_produccion/componentes/comp-registro-pintura.js"></script>
-    <script src="/js/base_ordenes_produccion/componentes/comp-registro-corte.js"></script>
-    <script src="/js/base_ordenes_produccion/componentes/comp-registro-troquelado.js"></script>
-    <script src="/js/base_ordenes_produccion/componentes/comp-lista-adjuntos.js"></script>
-    <script src="/js/base_ordenes_produccion/componentes/comp-control-ensamble.js"></script>
-    <script src="/js/base_ordenes_produccion/componentes/comp-registro-ensamble.js"></script>
-    <script src="/js/base_ordenes_produccion/componentes/comp-registro-silicona.js"></script>
-    <script src="/js/base_ordenes_produccion/componentes/comp-registro-liquidacion-ensamble.js"></script>
-    <script src="/js/base_ordenes_produccion/componentes/comp-registro-calidad.js"></script>
-    <script src="/js/base_ordenes_produccion/componentes/comp-registro-despacho.js"></script>
-    <script src="/js/base_ordenes_produccion/componentes/comp-informe-obras-lineas.js"></script>
-    <script src="/js/base_ordenes_produccion/componentes/comp-informe-sistemas.js"></script>
-    <script src="/js/base_ordenes_produccion/componentes/comp-informe-lineas.js"></script>
-    <script src="/js/base_ordenes_produccion/componentes/comp-registro-calidad-parciales.js"></script>
-    <script src="/js/base_ordenes_produccion/componentes/comp-reporte-mensual.js"></script>
-    <script src="/js/base_ordenes_produccion/componentes/comp-reporte-semanal.js"></script>
-    <script src="/js/base_ordenes_produccion/base_ordenes_produccion.js"></script>
-    <script src="/js/base_ordenes_produccion/tools.js"></script>
+    <script src="/js/global.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/base_ordenes_produccion/componentes/comp-lista-ordenes-produccion.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/base_ordenes_produccion/componentes/comp-registro-pintura.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/base_ordenes_produccion/componentes/comp-registro-corte.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/base_ordenes_produccion/componentes/comp-registro-troquelado.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/base_ordenes_produccion/componentes/comp-lista-adjuntos.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/base_ordenes_produccion/componentes/comp-control-ensamble.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/base_ordenes_produccion/componentes/comp-registro-ensamble.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/base_ordenes_produccion/componentes/comp-registro-silicona.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/base_ordenes_produccion/componentes/comp-registro-liquidacion-ensamble.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/base_ordenes_produccion/componentes/comp-registro-calidad.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/base_ordenes_produccion/componentes/comp-registro-despacho.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/base_ordenes_produccion/componentes/comp-informe-obras-lineas.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/base_ordenes_produccion/componentes/comp-informe-sistemas.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/base_ordenes_produccion/componentes/comp-informe-lineas.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/base_ordenes_produccion/componentes/comp-registro-calidad-parciales.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/base_ordenes_produccion/componentes/comp-reporte-mensual.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/base_ordenes_produccion/componentes/comp-reporte-semanal.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/base_ordenes_produccion/base_ordenes_produccion.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/base_ordenes_produccion/tools.js?v={{ config('app.app_version') }}"></script>
 @stop
