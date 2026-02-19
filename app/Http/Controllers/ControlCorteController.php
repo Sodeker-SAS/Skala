@@ -325,6 +325,7 @@ class ControlCorteController extends Controller
 
             $radicadosConOrdenProduccion = DB::table('ordenes_produccion_radicados')
                 ->whereIn('id_radicado', $radicadosAVerificar)
+                ->whereNotNull('orden_produccion')
                 ->pluck('id_radicado')
                 ->unique();
 
@@ -409,6 +410,17 @@ class ControlCorteController extends Controller
                         'updated_at'          => $fechaHoraActual,
                     ]);
                 }
+
+                // Actualizar actividad de 1 a 2 en ordenes_produccion_radicados del radicado (donde orden_produccion no sea null)
+                DB::table('ordenes_produccion_radicados')
+                    ->where('id_radicado', $id_radicado)
+                    ->whereNotNull('orden_produccion')
+                    ->where('actividad', 1)
+                    ->update([
+                        'actividad' => 2,
+                        'id_usuario_modifica' => $id_usuario,
+                        'updated_at' => $fechaHoraActual,
+                    ]);
 
                 $idsControlPinturaCreados[] = $id_control_pintura;
             }

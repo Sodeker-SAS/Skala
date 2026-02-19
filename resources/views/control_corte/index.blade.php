@@ -322,38 +322,39 @@
 					<div class="col-12 px-1">
 						<div class="card mb-1" id="card-movil">
 							<div class="card-body">
-								<div class="row">
-									<div class="col-12 col-md-10 px-0 mb-3">
-										<button type="button" @click="CambiarNav('creado')"
-											:class="['btn btn-sm rounded-pill btn-light waves-effect', { activeBtnFinalizado: estadoActivo == 'creado' }]">
-											Creado
-											<span class="badge bg-danger ms-1 rounded-pill my-1" v-text="control_corteold.filter((item) => item.estado == 1).length"></span>
-										</button>
+								<div class="row align-items-center">
+									<div class="col-12">
+										<div class="d-flex flex-wrap align-items-center">
+											<button type="button" @click="CambiarNav('todos')"
+												:class="['btn btn-sm rounded-pill btn-light waves-effect py-2 me-1 mb-2', { activeBtnFinalizado: estadoActivo == 'todos' }]">
+												Todos
+											</button>
+											<button type="button" @click="CambiarNav('creado')"
+												:class="['btn btn-sm rounded-pill btn-light waves-effect me-1 mb-2', { activeBtnFinalizado: estadoActivo == 'creado' }]">
+												Creado
+												<span class="badge bg-danger ms-1 rounded-pill my-1" v-text="control_corteold.filter((item) => item.estado == 1).length"></span>
+											</button>
 
-										<button type="button" @click="CambiarNav('en_proceso')"
-											:class="['btn btn-sm rounded-pill btn-light waves-effect', { activeBtnFinalizado: estadoActivo == 'en_proceso' }]">
-											En Proceso
-											<span class="badge bg-danger ms-1 rounded-pill my-1" v-text="control_corteold.filter((item) => item.estado == 2).length"></span>
-										</button>
+											<button type="button" @click="CambiarNav('en_proceso')"
+												:class="['btn btn-sm rounded-pill btn-light waves-effect me-1 mb-2', { activeBtnFinalizado: estadoActivo == 'en_proceso' }]">
+												En Proceso
+												<span class="badge bg-danger ms-1 rounded-pill my-1" v-text="control_corteold.filter((item) => item.estado == 2).length"></span>
+											</button>
 
-										<button type="button" @click="CambiarNav('finalizado')"
-											:class="['btn btn-sm rounded-pill btn-light waves-effect py-2', { activeBtnFinalizado: estadoActivo == 'finalizado' }]">
-											Finalizado
-										</button>
-
-										<button type="button" @click="CambiarNav('todos')"
-											:class="['btn btn-sm rounded-pill btn-light waves-effect py-2', { activeBtnFinalizado: estadoActivo == 'todos' }]">
-											Todos
-										</button>
-									</div>
-									<div class="col-12 col-md-2 text-end">
-										<button type="button" class="btn  btn-soft-info shadow-none me-1 py-1"
-                                                @click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip"
-                                                data-bs-placement="top" title="Buscar Plano"><i
-                                                    class="ri-file-search-line fs-20"></i></button>
-										<button type="button" class="btn btn-primary shadow-none" @click="MostrarFiltros()">
-											<i class="ri-filter-line align-bottom fs-14"></i>
-										</button>
+											<button type="button" @click="CambiarNav('finalizado')"
+												:class="['btn btn-sm rounded-pill btn-light waves-effect py-2 me-1 mb-2', { activeBtnFinalizado: estadoActivo == 'finalizado' }]">
+												Finalizado
+											</button>
+											<div class="ms-auto text-nowrap mb-2">
+												<button type="button" class="btn  btn-soft-info shadow-none me-1 py-1"
+														@click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip"
+														data-bs-placement="top" title="Buscar Plano"><i
+															class="ri-file-search-line fs-20"></i></button>
+												<button type="button" class="btn btn-primary shadow-none" @click="MostrarFiltros()">
+													<i class="ri-filter-line align-bottom fs-14"></i>
+												</button>
+											</div>
+										</div>
 									</div>
 								</div>
 							</div>

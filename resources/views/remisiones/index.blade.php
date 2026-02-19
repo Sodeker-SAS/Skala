@@ -497,11 +497,11 @@ Listado Remisiones
 											</div>
 											<div class="col-6 px-1 text-center">
 												<span class="badge bg-soft-warning text-warning"
-													v-show="item.estado_calidad == 2 && item.estado_despacho != 2 && item.actividad != 0 && item.cantidad_piezas_pendientes > 0">Pendiente</span>
+													v-show="item.estado_despacho != 2 && item.actividad != 0 && item.estado_calidad == 2">Pendiente</span>
 												<span class="badge bg-soft-success text-success"
-													v-show="(item.estado_despacho == 2 && item.estado_calidad == 2) || item.cantidad_piezas_pendientes == 0">Despachado</span>
+													v-show="item.estado_despacho == 2 && item.estado_calidad == 2">Despachado</span>
 												<span class="badge bg-soft-dark text-dark"
-													v-show="item.estado_calidad != 2 && item.actividad != 0 && (item.estado_despachado != 1 && item.estado_despachado != 2 && item.cantidad_piezas_pendientes > 0)">Pend. Calidad</span>
+													v-show="item.estado_calidad != 2 && item.actividad != 0 && item.estado_despachado != 1 && item.estado_despachado != 2">Pend. Calidad</span>
 												<span class="badge bg-soft-danger text-danger"
 													v-show="item.actividad == 0">Anulado</span>
 											</div>

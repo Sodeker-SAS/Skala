@@ -1251,49 +1251,59 @@
                         <div class="col-12 px-1">
                             <div class="card mb-1" id="card-movil">
                                 <div class="card-body">
-                                    <div class="row">
-                                        <div class="col-12 col-md-10 px-0 mb-3">
-                                            <button type="button" @click="CambiarNav('creado')"
-                                                :class="['btn btn-sm rounded-pill btn-light waves-effect',
-                                                    { activeBtnFinalizado: estadoActivo == 'creado' }
-                                                ]">
-                                                Creado
-                                                <span class="badge bg-danger ms-1 rounded-pill my-1"
-                                                    v-text="control_ensambleold.filter((item) => item.estado == 1).length"></span>
-                                            </button>
+                                    <div class="row align-items-center">
+                                        <div class="col-12">
+                                            <div class="d-flex flex-wrap align-items-center">
+                                                <button type="button" @click="CambiarNav('todos')"
+                                                    :class="['btn btn-sm rounded-pill btn-light waves-effect py-2 me-1 mb-2',
+                                                        { activeBtnFinalizado: estadoActivo == 'todos' }
+                                                    ]">
+                                                    Todos
+                                                </button>
+                                                <button type="button" @click="CambiarNav('creado')"
+                                                    :class="['btn btn-sm rounded-pill btn-light waves-effect me-1 mb-2',
+                                                        { activeBtnFinalizado: estadoActivo == 'creado' }
+                                                    ]">
+                                                    Creado
+                                                    <span class="badge bg-danger ms-1 rounded-pill my-1"
+                                                        v-text="control_ensambleold.filter((item) => item.estado == 1).length"></span>
+                                                </button>
 
-                                            <button type="button" @click="CambiarNav('en_proceso')"
-                                                :class="['btn btn-sm rounded-pill btn-light waves-effect',
-                                                    { activeBtnFinalizado: estadoActivo == 'en_proceso' }
-                                                ]">
-                                                En Proceso
-                                                <span class="badge bg-danger ms-1 rounded-pill my-1"
-                                                    v-text="control_ensambleold.filter((item) => item.estado == 2).length"></span>
-                                            </button>
+                                                <button type="button" @click="CambiarNav('en_proceso')"
+                                                    :class="['btn btn-sm rounded-pill btn-light waves-effect me-1 mb-2',
+                                                        { activeBtnFinalizado: estadoActivo == 'en_proceso' }
+                                                    ]">
+                                                    En Proceso
+                                                    <span class="badge bg-danger ms-1 rounded-pill my-1"
+                                                        v-text="control_ensambleold.filter((item) => item.estado == 2).length"></span>
+                                                </button>
 
-                                            <button type="button" @click="CambiarNav('finalizado')"
-                                                :class="['btn btn-sm rounded-pill btn-light waves-effect py-2',
-                                                    { activeBtnFinalizado: estadoActivo == 'finalizado' }
-                                                ]">
-                                                Finalizado
-                                            </button>
+                                                <button type="button" @click="CambiarNav('finalizado')"
+                                                    :class="['btn btn-sm rounded-pill btn-light waves-effect py-2 me-1 mb-2',
+                                                        { activeBtnFinalizado: estadoActivo == 'finalizado' }
+                                                    ]">
+                                                    Finalizado
+                                                </button>
+                                                <button type="button" @click="CambiarNav('devolucion')"
+                                                    :class="['btn btn-sm rounded-pill btn-light waves-effect me-1 mb-2',
+                                                        { activeBtnFinalizado: estadoActivo == 'devolucion' }
+                                                    ]">
+                                                    Devolución
+                                                    <span class="badge bg-danger ms-1 rounded-pill my-1"
+                                                        v-text="control_ensambleold.filter((item) => item.estado == 4).length"></span>
+                                                </button>
 
-                                            <button type="button" @click="CambiarNav('todos')"
-                                                :class="['btn btn-sm rounded-pill btn-light waves-effect py-2',
-                                                    { activeBtnFinalizado: estadoActivo == 'todos' }
-                                                ]">
-                                                Todos
-                                            </button>
-                                        </div>
-                                        <div class="col-12 col-md-2 text-end">
-                                            <button type="button" class="btn  btn-soft-info shadow-none me-1 py-1"
-                                                @click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip"
-                                                data-bs-placement="top" title="Buscar Plano"><i
-                                                    class="ri-file-search-line fs-20"></i></button>
-                                            <button type="button" class="btn btn-primary shadow-none"
-                                                @click="MostrarFiltros()">
-                                                <i class="ri-filter-line align-bottom fs-14"></i>
-                                            </button>
+                                                <div class="ms-auto text-nowrap mb-2">
+                                                    <button type="button" class="btn  btn-soft-info shadow-none me-1 py-1"
+                                                        @click="AbrirOffCanvasAdjuntos(null , true)" data-bs-toggle="tooltip"
+                                                        data-bs-placement="top" title="Buscar Plano"><i
+                                                            class="ri-file-search-line fs-20"></i></button>
+                                                    <button type="button" class="btn btn-primary shadow-none"
+                                                        @click="MostrarFiltros()">
+                                                        <i class="ri-filter-line align-bottom fs-14"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -1378,6 +1388,8 @@
                                                         v-show="item.estado == 2">En Proceso</span>
                                                     <span class="badge bg-soft-success my-2 text-success"
                                                         v-show="item.estado == 3">Finalizado</span>
+                                                    <span class="badge bg-soft-danger my-2 text-danger"
+                                                        v-show="item.estado == 4">Devolución</span>
                                                 </div>
                                                 <div class="col-2 align-items-center text-center py-2  px-0">
                                                     <button @click="AbrirOffCanvasAdjuntos(item, false)" type="button"
@@ -1490,11 +1502,13 @@
                                                             En Troquelado</span>
                                                         <span class="badge bg-soft-danger text-danger ms-2 mb-1"
                                                             v-show="item.actividad == 0">Anulado</span>
+                                                        <span class="badge bg-soft-danger text-danger ms-2 mb-1"
+                                                            v-show="item.estado_ensamble == 3">Devolución</span>
                                                     </div>
                                                 </div>
                                                 <div class="row" style="margin-left: 0px;">
                                                     <div :class="item.responsables.length > 0 ? 'col-6' : 'col-12'"
-                                                        v-show="item.estado_ensamble != 2 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'admin')  && item.actividad != 0 && item.habilitadoEnsamble">
+                                                        v-show="item.estado_ensamble != 2 && (tipoUser == 'supervisor_ensamble' || tipoUser == 'admin')  && item.actividad != 0 && item.habilitadoEnsamble && item.estado_ensamble != 3">
                                                         <button class="btn btn-soft-info btn-sm me-1 w-100"
                                                             @click="AbrirOffCanvasControlEnsamble(item,'responsables')"
                                                             data-bs-toggle="tooltip" data-bs-placement="top"
@@ -1518,6 +1532,15 @@
                                                         <button class="btn btn-soft-dark btn-sm mt-0 w-100"
                                                             @click="AbrirOffCanvasControlEnsamble(item,'ver')">
                                                             <i class="ri-eye-line fs-18"></i>
+                                                        </button>
+                                                    </div>
+                                                    <div class="col-12"
+                                                        v-show="item.estado_ensamble == 3">
+                                                        <button class="btn btn-soft-secondary btn-sm mt-0 w-100"
+                                                            @click="AbrirOffCanvasControlEnsamble(item,'devolucion')"
+                                                            v-show="item.estado_ensamble == 3" data-bs-toggle="tooltip"
+                                                            data-bs-placement="top" title="Gestionar">
+                                                            <i class="ri-check-fill fs-15"></i>
                                                         </button>
                                                     </div>
                                                 </div>

@@ -3264,6 +3264,148 @@ class BaseOrdenesProduccionController extends Controller {
         return json_encode($mensaje);
     }
 
+    public function FiltrarOrdenesXActividad() {
+        $datos = json_decode($_POST['data']);
+        try {
+            $ids_ordenes = $datos->ids_ordenes ?? [];
+            $id_obra = $datos->id_obra ?? null;
+            $id_sistema_produccion = $datos->id_sistema_produccion ?? null;
+            $id_radicado = $datos->id_radicado ?? null;
+
+            // Base de la consulta
+            $ordenesProduccion = DB::table('ordenes_produccion_radicados as opr')
+                ->leftjoin('radicaciones_items as ri', 'opr.id_item_radicado', '=', 'ri.id')
+                ->join('radicaciones as r', 'opr.id_radicado', '=', 'r.id')
+                ->join('contratos as c', 'opr.id_contrato', '=', 'c.id')
+                ->join('obras as o', 'c.idObra', '=', 'o.id')
+                ->join('municipios as m', 'c.idMunicipio', '=', 'm.id_municipio')
+                ->leftjoin('contratos_lines as cl', 'ri.idItemContrato', '=', 'cl.id')
+                ->leftJoin('produccion_lineas as prl', 'opr.id_produccion_linea', '=', 'prl.id')
+                ->leftJoin('produccion_sistemas as sp', 'opr.id_sistema_produccion', '=', 'sp.id')
+                ->leftJoin('ordenes_produccion_corte as opc', 'opr.id', '=', 'opc.id_orden_produccion')
+                ->leftJoin('ordenes_produccion_troquelado as opt', 'opr.id', '=', 'opt.id_orden_produccion')
+                ->leftJoin('ordenes_produccion_ensamble as ope', 'opr.id', '=', 'ope.id_orden_produccion')
+                ->leftJoin('ordenes_produccion_despachos as opd', 'opr.id', '=', 'opd.id_orden_produccion')
+                ->select([
+                    'opr.id',
+                    'opr.id_item_radicado',
+                    'opr.numero_estructura',
+                    'opr.orden_produccion',
+                    'opr.largo',
+                    'opr.alto',
+                    'opr.area',
+                    'opr.color_aluminio as color_aluminio_import',
+                    'opr.ubicacion',
+                    'opr.cantidad_perfiles_total as cantidad_perfiles',
+                    'opr.cantidad_estructuras',
+                    'opr.descripcion',
+                    'opr.id_sistema_produccion',
+                    'opr.fecha_despacho',
+                    'opr.estado',
+                    'opr.actividad',
+                    'opr.ids_cortadores',
+                    'opr.valor_liquidacion_ensamble',
+                    'opr.origen',
+                    DB::raw('CASE WHEN opr.estado_pintura = 0 THEN NULL ELSE opr.estado_pintura END as estado_pintura'),
+                    DB::raw('CASE WHEN opr.estado_corte = 0 THEN NULL ELSE opr.estado_corte END as estado_corte'),
+                    DB::raw('CASE WHEN opr.estado_troquelado = 0 THEN NULL ELSE opr.estado_troquelado END as estado_troquelado'),
+                    DB::raw('CASE WHEN opr.estado_ensamble = 0 THEN NULL ELSE opr.estado_ensamble END as estado_ensamble'),
+                    DB::raw('CASE WHEN opr.estado_liquidacion_ensamble = 0 THEN NULL ELSE opr.estado_liquidacion_ensamble END as estado_liquidacion_ensamble'),
+                    DB::raw('CASE WHEN opr.estado_silicona = 0 THEN NULL ELSE opr.estado_silicona END as estado_silicona'),
+                    DB::raw('CASE WHEN opr.estado_calidad = 0 THEN NULL ELSE opr.estado_calidad END as estado_calidad'),
+                    DB::raw('CASE WHEN opr.estado_despacho = 0 THEN NULL ELSE opr.estado_despacho END as estado_despacho'),
+                    'cl.color as color_aluminio',
+                    'opr.id_usuario_crea',
+                    DB::raw('DATE(opr.created_at) as created_at'),
+                    'opr.id_usuario_modifica',
+                    DB::raw('DATE(opr.updated_at) as updated_at'),
+                    'r.id as id_radicado',
+                    'r.consecutivo as consecutivo_radicado',
+                    'r.fechaCrea as fecha_radicado',
+                    'r.fecha_bajar_planta',
+                    'r.fecha_ok_ingenieria',
+                    'o.nombre as nombre_obra',
+                    'o.id as id_obra',
+                    'm.municipio as nombre_municipio',
+                    DB::raw('COALESCE(sp.descripcion, "Sin definir") as sistema_produccion'),
+                    'prl.descripcion as linea_produccion',
+                    DB::raw('GROUP_CONCAT(DISTINCT opc.ids_cortadores SEPARATOR ",") as all_cortadores'),
+                    DB::raw('GROUP_CONCAT(DISTINCT opt.ids_troqueladores SEPARATOR ",") as all_troqueladores'),
+                    DB::raw('GROUP_CONCAT(DISTINCT ope.ids_ensambladores SEPARATOR ",") as all_ensambladores'),
+                    DB::raw('GROUP_CONCAT(DISTINCT opd.numero_remision SEPARATOR "-") as all_remisiones')
+                ])
+                ->whereNotNull('opr.orden_produccion')
+                ->where('opr.orden_produccion', 'not like', '%Sin Definir%')
+                ->when(!empty($ids_ordenes), fn($q) => $q->whereIn('opr.id', $ids_ordenes))
+                ->when($id_obra != null, fn($q) => $q->where('o.id', $id_obra))
+                ->when($id_radicado != null && $id_radicado != 0, fn($q) => $q->where('r.id', $id_radicado))
+                ->when($id_sistema_produccion != null, function($q) use ($id_sistema_produccion) {
+                    if ($id_sistema_produccion == 1) {
+                        return $q->whereNull('opr.id_sistema_produccion');
+                    }
+                    return $q->where('opr.id_sistema_produccion', $id_sistema_produccion);
+                })
+                ->groupBy('opr.id', 'ri.id', 'r.id', 'c.id', 'o.id', 'm.id_municipio', 'cl.id', 'prl.id', 'sp.id')
+                ->orderBy('r.fecha_ok_ingenieria', 'asc')
+                ->get()
+                ->map(function ($orden) {
+                    $cortadoresRaw = !empty($orden->all_cortadores) ? $orden->all_cortadores : $orden->ids_cortadores;
+                    $idsCortadores = array_unique(array_filter(explode(',', $cortadoresRaw)));
+                    $idsTroqueladores = array_unique(array_filter(explode(',', $orden->all_troqueladores ?? '')));
+                    $idsEnsambladores = array_unique(array_filter(explode(',', $orden->all_ensambladores ?? '')));
+
+                    $cortadores = DB::table('users')
+                        ->whereIn('id', $idsCortadores)
+                        ->select('id', 'name')
+                        ->get()
+                        ->toArray();
+
+                    $troqueladores = DB::table('users')
+                        ->whereIn('id', $idsTroqueladores)
+                        ->select('id', 'name')
+                        ->get()
+                        ->toArray();
+
+                    $ensambladores = DB::table('users')
+                        ->whereIn('id', $idsEnsambladores)
+                        ->select('id', 'name')
+                        ->get()
+                        ->toArray();
+
+                    $ordenEnsamble = DB::table('ordenes_produccion_ensamble')
+                        ->where('id_orden_produccion', $orden->id)
+                        ->orderByDesc('id')
+                        ->first();
+
+                    $orden->editar_actividad = false;
+                    $ordenArray = (array) $orden;
+                    $ordenArray['cortadores'] = $cortadores;
+                    $ordenArray['troqueladores'] = $troqueladores;
+                    $ordenArray['ensambladores'] = $ensambladores;
+                    $ordenArray['observaciones'] = $ordenEnsamble ? $ordenEnsamble->observaciones : null;
+
+                    return $ordenArray;
+                })
+                ->toArray();
+
+            $mensaje = [
+                "Titulo" => "Éxito",
+                "Respuesta" => "Registros encontrados",
+                "Tipo" => "success",
+                "base_ordenes_produccion" => $ordenesProduccion
+            ];
+        } catch (\Throwable $th) {
+            $mensaje = [
+                "Titulo" => "Error",
+                "Respuesta" => "Error al buscar los registros",
+                "Tipo" => "error"
+            ];
+            dd($th);
+        }
+
+        return json_encode($mensaje);
+    }
+
     // ObtenerInformacionRadicadosPorLineaProduccion
     public function ObtenerInformacionContratosPorLineaProduccion() {
         $datos = json_decode($_POST['data']);
@@ -3732,123 +3874,470 @@ class BaseOrdenesProduccionController extends Controller {
         return json_encode($mensaje);
     }
     public function GenerarReporteSemanalOpe(){
-        $reporteSemanalOpe = [];
-        $resultado = [];
-        $totalGeneral = 0;
         try {
-
-            //nueva conslta para el reporte semanal
+            // Definir actividades
             $actividades = [
-                1 => 'Pintura',  // actividad == 1
-                2 => 'Corte',    // actividad == 2
-                3 => 'Troquelado', // actividad == 3
-                4 => 'Ensamble',   // actividad == 4
-                9 => 'Calidad',   // actividad == 9
-                7 => 'Silicona',    // actividad == 7
+                1 => 'Pintura',
+                2 => 'Corte',
+                3 => 'Troquelado',
+                4 => 'Ensamble',
+                9 => 'Calidad',
+                7 => 'Silicona',
             ];
 
-            // Variable para el total global
-            $totalGeneral = 0;
+            // Una sola consulta para todas las actividades usando whereIn
+            $datos = DB::table('ordenes_produccion_radicados')
+                ->join('contratos', 'ordenes_produccion_radicados.id_contrato', '=', 'contratos.id')
+                ->join('obras', 'contratos.idObra', '=', 'obras.id')
+                ->leftJoin('radicaciones', 'ordenes_produccion_radicados.id_radicado', '=', 'radicaciones.id')
+                ->leftJoin('produccion_sistemas', 'ordenes_produccion_radicados.id_sistema_produccion', '=', 'produccion_sistemas.id')
+                ->where('ordenes_produccion_radicados.estado', '=', 2)
+                ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
+                ->whereIn('ordenes_produccion_radicados.actividad', array_keys($actividades))
+                ->select(
+                    'ordenes_produccion_radicados.id as id_orden',
+                    'ordenes_produccion_radicados.actividad as actividad_id',
+                    'obras.nombre as nombre_obra',
+                    'obras.id as id_obra',
+                    'ordenes_produccion_radicados.id_radicado as id_radicado',
+                    DB::raw('COALESCE(radicaciones.consecutivo, "Sin radicado") as consecutivo_radicado'),
+                    DB::raw('SUM(ordenes_produccion_radicados.area * ordenes_produccion_radicados.cantidad_estructuras) as total'),
+                    DB::raw('COALESCE(produccion_sistemas.id, 1) as id_sistema'),
+                    DB::raw('COALESCE(produccion_sistemas.descripcion, "Sin definir") as nombre_sistema')
+                )
+                ->groupBy(
+                    'ordenes_produccion_radicados.id',
+                    'ordenes_produccion_radicados.actividad',
+                    'obras.nombre',
+                    'obras.id',
+                    'ordenes_produccion_radicados.id_radicado',
+                    'radicaciones.consecutivo',
+                    'produccion_sistemas.id',
+                    'produccion_sistemas.descripcion'
+                )
+                ->get();
+
+            // Inicializar estructuras de resultados usando arrays asociativos para acceso O(1)
             $resultado = [];
-            $registrosProcesados = [];  // Para llevar un control de los registros procesados
+            $resultadoPorRadicado = [];
+            $totalGeneral = 0;
+            $registrosProcesados = [];
 
+            // Inicializar arrays de resultados por actividad
             foreach ($actividades as $actividadId => $nombreActividad) {
-                // Crear la consulta base
-                $query = DB::table('ordenes_produccion_radicados')
-                    ->join('contratos', 'ordenes_produccion_radicados.id_contrato', '=', 'contratos.id')
-                    ->join('obras', 'contratos.idObra', '=', 'obras.id')
-                    ->leftJoin('produccion_sistemas', 'ordenes_produccion_radicados.id_sistema_produccion', '=', 'produccion_sistemas.id')
-                    ->where('ordenes_produccion_radicados.estado', '=', 2) // Buscar estado 2
-                    ->whereNotNull('ordenes_produccion_radicados.orden_produccion') 
-                    ->where('ordenes_produccion_radicados.actividad', '=', $actividadId) // Buscar por actividad
-                    ->select(
-                        'ordenes_produccion_radicados.id as id_orden',
-                        'obras.nombre as nombre_obra',
-                        'obras.id as id_obra',
-                        DB::raw('SUM(ordenes_produccion_radicados.area * ordenes_produccion_radicados.cantidad_estructuras) as total'),
-                        DB::raw('COALESCE(produccion_sistemas.id, 1) as id_sistema'),
-                        DB::raw('COALESCE(produccion_sistemas.descripcion, "Sin definir") as nombre_sistema')
-                    )
-                    ->groupBy(
-                        'ordenes_produccion_radicados.id',
-                        'obras.nombre',
-                        'obras.id',
-                        'produccion_sistemas.id',
-                        'produccion_sistemas.descripcion'
-                    );
-
-                // Ejecutar la consulta y obtener los datos
-                $datos = $query->get();
-
-
-                // Estructurar los datos por actividad
-                $actividadResultado = [
+                $resultado[$actividadId] = [
                     'nombre_actividad' => $nombreActividad,
                     'total' => 0,
-                    'obras' => [], // Inicializar las obras como un array de objetos
-                    'ids_ordenes' => [] // Inicializar el array de IDs de las órdenes
+                    'obras' => [],
+                    'ids_ordenes' => []
                 ];
-
-                // Procesar cada registro de datos
-                foreach ($datos as $registro) {
-                    if ($registro->total > 0) {
-                        // Verificar si el registro ya fue procesado en alguna actividad
-                        if (!isset($registrosProcesados[$registro->id_orden])) {
-                            $registrosProcesados[$registro->id_orden] = true;
-
-                            // Buscar si la obra ya existe en el array de obras
-                            $obra = collect($actividadResultado['obras'])->firstWhere('id_obra', $registro->id_obra);
-
-                            // Si la obra no existe, crearla
-                            if (!$obra) {
-                                $actividadResultado['obras'][] = (object) [
-                                    'id_obra' => $registro->id_obra,
-                                    'nombre_obra' => $registro->nombre_obra,
-                                    'total' => 0,
-                                    'sistemas' => [] // Inicializar los sistemas como un array de objetos
-                                ];
-                                // Obtenemos la referencia de la obra recién agregada
-                                $obra = end($actividadResultado['obras']);
-                            }
-
-                            // Sumar al total de la obra
-                            $obra->total += $registro->total;
-
-                            // Sumar al total global de la actividad
-                            $actividadResultado['total'] += $registro->total;
-
-                            // Agregar los sistemas dentro de cada obra
-                            $sistema = collect($obra->sistemas)->firstWhere('id_sistema', $registro->id_sistema);
-
-                            if (!$sistema) {
-                                $obra->sistemas[] = (object) [
-                                    'id_sistema' => $registro->id_sistema,
-                                    'nombre_sistema' => $registro->nombre_sistema,
-                                    'total' => $registro->total
-                                ];
-                            } else {
-                                // Si el sistema ya existe, sumamos al total del sistema
-                                $sistema->total += $registro->total;
-                            }
-                            // Agregar el ID de la orden al array de IDs de la actividad
-                            $actividadResultado['ids_ordenes'][] = $registro->id_orden;
-                        }
-                    }
-                }
-                // Sumar el total de la actividad al total general
-                $totalGeneral += $actividadResultado['total'];
-                // Agregar el resultado de la actividad
-                $resultado[] = $actividadResultado;
+                $resultadoPorRadicado[$actividadId] = [
+                    'nombre_actividad' => $nombreActividad,
+                    'total' => 0,
+                    'radicados' => [],
+                    'ids_ordenes' => []
+                ];
             }
 
+            // Procesar todos los registros en una sola pasada
+            foreach ($datos as $registro) {
+                if ($registro->total <= 0) {
+                    continue;
+                }
 
-            $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Registros encontrados","Tipo"=>"success","reporteSemanalOpe"=>$resultado, "totalGeneral"=>$totalGeneral];
+                $actividadId = $registro->actividad_id;
+                
+                // Verificar si el registro ya fue procesado
+                if (isset($registrosProcesados[$registro->id_orden])) {
+                    continue;
+                }
+                $registrosProcesados[$registro->id_orden] = true;
+
+                // --- Agrupado por OBRA ---
+                // Usar arrays asociativos para acceso O(1) en lugar de firstWhere O(n)
+                if (!isset($resultado[$actividadId]['obras'][$registro->id_obra])) {
+                    $resultado[$actividadId]['obras'][$registro->id_obra] = (object) [
+                        'id_obra' => $registro->id_obra,
+                        'nombre_obra' => $registro->nombre_obra,
+                        'total' => 0,
+                        'sistemas' => []
+                    ];
+                }
+                $obra = &$resultado[$actividadId]['obras'][$registro->id_obra];
+                $obra->total += $registro->total;
+                $resultado[$actividadId]['total'] += $registro->total;
+
+                // Procesar sistemas por obra
+                if (!isset($obra->sistemas[$registro->id_sistema])) {
+                    $obra->sistemas[$registro->id_sistema] = (object) [
+                        'id_sistema' => $registro->id_sistema,
+                        'nombre_sistema' => $registro->nombre_sistema,
+                        'total' => $registro->total
+                    ];
+                } else {
+                    $obra->sistemas[$registro->id_sistema]->total += $registro->total;
+                }
+                $resultado[$actividadId]['ids_ordenes'][] = $registro->id_orden;
+
+                // --- Agrupado por RADICADO ---
+                $idRadicado = $registro->id_radicado ?? 0;
+                $consecutivoRadicado = $registro->consecutivo_radicado ?? 'Sin radicado';
+
+                if (!isset($resultadoPorRadicado[$actividadId]['radicados'][$idRadicado])) {
+                    $resultadoPorRadicado[$actividadId]['radicados'][$idRadicado] = (object) [
+                        'id_radicado' => $idRadicado,
+                        'consecutivo_radicado' => $consecutivoRadicado,
+                        'nombre_obra' => $registro->nombre_obra,
+                        'total' => 0,
+                        'sistemas' => []
+                    ];
+                }
+                $radicado = &$resultadoPorRadicado[$actividadId]['radicados'][$idRadicado];
+                $radicado->total += $registro->total;
+                $resultadoPorRadicado[$actividadId]['total'] += $registro->total;
+
+                // Procesar sistemas por radicado
+                if (!isset($radicado->sistemas[$registro->id_sistema])) {
+                    $radicado->sistemas[$registro->id_sistema] = (object) [
+                        'id_sistema' => $registro->id_sistema,
+                        'nombre_sistema' => $registro->nombre_sistema,
+                        'total' => $registro->total
+                    ];
+                } else {
+                    $radicado->sistemas[$registro->id_sistema]->total += $registro->total;
+                }
+                $resultadoPorRadicado[$actividadId]['ids_ordenes'][] = $registro->id_orden;
+            }
+
+            // Convertir arrays asociativos a arrays indexados y calcular total general
+            $resultadoFinal = [];
+            $resultadoPorRadicadoFinal = [];
+            
+            foreach ($actividades as $actividadId => $nombreActividad) {
+                // Convertir obras de asociativo a indexado
+                $resultado[$actividadId]['obras'] = array_values($resultado[$actividadId]['obras']);
+                foreach ($resultado[$actividadId]['obras'] as &$obra) {
+                    $obra->sistemas = array_values($obra->sistemas);
+                }
+                unset($obra);
+
+                // Convertir radicados de asociativo a indexado
+                $resultadoPorRadicado[$actividadId]['radicados'] = array_values($resultadoPorRadicado[$actividadId]['radicados']);
+                foreach ($resultadoPorRadicado[$actividadId]['radicados'] as &$radicado) {
+                    $radicado->sistemas = array_values($radicado->sistemas);
+                }
+                unset($radicado);
+
+                $totalGeneral += $resultado[$actividadId]['total'];
+                $resultadoFinal[] = $resultado[$actividadId];
+                $resultadoPorRadicadoFinal[] = $resultadoPorRadicado[$actividadId];
+            }
+
+            $mensaje = [
+                "Titulo" => "Éxito",
+                "Respuesta" => "Registros encontrados",
+                "Tipo" => "success",
+                "reporteSemanalOpeObra" => $resultadoFinal,
+                "reporteSemanalOpePorRadicado" => $resultadoPorRadicadoFinal,
+                "totalGeneral" => $totalGeneral
+            ];
         } catch (\Throwable $th) {
             dd($th);
             $mensaje = ["Titulo"=>"Error","Respuesta"=>"Error al buscar los registros","Tipo"=>"error"];
         }
         return json_encode($mensaje);
     }
+    // public function GenerarReporteSemanalOpe(){
+    //     $reporteSemanalOpe = [];
+    //     $resultado = [];
+    //     $totalGeneral = 0;
+    //     try {
+
+    //         //nueva conslta para el reporte semanal
+    //         $actividades = [
+    //             1 => 'Pintura',  // actividad == 1
+    //             2 => 'Corte',    // actividad == 2
+    //             3 => 'Troquelado', // actividad == 3
+    //             4 => 'Ensamble',   // actividad == 4
+    //             9 => 'Calidad',   // actividad == 9
+    //             7 => 'Silicona',    // actividad == 7
+    //         ];
+
+    //         // Variable para el total global
+    //         $totalGeneral = 0;
+    //         $resultado = [];
+    //         $resultadoPorRadicado = [];
+    //         $registrosProcesados = [];  // Para llevar un control de los registros procesados
+
+    //         foreach ($actividades as $actividadId => $nombreActividad) {
+    //             // Crear la consulta base
+    //             $query = DB::table('ordenes_produccion_radicados')
+    //                 ->join('contratos', 'ordenes_produccion_radicados.id_contrato', '=', 'contratos.id')
+    //                 ->join('obras', 'contratos.idObra', '=', 'obras.id')
+    //                 ->leftJoin('radicaciones', 'ordenes_produccion_radicados.id_radicado', '=', 'radicaciones.id')
+    //                 ->leftJoin('produccion_sistemas', 'ordenes_produccion_radicados.id_sistema_produccion', '=', 'produccion_sistemas.id')
+    //                 ->where('ordenes_produccion_radicados.estado', '=', 2) // Buscar estado 2
+    //                 ->whereNotNull('ordenes_produccion_radicados.orden_produccion') 
+    //                 ->where('ordenes_produccion_radicados.actividad', '=', $actividadId) // Buscar por actividad
+    //                 ->select(
+    //                     'ordenes_produccion_radicados.id as id_orden',
+    //                     'obras.nombre as nombre_obra',
+    //                     'obras.id as id_obra',
+    //                     'ordenes_produccion_radicados.id_radicado as id_radicado',
+    //                     DB::raw('COALESCE(radicaciones.consecutivo, "Sin radicado") as consecutivo_radicado'),
+    //                     DB::raw('SUM(ordenes_produccion_radicados.area * ordenes_produccion_radicados.cantidad_estructuras) as total'),
+    //                     DB::raw('COALESCE(produccion_sistemas.id, 1) as id_sistema'),
+    //                     DB::raw('COALESCE(produccion_sistemas.descripcion, "Sin definir") as nombre_sistema')
+    //                 )
+    //                 ->groupBy(
+    //                     'ordenes_produccion_radicados.id',
+    //                     'obras.nombre',
+    //                     'obras.id',
+    //                     'ordenes_produccion_radicados.id_radicado',
+    //                     'radicaciones.consecutivo',
+    //                     'produccion_sistemas.id',
+    //                     'produccion_sistemas.descripcion'
+    //                 );
+
+    //             // Ejecutar la consulta y obtener los datos
+    //             $datos = $query->get();
+
+
+    //             // Estructurar los datos por actividad (agrupado por obra)
+    //             $actividadResultado = [
+    //                 'nombre_actividad' => $nombreActividad,
+    //                 'total' => 0,
+    //                 'obras' => [], // Inicializar las obras como un array de objetos
+    //                 'ids_ordenes' => [] // Inicializar el array de IDs de las órdenes
+    //             ];
+
+    //             // Estructurar los datos por actividad (agrupado por radicado)
+    //             $actividadResultadoRadicado = [
+    //                 'nombre_actividad' => $nombreActividad,
+    //                 'total' => 0,
+    //                 'radicados' => [],
+    //                 'ids_ordenes' => []
+    //             ];
+
+    //             // Procesar cada registro de datos
+    //             foreach ($datos as $registro) {
+    //                 if ($registro->total > 0) {
+    //                     // Verificar si el registro ya fue procesado en alguna actividad
+    //                     if (!isset($registrosProcesados[$registro->id_orden])) {
+    //                         $registrosProcesados[$registro->id_orden] = true;
+
+    //                         // --- Agrupado por OBRA ---
+    //                         // Buscar si la obra ya existe en el array de obras
+    //                         $obra = collect($actividadResultado['obras'])->firstWhere('id_obra', $registro->id_obra);
+
+    //                         // Si la obra no existe, crearla
+    //                         if (!$obra) {
+    //                             $actividadResultado['obras'][] = (object) [
+    //                                 'id_obra' => $registro->id_obra,
+    //                                 'nombre_obra' => $registro->nombre_obra,
+    //                                 'total' => 0,
+    //                                 'sistemas' => [] // Inicializar los sistemas como un array de objetos
+    //                             ];
+    //                             // Obtenemos la referencia de la obra recién agregada
+    //                             $obra = end($actividadResultado['obras']);
+    //                         }
+
+    //                         // Sumar al total de la obra
+    //                         $obra->total += $registro->total;
+
+    //                         // Sumar al total global de la actividad
+    //                         $actividadResultado['total'] += $registro->total;
+
+    //                         // Agregar los sistemas dentro de cada obra
+    //                         $sistema = collect($obra->sistemas)->firstWhere('id_sistema', $registro->id_sistema);
+
+    //                         if (!$sistema) {
+    //                             $obra->sistemas[] = (object) [
+    //                                 'id_sistema' => $registro->id_sistema,
+    //                                 'nombre_sistema' => $registro->nombre_sistema,
+    //                                 'total' => $registro->total
+    //                             ];
+    //                         } else {
+    //                             // Si el sistema ya existe, sumamos al total del sistema
+    //                             $sistema->total += $registro->total;
+    //                         }
+    //                         // Agregar el ID de la orden al array de IDs de la actividad
+    //                         $actividadResultado['ids_ordenes'][] = $registro->id_orden;
+
+    //                         // --- Agrupado por RADICADO ---
+    //                         $idRadicado = $registro->id_radicado ?? 0;
+    //                         $consecutivoRadicado = $registro->consecutivo_radicado ?? 'Sin radicado';
+
+    //                         $radicado = collect($actividadResultadoRadicado['radicados'])->firstWhere('id_radicado', $idRadicado);
+
+    //                         if (!$radicado) {
+    //                             $actividadResultadoRadicado['radicados'][] = (object) [
+    //                                 'id_radicado' => $idRadicado,
+    //                                 'consecutivo_radicado' => $consecutivoRadicado,
+    //                                 'nombre_obra' => $registro->nombre_obra,
+    //                                 'total' => 0,
+    //                                 'sistemas' => []
+    //                             ];
+    //                             $radicado = end($actividadResultadoRadicado['radicados']);
+    //                         }
+
+    //                         $radicado->total += $registro->total;
+    //                         $actividadResultadoRadicado['total'] += $registro->total;
+
+    //                         $sistemaRad = collect($radicado->sistemas)->firstWhere('id_sistema', $registro->id_sistema);
+    //                         if (!$sistemaRad) {
+    //                             $radicado->sistemas[] = (object) [
+    //                                 'id_sistema' => $registro->id_sistema,
+    //                                 'nombre_sistema' => $registro->nombre_sistema,
+    //                                 'total' => $registro->total
+    //                             ];
+    //                         } else {
+    //                             $sistemaRad->total += $registro->total;
+    //                         }
+    //                         $actividadResultadoRadicado['ids_ordenes'][] = $registro->id_orden;
+    //                     }
+    //                 }
+    //             }
+    //             // Sumar el total de la actividad al total general
+    //             $totalGeneral += $actividadResultado['total'];
+    //             // Agregar el resultado de la actividad (por obra y por radicado)
+    //             $resultado[] = $actividadResultado;
+    //             $resultadoPorRadicado[] = $actividadResultadoRadicado;
+    //         }
+
+
+    //         $mensaje = [
+    //             "Titulo" => "Éxito",
+    //             "Respuesta" => "Registros encontrados",
+    //             "Tipo" => "success",
+    //             "reporteSemanalOpeObra" => $resultado,
+    //             "reporteSemanalOpePorRadicado" => $resultadoPorRadicado,
+    //             "totalGeneral" => $totalGeneral
+    //         ];
+    //     } catch (\Throwable $th) {
+    //         dd($th);
+    //         $mensaje = ["Titulo"=>"Error","Respuesta"=>"Error al buscar los registros","Tipo"=>"error"];
+    //     }
+    //     return json_encode($mensaje);
+    // }
+    // public function GenerarReporteSemanalOpe(){
+    //     $reporteSemanalOpe = [];
+    //     $resultado = [];
+    //     $totalGeneral = 0;
+    //     try {
+
+    //         //nueva conslta para el reporte semanal
+    //         $actividades = [
+    //             1 => 'Pintura',  // actividad == 1
+    //             2 => 'Corte',    // actividad == 2
+    //             3 => 'Troquelado', // actividad == 3
+    //             4 => 'Ensamble',   // actividad == 4
+    //             9 => 'Calidad',   // actividad == 9
+    //             7 => 'Silicona',    // actividad == 7
+    //         ];
+
+    //         // Variable para el total global
+    //         $totalGeneral = 0;
+    //         $resultado = [];
+    //         $registrosProcesados = [];  // Para llevar un control de los registros procesados
+
+    //         foreach ($actividades as $actividadId => $nombreActividad) {
+    //             // Crear la consulta base
+    //             $query = DB::table('ordenes_produccion_radicados')
+    //                 ->join('contratos', 'ordenes_produccion_radicados.id_contrato', '=', 'contratos.id')
+    //                 ->join('obras', 'contratos.idObra', '=', 'obras.id')
+    //                 ->leftJoin('produccion_sistemas', 'ordenes_produccion_radicados.id_sistema_produccion', '=', 'produccion_sistemas.id')
+    //                 ->where('ordenes_produccion_radicados.estado', '=', 2) // Buscar estado 2
+    //                 ->whereNotNull('ordenes_produccion_radicados.orden_produccion') 
+    //                 ->where('ordenes_produccion_radicados.actividad', '=', $actividadId) // Buscar por actividad
+    //                 ->select(
+    //                     'ordenes_produccion_radicados.id as id_orden',
+    //                     'obras.nombre as nombre_obra',
+    //                     'obras.id as id_obra',
+    //                     DB::raw('SUM(ordenes_produccion_radicados.area * ordenes_produccion_radicados.cantidad_estructuras) as total'),
+    //                     DB::raw('COALESCE(produccion_sistemas.id, 1) as id_sistema'),
+    //                     DB::raw('COALESCE(produccion_sistemas.descripcion, "Sin definir") as nombre_sistema')
+    //                 )
+    //                 ->groupBy(
+    //                     'ordenes_produccion_radicados.id',
+    //                     'obras.nombre',
+    //                     'obras.id',
+    //                     'produccion_sistemas.id',
+    //                     'produccion_sistemas.descripcion'
+    //                 );
+
+    //             // Ejecutar la consulta y obtener los datos
+    //             $datos = $query->get();
+
+
+    //             // Estructurar los datos por actividad
+    //             $actividadResultado = [
+    //                 'nombre_actividad' => $nombreActividad,
+    //                 'total' => 0,
+    //                 'obras' => [], // Inicializar las obras como un array de objetos
+    //                 'ids_ordenes' => [] // Inicializar el array de IDs de las órdenes
+    //             ];
+
+    //             // Procesar cada registro de datos
+    //             foreach ($datos as $registro) {
+    //                 if ($registro->total > 0) {
+    //                     // Verificar si el registro ya fue procesado en alguna actividad
+    //                     if (!isset($registrosProcesados[$registro->id_orden])) {
+    //                         $registrosProcesados[$registro->id_orden] = true;
+
+    //                         // Buscar si la obra ya existe en el array de obras
+    //                         $obra = collect($actividadResultado['obras'])->firstWhere('id_obra', $registro->id_obra);
+
+    //                         // Si la obra no existe, crearla
+    //                         if (!$obra) {
+    //                             $actividadResultado['obras'][] = (object) [
+    //                                 'id_obra' => $registro->id_obra,
+    //                                 'nombre_obra' => $registro->nombre_obra,
+    //                                 'total' => 0,
+    //                                 'sistemas' => [] // Inicializar los sistemas como un array de objetos
+    //                             ];
+    //                             // Obtenemos la referencia de la obra recién agregada
+    //                             $obra = end($actividadResultado['obras']);
+    //                         }
+
+    //                         // Sumar al total de la obra
+    //                         $obra->total += $registro->total;
+
+    //                         // Sumar al total global de la actividad
+    //                         $actividadResultado['total'] += $registro->total;
+
+    //                         // Agregar los sistemas dentro de cada obra
+    //                         $sistema = collect($obra->sistemas)->firstWhere('id_sistema', $registro->id_sistema);
+
+    //                         if (!$sistema) {
+    //                             $obra->sistemas[] = (object) [
+    //                                 'id_sistema' => $registro->id_sistema,
+    //                                 'nombre_sistema' => $registro->nombre_sistema,
+    //                                 'total' => $registro->total
+    //                             ];
+    //                         } else {
+    //                             // Si el sistema ya existe, sumamos al total del sistema
+    //                             $sistema->total += $registro->total;
+    //                         }
+    //                         // Agregar el ID de la orden al array de IDs de la actividad
+    //                         $actividadResultado['ids_ordenes'][] = $registro->id_orden;
+    //                     }
+    //                 }
+    //             }
+    //             // Sumar el total de la actividad al total general
+    //             $totalGeneral += $actividadResultado['total'];
+    //             // Agregar el resultado de la actividad
+    //             $resultado[] = $actividadResultado;
+    //         }
+
+
+    //         $mensaje = ["Titulo"=>"Éxito","Respuesta"=>"Registros encontrados","Tipo"=>"success","reporteSemanalOpe"=>$resultado, "totalGeneral"=>$totalGeneral];
+    //     } catch (\Throwable $th) {
+    //         dd($th);
+    //         $mensaje = ["Titulo"=>"Error","Respuesta"=>"Error al buscar los registros","Tipo"=>"error"];
+    //     }
+    //     return json_encode($mensaje);
+    // }
     public function ImportarPlanillaProduccion(Request $request){
          try {
             $archivoExcel = request()->file('fileDato');

@@ -373,21 +373,21 @@
 										<div class="d-flex flex-wrap align-items-center">
 											<!-- Botones -->
 											<button type="button" @click="CambiarNav('todos')"
-												:class="['btn btn-sm rounded-pill btn-light waves-effect py-2 mb-2', { activeBtnFinalizado: estadoActivo == 'todos' }]">
+												:class="['btn btn-sm rounded-pill btn-light waves-effect py-2 mb-2 me-1', { activeBtnFinalizado: estadoActivo == 'todos' }]">
 												Todos
 											</button>
 											<button type="button" @click="CambiarNav('creado')"
-												:class="['btn btn-sm rounded-pill btn-light waves-effect mb-2', { activeBtnFinalizado: estadoActivo == 'creado' }]">
+												:class="['btn btn-sm rounded-pill btn-light waves-effect mb-2 me-1', { activeBtnFinalizado: estadoActivo == 'creado' }]">
 												Creado
 												<span class="badge bg-danger ms-1 rounded-pill my-1" v-text="control_siliconaold.filter((item) => item.estado == 1).length"></span>
 											</button>
 											<button type="button" @click="CambiarNav('en_proceso')"
-												:class="['btn btn-sm rounded-pill btn-light waves-effect mb-2', { activeBtnFinalizado: estadoActivo == 'en_proceso' }]">
+												:class="['btn btn-sm rounded-pill btn-light waves-effect mb-2 me-1', { activeBtnFinalizado: estadoActivo == 'en_proceso' }]">
 												En Proceso
 												<span class="badge bg-danger ms-1 rounded-pill my-1" v-text="control_siliconaold.filter((item) => item.estado == 2).length"></span>
 											</button>
 											<button type="button" @click="CambiarNav('finalizado')"
-												:class="['btn btn-sm rounded-pill btn-light waves-effect py-2 mb-2', { activeBtnFinalizado: estadoActivo == 'finalizado' }]">
+												:class="['btn btn-sm rounded-pill btn-light waves-effect py-2 mb-2 me-1', { activeBtnFinalizado: estadoActivo == 'finalizado' }]">
 												Finalizado
 											</button>
 											<button type="button" @click="CambiarNav('devolucion')"

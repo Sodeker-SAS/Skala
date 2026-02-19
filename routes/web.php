@@ -767,6 +767,7 @@ Route::post('GuardarDetalleDespacho', [BaseOrdenesProduccionController::class, '
 Route::post('GuardarSaldoInicialBarras', [BaseOrdenesProduccionController::class, 'GuardarSaldoInicialBarras'])->middleware('auth');
 Route::post('ObtenerRolUsuario', [BaseOrdenesProduccionController::class, 'ObtenerRolUsuario'])->middleware('auth');
 Route::post('FiltrarOrdenesProduccion', [BaseOrdenesProduccionController::class, 'FiltrarOrdenesProduccion'])->middleware('auth');
+Route::post('FiltrarOrdenesXActividad', [BaseOrdenesProduccionController::class, 'FiltrarOrdenesXActividad'])->middleware('auth');
 Route::post('ObtenerInformacionContratosPorLineaProduccion', [BaseOrdenesProduccionController::class, 'ObtenerInformacionContratosPorLineaProduccion']);
 Route::post('ObtenerInformacionSistemasPorLineaProduccion', [BaseOrdenesProduccionController::class, 'ObtenerInformacionSistemasPorLineaProduccion']);
 Route::post('ObtenerInformacionPorLineaProduccion', [BaseOrdenesProduccionController::class, 'ObtenerInformacionPorLineaProduccion']);
