@@ -2684,55 +2684,37 @@ var vue_base_ordenes_produccion = new Vue({
         },
         FiltrarOrdenesXActividad(ids_ordenes, id_obra, id_sistema_produccion, id_radicado) {
             this.ordenesProduccion = [];
-            // Filtrar las órdenes en base a los ids_ordenes
-            const ordenesEncontradas = this.ordenesProduccionSinPaginas.filter(
-                (orden) => ids_ordenes.includes(Number(orden.id)) // Comparar como números para evitar discrepancias
-            );
+            
+            // Preparar los datos para enviar al backend
+            const datosFiltro = {
+                ids_ordenes: ids_ordenes || [],
+                id_obra: id_obra,
+                id_sistema_produccion: id_sistema_produccion,
+                id_radicado: id_radicado
+            };
 
-            this.ordenesProduccion.push(...ordenesEncontradas);
+            // Hacer la consulta directamente a la base de datos
+            vue_global.ajax_peticion("FiltrarOrdenesXActividad", datosFiltro, [
+                (respuesta) => {
+                    if (respuesta.Tipo === "success") {
+                        this.ordenesProduccion = respuesta.base_ordenes_produccion || [];
+                        
+                        // Calcular la cantidad total de órdenes
+                        this.cantidarOrdenesProduccion = this.ordenesProduccion.length;
+                        
+                        // Paginación de this.ordenesProduccion
+                        this.ordenesProduccion = this.chunkArray(
+                            this.ordenesProduccion,
+                            this.limit
+                        );
+                        this.totalPaginas = this.ordenesProduccion.length;
+                        this.paginaActual = 0;
 
-            if (id_obra != null) {
-                this.ordenesProduccion = this.ordenesProduccion.filter(
-                    (orden) => orden.id_obra == id_obra
-                );
-            }
-            if (id_radicado != null && id_radicado !== 0) {
-                this.ordenesProduccion = this.ordenesProduccion.filter(
-                    (orden) => orden.id_radicado == id_radicado
-                );
-            }
-            // Opcional: Filtrar por id_sistema si se proporciona
-            if (id_sistema_produccion != null) {
-                if (id_sistema_produccion == 1) {
-                    id_sistema_produccion = null;
-                }
-                console.log(id_sistema_produccion);
-                this.ordenesProduccion = this.ordenesProduccion.filter(
-                    (orden) =>
-                        orden.id_sistema_produccion == id_sistema_produccion
-                );
-            }
-
-            // Ordenar this.ordenesProduccion por fecha_ok_ingenieria donde la más antigua esté de primera
-            this.ordenesProduccion.sort(function (a, b) {
-                return (
-                    new Date(a.fecha_ok_ingenieria) -
-                    new Date(b.fecha_ok_ingenieria)
-                );
-            });
-
-            // Calcular la cantidad total de órdenes
-            this.cantidarOrdenesProduccion = this.ordenesProduccion.length;
-            // Paginación de this.ordenesProduccion
-            this.ordenesProduccion = this.chunkArray(
-                this.ordenesProduccion,
-                this.limit
-            );
-            this.totalPaginas = this.ordenesProduccion.length;
-            this.paginaActual = 0;
-
-            // Ocultar el offcanvas con jQuery
-            $("#offcanvasReporteSemanal").offcanvas("hide");
+                        // Ocultar el offcanvas con jQuery
+                        $("#offcanvasReporteSemanal").offcanvas("hide");
+                    }
+                },
+            ]);
         },
         ExportarOrdenesProduccion() {
             const fileName = `Reporte_base_ordenes.xlsx`;
