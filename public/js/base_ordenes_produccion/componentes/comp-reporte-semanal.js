@@ -281,10 +281,10 @@ Vue.component("comp-reporte-semanal", {
             </div>
         </div>
         <div class="row">
-            <div class="col-4 text-center">
-                <h6 class="text-muted  text-uppercase fw-semibold">Actividad</h6>
+            <div class="col-6">
+                <h6 class="text-muted  text-uppercase fw-semibold">Actividad ({{tabActive == 'radicado' ? 'Radicado' : 'Obra'}})</h6>
             </div>
-            <div class="col-8 text-end">
+            <div class="col-6 text-end">
                 <h6 class="text-muted  text-uppercase fw-semibold">Área X Cantidad</h6>
             </div>
         </div>
