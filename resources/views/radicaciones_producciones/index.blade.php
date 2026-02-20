@@ -2610,26 +2610,26 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Dropify/0.2.2/js/dropify.min.js" integrity="sha512-8QFTrG0oeOiyWo/VM9Y8kgxdlCryqhIxVeRpWSezdRRAvarxVtwLnGroJgnVW9/XBRduxO/z1GblzPrMQoeuew==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="{{ URL::asset('build/libs/flatpickr/flatpickr.min.js') }}"></script>
     <script src="{{ URL::asset('tooltipster-master/dist/js/tooltipster.main.min.js')}}"></script>
-    <script src="/js/global.js"></script>
+    <script src="/js/global.js?v={{ config('app.app_version') }}"></script>
     {{-- <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script> --}}
-    <script src="/js/radicaciones_producciones/radicacion.js?v=<?php echo date('YmdHis'); ?>"></script>
-    <script src="/js/radicaciones_producciones/tools.js?v=<?php echo date('YmdHis'); ?>"></script>
-    {{-- <script src="/js/radicaciones_producciones/tools.js?v=<?php echo date('YmdHis'); ?>"></script> --}}
-    <script src="/js/radicaciones_producciones/componentes/comp-adjuntos-respuestas.js?v=<?php echo date('YmdHis'); ?>"></script>
-    <script src="/js/radicaciones_producciones/componentes/comp-adjuntos-seguimientos.js?v=<?php echo date('YmdHis'); ?>"></script>
-    <script src="/js/radicaciones_producciones/componentes/comp-form-radicacion.js?v=<?php echo date('YmdHis'); ?>"></script>
-    <script src="/js/radicaciones_producciones/componentes/comp-items-contratos.js?v=<?php echo date('YmdHis'); ?>"></script>
-    <script src="/js/radicaciones_producciones/componentes/comp-items-radicados.js?v=<?php echo date('YmdHis'); ?>"></script>
-    <script src="/js/radicaciones_producciones/componentes/comp-seguimientos.js?v=<?php echo date('YmdHis'); ?>"></script>
-    {{-- <script src="/js/chats/visualizadores/comp-v-card-main-chats.js?v=<?php echo date('YmdHis'); ?>"></script> 
-    <script src="/js/chats/visualizadores/comp-v-card-seguimientos-chats.js?v=<?php echo date('YmdHis'); ?>"></script> 
-    <script src="/js/chats/visualizadores/comp-v-card-adjuntos-seguimientos-chats.js?v=<?php echo date('YmdHis'); ?>"></script> 
-    <script src="/js/chats/visualizadores/comp-v-card-adjuntos-respuestas-chats.js?v=<?php echo date('YmdHis'); ?>"></script> 
+    <script src="/js/radicaciones_producciones/radicacion.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/radicaciones_producciones/tools.js?v={{ config('app.app_version') }}"></script>
+    {{-- <script src="/js/radicaciones_producciones/tools.js?v={{ config('app.app_version') }}"></script> --}}
+    <script src="/js/radicaciones_producciones/componentes/comp-adjuntos-respuestas.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/radicaciones_producciones/componentes/comp-adjuntos-seguimientos.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/radicaciones_producciones/componentes/comp-form-radicacion.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/radicaciones_producciones/componentes/comp-items-contratos.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/radicaciones_producciones/componentes/comp-items-radicados.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/radicaciones_producciones/componentes/comp-seguimientos.js?v={{ config('app.app_version') }}"></script>
+    {{-- <script src="/js/chats/visualizadores/comp-v-card-main-chats.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/chats/visualizadores/comp-v-card-seguimientos-chats.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/chats/visualizadores/comp-v-card-adjuntos-seguimientos-chats.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/chats/visualizadores/comp-v-card-adjuntos-respuestas-chats.js?v={{ config('app.app_version') }}"></script>
  --}}
- <script src="/js/chats/componentes/comp-card-main-chats.js?v=<?php echo date('YmdHis'); ?>"></script> 
- <script src="/js/chats/componentes/comp-card-seguimientos-chats.js?v=<?php echo date('YmdHis'); ?>"></script> 
- <script src="/js/chats/componentes/comp-card-adjuntos-seguimientos-chats.js?v=<?php echo date('YmdHis'); ?>"></script> 
- <script src="/js/chats/componentes/comp-card-adjuntos-respuestas-chats.js?v=<?php echo date('YmdHis'); ?>"></script> 
+    <script src="/js/chats/componentes/comp-card-main-chats.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/chats/componentes/comp-card-seguimientos-chats.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/chats/componentes/comp-card-adjuntos-seguimientos-chats.js?v={{ config('app.app_version') }}"></script>
+    <script src="/js/chats/componentes/comp-card-adjuntos-respuestas-chats.js?v={{ config('app.app_version') }}"></script> 
     <script src="{{ URL::asset('build/js/app.js') }}"></script>
     <script>
         $(document).ready(function() {
