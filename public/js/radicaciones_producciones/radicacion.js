@@ -1889,6 +1889,37 @@ var vue_radicacion = new Vue({
             //             .then((text) => console.error("Response Body:", text));
             //     });
         },
+        convertirFecha(fecha) {
+            // Verifica si fecha es null o undefined
+            if (fecha == null || fecha === undefined) {
+                return "";
+            }
+
+            // Extrae solo la parte de la fecha si hay un componente de tiempo
+            var fechaSinTiempo = fecha.split(" ")[0];
+
+            var meses = {
+                "01": "Ene",
+                "02": "Feb",
+                "03": "Mar",
+                "04": "Abr",
+                "05": "May",
+                "06": "Jun",
+                "07": "Jul",
+                "08": "Ago",
+                "09": "Sep",
+                10: "Oct",
+                11: "Nov",
+                12: "Dic",
+            };
+
+            var partes = fechaSinTiempo.split("-");
+            var anio = partes[0];
+            var mes = meses[partes[1]];
+            var dia = partes[2];
+
+            return dia + " " + mes + ", " + anio;
+        },
     },
     /**
      * Mounted es lo PRIMERO que ocurre cuando se carga la pagina

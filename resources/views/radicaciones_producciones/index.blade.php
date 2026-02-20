@@ -2378,7 +2378,7 @@
                                                                         </td>
                                                                         <td>@{{item.extension}} File</td>
                                                                         <td>@{{item.tamanomb}} MB</td>
-                                                                        <td>@{{item.fechaVigencia }}</td>
+                                                                        <td>@{{convertirFecha(item.fechaCrea || item.fecha_crea) }}</td>
                                                                         <td>
                                                                             <div class="dropdown">
                                                                                 <a href="javascript:void(0);" class="btn btn-light btn-icon" id="dropdownMenuLink15" data-bs-toggle="dropdown" aria-expanded="true">

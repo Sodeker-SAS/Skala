@@ -6,7 +6,7 @@ Vue.component("comp-reporte-semanal", {
             activeAccordions: [],
             activeAccordionsObra: [],
             totalGeneral: 0,
-            tabActive: "radicado",
+            tabActive: "obra",
         };
     },
     computed: {
@@ -269,15 +269,15 @@ Vue.component("comp-reporte-semanal", {
         <p class="text-muted mb-2">Filtrar por:</p>
         <div class="row">
             <div class="col pe-1 mb-3">
-                <button class="btn  w-100" :class="tabActive == 'radicado' ? 'btn-primary' : 'btn-soft-primary'" @click="tabActive = 'radicado'">
-                    <i class="ri-file-text-line me-1 align-bottom"></i>
-                    Radicado
-                </button>
-            </div>
-            <div class="col ps-0 mb-3">
                 <button class="btn w-100" :class="tabActive == 'obra' ? 'btn-primary' : 'btn-soft-primary'" @click="tabActive = 'obra'">
                     <i class="ri-building-line me-1 align-bottom"></i>
                     Obra
+                </button>
+            </div>
+            <div class="col ps-0 mb-3">
+                <button class="btn  w-100" :class="tabActive == 'radicado' ? 'btn-primary' : 'btn-soft-primary'" @click="tabActive = 'radicado'">
+                    <i class="ri-file-text-line me-1 align-bottom"></i>
+                    Radicado
                 </button>
             </div>
         </div>
