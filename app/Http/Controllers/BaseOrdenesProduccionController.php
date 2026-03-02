@@ -3891,30 +3891,53 @@ class BaseOrdenesProduccionController extends Controller {
                 ->join('obras', 'contratos.idObra', '=', 'obras.id')
                 ->leftJoin('radicaciones', 'ordenes_produccion_radicados.id_radicado', '=', 'radicaciones.id')
                 ->leftJoin('produccion_sistemas', 'ordenes_produccion_radicados.id_sistema_produccion', '=', 'produccion_sistemas.id')
+                ->leftJoin('municipios', 'contratos.idMunicipio', '=', 'municipios.id_municipio')
+                ->leftJoin('produccion_lineas', 'ordenes_produccion_radicados.id_produccion_linea', '=', 'produccion_lineas.id')
                 ->where('ordenes_produccion_radicados.estado', '=', 2)
                 ->whereNotNull('ordenes_produccion_radicados.orden_produccion')
+                ->where('ordenes_produccion_radicados.orden_produccion', '!=', 'Sin definir')
                 ->whereIn('ordenes_produccion_radicados.actividad', array_keys($actividades))
                 ->select(
                     'ordenes_produccion_radicados.id as id_orden',
+                    'ordenes_produccion_radicados.orden_produccion',
+                    'ordenes_produccion_radicados.numero_estructura',
+                    'municipios.municipio as nombre_municipio',
+                    'ordenes_produccion_radicados.descripcion',
+                    'ordenes_produccion_radicados.color_aluminio as color_aluminio',
+                    'ordenes_produccion_radicados.cantidad_estructuras',
+                    'ordenes_produccion_radicados.largo',
+                    'ordenes_produccion_radicados.alto',
+                    'ordenes_produccion_radicados.area',
                     'ordenes_produccion_radicados.actividad as actividad_id',
                     'obras.nombre as nombre_obra',
+                    'radicaciones.fecha_ok_ingenieria',
                     'obras.id as id_obra',
                     'ordenes_produccion_radicados.id_radicado as id_radicado',
                     DB::raw('COALESCE(radicaciones.consecutivo, "Sin radicado") as consecutivo_radicado'),
                     DB::raw('SUM(ordenes_produccion_radicados.area * ordenes_produccion_radicados.cantidad_estructuras) as total'),
                     DB::raw('COALESCE(produccion_sistemas.id, 1) as id_sistema'),
-                    DB::raw('COALESCE(produccion_sistemas.descripcion, "Sin definir") as nombre_sistema')
+                    DB::raw('COALESCE(produccion_sistemas.descripcion, "Sin definir") as nombre_sistema'),
+                    DB::raw('COALESCE(produccion_lineas.descripcion, "Sin definir") as nombre_linea')
                 )
                 ->groupBy(
                     'ordenes_produccion_radicados.id',
                     'ordenes_produccion_radicados.actividad',
+                    'ordenes_produccion_radicados.descripcion',
+                    'ordenes_produccion_radicados.color_aluminio',
+                    'ordenes_produccion_radicados.cantidad_estructuras',
+                    'ordenes_produccion_radicados.largo',
+                    'ordenes_produccion_radicados.alto',
+                    'ordenes_produccion_radicados.area',
                     'obras.nombre',
                     'obras.id',
                     'ordenes_produccion_radicados.id_radicado',
                     'radicaciones.consecutivo',
                     'produccion_sistemas.id',
-                    'produccion_sistemas.descripcion'
+                    'produccion_sistemas.descripcion',
+                    'produccion_lineas.descripcion',
+                    'radicaciones.fecha_ok_ingenieria'
                 )
+                ->orderBy('ordenes_produccion_radicados.actividad')
                 ->get();
 
             // Inicializar estructuras de resultados usando arrays asociativos para acceso O(1)
@@ -4039,7 +4062,8 @@ class BaseOrdenesProduccionController extends Controller {
                 "Tipo" => "success",
                 "reporteSemanalOpeObra" => $resultadoFinal,
                 "reporteSemanalOpePorRadicado" => $resultadoPorRadicadoFinal,
-                "totalGeneral" => $totalGeneral
+                "totalGeneral" => $totalGeneral,
+                "ordenes_produccion_radicados" => $datos
             ];
         } catch (\Throwable $th) {
             dd($th);

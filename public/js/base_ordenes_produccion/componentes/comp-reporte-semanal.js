@@ -7,6 +7,7 @@ Vue.component("comp-reporte-semanal", {
             activeAccordionsObra: [],
             totalGeneral: 0,
             tabActive: "obra",
+            ordenesProduccionRadicados: [],
         };
     },
     computed: {
@@ -78,6 +79,7 @@ Vue.component("comp-reporte-semanal", {
                     this.reporteSemanalOpeObra = respuesta.reporteSemanalOpe || respuesta.reporteSemanalOpeObra || [];
                     this.reporteSemanalOpeRadicado = respuesta.reporteSemanalOpePorRadicado || [];
                     this.totalGeneral = respuesta.totalGeneral;
+                    this.ordenesProduccionRadicados = respuesta.ordenes_produccion_radicados || [];
                     if (this.modulo == "ordenes_produccion") {
                         vue_base_ordenes_produccion.totalGeneral =
                             respuesta.totalGeneral;
@@ -112,6 +114,161 @@ Vue.component("comp-reporte-semanal", {
                 },
             ]);
         },
+        // exportarReporteSemanalOpe() {
+        //     const fecha = new Date();
+        //     const fechaActual =
+        //         fecha.getFullYear() +
+        //         "-" +
+        //         String(fecha.getMonth() + 1).padStart(2, "0") +
+        //         "-" +
+        //         String(fecha.getDate()).padStart(2, "0");
+
+        //     // Usar datos según el tab activo (obra o radicado)
+        //     const esPorRadicado = this.tabActive === "radicado";
+        //     const data = esPorRadicado ? this.reporteSemanalOpeRadicado : this.reporteSemanalOpeObra;
+        //     const nivelKey = esPorRadicado ? "radicados" : "obras";
+        //     const sufijoArchivo = esPorRadicado ? "_Por_Radicado" : "_Por_Obra";
+        //     const fileName = `Reporte_Semanal_${fechaActual}${sufijoArchivo}.xlsx`;
+
+        //     const workbook = new ExcelJS.Workbook();
+        //     const worksheet = workbook.addWorksheet(esPorRadicado ? "Reporte Semanal (Radicado)" : "Reporte Semanal (Obra)");
+
+        //     // Encabezados desde columna A: A–N (14 campos), O–Q vacías, R y S para ACTIVIDAD y ÁREA X CANTIDAD
+        //     const headersAtoN = [
+        //         "RADICADO",
+        //         "ESTRUCTURA",
+        //         "ORDEN PRODUCCION",
+        //         "NOMBRE OBRA",
+        //         "CIUDAD",
+        //         "ACTIVIDAD",
+        //         "DESCRIPCION",
+        //         "COLOR",
+        //         "CANTIDAD",
+        //         "SISTEMA",
+        //         "ANCHO",
+        //         "ALTO",
+        //         "AREA",
+        //         "AREA X CANTIDAD",
+        //     ];
+        //     // Columnas A–S: 14 headers + O,P,Q vacías + R,S (ACTIVIDAD, ÁREA X CANTIDAD)
+        //     const headerValues = [...headersAtoN, "", "", "", "ACTIVIDAD", "ÁREA X CANTIDAD (M2)"];
+        //     worksheet.getRow(1).values = headerValues;
+        //     worksheet.getRow(1).font = { name: "Arial", size: 12, bold: true };
+        //     worksheet.getRow(1).alignment = { vertical: "middle", horizontal: "center" };
+
+        //     // Anchos para columnas A–S
+        //     for (let c = 1; c <= 14; c++) worksheet.getColumn(c).width = 18;
+        //     worksheet.getColumn(18).width = 40; // R (Actividad)
+        //     worksheet.getColumn(19).width = 30; // S (Área x Cantidad)
+
+        //     const fillGray = {
+        //         type: "pattern",
+        //         pattern: "solid",
+        //         fgColor: { argb: "FFDDDDDD" },
+        //     };
+        //     for (let col = 1; col <= 19; col++) {
+        //         if (col == 17) continue; // Columna Q sin color
+        //         worksheet.getRow(1).getCell(col).fill = fillGray;
+        //     }
+
+        //     worksheet.addRow([]);
+
+        //     const formatNumber = "#,##0.00";
+        //     const colR = 18;
+        //     const colS = 19;
+        //     const emptyPrefix = Array(17).fill(""); // A–Q vacías para el body
+
+        //     // Procesar datos jerárquicos (obras o radicados según tab activo)
+        //     data.forEach((actividad) => {
+        //         const itemsNivel = actividad[nivelKey] || [];
+
+        //         const actividadRow = worksheet.addRow([
+        //             ...emptyPrefix,
+        //             actividad.nombre_actividad.toUpperCase(),
+        //             actividad.total,
+        //         ]);
+        //         actividadRow.font = { name: "Arial", size: 12, bold: true };
+        //         actividadRow.alignment = { vertical: "middle", horizontal: "left" };
+        //         actividadRow.getCell(colS).alignment = { vertical: "middle", horizontal: "right" };
+        //         actividadRow.getCell(colS).numFmt = formatNumber;
+        //         actividadRow.getCell(colR).fill = fillGray;
+        //         actividadRow.getCell(colS).fill = fillGray;
+
+        //         itemsNivel.forEach((subitem) => {
+        //             const etiqueta = esPorRadicado
+        //                 ? `${subitem.consecutivo_radicado || ""} - ${subitem.nombre_obra || ""}`.trim()
+        //                 : (subitem.nombre_obra || "").toUpperCase();
+
+        //             const subitemRow = worksheet.addRow([...emptyPrefix, etiqueta, subitem.total]);
+        //             subitemRow.font = { name: "Arial", size: 12, italic: false };
+        //             subitemRow.alignment = { vertical: "middle", horizontal: "left" };
+        //             subitemRow.getCell(colS).alignment = { vertical: "middle", horizontal: "right" };
+        //             subitemRow.getCell(colS).numFmt = formatNumber;
+
+        //             (subitem.sistemas || []).forEach((sistema) => {
+        //                 const sistemaRow = worksheet.addRow([
+        //                     ...emptyPrefix,
+        //                     String(sistema.nombre_sistema || "").toUpperCase(),
+        //                     sistema.total,
+        //                 ]);
+        //                 sistemaRow.font = {
+        //                     name: "Arial",
+        //                     size: 11,
+        //                     italic: false,
+        //                     color: { argb: "FF808080" },
+        //                 };
+        //                 sistemaRow.alignment = { vertical: "middle", horizontal: "left" };
+        //                 sistemaRow.getCell(colS).alignment = { vertical: "middle", horizontal: "right" };
+        //                 sistemaRow.getCell(colS).numFmt = formatNumber;
+        //             });
+        //         });
+
+        //         worksheet.addRow([]);
+        //     });
+        //     this.ordenesProduccionRadicados.forEach((orden) => {
+        //         let linea = worksheet.addRow([
+        //             orden.consecutivo_radicado,   // A
+        //             orden.numero_estructura,      // B
+        //             orden.orden_produccion,       // C
+        //             orden.nombre_obra,            // D
+        //             orden.nombre_municipio,       // E
+        //             orden.actividad_id,           // F
+        //             orden.descripcion,            // G
+        //             orden.color_aluminio,         // H
+        //             orden.cantidad_estructuras,   // I
+        //             orden.sistema_produccion,     // J
+        //             orden.largo,                  // K
+        //             orden.alto,                   // L
+        //             orden.area,                   // M
+        //             orden.total,                  // N
+        //             "",                           // O
+        //             "", "", ""                    // P–Q
+        //         ]);
+            
+        //         linea.font = { name: "Arial", size: 12 };
+        //         linea.alignment = { vertical: "middle", horizontal: "left" };
+        //     });
+
+        //     // Fila total: A–Q vacías, R = "TOTAL", S = totalGeneral
+        //     const totalRow = worksheet.addRow([...emptyPrefix, "TOTAL", this.totalGeneral]);
+        //     totalRow.font = { name: "Arial", size: 12, bold: true };
+        //     totalRow.alignment = { vertical: "middle", horizontal: "left" };
+        //     totalRow.getCell(colS).alignment = { vertical: "middle", horizontal: "right" };
+        //     totalRow.getCell(colS).numFmt = formatNumber;
+        //     totalRow.getCell(colR).fill = fillGray;
+        //     totalRow.getCell(colS).fill = fillGray;
+
+        //     // Descargar el archivo
+        //     workbook.xlsx.writeBuffer().then((buffer) => {
+        //         const blob = new Blob([buffer], {
+        //             type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        //         });
+        //         const link = document.createElement("a");
+        //         link.href = URL.createObjectURL(blob);
+        //         link.download = fileName;
+        //         link.click();
+        //     });
+        // },
         exportarReporteSemanalOpe() {
             const fecha = new Date();
             const fechaActual =
@@ -120,147 +277,198 @@ Vue.component("comp-reporte-semanal", {
                 String(fecha.getMonth() + 1).padStart(2, "0") +
                 "-" +
                 String(fecha.getDate()).padStart(2, "0");
-
-            // Usar datos según el tab activo (obra o radicado)
+        
             const esPorRadicado = this.tabActive === "radicado";
             const data = esPorRadicado ? this.reporteSemanalOpeRadicado : this.reporteSemanalOpeObra;
             const nivelKey = esPorRadicado ? "radicados" : "obras";
             const sufijoArchivo = esPorRadicado ? "_Por_Radicado" : "_Por_Obra";
             const fileName = `Reporte_Semanal_${fechaActual}${sufijoArchivo}.xlsx`;
-
+        
             const workbook = new ExcelJS.Workbook();
-            const worksheet = workbook.addWorksheet(esPorRadicado ? "Reporte Semanal (Radicado)" : "Reporte Semanal (Obra)");
-
-            // Ajustar ancho de columnas y encabezados
-            worksheet.getColumn(2).width = 40; // Columna B (Actividad)
-            worksheet.getColumn(3).width = 30; // Columna C (Área x Cantidad)
-
-            // Fila de encabezado en las columnas B y C
-            worksheet.getRow(1).values = [
-                "",
+            const worksheet = workbook.addWorksheet(
+                esPorRadicado ? "Reporte Semanal (Radicado)" : "Reporte Semanal (Obra)"
+            );
+        
+            // =========================
+            // HEADER A–S
+            // =========================
+            const headersAtoN = [
+                "RADICADO",
+                "EST.",
+                "N. OP",
+                "NOMBRE OBRA",
+                "CIUDAD",
                 "ACTIVIDAD",
-                "ÁREA X CANTIDAD (M2)",
+                "DESCRIPCION",
+                "COLOR",
+                "CANT.",
+                "SISTEMA",
+                "ANCHO",
+                "ALTO",
+                "AREA",
+                "AREA X CANTIDAD",
+                "LINEA",
+                "FECHA INICIO PLANTA",
             ];
+        
+            const headerValues = [...headersAtoN, "", "ACTIVIDAD", "ÁREA X CANTIDAD (M2)"];
+            worksheet.getRow(1).values = headerValues;
             worksheet.getRow(1).font = { name: "Arial", size: 12, bold: true };
-            worksheet.getRow(1).alignment = {
-                vertical: "middle",
-                horizontal: "center",
-            };
-
-            worksheet.getCell("B1").fill = {
+            worksheet.getRow(1).alignment = { vertical: "middle", horizontal: "center" };
+        
+            // Anchos por columna
+            worksheet.getColumn(1).width = 16;   // RADICADO
+            worksheet.getColumn(2).width = 12;   // ESTRUCTURA
+            worksheet.getColumn(3).width = 18;   // ORDEN PRODUCCION
+            worksheet.getColumn(4).width = 24;   // NOMBRE OBRA
+            worksheet.getColumn(5).width = 18;   // CIUDAD
+            worksheet.getColumn(6).width = 18;   // ACTIVIDAD
+            worksheet.getColumn(7).width = 24;   // DESCRIPCION
+            worksheet.getColumn(8).width = 22;   // COLOR
+            worksheet.getColumn(9).width = 12;   // CANTIDAD
+            worksheet.getColumn(10).width = 18;  // SISTEMA
+            worksheet.getColumn(11).width = 18;  // ANCHO
+            worksheet.getColumn(12).width = 18;  // ALTO
+            worksheet.getColumn(13).width = 18;  // AREA
+            worksheet.getColumn(14).width = 22;  // AREA X CANTIDAD
+            worksheet.getColumn(15).width = 18;  // LINEA
+            worksheet.getColumn(16).width = 24;  // FECHA INICIO PLANTA
+            worksheet.getColumn(17).width = 18;  // Q
+            worksheet.getColumn(18).width = 40;  // R ACTIVIDAD
+            worksheet.getColumn(19).width = 30;  // S ÁREA X CANTIDAD (M2)
+        
+            const fillGray = {
                 type: "pattern",
                 pattern: "solid",
                 fgColor: { argb: "FFDDDDDD" },
             };
-            worksheet.getCell("C1").fill = {
-                type: "pattern",
-                pattern: "solid",
-                fgColor: { argb: "FFDDDDDD" },
-            };
-
-            worksheet.addRow(["", "", ""]);
+        
+            for (let col = 1; col <= 19; col++) {
+                if (col === 17) continue;
+                worksheet.getRow(1).getCell(col).fill = fillGray;
+            }
 
             const formatNumber = "#,##0.00";
+            const colR = 18;
+            const colS = 19;
 
-            // Procesar datos jerárquicos (obras o radicados según tab activo)
-            data.forEach((actividad) => {
+            // =========================
+            // TABLA 1: Filas A–N (ordenesProduccionRadicados)
+            // =========================
+            const filasAtoN = (this.ordenesProduccionRadicados || []).map((orden) => [
+                orden.consecutivo_radicado || "",
+                orden.numero_estructura ? orden.numero_estructura : "",
+                orden.orden_produccion ? orden.orden_produccion : "",
+                orden.nombre_obra ? orden.nombre_obra.toUpperCase() : "",
+                orden.nombre_municipio ? orden.nombre_municipio.toUpperCase() : "",
+                orden.actividad_id ? orden.actividad_id == 1 ? "PINTURA" : orden.actividad_id == 2 ? "CORTE" : orden.actividad_id == 3 ? "TROQUELADO" : orden.actividad_id == 4 ? "ENSAMBLE" : orden.actividad_id == 9 ? "CALIDAD" : orden.actividad_id == 7 ? "SILICONA" : "Sin definir" : "",
+                orden.descripcion ? orden.descripcion.toUpperCase() : "",
+                orden.color_aluminio ? orden.color_aluminio.toUpperCase() : "",
+                orden.cantidad_estructuras ? orden.cantidad_estructuras : "",
+                orden.nombre_sistema ? orden.nombre_sistema.toUpperCase() : "",
+                orden.largo ? Number(orden.largo) : "",
+                orden.alto ? Number(orden.alto) : "",
+                orden.area ? Number(orden.area) : "",
+                orden.total ? Number(orden.total) : "",
+                orden.nombre_linea ? orden.nombre_linea.toUpperCase() : "",
+                orden.fecha_ok_ingenieria ? orden.fecha_ok_ingenieria : "",
+            ]);
+
+            // =========================
+            // TABLA 2: Filas R–S (data jerárquico: actividad / obra-radicado / sistema + total)
+            // =========================
+            const filasRtoS = [];
+            (data || []).forEach((actividad) => {
+                filasRtoS.push({
+                    label: String(actividad.nombre_actividad || "").toUpperCase(),
+                    total: actividad.total,
+                    bold: true,
+                    fill: true,
+                });
                 const itemsNivel = actividad[nivelKey] || [];
-
-                const actividadRow = worksheet.addRow([
-                    "",
-                    actividad.nombre_actividad.toUpperCase(),
-                    actividad.total,
-                ]);
-                actividadRow.font = { name: "Arial", size: 12, bold: true };
-                actividadRow.alignment = { vertical: "middle", horizontal: "left" };
-                worksheet.getCell(`C${actividadRow.number}`).alignment = {
-                    vertical: "middle",
-                    horizontal: "right",
-                };
-                worksheet.getCell(`C${actividadRow.number}`).numFmt = formatNumber;
-                worksheet.getCell(`B${actividadRow.number}`).fill = {
-                    type: "pattern",
-                    pattern: "solid",
-                    fgColor: { argb: "FFDDDDDD" },
-                };
-                worksheet.getCell(`C${actividadRow.number}`).fill = {
-                    type: "pattern",
-                    pattern: "solid",
-                    fgColor: { argb: "FFDDDDDD" },
-                };
-
                 itemsNivel.forEach((subitem) => {
                     const etiqueta = esPorRadicado
                         ? `${subitem.consecutivo_radicado || ""} - ${subitem.nombre_obra || ""}`.trim()
-                        : (subitem.nombre_obra || "").toUpperCase();
-
-                    const subitemRow = worksheet.addRow(["", etiqueta, subitem.total]);
-                    subitemRow.font = { name: "Arial", size: 12, italic: false };
-                    subitemRow.alignment = { vertical: "middle", horizontal: "left" };
-                    worksheet.getCell(`C${subitemRow.number}`).alignment = {
-                        vertical: "middle",
-                        horizontal: "right",
-                    };
-                    worksheet.getCell(`C${subitemRow.number}`).numFmt = formatNumber;
-
+                        : String(subitem.nombre_obra || "").toUpperCase();
+                    filasRtoS.push({ label: etiqueta, total: subitem.total, bold: false, fill: false });
                     (subitem.sistemas || []).forEach((sistema) => {
-                        const sistemaRow = worksheet.addRow([
-                            "",
-                            String(sistema.nombre_sistema || "").toUpperCase(),
-                            sistema.total,
-                        ]);
-                        sistemaRow.font = {
-                            name: "Arial",
-                            size: 11,
-                            italic: false,
-                            color: { argb: "FF808080" },
-                        };
-                        sistemaRow.alignment = { vertical: "middle", horizontal: "left" };
-                        worksheet.getCell(`C${sistemaRow.number}`).alignment = {
-                            vertical: "middle",
-                            horizontal: "right",
-                        };
-                        worksheet.getCell(`C${sistemaRow.number}`).numFmt = formatNumber;
+                        filasRtoS.push({
+                            label: String(sistema.nombre_sistema || "").toUpperCase(),
+                            total: sistema.total,
+                            bold: false,
+                            fill: false,
+                            gray: true,
+                        });
                     });
                 });
-
-                worksheet.addRow(["", "", ""]);
+                filasRtoS.push({ label: null, total: null, blank: true }); // fila en blanco entre actividades
+            });
+            filasRtoS.push({
+                label: "TOTAL",
+                total: this.totalGeneral,
+                bold: true,
+                fill: true,
             });
 
-            // Agregar fila total usando this.totalGeneral en la columna C
-            const totalRow = worksheet.addRow(["", "TOTAL", this.totalGeneral]);
-            totalRow.font = { name: "Arial", size: 12, bold: true }; // Fuente Arial 12 en negrita
-            totalRow.alignment = { vertical: "middle", horizontal: "left" }; // Centrar el total general
-            worksheet.getCell(`C${totalRow.number}`).alignment = {
-                vertical: "middle",
-                horizontal: "right",
-            };
-            worksheet.getCell(`C${totalRow.number}`).numFmt = formatNumber; // Formato numérico
-
-            // Aplicar color de fondo amarillo solo a las celdas de las columnas B y C en la fila total
-            worksheet.getCell(`B${totalRow.number}`).fill = {
-                type: "pattern",
-                pattern: "solid",
-                fgColor: { argb: "FFDDDDDD" }, // Color de fondo amarillo para la columna "Actividad"
-            };
-
-            worksheet.getCell(`C${totalRow.number}`).fill = {
-                type: "pattern",
-                pattern: "solid",
-                fgColor: { argb: "FFDDDDDD" }, // Color de fondo amarillo para la columna "Área x Cantidad (m2)"
-            };
-
-            // Descargar el archivo
+            // =========================
+            // Escribir ambas tablas: A–N desde fila 2, R–S (data) desde fila 3
+            // =========================
+            const numFilas = Math.max(filasAtoN.length, 1 + filasRtoS.length);
+            const emptyAtoN = Array(14).fill("");
+            for (let i = 0; i < numFilas; i++) {
+                const parteAtoN = filasAtoN[i] || emptyAtoN;
+                const parteRtoS = filasRtoS[i - 1]; // data (R–S) empieza en fila 3 (índice 1)
+                const valorR = parteRtoS && !parteRtoS.blank ? parteRtoS.label : "";
+                const valorS = parteRtoS && !parteRtoS.blank && parteRtoS.total != null ? parteRtoS.total : "";
+                const row = worksheet.addRow([
+                    ...parteAtoN,
+                    "", // O, P, Q
+                    valorR,
+                    valorS,
+                ]);
+                // Alineación para toda la fila
+                row.alignment = { vertical: "middle", horizontal: "left" };
+                row.getCell(colS).alignment = { vertical: "middle", horizontal: "right" };
+                row.getCell(colS).numFmt = formatNumber;
+                // Solo columnas R y S: fuente, negrita y color (nunca A–N)
+                if (parteRtoS) {
+                    const fontRS = {
+                        name: "Arial",
+                        size: parteRtoS.gray ? 11 : 12,
+                        bold: !!parteRtoS.bold,
+                        color: parteRtoS.gray ? { argb: "FF808080" } : undefined,
+                    };
+                    row.getCell(colR).font = fontRS;
+                    row.getCell(colS).font = fontRS;
+                    if (parteRtoS.fill) {
+                        row.getCell(colR).fill = fillGray;
+                        row.getCell(colS).fill = fillGray;
+                    }
+                }
+                // Formato numérico solo para columnas A–N (órdenes)
+                if (filasAtoN[i]) {
+                    row.getCell(9).numFmt = "#,##0";
+                    row.getCell(11).numFmt = "#,##0.00";
+                    row.getCell(12).numFmt = formatNumber;
+                    row.getCell(13).numFmt = formatNumber;
+                    row.getCell(14).numFmt = formatNumber;
+                }
+            }
+        
+            // =========================
+            // DESCARGA
+            // =========================
             workbook.xlsx.writeBuffer().then((buffer) => {
                 const blob = new Blob([buffer], {
                     type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 });
+        
                 const link = document.createElement("a");
                 link.href = URL.createObjectURL(blob);
                 link.download = fileName;
                 link.click();
             });
-        },
+        }
     },
     mounted() {},
     props: ["modulo"],
