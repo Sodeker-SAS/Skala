@@ -194,9 +194,11 @@
 
                             <div class="collapse menu-dropdown" id="sidebarApps2">
                                 <ul class="nav nav-sm flex-column">
-                                    <li class="nav-item">
-                                        <a href="tipos-etiquetas" class="nav-link">Tipos Etiquetas</a>
-                                    </li>
+                                    @if (Auth::user()->hasRole('admin') || Auth::user()->hasRole('direccionCalidad') || Auth::user()->hasRole('asistenteCalidad') || Auth::user()->hasRole('asistenteproduccion') || Auth::user()->hasRole('liderproduccion'))
+                                        <li class="nav-item">
+                                            <a href="tipos-etiquetas" class="nav-link">Tipos Etiquetas</a>
+                                        </li>
+                                    @endif
                                     @if (Auth::user()->hasRole('admin'))
                                         <li class="nav-item">
                                             <a href="programacionProduccion" class="nav-link">Programación</a>
