@@ -619,6 +619,12 @@
                                                     data-bs-toggle="tooltip" data-bs-placement="top" title="Ver">
                                                     <i class="ri-eye-line fs-15"></i>
                                                 </button>
+                                                <button class="btn btn-soft-danger btn-sm ms-1" style="padding-top: .438rem !important; padding-bottom: .438rem !important;"
+                                                    v-show="!item.nuevoResponsable && item.tiene_etiquetas_activas && (tipoUser == 'supervisor_calidad' || tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion' || tipoUser == 'direccionCalidad')"
+                                                    @click="AbrirModalAnularEtiquetas(item.orden_produccion, item.id)"
+                                                    data-bs-toggle="tooltip" data-bs-placement="top" title="Anular Etiquetas">
+                                                    Anular Etiq.
+                                                </button>
                                             </div>
                                         </div>
                                     </div>
@@ -1226,6 +1232,78 @@
                             <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cerrar</button>
                             <!-- <button type="button" class="btn btn-success btn-sm" @click="GenerarEtiquetaPD2()" >Generar</button> -->
                             <button type="button" class="btn btn-success btn-sm" @click="GenerarEtiquetaPD2_FAST()" >Generar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal fade" id="modalAnularEtiquetas" tabindex="-1" aria-labelledby="modalListadoEtiquetasLabel" aria-hidden="true">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header bg-light p-3">
+                            <h5 class="modal-title" id="modalListadoEtiquetasLabel">Etiquetas Orden - @{{ registroOrdenProduccion.orden_produccion }}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                        </div>
+                        <div class="modal-body">
+                            <!-- Acordeon de Piezas (solo diseño con datos fijos por ahora) -->
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="formCheck6" v-model="todos_seleccionados_piezas" @change="SeleccionarTodasPiezas()">
+                                <label class="form-check-label" for="formCheck6">
+                                    Todas las piezas
+                                </label>
+                            </div>
+                            <div class="accordion custom-accordionwithicon accordion-icon-none" id="acordeonListadoEtiquetas"  style="max-height: 400px; overflow-y: auto; scrollbar-width: thin;">
+                                <div class="accordion-item" v-for="pieza in etiquetasOrdenProduccion">
+                                    <h2 class="accordion-header" :id="'piezaHead-' + pieza.pieza">
+                                        <button class="accordion-button" type="button">
+                                            Pieza @{{ completarConCeros(pieza.pieza) }}
+                                        </button>
+                                    </h2>
+                                    <div :id="'pieza-' + pieza.pieza" class="accordion-collapse collapse show" :aria-labelledby="'piezaHead-' + pieza.pieza" data-bs-parent="#acordeonListadoEtiquetas">
+                                        <div class="accordion-body">
+                                            <div class="row border-bottom align-items-center">
+                                                <div class="col-1 pb-2 text-center">
+                                                    <input type="checkbox" class="form-check-input fs-15" v-model="pieza.check" @change="SeleccionarPieza(pieza)"/>
+                                                </div>
+                                                <div class="col-4 pb-2 px-1">
+                                                    <h4 class="fs-13 my-1">Tipo Etiqueta</h5>
+                                                </div>
+                                                <div class="col-2 pb-2">
+                                                    <h4 class="fs-13 my-1 px-1 text-center">Cant.</h4>
+                                                </div>
+                                                <div class="col-5 pb-2">
+                                                    <h4 class="fs-13 my-1">Observaciones</h4>
+                                                </div>
+                                            </div>
+                                            <div class="row border-bottom py-2 align-items-center" v-for="etiqueta in pieza.etiquetas">
+                                                <div class="col-1 text-center">
+                                                    <input type="checkbox" class="form-check-input fs-15" v-model="etiqueta.check" @change="SeleccionarEtiqueta(etiqueta, pieza)"/>
+                                                </div>
+                                                <div class="col-4 d-flex align-items-center px-1">
+                                                    @{{ etiqueta.tipo_etiqueta }} - @{{ etiqueta.consecutivo_etiqueta }}/@{{ etiqueta.consecutivo_etiqueta_total }}
+                                                </div>
+                                                <div class="col-2 px-1 text-center">
+                                                    @{{ etiqueta.cantidad || 1 }}
+                                                </div>
+                                                <div class="col-5 text-truncate">
+                                                    @{{ etiqueta.observaciones }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12 mt-3">
+                                    <label class="form-label">Novedades <span class="text-danger">*</span></label>
+                                    <textarea class="form-control" v-model="registroOrdenProduccion.novedades" placeholder="Ingrese Novedades" rows="3"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cerrar</button>
+                            <button type="button" class="btn btn-danger" @click="AnularEtiquetas()">
+                                Anular Etiquetas
+                            </button>
                         </div>
                     </div>
                 </div>

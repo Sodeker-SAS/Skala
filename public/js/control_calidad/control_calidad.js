@@ -28,6 +28,13 @@ let vue_control_calidad = new Vue({
             adjuntos: [],
         },
         registroOrden: {},
+        registroOrdenProduccion: {
+            id: "",
+            orden_produccion: "",
+            novedades: "",
+        },
+        etiquetasOrdenProduccion: [],
+        todos_seleccionados_piezas: false,
         evitarCambioResponsable: false,
         buscarAdjuntos: false,
         mostrarComponenteAdjuntos: false,
@@ -1665,6 +1672,142 @@ let vue_control_calidad = new Vue({
                     this.tipos_etiquetas = respuesta.tipos_etiquetas;
                 }
             ]);
+        },
+        AbrirModalAnularEtiquetas(ordenProduccion, idOrdenProduccion){
+            this.registroOrdenProduccion.id = idOrdenProduccion;
+            this.registroOrdenProduccion.orden_produccion = ordenProduccion;
+            this.registroOrdenProduccion.novedades = '';
+            let registro = {
+                id_orden_produccion: idOrdenProduccion,
+            };
+            vue_global.ajax_peticion("ListarEtiquetasOrdenProduccion", registro, [
+                (respuesta) => {
+                this.etiquetasOrdenProduccion = respuesta.etiquetas;
+                $("#modalAnularEtiquetas").modal("show");
+                this.todos_seleccionados_piezas = true;
+                },
+            ]);
+        },
+        AnularEtiquetas(){
+            // verificar si novedades es requerido
+            if(this.registroOrdenProduccion.novedades == ''){
+                Swal.fire({
+                icon: "warning",
+                title: "Alerta",
+                text: "Por favor, ingrese las novedades.",
+                });
+                return false;
+            }
+            // verificar si etiquetasOrdenProduccion tiene elementos
+            if(this.etiquetasOrdenProduccion.length == 0){
+                Swal.fire({
+                icon: "warning",
+                title: "Alerta",
+                text: "No hay etiquetas para anular.",
+                });
+                return false;
+            }
+            // tomar el id de todas las etiquetas que tengan check=true
+            // La estructura es un array de piezas y dentro de cada pieza un array de etiquetas
+            let ids_etiquetas = [];
+            this.etiquetasOrdenProduccion.forEach(pieza => {
+                if (pieza.etiquetas && pieza.etiquetas.length) {
+                pieza.etiquetas.forEach(etiqueta => {
+                    if (etiqueta.check) {
+                    ids_etiquetas.push(etiqueta.id);
+                    }
+                });
+                }
+            });
+            if(ids_etiquetas.length == 0){
+                Swal.fire({
+                icon: "warning",
+                title: "Alerta",
+                text: "No hay etiquetas seleccionadas para anular.",
+                });
+                return false;
+            }
+            // mostrar alerta de confirmacion
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                confirmButton: "btn btn-success",
+                cancelButton: "btn btn-danger",
+                },
+                buttonsStyling: false,
+            });
+            swalWithBootstrapButtons.fire({
+                title: "¡Alerta!",
+                text: "¿Está seguro que desea anular las etiquetas seleccionadas?",
+                icon: "warning",
+                showCancelButton: true,
+                showCloseButton: true,
+                confirmButtonText: "Sí, anular!",
+                cancelButtonText: "No, cancelar!",
+                reverseButtons: true,
+            }).then((result) => {
+                if(result.isConfirmed){
+                
+                // enviar las etiquetas a anulars
+                let registro = {
+                    id_orden_produccion: this.registroOrdenProduccion.id,
+                    novedades: this.registroOrdenProduccion.novedades,
+                    ids_etiquetas: ids_etiquetas,
+                    id_remision: null,
+                };
+                vue_global.ajax_peticion("AnularEtiquetasOrdenProduccion", registro, [
+                    (respuesta) => {
+                        Swal.fire({
+                            icon: respuesta.Tipo,
+                            title: respuesta.Titulo,
+                            text: respuesta.Respuesta,
+                            timer: 1500,
+                        });
+                        if(respuesta.Tipo == "success"){
+                            $("#modalAnularEtiquetas").modal("hide");
+                            //buscar la orden de produccion y actualizar tiene_etiquetas_activas
+                            let ordenProduccion = this.ordenes_produccion_radicados.find(orden => orden.id == this.registroOrdenProduccion.id);
+                            if(ordenProduccion){
+                                ordenProduccion.tiene_etiquetas_activas = respuesta.tiene_etiquetas_activas || false;
+                            }
+                        }
+                    }
+                ]);
+                }
+            });
+        },
+        SeleccionarPieza(pieza){;
+            this.$nextTick(() => {
+                pieza.etiquetas.forEach(etiqueta => {
+                etiqueta.check = pieza.check;
+                });
+                // verificar si todas las piezas tienen check=true
+                let piezas = this.etiquetasOrdenProduccion.filter(pieza => pieza.check == true);
+                this.todos_seleccionados_piezas = piezas.length == this.etiquetasOrdenProduccion.length;
+            });
+        },
+        SeleccionarEtiqueta(etiqueta, pieza){
+            this.$nextTick(() => {
+                // verificar si todas las etiquetas de la pieza tienen check=true
+                let etiquetas = pieza.etiquetas.filter(etiqueta => etiqueta.check);
+                if(etiquetas.length == pieza.etiquetas.length){
+                pieza.check = true;
+                } else {
+                pieza.check = false;
+                }
+                // verificar si todas las piezas tienen check=true
+                let piezas = this.etiquetasOrdenProduccion.filter(pieza => pieza.check == true);
+                this.todos_seleccionados_piezas = piezas.length == this.etiquetasOrdenProduccion.length;
+            });
+        },
+        SeleccionarTodasPiezas(){
+            this.$nextTick(() => {
+                this.etiquetasOrdenProduccion.forEach(pieza => {
+                pieza.check = this.todos_seleccionados_piezas;
+                pieza.etiquetas.forEach(etiqueta => {
+                    etiqueta.check = this.todos_seleccionados_piezas;
+                });
+                });
+            });
         },
     },
     created() {

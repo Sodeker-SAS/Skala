@@ -217,6 +217,12 @@ class ControlCalidadController extends Controller
                 ->groupBy('id_orden_produccion')
                 ->pluck('fecha_fin', 'id_orden_produccion');
 
+            $ordenesConEtiquetasActivas = DB::table('ordenes_produccion_detalles')
+                ->whereIn('id_orden_produccion', $ordenIds)
+                ->where('estado', 1)
+                ->distinct()
+                ->pluck('id_orden_produccion');
+
             // Recolectar IDs de usuarios (cortadores y revisadores)
             $idsUsuarios = collect();
             foreach ($ordenes_produccion_radicados as $item) {
@@ -244,9 +250,11 @@ class ControlCalidadController extends Controller
                 $fechasSilicona,
                 $fechasEnsambleResp,
                 $fechasEnsamble,
+                $ordenesConEtiquetasActivas,
                 $nombresUsuarios,
                 $fechaActual
             ) {
+                $item->tiene_etiquetas_activas = $ordenesConEtiquetasActivas->contains($item->id);
                 $registrosCalidad = $calidadPorOrden->get($item->id, collect());
                 $ids_revisadores = $registrosCalidad
                     ->pluck('ids_revisadores')
