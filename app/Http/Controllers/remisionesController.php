@@ -696,10 +696,18 @@ class remisionesController extends Controller
                     'opd.estado', 
                     'opd.codigo_producto',
                     'opd.cantidad',
-                    'opd.observaciones'
+                    'opd.observaciones',
+                    'opr.estado_calidad'
                 )
                 ->orderBy('opd.consecutivo_etiqueta', 'asc')
                 ->first();
+
+            if($pieza && $pieza->estado_calidad != 2){
+                $mensaje = [
+                    "Titulo" => "Alerta", "Respuesta"=> "La orden de producción está pendiente en calidad", "Tipo"=> "warning"
+                ];
+                return json_encode($mensaje);
+            }
                 
 
                 
