@@ -982,27 +982,37 @@
                                                     </div>
                                                 </div>
                                                 <div class="row" style="margin-left: 0px;">
-                                                    <div class="col-12">
-                                                        <button class="btn btn-soft-success btn-sm mt-0 w-100 py-2"
-                                                            @click="AbrirOffCanvasControlCalidad(item,'finalizar')"
-                                                            v-show="item.estado_calidad == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble')  && item.actividad != 0 && item.estado_ensamble == 2 && !item.nuevoResponsable"
-                                                            data-bs-toggle="tooltip" data-bs-placement="top"
-                                                            title="Finalizar">
-                                                            <i class="ri-check-fill fs-17"></i>
-                                                        </button>
+                                                    <div class="col-12 px-1" v-show="(!item.estado_calidad || item.nuevoResponsable) && item.responsables.length > 0 && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble') && item.actividad != 0"                                                        >
                                                         <button class="btn btn-soft-success btn-sm mt-0 w-100 fs-15 py-2"
-                                                            v-show="(!item.estado_calidad || item.nuevoResponsable) && item.responsables.length > 0 && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble') && item.actividad != 0"
                                                             @click="AsignarResponsableCalidad(item)"
                                                             data-bs-toggle="tooltip" data-bs-placement="top"
                                                             title="Asignar Responsable/s">
                                                             Asignar Responsable/s
                                                         </button>
+                                                    </div>
+                                                    <div :class="item.tiene_etiquetas_activas ? 'col-6 px-1' : 'col-12 px-1'" v-show="item.estado_calidad == 1 && item.responsables.length > 0 && (tipoUser == 'supervisor_calidad' || tipoUser == 'calidad' || tipoUser == 'admin' || tipoUser == 'supervisor_ensamble')  && item.actividad != 0 && item.estado_ensamble == 2 && !item.nuevoResponsable"                                                        >
+                                                        <button class="btn btn-soft-success btn-sm mt-0 w-100 py-2"
+                                                            @click="AbrirOffCanvasControlCalidad(item,'finalizar')"
+                                                            data-bs-toggle="tooltip" data-bs-placement="top"
+                                                            title="Finalizar">
+                                                            <i class="ri-check-fill fs-17"></i>
+                                                        </button>
+                                                    </div>
+                                                    <div :class="item.tiene_etiquetas_activas ? 'col-6 px-1' : 'col-12 px-1'" v-show="item.estado_ensamble == 2 && item.actividad != 0 && item.estado_calidad == 2 || item.estado_ensamble == 3"                                                        >
                                                         <button class="btn btn-soft-dark btn-sm mt-0 w-100 py-2"
                                                             @click="AbrirOffCanvasControlCalidad(item,'ver')"
-                                                            v-show="item.estado_ensamble == 2 && item.actividad != 0 && item.estado_calidad == 2 || item.estado_ensamble == 3"
                                                             data-bs-toggle="tooltip" data-bs-placement="top"
                                                             title="Ver">
                                                             <i class="ri-eye-line fs-17"></i>
+                                                        </button>
+                                                    </div>
+                                                    <div :class="item.tiene_etiquetas_activas ? 'col-6 px-1' : 'col-12 px-1'" v-show="!item.nuevoResponsable && item.tiene_etiquetas_activas && (tipoUser == 'supervisor_calidad' || tipoUser == 'admin' || tipoUser == 'asistenteproduccion' || tipoUser == 'liderproduccion' || tipoUser == 'direccionCalidad')">
+                                                        <button class="btn btn-soft-danger btn-sm mt-0 w-100 py-2 fs-16"
+                                                            style="padding-top: .706rem !important; padding-bottom: .706rem !important;"
+                                                            @click="AbrirModalAnularEtiquetas(item.orden_produccion, item.id)"
+                                                            data-bs-toggle="tooltip" data-bs-placement="top"
+                                                            title="Anular Etiquetas">
+                                                            Anular Etiq.
                                                         </button>
                                                     </div>
                                                 </div>
