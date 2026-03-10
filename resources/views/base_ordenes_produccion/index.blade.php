@@ -987,7 +987,13 @@
                                 <button type="button" class="btn btn-soft-danger shadow-none" @click="AbrirModalImportarPlanillaProduccion()" v-show="tipoUser == 'liderproduccion' || tipoUser == 'asistenteproduccion' || tipoUser == 'admin'"><i class="ri-file-excel-2-line me-1 align-bottom"></i> Importar</button>
                                 <button type="button" class="btn btn-soft-success shadow-none" @click="ExportarOrdenesProduccion()"><i class="ri-file-excel-2-line me-1 align-bottom"></i> Exportar</button>
                                 <div class="btn-group shadow mx-2" v-show="!isReporte">
-                                    <button type="button" class="btn btn-primary shadow-none" @click="AbrirFiltros()"><i class=" ri-filter-line me-1 align-bottom"></i></button>
+                                    <button type="button" class="btn btn-primary shadow-none d-inline-flex align-items-center" @click="AbrirFiltros()" :title="cantidadFiltrosAplicados > 0 ? (cantidadFiltrosAplicados + ' filtro(s) aplicado(s) — Clic para ver o editar') : 'Abrir filtros'">
+                                        <i class="ri-filter-line align-bottom"></i>
+                                        <span v-if="cantidadFiltrosAplicados > 0" class="filtros-contador ms-1 px-1 py-0 rounded-pill text-nowrap" :title="cantidadFiltrosAplicados + ' filtro(s) aplicado(s)'">
+                                            <span class="fw-semibold" v-text="cantidadFiltrosAplicados"></span>
+                                            <span class="opacity-90 ms-1 small" v-text="cantidadFiltrosAplicados == 1 ? 'filtro' : 'filtros'"></span>
+                                        </span>
+                                    </button>
                                     <button type="button" class="btn btn-primary shadow-none dropdown-toggle dropdown-toggle-split" v-show="tipoUser == 'liderproduccion' || tipoUser == 'asistenteproduccion' || tipoUser == 'admin' || tipoUser == 'auditoriaProduccion'" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></button>
                                     <div class="dropdown-menu">
                                         <a class="dropdown-item" href="#!" @click="filtrarOrdenes('todos')">Todos</a>
@@ -1030,90 +1036,103 @@
                         </div>
                     </div>
 
-                    <div class="card mb-1 p-3" v-show="mostrarFiltros">
+                    {{-- Vista agrupada: filtros en card (solo Cod radicado y Obra) --}}
+                    <div class="card mb-1 p-3" v-show="mostrarFiltros && tipoVista == 'agrupado'">
                         <div class="row">
                             <div class="col">
                                 <label class="label-control">Cod radicado</label>
-                                <input type="number" id="txt_cod_rad_filtro" class="form-control" placeholder="Código radicado" v-model="registroFiltro.codigoRadicado" @keyup.enter="filtrarOrdenes()">
+                                <input type="number" id="txt_cod_rad_filtro_agrupado" class="form-control" placeholder="Código radicado" v-model="registroFiltro.codigoRadicado" @keyup.enter="filtrarOrdenes()">
                             </div>
                             <div class="col">
                                 <label class="label-control">Obra</label>
-                                <select id="sel_obra_filtro" class="form-control select2" @keyup.enter="filtrarOrdenes()">
-                                    <option class="text-dark" value="todos">Todos</option>
-                                    <option :value="item.id" v-for="item in obras" v-text="item.nombre"></option>
-                                </select>
-                            </div>
-                            <div class="col" v-show="tipoVista != 'agrupado'">
-                                <label for="" class="form-label">Fecha elaboración</label>
-                                <div class="input-group">
-                                    <input type="text" id="fecha_filtro_ordenes" class="form-control flatpickr-input active" placeholder="Fecha elaboración" required="" v-model="registroFiltro.fecha" @keyup.enter="filtrarOrdenes()">
-                                    <span class="input-group-text"><i class="ri-calendar-event-line"></i></span>
-                                </div>
-                            </div>
-                            <div class="col" v-show="tipoVista != 'agrupado'">
-                                <label class="label-control">Nro orden</label>
-                                <input type="text" class="form-control" placeholder="Nro orden" v-model="registroFiltro.numeroOrden" @keyup.enter="filtrarOrdenes()">
-                            </div>
-
-                            <div class="col" v-show="tipoVista != 'agrupado'">
-                                <label class="label-control">Actividad</label>
-                                <select id="sel_actividad_filtro" class="form-control select2" @keyup.enter="filtrarOrdenes()">
-                                    <option class="text-dark" value="todos">Todos</option>
-                                    <option value="1">Pintura</option>
-                                    <option value="2">Corte</option>
-                                    <option value="3">Troquelado</option>
-                                    <option value="4">Ensamble</option>
-                                    <option value="9">Calidad</option>
-                                    <option value="6">Despacho</option>
-                                    <option value="13">Despachados</option>
-                                    <option value="12">Inox</option>
-                                    <option value="8">Vidrio</option>
-                                    <option value="10">Lamina</option>
-                                    <option value="11">Material</option>
-                                    <option value="15">Aluminio</option>
-                                    <option value="14">Contrato Externo</option>
-                                    <option value="0">Anulado</option>
-                                </select>
-                            </div>
-
-                            <div class="col" v-show="tipoVista != 'agrupado'">
-                                <label class="label-control">Sistema</label>
                                 <div class="d-flex">
-                                    <select id="sel_sistema_filtro" class="form-control select2" @keyup.enter="filtrarOrdenes()">
-                                        <option class="text-dark" value="0">Todos</option>
-                                        <option v-for="sistema in produccion_sistemas" :value="sistema.id" v-text="sistema.descripcion"></option>
-                                        {{-- <option value="SVELTE50">SVELTE50</option>
-                                        <option value="INOX">INOX</option>
-                                        <option value="UNITIZAED">UNITIZAED</option>
-                                        <option value="AGP">AGP</option>
-                                        <option value="3831">3831</option>
-                                        <option value="NOVA MILANO">NOVA MILANO</option>
-                                        <option value="MAXIMA">MAXIMA</option>
-                                        <option value="TORINO">TORINO</option>
-                                        <option value="TOSCANA">TOSCANA</option>
-                                        <option value="PUERTAS">PUERTAS</option>
-                                        <option value="VERONA">VERONA</option>
-                                        <option value="PRACTIKA">PRACTIKA</option>
-                                        <option value="KONCEPT">KONCEPT</option>
-                                        <option value="SERIE 4446">SERIE 4446</option>
-                                        <option value="SERIE35">SERIE35</option>
-                                        <option value="8025">8025</option>
-                                        <option value="CW-50">CW-50</option>
-                                        <option value="DVB">DVB</option>
-                                        <option value="3890">3890</option>
-                                        <option value="VITRINA">VITRINA</option>
-                                        <option value="MILANO">MILANO</option>
-                                        <option value="PUERTAS">PUERTAS</option>
-                                        <option value="PASAMANOS">PASAMANOS</option> --}}
+                                    <select id="sel_obra_filtro_agrupado" class="form-control select2" v-model="registroFiltro.id_obra" @keyup.enter="filtrarOrdenes()">
+                                        <option class="text-dark" value="todos">Todos</option>
+                                        <option :value="item.id" v-for="item in obras" v-text="item.nombre"></option>
                                     </select>
-                                    <button type="button" class="btn btn-primary mx-3" @click="filtrarOrdenes()">
-                                        <i class=" ri-search-line me-1 align-bottom"></i>
+                                    <button type="button" class="btn btn-primary ms-3" @click="filtrarOrdenes()">
+                                        <i class="ri-search-line align-bottom"></i>
                                     </button>
                                 </div>
-
                             </div>
+                        </div>
+                    </div>
 
-
+                    {{-- Vista detallada: filtros en offcanvas derecho --}}
+                    <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasFiltrosOrdenes" aria-labelledby="offcanvasFiltrosOrdenesLabel" data-bs-scroll="true">
+                        <div class="offcanvas-header bg-light border-bottom">
+                            <h5 id="offcanvasFiltrosOrdenesLabel" class="offcanvas-title m-0">Filtros</h5>
+                            <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
+                        </div>
+                        <div class="offcanvas-body p-3">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label text-muted text-uppercase fw-semibold">Cod radicado</label>
+                                    <input type="number" id="txt_cod_rad_filtro" class="form-control" placeholder="Código radicado" v-model="registroFiltro.codigoRadicado" @keyup.enter="filtrarOrdenes(); CerrarOffcanvasFiltros();">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label text-muted text-uppercase fw-semibold">Obra</label>
+                                    <select id="sel_obra_filtro" class="form-control select2" @keyup.enter="filtrarOrdenes(); CerrarOffcanvasFiltros();">
+                                        <option class="text-dark" value="todos">Todos</option>
+                                        <option :value="item.id" v-for="item in obras" v-text="item.nombre"></option>
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label text-muted text-uppercase fw-semibold">Fecha elaboración</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="ri-calendar-event-line"></i></span>
+                                        <input type="text" id="fecha_filtro_ordenes" class="form-control flatpickr-input active" placeholder="Fecha elaboración" v-model="registroFiltro.fecha" @keyup.enter="filtrarOrdenes(); CerrarOffcanvasFiltros();">
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <label class="fform-label text-muted text-uppercase fw-semibold">Nro orden</label>
+                                    <input type="text" class="form-control" placeholder="Nro orden" v-model="registroFiltro.numeroOrden" @keyup.enter="filtrarOrdenes(); CerrarOffcanvasFiltros();">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label text-muted text-uppercase fw-semibold">Sistema</label>
+                                    <select id="sel_sistema_filtro" class="form-control select2" @keyup.enter="filtrarOrdenes(); CerrarOffcanvasFiltros();">
+                                        <option class="text-dark" value="0">Todos</option>
+                                        <option v-for="sistema in produccion_sistemas" :value="sistema.id" v-text="sistema.descripcion"></option>
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label text-muted text-uppercase fw-semibold">Fecha actividad</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="ri-calendar-event-line"></i></span>
+                                        <input type="text" id="fecha_filtro_ordenes_actividad" class="form-control flatpickr-input active" placeholder="Fecha Actividad" v-model="registroFiltro.fechaActividad" @keyup.enter="filtrarOrdenes(); CerrarOffcanvasFiltros();">
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label text-muted text-uppercase fw-semibold">Actividad</label>
+                                    <select id="sel_actividad_filtro" class="form-control select2" @keyup.enter="filtrarOrdenes(); CerrarOffcanvasFiltros();">
+                                        <option class="text-dark" value="todos">Todos</option>
+                                        <option value="1">Pintura</option>
+                                        <option value="2">Corte</option>
+                                        <option value="3">Troquelado</option>
+                                        <option value="4">Ensamble</option>
+                                        <option value="9">Calidad</option>
+                                        <option value="6">Despacho</option>
+                                        <option value="13">Despachados</option>
+                                        <option value="12">Inox</option>
+                                        <option value="8">Vidrio</option>
+                                        <option value="10">Lamina</option>
+                                        <option value="11">Material</option>
+                                        <option value="15">Aluminio</option>
+                                        <option value="14">Contrato Externo</option>
+                                        <option value="0">Anulado</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="offcanvas-footer border-top p-3 bg-light">
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-info flex-grow-1" @click="LimpiarFiltros()">
+                                    <i class="ri-eraser-line me-1 align-bottom"></i> Limpiar
+                                </button>
+                                <button type="button" class="btn btn-primary flex-grow-1" @click="filtrarOrdenes(); CerrarOffcanvasFiltros()">
+                                    <i class="ri-search-line me-1 align-bottom"></i> Buscar
+                                </button>
+                            </div>
                         </div>
                     </div>
 
@@ -1748,6 +1767,16 @@
             position: sticky;
             background-color: white;
             z-index: 10;
+        }
+
+        /* Contador de filtros aplicados en el botón */
+        .btn-primary .filtros-contador {
+            color: white !important;
+            font-size: 0.75rem;
+            line-height: 1.2;
+        }
+        .btn-primary .filtros-contador .fw-semibold {
+            font-size: 0.8rem;
         }
         @media (max-width: 415px) {
             #card-ordenes-produccion-pc {
