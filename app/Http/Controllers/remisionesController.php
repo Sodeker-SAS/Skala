@@ -696,10 +696,18 @@ class remisionesController extends Controller
                     'opd.estado', 
                     'opd.codigo_producto',
                     'opd.cantidad',
-                    'opd.observaciones'
+                    'opd.observaciones',
+                    'opr.estado_calidad'
                 )
                 ->orderBy('opd.consecutivo_etiqueta', 'asc')
                 ->first();
+
+            if($pieza && $pieza->estado_calidad != 2){
+                $mensaje = [
+                    "Titulo" => "Alerta", "Respuesta"=> "La orden de producción está pendiente en calidad", "Tipo"=> "warning"
+                ];
+                return json_encode($mensaje);
+            }
                 
 
                 
@@ -1199,13 +1207,20 @@ class remisionesController extends Controller
                 // Reindexa los encabezados en array simple
                 $remisiones_lines = array_values($encabezados);
             }
+
+            //consultar si tiene etiquetas activas en la orden de produccion
+            $tiene_etiquetas_activas = DB::table('ordenes_produccion_detalles')
+                ->where('id_orden_produccion', $id_orden_produccion)
+                ->where('estado', 1)
+                ->exists();
             
             $mensaje = [
                 "Titulo" => "Éxito",
                 "Respuesta" => "Se anularon las etiquetas de manera correcta",
                 "Tipo" => "success",
                 "cantidad_piezas_pendientes" => $cantidad_piezas_pendientes,
-                "remisiones_lines" => $remisiones_lines
+                "remisiones_lines" => $remisiones_lines,
+                "tiene_etiquetas_activas" => $tiene_etiquetas_activas
             ];
         } catch (\Throwable $th) {
             dd($th);
