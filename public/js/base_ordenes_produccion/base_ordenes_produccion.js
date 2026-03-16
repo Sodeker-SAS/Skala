@@ -50,6 +50,7 @@ var vue_base_ordenes_produccion = new Vue({
             actividad: "",
             sistema: "",
             id_obra: "",
+            fechaActividad: "",
         },
 
         controlesPintura: [],
@@ -125,6 +126,20 @@ var vue_base_ordenes_produccion = new Vue({
         cantidadSeleccionados: 0,
         guardandoDatosImportador: false,
         mostrarComponenteSemanal: false,
+    },
+    computed: {
+        cantidadFiltrosAplicados() {
+            const r = this.registroFiltro;
+            let n = 0;
+            if (r.codigoRadicado && String(r.codigoRadicado).trim() !== "") n++;
+            if (r.id_obra && r.id_obra !== "todos") n++;
+            if (r.fecha && String(r.fecha).trim() !== "") n++;
+            if (r.fechaActividad && String(r.fechaActividad).trim() !== "") n++;
+            if (r.numeroOrden && String(r.numeroOrden).trim() !== "") n++;
+            if (r.actividad && r.actividad !== "todos") n++;
+            if (r.sistema && r.sistema !== "0") n++;
+            return n;
+        },
     },
     methods: {
         ObtenerRolUsuario() {
@@ -2340,6 +2355,9 @@ var vue_base_ordenes_produccion = new Vue({
             $("#fecha_filtro_ordenes").flatpickr(
                 vue_global.configurarFlatpickr("range")
             );
+            $("#fecha_filtro_ordenes_actividad").flatpickr(
+                vue_global.configurarFlatpickr("range")
+            );
         },
 
         filtrarOrdenes(filtroRapido = null) {
@@ -2350,6 +2368,7 @@ var vue_base_ordenes_produccion = new Vue({
                 actividad,
                 sistema,
                 id_obra,
+                fechaActividad,
             } = this.registroFiltro;
             const actualizarResultados = (ordenesFiltradas) => {
                 this.ordenesProduccion = [];
@@ -2571,12 +2590,55 @@ var vue_base_ordenes_produccion = new Vue({
         },
 
         AbrirFiltros() {
-            this.mostrarFiltros = !this.mostrarFiltros;
-            if (this.mostrarFiltros) {
-                this.$nextTick(() => {
-                    document.getElementById("txt_cod_rad_filtro").focus();
-                });
+            if (this.tipoVista === "detallado") {
+                const el = document.getElementById("offcanvasFiltrosOrdenes");
+                if (el) {
+                    const offcanvas = new bootstrap.Offcanvas(el);
+                    offcanvas.show();
+                    this.$nextTick(() => {
+                        const input = document.getElementById("txt_cod_rad_filtro");
+                        if (input) input.focus();
+                    });
+                }
+            } else {
+                this.mostrarFiltros = !this.mostrarFiltros;
+                if (this.mostrarFiltros) {
+                    this.$nextTick(() => {
+                        const input = document.getElementById("txt_cod_rad_filtro_agrupado");
+                        if (input) input.focus();
+                    });
+                }
             }
+        },
+
+        CerrarOffcanvasFiltros() {
+            const el = document.getElementById("offcanvasFiltrosOrdenes");
+            if (el) {
+                const inst = bootstrap.Offcanvas.getInstance(el);
+                if (inst) inst.hide();
+            }
+        },
+
+        LimpiarFiltros() {
+            this.registroFiltro = {
+                codigoRadicado: "",
+                fecha: "",
+                numeroOrden: "",
+                actividad: "",
+                sistema: "",
+                id_obra: "todos",
+                fechaActividad: "",
+            };
+            this.$nextTick(() => {
+                if ($("#sel_obra_filtro").length && $.fn.select2) $("#sel_obra_filtro").val("todos").trigger("change");
+                if ($("#sel_obra_filtro_agrupado").length && $.fn.select2) $("#sel_obra_filtro_agrupado").val("todos").trigger("change");
+                if ($("#sel_actividad_filtro").length && $.fn.select2) $("#sel_actividad_filtro").val("todos").trigger("change");
+                if ($("#sel_sistema_filtro").length && $.fn.select2) $("#sel_sistema_filtro").val("0").trigger("change");
+                var elFecha = document.getElementById("fecha_filtro_ordenes");
+                if (elFecha && elFecha._flatpickr) elFecha._flatpickr.clear();
+                var elFechaAct = document.getElementById("fecha_filtro_ordenes_actividad");
+                if (elFechaAct && elFechaAct._flatpickr) elFechaAct._flatpickr.clear();
+            });
         },
 
         comandosTeclado(event) {

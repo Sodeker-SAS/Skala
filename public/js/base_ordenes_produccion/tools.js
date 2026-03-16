@@ -11,6 +11,10 @@ $("#sel_obra_filtro").change(function () {
     var id_obra = $("#sel_obra_filtro").val();
     vue_base_ordenes_produccion.registroFiltro.id_obra = id_obra;
 });
+$("#sel_obra_filtro_agrupado").change(function () {
+    var id_obra = $("#sel_obra_filtro_agrupado").val();
+    vue_base_ordenes_produccion.registroFiltro.id_obra = id_obra;
+});
 
 $("#sel_revisador_opes_seleccionadas").change(function () {
     const selft = vue_base_ordenes_produccion;

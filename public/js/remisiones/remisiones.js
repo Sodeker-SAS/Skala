@@ -996,7 +996,7 @@ var vue_remisiones = new Vue({
               icon: respuesta.Tipo,
               title: respuesta.Titulo,
               text: respuesta.Respuesta,
-              timer: 1500
+              timer: 2500
             });
           }
           // Colocar el foco y seleccionar todo el input de búsqueda de pieza de orden de producción

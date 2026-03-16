@@ -433,10 +433,14 @@ Listado Remisiones
 						<div class="card-body px-1 py-0">
 							<div class="row border-bottom mx-1 px-0 " style="position: sticky; top: 0; z-index: 9;">
 								<div class="col-3 mt-2 py-2" style="left: 0">
-									<h6 class="mb-0">Código Orden</h6>
-								</div>
-								<div class="col-1 mt-2 py-2">
-									<h6 class="mb-0">Est.</h6>
+									<div class="row">
+										<div class="col-8 px-1">
+											<h6 class="mb-0">Código Orden</h6>
+										</div>
+										<div class="col-4 px-1 text-center">
+											<h6 class="mb-0">Est.</h6>
+										</div>
+									</div>
 								</div>
 								<div class="col-2 mt-2 py-2">
 									<h6 class="mb-0">Sistema</h6>
@@ -457,7 +461,7 @@ Listado Remisiones
 										</div>
 									</div>
 								</div>
-								<div class="col-1 mt-2 py-2 px-1 text-center">
+								<div class="col-2 mt-2 py-2 px-1 text-center">
 									<h6 class="mb-0"></h6>
 								</div>
 								<!-- <div class="col-1 mt-2 py-2 px-1 text-end">
@@ -475,11 +479,15 @@ Listado Remisiones
 								<div class="row border-bottom  d-flex align-items-center card-radicado mx-1 px-0"
 									v-for="(item, index) in ordenes_produccion_radicados">
 									<div class="col-3 py-2">
-										<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0"
-											v-text="item.orden_produccion"></p>
-									</div>
-									<div class="col-1">
-										<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="completarConCeros(item.numero_estructura)"></p>
+										<div class="row">
+											<div class="col-8 px-1">
+												<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0"
+													v-text="item.orden_produccion"></p>
+											</div>
+											<div class="col-4 px-1 text-center">
+												<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="completarConCeros(item.numero_estructura)"></p>
+											</div>
+										</div>
 									</div>
 									<div class="col-2">
 										<p class="text-muted text-truncate fs-12 mt-1 mb-0 text-uppercase px-0" v-text="item.sistema_produccion"></p>
@@ -507,7 +515,7 @@ Listado Remisiones
 											</div>
 										</div>
 									</div>
-									<div class="col-1 px-1 text-center">
+									<div class="col-2 px-1 text-center">
 										<button 
 											class="btn btn-sm btn-soft-danger"
 											data-bs-toggle="tooltip"
@@ -516,7 +524,8 @@ Listado Remisiones
 											v-if="item.cantidad_piezas_pendientes > 0"
 											@click="AbrirModalAnularEtiquetas(item.orden_produccion, item.id)"
 										>
-											<i class="ri-close-circle-line"></i>
+											<!-- <i class="ri-close-circle-line"></i> -->
+											Anular Etiq.
 										</button>
 									</div>
 									<!-- <div class="col-1 text-end">
