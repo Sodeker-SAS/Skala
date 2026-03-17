@@ -3311,14 +3311,12 @@ class radicacionController extends Controller{
         'radicaciones.quien_reporta as quienReporta',
     )
     ->first();
-    dd($idRadicado);
     $accesoriosData = DB::table('accesorios_radicaciones')
     ->selectRaw('accesorios_radicaciones.*,accesorios.descripcion as descripcionSAP, accesorios.referencia')
     // ->select('accesorios_radicaciones.id as id', 'accesorios.descripcion as descripcionSAP', 'accesorios.referencia', 'accesorios_radicaciones.descripcion', 'accesorios_radicaciones.cantidad')
     ->where('accesorios_radicaciones.idRadicacion', '=', $idRadicado)
     ->join('accesorios', 'accesorios_radicaciones.referencia', '=', 'accesorios.id')
     ->get();
-    dd($accesoriosData);
      // Crea una instancia de la clase AccesoriosRadicadosExport
      $export = new AccesoriosRadicadosExport($radicadoData, $accesoriosData);
      // Invoca el método buildSpreadsheet para obtener la hoja de cálculo
