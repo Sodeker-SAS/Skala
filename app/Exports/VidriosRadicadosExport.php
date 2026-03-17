@@ -33,7 +33,7 @@ class VidriosRadicadosExport implements FromCollection
         $fecha_actual = date('d-m-Y');
 
         // ========== COLUMNA LATERAL IZQUIERDA (FONDO GRIS) ==========
-        $sheet->setCellValue('A1', 'F-CMP-021');
+        $sheet->setCellValue('A1', 'F-CMP-022');
         $sheet->mergeCells('A1:A3');
         $sheet->setCellValue('A4', 'CODIGO');
         $sheet->mergeCells('A4:A6');

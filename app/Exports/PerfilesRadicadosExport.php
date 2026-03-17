@@ -34,7 +34,7 @@ class PerfilesRadicadosExport implements FromCollection
         $fecha_actual = date('d-m-Y');
 
         // ========== COLUMNA LATERAL IZQUIERDA (FONDO GRIS) ==========
-        $sheet->setCellValue('A1', 'F-CMP-001');
+        $sheet->setCellValue('A1', 'F-CMP-003');
         $sheet->mergeCells('A1:A3');
         $sheet->setCellValue('A4', 'CODIGO');
         $sheet->mergeCells('A4:A6');
